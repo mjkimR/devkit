@@ -87,8 +87,9 @@ option A' that an earlier Planning turn proposed.
 6. The plugin calls a use case of the new `devkit_docs.features.evidence` feature to validate markers; the feature
    depends on `devkit_docs.features.documents` and `devkit_dist.features.project`. → `ARCH-05-2-components` 1.1.
 7. No configuration sets `required_plugins`: activation no longer needs it, and `--strict-markers` already makes a
-   missing plugin loud wherever markers are used, because only `devkit-dist` declares the marker in ini. Every
-   `[tool.pytest.ini_options]`, `devkit-dist` included, adds `--strict-markers` to `addopts`, so a misspelled
+   missing plugin loud wherever markers are used, because only `devkit-dist` and `devkit-core` declare the marker in
+   ini (`devkit-core` since `SPEC-adaptive-kernel-followups`, for the smoke foundation stage without `devkit-docs`).
+   Every `[tool.pytest.ini_options]`, `devkit-dist` included, adds `--strict-markers` to `addopts`, so a misspelled
    marker name, or a `contract` marker in an environment without the plugin, fails collection instead of silently
    dropping evidence. The tree collects all 7519 items under `--strict-markers` at the Planning head.
 8. `devkit-dist` declares the marker in its `markers` ini list, so `just test-dist` and any run in an environment
@@ -136,6 +137,6 @@ option A' that an earlier Planning turn proposed.
   and no Git; a marked test in a project with no capability documents fails with `DOCS_ID_UNRESOLVED`; with
   `-p no:devkit-contract` and the marker declared in ini, the same marked test collects without error.
 - A test that reads every `[tool.pytest.ini_options]` in the workspace and asserts `--strict-markers` everywhere, no
-  `required_plugins` anywhere, and the `contract` marker declaration only in `devkit-dist`.
+  `required_plugins` anywhere, and the `contract` marker declaration only in `devkit-dist` and `devkit-core`.
 - A `pytester` test runs a marked fixture under `-c` with the `devkit-dist` ini and `-p no:devkit-contract` and
   collects it without warning or error.

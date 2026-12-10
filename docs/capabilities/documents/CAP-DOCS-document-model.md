@@ -73,9 +73,12 @@ become graph edges.
    value types and rejects duplicate keys. `id`, `reconcile_id` and `status`, when present, MUST be strings. A file
    that cannot be read as UTF-8, or whose frontmatter breaks either requirement, MUST be left out of the index and
    reported as a `DOCS_DOCUMENT_INVALID` warning; every other document MUST stay usable. Parser marks, when
-   available, MUST be reported as 1-based document lines and columns. IF the PyYAML LibYAML binding is unavailable,
-   THEN a YAML-reading operation MUST fail with `YAML_BINDING_UNAVAILABLE` and exit `2` before reusing a memoized
-   parse result; it MUST NOT fall back to Python parsing or report the binding failure as `DOCS_DOCUMENT_INVALID`.
+   available, MUST be reported as 1-based document lines and columns. Frontmatter nested past the nesting limit of the
+   installed YAML library (PyYAML 6.0.4's LibYAML parser stops at 1,000 levels; earlier releases set none) is invalid
+   YAML: it MUST be reported like any other parse error, with the parser mark and the parser's problem text, and MUST
+   NOT be parsed again with another parser. IF the PyYAML LibYAML binding is unavailable, THEN a YAML-reading
+   operation MUST fail with `YAML_BINDING_UNAVAILABLE` and exit `2` before reusing a memoized parse result; it MUST
+   NOT fall back to Python parsing or report the binding failure as `DOCS_DOCUMENT_INVALID`.
    These contracts are verified by `packages/devkit-core/tests/unit/core/test_frontmatter.py` and
    `packages/devkit-docs/tests/integration/features/documents/test_memo_index.py`.
 5. **Uniqueness**: IDs are repository-wide and MUST be unique across `docs/`, `specs/` and every namespace docs root.

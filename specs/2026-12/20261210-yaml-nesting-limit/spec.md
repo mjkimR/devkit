@@ -2,7 +2,7 @@
 id: SPEC-yaml-nesting-limit
 title: Frontmatter nesting past the YAML parser limit is invalid YAML
 summary: Defines that frontmatter nested past the YAML library's nesting limit is reported as invalid YAML through FrontmatterError on every supported PyYAML release, and repairs the contract marker registration wording of two ADRs.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-DOCS-document-model]
 related_usecases: []

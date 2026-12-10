@@ -8,7 +8,7 @@ target: packages/devkit-core/tests/unit/core/test_frontmatter.py
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -36,3 +36,13 @@ FAILED packages/devkit-core/tests/unit/core/test_frontmatter.py::test_libyaml_ac
 yaml.scanner.ScannerError: while increasing flow level / exceeded maximum nesting depth (line 1, column 1003)
 1 failed, 334 passed, 1 skipped; just smoke exit 1
 ```
+
+## Disposition
+
+- **Disposition**: Resolved directly by `SPEC-yaml-nesting-limit`, without a PyYAML pin by the user's decision.
+  `CAP-DOCS-document-model#frontmatter-grammar` states that frontmatter nested past the installed YAML library's
+  nesting limit is invalid YAML, reported through `FrontmatterError` with the parser mark and never parsed with another
+  parser. The release-bound test is replaced by a forced-limit test, an any-release 10,000-level test and a
+  within-limit test, all passing under PyYAML 6.0.3 and 6.0.4.
+- **Verification**: the old test fails under `uv run --with pyyaml==6.0.4` (`envelopes/red-01.yaml` of that spec), the
+  new tests pass under both releases and `just smoke` passes (`envelopes/green-01.yaml` of that spec).
