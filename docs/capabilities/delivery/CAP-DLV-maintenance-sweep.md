@@ -40,9 +40,9 @@ review only unless they name a check.
 1. **One sweep playbook**: The `maintenance` bundle MUST declare exactly one asset, the playbook `sweep`, with no
    named preset; selection with its default `all` MUST deploy `SKILL.md` and its four references.
    Test: `packages/devkit-catalog/tests/integration/bundles/test_bundles.py`.
-2. **Entry**: The playbook MUST run only when the user invoked or confirmed it; IF an invocation, a scheduled trigger
-   or a clean check has no decision round behind it, THEN the run MUST stop at the decision round with nothing applied.
-   Selection and retrieval MUST NOT execute it.
+2. **Entry**: The playbook MUST run only when the user invoked or confirmed it, and selection and retrieval MUST NOT
+   execute it; invocation, a scheduled trigger or a clean check MUST NOT authorize a change, and WHEN no user answers
+   the decision round, the run MUST stop there with nothing applied.
 3. **Verified findings**: WHEN a candidate enters the decision round, the agent MUST have confirmed it at its cited
    location, re-run any verification, reachability or measurement command a subagent reported, and recorded its
    evidence and named cost; a candidate without them MUST be dropped and counted in the coverage.
@@ -50,8 +50,9 @@ review only unless they name a check.
    nothing, misleading drift), `P2` (maintenance cost with a clear payoff) or `P3` (nitpick); `P3` findings MUST be
    counted and MUST NOT be presented.
 5. **One decision round**: The agent MUST present every finding of the run in one decision round, `P1` first, and
-   record each decision as change with behavior preserved, contract change, defer (destination and restart
-   condition) or keep (reason) with its provenance; an unanswered finding MUST stay pending with nothing applied.
+   record each decision as change with behavior preserved, behavior change or fix (its own work item with regression
+   evidence), contract change, defer (destination and restart condition) or keep (reason) with its provenance; an
+   unanswered finding MUST stay pending with nothing applied.
 6. **Route through the development workflow**: WHEN the user agrees a finding, the agent MUST route it through the
    repository's normal development workflow (`/spec` where the spec bundle is installed); the decision supplies that
    work's intent and MUST NOT supply its integration approval.

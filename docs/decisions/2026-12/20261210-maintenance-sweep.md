@@ -3,7 +3,7 @@ id: ADR-maintenance-sweep
 title: Consolidate maintenance playbooks into one checklist sweep
 summary: "For periodic maintenance passes, we replace the five maintenance playbooks with one checklist-driven sweep that routes agreed findings through the repository's development workflow and drop the weekly report, to cut repeated procedure, accepting removed presets and playbook IDs."
 proposal: SPEC-maintenance-sweep
-supersedes: [ADR-review-refactor-application, ADR-performance-pass, ADR-mcp-runtime-and-shared-artifacts]
+supersedes: [ADR-review-refactor-application, ADR-performance-pass, ADR-mcp-runtime-and-shared-artifacts, ADR-remove-overall-refactor]
 status: accepted
 created_at: 2026-12-10
 ---
@@ -60,6 +60,8 @@ approval clauses; the sweep's refactor checklist keeps the review criteria and t
 Supersedes in part `ADR-performance-pass`: all of its decisions, namely the separate playbook, classification by
 observable behavior, unprofiled interleaved measurement and reuse of review-refactor application; the sweep's
 performance checklist keeps the classification and measurement protocol.
+
+Supersedes in part `ADR-remove-overall-refactor`: the `review-refactor` route and application clauses, the `performance-pass` work item clause and the `review-refactor` Confirmation item; agreed sweep findings go through the repository's development workflow.
 
 Supersedes in part `ADR-mcp-runtime-and-shared-artifacts`: the weekly report clauses and their consequences; devkit ships no weekly report playbook. The Host approval clause remains in force.
 

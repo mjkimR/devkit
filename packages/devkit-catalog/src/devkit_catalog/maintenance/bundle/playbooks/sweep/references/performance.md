@@ -17,7 +17,8 @@ machine, operating system, runtime versions and load at intake.
 5. Check each run's exit code and compare its output digest (stdout, stderr, written files, with variant paths
    normalized) with the other runs of its variant; drop and record a failing or differing run and add runs until five
    succeed.
-6. Report median, minimum, range and run count per variant, each labelled `warm` or `cold`; measure both when the
+6. Report median, minimum, range and run count per variant, each labelled `warm` or `cold` (caches cleared the
+   documented way before every run); read peak memory over the whole process tree; measure both when the
    operation keeps a persistent cache, and treat the first run after a code or cache-format change as a warm-up.
 7. Noise floor: per variant drop the slowest run and take the range of the rest; the floor is the larger range of the
    two variants (the single range for a baseline). Report a median difference below it as "no measurable change". If
@@ -36,12 +37,12 @@ Confirm every profiled share unprofiled before it becomes a finding; drop one be
 
 - Profiler inflation: a tracing profiler skews shares toward many small calls; time the function directly, or run a
   probe with the work removed or replaced by its cached answer.
-- Child processes: an in-process profiler shows a subprocess only as waiting; count and time subprocesses by tracing
-  process creation or wrapping the spawning call, and look for repeated identical calls.
+- Child processes: an in-process profiler shows a subprocess only as waiting; trace process creation and look for
+  repeated identical calls.
 - Garbage collection: its cost lands on whatever code runs when it triggers; measure collector time and object counts
   for code that builds large object graphs.
 - Cold against warm: profile each state separately after its own warm-up.
-- Startup and imports: measure them on their own (an import-time trace, a no-op invocation).
+- Startup and imports: measure them alone (an import-time trace, a no-op run).
 
 ## 3. Candidates
 
@@ -49,8 +50,7 @@ Record per finding: mechanism of the cost (repeated work, per-item system calls,
 algorithm), measured share and state, proposed change, expected saving labelled as an estimate, risk (inputs or
 states where new code could differ), classification and planned differential inputs.
 
-- Prefer removing repeated work (one scan instead of many, a memo within one run, fewer processes) over
-  micro-optimizing one call.
+- Prefer removing repeated work (one scan, a memo within one run, fewer processes) over micro-optimizing one call.
 - Propose keep, with the reason, for a measured cost no change can remove.
 
 ## 4. Classification

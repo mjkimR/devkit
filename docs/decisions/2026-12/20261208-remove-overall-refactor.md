@@ -10,6 +10,8 @@ created_at: 2026-12-08
 
 # [ADR-remove-overall-refactor] Remove the overall-refactor task kind
 
+Superseded in part by `ADR-maintenance-sweep`: the `review-refactor` route and application clauses, the `performance-pass` work item clause and the `review-refactor` Confirmation item; agreed sweep findings go through the repository's development workflow.
+
 ## 1. Context & Problem Statement
 
 The task kind `overall-refactor` and its direct-only workflow `sdd-overall-refactor` exist because a spec Unit once

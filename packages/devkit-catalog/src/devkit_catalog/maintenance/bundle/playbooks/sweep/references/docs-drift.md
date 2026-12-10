@@ -16,7 +16,7 @@ but prove neither drift nor consistency; a failing check proves only its own con
 - Relative links and anchors resolve.
 - Every documented command, option, path, environment variable and configuration key exists (search the literal;
   read `--help` or the argument parser).
-- Versions, defaults and port numbers agree across documents, manifests and code.
+- Versions, defaults and ports agree across documents, manifests and code.
 - Documented interfaces, terminology and behavior match the implementation, tests and guidance; cite `file:line` on
   both sides. Without evidence on the code side it is no finding; record a suspicion as an investigation gap.
 - Two current documents making incompatible claims about one rule: cite both, plus any code, test, decision or commit
@@ -37,8 +37,8 @@ but prove neither drift nor consistency; a failing check proves only its own con
 
 Propose a side by the first rule that matches; the decision round decides:
 
-1. The document states an invariant, contract or security property, and the code violates it: fix the code (with
-   regression evidence), or report a bug when the fix is not local.
+1. The document states an invariant, contract or security property, and the code violates it: a behavior change or
+   fix of the code.
 2. User-facing reference (README, help, changelog) where the code behavior is tested or changed on purpose (commit,
    decision): fix the document.
 3. Missing documentation for public behavior: add it next to related content; add nothing for internal behavior.

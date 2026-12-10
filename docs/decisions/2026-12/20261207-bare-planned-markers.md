@@ -52,7 +52,7 @@ Drift signals once the work ID goes:
   all exist, a malformed-marker notice and one inventory summary (selected)**: each signal is cheap and
   non-blocking; together they catch a forgotten marker from more than one side.
 - **b. Git age of each planned rule**: needs blame per rule on every hygiene run; age alone is not drift
-  (`CAP-DLV-drift-reconciliation` scope), so it stays a navigation aid of the playbook.
+  (`CAP-DLV-maintenance-sweep` docs drift scope), so it stays a navigation aid of the playbook.
 - **c. No signal**: stale markers accumulate silently.
 
 Where the `status: planned` entrypoint signal is reported: the devkit-spec hygiene extension (selected; consumer

@@ -56,7 +56,7 @@ restated statements and their rewrite cost; reversibility rests on the invariant
   and refuses a call without `--direct`. The shared acceptance writer stays: `accept-plan` uses its planning form. →
   `CAP-DLV-proposal-planning` rules 2 and 14 and `CAP-DLV-proposal-acceptance` §4.1 (MUST)
 - An unattended playbook run stops at the decision round with nothing applied; the boundary belongs to no topology.
-  → `CAP-DLV-performance-pass` §3 (MUST)
+  → `CAP-DLV-maintenance-sweep#entry` (MUST)
 - A future pipeline starts a main agent acting as Host in the cloud task; no Host-less guidance variant is kept.
 - Delivery keeps these invariants so that a Host in the cloud can resume a run: every run resumes from committed
   records alone; questions go through one named user channel and guidance never assumes the asker waits; gates are

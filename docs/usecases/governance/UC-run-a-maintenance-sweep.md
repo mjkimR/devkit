@@ -42,10 +42,10 @@ created_at: 2026-12-10
 
 ## 3. Extensions
 
-- **2a.** The run is unattended: the agent stops at the decision round with nothing applied; the use case ends.
 - **3a.** An area yields no verified finding: the report names its coverage and gaps; resumes at step 3 for the next
   area.
 - **4a.** The developer leaves a finding unanswered: it stays pending with nothing applied; resumes at step 5.
+- **4b.** The run is unattended: the agent stops at the decision round with nothing applied; the use case ends.
 - **5a.** HEAD or a relevant dirty path moved since intake: the agent revalidates the evidence and returns a finding
   whose intent shifted to the decision round; resumes at step 4.
 
@@ -64,7 +64,7 @@ created_at: 2026-12-10
 - **Then**: both are routed through the development workflow and the report outcome is `routed`
 
 ### Scenario 2: Unattended run
-- **Covers**: 2a
+- **Covers**: 4b
 - **Given**: a scheduled trigger names the sweep and no developer answers
 - **When**: the agent reaches the decision round
 - **Then**: it stops with nothing applied and the report outcome is `stopped at decision round`

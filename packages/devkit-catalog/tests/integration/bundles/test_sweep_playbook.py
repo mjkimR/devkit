@@ -43,6 +43,7 @@ def test_router_holds_order_routing_findings_and_one_decision_round() -> None:  
     assert_rule(skill, "every finding of the run in one message", "`p1` first")
     for disposition in ("| Change, behavior preserved |", "| Contract change |", "| Defer |", "| Keep |"):
         assert disposition in skill
+    assert "| Behavior change or fix |" in skill
     assert_rule(skill, "unanswered finding pending")
     assert_rule(skill, "recheck head and dirty paths")
 
@@ -58,6 +59,9 @@ def test_agreed_findings_go_through_the_development_workflow() -> None:  # AC-03
     }
     for procedure in ("branch", "subagent edits", "review loop", "integration", "commits", "applying"):
         assert not [heading for heading in headings if procedure in heading], procedure
+    bodies = " ".join(SWEEP.text(name).lower() for name in ("SKILL.md", *REFERENCES))
+    for step in ("git checkout", "git switch", "--no-verify", "commit each", "open a pull request", "merge the"):
+        assert step not in bodies, step
 
 
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#area-checklists")
@@ -122,6 +126,6 @@ def test_playbook_is_compact_and_self_contained() -> None:  # AC-08
     assert sum(len(data) for data in files.values()) <= 25600
     for name, data in files.items():
         assert len(data) <= 12288, name
-        assert not re.search(rb"\b(ADR|CAP|UC|US|ARCH|SPEC|MS|PROP|FB)-[a-z]", data), name
+        assert not re.search(rb"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB|RULE)-[A-Za-z0-9]", data), name
     for name in REFERENCES:
         assert not [other for other in REFERENCES if Path(other).name in SWEEP.raw(name)], name

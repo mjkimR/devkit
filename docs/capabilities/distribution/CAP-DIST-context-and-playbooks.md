@@ -287,5 +287,3 @@ Each run starts fresh procedure progress, checks prerequisites and obeys project
 permissions and user constraints. Schedules do not provide future gated approvals, and unavailable
 approval UI is not approval. External systems own cadence, launch, retries, overlap control and
 execution history; devkit supplies instructions and context requirements (`ADR-playbook-retrieval`).
-A playbook may read a co-deployed playbook's body resources as reference text, resolved through exact retrieval
-as §4 describes; that reading is no invocation and starts none of that playbook's intake or decision rounds.

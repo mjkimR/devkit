@@ -13,14 +13,13 @@ detection), never for what the repository holds.
   frontend checks beside tests.
 - Count nightly or manually dispatched CI as evidence only when it actually ran. A Python pass establishes neither
   browser behavior nor native or storage compatibility.
-- Directory names and tier labels prove neither E2E existence, cost nor independent runnability; inspect what broad
-  commands (`npm test`, `pytest tests`) collect.
+- Directory names and tier labels prove neither E2E existence, cost nor independence; inspect what broad commands
+  collect.
 
 ## 2. Resource inspection before running
 
-- Read collection hooks and fixtures before invoking any test or collection: environment and configuration sources,
-  shared or disposable databases, model downloads and providers, temporary files, subprocesses, ports and async
-  socket use.
+- Read collection hooks and fixtures before invoking any test or collection: configuration sources, databases, model
+  downloads and providers, temporary files, subprocesses, ports and async sockets.
 - Use disposable test data and documented test services; never contact paid providers, use real credentials or modify
   product data. Leave a command with an unknown resource boundary unexecuted until it is clarified.
 - A database guard in one fixture does not protect other URL inputs. Check isolation between overlapping runs as well
@@ -33,7 +32,8 @@ detection), never for what the repository holds.
   blanket full-E2E policy.
 - Before proposing asynchronous or deferred groups, establish independently runnable groups from supported native
   commands and map their combined coverage to every required check. If the split is unclear, overlapping or absent,
-  keep the existing required commands synchronous; never fabricate an E2E tier or empty coverage.
+  keep the existing required commands synchronous; never fabricate an E2E tier or empty coverage. Resolve overlapping
+  commands first: a duplicate run reduces neither blocking nor run count.
 - Keep required native checks synchronous in a worker's assigned worktree, including necessary selective E2E; keep
   the Host's asynchronous launch, wait and cleanup out of worker payloads. Devkit, a harness, a spec workflow and a
   verifier subagent are optional.
@@ -60,6 +60,6 @@ runners with their native commands.
   independence.
 - Session fixtures run per worker under `pytest-xdist`; worker caps establish no isolation between overlapping runs.
   Read the installed version's help before proposing flags.
-- Compare serial with a parallel candidate using one warm-up and three interleaved repetitions on an idle machine;
-  differing skip sets make the variants not equivalent, whatever the timing. Prescribe no worker count, scheduler or
+- Compare serial with a parallel candidate using one warm-up and three interleaved repetitions on an idle machine, for
+  runner settings only (a speed finding uses the performance protocol); differing skip sets make variants unequal. Prescribe no worker count, scheduler or
   fixture scope for all consumers.

@@ -18,10 +18,10 @@ with nothing applied.
   the source bundle, an upstream follow-up or `devkit override`.
 - Run an older revision from an extracted copy (`git archive`) or a separate checkout, never by stashing or switching
   the working checkout: the stash list is shared by every worktree of the repository.
-- Install nothing without asking; use tool output (clone detectors, dead-code finders, profilers) as candidates only.
+- Install nothing without asking; treat tool output (clone detectors, profilers) as candidates only.
 - Never resolve a finding by adding a suppression, ignore entry, skip or check bypass, or by weakening a test.
 - Record a correctness defect found on the way as a follow-up finding instead of fixing it during the sweep.
-- Keep reports free of credentials, secrets and raw logs.
+- Keep credentials, secrets and raw logs out of reports.
 
 ## 1. Start
 
@@ -36,20 +36,20 @@ with nothing applied.
 
 ## 2. Areas
 
-Run the selected areas in this order, so later areas see what earlier ones propose to remove. Read an area's reference
-before its find step and pass it to every subagent working that area.
+Run the selected areas in this order, so later areas see what earlier ones propose to remove. Read only selected
+areas' references, and pass each to the subagents working that area.
 
 | Area | Reference | Read when |
 | --- | --- | --- |
-| Refactor | `references/refactor.md` | refactor is selected |
-| Performance | `references/performance.md` | performance is selected, before the first timed run |
-| Tests | `references/tests.md` | tests is selected, before running or collecting any test |
-| Docs drift | `references/docs-drift.md` | docs drift is selected |
+| Refactor | `references/refactor.md` | before its find step |
+| Performance | `references/performance.md` | before the first timed run |
+| Tests | `references/tests.md` | before running or collecting any test |
+| Docs drift | `references/docs-drift.md` | before its find step |
 
 Per area:
 
-1. Find: inventory the scope and list candidates against the reference's checklist. If the host supports subagents,
-   split the scope into path batches with read-only finders; you keep the plan, classification and decisions.
+1. Find: list candidates against the reference's checklist. If the host supports subagents, split the scope into
+   path batches with read-only finders; you keep the plan, classification and decisions.
 2. Verify: check each candidate at its cited location; re-run any verification, reachability or measurement command
    a finder reports, and drop a claim you cannot confirm. Count a root as covered only when the finder lists what it
    read; otherwise record a coverage gap.
@@ -72,7 +72,8 @@ Priority follows consequence, not wording:
 - `P3`: a nitpick (renames for taste, rewording, reordering). Count it in the coverage; do not present it.
 
 Drop a candidate without named evidence and cost, and count it; AI origin and line count are never findings. Before
-proposing a follow-up, search open feedback, proposals and issues and reuse a match.
+proposing a follow-up, search open feedback, proposals and issues and reuse a match. On a repeat run, recheck earlier
+dispositions.
 
 ## 4. Decision round
 
@@ -88,6 +89,7 @@ Compare options only for a real trade-off. Record each decision with its reason 
 | Disposition | Record and next action |
 | --- | --- |
 | Change, behavior preserved | Joins the run's behavior-preserving work item with the evidence its reference requires. |
+| Behavior change or fix | Its own work item with regression evidence, naming each changed behavior. |
 | Contract change | Its own work item, naming the inputs, outputs or callers no longer accepted. |
 | Defer | Reason, follow-up destination (existing or newly created) and restart condition. |
 | Keep | The reason the cost is accepted. |
@@ -111,6 +113,6 @@ Recheck HEAD and dirty paths, then write the report:
 - Findings with priority, decision and provenance; follow-ups; counts per disposition and pending.
 - Outcome: `stopped at decision round`, `routed` or `partially routed`, with each work item's destination.
 
-Open the report with the verified counts (`P1: 0, P2: 4`); zero `P1` means the sweep has converged. Claim an area
-complete only with no pending decision and every agreed finding routed; a zero-finding area still names its coverage
-and gaps.
+Open the report with the verified counts (`P1: 0, P2: 4`); zero `P1` means no further sweep is needed, not that
+pending decisions are done. Claim an area complete only with no pending decision and every agreed finding routed; name
+the coverage and gaps of a zero-finding area, and never claim more than the swept scope.
