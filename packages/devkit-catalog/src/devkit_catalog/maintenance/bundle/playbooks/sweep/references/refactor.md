@@ -1,7 +1,7 @@
 # Refactor checklist
 
-Find maintenance cost in code and agent guidance that agree with their contract; consolidation and reduction come
-first. A question becomes a finding only with a location and a named cost.
+Find maintenance cost in code and agent guidance that agree with their contract; propose consolidating or removing
+before adding structure. A question becomes a finding only with a location and a named cost.
 
 ## 1. Review questions
 

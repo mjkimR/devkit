@@ -1,6 +1,6 @@
 ---
 name: sweep
-description: Manually run a maintenance sweep over user-selected areas (CLI surface, refactor, performance, tests, docs drift) that finds, verifies and prioritizes evidenced findings by checklist, decides them with the user in one round and routes agreed findings through the repository's development workflow.
+description: Run a maintenance sweep over user-selected areas (CLI surface, refactor, performance, tests, docs drift) and decide its evidenced findings with the user. Use only when the user asks for a maintenance sweep, cleanup audit or tech-debt review, or confirms one offered at intake.
 ---
 
 # Maintenance sweep
@@ -34,17 +34,20 @@ with nothing applied.
      `guidance`), performance, tests, docs drift;
    - scope per area: roots, contract IDs or operations, or changes since a commit;
    - the test command, if the repository documents none; with none, record `no tests` and skip every test run and
-     comparison.
+     comparison;
+   - with tests selected, the aims that change a tests finding (responsiveness, resource budget, tolerated late
+     failure detection); read everything else from the repository.
 3. Record the intake: run ID, repository identity, HEAD, `git status --short` as the pre-existing dirty set, the
    baseline check command and its result (counts, failing test IDs, wall time) or `no tests`, prior sweep reports
-   and the report destination (the owning work unit's materials, else the repository's materials location, as an
-   ordinary local file). Run the baseline only when its resources are known; leave a check that reaches external
-   services, paid providers, real credentials, product data or shared ports and paths unexecuted, recorded as `not_run`.
+   and the report destination (the materials of the task that started the sweep, else the repository's materials
+   location, as an ordinary local file). Run the baseline only when its resources are known; leave a check that
+   reaches external services, paid providers, real credentials, product data or shared ports and paths unexecuted,
+   recorded as `not_run`.
 
 ## 2. Areas
 
 Run the selected areas in this order, so later areas see what earlier ones propose to remove. Read only selected
-areas' references, and pass each to the subagents working that area.
+areas' references.
 
 | Area | Reference | Read when |
 | --- | --- | --- |
@@ -59,7 +62,14 @@ Per area:
 1. Find: list candidates against the reference's checklist. If the host supports subagents, split the scope into
    path batches with read-only finders; you keep the plan, classification and decisions. If an area ran in more
    than one batch, run one cross-batch finder over every batch's findings for what no batch could see: duplicated
-   behavior, overlaps and contradictions across batches.
+   behavior, overlaps and contradictions across batches. Give each finder:
+   - the absolute repository path, its batch paths (or, for the cross-batch finder, every batch's findings), the
+     step 2 answers and the step 3 intake record, and any baseline output the reference gives finders;
+   - the absolute path of the area's reference, to read before searching;
+   - the Constraints section, except its install clause, and section 3's finding format, copied in;
+   - read-only work: edit, stage, stash or switch nothing, install nothing (report a missing tool as a coverage gap),
+     and run no tests or timed measurements; you run those serially and pass their output;
+   - the return: findings in section 3's format, dropped candidates with reasons, and every path it read.
 2. Verify: check each candidate at its cited location; re-run any verification, reachability or measurement command
    a finder reports, and drop a claim you cannot confirm. Search a symbol or command by its qualified name or path; a
    bare word (`list`, `status`) matches unrelated code and proves nothing. Count a root as covered only when the
@@ -107,13 +117,15 @@ Compare options only for a real trade-off. Record each decision with its reason 
 
 - Leave an unanswered finding pending with nothing applied.
 - The user's approval is the routed work item's intent (goal, scope and non-goals), never its integration approval.
-- In an exercise, label decisions as simulated; they change only the fixture.
+- If the run is an exercise (a fixture repository or simulated user), label its decisions as simulated and apply them
+  only to the fixture.
 
 ## 5. Route agreed findings
 
 Apply agreed findings through the repository's normal development workflow (`/spec` when the spec bundle is
-installed), carrying each finding's evidence requirements. If HEAD or a relevant dirty path moved
-since intake, revalidate the evidence first and return a finding whose intent shifts to the decision round.
+installed), carrying each finding's evidence requirements. If HEAD or a relevant dirty path moved since intake,
+revalidate the evidence before routing; if the goal or scope the user approved no longer fits, return that finding to
+the decision round instead of routing it.
 
 ## 6. Report and completion
 

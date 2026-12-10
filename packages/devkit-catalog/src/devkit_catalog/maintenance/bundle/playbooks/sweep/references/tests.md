@@ -2,8 +2,8 @@
 
 Assess the user-selected suites against repository evidence and the user's aims: coverage, cost, resources, runner
 settings and scheduling. Keep the consumer's test ownership, tier names, required checks and integration approvals.
-Ask, in one bundle, only for aims that change a finding (responsiveness, resource budget, tolerated late failure
-detection), never for what the repository holds.
+Weigh findings against the aims recorded at intake (responsiveness, resource budget, tolerated late failure
+detection); ask nothing during the sweep, and record a missing aim as an assumption.
 
 ## 1. Native contract
 
@@ -21,7 +21,8 @@ detection), never for what the repository holds.
 - Read collection hooks and fixtures before invoking any test or collection: configuration sources, databases, model
   downloads and providers, temporary files, subprocesses, ports and async sockets.
 - Use disposable test data and documented test services; never contact paid providers, use real credentials or modify
-  product data. Leave a command with an unknown resource boundary unexecuted until it is clarified.
+  product data. Leave a command with an unknown resource boundary unexecuted, recorded as `not_run` with the unknown
+  resource.
 - A database guard in one fixture does not protect other URL inputs. Check isolation between overlapping runs as well
   as between workers of one run; a per-worker name alone can collide across runs.
 - Report a missing required check as `not_run`; name the coverage an optional skip does not establish.
@@ -84,5 +85,5 @@ runners with their native commands.
 - Session fixtures run per worker under `pytest-xdist`; worker caps establish no isolation between overlapping runs.
   Read the installed version's help before proposing flags.
 - Compare serial with a parallel candidate using one warm-up and three interleaved repetitions on an idle machine, for
-  runner settings only (a speed finding uses the performance protocol); differing skip sets make variants unequal. Prescribe no worker count, scheduler or
-  fixture scope for all consumers.
+  runner settings only (a speed finding uses the performance protocol); differing skip sets make variants unequal.
+- Prescribe no worker count, scheduler or fixture scope for all consumers.

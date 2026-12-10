@@ -29,7 +29,7 @@ but prove neither drift nor consistency; a failing check proves only its own con
 ## 3. Checks where the docs or spec bundles are installed
 
 - Resolve each selected document and its outgoing references: `devkit docs resolve <ID>`, `devkit docs refs <ID>
-  --direction out`; run `devkit rules check <path>`.
+  --direction out`.
 - Review each selected capability rule by rule and cite a mismatch by its rule ID. `devkit docs evidence <CAP ID>`
   lists each rule's collected `contract` tests; use them as supporting evidence for a rule, never as a requirement.
   Record a rule without a collected test as neither a mismatch nor a coverage gap.
