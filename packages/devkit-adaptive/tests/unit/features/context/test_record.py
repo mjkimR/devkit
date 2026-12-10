@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from devkit_adaptive.features.context.models.headings import KERNEL_HEADINGS
-from devkit_adaptive.features.context.services.record import missing_headings, parse_record
+from devkit_adaptive.features.context.services.record import is_commit_id, missing_headings, parse_record
 
 
 def test_kernel_headings_are_the_template_order():
@@ -56,3 +56,24 @@ def test_fenced_headings_do_not_count():
 def test_missing_headings_ignore_order_and_keep_required_order():
     record = parse_record("# T\nSource: x\n## In flight\n## Documents\n")
     assert missing_headings(record, ("Documents", "Goal", "In flight", "Next")) == ("Goal", "Next")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#context-check")
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("abc1234", True),
+        ("ABC1234def", True),
+        ("0" * 40, True),
+        ("a" * 64, True),
+        ("abc123", False),
+        ("a" * 65, False),
+        ("HEAD", False),
+        ("main", False),
+        ("HEAD~1", False),
+        ("abc1234~1", False),
+        ("origin/main", False),
+    ],
+)
+def test_source_must_be_a_hexadecimal_commit_id(source, expected):
+    assert is_commit_id(source) is expected

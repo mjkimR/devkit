@@ -75,12 +75,14 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 7. **Check inputs**: WHERE `plan` is given `--task <id>` or `--base <rev>`, it MUST write the changed-path list under
    the common Git directory, keyed by the task or the batch base, and print for each check the environment
    `DEVKIT_ADAPTIVE_BASE` and `DEVKIT_ADAPTIVE_CHANGED` (that file); with `--paths` it MUST write no file and set
-   neither variable.
+   neither variable. WHEN `--task` finds a HEAD that does not descend from the recorded HEAD, `plan` MUST warn
+   `ADAPTIVE_BOUNDARY_VIOLATION` that committed paths are not included, name `boundary audit` in the fix and exit `0`.
 8. **Project check warning**: WHEN `plan --tier batch` finds no batch check sourced from project configuration, it MUST
    warn `ADAPTIVE_PROJECT_CHECK_MISSING`.
 9. **Uncovered paths**: WHEN the batch plan is computed, the command MUST list each changed path that no current
    document of the selected namespace covers through `entrypoints` and no `docs.ignore` prefix covers, excluding
-   indexed documents and `.devkit/adaptive-dev.md`.
+   documents (an indexed document, or a document file deleted from a document source directory such as `docs/` or `specs/`, which is never a
+   document target either) and `.devkit/adaptive-dev.md`.
 10. **Boundary snapshot**: `devkit adaptive boundary snapshot` MUST record the task worktree, HEAD, scope, commit
     authority and the digests of paths dirty at assignment under the common Git directory by atomic replace, refuse a
     recorded task ID with `ADAPTIVE_BOUNDARY_EXISTS` unless `--replace` is given, and write no tracked file.
@@ -96,13 +98,15 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
     `ADAPTIVE_BOUNDARY_VIOLATION` when any is found.
 14. **Boundary listing**: `devkit adaptive boundary list` MUST print each recorded task with its scope, worktree, HEAD
     and dirty state and make no agent liveness claim; `boundary clear --task <id>` removes exactly that record.
-15. **Literal scope**: Scope comparison MUST use normalized literal prefixes on whole path segments, with `.` covering
-    the worktree: `src/a` covers `src/a/b` and not `src/ab`.
+15. **Literal scope**: Scope comparison MUST use literal prefixes on whole path segments, normalized lexically against
+    the worktree root without resolving symbolic links, with `.` covering the worktree: `src/a` covers `src/a/b` and
+    not `src/ab`.
 16. **Context check**: `devkit adaptive context check` MUST fail with `ADAPTIVE_CONTEXT_INVALID` on a missing record,
-    a missing H1 title, a missing `Source:` line as the first non-blank line after the title or a missing kernel or
+    a missing H1 title, a missing `Source:` line as the first non-blank line after the title, a `Source:` value that
+    is not a hexadecimal commit ID (at least 7 digits, abbreviated or full, so `HEAD` or a branch name is invalid) or a missing kernel or
     extension H2 heading, with a fix naming the template headings.
-17. **Context staleness**: WHEN a commit in `Source..HEAD` changes a path other than the record, or `Source` is
-    unresolvable or not an ancestor of HEAD, `context check` MUST report the warning `ADAPTIVE_CONTEXT_STALE` whose
+17. **Context staleness**: WHEN a commit in `Source..HEAD` changes a path other than the record, or the hexadecimal
+    `Source` resolves to no commit or is not an ancestor of HEAD, `context check` MUST report the warning `ADAPTIVE_CONTEXT_STALE` whose
     fix names the landed commit to record.
 18. **Repository preservation**: The kernel commands MUST leave tracked files, the index and every worktree's status
     unchanged; their state lives only under the common Git directory.
@@ -133,8 +137,8 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 
 - `--base` takes the changed paths of `<rev>..HEAD` plus the uncommitted paths of the current worktree; `--task`
   takes the recorded HEAD as base and the audit's changed paths. A rename counts under both names.
-- `--scope` entries are literal: a glob character, an empty entry or a path outside the worktree is
-  `ARGUMENT_INVALID`, exit `2`.
+- `--scope` entries are literal and normalized lexically, without resolving symbolic links: a glob character, an
+  empty entry or a path that escapes the worktree is `ARGUMENT_INVALID`, exit `2`.
 - A tier other than `task`, `batch` or `gate:<name>`, an undeclared gate name and a `plan` run without exactly one
   input are `ARGUMENT_INVALID`, exit `2`.
 - `boundary audit` and `context check` report the findings of invalid or conflicting extensions as errors (exit `1`);
@@ -161,9 +165,9 @@ package base error (`CAP-ADV-agent-advisory-protocol`).
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task |
 | `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, `1` for the named task's own record | A boundary record cannot be parsed; the command continues with the others |
 | `ADAPTIVE_SCOPE_OVERLAP` | finding, `1` | `boundary check`: two recorded scopes overlap |
-| `ADAPTIVE_BOUNDARY_VIOLATION` | finding, `1` | `boundary audit` found at least one finding |
-| `ADAPTIVE_CONTEXT_INVALID` | finding, `1` | `context check`: the record, its H1 title, the `Source:` line or a kernel or extension heading is missing |
-| `ADAPTIVE_CONTEXT_STALE` | warning | `context check`: work after `Source` changed paths other than the record, or `Source` is unresolvable or not an ancestor of HEAD |
+| `ADAPTIVE_BOUNDARY_VIOLATION` | finding, `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included |
+| `ADAPTIVE_CONTEXT_INVALID` | finding, `1` | `context check`: the record, its H1 title, the `Source:` line or a kernel or extension heading is missing, or the `Source:` value is not a hexadecimal commit ID |
+| `ADAPTIVE_CONTEXT_STALE` | warning | `context check`: work after `Source` changed paths other than the record, or the hexadecimal `Source` resolves to no commit or is not an ancestor of HEAD |
 
 Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` and `GIT_FAILED`.
 

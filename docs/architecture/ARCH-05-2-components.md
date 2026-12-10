@@ -81,9 +81,12 @@ may retain their existing bundle-only layouts. The content-only catalog owns the
 `devkit_adaptive` owns the opt-in `adaptive-dev` kernel bundle under `devkit_adaptive/bundles/adaptive_dev/bundle/`,
 with the `extensions`, `plan`, `boundary` and `context` features and an exact-pinned requirement on `devkit-docs`.
 Its feature edges are `extensions` → `devkit_dist.features.project`; `boundary` and `context` → `extensions` and
-`devkit_dist.features.project`; and `plan` → `extensions`, `boundary` and `devkit_docs.features.documents`, which it
-reaches only through the public entrypoint-owner use case `devkit_docs.features.documents.usecases.owners`. Its public
+`devkit_dist.features.project`; and `plan` → `extensions`, `boundary`, `devkit_dist.features.project` and
+`devkit_docs.features.documents`, which it reaches only through the public entrypoint-owner use case
+`devkit_docs.features.documents.usecases.owners`, the `DocumentIndex` the feature package root exports and the
+document-path predicates of the public module `devkit_docs.features.documents.repositories.index`. Its public
 modules are the extensions resolver `devkit_adaptive.features.extensions.usecases.resolve` (the public read use case),
+the extension model `devkit_adaptive.features.extensions.models.schema`,
 `devkit_adaptive.features.boundary.usecases.changes` and `devkit_adaptive.features.context.models.headings`. Both
 devkit-spec and devkit-adaptive sit above devkit-docs and neither imports the other. The viewer's `browse` feature reaches devkit-docs only through the public module `devkit_docs.features.evidence.usecases.area` (feature edge `devkit_docs.features.evidence`), imported lazily under its optional `docs` extra (`ADR-viewer-area-status-data-path`). The adaptive entry, kernel role overlays and context
 template remain independent of `deep-research`; neither bundle shares an asset with the other. The opt-in `app-uiux-improve` content bundle lives under

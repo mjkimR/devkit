@@ -31,7 +31,7 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 | `roles[].id` | string, required | Matches `[a-z0-9][a-z0-9-]{0,39}`; unique across all sources and distinct from every kernel role ID |
 | `roles[].subagent` | string | Domain role: a `subagent` asset ID the same bundle ships |
 | `roles[].extends` | string | Overlay: one of `planner`, `implementer`, `reviewer`, `documenter`, `clarifier` |
-| `roles[].file` | string | Overlay: bundle-source-relative role file, required with `extends` |
+| `roles[].file` | string | Bundle-source-relative role file: required with `extends` (overlay), optional with `subagent` (domain role) |
 | `roles[].description` | string, optional | Free text |
 | `checks.task`, `checks.batch` | arrays of tables | Check entries of the task and batch tiers |
 | `gates.<name>` | table | An on-demand gate named `<name>`; the name matches the role ID pattern and is unique across sources |
@@ -45,8 +45,8 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 | `current_context.headings` | array of strings | H2 headings appended after the kernel headings |
 
 A role entry has either `subagent` (a domain role) or `extends` with `file` (an overlay), never both. A domain role's
-`subagent` names a `subagent` asset of the same bundle. An overlay role file is a bundle role file
-(`CAP-DIST-agent-projections#bundle-role-files`). A key the schema does not list is `ADAPTIVE_EXTENSION_INVALID`.
+`subagent` names a `subagent` asset of the same bundle, and its optional `file` is the role file the Host names to that
+subagent. An overlay or domain role file is a bundle role file (`CAP-DIST-agent-projections#bundle-role-files`). A key the schema does not list is `ADAPTIVE_EXTENSION_INVALID`.
 
 A check entry has exactly the keys `id`, `argv`, `paths` and `timeout`:
 
@@ -157,7 +157,7 @@ src/engine/physics.gd
 | `task` | string | The task ID |
 | `worktree` | string | Absolute path of the task worktree |
 | `head` | string | Full commit ID of the worktree HEAD at snapshot |
-| `scope` | array of strings | Normalized literal prefixes relative to the worktree root; `.` covers the worktree |
+| `scope` | array of strings | Literal prefixes relative to the worktree root, normalized lexically without resolving symbolic links; `.` covers the worktree |
 | `commit` | boolean | Whether the task may commit |
 | `dirty_at_assign` | object | Each uncommitted or untracked path at snapshot mapped to the SHA-256 hex digest of its content (a symbolic link's target text), or `null` when it is no regular file or link, such as a deleted path |
 | `recorded_at` | string | UTC ISO 8601 timestamp with seconds and a `Z` suffix |

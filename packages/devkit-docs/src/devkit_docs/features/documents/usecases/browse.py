@@ -25,17 +25,12 @@ from devkit_docs.features.documents import (
     collect_active_work,
 )
 from devkit_docs.features.documents.models.ids import split_citation
-from devkit_docs.features.documents.models.namespace import Namespace
-from devkit_docs.features.documents.repositories.config import read_docs_config
-from devkit_docs.features.documents.services.namespaces import Selection, namespace_resolver, select
-from devkit_docs.features.documents.usecases.owners import covers_path
+from devkit_docs.features.documents.usecases.owners import EntrypointOwnersUseCase, NamespaceScope, list_order
 from devkit_docs.utils.paging import check_page, page
 from devkit_docs.utils.paths import normalize
 
 _KIND_ORDER = {kind: position for position, kind in enumerate(Kind)}
 
-# Feedback ``severity`` values from the most to the least urgent; any other value, or none, ranks after them.
-SEVERITY_ORDER = ("critical", "blocked", "workaround", "noise")
 # The proposal frontmatter fields ``list`` prints on proposal lines and records.
 PROPOSAL_FIELDS = ("task_kind", "planning_effort", "dev_effort")
 # The feedback frontmatter fields ``list`` prints on feedback lines and records.
@@ -52,32 +47,6 @@ class WhereItem:
 
 
 Where = tuple[WhereItem, ...]
-
-
-@dataclass(frozen=True)
-class NamespaceScope:
-    """The namespaces of the workspace and the selection a browsing command applies."""
-
-    namespaces: tuple[Namespace, ...]
-    selection: Selection
-    namespace_of: Callable[[Document], str]
-
-    @classmethod
-    def of(cls, index: DocumentIndex, name: str | None, every: bool) -> NamespaceScope:
-        namespaces = read_docs_config(index.root).namespaces
-        selection = select(namespaces, index.root, Path.cwd(), name, every)
-        return cls(namespaces, selection, namespace_resolver(index, namespaces))
-
-    def accepts(self, document: Document) -> bool:
-        return self.selection.matches(self.namespace_of(document))
-
-    def fields(self, document: Document) -> dict[str, str]:
-        """``namespace=`` for text output, only in a workspace that has namespaces."""
-        return {"namespace": self.namespace_of(document)} if self.namespaces else {}
-
-    @staticmethod
-    def args(name: str | None, every: bool) -> list[str]:
-        return ["--namespace", name] if name is not None else ["--all-namespaces"] if every else []
 
 
 def _where(given: tuple[str, ...]) -> Where:
@@ -112,19 +81,6 @@ def _field_values(value: object) -> set[str]:
 
 def _matches(document: Document, where: Where) -> bool:
     return all(_field_values(document.frontmatter.get(item.field)) & item.values for item in where)
-
-
-def _severity_rank(document: Document) -> int:
-    """The position of a feedback document's ``severity`` in ``SEVERITY_ORDER``; ``0`` for other kinds."""
-    if document.kind is not Kind.FEEDBACK:
-        return 0
-    severity = _text(document.frontmatter.get("severity")).lower()
-    return SEVERITY_ORDER.index(severity) if severity in SEVERITY_ORDER else len(SEVERITY_ORDER)
-
-
-def list_order(document: Document) -> tuple[int, int, str, str]:
-    """The sort key of ``list``: kind order, feedback ``severity`` rank, ID, path."""
-    return (_KIND_ORDER[document.kind], _severity_rank(document), document.id, document.path)
 
 
 def proposal_fields(document: Document) -> dict[str, str | None]:
@@ -448,6 +404,16 @@ class ListDocumentsUseCase(BaseUseCase):
         statuses = set(requested)
         wanted = {Kind(kind) for kind in kinds}
         overlays, overlay_failures = _overlays(index)
+        # ``--file``: the owners ``EntrypointOwnersUseCase`` selects, historical ones included so that ``--history``
+        # and ``--status`` decide their visibility below as for every other filter.
+        owned = (
+            None
+            if file is None
+            else {
+                document.path
+                for document in EntrypointOwnersUseCase.select(index, scope, [file], historical=True)[file]
+            }
+        )
         candidates = [
             document
             for document in index.documents
@@ -455,7 +421,7 @@ class ListDocumentsUseCase(BaseUseCase):
             and (not statuses or shown_status(document, overlays).lower() in statuses)
             and _matches(document, where)
             and scope.accepts(document)
-            and (file is None or covers_path(document, file))
+            and (owned is None or document.path in owned)
         ]
         matching = [document for document in candidates if not area or area.lower() in document.area.lower()]
         # ``--active-work`` only: the providers are called, and the documents without an item are dropped before paging.

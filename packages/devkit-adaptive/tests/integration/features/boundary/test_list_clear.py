@@ -127,3 +127,16 @@ def test_commands_neither_read_the_approach_nor_change_the_repository(repo, link
     run("list")
     run("clear", "--task", "t1")
     assert repository_state(repo, linked) == before
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#corrupt-record")
+def test_a_record_named_by_no_task_id_is_fixed_by_removing_its_file(recorded, run):
+    bad = records_dir(recorded) / "Bad.json"
+    bad.write_text("{}\n")
+    notices = {notice["message"]: notice for notice in run("list").document["notices"]}
+    (notice,) = (value for message, value in notices.items() if "Bad" in message)
+    assert notice["code"] == "ADAPTIVE_BOUNDARY_RECORD_INVALID"
+    assert str(bad) in notice["advisory"]["fix"]
+    assert "clear --task" not in notice["advisory"]["fix"]
+    (broken,) = (value for message, value in notices.items() if "broken" in message)
+    assert "clear --task broken" in broken["advisory"]["fix"]

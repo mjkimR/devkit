@@ -30,8 +30,9 @@ Example brief: role `implementer` with role file `<project>/.devkit/managed/adap
 
 1. Invoke a kernel role as the docs bundle's generic subagent its role file names in `subagent:` (`role-worker`, `implementer` or `reviewer`), through the host's registered-role mechanism, so its execution settings apply.
 2. Name the kernel role file as that subagent's role file: the absolute form of the `file` path `extensions show` prints, which is `.devkit/managed/adaptive-dev/roles/<role>.md` or its project override.
-3. List in the brief, in the printed order, every extension overlay whose `extends` names that kernel role; the child reads them after the kernel role file. Invoke a domain role on the subagent `extensions show` prints for it.
-4. If the generic subagent is unavailable, stop that delegation and report the missing subagent; never fall back to another subagent type.
+3. List in the brief, in the printed order, every extension overlay whose `extends` names that kernel role; the child reads them after the kernel role file.
+4. Invoke a domain role on the subagent `extensions show` prints for it as `base`; if it prints a `file` for that role, name the absolute form of that path in the brief as the subagent's role file.
+5. If the generic subagent is unavailable, stop that delegation and report the missing subagent; never fall back to another subagent type.
 
 ## Hub-only collaboration
 

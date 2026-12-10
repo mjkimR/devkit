@@ -17,6 +17,16 @@ def _listed(entries: list[tuple[str, str]]) -> tuple[str, ...]:
     return tuple(lines)
 
 
+def commit_to_record(root: Path, record: str) -> str | None:
+    """The newest commit reachable from HEAD that changes a path other than the worktree-relative ``record`` (HEAD
+    itself when there is none); ``None`` when HEAD has no commit yet."""
+    head = commit(root, "HEAD")
+    if head is None:
+        return None
+    newest = commits_changing_others(root, None, head, record)[:1]
+    return newest[0][0] if newest else head
+
+
 def staleness(root: Path, source: str, record: str) -> Staleness:
     """Stale when ``source`` names no commit, is not an ancestor of HEAD, or a commit in ``source..HEAD`` changes a
     path other than the worktree-relative ``record``. The commit to record is the newest commit reachable from HEAD
@@ -26,13 +36,12 @@ def staleness(root: Path, source: str, record: str) -> Staleness:
         return Staleness(True, "HEAD has no commit yet")
     resolved = commit(root, source)
     if resolved is None or not is_ancestor(root, resolved, head):
-        newest = commits_changing_others(root, None, head, record)[:1]
         reason = (
             f"Source {source} names no commit"
             if resolved is None
             else f"Source {source} is not an ancestor of HEAD {head[:12]}"
         )
-        return Staleness(True, reason, newest[0][0] if newest else head)
+        return Staleness(True, reason, commit_to_record(root, record))
     entries = commits_changing_others(root, resolved, head, record)
     if not entries:
         return Staleness(False)

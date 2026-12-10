@@ -1,6 +1,7 @@
 """Literal scope rules: task IDs, scope normalization and whole-segment overlap (CAP-DLV-adaptive-kernel
 ``literal-scope``)."""
 
+import posixpath
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
@@ -24,7 +25,8 @@ def task_id(value: str) -> str:
 
 def normalize(root: Path, values: Sequence[str]) -> list[str]:
     """``values`` as normalized prefixes relative to the worktree ``root``, in order and without duplicates; ``.``
-    covers the worktree. A glob character, an empty entry or a path outside the worktree is ``ArgumentError``."""
+    covers the worktree. ``.`` and ``..`` collapse lexically and symbolic links are not followed. A glob character, an
+    empty entry or a path outside the worktree is ``ArgumentError``."""
     fix = "Pass literal paths relative to the worktree root, without *, ? or [; . covers the whole worktree"
     if not values:
         raise ArgumentError("--scope needs at least one path", target_files=["--scope"], fix=fix)
@@ -32,10 +34,8 @@ def normalize(root: Path, values: Sequence[str]) -> list[str]:
     for value in values:
         if not value.strip() or any(char in value for char in GLOB_CHARACTERS):
             raise ArgumentError(f"scope must be a literal path inside the worktree: {value!r}", fix=fix)
-        try:
-            path = (root / value).resolve()
-        except (OSError, RuntimeError) as exc:
-            raise ArgumentError(f"scope must be a resolvable path inside the worktree: {value!r}", fix=fix) from exc
+        # Lexical: ``.`` and ``..`` collapse but no link is followed, so the entry stays the literal prefix.
+        path = Path(posixpath.normpath((root / value).as_posix()))
         if not path.is_relative_to(root):
             raise ArgumentError(f"scope must be a literal path inside the worktree: {value!r}", fix=fix)
         entry = path.relative_to(root).as_posix()

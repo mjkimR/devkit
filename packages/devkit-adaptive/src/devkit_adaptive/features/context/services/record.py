@@ -10,6 +10,7 @@ _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 _HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$")
 _CLOSING = re.compile(r"(?:^|[ \t]+)#+$")
 _SOURCE = re.compile(r"^Source:[ \t]*(.*?)[ \t]*$")
+_COMMIT_ID = re.compile(r"[0-9a-fA-F]{7,64}")
 
 
 def _heading(line: str) -> tuple[int, str] | None:
@@ -59,3 +60,9 @@ def missing_headings(record: Record, required: tuple[str, ...]) -> tuple[str, ..
     """Each of ``required`` that is no H2 heading of ``record``, in ``required`` order."""
     present = set(record.headings)
     return tuple(heading for heading in dict.fromkeys(required) if heading not in present)
+
+
+def is_commit_id(source: str) -> bool:
+    """Whether ``source`` is a hexadecimal commit ID (abbreviated to at least 7 digits, or full), not a symbolic
+    revision such as ``HEAD`` or a branch name."""
+    return _COMMIT_ID.fullmatch(source) is not None

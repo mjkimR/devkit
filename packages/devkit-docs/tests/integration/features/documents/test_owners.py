@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,8 @@ from devkit_dist.cli import cli as devkit_cli
 from docs_support.types import Write
 
 from devkit_docs.base.errors import EntrypointsPathError
-from devkit_docs.features.documents.usecases.owners import EntrypointOwnersUseCase, OwnersResult
+from devkit_docs.features.documents import Document, DocumentIndex
+from devkit_docs.features.documents.usecases.owners import EntrypointOwnersUseCase, NamespaceScope, OwnersResult
 
 CONFIG = (
     '[[tool.docs.namespaces]]\nname = "api"\npath = "services/api"\n'
@@ -95,3 +97,45 @@ def test_list_file_selects_the_owners(owned: Path) -> None:
         documents = json.loads(listed.stdout)["documents"]
         expected = EntrypointOwnersUseCase().execute(owned, [path]).owners[path]
         assert [document["id"] for document in documents] == [document.id for document in expected], path
+
+
+def _listed(root: Path, *options: str) -> list[str]:
+    listed = CliRunner().invoke(devkit_cli, ["docs", "list", *options, "--format", "json", "-n", "0", "-w", str(root)])
+    assert listed.exit_code == 0, listed.output
+    return [document["id"] for document in json.loads(listed.stdout)["documents"]]
+
+
+@pytest.mark.contract("CAP-DOCS-document-lookup#entrypoint-owner-query")
+def test_list_file_calls_the_owner_use_case(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    write(".devkit/config.toml", CONFIG)
+    write("docs/capabilities/core/CAP-CORE-g.md", _doc("CAP-CORE-g", status="active", entrypoints="[lib]"))
+    write("docs/packages/api/capabilities/CAP-API-a.md", _doc("CAP-API-a", status="active", entrypoints="[lib/x.py]"))
+    write("docs/packages/web/capabilities/CAP-WEB-a.md", _doc("CAP-WEB-a", status="active", entrypoints="[lib, app]"))
+    write("docs/capabilities/core/CAP-CORE-old.md", _doc("CAP-CORE-old", status="retired", entrypoints="[lib]"))
+    select = EntrypointOwnersUseCase.select
+    calls: list[tuple[list[str], bool]] = []
+
+    def spy(
+        index: DocumentIndex, scope: NamespaceScope, paths: Iterable[str], historical: bool = False
+    ) -> dict[str, list[Document]]:
+        requested = list(paths)
+        calls.append((requested, historical))
+        return select(index, scope, requested, historical)
+
+    monkeypatch.setattr(EntrypointOwnersUseCase, "select", staticmethod(spy))
+    owners = EntrypointOwnersUseCase()
+    for path in ("lib/x.py", "lib", "app/y.py", "src"):
+        for namespace, every in ((None, False), ("api", False), ("global", False), (None, True)):
+            options = NamespaceScope.args(namespace, every)
+            calls.clear()
+            expected = [document.id for document in owners.execute(workspace, [path], namespace, every).owners[path]]
+            assert calls == [([path], False)]
+            calls.clear()
+            assert _listed(workspace, "--file", path, *options) == expected, (path, options)
+            assert calls == [([path], True)], (path, options)
+    # ``--history`` and ``--status`` decide the visibility of a historical owner, as for every other filter.
+    assert _listed(workspace, "--file", "lib/x.py", "--namespace", "global", "--history") == [
+        "CAP-CORE-g",
+        "CAP-CORE-old",
+    ]
+    assert _listed(workspace, "--file", "lib/x.py", "--namespace", "global", "--status", "retired") == ["CAP-CORE-old"]

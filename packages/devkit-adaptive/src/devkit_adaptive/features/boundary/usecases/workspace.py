@@ -8,7 +8,7 @@ from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.repositories.project import git_toplevel
 
 from devkit_adaptive.base.errors import BoundaryRecordInvalid, BoundaryUnknown, RepositoryUnsupported
-from devkit_adaptive.features.boundary.models.record import BoundaryRecord
+from devkit_adaptive.features.boundary.models.record import TASK_PATTERN, BoundaryRecord
 from devkit_adaptive.features.boundary.repositories.records import Invalid, Records
 from devkit_adaptive.features.boundary.services.scope import task_id
 
@@ -32,11 +32,16 @@ def invalid_notice(invalid: Invalid, level: Level = Level.WARNING) -> BoundaryRe
         level=level,
         exit_code=ExitCode.FINDINGS if level is Level.ERROR else None,
         target_files=[str(invalid.path)],
-        fix=(
-            f"Remove the record with {devkit_command(f'adaptive boundary clear --task {invalid.task}')}, then record "
-            f"the task again with {devkit_command('adaptive boundary snapshot')} if it is still delegated"
-        ),
+        fix=_invalid_fix(invalid),
     )
+
+
+def _invalid_fix(invalid: Invalid) -> str:
+    """Clear a task's own record; a file whose name is no task ID cannot be cleared by task, so remove the file."""
+    again = f"record the task again with {devkit_command('adaptive boundary snapshot')} if it is still delegated"
+    if not TASK_PATTERN.fullmatch(invalid.task):
+        return f"Remove the file {invalid.path}: its name is not a task ID; then {again}"
+    return f"Remove the record with {devkit_command(f'adaptive boundary clear --task {invalid.task}')}, then {again}"
 
 
 def require_record(records: Records, task: str) -> BoundaryRecord:

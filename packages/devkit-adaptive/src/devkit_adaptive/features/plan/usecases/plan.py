@@ -7,13 +7,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from devkit.advisory import AdvisoryError
+from devkit.advisory import AdvisoryError, Level
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
+from devkit_dist.base.invocation import devkit_command
 from devkit_docs.features.documents.usecases.owners import EntrypointOwnersUseCase
 from devkit_docs.utils.paths import normalize
 
-from devkit_adaptive.base.errors import ProjectCheckMissing
+from devkit_adaptive.base.errors import BoundaryViolation, ProjectCheckMissing
 from devkit_adaptive.features.boundary.usecases.changes import TaskChangesUseCase
 from devkit_adaptive.features.extensions.usecases.resolve import ResolveExtensionsUseCase
 from devkit_adaptive.features.plan.models.plan import (
@@ -28,7 +29,7 @@ from devkit_adaptive.features.plan.models.plan import (
     PlanRequest,
 )
 from devkit_adaptive.features.plan.repositories import git
-from devkit_adaptive.features.plan.repositories.documents import indexed_documents, literal_paths
+from devkit_adaptive.features.plan.repositories.documents import deleted_documents, indexed_documents, literal_paths
 from devkit_adaptive.features.plan.services.selection import (
     document_targets,
     parse_tier,
@@ -55,15 +56,17 @@ class DocumentFacts:
 def document_facts(root: Path, changed: Sequence[str]) -> DocumentFacts:
     """The entrypoint owners of ``changed`` (``EntrypointOwnersUseCase``, the selection of ``devkit docs list
     --file``: current, non-historical documents of the selected namespaces) and which of them are indexed documents.
-    A path that is no literal workspace-relative path has no owner."""
+    A path that is no literal workspace-relative path has no owner; neither has a deleted document, which counts as
+    an indexed document."""
     literal = literal_paths(changed)
     if not literal:
         return DocumentFacts()
     result = EntrypointOwnersUseCase().execute(root, literal)
+    deleted = deleted_documents(root, literal)
     owners = {
         path: tuple(Owner(document.id, document.path) for document in documents)
         for path, documents in result.owners.items()
-        if documents
+        if documents and path not in deleted
     }
     return DocumentFacts(owners, indexed_documents(root, literal), tuple(result.notices))
 
@@ -101,6 +104,18 @@ def given_paths(values: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(sorted(result))
 
 
+def head_not_descendant(task: str, recorded: str, head: str) -> BoundaryViolation:
+    """The ``ADAPTIVE_BOUNDARY_VIOLATION`` warning of a task plan whose worktree HEAD does not descend from the
+    recorded HEAD: its committed paths are unknown, so the plan lists only the worktree changes."""
+    return BoundaryViolation(
+        f"task {task}: HEAD {head} does not descend from the recorded HEAD {recorded}; the plan does not include "
+        "the task's committed paths",
+        level=Level.WARNING,
+        fix=f"Run {devkit_command(f'adaptive boundary audit --task {task}')} and resolve its findings before trusting "
+        "the plan",
+    )
+
+
 class PlanUseCase(BaseUseCase):
     """``execute(root, request) -> Plan``.
 
@@ -112,7 +127,9 @@ class PlanUseCase(BaseUseCase):
     - ``--base <rev>``: the committed paths of ``rev..HEAD`` plus the uncommitted and untracked paths of the worktree
       at ``root``; writes ``<git-common-dir>/devkit-adaptive/plan/batch-<base commit>.changed``.
     - ``--task <id>``: the recorded HEAD and changed paths of ``TaskChangesUseCase``; writes ``<id>.changed``; each
-      other unparseable boundary record becomes an ``ADAPTIVE_BOUNDARY_RECORD_INVALID`` notice.
+      other unparseable boundary record becomes an ``ADAPTIVE_BOUNDARY_RECORD_INVALID`` notice, and a worktree HEAD
+      that does not descend from the recorded HEAD an ``ADAPTIVE_BOUNDARY_VIOLATION`` warning (the committed paths
+      are then left out).
 
     Outside ``--paths`` every listed check carries ``DEVKIT_ADAPTIVE_BASE`` (full base commit ID) and
     ``DEVKIT_ADAPTIVE_CHANGED`` (the absolute changed-path file). A ``batch`` plan adds the document targets and the
@@ -144,6 +161,8 @@ class PlanUseCase(BaseUseCase):
                 assert request.task is not None
                 changes = TaskChangesUseCase().execute(root, request.task)
                 notices.extend(changes.notices)
+                if not changes.descendant:
+                    notices.append(head_not_descendant(request.task, changes.record.head, changes.head))
                 task, base, head, changed = request.task, changes.record.head, changes.head, changes.changed
                 key = request.task
                 repository = git.repository(root)

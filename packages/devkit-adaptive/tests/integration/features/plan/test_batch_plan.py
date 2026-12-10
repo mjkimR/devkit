@@ -128,6 +128,37 @@ def test_batch_paths_use_the_index_of_the_workspace(repo, run):
     assert not plan_dir(repo).exists()
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#uncovered-paths")
+def test_batch_deleted_documents_are_documents(repo, run):
+    """A document removed in a commit or the worktree is still a document: neither an owner target, even when a
+    current document's entrypoints name it, nor uncovered. A removed non-document path stays uncovered."""
+    write(repo, "docs/adr/ADR-old.md", "---\nid: ADR-old\nstatus: accepted\n---\n\n# Old\n")
+    write(repo, "specs/2026-01/20260101-old/spec.md", "---\nid: SPEC-old\nstatus: completed\n---\n\n# Old\n")
+    write(repo, "docs/remarks/note.md", "remark\n")
+    write(
+        repo,
+        "docs/capabilities/core/CAP-CORE-index.md",
+        "---\nid: CAP-CORE-index\nstatus: active\nentrypoints: [docs/adr/ADR-old.md]\n---\n\n# Index\n",
+    )
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "documents")
+    base = git(repo, "rev-parse", "HEAD")
+    git(repo, "rm", "-q", "docs/adr/ADR-old.md", "src/old.py", "docs/remarks/note.md")
+    git(repo, "commit", "-qm", "remove")
+    (repo / "specs/2026-01/20260101-old/spec.md").unlink()
+
+    document = run("--tier", "batch", "--base", base).document
+
+    assert document["changed"] == [
+        "docs/adr/ADR-old.md",
+        "docs/remarks/note.md",
+        "specs/2026-01/20260101-old/spec.md",
+        "src/old.py",
+    ]
+    assert document["documents"] == []
+    assert document["uncovered"] == ["docs/remarks/note.md", "src/old.py"]
+
+
 @pytest.mark.contract(
     "CAP-DLV-adaptive-kernel#unsynced-bundle-input",
     "CAP-DLV-adaptive-kernel#resolved-plan",

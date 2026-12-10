@@ -201,11 +201,40 @@ def test_unusable_source_is_stale(project, run, kind):
     assert head_work in notice["advisory"]["fix"]
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-kernel#context-staleness")
-def test_symbolic_source_resolves(project, run):
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#context-check")
+@pytest.mark.parametrize("source", ["HEAD", "main", "HEAD~1"])
+def test_symbolic_source_is_invalid(project, run, source):
     root, _ = project
-    (root / RECORD).write_text(record_text("HEAD~1"))
-    assert run(root).document["stale"] is False
+    (root / RECORD).write_text(record_text(source))
+    head_work = git(root, "log", "-1", "--format=%H", "--", "src").strip()
+    outcome = run(root, expected=1)
+    document = outcome.document
+    assert outcome.codes() == ["ADAPTIVE_CONTEXT_INVALID"]
+    assert document["source"] == source
+    assert document["stale"] is None
+    assert document["commit"] == head_work
+    assert document["notices"] == []
+    error = document["errors"][0]
+    assert f"Source: {source} is no hexadecimal commit ID" in error["message"]
+    assert head_work in error["advisory"]["fix"] and CHECK in error["advisory"]["fix"]
+    assert "<" not in error["advisory"]["fix"]
+    assert error["advisory"]["target_files"] == [RECORD]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#context-staleness")
+@pytest.mark.parametrize("length", [7, 12])
+def test_abbreviated_source_resolves(project, run, length):
+    root, source = project
+    (root / RECORD).write_text(record_text(source[:length]))
+    document = run(root).document
+    assert document["stale"] is False
+    assert document["source"] == source[:length]
+
+    (root / "src/app.py").write_text("print('changed')\n")
+    newest = commit_all(root, "change app")
+    document = run(root).document
+    assert document["stale"] is True
+    assert document["commit"] == newest
 
 
 @pytest.mark.contract(

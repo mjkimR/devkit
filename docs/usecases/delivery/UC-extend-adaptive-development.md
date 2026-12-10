@@ -81,9 +81,11 @@ formats are DESIGN-adaptive-extension-schema.
   uncovered; the documenter documents it or the coordinator records it as `undocumented`; resumes at step 9.
 - **8d.** The coordinator names a gate no source declares: the system refuses with `ARGUMENT_INVALID`; resumes at
   step 8.
-- **9a.** The record misses a kernel or domain heading or its `Source:` line: the system fails with
+- **9a.** The record misses a kernel or domain heading or its `Source:` line, or names a non-hexadecimal value such as
+  `HEAD` or a branch on it: the system fails with
   `ADAPTIVE_CONTEXT_INVALID` naming the template headings; the coordinator completes the record and resumes at step 9.
-- **9b.** Work after the recorded `Source:` commit changed other paths, or the commit is no ancestor of HEAD: the
+- **9b.** Work after the recorded `Source:` commit changed other paths, or the commit ID resolves to no commit or is no
+  ancestor of HEAD: the
   system warns `ADAPTIVE_CONTEXT_STALE` naming the commit to record; the coordinator updates the `Source:` line and
   resumes at step 9.
 

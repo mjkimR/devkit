@@ -73,9 +73,12 @@ class Records:
         return records, invalid
 
     def write(self, record: BoundaryRecord) -> Path:
-        """Write ``record`` to a temporary file in the record directory and move it into place."""
+        """Write ``record`` to a temporary file in the record directory and move it into place.
+
+        Non-ASCII characters are written as JSON ``\\u`` escapes, so a surrogate-escaped (non-UTF-8) path round-trips
+        through ``read`` unchanged."""
         path = self.path(record.task)
-        atomic_write_text(path, json.dumps(record.to_dict(), ensure_ascii=False, sort_keys=False) + "\n")
+        atomic_write_text(path, json.dumps(record.to_dict(), ensure_ascii=True, sort_keys=False) + "\n")
         return path
 
     def remove(self, task: str) -> bool:

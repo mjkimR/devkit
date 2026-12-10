@@ -28,15 +28,15 @@ def records_dir(root: Path) -> Path:
 
 
 def repository_state(*roots: Path) -> dict[str, tuple[str, bytes, str]]:
-    """Per worktree: ``git status --porcelain`` (untracked included), the index bytes and HEAD."""
+    """Per worktree: ``git status --porcelain`` (untracked included), the index bytes and HEAD.
+
+    The index bytes are read first and the status runs with ``--no-optional-locks``, so this helper never refreshes
+    the index it compares: an index write by the command under test stays visible."""
     state = {}
     for root in roots:
-        index = Path(git(root, "rev-parse", "--path-format=absolute", "--git-path", "index"))
-        state[str(root)] = (
-            git(root, "status", "--porcelain", "--untracked-files=all"),
-            index.read_bytes(),
-            git(root, "rev-parse", "HEAD"),
-        )
+        index = Path(git(root, "rev-parse", "--path-format=absolute", "--git-path", "index")).read_bytes()
+        status = git(root, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all")
+        state[str(root)] = (status, index, git(root, "rev-parse", "HEAD"))
     return state
 
 

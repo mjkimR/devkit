@@ -9,7 +9,7 @@ Update it when a batch is complete (before it lands, as batch tier step 4 in `ti
 ## Form
 
 1. Create or update it from `.devkit/managed/adaptive-dev/templates/current-context.md` (read it, never execute it); never overwrite existing project content wholesale, and record references instead of secrets or PII.
-2. Keep the H1 title, then a `Source: <commit>` line naming the last work commit the record describes; commit the record after that commit.
+2. Keep the H1 title, then a `Source: <commit>` line naming the last work commit the record describes by its hexadecimal commit ID of at least 7 digits, never `HEAD` or a branch name; commit the record after that commit.
 3. Keep the kernel headings in this order: `Goal and intended usage`, `Retained decisions and current choices`, `Documents`, `Run and verify`, `In flight`, `Open questions and limitations`, `Next useful action`; then append the extension headings `uv run devkit adaptive extensions show` lists.
 4. In `In flight`, keep the source identity, dirty or unmerged results, active ownership by task ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`, which lists every recorded task with its scope, worktree, HEAD and dirty state.
 5. Fill `Documents` as the template states; use `documents.md` for maintenance.

@@ -142,7 +142,7 @@ verification.
     `packages/devkit-dist/tests/integration/features/project/test_development.py`.
 25. **Kernel text boundary**: Kernel assets MUST name no domain bundle; a domain bundle customizes adaptive
     development only through its extension file and its own assets. Test:
-    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
+    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 26. **Writer isolation**: Concurrent writers MUST own separate worktrees and absolute boundaries; parents MUST wait
     before writing in child-owned checkouts. Unavailable isolation requires serial writers. Actual changed paths MUST
     be checked before integration; only the Host integrates into the final target.
@@ -262,7 +262,8 @@ entries; a project `disable` entry or deselecting the bundle removes them.
 The base subagents are the docs bundle's generic subagents (`CAP-DOCS-docs-bundle`), whose host support statements
 apply; a role file grants no host, model or approval override. An extension overlay is a role file that only narrows
 authority; the brief lists it and the child reads it after the kernel role file. A domain role runs on its bundle's
-own subagent asset under the same brief and return contract.
+own subagent asset under the same brief and return contract; when the extension gives it a role file, the brief names
+that file as the subagent's role file.
 
 Briefs and returns identify goal/result, source/base/final SHA where committed, actual paths, permitted actions,
 checks/commands/outcomes, stop condition, defects and unverified areas. A return contains status (`completed`,
@@ -294,8 +295,8 @@ document mappings for the Host; current-context writes and final integration rem
 follows `CAP-DLV-adaptive-development#planned-direction-documents`.
 
 `.devkit/adaptive-dev.md` remains mutable project-owned Markdown that only the Host writes; no command writes it. The
-first non-blank line after its H1 title is `Source: <commit>`, the last work commit the record describes, and its H2
-headings are, in this order:
+first non-blank line after its H1 title is `Source: <commit>`, the hexadecimal ID of the last work commit the record
+describes, and its H2 headings are, in this order:
 
 1. `Goal and intended usage`
 2. `Retained decisions and current choices`

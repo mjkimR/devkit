@@ -70,3 +70,15 @@ def test_task_id(value, valid):
     else:
         with pytest.raises(ArgumentError):
             task_id(value)
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#literal-scope")
+def test_normalize_keeps_a_symlink_as_its_literal_prefix(tmp_path: Path):
+    root = tmp_path.resolve()
+    (root / "src").mkdir()
+    (root / "docs").mkdir()
+    (root / "docs/link").symlink_to("../src")
+    (root / "out").symlink_to(tmp_path.parent)
+    assert normalize(root, ["docs/link", "docs/link/../link/", "out"]) == ["docs/link", "out"]
+    with pytest.raises(ArgumentError):
+        normalize(root, ["src/../../x"])

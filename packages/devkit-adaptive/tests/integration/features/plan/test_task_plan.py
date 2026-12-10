@@ -178,6 +178,31 @@ def test_task_reports_another_corrupt_record_and_continues(repo, task_worktree, 
     run("--tier", "task", "--task", "engine", "--strict", expected=1)
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#check-inputs")
+def test_task_head_not_descending_from_the_record_warns(repo, task_worktree, run):
+    recorded = git(repo, "rev-parse", "HEAD")
+    # Replace the task history with an unrelated root commit: the committed paths since the record are unknown.
+    git(task_worktree, "checkout", "-q", "--orphan", "rewritten")
+    git(task_worktree, "commit", "-qm", "rewritten")
+    head = git(task_worktree, "rev-parse", "HEAD")
+
+    outcome = run("--tier", "task", "--task", "engine")
+
+    assert outcome.notice_codes() == ["ADAPTIVE_BOUNDARY_VIOLATION"]
+    notice = outcome.document["notices"][0]
+    assert notice["level"] == "WARNING"
+    assert notice["message"] == (
+        f"task engine: HEAD {head} does not descend from the recorded HEAD {recorded}; the plan does not include "
+        "the task's committed paths"
+    )
+    assert "adaptive boundary audit --task engine" in notice["advisory"]["fix"]
+    # Output otherwise unchanged: only the worktree changes, the recorded base and the present HEAD.
+    assert outcome.document["changed"] == ["docs/notes.md", "src/engine/new.py"]
+    assert outcome.document["base"] == recorded
+    assert outcome.document["head"] == head
+    assert "ADAPTIVE_BOUNDARY_VIOLATION" in run("--tier", "task", "--task", "engine", text=True).stderr
+
+
 def test_task_without_record_is_unknown(repo, run):
     outcome = run("--tier", "task", "--task", "missing", expected=1)
     assert outcome.codes() == ["ADAPTIVE_BOUNDARY_UNKNOWN"]

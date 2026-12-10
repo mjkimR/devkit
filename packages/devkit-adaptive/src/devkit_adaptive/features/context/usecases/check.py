@@ -13,8 +13,8 @@ from devkit_adaptive.base.errors import ContextInvalid, ContextStale, Extensions
 from devkit_adaptive.features.context.models.headings import DEFAULT_PATH, KERNEL_HEADINGS
 from devkit_adaptive.features.context.models.record import ContextCheck
 from devkit_adaptive.features.context.repositories.git import repository
-from devkit_adaptive.features.context.services.record import missing_headings, parse_record
-from devkit_adaptive.features.context.services.staleness import staleness
+from devkit_adaptive.features.context.services.record import is_commit_id, missing_headings, parse_record
+from devkit_adaptive.features.context.services.staleness import commit_to_record, staleness
 from devkit_adaptive.features.extensions.usecases.resolve import ResolveExtensionsUseCase
 
 RERUN = devkit_command("adaptive context check")
@@ -34,6 +34,14 @@ def _stale_fix(commit: str | None) -> str:
     return (
         f"Update the current context for the work since Source, record {commit} on its Source: line, then rerun {RERUN}"
     )
+
+
+def _source_fix(commit: str | None) -> str:
+    if commit is None:
+        return (
+            f"Commit the work, record the landed commit's hexadecimal commit ID on the Source: line and rerun {RERUN}"
+        )
+    return f"Record {commit} on the Source: line as a hexadecimal commit ID, then rerun {RERUN}"
 
 
 def _record_path(repo: Path, path: str | None) -> tuple[Path, str]:
@@ -106,6 +114,17 @@ class CheckContextUseCase(BaseUseCase):
         )
         if parsed.source is None:
             return ContextCheck(record, None, headings, missing, None, None, tuple(errors))
+        if not is_commit_id(parsed.source):
+            # A symbolic revision (HEAD, a branch) follows HEAD, so Source..HEAD would never show later work.
+            target = commit_to_record(repo, record)
+            errors.append(
+                ContextInvalid(
+                    f"{record} Source: {parsed.source} is no hexadecimal commit ID",
+                    fix=_source_fix(target),
+                    target_files=[record],
+                )
+            )
+            return ContextCheck(record, parsed.source, headings, missing, None, target, tuple(errors))
         found = staleness(repo, parsed.source, record)
         notices: tuple[AdvisoryError, ...] = ()
         if found.stale:
