@@ -24,7 +24,7 @@ audits its return, and `context` checks the structure and freshness of `.devkit/
 still dispatches every role, runs every check and decides every landing (`CAP-DLV-adaptive-development`).
 
 A domain bundle extends the kernel through one declared extension file, never by editing kernel assets. This
-capability owns the behavior of that contract; DESIGN-adaptive-extension-schema owns the extension, record and plan
+capability owns the behavior of that contract; `DESIGN-adaptive-extension-schema` owns the extension, record and plan
 file formats. `ADR-adaptive-kernel-recast` owns the kernel and the ledger-free boundary group,
 `ADR-adaptive-extension-points` owns the extension file and its merge, and `ADR-adaptive-check-tiers` owns the task,
 batch, gate and landing tiers whose inputs `plan` lists. Installation without devkit-spec stays
@@ -63,7 +63,9 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
    `extensions show` and `plan` MUST refuse an invalid extension with the same code.
 4. **Command resolution**: WHERE `--resolve-commands` is given, `extensions check` MUST also report with
    `ADAPTIVE_COMMAND_UNRESOLVED` each check whose `argv[0]` does not resolve on the running machine: a bare name not
-   on `PATH`, or a path containing `/` that is no executable file.
+   on `PATH`, a path containing `/` that is no executable file, or a mapped `bundle:` `argv[0]` that names no existing
+   file. Only `argv[0]` is resolved. A `bundle:` element of any `argv` position that maps to no existing file is
+   `ADAPTIVE_EXTENSION_INVALID` (**Extension validation**) with or without the flag.
 5. **Unsynced bundle input**: WHERE `--bundle <source dir>` is given, `extensions show|check`, `plan` and
    `context check` MUST read only that bundle source's `bundle.toml` and extension, with no receipt, project
    configuration or other bundle, and `extensions show|check` and `plan --paths` without `-w` MUST need no project;
@@ -110,7 +112,9 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
     `Source` resolves to no commit or is not an ancestor of HEAD, `context check` MUST report the warning `ADAPTIVE_CONTEXT_STALE` whose
     fix names the landed commit to record.
 18. **Repository preservation**: The kernel commands MUST leave tracked files, the index and every worktree's status
-    unchanged; their state lives only under the common Git directory.
+    unchanged; their state lives only under the common Git directory. Besides that state, `plan --tier batch` MAY
+    refresh the ignored devkit-docs parse cache `.devkit/transient/docs/document-index.json`, as any document lookup
+    does.
 19. **Approach independence**: The kernel commands MUST require no approach value; only extension discovery reads the
     bundle selection.
 
@@ -145,7 +149,7 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 - `boundary audit` and `context check` report the findings of invalid or conflicting extensions as errors (exit `1`);
   `audit` then skips its `hub-only` comparison.
 - The extension fields, the `bundle:` argument mapping, the merge and conflict keys, the kernel role table, the check
-  environment and the record and plan file formats are in DESIGN-adaptive-extension-schema.
+  environment and the record and plan file formats are in `DESIGN-adaptive-extension-schema`.
 
 ### Codes and exit codes
 
@@ -160,7 +164,7 @@ package base error (`CAP-ADV-agent-advisory-protocol`).
 | `ADAPTIVE_REVISION_UNRESOLVED` | error, `2` | `--base` does not resolve to a commit, or HEAD is unborn |
 | `ADAPTIVE_EXTENSION_INVALID` | finding, `1` | An `extensions check` item (**Extension validation**); `show` and `plan` refuse an invalid extension |
 | `ADAPTIVE_EXTENSION_CONFLICT` | finding, `1` | Two entries define one role ID (a kernel role ID included), one gate name, one check ID in a tier or gate, or one route condition |
-| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, `1` | `extensions check --resolve-commands`: a check's `argv[0]` does not resolve on the machine |
+| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, `1` | `extensions check --resolve-commands`: a check's `argv[0]` does not resolve on the machine (bare name not on `PATH`, `/` path not executable, mapped `bundle:` path not an existing file) |
 | `ADAPTIVE_PROJECT_CHECK_MISSING` | warning | `plan --tier batch` with no project-sourced batch check |
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, `1` | `boundary snapshot` of a recorded task without `--replace` |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task |

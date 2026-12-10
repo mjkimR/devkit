@@ -109,7 +109,14 @@ The targets follow `PROP-adaptive-orchestration-kernel-target` and the diff `917
 - `ARCH-05-1-containers`, `ARCH-05-2-components`, `ARCH-07-deployment` name the four kernel features, their edges and public modules
   (`.devkit/architecture.toml`), and the removed assignment ledger and assets.
 - `ADR-adaptive-kernel-recast`, `ADR-adaptive-extension-points`, `ADR-adaptive-check-tiers` (promoted by the handoff)
-  cite written rule IDs; the superseded 2026-11 ADRs carry their "Superseded in part" lines.
+  cite written rule IDs.
+- Wholly superseded (`status: superseded`, `superseded_by: ADR-adaptive-kernel-recast`, earlier partial lines
+  removed): `ADR-skill-local-swarm-roles`, `ADR-adaptive-assignment-commands`, `ADR-adaptive-assignment-ledger-storage`.
+- Superseded in part (a "Superseded in part" line naming the new ADR): `ADR-adaptive-dev-distribution` (its preset
+  clause now points to the superseding ADR), `ADR-adaptive-requires-document-system`,
+  `ADR-coordinator-led-adaptive-delegation`, `ADR-cli-leaf-pruning`.
+- Citation repairs only: `ADR-worktree-isolated-parallel-workers` (replaced rule IDs) and
+  `ADR-reject-adaptive-lifecycle-hooks` (the dispatch-boundary commands now owned by `CAP-DLV-adaptive-kernel`).
 - `docs/development/reference/adaptive.md` and its README index line, `README.md`, `packages/devkit-adaptive/README.md`,
   `guides/INSTALL_GUIDE.md` and `guides/install/bundle-recommendations.md` restate the four command groups and the
   `core`-only preset.
@@ -130,6 +137,12 @@ The targets follow `PROP-adaptive-orchestration-kernel-target` and the diff `917
 - Domain: see `formal_docs`.
 
 ## Deferred work and source feedback
+
+- Not reflected here: `CAP-HARN-agent-guidance` (rule on subagent types) still names "adaptive-dev's builder role" as
+  its example of a child holding commit authority; that role was removed. The capability restates the authoring
+  bundle's `skill-authoring` playbook reference (`roles.md`), whose text and test assert the same example; editing a
+  bundle asset of another bundle is outside this unit's write authority, so both are reported to the Host as one
+  follow-up (replace the example, for instance with a domain role on its own subagent).
 
 - No deferred work. Not in scope and reported to the Host: `just smoke` fails before the adaptive line at its
   foundation-only stage (`'contract' not found in markers` under `--strict-markers` in `packages/devkit-core`),

@@ -30,7 +30,7 @@ entrypoints:
 ## 2. Main Success Scenario
 
 The illustrative domain is a game bundle; play-critic and engine-implementer are example role IDs, and the field
-formats are DESIGN-adaptive-extension-schema.
+formats are `DESIGN-adaptive-extension-schema`.
 
 1. The author adds a domain subagent role: the bundle ships the play-critic contract as an ordinary subagent asset,
    declares one role entry naming that subagent and names it from a playtest gate (`CAP-DLV-adaptive-kernel`).

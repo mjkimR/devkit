@@ -245,7 +245,7 @@ A domain bundle extends adaptive development by shipping `adaptive/extension.tom
 project adds entries, or disables entries by ID, under `[tool.devkit-adaptive]` in `.devkit/config.toml`. An extension
 declares domain roles on the bundle's own subagent assets, overlays that extend a kernel role, task and batch checks
 with the paths they apply to, named gates, Host-only paths, document paths never reported as uncovered, entry
-documents and routes, and current-context headings. DESIGN-adaptive-extension-schema holds the field formats; the
+documents and routes, and current-context headings. `DESIGN-adaptive-extension-schema` holds the field formats; the
 resolution, merge and conflict behavior is `CAP-DLV-adaptive-kernel`'s. Selecting the bundle and syncing enables its
 entries; a project `disable` entry or deselecting the bundle removes them.
 

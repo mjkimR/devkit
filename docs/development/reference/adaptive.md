@@ -29,8 +29,8 @@ text|json` and the shared output options `-q`, `-v` and `--strict`.
 
 | Command | Flag | Value | Effect |
 | --- | --- | --- | --- |
-| `extensions show`, `extensions check`, `plan`, `context check` | `--bundle` | bundle source directory | Read only `<dir>/bundle.toml` and `<dir>/adaptive/extension.toml`: no receipt, project configuration or project needed; paths print as `<dir>/<rel>` |
-| `extensions check` | `--resolve-commands` | flag | Also require each check's `argv[0]` to resolve on `PATH`, and each `bundle:` element to name an existing file |
+| `extensions show`, `extensions check`, `plan`, `context check` | `--bundle` | bundle source directory | Read only `<dir>/bundle.toml` and `<dir>/adaptive/extension.toml`, with no receipt, project configuration or other bundle; paths print as `<dir>/<rel>`. Only `extensions show`, `extensions check` and `plan --paths` without `-w` need no project; `context check --bundle` and `plan --bundle --base` or `--task` still need the Git project |
+| `extensions check` | `--resolve-commands` | flag | Also require each check's `argv[0]`, and only `argv[0]`, to resolve on the running machine: a bare name must be on `PATH`, a path containing `/` must be an executable file, and a mapped `bundle:` `argv[0]` must name an existing file. A missing `bundle:` file, in any element, is `ADAPTIVE_EXTENSION_INVALID` with or without this flag |
 | `plan` | `--tier` | `task`, `batch` or `gate:<name>` | The tier whose checks and roles are listed; an undeclared gate name is `ARGUMENT_INVALID`, exit `2` |
 | `plan` | `--paths` | path... | The changed paths, given literally; writes no file and sets no check environment |
 | `plan` | `--base` | revision | Changed paths of `<rev>..HEAD` plus the current worktree's uncommitted and untracked paths |
@@ -81,8 +81,17 @@ JSON keys: `result` (`pass` or `fail`), `sources`, `findings` (the count), `erro
 
 ### `plan`
 
-For each matching check, in merge order: its `id`, `source`, mapped `argv`, `timeout` and, with `--base` or `--task`,
-its `env`:
+```text
+[CHECK: engine-lint tier=task source=game paths=src,scenes timeout=120 argv="python3 .devkit/managed/game/scripts/engine_lint.py"]
+[ENV: engine-lint DEVKIT_ADAPTIVE_BASE=<commit> DEVKIT_ADAPTIVE_CHANGED=<git-common-dir>/devkit-adaptive/plan/<key>.changed]
+[ROLE: reviewer source=kernel base=reviewer extends=- file=.devkit/managed/adaptive-dev/roles/reviewer.md]
+[DOCUMENT: src/engine/physics.gd owners=CAP-GAME-physics files=docs/capabilities/game/CAP-GAME-physics.md]
+[UNCOVERED: scenes/level1.tscn]
+[PLAN: tier=batch input=base task=- base=<commit> head=<commit> changed=2 changed_file=<path> checks=1 roles=2 documents=1 uncovered=1 document_index=yes]
+```
+
+Each matching check prints a `CHECK` line, in merge order, with its `id`, `source`, mapped `argv` and `timeout`; with
+`--base` or `--task` an `ENV` line with its environment follows it:
 
 | Variable | Value |
 | --- | --- |
@@ -95,13 +104,40 @@ path}]}`) and `uncovered` (changed paths no current document's `entrypoints` and
 excluding documents and `.devkit/adaptive-dev.md`; a document file deleted from `docs/` or `specs/` counts as a
 document). The same inputs give byte-identical output.
 
+Text lines come in that order: `CHECK` and its `ENV`, then one `ROLE` line per role followed by its overlays, then
+`DOCUMENT` (`owners` lists the document IDs, `files` their paths) and `UNCOVERED` for `batch`, and a closing `PLAN`
+summary; `documents`, `uncovered` and `document_index` appear in it for `batch` only, and `document_index=no` when
+`--bundle --paths` without `-w` read no document index. JSON keys, every mapping's keys sorted: `tier`, `input` (`paths`, `base` or `task`),
+`task`, `base`, `head` (`null` with `--paths`), `changed` (the sorted changed paths), `changed_file` (`null` with
+`--paths`), `checks` (each `id`, `source`, `tier`, `argv`, `paths`, `timeout`, `env`), `roles` (each `id`, `source`,
+`base`, `extends`, `file`, `description`, `overlays`), for `batch` `documents` (`path`, `owners`: `id`, `path`),
+`uncovered` and `document_index`, then `errors` and `notices`. An invalid or conflicting extension prints its
+findings and no plan, exit `1`.
+
 ### `boundary`
 
-`snapshot` prints the recorded snapshot; `check` prints each overlapping pair of recorded scopes; `audit` prints each
-finding with its kind (`outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`,
-`head-not-descendant`); `list` prints each recorded task with its scope, worktree, HEAD and dirty state and makes no
-agent liveness claim; `clear` prints the removed task. Records live under
-`<git-common-dir>/devkit-adaptive/boundary/`; the commands change no tracked file, index or worktree status.
+```text
+[BOUNDARY: engine-physics scope=src/engine worktree=/abs/game-wt-physics head=<commit> commit=yes dirty_at_assign=0]
+[OVERLAP: engine-physics scope=src/engine other=engine-audio other_scope=src]
+[SUMMARY: tasks=2 overlaps=1]
+[FINDING: src/ui/menu.gd kind=outside-scope]
+[SUMMARY: task=engine-physics base=<commit> head=<commit> commits=2 changed=5 findings=1]
+[BOUNDARY: engine-physics scope=src/engine worktree=/abs/game-wt-physics worktree_state=present head=<commit> current_head=<commit> commit=yes commits=2 dirty=1 recorded_at=2026-12-10T12:44:24Z]
+[SUMMARY: boundaries=1]
+[CLEARED: engine-physics]
+```
+
+| Subcommand | Text lines | JSON keys besides `errors` and `notices` |
+| --- | --- | --- |
+| `snapshot` | One `BOUNDARY` line: the task, its scope, worktree, recorded HEAD, commit authority and the count of paths dirty at assignment | `boundary`: `schema`, `task`, `worktree`, `head`, `scope`, `commit`, `dirty_at_assign` (path to digest), `recorded_at` |
+| `check` | One `OVERLAP` line per overlapping prefix pair, then `SUMMARY` with the recorded task and overlapping task-pair counts | `tasks` (the recorded task IDs), `overlaps` (each `tasks`, the two IDs, and `pairs`, each mapping both IDs to their prefix) |
+| `audit` | One `FINDING` line per finding, naming its path (or the commit for a commit finding) and its kind (`outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant`), then `SUMMARY` | `task`, `worktree`, `base` (the recorded HEAD), `head`, `descendant`, `commits`, `changed_paths` (`committed`, `uncommitted`), `findings` (each `kind`, `path`, `commit`) |
+| `list` | One `BOUNDARY` line per recorded task with its record and its observed `worktree_state`, `current_head`, `commits` and `dirty`, then `SUMMARY`; no agent liveness claim | `boundaries` (each the `snapshot` record keys plus `observed`: `worktree_state`, `current_head`, `commits`, `dirty`) |
+| `clear` | One `CLEARED` line naming the removed task | `cleared` |
+
+The sample stacks the output of `snapshot`, `check`, `audit`, `list` and `clear` in that order. A finding
+(`ADAPTIVE_SCOPE_OVERLAP`, `ADAPTIVE_BOUNDARY_VIOLATION`) follows the lines as an error advisory, exit `1`. Records
+live under `<git-common-dir>/devkit-adaptive/boundary/`; the commands change no tracked file, index or worktree status.
 
 ### `context check`
 
@@ -134,13 +170,13 @@ types and defaults are in DESIGN-adaptive-extension-schema.
 | `ADAPTIVE_REPOSITORY_UNSUPPORTED` | error, exit `2` | The workspace root is in no Git work tree | Run the command inside a Git worktree, or pass `-w` |
 | `ADAPTIVE_WORKTREE_UNAVAILABLE` | error, exit `2` | `--worktree` or a recorded worktree is not a present worktree of the repository | Pass an existing worktree of the repository |
 | `ADAPTIVE_REVISION_UNRESOLVED` | error, exit `2` | `--base` resolves to no commit, or HEAD is unborn | Pass a revision that resolves to a commit |
-| `ADAPTIVE_EXTENSION_INVALID` | finding, exit `1` | `extensions check`: an unknown schema version, missing referenced document, unknown role base or `extends` target, task-tier entry that is not a command, or `disable` ID naming no entry; `show` and `plan` refuse on it | Correct the named entry in the bundle's `adaptive/extension.toml` or in `[tool.devkit-adaptive]`, then rerun `extensions check` |
+| `ADAPTIVE_EXTENSION_INVALID` | finding, exit `1` | `extensions check`: an item of the **Extension validation** rule of `CAP-DLV-adaptive-kernel`, such as a missing referenced document (a missing `bundle:` check file included); `show` and `plan` refuse on it | Correct the named entry in the bundle's `adaptive/extension.toml` or in `[tool.devkit-adaptive]`, then rerun `extensions check` |
 | `ADAPTIVE_EXTENSION_CONFLICT` | finding, exit `1` | Two entries, in one source or two, define one role ID (a kernel role ID included), one gate name, one check ID in a tier or gate, or one route condition | Rename the project entry, or `disable` the bundle entry and add the project's own |
-| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, exit `1` | `extensions check --resolve-commands`: a check's `argv[0]` is not found, or a `bundle:` file is missing | Install the command or put it on `PATH`, run `devkit sync` for a missing bundle script, or disable the check |
+| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, exit `1` | `extensions check --resolve-commands`: a check's `argv[0]` does not resolve: a bare name not on `PATH`, or a path containing `/` that is no executable file (a mapped `bundle:` `argv[0]` needs only to exist; a missing one is `ADAPTIVE_EXTENSION_INVALID`) | Install the command or put it on `PATH`, make the script executable, or disable the check |
 | `ADAPTIVE_PROJECT_CHECK_MISSING` | warning | `plan --tier batch` finds no batch check sourced from the project | Declare the project's complete verification as a `[[tool.devkit-adaptive.checks.batch]]` entry |
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, exit `1` | `boundary snapshot` of a recorded task without `--replace` | Pass `--replace`, or choose another task ID |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, exit `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task | Run `boundary list` for the recorded IDs, or record the task with `boundary snapshot` |
-| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning | A boundary record cannot be parsed; the command continues with the others | Record the task again with `boundary snapshot --replace`, or remove it with `boundary clear` |
+| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, exit `1` for the named task's own record in `boundary audit` and `plan --task` | A boundary record cannot be parsed; the command continues with the others, and `boundary clear` removes it with the warning | Record the task again with `boundary snapshot --replace`, or remove it with `boundary clear` |
 | `ADAPTIVE_SCOPE_OVERLAP` | finding, exit `1` | `boundary check`: two recorded scopes overlap | Narrow one scope with `boundary snapshot --replace`, or sequence the tasks |
 | `ADAPTIVE_BOUNDARY_VIOLATION` | finding, exit `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included | Return the task for a bounded repair that reverts the named change, or record a wider scope first; for the `plan` warning, run `boundary audit --task <id>` |
 | `ADAPTIVE_CONTEXT_INVALID` | finding, exit `1` | `context check`: the record, a kernel or extension heading, or the `Source:` line is missing, or the `Source:` value is not a hexadecimal commit ID | Restore the headings and `Source:` line from the adaptive-dev current-context template; for a non-hexadecimal `Source:` value, record the commit the fix and the JSON `commit` field name |
@@ -151,5 +187,7 @@ Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` an
 ## Library
 
 `devkit_adaptive.features.extensions.usecases.resolve.ResolveExtensionsUseCase().execute(root, bundle=None)` returns
-the merged `Extensions`, or raises `ExtensionsRefused` whose `findings` hold every invalid item, conflict and
-unresolved command.
+the merged `Extensions`, or raises `ExtensionsRefused` whose `findings` hold every invalid item and conflict; it never
+resolves commands. Only `devkit_adaptive.features.extensions.usecases.check.CheckExtensionsUseCase().execute(root,
+bundle=None, resolve_commands=False)` reports `ADAPTIVE_COMMAND_UNRESOLVED`, when `resolve_commands` is true, in the
+findings of its returned `Resolution`.

@@ -14,6 +14,7 @@ capabilities:
 entrypoints:
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/
+  - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
   - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
   - packages/devkit-adaptive/src/devkit_adaptive/features/context/
 ---
@@ -31,7 +32,7 @@ entrypoints:
 
 1. The agent invokes adaptive-development guidance for the requested product action (`CAP-DLV-adaptive-development`, `CAP-HARN-agent-guidance`).
 2. The agent verifies that the effective development approach permits adaptive-development work (`CAP-DLV-adaptive-development`).
-3. The agent recovers current goals, choices and execution evidence from available context and implementation (`CAP-DLV-adaptive-development`).
+3. The agent recovers current goals, choices and execution evidence from available context and implementation, and resolves the extensions with `uv run devkit adaptive extensions show`, reads every `entry.read` document and follows each `entry.routes` entry whose condition the work meets (`CAP-DLV-adaptive-development`, `CAP-DLV-adaptive-kernel`).
 4. The agent selects the next useful action from the remaining decision or evidence need (`CAP-DLV-adaptive-development`).
 5. The agent coordinates that bounded product action inside the agreed goal and constraints, delegating useful separable work (`CAP-DLV-adaptive-development`).
 6. The agent verifies the retained result against intended usage and applicable project checks (`CAP-DLV-adaptive-development`).
