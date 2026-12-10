@@ -5,7 +5,10 @@ import AreasView from './AreasView.svelte';
 import { AreaRequestError, type AreaRollup } from '../../api/repository';
 import { testSource } from '../../testing/source';
 
-/** The object `devkit docs area viewer --all-namespaces --format json` prints, with opt-in layers `null`. */
+/**
+ * The object `AreaRollupUseCase().execute(root, 'viewer', all_namespaces=True, read_only=True).to_dict()` returns,
+ * with opt-in layers `null`.
+ */
 function rollup(area = 'viewer'): AreaRollup {
 	return {
 		area,

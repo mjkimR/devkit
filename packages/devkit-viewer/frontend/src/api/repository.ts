@@ -65,8 +65,9 @@ export interface AreaNotice {
 	message: string;
 }
 /**
- * `/area`: the object `devkit docs area <AREA> --all-namespaces --format json` prints, declaring only what the Areas
- * tab renders; the opt-in layers (`linked`, `unlinked`, `active_work`, `blockers`) and any unknown key are ignored.
+ * `/area`: the object `AreaRollupUseCase().execute(root, <AREA>, all_namespaces=True, read_only=True).to_dict()`
+ * returns, declaring only what the Areas tab renders; the opt-in layers (`linked`, `unlinked`, `active_work`,
+ * `blockers`) and any unknown key are ignored.
  */
 export interface AreaRollup {
 	area: string;
