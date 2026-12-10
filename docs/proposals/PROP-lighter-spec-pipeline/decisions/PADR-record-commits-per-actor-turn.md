@@ -3,6 +3,7 @@ id: PADR-record-commits-per-actor-turn
 title: Record commits per actor turn
 summary: Executors commit workflow records no later than the point another actor reads them, keeping listed commit points and a commit after each reviewer return, instead of a commit at every stage boundary.
 proposal: PROP-lighter-spec-pipeline
+supersedes: [ADR-delivery-classification]
 status: draft
 created_at: 2026-12-10
 ---
@@ -33,7 +34,11 @@ a dead worker.
 
 ## 4. Decision Outcome
 
-Option 1 (user, `q5`). An executor commits code before review reads it and commits its records no later than the
+Option 1 (user, `q5`).
+
+Supersedes in part `ADR-delivery-classification`: the clause that the planning and development workers commit at stage boundaries.
+
+ An executor commits code before review reads it and commits its records no later than the
 point another actor reads them: a worker return, a gate request, a review dispatch, integration preparation.
 Consecutive stage records of one actor turn MAY share one ordinary commit. These commit points stay: the combined
 commits Rule 18 and section 5 of the `spec` skill's `references/envelope.md` keep (acceptance and decision

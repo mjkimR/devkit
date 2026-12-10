@@ -34,14 +34,14 @@ candidate (a report or an inspection) changes nothing, yet stops the task until 
 Option 1 (user).
 
 Supersedes in part `ADR-decision-ledger`: the wait that follows a read-only candidate's offer.
-A candidate still runs only on the user's explicit invocation; a candidate whose procedure writes files, records,
-branches or remote state keeps the offer-and-wait.
+A candidate still runs only on the user's explicit invocation; a candidate whose description does not state that it
+is read-only keeps the offer-and-wait.
 
 ## 5. Consequences
 
 - Good: an intake with a read-only candidate proceeds in the same reply.
-- Bad: classifying a candidate as read-only is the agent's reading of its description; a playbook that does not
-  state whether it writes is treated as writing.
+- Bad: no managed playbook states that it is read-only today, so the effect is prospective until a playbook
+  description says so.
 
 ## 6. Confirmation
 

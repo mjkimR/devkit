@@ -16,6 +16,7 @@ boundaries:
     - docs/capabilities/delivery/CAP-DLV-proposal-planning.md
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
     - docs/capabilities/governance/CAP-GOV-spec-rules.md
+    - docs/capabilities/delivery/CAP-DLV-project-policy.md
     - docs/decisions/
     - docs/development/reference/
     - packages/devkit-spec/
@@ -70,8 +71,9 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
   completion, as the `spec` skill already says. The policy read before classification
   (`CAP-HARN-agent-guidance` rule 4), the once-per-context constitution read (rule 1) and the git-policy read before
   the first edit (already just-in-time) stay.
-- **9. Read-only playbook offers** (`PADR-read-only-playbook-offer-non-blocking`): named in the classification line
-  without waiting; a writing or unclear candidate still waits.
+- **9. Read-only playbook offers** (`PADR-read-only-playbook-offer-non-blocking`): a candidate whose description
+  states it is read-only is named in the classification line without waiting; every other candidate still waits.
+  No managed playbook says so today, so the effect is prospective.
 - **10. Deferred-work destination check**: folded into the citing step as `devkit docs resolve <ID>`, not removed:
   no rule validates an ID cited in `reconcile.md` (probe: an unknown `FB-` and `PROP-` ID pass `devkit rules check`).
 - **11. spec-feedback**: the `question` kind covers only a guess that changes a deliverable; the per-observation
@@ -94,6 +96,7 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 - **Dropped 12d (waiver rationale length to warning).** The rationale is the content of a reconcile waiver; demoting
   it weakens reconcile verification that `ARCH-04-2-delivery-policy` §1.3 and §5 keep.
 - **Adjusted 7 and 10** as above; **3** becomes a clarification.
+- **Re-scope recorded** in `envelopes/answer-02.yaml` (corrects `q1` of `answer-01.yaml`).
 - **Session depth unchanged** (user): part A, its routing guidance and the questions it carried (`q2` to `q4` of
   `worker-01`) are deferred with no follow-up draft; the Doc-first lane stays.
 - **No larger alternative and no follow-up draft** (`q7`); the plan/tasks merge is dropped (`q6`).
