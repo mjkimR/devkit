@@ -3,9 +3,9 @@
 Create `git-operator` on the first lifecycle job for this Host conversation and repository through
 `spec-delegate`'s [host route](../../spec-delegate/references/hosts.md). Reuse its exact agent identity for later
 jobs through the host's native continuation (Codex `collaboration.followup_task`, Claude Code Agent resume,
-Antigravity's supported continuation). Do not build a daemon or async scheduler. If identity or continuation is
-unavailable, start a fresh instance from current observations and repeat current job authority; never infer it
-from remembered approvals. After Host context loss rebuild the job from CLI/Git observations and current authority.
+Antigravity's supported continuation). If identity or continuation is unavailable, start a fresh instance from
+current observations and repeat current job authority; never infer it from remembered approvals. After Host context
+loss rebuild the job from CLI/Git observations and current authority.
 
 The Host keeps user decisions, unit scheduling, worker acceptance, semantic decisions and verification of returned
 effects. Planning/Development workers remain one-shot. Before cleanup, quiesce writers and confirm their results;
@@ -38,10 +38,9 @@ authorize, with current refs; never repeat a completed item. A retained worktree
 yours: repair it directly or dispatch a supported operation, because the operator runs no setup `[FIX]`, sync or
 registration repair.
 
-The source contract selects `level: lean`. Existing project overrides remain available; no prompt-based effort
-emulation applies. Projection checks do not prove live execution on every host. On emulated/unverified routes
-explicitly report contract/path checks and per-operation permission requests as substitutes, never as native
-guarantees.
+Do not emulate an effort level in the dispatch prompt. Projection checks do not prove live execution on every host.
+On emulated/unverified routes explicitly report contract/path checks and per-operation permission requests as
+substitutes, never as native guarantees.
 
 Direct mode follows existing procedures. If native spawning/continuation or needed permissions are unavailable,
 use the documented fresh-instance/direct fallback only where host trust and authority permit; never bypass a refusal.

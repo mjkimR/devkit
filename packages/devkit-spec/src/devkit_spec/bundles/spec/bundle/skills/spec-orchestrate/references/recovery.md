@@ -12,7 +12,7 @@ Stop starting workers, validate running ones' results and continue the remaining
 ## Resume a wave
 
 1. Stop all writers. From the activity worktree root set `tasks` to the Unit's repository-relative `tasks.md`. Run `devkit spec wave check --unit <dir>` and inspect `git show "HEAD:$tasks"`. Recover release evidence from the committed journal.
-2. With the Python environment that supplies devkit, run this read-only script as `python - "$tasks"`, passing the script on stdin. It prints each green or red entry with its introducing commit, then the state of each declared wave at HEAD. On any failed Git command, unreadable snapshot, invalid entry or failed comparison, hold dispatch.
+2. Run this read-only script on stdin as `<python> - "$tasks"`, where `<python>` is the interpreter that runs `devkit` and imports `devkit_spec`: `uv run python` when the project runs `uv run devkit`, otherwise the interpreter on the first line of `command -v devkit`. It prints each green or red entry with its introducing commit, then the state of each declared wave at HEAD. On any failed Git command, unreadable snapshot, invalid entry or failed comparison, hold dispatch.
 
 ```python
 import json

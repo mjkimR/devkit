@@ -6,7 +6,7 @@ they do not launch or manage this Host execution lifecycle. Do not copy exec sta
 Direct/session work keeps the project's existing native verification procedure and does not inherit this one.
 Required results remain pending while independent work proceeds; the Host collects them and rechecks any uncovered landed interval before reporting completion.
 Select responsibility by actor and task, not by whether the current directory is a worktree.
-The general-purpose exec CLI remains available for separately requested uses; this workflow adds no runtime role or cwd restriction.
+Run `devkit exec` for other requested uses as usual; this workflow adds no runtime role or cwd restriction.
 
 Inspect repository documentation, scripts, runner configuration and CI to identify the actual required verification commands and their coverage before choosing execution groups.
 Establish which checks the retained synchronous command excludes and which checks the asynchronous command covers; a broad `npm test` or `pytest tests` can already include E2E.
@@ -36,7 +36,6 @@ devkit exec wait <run-id> --clean --format json
 
 Run the last command as a background tool call; CLI exit alone delivers no push event into an agent conversation.
 Start with one outstanding E2E run to bound CPU and environment cost; allow more only when resources and independent service/data namespaces support them.
-Keep this as a recommendation, without an executor concurrency restriction or mandatory verifier subagent.
 If main advances to C while A runs, keep the added interval and generated repairs outstanding; a pass at A proves only A.
 For accumulated changes, select from the earliest still-uncovered baseline to current landed SHA, retaining an older baseline when an intermediate run covered only part of it.
 Before declaring C complete, run required selected E2E at C or record an explicit empty selection for the complete added interval; report every actual tested SHA without relabelling A as C.
