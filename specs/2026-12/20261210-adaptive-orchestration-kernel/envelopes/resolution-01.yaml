@@ -1,0 +1,11 @@
+kind: resolution
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T11:51:57.995424Z'
+status: completed
+summary: 'The user staged git rm -r of the obsolete adaptive-dev bundle sources; this commit lands it as part of T-08 and wave 2 reran green (lint, types, test-affected full 8164 passed, rules, sync). Correction: worker-01 attempts claim the emergency commit 299d41f63 used --no-verify; it did not, that commit passed the normal commit gate.'
+findings: []
+checks: {}
+resolves: worker-01.yaml
+activity_effort: high
