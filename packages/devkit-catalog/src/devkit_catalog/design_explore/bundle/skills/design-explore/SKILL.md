@@ -1,6 +1,6 @@
 ---
 name: design-explore
-description: "Explicitly invoked general solution design: explore architecture, data models, module boundaries and processing or development workflows through distinct mechanisms and useful tradeoffs."
+description: "Explores distinct solution directions and their tradeoffs for an architecture, data model, module boundary or processing or development workflow. Use only when the user explicitly invokes design-explore."
 ---
 
 # General solution exploration
@@ -23,27 +23,28 @@ Help choose a useful way to solve the supplied design problem while preserving i
 1. Recover the problem, intended benefit, existing design, hard constraints and open preferences from context; ask
    only for missing facts that change useful directions. A proposed solution is a starting point unless the user
    fixes it as a hard constraint.
-2. Choose useful premises; keep a small question inline. Read `references/exploration-methods.md` when choosing or
-   developing alternative mechanisms for an architecture, model, module boundary or workflow.
-3. Before delegating, read `references/orchestration.md`. Reuse solution-explorer with different premises; select researcher and critic work only
-   for a concrete question. Preserve independent first passes where supported and disclose inline fallback.
+2. Choose useful premises. Read `references/exploration-methods.md` when choosing or developing alternative
+   mechanisms for an architecture, model, module boundary or workflow.
+3. Keep a question inline when the supplied context answers it. Delegate only an independent premise, evidence
+   question or critique that can change the useful directions.
+   Read `references/orchestration.md` before delegating.
 4. Compare actual returned mechanisms on complexity removed or added, responsibility, coupling, failure behavior and
    adoption cost; distinguish inspected evidence from inference and unknowns. Product brands, renamed components or
    role labels are not materially different mechanisms.
 5. Preserve an unconventional plausible mechanism and its benefit instead of averaging candidates into a generic
-   feature list. Use bounded criticism when it can change a consequential choice; zero findings is valid. When a
-   supported objection can change the choice, use the optional response exchange in `references/orchestration.md`
-   within the normal one critique/refinement pass, with no consensus or score threshold.
+   feature list. Criticize a candidate only where it can change a consequential choice, normally in one
+   critique/refinement pass; zero findings is valid.
 6. Return useful directions with their distinguishing mechanism, benefit, main tradeoff and decision-changing
    assumption; add an illustrative sketch, data shape, sequence or example when it explains the mechanism.
    Recommend a direction when justified and name any unresolved choice. Suggest a next check only for a concrete
-   unknown that changes that choice; never make proof of team benefit a prerequisite.
+   unknown that changes that choice.
 7. If a destination is requested, preserve its format and writing authority; if unavailable or refused, keep the
    conversation result and name the blocked write. Create no document or delivery unit by default.
 
 ## Completion
 
-- The result helps choose a design direction and names its consequential uncertainty without filling an option quota.
+- Each returned direction states its mechanism, benefit, main tradeoff and decision-changing assumption, and the
+  result either recommends a direction or names the unresolved choice.
 - The report states missing returns, uninspected evidence and context limitations without claiming creative superiority.
 - A requested destination contains only the authorized result, or the report names why that write remains blocked.
 - No implementation, settings change, commit, approval or publication follows from exploration alone.

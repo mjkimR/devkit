@@ -1,9 +1,9 @@
 # Optional local assignments
 
-1. Select only assignments that can change the useful directions; no role sequence or minimum cast applies.
+1. Select only assignments that can change the useful directions:
    - `roles/solution-explorer.md`: reuse with distinct premises about ownership, timing, simplification or mechanisms.
    - `roles/reference-researcher.md`: resolve a bounded precedent or evidence question.
-   - `roles/design-critic.md`: test a consequential assumption in a candidate after exploration.
+   - `roles/design-critic.md`: test a consequential assumption in an actual candidate after exploration.
 2. Resolve each selected role from the directory containing the invoked `SKILL.md`, not the working directory or
    this reference's directory; if the skill location is missing, locate and verify it first. Verify the role exists
    and pass its absolute installed path to a `role-worker` subagent; load only that role. If the assignment
@@ -19,12 +19,10 @@
    isolate files, credentials or ambient project guidance.
 5. If fresh children are unavailable, perform selected passes inline and disclose that they were not independent
    contexts; invent no independent roles or returns. A failed or missing role is missing coverage, not agreement.
-6. Wait for actual returns and check assigned scope, hard constraints, evidence and unknowns before synthesis. Keep
-   plausible unconventional mechanisms visible with their tradeoffs; resolve disagreements by their consequences for
-   this problem, not votes, averages or consensus.
-7. If critique can change the choice, pass actual candidates to the critic and use the optional response exchange below.
-   Stop when useful directions and material uncertainty are clear; no role must prove its benefit through an experiment.
-8. Keep retained writes with the coordinator, only at an explicitly requested destination.
+6. Wait for actual returns and check assigned scope, hard constraints, evidence and unknowns before synthesis.
+   Resolve disagreements by their consequences for this problem.
+7. If a supported objection can change the choice, use the optional response exchange below. Stop when useful
+   directions and material uncertainty are clear.
 
 Example assignment: read the absolute installed solution-explorer role first; explore cross-process status sharing
 with the premise that an existing store owns status, keeping the supplied latency and access constraints. Read only
@@ -45,7 +43,7 @@ assumption that could reverse the recommendation; stop once the mechanism is con
    does not prove an objection refuted.
 5. For each selected objection, report the actual response or revision and the coordinator's reasoned disposition
    against the preserved constraints. Keep surviving alternatives, useful benefits and decision-changing unknowns;
-   require no serialized schema, retained document, vote or consensus.
+   require no serialized schema or retained document.
 6. Synthesize after the exchange; the critic gets no automatic further reply. Before another pass, name a concrete
    unresolved question that can change the recommendation and a finite pass/time bound. If none exists or the bound
    is reached, return the unresolved assumption and stop without starting implementation.

@@ -1,6 +1,7 @@
 # Exploring mechanisms
 
-1. Identify what actually produces the intended benefit before changing the proposed means.
+1. Before replacing the proposed means, name the property that delivers the intended benefit, such as an owner, a
+   data invariant or a timing guarantee.
 2. Select only lenses that can change a useful direction for this problem:
    - Simplify: remove a component, state, coordination step or decision the goal does not require.
    - Remove a premise: question when work happens, who owns it or whether the proposed subsystem must exist.
