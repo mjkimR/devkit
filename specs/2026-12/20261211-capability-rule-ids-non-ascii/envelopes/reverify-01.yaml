@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T15:49:09.832238Z'
+status: completed
+review: review-01.yaml
+summary: 'P3 fixed in 130b062124ce8c5b5a3ce9a4a441616006eb5216: _named returns the matched rule only when its slug names exactly one rule; test_a_name_matching_a_rule_whose_id_is_shared_stays_planned added; verified by the implementer (trace and documents tests 368 passed, ruff, pyright)'
+findings:
+- issue: Trace title/draft exact-name fallback in _named can pick a rule whose slug is shared, reporting the trace stale with an ambiguous replacement citation
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/traces.py:58-65
+  failure_condition: Two rules of one capability derive the same slug and a trace names one by its exact bold name
+  suggested_action: Return the match only when its slug names exactly one rule; add a trace test for the duplicate case
+  resolution: resolved
+  severity: P3
+checks: {}
