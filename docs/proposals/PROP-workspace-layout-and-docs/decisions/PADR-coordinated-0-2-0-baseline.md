@@ -41,12 +41,15 @@ Pending the Planning answer to `q5`; the recommended option is written here.
 - Release 0.2.0 gives every workspace distribution version `0.2.0`, with internal exact pins at `0.2.0`, through an
   explicit coordinated option of `just version-sync --baseline FILE`. The manual model wheel `devkit-embed` keeps its
   own version.
+- The sealed plan records the coordinated mode, and plan recomputation (`just version-check`, `just release-build`,
+  the CI release workflow, prepare/revert/prepare) reads it from the same-release plan, so no later step needs the
+  flag.
 - Every bundle also takes `0.2.0` in this release.
 - From the release after 0.2.0, the selective rules of `ADR-selective-package-versions` apply again, with the 0.2.0
   inventory as the baseline.
-- Supersedes in part `ADR-selective-package-versions`: for release 0.2.0 only, the clauses that only payload-changed
-  distributions and their exact-pin dependents take the release number and that a bundle advances only on its own
-  change. All other decisions remain in force.
+- Supersedes in part `ADR-selective-package-versions`: for release 0.2.0 only, the clause that only payload-changed
+  distributions and their exact-pin dependents take the release number, and the clause that a bundle advances only on
+  its own change (stated in `ARCH-07-deployment` 1.1). All other decisions remain in force.
 
 ## 5. Consequences
 
@@ -58,5 +61,8 @@ Pending the Planning answer to `q5`; the recommended option is written here.
 ## 6. Confirmation
 
 - The committed 0.2.0 plan lists every workspace distribution at `0.2.0`, with reason `coordinated`.
-- `just version-check --baseline <0.1.7 inventory>` passes on the release commit.
+- `just version-check --baseline <0.1.7 inventory>` and `just release-build v0.2.0 --baseline <0.1.7 inventory>`
+  pass on the release commit without a mode flag; tests cover prepare, check, build and prepare/revert/prepare in
+  coordinated mode.
+- Every bundle manifest version in the plan is `0.2.0`.
 - No `devkit-mcp` occurs in the plan's `packages`, `closure` or any `requires`.

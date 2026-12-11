@@ -7,6 +7,9 @@ created_at: 2026-12-11
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
 targets:
+  - file: docs/_archive/capabilities/delivery/CAP-DLV-maintenance-history.md
+  - file: docs/_archive/capabilities/delivery/CAP-DLV-test-management.md
+  - file: docs/_archive/usecases/viewer/UC-read-decision-supersession.md
   - file: docs/architecture/ARCH-05-1-containers.md
   - file: docs/architecture/ARCH-05-2-components.md
   - file: docs/architecture/ARCH-07-deployment.md
@@ -51,6 +54,7 @@ targets:
   - file: docs/capabilities/worktree/CAP-WT-task-worktrees.md
   - file: docs/decisions/2026-11/20261102-package-ownership-and-release-version.md
   - file: docs/decisions/2026-11/20261105-selective-package-versions.md
+  - file: docs/decisions/2026-11/20261116-internal-repository-viewer.md
   - file: docs/designs/delivery/DESIGN-workflow-stage-evaluation/design.md
   - file: docs/development/ci-cd.md
   - file: docs/development/reference/advisory.md
@@ -59,7 +63,9 @@ targets:
   - file: docs/development/reference/gate.md
   - file: docs/development/reference/README.md
   - file: docs/development/reference/rules.md
+  - file: docs/development/reference/search.md
   - file: docs/development/reference/viewer.md
+  - file: docs/development/reference/workflow.md
   - file: docs/development/setup.md
   - file: docs/usecases/delivery/UC-debrief-an-agent-session.md
   - file: docs/usecases/delivery/UC-discover-and-refine-an-idea.md
@@ -77,7 +83,7 @@ targets:
 
 This document defines the target blueprint of the Living Spec changes proposal PROP-workspace-layout-and-docs makes if it is accepted. It is a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
 
-The `targets` list assumes the recommended answer to `q1` (role-based roots): it names every Living Spec file that cites a moved or renamed unit's path (`packages/devkit/`, `devkit-advisory`, `devkit-cli`, `devkit-core`, `devkit-essential`, `devkit-catalog`, `devkit-starter`, `devkit-dispatch`, `devkit-viewer`) or a `packages/*`/`tools/*` glob, plus the hubs and the two ADRs that take supersession notices. Development recomputes it after the answer.
+The `targets` list assumes the recommended answer to `q1` (role-based roots): it names every Living Spec file that cites a moved or renamed unit's path (`packages/devkit/`, `devkit-advisory`, `devkit-cli`, `devkit-core`, `devkit-essential`, `devkit-catalog`, `devkit-starter`, `devkit-dispatch`, `devkit-viewer`) or a `packages/*`/`tools/*` glob, archived documents included (`RULE-code-entrypoints` checks them too), plus the hubs and the three ADRs that take supersession notices. Development recomputes it after the answer.
 
 ---
 
@@ -87,6 +93,7 @@ No capability rule is added or changed: no numbered rule names a moved path, and
 
 - Frontmatter `entrypoints:` paths of the moved units in every listed CAP file (`RULE-code-entrypoints`).
 - `CAP-DIST-content-packages` section 2 prose (the tool-installation form) and section 4.1 prose (the `HARNESS_INSTALL_FIX` directive) name `#subdirectory=packages/devkit-agt`. The `devkit-dist` URL does not change.
+- `CAP-VIEW-repository-viewer`: its entrypoints and the section 6 prose (`:301`, not a numbered rule) name `extensions/devkit-viewer/frontend/`, following the superseded `ADR-internal-repository-viewer` location clauses. No numbered rule in the document names the path.
 - `CAP-DIST-in-repo-bundles` and `CAP-GEN-tracked-artifacts` examples that quote this repository's `members` or `inputs` globs follow the new member roots.
 - `docs/capabilities/README.md` adds an area-to-owning-package column (section 3.4 of the proposal).
 
@@ -102,8 +109,8 @@ Path-only changes: the `entrypoints:` of the listed UC files. No scenario or acc
 
 - `ARCH-05-1-containers`: owns the layer taxonomy table (roots, units, checked boundaries); layer-grouped sections and Mermaid subgraphs replace arrival-order numbering; `devkit-adaptive` moves to the platform layer; node labels use the new paths.
 - `ARCH-05-2-components`: names `[tool.uv.workspace] members` as the declaration of member roots, states the root boundary check of the architecture rule, and keeps `tools/devkit-dev`.
-- `ARCH-07-deployment`: install URLs at `:29-37` follow the new paths; section 1.1 states the one-release coordinated exception of `PADR-coordinated-0-2-0-baseline`; the missing `scripts/releases/baseline-v0.1.6.json` citation is corrected.
-- PADRs: `PADR-workspace-root-taxonomy` (supersedes in part `ADR-package-ownership-and-release-version`) and `PADR-coordinated-0-2-0-baseline` (supersedes in part `ADR-selective-package-versions`). Development adds a partial-supersession notice to each superseded ADR and changes no other ADR body text (`q3`).
+- `ARCH-07-deployment`: install URLs at `:29-37` follow the new paths; section 1.1 states the one-release coordinated exception of `PADR-coordinated-0-2-0-baseline` for both its distribution clause and its bundle clause, and that the sealed plan records the mode; the missing `scripts/releases/baseline-v0.1.6.json` citation is corrected.
+- PADRs: `PADR-workspace-root-taxonomy` (supersedes in part `ADR-package-ownership-and-release-version` and `ADR-internal-repository-viewer`) and `PADR-coordinated-0-2-0-baseline` (supersedes in part `ADR-selective-package-versions`). Development adds a partial-supersession notice to each of the three superseded ADRs and changes no other ADR body text (`q3`).
 - Unaffected: `ARCH-05-3-command-plugins` names no moved path in a normative line (`rg` over `docs/architecture/` for the moved units' paths found only the three files above).
 
 ---
@@ -111,8 +118,8 @@ Path-only changes: the `entrypoints:` of the listed UC files. No scenario or acc
 ## 4. Development Conventions & Governance (docs/development/ & .devkit/)
 
 - `docs/development/` pages in `targets`: install URLs and paths (`reference/{advisory,rules,workflow,search,gate}.md` and others found); `reference/README.md` follows the layer grouping and links `ARCH-05-1-containers`.
-- `.devkit/architecture.toml` per-package `root` values; `.devkit/generated.toml` viewer paths; `.devkit/config.toml` `[rules] quick_references` covering each member root's README.
-- devkit-dev architecture rule: orphan-scan areas derived from the workspace members; the root boundary check; a test that the literal pyright, pytest and ruff lists cover every member.
+- `.devkit/architecture.toml` per-package `root` values; `.devkit/generated.toml` viewer paths; `.devkit/config.toml` `[rules.settings.RULE-document-reference] quick_references` keeping `docs/development/**/*.md` and `guides/**/*.md` and adding `<root>/*/README.md` for each member root.
+- devkit-dev architecture rule: orphan-scan areas derived from the workspace members; the root boundary check over `[project]` `dependencies` and `optional-dependencies`; a test that the literal pyright, pytest and ruff lists cover every member.
 - AGENTS.md: the Architecture section names the member roots instead of `packages/<package>/src/` and `tools/<tool>/src/`.
 
 ---

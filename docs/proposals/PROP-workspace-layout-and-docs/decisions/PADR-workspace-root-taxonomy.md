@@ -5,6 +5,7 @@ summary: We place each workspace unit under a role-based two-level root with che
 proposal: PROP-workspace-layout-and-docs
 supersedes:
   - ADR-package-ownership-and-release-version
+  - ADR-internal-repository-viewer
 status: draft
 created_at: 2026-12-11
 ---
@@ -45,13 +46,16 @@ Pending the Planning answer to `q1`; the recommended option is written here.
 - `libs/` holds libraries that depend on nothing outside `libs/`. `packages/` holds the platform and delivery engines.
   `bundles/` holds content-only wheels with no runtime dependency other than content bundles. `extensions/` holds
   `devkit.commands` plugins that nothing outside `extensions/` depends on. The devkit-dev architecture rule checks
-  these boundaries from the declared dependencies.
+  these boundaries over each member's `[project]` `dependencies` and `optional-dependencies`; development-only
+  dependency groups and imports are outside the check.
 - `packages/devkit` becomes `packages/devkit-agt`, so every directory name equals its distribution name.
 - `ARCH-05-1-containers` owns the taxonomy; other hubs link it.
 - Supersedes in part `ADR-package-ownership-and-release-version`: the clause that keeps `devkit-agt` in
-  `packages/devkit` so `#subdirectory=packages/devkit` keeps working, and the `subdirectory=` paths inside the
-  documented harness install directive and tool-installation forms. Those forms keep their shape with the new paths.
-  All other decisions remain in force.
+  `packages/devkit` so `#subdirectory=packages/devkit` keeps working, the non-goal of renaming `packages/devkit`, and
+  the `subdirectory=` paths inside the documented harness install directive and tool-installation forms. Those forms
+  keep their shape with the new paths. All other decisions remain in force.
+- Supersedes in part `ADR-internal-repository-viewer`: the location clauses placing `devkit-viewer` and its frontend
+  under `packages/devkit-viewer/`; they move to `extensions/devkit-viewer/`. All other decisions remain in force.
 
 ## 5. Consequences
 
@@ -66,5 +70,6 @@ Pending the Planning answer to `q1`; the recommended option is written here.
 - `devkit rules check` passes, including `RULE-code-entrypoints` and the architecture rule with its root boundary
   check.
 - Discovery in `scripts/` and devkit-dev tests fails loudly when a declared root matches nothing.
-- No `subdirectory=packages/devkit"` or `subdirectory=packages/devkit#` form remains outside `specs/` and
-  `docs/decisions/`.
+- `rg -n 'subdirectory=packages/devkit(["#'"'"' ]|$)' --glob '!specs/**' --glob '!docs/decisions/**' --glob '!docs/proposals/**'`
+  matches only the 0.2.0 migration table of `guides/INSTALL_GUIDE.md`; no runtime source, README or other guide names
+  an old path of a moved unit.

@@ -22,6 +22,7 @@ boundaries:
     - docs/operations/
     - docs/development/
     - docs/decisions/
+    - docs/_archive/
     - guides/
     - scripts/
     - tests/
@@ -108,13 +109,13 @@ do not change.
 
 Recommended layout. `tools/`, `models/` and `examples/` already exist. Development creates the new top-level roots `libs/`, `bundles/` and `extensions/` at the repository root (they have no existing parent to name in `boundaries.owns`) and fills them only by moving units out of `packages/`:
 
-| Layer | Root | Units | Boundary (checked) |
+| Layer | Root | Units | Boundary |
 | --- | --- | --- | --- |
-| Foundation and runtime libraries | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Depend on nothing outside `libs/` |
-| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt` (renamed from `packages/devkit`), `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Depend only on `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and each other |
-| Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | No runtime dependency other than other content bundles |
-| Optional CLI extensions | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Mounted through `devkit.commands`; nothing outside `extensions/` depends on them |
-| Repository tooling | `tools/` | `devkit-dev` | Never published |
+| Foundation and runtime libraries | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Checked: declares no requirement outside `libs/` |
+| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt` (renamed from `packages/devkit`), `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Checked: declares requirements only on `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and each other |
+| Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | Checked: declares no requirement other than content bundles. Shipped rule modules (for example `devkit-catalog`'s, which import `devkit_agt`) run inside the `devkit-agt` rule engine; imports are not checked |
+| Optional CLI extensions | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Checked: no unit outside `extensions/` declares a requirement on them; mounted through `devkit.commands` |
+| Repository tooling | `tools/` | `devkit-dev` | Published in the release inventory, but not a consumer install target (not checked) |
 | Model and examples | `models/`, `examples/` | `devkit-embed`, `examples/bundles/` | Not workspace members |
 
 - `devkit-core` goes to `libs/`: it depends only on `devkit-advisory`, and every platform package pins it. "Internal"
@@ -122,8 +123,11 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
 - `devkit-adaptive` goes to `packages/`, beside `devkit-spec`, as a delivery approach with runtime code and a CLI.
 - `devkit-starter` stays a released wheel under `bundles/` (`q2`). Moving it to `examples/` would end a published
   wheel and its bundle ID's install path, which no driver requires.
-- Each "Boundary" is checked by the devkit-dev architecture rule from the declared dependencies (P3), so the root is
-  an enforced fact, not a second unchecked statement of the role.
+- A "Checked" boundary is enforced by the devkit-dev architecture rule (P3) over each member's `[project]`
+  `dependencies` plus `optional-dependencies`: the set `scripts/releases/identity.py` `requirements()` reads.
+  `[dependency-groups]` (development-only; the bundles' dev groups name `devkit-dist`, `devkit-agt` and
+  `devkit-adaptive`) and `.devkit/architecture.toml` `dependencies` are not the source. The check covers declared
+  requirements, not imports, and a test exercises it on each root.
 
 ### 3.2 Workspace, tooling and path alignment
 
@@ -139,14 +143,17 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
   non-empty match.
 - **`.devkit/architecture.toml`** keeps its per-package `root` declarations, rewritten to the new paths. The
   architecture rule adds the root boundary check of 3.1 and needs no new top-level key (P3).
-- **Repository rule settings**: `.devkit/config.toml` sets `[rules] quick_references` to cover the README of each
-  member root. The product default in `devkit-docs` (`document_reference.py:64`, `CAP-GOV-spec-rules`) stays
+- **Repository rule settings**: `.devkit/config.toml` sets `[rules.settings.RULE-document-reference]
+  quick_references`. A configured list replaces the default, so the value keeps `docs/development/**/*.md` and
+  `guides/**/*.md` and adds `<root>/*/README.md` for every member root. The product default in `devkit-docs` (`document_reference.py:64`, `CAP-GOV-spec-rules`) stays
   unchanged (P4).
 - **Runtime install hints**: `devkit-dist` `base/errors.py:17-18` and `devkit-viewer` `browse/models/errors.py:77,101`
   name the new `subdirectory=` paths, with their tests.
-- **Living Spec**: rewrite every frontmatter `entrypoints:` path (CAP 179 lines in 58 files, UC 36 in 16, DESIGN 16 in
-  5; `RULE-code-entrypoints` fails otherwise) and the body path citations of `docs/architecture/`,
-  `docs/capabilities/`, `docs/development/`, `docs/domain/` and `docs/operations/`. `specs/` keeps historical paths.
+- **Living Spec**: rewrite every frontmatter `entrypoints:` path of a moved unit (CAP 179 lines in 58 files, UC 36 in
+  16, DESIGN 16 in 5, counted over all units; `RULE-code-entrypoints` fails otherwise). That includes archived
+  documents, which the rule also checks (`docs/_archive/usecases/viewer/UC-read-decision-supersession.md`). Also
+  rewrite the body path citations of `docs/architecture/`, `docs/capabilities/`, `docs/development/`, `docs/domain/`
+  and `docs/operations/`. `specs/` keeps historical paths.
 - **Lockfile**: regenerate `uv.lock` with `uv lock`; never hand-edit it.
 
 ### 3.3 Coordinated 0.2.0 version baseline (P1, `q5`)
@@ -155,16 +162,22 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
   pins at `0.2.0`. `devkit-embed` (a manual model wheel recorded under `extras`) keeps its own version.
 - The release tooling gains an explicit coordinated mode on the existing preparation path
   (`just version-sync --baseline FILE` with a coordinated option). It treats every workspace distribution as changed,
-  recording the reason `coordinated` instead of `payload`, and the plan's seal covers it as usual. Bundle versions follow
-  `q5`.
+  recording the reason `coordinated` instead of `payload`. When `q5` keeps bundles in the baseline, it also forces
+  every bundle version to the release number.
+- The mode is **persisted in the sealed plan** (a plan field such as `mode: coordinated`, covered by the digest).
+  `compute()` reads it from the same-release pending plan, so `just version-check`, `just release-build` (and the
+  CI release workflow, which passes no mode flag) and a prepare/revert/prepare cycle reproduce the coordinated plan
+  without the flag. Tests cover prepare, check and build, and prepare/revert/prepare, in coordinated mode, including
+  forced bundle versions. Whether the option stays after 0.2.0 is part of `q5`.
 - The plan is regenerated against the completed 0.1.7 inventory (the `pending.json` committed at tag `v0.1.7`, or its
   release asset). The new plan's `packages`, `closure` and every `requires` hold no `devkit-mcp`. The embedded
-  `baseline` copy of the 0.1.7 inventory may still name it, as an immutable record of what 0.1.7 shipped. If
-  preparation refuses a package that is in the baseline but missing from the workspace, Development adds explicit
-  handling for a retired distribution instead of editing the sealed file.
+  `baseline` copy of the 0.1.7 inventory may still name it, as an immutable record of what 0.1.7 shipped.
+  Preparation refuses only a removed package that is still required, so no retirement handling is expected; a test
+  asserts the absence. The sealed file is never hand-edited.
 - `ARCH-07-deployment` 1.1 and `ADR-selective-package-versions` state that only changed distributions take the
-  release number (MUST). The coordinated baseline therefore needs a PADR that supersedes that clause in part (section
-  3.5).
+  release number and that a bundle advances only on its own change (both MUST). The coordinated baseline therefore
+  needs a PADR that supersedes these clauses in part (section 3.5), and `ARCH-07-deployment` 1.1 states the
+  exception.
 - Fix the citation of the missing `scripts/releases/baseline-v0.1.6.json` (`README.md:162-164`,
   `ARCH-07-deployment:86-98`).
 
@@ -187,14 +200,19 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
 ### 3.5 Decisions recorded as PADRs
 
 - `PADR-workspace-root-taxonomy`: the role-based roots and their checked boundaries, and the `packages/devkit-agt`
-  rename. It supersedes in part `ADR-package-ownership-and-release-version`, namely the clause that keeps
-  `devkit-agt` in `packages/devkit` so `#subdirectory=packages/devkit` keeps working, and the URL path inside the
-  `HARNESS_INSTALL_FIX` directive form. All other clauses remain.
+  rename. It supersedes these in part:
+  - `ADR-package-ownership-and-release-version`: the clause that keeps `devkit-agt` in `packages/devkit` so
+    `#subdirectory=packages/devkit` keeps working; the non-goal "renaming `packages/devkit`"; and the `subdirectory=`
+    paths inside the harness install directive and tool-installation forms.
+  - `ADR-internal-repository-viewer`: the location clauses placing `devkit-viewer` and its frontend under
+    `packages/devkit-viewer/`.
+  All other clauses remain.
 - `PADR-coordinated-0-2-0-baseline`: every distribution at `0.2.0`. It supersedes in part
-  `ADR-selective-package-versions`, namely the clause that only changed distributions take the release number; the
-  scope is fixed by `q5`.
-- Existing ADR bodies keep their historical paths (`q3`); only the partial-supersession notices are added to
-  `ADR-package-ownership-and-release-version` and `ADR-selective-package-versions`.
+  `ADR-selective-package-versions`, namely the distribution clause and (per `q5`) the bundle clause of its version
+  selection; the scope after 0.2.0 is fixed by `q5`.
+- Existing ADR bodies keep their historical paths (`q3`). Only partial-supersession notices are added to
+  `ADR-package-ownership-and-release-version`, `ADR-internal-repository-viewer` and
+  `ADR-selective-package-versions`.
 
 ### 3.6 External cutover (Host-owned, outside this repository)
 
@@ -207,15 +225,22 @@ Development writes none of these. The Host cuts over after integration:
   `tests/integration/modules/agents/skills/test-install-skills.sh:25-27,75-77`, and `README.md:47-48`.
 - workbench `README.md:45` (`subdirectory=packages/devkit-spec`).
 - The user's global editable `uv tool` devkit install needs a reinstall from the new paths after the move.
-- `guides/INSTALL_GUIDE.md` gains a 0.2.0 migration table from old to new `subdirectory=` paths.
+- Pinned `subdirectory=` consumers whose next devkit bump past the move must change paths: autohub
+  `pyproject.toml:4-14` and its checker `scripts/check-devkit.py:12-19,52-60`, which enforces the old map
+  (`devkit-agt: packages/devkit`, `devkit-<name>: packages/devkit-<name>`) and would reject new pins with
+  `DEVKIT_PINS_INVALID`; rside `pyproject.toml:25-37`; agents `pyproject.toml:15`; resource-indexer
+  `pyproject.toml:40-46`; app-common `pyproject.toml:23-25`. Their current pinned revisions keep working.
+- `guides/INSTALL_GUIDE.md` gains a 0.2.0 migration table from old to new `subdirectory=` paths that covers every
+  moved or renamed unit.
 
 ### 3.7 Development waves
 
 1. **Move**: `git mv` into the roots of 3.1 and the rename; members-derived discovery; literal tool lists; sibling
    `../<pkg>` refs (7 lines in 5 `pyproject.toml` files); `architecture.toml`, `generated.toml`, `ci.yml`; runtime
    install hints; every test path; `uv.lock`. Then Living Spec entrypoints and body paths, guides, README and hub
-   *path* fixes, `quick_references`, AGENTS.md and `ARCH-05-2-components` layout text; the root boundary check;
-   PADR supersession notices. Green on `just test-affected` (full fallback) and `devkit rules check`.
+   *path* fixes (archived documents included), `quick_references`, AGENTS.md and `ARCH-05-2-components` layout text;
+   the root boundary check; PADR supersession notices. The viewer's generated static build is regenerated or proven
+   unchanged after its frontend moves (`.devkit/generated.toml`). Green on `just test-affected` (full fallback) and `devkit rules check`.
 2. **Release baseline**: the coordinated mode and the regenerated plan of 3.3, `VERSION`, `ARCH-07-deployment` and README release
    text.
 3. **README and hubs** (3.4), when `q4` keeps it in this proposal.
@@ -226,8 +251,9 @@ Development writes none of these. The Host cuts over after integration:
   selective mix.
 - **P2**: `[tool.uv.workspace] members` is the single declaration of package roots; no `package_roots` key in
   `.devkit/architecture.toml`, which would be a second source (scout-01).
-- **P3**: the architecture rule derives its orphan-scan areas from the members and checks the root boundaries of
-  3.1. Driver: the hypothesis's "boundaries clear", and the moonshot's single-owner divergence.
+- **P3**: the architecture rule derives its orphan-scan areas from the members and checks the declared-requirement
+  root boundaries of 3.1. Driver: the hypothesis's "boundaries clear", and the moonshot's single-owner divergence.
+  `devkit-dev` stays published; no driver asks to stop publishing it.
 - **P4**: README coverage of `quick_references` is a repository setting; the `devkit-docs` default stays generic
   for consumer projects.
 - **P5**: `ARCH-05-1-containers` owns the taxonomy; the other hubs link it instead of restating it (moonshot
