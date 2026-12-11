@@ -13,7 +13,7 @@ rule text.
 A rule's extent runs from its item line to where its list item ends: before the next column-0 list item or heading
 (prose lines only, so fenced code never ends it), before the first non-blank line that follows a blank line and is
 neither indented nor a list item, or at the end of the body. Its ``end_line`` is the last non-blank line of that
-extent. IDs are computed on every parse; no anchor stores them.
+extent. IDs are computed on every parse; apart from a rule's own explicit ID suffix, no anchor stores them.
 
 A rule's marker (``ADR-bare-planned-markers``) is read from its item line as the prose scanner masks it
 (``markdown.visible_lines``), right after the closing ``**`` of the bold span and its explicit ID, if any: one ``:`` or none, whitespace, then

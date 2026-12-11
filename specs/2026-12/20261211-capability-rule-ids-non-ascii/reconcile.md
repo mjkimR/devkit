@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-capability-rule-ids-non-ascii
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
     resolution: modified
@@ -54,3 +54,11 @@ None: the change carries no source feedback, and the consumer migration (Non-Goa
 
 `CAP-DOCS-document-model` already lists `packages/devkit-docs/src/devkit_docs/features/documents/`;
 `CAP-GOV-spec-rules` lists the governance rules; no new doorway file was added.
+
+## Verification
+
+`reconcile-check-01` (reconcile-reviewer) found one P3 on stale source docstrings. The `models/rules.py` module
+docstring now names the explicit ID suffix. The `features/evidence/usecases/report.py` `_rules` docstring ("a rule
+whose name yields no slug has none") is waived: the file lies outside this unit's declared boundaries and feature
+(`evidence`), the docstring is not a Living Spec statement, and its behavior (rules with an empty slug are skipped)
+is unchanged and still covers a malformed explicit ID.
