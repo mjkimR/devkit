@@ -1,52 +1,24 @@
 ---
-id: PROP-workspace-layout-and-docs
+id: SPEC-workspace-layout-and-docs
 title: Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
-summary: "Reorganize devkit packages into 2-level role-based top-level directories for 0.2.0, rename packages/devkit to devkit-agt, cut 0.2.0 as one coordinated version baseline, standardize package READMEs as thin entry points, and give the package taxonomy one owner linked from the hubs."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-11
-target_area: docs/architecture/
-priority: medium                      # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - packages/
-    - tools/
-    - examples/
-    - docs/architecture/
-    - docs/capabilities/
-    - docs/designs/
-    - docs/usecases/
-    - docs/domain/
-    - docs/operations/
-    - docs/development/
-    - docs/decisions/
-    - docs/_archive/
-    - guides/
-    - scripts/
-    - tests/
-    - .devkit/architecture.toml
-    - .devkit/generated.toml
-    - .devkit/config.toml
-    - .github/
-    - pyproject.toml
-    - uv.lock
-    - justfile
-    - VERSION
-    - README.md
-    - AGENTS.md
-  excludes:
-    - models/devkit-embed/
-    - handbook/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+summary: Reorganize devkit packages into 2-level role-based top-level directories for 0.2.0, rename packages/devkit to devkit-agt, cut 0.2.0 as one coordinated version baseline, standardize package READMEs as thin entry points, and give the package taxonomy one owner linked from the hubs.
+status: planned
+created: 2026-12-11
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-workspace-layout-and-docs] Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
+# [SPEC-workspace-layout-and-docs] Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-workspace-layout-and-docs on 2026-12-11.
+- **Preserved Materials**: `docs/materials/2026-12/20261211-workspace-layout-and-docs`
+- Target Docs Blueprint: `PROP-workspace-layout-and-docs-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 `main` now holds 13 workspace distributions under `packages/` (`ls packages/*/pyproject.toml` = 13) plus
 `tools/devkit-dev` and the non-member `models/devkit-embed` (15 units). Recent breaking changes (agentkit retirement,
@@ -94,7 +66,26 @@ and linked from the hubs, thin package READMEs and one coordinated 0.2.0 version
 boundaries clear to humans and agents in 0.2.0. Python import names, distribution names, CLI commands and bundle IDs
 do not change.
 
-## 2. Technical Spike Questions (Planning status)
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions (Planning status)
 
 - **Q1 (taxonomy and `devkit-starter`)**: settled by the user: role roots (`q1`) and `devkit-starter` kept as a
   released wheel under `bundles/` (`q2`).
@@ -105,9 +96,9 @@ do not change.
   (P1), with bundles included, selective rules resuming after 0.2.0 and the coordinated option kept (`q5`, user).
   Consumer cutover is section 3.6. The README structure stays a review convention (P6).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### 3.1 Two-level role-based layout (`q1`, `q2`)
+#### 3.1 Two-level role-based layout (`q1`, `q2`)
 
 The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already exist. Development creates the new top-level roots `libs/`, `bundles/` and `extensions/` at the repository root (they have no existing parent to name in `boundaries.owns`) and fills them only by moving units out of `packages/`:
 
@@ -133,7 +124,7 @@ The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already ex
   `devkit-embed` in `models/`). Names that resolve to neither (third-party) are ignored. The check covers declared
   requirements, not imports, and a test exercises it on each root.
 
-### 3.2 Workspace, tooling and path alignment
+#### 3.2 Workspace, tooling and path alignment
 
 - **One declaration of package roots (P2)**: `[tool.uv.workspace] members` in the root `pyproject.toml` lists the
   member roots (`libs/*`, `packages/*`, `bundles/*`, `extensions/*`, `tools/*`). Release identity already reads it.
@@ -160,7 +151,7 @@ The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already ex
   and `docs/operations/`. `specs/` keeps historical paths.
 - **Lockfile**: regenerate `uv.lock` with `uv lock`; never hand-edit it.
 
-### 3.3 Coordinated 0.2.0 version baseline (P1, `q5`)
+#### 3.3 Coordinated 0.2.0 version baseline (P1, `q5`)
 
 - Root `VERSION` becomes `0.2.0`, and every workspace distribution takes `0.2.0` in one release, with exact internal
   pins at `0.2.0`. `devkit-embed` (a manual model wheel recorded under `extras`) keeps its own version.
@@ -179,7 +170,7 @@ The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already ex
   inventory as the baseline. The coordinated option stays in the release tooling, tested and documented in
   `ARCH-07-deployment` 1.1 and `docs/development/ci-cd.md`. A later release uses it only when a decision record
   declares that release a coordinated baseline; that record supersedes the selective clauses for its release, as
-  `PADR-coordinated-0-2-0-baseline` does for 0.2.0.
+  `ADR-coordinated-0-2-0-baseline` does for 0.2.0.
 - The plan is regenerated against the completed 0.1.7 inventory: the `release-inventory.json` asset of the v0.1.7
   release, the only valid baseline source (the `pending.json` at tag `v0.1.7` is a `kind: pending` plan, which the
   inventory reader rejects). The first prepare takes the coordinated flag from the command line. The new plan's `packages`, `closure` and every `requires` hold no `devkit-mcp`. The embedded
@@ -193,7 +184,7 @@ The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already ex
 - Fix the citation of the missing `scripts/releases/baseline-v0.1.6.json` (`README.md:162-164`,
   `ARCH-07-deployment:86-98`).
 
-### 3.4 Package README template and documentation hubs (wave 3, `q4`)
+#### 3.4 Package README template and documentation hubs (wave 3, `q4`)
 
 - **Thin README template** (review convention, P6), about 40-80 lines: Overview (purpose, layer, dependency
   boundary), Provides (commands, bundles or public entry points), Install and Quick Start (0.2.0 install form, no
@@ -213,9 +204,9 @@ The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already ex
   template and keeps its README as its reference link.
 - Keep the 14 `docs/` directories unchanged.
 
-### 3.5 Decisions recorded as PADRs
+#### 3.5 Decisions recorded as PADRs
 
-- `PADR-workspace-root-taxonomy`: the role-based roots and their checked boundaries, and the `packages/devkit-agt`
+- `ADR-workspace-root-taxonomy`: the role-based roots and their checked boundaries, and the `packages/devkit-agt`
   rename. It supersedes these in part:
   - `ADR-package-ownership-and-release-version`: the clause that keeps `devkit-agt` in `packages/devkit` so
     `#subdirectory=packages/devkit` keeps working; the non-goal "renaming `packages/devkit`"; and the `subdirectory=`
@@ -223,14 +214,14 @@ The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already ex
   - `ADR-internal-repository-viewer`: the location clauses placing `devkit-viewer` and its frontend under
     `packages/devkit-viewer/`.
   All other clauses remain.
-- `PADR-coordinated-0-2-0-baseline`: every distribution at `0.2.0`. It supersedes in part
+- `ADR-coordinated-0-2-0-baseline`: every distribution at `0.2.0`. It supersedes in part
   `ADR-selective-package-versions`, for release 0.2.0 only: the distribution clause and the bundle clause of its
   version selection (`q5`). Selective rules resume after 0.2.0, and the coordinated option stays in the tooling.
 - Existing ADR bodies keep their historical paths as records (`q3`, Host). Only partial-supersession notices are added to
   `ADR-package-ownership-and-release-version`, `ADR-internal-repository-viewer` and
   `ADR-selective-package-versions`.
 
-### 3.6 External cutover (Host-owned, outside this repository)
+#### 3.6 External cutover (Host-owned, outside this repository)
 
 Development writes none of these. The Host cuts over after integration:
 
@@ -249,7 +240,7 @@ Development writes none of these. The Host cuts over after integration:
 - `guides/INSTALL_GUIDE.md` gains a 0.2.0 migration table from old to new `subdirectory=` paths that covers every
   moved or renamed unit.
 
-### 3.7 Development waves
+#### 3.7 Development waves
 
 1. **Move**: `git mv` into the roots of 3.1 and the rename; members-derived discovery; literal tool lists; sibling
    `../<pkg>` refs (7 lines in 5 `pyproject.toml` files); `architecture.toml`, `generated.toml`, `ci.yml`; runtime
@@ -262,7 +253,7 @@ Development writes none of these. The Host cuts over after integration:
 3. **README and hubs** (3.4, `q4`): after the move wave is green, the thin package READMEs, the `ARCH-05-1-containers`
    taxonomy, the root README and the reference and capabilities indexes, and the new reference pages of P8.
 
-### 3.8 Planning decisions
+#### 3.8 Planning decisions
 
 - **P1 (user, relayed by the Host)**: 0.2.0 bumps every distribution to `0.2.0` as one coordinated baseline, with no
   selective mix.
@@ -283,7 +274,7 @@ Development writes none of these. The Host cuts over after integration:
 - Answers `q1`-`q5` of the Planning round are recorded in `answer-01` (`q1`, `q2`, `q5` by the user; `q3`, `q4` by
   the Host) and folded into sections 3.1, 3.3, 3.4, 3.5 and 3.7 and both PADRs.
 
-### 3.9 Non-Goals
+#### 3.9 Non-Goals
 
 - Renaming import namespaces, distribution names, CLI command names or bundle and preset IDs.
 - Three-level package directories (`packages/<group>/<pkg>`).
@@ -292,7 +283,8 @@ Development writes none of these. The Host cuts over after integration:
 - Refreshing `handbook/`.
 - Rewriting `specs/` or historical ADR bodies.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr workspace-layout-and-docs "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -305,3 +297,4 @@ Development writes none of these. The Host cuts over after integration:
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-workspace-layout-and-docs --discard deletes the Planning branch unmerged.
 -->
+

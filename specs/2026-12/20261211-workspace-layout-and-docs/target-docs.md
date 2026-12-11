@@ -2,7 +2,7 @@
 id: PROP-workspace-layout-and-docs-target
 title: Target Living Spec Structure for PROP-workspace-layout-and-docs
 status: draft
-proposal: PROP-workspace-layout-and-docs
+proposal: SPEC-workspace-layout-and-docs
 created_at: 2026-12-11
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -111,8 +111,8 @@ Path-only changes: the `entrypoints:` of the listed UC files. No scenario or acc
 
 - `ARCH-05-1-containers`: owns the layer taxonomy table (roots, units, checked boundaries); layer-grouped sections and Mermaid subgraphs replace arrival-order numbering; `devkit-adaptive` moves to the platform layer; node labels use the new paths.
 - `ARCH-05-2-components`: names `[tool.uv.workspace] members` as the declaration of member roots, states the root boundary check of the architecture rule, and keeps `tools/devkit-dev`.
-- `ARCH-07-deployment`: install URLs at `:29-37` follow the new paths; section 1.1 states the one-release coordinated exception of `PADR-coordinated-0-2-0-baseline` for both its distribution clause and its bundle clause, that the sealed plan records the mode, and that the coordinated option is used only for a release a decision record declares a coordinated baseline; the missing `scripts/releases/baseline-v0.1.6.json` citation is corrected.
-- PADRs: `PADR-workspace-root-taxonomy` (supersedes in part `ADR-package-ownership-and-release-version` and `ADR-internal-repository-viewer`) and `PADR-coordinated-0-2-0-baseline` (supersedes in part `ADR-selective-package-versions`). Development adds a partial-supersession notice to each of the three superseded ADRs and changes no other ADR body text (`q3`).
+- `ARCH-07-deployment`: install URLs at `:29-37` follow the new paths; section 1.1 states the one-release coordinated exception of `ADR-coordinated-0-2-0-baseline` for both its distribution clause and its bundle clause, that the sealed plan records the mode, and that the coordinated option is used only for a release a decision record declares a coordinated baseline; the missing `scripts/releases/baseline-v0.1.6.json` citation is corrected.
+- PADRs: `ADR-workspace-root-taxonomy` (supersedes in part `ADR-package-ownership-and-release-version` and `ADR-internal-repository-viewer`) and `ADR-coordinated-0-2-0-baseline` (supersedes in part `ADR-selective-package-versions`). Development adds a partial-supersession notice to each of the three superseded ADRs and changes no other ADR body text (`q3`).
 - Unaffected: `ARCH-05-3-command-plugins` names no moved path in a normative line (`rg` over `docs/architecture/` for the moved units' paths found only the three files above).
 
 ---

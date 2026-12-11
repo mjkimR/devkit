@@ -10,6 +10,9 @@ created_at: 2026-11-16
 
 # [ADR-internal-repository-viewer] Internal single-host repository viewer
 
+Superseded in part by `ADR-workspace-root-taxonomy`: the location clauses placing `devkit-viewer` and its frontend
+under `packages/devkit-viewer/`; they move to `extensions/devkit-viewer/`. All other decisions remain in force.
+
 Superseded in part by `ADR-viewer-area-status-data-path`: the viewer needs no `devkit-docs` code; no other new runtime dependency is added.
 
 Superseded in part by `ADR-viewer-reduction`: the Planning proposal overlay clauses (Planning sources from another worktree or the local branch on `plan-<slug>`; checkout cards first with the overlay updating them in place; source-named overlaid entries read only from their own proposal directory), the Planning exception to checkout-only reads, the Planning members of the one data source, and `book` as the internal view id of the Read tab.

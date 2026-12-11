@@ -18,6 +18,11 @@ aliases:
 
 # [ADR-package-ownership-and-release-version] Package ownership, namespaces and the single release version
 
+Superseded in part by `ADR-workspace-root-taxonomy`: the clause that keeps `devkit-agt` in
+`packages/devkit` so `#subdirectory=packages/devkit` keeps working, the non-goal of renaming `packages/devkit`, and
+the `subdirectory=` paths inside the documented harness install directive and tool-installation forms. Those forms
+keep their shape with the new paths. All other decisions remain in force.
+
 Superseded in part by `ADR-role-worker-subagent`: the clause that the `devkit` bundle keeps only distribution guidance.
 
 Superseded in part by `ADR-selective-package-versions`: the Single release version clauses and only the same-version qualifiers in the foundation, MCP runtime and harness dependency clauses. All other decisions remain in force.

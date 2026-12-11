@@ -1,15 +1,15 @@
 ---
-id: PADR-coordinated-0-2-0-baseline
+id: ADR-coordinated-0-2-0-baseline
 title: Coordinated 0.2.0 version baseline
 summary: "For the breaking 0.2.0 release, we give every workspace distribution and bundle version 0.2.0 in one coordinated release and keep the option for declared baselines, to start the 0.2 line from one consistent baseline, accepting rebuilt wheels for unchanged payloads."
-proposal: PROP-workspace-layout-and-docs
+proposal: SPEC-workspace-layout-and-docs
 supersedes:
   - ADR-selective-package-versions
-status: draft
+status: accepted
 created_at: 2026-12-11
 ---
 
-# [PADR-coordinated-0-2-0-baseline] Coordinated 0.2.0 version baseline
+# [ADR-coordinated-0-2-0-baseline] Coordinated 0.2.0 version baseline
 
 ## 1. Context & Problem Statement
 

@@ -1,16 +1,16 @@
 ---
-id: PADR-workspace-root-taxonomy
+id: ADR-workspace-root-taxonomy
 title: Workspace root taxonomy
 summary: We place each workspace unit under a role-based two-level root with checked dependency boundaries and rename packages/devkit to packages/devkit-agt, making roles visible from the tree and accepting one subdirectory URL break at 0.2.0.
-proposal: PROP-workspace-layout-and-docs
+proposal: SPEC-workspace-layout-and-docs
 supersedes:
   - ADR-package-ownership-and-release-version
   - ADR-internal-repository-viewer
-status: draft
+status: accepted
 created_at: 2026-12-11
 ---
 
-# [PADR-workspace-root-taxonomy] Workspace root taxonomy
+# [ADR-workspace-root-taxonomy] Workspace root taxonomy
 
 ## 1. Context & Problem Statement
 
