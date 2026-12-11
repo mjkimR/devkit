@@ -2,7 +2,7 @@
 id: PROP-pilot-debrief
 title: Pilot Debrief Catalog Skill
 summary: Add an opt-in pilot-debrief catalog bundle with an explicit user-invoked skill for optional lightweight session observation and thorough post-run debriefing across development approaches.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                       # draft | reviewing | accepted
 created_at: 2026-12-11
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
