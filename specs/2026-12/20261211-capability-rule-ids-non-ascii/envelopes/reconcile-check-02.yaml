@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T15:51:52.117872Z'
+status: completed
+summary: 'Self-verified closure of reconcile-check-01 by the implementer: rules.py docstring fixed (resolved, see reconcile-check-01); report.py docstring finding waived; reflection otherwise unchanged and verified by reconcile-check-01'
+findings:
+- issue: evidence/usecases/report.py _rules docstring says only a name without a slug leaves a rule without an ID
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/usecases/report.py:172
+  failure_condition: A reader misses that a malformed explicit ID also leaves the rule without an ID; behavior unaffected
+  suggested_action: Amend the docstring in a later change owning the evidence feature
+  resolution: waived
+  waiver: Outside the unit's declared boundaries and feature; not a Living Spec statement; behavior unchanged and correct
+  severity: P3
+checks:
+  lint: PASS devkit rules check
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: 77e3b49deaa9525af47c6aa9dd879879d12ec36f
