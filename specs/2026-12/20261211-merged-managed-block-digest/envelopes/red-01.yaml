@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-11T03:43:42.343466Z'
+status: completed
+summary: A merged block identical to a devkit rendering raises the modified conflict in sync, remove and status
+findings: []
+checks:
+  reproduced: PASS test_merged_block_identical_to_the_sync_rendering_is_adopted (status modified), test_remove_after_a_merged_block_rewrites_it (SYNC_CONFLICT user-modified guidance block) and the fix-text assertion of test_hand_edited_block_blocks_all_writes fail as characterized
+diff_scope:
+  base: 42f417afcbfab63c6fdead1e703fe99252274e1a
+  head: 6edc645b09cb77d9f4c3a61376ca3a5f520f44d6

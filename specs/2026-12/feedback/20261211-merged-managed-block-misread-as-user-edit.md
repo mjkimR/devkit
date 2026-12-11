@@ -8,7 +8,7 @@ target: devkit sync (packages/devkit-dist/src/devkit_dist/features/distribution/
 origin: user
 severity: blocked
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -59,3 +59,14 @@ sync.py block_conflict(existing, recorded, desired):
 Consumer: after merging a branch that rewrote the AGENTS.md devkit block into the base checkout and rerunning
 setup, sync reported SYNC_CONFLICT "user-modified guidance block: AGENTS.md".
 ```
+
+## Disposition
+
+Resolved by `SPEC-merged-managed-block-digest`. `block_conflict` no longer reports `modified` for a recorded block
+whose digest differs when the block equals the block the sync writes or the block a plain `devkit sync` writes from
+the configuration's own selection (so `devkit remove <bundle>` after such a merge also succeeds); the sync records
+the digest of the block it writes, and `devkit status` applies the same rule. The receipt's recorded selection is
+never compared. The `modified` fix text no longer points only to `git checkout -- AGENTS.md`. Verified by
+`test_merged_block_identical_to_the_sync_rendering_is_adopted` and `test_remove_after_a_merged_block_rewrites_it`
+(Red before the fix, Green after), the extended `test_hand_edited_block_blocks_all_writes`, `just test-affected` and
+an independent code review.

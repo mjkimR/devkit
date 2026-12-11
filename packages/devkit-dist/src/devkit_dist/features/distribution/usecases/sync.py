@@ -121,8 +121,8 @@ BLOCK_CONFLICTS: Mapping[str, tuple[str, str, str]] = MappingProxyType(
     {
         "modified": (
             f"user-modified guidance block: {AGENTS_FILE}",
-            f"Restore the block between the markers (for example `git checkout -- {AGENTS_FILE}`),"
-            f" keep project text outside them, then run `{SYNC_COMMAND}`",
+            "Move any text to keep outside the devkit block markers, then delete the block with its markers"
+            f" (sync writes it again) or restore it from the commit that last wrote it, and run `{SYNC_COMMAND}`",
             "Whether to discard the edit inside the devkit block markers",
         ),
         "unowned": (
@@ -343,17 +343,27 @@ def _plan_managed_files(
     return orphans
 
 
-def block_conflict(existing: str, recorded: str | None, desired: str | None) -> str | None:
+def block_conflict(
+    existing: str, recorded: str | None, desired: str | None, plain: Callable[[], str | None] | None = None
+) -> str | None:
     """The ``BLOCK_CONFLICTS`` state a sync raises for the guidance block ``existing``; ``None`` when there is none.
 
     ``"modified"``: the block's digest differs from the receipt's ``recorded``
-    one. ``"unowned"``: the receipt records no block and ``existing`` is not
-    exactly ``desired``, the block the sync writes; that one is adopted.
-    ``desired`` is consulted only without ``recorded``; ``None`` (the sync
-    could not be planned) decides nothing.
+    one and the block is neither ``desired``, the block the sync writes, nor
+    ``plain()``, the block a plain sync of the configuration's own selection
+    writes (a merge can bring a devkit-written block without its digest when
+    the receipt is Git-ignored). ``plain`` runs only when both other checks
+    fail. ``"unowned"``: the receipt records no block and ``existing`` is not
+    exactly ``desired``; that one is adopted. ``None`` for ``desired`` or from
+    ``plain`` (the sync could not be planned) decides nothing.
     """
     if recorded is not None:
-        return "modified" if guidance_block.digest(existing) != recorded else None
+        if guidance_block.digest(existing) == recorded:
+            return None
+        block = guidance_block.normalize(existing)
+        if block == desired or (plain is not None and block == plain()):
+            return None
+        return "modified"
     if desired is None or guidance_block.normalize(existing) == desired:
         return None
     return "unowned"
@@ -441,6 +451,16 @@ def planned_guidance_block(
     return _render_block(selection, _plan_inventory(root, installed, selection, overrides))
 
 
+def _plain_block(
+    root: Path, installed: list[InstalledBundle], config: ProjectConfig, previous: Receipt | None
+) -> str | None:
+    """``planned_guidance_block``, or ``None`` when that plan fails: a block then matches no plain sync."""
+    try:
+        return planned_guidance_block(root, installed, config, previous)
+    except AdvisoryError:
+        return None
+
+
 def planned_subagent_changes(
     root: Path, installed: list[InstalledBundle], config: ProjectConfig, previous: Receipt
 ) -> list[str]:
@@ -484,6 +504,7 @@ def _plan_guidance_block(
     desired: str,
     *,
     enabled: bool,
+    plain: Callable[[], str | None] | None = None,
 ) -> tuple[str | None, list[AdvisoryError]]:
     """Add the root ``AGENTS.md`` change for the managed block (``desired``); return the hash to record and any notice.
 
@@ -491,7 +512,8 @@ def _plan_guidance_block(
     the receipt) is a conflict, a removed block is written again, and the bytes
     outside the markers are never touched. Markers the receipt does not know
     are a conflict, unless the block is exactly the one sync writes: that one
-    is adopted (``block_conflict``). With ``enabled`` off the receipt stops recording the block: one
+    is adopted (``block_conflict``), as is a recorded block whose digest differs
+    but whose content is ``desired`` or ``plain()``. With ``enabled`` off the receipt stops recording the block: one
     whose digest still matches is removed, an edited one is left in place with
     an ``ORPHAN_LEFT`` warning; a project that never had the block is not read
     at all.
@@ -528,7 +550,7 @@ def _plan_guidance_block(
         actions.append(Action(AGENTS_FILE, "remove" if remainder is None else "update"))
         return None, []
     if existing is not None:
-        conflicts.block = block_conflict(existing, recorded, desired)
+        conflicts.block = block_conflict(existing, recorded, desired, plain)
     if existing is None or guidance_block.normalize(existing) != desired:
         changes[AGENTS_FILE] = Content(guidance_block.compose(text, desired).encode("utf-8"), mode)
         actions.append(Action(AGENTS_FILE, "create" if current is None else "update"))
@@ -1068,7 +1090,7 @@ def commit_locked(
     require_no_journal(root)
     captured = captured_inputs if captured_inputs is not None else local_render.inputs(root)
     local_render.unchanged(root, captured)
-    config = read_config(root, effective=False)
+    config = disk_config = read_config(root, effective=False)
     if config_update is not None and config_update.text is not None:
         config = parse_config(tomllib.loads(config_update.text))
     previous = read_receipt(root)
@@ -1117,6 +1139,7 @@ def commit_locked(
         previous.guidance_block if previous else None,
         _render_block(selection, inventory),
         enabled=config.guidance_block,
+        plain=lambda: _plain_block(root, installed, disk_config, previous),
     )
     conflicts.check(effective.assets)
     # A file where a destination's directory must be stops the sync in planning, ``--dry-run`` included.

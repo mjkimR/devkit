@@ -107,9 +107,12 @@ See `CAP-HOST-lifecycle-observation`.
      written with the file's line ending, and its digest is taken over LF line endings, so a line-ending conversion
      is not an edit.
    - Ownership: the receipt records the block's SHA-256 under `guidance_block`. A block whose digest differs is a
-     user modification and MUST abort the sync before any write; a deleted block is written again; markers the receipt
-     does not know are an unowned collision, unless the block between them is exactly the one sync writes, which is
-     adopted without a write.
+     user modification and MUST abort the sync before any write, unless it is identical to the block this sync writes
+     or to the block a plain `devkit sync` writes from the configuration's own selection (a merge into a checkout
+     whose receipt is Git-ignored carries the block but not its digest): such a block is devkit-owned, and the sync
+     records the digest of the block it writes. The receipt's recorded selection is never compared. `devkit status`
+     applies the same rule. A deleted block is written again; markers the receipt does not know are an unowned
+     collision, unless the block between them is exactly the one sync writes, which is adopted without a write.
    - `AGENTS.md` MUST be a regular file while the block is managed; a symlink stops the sync (`WORKSPACE_UNSAFE`:
      make `AGENTS.md` the file and point other names at it, or set `guidance_block = false`).
    - `guidance_block = false`: on that transition the receipt stops recording the block. A block whose digest still

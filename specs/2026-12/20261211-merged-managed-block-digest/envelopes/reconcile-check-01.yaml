@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-11T03:50:42.896578Z'
+status: completed
+summary: 'self-verified reconcile (medium skip of reconcile-reviewer): behavior changes in one package (devkit-dist distribution) and one capability area; CAP-DIST-workspace-ownership section 6 and the status reference match block_conflict, _plain_block and _block_state; entrypoints, use cases, architecture and glossary unaffected; FB resolved with disposition'
+findings: []
+checks:
+  rules: PASS devkit rules check on the unit, feedback and reference
+  agreement: PASS CAP section 6 Ownership and status reference agree with sync.py block_conflict and status.py _block_state
+diff_scope:
+  base: 42f417afcbfab63c6fdead1e703fe99252274e1a
+  head: 76754eecd899b711d212b4906587a4724a26918f

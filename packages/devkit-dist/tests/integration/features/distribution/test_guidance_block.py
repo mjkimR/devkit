@@ -9,7 +9,7 @@ from click.testing import CliRunner
 from devkit.advisory import Level
 from devkit_dist.base.errors import ConfigError, ReceiptError
 from devkit_dist.features.distribution.models.content import Content
-from devkit_dist.features.distribution.models.errors import ConflictError, DistributionError
+from devkit_dist.features.distribution.models.errors import ConflictError, DistributionError, ReceiptStaleError
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation import guidance_block, transaction
 from devkit_dist.features.distribution.services.installation.config import update_config
@@ -123,11 +123,85 @@ def test_hand_edited_block_blocks_all_writes(installed: list[InstalledBundle], t
     agents.write_text(edited)
     receipt = (target / RECEIPT_PATH).read_bytes()
     update_config(target, presets={"team": ["minimal"]})
-    with pytest.raises(ConflictError, match="user-modified guidance block"):
+    with pytest.raises(ConflictError, match="user-modified guidance block") as raised:
         sync_project(target, installed)
     assert agents.read_text() == edited
     assert (target / RECEIPT_PATH).read_bytes() == receipt
     assert (target / ".devkit/managed/team/playbooks/on-call.md").exists()
+    # A checkout of AGENTS.md is not the only recovery: it would discard a merged block in a Git-ignored receipt setup.
+    assert "for example `git checkout" not in (raised.value.fix or "")
+    assert "outside" in (raised.value.fix or "")
+
+
+@pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
+def test_merged_block_identical_to_the_sync_rendering_is_adopted(
+    installed: list[InstalledBundle], target: Path
+) -> None:
+    from devkit_dist.features.distribution.usecases.status import get_project_status
+
+    sync_project(target, installed)
+    merged = (target / AGENTS_FILE).read_text()  # what a branch's sync wrote
+    # The base checkout's Git-ignored receipt records an older block; the merge brings only AGENTS.md.
+    sync_project(target, installed, deselect=["team"])
+    assert block_of(target) != guidance_block.extract(merged)
+    (target / AGENTS_FILE).write_text(merged)
+    assert get_project_status(target, installed).guidance_block == "ok"
+    # The receipt is still behind: a check sees the digest to record, and a locked sync refuses to write it.
+    check = sync_project(target, installed, dry_run=True).to_dict()
+    assert {"path": RECEIPT_PATH, "action": "update"} in check["actions"]
+    with pytest.raises(ReceiptStaleError):
+        sync_project(target, installed, locked=True)
+    result = sync_project(target, installed).to_dict()
+    assert all(action["path"] != AGENTS_FILE for action in result["actions"])
+    assert (target / AGENTS_FILE).read_text() == merged
+    recorded = json.loads((target / RECEIPT_PATH).read_text())["guidance_block"]
+    assert recorded == guidance_block.digest(guidance_block.extract(merged) or "")
+
+
+@pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
+def test_remove_after_a_merged_block_rewrites_it(
+    monkeypatch: pytest.MonkeyPatch, installed: list[InstalledBundle], target: Path, tmp_path: Path
+) -> None:
+    from devkit_dist.features.distribution.usecases import commands as operations
+    from devkit_dist.features.distribution.usecases.commands import RemoveSelection
+    from distsupport.distribution import instruction, write_bundle
+
+    extra = write_bundle(
+        tmp_path / "extra-source",
+        'schema = 1\nname = "extra"\nversion = "0.1.0"\n[[assets]]\nid = "guide"\nkind = "instruction"\n'
+        'source = "guide.md"\n',
+        {"guide.md": instruction("guide")},
+        package="extra",
+    )
+    bundles = [*installed, extra]
+
+    @contextmanager
+    def found():
+        yield bundles
+
+    monkeypatch.setattr(operations, "discover_bundles", found)
+    update_config(target, presets={"team": ["all"], "extra": ["all"]})
+    sync_project(target, bundles)
+    merged = (target / AGENTS_FILE).read_text()  # the branch selected both bundles
+    sync_project(target, bundles, deselect=["extra"])  # the base checkout's receipt records the older block
+    remaining = block_of(target)
+    (target / AGENTS_FILE).write_text(merged)
+    RemoveSelection().execute(target, ("extra",))
+    assert block_of(target) == remaining
+    recorded = json.loads((target / RECEIPT_PATH).read_text())["guidance_block"]
+    assert recorded == guidance_block.digest(remaining or "")
+    assert "extra" not in (target / CONFIG_PATH).read_text()
+
+
+def test_a_one_run_selection_never_widens_what_a_recorded_block_may_match(
+    installed: list[InstalledBundle], target: Path
+) -> None:
+    sync_project(target, installed, deselect=["team"])
+    unselected = (target / AGENTS_FILE).read_text()  # the block of a selection the configuration never names
+    sync_project(target, installed)
+    (target / AGENTS_FILE).write_text(unselected)
+    with pytest.raises(ConflictError, match="user-modified guidance block"):
+        sync_project(target, installed, presets={"team": ["minimal"]})
 
 
 def test_removed_block_is_written_again(installed: list[InstalledBundle], target: Path) -> None:
