@@ -23,7 +23,9 @@ Git snapshot gates materialize only tracked files, and the managed copies
 under ``.devkit/managed/`` are normally Git-ignored. For a snapshot the caller
 passes the working tree as ``source_root``; a file missing from the snapshot
 is taken from there only when its SHA-256 matches the hash recorded in the
-snapshot's receipt, so the committed receipt still pins what the gate runs.
+snapshot's receipt, so the committed receipt still pins what the gate runs. A
+receipt the project Git-ignores is supplied to the snapshot from the working
+tree (``workspace.snapshot.supply_ignored_receipt``) and pins the same way.
 The receipt is read with ``devkit_dist.features.project.repositories.receipt``: a receipt that exists but is
 malformed is an error as well, never an empty rule set.
 """

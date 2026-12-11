@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from devkit_agt.features.rules import (
     Phase,
+    ProjectRun,
     RulesConfigError,
     RulesDirError,
     RulesRunError,
@@ -483,6 +484,40 @@ def test_a_materialized_snapshot_reads_an_ignored_receipt_from_the_working_tree(
     _git(root, "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "c")
     ci = run_project_rules(root, snapshot=git_snapshot(root, staged=False, base="HEAD~1"))
     assert ci.errors == [] and [(v.rule_id, v.file) for v in ci.result.violations] == [("RULE-managed", "docs/c.md")]
+
+
+def _unknown_rules(run: ProjectRun) -> list[str | None]:
+    return [getattr(error, "rule_id", None) for error in run.errors]
+
+
+def test_a_tracked_receipt_is_read_from_the_snapshot(tmp_path: Path) -> None:
+    root = _installed_repo(tmp_path, ignore="/.devkit/managed/\n")
+    installed = (root / ".devkit/installation.json").read_text()
+    write_receipt(root, [])
+    _git(root, "add", ".devkit/installation.json")
+    _write(root, ".devkit/installation.json", installed)  # unstaged: the staged receipt has no rule
+    _write(root, "docs/c.md", "# C\n")
+    _git(root, "add", "docs/c.md")
+
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert run.workspace_root != root and _unknown_rules(run) == ["RULE-managed"]
+
+    _git(root, "add", ".devkit/installation.json")
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert run.errors == [] and [v.rule_id for v in run.result.violations] == ["RULE-managed", "RULE-managed"]
+
+
+def test_an_untracked_receipt_that_is_not_ignored_must_be_staged(tmp_path: Path) -> None:
+    root = _installed_repo(tmp_path, ignore="/.devkit/managed/\n")
+    _write(root, "docs/c.md", "# C\n")
+    _git(root, "add", "docs/c.md")
+
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert run.workspace_root != root and _unknown_rules(run) == ["RULE-managed"]
+
+    _git(root, "add", ".devkit/installation.json")
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert run.errors == [] and "RULE-managed" in [v.rule_id for v in run.result.violations]
 
 
 PYTHON_RULE = """from devkit_agt.features.rules import RuleContext, Violation
