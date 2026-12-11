@@ -185,7 +185,7 @@ package base error (`CAP-ADV-agent-advisory-protocol`).
 | `ADAPTIVE_PROJECT_CHECK_MISSING` | warning | `plan --tier batch` with no project-sourced batch check |
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, `1` | `boundary snapshot` of a recorded task without `--replace` |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task |
-| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, `1` for the named task's own record | A boundary record cannot be parsed; the command continues with the others, and `boundary snapshot --replace` replaces the task's own record from its arguments |
+| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, `1` for the named task's own record in `boundary audit` and `plan --task` | A boundary record cannot be parsed; the command continues with the others, and `boundary snapshot --replace` replaces the task's own record from its arguments |
 | `ADAPTIVE_SCOPE_OVERLAP` | finding, `1` | `boundary check`: two recorded scopes overlap |
 | `ADAPTIVE_BOUNDARY_VIOLATION` | finding, `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included |
 | `ADAPTIVE_CONTEXT_INVALID` | finding, `1` | `context check`: the record, its H1 title, the `Source:` line or a kernel or extension heading is missing, or the `Source:` value is not a hexadecimal commit ID |

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-boundary-replace-keeps-fields
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md
     resolution: modified
