@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T09:52:12.756868Z'
+status: completed
+summary: round 1; closes reconcile-check-01; implementer self-verified the whole reflection at medium after the two wording fixes (owed-deliverables waiver qualifier in the activity-effort rule; operations reason naming OPS-spec-wave-recovery); both findings resolved as cited by reconcile-check-01
+findings: []
+assumptions:
+- Fixes are wording only at the locations the findings name; devkit rules check 0 errors
+checks: {}
+diff_scope:
+  base: ddab328c961e14af1adadbd97785d0e9257be99c
+  head: fb8c1ad291d89dbcd6873981f2205bbb18d3aeb0
