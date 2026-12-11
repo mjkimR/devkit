@@ -40,8 +40,9 @@ formal_docs:
 
 - `CAP-DIST-global-scope` (new, `status: active`): the 20 rule drafts of `target-docs.md` written as current rules,
   with the Interface table and the destination table. Development additions, each matching the implementation:
-  rule 9 (refusal writes nothing, not even the lock or the state directory), rule 13 (a link stops every global
-  command that reads or writes the path; a state-directory link stops every global command), the complete Errors and
+  rule 9 (refusal writes nothing, not even the lock or the state directory), rule 13 (by command: sync, add and
+  remove stop naming every link; a state-directory link stops every global command; `--recover` stops on a journaled
+  link; `status --global` reports linked files under `errors`), the complete Errors and
   Notices rows (`RECEIPT_INVALID`, `BUNDLE_PACKAGE_INVALID`, `NOT_SYNCHRONIZED`, `PRESENTATION_LANGUAGE_UNSUPPORTED`), rule 12 (`--check`, `--dry-run` and
   `status --global` write nothing; a pending journal stops a sync with no config or receipt), rule 14 (citation under
   the home directory with a leading `//` collapsed; a non-absolute HOME is `ARGUMENT_INVALID`), rule 15 (installation
