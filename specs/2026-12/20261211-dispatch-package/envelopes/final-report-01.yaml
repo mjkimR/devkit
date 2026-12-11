@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T12:41:38.950262Z'
+status: completed
+summary: devkit-dispatch delivers devkit codex run/resume/status/fingerprint and the Antigravity orchestrate-codex bundle; essential skills and subagents are global_eligible; the tool release closure adds devkit-essential and devkit-dispatch. Code review closed at round 4 (PASS), reconcile at reconcile-check-04; CAP-DLV-codex-dispatch, the dispatch reference and the architecture documents are written.
+findings: []
+assumptions:
+- SIGKILL of devkit codex run releases the writer lock while Codex may still run (documented in the dispatch reference); the real Codex event schema and resume argument placement stay unverified by non-goal 7
+- FB-dispatch-adr-global-advisory-exception and FB-global-scope-adr-follow-up item 2 carry the ADR decision-text follow-up; the Host should record FB-global-scope-adr-follow-up item 1 as done
+checks:
+  tests: PASS just test-affected mode=full 8759 passed 4 skipped; just test-dist 1451 passed; just smoke pass
+  build: PASS just check (pyright) 0 errors; devkit sync --check pass
+  lint: PASS just lint-check; devkit rules check 0 errors
+diff_scope:
+  base: 88405654b77388a1a877c027125449efe2a36b4b
+  head: 3cd4334c14aed215f20804ea888d0f94a422f576
+activity_effort: high
