@@ -2,7 +2,7 @@
 id: SPEC-review-plan-completeness
 title: Plan and Task Completeness Verification in Code Review
 summary: Add explicit plan.md, tasks.md, and wave-handoff completeness verification to final code review without adding per-wave review or denser handoff boilerplate.
-status: planned
+status: in-progress
 created: 2026-12-11
 related_capabilities:
   - CAP-DLV-delivery-workflows

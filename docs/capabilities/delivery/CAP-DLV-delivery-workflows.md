@@ -363,6 +363,30 @@ sequence.
     (`CAP-DLV-proposal-planning#advisory-execution-estimate`) and MAY note the grown estimate in the plan-deviations
     item of the wave handoff. A changed goal or scope or a newly required direction still stops the work as a problem
     (`CAP-DLV-delivery-workflows#no-development-direction-gate`).
+29. **Plan commitments verified at final review**: WHEN a `spec-review` at `review-refine` reviews a Unit that has
+    `plan.md` and `tasks.md`, the reviewer MUST verify that every `plan.md` commitment and every checked task, as
+    written before implementation started, is delivered in the diff or covered by a reason recorded in `plan.md`, a
+    wave handoff's item 2 or an envelope's assumptions. The rule applies to every such review, the `low`-effort
+    self-review included.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+30. **Handoff entries are claims**: WHEN a `spec-review` at `review-refine` reads `## Wave handoffs`, the reviewer
+    MUST verify each recorded plan deviation, deferral and remaining issue against the final state instead of
+    accepting the entry as evidence.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+31. **An omission quotes its purpose**: IF a `spec-review` finding reports a `plan.md` commitment or task as omitted
+    without quoting the acceptance criterion, Living Spec contract, ADR or written `plan.md`, `tasks.md` or proposal
+    rationale it leaves unmet, THEN the reviewer MUST grade it no higher than `P3`.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+32. **Disclosure never lowers a defect**: WHEN a `spec-review` finding reports a defect that a wave handoff,
+    `plan.md` or an envelope records, the reviewer MUST grade it at the level it would carry unrecorded.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py`.
+33. **Wave deviations recorded**: WHEN a wave omits, defers or substitutes a `plan.md` commitment or a task
+    deliverable, the orchestrator MUST record it in that handoff's item 2.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+34. **Owed deliverables carry forward**: WHILE a deferred deliverable, or an omission whose quoted purpose is unmet,
+    is neither cleared by a task nor disposed of by an `answer` entry, a `resolution` or a recorded follow-up
+    feedback or draft proposal, the orchestrator MUST carry it in item 4 of every later handoff.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
 
 ## 4. Interfaces & Data Contracts
 
