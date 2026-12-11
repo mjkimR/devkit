@@ -2,7 +2,7 @@
 id: PROP-essential-package
 title: Extract devkit-essential Subagents and Core Explicit Workflow Skills
 summary: "Extract generic subagents from devkit-docs into a zero-dependency devkit-essential package alongside unified orchestrate, code-sweep, decision-brief, review-triage, and polish-skill assets."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-11
 target_area: capabilities/distribution/
 priority: high                        # critical | high | medium | low
