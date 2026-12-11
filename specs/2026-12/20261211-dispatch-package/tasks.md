@@ -65,3 +65,16 @@ Starting HEAD `e1df57c36`, observed base `88405654b77388a1a877c027125449efe2a36b
 3. Checks: `uv run --frozen pytest tools/devkit-dev/tests/integration/test_bundle_citations.py -q` 3 passed; `just test-affected` (mode=full, reason `packages/devkit-dispatch/pyproject.toml`) 8747 passed, 4 skipped. The other checks of attempt 1 are unaffected by a test-only change.
 4. Remaining issues: the attempt 1 failure is cleared by T-02's scope extension; none open.
 5. Next-wave inputs, disposition: final declared wave, green; review-refine follows.
+
+### Wave 1 / attempt 3 — green
+
+Starting HEAD `ab1b0a205`, observed base `88405654b77388a1a877c027125449efe2a36b4b`, tasks T-01, T-02, T-04 (review-refine fixes; final state at `62d9b4d0b`).
+
+1. Changes by file and task:
+   - T-01: `features/codex/repositories/` (state, process, fingerprint, models_cache, raw_log moved or split out of `services/`), `services/stream.py` (failed items are work; only `error` and `turn.failed` are error events, bounded; narrower quota and auth wording), `repositories/process.py` (SIGTERM/SIGHUP stop the Codex group; the try follows the start), `repositories/raw_log.py` (no symlink follow), `services/arguments.py` (timeout cap), `models/errors.py`, tests and stub modes; `packages/devkit/tests/integration/package/test_agent_output_contract.py` (scope extension).
+   - T-02: `orchestrate-codex` `SKILL.md` install command names the whole tool closure; bundle test pins it.
+2. Plan deviations and reasons: the `repositories` layer (plan.md D1 note, `ARCH-05-2-components` §1.2); the writer lock stays close-on-exec in the devkit process (review-02 #1), so `SIGKILL` of devkit leaves Codex running unlocked, documented in the dispatch reference.
+3. Checks on the final tree: `just lint-check` pass; `just check` pass; `devkit rules check` 0 errors; `devkit sync --check` pass; `just test-dist` 1451 passed; `just smoke` pass; `just test-affected` (mode=full) 8759 passed, 4 skipped.
+4. Remaining issues: none in scope; `FB-dispatch-adr-global-advisory-exception` and `FB-global-scope-adr-follow-up` item 2 carry the ADR decision-text follow-up.
+5. Next-wave inputs, disposition: final declared wave, green.
+
