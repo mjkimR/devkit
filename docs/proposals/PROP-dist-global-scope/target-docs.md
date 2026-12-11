@@ -196,8 +196,8 @@ journeys). No screens change.
 - `guides/INSTALL_GUIDE.md` and `packages/devkit-dist/README.md`: one short section each on installing personal
   standalone assets with `devkit add --global` and `devkit sync --global`.
 - A pytest plugin in `packages/devkit-dist/tests/support/`, loaded with `-p` by the root `pyproject.toml` pytest
-  configuration, `scripts/module.sh` and `scripts/dist_only.sh`: isolates the global home directory in every test
-  run (D9); not a Living Spec file.
+  configuration and by every pytest invocation of `scripts/module.sh` and `scripts/dist_only.sh` (which prepend its
+  directory to `PYTHONPATH`): isolates the global home directory in those runs (D9); not a Living Spec file.
 - No rule, workflow or skill changes; no `.devkit/architecture.toml` feature edge (the work stays in the
   `distribution` feature).
 

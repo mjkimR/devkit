@@ -185,14 +185,18 @@ answer edits only that part.
 - **D8 Configuration**: the global `config.toml` accepts `[presets]`, `agents`, bundle variables, `[subagents]` and
   `[presentation]` of the workspace schema; any other table is refused with `CONFIG_INVALID`. It is maintained by
   `add --global` and `remove --global` or by hand.
-- **D9 Verification**: `just test-dist` stays standalone without `devkit-agt`. One pytest plugin, kept in
-  `packages/devkit-dist/tests/support/` and loaded explicitly (`-p`) by the root `pyproject.toml` pytest configuration
-  (the only `pyproject.toml` change), by `scripts/module.sh` for per-module runs and by `scripts/dist_only.sh` for
-  `just test-dist`, so it loads whichever ini file a run uses, isolates the global home directory for all tests (so workspace sync and status tests
-  in any package never read a developer's real global receipt), without changing the Git or uv configuration the
-  tests use; subprocess tests that run the CLI pass an isolated home explicitly. `tests/e2e/smoke.sh` gains a global
-  section whose `devkit` invocations run with an isolated `HOME` and the pinned `UV_CACHE_DIR`, covering sync, prune,
-  recovery, eligibility refusal, the contract citation and the overlap notice.
+- **D9 Verification**: `just test-dist` stays standalone without `devkit-agt`. One pytest plugin in
+  `packages/devkit-dist/tests/support/` isolates the global home directory, so workspace sync and status tests in any
+  package never read a developer's real global receipt, without changing the Git or uv configuration the tests use.
+  It is loaded with `-p` by the root `pyproject.toml` pytest configuration (the only `pyproject.toml` change), by
+  `scripts/module.sh` on every pytest invocation including the `all` branch that `just test-affected` uses, and by
+  `scripts/dist_only.sh`; both scripts prepend `packages/devkit-dist/tests/support` to `PYTHONPATH` when they pass it,
+  so packages whose pytest `pythonpath` lacks that directory can import it, and a duplicate `-p` is skipped by pytest.
+  Run paths that load neither (the CI compact run at `.github/workflows/ci.yml:54` and `devkit rules test`) run on
+  a CI home with no global receipt or run no workspace sync; they are not covered. Subprocess tests that run the CLI
+  pass an isolated home explicitly. `tests/e2e/smoke.sh` gains a global section whose `devkit` invocations run with an
+  isolated `HOME` and the pinned `UV_CACHE_DIR`, covering sync, prune, recovery, eligibility refusal, the contract
+  citation and the overlap notice.
 - **D10 Version skew** (recommended option of `q7`): a global sync that would replace a bundle whose receipt
   `bundle_version` is higher than the running environment's adds the NOTICE `GLOBAL_BUNDLE_DOWNGRADE` naming each
   bundle with both versions and the environment running `devkit`; it names no command (the remedy, running from the
