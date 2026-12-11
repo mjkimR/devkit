@@ -292,7 +292,7 @@ Run by the user after this proposal and both dependencies land on `main`:
 | D1 | Plugin package without `devkit-agt`, one `codex` feature | `ARCH-05-1-containers` dependency direction; viewer precedent |
 | D2 | Carry the four commands and options; `DEVKIT_CODEX_*` overrides | Success outcome 1; agentkit retires, so no alias |
 | D3 | `CODEX_` advisory codes; effort grammar checked before `-c` | `ARCH-05-3-command-plugins` §3; unescaped TOML value (`exec_stream.py:768-769`) |
-| D4 | Port the retired fingerprint with read-only Git reads and a coded Git error | Its only consumer is the currency check (challenger-03 #6); a Git error yields no digest (challenger-01 #8) |
+| D4 | Port the retired fingerprint with read-only Git reads and a coded Git error | Command parity; no skill consumer after the probe and currency check were dropped (challenger-03 #6, challenger-04 #1); a Git error yields no digest (challenger-01 #8) |
 | D5 | Status without text; raw log opt-in and owner-only | Hard invariant: no secrets in logs or status |
 | D6 | Global tool invocation, resolved once per run | `PADR-global-tool-dispatch-invocation`; challenger-01 #14 |
 | D7 | Antigravity-only variant with a capability-based host guard in its text; user-invoked, no context prerequisite, globally eligible, no repository document IDs | answer-01 q3; no per-host asset filter exists (scout-06); `CAP-DIST-manifest-spec`, `CAP-DIST-content-packages`; challenger-02 #11 |
