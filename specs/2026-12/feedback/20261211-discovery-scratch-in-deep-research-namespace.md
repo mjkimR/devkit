@@ -8,7 +8,7 @@ target: packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/d
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-11
 ---
 
@@ -40,3 +40,4 @@ discovery/SKILL.md:18: "Keep scratch under `.devkit/transient/deep-research/`; .
 CAP-DLV-idea-discovery.md:73: "under `.devkit/transient/deep-research/` and verify ignored/untracked paths ..."
 deep-research/references/workspace.md: research_run="$(mktemp -d .devkit/transient/deep-research/run-XXXXXX)"
 ```
+- **Disposition**: dismissed (user): runs are already separated by name; reopen on a cross-skill cleanup incident.

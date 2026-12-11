@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-spe
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-11
 ---
 
@@ -39,3 +39,4 @@ Nature: a skill reference holds a second job outside the skill's purpose.
 spec-specify description: "...and records a spec bugfix's evidence. Use ... at workflow stage `specify`, `characterize`, `reproduce` or `fix-verify`."
 bugfix.md: evidence commands with "--base <ref> --head $(git rev-parse HEAD)" for reproduction and fix
 ```
+- **Disposition**: dismissed (user): the evidence procedure's placement in `references/bugfix.md` is deliberate (d5949235f), and `fix-verify` now routes to `spec-specify` (FB-fix-verify-stage-routes-no-skill).

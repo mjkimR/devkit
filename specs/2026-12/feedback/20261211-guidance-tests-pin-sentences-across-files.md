@@ -8,7 +8,7 @@ target: packages/devkit-spec/tests/integration/bundles/spec/
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-11
 ---
 
@@ -41,3 +41,4 @@ test_bundle_budgets.py: BUDGET = 12288
 wc -c: planning.md 11632 B (~95%), backlog.md.jinja 10557 B (~86%)
 Related, different symptom: FB-docs-bundle-guidance-pinned-from-spec-tests (resolved; test location, not duplication)
 ```
+- **Disposition**: dismissed (user): the change waits only on a trigger; reopen when a budget-bound edit is blocked by a cross-file pin.

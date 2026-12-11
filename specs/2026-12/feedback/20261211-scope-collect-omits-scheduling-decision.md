@@ -8,7 +8,7 @@ target: devkit spec scope collect
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-11
 ---
 
@@ -37,3 +37,4 @@ created_at: 2026-12-11
 SKILL.md:17: "Read `devkit spec scope collect` by horizon: units whose `horizon=current` evidence overlaps run sequentially, others in parallel"
 SKILL.md:18-20: observed-only exclusion, future-evidence rule, partial-coverage rule
 ```
+- **Disposition**: dismissed (user): a scheduling decision contradicts the evidence-only `devkit spec scope collect` contract (ADR-collect-only-scope-observation); reopen on an observed mis-scheduling.

@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-11
 ---
 
@@ -41,3 +41,4 @@ model.py: "{where}.requirements: expected a nonempty list of unique AC IDs"
 authoring.py fix: "Pass a YAML list of exact paths, positive task ordinals, reasons and AC requirements"
 worker-records.md: "{path, task, reason, requirements}: exact repository-relative file, positive checklist scanner task ordinal, nonempty single-line reason without parentheses, nonempty AC ID list owned by that task."
 ```
+- **Disposition**: dismissed (user): the saving is modest and the change needs a pinned test edit.

@@ -38,3 +38,4 @@ recovery.md:15: "Run this read-only script on stdin as `<python> - "$tasks"`, wh
 recovery.md:23: from devkit_spec.base.errors import WaveGraphInvalidError
 recovery.md:24: from devkit_spec.features.entrypoints.repositories.bundle import parse_wave_handoffs, task_prose
 ```
+- **Decision (user)**: deferred; the item stays `open` as the Backlog follow-up. A new CLI surface is not justified now, and `test_wave_recovery.py` runs the shipped script, so script breakage fails a test. Restart when the script breaks without that test catching it or the replay needs a CLI for another reason.
