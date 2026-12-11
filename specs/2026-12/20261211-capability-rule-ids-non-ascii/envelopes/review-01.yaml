@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T15:48:48.663053Z'
+status: completed
+summary: 'code-reviewer (native subagent, medium): AC-01..AC-08 each covered by passing tests; all rule-ID consumers read Rule.slug; derived IDs unchanged; boundary additions necessary and in goal; one P3 on trace exact-name fallback picking a shared slug'
+findings:
+- issue: Trace title/draft exact-name fallback in _named can pick a rule whose slug is shared, reporting the trace stale with an ambiguous replacement citation
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/traces.py:58-65
+  failure_condition: Two rules of one capability derive the same slug and a trace names one by its exact bold name
+  suggested_action: Return the match only when its slug names exactly one rule; add a trace test for the duplicate case
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent; delegate snapshot unchanged before and after (633f0bc1f8c6)'
+checks:
+  tests: PASS 764 passed (documents unit+integration, capability_rule_ids and document_reference rule tests)
+  lint: PASS devkit rules check --ci --base 6c0ba69e7
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: 6a9c0d7ba9207dc121716b560e858dd8b0981d1d
