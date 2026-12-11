@@ -1,0 +1,14 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-11T03:45:27.037892Z'
+status: completed
+summary: Merged identical blocks are adopted by sync, remove and status; hand edits still block
+findings: []
+checks:
+  resolved: PASS test_merged_block_identical_to_the_sync_rendering_is_adopted, test_remove_after_a_merged_block_rewrites_it and the fix-text assertion of test_hand_edited_block_blocks_all_writes now pass
+  preserved: PASS test_guidance_block.py 37 passed (hand-edited, unowned, opt-out and one-run-selection cases); just test-affected 2227 passed, 1 skipped; ruff and pyright clean
+diff_scope:
+  base: 42f417afcbfab63c6fdead1e703fe99252274e1a
+  head: 3cda5e873b037dad92df69e1a8313662a92356be

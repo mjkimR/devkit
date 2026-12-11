@@ -2,7 +2,7 @@
 id: SPEC-merged-managed-block-digest
 title: Accept a merged managed guidance block that matches a devkit rendering
 summary: Sync, remove and status treat a recorded guidance block whose digest differs but whose content equals this run's or the plain sync rendering as devkit-owned, not a user edit.
-status: planned
+status: in-progress
 created: 2026-12-11
 related_capabilities: [CAP-DIST-workspace-ownership]
 related_usecases: []
