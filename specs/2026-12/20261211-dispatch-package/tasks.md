@@ -8,24 +8,24 @@ plan: PLAN-dispatch-package
 
 ## Wave 1
 
-- [ ] [T-01] Package `devkit-dispatch` with the `codex` feature (`run`, `resume`, `status`, `fingerprint`), its unit and integration tests on a stub Codex, workspace wiring (the `.devkit/architecture.toml` declaration is orchestrator-owned) and the extended `tool` release variant
-  - **_Boundary**: `packages/devkit-dispatch/pyproject.toml`, `packages/devkit-dispatch/README.md`, `packages/devkit-dispatch/src/devkit_dispatch/__init__.py`, `packages/devkit-dispatch/src/devkit_dispatch/features/`, `packages/devkit-dispatch/tests/conftest.py`, `packages/devkit-dispatch/tests/support/`, `packages/devkit-dispatch/tests/unit/`, `packages/devkit-dispatch/tests/integration/features/`, `pyproject.toml`, `uv.lock`, `scripts/_lib.sh`, `scripts/releases/install.py`, `packages/devkit/tests/integration/package/test_selective_releases.py`
+- [x] [T-01] Package `devkit-dispatch` with the `codex` feature (`run`, `resume`, `status`, `fingerprint`), its unit and integration tests on a stub Codex, workspace wiring (the `.devkit/architecture.toml` declaration is orchestrator-owned) and the extended `tool` release variant
+  - **_Boundary**: `packages/devkit-dispatch/pyproject.toml`, `packages/devkit-dispatch/README.md`, `packages/devkit-dispatch/src/devkit_dispatch/__init__.py`, `packages/devkit-dispatch/src/devkit_dispatch/features/`, `packages/devkit-dispatch/tests/conftest.py`, `packages/devkit-dispatch/tests/support/`, `packages/devkit-dispatch/tests/unit/`, `packages/devkit-dispatch/tests/integration/features/`, `pyproject.toml`, `uv.lock`, `scripts/_lib.sh`, `scripts/releases/install.py`, `packages/devkit/tests/integration/package/test_selective_releases.py`, `.devkit/architecture.toml` (scope extension: Host-accepted declaration of the devkit_dispatch package and its codex feature that AC-14 requires for the rules check)
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13, AC-14_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dispatch/tests -q_
   - _Exit-Check: uv run --frozen pytest packages/devkit/tests/integration/package/test_selective_releases.py -q_
   - _Exit-Check: uv run --frozen devkit codex --help_
-- [ ] [T-02] Bundle `orchestrate-codex` (Antigravity variant skill and continuation reference) with its manifest and bundle-content test
-  - **_Boundary**: `packages/devkit-dispatch/src/devkit_dispatch/bundles/`, `packages/devkit-dispatch/tests/integration/bundles/`
+- [x] [T-02] Bundle `orchestrate-codex` (Antigravity variant skill and continuation reference) with its manifest and bundle-content test
+  - **_Boundary**: `packages/devkit-dispatch/src/devkit_dispatch/bundles/`, `packages/devkit-dispatch/tests/integration/bundles/`, `tools/devkit-dev/tests/integration/test_bundle_citations.py` (scope extension: Host-granted addition of devkit_dispatch.bundles to the SHIPPING list so the shipped orchestrate-codex bundle of AC-15 is citation-scanned), `docs/decisions/2026-12/20261211-global-tool-dispatch-invocation.md` (scope extension: Host-granted reference repair rewriting the planned CAP-DLV-codex-dispatch citations to the written rule IDs behind the global tool invocation of AC-15, with no decision change)
   - _Requirements: AC-15_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dispatch/tests/integration/bundles -q_
-- [ ] [T-03] `global_eligible = true` on the essential skills and generic subagents, with an eligibility test
+- [x] [T-03] `global_eligible = true` on the essential skills and generic subagents, with an eligibility test
   - **_Boundary**: `packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml`, `packages/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`, `docs/decisions/2026-12/20261211-dist-global-scope-root.md` (scope extension: Host-granted reference repair rewriting the rule-draft citations to the written CAP-DIST-global-scope rule IDs that the global eligibility of AC-16 relies on, with no decision change), `packages/devkit-essential/README.md` (scope extension: reference repair of the stale proposal-ID citation to SPEC-dispatch-package in the passage on essential skills at global scope that AC-16 marks eligible)
   - _Requirements: AC-16_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-essential/tests -q_
-- [ ] [T-04] Tool-closure smoke section and install documentation (`README.md`, bundle recommendations, install guide)
+- [x] [T-04] Tool-closure smoke section and install documentation (`README.md`, bundle recommendations, install guide)
   - **_Boundary**: `tests/e2e/smoke.sh`, `tests/e2e/README.md`, `README.md`, `guides/install/bundle-recommendations.md`, `guides/INSTALL_GUIDE.md`
   - _Requirements: AC-17_
   - _Depends-On: none_
@@ -53,3 +53,15 @@ Starting HEAD `3756cb398054869271ba147ae099c4730d4e2a0c`, observed base `8840565
 3. Checks: `just lint-check` pass; `just check` pass; `uv run devkit rules check` 0 errors; `uv run devkit sync --check` pass; `bash -n tests/e2e/smoke.sh` pass; `just smoke` pass (tool closure serves `devkit codex --help` outside a project, lists `orchestrate-codex`); `just test-dist` 1451 passed; `just test-affected` (mode=full) 8746 passed, 4 skipped, 1 failed: `tools/devkit-dev/tests/integration/test_bundle_citations.py::test_every_shipped_bundle_is_scanned`.
 4. Remaining issues: the failing test needs `devkit_dispatch.bundles` added to its `SHIPPING` list; the file is outside the Development write scope (`tools/` is not admitted), clearing task `unassigned` until the Host grants the path.
 5. Next-wave inputs, disposition: held; no release. After the grant, add the import and `SHIPPING` entry, rerun `just test-affected`, record attempt 2 `green` and check off T-01 to T-04.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD `e1df57c36`, observed base `88405654b77388a1a877c027125449efe2a36b4b`, tasks T-01, T-02, T-03, T-04.
+
+1. Changes by file and task:
+   - T-02: `tools/devkit-dev/tests/integration/test_bundle_citations.py` imports `devkit_dispatch.bundles` and adds it to `SHIPPING` (Host grant, scope extension on T-02); `tools/devkit-dev` imports `devkit_dispatch` in the workspace test environment.
+   - T-01, T-02: scope-extension annotations for `.devkit/architecture.toml` (T-01, Host-accepted) and `docs/decisions/2026-12/20261211-global-tool-dispatch-invocation.md` (T-02, reference repair at `living-spec-draft`).
+2. Plan deviations and reasons: none beyond attempt 1.
+3. Checks: `uv run --frozen pytest tools/devkit-dev/tests/integration/test_bundle_citations.py -q` 3 passed; `just test-affected` (mode=full, reason `packages/devkit-dispatch/pyproject.toml`) 8747 passed, 4 skipped. The other checks of attempt 1 are unaffected by a test-only change.
+4. Remaining issues: the attempt 1 failure is cleared by T-02's scope extension; none open.
+5. Next-wave inputs, disposition: final declared wave, green; review-refine follows.
