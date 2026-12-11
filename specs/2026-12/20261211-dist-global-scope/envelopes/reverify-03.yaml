@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:53:46.983468Z'
+status: completed
+review: review-03.yaml
+summary: 'closes review-03; a121b3f89: _read_consistently repeats a lock-free read under the shared lock when it raised and the lock file appeared, re-raises otherwise; unit tests cover the returning, raising and no-writer paths; a recurring finding cannot be self-verified, so round 4 reviews it'
+findings:
+- issue: 'recurs: review-02.yaml #3; _read_consistently retries only when the lock-free read returns; on the dry-run path _commit raises on a writer''s in-progress state (TRANSACTION_PENDING, conflicts) before the lock file is re-checked, so the shared-lock retry never runs; no unit test covers the retry branch'
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:184-189; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:303-306; probe scratch/review-03/test_probe_r3.py::test_dry_run_retries_when_writer_appears_mid_read
+  failure_condition: '`sync --global --dry-run`/`--check` in a home without transient/lock overlaps a first global writer: spurious TRANSACTION_PENDING instead of waiting under the shared lock'
+  suggested_action: Catch an exception from the lock-free read; retry under the shared lock if the lock file appeared, else re-raise; unit-test both paths
+  resolution: resolved
+  severity: P3
+checks:
+  tests: 'PASS pytest packages/devkit-dist/tests -n auto: 1437 passed, 13 skipped'
+  lint: PASS ruff, pyright packages/devkit-dist, devkit rules check --staged
+diff_scope:
+  base: 249d2b26ec24d57f932928b9d7e0069329bca7b0
+  head: a121b3f89ba15835e8e66a7180b6d93161174e40
+activity_effort: high
