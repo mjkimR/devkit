@@ -2,8 +2,8 @@
 
 The harness guidance (rules, gates, workflows, ``devkit run``) ships with devkit-agt in the ``harness`` bundle
 (``ADR-dist-bundles-compatibility``), so a standalone installation deploys no directive it cannot follow. The
-generic development subagents, ``role-worker`` among them, ship in devkit-docs' ``docs`` bundle
-(``ADR-generic-subagents-in-docs-bundle``).
+generic development subagents, ``role-worker`` among them, ship in devkit-essential's ``essential`` bundle
+(``ADR-essential-delegation-package``).
 """
 
 from __future__ import annotations

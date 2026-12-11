@@ -218,7 +218,12 @@ def proposal_group() -> None:
 )
 @click.option("--decomposed-from", default=None, help="PROP-<slug> of the editable draft being decomposed")
 @click.option("--needs-decompose", is_flag=True, help="Mark the draft to be split in Backlog before Planning starts")
-@click.option("--with-target-docs", is_flag=True, help="Also scaffold target-docs.md, the Living Spec blueprint")
+@click.option(
+    "--with-target-docs",
+    is_flag=True,
+    help="Also scaffold target-docs.md, the Living Spec blueprint; to an existing bundle without it, add only that"
+    " file (the other options of new are refused)",
+)
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
@@ -239,7 +244,7 @@ def new_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Scaffold the proposal bundle docs/proposals/PROP-<SLUG>/."""
+    """Scaffold the proposal bundle docs/proposals/PROP-<SLUG>/, or add target-docs.md to it (--with-target-docs)."""
     created = CreateProposalUseCase().execute(
         resolve_root(workspace_root),
         slug,

@@ -385,7 +385,7 @@ Do not copy observations into every decomposed child or automatically settle the
 ```text
 docs/proposals/PROP-<slug>/
 ├── proposal.md       # required: background, hypothesis, spike questions, design; the workflow anchor
-├── target-docs.md    # optional (--with-target-docs): the rule drafts and the other Living Spec changes
+├── target-docs.md    # optional (new --with-target-docs, also later): rule drafts and other Living Spec changes
 ├── decisions/        # preliminary decision records, PADR-<slug>.md; devkit's gate records <NN>-<request>.yaml
 ├── envelopes/        # devkit envelopes of the proposal unit (a delegated spike), when any
 ├── feedback/         # direct feedback files; open files follow the spec at handoff
@@ -393,7 +393,9 @@ docs/proposals/PROP-<slug>/
 ```
 
 `new` writes only the files (`proposal.md`, and `target-docs.md` with `--with-target-docs`): Git tracks no empty
-directory, so a `plan-<slug>` worktree would not hold one. Each directory is created by the command that first writes
+directory, so a `plan-<slug>` worktree would not hold one. To an existing bundle without `target-docs.md`,
+`new <slug> --with-target-docs` adds only that file, titled from `proposal.md`, and leaves every other file unchanged
+(`CAP-DLV-proposal-authoring` §4.4 lists its refusals). Each directory is created by the command that first writes
 into it: `decisions/` by `padr` or devkit's first gate record, `envelopes/` by the first envelope, `feedback/` by the
 first feedback file and `materials/` by its first file (`SPEC-proposal-scaffold-and-handoff-pointers`).
 

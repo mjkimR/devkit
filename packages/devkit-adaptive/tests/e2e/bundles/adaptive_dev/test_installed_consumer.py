@@ -24,16 +24,8 @@ from distsupport import wheels as wheel_support
 # No conftest here provides the shared session cache fixture; expose it to this module by name.
 wheel_cache = wheel_support.wheel_cache
 ROOT = Path(__file__).resolve().parents[6]
-WHEEL_PROJECTS = (
-    "packages/devkit-advisory",
-    "packages/devkit-cli",
-    "packages/devkit-core",
-    "packages/devkit-dist",
-    "packages/devkit",  # devkit-agt
-    "packages/devkit-essential",  # devkit-docs pins it
-    "packages/devkit-docs",
-    "packages/devkit-adaptive",
-)
+# devkit-adaptive pins the CLI and devkit-docs (hence devkit-agt, devkit-essential); workspace_wheels adds the closure.
+WHEEL_PROJECTS = ("packages/devkit-adaptive",)
 FIXTURE_PROJECT = ROOT / "packages/devkit-adaptive/tests/support/fixture_domain"
 MANAGED = ".devkit/managed/fixture-domain"
 KERNEL_ROLES = ["planner", "implementer", "reviewer", "documenter", "clarifier"]
