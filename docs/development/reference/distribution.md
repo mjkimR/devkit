@@ -131,7 +131,11 @@ running `devkit`.
   `--no-save`; `--locked`, and `--workspace-root` on any command, is `ARGUMENT_INVALID`. `add --global` and
   `remove --global` take `--dry-run` and edit only the global `config.toml`; `status --global` takes `--bundles`.
 - Output: advisories name `devkit <verb> --global ...` in the bare form, since no project environment runs the global
-  installation. An edited global file's `SYNC_CONFLICT` fix restores or deletes the file; there are no global
+  installation, and home-relative `target_files` as `~/<path>`; result fields (`files`, `actions`, `[CHANGE]` lines)
+  stay relative to the home directory. A corrupt global receipt is `RECEIPT_INVALID` targeting
+  `~/.config/devkit/installation.json`, whose fix moves it aside (no version control restores it). HOME must be an
+  absolute path (`ARGUMENT_INVALID` otherwise). A refused selection, `--check`, `--dry-run` and `status --global`
+  write nothing, not even the lock. An edited global file's `SYNC_CONFLICT` fix restores or deletes the file; there are no global
   overrides. `status --global` prints the [status](#devkit-status) object without `guidance_block`, `seeded`,
   `override_drift`, `host_hooks` and `opted_out`.
 

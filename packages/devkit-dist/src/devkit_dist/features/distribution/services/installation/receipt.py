@@ -24,7 +24,7 @@ from devkit_dist.features.distribution.models.results import (
     selection_json,
     tool_json,
 )
-from devkit_dist.features.distribution.models.settings import AGENT_NAMES, NATIVE_ROOTS
+from devkit_dist.features.distribution.models.settings import AGENT_NAMES, NATIVE_ROOTS, global_command
 from devkit_dist.features.distribution.services.bundles.manifest import seed_target
 from devkit_dist.features.distribution.services.installation.config import parse_presets
 from devkit_dist.features.distribution.services.installation.workspace import (
@@ -64,7 +64,24 @@ def read_receipt(root: Path, *, check_disk: bool = True, layout: Layout = WORKSP
     ``ReceiptError`` (``RECEIPT_INVALID``); a symlink or non-regular file at a
     recorded path is ``UnsafeWorkspaceError``, unless ``check_disk`` is off for
     a reader that checks each path itself (``devkit status`` reports them).
+    Outside a workspace the error names the layout's receipt, which no version control restores.
     """
+    if layout is WORKSPACE_LAYOUT:
+        return _read_receipt(root, check_disk, layout)
+    try:
+        return _read_receipt(root, check_disk, layout)
+    except ReceiptError as exc:
+        shown = f"~/{layout.receipt}"
+        raise ReceiptError(
+            exc.message.replace(RECEIPT_PATH, layout.receipt).replace(layout.receipt, shown),
+            target_files=[shown],
+            fix=f"Move {shown} aside, then run `{global_command('sync')}`",
+            what_to_report=f"Whether to move {shown} aside: the files it recorded are then unowned, and the sync stops"
+            " on each one until it is deleted",
+        ) from exc
+
+
+def _read_receipt(root: Path, check_disk: bool, layout: Layout) -> Receipt | None:
     path = layout.receipt
     content = snapshot(root, path)
     if content is None:

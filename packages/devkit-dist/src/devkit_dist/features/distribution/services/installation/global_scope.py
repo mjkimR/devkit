@@ -10,7 +10,8 @@ from __future__ import annotations
 import re
 import sys
 import tomllib
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -20,7 +21,6 @@ from devkit.advisory import AdvisoryError
 from tomlkit.exceptions import TOMLKitError
 
 from devkit_dist.base.errors import ConfigError, ReceiptError
-from devkit_dist.base.invocation import global_command
 from devkit_dist.features.distribution.models.content import Content
 from devkit_dist.features.distribution.models.errors import (
     GlobalAssetIneligibleError,
@@ -29,6 +29,7 @@ from devkit_dist.features.distribution.models.errors import (
     UnsafeWorkspaceError,
 )
 from devkit_dist.features.distribution.models.layout import GLOBAL_LAYOUT
+from devkit_dist.features.distribution.models.settings import global_command
 from devkit_dist.features.distribution.repositories import home
 from devkit_dist.features.distribution.services.bundles.guidance import requires_context
 from devkit_dist.features.distribution.services.installation.config import ProjectConfig, parse_config
@@ -54,11 +55,17 @@ SKILL_OVERLAP = (
     (".agents/skills/", (".agents/skills/", ".gemini/config/skills/")),
 )
 _WORKSPACE_COMMAND = re.compile(r"uv run devkit ([a-z][a-z-]*)")
+# A project environment's package installation step, which a global installation does not have.
+_PROJECT_INSTALL = "then run `uv sync`"
+_TOOL_INSTALL = (
+    "into the environment that runs `devkit` (a uv tool: `uv tool install` it again with `--with <package>`)"
+)
 
 
 def _globalized(text: str | None) -> str | None:
     if text is None:
         return None
+    text = text.replace(_PROJECT_INSTALL, _TOOL_INSTALL)
     return _WORKSPACE_COMMAND.sub(lambda match: global_command(match.group(1)), text)
 
 
@@ -79,6 +86,15 @@ def globalize(advisory: AdvisoryError) -> AdvisoryError:
     advisory.fix = _globalized(advisory.fix)
     advisory.what_to_report = _globalized(advisory.what_to_report)
     return advisory
+
+
+@contextmanager
+def global_advisories() -> Iterator[None]:
+    """Raise every advisory raised inside with its devkit commands and targets in the global form."""
+    try:
+        yield
+    except AdvisoryError as exc:
+        raise globalize(exc) from None
 
 
 @dataclass(frozen=True)
@@ -239,6 +255,7 @@ def downgrade_notices(previous: Iterable[PackageRecord], current: Iterable[Packa
     return [
         GlobalBundleDowngradeNotice(
             f"the global installation now has older bundles than it recorded: {', '.join(older)}",
+            *older,
             f"environment running devkit: {sys.prefix}",
         )
     ]
@@ -257,7 +274,8 @@ def overlap_notices(workspace_files: Iterable[str]) -> list[AdvisoryError]:
     """
     try:
         receipt = read_receipt(home.user_home(), check_disk=False, layout=GLOBAL_LAYOUT)
-    except (ReceiptError, UnsafeWorkspaceError, OSError):
+    # RuntimeError and KeyError: no HOME and no password entry, so there is no global installation to read.
+    except (ReceiptError, UnsafeWorkspaceError, OSError, RuntimeError, KeyError):
         return []
     if receipt is None:
         return []

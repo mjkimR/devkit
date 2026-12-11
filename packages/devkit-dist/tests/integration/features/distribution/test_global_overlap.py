@@ -136,3 +136,13 @@ def test_codex_global_skills_overlap_the_shared_workspace_directory(workspace: P
     result = run("sync", "-w", str(workspace), "--format", "json")
     (notice,) = overlaps(result.output)
     assert notice["details"] == ["alpha: .agents/skills/alpha and ~/.agents/skills/alpha"]
+
+
+def test_a_home_that_cannot_be_determined_reports_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    from devkit_dist.features.distribution.services.installation.global_scope import overlap_notices
+
+    def missing() -> Path:
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.setattr("devkit_dist.features.distribution.repositories.home.user_home", missing)
+    assert overlap_notices([".claude/skills/alpha/SKILL.md"]) == []

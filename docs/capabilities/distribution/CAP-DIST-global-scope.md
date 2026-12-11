@@ -56,8 +56,8 @@ through each host's user asset directory, with a receipt, pruning and recovery (
 8. **No constitution at global scope**: WHILE operating at global scope, devkit-dist MUST deploy no bundle
    constitution and no guidance block.
 9. **Global eligibility**: IF a global selection would deploy an asset other than an eligible skill, an eligible
-   subagent or an unseeded document, THEN devkit-dist MUST refuse the selection before any write other than the
-   installation lock with `GLOBAL_ASSET_INELIGIBLE`, naming each `<bundle>:<asset>` with its reason, and leave the
+   subagent or an unseeded document, THEN devkit-dist MUST refuse the selection before any write, the installation
+   lock and the state directory included, with `GLOBAL_ASSET_INELIGIBLE`, naming each `<bundle>:<asset>` with its reason, and leave the
    global `config.toml` unchanged. A skill or subagent is eligible when its manifest entry sets
    `global_eligible = true`, and a skill only when it also receives no generated context prerequisite.
 10. **Global configuration tables**: IF the global `config.toml` holds a top-level key other than `schema`,
@@ -69,27 +69,35 @@ through each host's user asset directory, with a receipt, pruning and recovery (
 12. **Global transactions**: WHILE operating at global scope, devkit-dist MUST lock, journal, replace, prune and
     recover as `CAP-DIST-sync-and-transactions#project-lock`, `CAP-DIST-sync-and-transactions#write-ahead-journal`,
     `CAP-DIST-sync-and-transactions#atomic-replacement`, `CAP-DIST-sync-and-transactions#directory-pruning` and
-    `CAP-DIST-sync-and-transactions#recovery` state, with the lock and journal under the global `transient/`.
+    `CAP-DIST-sync-and-transactions#recovery` state, with the lock and journal under the global `transient/`;
+   `--check`, `--dry-run` and `status --global` write nothing, and a pending journal stops a global sync even when no
+   global `config.toml` or receipt exists yet.
 13. **Global symlink boundary**: IF any component of a managed path below the home directory is a symbolic link,
     THEN global sync MUST stop with `WORKSPACE_UNSAFE` before any write, naming every such path, and leave the link
     in place.
 14. **Global contract citation**: WHEN a subagent is projected at global scope, its `Role contract:` line MUST cite
-    the absolute path of its managed contract in the global state directory.
+    the absolute path of its managed contract in the global state directory, under the home directory as given with
+    a leading `//` collapsed and no symbolic link resolved; IF the home directory is not an absolute path to a
+    directory, THEN every global command MUST stop with `ARGUMENT_INVALID` targeting `HOME`.
 15. **Global advisory commands**: WHEN devkit-dist names a devkit command in an advisory raised at global scope, the
-    command MUST carry `--global` and use the bare `devkit` form, never `uv run devkit`: a project environment is
-    not the global installation's environment.
+    command MUST carry `--global` and use the bare `devkit` form, never `uv run devkit`, and an installation step it
+    names MUST address the environment that runs `devkit`, never `uv sync`: a project environment is not the global
+    installation's environment. Its home-relative `target_files` MUST read `~/<path>`, and the global configuration
+    and receipt it names MUST be `~/.config/devkit/config.toml` and `~/.config/devkit/installation.json`; result
+    fields (`files`, `actions`) keep paths relative to the home directory.
 16. **Global skill overlap notice**: WHEN workspace `devkit sync` or `devkit status` runs and the global receipt
     exists and parses, devkit-dist MUST add one `GLOBAL_SKILL_OVERLAP` NOTICE naming each skill ID that the two
     receipts record in directories one host reads: `.claude/skills/<id>` with `~/.claude/skills/<id>`, and
-    `.agents/skills/<id>` with `~/.agents/skills/<id>` or `~/.gemini/config/skills/<id>`
+    `.agents/skills/<id>` with `~/.agents/skills/<id>` or `~/.gemini/config/skills/<id>`, in skill ID order with one
+    `[DETAIL]` per skill listing each pair
     (`packages/devkit-dist/tests/integration/features/distribution/test_global_overlap.py`).
-17. **Overlap read failure**: IF the global receipt is absent, cannot be parsed or is unsafe to read (`RECEIPT_INVALID`
-    or `WORKSPACE_UNSAFE`), THEN workspace `devkit sync` and `devkit status` MUST report nothing about it and keep
+17. **Overlap read failure**: IF the home directory cannot be determined, or the global receipt is absent, cannot be
+    parsed or is unsafe to read (`RECEIPT_INVALID` or `WORKSPACE_UNSAFE`), THEN workspace `devkit sync` and `devkit status` MUST report nothing about it and keep
     their result; the overlap read checks no global file on disk.
 18. **Global bundle downgrade notice**: WHEN a global sync replaces the files of a bundle whose global receipt records
     a higher `bundle_version` than the running environment provides, devkit-dist MUST add one
-    `GLOBAL_BUNDLE_DOWNGRADE` NOTICE naming each bundle with both versions and the environment running `devkit`, and
-    naming no command.
+    `GLOBAL_BUNDLE_DOWNGRADE` NOTICE naming each bundle with both versions (one `[DETAIL]` each) and, last, the
+    environment running `devkit`, and naming no command.
 19. **Global status**: WHEN `devkit status --global` runs, devkit-dist MUST report the global installation with the
     fields the Interface table keeps and read no workspace.
 20. **Global edited-file fix**: IF a global sync stops with `SYNC_CONFLICT` for an edited file, THEN its fix MUST

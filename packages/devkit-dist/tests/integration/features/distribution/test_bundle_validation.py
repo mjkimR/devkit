@@ -255,3 +255,19 @@ def test_global_eligible_must_be_a_boolean(tmp_path: Path) -> None:
             {"skills/s/SKILL.md": "# S\n"},
         )
     assert info.value.code == "BUNDLE_INVALID"
+
+
+def test_bundle_validate_reports_a_misplaced_global_eligible(tmp_path: Path) -> None:
+    from click.testing import CliRunner
+    from distsupport.distribution import cli
+
+    root = write(
+        tmp_path / "b",
+        '[[assets]]\nid = "x"\nkind = "document"\nsource = "a.md"\nglobal_eligible = true\n',
+        {"a.md": "a\n"},
+    )
+    result = CliRunner().invoke(cli, ["bundle", "validate", str(root)])
+    assert result.exit_code == 2, result.output
+    assert (
+        "BUNDLE_INVALID" in result.output and "only skill and subagent assets declare global_eligible" in result.output
+    )

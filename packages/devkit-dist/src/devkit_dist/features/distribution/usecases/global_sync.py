@@ -8,8 +8,8 @@ admits only eligible assets. Every advisory it raises or returns names devkit co
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
@@ -18,12 +18,13 @@ from typing import Any
 from devkit.advisory import AdvisoryError, ExitCode
 from devkit_core.base.errors import ArgumentError
 
-from devkit_dist.base.invocation import global_command
+from devkit_dist.base.errors import ConfigError
 from devkit_dist.features.distribution.models.content import Content, signature
 from devkit_dist.features.distribution.models.errors import (
     ConflictError,
     NotSynchronizedError,
     PendingTransactionError,
+    SelectionError,
     StrayFilesNotice,
     ToolVersionChangedNotice,
     UnprojectedNotice,
@@ -31,10 +32,9 @@ from devkit_dist.features.distribution.models.errors import (
 )
 from devkit_dist.features.distribution.models.layout import GLOBAL_LAYOUT
 from devkit_dist.features.distribution.models.results import Action, SyncResult, selection_json, tool_json
-from devkit_dist.features.distribution.models.settings import GLOBAL_DIRS
+from devkit_dist.features.distribution.models.settings import GLOBAL_DIRS, global_command
 from devkit_dist.features.distribution.services.installation.config import (
     ProjectConfig,
-    missing_selection_error,
     retained_selection,
 )
 from devkit_dist.features.distribution.services.installation.discovery import (
@@ -47,6 +47,7 @@ from devkit_dist.features.distribution.services.installation.global_scope import
     GlobalConfig,
     GlobalConfigUpdate,
     downgrade_notices,
+    global_advisories,
     globalize,
     read_global_config,
     require_eligible,
@@ -82,14 +83,15 @@ _EMPTY_SELECTION = Selection((), MappingProxyType({}))
 
 
 def require_home(home: Path) -> Path:
-    """``home`` when it is an existing directory; ``ARGUMENT_INVALID`` otherwise."""
-    if not home.is_dir():
+    """``home`` as an absolute path without a leading ``//`` (symbolic links kept, so projections cite the path the
+    user knows) when it is an existing directory; ``ARGUMENT_INVALID`` otherwise."""
+    if not home.is_absolute() or not home.is_dir():
         raise ArgumentError(
-            f"home directory is not a directory: {home}",
+            f"home directory is not an absolute path to a directory: {home}",
             target_files=["HOME"],
-            fix="Set HOME to your existing home directory, then run the command again",
+            fix="Set HOME to the absolute path of your home directory, then run the command again",
         )
-    return home
+    return Path("/" + str(home).lstrip("/"))
 
 
 def _links_error(linked: list[str]) -> UnsafeWorkspaceError:
@@ -141,11 +143,44 @@ def _selection(
     missing = sorted(set(active) - {item.bundle.name for item in installed})
     if missing:
         deployed = [name for name in missing if name not in config.presets and name not in (presets or {})]
-        raise missing_selection_error(missing, deployed)
+        raise _missing_error(missing, deployed)
     return Selection(
         tuple(sorted(set(agents)) if agents is not None else config.agents),
         MappingProxyType({name: tuple(sorted(set(values))) for name, values in sorted(active.items())}),
     )
+
+
+def _missing_error(missing: list[str], deployed: list[str]) -> SelectionError:
+    """``SELECTION_INVALID`` for globally selected bundles the environment running ``devkit`` does not provide."""
+    receipt = f"~/{LAYOUT.receipt}"
+    configured = [name for name in missing if name not in deployed]
+    return SelectionError(
+        f"selected bundle is not installed: {', '.join(missing)}"
+        + (f" (deployed per {receipt}{'' if deployed == missing else ': ' + ', '.join(deployed)})" if deployed else ""),
+        "To keep it instead, install the package that ships it into the environment that runs `devkit` (a uv tool:"
+        " `uv tool install` it again with `--with <package>`)",
+        fix=global_command(f"remove {' '.join(missing)}"),
+        target_files=[*([CONFIG_DISPLAY] if configured else []), *([receipt] if deployed else [])],
+    )
+
+
+def _role_overrides(config: ProjectConfig, installed: list[InstalledBundle], selected: set[str]) -> None:
+    """The workspace ``[subagents]`` checks, reported against the global ``config.toml``."""
+    try:
+        validate_role_overrides(config.subagents, installed, selected, unusable=unusable_bundles(installed))
+    except ConfigError as exc:
+        raise ConfigError(
+            exc.message,
+            target_files=[CONFIG_DISPLAY],
+            fix=(exc.fix or "").replace(".devkit/config.toml", CONFIG_DISPLAY) or None,
+        ) from exc
+
+
+def _global_lock(root: Path, *, shared: bool) -> AbstractContextManager[None]:
+    """The installation lock; a reader takes none before any writer created the lock file, so it writes nothing."""
+    if shared and not (root / LAYOUT.lock).exists():
+        return nullcontext()
+    return project_lock(root, shared=shared, layout=LAYOUT)
 
 
 def _conflict_error(conflicts: Conflicts) -> ConflictError | None:
@@ -227,15 +262,6 @@ def _unprojected(inventory: Inventory) -> list[AdvisoryError]:
     ]
 
 
-@contextmanager
-def _global_advisories() -> Iterator[None]:
-    """Raise every advisory with its devkit commands in the global form."""
-    try:
-        yield
-    except AdvisoryError as exc:
-        raise globalize(exc) from None
-
-
 def _empty_result(dry_run: bool) -> SyncResult:
     return SyncResult(dry_run, _EMPTY_SELECTION, [], [], [], drift=[], stray=[], unprojected=[], unselected=[])
 
@@ -256,17 +282,19 @@ def sync_global(
     in the same transaction. ``dry_run`` (``--dry-run``, ``--check``) plans without writing anything, not even the
     state directory. With no configuration, no receipt and no one-run selection there is nothing to do.
     """
-    with _global_advisories():
+    with global_advisories():
         root = require_home(root)
         refuse_state_links(root, installed)
         if (
             save is None
             and not presets
-            and not (root / LAYOUT.config).exists()
-            and not (root / LAYOUT.receipt).exists()
+            and not any((root / path).exists() for path in (LAYOUT.config, LAYOUT.receipt, LAYOUT.journal))
         ):
             return _empty_result(dry_run)
-        with project_lock(root, shared=dry_run, layout=LAYOUT):
+        if not dry_run and not (root / LAYOUT.lock).exists():
+            # The first writer plans once without the lock, so a refused selection writes nothing, not even the lock.
+            _commit(root, installed, agents, presets, deselect, True, save() if save is not None else None)
+        with _global_lock(root, shared=dry_run):
             update = save() if save is not None else None
             result = _commit(root, installed, agents, presets, deselect, dry_run, update)
     result.notices = [globalize(notice) for notice in result.notices]
@@ -289,7 +317,7 @@ def _commit(
     selection = _selection(installed, config, previous, agents, presets, deselect)
     selected = [item for item in installed if item.bundle.name in selection.presets]
     require_eligible(selected, selection.presets)
-    validate_role_overrides(config.subagents, installed, set(selection.presets), unusable=unusable_bundles(installed))
+    _role_overrides(config, installed, set(selection.presets))
     inventory = desired_inventory(
         selected,
         {name: list(values) for name, values in selection.presets.items()},
@@ -355,7 +383,7 @@ def _commit(
 
 def recover_global(root: Path) -> int:
     """Roll back an interrupted global synchronization; the number of files restored."""
-    with _global_advisories():
+    with global_advisories():
         root = require_home(root)
         refuse_state_links(root, ())
         with project_lock(root, layout=LAYOUT):
@@ -429,10 +457,10 @@ def _status_problems(files: FilesStatus, journal: bool) -> list[AdvisoryError]:
 
 def global_status(root: Path, installed: list[InstalledBundle]) -> GlobalStatus:
     """``devkit status --global``: the global installation against its receipt; reads no workspace, writes nothing."""
-    with _global_advisories():
+    with global_advisories():
         root = require_home(root)
         refuse_state_links(root, ())
-        with project_lock(root, shared=True, layout=LAYOUT):
+        with _global_lock(root, shared=True):
             configured = read_global_config(root)
             receipt = read_receipt(root, check_disk=False, layout=LAYOUT)
             files = files_status(root, dict(receipt.file_records) if receipt else {}, LAYOUT)
@@ -462,10 +490,10 @@ def global_status(root: Path, installed: list[InstalledBundle]) -> GlobalStatus:
 
 def global_listing(root: Path, installed: list[InstalledBundle]) -> ProjectListing:
     """``devkit status --global --bundles``: installed bundles with their global selection state."""
-    with _global_advisories():
+    with global_advisories():
         root = require_home(root)
         refuse_state_links(root, ())
-        with project_lock(root, shared=True, layout=LAYOUT):
+        with _global_lock(root, shared=True):
             configured = read_global_config(root)
             receipt = read_receipt(root, check_disk=False, layout=LAYOUT)
     selected = {**retained_selection(installed, configured.config, receipt), **configured.config.presets}

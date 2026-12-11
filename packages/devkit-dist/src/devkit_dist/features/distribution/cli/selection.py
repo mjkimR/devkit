@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import click
 from devkit_core.base.errors import ArgumentError
 from devkit_core.core.git import repository_facts
@@ -22,6 +24,7 @@ from devkit_dist.features.distribution.models.settings import (
     AGENT_NAMES,
     DEFAULT_PRESET,
     SLUG,
+    global_command,
 )
 from devkit_dist.features.distribution.usecases.commands import (
     AddGlobal,
@@ -80,20 +83,19 @@ def _refuse_global_workspace(global_scope: bool, workspace_root: str | None) -> 
         )
 
 
-def _refuse_combined(flag: str, **values: object) -> None:
+def _refuse_combined(flag: str, command: Callable[[str], str] = devkit_command, **values: object) -> None:
     """``ARGUMENT_INVALID`` when ``flag`` (``--locked``, ``--recover``) comes with any other selection or mode flag.
 
-    ``values`` maps each other flag's parameter name to its value; a set one is named as ``--<name>``.
+    ``values`` maps each other flag's parameter name to its value; a set one is named as ``--<name>``. ``command``
+    renders the devkit commands the fix names (``global_command`` at global scope).
     """
     names = {"agents": "--agent", "presets": "--preset"}
     combined = [names.get(name, f"--{name.replace('_', '-')}") for name, value in values.items() if value]
     if not combined:
         return
     fixes = {
-        "--locked": f"Run `{devkit_command('sync --locked')}` alone; `{devkit_command('sync --check')}` previews"
-        " without writing",
-        "--recover": f"Run `{devkit_command('sync --recover')}` alone, then `{devkit_command('sync')}` with the"
-        " other flags",
+        "--locked": f"Run `{command('sync --locked')}` alone; `{command('sync --check')}` previews without writing",
+        "--recover": f"Run `{command('sync --recover')}` alone, then `{command('sync')}` with the other flags",
     }
     raise ArgumentError(
         f"{flag} cannot be combined with {', '.join(combined)}",
@@ -163,6 +165,7 @@ def sync(
     if recover:
         _refuse_combined(
             "--recover",
+            global_command if global_scope else devkit_command,
             agents=agents,
             no_agents=no_agents,
             presets=presets,

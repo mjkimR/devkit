@@ -21,9 +21,9 @@ from devkit_dist.adapters.cli import (
     is_json,
     workspace_option,
 )
-from devkit_dist.base.invocation import global_command
 from devkit_dist.features.distribution.models.errors import NotSynchronizedError
 from devkit_dist.features.distribution.models.results import OverrideChange, SyncResult
+from devkit_dist.features.distribution.models.settings import global_command
 
 WORKSPACE = workspace_option()
 SOURCE = click.argument("source", type=click.Path(path_type=Path))
@@ -49,7 +49,7 @@ def _json_command(fn: Callable[..., Any]) -> Callable[..., None]:
     return wrapper
 
 
-def _echo_sync_text(result: SyncResult) -> None:
+def _echo_sync_text(result: SyncResult, *, global_scope: bool = False) -> None:
     """The text form of a synchronization: what it wrote (or would write), never the deployed state it kept.
 
     The state (selection, packages, assets) is the same on every run, so it is left to
@@ -62,7 +62,7 @@ def _echo_sync_text(result: SyncResult) -> None:
     for item in result.actions:
         click.echo(f"[CHANGE: {item.action} {field_value(item.path)}]")
     if not result.actions:
-        click.echo("[OK: the workspace matches the selection]")
+        click.echo(f"[OK: {'the global installation' if global_scope else 'the workspace'} matches the selection]")
 
 
 def _report(result: SyncResult, output_format: str, *, check: bool = False, global_scope: bool = False) -> None:
@@ -86,7 +86,7 @@ def _report(result: SyncResult, output_format: str, *, check: bool = False, glob
         data = result.to_dict()
         echo_json({**data, "errors": [problem.to_dict() for problem in problems]} if check else data)
     else:
-        _echo_sync_text(result)
+        _echo_sync_text(result, global_scope=global_scope)
     echo_notices(result.notices)
     exit_on_problems(problems)
     exit_on_warnings(result.notices)

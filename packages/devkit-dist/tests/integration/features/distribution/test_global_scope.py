@@ -6,6 +6,7 @@ The home directory is the isolated one of the ``distsupport.global_home`` plugin
 from __future__ import annotations
 
 import json
+import os
 import tomllib
 from contextlib import contextmanager
 from pathlib import Path
@@ -217,14 +218,14 @@ def test_ineligible_selections_are_refused_before_any_write(
     payload = error(result)
     assert payload["code"] == "GLOBAL_ASSET_INELIGIBLE"
     assert refused in payload["details"]
-    assert files_under(global_home) == {GLOBAL_LAYOUT.lock}
+    assert list(global_home.iterdir()) == []
 
     configure(global_home, f'schema = 1\n[presets]\npersonal = "{selection.split(":")[1]}"\n')
     before = (global_home / CONFIG).read_bytes()
     result = run("sync", "--global", "--format", "json")
     assert error(result)["code"] == "GLOBAL_ASSET_INELIGIBLE"
     assert (global_home / CONFIG).read_bytes() == before
-    assert files_under(global_home) == {CONFIG, GLOBAL_LAYOUT.lock}
+    assert files_under(global_home) == {CONFIG}
 
 
 def test_a_skill_receiving_the_context_prerequisite_is_refused(
@@ -267,8 +268,10 @@ def test_add_and_remove_maintain_the_global_selection(
     assert result.exit_code == 0, result.output
     assert tomllib.loads((global_home / CONFIG).read_text()) == {"schema": 1, "presets": {"personal": "mine"}}
     (global_home / ".claude/skills/unrelated").mkdir()
+    before = (global_home / CONFIG).read_bytes()
     assert run("remove", "--global", "personal", "--dry-run").exit_code == 0
     assert (global_home / ".claude/skills/alpha/SKILL.md").is_file()
+    assert (global_home / CONFIG).read_bytes() == before
     result = run("remove", "--global", "personal")
     assert result.exit_code == 0, result.output
     assert tomllib.loads((global_home / CONFIG).read_text()) == {"schema": 1, "presets": {}}
@@ -343,8 +346,7 @@ def test_transactions_check_and_recover(
     assert check.exit_code == 1
     assert flat(json.loads(check.output)["errors"][0])["fix"] == "devkit sync --global"
     assert run("sync", "--global", "--dry-run").exit_code == 0
-    # A reader takes the shared lock once the state directory exists; nothing else is written.
-    assert files_under(global_home) - {GLOBAL_LAYOUT.lock} == before
+    assert files_under(global_home) == before
     assert run("sync", "--global").exit_code == 0
     assert run("sync", "--global", "--check").exit_code == 0
 
@@ -367,9 +369,10 @@ def test_transactions_check_and_recover(
     payload = error(run("sync", "--global", "--format", "json"))
     assert payload["code"] == "TRANSACTION_PENDING" and payload["fix"] == "devkit sync --global --recover"
     assert payload["target_files"] == [f"~/{GLOBAL_LAYOUT.journal}"]
+    journaled = json.loads((global_home / GLOBAL_LAYOUT.journal).read_text())["changes"]
     recovered = run("sync", "--global", "--recover")
     assert recovered.exit_code == 0, recovered.output
-    assert recovered.output.startswith("[RECOVER: files=")
+    assert calls[0] == GLOBAL_LAYOUT.journal and recovered.output.strip() == f"[RECOVER: files={len(journaled)}]"
     assert not (global_home / GLOBAL_LAYOUT.journal).exists()
     assert (global_home / ".claude/skills/alpha/SKILL.md").is_file()
 
@@ -417,7 +420,8 @@ def test_an_older_bundle_reports_the_downgrade(
     notices = [flat(item) for item in json.loads(result.output)["notices"] if item["code"] == "GLOBAL_BUNDLE_DOWNGRADE"]
     assert len(notices) == 1
     assert "personal 0.2.0 -> 0.1.0" in notices[0]["message"]
-    assert any(detail.startswith("environment running devkit: ") for detail in notices[0]["details"])
+    assert notices[0]["details"][0] == "personal 0.2.0 -> 0.1.0"
+    assert notices[0]["details"][-1].startswith("environment running devkit: ")
     assert notices[0].get("fix") is None
 
 
@@ -443,3 +447,136 @@ def test_no_configuration_means_nothing_to_do(bundles: list[InstalledBundle], gl
     result = run("sync", "--global")
     assert result.exit_code == 0, result.output
     assert list(global_home.iterdir()) == []
+
+
+def test_an_interrupted_first_add_is_pending(
+    bundles: list[InstalledBundle], global_home: Path, cwd: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = transaction.atomic_write
+    calls = []
+
+    def fail(root: Path, name: str, content: Content | None) -> None:
+        calls.append(name)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        original(root, name, content)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(transaction, "atomic_write", fail)
+        assert run("add", "--global", "personal").exit_code != 0
+    assert (global_home / GLOBAL_LAYOUT.journal).is_file()
+    assert not (global_home / CONFIG).exists() and not (global_home / RECEIPT).exists()
+    for args in (("sync", "--global"), ("sync", "--global", "--check")):
+        payload = error(run(*args, "--format", "json"))
+        assert payload["code"] == "TRANSACTION_PENDING", args
+    assert run("sync", "--global", "--recover").exit_code == 0
+    assert files_under(global_home) == {GLOBAL_LAYOUT.lock}
+
+
+@pytest.mark.parametrize(
+    ("args", "config"),
+    [
+        (("add", "--global", "nosuch"), None),
+        (("add", "--global", "personal:nopreset"), None),
+        (("sync", "--global", "--preset", "personal:nopreset"), None),
+        (("sync", "--global", "--recover", "--dry-run"), None),
+        (("sync", "--global"), 'schema = 1\n[presets]\nnosuch = "default"\n'),
+        (
+            ("sync", "--global"),
+            'schema = 1\n[presets]\npersonal = "mine"\n[subagents.roles."nosuch:helper"]\nlevel = "deep"\n',
+        ),
+        (("status", "--global"), None),
+    ],
+)
+def test_global_advisories_name_only_global_commands_and_paths(
+    args: tuple[str, ...], config: str | None, bundles: list[InstalledBundle], global_home: Path, cwd: Path
+) -> None:
+    if config is not None:
+        configure(global_home, config)
+    if args[0] == "status":
+        configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
+        (global_home / RECEIPT).write_text("{not json")
+    result = run(*args) if args[0] == "status" else run(*args, "--format", "json")
+    assert result.exit_code == 2, result.output
+    payload = error(result)
+    text = json.dumps(payload)
+    assert "uv run" not in text and "uv sync" not in text and ".devkit/" not in text, text
+    commands = [item for item in [payload.get("fix") or "", *payload.get("details", ())] if "`devkit " in item]
+    commands += [item for item in [payload.get("fix") or ""] if item.startswith("devkit ")]
+    assert all("--global" in item for item in commands), commands
+    assert all(target.startswith(("~/", "-", "SELECTIONS")) for target in payload["target_files"]), payload
+
+
+def test_a_corrupt_global_receipt_names_the_global_file(
+    bundles: list[InstalledBundle], global_home: Path, cwd: Path
+) -> None:
+    configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
+    (global_home / RECEIPT).write_text("{not json")
+    payload = error(run("sync", "--global", "--format", "json"))
+    assert payload["code"] == "RECEIPT_INVALID"
+    assert payload["target_files"] == [f"~/{RECEIPT}"] and payload["message"].startswith(f"~/{RECEIPT}: ")
+    assert payload["fix"] == f"Move ~/{RECEIPT} aside, then run `devkit sync --global`"
+
+
+@pytest.mark.parametrize(
+    ("args", "agents"),
+    [
+        (("--agent", "codex"), {".agents/skills/alpha/SKILL.md"}),
+        (("--no-agents",), set()),
+        (("--preset", "personal:mine", "--agent", "claude-code"), {".claude/skills/alpha/SKILL.md"}),
+    ],
+)
+def test_sync_accepts_the_selection_flags(
+    args: tuple[str, ...], agents: set[str], bundles: list[InstalledBundle], global_home: Path, cwd: Path
+) -> None:
+    configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
+    result = run("sync", "--global", *args)
+    assert result.exit_code == 0, result.output
+    skills = {
+        name
+        for name in files_under(global_home)
+        if name.endswith("/alpha/SKILL.md") and not name.startswith(".config/")
+    }
+    assert skills == agents
+    saved = tomllib.loads((global_home / CONFIG).read_text())
+    assert saved["agents"] == [] if "--no-agents" in args else saved["agents"] == [args[-1]]
+
+
+def test_no_save_applies_the_selection_for_one_run(
+    bundles: list[InstalledBundle], global_home: Path, cwd: Path
+) -> None:
+    result = run("sync", "--global", "--preset", "personal", "--no-save")
+    assert result.exit_code == 0, result.output
+    assert (global_home / ".claude/skills/alpha/SKILL.md").is_file()
+    assert not (global_home / CONFIG).exists()
+
+
+def test_check_and_dry_run_write_nothing(bundles: list[InstalledBundle], global_home: Path, cwd: Path) -> None:
+    configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
+    for args in (("--check",), ("--dry-run",)):
+        run("sync", "--global", *args)
+        assert files_under(global_home) == {CONFIG}, args
+    assert run("status", "--global").exit_code == 0
+    assert files_under(global_home) == {CONFIG}
+
+
+@pytest.mark.parametrize("home", ["relative", "//"])
+def test_the_home_directory_is_absolute_and_cited_normalized(
+    home: str, bundles: list[InstalledBundle], global_home: Path, cwd: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
+    given = Path(os.path.relpath(global_home, cwd)) if home == "relative" else Path("//" + str(global_home).lstrip("/"))
+    monkeypatch.setattr("devkit_dist.features.distribution.repositories.home.user_home", lambda: given)
+    result = run("sync", "--global", "--format", "json")
+    if home == "relative":
+        assert error(result)["code"] == "ARGUMENT_INVALID"
+        return
+    assert result.exit_code == 0, result.output
+    projection = (global_home / ".claude/agents/helper.md").read_text()
+    assert f"Role contract: `{global_home}/.config/devkit/managed/personal/subagents/helper.md`." in projection
+
+
+def test_text_sync_names_the_global_installation(bundles: list[InstalledBundle], global_home: Path, cwd: Path) -> None:
+    configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
+    assert run("sync", "--global").exit_code == 0
+    assert "[OK: the global installation matches the selection]" in run("sync", "--global").output

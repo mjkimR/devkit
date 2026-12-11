@@ -10,7 +10,7 @@ from typing import Any
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
-from devkit_dist.base.invocation import devkit_command, global_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.errors import OverrideRetainedNotice, SelectionError
 from devkit_dist.features.distribution.models.layout import GLOBAL_LAYOUT
 from devkit_dist.features.distribution.models.results import (
@@ -20,6 +20,7 @@ from devkit_dist.features.distribution.models.results import (
     OverrideStatus,
     SyncResult,
 )
+from devkit_dist.features.distribution.models.settings import global_command
 from devkit_dist.features.distribution.repositories import home
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import (
@@ -38,6 +39,7 @@ from devkit_dist.features.distribution.services.installation.discovery import (
     unusable_bundles,
 )
 from devkit_dist.features.distribution.services.installation.global_scope import (
+    global_advisories,
     prepare_global_config_update,
     read_global_config,
 )
@@ -351,7 +353,7 @@ class SyncGlobal(BaseUseCase):
         """Replace requested selections in the global ``config.toml`` (unless ``save`` is off) and synchronize."""
         root = home.user_home()
         persist = save and (bool(presets) or agents is not None)
-        with discover_bundles() as installed:
+        with global_advisories(), discover_bundles() as installed:
             requested = resolve_selection(installed, presets or {}, command="sync --preset", target="--preset")
             if persist:
                 return sync_global(
@@ -369,7 +371,7 @@ class AddGlobal(BaseUseCase):
     def execute(self, presets: dict[str, list[str]], *, dry_run: bool = False) -> SyncResult:
         """Union requested presets with the global selection and synchronize atomically."""
         root = home.user_home()
-        with discover_bundles() as installed:
+        with global_advisories(), discover_bundles() as installed:
             requested = resolve_selection(installed, presets, command="add", target="SELECTIONS")
 
             def save() -> Any:
@@ -388,7 +390,7 @@ class RemoveGlobal(BaseUseCase):
     def execute(self, bundles: tuple[str, ...], *, dry_run: bool = False) -> SyncResult:
         """Delete the bundles' entries from the global ``config.toml`` and synchronize, pruning their files."""
         root = home.user_home()
-        with discover_bundles() as installed:
+        with global_advisories(), discover_bundles() as installed:
 
             def save() -> Any:
                 configured = read_global_config(root).config
@@ -410,7 +412,7 @@ class InspectGlobal(BaseUseCase):
     """Execute ``devkit status --global``."""
 
     def execute(self) -> GlobalStatus:
-        with discover_bundles() as installed:
+        with global_advisories(), discover_bundles() as installed:
             return global_status(home.user_home(), installed)
 
 
@@ -418,7 +420,7 @@ class ListGlobal(BaseUseCase):
     """Execute ``devkit status --global --bundles``."""
 
     def execute(self) -> ProjectListing:
-        with discover_bundles() as installed:
+        with global_advisories(), discover_bundles() as installed:
             return global_listing(home.user_home(), installed)
 
 
