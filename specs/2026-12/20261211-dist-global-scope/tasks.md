@@ -28,7 +28,7 @@ plan: PLAN-dist-global-scope
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/usecases/status.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/global_scope.py`, `packages/devkit-dist/tests/integration/features/distribution/test_global_overlap.py`
   - _Requirements: AC-11_
   - **Verification**: `uv run pytest packages/devkit-dist/tests/integration/features/distribution/test_global_overlap.py -q`
-- [ ] **Task 6**: Global section of the built-wheel smoke with a fixture content wheel
+- [x] **Task 6**: Global section of the built-wheel smoke with a fixture content wheel
   - **_Boundary**: `tests/e2e/smoke.sh`, `tests/e2e/README.md`
   - _Requirements: AC-16_
   - **Verification**: `bash -n tests/e2e/smoke.sh`; `just smoke`
