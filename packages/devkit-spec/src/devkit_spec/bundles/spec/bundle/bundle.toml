@@ -213,8 +213,8 @@ id = "templates"
 kind = "document"
 source = "templates"
 
-# Spec role files, landing at .devkit/managed/spec/roles/<role>.md; each names the docs bundle's generic subagent
-# that carries it.
+# Spec role files, landing at .devkit/managed/spec/roles/<role>.md; each names the `essential` bundle's generic
+# subagent that carries it.
 [[assets]]
 id = "roles"
 kind = "document"

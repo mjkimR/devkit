@@ -1,0 +1,30 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:04:13.555034Z'
+status: completed
+summary: 'round 2; closes reconcile-check-01; fresh reconcile-reviewer over the whole reflection: its findings 1-6 and 8 are resolved as cited by reconcile-check-01, finding 7 stays waived, one new P3.'
+findings:
+- issue: 'The reference repairs in the partly superseded ADRs point reversed clauses at successor rules that state the opposite (repeated from reconcile-check-01 #7)'
+  evidence: docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md:56-58; docs/decisions/2026-12/20261210-maintenance-sweep.md:48-56
+  failure_condition: A reader takes the successor rule for a restatement of the reversed clause
+  suggested_action: Drop the trace arrow for reversed clauses
+  resolution: waived
+  waiver: The user granted reference repair with this exact citation mapping (worker-01 recovery, resolution-01); each ADR's Superseded-in-part line names the reversed clause and the decision-writing instruction makes the restating document prevail; reconcile.md records the reason.
+  severity: P3
+- issue: UC-run-a-maintenance-sweep postcondition says agreed findings are left to the caller, while its Scope and step 5 name the developer
+  evidence: docs/usecases/governance/UC-run-a-maintenance-sweep.md section 4 Success guarantee; section 1 Scope; section 2 step 5
+  failure_condition: A reader cannot tell who receives the agreed findings
+  suggested_action: Change caller to developer in the Success guarantee
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent carrying .devkit/managed/spec/roles/reconcile-reviewer.md; snapshot pair 57844e6 equal, HEAD unchanged'
+checks:
+  rules: PASS devkit rules check --ci --base 34ca30aad errors=0 (reviewer)
+  tests: PASS test_essential_bundle.py and test_code_sweep.py 26 passed (reviewer)
+diff_scope:
+  base: 34ca30aade526687cec653ba30e0c7286464a1a3
+  head: bf5956c753261bbfe02b111b098e475817f10221
+activity_effort: high

@@ -18,6 +18,7 @@ PACKAGES = (
     "packages/devkit-dist",
     "packages/devkit",  # devkit-agt
     "packages/devkit-docs",
+    "packages/devkit-essential",  # devkit-docs pins it
 )
 
 __all__ = ["wheel_cache"]  # The session wheel cache fixture, shared by every xdist worker of the run.
@@ -54,9 +55,11 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     assert not (consumer / ".devkit/managed/spec").exists()
     assert not (consumer / ".agents/skills/spec").exists()
     assert not (consumer / ".devkit/managed/docs/workflows").exists()
-    # The generic development subagents arrive without the spec bundle (ADR-generic-subagents-in-docs-bundle).
-    for name in ("role-worker", "scout", "reviewer", "implementer"):
-        assert (consumer / f".devkit/managed/docs/subagents/{name}.md").is_file(), name
+    # The generic development subagents arrive through the pinned essential bundle, without the spec bundle.
+    for name in ("role-worker", "scout", "reviewer", "implementer", "moonshot"):
+        assert (consumer / f".devkit/managed/essential/subagents/{name}.md").is_file(), name
+    assert (consumer / ".devkit/managed/essential/orchestration.md").is_file()
+    assert not (consumer / ".devkit/managed/docs/subagents").exists()
     assert (consumer / ".devkit/managed/docs/roles/doc-writer.md").is_file()
     shipped_rules = {path.parent.name for path in DOCS_RULES.glob("*/rule.py")}
     assert {path.parent.name for path in (consumer / ".devkit/managed/docs/rules").glob("*/rule.py")} == shipped_rules

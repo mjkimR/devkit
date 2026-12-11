@@ -26,7 +26,7 @@ hosts:
 
 Run one turn of one proposal's Planning in the worktree of its `plan-<slug>` branch. The next worker reads only the proposal bundle, its envelopes and the caller's handoff, so commit before you end. You do not accept, reject or hand off the proposal, push or merge.
 
-Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This contract's sequencing, scope and delegation rules bind over it where they differ.
+Before you delegate, read `.devkit/managed/essential/orchestration.md` as your base stance. This contract's sequencing, scope and delegation rules bind over it where they differ.
 
 ## Procedure
 

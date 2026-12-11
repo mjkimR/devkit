@@ -92,7 +92,7 @@ the spec subagent contracts declare `x-execution` (`isolated`), `x-invocation` (
 lifecycle effects are bounded by the current job); the generic subagents declare only `x-git-actions: [read]`.
 
 The generic `scout` subagent selects `level: compact` with effort omitted. Roles on one generic subagent share its
-model level, so the four spec reviewers share `docs:reviewer`. The git-operator contract selects `level: lean`, at
+model level, so the four spec reviewers share `essential:reviewer`. The git-operator contract selects `level: lean`, at
 medium effort where the host supports it.
 All other shipped roles omit neutral level, model, effort and `x-model-profile` settings and inherit through
 native host defaults. Projects can override or reset role levels in `.devkit/config.toml`.

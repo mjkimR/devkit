@@ -12,8 +12,6 @@ entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/context_documents.py
   - packages/devkit-dist/src/devkit_dist/features/distribution/cli/context.py
 created_at: 2026-10-17
-usecases:
-  - UC-run-a-maintenance-sweep
 ---
 
 # [CAP-DIST-context-and-playbooks] Context Loading and Playbook Discovery

@@ -50,7 +50,7 @@ Scout conclusions with the evidence they rest on; recorded in historical Git `ba
 
 ## Parallel proposals
 
-- `PROP-essential-package` owns `packages/devkit-catalog/` and edits the same `pyproject.toml` entry-point block and
+- `SPEC-essential-package` owns `packages/devkit-catalog/` and edits the same `pyproject.toml` entry-point block and
   README table (retiring `maintenance`) and renames docs role keys; expect line conflicts settled at integration.
   Pilot-debrief delegates to no role, so the role rename does not affect it. Both also edit the catalog bundle set
   asserted at `tests/e2e/smoke.sh:226`.

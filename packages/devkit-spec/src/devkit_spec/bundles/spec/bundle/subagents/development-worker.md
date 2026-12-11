@@ -26,7 +26,7 @@ hosts:
 
 Run one turn of one spec unit's Development in the worktree the caller names, from the stage `devkit workflow next` reports to the final change report before `dev-integration`. The next worker reads only the unit's documents, its envelopes and the caller's handoff, so leave everything committed. You do not split units, push, merge, integrate, revert, close, raise the planning depth or shrink the scope.
 
-Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This contract's sequencing, scope and delegation rules bind over it where they differ.
+Before you delegate, read `.devkit/managed/essential/orchestration.md` as your base stance. This contract's sequencing, scope and delegation rules bind over it where they differ.
 
 ## Procedure
 

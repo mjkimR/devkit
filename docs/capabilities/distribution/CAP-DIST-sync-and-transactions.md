@@ -179,7 +179,7 @@ default_level = "inherit"                # optional; absence allows each contrac
 [subagents.levels.maximal.codex]
 model = "gpt-6.1-sol"                     # partial override; effort remains high
 effort = "inherit"                       # explicitly omit effort instead
-[subagents.roles."docs:scout"]
+[subagents.roles."essential:scout"]
 level = "compact"
 ```
 

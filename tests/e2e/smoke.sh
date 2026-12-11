@@ -8,7 +8,7 @@
 # notice, journal recovery and pruning); install
 # devkit-dist and devkit-agt as a uv tool and run a harness command; install the
 # devkit-agt wheel (with the devkit-dist and devkit-advisory wheels it requires), the starter and
-# catalog content wheels into a fresh project the way a consumer would, verify the built-in bundles are deployed by default
+# catalog content wheels (with the devkit-essential wheel the docs and catalog wheels require) into a fresh project the way a consumer would, verify the built-in bundles are deployed by default
 # and the catalog bundles are not, select the starter and a catalog bundle, verify the workspace converges, exercise every CLI group, run
 # deployed and built-in rule tests, and make real commits through the installed
 # gate hooks in a fresh Git repository;
@@ -57,6 +57,7 @@ starter_wheel=$(wheel devkit_starter)
 adaptive_wheel=$(wheel devkit_adaptive)
 catalog_wheel=$(wheel devkit_catalog)
 docs_wheel=$(wheel devkit_docs)
+essential_wheel=$(wheel devkit_essential)
 spec_wheel=$(wheel devkit_spec)
 viewer_wheel=$(wheel devkit_viewer)
 
@@ -302,7 +303,7 @@ echo "==> creating a fresh consumer project"
     cd "$project"
     unset VIRTUAL_ENV
     uv init --bare --name smoke-consumer --no-workspace >/dev/null
-    uv add --no-build-package pyyaml --dev "$devkit_wheel" "$dist_wheel" "$core_wheel" "$cli_wheel" "$advisory_wheel" "$starter_wheel" "$catalog_wheel" "$adaptive_wheel" "$docs_wheel" >/dev/null
+    uv add --no-build-package pyyaml --dev "$devkit_wheel" "$dist_wheel" "$core_wheel" "$cli_wheel" "$advisory_wheel" "$starter_wheel" "$catalog_wheel" "$adaptive_wheel" "$docs_wheel" "$essential_wheel" >/dev/null
     uv run python -c '
 import yaml
 from devkit_core.core import YamlBindingUnavailableError, safe_load
@@ -336,14 +337,16 @@ with discover_bundles() as bundles:
         'devkit': 'devkit-dist', 'advisory': 'devkit-dist', 'git-commits': 'devkit-dist',
         'authoring': 'devkit-agt', 'harness': 'devkit-agt',
     }
-    assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'response-style', 'maintenance', 'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore', 'pilot-debrief'}
+    assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'response-style', 'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore', 'pilot-debrief'}
     assert {item.bundle.name for item in bundles if item.package == 'devkit-adaptive'} == {'adaptive-dev'}
+    assert {item.bundle.name for item in bundles if item.package == 'devkit-essential'} == {'essential'}
 "
     echo "--- devkit sync (built-in bundles are selected by default)"
     uv run devkit sync >/dev/null
     grep -q '"devkit"' .devkit/installation.json
     grep -q '"advisory"' .devkit/installation.json
     grep -q '"harness"' .devkit/installation.json
+    grep -q '"essential"' .devkit/installation.json
     test -d .devkit/managed/devkit
     test -f .devkit/managed/harness/instructions/devkit-run.md
     test ! -e .devkit/managed/response-style
@@ -493,7 +496,7 @@ index = SearchIndex([SearchDocument('secrets', 'Secrets must not enter the repos
 assert index.search('leaked credentials', mode=SearchMode.HYBRID)[0].id == 'secrets'
 "
     echo "--- SDD extension: install its wheels, mount the commands and opt into valid docs"
-    uv add --dev "$spec_wheel" "$docs_wheel" >/dev/null
+    uv add --dev "$spec_wheel" "$docs_wheel" "$essential_wheel" >/dev/null
     uv run devkit spec --version
     uv run devkit docs --version
     uv run devkit sync >/dev/null

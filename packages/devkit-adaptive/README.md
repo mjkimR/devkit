@@ -23,7 +23,7 @@ nor a development approach.
 
 ## Roles
 
-The Host names a kernel role overlay as the role file of a docs-bundle generic subagent and lists in the brief every
+The Host names a kernel role overlay as the role file of an essential-bundle generic subagent and lists in the brief every
 extension overlay that extends it. Roles return only to the Host; the Host owns `.devkit/adaptive-dev.md` and final
 integration. A domain bundle adds roles, checks, gates and routes through its `adaptive/extension.toml`.
 

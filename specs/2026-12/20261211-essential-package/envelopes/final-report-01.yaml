@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:09:37.576899Z'
+status: completed
+summary: 'SPEC-essential-package delivered: devkit-essential with the auto-selected subagents preset (five generic subagents and the stance document) and the opt-in user-only skills preset (orchestrate, decision-brief, code-sweep, review-triage, polish-skill); docs and catalog pin it; the catalog maintenance bundle is retired; spec, adaptive and catalog consumers and the Living Spec follow. Code review: 2 rounds (14 then 3 findings, closed by reverify-01/02). Reconcile: 3 checks, resolved. Host-answered questions: none.'
+findings: []
+assumptions:
+- 'The .devkit/architecture.toml edit (devkit_essential declared, maintenance data root dropped) is taken as authorized by AC-01 and AC-11 and plan.md section 1; review-01 #2 waived on that basis for Host confirmation'
+- 'Recorded scope extensions: three ADR reference repairs (user-granted), five installed-consumer e2e package lists, test_role_contracts.py, CAP-DLV-backlog-and-milestones, ARCH-05-4-distribution-components'
+- 'Follow-ups: FB-roadmap-names-retired-sweep-playbook, FB-dist-test-docstring-names-docs-bundle, FB-reconcile-waiver-key-unnamed, FB-e2e-wheel-lists-miss-new-pins'
+checks:
+  tests: PASS just test-affected --base 34ca30aad mode=full 8519 passed 4 skipped; just test-dist 1387 passed without devkit-agt; e2e 182 passed; essential 122 passed; smoke passed (source 020d1e076)
+  build: PASS just check exit 0; just smoke built and installed wheels
+  lint: PASS just lint-check exit 0; devkit rules check 0 errors; devkit sync --check in sync
+diff_scope:
+  base: 34ca30aade526687cec653ba30e0c7286464a1a3
+  head: 2f8cac37d60197cabe414237f5e6bdad4ad58199
+activity_effort: high

@@ -42,7 +42,8 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
   - The commands the guidance invokes: `CAP-HARN-command-mount` and the capabilities it lists.
   - Distribution, projection, context loading and playbook search themselves: devkit.
   - Backlog, milestones and next work: `CAP-DLV-backlog-and-milestones`; feedback capture: `CAP-DLV-project-policy`;
-    the docs bundle: `CAP-DOCS-docs-bundle`; branch and final verification: `CAP-DLV-delivery-workflows`.
+    the docs bundle: `CAP-DOCS-docs-bundle`; the generic subagents and the orchestration stance:
+    `CAP-DIST-essential-bundle`; branch and final verification: `CAP-DLV-delivery-workflows`.
 - **Non-Goals**:
   - **Scope Excluded**: host-specific content. Skills and role contracts are written once, host-neutral; devkit
     projects them per host (`.claude/`, `.agents/`, `.codex/`).
@@ -109,26 +110,25 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
     behavior is live, the agent MUST check the code, the document's entrypoints or `devkit docs show` instead of
     relying on the document text alone. Test: `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`,
     `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
-12. **Milestone anti-rot review**: WHEN an agent prepares a milestone completion candidate, the `spec` skill's
+12. **Milestone code-sweep offer**: WHEN an agent prepares a milestone completion candidate, the `spec` skill's
     milestone completion reference MUST have it run `devkit rules check -p hygiene` and review the planned inventory
-    it reports, and offer the `sweep` playbook (its docs drift area), run on the user's confirmation, WHERE the
-    `maintenance` bundle is installed. Test:
+    it reports, and, WHERE the `code-sweep` skill is projected, offer the user to invoke it for its docs drift area.
+    Test: `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
+13. **Non-blocking anti-rot findings**: IF the milestone completion review
+    (`CAP-HARN-agent-guidance#milestone-code-sweep-offer`) finds stale planned direction or drift, THEN the agent MUST
+    report it as feedback or follow-up work, and the finding alone MUST NOT hold the milestone open or add a gate to
+    `devkit-docs`. Test:
     `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
-13. **Non-blocking anti-rot findings**: IF the milestone anti-rot review finds stale planned direction or drift, THEN
-    the agent MUST report it as feedback or follow-up work, and the finding alone MUST NOT hold the milestone open or
-    add a gate to `devkit-docs`. Test:
-    `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
-14. **Orchestration skill as base**: The `spec-orchestrate` and `spec-delegate` skills and the `planning-worker` and
-    `development-worker` contracts MUST cite the `docs` bundle's `orchestration` skill
-    (`CAP-DOCS-docs-bundle#orchestration-skill`) by its managed path
-    `.devkit/managed/docs/skills/orchestration/SKILL.md` as their base stance for delegation, parallel launch,
-    conclusion returns, disjoint write scopes and waiting for delegated results, MUST state that their own sequencing,
-    scope and delegation rules bind over the base where they differ, and MUST NOT restate those generic points. Every
-    spec-layer addition stays, for example literal write scopes, overlap and union checks, snapshot pairs, writer
-    attribution, the wave journal, envelopes, the Tier A/B/C boundaries, sync-output admission, the emergency commit,
-    the git-operator split, the delegation depth limit, waiting for every nested role before ending the turn, the
-    sequential order of an unmarked or `[WAVE_CHECK: sequential]` checklist, leaf no-delegation lines and
-    independence checks on actual ranges. Test:
+14. **Orchestration stance as base**: The `spec-orchestrate` and `spec-delegate` skills and the `planning-worker` and
+    `development-worker` contracts MUST cite the `essential` bundle's orchestration stance document
+    (`CAP-DIST-essential-bundle`) by its managed path `.devkit/managed/essential/orchestration.md` as their base stance
+    for delegation, parallel launch, conclusion returns, disjoint write scopes and waiting for delegated results, MUST
+    state that their own sequencing, scope and delegation rules bind over the base where they differ, and MUST NOT
+    restate those generic points. Every spec-layer addition stays, for example literal write scopes, overlap and union
+    checks, snapshot pairs, writer attribution, the wave journal, envelopes, the Tier A/B/C boundaries, sync-output
+    admission, the emergency commit, the git-operator split, the delegation depth limit, waiting for every nested role
+    before ending the turn, the sequential order of an unmarked or `[WAVE_CHECK: sequential]` checklist, leaf
+    no-delegation lines and independence checks on actual ranges. Test:
     `packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py`.
 
 ## 4. Interfaces & Data Contracts
@@ -156,7 +156,7 @@ A project opts out of the bundle with `[presets] spec = false` in `.devkit/confi
 | `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
 | `subagent` | `planning-worker`, `development-worker`, `git-operator`, `triage`, `decomposer` |
 | `playbook` | `brownfield-adoption`, `sdd-baseline`, `feedback-hygiene`, `adr-consolidation`, `feedback-consolidation` |
-| `document` | `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the docs bundle's generic subagents. docs owns the shared templates, the optional skeleton and the generic subagents. |
+| `document` | `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
 
 ### 4.2 Constitution
 
@@ -202,7 +202,7 @@ Authors SHOULD name the subagent type per role or assignment: `role-worker` by d
 a capability outside the `role-worker` tool list, and the skill's own delegation for a child that holds commit
 authority or worktree ownership, such as adaptive-dev's implementer role on the `implementer` subagent. A missing
 `role-worker` stops that delegation with its cause reported, never a runtime fallback (`ADR-role-worker-subagent`,
-`ADR-generic-subagents-in-docs-bundle`). Test: `packages/devkit/tests/integration/bundles/authoring/test_bundle.py`.
+`ADR-generic-subagents-in-docs-bundle`, `ADR-essential-delegation-package`). Test: `packages/devkit/tests/integration/bundles/authoring/test_bundle.py`.
 Authors SHOULD specify fresh context without parent conversation inheritance where supported and report the
 limitation otherwise. Unavailable delegation or permissions leave explicit missing coverage. Review checks these
 semantic criteria; authoring bundle tests check distribution, self-containment and size.

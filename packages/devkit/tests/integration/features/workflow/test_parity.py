@@ -81,9 +81,9 @@ def _role_file(root: Path, rel: str, role: str, subagent: str) -> str:
 
 
 def _generic_and_role_files(root: Path, *role_files: dict) -> None:
-    """A receipt with the docs bundle's generic ``scout`` and ``reviewer`` subagents and ``role_files`` documents."""
+    """A receipt with the essential bundle's generic ``scout`` and ``reviewer`` subagents and ``role_files`` documents."""
     for name in ("scout", "reviewer"):
-        contract = root / f".devkit/managed/docs/subagents/{name}.md"
+        contract = root / f".devkit/managed/essential/subagents/{name}.md"
         contract.parent.mkdir(parents=True, exist_ok=True)
         contract.write_text(f"---\nrole: {name}\n---\nbody\n")
     _receipt(
@@ -91,10 +91,10 @@ def _generic_and_role_files(root: Path, *role_files: dict) -> None:
         [
             *(
                 {
-                    "bundle": "docs",
+                    "bundle": "essential",
                     "kind": "subagent",
                     "id": name,
-                    "paths": [f".claude/agents/{name}.md", f".devkit/managed/docs/subagents/{name}.md"],
+                    "paths": [f".claude/agents/{name}.md", f".devkit/managed/essential/subagents/{name}.md"],
                 }
                 for name in ("scout", "reviewer")
             ),
@@ -123,7 +123,7 @@ def test_a_bundle_role_file_wins_over_a_subagent_and_names_its_carrier(tmp_path:
     assert vocabulary is not None and vocabulary.problems == ()
     assert vocabulary.roles == {
         "scout": RoleContract(scout, "scout"),
-        "reviewer": RoleContract(".devkit/managed/docs/subagents/reviewer.md"),
+        "reviewer": RoleContract(".devkit/managed/essential/subagents/reviewer.md"),
         "code-reviewer": RoleContract(reviewer, "reviewer"),
     }
 

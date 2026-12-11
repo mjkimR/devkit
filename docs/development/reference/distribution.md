@@ -327,7 +327,7 @@ error's `fix`, never in its message. The others are `DistributionError` subclass
 describes: a constitution (`AGENTS.md`) with the consumption contracts and two instructions, delivered through
 `devkit get-context devkit`, and one playbook, retrieved with `devkit playbook get devkit/content-snapshot` (its
 deployment generates the shared `devkit-playbook` entry skill). It ships no subagent: the generic development
-subagents, `role-worker` among them, ship in devkit-docs' `docs` bundle (`CAP-DIST-agent-projections`). It names no
+subagents, `role-worker` among them, ship in devkit-essential's `essential` bundle (`CAP-DIST-agent-projections`). It names no
 harness command as a directive. It is auto-selected with its default and only preset, `core`, which adds nothing to
 `AGENTS.md`; `uv run devkit remove devkit` opts out. The sources live in `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/` and are the
 consumer-facing mirror of these documents; keep them in step.

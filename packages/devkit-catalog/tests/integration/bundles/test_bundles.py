@@ -40,6 +40,11 @@ def test_catalog_names_do_not_collide_with_devkit_builtins() -> None:
     assert not set(ENTRY_POINTS) & set(DEVKIT_PROJECT["entry-points"]["devkit.bundles"])
 
 
+def test_the_maintenance_bundle_is_retired() -> None:  # SPEC-essential-package AC-11
+    assert "maintenance" not in ENTRY_POINTS
+    assert not (SOURCE / "devkit_catalog/maintenance").exists()
+
+
 @pytest.mark.parametrize("language", ["auto", "ko"])
 def test_response_style_deploys_configured_language(tmp_path: Path, language: str) -> None:
     from devkit_dist.features.distribution.services.installation.config import update_config
@@ -85,59 +90,6 @@ def test_response_style_has_one_bounded_guidance_pointer() -> None:
     pointer = pointers[0].read_bytes()
     assert pointer.endswith(b"\n")
     assert len(pointer) <= 300
-
-
-SWEEP = (
-    "SKILL.md",
-    "references/cli-surface.md",
-    "references/refactor.md",
-    "references/performance.md",
-    "references/tests.md",
-    "references/docs-drift.md",
-)
-
-
-@pytest.mark.contract("CAP-DLV-maintenance-sweep#one-sweep-playbook")
-def test_maintenance_ships_one_sweep_playbook_with_only_the_all_preset() -> None:  # SPEC-maintenance-sweep AC-01
-    bundle = load_bundle(_bundle_root(ENTRY_POINTS["maintenance"]))
-    assert bundle.default_preset == "all"
-    assert not bundle.presets
-    assert [(asset.id, asset.kind, asset.sources) for asset in bundle.assets] == [
-        ("sweep", "playbook", (("common", "playbooks/sweep"),))
-    ]
-    playbooks = _bundle_root(ENTRY_POINTS["maintenance"]) / "playbooks"
-    assert {path.relative_to(playbooks).as_posix() for path in playbooks.rglob("*") if path.is_file()} == {
-        f"sweep/{name}" for name in SWEEP
-    }
-
-
-@pytest.mark.contract("CAP-DLV-maintenance-sweep#one-sweep-playbook")
-def test_maintenance_selection_deploys_and_finds_the_sweep(tmp_path: Path) -> None:  # SPEC-maintenance-sweep AC-01
-    from devkit_dist.features.distribution.services.installation.config import update_config
-    from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
-    from devkit_dist.features.distribution.usecases.playbook_get import GetPlaybook
-    from devkit_dist.features.distribution.usecases.playbook_search import SearchPlaybooks
-    from devkit_dist.features.distribution.usecases.sync import sync_project
-
-    bundle = load_bundle(_bundle_root(ENTRY_POINTS["maintenance"]))
-    installed = [InstalledBundle("devkit-catalog", PROJECT["version"], bundle)]
-    update_config(tmp_path, agents=["codex"], presets={})
-    sync_project(tmp_path, installed)
-    assert not (tmp_path / ".devkit/managed/maintenance").exists()
-    update_config(tmp_path, agents=["codex"], presets={"maintenance": ["all"]})
-    sync_project(tmp_path, installed)
-    root = tmp_path / ".devkit/managed/maintenance"
-    assert {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()} == {
-        "bundle.toml",
-        *(f"playbooks/sweep/{name}" for name in SWEEP),
-    }
-    result = SearchPlaybooks().execute(tmp_path, "sweep", mode="lexical")
-    assert any(item.id == "sweep" and item.bundle == "maintenance" for item in result.results)
-    exact = GetPlaybook().execute(tmp_path, "maintenance/sweep")
-    assert exact.name == "sweep"
-    assert exact.body.strip()
-    assert not (tmp_path / "materials").exists()
-    assert not (root / "skills").exists()
 
 
 def _collapsed(text: str) -> str:

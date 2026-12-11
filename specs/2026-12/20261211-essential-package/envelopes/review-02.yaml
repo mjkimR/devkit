@@ -1,0 +1,36 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:54:54.320121Z'
+status: completed
+summary: 'round 2; one fresh reviewer over the round-1 fix batch: 9 of 10 resolutions and all 4 waivers hold; review-01 #11 recurs; 3 P3 findings, no P1 or P2.'
+findings:
+- issue: 'recurs: review-01.yaml #11; the sentence-level DEVKIT_CONDITION accepts a sentence where if/when/where/unless appears anywhere before a devkit mention in the same clause, commas included, and an otherwise sentence passes after any earlier condition in the block'
+  evidence: packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:29, :111-118; probe scratch/review-02/test_condition_probe.py 3 DID NOT RAISE; scratch/review-02/test_comma_variant.py the comma-bounded variant passes all 5 shipped skills
+  failure_condition: A skill sentence like 'When the review ends, run `devkit sync`' passes the check
+  suggested_action: End the condition clause at a comma and allow otherwise only right after a conditioned sentence, or pin the known conditional sentences
+  resolution: open
+  severity: P3
+- issue: The devkit-essential README migration section still says without qualification that the superseded copies are removed and omits the OVERRIDE_ORPHANED behavior that rule 15 now states
+  evidence: packages/devkit-essential/README.md:61-64; docs/capabilities/distribution/CAP-DIST-essential-bundle.md:100-106
+  failure_condition: An upgrading user with a hand-edited managed copy expects it gone and finds it left with ORPHAN_LEFT
+  suggested_action: Add rule 15's qualification to the README migration paragraph
+  resolution: open
+  severity: P3
+- issue: polish-skill's new managed/projected-copy guard is asserted by a test marked CAP-DIST-essential-bundle#polish-skill, but rule 14 does not state it
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:97-99; skills/polish-skill/SKILL.md:30-33; test_explicit_skills.py:169-180
+  failure_condition: A maintainer edits rule 14 or the test from the capability and drops the guard
+  suggested_action: Add the guard to rule 14 (and target-docs.md)
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent carrying .devkit/managed/spec/roles/code-reviewer.md; snapshot pair 6078a0c equal, HEAD unchanged'
+checks:
+  targeted_tests: PASS 413 passed (reviewer)
+  rules_ci: PASS devkit rules check --ci --base 9e98c315e errors=0 (reviewer)
+  tests: SKIP not rerun; caller reports PASS at f8058c864
+diff_scope:
+  base: 9e98c315e234883248936994ea02e88582dffd00
+  head: dc2fee30e032cfe480453d3a06b89f761932f721
+activity_effort: high
