@@ -78,8 +78,10 @@ and distribution. Evidence below is rechecked at worktree HEAD `535ebecf8` and i
       own Codex setup already grants `.git` and the uv cache through a permission profile
       (`../setup-scripts/modules/agents/permissions/README.md`), but a command-line `--sandbox` flag, which
       `devkit codex run` always passes, takes precedence over that profile (same README). By the user's decision
-      (answer-01 q2) these premises stay source-derived and unverified, with no probe: a failure found in use is
-      fixed later.
+      (answer-01 q2) these premises stay source-derived and unverified, with no probe, as do the ones
+      D10 adds: a writable root on the Git common directory lifts the protected `.git` subpath, `codex exec resume`
+      accepts `--sandbox` and `--add-dir`, and Codex subagents spawn under `codex exec` with the inherited sandbox. A
+      failure found in use is fixed later.
    4. **Duplicate review**: the lead brief demands its own independent technical reviewer (`SKILL.md:75-79`) and Neon
       runs a read-only `luna` probe (`references/acceptance.md:38-64`) on top of SDD `code-reviewer` and
       `reconcile-reviewer` envelopes (`CAP-DLV-delivery-workflows`).
@@ -130,13 +132,10 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
   writer active, timeout, quota, run failed, invalid models cache or model, and a failed Git read; an effort outside
   the grammar `[a-z]+`, or outside the cache's levels when it lists them, is `ARGUMENT_INVALID` before any `-c` value
   is built. An unknown JSONL or cache shape is a coded error, never a traceback.
-- **D4 Staging-independent fingerprint**: the digest covers HEAD and a sorted list of (path, mode, content hash or
-  deletion marker) for every path whose working-tree state differs from HEAD, untracked non-ignored paths included,
-  so `git add`, `git add -N` and unstaging never change it; Git reads are read-only (no object writes,
-  `--no-optional-locks`), a failed Git read is a coded error and never a digest, and `not-git` stays the value
-  outside Git. Chosen over a port as-is because acceptance compares digests before and after a run, and index-only
-  changes are today's documented false mismatch (`acceptance.md:70-71`); moonshot idea 2. Tests cover
-  untracked, staged and unstaged states of one change giving one digest.
+- **D4 Fingerprint ported as-is**: the retired digest of HEAD, the index and the working tree, `not-git` outside Git,
+  with read-only Git reads (`--no-optional-locks`, no object writes) and a failed Git read as a coded error, never a
+  digest. Its one consumer is Neon's currency check (D10), between whose two reads nothing stages, so the
+  staging-independent redesign of turn 1 is dropped with the acceptance probe it served (challenger-03 #6).
 - **D5 State and logs**: run status lives under a per-user directory in the temporary directory; status holds
   counts, item types and short outcome summaries, never prompt, command, path inside the workspace or output text.
   `--save-log` stays opt-in, writes the raw event stream owner-only and is documented as unredacted.
@@ -150,8 +149,9 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
 ### 3.2 Bundle `orchestrate-codex`
 
 - **D7 Skill shape (answer-01 q3: Antigravity only)**: absorbs `SKILL.md` and
-  `references/{acceptance,continue,moonshot}.md` as a skill asset with only `variants.antigravity` and no `source`
-  (`CAP-DIST-manifest-spec`), so no other agent gets a projection; `devkit sync` reports `ASSET_UNPROJECTED` for the
+  `references/continue.md`, rewritten to D10; `references/acceptance.md` (the removed probe flow) and
+  `references/moonshot.md` (a second, `--worktree` scenario the user deferred) are not carried. It is a skill asset
+  with only `variants.antigravity` and no `source` (`CAP-DIST-manifest-spec`), so no other agent gets a projection; `devkit sync` reports `ASSET_UNPROJECTED` for the
   other selected agents, accepted. `invocation = "user"`, `context_prerequisite = false`, `global_eligible = true`
   (D11), no `auto_select`, invocation policy only in `bundle.toml`; shipped text cites no document ID of this
   repository (`CAP-DIST-content-packages`). Codex reads the shared `.agents/skills/` (`CAP-DIST-agent-projections`),
@@ -167,19 +167,23 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
     load, read with the repository's own invocation forms), makes the commits those instructions or the user's
     request call for, and never pushes or publishes. It ends its turn, instead of deciding, at every question,
     approval request or gate decision that belongs to the user, and at every operation its sandbox refuses, naming
-    the operation, target and reason. The skill reads no `.devkit/` and states no mode.
+    the operation, target and reason. Where the repository's workflow offers execution modes, it runs in `direct`
+    mode (section 3.3). Its final message names the worktree and head that hold its result. The skill picks no mode
+    by reading `.devkit/`.
   - **Neon**: aligns the request with the user, briefs and launches the run, relays each question, gate request or
     refused operation to the user verbatim with its options, resumes the run (`devkit codex resume`) with the user's
-    decision verbatim, and presents the result. Neon edits no file and runs no Git write; it checks that the
-    workspace fingerprint still equals the run's final fingerprint before it presents the result as current.
-  - **Writable roots**: a `workspace-write` launch passes `--add-dir` for the absolute Git common directory of `--cd`
-    and for `uv cache dir`, the two grants the user's own Codex profile makes, because the command-line sandbox
-    flag replaces that profile. Any further path the run names (a sibling task worktree,
-    `CAP-WT-task-worktrees`) is added on resume only with the user's grant for that path. A `read-only` dispatch
-    passes none.
+    decision verbatim, and presents the result. A refused operation that no path grant resolves (network access, a
+    push, a pull request) is a blocker: the user performs it outside the run, and Neon resumes with the user's report
+    of the outcome. Neon edits no file and runs no Git write; it presents a result as current only while
+    `devkit codex fingerprint` of the worktree the run named equals the run's final fingerprint of it.
+  - **Writable roots**: every `workspace-write` launch and resume passes `--add-dir` for the absolute Git common
+    directory of `--cd` (when `--cd` is in Git) and for `uv cache dir`, the two grants the user's own Codex profile
+    makes, because the command-line sandbox flag replaces that profile, plus every path the user granted earlier in
+    the same dispatch. A further path the run names (a sibling task worktree, `CAP-WT-task-worktrees`) joins them
+    only with the user's grant for that path. A `read-only` dispatch passes none.
   - **Review**: the brief keeps one sentence asking for an independent read-only review of the result by the Codex
     run (in a repository with its own review stages, those stages); Neon runs no separate `luna` probe (item 2.4).
-- **Lead brief**: starts with `$orchestrate` when available (the unified orchestration skill of
+- **Lead brief**: carries the D10 clauses of the Codex run, starts with `$orchestrate` when available (the unified orchestration skill of
   `PROP-essential-package`) and always keeps the review sentence, since Neon cannot see whether Codex resolves
   `$orchestrate`; the brief drops the retired skill's longer technical-review list and its "Do not commit" default.
 
@@ -187,8 +191,9 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
 
 In a repository whose approach is `sdd`, the Codex run reads it from its own instructions and runs the lifecycle as
 the session's Host in `direct` mode, like any session agent there; the brief asks for `direct` mode, since execution
-mode is the Host's judgment (`ARCH-04-2-delivery-policy`) and its workers could not get the approvals
-`ADR-orchestration-workers` (Codex worker execution) requires under `codex exec`. The Codex run therefore owns every
+mode is the Host's judgment (`ARCH-04-2-delivery-policy`) and `orchestrated` workers each run in a further sibling
+worktree that would need its own grant through the relay (`CAP-DLV-delivery-roles`). Read-only reviewer roles still
+spawn as the lifecycle requires (an unverified premise, item 2.3). The Codex run therefore owns every
 stage, record and commit of its activity, a depth raise, a commit-gate refusal and integration included, as one
 orchestrator (`CAP-DLV-delivery-roles` rule 3, `CAP-DLV-delivery-workflows` rule 18). Its user-owned decisions
 (`ask` gates, `Direction tradeoff:` questions, depth confirmations) reach the user through Neon as the one user
@@ -213,11 +218,18 @@ separate-process SDD worker and any spec-delegate change.
   `guides/install/bundle-recommendations.md`.
 - **D11 Global eligibility**: global installation is always an explicit `--global` call and each globally installable
   skill or subagent declares `global_eligible = true` (the global-scope decisions of `PROP-dist-global-scope`).
-  `orchestrate-codex` declares it, and so do the five skills of `essential:skills` and the five generic subagents of
-  `essential:subagents` that `PROP-essential-package` ships for user-global use, in the `devkit-essential` package
-  that proposal creates under the owned `packages/` (its unprojected orchestration document takes no key). The
+  Marking the shipped essential assets is owned by neither dependency: `PROP-dist-global-scope` leaves it to
+  `PROP-essential-package`, which leaves the global default to `PROP-dist-global-scope`; this proposal lands after
+  both and its cutover needs it, so it takes it under the owned `packages/`. `orchestrate-codex` declares the key, as
+  do the five skills of `essential:skills` and the five generic subagents of `essential:subagents`, which the
+  brief's `$orchestrate` delegates to in repositories without devkit. Development checks that each marked body is
+  standalone (no `.devkit/managed/` path, no project document) and leaves out any that is not; the unprojected
+  orchestration document takes no key. The
   accepted wording of `PROP-essential-package` that `essential:skills` installs at user-global scope by default yields
   to the explicit `--global` call.
+- A bundle-content integration test pins in the shipped `SKILL.md` each clause of rule drafts 14-18: the
+  `uv tool dir --bin` preflight, no other devkit command, `--add-dir` for the Git common directory and `uv cache dir`
+  on launch and resume, the verbatim relay and resume, no Git write by the lead and no `--worktree`.
 - Tests port the 30 agentkit codex tests' behaviors to `packages/devkit-dispatch/tests/{unit,integration}` with a stub
   `codex` executable; no test calls the real Codex service.
 
@@ -244,14 +256,16 @@ Run by the user after this proposal and both dependencies land on `main`:
 ### Success outcomes
 
 - `devkit codex run|resume|status|fingerprint` behave as the retired runner's commands do, with coded advisories,
-  `--format json`, one writer per workspace under concurrent starts, and a fingerprint that staging alone never
-  changes.
-- `orchestrate-codex` deploys through `devkit add` or `devkit add --global` and runs one flow through the global
-  tool in every repository: the Codex run does the work and commits under the repository's own instructions, with the
-  Git common directory and the uv cache as writable roots, and never pushes; Neon relays every user decision and
-  refused operation and runs no Git write.
-- In an `sdd` repository the Codex run carries a session, spec or proposal activity as its `direct`-mode Host, its
-  records and commits included, stopping at each user decision for Neon to relay.
+  `--format json`, one writer per workspace under concurrent starts, and a fingerprint that fails with a coded error
+  instead of a digest when Git cannot be read.
+- `orchestrate-codex` deploys through `devkit add` or `devkit add --global`, and its shipped text instructs one flow
+  in every repository, pinned by a bundle-content test (rule drafts 14-18): the Codex run does the work and commits
+  under the repository's own instructions with the Git common directory and the uv cache as writable roots on every
+  launch and resume, never pushes, and runs in `direct` mode where modes exist; Neon relays every user decision,
+  refused operation and blocker verbatim and runs no Git write.
+- In an `sdd` repository the instructed flow carries a session, spec or proposal activity with the Codex run as its
+  `direct`-mode Host, its records and commits included, up to any push or pull request the Git policy requires,
+  which the user performs. Runtime behaviour under `codex exec` rests on the unverified premises of item 2.3.
 - The `tool` closure installs in `tests/e2e/smoke.sh` and serves `devkit codex --help` outside any project;
   `just test-dist` still runs without `devkit-agt`.
 
@@ -275,7 +289,7 @@ Run by the user after this proposal and both dependencies land on `main`:
 | D1 | Plugin package without `devkit-agt`, one `codex` feature | `ARCH-05-1-containers` dependency direction; viewer precedent |
 | D2 | Carry the four commands and options; `DEVKIT_CODEX_*` overrides | Success outcome 1; agentkit retires, so no alias |
 | D3 | `CODEX_` advisory codes; effort grammar checked before `-c` | `ARCH-05-3-command-plugins` §3; unescaped TOML value (`exec_stream.py:768-769`) |
-| D4 | Path-level, staging-independent fingerprint | Acceptance compares digests; documented false mismatch (challenger-01 #8) |
+| D4 | Port the retired fingerprint with read-only Git reads and a coded Git error | Its only consumer is the currency check (challenger-03 #6); a Git error yields no digest (challenger-01 #8) |
 | D5 | Status without text; raw log opt-in and owner-only | Hard invariant: no secrets in logs or status |
 | D6 | Global tool invocation, resolved once per run | `PADR-global-tool-dispatch-invocation`; challenger-01 #14 |
 | D7 | Antigravity-only variant with a capability-based host guard in its text; user-invoked, no context prerequisite, globally eligible, no repository document IDs | answer-01 q3; no per-host asset filter exists (scout-06); `CAP-DIST-manifest-spec`, `CAP-DIST-content-packages`; challenger-02 #11 |

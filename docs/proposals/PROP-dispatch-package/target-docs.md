@@ -61,10 +61,9 @@ Rule drafts (section 3 of the new document):
 8. **Run status**: WHEN `devkit codex status` is called, the plugin MUST list each live run's process, workspace,
    sandbox, model, effort, session ID, start and update times, event counts and last item type and outcome, and MUST
    NOT store or print prompt text, commands or command output.
-9. **Staging-independent fingerprint**: WHEN `devkit codex fingerprint --cd <dir>` is called, or a run reports its
-   fingerprint, the plugin MUST print a digest of HEAD and of the path, mode and content of every path whose working
-   tree state differs from HEAD, untracked non-ignored paths included, such that staging or unstaging alone never
-   changes it, and `not-git` outside a Git repository.
+9. **Workspace fingerprint**: WHEN `devkit codex fingerprint --cd <dir>` is called, or a run reports its
+   fingerprint, the plugin MUST print a digest of HEAD, the index and the working tree state, read without writing
+   Git objects or optional locks, and `not-git` outside a Git repository.
 10. **Fingerprint without a Git read**: IF a Git read the fingerprint needs fails, THEN the plugin MUST exit with a
     `CODEX_` Git error and print no digest.
 11. **Coded failures**: IF the Codex executable is missing, the session times out, reports a quota or authentication
@@ -78,16 +77,18 @@ Rule drafts (section 3 of the new document):
     stop with the install instruction when it lacks the `codex` command.
 15. **Work under the repository's instructions**: The skill MUST brief every Codex run to do the work under the
     repository's own agent instructions, to make only the commits those instructions or the user's request call
-    for, and never to push or publish.
+    for, never to push or publish, to run in `direct` mode where the repository's workflow offers execution modes,
+    and to name the worktree and head holding its result.
 16. **User decisions through the lead**: WHEN a Codex run ends its turn with a question, approval request, gate
     decision or refused operation for the user, the skill MUST present it to the user verbatim with its options and
-    MUST resume the run only with the user's decision, never deciding it itself.
+    MUST resume the run only with the user's decision, never deciding it itself; for a refused operation no path
+    grant resolves, it MUST resume only with the user's report that the user performed it.
 17. **No workspace changes by the lead**: The skill MUST NOT edit files or write Git state in the dispatched
-    workspace, and MUST present a run's result as current only while the workspace fingerprint equals the run's
-    final fingerprint.
-18. **Writable roots**: WHEN the skill launches a `workspace-write` run, it MUST add the absolute Git common directory
-    of `--cd` and the uv cache directory as writable roots, and MUST add any further path only with the user's grant
-    for that path.
+    workspace, and MUST present a run's result as current only while the fingerprint of the worktree the run named
+    equals the run's final fingerprint of it.
+18. **Writable roots**: WHEN the skill launches or resumes a `workspace-write` run, it MUST add as writable roots the
+    absolute Git common directory of `--cd` when `--cd` is in Git, the uv cache directory and every path the user
+    granted earlier in that dispatch, and MUST add a further path only with the user's grant for that path.
 19. **Antigravity host guard**: IF the skill cannot run a background command, wait for it and resume it, THEN the skill
     MUST stop with a host-mismatch report and dispatch nothing.
 
