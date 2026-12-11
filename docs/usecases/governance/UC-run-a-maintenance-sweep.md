@@ -55,7 +55,7 @@ created_at: 2026-12-10
 ## 4. Postconditions
 
 - **Success guarantee**: every presented finding has a recorded decision or is pending, and the report records
-  coverage, counts and the outcome; agreed findings are left to the caller.
+  coverage, counts and the outcome; agreed findings are left to the developer.
 - **Minimal guarantee**: no source change is made by the sweep itself.
 
 ## 5. Acceptance Criteria (Given / When / Then)

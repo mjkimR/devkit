@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-essential-package
-status: pending
+status: resolved
 targets:
   - file: README.md
     resolution: modified
