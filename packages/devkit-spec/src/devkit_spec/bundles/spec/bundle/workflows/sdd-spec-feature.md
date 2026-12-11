@@ -147,7 +147,7 @@ The frontmatter is the only stage definition (`devkit workflow show --unit <dir>
 
 ## Development runs on the agreed intent
 
-There is no Development direction gate and no return from Development to Planning. Within the agreed goal, scope and contract the executor decides implementation choices with its recommended option and records the reason (in `plan.md`, an envelope's assumptions or the final report). An improvement that does not block the current work is feedback, or a follow-up draft proposal (`devkit spec proposal new`). Only a problem that cannot be solved without changing the agreed goal, scope or contract stops the work: a worker records it as the problem of its `worker` envelope and ends, the gates from its stage on (and the handoff) are held until a `resolution` names it, and the Host decides recovery, a revert, finishing it itself, or a close (depth escalation, supersede, abandon).
+There is no Development direction gate and no return from Development to Planning. Within the agreed goal, scope and contract the executor decides implementation choices with its recommended option and records the reason (in `plan.md`, a wave handoff's item 2, an envelope's assumptions or the final report). An improvement that does not block the current work is feedback, or a follow-up draft proposal (`devkit spec proposal new`). Only a problem that cannot be solved without changing the agreed goal, scope or contract stops the work: a worker records it as the problem of its `worker` envelope and ends, the gates from its stage on (and the handoff) are held until a `resolution` names it, and the Host decides recovery, a revert, finishing it itself, or a close (depth escalation, supersede, abandon).
 
 ## Roles and effort
 

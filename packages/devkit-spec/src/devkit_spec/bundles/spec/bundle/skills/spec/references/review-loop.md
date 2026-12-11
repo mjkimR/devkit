@@ -57,10 +57,12 @@ If any condition is uncertain for any fix, run the next round for the whole batc
 | Level | Code review | Reconcile | Planning |
 | --- | --- | --- | --- |
 | `P1` | Violates an acceptance criterion or contract; a correctness defect, data loss or a security issue | A missing target for a changed behavior or contract, or a reflection that contradicts the implementation or contract | The design fails, or conflicts with an accepted ADR or capability without declaring the supersession |
-| `P2` | A defect with a workaround | An incomplete or imprecise reflection with no contradiction | A defect in how a decision is specified, with a workaround |
-| `P3` | An improvement | An improvement | An improvement |
+| `P2` | A defect with a workaround; an omission whose purpose the finding quotes is unmet while the acceptance criteria and contracts hold: a `plan.md` commitment or checked task left undone, or a deferral still carried at final review with no disposing record, with or without a quoted purpose | An incomplete or imprecise reflection with no contradiction | A defect in how a decision is specified, with a workaround |
+| `P3` | An improvement; an in-intent change to a `plan.md` commitment with no recorded reason; an omission, other than a carried deferral, for which no purpose can be quoted | An improvement | An improvement |
 
 A Planning design that declares a supersession (a PADR `supersedes` naming the ADR, or a `Replaces` rule draft in `target-docs.md` naming the rule) is graded on its planned transition (the proposal's edit set, rule drafts and PADRs), never on files Development has yet to write: `P1` where a changed clause, citation or consumer is left contradicting or undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, `P3` with a `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
+
+Disclosure never lowers a defect: a `P1` or `P2` keeps its level when a wave handoff, `plan.md` or an envelope records it. A logged deviation that breaks an acceptance criterion is `P1`; a recorded reason settles only an in-intent change whose purpose is met. Only these records dispose of an omission or deferral, or waive its `P2`: an `answer` entry (`by: user` or `by: host`), a `resolution` envelope, or the ID of a feedback or draft proposal that carries the follow-up. A reason in a handoff's item 2, `plan.md` or `assumptions` alone disposes of no omission whose purpose is unmet.
 
 Every `review`, `reconcile-check` and `challenger` finding carries one level, at every effort. The reviewer sets it; the implementer never relabels it. Severity changes no check: stage exits count every open finding.
 

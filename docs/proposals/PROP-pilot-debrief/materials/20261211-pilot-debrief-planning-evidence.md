@@ -56,5 +56,5 @@ Scout conclusions with the evidence they rest on; recorded in `envelopes/scout-0
   asserted at `tests/e2e/smoke.sh:226`.
 - Probe: `git check-ignore -v .devkit/transient/pilot-debrief/run-1/observations.md` matches `.devkit/.gitignore:4`
   before the directory exists.
-- `PROP-dispatch-package` and `PROP-dist-global-scope` exclude devkit-catalog; `PROP-review-plan-completeness`
+- `PROP-dispatch-package` and `PROP-dist-global-scope` exclude devkit-catalog; `SPEC-review-plan-completeness`
   touches no file this proposal changes.

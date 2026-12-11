@@ -659,3 +659,30 @@ def test_the_challenger_weighs_both_directions_on_the_direction_axes() -> None:
     assert_rule(body, "simpler or the more durable alternative", "`suggested_action`")
     assert "Recommend the smallest change" not in body
     assert len([line for line in body.splitlines() if re.match(r"^\d\. \*\*", line)]) == 6
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#wave-deviations-recorded")
+def test_a_wave_handoff_records_omitted_deferred_or_substituted_deliverables() -> None:
+    """SPEC-review-plan-completeness AC-04: item 2 records plan deviations; the handoff stays exception-only."""
+    records = raw("skills/spec/references/worker-records.md")
+    assert_rule(records, "plan deviations and reasons", "omitted, deferred or substituted", "`plan.md` commitment")
+    assert_rule(records, "handoff exception-only", "never restate an on-plan task")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#owed-deliverables-carry-forward")
+def test_a_wave_handoff_carries_owed_deliverables_until_cleared_or_disposed_of() -> None:
+    """SPEC-review-plan-completeness AC-04: item 4 carries deferred deliverables and unmet-purpose omissions."""
+    records = raw("skills/spec/references/worker-records.md")
+    assert_rule(
+        records,
+        "remaining issues",
+        "every deferred deliverable",
+        "omission with an unmet purpose",
+        "cleared by a task",
+        "`answer` entry",
+        "`resolution`",
+        "follow-up feedback or draft proposal id",
+        "clearing task or `unassigned`",
+        "carried forward from earlier handoffs",
+    )
+    assert_rule(records, "in-intent substitution whose purpose is met", "item 2 only")

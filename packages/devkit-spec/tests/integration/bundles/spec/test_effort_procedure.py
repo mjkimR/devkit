@@ -206,3 +206,21 @@ def test_a_declared_supersession_is_graded_on_its_planned_transition() -> None:
     assert_rule(severity, "declares a supersession", "`p1` where a changed clause, citation or consumer", "undeclared")
     assert_rule(severity, "declares a supersession", "`p2` where the superseded decision's recorded drivers")
     assert_rule(severity, "declares a supersession", "`p3` with a `suggested_action` starting `decision needed:`")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#disclosure-never-lowers-a-defect")
+def test_disclosure_never_lowers_a_defect_and_only_named_records_dispose_of_an_omission() -> None:
+    """SPEC-review-plan-completeness AC-03: a recorded defect keeps its level."""
+    severity = _section(raw(LOOP), "## 3. Severity")
+    assert "Violates an acceptance criterion or contract" in _row(severity, "`P1`").split("|")[2]
+    assert_rule(severity, "disclosure never lowers a defect", "`p1` or `p2` keeps its level", "records it")
+    assert_rule(severity, "logged deviation that breaks an acceptance criterion is `p1`")
+    assert_rule(severity, "recorded reason settles only an in-intent change whose purpose is met")
+    assert_rule(
+        severity,
+        "dispose of an omission or deferral",
+        "`answer` entry",
+        "`resolution` envelope",
+        "feedback or draft proposal",
+        "alone disposes of no omission whose purpose is unmet",
+    )

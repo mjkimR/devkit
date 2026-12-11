@@ -36,7 +36,17 @@ def test_the_lens_section_applies_at_every_effort_and_leaves_the_split_to_the_or
 @pytest.mark.parametrize(
     ("role", "tokens"),
     [
-        ("`code-reviewer`", ("Steps 1-2", "Step 3", "`drift`: Step 4", "Step 4 unless `drift` runs")),
+        (
+            "`code-reviewer`",
+            (
+                "Steps 1-2",
+                "plan commitments",
+                "several waves may slice `contract` by area",
+                "Step 3",
+                "`drift`: Step 4",
+                "Step 4 unless `drift` runs",
+            ),
+        ),
         ("`reconcile-reviewer`", ("`contracts`", "`formal`", "every target or waiver in `reconcile.md`")),
         (
             "`challenger`",
