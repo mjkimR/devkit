@@ -2,7 +2,7 @@
 id: SPEC-capability-rule-ids-non-ascii
 title: Explicit ASCII IDs for capability rules with non-ASCII names
 summary: Capability rules whose bold names yield no ASCII slug, such as Korean names, take an explicit {#id} suffix after the bold name that sets their rule ID, and RULE-capability-rule-ids tells the author exactly how to add one.
-status: planned
+status: in-progress
 created: 2026-12-11
 related_capabilities: [CAP-DOCS-document-model, CAP-GOV-spec-rules]
 related_usecases: []

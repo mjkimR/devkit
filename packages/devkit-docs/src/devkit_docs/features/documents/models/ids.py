@@ -8,7 +8,8 @@ index accepts any well-formed ID wherever it is declared. ``Kind`` and the facts
 kind live in ``kinds``.
 
 A capability rule has the ID ``<capability ID>#<slug>`` (``ADR-capability-rule-ids``): ``rule_slug`` derives the slug
-from the rule's bold name and ``is_rule_slug`` tells a valid one. A rule citation is a capability ID, ``#`` and a
+from the rule's bold name, ``is_rule_slug`` tells a valid one and ``effective_rule_slug`` applies an explicit
+``{#<id>}`` suffix written after the name, which replaces the derived slug (``ADR-explicit-rule-ids``). A rule citation is a capability ID, ``#`` and a
 fragment (``ADR-rule-references``): ``CITATION_SOURCE`` matches one inside a code span or bracket and
 ``split_citation`` splits an exact one. Only the ``CAP`` prefix takes a fragment.
 """
@@ -27,6 +28,7 @@ __all__ = [
     "PREFIXES",
     "RULE_PREFIX",
     "Kind",
+    "effective_rule_slug",
     "is_id",
     "is_legacy_id",
     "is_rule_slug",
@@ -103,6 +105,15 @@ def rule_slug(name: str) -> str:
 def is_rule_slug(value: str) -> bool:
     """Whether ``value`` is a valid rule slug: ``[a-z0-9]`` words joined by single ``-``."""
     return _RULE_SLUG.fullmatch(value) is not None
+
+
+def effective_rule_slug(name: str, declared: str | None) -> str:
+    """The slug of a rule named ``name`` whose explicit ``{#...}`` suffix holds ``declared`` (``None`` without one):
+    ``declared`` when it is a valid slug, ``""`` when it is not (a malformed explicit ID gives the rule no ID), else
+    ``rule_slug(name)``."""
+    if declared is None:
+        return rule_slug(name)
+    return declared if is_rule_slug(declared) else ""
 
 
 def rule_id(document_id: str, slug: str) -> str:

@@ -36,8 +36,8 @@ become graph edges.
   - The ID grammar and the kind each prefix names.
   - The reference forms (frontmatter relation fields, prose ID spans and brackets, rule citations) and what prose
     excludes.
-  - Capability rules: which numbered items are rules, their computed IDs `<CAP ID>#<slug>` and extents
-    (`ADR-capability-rule-ids`), and the bare `planned` and `partial` markers on their titles, which name no work
+  - Capability rules: which numbered items are rules, their IDs `<CAP ID>#<slug>`, computed from the name or written
+    as an explicit `{#<id>}` suffix, and their extents (`ADR-capability-rule-ids`, `ADR-explicit-rule-ids`), and the bare `planned` and `partial` markers on their titles, which name no work
     item (`ADR-rule-markers`, `ADR-bare-planned-markers`).
   - The `proposal`, `decomposed_from` and `supersedes` provenance fields.
   - Historical documents (completed spec bundle files except feedback, and done/dropped milestones).
@@ -274,7 +274,9 @@ decision stores it (`ADR-area-rollup`).
 A trace runs from its `→` to the next `→` in the item or the item's end, and stops after its last parenthesized
 keyword or `planned` group, so prose after `(MUST).` is not read as a target. An item continued over several lines is
 one item; fenced code, indented code and HTML comments yield no trace, and an ID inside a quoted rule title is no
-target. A rule title or drafted name resolves through its slug (section 3.6). The `[FIX]` keeps a target that has
+target. A rule title or drafted name resolves to the one rule whose bold name derives the same non-empty slug, else
+the one whose bold name is the same text, and is reported by that rule's ID (section 3.6), so a rule with an explicit
+ID is found by its name. The `[FIX]` keeps a target that has
 not landed as written. The extension is registered as `docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`); it reports
 existing traces and never rewrites them, and it never changes the exit code. The area rollup use case counts the
 traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related-decisions`).
@@ -417,8 +419,9 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
    (`devkit_core.core.memo`): no symbolic link, non-directory or directory that resolves elsewhere at any component from
    `.devkit/` down, and a regular file or none at the memo path; a writing load creates a missing `docs/`. A memo with
    any top-level key besides `version`, `fingerprint` and `entries` is discarded. A memoized load MUST return the same
-   capability rules, rule markers and rule citations as a fresh one; format version `4` stores each rule's `marker` and
-   `malformed` without a work ID and no reference `marker` (`ADR-bare-planned-markers`), so an older memo is discarded.
+   capability rules, rule markers and rule citations as a fresh one; format version `5` stores each rule's `marker`,
+   `malformed` and `declared` explicit ID without a work ID and no reference `marker` (`ADR-bare-planned-markers`,
+   `ADR-explicit-rule-ids`), so an older memo is discarded.
    Deleting the file is always safe: the next load rebuilds it.
 4. **Memo writes**: only a load that walks the workspace with the default reader MUST write the memo, and only when
    its entries differ from those it read (a new, changed or removed file, or a discarded memo), by atomic replace
@@ -485,7 +488,8 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
    `entrypoints --target`, `proposal new --milestone`), an alias resolves to its canonical document.
 7. **Rule citations**: the document part of a rule citation or rule ID MAY be an alias; it resolves through the
    canonical mapping, and the rename fix rewrites the document part and keeps the fragment. Rules have no aliases
-   (user, `ADR-capability-rule-ids`): renaming a rule changes its ID. `RULE-document-reference` reports a citation of
+   (user, `ADR-capability-rule-ids`): renaming a rule without an explicit ID changes its ID, and adding, changing or
+   removing an explicit ID changes it too (`CAP-DOCS-document-model#explicit-rule-id`). `RULE-document-reference` reports a citation of
    the old ID left in current documents, steering files and quick references; elsewhere (historical files,
    materials, bundle assets, source comments, docstrings) it stops resolving without a report.
 
@@ -498,25 +502,27 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
    rule containing it. Other kinds have no rules (`ADR-capability-rule-ids`).
 2. **Rule name**: a rule's name is the content of its leading bold span only; text after the closing `**` (the body,
    a marker, a parenthesis) never changes it.
-3. **Rule slug**: the slug MUST be computed from the name by keeping code-span text without its backticks, dropping
+3. **Rule slug**: unless the rule has an explicit ID (`CAP-DOCS-document-model#explicit-rule-id`), the slug MUST be
+   computed from the name by keeping code-span text without its backticks, dropping
    apostrophes (`'` and `’`), decomposing to ASCII (NFKD, non-ASCII dropped), lower-casing, turning each run of
    characters outside `[a-z0-9]` into one `-` and trimming `-` at both ends. A valid slug matches
-   `[a-z0-9]+(-[a-z0-9]+)*`; a name that yields none is invalid. There is no length cap.
+   `[a-z0-9]+(-[a-z0-9]+)*`; a name that yields none is invalid without an explicit ID. There is no length cap.
 4. **Rule ID**: a rule's ID is `<capability ID>#<slug>`, unique per document only: the same slug in two
    capabilities names two rules.
 5. **Rule extent**: a rule runs from its item line to its last non-blank line before the next column-0 list item or
    heading (prose lines only), or before the first non-blank line that follows a blank line and is neither indented
    nor a list item (a section paragraph or table), or to the end of the body; indented continuation lines and nested
    items belong to it.
-6. **Computed on every parse**: rule IDs MUST be derived from the text on every parse; no anchor, frontmatter field
-   or generated file stores them.
-7. **Slug collisions**: a slug shared by two rules of one document, or a name that yields no slug, is an error of
-   `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`); no suffix is added automatically.
+6. **Computed on every parse**: rule IDs MUST be derived from the text on every parse; apart from a rule's own
+   explicit ID suffix, no anchor, frontmatter field or generated file stores them.
+7. **Slug collisions**: a slug shared by two rules of one document, explicit or derived, a name that yields no slug
+   without an explicit ID, or a malformed explicit ID, is an error of `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`);
+   no suffix is added automatically.
 8. **Rule markers**: a marker is a square-bracket span on a rule's item line, as the prose exclusions of
-   `CAP-DOCS-document-model#prose-exclusions` mask it, right after the closing `**` of the bold span and separated
-   from it by whitespace or by one `:` and whitespace, with nothing else between and not followed by `:`. The
-   canonical form is `N. **Name**: [planned] <rule text>`; `N. **Name.** [planned]` and `N. **Name** [planned]` are
-   also read. The lower-case keywords are `planned` and `partial`, each followed by `]`, `:` or whitespace. A bare
+   `CAP-DOCS-document-model#prose-exclusions` mask it, right after the closing `**` of the bold span (after its
+   explicit ID, when it has one) and separated from it by whitespace or by one `:` and whitespace, with nothing else
+   between and not followed by `:`. The canonical form is `N. **Name**: [planned] <rule text>`; `N. **Name.**
+   [planned]`, `N. **Name** [planned]` and `N. **Name** {#<id>}: [planned]` are also read. The lower-case keywords are `planned` and `partial`, each followed by `]`, `:` or whitespace. A bare
    `[planned]` marks behavior not built yet and names no work item; a bare `[partial]` marks a rule that holds only
    in part as a lasting state, its limit stated in the rule text. A planned rule that changes a current rule has a
    different bold name and the first sentence `Replaces **<current name>**.`. At most one marker per rule: a second
@@ -531,6 +537,15 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial` or null) and `malformed` (true for a
     lookalike of `CAP-DOCS-document-model#marker-lookalikes`) and no work ID; no reference record carries a `marker`
     field, because a marker yields no reference; the parse memo stores both fields (section 3.4).
+11. **Explicit rule ID**: WHERE a rule's item line has `{#<id>}` right after the closing `**` of its bold span, with
+    only spaces or tabs between, as the prose exclusions of `CAP-DOCS-document-model#prose-exclusions` mask the line,
+    the rule's slug MUST be `<id>` in place of the slug derived from its name, when `<id>` is a valid slug; a
+    malformed `<id>` (any other text, empty included) MUST give the rule no ID. `{#...}` anywhere else on the line
+    (after a colon or marker, in a code span) is rule text, and the rule name stays the bold span alone. Every
+    consumer of a rule ID (rule resolution, rule citations, reference queries, contract markers, traces, notices)
+    MUST use this slug. The rule record carries `declared`, the text inside the suffix or null, and the parse memo
+    stores it (`ADR-explicit-rule-ids`). Example: `1. **장비 강화** {#equipment-upgrade}: ...` has the ID
+    `<CAP ID>#equipment-upgrade`.
 
 ## 4. Interfaces & Data Contracts
 
@@ -592,9 +607,10 @@ index.rule_incoming(document, rule.slug)  # {source ID: [Reference, ...]}: citat
 index.rule_outgoing(document, rule)  # {canonical target ID: [Reference, ...]}: references inside its extent
 ```
 
-`document.rules` lists a capability's `Rule` records (`slug`, `name`, `line`, `end_line`, `marker`, `malformed`) in
-document order; `Reference.rule` is a citation's fragment. `devkit_docs.features.documents.models.ids` holds the one implementation
-of the rule grammar that later checks and markers import: `rule_slug(name)`, `is_rule_slug(value)`,
+`document.rules` lists a capability's `Rule` records (`slug`, `name`, `line`, `end_line`, `marker`, `malformed`,
+`declared`) in document order; `Reference.rule` is a citation's fragment. `devkit_docs.features.documents.models.ids` holds the one implementation
+of the rule grammar that later checks and markers import: `rule_slug(name)`, `effective_rule_slug(name, declared)`,
+`is_rule_slug(value)`,
 `rule_id(document_id, slug)`, `split_citation(value)` and `CITATION_SOURCE`; `is_id` and `ID_PATTERN` stay
 document-only.
 

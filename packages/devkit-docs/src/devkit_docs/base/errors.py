@@ -50,8 +50,8 @@ class UnresolvedRuleError(DocsError):
     code = "DOCS_RULE_UNRESOLVED"
     input_error = True
     fix = (
-        "Pass the capability ID, '#' and the slug of one of its rules: the rule's bold name lower-cased, every other "
-        "run of characters as '-'"
+        "Pass the capability ID, '#' and the slug of one of its rules: the ID inside the {#...} suffix written after "
+        "its bold name, else the slug the Rule IDs steps of the capability-writing instruction derive from that name"
     )
 
 
@@ -59,7 +59,10 @@ class DuplicateRuleError(DocsError):
     """Several rules of one capability share the slug (``MAINTENANCE``); the rule ID is ambiguous."""
 
     code = "DOCS_RULE_DUPLICATE"
-    fix = "Rename one of the rules so each bold rule name of the capability is unique (RULE-capability-rule-ids)"
+    fix = (
+        "Rename one of the rules, or write an explicit ASCII ID such as {#equipment-upgrade} after one rule's bold "
+        "name, so each rule ID of the capability is unique (RULE-capability-rule-ids)"
+    )
 
 
 class DocsConfigError(DocsError, ConfigError):

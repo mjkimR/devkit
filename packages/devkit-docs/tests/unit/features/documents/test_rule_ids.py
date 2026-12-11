@@ -1,11 +1,19 @@
-"""Capability rule IDs: slugs, population, extent and rule citations (``SPEC-capability-rule-ids`` AC-01 to AC-03)."""
+"""Capability rule IDs: slugs, explicit IDs, population, extent and rule citations (``SPEC-capability-rule-ids`` AC-01
+to AC-03, ``SPEC-capability-rule-ids-non-ascii``)."""
 
 from __future__ import annotations
 
 import pytest
 
 from devkit_docs.features.documents import Rule, parse_document
-from devkit_docs.features.documents.models.ids import is_id, is_rule_slug, rule_id, rule_slug, split_citation
+from devkit_docs.features.documents.models.ids import (
+    effective_rule_slug,
+    is_id,
+    is_rule_slug,
+    rule_id,
+    rule_slug,
+    split_citation,
+)
 
 
 def _capability(body: str, document_id: str = "CAP-A-x") -> str:
@@ -32,6 +40,9 @@ def _rules(body: str, path: str = "docs/capabilities/a/CAP-A-x.md", document_id:
         ("v2 API", "v2-api"),
         ("***", ""),
         ("\u65e5\u672c", ""),
+        ("HP 회복", "hp"),
+        ("장비 강화", ""),
+        ("1단계 보상", "1"),
     ],
 )
 @pytest.mark.contract("CAP-DOCS-document-model#rule-slug")
@@ -103,6 +114,46 @@ def test_other_kinds_have_no_rules() -> None:
 def test_text_after_the_bold_span_never_changes_the_slug() -> None:
     rules = _rules("1. **Name** [planned: x] (note)\n2. **Other**: body with **bold**\n")
     assert [rule.slug for rule in rules] == ["name", "other"]
+
+
+@pytest.mark.parametrize(
+    ("name", "declared", "slug"),
+    [
+        ("장비 강화", "equipment-upgrade", "equipment-upgrade"),
+        ("Name", "other", "other"),
+        ("Name", "name", "name"),
+        ("Name", None, "name"),
+        ("장비 강화", None, ""),
+        ("Name", "Bad_ID", ""),
+        ("Name", "", ""),
+        ("Name", " name ", ""),
+    ],
+)
+@pytest.mark.contract("CAP-DOCS-document-model#explicit-rule-id")
+def test_an_explicit_id_replaces_the_derived_slug_only_when_valid(name: str, declared: str | None, slug: str) -> None:
+    assert effective_rule_slug(name, declared) == slug
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#explicit-rule-id", "CAP-DOCS-document-model#rule-markers")
+def test_the_explicit_id_suffix_sits_right_after_the_bold_span_and_markers_follow_it() -> None:
+    body = (
+        "1. **이름** {#name-a}: [planned] text\n"  # 5
+        "2. **이름**{#name-b} text\n"
+        "3. **이름**: {#name-c} text\n"
+        "4. **이름** `{#name-d}` text\n"
+        "5. **이름** {#Name_E}: [partial] text\n"
+        "6. **Name** {#pinned} [partial] {#second} text\n"
+        "7. **HP 회복**: text\n"
+    )
+    assert [(rule.name, rule.declared, rule.slug, rule.marker) for rule in _rules(body)] == [
+        ("이름", "name-a", "name-a", "planned"),
+        ("이름", "name-b", "name-b", None),
+        ("이름", None, "", None),
+        ("이름", None, "", None),
+        ("이름", "Name_E", "", "partial"),
+        ("Name", "pinned", "pinned", "partial"),
+        ("HP 회복", None, "hp", None),
+    ]
 
 
 @pytest.mark.parametrize(

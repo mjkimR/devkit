@@ -50,21 +50,31 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
 
 ## Rule IDs
 
-A column-0 numbered item that opens with a bold name is a rule, and its bold name is the source of its ID
-`<CAP ID>#<slug>`: code-span text kept without backticks, apostrophes (`'` and U+2019 `’`) dropped, accents folded
-to ASCII and other non-ASCII characters dropped, the name lower-cased, every other run of characters outside `a-z`
-and `0-9` turned into one `-`, and `-` trimmed at both ends. `` **Use `--force` now** `` gives `use-force-now`.
+A column-0 numbered item that opens with a bold name is a rule, and its ID is `<CAP ID>#<slug>`. Without an explicit
+ID, the bold name is the source of the slug: code-span text kept without backticks, apostrophes (`'` and U+2019 `’`)
+dropped, accents folded to ASCII and other non-ASCII characters dropped, the name lower-cased, every other run of
+characters outside `a-z` and `0-9` turned into one `-`, and `-` trimmed at both ends. `` **Use `--force` now** ``
+gives `use-force-now`.
 
 - Keep each bold name short and unique within the document; `RULE-capability-rule-ids` reports a slug two rules
   share or a name that yields none.
-- Put any marker or note after the closing `**`: text outside the bold span never changes the ID.
+- If a bold name has no ASCII letter or digit (a name in Korean, Japanese or another script), write an explicit ID
+  right after the closing `**`, before any colon or marker: `1. **장비 강화** {#equipment-upgrade}: ...`. Write it in
+  lower-case ASCII letters and digits joined by single `-`, short and unique within the document; it replaces the
+  derived slug, so the rule is cited as `<CAP ID>#equipment-upgrade`.
+- Write no explicit ID on a rule whose name yields a unique slug, unless a shared slug must be resolved without a
+  rename.
+- Before citing a rule, read its item line: use its explicit ID when it has one, else derive the slug from its name.
+- Put any marker or note after the closing `**` and the explicit ID: other text after the bold span never changes the
+  ID.
 - Cite a rule as `` `<CAP ID>#<slug>` `` in a code span, never by its number.
 - Append a new rule at the end of its section's numbered list unless the change requires another position; inserting
   one renumbers every later rule, and no citation depends on a number.
 - Give an unnamed numbered item a bold name when something must point at it; bullets and nested items are never
   rules.
-- When renaming a rule, update every citation of its old ID in the same change: the ID changes and no alias keeps
-  the old one. Search the old `<CAP ID>#<slug>` across the repository, because `RULE-document-reference` reports a
+- When renaming a rule without an explicit ID, or adding, changing or removing an explicit ID, update every citation
+  of its old ID in the same change: the ID changes and no alias keeps the old one. Renaming a rule that has an
+  explicit ID keeps its ID. Search the old `<CAP ID>#<slug>` across the repository, because `RULE-document-reference` reports a
   stale citation only in documents, steering files and quick references, not in bundle assets, source comments or
   docstrings.
 

@@ -54,7 +54,8 @@ _log = get_logger(__name__)
 # 2: documents store their capability rules and references their rule fragment (``ADR-rule-references``).
 # 3: rules store their marker, work and malformed flag, references their marker (``ADR-rule-markers``).
 # 4: rules store their marker and malformed flag without a work ID, references no marker (``ADR-bare-planned-markers``).
-FORMAT_VERSION = 4
+# 5: rules store the explicit ID their ``{#...}`` suffix declares (``ADR-explicit-rule-ids``).
+FORMAT_VERSION = 5
 MEMO_PARTS = (".devkit", "transient", "docs", "document-index.json")
 # The read, parse and codec path: every module of these packages, and these modules (including the shared Markdown
 # scanner that ``models.markdown`` reads bodies with).
@@ -270,6 +271,7 @@ def _encode_rule(rule: Rule) -> list[Any]:
         _integer(rule.end_line),
         _optional_string(rule.marker),
         rule.malformed,
+        _optional_string(rule.declared),
     ]
 
 
@@ -368,9 +370,9 @@ def _decode_reference(document: Document, item: object) -> Reference:
 
 
 def _decode_rule(item: object) -> Rule:
-    if type(item) is not list or len(item) != 6:
-        raise MemoError("a stored rule is not a six-item list")
-    slug, name, line, end_line, marker, malformed = item
+    if type(item) is not list or len(item) != 7:
+        raise MemoError("a stored rule is not a seven-item list")
+    slug, name, line, end_line, marker, malformed, declared = item
     if not (
         type(slug) is str
         and type(name) is str
@@ -378,9 +380,10 @@ def _decode_rule(item: object) -> Rule:
         and type(end_line) is int
         and (marker is None or type(marker) is str)
         and type(malformed) is bool
+        and (declared is None or type(declared) is str)
     ):
         raise MemoError("a stored rule has a field of the wrong type")
-    return Rule(slug, name, line, end_line, marker, malformed)
+    return Rule(slug, name, line, end_line, marker, malformed, declared)
 
 
 def _decode_issue(item: object) -> Issue:

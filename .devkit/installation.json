@@ -2167,7 +2167,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "27b8b8bbe74f339413da7b49d6c9ea8b904b3fd5a84991bea4d39bac9bc7c5bf"
+      "sha256": "dc032781475a720f62ccdd9774ea2a6c36e97294559ec4d1b7d52adf1f4c6716"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -2211,7 +2211,7 @@
     },
     ".devkit/managed/docs/rules/capability_rule_ids/guide.md": {
       "mode": 420,
-      "sha256": "14f1838c7a15bff0bdc99b15c8a89727be8306d8f061d784c8637b63ace9aedd"
+      "sha256": "2078c515fd2e3d277d3550b5289e74791895075992e8dcdf252e9544ba326f6e"
     },
     ".devkit/managed/docs/rules/capability_rule_ids/rule.py": {
       "mode": 420,
@@ -2219,7 +2219,7 @@
     },
     ".devkit/managed/docs/rules/capability_rule_ids/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "81cebaaf7098aad3c97d660d9060e60f884a797e348e401a82769f54db8b4d72"
+      "sha256": "42fb71d992a3e2491f1d38b87c61f4bb7909dbc2b0332c4de378bf27859cdf80"
     },
     ".devkit/managed/docs/rules/code_entrypoints/guide.md": {
       "mode": 420,
@@ -2247,7 +2247,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "d4a10d7655126b74f35e73254fe523766f2890b739e02485730bba80053fffa6"
+      "sha256": "5e44b650597a9569f6fd1e947c1e13083e00db03ece87b29b71b8ab2333dd4d3"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -2255,7 +2255,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "a02bacb6596571ca1a6a54554dd3104cc64ef7b87d5a5e10b7822bc9aef34157"
+      "sha256": "c7d2e975eeee728cebc76432303010f3905746028fcd9e07983f30ad29cbbf6c"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
@@ -2367,7 +2367,7 @@
     },
     ".devkit/managed/docs/templates/capability.md": {
       "mode": 420,
-      "sha256": "a66925110d34b1e63427df55320bc5b63dea1afca63330b046cd8c80c4e06bac"
+      "sha256": "5c151fd4fbf33e8936cd40c1b7c4d56898a6073f96f79faa6cbb002ef698fd44"
     },
     ".devkit/managed/docs/templates/decision.md": {
       "mode": 420,
