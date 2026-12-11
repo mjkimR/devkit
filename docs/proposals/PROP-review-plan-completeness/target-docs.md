@@ -57,7 +57,7 @@ Unchanged and cited, not replaced:
 - `CAP-DLV-delivery-workflows#lens-fan-out-within-one-review-pass` keeps "no size or scope threshold".
 - `CAP-DLV-delivery-workflows#declared-red-handoff` keeps the expected-failure carry, and the **Owed deliverables carry forward** draft sits beside it.
 
-The **Owed deliverables carry forward** and **An omission quotes its purpose** drafts assume the recommended option of open question `q1`: a reason recorded in item 2 alone does not dispose of an omission whose purpose is unmet. If `q1` is answered otherwise, those two drafts and the `review-loop.md` `P2` cell change together. The grading itself (a carried deferral without a disposing record is `P2` at final review) stays in the `review-loop.md` severity table, not in a capability rule.
+The **Owed deliverables carry forward** and **An omission quotes its purpose** drafts follow the user's answer to `q1` (proposal D13): a reason recorded in item 2 alone does not dispose of an omission whose purpose is unmet. The grading itself (a carried deferral without a disposing record is `P2` at final review) stays in the `review-loop.md` severity table, not in a capability rule.
 
 ### `CAP-DLV-delivery-roles` (section 4 role table, non-rule)
 

@@ -71,7 +71,7 @@ The two obvious alternatives are both disproportionate:
 ## 2. Technical Spike Questions
 
 - **Q1 (In-intent autonomy vs omission boundary)**: What exact normative wording in `spec-review` Step 2 separates a legitimate in-intent implementation choice (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:148-150`) from an unacknowledged `plan.md` or `tasks.md` omission? The wording must also distinguish proposal- or PADR-backed commitments from inline `specify`-stage plan details. *Answered by Planning decisions D1-D2.*
-- **Q2 (Acceptable rationale location for P3)**: When an executor adjusts or skips a non-contract `plan.md` item within agreed intent, is a reason recorded in `## Wave handoffs` Item 2 enough to prevent a `P3` finding? Or must the reason also appear in `plan.md` or the final report? *Location answered by D5. Whether a recorded reason also authorizes an omission whose purpose is unmet is open question `q1`.*
+- **Q2 (Acceptable rationale location for P3)**: When an executor adjusts or skips a non-contract `plan.md` item within agreed intent, is a reason recorded in `## Wave handoffs` Item 2 enough to prevent a `P3` finding? Or must the reason also appear in `plan.md` or the final report? *Location answered by D5. A recorded reason does not authorize an omission whose purpose is unmet (`q1`, D13).*
 - **Q3 (Cross-wave deferred obligations in Item 4 vs Item 5)**: Should cross-wave deferred deliverables carry forward in Item 4 (`Remaining issues`) until cleared, with Item 5 kept informational, while `spec-review` also audits unclosed Item 5 deferrals? *Answered by D6.*
 - **Q4 (Living Spec rule updates and `medium`-effort P2 waiver discipline)**: Which clauses of `CAP-DLV-delivery-workflows` and `DESIGN-spec-wave-execution` need updates? Does `medium`-effort self-verified `reverify` need guidance so that `P2` plan omissions are not waived superficially? *Answered by D7, D12 and `target-docs.md`.*
 
@@ -107,7 +107,7 @@ In `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/referen
 The code-review column of the `review-loop.md` severity table (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:57-61`) becomes:
 
 - **`P1`**: unchanged. It covers a violated acceptance criterion or contract (an accepted ADR, which a PADR becomes at handoff, included), a correctness defect, data loss or a security issue.
-- **`P2`**: a defect with a workaround. It also covers an omission whose purpose (D2) is unmet while the acceptance criteria and contracts hold. That includes a `plan.md` commitment or checked task left undone, and a deferral still carried at final review with no D7 record. The reach of an Item 2 reason alone depends on `q1`.
+- **`P2`**: a defect with a workaround. It also covers an omission whose purpose (D2) is unmet while the acceptance criteria and contracts hold. That includes a `plan.md` commitment or checked task left undone, and a deferral still carried at final review with no D7 record. A reason recorded in Item 2, `plan.md` or envelope assumptions alone does not lower it (D13).
 - **`P3`**: an improvement. It also covers an in-intent change to a `plan.md` commitment with no reason recorded where D5 says, and an omission for which the reviewer cannot quote a purpose.
 - **Disclosure never lowers a defect (D4).** One sentence adds that a `P1` or `P2` stays at its level when a handoff, `plan.md` or an envelope records it. A short calibration example follows: a logged deviation that breaks an acceptance criterion is `P1`. A recorded reason still settles an in-intent change whose purpose is met.
 
@@ -155,6 +155,9 @@ The code-review column of the `review-loop.md` severity table (`packages/devkit-
   - adversarial two-phase grading;
   - a four-verdict inventory in the review output.
 - **D12, rule triggers.** The new capability rules trigger on any `spec-review` at `review-refine`, the `low`-effort self-review included, not only on a `code-reviewer` pass.
+- **D13, a recorded reason does not dispose of an unmet purpose (`q1`, by the user).** A reason recorded in Item 2, `plan.md` or envelope assumptions alone never disposes of an omission whose purpose (D2) is unmet. The omission stays `P2` and stays carried in Item 4 until a task clears it or a D7 record (an answer, a resolution, or a follow-up feedback or draft proposal ID) disposes of it.
+  - Disclosure stays separate from authorization, consistent with D4. The draft's "without documented justification" wording is dropped. The feedback path keeps the disposal cheap.
+  - A recorded reason still settles an in-intent change whose purpose is met (D5).
 
 ### Non-Goals
 
