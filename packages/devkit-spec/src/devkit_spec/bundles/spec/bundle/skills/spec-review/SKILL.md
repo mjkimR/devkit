@@ -38,15 +38,18 @@ apply only to a Unit with `plan.md` and `tasks.md`; a `session` task reviews ite
 1. Every `[AC-NN]` scenario in `spec.md`, edge and error cases included, is tested and passing; no non-goal is
    implemented. A bugfix has its Red and Green envelopes and keeps the regression test.
 2. Before reading `## Wave handoffs`, list the commitments from `plan.md` and the checked tasks as written before
-   implementation started: in a wave run, at the first wave's recorded starting HEAD; otherwise at the range base.
+   implementation started: in a wave run, at the first wave's recorded starting HEAD; otherwise at the last commit
+   before the first change outside the Unit directory.
    Commitments are the components and interfaces, storage and state, error and edge handling, migration or cleanup,
    the verification and test plan, and each checked task's deliverable. An edit to either file inside the range is a
    deviation to verify, not a new commitment.
 3. Each commitment is delivered in the diff or covered by a reason recorded in `plan.md`, a wave handoff's item 2 or
    an envelope's `assumptions`. Apply the purpose test: a purpose is an `[AC-NN]`, a Living Spec contract or ADR, or
    a rationale sentence written in `plan.md`, `tasks.md` or the proposal, never the commitment's own aim. A change
-   whose purpose is still met by other means is an in-intent implementation choice, not an omission. Report an
-   omission by quoting the purpose it leaves unmet; grade it by section 3 of the `spec` skill's
+   whose purpose is still met by other means is an in-intent implementation choice (section "Development runs on
+   the agreed intent" of the `sdd-spec-feature` workflow), not an omission. Report an
+   omission by quoting the purpose it leaves unmet; a deferral still carried at final review needs no quoted purpose.
+   Grade it by section 3 of the `spec` skill's
    `references/review-loop.md`.
 4. Read items 2, 4 and 5 of every `## Wave handoffs` attempt as claims to verify, never as evidence: each recorded
    deviation, deferral and remaining issue is resolved in the final state or disposed of by a record that section

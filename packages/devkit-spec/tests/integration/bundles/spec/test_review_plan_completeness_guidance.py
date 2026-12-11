@@ -44,6 +44,7 @@ def test_step_two_verifies_pre_implementation_commitments_at_every_review() -> N
         "checked tasks",
         "before implementation started",
         "first wave's recorded starting head",
+        "last commit before the first change outside the unit directory",
         "deviation to verify, not a new commitment",
     )
     assert_rule(
@@ -74,13 +75,17 @@ def test_an_omission_quotes_its_purpose_or_stays_at_most_p3() -> None:
         "still met by other means",
         "in-intent implementation choice",
         "quoting the purpose it leaves unmet",
+        "deferral still carried at final review needs no quoted purpose",
+    )
+    assert_rule(
+        _step_two(), "in-intent implementation choice", "development runs on the agreed intent", "`sdd-spec-feature`"
     )
     p2 = _code_review_cell("P2")
     assert "omission whose purpose the finding quotes is unmet" in p2
-    assert "deferral still carried at final review with no disposing record" in p2
+    assert "deferral still carried at final review with no disposing record, with or without a quoted purpose" in p2
     p3 = _code_review_cell("P3")
     assert "in-intent change to a `plan.md` commitment with no recorded reason" in p3
-    assert "omission for which no purpose can be quoted" in p3
+    assert "omission, other than a carried deferral, for which no purpose can be quoted" in p3
 
 
 # AC-02

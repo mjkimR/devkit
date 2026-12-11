@@ -110,3 +110,13 @@ The code-review column of the `review-loop.md` severity table (`packages/devkit-
 - `wc -c` of `worker-records.md` before (11,211 at `ddab328c9`) and after, for D10.
 - `uv run devkit sync` then `uv run devkit sync --check`; `uv run devkit rules check`; lint (`just lint-check devkit-spec`) and type
   checks (`just check devkit-spec`); `just test-affected` without suppressing its full fallback.
+
+## 5. Development decisions
+
+- **Rule 31 and the carried deferral (review-01 finding 2).** D7 grades a deferral still carried at final review
+  without a disposing record `P2`, and D13 keeps an unmet-purpose omission `P2` until disposed of; the rule 31 draft
+  would cap such a deferral at `P3` when no purpose is quotable. Following D7, rule 31 and the `P3` cell exclude the
+  carried deferral, and the `P2` cell and Step 2 item 3 state that it needs no quoted purpose: the handoff that
+  carried it is the record of the owed work.
+- **Commitment snapshot without waves (review-01 finding 1).** The snapshot is the last commit before the first
+  change outside the Unit directory, because the range base of a handed-off spec holds only skeletons.

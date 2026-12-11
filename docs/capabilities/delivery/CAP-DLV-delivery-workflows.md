@@ -375,7 +375,9 @@ sequence.
     Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
 31. **An omission quotes its purpose**: IF a `spec-review` finding reports a `plan.md` commitment or task as omitted
     without quoting the acceptance criterion, Living Spec contract, ADR or written `plan.md`, `tasks.md` or proposal
-    rationale it leaves unmet, THEN the reviewer MUST grade it no higher than `P3`.
+    rationale it leaves unmet, THEN the reviewer MUST grade it no higher than `P3`. A deferral still carried at
+    final review without a disposing record (`CAP-DLV-delivery-workflows#owed-deliverables-carry-forward`) is not
+    graded by this rule.
     Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
 32. **Disclosure never lowers a defect**: WHEN a `spec-review` finding reports a defect that a wave handoff,
     `plan.md` or an envelope records, the reviewer MUST grade it at the level it would carry unrecorded.

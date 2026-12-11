@@ -1355,7 +1355,7 @@
     },
     ".agents/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "3eee6b5bed28a16222a42d218a8133b248c23527fc63c001a0a16655eb16eeee"
+      "sha256": "2e8ab55a7612dc1b2e85303215b29e845c01345df47af62fe42bd46f160563f8"
     },
     ".agents/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -1487,7 +1487,7 @@
     },
     ".agents/skills/spec/references/review-loop.md": {
       "mode": 420,
-      "sha256": "2593fb1d1eb101cf44a0daa67911e1122a7b14f80d5fd78af1c73dcef5431b85"
+      "sha256": "c91873cdd758b97dc63e9d23b021bfdb79a20d9f2b23a625fb90a9606ab8daa1"
     },
     ".agents/skills/spec/references/roadmap-catalog.md": {
       "mode": 420,
@@ -1715,7 +1715,7 @@
     },
     ".claude/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "3eee6b5bed28a16222a42d218a8133b248c23527fc63c001a0a16655eb16eeee"
+      "sha256": "2e8ab55a7612dc1b2e85303215b29e845c01345df47af62fe42bd46f160563f8"
     },
     ".claude/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -1847,7 +1847,7 @@
     },
     ".claude/skills/spec/references/review-loop.md": {
       "mode": 420,
-      "sha256": "2593fb1d1eb101cf44a0daa67911e1122a7b14f80d5fd78af1c73dcef5431b85"
+      "sha256": "c91873cdd758b97dc63e9d23b021bfdb79a20d9f2b23a625fb90a9606ab8daa1"
     },
     ".claude/skills/spec/references/roadmap-catalog.md": {
       "mode": 420,
@@ -2655,7 +2655,7 @@
     },
     ".devkit/managed/spec/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "3eee6b5bed28a16222a42d218a8133b248c23527fc63c001a0a16655eb16eeee"
+      "sha256": "2e8ab55a7612dc1b2e85303215b29e845c01345df47af62fe42bd46f160563f8"
     },
     ".devkit/managed/spec/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -2787,7 +2787,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/review-loop.md": {
       "mode": 420,
-      "sha256": "2593fb1d1eb101cf44a0daa67911e1122a7b14f80d5fd78af1c73dcef5431b85"
+      "sha256": "c91873cdd758b97dc63e9d23b021bfdb79a20d9f2b23a625fb90a9606ab8daa1"
     },
     ".devkit/managed/spec/skills/spec/references/roadmap-catalog.md": {
       "mode": 420,
