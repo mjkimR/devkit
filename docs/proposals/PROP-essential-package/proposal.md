@@ -16,6 +16,10 @@ boundaries:
     - docs/capabilities/distribution/
     - docs/capabilities/documents/
     - docs/capabilities/delivery/
+    - docs/capabilities/harness/
+    - docs/capabilities/traceability/
+    - docs/usecases/
+    - docs/designs/delivery/
     - docs/development/reference/
     - guides/
     - packages/
@@ -26,6 +30,9 @@ boundaries:
     - packages/devkit/
     - scripts/
     - tests/e2e/
+    - tools/devkit-dev/tests/
+    - .devkit/architecture.toml
+    - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config.py
     - pyproject.toml
     - README.md
   excludes:
@@ -44,9 +51,9 @@ workflow: sdd-proposal
 Generic development subagents and core workflow skills are currently split across `devkit-docs`, `devkit-catalog`, and `../setup-scripts`:
 
 1. **Misplaced generic subagents and orchestration in `devkit-docs`**:
-   - `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml:156-195` ships the 5 generic development subagents (`role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`) and the context-free `orchestration` skill alongside 11 Living Spec document rules (`bundle.toml:57-129`) and the always-loaded `devkit-contract` `pytest11` plugin (`packages/devkit-docs/pyproject.toml:42-45`, `CAP-DOCS-docs-bundle`).
-   - Consequently, content-only `devkit-catalog` bundles (`design-explore`, `app-uiux-improve`; `packages/devkit-catalog/README.md:25-27`) and lightweight repositories wanting generic subagents without Living Spec rules must install and select `devkit-docs`.
-   - Meanwhile, `spec-orchestrate`, `spec-delegate`, `planning-worker`, `development-worker`, and `adaptive-dev` hardcode `.devkit/managed/docs/skills/orchestration/SKILL.md` (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md:10`, `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md:24`).
+   - `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml:156-195` ships the 5 generic development subagents (`role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`), the context-free `orchestration` skill and the `roles` document (`doc-writer`) alongside 11 Living Spec document rules (`bundle.toml:56-127`) and the always-loaded `devkit-contract` `pytest11` plugin (`packages/devkit-docs/pyproject.toml:42-45`, `CAP-DOCS-docs-bundle`).
+   - Consequently, content-only `devkit-catalog` skills that delegate to `role-worker` (`design-explore`, `app-uiux-improve`, `deep-research`; `packages/devkit-catalog/README.md:25-27`, `:62-63`; README `:76` still says design-explore needs only dist and catalog) and lightweight repositories wanting generic subagents without Living Spec rules must install and select `devkit-docs`.
+   - Meanwhile, `spec-orchestrate`, `spec-delegate`, `planning-worker`, `development-worker`, and `adaptive-dev` hardcode `.devkit/managed/docs/skills/orchestration/SKILL.md` (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md:10`, `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md:22`; full list in `materials/20261211-essential-package-evidence.md` §2).
 2. **Duplicate skills and checklist drift across `devkit` and `../setup-scripts`**:
    - `../setup-scripts/modules/agents/skills/` maintains 9 skills outside `devkit`'s `authoring` rules and bundle test suite:
      - `../setup-scripts/modules/agents/skills/code-sweep/` (`SKILL.md:1-236` + 8 area references including `mcp-surface.md`, `docs-compress.md`, `docs-split.md`) overlaps and diverges from `devkit-catalog`'s `maintenance` (`sweep`) playbook (`packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/SKILL.md:1-130` + 5 references, `CAP-DLV-maintenance-sweep`).
@@ -56,7 +63,7 @@ Generic development subagents and core workflow skills are currently split acros
 3. **Subagent caller guidance gap without `AGENTS.md` bloat**:
    - Outside `spec-delegate` and `adaptive-dev`, hosts only see a subagent's `name` and `<title>. <description>` (`packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/subagents.py:187-220`). Injecting subagent usage rules into `AGENTS.md` incurs a per-subagent multiplier cost (every child reads `AGENTS.md`, except `omitClaudeMd: true` on Claude Code `moonshot`), while referencing a separate guide skill inside a subagent's body fires too late (after the parent already wrote the spawn brief).
 
-**Hypothesis**: Extracting the 5 generic subagents and 5 core explicit workflow skills into a zero-dependency `packages/devkit-essential` package—using preset separation (`subagents` auto-selected in workspaces with an unprojected managed orchestration stance document, vs opt-in `skills`), Option C + Option D caller guidance (compact brief contracts in subagent `description`s plus roster/boundary rules inside `essential:orchestrate`), and a unified `code-sweep` skill retiring `devkit-catalog:maintenance`—will decouple generic delegation from `devkit-docs`, eliminate dual checklist maintenance, and provide clean building blocks for user-global distribution (`PROP-dist-global-scope`).
+**Hypothesis**: Extracting the 5 generic subagents and 5 core explicit workflow skills into a zero-dependency `packages/devkit-essential` package—using preset separation (an auto-selected `essential` bundle whose default preset `subagents` carries an unprojected managed orchestration stance document, vs the opt-in `skills` preset), Option C + Option D caller guidance (compact brief contracts in subagent `description`s plus roster/boundary rules inside `essential:orchestrate`), and a unified `code-sweep` skill retiring `devkit-catalog:maintenance`—will decouple generic delegation from `devkit-docs`, eliminate dual checklist maintenance, and provide clean building blocks for user-global distribution (`PROP-dist-global-scope`).
 
 ## 2. Technical Spike Questions
 
@@ -72,9 +79,9 @@ Generic development subagents and core workflow skills are currently split acros
 Create `packages/devkit-essential` (`devkit_essential`) as a pure content package (`dependencies = []`, matching `CAP-DIST-content-packages` and `packages/devkit-catalog/pyproject.toml:7`) so it installs with `devkit-dist` alone (`just test-dist` remains free of `devkit-agt`).
 
 - **Dependency integration**: Add `devkit-essential` (exact release-inventory pin, `ARCH-07-deployment`) to `packages/devkit-docs/pyproject.toml` runtime `dependencies` and `[tool.uv.sources]`, so `devkit-docs`, `devkit-spec`, and `devkit-adaptive` automatically ship `devkit-essential` without breaking existing consumers.
-- **Preset scope split (`subagents` vs `skills` / `all`)**:
-  - `subagents` (`auto_select = true`): deploys the 5 generic subagents plus an unprojected `kind = "document"` copy of the base orchestration stance under `.devkit/managed/essential/` (keeping `requires_context` `false` and adding zero `AGENTS.md` lines, so SDD/adaptive managed-path reads continue working in CI and cloud clones without projecting a duplicate `/orchestrate` skill into every repository).
-  - `skills` (opt-in, not auto-selected in projects; installed at `--global` scope by default per `PROP-dist-global-scope`): deploys the 5 user-invocable skills below (`all` selects both `subagents` and `skills`).
+- **Preset scope split (`subagents` vs `skills`; `all` is the built-in whole-bundle selection)**: `auto_select` and `default_preset` are bundle-level keys and `all` is reserved (`materials/20261211-essential-package-evidence.md` §1), so the bundle declares `auto_select = true`, `default_preset = "subagents"` and the presets `subagents` and `skills`.
+  - `subagents` (the default preset): deploys the 5 generic subagents plus an unprojected `kind = "document"` copy of the base orchestration stance under `.devkit/managed/essential/` (keeping `requires_context` `false` and adding zero `AGENTS.md` lines, so SDD/adaptive managed-path reads continue working in CI and cloud clones without projecting a duplicate `/orchestrate` skill into every repository).
+  - `skills` (opt-in: a project selects `essential = ["subagents", "skills"]` or `essential = "all"`; a list naming only `skills` drops the subagents): deploys the 5 user-invocable skills below. A user-global default for it belongs to `PROP-dist-global-scope`.
 - **Subagent caller guidance (Option C + Option D; zero `AGENTS.md` multiplier cost and no separate guide skill)**:
   - *Avoid `AGENTS.md` and separate guide skills*: adding rules to `AGENTS.md` multiplies token cost across every spawned subagent (`omitClaudeMd: true` on Claude Code `moonshot` being the sole exception), while referencing a separate guide skill from subagent bodies fires after the caller already wrote the spawn brief and referencing it from `description` adds a tool-call round trip to every routine spawn.
   - *Caller contract in subagent `description` (Option C)*: enrich each generic subagent's `description` (`<title>. <description>`, the only text a caller sees before spawning) with concise selection and mandatory brief inputs/exclusions (`implementer`: leaf edits with assigned write paths and verification command, no re-delegation; `role-worker`: role-file absolute path or multi-step delegation/web access; `moonshot`: omit repository paths, existing code, and rules; `scout` / `reviewer`: read-only scope and evidence criteria).
@@ -86,7 +93,7 @@ Create `packages/devkit-essential` (`devkit_essential`) as a pure content packag
 - **Generic subagents extracted from `devkit-docs`** (`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/`):
   - Move `role-worker`, `scout`, `reviewer`, `implementer`, and `moonshot` to `packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/`.
   - Keep `doc-writer` (`roles/doc-writer.md`), document instructions, templates, and Living Spec rules in `devkit-docs`.
-  - Update `[subagents]` role keys and managed paths across `devkit-docs`, `devkit-spec`, `devkit-adaptive`, and `devkit-catalog` (e.g., `docs:scout` -> `essential:scout`, `.devkit/managed/docs/skills/orchestration/SKILL.md` -> the new `essential` managed document path).
+  - Update `[subagents.roles."<bundle>:<asset>"]` role keys, the `devkit-dist` config template help text, override paths and managed paths across `devkit-docs`, `devkit-spec`, `devkit-adaptive`, and `devkit-catalog` (e.g., `docs:scout` -> `essential:scout`, `.devkit/managed/docs/skills/orchestration/SKILL.md` -> the new `essential` managed document path).
 - **Core explicit skills (`invocation = "user"`, `context_prerequisite = false`)**:
   - `orchestrate`: unifies `../setup-scripts/modules/agents/skills/orchestrate/SKILL.md`, the nested-agent boundary rules of `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/skills/orchestration/SKILL.md:8-11`, and the Option D Level-2 task-type routing plus `roles/code-reviewer.md` overlay above (separate from the neutral unprojected `kind = "document"` orchestration stance read by SDD/adaptive workflows).
   - `decision-brief`: absorbed from `../setup-scripts/modules/agents/skills/decision-brief/` (`SKILL.md`, `roles/challenger.md`).
@@ -105,6 +112,25 @@ Create `packages/devkit-essential` (`devkit_essential`) as a pure content packag
 - Implementing user-global (`$HOME`) asset sync in `devkit-dist` (owned by `PROP-dist-global-scope`).
 - Implementing `devkit-dispatch`, `devkit codex`, or `orchestrate-codex` (owned by `PROP-dispatch-package`).
 - Porting `polish-doc`, `research-req`/`research-review` (already covered by `deep-research`), or adding any always-loaded `AGENTS.md` pointer.
+- A bundle-retirement or deprecation mechanism in `devkit-dist` (`packages/devkit-dist/src/` stays excluded except the one config template help line).
+- Removing the setup-scripts copies; the external cutover belongs to `PROP-dispatch-package`.
+
+### 4. Planning Decisions
+
+Evidence: `materials/20261211-essential-package-evidence.md`; moonshot routing: `materials/20261211-essential-package-moonshot.md`.
+Living Spec drafts: `target-docs.md`; decision draft: `decisions/PADR-essential-delegation-package.md`.
+
+1. **Bundle form (answers Q1 slugs)**: one wheel, one bundle `essential`, `auto_select = true`, `default_preset = "subagents"`, presets `subagents` and `skills`; `all` is the built-in selection, not a declared preset. Deciding driver: the stated preset separation, met with existing manifest keys and no new mechanism.
+2. **Stance path (answers Q1 path)**: the stance is a `kind = "document"` asset deployed at `.devkit/managed/essential/orchestration.md`; the bundle ships no root `AGENTS.md`, instruction asset or `context_documents`, so it needs no context load and adds no guidance line.
+3. **One stance source**: the `orchestrate` skill carries the stance from the same bundle source file as the stance document; if the manifest cannot deploy one source twice, a test asserts the two copies are byte-identical (the Essential Bundle capability **One stance source** draft). The anchor-phrase rules of `CAP-DOCS-docs-bundle` move to the stance document (answers Q3 anchor preservation).
+4. **Packaging dependencies**: devkit-docs pins devkit-essential exactly, so devkit-spec and devkit-adaptive receive it transitively; devkit-catalog keeps `dependencies = []` and its skills name `essential`'s `role-worker` (fallback by q3). The catalog README and `CAP-DLV-design-exploration` stop claiming design-explore needs only dist and catalog.
+5. **Role-key and override migration**: `docs:<subagent>` role keys become `essential:<subagent>` and `.devkit/overrides/docs/subagents/` becomes `.devkit/overrides/essential/subagents/`, with no alias, release notes naming both mappings, and the config template help text updated; this repeats the migration `ADR-generic-subagents-in-docs-bundle` accepted for the previous move. `doc-writer` stays in the docs bundle.
+6. **Option C descriptions (answers Q3 Option C)**: each generic subagent `description` gains at most two sentences of selection and brief inputs (the Essential Bundle capability **Caller contract in descriptions** draft); no host enforces a per-field limit, and Claude Code warns only above 15,000 tokens of custom descriptions in total.
+7. **One-sync upgrade (moonshot, adopted)**: a test syncs a consumer from the docs-bundle layout to the essential layout in one `devkit sync` with no conflict error, native paths unchanged and the superseded managed copies removed.
+8. **Scrubbed absorption (moonshot, adopted)**: absorbed skills carry no personal path, host name, `agentkit` call, setup-scripts reference or `disable-model-invocation` frontmatter (`invocation = "user"` replaces it); `polish-skill` uses `mktemp -d`; the `code-sweep` deferral to `polish-doc` is dropped because `polish-doc` is not ported.
+9. **Code-sweep structure (answers Q2 in part)**: a router `SKILL.md` and one reference per area (`mcp-surface`, `cli-surface`, `cleanup` merging devkit `refactor` and setup-scripts `code-cleanup`, `performance`, `tests`, `docs-drift`, `docs-compress`, `docs-split`), each file within `RULE-skill-document-size`; it keeps the devkit sweep's verified findings, `P1`/`P2`/`P3` priorities with `P3` counted, one decision round, local run report, `.devkit/managed/` protection and `/spec` routing under `sdd`, and adds the setup-scripts-only areas and checks. Whether it applies agreed findings directly is q2.
+10. **Maintenance retirement**: the `maintenance` bundle, its entry point and `.devkit/architecture.toml` data root are removed; the retirement notice is q4.
+11. **No sequencing dependency**: the user-global default for `essential:skills` belongs to `PROP-dist-global-scope`; this proposal ships a project opt-in preset and declares no `depends_on`. `PROP-dispatch-package` depends on this proposal.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--
