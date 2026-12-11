@@ -2,7 +2,7 @@
 id: PROP-dist-global-scope
 title: User-Global Asset Synchronization Scope in devkit-dist
 summary: "Add an isolated, receipt-tracked user-global distribution scope to devkit-dist with per-host HOME projections, standalone asset-kind guards, global subagent contract headers, and overlap notices."
-status: reviewing                       # draft | reviewing | accepted
+status: accepted                       # draft | reviewing | accepted
 created_at: 2026-12-11
 target_area: capabilities/distribution/
 priority: high                        # critical | high | medium | low
