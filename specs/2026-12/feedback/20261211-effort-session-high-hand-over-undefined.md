@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -36,3 +36,5 @@ created_at: 2026-12-11
 ```text
 effort.md.jinja:14: "If the user keeps `session`, the work runs at `high` and its review loop reports a hand-over in the conversation."
 ```
+
+- **Disposition**: session (spec `references/effort.md.jinja`, `workflows/sdd-session-feature.md`): the undefined hand-over is replaced by a reference to the Session column of section 4 "Bounded recovery" in `references/review-loop.md`, which states what is reported and that the change is not integrated; verified by the spec bundle tests (`test_effort_procedure.py`) and `just test-affected`.

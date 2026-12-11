@@ -42,3 +42,5 @@ cli-surface.md:38: "Replacement claims: help or docs name a replacement; run it,
 cli-surface.md:58: "Each removed command path fails with a usage error (exit code 2)."
 refactor.md:24: "Record each candidate with a confidence tier:"
 ```
+
+- **Partial disposition** (the item stays `open`): session (maintenance `sweep` playbook `SKILL.md`, `references/refactor.md`, `references/cli-surface.md`): ideas (1), (4) and (5) fixed: a correctness defect found on the way is a `P1` finding with the proposed disposition "Behavior change or fix", tiers 100 and 90 state when a candidate becomes a finding, and a replacement command runs only when it has no side effects, otherwise it is recorded as `not_run`; verified by `test_sweep_playbook.py` and `just test-affected`. Ideas (3) and (7) dismissed: (3) is already covered by the unattended-run rule in `SKILL.md`, (7) is low value. Ideas (2), (6) and (8) remain pending the user's decision.

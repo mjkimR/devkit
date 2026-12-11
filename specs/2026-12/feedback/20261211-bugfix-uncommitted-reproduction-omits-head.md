@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-spe
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -37,3 +37,5 @@ created_at: 2026-12-11
 bugfix.md:28: --base <ref> --head $(git rev-parse HEAD)
 bugfix.md:33: "If the reproduction ran on uncommitted work, omit `--head` and say so with `--assume`."
 ```
+
+- **Disposition**: session (spec-specify `references/bugfix.md`): the reproduction test is committed before the fix and Red evidence names `--head`; `--head` is omitted, with the refusal stated in `--assume`, only when that commit is refused, matching the Evidence contract of `sdd-spec-bugfix`; verified by the spec bundle tests and `just test-affected`.
