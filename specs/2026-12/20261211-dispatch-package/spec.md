@@ -11,7 +11,6 @@ related_capabilities: []
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-dispatch-package] Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness
 
@@ -20,8 +19,9 @@ workflow: sdd-spec-feature
 Handed off from proposal PROP-dispatch-package on 2026-12-11.
 - **Preserved Materials**: `docs/materials/2026-12/20261211-dispatch-package`
 - Target Docs Blueprint: `PROP-dispatch-package-target` (Living Spec targets for this plan and reconcile.md)
+- Decision: `ADR-global-tool-dispatch-invocation` (promoted at handoff).
 
-### 1. Background & Hypothesis
+### Background & Hypothesis
 
 Cross-agent orchestration between Antigravity (Gemini, the lead console "Neon") and Codex CLI lives in
 `../setup-scripts` (`tools/agentkit` and `modules/agents/skills/orchestrate-codex`), outside devkit governance, tests
@@ -79,240 +79,155 @@ included, under the repository's own agent instructions (section 3.3).
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness so that system capabilities are extended.
+- **US-1**: As a developer driving work from Antigravity, I want the lead agent (Neon) to dispatch a request to a
+  headless Codex run that does all the work and its own commits under the repository's instructions, so that I keep
+  one conversation while Codex works with the Git metadata and uv cache it needs.
+- **US-2**: As an agent calling Codex headlessly, I want `devkit codex run|resume|status|fingerprint` with coded
+  advisories and `--format json`, so that I can launch, resume and inspect runs without parsing a raw event stream.
+- **US-3**: As the maintainer of `../setup-scripts`, I want the global devkit tool closure to carry the dispatch plugin,
+  the essential assets and a globally eligible `orchestrate-codex`, so that `agentkit` can retire in an external
+  cutover.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: extracting `devkit-essential` bundles (`SPEC-essential-package`) or changing the user-global
+   distribution scope (`SPEC-dist-global-scope`).
+2. **Scope Excluded**: changing devkit-dist command lookup, `HARNESS_COMMANDS` or the spec bundle's Host and worker
+   contracts: no SDD Host redesign, separate-process SDD worker, orchestrated mode for the Codex run or
+   `spec-delegate` change.
+3. **Scope Excluded**: lead consoles other than Antigravity (Claude Code, Codex) and routing between agents; the user
+   deferred them.
+4. **Scope Excluded**: modifying `../setup-scripts` or `../../config/cli-tools.yaml` in a devkit Development turn; the
+   cutover is a user checklist (plan.md, section 7).
+5. **Scope Excluded**: porting `polish-doc`, headless `agy`, the agentkit commit, handoff and scratch subsystems,
+   `CodexClient` of `agentkit handoff work`, the clipboard helpers, the retired skill's `references/acceptance.md`
+   probe flow and `references/moonshot.md` scenario.
+6. **Scope Excluded**: a dispatch ticket, event ledger or compatibility shim for `agentkit` flags or `AGENTKIT_*`
+   variables.
+7. **Scope Excluded**: probing the unverified Codex premises of item 2.3 before landing; a failure found in use is
+   fixed later.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+All `devkit codex` scenarios run against a stub `codex` executable named by `DEVKIT_CODEX_BIN`; no test calls the
+real Codex service or writes into the real home directory.
 
-## 5. Carried Proposal Notes
+### [AC-01] Run a headless Codex session
+- **Given** a Git workspace, a stub Codex that emits a session start, an agent message and a turn completion, and a
+  models cache naming a concrete model slug
+- **When** `devkit codex run --cd <workspace> --sandbox workspace-write --model <slug> --effort high --prompt "x"
+  --format json` runs
+- **Then** it exits `0`, the stub receives one `codex exec` call with `--cd <workspace>`, `--sandbox
+  workspace-write`, the model slug and a `model_reasoning_effort="high"` configuration value, and the JSON names the
+  session ID, exit code, sandbox, model, effort, workspace fingerprint, an empty error list and the final message;
+  the prompt read from stdin when `--prompt` is omitted gives the same call.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Extra writable roots
+- **Given** the stub of AC-01
+- **When** `run` or `resume` is called with `--sandbox workspace-write --add-dir <a> --add-dir <b>`
+- **Then** the stub receives `--add-dir <a>` and `--add-dir <b>` as absolute paths, in that order.
 
-### 2. Technical Spike Questions (answered by Planning turn 1)
+### [AC-03] No sandbox bypass
+- **Given** the stub of AC-01
+- **When** `run` is called with `--sandbox danger-full-access`, or with `--sandbox read-only --add-dir <a>`
+- **Then** it exits `2` with `ARGUMENT_INVALID` and the stub records no invocation.
 
-- **Q1 (shadowing of `devkit codex`)**: settled by D6 and `ADR-global-tool-dispatch-invocation`: the skill resolves
-  the global tool executable once per run; devkit-dist is unchanged.
-- **Q2 (`.devkit/` workspace rules)**: settled by D10 and section 3.3: the skill reads no `.devkit/`; the Codex run
-  follows the repository's own agent instructions, so an SDD repository runs its lifecycle with the Codex run as the
-  `direct`-mode Host. `plan-intent` is no longer a gate (`ADR-remove-plan-intent-gate`).
-- **Q3 (worktree `--cd` alignment)**: `--cd` is the user's checkout; a sibling task worktree the repository's Git
-  policy creates is reached by a writable root the user grants when the run names it (D10; unprobed by answer-01 q2).
-- **Q4 (closure and cutover)**: settled by D8 (the existing `tool` variant) and section 3.5 (checklist).
+### [AC-04] Resume a recorded session
+- **Given** a session ID the stub accepts
+- **When** `devkit codex resume <session-id> --cd <workspace> --model <slug> --effort high --prompt "y" --format json`
+  runs
+- **Then** the stub receives `codex exec resume <session-id>` with the same sandbox, model and effort arguments as a
+  run, and the JSON carries the same fields as AC-01.
 
-### 3. Proposed Design & Impact
+### [AC-05] Model family aliases
+- **Given** a models cache listing two models of the `luna` family
+- **When** `--model luna`, `--model LUNA` or `--model luna-latest` is given
+- **Then** the stub receives the newest listed `luna` slug.
 
-Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the `tool` closure member
-`devkit-essential` (D8) needs `SPEC-essential-package`; D11 and cutover step 3 need both, for the
-`global_eligible` key and the explicit `--global` installation of `SPEC-dist-global-scope`. `depends_on` keeps both because the proposal lands as one unit.
+### [AC-06] Alias without a cache, invalid cache or model
+- **Given** `DEVKIT_CODEX_MODELS_CACHE` names a missing file, or a file whose JSON shape is not a models list
+- **When** `run` is called with `--model astra`
+- **Then** it exits non-zero with `CODEX_MODEL_INVALID` and the stub records no invocation; a concrete slug with no
+  cache runs as given.
 
-#### 3.1 Package `packages/devkit-dispatch` (`devkit_dispatch`)
+### [AC-07] Effort grammar before launch
+- **Given** the stub of AC-01
+- **When** `--effort` is `High`, `x"y` or empty, or the cache lists the model's levels and `--effort` names another
+- **Then** it exits `2` with `ARGUMENT_INVALID` before any `-c` value is built, and the stub records no invocation.
 
-- **D1 Package shape** (new path `packages/devkit-dispatch/` under the owned `packages/`): runtime dependencies
-  `click`, `devkit-core`, `devkit-cli`, `devkit-advisory` and `devkit-dist` at exact release pins
-  (`ARCH-07-deployment`), as `devkit-viewer` does; no `devkit-agt` and no `devkit_agt` import (its own read-only Git
-  helpers replace `gitutil.head_sha`). One feature `codex` with the layers it needs (`cli`, `usecases`, `services`,
-  `models`; `ARCH-05-2-components`), declared in `.devkit/architecture.toml`. Entry points: `devkit.commands` `codex`
-  and `devkit.bundles` `orchestrate-codex`.
-- **D2 Command surface**: `devkit codex run`, `resume <session-id>`, `status`, `fingerprint`, with the retired
-  runner's options (`--cd`, `--sandbox workspace-write|read-only`, `--model <alias|slug>`, `--effort`, `--worktree`,
-  `--timeout`, `--save-log`, `--prompt` or stdin) plus a repeatable `--add-dir <dir>`, forwarded to Codex as an
-  extra writable root of a `workspace-write` run and refused with `read-only`, and `--format text|json` (`CAP-CLI-agent-cli-toolkit`). Overrides
-  move to `DEVKIT_CODEX_MODELS_CACHE`, `DEVKIT_CODEX_BIN` and `DEVKIT_CODEX_STATE_DIR`; the `AGENTKIT_*` names are not
-  read. No sandbox bypass is accepted. `--worktree` keeps forwarding Codex's own managed worktree for concurrent
-  standalone runs; the `orchestrate-codex` skill never passes it, so `--cd` is always the workspace it fingerprints.
-- **D3 Errors**: `AdvisoryError` subclasses with `CODEX_` codes (`ARCH-05-3-command-plugins` §3): not installed,
-  writer active, timeout, quota, run failed, invalid models cache or model, and a failed Git read; an effort outside
-  the grammar `[a-z]+`, or outside the cache's levels when it lists them, is `ARGUMENT_INVALID` before any `-c` value
-  is built. An unknown JSONL or cache shape is a coded error, never a traceback.
-- **D4 Fingerprint ported as-is**: the retired digest of HEAD, the index and the working tree, `not-git` outside Git,
-  with read-only Git reads (`--no-optional-locks`, no object writes) and a failed Git read as a coded error, never a
-  digest; an unborn HEAD is an empty HEAD input, not a failed read. The skill no longer consumes it (D10 has no
-  acceptance or currency check), so it stays for command parity, and the staging-independent redesign of turn 1 is
-  dropped with the acceptance probe it served (challenger-03 #6, challenger-04 #1).
-- **D5 State and logs**: run status lives under a per-user directory in the temporary directory; status holds
-  counts, item types and short outcome summaries, never prompt, command, path inside the workspace or output text.
-  `--save-log` stays opt-in, writes the raw event stream owner-only and is documented as unredacted.
-- **D6 Invocation (Q1)**: `ADR-global-tool-dispatch-invocation`. Outputs of `devkit codex` suggest no devkit
-  invocation in `fix` fields, so `CAP-DIST-context-and-playbooks` stays true without a project.
-- **D9 Writer lock**: the live-writer lock is an advisory file lock (`fcntl.flock`) held for the whole run, released
-  by the kernel when the process ends; the recorded process ID is holder information only. This replaces the
-  retired runner's create-then-write PID file, under which a concurrent reader could clear a fresh lock and two
-  writers could start (`exec_stream.py:335-365`). Tests cover two concurrent acquisitions.
+### [AC-08] One live writer per workspace
+- **Given** a `workspace-write` run of a workspace (or a resume of a session) holding its writer lock
+- **When** a second `workspace-write` run of the same workspace (or resume of the same session) starts, including two
+  acquisitions racing from separate processes
+- **Then** exactly one holds the lock and the other exits with `CODEX_WRITER_ACTIVE` naming the holder's process ID;
+  after the holder's process ends, without cleanup, a new run acquires the lock; a `read-only` run or a run with
+  Codex `--worktree` takes no workspace lock.
 
-#### 3.2 Bundle `orchestrate-codex`
+### [AC-09] Run status without text
+- **Given** one live run that has processed agent message and command events
+- **When** `devkit codex status --format json` runs
+- **Then** it lists that run's process, workspace, sandbox, model, effort, session ID, start and update times, event
+  counts and last item type and outcome, the status file under `DEVKIT_CODEX_STATE_DIR` holds no prompt text, command
+  text, command output or message text, and a run whose process ended is not listed.
 
-- **D7 Skill shape (answer-01 q3: Antigravity only)**: absorbs `SKILL.md` and
-  `references/continue.md`, rewritten to D10; `references/acceptance.md` (the removed probe flow) and
-  `references/moonshot.md` (a second, `--worktree` scenario the user deferred) are not carried. It is a skill asset
-  with only `variants.antigravity` and no `source` (`CAP-DIST-manifest-spec`), so no other agent gets a projection; `devkit sync` reports `ASSET_UNPROJECTED` for the
-  other selected agents, accepted. `invocation = "user"`, `context_prerequisite = false`, `global_eligible = true`
-  (D11), no `auto_select`, invocation policy only in `bundle.toml`; shipped text cites no document ID of this
-  repository (`CAP-DIST-content-packages`). Codex reads the shared `.agents/skills/` (`CAP-DIST-agent-projections`),
-  so the body opens with its host guard: it is for the Antigravity lead only, runs only on the user's explicit
-  request, and stops with a host-mismatch report unless it can run a background command, wait for it and resume it;
-  current Antigravity tool names appear only as examples, and the guard is checked by review (scout-06). It installs
-  in a project (`devkit add orchestrate-codex`) or with `devkit add --global orchestrate-codex` (D11).
-- **Preflight**: the skill resolves `"$(uv tool dir --bin)/devkit"` once, checks that it serves `codex`, and uses
-  that literal absolute path in every later `devkit codex` command (stable command allowlisting); without it, the
-  skill stops with the install instruction. The skill calls no other devkit command (`ADR-global-tool-dispatch-invocation`).
-- **D10 One scenario, no modes (answer-02)**: the Codex run does all the work; Neon is the user's interface.
-  - **Codex run**: works in `--cd` under the repository's own agent instructions (`AGENTS.md` and any guidance they
-    load, read with the repository's own invocation forms), makes the commits those instructions or the user's
-    request call for, and never pushes or publishes. It ends its turn, instead of deciding, at every question,
-    approval request or gate decision that belongs to the user, and at every operation its sandbox refuses, naming
-    the operation, target and reason. Where the repository's workflow offers execution modes, it runs in `direct`
-    mode (section 3.3). Its final message names the worktree and head that hold its result. The skill picks no mode
-    by reading `.devkit/`.
-  - **Neon**: aligns the request with the user, briefs and launches the run, relays each question, gate request or
-    refused operation to the user verbatim with its options, resumes the run (`devkit codex resume`) with the user's
-    decision verbatim, and presents the result. A refused operation that no path grant resolves (network access, a
-    push, a pull request) is a blocker: the user performs it outside the run, and Neon resumes with the user's report
-    of the outcome, performed or declined. Neon edits no file and runs no Git write, and presents the result with the
-    worktree and head the run named.
-  - **Writable roots**: every `workspace-write` launch and resume passes `--add-dir` for the absolute Git common
-    directory of `--cd` (when `--cd` is in Git) and for `uv cache dir`, the two grants the user's own Codex profile
-    makes, because the command-line sandbox flag replaces that profile, plus every path the user granted earlier in
-    the same dispatch. A further path the run names (a sibling task worktree, `CAP-WT-task-worktrees`) joins them
-    only with the user's grant for that path. A `read-only` dispatch passes none.
-  - **Review**: the brief keeps one sentence asking for an independent read-only review of the result by the Codex
-    run (in a repository with its own review stages, those stages); Neon runs no separate `luna` probe (item 2.4).
-- **Lead brief**: carries the D10 clauses of the Codex run, starts with `$orchestrate` when available (the unified orchestration skill of
-  `SPEC-essential-package`) and always keeps the review sentence, since Neon cannot see whether Codex resolves
-  `$orchestrate`; the brief drops the retired skill's longer technical-review list and its "Do not commit" default.
+### [AC-10] Workspace fingerprint
+- **Given** a Git workspace with a commit, a staged change and an unstaged change; an unborn repository; and a
+  directory outside Git
+- **When** `devkit codex fingerprint --cd <dir>` runs for each
+- **Then** the digest changes when HEAD, the index or the working tree changes, the unborn repository yields a digest
+  with an empty HEAD input, the directory outside Git prints `not-git`, and no run creates a Git object or an
+  `index.lock`.
 
-#### 3.3 SDD repositories (D10 applied)
+### [AC-11] Fingerprint without a Git read
+- **Given** a Git workspace where a Git read the fingerprint needs fails
+- **When** `devkit codex fingerprint --cd <dir>` runs, or a run reaches its end-of-run fingerprint
+- **Then** `fingerprint` exits non-zero with `CODEX_GIT_FAILED` and prints no digest, and the run keeps its session ID
+  and final message beside `CODEX_GIT_FAILED`.
 
-In a repository whose approach is `sdd`, the Codex run reads it from its own instructions and runs the lifecycle as
-the session's Host in `direct` mode, like any session agent there; the brief asks for `direct` mode, since execution
-mode is the Host's judgment (`ARCH-04-2-delivery-policy`) and under `codex exec` the Host lacks the approval
-capability workers need, for which `CAP-DLV-delivery-roles` selects Host direct execution. Read-only reviewer roles still
-spawn as the lifecycle requires (an unverified premise, item 2.3). The Codex run therefore owns every
-stage, record and commit of its activity, a depth raise, a commit-gate refusal and integration included, as one
-orchestrator (`CAP-DLV-delivery-roles` rule 3, `CAP-DLV-delivery-workflows` rule 18). Its user-owned decisions
-(`ask` gates, `Direction tradeoff:` questions, depth confirmations) reach the user through Neon as the one user
-channel, and its answers go back in the resume prompt; questions never assume the asker waits
-(`ADR-retire-host-less-topology`). Paths outside its sandbox follow the existing rule that the user may grant the path
-instead of a per-operation approval (`CAP-DLV-delivery-roles`, `CAP-WT-task-worktrees`); a push or pull request the
-Git policy needs is an unavailable action the run reports as a blocker. No SDD contract changes, and Neon makes no
-Git step, so nothing reroutes a refused operation. Excluded by the user: an SDD Host redesign beyond this, a
-separate-process SDD worker and any spec-delegate change.
+### [AC-12] Coded Codex failures
+- **Given** a missing Codex executable, a run exceeding `--timeout`, a stub that reports a quota error, an
+  authentication error, a non-zero exit, an error event, or an unknown event line
+- **When** `run` is called
+- **Then** it exits with `CODEX_NOT_INSTALLED`, `CODEX_TIMEOUT`, `CODEX_QUOTA`, `CODEX_AUTH` or `CODEX_FAILED`
+  respectively, keeps the session ID and error events in its output where Codex emitted them, never prints a
+  traceback, and suggests no devkit invocation in any `fix` field.
 
-#### 3.4 Release closure, smoke tests and documentation
+### [AC-13] Raw log opt-in
+- **Given** the stub of AC-01
+- **When** `run` is called with `--save-log <path>`, and again without it
+- **Then** the unfiltered event stream is written to `<path>` with owner-only permissions (`0600`), and without the
+  option no raw event is written anywhere.
 
-- **D8 Extend the existing `tool` variant**: `scripts/releases/install.py` `tool` installs one `uv tool` from
-  `devkit-dist` with `devkit-agt`, `devkit-essential` and `devkit-dispatch`. Release notes are generated per tag, so
-  earlier published lines keep working and the new line installs a superset; one variant keeps one smoke path and
-  one documented tool form. `devkit-catalog` is not added: no requirement of this proposal needs it in the tool
-  closure. `ARCH-07-deployment` and `ARCH-05-3-command-plugins` §2 state the closure.
-- Wiring: root `pyproject.toml` (`[tool.uv.sources]`, pyright paths), `uv.lock`, `scripts/_lib.sh`
-  (`module_short_names`: `dispatch`), `tests/e2e/smoke.sh` (wheel build, `tool` install with the new members,
-  `devkit codex --help` from a non-devkit directory, `orchestrate-codex` bundle listing), `ARCH-05-1-containers`,
-  `docs/development/reference/` (new dispatch page and index row), `README.md` and
-  `guides/install/bundle-recommendations.md`.
-- **D11 Global eligibility**: global installation is always an explicit `--global` call and each globally installable
-  skill or subagent declares `global_eligible = true` (the global-scope decisions of `SPEC-dist-global-scope`).
-  Marking the shipped essential assets is owned by neither dependency: `SPEC-dist-global-scope` leaves it to
-  `SPEC-essential-package`, which leaves the global default to `SPEC-dist-global-scope`; this proposal lands after
-  both and its cutover needs it, so it takes it under the owned `packages/`. `orchestrate-codex` declares the key, as
-  do the five skills of `essential:skills` and the five generic subagents of `essential:subagents`, which the
-  brief's `$orchestrate` delegates to in repositories without devkit. Development checks that each marked body is
-  standalone: it works without `.devkit/` or a project document, and a conditional mention ("where `.devkit/`
-  exists") is allowed. Since global scope refuses a whole selection holding an ineligible asset, a body that fails is
-  not silently left unmarked: Development raises it as a question, naming the remedy of `SPEC-dist-global-scope`, a
-  global-only preset in `devkit-essential`. The unprojected orchestration document takes no key. The
-  accepted wording of `SPEC-essential-package` that `essential:skills` installs at user-global scope by default yields
-  to the explicit `--global` call.
-- A bundle-content integration test pins in the shipped `SKILL.md` each clause of rule drafts 14-18: the
-  `uv tool dir --bin` preflight, no other devkit command, `--add-dir` for the Git common directory and `uv cache dir`
-  on launch and resume, the verbatim relay and resume, no Git write by the lead and no `--worktree`.
-- Tests port the 30 agentkit codex tests' behaviors to `packages/devkit-dispatch/tests/{unit,integration}` with a stub
-  `codex` executable; no test calls the real Codex service.
+### [AC-14] Plugin package and command mount
+- **Given** the workspace with `devkit-dispatch` installed
+- **When** `uv run devkit codex --help` runs, and `uv run devkit rules check` checks the repository
+- **Then** the group lists `run`, `resume`, `status` and `fingerprint`; the package depends on `devkit-core`,
+  `devkit-cli`, `devkit-advisory`, `devkit-dist` and `click` at exact pins and imports no `devkit_agt`; its feature
+  `codex` is declared in `.devkit/architecture.toml`; the rules report no violation.
 
-#### 3.5 Post-landing external cutover (outside devkit workers)
+### [AC-15] orchestrate-codex bundle content
+- **Given** the `orchestrate-codex` bundle of `devkit-dispatch`
+- **When** its manifest is read and its shipped `SKILL.md` is checked by the bundle-content test
+- **Then** the manifest validates with one skill asset carrying only `variants.antigravity`, `invocation = "user"`,
+  `context_prerequisite = false` and `global_eligible = true`; the text holds the host guard, the `uv tool dir --bin`
+  preflight with no other devkit command, `--add-dir` for the Git common directory and `uv cache dir` on launch and
+  resume, the verbatim relay and resume of user decisions, no file edit or Git write by the lead, the review sentence,
+  `direct` mode where modes exist, no `--worktree`, no push or publish, and cites no document ID of this repository.
 
-Run by the user after this proposal and both dependencies land on `main`:
+### [AC-16] Global eligibility of the essential assets
+- **Given** the `essential` bundle
+- **When** its manifest is read
+- **Then** the five skills of `essential:skills` and the five subagents of `essential:subagents` declare
+  `global_eligible = true`, the `orchestration` document declares no such key, and each marked body works without
+  `.devkit/` or a project document (a conditional mention is allowed).
 
-1. Install the global tool from the `tool` closure (workbench `config/cli-tools.yaml`: replace
-   `setup-scripts/tools/agentkit` with `devkit/packages/devkit-dist` and `with_editable` entries for `devkit-core`,
-   `devkit-cli`, `devkit-advisory`, `devkit-agt`, `devkit-essential` and `devkit-dispatch`; `scripts/init.py` installs
-   it).
-2. Check `"$(uv tool dir --bin)/devkit" codex --help` and one `devkit codex run --sandbox read-only` smoke in a scratch
-   repository.
-3. Install the global assets with explicit calls (`SPEC-dist-global-scope`, D11): `devkit add --global
-   essential:skills`, `devkit add --global essential:subagents` and `devkit add --global orchestrate-codex`, all
-   through the global tool's executable; then remove the old
-   `../setup-scripts/modules/agents/skills/orchestrate-codex` link. Until the global scope projects the Antigravity
-   variant, install `orchestrate-codex` per project with `devkit add orchestrate-codex`.
-4. In `../setup-scripts`: retire `tools/agentkit` except the clipboard utilities (`copy-diff`, `prompt`, kept as an
-   independent non-agent tool), retire `polish-doc`, headless `agy` and `modules/agents/skills/*/`, and turn
-   `modules/agents/skills/install.sh` into a wrapper that installs the global devkit tool and runs the global sync.
-5. Remove `AGENTKIT_CODEX_*` overrides from shell profiles if any.
+### [AC-17] Release tool closure and smoke
+- **Given** the release installation variants
+- **When** the `tool` variant command is generated and `tests/e2e/smoke.sh` installs the built wheels as a uv tool
+- **Then** the `tool` command installs `devkit-dist` with `devkit-agt`, `devkit-essential` and `devkit-dispatch`, the
+  installed tool serves `devkit codex --help` from a directory without devkit and lists the `orchestrate-codex`
+  bundle, and `just test-dist` still passes without `devkit-agt`.
 
-#### Success outcomes
-
-- `devkit codex run|resume|status|fingerprint` behave as the retired runner's commands do, with coded advisories,
-  `--format json`, one writer per workspace under concurrent starts, and a fingerprint that fails with a coded error
-  instead of a digest when Git cannot be read.
-- `orchestrate-codex` deploys through `devkit add` or `devkit add --global`, and its shipped text instructs one flow
-  in every repository, pinned by a bundle-content test (rule drafts 14-18): the Codex run does the work and commits
-  under the repository's own instructions with the Git common directory and the uv cache as writable roots on every
-  launch and resume, never pushes, and runs in `direct` mode where modes exist; Neon relays every user decision,
-  refused operation and blocker verbatim and runs no Git write.
-- In an `sdd` repository the instructed flow carries a session, spec or proposal activity with the Codex run as its
-  `direct`-mode Host, its records and commits included, up to any push or pull request the Git policy requires,
-  which the user performs. Runtime behaviour under `codex exec` rests on the unverified premises of item 2.3.
-- The `tool` closure installs in `tests/e2e/smoke.sh` and serves `devkit codex --help` outside any project;
-  `just test-dist` still runs without `devkit-agt`.
-
-#### Non-Goals
-
-- Extracting `devkit-essential` bundles (`SPEC-essential-package`) or the user-global distribution scope
-  (`SPEC-dist-global-scope`).
-- Changing devkit-dist command lookup, `HARNESS_COMMANDS` or the spec bundle's Host and worker contracts: no SDD Host
-  redesign, separate-process SDD worker or orchestrated mode for the Codex run.
-- Lead consoles other than Antigravity (Claude Code, Codex) and broader routing between agents: deferred by the user,
-  who may extend this later or evaluate an external router instead.
-- Modifying `../setup-scripts` or `../../config/cli-tools.yaml` inside a devkit Development turn.
-- Porting `polish-doc`, headless `agy`, the agentkit commit, handoff and scratch subsystems, `CodexClient` used by
-  `agentkit handoff work`, or the clipboard helpers.
-- A dispatch ticket, event ledger or compatibility shim for `agentkit` flags (moonshot material).
-
-#### Planning decisions
-
-| ID | Decision | Deciding driver |
-| --- | --- | --- |
-| D1 | Plugin package without `devkit-agt`, one `codex` feature | `ARCH-05-1-containers` dependency direction; viewer precedent |
-| D2 | Carry the four commands and options; `DEVKIT_CODEX_*` overrides | Success outcome 1; agentkit retires, so no alias |
-| D3 | `CODEX_` advisory codes; effort grammar checked before `-c` | `ARCH-05-3-command-plugins` §3; unescaped TOML value (`exec_stream.py:768-769`) |
-| D4 | Port the retired fingerprint with read-only Git reads and a coded Git error | Command parity; no skill consumer after the probe and currency check were dropped (challenger-03 #6, challenger-04 #1); a Git error yields no digest (challenger-01 #8) |
-| D5 | Status without text; raw log opt-in and owner-only | Hard invariant: no secrets in logs or status |
-| D6 | Global tool invocation, resolved once per run | `ADR-global-tool-dispatch-invocation`; challenger-01 #14 |
-| D7 | Antigravity-only variant with a capability-based host guard in its text; user-invoked, no context prerequisite, globally eligible, no repository document IDs | answer-01 q3; no per-host asset filter exists (scout-06); `CAP-DIST-manifest-spec`, `CAP-DIST-content-packages`; challenger-02 #11 |
-| D8 | Extend the existing `tool` variant; no catalog | One smoke path and form; per-tag notes (challenger-01 #10) |
-| D9 | Kernel file lock for the writer | Two-writer race in the retired lock (challenger-01 #9) |
-| D10 | One scenario, no modes: the Codex run does the work and commits under the repository's own instructions with the Git common directory and uv cache as writable roots; Neon relays, resumes and presents, and makes no Git write | answer-02; the command-line sandbox replaces the user's profile (item 2.3); one orchestrator (`CAP-DLV-delivery-roles` rule 3); challenger-02 #1, #2, #6-#10 |
-| D11 | `global_eligible = true` on `orchestrate-codex` and the essential skills and subagents; explicit `--global` cutover | The global-scope decisions of `SPEC-dist-global-scope`; `SPEC-essential-package` |
-
-### 4. Lifecycle & Retirement Criteria
-
-<!--
-- Preliminary decisions: devkit spec proposal padr dispatch-package "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
-- Research: collect benchmarks and references in materials/ (created with its first file).
-- On acceptance (plan-accept): devkit spec proposal accept-plan dispatch-package --by user --mode accept_only, run from the base
-  checkout, records gate:plan-accept and status: accepted and merges the Planning branch; an eligible draft may
-  instead be accepted with devkit spec proposal accept dispatch-package --by user --direct --note on the base, without Planning.
-  Development starts with devkit spec proposal handoff dispatch-package.
-- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
-  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
-  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
-  then devkit worktree finish plan-dispatch-package --discard deletes the Planning branch unmerged.
--->
-
+The Living Spec reflection (CAP-DLV-codex-dispatch with rule drafts 1-19 of `PROP-dispatch-package-target`, the
+architecture and reference targets, and the rule-ID repair of the ADRs promoted at handoff) is verified at the
+`living-spec-draft` stage through `reconcile.md`, not by a task.
