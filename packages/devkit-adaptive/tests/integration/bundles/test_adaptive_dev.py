@@ -195,7 +195,7 @@ def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
     assert_rule(
         (BUNDLE / "AGENTS.md").read_text(),
         base_stance,
-        "main agent",
+        "host",
         "decomposition",
         "coordination",
         "integration",
@@ -211,7 +211,7 @@ def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
         "verification",
         "`references/delegation.md`",
         "before dispatching",
-        "main agent",
+        "host",
     )
     assert_rule((SKILL / "references/delegation.md").read_text(), "no action requires every role", "fixed team")
     for path in BUNDLE.rglob("*.md"):

@@ -18,7 +18,10 @@ Give every writing task one brief with:
 - the task-tier checks from `uv run devkit adaptive plan --tier task --paths <path>...` for the planned paths;
 - the governing documents by ID, by absolute path where a document has no ID, or `none`;
 - the source/base identity, permitted actions, stop condition, completion evidence and expected return fields;
-- the expected integration: how and when the result joins the batch.
+- the expected integration: how and when the result joins the batch;
+- an optional repair bound for equivalent repair attempts; without one, the no-progress rule of `references/evidence-and-iteration.md` applies.
+
+Give a read-only task (`planner`, `clarifier`, `reviewer`) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
 
 Before dispatch, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`, then run `uv run devkit adaptive boundary check`; on `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks.
 Run `uv run devkit adaptive boundary clear --task <id>` when the task joins the batch or is dropped.

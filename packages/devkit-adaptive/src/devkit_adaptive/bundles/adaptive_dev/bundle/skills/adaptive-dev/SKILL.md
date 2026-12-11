@@ -19,7 +19,7 @@ description: Develop or resume an incomplete product idea as the Host of adaptiv
 3. Reuse known facts and ask ordinary small questions inline. Read `references/discovery.md` when the next action needs product clarification or comparison.
 4. Choose the next action from the missing evidence; research or implementation may start before discovery finishes.
 5. Read `references/evidence-and-iteration.md` before research, an experiment, implementation or usage verification; run the action and verify its retained result.
-6. Delegate separable planning, research, implementation and verification; before dispatching a task, read the base stance `.devkit/managed/docs/skills/orchestration/SKILL.md` and `references/delegation.md`. Keep decomposition, coordination, integration and final validation with the main agent.
+6. Delegate separable planning, research, implementation and verification; before dispatching a task, read the base stance `.devkit/managed/docs/skills/orchestration/SKILL.md` and `references/delegation.md`. Keep decomposition, coordination, integration and final validation with the Host.
 7. Read `references/tiers.md` when a task returns, when a batch is complete, before landing and when a gate is called; a batch lands only green.
 8. Write only documents that help the next decision or describe retained behavior; read `references/documents.md` before partitioning against project documents, settling a shared interface that outlives its task, running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
 9. Read `references/current-context.md` before writing current context, pausing, taking a failure checkpoint, resuming in another session or answering an explicit SDD adoption request.
