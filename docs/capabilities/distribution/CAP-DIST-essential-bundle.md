@@ -135,5 +135,5 @@ Role keys and host-setting overrides of the generic subagents moved with them, w
 A project that keeps the old role key fails `devkit sync` until it renames the key; an override left under the old
 path is an orphan until moved.
 
-Until the `PROP-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
+Until the `SPEC-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
 `essential:skills`, because a same-name user-global skill can shadow the project copy.

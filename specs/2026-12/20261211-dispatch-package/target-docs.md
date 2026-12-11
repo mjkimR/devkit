@@ -2,7 +2,7 @@
 id: PROP-dispatch-package-target
 title: Target Living Spec Structure for PROP-dispatch-package
 status: draft
-proposal: PROP-dispatch-package
+proposal: SPEC-dispatch-package
 created_at: 2026-12-11
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-codex-dispatch.md
@@ -15,8 +15,8 @@ targets:
 
 # [Blueprint] PROP-dispatch-package: Target Living Spec Structure
 
-Planning decisions D1 to D11 of `proposal.md` section 3 and `PADR-global-tool-dispatch-invocation` drive these
-drafts, folded with `envelopes/challenger-01.yaml`, `challenger-02.yaml` and the answers of `envelopes/answer-01.yaml`
+Planning decisions D1 to D11 of `proposal.md` section 3 and `ADR-global-tool-dispatch-invocation` drive these
+drafts, folded with historical Git `834f62b4bb99bea5c55f9cb197f60bbe14f48400:docs/proposals/PROP-dispatch-package/envelopes/challenger-01.yaml`, `challenger-02.yaml` and the answers of historical Git `834f62b4bb99bea5c55f9cb197f60bbe14f48400:docs/proposals/PROP-dispatch-package/envelopes/answer-01.yaml`
 as corrected by `answer-02.yaml`, and challenger rounds 3 and 4. Line numbers are at HEAD `535ebecf8`. Rule drafts 14 to 19 state D6, D7 and D10.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
@@ -123,11 +123,11 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
   before the opt-in content packages (renumbering the later one): wheel, `devkit codex` CLI mounted through
   `devkit.commands`, the `orchestrate-codex` bundle, dependencies `devkit-core`, `devkit-cli`, `devkit-advisory`,
   `devkit-dist` and `click` with no `devkit-agt`, contracts CAP-DLV-codex-dispatch (planned) and the promoted
-  `PADR-global-tool-dispatch-invocation`.
+  `ADR-global-tool-dispatch-invocation`.
 - `ARCH-05-3-command-plugins` §2, line 40: after "Plugins run in the project environment like every devkit command:
   `uv run devkit <name>`." add "A plugin meant for use outside a project (`devkit codex`) ships in the tool
   closure (`ARCH-07-deployment`), and its own skill calls the global tool's executable
-  (`PADR-global-tool-dispatch-invocation`)."
+  (`ADR-global-tool-dispatch-invocation`)."
 - `ARCH-07-deployment` lines 99-104: the `tool` variant's form becomes `uv tool install <devkit-dist requirement>
   --with <devkit-agt requirement> --with <devkit-essential requirement> --with <devkit-dispatch requirement>`.
 - Unaffected, searched for "plugin", "uv tool", "codex", "Host" and "worktree": `ARCH-05-2-components` (the new package

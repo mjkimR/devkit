@@ -1,51 +1,32 @@
 ---
-id: PROP-dispatch-package
+id: SPEC-dispatch-package
 title: Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness
-summary: "Add devkit-dispatch with the devkit codex streaming CLI plugin, an orchestrate-codex bundle that runs from the global devkit tool, and the extended global uv tool release closure enabling ../setup-scripts agentkit retirement."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-11
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-milestone: MS-agent-asset-consolidation
-depends_on: [SPEC-essential-package, SPEC-dist-global-scope]
-boundaries:
-  owns:
-    - docs/architecture/
-    - docs/capabilities/delivery/
-    - docs/development/reference/
-    - guides/
-    - packages/
-    - scripts/
-    - tests/e2e/
-    - .devkit/architecture.toml
-    - pyproject.toml
-    - uv.lock
-    - README.md
-  excludes:
-    - packages/devkit/
-    - packages/devkit-dist/
-    - packages/devkit-docs/
-    - packages/devkit-spec/
-    - packages/devkit-adaptive/
-    - packages/devkit-catalog/
-    - packages/devkit-viewer/
-    - models/devkit-embed/
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+summary: Add devkit-dispatch with the devkit codex streaming CLI plugin, an orchestrate-codex bundle that runs from the global devkit tool, and the extended global uv tool release closure enabling ../setup-scripts agentkit retirement.
+status: planned
+created: 2026-12-11
+depends_on:
+  - SPEC-essential-package
+  - SPEC-dist-global-scope
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-dispatch-package] Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness
+# [SPEC-dispatch-package] Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-dispatch-package on 2026-12-11.
+- **Preserved Materials**: `docs/materials/2026-12/20261211-dispatch-package`
+- Target Docs Blueprint: `PROP-dispatch-package-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Cross-agent orchestration between Antigravity (Gemini, the lead console "Neon") and Codex CLI lives in
 `../setup-scripts` (`tools/agentkit` and `modules/agents/skills/orchestrate-codex`), outside devkit governance, tests
 and distribution. Evidence below is rechecked at worktree HEAD `535ebecf8` and in the external checkouts on 2026-12-11
-(`envelopes/scout-01.yaml` to `scout-04.yaml`, `materials/20261211-dispatch-package-moonshot.md`).
+(historical Git `834f62b4bb99bea5c55f9cb197f60bbe14f48400:docs/proposals/PROP-dispatch-package/envelopes/scout-01.yaml` to `scout-04.yaml`, `docs/materials/2026-12/20261211-dispatch-package/20261211-dispatch-package-moonshot.md`).
 
 1. **`../setup-scripts/tools/agentkit/src/agentkit/` inventory (5,931 lines in 32 Python files, `wc -l`)**:
    - **1,155 lines** are the Codex headless runner (`codex/exec_stream.py` 890, `codex/client.py` 73,
@@ -96,9 +77,28 @@ skill covers one scenario (answer-02, correcting answer-01 q1): an Antigravity l
 interface, and a Codex run launched with the Git common directory as a writable root does all the work, its commits
 included, under the repository's own agent instructions (section 3.3).
 
-## 2. Technical Spike Questions (answered by Planning turn 1)
+## 2. User Stories
 
-- **Q1 (shadowing of `devkit codex`)**: settled by D6 and `PADR-global-tool-dispatch-invocation`: the skill resolves
+- **US-1**: As a developer/agent, I want to implement Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions (answered by Planning turn 1)
+
+- **Q1 (shadowing of `devkit codex`)**: settled by D6 and `ADR-global-tool-dispatch-invocation`: the skill resolves
   the global tool executable once per run; devkit-dist is unchanged.
 - **Q2 (`.devkit/` workspace rules)**: settled by D10 and section 3.3: the skill reads no `.devkit/`; the Codex run
   follows the repository's own agent instructions, so an SDD repository runs its lifecycle with the Codex run as the
@@ -107,13 +107,13 @@ included, under the repository's own agent instructions (section 3.3).
   policy creates is reached by a writable root the user grants when the run names it (D10; unprobed by answer-01 q2).
 - **Q4 (closure and cutover)**: settled by D8 (the existing `tool` variant) and section 3.5 (checklist).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the `tool` closure member
 `devkit-essential` (D8) needs `SPEC-essential-package`; D11 and cutover step 3 need both, for the
 `global_eligible` key and the explicit `--global` installation of `SPEC-dist-global-scope`. `depends_on` keeps both because the proposal lands as one unit.
 
-### 3.1 Package `packages/devkit-dispatch` (`devkit_dispatch`)
+#### 3.1 Package `packages/devkit-dispatch` (`devkit_dispatch`)
 
 - **D1 Package shape** (new path `packages/devkit-dispatch/` under the owned `packages/`): runtime dependencies
   `click`, `devkit-core`, `devkit-cli`, `devkit-advisory` and `devkit-dist` at exact release pins
@@ -140,14 +140,14 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
 - **D5 State and logs**: run status lives under a per-user directory in the temporary directory; status holds
   counts, item types and short outcome summaries, never prompt, command, path inside the workspace or output text.
   `--save-log` stays opt-in, writes the raw event stream owner-only and is documented as unredacted.
-- **D6 Invocation (Q1)**: `PADR-global-tool-dispatch-invocation`. Outputs of `devkit codex` suggest no devkit
+- **D6 Invocation (Q1)**: `ADR-global-tool-dispatch-invocation`. Outputs of `devkit codex` suggest no devkit
   invocation in `fix` fields, so `CAP-DIST-context-and-playbooks` stays true without a project.
 - **D9 Writer lock**: the live-writer lock is an advisory file lock (`fcntl.flock`) held for the whole run, released
   by the kernel when the process ends; the recorded process ID is holder information only. This replaces the
   retired runner's create-then-write PID file, under which a concurrent reader could clear a fresh lock and two
   writers could start (`exec_stream.py:335-365`). Tests cover two concurrent acquisitions.
 
-### 3.2 Bundle `orchestrate-codex`
+#### 3.2 Bundle `orchestrate-codex`
 
 - **D7 Skill shape (answer-01 q3: Antigravity only)**: absorbs `SKILL.md` and
   `references/continue.md`, rewritten to D10; `references/acceptance.md` (the removed probe flow) and
@@ -162,7 +162,7 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
   in a project (`devkit add orchestrate-codex`) or with `devkit add --global orchestrate-codex` (D11).
 - **Preflight**: the skill resolves `"$(uv tool dir --bin)/devkit"` once, checks that it serves `codex`, and uses
   that literal absolute path in every later `devkit codex` command (stable command allowlisting); without it, the
-  skill stops with the install instruction. The skill calls no other devkit command (`PADR-global-tool-dispatch-invocation`).
+  skill stops with the install instruction. The skill calls no other devkit command (`ADR-global-tool-dispatch-invocation`).
 - **D10 One scenario, no modes (answer-02)**: the Codex run does all the work; Neon is the user's interface.
   - **Codex run**: works in `--cd` under the repository's own agent instructions (`AGENTS.md` and any guidance they
     load, read with the repository's own invocation forms), makes the commits those instructions or the user's
@@ -188,7 +188,7 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
   `SPEC-essential-package`) and always keeps the review sentence, since Neon cannot see whether Codex resolves
   `$orchestrate`; the brief drops the retired skill's longer technical-review list and its "Do not commit" default.
 
-### 3.3 SDD repositories (D10 applied)
+#### 3.3 SDD repositories (D10 applied)
 
 In a repository whose approach is `sdd`, the Codex run reads it from its own instructions and runs the lifecycle as
 the session's Host in `direct` mode, like any session agent there; the brief asks for `direct` mode, since execution
@@ -205,7 +205,7 @@ Git policy needs is an unavailable action the run reports as a blocker. No SDD c
 Git step, so nothing reroutes a refused operation. Excluded by the user: an SDD Host redesign beyond this, a
 separate-process SDD worker and any spec-delegate change.
 
-### 3.4 Release closure, smoke tests and documentation
+#### 3.4 Release closure, smoke tests and documentation
 
 - **D8 Extend the existing `tool` variant**: `scripts/releases/install.py` `tool` installs one `uv tool` from
   `devkit-dist` with `devkit-agt`, `devkit-essential` and `devkit-dispatch`. Release notes are generated per tag, so
@@ -236,7 +236,7 @@ separate-process SDD worker and any spec-delegate change.
 - Tests port the 30 agentkit codex tests' behaviors to `packages/devkit-dispatch/tests/{unit,integration}` with a stub
   `codex` executable; no test calls the real Codex service.
 
-### 3.5 Post-landing external cutover (outside devkit workers)
+#### 3.5 Post-landing external cutover (outside devkit workers)
 
 Run by the user after this proposal and both dependencies land on `main`:
 
@@ -256,7 +256,7 @@ Run by the user after this proposal and both dependencies land on `main`:
    `modules/agents/skills/install.sh` into a wrapper that installs the global devkit tool and runs the global sync.
 5. Remove `AGENTKIT_CODEX_*` overrides from shell profiles if any.
 
-### Success outcomes
+#### Success outcomes
 
 - `devkit codex run|resume|status|fingerprint` behave as the retired runner's commands do, with coded advisories,
   `--format json`, one writer per workspace under concurrent starts, and a fingerprint that fails with a coded error
@@ -272,7 +272,7 @@ Run by the user after this proposal and both dependencies land on `main`:
 - The `tool` closure installs in `tests/e2e/smoke.sh` and serves `devkit codex --help` outside any project;
   `just test-dist` still runs without `devkit-agt`.
 
-### Non-Goals
+#### Non-Goals
 
 - Extracting `devkit-essential` bundles (`SPEC-essential-package`) or the user-global distribution scope
   (`SPEC-dist-global-scope`).
@@ -285,7 +285,7 @@ Run by the user after this proposal and both dependencies land on `main`:
   `agentkit handoff work`, or the clipboard helpers.
 - A dispatch ticket, event ledger or compatibility shim for `agentkit` flags (moonshot material).
 
-### Planning decisions
+#### Planning decisions
 
 | ID | Decision | Deciding driver |
 | --- | --- | --- |
@@ -294,14 +294,15 @@ Run by the user after this proposal and both dependencies land on `main`:
 | D3 | `CODEX_` advisory codes; effort grammar checked before `-c` | `ARCH-05-3-command-plugins` §3; unescaped TOML value (`exec_stream.py:768-769`) |
 | D4 | Port the retired fingerprint with read-only Git reads and a coded Git error | Command parity; no skill consumer after the probe and currency check were dropped (challenger-03 #6, challenger-04 #1); a Git error yields no digest (challenger-01 #8) |
 | D5 | Status without text; raw log opt-in and owner-only | Hard invariant: no secrets in logs or status |
-| D6 | Global tool invocation, resolved once per run | `PADR-global-tool-dispatch-invocation`; challenger-01 #14 |
+| D6 | Global tool invocation, resolved once per run | `ADR-global-tool-dispatch-invocation`; challenger-01 #14 |
 | D7 | Antigravity-only variant with a capability-based host guard in its text; user-invoked, no context prerequisite, globally eligible, no repository document IDs | answer-01 q3; no per-host asset filter exists (scout-06); `CAP-DIST-manifest-spec`, `CAP-DIST-content-packages`; challenger-02 #11 |
 | D8 | Extend the existing `tool` variant; no catalog | One smoke path and form; per-tag notes (challenger-01 #10) |
 | D9 | Kernel file lock for the writer | Two-writer race in the retired lock (challenger-01 #9) |
 | D10 | One scenario, no modes: the Codex run does the work and commits under the repository's own instructions with the Git common directory and uv cache as writable roots; Neon relays, resumes and presents, and makes no Git write | answer-02; the command-line sandbox replaces the user's profile (item 2.3); one orchestrator (`CAP-DLV-delivery-roles` rule 3); challenger-02 #1, #2, #6-#10 |
 | D11 | `global_eligible = true` on `orchestrate-codex` and the essential skills and subagents; explicit `--global` cutover | The global-scope decisions of `SPEC-dist-global-scope`; `SPEC-essential-package` |
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr dispatch-package "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -314,3 +315,4 @@ Run by the user after this proposal and both dependencies land on `main`:
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-dispatch-package --discard deletes the Planning branch unmerged.
 -->
+

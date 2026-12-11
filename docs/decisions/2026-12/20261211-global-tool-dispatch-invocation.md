@@ -1,14 +1,14 @@
 ---
-id: PADR-global-tool-dispatch-invocation
+id: ADR-global-tool-dispatch-invocation
 title: Run dispatch commands from the global devkit tool
 summary: For the orchestrate-codex skill, which runs in repositories with or without devkit, we call devkit codex through the user's global devkit tool, to work from any directory, accepting a second documented invocation form for this one command group.
-proposal: PROP-dispatch-package
+proposal: SPEC-dispatch-package
 supersedes: [ADR-keep-uv-run-as-the-agent-facing-devkit-invocation]
-status: draft
+status: accepted
 created_at: 2026-12-11
 ---
 
-# [PADR-global-tool-dispatch-invocation] Run dispatch commands from the global devkit tool
+# [ADR-global-tool-dispatch-invocation] Run dispatch commands from the global devkit tool
 
 ## 1. Context & Problem Statement
 

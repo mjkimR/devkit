@@ -17,7 +17,7 @@ projections all hang off `.devkit/` and repository-relative agent directories
 skills and subagents that should reach every repository on a machine are linked into the hosts' home directories by
 an external shell script with no receipt, so retired or renamed skills leave dangling links and nothing records
 ownership. A user-global install needs a second root whose layout, CLI grammar and home destinations external
-callers (the setup scripts, `SPEC-essential-package`, `PROP-dispatch-package`) will invoke and rely on.
+callers (the setup scripts, `SPEC-essential-package`, `SPEC-dispatch-package`) will invoke and rely on.
 
 ## 2. Decision Drivers
 

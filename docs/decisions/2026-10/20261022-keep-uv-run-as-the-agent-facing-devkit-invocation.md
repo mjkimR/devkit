@@ -8,6 +8,8 @@ created_at: 2026-10-22
 
 # [ADR-keep-uv-run-as-the-agent-facing-devkit-invocation] Keep uv run as the agent-facing devkit invocation
 
+Superseded in part by `ADR-global-tool-dispatch-invocation`: The documented agent-facing form is `uv run devkit` on every path.
+
 ## 1. Context & Problem Statement
 
 Agent guidance tells agents to call `uv run devkit ...`: the managed `AGENTS.md` block, the generated
