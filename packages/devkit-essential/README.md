@@ -60,8 +60,10 @@ To customize host settings or base prompts, run `uv run devkit override create e
 
 The generic subagents and the orchestration stance moved from the `docs` bundle of devkit-docs. One `devkit sync`
 after the upgrade moves them: projected subagents stay at their native paths, and the
-`.devkit/managed/docs/subagents/` and `.devkit/managed/docs/skills/orchestration/` copies and the projected
-`orchestration` skill are removed. Rename by hand, with no alias:
+unmodified `.devkit/managed/docs/subagents/` and `.devkit/managed/docs/skills/orchestration/` copies and the
+projected `orchestration` skill are removed. A hand-modified copy stays in place with an `ORPHAN_LEFT` notice, and an
+override left at `.devkit/overrides/docs/subagents/<subagent>.md` no longer applies: sync reports `OVERRIDE_ORPHANED`
+until you rename it. Rename by hand, with no alias:
 
 | Before | After |
 | --- | --- |

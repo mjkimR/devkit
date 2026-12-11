@@ -95,7 +95,9 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
 13. **Review triage**: The `review-triage` skill MUST run only on explicit user invocation.
     Test: `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 14. **Polish skill**: The `polish-skill` skill MUST run only on explicit user invocation, create its scratch directory
-    with `mktemp -d`, and apply the repository's `authoring` rules when that bundle is installed.
+    with `mktemp -d`, apply the repository's `authoring` rules when that bundle is installed, and, WHERE the target
+    skill sits under `.devkit/managed/` or a projected skill root, edit nothing and point at its source bundle or
+    `devkit override`.
     Test: `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 15. **One-sync upgrade**: WHEN a project synchronized with a `devkit-docs` release that shipped the generic subagents in
     `docs:core` syncs after upgrading to a release with `devkit-essential`, the first `devkit sync` MUST complete
