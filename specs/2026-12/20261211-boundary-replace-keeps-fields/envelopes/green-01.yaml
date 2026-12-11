@@ -1,0 +1,14 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:13:33.892892Z'
+status: completed
+summary: snapshot --replace keeps unrestated worktree, scope, commit authority and dirty-at-assignment digests and re-records HEAD; first snapshots and refusals unchanged
+findings: []
+checks:
+  resolved: PASS test_snapshot.py regression and AC-01/02/03/05 tests pass under the same conditions
+  preserved: PASS just test-affected (605 passed), just test-e2e adaptive (4 passed), boundary integration suite 65 passed, just lint-check, just check
+diff_scope:
+  base: 3373cc861825ea8f052bacd7bd0d5b048f639d40
+  head: 6d287a55fa22dc7d5686e77563e74476eefaf05e
