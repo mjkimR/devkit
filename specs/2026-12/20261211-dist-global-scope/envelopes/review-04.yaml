@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:56:05.166850Z'
+status: completed
+summary: 'round 4; fresh reviewer over a121b3f89: review-03 #1 holds on dry-run, status and listing reads, no recurrence, the fix adds no defect; 1 new P3 outside the fix diff (first writer pre-plan overlap); review-01 #10 stays open for the Host'
+findings:
+- issue: 'The first writer''s lock-free pre-plan still calls _commit directly instead of retrying like _read_consistently: overlapping another first writer it raises that writer''s in-progress state (TRANSACTION_PENDING or a spurious SYNC_CONFLICT) instead of reaching the exclusive lock (LOCK_HELD or success)'
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:306-308; probe scratch/review-04/test_probe_r4.py::test_first_writer_preplan_overlapping_another_first_writer
+  failure_condition: 'Two first global writers overlap in a home without transient/lock: the second reports TRANSACTION_PENDING or edited files instead of LOCK_HELD or success'
+  suggested_action: In the pre-plan, catch an Exception from _commit; re-raise only if the lock file is still absent, otherwise continue to the exclusive project_lock path; add a unit test
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent, snapshot 945cf8f68f60 before and after, HEAD unchanged'
+unverified_areas:
+- real multi-process race (in-process stubbed probes only)
+- D11 live host discovery
+checks:
+  tests: PASS pytest packages/devkit-dist/tests -n auto 1437 passed (reviewer)
+  lint: PASS ruff on the changed files
+diff_scope:
+  base: 249d2b26ec24d57f932928b9d7e0069329bca7b0
+  head: 9581a6b5a12f2752b7b8127d1cbb0ab24380738b
+activity_effort: high

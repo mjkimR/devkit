@@ -39,9 +39,12 @@ standards are in the resource taxonomy (`ARCH-08-2-resource-taxonomy`).
   `auto` or `user`, default `auto`) says who starts the skill: under `user` only an explicit user invocation does,
   and each projection carries the agent's native setting
   (`CAP-DIST-agent-projections`). `context_prerequisite` (optional boolean, default `true`) set to `false` omits the
-  context-loading prerequisite sync would otherwise insert (`CAP-DIST-agent-projections`).
+  context-loading prerequisite sync would otherwise insert (`CAP-DIST-agent-projections`). `global_eligible`
+  (optional boolean, default `false`) set to `true` declares that the skill works outside a devkit workspace, so
+  `devkit sync --global` may install it (`CAP-DIST-global-scope`).
 - `subagent`: a delegated agent persona: native files per agent (`variants`, copied verbatim) or one host-neutral
-  role contract (`source`) rendered per selected agent. See `CAP-DIST-agent-projections`.
+  role contract (`source`) rendered per selected agent. See `CAP-DIST-agent-projections`. `global_eligible`
+  (optional boolean, default `false`) has the meaning it has on a skill.
 - `instruction`: Markdown whose YAML frontmatter declares a nonempty `name` and `description`, the header
   `devkit get-context` catalogs. Every file of the source, including each file of a directory source, carries one.
 - `playbook`: a procedure for an occasional task, found through explicit playbook search or retrieved by its exact
@@ -93,6 +96,7 @@ id = "review"
 kind = "skill"
 source = "skills/review"
 context_prerequisite = false           # this skill needs none of the bundle's context
+global_eligible = true                 # standalone: `devkit sync --global` may install it
 
 [[assets]]
 id = "release"
@@ -228,6 +232,10 @@ assets = ["development", "review-flow", "review", "direct-delivery"]
    non-boolean value, MUST be `BUNDLE_INVALID` from `devkit bundle validate`, discovery and sync before any write. A
    project override of the skill's files keeps the manifest's value.
    `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py`.
+2. **Global eligibility key**: An asset entry of kind `skill` or `subagent` MAY set `global_eligible = true` to
+   declare that its body works outside a devkit workspace; the key defaults to `false`, and IF another kind sets it
+   or its value is not a boolean, THEN `devkit bundle validate` and discovery MUST report `BUNDLE_INVALID`
+   (`packages/devkit-dist/tests/integration/features/distribution/test_bundle_validation.py`).
 
 ## Markdown templates and bundle variables
 

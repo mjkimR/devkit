@@ -13,7 +13,7 @@ it with an exact pin.
 The bundle declares `auto_select = true`: every installation deploys the `subagents` preset with no selection. It
 adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Until the `PROP-dispatch-package`
 cutover removes the same-name user-global skills, do not select `essential:skills`; user-global installation is left
-to the explicit global `devkit add` call that `PROP-dist-global-scope` plans.
+to the explicit global `devkit add` call that `SPEC-dist-global-scope` provides.
 
 ```bash
 uv add --dev "devkit-essential @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-essential"

@@ -1,0 +1,123 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:38:19.516294Z'
+status: completed
+summary: 'round 1; three code-reviewer lens leaves over the whole change: AC-01..16 traced; 3 P1 (global advisory command form, invisible first-add journal, AC-03 narrowed), 7 P2, 7 P3'
+findings:
+- issue: 'At global scope, advisories raised outside sync_global''s globalize wrapper name workspace commands: resolve_selection errors of SyncGlobal/AddGlobal (fix `uv run devkit status --bundles`, preset details `uv run devkit add|sync --preset ...`, `uv sync` advice) and the --recover/--locked exclusivity fixes of _refuse_combined'
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/usecases/commands.py:355 (lens: contract, edge, drift); packages/devkit-dist/src/devkit_dist/features/distribution/usecases/commands.py:373 (lens: contract, edge, drift); packages/devkit-dist/src/devkit_dist/features/distribution/cli/selection.py:93-95 (lens: contract, edge); probes `devkit add --global nonexistent-bundle`, `devkit sync --global --preset personal:nopreset`, `devkit sync --global --recover --dry-run`'
+  failure_condition: '`devkit add|sync --global` with an unknown bundle or preset, or `sync --global --recover` with another flag: an agent following the fix runs a workspace command (AC-09 last clause, D1, CAP-DIST-global-scope rule 15)'
+  suggested_action: Resolve selections and flag refusals inside the globalize boundary; add tests asserting no `uv run` and a `--global` command in these advisories
+  resolution: open
+  severity: P1
+- issue: 'A pending global journal is invisible to `devkit sync --global` and `--check` when there is no global config.toml and no receipt: the nothing-to-do shortcut returns before require_no_journal; an interrupted first `add --global` leaves exactly that state'
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:262-268 (lens: edge); probe scratch/review-01/edge/test_probe_edge2.py::test_probe_interrupt_third_write'
+  failure_condition: 'Interrupted first `add --global`: `sync --global` exits 0 and `--check` reports synchronized, contrary to AC-09 (TRANSACTION_PENDING)'
+  suggested_action: Include the journal in the nothing-to-do condition; add a regression test interrupting a first add --global
+  resolution: open
+  severity: P1
+- issue: 'AC-03 was narrowed during Development without an answer record: a refused selection now may write the installation lock (and create the state directory) where the agreed text said it writes no file'
+  evidence: 'specs/2026-12/20261211-dist-global-scope/spec.md AC-03 (diff 7c3942d51..31d6fd46c) (lens: contract); packages/devkit-dist/tests/integration/features/distribution/test_global_scope.py:220 (lens: contract); packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:262-291 (lens: contract)'
+  failure_condition: '`devkit add --global <ineligible>` in a fresh home leaves ~/.config/devkit/transient/lock behind'
+  suggested_action: 'Decision needed: accept the narrowing with an answer, or restore the agreed text and refuse before the lock or state directory is created'
+  resolution: open
+  severity: P1
+- issue: AC-09's check/dry-run clause was rewritten during Development without authority (lock file allowed) and its new evidence citation names the AC-03 cases, which are not check or dry-run runs
+  evidence: 'specs/2026-12/20261211-dist-global-scope/spec.md AC-09 (lens: contract); packages/devkit-dist/tests/integration/features/distribution/test_global_scope.py:346-347 (lens: contract)'
+  failure_condition: '`sync --global --check`/`--dry-run` with a hand-written config.toml and no transient/ creates transient/lock'
+  suggested_action: 'Decision needed: accept with an answer record or restore the agreed text; correct the citation either way'
+  resolution: open
+  severity: P2
+- issue: 'Boundary extensions carry no `(scope extension: <reason>)` annotation: packages/devkit-dist/pyproject.toml (Task 3), cli/output.py (Task 4), and base/invocation.py, which is in no task boundary and outside the distribution feature'
+  evidence: 'specs/2026-12/20261211-dist-global-scope/tasks.md (lens: contract); packages/devkit-dist/src/devkit_dist/base/invocation.py:8-22 (lens: contract)'
+  failure_condition: The final Host/inspect comparison of annotations and worker record has nothing to compare; base/ adjacency is unjudged
+  suggested_action: Annotate and record the extensions; confirm or avoid the base/invocation.py write
+  resolution: open
+  severity: P2
+- issue: A [subagents] role-override error at global scope names the workspace configuration (fix `.devkit/config.toml`, target `~/.devkit/config.toml`)
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/services/subagents.py:58-62 (lens: contract); packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:292 (lens: contract)'
+  failure_condition: Global config.toml holds [subagents.roles."<bundle>:<role>"] for an uninstalled bundle or non-common role
+  suggested_action: Rewrap the ConfigError with ~/.config/devkit/config.toml as parse_global_config does; add a test
+  resolution: open
+  severity: P2
+- issue: SELECTION_INVALID for a globally selected bundle that is not installed names workspace paths (`~/.devkit/config.toml`, 'deployed per .devkit/installation.json') and `uv sync` advice
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config.py:267-284 (lens: drift); packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:141-144 (lens: drift)'
+  failure_condition: A global config.toml or receipt names a bundle whose package is not installed in the tool environment
+  suggested_action: Raise a global SELECTION_INVALID with ~/.config/devkit paths and a tool-environment remedy; add a test asserting target_files
+  resolution: open
+  severity: P2
+- issue: A corrupt global receipt is reported as `.devkit/installation.json` with a git-restore fix and target `~/.devkit/installation.json`
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/project/repositories/receipt.py:247-259 (lens: edge); packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:288 (lens: edge)'
+  failure_condition: ~/.config/devkit/installation.json is unparsable and a --global command runs
+  suggested_action: Raise RECEIPT_INVALID with the global path and a global fix; add a test
+  resolution: open
+  severity: P2
+- issue: The overlap read in every workspace sync/status does not guard a failed home lookup (RuntimeError from Path.home()), crashing commands that succeeded before
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/global_scope.py:258-261 (lens: edge); packages/devkit-dist/src/devkit_dist/features/project/repositories/project.py:73-77 (lens: edge)'
+  failure_condition: Workspace sync/status with HOME unset and no passwd entry (AC-11 'fails nothing', AC-15)
+  suggested_action: Treat a failed home lookup as no global receipt; add a unit test
+  resolution: open
+  severity: P2
+- issue: Global advisories in the bare `devkit ... --global` form contradict ADR-keep-uv-run-as-the-agent-facing-devkit-invocation ('uv run devkit on every path'); no ADR records the exception the capability now states
+  evidence: 'docs/decisions/2026-10/20261022-keep-uv-run-as-the-agent-facing-devkit-invocation.md:45 (lens: contract, drift); docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md:34-38 (lens: contract, drift); docs/decisions/2026-12/20261211-dist-global-scope-root.md (lens: drift)'
+  failure_condition: An accepted ADR and a capability rule disagree on the agent-facing form with no supersession declared
+  suggested_action: 'Decision needed: Host records an ADR or amendment narrowing ADR-keep-uv-run to workspace output (docs/decisions is outside the worker''s write scope)'
+  resolution: open
+  severity: P2
+- issue: Reference row for GLOBAL_BUNDLE_DOWNGRADE says [DETAIL] holds one line per bundle; the code puts the versions in the message and one environment detail
+  evidence: 'docs/development/reference/distribution.md:234 (lens: drift); packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/global_scope.py:239-244 (lens: drift)'
+  failure_condition: A consumer parsing details per the reference finds no per-bundle lines
+  suggested_action: Align code or reference
+  resolution: open
+  severity: P3
+- issue: Overlap ordering and the `~/` target path form have no owner statement; result fields keep home-relative paths
+  evidence: 'docs/capabilities/distribution/CAP-DIST-global-scope.md:81-85 (lens: drift); docs/development/reference/distribution.md:233 (lens: drift)'
+  failure_condition: A consumer relying on detail order or path form has no contract
+  suggested_action: State the ordering and the ~/ target form in the capability or reference
+  resolution: open
+  severity: P3
+- issue: 'Text `devkit sync --global` with nothing to change prints `[OK: the workspace matches the selection]`'
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/cli/output.py:65 (lens: drift)'
+  failure_condition: A synchronized global installation is reported as the workspace
+  suggested_action: Pass global_scope to _echo_sync_text
+  resolution: open
+  severity: P3
+- issue: The glossary row lists Avoid terms but glossary.yaml gets no synonym cluster
+  evidence: 'docs/steering/glossary.md:30 (lens: drift)'
+  failure_condition: Search for the avoided terms does not expand
+  suggested_action: Add a synonym cluster or drop the Avoid entries
+  resolution: open
+  severity: P3
+- issue: 'Global Role contract citation is not normalized: a relative HOME gives a relative citation and a leading `//` HOME is cited as `//...`'
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py:381-382 (lens: edge)'
+  failure_condition: HOME relative or starting with //
+  suggested_action: Refuse a relative home; normalize the citation without resolving symlinks
+  resolution: open
+  severity: P3
+- issue: 'Recovery is verified weakly: smoke recovers an empty journal (files=0) and pytest checks only the `[RECOVER: files=` prefix'
+  evidence: 'tests/e2e/smoke.sh:273 (lens: edge); packages/devkit-dist/tests/integration/features/distribution/test_global_scope.py:370-374 (lens: edge)'
+  failure_condition: A recovery regression restoring nothing at the global root passes
+  suggested_action: Assert exact counts and restored bytes
+  resolution: open
+  severity: P3
+- issue: 'Some AC clauses lack tests: AC-02 accepted flags and --check/--recover exclusivity under --global, AC-14 via `bundle validate`, AC-06 remove --dry-run config bytes, AC-09 advisory form beyond conflict/check/pending'
+  evidence: 'packages/devkit-dist/tests/integration/features/distribution/test_global_scope.py:183-201 (lens: contract); packages/devkit-dist/tests/integration/features/distribution/test_global_scope.py:264-271 (lens: contract)'
+  failure_condition: A regression in these clauses passes the suite
+  suggested_action: Add the parametrized CLI cases, a uv-run sweep, a bytes comparison and a bundle validate case
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: contract = spec-review Steps 1-2; edge = Step 3; drift = Step 4'
+- 'route: native reviewer subagents (isolation preferred), one snapshot pair (da997b0ecb0e before and after), HEAD unchanged'
+unverified_areas:
+- D11 live host discovery (recorded by the worker in the final report)
+- Windows path behavior
+checks:
+  tests: PASS just test-affected mode=full 8497 passed; just test-dist 1425 passed
+  lint: PASS just lint-check, just check, devkit rules check --ci --base a45ea7bc1
+diff_scope:
+  base: a45ea7bc105a9e69375a56b52640bce9f29d1515
+  head: b9f017c62d43ca3ac0909cb5ef900bcc1638dd62
+activity_effort: high

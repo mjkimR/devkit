@@ -24,9 +24,10 @@ from devkit_dist.features.distribution.models.errors import (
     RecoveryError,
     UnsafeWorkspaceError,
 )
+from devkit_dist.features.distribution.models.layout import Layout
 from devkit_dist.features.distribution.services.installation.workspace import (
     JOURNAL,
-    LOCK,
+    WORKSPACE_LAYOUT,
     checked_path,
     directory_at,
     owned_prefix,
@@ -68,7 +69,7 @@ def _fsync_directory(path: Path) -> None:
         os.close(fd)
 
 
-def prune_empty_parents(root: Path, name: str, *, stop: str | None = None) -> None:
+def prune_empty_parents(root: Path, name: str, *, stop: str | None = None, layout: Layout = WORKSPACE_LAYOUT) -> None:
     """Remove directories left empty by deleting ``name``, up to (not including) ``stop``.
 
     ``stop`` is a workspace-relative directory; by default it is the owned
@@ -77,7 +78,7 @@ def prune_empty_parents(root: Path, name: str, *, stop: str | None = None) -> No
     target's directories, which belong to the project, are never touched.
     """
     if stop is None:
-        prefix = owned_prefix(name)
+        prefix = owned_prefix(name, layout)
         if prefix is None:
             return
         stop = prefix.rstrip("/")
@@ -131,9 +132,11 @@ def blocked_parent_error(name: str, parent: str) -> UnsafeWorkspaceError:
     )
 
 
-def _removed_owned(changes: dict[str, Content | None]) -> frozenset[str]:
+def _removed_owned(changes: dict[str, Content | None], layout: Layout = WORKSPACE_LAYOUT) -> frozenset[str]:
     """The owned destinations (managed or projected files) that ``changes`` delete."""
-    return frozenset(name for name, content in changes.items() if content is None and owned_prefix(name) is not None)
+    return frozenset(
+        name for name, content in changes.items() if content is None and owned_prefix(name, layout) is not None
+    )
 
 
 def _ordered(changes: dict[str, Content | None]) -> list[tuple[str, Content | None]]:
@@ -153,7 +156,7 @@ def _emptied(root: Path, name: str, removed: frozenset[str]) -> bool:
     return True
 
 
-def require_writable(root: Path, changes: dict[str, Content | None]) -> list[str]:
+def require_writable(root: Path, changes: dict[str, Content | None], layout: Layout = WORKSPACE_LAYOUT) -> list[str]:
     """``UnsafeWorkspaceError`` when a file stands where a directory of a path to write must be, or a directory where
     a file is written; otherwise the directories the written files replace.
 
@@ -162,7 +165,7 @@ def require_writable(root: Path, changes: dict[str, Content | None]) -> list[str
     an owned directory whose files the same ``changes`` all delete (an upstream asset whose directory became a file)
     is removed once they are; one that holds anything else is never replaced.
     """
-    removed = _removed_owned(changes)
+    removed = _removed_owned(changes, layout)
     replaced = []
     for name, content in changes.items():
         if content is None:
@@ -170,7 +173,7 @@ def require_writable(root: Path, changes: dict[str, Content | None]) -> list[str
         parent = blocked_parent(root, name, removed)
         if parent is not None:
             raise blocked_parent_error(name, parent)
-        if directory_at(root, name):
+        if directory_at(root, name, layout):
             if not _emptied(root, name, removed):
                 raise UnsafeWorkspaceError(
                     f"{name} is a directory that holds files devkit does not remove, so devkit cannot write the file"
@@ -221,8 +224,15 @@ def atomic_write(root: Path, name: str, content: Content | None) -> None:
 
 
 @contextmanager
-def project_lock(root: Path, *, shared: bool = False) -> Iterator[None]:
-    """Hold the project lock at ``.devkit/transient/lock`` (``devkit_core.core.file_lock``).
+def project_lock(root: Path, *, shared: bool = False, layout: Layout = WORKSPACE_LAYOUT) -> Iterator[None]:
+    """Hold the project lock at ``.devkit/transient/lock`` (``devkit_core.core.file_lock``), or the ``layout``'s."""
+    with installation_lock(root, layout.state, layout.lock, shared=shared):
+        yield
+
+
+@contextmanager
+def installation_lock(root: Path, state: str, lock: str, *, shared: bool = False) -> Iterator[None]:
+    """Hold the lock file ``lock`` of the installation whose state directory is ``state``.
 
     Writers take it exclusively and fail at once when it is held. Readers
     (``shared=True``) share it with each other and wait up to
@@ -232,28 +242,28 @@ def project_lock(root: Path, *, shared: bool = False) -> Iterator[None]:
     open the lock file because the file system is read-only for it (a
     read-only review sandbox) reads without the lock; a writer never does.
     """
-    devkit_dir = root / LOCK.split("/", 1)[0]
+    devkit_dir = root / state
     if shared and not devkit_dir.exists() and not devkit_dir.is_symlink():
         yield
         return
-    path = checked_path(root, LOCK)
+    path = checked_path(root, lock)
     with ExitStack() as stack:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             stack.enter_context(file_lock(path, shared=shared, timeout=READ_LOCK_TIMEOUT if shared else 0.0))
         except UnsafePathError as exc:
-            raise UnsafeWorkspaceError(f"unsafe lock file: {LOCK}", target_files=[LOCK]) from exc
+            raise UnsafeWorkspaceError(f"unsafe lock file: {lock}", target_files=[lock]) from exc
         except CoreLockHeldError as exc:
             raise LockHeldError(
                 "another devkit operation holds the project lock",
-                target_files=[LOCK],
+                target_files=[lock],
                 what=exc.what,
                 seconds=exc.seconds,
             ) from exc
         except OSError as exc:
             if not shared or exc.errno not in _READ_ONLY:
                 raise
-            logger.info("reading without the project lock: %s is not writable here (%s)", LOCK, exc.strerror)
+            logger.info("reading without the project lock: %s is not writable here (%s)", lock, exc.strerror)
         yield
 
 
@@ -261,26 +271,26 @@ def _encode(content: Content | None) -> dict | None:
     return None if content is None else {"data": base64.b64encode(content.data).decode(), "mode": content.mode}
 
 
-def _decode(value: object) -> Content | None:
+def _decode(value: object, journal: str = JOURNAL) -> Content | None:
     if value is None:
         return None
     if not isinstance(value, dict) or set(value) != {"data", "mode"}:
-        raise RecoveryError("invalid journal content", target_files=[JOURNAL])
+        raise RecoveryError("invalid journal content", target_files=[journal])
     if not isinstance(value["data"], str) or type(value["mode"]) is not int or not 0 <= value["mode"] <= 0o777:
-        raise RecoveryError("invalid journal content types", target_files=[JOURNAL])
+        raise RecoveryError("invalid journal content types", target_files=[journal])
     try:
         return Content(base64.b64decode(value["data"], validate=True), value["mode"])
     except ValueError as exc:
-        raise RecoveryError("invalid journal bytes", target_files=[JOURNAL]) from exc
+        raise RecoveryError("invalid journal bytes", target_files=[journal]) from exc
 
 
-def pending_journal(root: Path) -> bool:
-    return snapshot(root, JOURNAL) is not None
+def pending_journal(root: Path, layout: Layout = WORKSPACE_LAYOUT) -> bool:
+    return snapshot(root, layout.journal) is not None
 
 
-def require_no_journal(root: Path) -> None:
-    if pending_journal(root):
-        raise PendingTransactionError("an interrupted synchronization left its journal")
+def require_no_journal(root: Path, layout: Layout = WORKSPACE_LAYOUT) -> None:
+    if pending_journal(root, layout):
+        raise PendingTransactionError("an interrupted synchronization left its journal", target_files=[layout.journal])
 
 
 def _swapped_directory(root: Path, name: str, directories: list[str]) -> bool:
@@ -308,8 +318,9 @@ def _legacy_journal_error() -> RecoveryError:
     )
 
 
-def recover_locked(root: Path) -> int:
-    journal = read_json(root, JOURNAL)
+def recover_locked(root: Path, layout: Layout = WORKSPACE_LAYOUT) -> int:
+    path = layout.journal
+    journal = read_json(root, path)
     if journal is None:
         return 0
     if set(journal) == {"schema", "changes"}:
@@ -321,25 +332,25 @@ def recover_locked(root: Path) -> int:
         or not isinstance(journal["changes"], dict)
         or not isinstance(journal["directories"], list)
     ):
-        raise RecoveryError("invalid recovery journal", target_files=[JOURNAL])
+        raise RecoveryError("invalid recovery journal", target_files=[path])
     directories = journal["directories"]
     for directory in directories:
         # Only a journaled path or its ancestor: recovery never removes anything else.
         if not isinstance(directory, str) or not any(
             name == directory or name.startswith(f"{directory}/") for name in journal["changes"]
         ):
-            raise RecoveryError("invalid recovery directory", target_files=[JOURNAL])
+            raise RecoveryError("invalid recovery directory", target_files=[path])
     changes = {}
     for name, values in journal["changes"].items():
-        if name == JOURNAL or not isinstance(values, dict) or set(values) != {"before", "after"}:
-            raise RecoveryError("invalid recovery entry", target_files=[JOURNAL])
-        before, after = _decode(values["before"]), _decode(values["after"])
+        if name == path or not isinstance(values, dict) or set(values) != {"before", "after"}:
+            raise RecoveryError("invalid recovery entry", target_files=[path])
+        before, after = _decode(values["before"], path), _decode(values["after"], path)
         if not _swapped_directory(root, name, directories) and snapshot(root, name) not in (before, after):
             raise RecoveryError(
                 f"recovery blocked by subsequent edit: {name}",
-                target_files=[name, JOURNAL],
+                target_files=[name, path],
                 what_to_report=f"{name} changed after the interrupted synchronization; decide which content to keep, "
-                f"then delete {JOURNAL}",
+                f"then delete {path}",
             )
         changes[name] = before
     # What the transaction created goes before anything is restored: the journal's keys are sorted, and either can
@@ -349,14 +360,14 @@ def recover_locked(root: Path) -> int:
             continue  # the directory a file was to replace: its files are restored into it below
         atomic_write(root, name, before)
         if before is None:
-            prune_empty_parents(root, name)
+            prune_empty_parents(root, name, layout=layout)
     # Directories the transaction created (a seeded target's too) go once they are empty again.
     _prune_created(root, directories)
-    atomic_write(root, JOURNAL, None)
+    atomic_write(root, path, None)
     return len(changes)
 
 
-def apply_changes(root: Path, changes: dict[str, Content | None]) -> None:
+def apply_changes(root: Path, changes: dict[str, Content | None], layout: Layout = WORKSPACE_LAYOUT) -> None:
     """Write ``changes`` (``None`` deletes) all or nothing, through the journal.
 
     The journal also records the directories the writes create, so a rollback removes them again once empty, and
@@ -366,7 +377,7 @@ def apply_changes(root: Path, changes: dict[str, Content | None]) -> None:
     """
     if not changes:
         return
-    replaced = require_writable(root, changes)
+    replaced = require_writable(root, changes, layout)
     # Deletions first: a deleted file frees its path for a directory, a directory's deleted files free it for a file.
     ordered = _ordered(changes)
     journal = {
@@ -377,21 +388,21 @@ def apply_changes(root: Path, changes: dict[str, Content | None]) -> None:
         },
         "directories": [
             *missing_directories(
-                root, [name for name, content in ordered if content is not None], _removed_owned(changes)
+                root, [name for name, content in ordered if content is not None], _removed_owned(changes, layout)
             ),
             *replaced,
         ],
     }
-    atomic_write(root, JOURNAL, Content(json_content(journal).data, 0o600))
+    atomic_write(root, layout.journal, Content(json_content(journal).data, 0o600))
     try:
         for name, content in ordered:
             if name in replaced:
                 _remove_emptied(root, name)
             atomic_write(root, name, content)
     except Exception:
-        recover_locked(root)
+        recover_locked(root, layout)
         raise
-    atomic_write(root, JOURNAL, None)
+    atomic_write(root, layout.journal, None)
     for name, content in changes.items():
         if content is None:
-            prune_empty_parents(root, name)
+            prune_empty_parents(root, name, layout=layout)

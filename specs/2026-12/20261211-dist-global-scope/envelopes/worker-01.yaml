@@ -1,0 +1,31 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:12:53.041186Z'
+status: completed
+summary: 'Development of SPEC-dist-global-scope through the final change report (tasks 1-7 checked, spec completed, reconcile resolved). Global --global scope in devkit-dist with Layout threading, eligibility, overlap/downgrade notices, isolation plugin, smoke section and Living Spec (new CAP-DIST-global-scope plus 12 targets). Code review 4 rounds (round 1 as contract/edge/drift lenses; round 4 closed by section-2 self-verification), reconcile 4 rounds plus closing self-verification. D11 manual host check with a fixture bundle in a scratch HOME: Codex lists the skill from ~/.agents/skills (prompt-input skill root r0) and the role from ~/.codex/agents; Antigravity creates its config under ~/.gemini/config but agy agents prints no list without login, so its live discovery is unverified. No before/after measurement: the spec names no outcome baseline. Deviations: packages/devkit-dist/pyproject.toml also loads the plugin (D9; scope extension); AC-03/AC-09 kept at the agreed wording with a lock-free first-writer preflight and readers. Host follow-up: FB-global-scope-adr-follow-up (ADR-dist-global-scope-root citation repair; D1 exception to ADR-keep-uv-run, docs/decisions outside write scope). No (sync output): no selected bundle source changed. Expected integration conflict with SPEC-essential-package not observed here (installation/config.py untouched).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 8523 passed 4 skipped; just test-dist 1451 passed (without devkit-agt)
+  smoke: PASS just smoke at 02dcb05fc (global section, isolated HOME)
+  lint: PASS just lint-check; just check pyright 0 errors
+  rules: PASS devkit rules check --ci --base a45ea7bc1
+  sync: PASS devkit sync --check exit 0
+  host_discovery: PASS codex ~/.agents/skills and ~/.codex/agents listed; antigravity listing unverified
+diff_scope:
+  base: ''
+  head: f63d6fc244bbbb70845ac67853361bd3b7c97405
+scope_extensions:
+- path: packages/devkit-dist/pyproject.toml
+  task: 3
+  reason: AC-15 isolation also holds for a direct `pytest packages/devkit-dist/...` run, which reads this package configuration instead of the root one; deviation from D9 recorded in plan.md
+  requirements:
+  - AC-15
+- path: packages/devkit-dist/src/devkit_dist/features/distribution/cli/output.py
+  task: 4
+  reason: AC-09 the global `--check` NOT_SYNCHRONIZED fix and the text sentinel name the global installation and `devkit sync --global`
+  requirements:
+  - AC-09
+activity_effort: high

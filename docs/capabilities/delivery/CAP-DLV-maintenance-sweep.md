@@ -32,7 +32,7 @@ review only unless they name a check.
   of each finding at its location; priorities; one decision round; a local run report.
 - **Out-of-Scope**: applying changes, branching, review and integration (the caller); a scheduler, trigger or run
   history; weekly progress reports and their publication; projecting and selecting the skill
-  (`CAP-DIST-essential-bundle`); user-global installation (`PROP-dist-global-scope`); executor runtime semantics
+  (`CAP-DIST-essential-bundle`); user-global installation (`SPEC-dist-global-scope`); executor runtime semantics
   (`CAP-HARN-isolated-execution`); rule adoption (`CAP-GOV-rule-authoring`).
 
 ## 3. Business Rules & Policies
@@ -95,7 +95,7 @@ review only unless they name a check.
 - Select with `essential = ["subagents", "skills"]` and run by explicit `/code-sweep` invocation; the default
   selection does not project it, and projects are not told to select it before the `PROP-dispatch-package` cutover
   (`CAP-DIST-essential-bundle`). User-global installation is left to an explicit
-  global `devkit add` call of `PROP-dist-global-scope`, never a default.
+  global `devkit add` call of `SPEC-dist-global-scope`, never a default.
 - Areas: MCP surface, CLI surface, cleanup, performance, tests, docs drift, docs compress and docs split, run in that
   order.
 - The report is an ordinary local Markdown file under the repository's materials location, else a path the user

@@ -224,3 +224,50 @@ def test_plugin_assets_must_be_package_directories(tmp_path: Path, kind: str) ->
 def test_plugin_package_modules_must_be_importable(tmp_path: Path, files: dict[str, str], problem: str) -> None:
     with pytest.raises(BundleError, match=problem):
         load(tmp_path / "b", '[[assets]]\nid = "p"\nkind = "rule"\nsource = "p"\n', files)
+
+
+def test_global_eligible_is_declared_by_skills_and_subagents(tmp_path: Path) -> None:
+    bundle = load(
+        tmp_path / "b",
+        '[[assets]]\nid = "s"\nkind = "skill"\nsource = "skills/s"\nglobal_eligible = true\n'
+        '[[assets]]\nid = "rev"\nkind = "subagent"\nsource = "c.md"\nglobal_eligible = true\n'
+        '[[assets]]\nid = "plain"\nkind = "skill"\nsource = "skills/plain"\n',
+        {"skills/s/SKILL.md": "# S\n", "skills/plain/SKILL.md": "# P\n", "c.md": CONTRACT.format(role="rev")},
+    )
+    assert {asset.id: asset.global_eligible for asset in bundle.assets} == {"s": True, "rev": True, "plain": False}
+
+
+@pytest.mark.parametrize(
+    ("kind", "files"),
+    [("instruction", {"a.md": INSTRUCTION}), ("document", {"a.md": "a\n"})],
+)
+def test_global_eligible_is_only_for_skills_and_subagents(tmp_path: Path, kind: str, files: dict[str, str]) -> None:
+    with pytest.raises(BundleError, match="x: only skill and subagent assets declare global_eligible") as info:
+        load(tmp_path / "b", f'[[assets]]\nid = "x"\nkind = "{kind}"\nsource = "a.md"\nglobal_eligible = true\n', files)
+    assert info.value.code == "BUNDLE_INVALID"
+
+
+def test_global_eligible_must_be_a_boolean(tmp_path: Path) -> None:
+    with pytest.raises(BundleError, match="s: global_eligible must be a boolean") as info:
+        load(
+            tmp_path / "b",
+            '[[assets]]\nid = "s"\nkind = "skill"\nsource = "skills/s"\nglobal_eligible = "yes"\n',
+            {"skills/s/SKILL.md": "# S\n"},
+        )
+    assert info.value.code == "BUNDLE_INVALID"
+
+
+def test_bundle_validate_reports_a_misplaced_global_eligible(tmp_path: Path) -> None:
+    from click.testing import CliRunner
+    from distsupport.distribution import cli
+
+    root = write(
+        tmp_path / "b",
+        '[[assets]]\nid = "x"\nkind = "document"\nsource = "a.md"\nglobal_eligible = true\n',
+        {"a.md": "a\n"},
+    )
+    result = CliRunner().invoke(cli, ["bundle", "validate", str(root)])
+    assert result.exit_code == 2, result.output
+    assert (
+        "BUNDLE_INVALID" in result.output and "only skill and subagent assets declare global_eligible" in result.output
+    )

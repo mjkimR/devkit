@@ -2,7 +2,10 @@
 # Consumer smoke test: build every workspace package into wheels; install the
 # devkit-dist wheel alone (with devkit-advisory) into a fresh project and verify
 # it syncs distribution guidance only, answers harness command names and assets
-# no engine runs with their codes, and owns the one devkit executable; install
+# no engine runs with their codes, and owns the one devkit executable, then, with
+# HOME set to a fresh directory, add a fixture content wheel's bundle globally
+# (`--global`: eligibility refusal, host projections, absolute contract, overlap
+# notice, journal recovery and pruning); install
 # devkit-dist and devkit-agt as a uv tool and run a harness command; install the
 # devkit-agt wheel (with the devkit-dist and devkit-advisory wheels it requires), the starter and
 # catalog content wheels (with the devkit-essential wheel the docs and catalog wheels require) into a fresh project the way a consumer would, verify the built-in bundles are deployed by default
@@ -173,6 +176,116 @@ assert {item["bundle"]: item["package"] for item in receipt["packages"]} == {"ad
     test -f .devkit/managed/advisory/rules/unique_code/rule.py
     engine_status=$(uv run devkit status)
     grep -Eq '"code": ?"HARNESS_ENGINE_MISSING"' <<<"$engine_status"
+    echo "--- user-global installation: a fixture content wheel synced into an isolated home"
+    fixture="$work/global-fixture"
+    mkdir -p "$fixture/src/smoke_global_content/bundle/skills/alpha" "$fixture/src/smoke_global_content/bundle/subagents"
+    cat > "$fixture/pyproject.toml" <<'TOML'
+[project]
+name = "smoke-global-content"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.entry-points."devkit.bundles"]
+personal = "smoke_global_content"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/smoke_global_content"]
+TOML
+    printf '"""Smoke fixture content; no executable plugins."""\n' > "$fixture/src/smoke_global_content/__init__.py"
+    cat > "$fixture/src/smoke_global_content/bundle/bundle.toml" <<'TOML'
+schema = 1
+name = "personal"
+version = "0.1.0"
+default_preset = "mine"
+
+[[assets]]
+id = "alpha"
+kind = "skill"
+source = "skills/alpha"
+global_eligible = true
+
+[[assets]]
+id = "helper"
+kind = "subagent"
+source = "subagents/helper.md"
+global_eligible = true
+
+[presets.mine]
+assets = ["alpha", "helper"]
+TOML
+    printf -- '---\nname: alpha\ndescription: A standalone smoke skill.\n---\nBody of alpha.\n' \
+        > "$fixture/src/smoke_global_content/bundle/skills/alpha/SKILL.md"
+    cat > "$fixture/src/smoke_global_content/bundle/subagents/helper.md" <<'MD'
+---
+role: helper
+title: Helper
+description: Helps anywhere.
+hosts:
+  claude-code: native
+  codex: native
+  antigravity: native
+---
+Helper prompt.
+MD
+    uv build --directory "$fixture" --wheel --out-dir "$work/global-dist" >/dev/null
+    fixture_wheel=$(echo "$work"/global-dist/smoke_global_content-*.whl)
+    test -f "$fixture_wheel"
+    uv add --no-build-package pyyaml --dev "$fixture_wheel" >/dev/null
+    # Every devkit command below runs with an isolated HOME; uv keeps the cache and interpreters of the real one.
+    UV_CACHE_DIR=$(uv cache dir)
+    UV_PYTHON_INSTALL_DIR=$(uv python dir)
+    export UV_CACHE_DIR UV_PYTHON_INSTALL_DIR
+    mkdir -p "$work/global-home"
+    # Normalized: a TMPDIR ending in / leaves a double slash in $work, which devkit's paths do not keep.
+    HOME=$(cd "$work/global-home" && pwd)
+    export HOME
+    state="$HOME/.config/devkit"
+    status=0
+    uv run devkit add --global devkit >/dev/null 2>"$work/global-ineligible.err" || status=$?
+    [ "$status" -eq 2 ] || { echo "error: devkit add --global devkit exited $status, expected 2" >&2; exit 1; }
+    grep -q GLOBAL_ASSET_INELIGIBLE "$work/global-ineligible.err"
+    [ ! -e "$state/config.toml" ] || { echo "error: a refused global add wrote $state/config.toml" >&2; exit 1; }
+    uv run devkit add --global personal >/dev/null
+    projections=(
+        .claude/skills/alpha/SKILL.md .agents/skills/alpha/SKILL.md .gemini/config/skills/alpha/SKILL.md
+        .claude/agents/helper.md .codex/agents/helper.toml .gemini/config/agents/helper.md
+    )
+    for name in "${projections[@]}"; do
+        [ -f "$HOME/$name" ] || { echo "error: devkit add --global personal did not project ~/$name" >&2; exit 1; }
+    done
+    test -f "$state/installation.json"
+    contract="$state/managed/personal/subagents/helper.md"
+    test -f "$contract"
+    grep -qF "Role contract: \`$contract\`." "$HOME/.claude/agents/helper.md"
+    echo "--- a skill selected in the workspace and globally: GLOBAL_SKILL_OVERLAP"
+    uv run devkit add personal >/dev/null 2>&1
+    overlap_status=$(uv run devkit status)
+    grep -q GLOBAL_SKILL_OVERLAP <<<"$overlap_status"
+    grep -q 'skills installed both in this workspace and globally: alpha' <<<"$overlap_status"
+    uv run devkit remove personal >/dev/null 2>&1
+    echo "--- global recovery: nothing pending, then an interrupted sync's journal"
+    recovered=$(uv run devkit sync --global --recover)
+    grep -qxF '[RECOVER: files=0]' <<<"$recovered"
+    printf '{"schema": 1, "changes": {}, "directories": []}\n' > "$state/transient/sync-journal.json"
+    status=0
+    pending=$(uv run devkit sync --global --format json 2>/dev/null) || status=$?
+    [ "$status" -eq 2 ] || { echo "error: devkit sync --global exited $status with a pending journal, expected 2" >&2; exit 1; }
+    grep -Eq '"code": ?"TRANSACTION_PENDING"' <<<"$pending"
+    grep -q 'devkit sync --global --recover' <<<"$pending"
+    recovered=$(uv run devkit sync --global --recover)
+    grep -qxF '[RECOVER: files=0]' <<<"$recovered"
+    [ ! -e "$state/transient/sync-journal.json" ] || { echo "error: devkit sync --global --recover left the journal" >&2; exit 1; }
+    echo "--- devkit remove --global prunes the projections and keeps the host directories"
+    uv run devkit remove --global personal >/dev/null
+    for name in "${projections[@]}"; do
+        [ ! -e "$HOME/$name" ] || { echo "error: devkit remove --global personal left ~/$name" >&2; exit 1; }
+    done
+    test -d "$HOME/.claude/skills"
 )
 
 echo "==> tool installation: devkit-dist owns the executable, devkit-agt adds the harness"

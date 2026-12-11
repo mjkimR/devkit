@@ -73,6 +73,9 @@ class Asset:
     invocation: str = "auto"
     # ``False`` omits the context-loading prerequisite from a skill whose guidance needs no bundle context.
     context_prerequisite: bool = True
+    # ``True`` declares the body works outside a devkit workspace, so ``devkit sync --global`` may install it
+    # (CAP-DIST-global-scope).
+    global_eligible: bool = False
 
 
 @dataclass(frozen=True)
@@ -314,7 +317,17 @@ def _tree(root: Path, source: str) -> list[tuple[str, bytes, int]]:
 def _asset(root: Path, raw: Any) -> Asset:
     item = _mapping(
         raw,
-        {"id", "kind", "source", "variants", "seeded", "target", "invocation", "context_prerequisite"},
+        {
+            "id",
+            "kind",
+            "source",
+            "variants",
+            "seeded",
+            "target",
+            "invocation",
+            "context_prerequisite",
+            "global_eligible",
+        },
         "asset",
     )
     asset_id = _slug(item.get("id"), "asset.id")
@@ -347,6 +360,11 @@ def _asset(root: Path, raw: Any) -> Asset:
         raise BundleError(f"{asset_id}: only skill assets declare context_prerequisite")
     if type(context_prerequisite) is not bool:
         raise BundleError(f"{asset_id}: context_prerequisite must be a boolean")
+    global_eligible = item.get("global_eligible", False)
+    if "global_eligible" in item and kind not in ("skill", "subagent"):
+        raise BundleError(f"{asset_id}: only skill and subagent assets declare global_eligible")
+    if type(global_eligible) is not bool:
+        raise BundleError(f"{asset_id}: global_eligible must be a boolean")
     if "source" in item:
         pairs = {"common": item["source"]}
     else:
@@ -376,6 +394,7 @@ def _asset(root: Path, raw: Any) -> Asset:
         target_path,
         invocation,
         context_prerequisite=context_prerequisite,
+        global_eligible=global_eligible,
     )
 
 

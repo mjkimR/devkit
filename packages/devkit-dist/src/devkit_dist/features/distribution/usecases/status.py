@@ -22,6 +22,7 @@ from devkit_dist.features.distribution.models.errors import (
     PendingTransactionError,
     UnsafeWorkspaceError,
 )
+from devkit_dist.features.distribution.models.layout import Layout
 from devkit_dist.features.distribution.models.results import (
     asset_json,
     overrides_json,
@@ -42,12 +43,18 @@ from devkit_dist.features.distribution.services.installation.discovery import (
     unusable_notices,
 )
 from devkit_dist.features.distribution.services.installation.engines import engine_notices
+from devkit_dist.features.distribution.services.installation.global_scope import overlap_notices
 from devkit_dist.features.distribution.services.installation.local_render import runtime_receipt
 from devkit_dist.features.distribution.services.installation.overrides import copy_overrides, drift_advisory
 from devkit_dist.features.distribution.services.installation.receipt import read_receipt
 from devkit_dist.features.distribution.services.installation.status_checks import status_check_notices
 from devkit_dist.features.distribution.services.installation.transaction import pending_journal, project_lock
-from devkit_dist.features.distribution.services.installation.workspace import AGENTS_FILE, occupied, snapshot
+from devkit_dist.features.distribution.services.installation.workspace import (
+    AGENTS_FILE,
+    WORKSPACE_LAYOUT,
+    occupied,
+    snapshot,
+)
 from devkit_dist.features.distribution.usecases.override_commands import deployed_drift
 from devkit_dist.features.distribution.usecases.sync import (
     EDITED_FILES,
@@ -221,8 +228,9 @@ def _missing_packages(
     return [problem]
 
 
-def _files_status(root: Path, files: dict[str, FileRecord]) -> FilesStatus:
-    deployed = read_deployed(root)
+def files_status(root: Path, files: dict[str, FileRecord], layout: Layout = WORKSPACE_LAYOUT) -> FilesStatus:
+    """Each receipt-owned file of ``files`` compared with the disk and the ``layout``'s deployed record."""
+    deployed = read_deployed(root, layout)
     ok = 0
     missing: list[str] = []
     stale: list[str] = []
@@ -373,7 +381,7 @@ def get_project_status(root: Path, installed: list[InstalledBundle]) -> ProjectS
         receipt = read_receipt(root, check_disk=False)
         config = read_config(root)
         effective_receipt = runtime_receipt(root, receipt) if receipt else None
-        files = _files_status(root, dict(effective_receipt.file_records) if effective_receipt else {})
+        files = files_status(root, dict(effective_receipt.file_records) if effective_receipt else {})
         drifted = deployed_drift(installed, receipt)
         drift = [(item.bundle, item.asset) for item in drifted]
         block = _block_state(root, installed, config, receipt)
@@ -438,6 +446,7 @@ def get_project_status(root: Path, installed: list[InstalledBundle]) -> ProjectS
                 *language_notices(root),
                 *deprecated_table_notices(root),
                 *engine_notices(receipt.asset_records if receipt else ()),
+                *overlap_notices(receipt.file_records if receipt else ()),
                 *status_check_notices(root),
             ],
         )

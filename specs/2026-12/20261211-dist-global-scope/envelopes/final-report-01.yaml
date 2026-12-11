@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:12:35.158348Z'
+status: completed
+summary: 'User-global scope delivered: devkit sync|add|remove|status --global over ~/.config/devkit and per-host user asset directories, global_eligible manifest key, overlap and downgrade notices, test isolation plugin, smoke global section, CAP-DIST-global-scope and reflections; AC-01..16 tested. Limits: Antigravity live listing unverified (agy agents prints nothing without login); ADR repairs carried by FB-global-scope-adr-follow-up'
+findings: []
+checks:
+  tests: PASS just test-affected mode=full 8523 passed 4 skipped; just test-dist 1451 passed; just smoke passed (at 02dcb05fc; later commits docs/records only)
+  build: PASS just smoke builds and installs every wheel and the fixture content wheel
+  lint: PASS just lint-check, just check (pyright 0 errors), devkit rules check --ci --base a45ea7bc1, devkit sync --check
+diff_scope:
+  base: a45ea7bc105a9e69375a56b52640bce9f29d1515
+  head: 93c023ba3f9cdc1f60eba0836fdea23b339f2a97

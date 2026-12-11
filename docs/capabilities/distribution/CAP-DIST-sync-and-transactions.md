@@ -107,11 +107,13 @@ configuration; the shared file is never claimed by `files`. See `CAP-HOST-lifecy
 The receipt format (`devkit_dist.features.project.repositories.receipt`) and its writer belong to `devkit-dist`, as does the
 `.devkit/config.toml` schema below.
 
-The receipt holds no absolute paths or timestamps. It is read with the strict reader of `devkit_dist.features.project.repositories.receipt`
+The receipt holds no absolute paths or timestamps: its paths are relative to the installation root, the workspace
+root or, at global scope, the home directory (`CAP-DIST-global-scope`). It is read with the strict reader of `devkit_dist.features.project.repositories.receipt`
 (unknown keys other than the tolerated `execution_environment`, wrong types, non-canonical or escaping paths are
 `RECEIPT_INVALID`) plus distribution ownership
 rules: `files` may only name managed or projected destinations, and asset `paths` only those or the bundle's own
-`.devkit/overrides/<bundle>/` files.
+`.devkit/overrides/<bundle>/` files. At global scope the owned destinations are `.config/devkit/managed/` and the
+user asset directories of `CAP-DIST-global-scope`, and there are no override paths.
 
 ## 2. Asset Selection Model
 
@@ -381,6 +383,8 @@ bundle as deployed and `config.toml` neither names it nor opts it out, it stays 
 usual warning.
 
 ## 3. Transaction Safety Guarantees
+
+The user-global installation applies these guarantees at its own root (`CAP-DIST-global-scope`).
 
 For how a managed file becomes a directory or the reverse, read
 `DESIGN-distribution-file-directory-replacement`; it explains implementation while this section

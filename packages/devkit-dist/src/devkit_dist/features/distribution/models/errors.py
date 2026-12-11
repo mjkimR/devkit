@@ -368,3 +368,34 @@ class OverrideSyncDeferredNotice(SyncNotice):
     accept synchronizes; until then ``sync --check`` may report pending work."""
 
     code = "OVERRIDE_SYNC_DEFERRED"
+
+
+class GlobalAssetIneligibleError(SelectionError):
+    """A user-global selection would deploy an asset that may not be installed outside a workspace
+    (CAP-DIST-global-scope): one ``[DETAIL]`` per ``<bundle>:<asset>`` with its reason. Raised before any write."""
+
+    code = "GLOBAL_ASSET_INELIGIBLE"
+    what_to_report = (
+        "Which bundle or preset to install globally instead: only skills and subagents marked global_eligible"
+        " and unseeded documents can be installed outside a workspace"
+    )
+
+
+class GlobalSkillOverlapNotice(SyncNotice):
+    """Skills deployed both in this workspace and in the user-global installation, in directories one host reads."""
+
+    code = "GLOBAL_SKILL_OVERLAP"
+    what_to_report = (
+        "A host may load either copy; Claude Code prefers the personal (global) one. Remove one of them if they"
+        " should not both apply"
+    )
+
+
+class GlobalBundleDowngradeNotice(SyncNotice):
+    """A global sync replaced a bundle with an older version than the global receipt recorded."""
+
+    code = "GLOBAL_BUNDLE_DOWNGRADE"
+    what_to_report = (
+        "The global installation now carries the older bundle; run the global sync from the environment that"
+        " provides the newer one to restore it"
+    )

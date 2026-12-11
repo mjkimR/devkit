@@ -36,7 +36,7 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
   (`CAP-HARN-agent-guidance`).
 - **Scope Excluded**: user-global (`$HOME`) installation. The bundle deploys into the project only; user-global
-  installation of `essential:skills` is left to the explicit devkit add --global call that `PROP-dist-global-scope`
+  installation of `essential:skills` is left to the explicit devkit add --global call that `SPEC-dist-global-scope`
   proposes.
 
 ## 3. Business Rules and Policies

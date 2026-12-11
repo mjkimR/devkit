@@ -20,7 +20,8 @@ created_at: 2026-10-17
 Skills and subagents are projected into each selected agent's own directories. Every supported agent
 (`codex`, `claude-code`, `antigravity`) is a target unless `agents` in `.devkit/config.toml` narrows the list; the
 flags that set it are in the [reference](../../development/reference/distribution.md#sync-options), and `devkit bundle plan <source> --agent <name>`
-previews the projections of a bundle before it is installed.
+previews the projections of a bundle before it is installed. User-global destinations and what may be installed
+there are owned by `CAP-DIST-global-scope`.
 
 ## 1. Projection Matrix
 
@@ -76,7 +77,8 @@ and are reached through `get-context`, playbook search or their paths.
 - **Host configuration boundary**: selected `hook` assets manage only their receipt-recorded matcher groups in
   `.codex/hooks.json` (`CAP-HOST-lifecycle-observation`); foreign entries are
   preserved. devkit never touches other host settings, credentials, trust configuration or user-level instruction files. Outside `.devkit/` and the agent directories it writes only the guidance block of the root
-  `AGENTS.md` and seeded files (`CAP-DIST-workspace-ownership`);
+  `AGENTS.md` and seeded files (`CAP-DIST-workspace-ownership`), and at global scope only the global state directory
+  and the user asset directories of `CAP-DIST-global-scope`;
   `CLAUDE.md` is never written.
 
 ### Role Contract Format
@@ -109,7 +111,7 @@ Values are strings, integers, booleans or lists of strings. The rendered `descri
 is a quoted scalar whose line breaks are escaped, never folded. Because every supported agent is a target by
 default, a contract names all three hosts (`status: unsupported` for a host that gets no file). The contract
 stays under `.devkit/managed/<bundle>/` and may be overridden like any asset; its cited path follows
-`CAP-DIST-workspace-ownership` §3.
+`CAP-DIST-workspace-ownership` §3, and at global scope `CAP-DIST-global-scope#global-contract-citation`.
 
 Keys of the form `x-<name>` (`x-[a-z][a-z0-9-]*`, any YAML value) are extension keys for tools built on devkit
 (for example `x-model-profile`, `x-git-actions`). devkit validates only their shape, never renders or interprets

@@ -32,5 +32,8 @@ if leaked or importlib.util.find_spec("devkit_dist.features.distribution") is No
 PY
 
 echo "==> devkit-dist tests without devkit-agt"
-"$python" -m pytest -c packages/devkit-dist/pyproject.toml --rootdir packages/devkit-dist -p no:cacheprovider \
+# The global-home isolation plugin (SPEC-dist-global-scope D9) is imported from its support directory.
+PYTHONPATH="$PWD/packages/devkit-dist/tests/support${PYTHONPATH:+:$PYTHONPATH}" \
+    "$python" -m pytest -c packages/devkit-dist/pyproject.toml --rootdir packages/devkit-dist -p no:cacheprovider \
+    -p distsupport.global_home \
     -n auto --maxprocesses 8 --dist worksteal packages/devkit-dist/tests "$@"

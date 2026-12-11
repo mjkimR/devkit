@@ -1,0 +1,54 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:02:04.575485Z'
+status: completed
+summary: 'round 1; fresh reconcile-reviewer over the whole reflection: 11 of 13 targets agree with implementation and contract; 1 P1 (bare tool-install command in reference and install guide), 3 P2 (ADR draft citations unrepaired, D1 ADR follow-up has no destination, incomplete Interface code rows), 2 P3'
+findings:
+- issue: The global installation instructions name a bare `uv tool install devkit-dist --with <content package>` with no harness, contradicting ARCH-05-3's tool-installation requirement forms and the README's 'no index serves it'
+  evidence: docs/development/reference/distribution.md:118; guides/INSTALL_GUIDE.md:234; docs/architecture/ARCH-05-3-command-plugins.md:40
+  failure_condition: 'An agent copies the command: uv resolves devkit-dist from the default index and the tool lacks the harness'
+  suggested_action: Use the full requirement form or cite ARCH-05-3/README for the requirement forms
+  resolution: open
+  severity: P1
+- issue: ADR-dist-global-scope-root (promoted at handoff, proposal SPEC-dist-global-scope) still cites the written drafts as 'CAP-DIST-global-scope (planned)', the Receipt path base edit and the Global scope reuse draft; spec-sync step 1 requires the reference repair and a reconcile.md target
+  evidence: docs/decisions/2026-12/20261211-dist-global-scope-root.md:56,58,60,62,64,66; specs/2026-12/20261211-dist-global-scope/reconcile.md:4-30
+  failure_condition: The accepted ADR describes active rules as planned drafts with no typed reference
+  suggested_action: 'Rewrite each citation to the written rule IDs and add the ADR as a modified target (docs/decisions is outside the worker''s write scope: Host routes or performs the repair)'
+  resolution: open
+  severity: P2
+- issue: reconcile.md disposes of the missing ADR for D1 only as a worker-envelope Host follow-up with no FB/PROP destination, while CAP-DIST-context-and-playbooks states the global exception and still cites ADR-keep-uv-run ('every path')
+  evidence: specs/2026-12/20261211-dist-global-scope/reconcile.md:85-87; docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md:34-41; docs/decisions/2026-10/20261022-keep-uv-run-as-the-agent-facing-devkit-invocation.md:45
+  failure_condition: The record resolves with the ADR contradiction carried only in a worker envelope
+  suggested_action: Track the amendment as feedback or a draft proposal and cite its ID, or obtain a Host answer/resolution disposing of it
+  resolution: open
+  severity: P2
+- issue: CAP-DIST-global-scope Interface code rows omit RECEIPT_INVALID, NOT_SYNCHRONIZED, BUNDLE_PACKAGE_INVALID and PRESENTATION_LANGUAGE_UNSUPPORTED/unusable-package warnings; rule 13 limits the symlink refusal to global sync although status, --bundles and --recover refuse too
+  evidence: docs/capabilities/distribution/CAP-DIST-global-scope.md:75-77,114-115
+  failure_condition: A consumer relying on the interface does not expect these codes from a global command
+  suggested_action: Complete the rows (or mark them non-exhaustive) and widen rule 13 to every global command
+  resolution: open
+  severity: P2
+- issue: The reference says add/remove --global 'edit only the global config.toml', which reads as if they do not synchronize
+  evidence: docs/development/reference/distribution.md:131-132
+  failure_condition: A reader runs a separate sync or is surprised by deployed or pruned files
+  suggested_action: Say they edit the global config.toml and synchronize in the same transaction
+  resolution: open
+  severity: P3
+- issue: CAP-DIST-agent-projections states contract citation under .devkit/managed without a global-scope qualifier
+  evidence: docs/capabilities/distribution/CAP-DIST-agent-projections.md:37-38,112-114
+  failure_condition: A reader expects a global subagent to cite .devkit/managed/...
+  suggested_action: Point to CAP-DIST-global-scope#global-contract-citation
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent, snapshot 2f716a6f8777 before and after, HEAD unchanged'
+unverified_areas:
+- D11 live host discovery
+checks:
+  rules: PASS devkit rules check --ci --base a45ea7bc1
+diff_scope:
+  base: a45ea7bc105a9e69375a56b52640bce9f29d1515
+  head: 02dcb05fcbac267cf564f98fb0769fab2387b3f2
+activity_effort: high

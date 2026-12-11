@@ -17,7 +17,7 @@ bundle, rejecting "a new development bundle or package" because no package was t
 installation has devkit-docs; `ADR-brief-only-moonshot-subagent` put `moonshot` there for the same reason, and
 `ADR-orchestration-stance-as-docs-skill` made the stance an auto-invoked `docs:core` skill. Since then, content-only
 catalog skills and plain repositories need the generic subagents without the document rules and the `pytest11`
-plugin devkit-docs brings, and a planned user-global scope (`PROP-dist-global-scope`) needs delegation assets that
+plugin devkit-docs brings, and a planned user-global scope (`SPEC-dist-global-scope`) needs delegation assets that
 carry no workspace-bound document rules. The setup-scripts `orchestrate` skill restates the same stance outside the
 toolkit's tests.
 

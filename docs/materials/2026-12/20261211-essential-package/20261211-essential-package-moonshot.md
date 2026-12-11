@@ -34,7 +34,7 @@ success outcomes, the hard invariants and size L, with no repository paths, rule
 | A: separate workflows package | no better (one wheel with two presets meets the same outcomes with one release unit) | material |
 | A: code-sweep includes the maintenance playbook | no better (the proposal retires the playbook, leaving one source) | material |
 | A: environment probe, self-relative references | none (same as the design) | - |
-| A: dotfiles become a consumer, unmanaged files never overwritten | lacked context (global scope is `PROP-dist-global-scope`; external cutover is outside this repository) | material |
+| A: dotfiles become a consumer, unmanaged files never overwritten | lacked context (global scope is `SPEC-dist-global-scope`; external cutover is outside this repository) | material |
 | A: scrub absorbed skills | better, no rule blocks | Planning decision 8 |
 | B: spawn-time hook lint | no better (adds a hook surface per host with no evidence of brief failures) | material |
 | C: delegation in the core CLI package | rule-forced (`ADR-generic-subagents-in-docs-bundle`: the distribution layer carries no development assets) | question q1 |
