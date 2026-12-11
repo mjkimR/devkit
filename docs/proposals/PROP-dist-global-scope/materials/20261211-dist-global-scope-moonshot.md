@@ -30,11 +30,12 @@ unowned files at a target abort that asset.
 
 ## 2. Divergences from the Planning design and their routing
 
-Planning design: proposal section 3 (decisions D1-D9) and `PADR-dist-global-scope-root`.
+Planning design: proposal section 3 (decisions D1-D11) and `PADR-dist-global-scope-root`. Classification made
+before `challenger-01`; the M1 row is updated after its fold.
 
 | # | Divergence | Class | Route |
 | --- | --- | --- | --- |
-| M1 | Per-asset `scope` field (default `project`) and a portability lint decide eligibility | Lacked context: sync already computes whether a skill receives a generated context prerequisite (`CAP-DIST-agent-projections` Skill context prerequisite bullet, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py:176-190`) and global selection is explicit (no auto-selection, D4), so a second eligibility field would restate one fact | Material only |
+| M1 | Per-asset `scope` field (default `project`) and a portability lint decide eligibility | First classified lacked context (the generated-prerequisite predicate); `challenger-01` finding 9 showed that predicate does not measure standalone bodies, so the explicit per-asset field is better and blocked by no rule. The lint part stays no better (no mechanical portability check exists) | Adopted as the recommended option of question `q1` (`global_eligible`), asked because it adds a manifest key |
 | M2 | Receipt under `$XDG_STATE_HOME`, absolute paths | No better: one root mirroring the `.devkit/` layout lets the transaction services take one layout parameter (D2); the receipt's relative-path form stays valid relative to `$HOME` | Material only |
 | M3 | Hash-checked ownership with a quarantine directory | Lacked context: receipt signatures, `SYNC_CONFLICT` and `ORPHAN_LEFT` already give this (`CAP-DIST-workspace-ownership#user-modifications`); moving edited files is a write devkit avoids | Material only |
 | M4 | Design B link mode (host entries are symlinks into a store) | Rule-forced: `ARCH-05-4-distribution-components` principle 1 copies native files verbatim, and pre-flight refuses symlinks at managed destinations (`CAP-DIST-sync-and-transactions#pre-flight`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/workspace.py:56-80`) | Question `q3` |

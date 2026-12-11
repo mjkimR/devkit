@@ -11,6 +11,7 @@ targets:
   - file: docs/capabilities/distribution/CAP-DIST-agent-projections.md
   - file: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md
   - file: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
+  - file: docs/capabilities/distribution/CAP-DIST-manifest-spec.md
   - file: docs/architecture/ARCH-05-4-distribution-components.md
   - file: docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md
   - file: docs/operations/OPS-distribution-sync.md
@@ -24,7 +25,7 @@ targets:
 
 This document defines the target blueprint of the Living Spec changes proposal PROP-dist-global-scope makes if it is accepted, its capability rule drafts included. It represents a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
 
-Items cite the decisions D1-D9 of `proposal.md` section 3 and `PADR-dist-global-scope-root`. Line numbers are at
+Items cite the decisions D1-D11 of `proposal.md` section 3 and `PADR-dist-global-scope-root`. Line numbers are at
 HEAD `995a37a81`. CAP-DIST-global-scope (planned) is written as plain text until the document exists; Development
 writes it as a backticked ID.
 
@@ -32,66 +33,90 @@ writes it as a backticked ID.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
+Drafts that depend on an open question are written in its recommended option and name the question.
+
 ### CAP-DIST-global-scope (new document)
 
 New capability `docs/capabilities/distribution/CAP-DIST-global-scope.md`, title "User-Global Installation Scope",
 `area: distribution`, `status: active` when it lands, entrypoints under
 `packages/devkit-dist/src/devkit_dist/features/distribution/` (the global layout model, the global destination map,
-the eligibility check and the overlap notice). In scope: the `--global` interface, the global root and layout, global
-destinations, global selection and eligibility, the overlap notice. Out of scope, by owner: workspace layout and
-ownership (`CAP-DIST-workspace-ownership`), transaction mechanics (`CAP-DIST-sync-and-transactions`), projection
-contents (`CAP-DIST-agent-projections`), asset kinds and `context_prerequisite` (`CAP-DIST-manifest-spec`), host
-settings (never written).
+the eligibility check and the overlap and downgrade notices). In scope: the `--global` interface, the global state
+directory and layout, global destinations, global selection and eligibility, the overlap and downgrade notices. Out
+of scope, by owner: workspace layout and ownership (`CAP-DIST-workspace-ownership`), transaction mechanics
+(`CAP-DIST-sync-and-transactions`), projection contents (`CAP-DIST-agent-projections`), asset kinds and manifest keys
+(`CAP-DIST-manifest-spec`), host settings (never written).
 
 #### Interface
 
 | Item | Contract |
 | --- | --- |
-| Commands | `devkit sync --global [--check \| --recover] [--agent <name>]... [--no-agents]`, `devkit add --global <bundle[:preset]>...`, `devkit remove --global <bundle>...`, `devkit status --global [--bundles]` |
-| Root | `$XDG_CONFIG_HOME/devkit/`, or `~/.config/devkit/` when unset or not absolute: `config.toml`, `installation.json`, `managed/<bundle>/`, `transient/` |
-| Destinations | the table of D3: `~/.claude/skills/<id>/`, `~/.claude/agents/<id>.md`, `~/.agents/skills/<id>/`, `~/.codex/agents/<id>.toml`, `~/.gemini/config/skills/<id>/`, `~/.gemini/config/agents/<id>.md` |
-| Errors | `ARGUMENT_INVALID` (`--global` with `--workspace-root`), `GLOBAL_ASSET_INELIGIBLE`, `CONFIG_INVALID`, and the workspace codes `SYNC_CONFLICT`, `WORKSPACE_UNSAFE`, `SELECTION_INVALID`, `TRANSACTION_PENDING`, `RECOVERY_BLOCKED` |
-| Notices | `GLOBAL_ASSET_OVERLAP` (NOTICE, workspace `sync` and `status`), and the workspace notices that apply (`ORPHAN_LEFT`, `ASSET_UNPROJECTED`) |
+| Commands | `devkit sync --global [--check \| --recover \| --dry-run] [--agent <name>]... [--no-agents] [--preset <bundle[:preset]>]... [--no-save]`; `devkit add --global [--dry-run] <bundle[:preset]>...`; `devkit remove --global [--dry-run] <bundle>...`; `devkit status --global [--bundles]` |
+| Refused combinations | `--global` with `--workspace-root`; `sync --global --locked` (both `ARGUMENT_INVALID`) |
+| State | `~/.config/devkit/`: `config.toml`, `installation.json`, `managed/<bundle>/`, `transient/` |
+| Destinations | `~/.claude/skills/<id>/`, `~/.claude/agents/<id>.md`, `~/.agents/skills/<id>/`, `~/.codex/agents/<id>.toml`, `~/.gemini/config/skills/<id>/`, `~/.gemini/config/agents/<id>.md` |
+| Errors | `ARGUMENT_INVALID`, `GLOBAL_ASSET_INELIGIBLE`, `CONFIG_INVALID`, and the workspace codes `SYNC_CONFLICT`, `WORKSPACE_UNSAFE`, `SELECTION_INVALID`, `TRANSACTION_PENDING`, `RECOVERY_BLOCKED` |
+| Notices | `GLOBAL_SKILL_OVERLAP` (NOTICE, workspace `sync` and `status`), `GLOBAL_BUNDLE_DOWNGRADE` (NOTICE, global `sync`), and the workspace notices that apply (`ORPHAN_LEFT`, `ASSET_UNPROJECTED`) |
+| `status --global` result | The `devkit status` object with `bundles`, `files`, `errors` and `notices`; the workspace-only fields (`guidance_block`, `seeded`, `override_drift`, `host_hooks`, `opted_out`) are omitted |
 
 #### Rule drafts
 
 1. **Global flag**: WHERE `--global` is given to `devkit sync`, `devkit add`, `devkit remove` or `devkit status`,
    devkit-dist MUST read and write the user-global installation instead of a workspace.
-2. **Global flag exclusivity**: IF `--global` is combined with `--workspace-root`, THEN devkit-dist MUST exit with
-   `ARGUMENT_INVALID` targeting `--global` and write nothing.
-3. **Global root**: devkit-dist MUST keep the global `config.toml`, `installation.json`, `managed/` and `transient/`
-   under `$XDG_CONFIG_HOME/devkit/`, or under `~/.config/devkit/` when `XDG_CONFIG_HOME` is unset or not an absolute
-   path.
-4. **Global write boundary**: WHILE operating at global scope, devkit-dist MUST write only under the global root and
-   at the asset entries of the global destination table.
-5. **No workspace checks at global scope**: WHILE operating at global scope, devkit-dist MUST NOT apply the devkit-root,
-   Git, Git policy, ignore or projection Git checks of a workspace.
-6. **Explicit global selection**: WHILE operating at global scope, devkit-dist MUST select only the bundles the global
+2. **Global flag exclusivity**: IF `--global` is combined with `--workspace-root`, or `devkit sync --global` with
+   `--locked`, THEN devkit-dist MUST exit with `ARGUMENT_INVALID` naming both flags and write nothing.
+3. **Global state directory**: devkit-dist MUST keep the global `config.toml`, `installation.json`, `managed/` and
+   `transient/` in `.config/devkit/` under the home directory, whatever `XDG_CONFIG_HOME` holds.
+4. **Global transaction root**: WHILE operating at global scope, devkit-dist MUST use the home directory as the
+   installation root, so receipt, journal and deployed-record paths are canonical paths relative to it.
+5. **Global write boundary**: WHILE operating at global scope, devkit-dist MUST write only in the global state
+   directory, in the asset entries of the destination table and in the per-host asset directories it creates for an
+   agent in `agents` that receives an asset.
+6. **No workspace steps at global scope**: WHILE operating at global scope, devkit-dist MUST NOT run the devkit-root,
+   Git, Git policy, ignore or projection Git checks, or any post-sync or preview extension.
+7. **Explicit global selection**: WHILE operating at global scope, devkit-dist MUST select only the bundles the global
    `config.toml` names and MUST ignore `auto_select`.
-7. **Global eligibility**: IF a global selection deploys an asset other than a skill that receives no generated
-   context prerequisite, an eligible subagent or an unseeded document, THEN devkit-dist MUST refuse it before any
-   write with `GLOBAL_ASSET_INELIGIBLE`, naming each `<bundle>:<asset>` with its reason, and leave the global
-   `config.toml` unchanged. The subagent criterion is settled by question `q1`.
-8. **Global configuration tables**: IF the global `config.toml` holds a table other than `[presets]`, `agents`, bundle
-   variables or `[subagents]`, THEN devkit-dist MUST refuse it with `CONFIG_INVALID`.
-9. **Global ownership**: WHILE operating at global scope, devkit-dist MUST apply `CAP-DIST-workspace-ownership#foreign-files`
-   and `CAP-DIST-workspace-ownership#user-modifications` to the global destinations and the global receipt.
-10. **Global transactions**: WHILE operating at global scope, devkit-dist MUST lock, journal, replace, prune and
+8. **No constitution at global scope**: WHILE operating at global scope, devkit-dist MUST deploy no bundle
+   constitution and no guidance block.
+9. **Global eligibility**: IF a global selection would deploy an asset other than an eligible skill, an eligible
+   subagent or an unseeded document, THEN devkit-dist MUST refuse the selection before any write with
+   `GLOBAL_ASSET_INELIGIBLE`, naming each `<bundle>:<asset>` with its reason, and leave the global `config.toml`
+   unchanged. A skill or subagent is eligible when its manifest entry sets `global_eligible = true`, and a skill also
+   when it receives no generated context prerequisite (questions `q1` and `q6`).
+10. **Global configuration tables**: IF the global `config.toml` holds a table other than `[presets]`, `agents`,
+    bundle variables, `[subagents]` or `[presentation]`, THEN devkit-dist MUST refuse it with `CONFIG_INVALID`.
+11. **Global ownership**: WHILE operating at global scope, devkit-dist MUST apply
+    `CAP-DIST-workspace-ownership#foreign-files` and `CAP-DIST-workspace-ownership#user-modifications` to the global
+    destinations and the global receipt.
+12. **Global transactions**: WHILE operating at global scope, devkit-dist MUST lock, journal, replace, prune and
     recover as `CAP-DIST-sync-and-transactions#project-lock`, `CAP-DIST-sync-and-transactions#write-ahead-journal`,
     `CAP-DIST-sync-and-transactions#atomic-replacement`, `CAP-DIST-sync-and-transactions#directory-pruning` and
     `CAP-DIST-sync-and-transactions#recovery` state, with the lock and journal under the global `transient/`.
-11. **Global symlink boundary**: IF a global asset entry or any path below it is a symbolic link, THEN global sync
-    MUST stop with `WORKSPACE_UNSAFE` before any write, naming every such path; directories above the per-host asset
-    directory are resolved as the file system gives them (question `q4`).
-12. **Global contract citation**: WHEN a subagent is projected at global scope, its `Role contract:` line MUST cite
-    the absolute path of its managed contract under the global root.
-13. **Global overlap notice**: WHEN workspace `devkit sync` or `devkit status` runs and the global receipt exists and
-    parses, devkit-dist MUST add one `GLOBAL_ASSET_OVERLAP` NOTICE naming each `<kind> <asset-id> (<agent>)` that
-    both receipts deploy for the same agent.
-14. **Overlap read failure**: IF the global receipt is absent or cannot be parsed, THEN workspace `devkit sync` and
+13. **Global symlink boundary**: IF any component of a managed path below the home directory is a symbolic link,
+    THEN global sync MUST stop with `WORKSPACE_UNSAFE` before any write, naming every such path (question `q4`).
+14. **Global contract citation**: WHEN a subagent is projected at global scope, its `Role contract:` line MUST cite
+    the absolute path of its managed contract in the global state directory.
+15. **Global advisory commands**: WHEN devkit-dist names a command in an advisory raised at global scope, the command
+    MUST carry `--global` and use the bare `devkit` form.
+16. **Global skill overlap notice**: WHEN workspace `devkit sync` or `devkit status` runs and the global receipt
+    exists and parses, devkit-dist MUST add one `GLOBAL_SKILL_OVERLAP` NOTICE naming each skill ID that the two
+    receipts record in directories one host reads: `.claude/skills/<id>` with `~/.claude/skills/<id>`, and
+    `.agents/skills/<id>` with `~/.agents/skills/<id>` or `~/.gemini/config/skills/<id>` (question `q5`).
+17. **Overlap read failure**: IF the global receipt is absent or cannot be parsed, THEN workspace `devkit sync` and
     `devkit status` MUST report nothing about it and keep their result.
-15. **Global status**: WHEN `devkit status --global` runs, devkit-dist MUST report the global installation in the
-    `devkit status` result shape and read no workspace.
+18. **Global bundle downgrade notice**: WHEN a global sync replaces the files of a bundle whose global receipt records
+    a higher `bundle_version` than the running environment provides, devkit-dist MUST add one
+    `GLOBAL_BUNDLE_DOWNGRADE` NOTICE naming each bundle with both versions (question `q7`).
+19. **Global status**: WHEN `devkit status --global` runs, devkit-dist MUST report the global installation with the
+    fields of the Interface table and read no workspace.
+
+### CAP-DIST-manifest-spec
+
+#### Rule drafts
+
+1. **Global eligibility key**: An asset entry of kind `skill` or `subagent` MAY set
+   `global_eligible = true` to declare that its body works outside a devkit workspace; the key defaults to `false`,
+   and IF another kind sets it, THEN `devkit bundle validate` and discovery MUST report `BUNDLE_INVALID`
+   (question `q1`). Development writes it as two rules if the response split requires it.
 
 ### CAP-DIST-agent-projections
 
@@ -100,14 +125,20 @@ settings (never written).
 - Lead paragraph (lines 21-24): append "User-global destinations and what may be installed there are owned by
   CAP-DIST-global-scope (planned)."
 - **Host configuration boundary** bullet (lines 76-80): "Outside `.devkit/` and the agent directories it writes only
-  the guidance block of the root `AGENTS.md` and seeded files" gains ", and at global scope only the global root and
-  the user asset directories of CAP-DIST-global-scope (planned)". The rest of the bullet, including "never touches other host
-  settings, credentials, trust configuration or user-level instruction files", is unchanged.
+  the guidance block of the root `AGENTS.md` and seeded files" gains ", and at global scope only the global state
+  directory and the user asset directories of CAP-DIST-global-scope (planned)". The rest of the bullet, including
+  "never touches other host settings, credentials, trust configuration or user-level instruction files", is
+  unchanged.
 
 ### CAP-DIST-sync-and-transactions
 
 #### Edited in place (ID kept)
 
+- **Receipt path base** (section 1, lines 110-114): "The receipt holds no absolute paths" becomes "The receipt holds
+  no absolute paths: its paths are relative to the installation root, the workspace root or, at global scope, the
+  home directory (CAP-DIST-global-scope (planned))." The owned-destination sentence names the global state directory
+  and the global destinations as the owned prefixes at global scope. Escaping and non-canonical paths stay
+  `RECEIPT_INVALID`.
 - Section 3 lead (before rule 1 at line 392): add "The user-global installation applies these guarantees at its own
   root (CAP-DIST-global-scope (planned))."
 
@@ -153,13 +184,15 @@ journeys). No screens change.
 ## 4. Development Conventions & Governance (docs/development/ & .devkit/)
 
 - `docs/development/reference/distribution.md`: `--global` under Sync Options and on `add`, `remove` and `status`;
-  the global root and `config.toml` tables; `GLOBAL_ASSET_INELIGIBLE` in Error codes and `GLOBAL_ASSET_OVERLAP` in
-  the notice table; fixes for global errors use the bare `devkit ... --global` form, never `uv run`.
-- `docs/steering/glossary.md`: add **User-global scope**: the installation devkit-dist manages under the global root
+  the global state directory and `config.toml` tables; the `global_eligible` manifest key; `GLOBAL_ASSET_INELIGIBLE`
+  in Error codes and `GLOBAL_SKILL_OVERLAP` and `GLOBAL_BUNDLE_DOWNGRADE` in the notice table; fixes for global errors use the bare `devkit ... --global` form, never `uv run`.
+- `docs/steering/glossary.md`: add **User-global scope**: the installation devkit-dist manages under `~/.config/devkit/`
   and the hosts' user asset directories with `--global`; excludes a workspace and host settings; owner
   CAP-DIST-global-scope (planned); code identifier `--global`.
 - `guides/INSTALL_GUIDE.md` and `packages/devkit-dist/README.md`: one short section each on installing personal
   standalone assets with `devkit add --global` and `devkit sync --global`.
+- Repository-root `conftest.py` (new) or a plugin in the root `pyproject.toml` pytest configuration: isolates the global home directory for every package's test session (D9); not a Living
+  Spec file.
 - No rule, workflow or skill changes; no `.devkit/architecture.toml` feature edge (the work stays in the
   `distribution` feature).
 
@@ -172,8 +205,9 @@ journeys). No screens change.
 | Personal skills in every repository | External script symlinks into three home directories, no receipt | `devkit sync --global` copies eligible assets with a receipt, pruning and recovery |
 | Codex user skills | Linked into `~/.codex/skills` (undocumented) | `~/.agents/skills` (documented) |
 | Antigravity user subagents | Not installed | `~/.gemini/config/agents/` |
-| Subagent contract citation outside devkit repositories | Dangling `.devkit/managed/...` | Absolute path under the global root |
-| Same asset in both scopes | Silent; Claude Code personal skill shadows the project skill | `GLOBAL_ASSET_OVERLAP` notice in workspace sync and status |
+| Subagent contract citation outside devkit repositories | Dangling `.devkit/managed/...` | Absolute path under `~/.config/devkit/managed/` |
+| Same skill in both scopes | Silent; Claude Code personal skill shadows the project skill | `GLOBAL_SKILL_OVERLAP` notice in workspace sync and status |
+| Global eligibility | None (any linked skill) | Explicit `global_eligible = true` per asset, refusal otherwise |
 | Workspace sync, `just test-dist` | Unchanged | Unchanged except the overlap notice |
 
 ---
@@ -182,7 +216,7 @@ journeys). No screens change.
 
 | Responsibility | IDs / destination or unaffected reason | Source identity and statement owner | Action / evidence |
 | --- | --- | --- | --- |
-| Domain | `DOMAIN-bundle-selection-and-installation`: add one relationship row "Installation scope": a workspace installation and the user-global installation have separate selections, receipts and destinations; one conceptual asset can be deployed in both, which the overlap notice reports | Owner of the rule: CAP-DIST-global-scope (planned); the domain row cites it | Update the table; `devkit rules check` on the file |
+| Domain | `DOMAIN-bundle-selection-and-installation`: add one relationship row "Installation scope": a workspace installation and the user-global installation have separate selections, receipts and destinations; one conceptual asset can be deployed in both, which the skill overlap notice reports; global eligibility is an authored manifest fact | Owner of the rule: CAP-DIST-global-scope (planned); the domain row cites it | Update the table; `devkit rules check` on the file |
 | Design | Unaffected: `DESIGN-distribution-file-directory-replacement` describes the replacement mechanism, which global scope calls unchanged at another root (`PADR-dist-global-scope-root`, D2) | `CAP-DIST-sync-and-transactions` | Reconcile confirms no mechanism text changed |
 | Operations | `OPS-distribution-sync`: add one routing row "`WORKSPACE_UNSAFE` or `SYNC_CONFLICT` at a global destination": evidence is a link or unowned entry under a host's user asset directory, often a legacy setup-script link; owner CAP-DIST-global-scope (planned) (the actual advisory lists the paths; devkit never removes them). Existing rows apply to global recovery unchanged | CAP-DIST-global-scope (planned) | Update the table; `devkit rules check` on the file |
 

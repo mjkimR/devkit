@@ -18,6 +18,7 @@ boundaries:
     - docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md
     - docs/operations/OPS-distribution-sync.md
     - docs/steering/glossary.md
+    - pyproject.toml
     - guides/
     - packages/devkit-dist/
     - tests/e2e/
@@ -88,31 +89,49 @@ stay unchanged.
 - **Q1 (CLI grammar and global state root)**: answered by D1 and D2 and `PADR-dist-global-scope-root`.
 - **Q2 (Per-host global projection paths)**: answered by D3 from official documentation; live discovery is not
   verified (open items).
-- **Q3 (Eligibility guard and foreign-file ownership)**: answered by D4 and D5; the subagent criterion is question
-  `q1`.
-- **Q4 (Global `Role contract:` header and overlap notice)**: answered by D6 and D7.
+- **Q3 (Eligibility guard and foreign-file ownership)**: answered by D4 and D5; the eligibility criterion, the
+  refusal mode and the symlink policy are questions `q1`, `q6` and `q4`.
+- **Q4 (Global `Role contract:` header and overlap notice)**: answered by D6 and D7; the notice scope is question
+  `q5`.
 
 ## 3. Proposed Design & Impact
 
 Extend `devkit-dist` (`ARCH-05-4-distribution-components`, `CAP-DIST-sync-and-transactions`,
-`CAP-DIST-workspace-ownership`, `CAP-DIST-agent-projections`) with a user-global installation scope, owned by a new
-capability CAP-DIST-global-scope (planned). Rule drafts are in `target-docs.md`.
+`CAP-DIST-workspace-ownership`, `CAP-DIST-agent-projections`, `CAP-DIST-manifest-spec`) with a user-global
+installation scope, owned by a new capability CAP-DIST-global-scope (planned). Rule drafts are in `target-docs.md`.
+Where a decision waits on a question, the text states the recommended option and names the question; the fold of the
+answer edits only that part.
 
 ### Planning decisions
 
-- **D1 Grammar**: `devkit sync` (with `--check` and `--recover`), `devkit add`, `devkit remove` and `devkit status`
-  take `--global`; it cannot be combined with `--workspace-root` (`ARGUMENT_INVALID`). `config`, `override`,
-  `context`, `playbook` and `bundle` get no `--global`. Deciding drivers: one route per question
-  (`ADR-prune-dist-cli-surface`) and the `--global` grammar `PROP-essential-package` already assumes. The grammar
-  stays inside `packages/devkit-dist` (`packages/devkit-dist/src/devkit_dist/features/distribution/cli/app.py:12-22`);
-  `packages/devkit/` is untouched.
-- **D2 Isolated root**: `$XDG_CONFIG_HOME/devkit/` (`~/.config/devkit/` when unset or not absolute) holds
-  `config.toml`, `installation.json`, `managed/` and `transient/` in the `.devkit/` layout. Global mode skips the
-  devkit-root and Git checks, Git policy, ignore checks and projection Git diagnostics, which have no meaning there.
-  Recorded in `PADR-dist-global-scope-root`. The transaction services take a layout value (root, state paths,
-  destination map); the existing module constants keep their names because 40 `packages/devkit/` modules import
-  these internals (scout-01 finding 4).
-- **D3 Per-host destinations** (one static global map beside `NATIVE_DIRS`, all under `Path.home()`):
+- **D1 Grammar**: `devkit sync`, `devkit add`, `devkit remove` and `devkit status` take `--global`; it cannot be
+  combined with `--workspace-root` (`ARGUMENT_INVALID`). Deciding driver: one route per question
+  (`ADR-prune-dist-cli-surface`); a `devkit global` group would restate four verbs. The grammar stays inside
+  `packages/devkit-dist` (`packages/devkit-dist/src/devkit_dist/features/distribution/cli/app.py:12-22`);
+  `packages/devkit/` is untouched. Flags with `--global`:
+
+  | Command | Accepted with `--global` | Refused (`ARGUMENT_INVALID`) |
+  | --- | --- | --- |
+  | `sync` | `--check`, `--recover` (with the same exclusivity as without `--global`), `--dry-run`, `--agent`, `--no-agents`, `--preset`, `--no-save` | `--locked` (the global receipt is never committed, so there is nothing to restore) |
+  | `add`, `remove` | `--dry-run` | none |
+  | `status` | `--bundles` | none |
+
+  `config`, `override`, `context`, `playbook` and `bundle` get no `--global`. Every command an advisory names at
+  global scope (`fix`, `[DETAIL]`) carries `--global` in the bare `devkit` form, never `uv run` (a project
+  environment is not the global installation's environment).
+- **D2 Isolated root**: the global installation lives at `~/.config/devkit/` under the home directory
+  (`Path.home()`), holding `config.toml`, `installation.json`, `managed/` and `transient/` in the `.devkit/` layout.
+  `XDG_CONFIG_HOME` is not read, so one home directory has exactly one global installation, lock and receipt
+  (challenger-01 findings 1 and 3). The transaction root at global scope is the home directory: receipt `files` and
+  asset `paths`, journal entries and the deployed record are canonical paths relative to it, and the owned prefixes
+  are `.config/devkit/` plus the D3 per-host asset directories. The section 1 receipt clauses of
+  `CAP-DIST-sync-and-transactions` are edited to say paths are relative to the installation root (target-docs). Global
+  mode skips the devkit-root and Git checks, Git policy, ignore checks, projection Git diagnostics and every
+  post-sync and preview extension (`devkit.post_sync`, such as devkit-agt's commit-gate hooks), which have no meaning
+  there. Recorded in `PADR-dist-global-scope-root`. The transaction services take a layout value (root, state paths,
+  owned prefixes, destination map); existing module constants keep their names because 40 `packages/devkit/`
+  modules import these internals (scout-01 finding 4).
+- **D3 Per-host destinations** (one static global map beside `NATIVE_DIRS`, relative to the home directory):
 
   | Agent | Skills | Subagents |
   | --- | --- | --- |
@@ -122,67 +141,86 @@ capability CAP-DIST-global-scope (planned). Rule drafts are in `target-docs.md`.
 
   Codex and Antigravity do not share a global skills directory, so each gets its own projection. File contents follow
   the workspace projection rules of `CAP-DIST-agent-projections` (variants, invocation settings, verbatim native
-  files); `agents` in the global `config.toml` narrows the hosts as in a workspace.
+  files); `agents` in the global `config.toml` narrows the hosts as in a workspace. A missing per-host asset directory
+  is created (and journaled) only for an agent in `agents` that receives an asset.
 - **D4 Selection and eligibility**: global scope selects only bundles its `config.toml` names and ignores
-  `auto_select`, so the running environment never adds bundles by itself. It admits `skill` assets that receive no
-  generated context prerequisite (the predicate of the Skill context prerequisite bullet of
-  `CAP-DIST-agent-projections`: `context_prerequisite = false`, or a bundle with no context sources), standalone
-  `subagent` assets (criterion: question `q1`) and unseeded `document` assets (managed copies only). A selection that
-  deploys any other asset (`instruction`, `playbook`, `rule`, `workflow`, `gate`, `hook`, `guidance`, a seeded
-  document, a prerequisite-bearing skill or an ineligible subagent) is refused before any write with
-  `GLOBAL_ASSET_INELIGIBLE` naming each `<bundle>:<asset>` and its reason; `config.toml` is left unchanged. No
-  bundle constitution or guidance block is installed globally.
-- **D5 Ownership and legacy links**: global installs use the receipt-signature ownership, `SYNC_CONFLICT` for
-  unowned or edited still-desired files, `ORPHAN_LEFT` for edited retired files and deletion only of unchanged owned
-  files (`CAP-DIST-workspace-ownership#user-modifications`, `CAP-DIST-workspace-ownership#foreign-files`). A symlink
-  at an asset entry or inside it is refused (`WORKSPACE_UNSAFE`) before any write; a legacy setup-scripts link at
-  `~/.claude/skills/<id>` therefore stops the sync with every such path listed, and devkit never deletes it. The
-  symlink check starts at the per-host asset directory: a symlinked ancestor such as `~/.claude` (a dotfiles
-  checkout) is followed (question `q4`). Unrelated entries in the host directories are never read or written.
-- **D6 Role contract citation**: global subagent projections cite the absolute path of their managed contract under
-  the global root (`<global root>/managed/<bundle>/subagents/<role>.md`); the inlined body is unchanged. Bundle role
-  files are kept under the global `managed/` so a caller can pass their absolute path.
-- **D7 Overlap notice**: workspace `devkit sync` (including `--check`) and `devkit status` read the global receipt
-  read-only when it exists and parses; for each skill or subagent asset ID deployed for the same agent in both
-  scopes they add one NOTICE `GLOBAL_ASSET_OVERLAP` naming each `<kind> <asset-id> (<agent>)`, with the host's
-  documented precedence in `[DETAIL]` where one is documented. An absent or unreadable global receipt adds nothing
-  and fails nothing. Subagents are included because Codex and Antigravity document no precedence for either kind.
-  Global sync and status read no workspace (no project registry).
-- **D8 Configuration**: the global `config.toml` accepts the selection (`[presets]`), `agents`, bundle variables and
-  `[subagents]` tables of the workspace schema; any other table is refused with `CONFIG_INVALID`. It is
-  maintained by `add --global` and `remove --global` or by hand.
-- **D9 Verification**: `just test-dist` stays standalone without `devkit-agt`. Every test that can reach the global
-  root sets `HOME` and `XDG_CONFIG_HOME` to temporary directories; `tests/e2e/smoke.sh` gains a global section with
-  an isolated `HOME` covering sync, prune, recovery, eligibility refusal, the contract citation and the overlap
-  notice.
+  `auto_select`, so the running environment never adds bundles by itself. It deploys no bundle constitution and no
+  guidance block (they have no consumer outside a workspace). Admitted kinds: `skill`, `subagent` and unseeded
+  `document` (managed copy only). An asset is eligible when its manifest entry sets `global_eligible = true` and, for
+  a skill, it receives no generated context prerequisite (recommended option of `q1`; the flag is a new optional
+  `CAP-DIST-manifest-spec` key, default `false`, valid on `skill` and `subagent` entries). A selection that would
+  deploy an ineligible asset (`instruction`, `playbook`, `rule`, `workflow`, `gate`, `hook`, `guidance`, a seeded
+  document, or a skill or subagent failing the criterion) is refused before any write with
+  `GLOBAL_ASSET_INELIGIBLE` naming each `<bundle>:<asset>` and its reason, leaving `config.toml` unchanged
+  (recommended option of `q6`: refusal is relaxable to skipping later without breaking a caller, while the reverse
+  would remove installed assets; a mixed bundle offers a global-only preset in its own package).
+- **D5 Ownership and links**: global installs use the receipt-signature ownership, `SYNC_CONFLICT` for unowned or
+  edited still-desired files, `ORPHAN_LEFT` for edited retired files and deletion only of unchanged owned files
+  (`CAP-DIST-workspace-ownership#user-modifications`, `CAP-DIST-workspace-ownership#foreign-files`). The existing
+  path guard applies unchanged below the home directory: a symlink at any component of a managed path
+  (`~/.config`, `~/.claude`, `~/.claude/skills`, an asset entry or a path inside it) stops the sync with
+  `WORKSPACE_UNSAFE` before any write, naming every such path (recommended option of `q4`). A legacy setup-scripts link
+  at `~/.claude/skills/<id>` therefore stops the sync, and devkit never deletes it. Unrelated entries in the host
+  directories are never read or written.
+- **D6 Role contract citation**: global subagent projections cite the absolute path of their managed contract
+  (`~/.config/devkit/managed/<bundle>/subagents/<role>.md`, with the home directory expanded); the inlined body is
+  unchanged. Bundle role files are kept under the global `managed/` so a caller can pass their absolute path.
+- **D7 Overlap notice** (recommended option of `q5`): workspace `devkit sync` (including `--check`) and
+  `devkit status` read `~/.config/devkit/installation.json` read-only when it exists and parses, and add one NOTICE
+  `GLOBAL_SKILL_OVERLAP` naming each skill ID deployed in both scopes in directories one host reads: workspace
+  `.claude/skills/<id>` with `~/.claude/skills/<id>` (Claude Code, where the personal copy wins), workspace
+  `.agents/skills/<id>` with `~/.agents/skills/<id>` (Codex) or with `~/.gemini/config/skills/<id>` (Antigravity). The
+  match uses the receipts' recorded paths, not their `agents` selections (challenger-01 finding 7). Subagents are
+  excluded: Claude Code documents that the project copy wins, and the milestone motivates the notice by skill
+  shadowing. An absent or unreadable global receipt adds nothing and fails nothing. Global sync and status read no
+  workspace.
+- **D8 Configuration**: the global `config.toml` accepts `[presets]`, `agents`, bundle variables, `[subagents]` and
+  `[presentation]` of the workspace schema; any other table is refused with `CONFIG_INVALID`. It is maintained by
+  `add --global` and `remove --global` or by hand.
+- **D9 Verification**: `just test-dist` stays standalone without `devkit-agt`. One isolation point that every
+  package's test session loads (a new repository-root `conftest.py`, or a plugin registered in the root
+  `pyproject.toml` pytest configuration, whose `[tool.pytest.ini_options]` is the only `pyproject.toml` change) isolates the global home directory for all tests (so workspace sync and status tests
+  in any package never read a developer's real global receipt), without changing the Git or uv configuration the
+  tests use; subprocess tests that run the CLI pass an isolated home explicitly. `tests/e2e/smoke.sh` gains a global
+  section whose `devkit` invocations run with an isolated `HOME` and the pinned `UV_CACHE_DIR`, covering sync, prune,
+  recovery, eligibility refusal, the contract citation and the overlap notice.
+- **D10 Version skew** (recommended option of `q7`): a global sync that would replace a bundle whose receipt
+  `bundle_version` is higher than the running environment's adds the NOTICE `GLOBAL_BUNDLE_DOWNGRADE` naming each
+  bundle with both versions and the global install command as `fix`; the sync still proceeds.
+- **D11 Ordering**: this proposal lands independently and is verified with fixture bundles; no bundle shipped today
+  sets `global_eligible`. `PROP-essential-package` is the expected first eligible bundle set, and
+  `PROP-dispatch-package` depends on both. Development's manual host check uses the first eligible real bundle on the
+  base when one exists, otherwise a fixture bundle, and says which.
 
 ### Options compared
 
 | Option | Immediate cost | Later cost | Reversibility | Verdict |
 | --- | --- | --- | --- | --- |
-| Minimal (mine): `--global` on four commands, layout parameter, one global map (D1-D9) | Moderate: layout threading through `devkit-dist` services | One more map entry per new host directory | Root path and flag are external contracts | Selected |
+| Minimal (mine): `--global` on four commands, home-rooted layout parameter, one global map (D1-D11) | Moderate: layout threading through `devkit-dist` services | One more map entry per new host directory | Root path and flag are callers' contracts; inside this repository they move locally | Selected |
 | Target structure (mine): a new `global` feature package and `devkit global` group calling the shared services | Higher: second use-case orchestration and a new feature edge in `.devkit/architecture.toml` | Two statements of the sync flow to keep in step | Same contracts plus a second command group | Rejected on structural coherence: it restates the sync flow and the verb set |
 | Content-addressed generations (`moonshot` Design B) | High: store, generations, GC | Store maintenance | Rollback built in | Rejected: link mode is blocked by verbatim copies; no rollback requirement (`materials/20261211-dist-global-scope-moonshot.md`) |
 | Keep the external script | None here | Dangling links, no ownership, every rename patched by hand | Trivial | Rejected: fails the goal |
 
 ### Non-Goals
 
-- Extracting `devkit-essential` bundles or retiring `devkit-catalog:maintenance` (owned by `PROP-essential-package`).
+- Extracting `devkit-essential` bundles, marking shipped bundles `global_eligible` or retiring
+  `devkit-catalog:maintenance` (owned by `PROP-essential-package` and each bundle's package).
 - Implementing `devkit-dispatch`, `devkit codex`, `orchestrate-codex`, or changing the setup scripts and removing
   their legacy links (owned by `PROP-dispatch-package`).
 - Modifying user-level host configuration, permissions, credentials, notification hooks or `~/.gemini/GEMINI.md`;
   the host configuration boundary of `CAP-DIST-agent-projections` stays.
-- Projecting guidance blocks, seeded documents, `instruction`, `playbook`, `rule`, `workflow`, `gate` or `hook` assets
-  into `$HOME`.
+- Projecting guidance blocks, bundle constitutions, seeded documents, `instruction`, `playbook`, `rule`,
+  `workflow`, `gate` or `hook` assets into `$HOME`.
 - Global overrides and `config --global` (question `q2`).
 - Adopting, repairing or deleting files devkit does not own in host directories, including legacy links.
+- A default install scope per preset: global installation is always an explicit `--global` call.
 
 ### Open items carried to Development
 
 - Live discovery of `~/.agents/skills` by Codex and of `~/.gemini/config/agents/` by Antigravity is documented but not
-  run on a host; Development records a manual host check in its final report.
+  run on a host; Development records a manual host check in its final report (D11).
 - A globally installed skill whose body names `.devkit/managed/` paths still points at workspace paths; global scope
-  does not rewrite bodies (bundle authors own standalone wording).
+  does not rewrite bodies. `global_eligible = true` is the bundle author's statement that the body is standalone.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--
