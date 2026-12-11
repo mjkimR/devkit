@@ -57,7 +57,13 @@ def test_explicit_selection_projects_one_user_only_skill(tmp_path: Path) -> None
     for directory in (".codex/agents", ".claude/agents", ".agents/agents"):
         agents = tmp_path / directory
         assert not agents.exists() or not any("pilot" in p.name for p in agents.iterdir())
-    for absent in ("docs", "specs", ".devkit/managed/spec", ".devkit/managed/adaptive-dev", ".devkit/transient/pilot-debrief"):
+    for absent in (
+        "docs",
+        "specs",
+        ".devkit/managed/spec",
+        ".devkit/managed/adaptive-dev",
+        ".devkit/transient/pilot-debrief",
+    ):
         assert not (tmp_path / absent).exists()
     # The distribution-owned bundle inventory may name the selection; no debrief guidance is added.
     guidance = (tmp_path / "AGENTS.md").read_text()
@@ -106,7 +112,9 @@ def test_installed_text_is_self_contained_and_routes_start_mode_conditionally() 
 def test_boundaries_keep_the_debrief_inline_and_conversation_first() -> None:  # AC-03, AC-07
     text = _skill()
     assert_rule(text, "inline", "delegate to no subagent")
-    assert_rule(text, "report in conversation", "no file other than the observation log", "record no feedback", "commit")
+    assert_rule(
+        text, "report in conversation", "no file other than the observation log", "record no feedback", "commit"
+    )
     assert_rule(text, "never stage, delete or move an observation log")
     assert_rule(text, "fix candidate", "without applying it", "separate user request", "project's own workflow")
     assert_rule(text, "no proposal, spec, decision record, envelope or approval")

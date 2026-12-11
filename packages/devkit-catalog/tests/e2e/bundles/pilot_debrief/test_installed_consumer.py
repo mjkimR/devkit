@@ -60,7 +60,13 @@ def test_installed_pilot_debrief_without_delivery_packages(
     cli("add", "pilot-debrief")
     assert json.loads(cli("config", "show"))["configuration"]["development"]["approach"] == before
     assert yaml.safe_load((skill / "agents/openai.yaml").read_text())["policy"]["allow_implicit_invocation"] is False
-    for absent in ("docs", "specs", ".devkit/managed/spec", ".devkit/adaptive-dev.md", ".devkit/transient/pilot-debrief"):
+    for absent in (
+        "docs",
+        "specs",
+        ".devkit/managed/spec",
+        ".devkit/adaptive-dev.md",
+        ".devkit/transient/pilot-debrief",
+    ):
         assert not (consumer / absent).exists()
     start = (skill / "references/start-mode.md").read_text()
     assert_rule(start, "git check-ignore --no-index --", "git ls-files --")
