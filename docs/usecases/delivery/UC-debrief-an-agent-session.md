@@ -30,8 +30,8 @@ entrypoints:
    the four lenses (`CAP-DLV-pilot-debrief`).
 3. The agent groups findings by root cause and proposes one disposition per group (`CAP-DLV-pilot-debrief`).
 4. The agent presents the coverage, the triage summary and the evidence in conversation (`CAP-DLV-pilot-debrief`).
-5. The agent records the feedback items and dismissals the developer selects; fix candidates stay proposals for the
-   project's own workflow (`CAP-DLV-pilot-debrief`).
+5. The agent records the feedback items the developer selects and keeps selected dismissals in the report with their
+   reason; fix candidates stay proposals for the project's own workflow (`CAP-DLV-pilot-debrief`).
 
 ## 3. Extensions
 

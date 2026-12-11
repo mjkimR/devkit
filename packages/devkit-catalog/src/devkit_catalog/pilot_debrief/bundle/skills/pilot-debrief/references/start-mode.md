@@ -36,7 +36,7 @@ work because of it.
   3. a skill or rule you skipped, abandoned or contradicted;
   4. a user correction;
   5. unexpected tool or workflow friction;
-  6. a user-flagged moment (`!pd`), recorded as flagged and otherwise ignored.
+  6. a user-flagged moment (`!pd`), recorded as flagged; otherwise treat the message as if the marker were absent.
 - Write each entry as `- <trigger>: <pointer> - <short paraphrase>`, for example
   `- guess: turn 4, tasks.md scope - assumed the docs edit was in scope`.
 - Append entries; never rewrite, stage, delete or move the log.
