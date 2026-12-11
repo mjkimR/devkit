@@ -1319,7 +1319,7 @@
     },
     ".agents/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "bb3cafacc075d73a5d25c4d68c339bfb38a70e1e96f0ddcb1228c6a9f63e87d3"
+      "sha256": "f7c70a15b6f8679269c32cf95a6cf8cc6efeda4640a053565ee1c5df57f1ad8c"
     },
     ".agents/skills/spec-orchestrate/agents/openai.yaml": {
       "mode": 420,
@@ -1351,7 +1351,7 @@
     },
     ".agents/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "959a51b3de9b774ea5ae914062559176b1a3a1504ba0176cad78814a41efdc09"
+      "sha256": "a61e90d0ba1523ccc7a3f7a56350ab10f3708b48a405644cd455b87dfb450e58"
     },
     ".agents/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -1683,7 +1683,7 @@
     },
     ".claude/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "045362a84226f5e7fe30628503db95091744232f5e51823a1a633eacf086ecbf"
+      "sha256": "1bac9f3563fed8b2f51e1cce84aa7c0015fc7aebc0838f7d3d5fc95f3a01d9c2"
     },
     ".claude/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,
@@ -1711,7 +1711,7 @@
     },
     ".claude/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "959a51b3de9b774ea5ae914062559176b1a3a1504ba0176cad78814a41efdc09"
+      "sha256": "a61e90d0ba1523ccc7a3f7a56350ab10f3708b48a405644cd455b87dfb450e58"
     },
     ".claude/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -2623,7 +2623,7 @@
     },
     ".devkit/managed/spec/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "bb3cafacc075d73a5d25c4d68c339bfb38a70e1e96f0ddcb1228c6a9f63e87d3"
+      "sha256": "f7c70a15b6f8679269c32cf95a6cf8cc6efeda4640a053565ee1c5df57f1ad8c"
     },
     ".devkit/managed/spec/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,
@@ -2651,7 +2651,7 @@
     },
     ".devkit/managed/spec/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "959a51b3de9b774ea5ae914062559176b1a3a1504ba0176cad78814a41efdc09"
+      "sha256": "a61e90d0ba1523ccc7a3f7a56350ab10f3708b48a405644cd455b87dfb450e58"
     },
     ".devkit/managed/spec/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -2843,7 +2843,7 @@
     },
     ".devkit/managed/spec/workflows/sdd-spec-bugfix.md": {
       "mode": 420,
-      "sha256": "c3dc4ddf488809192dce870471882e128a9eca6bdaca8bc9e3fc26fd34e799c8"
+      "sha256": "bbfe61cd9d952371a58fc078907aaf9670410fa57fee69f5540643b48e85b3ef"
     },
     ".devkit/managed/spec/workflows/sdd-spec-feature.md": {
       "mode": 420,
