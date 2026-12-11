@@ -1,38 +1,24 @@
 ---
-id: PROP-pilot-debrief
+id: SPEC-pilot-debrief
 title: Pilot Debrief Catalog Skill
 summary: Add an opt-in pilot-debrief catalog bundle with an explicit user-invoked skill for optional lightweight session observation and thorough post-run debriefing across development approaches.
-status: accepted                       # draft | reviewing | accepted
-created_at: 2026-12-11
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - docs/capabilities/delivery/
-    - packages/devkit-catalog/src/devkit_catalog/
-    - packages/devkit-catalog/pyproject.toml
-    - packages/devkit-catalog/README.md
-    - packages/devkit-catalog/tests/integration/bundles/
-    - packages/devkit-catalog/tests/e2e/bundles/
-    - docs/usecases/delivery/
-    - docs/architecture/ARCH-05-2-components.md
-    - guides/install/bundle-recommendations.md
-    - .devkit/architecture.toml
-    - tests/e2e/smoke.sh
-  excludes:
-    - packages/devkit-docs/
-    - packages/devkit-spec/
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-11
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-pilot-debrief] Pilot Debrief Catalog Skill
+# [SPEC-pilot-debrief] Pilot Debrief Catalog Skill
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-pilot-debrief on 2026-12-11.
+- **Preserved Materials**: `docs/materials/2026-12/20261211-pilot-debrief`
+- Target Docs Blueprint: `PROP-pilot-debrief-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 `spec-feedback` records one observation per file, tells the agent to fix ordinary defects instead of recording them,
 and lets `FEEDBACK_POLICY` limit capture to requested-only
@@ -53,10 +39,29 @@ skill (`/pilot-debrief`) that supports (1) an optional lightweight session-start
 structured post-run debrief will capture high-signal workflow friction during pilots and complex sessions with
 minimal added agent behavior and no always-loaded guidance in unrelated projects.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-planning-evidence.md`; moonshot:
-`materials/20261211-pilot-debrief-moonshot.md`).
+- **US-1**: As a developer/agent, I want to implement Pilot Debrief Catalog Skill so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
+Answers settled in Planning turn 1 (evidence: `docs/materials/2026-12/20261211-pilot-debrief/20261211-pilot-debrief-planning-evidence.md`; moonshot:
+`docs/materials/2026-12/20261211-pilot-debrief/20261211-pilot-debrief-moonshot.md`).
 
 - **Q1 (Observation log location and lifecycle)**: one append-only Markdown log per `start` in a collision-free run
   directory under `.devkit/transient/pilot-debrief/`, written only after Git reports the path ignored; otherwise the
@@ -72,9 +77,9 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
 - **Transcript evidence (q1 of the turn-1 question round, decided by the user)**: the debrief reads no host session
   transcript; it states compaction gaps instead (PD-9).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Bundle and Skill Placement
+#### Bundle and Skill Placement
 
 - Add an opt-in content-only bundle `pilot-debrief` under `packages/devkit-catalog/src/devkit_catalog/pilot_debrief/`
   (empty `__init__.py`, `bundle/bundle.toml` at the catalog version, default preset `core`), register it under
@@ -87,7 +92,7 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
   `guides/install/bundle-recommendations.md`; the bundle table and a section in `packages/devkit-catalog/README.md`;
   the catalog bundle set asserted in `tests/e2e/smoke.sh`.
 
-### Two-Phase Skill Flow
+#### Two-Phase Skill Flow
 
 1. **Optional session-start mode (`/pilot-debrief start [focus]`)**:
    - Records up to three user-stated focus areas or hypotheses in the log header.
@@ -108,11 +113,11 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
      starts on a separate request through the project's workflow) or dismiss.
    - Changes no file other than the log, and commits nothing, beyond the feedback and dismissals the user selects.
 
-### Planning Decisions
+#### Planning Decisions
 
 - **PD-1 Log place**: `.devkit/transient/pilot-debrief/<run>/` after an ignore check, conversation otherwise; the
   debrief never depends on the log alone. Driver: survive compaction without polluting diffs; precedent
-  `CAP-DLV-deep-research` transient runs. Recorded in `PADR-pilot-debrief-conversation-first`.
+  `CAP-DLV-deep-research` transient runs. Recorded in `ADR-pilot-debrief-conversation-first`.
 - **PD-2 Guardrail**: start mode tells the agent to add no questions, caution, narration or confirmation because of
   the observation, and to batch its one-line entries at the end of a turn or the next pause instead of mid-step.
   Driver: observer effect named in the hypothesis; the claim is minimal added behavior, checked by review only
@@ -138,9 +143,9 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
 - **PD-9 No transcript reading** (user decision on q1): the debrief reads no host session transcript file, even one
   the user names; its evidence is the visible session, the observation log, the working-tree diff and verification
   outcomes, and it states any compaction gap (rule draft **Stated coverage**). Recorded in
-  `PADR-pilot-debrief-conversation-first`.
+  `ADR-pilot-debrief-conversation-first`.
 
-### Non-Goals
+#### Non-Goals
 
 - Replacing routine `spec-feedback` capture or workflow `collect-feedback` envelopes (`packages/devkit-spec/`).
 - Adding Python CLI commands, hooks, subagents or auto-selected guidance in `devkit-docs` or `devkit-dist`.
@@ -149,7 +154,8 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
 - Reading host session transcript files (PD-9).
 - Cross-session pattern mining, counterfactual replay and pre-registered predictions (moonshot B, D, F).
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr pilot-debrief "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -162,3 +168,4 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-pilot-debrief --discard deletes the Planning branch unmerged.
 -->
+

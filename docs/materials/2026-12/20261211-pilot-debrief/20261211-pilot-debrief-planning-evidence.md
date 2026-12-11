@@ -1,6 +1,6 @@
 # Planning evidence (turn 1, worktree HEAD ca85c16d1)
 
-Scout conclusions with the evidence they rest on; recorded in `envelopes/scout-01.yaml` and `scout-02.yaml`.
+Scout conclusions with the evidence they rest on; recorded in historical Git `ba9fbd171c0735f4be51b49d75bc2dd3b6ad717f:docs/proposals/PROP-pilot-debrief/envelopes/scout-01.yaml` and `scout-02.yaml`.
 
 ## Catalog bundle precedent
 

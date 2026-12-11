@@ -1,14 +1,13 @@
 ---
-id: PADR-pilot-debrief-conversation-first
+id: ADR-pilot-debrief-conversation-first
 title: Keep pilot debriefs conversation-first and inline with an optional transient log
 summary: For session friction debriefs under any approach, we debrief inline with an optional ignored transient log and record feedback only via an installed spec-feedback on user selection, to survive compaction without diff noise, accepting unlogged compacted turns as a stated gap.
-proposal: PROP-pilot-debrief
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-pilot-debrief
+status: accepted
 created_at: 2026-12-11
 ---
 
-# [PADR-pilot-debrief-conversation-first] Keep pilot debriefs conversation-first and inline with an optional transient log
+# [ADR-pilot-debrief-conversation-first] Keep pilot debriefs conversation-first and inline with an optional transient log
 
 ## 1. Context & Problem Statement
 
