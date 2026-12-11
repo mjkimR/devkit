@@ -74,7 +74,7 @@ Extend `devkit-dist` (`ARCH-05-4-distribution-components`, `CAP-DIST-sync-and-tr
 
 ### Non-Goals
 
-- Extracting `devkit-essential` bundles or retiring `devkit-catalog:maintenance` (owned by `PROP-essential-package`).
+- Extracting `devkit-essential` bundles or retiring `devkit-catalog:maintenance` (owned by `SPEC-essential-package`).
 - Implementing `devkit-dispatch`, `devkit codex`, or `orchestrate-codex` (owned by `PROP-dispatch-package`).
 - Modifying user-level host configuration, permissions, credentials, macOS Notification Center hooks, or `~/.gemini/GEMINI.md` (`CAP-DIST-agent-projections` host boundary stays intact).
 - Projecting `AGENTS.md` guidance blocks, `seeded` document scaffolds, `rule`, `workflow`, `gate`, or `hook` assets into `$HOME`.

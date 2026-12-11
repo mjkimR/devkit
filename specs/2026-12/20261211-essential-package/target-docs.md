@@ -2,7 +2,7 @@
 id: PROP-essential-package-target
 title: Target Living Spec Structure for PROP-essential-package
 status: draft
-proposal: PROP-essential-package
+proposal: SPEC-essential-package
 created_at: 2026-12-11
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -148,7 +148,7 @@ stays in `CAP-DLV-maintenance-sweep`. Entrypoints: `packages/devkit-essential/sr
 - The catalog's only "no runtime dependencies" sentence (the §6 lead) goes with §6. The new paragraph also states
   that `devkit-catalog` has one runtime requirement, the exact `devkit-essential` pin, so it is no bundle source
   snapshot input (`CAP-DIST-in-repo-bundles#snapshot-source` refuses it), and cites
-  `PADR-essential-delegation-package`. The **Command design catalog bundle** sentence "adds no runtime dependency"
+  `ADR-essential-delegation-package`. The **Command design catalog bundle** sentence "adds no runtime dependency"
   stays true of the bundle and is unchanged.
 
 ### `CAP-DIST-in-repo-bundles` (unaffected)
@@ -197,7 +197,7 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 ### `CAP-DLV-design-exploration`, `CAP-DLV-uiux-improvement`
 
 - **Local assignments** and **Role packet** keep their rule text (no fallback; q3): the source of `role-worker`
-  becomes the `essential` bundle and their cited decision gains `PADR-essential-delegation-package`.
+  becomes the `essential` bundle and their cited decision gains `ADR-essential-delegation-package`.
   `packages/devkit-catalog/pyproject.toml` declares the exact `devkit-essential` pin (q6).
 - `CAP-DLV-deep-research` and `CAP-DLV-idea-discovery` keep stop-and-report unchanged.
 - `CAP-DLV-design-exploration` line 109: design-explore needs `devkit-essential`'s `role-worker`, which devkit-catalog
@@ -262,12 +262,12 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 
 ## 5. Decisions
 
-- `PADR-essential-delegation-package` (this proposal's `decisions/`) supersedes in part
+- `ADR-essential-delegation-package` (this proposal's `decisions/`) supersedes in part
   `ADR-generic-subagents-in-docs-bundle`, `ADR-orchestration-stance-as-docs-skill` and
   `ADR-brief-only-moonshot-subagent` (placement clauses only); promoted at handoff.
-- `PADR-essential-delegation-package` also supersedes `ADR-maintenance-sweep` in part (playbook to skill, playbook ID
+- `ADR-essential-delegation-package` also supersedes `ADR-maintenance-sweep` in part (playbook to skill, playbook ID
   and bundle removal, entry, and the routing clause: the skill prescribes no application procedure).
 - The stop-and-report clause of `ADR-generic-subagents-in-docs-bundle` stays in force for every consumer (q3).
-- `PADR-essential-delegation-package` supersedes `ADR-adaptive-dev-distribution` in part (q6): the catalog's
+- `ADR-essential-delegation-package` supersedes `ADR-adaptive-dev-distribution` in part (q6): the catalog's
   dependency-free, snapshot-source driver and the rejection of a catalog requirement, as far as they concern
   `devkit-essential`; the catalog gains no requirement on `devkit-adaptive`.

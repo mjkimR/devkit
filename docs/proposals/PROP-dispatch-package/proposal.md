@@ -10,7 +10,7 @@ size: M                               # advisory estimate, gates nothing: S | M 
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: high                      # low | medium | high (hint for Development)
 milestone: MS-agent-asset-consolidation
-depends_on: [PROP-essential-package, PROP-dist-global-scope]
+depends_on: [SPEC-essential-package, PROP-dist-global-scope]
 boundaries:
   owns:
     - docs/architecture/
@@ -91,7 +91,7 @@ Once `MS-agent-asset-consolidation`'s three `devkit` proposals land on `main`, e
 
 ### Non-Goals
 
-- Extracting `devkit-essential` bundles (owned by `PROP-essential-package`) or implementing user-global `$HOME` distribution in `devkit-dist` (owned by `PROP-dist-global-scope`).
+- Extracting `devkit-essential` bundles (owned by `SPEC-essential-package`) or implementing user-global `$HOME` distribution in `devkit-dist` (owned by `PROP-dist-global-scope`).
 - Modifying `../setup-scripts` or `../../config/cli-tools.yaml` inside a `devkit` Development worker turn.
 - Porting `polish-doc`, headless `agy`, legacy `agentkit` commit/handoff/scratch subsystems, or human clipboard helpers (`copy-diff`, `prompt`) into `devkit`.
 

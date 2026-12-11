@@ -9,6 +9,12 @@ created_at: 2026-12-08
 
 # [ADR-orchestration-stance-as-docs-skill] Orchestrator stance as a model-invocable docs skill
 
+Superseded in part by `ADR-essential-delegation-package`: the model-invocable `orchestration` skill in `docs:core`
+and the clause that the skill is not named `orchestrate` to avoid the owner's personal `/orchestrate` skill; the stance
+wording and the nested-agent scope remain, now in the stance document and the `orchestrate` skill. Its reach driver
+(every devkit-docs installation finds the stance) is given up: the stance is a managed document only and
+`orchestrate` is user-invoked, so a repository without `essential:skills` has no model-invocable stance.
+
 ## 1. Context & Problem Statement
 
 The owner's explicitly invoked `/orchestrate` skill holds a five-point orchestrator stance. Outside devkit it carried

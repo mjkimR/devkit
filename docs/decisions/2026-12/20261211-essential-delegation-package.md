@@ -1,14 +1,14 @@
 ---
-id: PADR-essential-delegation-package
+id: ADR-essential-delegation-package
 title: Generic delegation assets in a devkit-essential package
 summary: For generic delegation subagents and the orchestration stance, we move them from the docs bundle into an auto-selected bundle of a zero-dependency devkit-essential wheel, accepting a role-key and override-path migration.
-proposal: PROP-essential-package
+proposal: SPEC-essential-package
 supersedes: [ADR-generic-subagents-in-docs-bundle, ADR-orchestration-stance-as-docs-skill, ADR-brief-only-moonshot-subagent, ADR-maintenance-sweep, ADR-adaptive-dev-distribution]
-status: draft
+status: accepted
 created_at: 2026-12-11
 ---
 
-# [PADR-essential-delegation-package] Generic delegation assets in a devkit-essential package
+# [ADR-essential-delegation-package] Generic delegation assets in a devkit-essential package
 
 ## 1. Context & Problem Statement
 

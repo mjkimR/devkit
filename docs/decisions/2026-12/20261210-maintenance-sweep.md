@@ -10,6 +10,13 @@ created_at: 2026-12-10
 
 # [ADR-maintenance-sweep] Consolidate maintenance playbooks into one checklist sweep
 
+Superseded in part by `ADR-essential-delegation-package`: the clauses that the `maintenance` bundle ships one `sweep` playbook and
+that a confirmed `spec` intake offer loads it; the sweep becomes the user-invoked `code-sweep` skill of
+`essential:skills`, the `maintenance` bundle and the `maintenance/sweep` playbook ID are removed, and its checklist,
+verified-finding, priority and decision-round clauses remain. Its routing clause is replaced: the skill carries only
+its checklists and exit conditions, applies nothing and prescribes no application procedure, neither direct
+application nor routing through a development workflow; the caller decides how agreed findings are applied.
+
 ## 1. Context & Problem Statement
 
 The `maintenance` bundle shipped five playbooks, about 70 KB: `drift-reconciliation`, `weekly-report`,
