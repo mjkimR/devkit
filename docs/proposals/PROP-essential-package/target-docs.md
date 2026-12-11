@@ -92,7 +92,8 @@ stays in `CAP-DLV-maintenance-sweep`. Entrypoints: `packages/devkit-essential/sr
   remarks, and end review at `P1=0` or after two rounds.
 - **Missing generic subagent in orchestrate**: [pending q3] IF a generic subagent the `orchestrate` skill routes to
   is not available on the host, THEN the skill MUST direct the agent to use the host's general subagent with the same
-  brief and role file path and to name the substitution in its report.
+  brief and role file path, compare the working tree before and after a read-only assignment, and name the
+  substitution in its report.
 - **Caller contract in descriptions**: Each generic subagent's `description` MUST state, in at most two sentences,
   when to select it and the brief inputs its caller supplies or withholds: `implementer` an assigned write scope and
   a verification command, `role-worker` a role file's absolute path or a multi-step assignment, `scout` and
@@ -159,8 +160,9 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
   directory-form `code-sweep` skill whose `SKILL.md` routes to one reference per area: `mcp-surface`, `cli-surface`,
   `cleanup`, `performance`, `tests`, `docs-drift`, `docs-compress` and `docs-split`.
   `packages/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
-- **Skill entry**: Replaces **Entry**. The skill MUST run only on the user's invocation, and invocation or a clean check
-  MUST NOT authorize a change; WHEN no user answers the decision round, the run MUST stop there with nothing applied.
+- **Skill entry**: Replaces **Entry**. The skill MUST run only when the user invoked it, also after an agent's offer,
+  and selection, an offer, invocation or a clean check MUST NOT authorize a change; WHEN no user answers the decision
+  round, the run MUST stop there with nothing applied.
 - **Managed files protected**: WHILE the repository has `.devkit/`, the sweep MUST treat `.devkit/managed/` and
   projected agent files as read-only and route a finding about them to the source bundle or `devkit override`.
 - **Route or apply agreed findings**: [pending q2] Replaces **Route through the development workflow**. WHEN the user
@@ -179,8 +181,13 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 - [pending q3] Under the recommended answer: **Local assignments fallback** (design-exploration): Replaces **Local
   assignments**, with the same text except that IF `role-worker` is unavailable, THEN the coordinator MUST give the
   assignment to the host's general subagent with the same role path and packet and name the substitution in its
-  report. **Role packet fallback** (uiux-improvement): Replaces **Role packet**, the same change. Under "keep the
-  rule", only the cited decision changes to `ADR-generic-subagents-in-docs-bundle`'s successor PADR.
+  report, comparing the working tree before and after a read-only assignment. **Role packet fallback**
+  (uiux-improvement): Replaces **Role packet**, the same change. Under "keep the rule", only the cited decision
+  changes to `ADR-generic-subagents-in-docs-bundle`'s successor PADR. Under "catalog depends on essential", neither
+  rule changes and `packages/devkit-catalog/pyproject.toml` declares the exact `devkit-essential` pin.
+- `CAP-DLV-deep-research` and `CAP-DLV-idea-discovery` keep stop-and-report under every q3 answer: their roles forbid
+  substituting another subagent type, so the fallback supersedes the stop clause only for `orchestrate`,
+  design-explore and app-uiux-improve.
 - `CAP-DLV-design-exploration` line 109: design-explore needs `devkit-essential`'s `role-worker` (or the q3
   fallback), not only dist and catalog.
 
@@ -199,8 +206,13 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
   for delegation, parallel launch, conclusion returns, disjoint write scopes and waiting for delegated results, MUST
   state that their own sequencing, scope and delegation rules bind over the base where they differ, and MUST NOT
   restate those generic points; the rest of the current rule's text stays.
-- The maintenance mention (line 115) and the docs:core ownership sentences keep their docs:core meaning for
-  instructions; generic subagent mentions move to `essential`.
+- **Milestone code-sweep offer**: Replaces **Milestone anti-rot review**. WHEN an agent prepares a milestone
+  completion candidate, the `spec` skill's milestone completion reference MUST have it run
+  `devkit rules check -p hygiene` and review the planned inventory it reports, and, WHERE the `code-sweep` skill is
+  projected, offer the user to invoke it for its docs drift area.
+  `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
+- The docs:core ownership sentences keep their meaning for instructions; generic subagent mentions move to
+  `essential`.
 
 ### `CAP-HARN-command-design`, `CAP-TRACE-code-entrypoints`, `CAP-DOCS-document-model`
 
@@ -239,6 +251,12 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 - `PADR-essential-delegation-package` (this proposal's `decisions/`) supersedes in part
   `ADR-generic-subagents-in-docs-bundle`, `ADR-orchestration-stance-as-docs-skill` and
   `ADR-brief-only-moonshot-subagent` (placement clauses only); promoted at handoff.
-- [pending q2] a PADR superseding `ADR-maintenance-sweep` in part when the answer allows direct application.
+- `PADR-essential-delegation-package` also supersedes `ADR-maintenance-sweep` in part (playbook to skill, playbook ID
+  and bundle removal, entry); [pending q2] its routing clause is superseded only when the answer allows direct
+  application.
 - [pending q3] the q3 answer, when it allows a fallback, is a clause of `PADR-essential-delegation-package` that
-  supersedes the stop-and-report clause of `ADR-generic-subagents-in-docs-bundle`.
+  supersedes the stop-and-report clause of `ADR-generic-subagents-in-docs-bundle` for `orchestrate`, design-explore
+  and app-uiux-improve only.
+- [pending q5] the stance-reach answer: under "model-invocable stance skill", the **Subagents preset**, **One stance
+  source** and **Orchestration stance as base** drafts name `.devkit/managed/essential/skills/orchestration/SKILL.md`
+  and an `auto` `orchestration` skill instead of the document.

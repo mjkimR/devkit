@@ -3,7 +3,7 @@ id: PADR-essential-delegation-package
 title: Generic delegation assets in a devkit-essential package
 summary: For generic delegation subagents and the orchestration stance, we move them from the docs bundle into an auto-selected bundle of a zero-dependency devkit-essential wheel, accepting a role-key and override-path migration.
 proposal: PROP-essential-package
-supersedes: [ADR-generic-subagents-in-docs-bundle, ADR-orchestration-stance-as-docs-skill, ADR-brief-only-moonshot-subagent]
+supersedes: [ADR-generic-subagents-in-docs-bundle, ADR-orchestration-stance-as-docs-skill, ADR-brief-only-moonshot-subagent, ADR-maintenance-sweep]
 status: draft
 created_at: 2026-12-11
 ---
@@ -60,8 +60,17 @@ Supersedes in part `ADR-generic-subagents-in-docs-bundle`: the clause that the `
 generic subagents and the rejection of a new package; its role-file overlay, fixed limits and the `devkit` bundle's
 exclusion of subagents remain.
 
-Supersedes in part `ADR-orchestration-stance-as-docs-skill`: the model-invocable `orchestration` skill in `docs:core`;
-the stance wording and the nested-agent scope remain, now in the stance document and the `orchestrate` skill.
+Supersedes in part `ADR-orchestration-stance-as-docs-skill`: the model-invocable `orchestration` skill in `docs:core`
+and the clause that the skill is not named `orchestrate` to avoid the owner's personal `/orchestrate` skill; the stance
+wording and the nested-agent scope remain, now in the stance document and the `orchestrate` skill. Its reach driver
+(every devkit-docs installation finds the stance) is answered by the open stance-reach question of the first Planning
+turn; this draft states the unprojected-document answer.
+
+Supersedes in part `ADR-maintenance-sweep`: the clauses that the `maintenance` bundle ships one `sweep` playbook and
+that a confirmed `spec` intake offer loads it; the sweep becomes the user-invoked `code-sweep` skill of
+`essential:skills`, the `maintenance` bundle and the `maintenance/sweep` playbook ID are removed, and its checklist,
+verified-finding, priority and decision-round clauses remain. Its routing clause changes only under the direct-apply
+question of the same turn.
 
 Supersedes in part `ADR-brief-only-moonshot-subagent`: the placement of `moonshot` in the `docs` bundle; its isolation
 and brief-only contract remain.
@@ -73,6 +82,11 @@ and brief-only contract remain.
 - No project receives a model-invocable orchestration skill by default; the user invokes `orchestrate` from
   `essential:skills`, and spec and adaptive workflows read the managed stance.
 - A project with `essential = false` has no generic subagents.
+- Until the setup-scripts symlinks of `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and
+  `polish-skill` are removed (the `PROP-dispatch-package` cutover), a project MUST NOT be told to select
+  `essential:skills`: a same-name user-global skill could shadow the project copy. Release notes state this order.
+- A project selecting `maintenance` fails `devkit sync` with the selection fix until it deselects the bundle, unless
+  the retirement question selects a stub.
 
 ## 6. Confirmation
 
