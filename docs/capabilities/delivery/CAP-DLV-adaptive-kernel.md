@@ -125,6 +125,13 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
     or more segments. A pattern covers a changed path when it matches the path or one of its ancestor directories;
     `boundary audit` reports with it, and `boundary check` reports two entries as overlapping exactly when some path
     is covered by both.
+21. **Boundary replace**: WHEN `boundary snapshot --replace` finds a readable record of the task, it MUST keep each of
+    the recorded worktree, scope and commit authority the call does not restate (`--worktree`, `--scope`,
+    `--commit` or `--no-commit`) and the recorded dirty-at-assignment digests, and record the HEAD of the resulting
+    worktree and a new timestamp; `--scope` is required only when no record is kept.
+22. **Corrupt record replace**: IF `boundary snapshot --replace` finds a record of the task that cannot be parsed, THEN
+    it MUST write the record from the arguments alone and warn `ADAPTIVE_BOUNDARY_RECORD_INVALID` that no field was
+    kept.
 
 ## 4. Interfaces and Limits
 
@@ -141,7 +148,7 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 | `devkit adaptive extensions show` | `[--bundle <dir>]` | The merged extension: sources, kernel and extension roles, task and batch checks, gates, routes, `entry.read`, `hub_only`, `docs.ignore`, current-context headings and the disabled IDs; text lines `[SOURCE: <name> kind=… path=…]`, `[ROLE: <id> source=… base=… extends=… file=…]`, `[CHECK: <id> tier=… source=… paths=… timeout=… argv=…]`, `[GATE: <name> source=… roles=…]`, `[ROUTE: when=… read=…\|skill=… source=…]`, `[ENTRY_READ: …]`, `[HUB_ONLY: …]`, `[DOCS_IGNORE: …]`, `[HEADING: …]`, `[DISABLED: …]` |
 | `devkit adaptive extensions check` | `[--bundle <dir>] [--resolve-commands]` | Every validation finding of one run and `[EXTENSIONS: result=pass\|fail sources=… findings=…]`; exit `0` when none |
 | `devkit adaptive plan` | `--tier task\|batch\|gate:<name>`, exactly one of `--paths <path>` (repeatable), `--base <rev>`, `--task <id>`; `[--bundle <dir>]` | Matching checks, each with its mapped `argv` and, outside `--paths`, its `env`; the tier's roles (`task`: none; `batch`: `reviewer` and `documenter` with their overlays; `gate:<name>`: the gate's roles); for `batch`, `documents` (each changed path with its owning documents) and `uncovered` |
-| `devkit adaptive boundary snapshot` | `--task <id> --scope <entry>... [--commit] [--worktree <path>] [--replace]` | The recorded snapshot |
+| `devkit adaptive boundary snapshot` | `--task <id> [--scope <entry>...] [--commit\|--no-commit] [--worktree <path>] [--replace]`; `--scope` unless `--replace` keeps a record | The recorded snapshot |
 | `devkit adaptive boundary check` | none | Each overlapping pair of recorded scopes |
 | `devkit adaptive boundary audit` | `--task <id>` | Each finding with its kind: `outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant` |
 | `devkit adaptive boundary list` | none | Each recorded task with scope, worktree, HEAD and dirty state |
@@ -178,7 +185,7 @@ package base error (`CAP-ADV-agent-advisory-protocol`).
 | `ADAPTIVE_PROJECT_CHECK_MISSING` | warning | `plan --tier batch` with no project-sourced batch check |
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, `1` | `boundary snapshot` of a recorded task without `--replace` |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task |
-| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, `1` for the named task's own record | A boundary record cannot be parsed; the command continues with the others |
+| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, `1` for the named task's own record | A boundary record cannot be parsed; the command continues with the others, and `boundary snapshot --replace` replaces the task's own record from its arguments |
 | `ADAPTIVE_SCOPE_OVERLAP` | finding, `1` | `boundary check`: two recorded scopes overlap |
 | `ADAPTIVE_BOUNDARY_VIOLATION` | finding, `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included |
 | `ADAPTIVE_CONTEXT_INVALID` | finding, `1` | `context check`: the record, its H1 title, the `Source:` line or a kernel or extension heading is missing, or the `Source:` value is not a hexadecimal commit ID |

@@ -77,7 +77,7 @@ def test_second_snapshot_needs_replace(repo, run):
     assert sorted(item.name for item in path.parent.iterdir()) == ["t1.json"]
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot")
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-replace")
 def test_replace_keeps_the_fields_the_call_does_not_restate(repo, linked, run):
     """AC-01 regression: a replace run from the main worktree keeps the task worktree and commit authority."""
     (linked / "notes.txt").write_text("dirty\n")
@@ -95,7 +95,7 @@ def test_replace_keeps_the_fields_the_call_does_not_restate(repo, linked, run):
     assert json.loads((records_dir(repo) / "t1.json").read_text()) == record
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot")
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-replace")
 def test_replace_alone_re_records_head_and_keeps_the_rest(repo, linked, run):
     """AC-01: ``--replace`` with no other flag after a commit in the task worktree."""
     (linked / "notes.txt").write_text("dirty\n")
@@ -120,7 +120,7 @@ def test_replace_alone_re_records_head_and_keeps_the_rest(repo, linked, run):
     assert json.loads(path.read_text()) == record
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot")
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-replace")
 def test_an_explicit_flag_overrides_the_kept_value(repo, linked, run):
     """AC-02: a restated scope or ``--no-commit`` replaces only that field; ``--worktree`` only the worktree."""
     run("snapshot", "--task", "t1", "--scope", "src", "--commit", "--worktree", str(linked))
@@ -132,7 +132,7 @@ def test_an_explicit_flag_overrides_the_kept_value(repo, linked, run):
     assert record["head"] == git(repo, "rev-parse", "HEAD")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot")
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot", "CAP-DLV-adaptive-kernel#boundary-replace")
 @pytest.mark.parametrize("flags", [(), ("--replace",)])
 def test_a_first_snapshot_needs_a_scope(repo, run, flags):
     """AC-03: nothing to keep, so a missing scope is an input error and no record is written."""
@@ -140,7 +140,7 @@ def test_a_first_snapshot_needs_a_scope(repo, run, flags):
     assert not records_dir(repo).exists()
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot", "CAP-DLV-adaptive-kernel#corrupt-record")
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#corrupt-record-replace")
 def test_replace_of_an_unparseable_record_keeps_nothing_and_warns(repo, linked, run):
     """AC-05: the record is written from the arguments alone, with a warning; without a scope it is refused."""
     directory = records_dir(repo)

@@ -17,6 +17,7 @@ uv run devkit adaptive plan --tier task --task engine-physics  # task-tier check
 uv run devkit adaptive plan --tier batch --base main           # batch checks, roles and document targets since main
 uv run devkit adaptive plan --tier gate:playtest --paths src/engine/physics.gd
 uv run devkit adaptive boundary snapshot --task engine-physics --scope src/engine/ --commit --worktree ../game-wt-physics
+uv run devkit adaptive boundary snapshot --task engine-physics --replace  # after merging the base: new HEAD, rest kept
 uv run devkit adaptive boundary check                          # overlapping recorded scopes
 uv run devkit adaptive boundary audit --task engine-physics    # the returned task against its snapshot
 uv run devkit adaptive boundary list
@@ -36,10 +37,10 @@ text|json` and the shared output options `-q`, `-v` and `--strict`.
 | `plan` | `--base` | revision | Changed paths of `<rev>..HEAD` plus the current worktree's uncommitted and untracked paths |
 | `plan` | `--task` | task ID | The recorded HEAD of the task's boundary record as base and the audit's changed paths; when HEAD does not descend from the recorded HEAD, warns `ADAPTIVE_BOUNDARY_VIOLATION` that committed paths are not included (exit `0`) |
 | `boundary snapshot` | `--task` | task ID | The task to record; matches `^[a-z0-9][a-z0-9-]{0,39}$` |
-| `boundary snapshot` | `--scope` | entry... | Paths the task may change: a literal whole-segment prefix (`.` covers the worktree; normalized lexically without resolving symbolic links) or, with `*`, `?` or `[`, a pattern (`**` a whole segment for zero or more segments, the others within one segment, case-sensitive; a pattern also covers everything below a directory it matches). An empty entry, a literal path that escapes the worktree and a malformed pattern are `ARGUMENT_INVALID`, exit `2`; a record holding a pattern is `schema` 2 |
-| `boundary snapshot` | `--commit` | flag | Grant the task commit authority |
-| `boundary snapshot` | `--worktree` | path | The task worktree to record |
-| `boundary snapshot` | `--replace` | flag | Record a task that already has a record again |
+| `boundary snapshot` | `--scope` | entry... | Paths the task may change: a literal whole-segment prefix (`.` covers the worktree; normalized lexically without resolving symbolic links) or, with `*`, `?` or `[`, a pattern (`**` a whole segment for zero or more segments, the others within one segment, case-sensitive; a pattern also covers everything below a directory it matches). An empty entry, a literal path that escapes the worktree and a malformed pattern are `ARGUMENT_INVALID`, exit `2`; a record holding a pattern is `schema` 2. Required unless `--replace` keeps a record; given with it, the entries replace the whole recorded scope |
+| `boundary snapshot` | `--commit`, `--no-commit` | flag | Grant or revoke the task commit authority; without either, not granted, or the recorded authority under `--replace` |
+| `boundary snapshot` | `--worktree` | path | The task worktree to record; without it, the recorded worktree under `--replace`, else the one containing the workspace root |
+| `boundary snapshot` | `--replace` | flag | Record a task that already has a record again: keep each recorded field not restated and the dirty-at-assignment digests, and record the current HEAD. An unparseable record keeps nothing and warns `ADAPTIVE_BOUNDARY_RECORD_INVALID`; for a fresh dirty set, run `boundary clear` and snapshot again |
 | `boundary audit`, `boundary clear` | `--task` | task ID | The recorded task to audit or remove |
 | `context check` | `--path` | file | The current-context record (default `.devkit/adaptive-dev.md`) |
 
@@ -176,7 +177,7 @@ types and defaults are in `DESIGN-adaptive-extension-schema`.
 | `ADAPTIVE_PROJECT_CHECK_MISSING` | warning | `plan --tier batch` finds no batch check sourced from the project | Declare the project's complete verification as a `[[tool.devkit-adaptive.checks.batch]]` entry |
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, exit `1` | `boundary snapshot` of a recorded task without `--replace` | Pass `--replace`, or choose another task ID |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, exit `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task | Run `boundary list` for the recorded IDs, or record the task with `boundary snapshot` |
-| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, exit `1` for the named task's own record in `boundary audit` and `plan --task` | A boundary record cannot be parsed; the command continues with the others, and `boundary clear` removes it with the warning | Record the task again with `boundary snapshot --replace`, or remove it with `boundary clear` |
+| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, exit `1` for the named task's own record in `boundary audit` and `plan --task` | A boundary record cannot be parsed; the command continues with the others, `boundary clear` removes it with the warning, and `boundary snapshot --replace` replaces it from its arguments with the warning that no field was kept | Record the task again with `boundary snapshot --replace`, or remove it with `boundary clear` |
 | `ADAPTIVE_SCOPE_OVERLAP` | finding, exit `1` | `boundary check`: two recorded scopes overlap | Narrow one scope with `boundary snapshot --replace`, or sequence the tasks |
 | `ADAPTIVE_BOUNDARY_VIOLATION` | finding, exit `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included | Return the task for a bounded repair that reverts the named change, or record a wider scope first; for the `plan` warning, run `boundary audit --task <id>` |
 | `ADAPTIVE_CONTEXT_INVALID` | finding, exit `1` | `context check`: the record, a kernel or extension heading, or the `Source:` line is missing, or the `Source:` value is not a hexadecimal commit ID | Restore the headings and `Source:` line from the adaptive-dev current-context template; for a non-hexadecimal `Source:` value, record the commit the fix and the JSON `commit` field name |
