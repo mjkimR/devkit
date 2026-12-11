@@ -7,6 +7,7 @@ status: active
 entrypoints:
   - packages/devkit-dispatch/src/devkit_dispatch/features/codex/cli/app.py
   - packages/devkit-dispatch/src/devkit_dispatch/bundles/orchestrate_codex/bundle/skills/orchestrate-codex/SKILL.md
+  - packages/devkit-dispatch/src/devkit_dispatch/features/codex/usecases/run.py
 created_at: 2026-12-11
 ---
 
