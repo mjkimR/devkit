@@ -25,8 +25,8 @@ STANCE = BUNDLE / "orchestration.md"
 PROJECT = tomllib.loads((PACKAGE / "pyproject.toml").read_text())["project"]
 HOSTS = ("claude-code", "codex", "antigravity")
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
-# The declared presets; the `skills` preset joins them once its skills are registered.
-PRESETS = {"subagents"}
+# Exactly the declared presets; `all` is the built-in selection, never declared.
+PRESETS = {"subagents", "skills"}
 PROJECTIONS = {
     "claude-code": ".claude/agents/{}.md",
     "codex": ".codex/agents/{}.toml",

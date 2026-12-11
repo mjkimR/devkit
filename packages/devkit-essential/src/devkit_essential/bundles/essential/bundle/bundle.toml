@@ -38,5 +38,44 @@ id = "orchestration"
 kind = "document"
 source = "orchestration.md"
 
+# Explicitly invoked skills: user-only, self-contained, needing no context load.
+[[assets]]
+id = "orchestrate"
+kind = "skill"
+source = "skills/orchestrate"
+invocation = "user"
+context_prerequisite = false
+
+[[assets]]
+id = "decision-brief"
+kind = "skill"
+source = "skills/decision-brief"
+invocation = "user"
+context_prerequisite = false
+
+[[assets]]
+id = "code-sweep"
+kind = "skill"
+source = "skills/code-sweep"
+invocation = "user"
+context_prerequisite = false
+
+[[assets]]
+id = "review-triage"
+kind = "skill"
+source = "skills/review-triage"
+invocation = "user"
+context_prerequisite = false
+
+[[assets]]
+id = "polish-skill"
+kind = "skill"
+source = "skills/polish-skill"
+invocation = "user"
+context_prerequisite = false
+
 [presets.subagents]
 assets = ["role-worker", "scout", "reviewer", "implementer", "moonshot", "orchestration"]
+
+[presets.skills]
+assets = ["orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill"]
