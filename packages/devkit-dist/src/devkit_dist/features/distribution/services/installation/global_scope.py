@@ -60,12 +60,15 @@ _PROJECT_INSTALL = "then run `uv sync`"
 _TOOL_INSTALL = (
     "into the environment that runs `devkit` (a uv tool: `uv tool install` it again with `--with <package>`)"
 )
+# A project environment's package removal; a uv tool installation removes one by reinstalling without it.
+_PROJECT_REMOVE = re.compile(r"`uv remove ([^`]+)`")
+_TOOL_REMOVE = r"in the environment that runs `devkit`; a uv tool: `uv tool install` it again without `--with \1`"
 
 
 def _globalized(text: str | None) -> str | None:
     if text is None:
         return None
-    text = text.replace(_PROJECT_INSTALL, _TOOL_INSTALL)
+    text = _PROJECT_REMOVE.sub(_TOOL_REMOVE, text.replace(_PROJECT_INSTALL, _TOOL_INSTALL))
     return _WORKSPACE_COMMAND.sub(lambda match: global_command(match.group(1)), text)
 
 

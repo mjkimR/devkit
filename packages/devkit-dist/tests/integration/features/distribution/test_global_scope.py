@@ -14,9 +14,10 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.features.distribution.models.content import Content
+from devkit_dist.features.distribution.models.errors import PackageError
 from devkit_dist.features.distribution.models.layout import GLOBAL_LAYOUT
 from devkit_dist.features.distribution.services.installation import transaction
-from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
+from devkit_dist.features.distribution.services.installation.discovery import Discovered, InstalledBundle
 from devkit_dist.features.distribution.usecases import global_sync
 from distsupport.distribution import cli, write_bundle
 
@@ -553,9 +554,12 @@ def test_no_save_applies_the_selection_for_one_run(
 
 def test_check_and_dry_run_write_nothing(bundles: list[InstalledBundle], global_home: Path, cwd: Path) -> None:
     configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
-    for args in (("--check",), ("--dry-run",)):
-        run("sync", "--global", *args)
-        assert files_under(global_home) == {CONFIG}, args
+    check = run("sync", "--global", "--check", "--format", "json")
+    assert check.exit_code == 1 and json.loads(check.output)["errors"][0]["code"] == "NOT_SYNCHRONIZED"
+    assert files_under(global_home) == {CONFIG}
+    dry_run = run("sync", "--global", "--dry-run", "--format", "json")
+    assert dry_run.exit_code == 0 and json.loads(dry_run.output)["actions"], dry_run.output
+    assert files_under(global_home) == {CONFIG}
     assert run("status", "--global").exit_code == 0
     assert files_under(global_home) == {CONFIG}
 
@@ -580,3 +584,24 @@ def test_text_sync_names_the_global_installation(bundles: list[InstalledBundle],
     configure(global_home, 'schema = 1\n[presets]\npersonal = "mine"\n')
     assert run("sync", "--global").exit_code == 0
     assert "[OK: the global installation matches the selection]" in run("sync", "--global").output
+
+
+@pytest.mark.parametrize("args", [("add", "--global", "broken"), ("sync", "--global")])
+def test_an_unusable_bundle_is_fixed_in_the_tool_environment(
+    args: tuple[str, ...], bundles: list[InstalledBundle], global_home: Path, cwd: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    broken = PackageError(
+        "broken: cannot read content resources: ImportError: x",
+        fix="Upgrade or uninstall the package broken-content (`uv remove broken-content`)",
+    )
+
+    @contextmanager
+    def discovered():
+        yield Discovered(bundles, {"broken": broken})
+
+    monkeypatch.setattr("devkit_dist.features.distribution.usecases.commands.discover_bundles", discovered)
+    configure(global_home, 'schema = 1\n[presets]\nbroken = "default"\n')
+    payload = error(run(*args, "--format", "json"))
+    assert payload["code"] == "BUNDLE_PACKAGE_INVALID"
+    assert "uv remove" not in json.dumps(payload)
+    assert "`uv tool install` it again without `--with broken-content`" in payload["fix"]

@@ -9,7 +9,6 @@ admits only eligible assets. Every advisory it raises or returns names devkit co
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
@@ -176,11 +175,18 @@ def _role_overrides(config: ProjectConfig, installed: list[InstalledBundle], sel
         ) from exc
 
 
-def _global_lock(root: Path, *, shared: bool) -> AbstractContextManager[None]:
-    """The installation lock; a reader takes none before any writer created the lock file, so it writes nothing."""
-    if shared and not (root / LAYOUT.lock).exists():
-        return nullcontext()
-    return project_lock(root, shared=shared, layout=LAYOUT)
+def _read_consistently[T](root: Path, read: Callable[[], T]) -> T:
+    """``read`` under the shared lock, or without it before any writer created the lock file, so it writes nothing.
+
+    A first writer creates the lock file before its journal and files, so a lock-free read during which the file
+    appeared may have seen a half-applied run: it is repeated under the shared lock, which waits for the writer.
+    """
+    if not (root / LAYOUT.lock).exists():
+        result = read()
+        if not (root / LAYOUT.lock).exists():
+            return result
+    with project_lock(root, shared=True, layout=LAYOUT):
+        return read()
 
 
 def _conflict_error(conflicts: Conflicts) -> ConflictError | None:
@@ -294,9 +300,14 @@ def sync_global(
         if not dry_run and not (root / LAYOUT.lock).exists():
             # The first writer plans once without the lock, so a refused selection writes nothing, not even the lock.
             _commit(root, installed, agents, presets, deselect, True, save() if save is not None else None)
-        with _global_lock(root, shared=dry_run):
-            update = save() if save is not None else None
-            result = _commit(root, installed, agents, presets, deselect, dry_run, update)
+        if dry_run:
+            result = _read_consistently(
+                root, lambda: _commit(root, installed, agents, presets, deselect, True, save() if save else None)
+            )
+        else:
+            with project_lock(root, layout=LAYOUT):
+                update = save() if save is not None else None
+                result = _commit(root, installed, agents, presets, deselect, False, update)
     result.notices = [globalize(notice) for notice in result.notices]
     return result
 
@@ -460,11 +471,14 @@ def global_status(root: Path, installed: list[InstalledBundle]) -> GlobalStatus:
     with global_advisories():
         root = require_home(root)
         refuse_state_links(root, ())
-        with _global_lock(root, shared=True):
+
+        def read() -> tuple[GlobalConfig, Receipt | None, FilesStatus, bool]:
             configured = read_global_config(root)
             receipt = read_receipt(root, check_disk=False, layout=LAYOUT)
             files = files_status(root, dict(receipt.file_records) if receipt else {}, LAYOUT)
-            journal = pending_journal(root, LAYOUT)
+            return configured, receipt, files, pending_journal(root, LAYOUT)
+
+        configured, receipt, files, journal = _read_consistently(root, read)
         selected = {**retained_selection(installed, configured.config, receipt), **configured.config.presets}
         problems: list[AdvisoryError] = []
         warnings: list[AdvisoryError] = []
@@ -493,9 +507,9 @@ def global_listing(root: Path, installed: list[InstalledBundle]) -> ProjectListi
     with global_advisories():
         root = require_home(root)
         refuse_state_links(root, ())
-        with _global_lock(root, shared=True):
-            configured = read_global_config(root)
-            receipt = read_receipt(root, check_disk=False, layout=LAYOUT)
+        configured, receipt = _read_consistently(
+            root, lambda: (read_global_config(root), read_receipt(root, check_disk=False, layout=LAYOUT))
+        )
     selected = {**retained_selection(installed, configured.config, receipt), **configured.config.presets}
     entries = [InstalledEntry(item, selected.get(item.bundle.name), False) for item in installed]
     notices = [globalize(item) for item in [*unusable_notices(installed, selected), *configured.notices]]
