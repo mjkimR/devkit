@@ -111,7 +111,7 @@ Values are strings, integers, booleans or lists of strings. The rendered `descri
 is a quoted scalar whose line breaks are escaped, never folded. Because every supported agent is a target by
 default, a contract names all three hosts (`status: unsupported` for a host that gets no file). The contract
 stays under `.devkit/managed/<bundle>/` and may be overridden like any asset; its cited path follows
-`CAP-DIST-workspace-ownership` §3.
+`CAP-DIST-workspace-ownership` §3, and at global scope `CAP-DIST-global-scope#global-contract-citation`.
 
 Keys of the form `x-<name>` (`x-[a-z][a-z0-9-]*`, any YAML value) are extension keys for tools built on devkit
 (for example `x-model-profile`, `x-git-actions`). devkit validates only their shape, never renders or interprets

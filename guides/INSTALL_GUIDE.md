@@ -231,8 +231,9 @@ explicit provisioning. Do not commit the local file or render ledger.
 ## User-global installation
 
 Only when the user asks for personal skills or subagents in every repository, outside any project: install devkit
-once as a tool with the content package (`uv tool install devkit-dist --with <content package>`, from the same
-sources as Step 3), then run `devkit add --global <bundle>[:<preset>]` (bare `devkit`: no project runs it). It
+once as a uv tool with the harness and the content package (`uv tool install <devkit-dist requirement> --with
+<devkit-agt requirement> --with <content package requirement>`, each the Git requirement or wheel path of Step 3,
+never a bare package name), then run `devkit add --global <bundle>[:<preset>]` (bare `devkit`: no project runs it). It
 writes `~/.config/devkit/` and each host's user asset directories (`~/.claude/skills/`, `~/.agents/skills/`,
 `~/.gemini/config/skills/` and their agent directories) and nothing in a repository. Only assets a bundle marks
 `global_eligible` qualify; `GLOBAL_ASSET_INELIGIBLE` names the rest, so offer another preset instead. Check it with

@@ -73,8 +73,9 @@ through each host's user asset directory, with a receipt, pruning and recovery (
    `--check`, `--dry-run` and `status --global` write nothing, and a pending journal stops a global sync even when no
    global `config.toml` or receipt exists yet.
 13. **Global symlink boundary**: IF any component of a managed path below the home directory is a symbolic link,
-    THEN global sync MUST stop with `WORKSPACE_UNSAFE` before any write, naming every such path, and leave the link
-    in place.
+    THEN every global command that reads or writes that path MUST stop with `WORKSPACE_UNSAFE` before any write,
+    naming every such path, and leave the link in place; a link in the global state directory stops every global
+    command.
 14. **Global contract citation**: WHEN a subagent is projected at global scope, its `Role contract:` line MUST cite
     the absolute path of its managed contract in the global state directory, under the home directory as given with
     a leading `//` collapsed and no symbolic link resolved; IF the home directory is not an absolute path to a
@@ -111,8 +112,8 @@ through each host's user asset directory, with a receipt, pruning and recovery (
 | Refused combinations | `--global` with `--workspace-root`; `sync --global --locked` (both `ARGUMENT_INVALID`) |
 | State | `~/.config/devkit/`: `config.toml`, `installation.json`, `managed/<bundle>/`, `transient/` |
 | Destinations | see the table below; `agents` in the global `config.toml` narrows the hosts as in a workspace |
-| Errors | `ARGUMENT_INVALID`, `GLOBAL_ASSET_INELIGIBLE`, `CONFIG_INVALID`, and the workspace codes `SYNC_CONFLICT`, `WORKSPACE_UNSAFE`, `SELECTION_INVALID`, `TRANSACTION_PENDING`, `RECOVERY_BLOCKED`, `LOCK_HELD` |
-| Notices | `GLOBAL_SKILL_OVERLAP` (NOTICE, workspace `sync` and `status`), `GLOBAL_BUNDLE_DOWNGRADE` (NOTICE, global `sync`), and the workspace notices that apply (`ORPHAN_LEFT`, `ASSET_UNPROJECTED`, `MANAGED_FILE_STRAY`, `TOOL_VERSION_CHANGED`) |
+| Errors | `ARGUMENT_INVALID`, `GLOBAL_ASSET_INELIGIBLE`, `CONFIG_INVALID`, `RECEIPT_INVALID` (the global receipt, fixed by moving it aside), and the workspace codes `SYNC_CONFLICT`, `WORKSPACE_UNSAFE`, `SELECTION_INVALID`, `BUNDLE_PACKAGE_INVALID`, `NOT_SYNCHRONIZED` (`sync --global --check`, `status --global`), `TRANSACTION_PENDING`, `RECOVERY_BLOCKED`, `LOCK_HELD` |
+| Notices | `GLOBAL_SKILL_OVERLAP` (NOTICE, workspace `sync` and `status`), `GLOBAL_BUNDLE_DOWNGRADE` (NOTICE, global `sync`), and the workspace notices that apply (`ORPHAN_LEFT`, `ASSET_UNPROJECTED`, `MANAGED_FILE_STRAY`, `TOOL_VERSION_CHANGED`, `PRESENTATION_LANGUAGE_UNSUPPORTED`, and `BUNDLE_PACKAGE_INVALID` as a `WARNING` for an unselected bundle) |
 | `status --global` result | The workspace `devkit status` object without `guidance_block`, `seeded`, `override_drift`, `host_hooks` and `opted_out`; `receipt`, `schema`, `selection`, `files`, `pending_journal`, `tool`, `errors` and `notices` are kept |
 
 | Agent | Skills | Subagents |

@@ -114,9 +114,11 @@ existing shared host files are never edited by locked sync. See `CAP-HOST-lifecy
 ### User-global scope
 
 `--global` on `devkit sync`, `devkit add`, `devkit remove` and `devkit status` manages one installation per home
-directory instead of a workspace (`CAP-DIST-global-scope`). Install devkit and the content packages once with
-`uv tool install devkit-dist --with <content package>`; the bundles available globally are those of the environment
-running `devkit`.
+directory instead of a workspace (`CAP-DIST-global-scope`). Install devkit once as a uv tool with the harness and the
+content packages: `uv tool install <devkit-dist requirement> --with <devkit-agt requirement> --with <content package
+requirement>`, each a wheel path or a full Git requirement as `ARCH-05-3-command-plugins` and the
+[devkit-dist README](../../../packages/devkit-dist/README.md#install) show, never a bare package name. The bundles
+available globally are those of the environment running `devkit`.
 
 - State: `~/.config/devkit/config.toml` (`schema`, `agents`, `[presets]`, `[bundles]`, `[subagents]`,
   `[presentation]`; any other table is `CONFIG_INVALID`), `installation.json`, `managed/<bundle>/` and `transient/`
@@ -129,7 +131,8 @@ running `devkit`.
   with no generated context prerequisite) and unseeded documents is refused with `GLOBAL_ASSET_INELIGIBLE`.
 - Flags: `sync --global` takes `--check`, `--recover`, `--dry-run`, `--agent`, `--no-agents`, `--preset` and
   `--no-save`; `--locked`, and `--workspace-root` on any command, is `ARGUMENT_INVALID`. `add --global` and
-  `remove --global` take `--dry-run` and edit only the global `config.toml`; `status --global` takes `--bundles`.
+  `remove --global` take `--dry-run`, edit the global `config.toml` and synchronize the global installation in the
+  same transaction; `status --global` takes `--bundles`.
 - Output: advisories name `devkit <verb> --global ...` in the bare form, since no project environment runs the global
   installation, and home-relative `target_files` as `~/<path>`; result fields (`files`, `actions`, `[CHANGE]` lines)
   stay relative to the home directory. A corrupt global receipt is `RECEIPT_INVALID` targeting
