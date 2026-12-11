@@ -16,6 +16,7 @@ boundaries:
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md
     - packages/devkit-spec/tests/integration/bundles/spec/
   excludes:
     - packages/devkit-spec/src/devkit_spec/features/
@@ -28,61 +29,128 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-Although `code-reviewer` receives `spec.md`, `plan.md`, and `tasks.md` in its payload (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md:18`), the `spec-review` procedure only verifies diff scope and non-goals, `[AC-NN]` acceptance criteria, check results, and Living Spec/reimplementability drift (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md:25-54`). It has no explicit check comparing the diff against `plan.md` design commitments, `tasks.md` task deliverables, or `## Wave handoffs` deviations and remaining issues.
+`code-reviewer` receives `spec.md`, `plan.md` and `tasks.md` in its payload (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md:18`). The `spec-review` procedure, however, only verifies:
+
+- diff scope and non-goals;
+- `[AC-NN]` acceptance criteria;
+- check results;
+- Living Spec and reimplementability drift (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md:25-54`).
+
+Neither `spec-review` nor the `code-reviewer` role names `plan.md`, `tasks.md` or `## Wave handoffs`. Nothing compares the diff against design commitments, task deliverables, or deviations and deferrals recorded between waves.
 
 Static rules and wave gates do not cover this gap either:
-- `RULE-task-coverage` statically checks that `[AC-NN]` IDs in `spec.md` and `_Requirements:` in `tasks.md` cover each other (`packages/devkit-spec/src/devkit_spec/features/governance/usecases/task_coverage.py:1-11`), not whether planned deliverables were actually implemented.
-- Wave execution runs only per-task `_Exit-Check:` commands and fast checks between waves, deferring independent `code-reviewer` verification to final `review-refine` over the accumulated range (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/waves.md:5-17`).
 
-An empirical scan of the 21 December wave specs (`rg -l "## Wave handoffs" specs/2026-12/*/tasks.md`; spanning 1–4 waves, 2–32 tasks, and 9–167 handoff lines; lens fan-out used in 9 of 21, 43%) shows both real plan/task omissions and inconsistent severity grading:
-- Planned cleanup item `S7` went unapplied and was graded `P3` even though Wave 1 Item 2 recorded keeping both copies (`specs/2026-12/20261209-docs-compress-sweep/tasks.md:156`, `specs/2026-12/20261209-docs-compress-sweep/envelopes/review-01.yaml:27-32`).
-- A cross-wave deferral parked in Wave 1 Item 5 was dropped before Wave 3 (`specs/2026-12/20261209-docs-compress-sweep/tasks.md:165-167`, `specs/2026-12/20261209-docs-compress-sweep/envelopes/review-01.yaml:81-84`).
-- A Wave 1 Item 2 deviation (`list --file`) that violated `AC-16` and `CAP-DOCS-document-lookup` was graded `P2` instead of `P1` (`specs/2026-12/20261210-adaptive-orchestration-kernel/tasks.md:102`, `specs/2026-12/20261210-adaptive-orchestration-kernel/envelopes/review-01.yaml:9-14`).
-- Planned glossary term removal (`specs/2026-12/20261210-cli-prune-dist/envelopes/review-01.yaml:21-24`) and a partial task omission (`specs/2026-12/20261208-code-cleanup/envelopes/review-01.yaml:9-14`) were caught only opportunistically by reviewers.
+- The `RULE-task-coverage` check of `CAP-GOV-spec-rules` statically checks that `[AC-NN]` IDs in `spec.md` and `_Requirements:` in `tasks.md` cover each other (`packages/devkit-spec/src/devkit_spec/features/governance/usecases/task_coverage.py:1-10`). It does not check whether planned deliverables were implemented.
+- Between waves, wave execution runs only declared `_Exit-Check:` commands and the wave's check tier (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/waves.md:5-17`). Independent `code-reviewer` verification runs once, over the whole range. It runs at final `review-refine`, or at step 7 as a whole-spec review when concurrent emulated-host leaf writes contributed. It never runs per wave.
 
-Running an independent `code-reviewer` after every wave or increasing per-task boilerplate in `## Wave handoffs` are both disproportionate:
-- Per-wave independent review adds prohibitive subagent cost and latency.
-- Repository records already account for 166,401 lines and 70.5% of non-merge commits (`docs/materials/2026-12/20261210-lighter-spec-pipeline/20261210-lighter-spec-pipeline-evidence.md:22-23`), `## Wave handoffs` already runs 9–167 lines, self-reporting cannot surface unnoticed omissions, and per-task "delivered per plan" ledgers risk anchoring `code-reviewer` against its mandate to review unbiased by the implementer's self-assessment (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md:9`). *Unverified premise*: the exact net token-cost delta between denser wave handoffs and final-review scan time has not been benchmarked.
+The evidence comes from a scan of the 21 December wave specs (`rg -l "## Wave handoffs" specs/2026-12/*/tasks.md`). They span 1-4 waves, 2-32 tasks and 9-167 handoff lines. Lens fan-out was used in 8 of 21 by `(lens:` tags in review envelopes, or 10 counting summaries that describe multi-lens passes. The scan shows real plan and task omissions and inconsistent severity grading (rechecked at this branch head: `envelopes/scout-02.yaml`):
 
-**Hypothesis**: Explicitly auditing `plan.md` commitments, `tasks.md` deliverables, and wave-handoff deviations/deferrals during final `spec-review` (Step 2 + `contract` lens), defining unambiguous three-tier omission severity in `review-loop.md`, and tightening exception-only carry-forward rules in `worker-records.md` will systematically catch wave omissions at final review without per-wave review cost or denser handoff boilerplate.
+- **Unapplied cleanup.** Planned cleanup item `S7` was not applied, and the reviewer graded it `P3`. Wave 1 Item 2 had recorded keeping both copies (`specs/2026-12/20261209-docs-compress-sweep/tasks.md:156`, `specs/2026-12/20261209-docs-compress-sweep/envelopes/review-01.yaml:27-32`).
+- **Dropped deferral.** A cross-wave deferral parked in Wave 1 Item 5 was dropped before Wave 3, whose Item 5 reads "none" (`specs/2026-12/20261209-docs-compress-sweep/tasks.md:165-166`, `specs/2026-12/20261209-docs-compress-sweep/envelopes/review-01.yaml:81-84`).
+- **Logged violation graded low.** A Wave 1 Item 2 deviation (`list --file`) violated `AC-16` and `CAP-DOCS-document-lookup` but was graded `P2`, not `P1` (`specs/2026-12/20261210-adaptive-orchestration-kernel/tasks.md:102`, `specs/2026-12/20261210-adaptive-orchestration-kernel/envelopes/review-01.yaml:9-14`). It was repaired in a later round (`tasks.md:131`). The point here is the grading.
+- **Opportunistic catches.** A planned glossary term removal (`specs/2026-12/20261210-cli-prune-dist/envelopes/review-01.yaml:21-24`) and a partial task omission (`specs/2026-12/20261208-code-cleanup/envelopes/review-01.yaml:9-14`) were caught only opportunistically.
+
+The two obvious alternatives are both disproportionate:
+
+- An independent `code-reviewer` after every wave adds prohibitive subagent cost and latency.
+- More per-task boilerplate in `## Wave handoffs` adds volume that is already large:
+  - Records already account for 166,401 lines and 70.5% of non-merge commits (`docs/materials/2026-12/20261210-lighter-spec-pipeline/20261210-lighter-spec-pipeline-evidence.md:22-23`).
+  - `## Wave handoffs` already runs 9-167 lines.
+  - Self-reporting cannot surface omissions the implementer did not notice.
+  - Per-task "delivered per plan" ledgers risk anchoring `code-reviewer`, whose mandate is to review unbiased by the implementer's self-assessment (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md:9`).
+
+  *Unverified premise*: the net token cost of denser wave handoffs against the time a final review spends scanning has not been benchmarked.
+
+**Hypothesis**: three changes together will systematically catch wave omissions at final review, without per-wave review cost or denser handoff boilerplate:
+
+- Final `spec-review` derives commitments from `plan.md` and `tasks.md` and audits them against the diff. It then reconciles the `## Wave handoffs` entries as claims to verify.
+- `review-loop.md` grades omissions consistently, and disclosure never lowers a level.
+- Deferred deliverables carry forward in handoff Item 4 until cleared.
 
 ## 2. Technical Spike Questions
 
-- **Q1 (In-intent autonomy vs omission boundary)**: What exact normative wording in `spec-review` Step 2 separates a legitimate in-intent implementation choice (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:148-150`) from an unacknowledged `plan.md` or `tasks.md` omission, including distinguishing proposal/PADR-backed commitments from inline `specify`-stage plan details?
-- **Q2 (Acceptable rationale location for P3)**: When an executor legitimately adjusts or skips a non-contract `plan.md` item within agreed intent, does a recorded rationale in `## Wave handoffs` Item 2 prevent a `P3` finding, or must the rationale also be reflected in `plan.md` or the final report (`specs/2026-12/20261209-docs-compress-sweep/tasks.md:156` vs `specs/2026-12/20261209-docs-compress-sweep/envelopes/review-01.yaml:27-31`)?
-- **Q3 (Cross-wave deferred obligations in Item 4 vs Item 5)**: Should `worker-records.md` and `DESIGN-spec-wave-execution` require cross-wave deferred deliverables to carry forward in Item 4 (`Remaining issues`) until cleared—keeping Item 5 informational—while `spec-review` also audits any unclosed Item 5 deferrals?
-- **Q4 (Living Spec rule updates and `medium`-effort P2 waiver discipline)**: Which clauses of `CAP-DLV-delivery-workflows` (including `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor` and `CAP-DLV-delivery-workflows#lens-fan-out-within-one-review-pass`) and `DESIGN-spec-wave-execution` require updates, and does `medium`-effort self-verified `reverify` need explicit guidance so `P2` plan omissions are not waived superficially?
+- **Q1 (In-intent autonomy vs omission boundary)**: What exact normative wording in `spec-review` Step 2 separates a legitimate in-intent implementation choice (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:148-150`) from an unacknowledged `plan.md` or `tasks.md` omission? The wording must also distinguish proposal- or PADR-backed commitments from inline `specify`-stage plan details. *Answered by Planning decisions D1-D2.*
+- **Q2 (Acceptable rationale location for P3)**: When an executor adjusts or skips a non-contract `plan.md` item within agreed intent, is a reason recorded in `## Wave handoffs` Item 2 enough to prevent a `P3` finding? Or must the reason also appear in `plan.md` or the final report? *Location answered by D5. Whether a recorded reason also authorizes an omission whose purpose is unmet is open question `q1`.*
+- **Q3 (Cross-wave deferred obligations in Item 4 vs Item 5)**: Should cross-wave deferred deliverables carry forward in Item 4 (`Remaining issues`) until cleared, with Item 5 kept informational, while `spec-review` also audits unclosed Item 5 deferrals? *Answered by D6.*
+- **Q4 (Living Spec rule updates and `medium`-effort P2 waiver discipline)**: Which clauses of `CAP-DLV-delivery-workflows` and `DESIGN-spec-wave-execution` need updates? Does `medium`-effort self-verified `reverify` need guidance so that `P2` plan omissions are not waived superficially? *Answered by D7 and `target-docs.md`.*
 
 ## 3. Proposed Design & Impact
 
 ### 1. Exception-only wave handoffs with carry-forward hygiene
-- In `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md:46-52` and `DESIGN-spec-wave-execution`, keep `## Wave handoffs` exception-only (do not restate on-plan tasks).
-- Clarify Item 2 (`Plan deviations and reasons`) to explicitly include any omitted, deferred, or substituted `plan.md` or task deliverable.
-- Clarify that deferred cross-wave deliverables must carry forward in Item 4 (`Remaining issues`) until cleared so they are not dropped between waves.
 
-### 2. Final `spec-review` Step 2 expansion and `lens-fan-out` multi-wave hint
-- Expand and retitle Step 2 in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md:33-37` (`Acceptance criteria and plan completeness`) to verify, whenever `plan.md` and `tasks.md` exist (degrading cleanly at `session` depth where neither exists):
-  1. Every `[AC-NN]` scenario in `spec.md`, edge and error cases included, is tested and passing.
-  2. Explicit `plan.md` commitments (component interfaces, error/edge handling, migration/cleanup items, verification plan) are implemented or have an authorized, recorded rationale.
-  3. Checked `tasks.md` task deliverables are reflected in the diff.
-  4. `## Wave handoffs` Items 2, 4, and any unclosed Item 5 deferrals are reconciled and resolved in the final state.
-- Include an explicit in-intent autonomy guard referencing agreed-intent implementation freedom (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:148-150`) so sound in-intent implementation choices that satisfy ACs and contracts are not flagged as omissions.
-- In `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/lens-fan-out.md:5-10`, keep `contract` lens owning `Steps 1-2` and preserve `CAP-DLV-delivery-workflows#lens-fan-out-within-one-review-pass` (no mandatory size or wave-count threshold); add a non-mandatory split hint for multi-wave accumulated diffs with many tasks, including slicing `contract` by domain or area (`specs/2026-12/20261209-docs-compress-sweep/envelopes/review-01.yaml:7,95`).
+- `## Wave handoffs` stays exception-only and never restates on-plan tasks. This applies in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md` ("Recording a wave attempt"), in section 4.6 of `CAP-DLV-spec-bundles` and in `DESIGN-spec-wave-execution`.
+- Item 2 (`Plan deviations and reasons`) explicitly includes any omitted, deferred or substituted `plan.md` commitment or task deliverable.
+- Item 4 (`Remaining issues`) carries each deferred deliverable forward, with its clearing task or `unassigned`, until it is cleared. Today only admitted expected failures carry forward (`worker-records.md:50`). Item 5 stays next-wave inputs.
 
-### 3. Three-tier omission severity grading
-Update code-review severity criteria in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:55-62`:
-- **`P1`**: Any omission or wave-handoff deviation that violates an `[AC-NN]`, Living Spec contract, or settled proposal/PADR decision, or introduces a correctness, data, or security defect; logging a deviation in a handoff never downgrades a contract violation from `P1` to `P2`.
-- **`P2`**: An explicit `plan.md` commitment, `tasks.md` deliverable, or planned cleanup/test item omitted without documented justification while ACs and contracts still hold, or a wave-handoff inconsistency with later waves leaving non-breaking residue.
-- **`P3`**: A sound in-intent implementation change that satisfies ACs and contracts but lacks recorded rationale.
+### 2. Final `spec-review` Step 2 expansion
 
-### 4. Verification & Guidance Tests
-- Add and update guidance contract tests under `packages/devkit-spec/tests/integration/bundles/spec/` (including `test_review_fanout_guidance.py` and `test_wave_dispatch_guidance.py`) and sync `CAP-DLV-delivery-workflows` and `DESIGN-spec-wave-execution`.
+Step 2 of `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md:33-37` is retitled `Acceptance criteria and plan completeness`. It verifies the following in order, and the plan parts apply only where `plan.md` and `tasks.md` exist (a `session` task reviews only the acceptance criteria):
+
+1. Every `[AC-NN]` scenario in `spec.md`, edge and error cases included, is tested and passing.
+2. The reviewer lists the commitments of `plan.md` before it reads the handoffs. These are the components and interfaces, storage and state, error and edge handling, migration or cleanup, and the verification and test plan (the `spec-plan` output sections). It also lists the checked `tasks.md` items. It then checks each against the diff.
+3. The reviewer reads every `## Wave handoffs` attempt's Items 2, 4 and 5 as claims to verify, not as evidence. Each deviation, deferral and remaining issue must be resolved in the final state or still be carried with its authorization.
+
+An in-intent guard (the purpose test, D2) keeps sound implementation choices from being reported as omissions. It cites the agreed-intent implementation freedom of `sdd-spec-feature.md:150`.
+
+`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md` names the plan and handoff inputs and their order, consistent with its unbiased mandate. The `code-reviewer` row of `CAP-DLV-delivery-roles` follows it.
+
+### 3. Lens fan-out hint
+
+In `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/lens-fan-out.md`, the `contract` lens keeps `Steps 1-2`, which now include plan completeness. `CAP-DLV-delivery-workflows#lens-fan-out-within-one-review-pass` stays unchanged: no size or wave-count threshold. One clause notes that a range accumulated over several waves may slice `contract` by area. It is an example of choosing lenses from the work, not a trigger.
+
+### 4. Omission severity
+
+The code-review column of the `review-loop.md` severity table (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:57-61`) becomes:
+
+- **`P1`**: unchanged. It covers a violated acceptance criterion or contract (an accepted ADR, which a PADR becomes at handoff, included), a correctness defect, data loss or a security issue. Whether a handoff recorded it never matters.
+- **`P2`**: a defect with a workaround. It also covers a `plan.md` commitment, checked task or carried deferral left undone while the acceptance criteria and contracts hold. The scope of "left undone" depends on `q1`.
+- **`P3`**: an improvement. It also covers an in-intent change to a `plan.md` commitment with no reason recorded where D5 says.
+- **Disclosure never lowers a level.** The table gets one sentence saying so, with one short calibration example: a logged deviation that breaks an acceptance criterion is `P1`.
+
+### 5. Verification and guidance tests
+
+- Update guidance contract tests under `packages/devkit-spec/tests/integration/bundles/spec/`. The pinned strings are in `test_review_fanout_guidance.py:39`, `test_effort_procedure.py:85-106`, `test_role_contracts.py:139-154,411-415` and `test_bundle_budgets.py`. Add pins for the new Step 2 items, the Item 4 deferral carry and the disclosure sentence.
+- Sync `CAP-DLV-delivery-workflows`, `CAP-DLV-delivery-roles`, `CAP-DLV-spec-bundles` and `DESIGN-spec-wave-execution` as `target-docs.md` lists.
+
+### Planning decisions
+
+- **D1, commitment classes.** Three kinds of commitment go straight to `P1` when violated: an `[AC-NN]`, a Living Spec contract and an accepted ADR. That includes each PADR, which handoff promotes into `docs/decisions/`. Every other `plan.md` commitment and every checked task is judged by the purpose test (D2).
+  - Why: `ADR-review-loop` fixes one `P1` definition per review kind. The draft's separate "settled proposal decision" `P1` clause is therefore dropped, because a proposal decision reaches the spec only as an AC, a contract, an ADR or plan text.
+- **D2, purpose test.** A change to a `plan.md` commitment or task is in-intent when the purpose the commitment serves is still met by other means. The purpose is the AC, the contract or the plan rationale it serves. A `P2` omission finding names the purpose left unmet; a reviewer who cannot name one grades at most `P3`.
+  - Source: adopted from the `moonshot` return as better and blocked by no rule (`materials/20261211-review-plan-completeness-moonshot.md`).
+- **D3, review order.** The reviewer derives the commitments from `plan.md` and `tasks.md` and checks them against the diff before it reads `## Wave handoffs`. It then reads the handoffs as claims to verify. This order keeps the `code-reviewer` mandate of review "unbiased by the implementer's self-assessment" (`code-reviewer.md:9`). It adds no new reviewer output: the review envelope still carries findings only.
+- **D4, disclosure never lowers severity, at every level.** This is the draft's `P1` clause, generalized. The calibration example lives in `review-loop.md`.
+- **D5, reason locations.** At review time, a reason counts as recorded when it is in `plan.md`, in a `## Wave handoffs` Item 2 or in an envelope's assumptions.
+  - `sdd-spec-feature.md:150` gains the wave handoff in its list. Its rule `CAP-DLV-delivery-workflows#no-development-direction-gate` says only "recorded" and is unchanged.
+  - The final report is written after `review-refine`, so it cannot prevent a finding. A `P3` is closed by recording the reason, or by the final report as today.
+- **D6, deferral carry.** Item 4 carries each deferred deliverable until it is cleared. Item 5 stays next-wave inputs.
+  - Because older journals park deferrals in Item 5, the review audits Items 2, 4 and 5 of every attempt.
+  - `waves.md` is unchanged: its carry (`waves.md:15`) applies only to expected failures, and the orchestrator records handoffs by `worker-records.md`.
+- **D7, waiver discipline (Q4).** No `medium`-specific mechanism is added: `review-loop.md` already requires a reason for every `P2`/`P3` waiver, at every effort. One sentence adds what that reason must name when the waived `P2` is an omission. It names the record that authorized dropping the commitment (a user or Host decision) or the follow-up that carries it (a feedback ID or a draft proposal).
+- **D8, no PADR.** No accepted ADR changes. `ADR-review-loop` fixes only one `P1` definition per review kind, which D1 keeps. The `P2`/`P3` cells and review procedure are guidance under `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`, which already declares severity at every effort.
+- **D9, boundaries.**
+  - `workflows/sdd-spec-feature.md` is added to `owns` for D5.
+  - `CAP-DLV-delivery-roles` and `CAP-DLV-spec-bundles` are already within `docs/capabilities/delivery/`.
+  - `spec-delegate/references/payload.md` is unchanged, since the `code-reviewer` payload already carries `plan.md` and `tasks.md`.
+- **D10, budget.** `worker-records.md` is 11,211 bytes against the 12,288-byte skill budget (`test_bundle_budgets.py:17`). Its addition stays under about 1 KB. Overflow belongs in `review-loop.md` or `spec-review`, never in a budget raise.
+- **D11, alternatives not taken.** The rest of the `moonshot` return is material only (`materials/20261211-review-plan-completeness-moonshot.md`):
+  - plan-time omission probes;
+  - a closure wave;
+  - a predicted-footprint diff;
+  - adversarial two-phase grading;
+  - a four-verdict inventory in the review output.
 
 ### Non-Goals
-- Running independent `code-reviewer` passes after every wave or adding new workflow stages.
-- Requiring per-task `plan.md` completion checklists in `## Wave handoffs`.
-- Enforcing mandatory size or wave-count thresholds for `lens-fan-out.md`.
-- Adding deterministic CLI checks for untouched `_Boundary:` paths in `devkit spec worker inspect` or `devkit spec wave check`: `worker inspect` runs post-turn and requires a committed `worker-NN.yaml` (`packages/devkit-spec/src/devkit_spec/features/worker/usecases/inputs.py:200-209`), `_Boundary:` is an estimate (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md:15`), 68 of 187 (36%) December wave `_Boundary:` lines use directory prefixes, and observed omissions occurred inside modified tasks, making zero-diff boundary detection low-recall and noisy.
+
+- Independent `code-reviewer` passes after every wave, or new workflow stages.
+- Per-task `plan.md` completion checklists in `## Wave handoffs`.
+- Mandatory size or wave-count thresholds for `lens-fan-out.md`.
+- Deterministic CLI checks for untouched `_Boundary:` paths in `devkit spec worker inspect` or `devkit spec wave check`. Such detection would be low-recall and noisy:
+  - `worker inspect` runs after the turn and requires a committed `worker-NN.yaml` (`packages/devkit-spec/src/devkit_spec/features/worker/usecases/inputs.py:200-209`).
+  - `_Boundary:` is an estimate (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md:15`).
+  - 68 of 187 (36%) December wave `_Boundary:` entries use directory prefixes.
+  - The observed omissions occurred inside modified tasks, where zero-diff boundary detection cannot see them.
+- Changes to `spec-plan`, `spec-tasks` or the `plan.md` template (for example, mandatory omission probes).
 
 ## 4. Lifecycle & Retirement Criteria
 <!--
