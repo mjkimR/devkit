@@ -41,8 +41,8 @@ After landing, run the project's existing post-landing verification on the lande
 
 ## Failure and interruption
 
-1. Stop or collect running roles before releasing ownership; return retained commits, dirty paths, active owners and the next action to yourself.
+1. Stop or collect running roles before releasing ownership; record retained commits, dirty paths, active owners and the next action.
 2. Preserve active, dirty or unmerged worktrees until their results are retained or removal has separate authority; a checkpoint does not require passing checks.
 3. Take a failure checkpoint in current context (`references/current-context.md`), cross-checked with `uv run devkit adaptive boundary list`.
 
-Completion requires collected roles, checked actual paths, source-specific check results and a current-context checkpoint when resume facts changed. Projection checks establish no native invocation, path enforcement or all-host support guarantee.
+Completion requires collected roles, checked actual paths, source-specific check results and a current-context checkpoint when resume facts changed.

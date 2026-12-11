@@ -5,7 +5,7 @@
 3. When documentation cannot settle feasibility, bound an experiment by question, absolute write boundary, execution method and stop condition.
 4. Separate observed evidence from inference; an unavailable check or inconclusive experiment stays a gap.
 5. Implement a representative flow end to end with commands to set up, run and verify it; add structure and tooling only as the implementation needs them.
-6. Inside the agreed goal, replace features, technologies, data models, tests and documents when the retained result warrants it; discarded choices are not immutable history.
+6. Inside the agreed goal, replace features, technologies, data models, tests and documents when the retained result warrants it.
 7. Run applicable build, lint and tests, then exercise actual usage against the expected flow; a unit test alone does not establish usable interaction.
 8. Record the exact command or interaction, relevant environment, source/artifact identity, observed outcome and coverage limitation.
 9. When source or retained behavior changes, rerun the affected verification; keep unaffected evidence with its original identity and applicability.

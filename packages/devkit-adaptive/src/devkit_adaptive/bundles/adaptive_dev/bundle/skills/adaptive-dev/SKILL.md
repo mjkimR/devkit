@@ -1,11 +1,9 @@
 ---
 name: adaptive-dev
-description: Develop or resume an incomplete product idea as the Host of adaptive development - clarify, research, delegate bounded tasks, check each return and land each batch green - without SDD delivery records. Use only when the effective project approach is adaptive-dev.
+description: Develop or resume an incomplete product idea as the Host of adaptive development, without SDD delivery records. Use only when the effective project approach is adaptive-dev.
 ---
 
 # Adaptive development
-
-Take the next useful action toward the user's product goal as the Host: resolve the project's extensions, delegate bounded tasks, check every return, land each batch green and keep a current context another session can resume from.
 
 ## Constraints
 

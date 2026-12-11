@@ -47,4 +47,4 @@ Example brief: role `implementer` with role file `<project>/.devkit/managed/adap
 3. On an emulated host, compare actual source, index and HEAD before and after, report the substitute boundaries and claim no native isolation.
 4. Wait for each dispatched role and verify its actual changes and evidence with the task tier (`references/tiers.md`); reject out-of-scope writes or invented authority without resetting another actor's work.
 
-Leave source model and effort defaults omitted. The caller's lifecycle decides required records: adaptive iteration requires no SDD envelope or per-change record, and role selection grants no product decision, commit authority or current-context write.
+Pass no model or effort override when you dispatch a role; the project's subagent model policy applies. The caller's lifecycle decides required records: adaptive iteration requires no SDD envelope or per-change record, and role selection grants no product decision, commit authority or current-context write.

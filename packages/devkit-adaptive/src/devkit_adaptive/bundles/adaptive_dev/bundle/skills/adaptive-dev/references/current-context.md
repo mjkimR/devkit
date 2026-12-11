@@ -26,5 +26,5 @@ Update it when a batch is complete (before it lands, as batch tier step 4 in `ti
 
 ## Voluntary SDD adoption
 
-1. On an explicit SDD adoption request, explain preparing the spec package and assets while the effective approach stays adaptive-dev. Once the `sdd-baseline` playbook in `spec:core` is available and invoked or confirmed, route the retained current facts to it; it owns readiness, exact activation effects and recovery.
+1. On an explicit SDD adoption request from the user, explain to the user how to prepare the spec package and assets while the effective approach stays adaptive-dev. Once the `sdd-baseline` playbook in `spec:core` is available and the user invokes it or confirms that you run it, route the retained current facts to it; it owns readiness, exact activation effects and recovery.
 2. Never activate SDD from this skill, infer graduation from size, time or experiment count, or reconstruct earlier delivery records; existing documents, context or the spec package are no activation decision.

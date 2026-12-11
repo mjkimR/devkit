@@ -1,6 +1,9 @@
 # Project documents
 
-1. Keep the project's existing document destinations and formats; read `uv run devkit get-context docs` and the relevant writing instruction before authoring, and locate documents with `uv run devkit docs search|list|resolve|refs`. The docs bundle's instructions own the document rules; this reference adds only what adaptive development changes. If the project opted the docs bundle out, follow its own document conventions instead: the docs instructions this reference names then have no target.
+1. Use the project's document system:
+   - Keep the project's existing document destinations and formats; read `uv run devkit get-context docs` and the relevant writing instruction before authoring, and locate documents with `uv run devkit docs search|list|resolve|refs`.
+   - The docs bundle's instructions own the document rules; this reference adds only what adaptive development changes.
+   - If the project opted the docs bundle out, follow its own document conventions instead: the docs instructions this reference names then have no target.
 2. If the project has no document yet, record that in current context and seed no document tree; write the first document only when a retained subject warrants one, in the document system's kind and destination.
 
 ## Governing documents
