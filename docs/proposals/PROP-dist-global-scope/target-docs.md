@@ -33,7 +33,8 @@ writes it as a backticked ID.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
-Drafts that depend on an open question are written in its recommended option and name the question.
+Drafts that name a question (`q1`-`q7` of `envelopes/worker-01.yaml`) state the user's answer recorded in
+`envelopes/answer-01.yaml`.
 
 ### CAP-DIST-global-scope (new document)
 

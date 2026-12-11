@@ -91,10 +91,10 @@ stay unchanged.
 - **Q1 (CLI grammar and global state root)**: answered by D1 and D2 and `PADR-dist-global-scope-root`.
 - **Q2 (Per-host global projection paths)**: answered by D3 from official documentation; live discovery is not
   verified (open items).
-- **Q3 (Eligibility guard and foreign-file ownership)**: answered by D4 and D5; the eligibility criterion, the
-  refusal mode and the symlink policy are questions `q1`, `q6` and `q4`.
-- **Q4 (Global `Role contract:` header and overlap notice)**: answered by D6 and D7; the notice scope is question
-  `q5`.
+- **Q3 (Eligibility guard and foreign-file ownership)**: answered by D4 and D5; the user decided the eligibility criterion, the
+  refusal mode and the symlink policy (questions `q1`, `q6` and `q4`).
+- **Q4 (Global `Role contract:` header and overlap notice)**: answered by D6 and D7; the user decided the notice scope
+  (question `q5`).
 
 ## 3. Proposed Design & Impact
 
@@ -154,25 +154,26 @@ answer edits only that part.
   `auto_select`, so the running environment never adds bundles by itself. It deploys no bundle constitution and no
   guidance block (they have no consumer outside a workspace). Admitted kinds: `skill`, `subagent` and unseeded
   `document` (managed copy only). An asset is eligible when its manifest entry sets `global_eligible = true` and, for
-  a skill, it receives no generated context prerequisite (recommended option of `q1`; the flag is a new optional
+  a skill, it receives no generated context prerequisite (decided by the user, `q1`; the flag is a new optional
   `CAP-DIST-manifest-spec` key, default `false`, valid on `skill` and `subagent` entries). A selection that would
   deploy an ineligible asset (`instruction`, `playbook`, `rule`, `workflow`, `gate`, `hook`, `guidance`, a seeded
   document, or a skill or subagent failing the criterion) is refused before any write with
   `GLOBAL_ASSET_INELIGIBLE` naming each `<bundle>:<asset>` and its reason, leaving `config.toml` unchanged
-  (recommended option of `q6`: refusal is relaxable to skipping later without breaking a caller, while the reverse
+  (decided by the user, `q6`: refusal is relaxable to skipping later without breaking a caller, while the reverse
   would remove installed assets; a mixed bundle offers a global-only preset in its own package).
 - **D5 Ownership and links**: global installs use the receipt-signature ownership, `SYNC_CONFLICT` for unowned or
   edited still-desired files, `ORPHAN_LEFT` for edited retired files and deletion only of unchanged owned files
   (`CAP-DIST-workspace-ownership#user-modifications`, `CAP-DIST-workspace-ownership#foreign-files`). The existing
   path guard applies unchanged below the home directory: a symlink at any component of a managed path
   (`~/.config`, `~/.claude`, `~/.claude/skills`, an asset entry or a path inside it) stops the sync with
-  `WORKSPACE_UNSAFE` before any write, naming every such path (recommended option of `q4`). A legacy setup-scripts link
+  `WORKSPACE_UNSAFE` before any write, naming every such path (decided by the user, `q4`). A legacy setup-scripts link
   at `~/.claude/skills/<id>` therefore stops the sync, and devkit never deletes it. Unrelated entries in the host
-  directories are never read or written.
+  directories are never read or written. The user kept the copy-only and foreign-file rules over the moonshot's link mode,
+  provenance markers and legacy-link adoption (`q3`).
 - **D6 Role contract citation**: global subagent projections cite the absolute path of their managed contract
   (`~/.config/devkit/managed/<bundle>/subagents/<role>.md`, with the home directory expanded); the inlined body is
   unchanged. Bundle role files are kept under the global `managed/` so a caller can pass their absolute path.
-- **D7 Overlap notice** (recommended option of `q5`): workspace `devkit sync` (including `--check`) and
+- **D7 Overlap notice** (decided by the user, `q5`): workspace `devkit sync` (including `--check`) and
   `devkit status` read `~/.config/devkit/installation.json` read-only when it exists and parses, and add one NOTICE
   `GLOBAL_SKILL_OVERLAP` naming each skill ID deployed in both scopes in directories one host reads: workspace
   `.claude/skills/<id>` with `~/.claude/skills/<id>` (Claude Code, where the personal copy wins), workspace
@@ -197,7 +198,7 @@ answer edits only that part.
   pass an isolated home explicitly. `tests/e2e/smoke.sh` gains a global section whose `devkit` invocations run with an
   isolated `HOME` and the pinned `UV_CACHE_DIR`, covering sync, prune, recovery, eligibility refusal, the contract
   citation and the overlap notice.
-- **D10 Version skew** (recommended option of `q7`): a global sync that would replace a bundle whose receipt
+- **D10 Version skew** (decided by the user, `q7`): a global sync that would replace a bundle whose receipt
   `bundle_version` is higher than the running environment's adds the NOTICE `GLOBAL_BUNDLE_DOWNGRADE` naming each
   bundle with both versions and the environment running `devkit`; it names no command (the remedy, running from the
   environment with the newer bundle, is outside devkit), and the sync still proceeds.
@@ -225,7 +226,8 @@ answer edits only that part.
   the host configuration boundary of `CAP-DIST-agent-projections` stays.
 - Projecting guidance blocks, bundle constitutions, seeded documents, `instruction`, `playbook`, `rule`,
   `workflow`, `gate` or `hook` assets into `$HOME`.
-- Global overrides and `config --global` (question `q2`).
+- Global overrides and `config --global` (decided by the user, `q2`); a follow-up proposal covers them if a need
+  appears.
 - Adopting, repairing or deleting files devkit does not own in host directories, including legacy links.
 - A default install scope per preset: global installation is always an explicit `--global` call.
 
