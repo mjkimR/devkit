@@ -75,7 +75,8 @@ and distribution. Evidence below is rechecked at worktree HEAD `535ebecf8` and i
       (Codex `rust-v0.172.0`: `codex-rs/protocol/src/permissions.rs` `default_read_only_subpaths_for_writable_root`,
       `codex-rs/exec/src/lib.rs:2412`). A headless Codex run therefore cannot commit, in place or in a sibling task
       worktree (`CAP-WT-task-worktrees`), without a widened writable root or automatic approval review. A local
-      `codex sandbox` probe of this was denied in this turn; the finding is source-derived.
+      `codex sandbox` probe was denied in turn 1, and by the user's decision (answer-01 q2) the premise stays
+      source-derived and unverified, with no probe: a failure found in use is fixed later.
    4. **Duplicate review**: the lead brief demands its own independent technical reviewer (`SKILL.md:75-79`) and Neon
       runs a read-only `luna` probe (`references/acceptance.md:38-64`) on top of SDD `code-reviewer` and
       `reconcile-reviewer` envelopes (`CAP-DLV-delivery-workflows`).
@@ -86,21 +87,23 @@ and distribution. Evidence below is rechecked at worktree HEAD `535ebecf8` and i
 **Hypothesis**: A `packages/devkit-dispatch` plugin carrying the Codex runner as `devkit codex`, an `orchestrate-codex`
 bundle that calls it through the user's global devkit tool, and the existing `tool` release closure extended with it
 let `../setup-scripts` and `../../config/cli-tools.yaml` retire `agentkit` in a post-landing external cutover, while
-the skill never makes a headless Codex run write in an SDD workspace (section 3.3, q1).
+the skill covers one scenario (answer-01 q1): an Antigravity lead (Neon) that only relays between the user and a
+Codex run doing all the work, and performs after acceptance what the Codex sandbox structurally cannot, its commits
+(section 3.3).
 
 ## 2. Technical Spike Questions (answered by Planning turn 1)
 
 - **Q1 (shadowing of `devkit codex`)**: settled by D6 and `PADR-global-tool-dispatch-invocation`: the skill resolves
   the global tool executable once per run; devkit-dist is unchanged.
-- **Q2 (`.devkit/` workspace rules)**: settled by D10 for read-only dispatch and adaptive-dev workspaces; write
-  dispatch in an `sdd` workspace is q1 (section 3.3). `plan-intent` is no longer a gate (`ADR-remove-plan-intent-gate`).
-- **Q3 (worktree `--cd` alignment)**: folded into q1; neither in-place nor sibling worktrees let a headless Codex run
-  commit without widening the sandbox (item 2.3; live probe is q2).
+- **Q2 (`.devkit/` workspace rules)**: settled by D10 and section 3.3; deeper SDD write dispatch is q4 of turn 2.
+  `plan-intent` is no longer a gate (`ADR-remove-plan-intent-gate`).
+- **Q3 (worktree `--cd` alignment)**: no task worktree is used: the Codex run works in `--cd` and never commits, and
+  session depth needs no worktree (item 2.3; unprobed by answer-01 q2).
 - **Q4 (closure and cutover)**: settled by D8 (the existing `tool` variant) and section 3.5 (checklist).
 
 ## 3. Proposed Design & Impact
 
-Dependencies by deliverable: D1 to D7 and D9 to D10 need neither prerequisite; the `tool` closure member
+Dependencies by deliverable: D1 to D7 and D9 to D11 need neither prerequisite; the `tool` closure member
 `devkit-essential` (D8) needs `PROP-essential-package`; cutover step 3 needs the global scope of
 `PROP-dist-global-scope`. `depends_on` keeps both because the proposal lands as one unit.
 
@@ -141,52 +144,55 @@ Dependencies by deliverable: D1 to D7 and D9 to D10 need neither prerequisite; t
 
 ### 3.2 Bundle `orchestrate-codex`
 
-- **D7 Skill shape**: absorbs `SKILL.md` and `references/{acceptance,continue,moonshot}.md`; `invocation = "user"`,
-  `context_prerequisite = false`, no `auto_select`, invocation policy only in `bundle.toml`
-  (`CAP-DIST-manifest-spec`); shipped text cites no document ID of this repository (`CAP-DIST-content-packages`).
-  It installs in a project (`devkit add orchestrate-codex`) or at user-global scope, following the direction of
-  `PROP-dist-global-scope` (standalone skills may be synced to `$HOME`). Which hosts receive it is q3.
+- **D7 Skill shape (answer-01 q3: Antigravity only)**: absorbs `SKILL.md` and
+  `references/{acceptance,continue,moonshot}.md` as a skill asset with only `variants.antigravity` and no `source`
+  (`CAP-DIST-manifest-spec`), so no other agent gets a projection; `devkit sync` reports `ASSET_UNPROJECTED` for the
+  other selected agents, accepted. `invocation = "user"`, `context_prerequisite = false`, no `auto_select`, invocation
+  policy only in `bundle.toml`; shipped text cites no document ID of this repository (`CAP-DIST-content-packages`).
+  Codex reads the shared `.agents/skills/` (`CAP-DIST-agent-projections`), so the body opens with its host guard: it
+  is for the Antigravity lead only, runs only on the user's explicit request, and stops with a host-mismatch report
+  when its Antigravity tools (`run_command`, `invoke_subagent`) are unavailable. It installs in a project
+  (`devkit add orchestrate-codex`) or at user-global scope, following the global-scope direction of
+  `PROP-dist-global-scope`, whose projection of a variant-only skill is a premise of cutover step 3 (scout-06).
 - **Preflight**: the skill resolves `"$(uv tool dir --bin)/devkit"` once, checks that it serves `codex`, and uses
   that literal absolute path in every later command and in the acceptance reviewer's handoff (stable command
   allowlisting); without it, the skill stops with the install instruction.
-- **D10 Mode detection**: the skill looks for `.devkit/config.toml` only at the Git top level of `--cd` (or `--cd`
-  itself outside Git), never in parent directories (a user-global devkit root must never match), reads the
-  development approach through the global tool's `devkit config show`, and states the mode before dispatch
-  (moonshot idea 4):
-  - **Standalone** (no `.devkit/`) and **adaptive-dev**: today's flow. Neon aligns and briefs, the Codex lead runs
-    through `devkit codex run`, the brief's Git boundary is "Do not commit, push, or publish", and Neon accepts with
-    the fingerprint and a read-only `luna` probe. When the user authorizes a commit, Neon commits after acceptance
-    (the lead cannot write `.git`, item 2.3); under adaptive-dev, Neon acts as the adaptive Host and the brief states
-    that commit authority is not granted (`adaptive-dev` delegation reference).
-  - **SDD, read-only**: `--sandbox read-only` investigation, review and design dispatch runs as in standalone mode;
-    it writes nothing and records nothing.
-  - **SDD, write**: q1 (section 3.3).
+- **D10 Roles and mode detection**: one scenario in every repository: the Codex run does all the work, Neon briefs,
+  relays questions and results, accepts with the fingerprint and a read-only `luna` probe, and performs after
+  acceptance only what the Codex sandbox cannot, the commits the user authorizes. The brief's Git boundary is always
+  "Do not commit, push, or publish", so the Codex run never attempts a commit (no refused operation is rerouted). The
+  skill looks for `.devkit/config.toml` only at the Git top level of `--cd` (or `--cd` itself outside Git), never in
+  parent directories (a user-global devkit root must never match), reads the development approach through the global
+  tool's `devkit config show`, and states the mode before dispatch (moonshot idea 4):
+  - **Standalone** (no `.devkit/`) and **adaptive-dev**: today's flow; under adaptive-dev, Neon acts as the adaptive
+    Host and the brief states that commit authority is not granted (`adaptive-dev` delegation reference).
+  - **SDD, read-only**: `--sandbox read-only` investigation, review and design dispatch; writes and records nothing.
+  - **SDD, write**: section 3.3.
 - **Lead brief**: starts with `$orchestrate` when available (the unified orchestration skill of
   `PROP-essential-package`) and always keeps one sentence asking for an independent read-only review, since Neon
   cannot see whether Codex resolves `$orchestrate`; the brief drops the retired skill's longer technical-review list.
 
-### 3.3 Write dispatch in an `sdd` workspace (open: q1)
+### 3.3 Write dispatch in an `sdd` workspace (D11; deeper depths: q4)
 
-A headless Codex run cannot commit under `workspace-write` (item 2.3, unprobed: q2), and SDD work needs commits on
-activity branches and recorded reviews. Options, recorded in full as q1 of this turn's `worker` envelope:
+The user's direction (answer-01 q1) has Codex do all the work and Neon make the commits the SDD lifecycle needs.
+Within this proposal's boundaries that holds only where SDD keeps no records (scout-05):
 
-- **(a) Stop now, follow-up later (recommended)**: in an `sdd` workspace the skill refuses a `workspace-write`
-  dispatch with that reason; a follow-up draft proposal owns an SDD write mode. Changes no SDD contract. Cost: after
-  cutover, Codex write dispatch is unavailable in `sdd` repositories (today the old skill runs there, unaware of SDD,
-  colliding as item 2 shows) until the follow-up lands.
-- **(a') Same, with cutover gated**: as (a), and cutover steps 3-4 keep the old skill available until the follow-up
-  lands. Cost: agentkit and the unmanaged skill stay installed longer.
-- **(b) Codex lead as SDD Host with a widened root**: `--add-dir` for the Git common directory. Needs a live probe
-  (q2); makes `.git/hooks` and `.git/config` writable for the run (a commit-gate bypass surface); the Host's native
-  workers still cannot get the command-scoped approvals `ADR-orchestration-workers` (Codex worker execution) requires for shared Git
-  writes, since `codex exec` rejects approvals, so it supersedes that decision's approval clauses for this route;
-  changes `CAP-DLV-delivery-roles` host rules and `packages/devkit-spec/`, outside this proposal's boundaries.
-- **(c) Host in the user session, Codex as a launched worker or leaf**: Neon stays the SDD Host and runs Codex
-  through `devkit codex run` in a task worktree without `.git` writes; Neon commits. Revises the excluded "separate
-  process worker" option of `ADR-orchestration-workers` (Codex worker execution) and the spec-delegate host table
-  (`CAP-DLV-delivery-roles`), outside this proposal's boundaries (moonshot design B).
-
-(b) and (c) can only be queued as the follow-up's direction; this proposal ships (a) or (a') either way.
+- **D11 Session depth only**: in an `sdd` workspace the brief tells the Codex run to classify the task by the
+  repository's spec guidance before changing anything. A `session` task writes no Unit, records or worktree
+  (`CAP-DLV-project-policy`), so the run changes files without committing, Neon accepts as in every mode and commits
+  when the user authorizes, as a session task's commit is a separate event. A `spec` or `proposal` task makes the run
+  stop before its first change and report the classification; Neon presents it and dispatches nothing more for that
+  task, and the user runs it in an SDD Host session.
+- **Why not deeper**: a `spec` or `proposal` activity has one orchestrator that commits its own records at fixed
+  points, and handoff, acceptance and worktree steps write Git (`CAP-DLV-delivery-roles` rule 3,
+  `CAP-DLV-delivery-workflows` rule 18). A sandboxed Codex run cannot make those commits, and Neon making them on its
+  behalf is a split Host and, read literally, the route switch the spec bundle's completion reference forbids
+  ("Never switch execution routes to evade a host refusal"). The smallest contract change that would admit it is one
+  ADR clause letting a sandboxed Host session hand an already-authorized refused Git step to the user-facing session,
+  which performs it and resumes the run from committed records, overriding those three clauses; it lies in
+  `docs/decisions/` and `packages/devkit-spec/`, both excluded here. Whether to take it, now or as a follow-up, is q4.
+- Excluded by the user: the Codex run as SDD Host with a widened writable root (turn 1 option b) and any
+  spec-delegate or separate-process worker change (turn 1 option c).
 
 ### 3.4 Release closure, smoke tests and documentation
 
@@ -214,11 +220,11 @@ Run by the user after this proposal and both dependencies land on `main`:
 2. Check `"$(uv tool dir --bin)/devkit" codex --help` and one `devkit codex run --sandbox read-only` smoke in a scratch
    repository.
 3. Sync `orchestrate-codex` to the user-global scope (`PROP-dist-global-scope`) and remove the old
-   `../setup-scripts/modules/agents/skills/orchestrate-codex` link (under q1 (a'), only after the follow-up lands).
+   `../setup-scripts/modules/agents/skills/orchestrate-codex` link; until the global scope projects the Antigravity
+   variant, install it per project with `devkit add orchestrate-codex`.
 4. In `../setup-scripts`: retire `tools/agentkit` except the clipboard utilities (`copy-diff`, `prompt`, kept as an
    independent non-agent tool), retire `polish-doc`, headless `agy` and `modules/agents/skills/*/`, and turn
-   `modules/agents/skills/install.sh` into a wrapper that installs the global devkit tool and runs the global sync
-   (under q1 (a'), the `tools/agentkit` codex part and the old skill stay until the follow-up lands).
+   `modules/agents/skills/install.sh` into a wrapper that installs the global devkit tool and runs the global sync.
 5. Remove `AGENTKIT_CODEX_*` overrides from shell profiles if any.
 
 ### Success outcomes
@@ -229,8 +235,9 @@ Run by the user after this proposal and both dependencies land on `main`:
 - `orchestrate-codex` deploys through `devkit add` or the global sync and runs the standalone flow through the global
   tool in a repository without devkit, in an adaptive-dev repository, and for read-only dispatch in an `sdd`
   repository.
-- In an `sdd` repository a write dispatch behaves as q1 settles; the skill never commits, pushes or merges by its own
-  default.
+- In an `sdd` repository a write dispatch runs for a `session` task and stops after classification for a `spec` or
+  `proposal` task (D11, unless q4 widens it); the Codex run never commits, and Neon commits only after acceptance
+  with the user's authorization.
 - The `tool` closure installs in `tests/e2e/smoke.sh` and serves `devkit codex --help` outside any project;
   `just test-dist` still runs without `devkit-agt`.
 
@@ -238,8 +245,11 @@ Run by the user after this proposal and both dependencies land on `main`:
 
 - Extracting `devkit-essential` bundles (`PROP-essential-package`) or the user-global distribution scope
   (`PROP-dist-global-scope`).
-- Changing devkit-dist command lookup, `HARNESS_COMMANDS` or the spec bundle's Host and worker contracts, including
-  an SDD write mode for Codex (q1 follow-up).
+- Changing devkit-dist command lookup, `HARNESS_COMMANDS` or the spec bundle's Host and worker contracts: the Codex
+  run as SDD Host with a widened writable root, a separate-process SDD worker, and (pending q4) a handover of refused
+  Git steps for `spec` or `proposal` work.
+- Lead consoles other than Antigravity (Claude Code, Codex) and broader routing between agents: deferred by the user,
+  who may extend this later or evaluate an external router instead.
 - Modifying `../setup-scripts` or `../../config/cli-tools.yaml` inside a devkit Development turn.
 - Porting `polish-doc`, headless `agy`, the agentkit commit, handoff and scratch subsystems, `CodexClient` used by
   `agentkit handoff work`, or the clipboard helpers.
@@ -255,10 +265,11 @@ Run by the user after this proposal and both dependencies land on `main`:
 | D4 | Path-level, staging-independent fingerprint | Acceptance compares digests; documented false mismatch (challenger-01 #8) |
 | D5 | Status without text; raw log opt-in and owner-only | Hard invariant: no secrets in logs or status |
 | D6 | Global tool invocation, resolved once per run | `PADR-global-tool-dispatch-invocation`; challenger-01 #14 |
-| D7 | User-invoked skill, no context prerequisite, no repository document IDs | `CAP-DIST-manifest-spec`, `CAP-DIST-content-packages` |
+| D7 | Antigravity-only variant with a host guard in its text; user-invoked, no context prerequisite, no repository document IDs | answer-01 q3; no per-host asset filter exists (scout-06); `CAP-DIST-manifest-spec`, `CAP-DIST-content-packages` |
 | D8 | Extend the existing `tool` variant; no catalog | One smoke path and form; per-tag notes (challenger-01 #10) |
 | D9 | Kernel file lock for the writer | Two-writer race in the retired lock (challenger-01 #9) |
-| D10 | Mode by Git top level and approach; read-only dispatch everywhere | adaptive-dev has no SDD records (`CAP-DLV-project-policy`); challenger-01 #1, #6 |
+| D10 | One scenario: Codex does the work and never commits, Neon relays, accepts and commits after acceptance; mode by Git top level and approach | answer-01 q1; adaptive-dev has no SDD records (`CAP-DLV-project-policy`); challenger-01 #1, #6 |
+| D11 | SDD write dispatch for `session` tasks; `spec` and `proposal` tasks stop after classification | answer-01 q1 within the boundaries; one orchestrator and executor-committed records (scout-05); deeper is q4 |
 
 ## 4. Lifecycle & Retirement Criteria
 <!--

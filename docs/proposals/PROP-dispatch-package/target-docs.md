@@ -15,10 +15,10 @@ targets:
 
 # [Blueprint] PROP-dispatch-package: Target Living Spec Structure
 
-Planning decisions D1 to D8 of `proposal.md` section 3 and `PADR-global-tool-dispatch-invocation` drive these
-drafts, folded with `envelopes/challenger-01.yaml`. Line numbers are at HEAD `535ebecf8`. Rule draft 18 states option (a)
-of q1, the recommendation, and changes if q1 selects another option; q3 (host targets) may add a host limit to the
-Scope.
+Planning decisions D1 to D11 of `proposal.md` section 3 and `PADR-global-tool-dispatch-invocation` drive these
+drafts, folded with `envelopes/challenger-01.yaml` and the answers of `envelopes/answer-01.yaml`. Line numbers are at
+HEAD `535ebecf8`. Rule drafts 15 to 18 state D10 and D11; rule draft 18 changes if q4 of turn 2 widens SDD write
+dispatch.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
@@ -30,8 +30,10 @@ Summary: "The devkit-dispatch plugin runs, resumes, inspects and fingerprints he
 codex`, and its user-invoked `orchestrate-codex` skill lets a lead agent dispatch work to a Codex lead from the
 user's global devkit tool."
 
-Scope: In-Scope are the `devkit codex` commands, their state, outputs and errors, and the `orchestrate-codex` skill's
-modes. Out-of-Scope: SDD Host and worker contracts (`CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`), task
+Scope: In-Scope are the `devkit codex` commands, their state, outputs and errors, and the `orchestrate-codex` skill
+for one scenario: an Antigravity lead that relays between the user and a Codex run doing the work. The skill ships as
+an Antigravity variant only; Codex sees it through the shared `.agents/skills/` when Antigravity is selected, and its
+text states the host requirement. Out-of-Scope: other lead consoles and routing between agents, SDD Host and worker contracts (`CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`), task
 worktrees (`CAP-WT-task-worktrees`), bundle deployment and global sync (`CAP-DIST-content-packages` and the global
 scope of `PROP-dist-global-scope`), Codex CLI itself (external).
 
@@ -77,14 +79,15 @@ Rule drafts (section 3 of the new document):
 15. **Mode detection**: Before dispatch, the skill MUST decide its mode from `.devkit/config.toml` at the Git top level
     of `--cd` (or `--cd` outside Git) and the configured development approach, never from a parent directory, and
     MUST state the mode it detected.
-16. **No commits by the lead**: WHILE in standalone or adaptive-dev mode, or for a read-only dispatch, the skill MUST
-    brief the Codex lead with a Git boundary of no commit, push or publish, and MUST leave any commit the user
-    authorized to the lead session after acceptance.
+16. **No commits by the Codex run**: The skill MUST brief every Codex run with a Git boundary of no commit, push or
+    publish, and MUST leave any commit the user authorized to the lead session after acceptance.
 17. **Accept by fingerprint and verification**: WHEN a dispatched run returns, the skill MUST accept its result only
     after comparing the workspace fingerprint and running a read-only verification run.
-18. **Stop SDD write dispatch**: IF the mode is `sdd` and the dispatch needs `workspace-write`, THEN the skill MUST
-    stop before dispatch with the reason that a headless Codex run cannot record SDD commits under its sandbox.
-    (Option (a) of q1; replaced by the selected option's rules otherwise.)
+18. **SDD write dispatch at session depth**: WHILE the mode is `sdd` and the dispatch needs `workspace-write`, the
+    skill MUST brief the Codex run to classify the task by the repository's spec guidance before any change and to
+    stop with its classification, changing nothing, when the depth is `spec` or `proposal`.
+19. **Antigravity host guard**: IF the skill runs outside Antigravity, or its Antigravity tools for background
+    commands and subagents are unavailable, THEN the skill MUST stop with a host-mismatch report and dispatch nothing.
 
 Interfaces (section 4): the four commands with their options and `--format text|json`; environment overrides
 `DEVKIT_CODEX_MODELS_CACHE`, `DEVKIT_CODEX_BIN`, `DEVKIT_CODEX_STATE_DIR`; the `CODEX_` codes and `ARGUMENT_INVALID`
@@ -99,9 +102,12 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
   (docs/decisions repair only).
 - `CAP-DIST-content-packages`, `CAP-DIST-manifest-spec`: the bundle follows the existing entry point, layout,
   invocation and citation rules (lines 22-66 and 37-42, 179-183); no rule changes.
-- `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`, `CAP-DLV-human-interaction`, `CAP-WT-task-worktrees`:
-  under option (a) no SDD contract changes; the skill only reads the configured approach and refuses SDD write dispatch. Options (b) and (c) of q1 would
-  change `CAP-DLV-delivery-roles` (host table) and are out of this proposal's boundaries.
+- `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`, `CAP-DLV-human-interaction`, `CAP-WT-task-worktrees`,
+  `CAP-DLV-project-policy`: no SDD contract changes. In an `sdd` workspace the Codex run does only `session` work,
+  which writes no Unit, records or worktree (`CAP-DLV-project-policy` Git policy levels), and stops at `spec` or
+  `proposal` depth; it never attempts a commit, so no refused Git step is rerouted. Handing refused Git steps of a
+  deeper activity to the lead session would change `CAP-DLV-delivery-roles` rule 3, `CAP-DLV-delivery-workflows`
+  rule 18 and the spec bundle's completion reference, and is q4.
 - `CAP-CLI-agent-cli-toolkit`, `CAP-ADV-agent-advisory-protocol`: the plugin uses their boundary and codes unchanged.
 
 ## 2. Architecture (docs/architecture/)
@@ -121,7 +127,7 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
 - Unaffected, searched for "plugin", "uv tool", "codex", "Host" and "worktree": `ARCH-05-2-components` (the new package
   follows the feature and layer rules; no rule changes), `ARCH-05-4-distribution-components` (projection hosts
   unchanged), `ARCH-04-1-ecosystem-boundaries` line 109 and `ARCH-04-2-delivery-policy` (Codex emulated worker
-  execution and the one-Host model stay true under option (a)), `ARCH-08-1-agent-output` (the plugin uses the
+  execution and the one-Host model stay true: the Codex run is no SDD Host or worker), `ARCH-08-1-agent-output` (the plugin uses the
   standard boundary).
 
 ## 3. Reference and guides
