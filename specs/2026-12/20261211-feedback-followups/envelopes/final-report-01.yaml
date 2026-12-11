@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T13:14:26.203647Z'
+status: completed
+summary: 'Seven source feedback records resolved: new --with-target-docs adds target-docs.md to an existing proposal bundle, distsupport builds the workspace dependency closure for installed-consumer wheels, ADR-user-global-advisory-invocation records D1, three wording fixes. No Host-answered questions. One follow-up feedback: FB-in-planning-error-docstring-omits-target-docs.'
+findings: []
+checks:
+  tests: PASS just test-affected full fallback 8788 passed 4 skipped at 4ada59764; e2e tier 435 passed and test-dist 1458 passed at aa284db6f (later commits change docs and bundle text only)
+  build: PASS just check (pyright) and devkit sync --check
+  lint: PASS just lint-check and devkit rules check --ci --base fdb10fffd
+diff_scope:
+  base: fdb10fffdd7f2adf62fd14fd69debc5d2822270b
+  head: 4ada5976419d9a6fa06ebab1f79a9c5432dce1ef
