@@ -7,7 +7,7 @@ worktree_head: 995a37a8124bc179ee9ce3b4a8047b11b4070644
 
 # Scout evidence: projection, eligibility and notices
 
-Read-only evidence for `PROP-dist-global-scope`. Paths are relative to the worktree root
+Read-only evidence for `SPEC-dist-global-scope`. Paths are relative to the worktree root
 `/Users/mj/workspace/workbench/repos/devkit-wt-plan-dist-global-scope`. Document IDs are cited in full beside `path:line`.
 
 ## 1. Host to native directory map (Q2, code side)
@@ -143,12 +143,12 @@ Command: `uv run devkit docs refs <ID> --direction in --limit 100` (run with `un
 - `CAP-DIST-manifest-spec` (3 `CAP-DIST-manifest-spec` references, see below), `CAP-DIST-sync-and-transactions`, `CAP-DIST-workspace-ownership`.
 - ADRs: `ADR-adaptive-extension-points`, `ADR-brief-only-moonshot-subagent`, `ADR-generic-subagents-in-docs-bundle`, `ADR-moonshot-design-plus-ideas`, `ADR-role-worker-subagent`, `ADR-skill-context-prerequisite-switch`, `ADR-subagent-levels`.
 - Architecture and capabilities: `ARCH-07-deployment` (`docs/architecture/ARCH-07-deployment.md`), `CAP-DLV-adaptive-development`, `CAP-DLV-adaptive-kernel`, `CAP-DLV-deep-research`, `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`, `CAP-DLV-design-exploration`, `CAP-DLV-idea-discovery`, `CAP-DLV-proposal-planning`, `CAP-DLV-uiux-improvement`.
-- Proposal: `PROP-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md`, status reviewing, 3 references).
+- Proposal: `SPEC-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md`, status reviewing, 3 references).
 - Other `PROP-*` target-docs (draft), `PLAN-*`, `REC-*` (resolved), `SPEC-*` (completed), `TASKS-*`: all reference the capability under `specs/` or `docs/`.
 
 `CAP-DIST-manifest-spec`: 66 inbound (all returned). Includes `ADR-skill-context-prerequisite-switch` (`docs/decisions/2026-12/20261208-skill-context-prerequisite-switch.md`), `ARCH-05-4`-adjacent `ARCH-08-2-resource-taxonomy` (`docs/architecture/ARCH-08-2-resource-taxonomy.md`), `CAP-DIST-context-and-playbooks`, `CAP-DIST-in-repo-bundles`, `CAP-DIST-content-packages`, `CAP-DIST-sync-and-transactions`, `CAP-DIST-workspace-ownership`, `CAP-DOCS-docs-bundle`, `DOMAIN-bundle-selection-and-installation`, `CAP-HARN-agent-guidance`, `ARCH-05-4-distribution-components`, `ARCH-07-deployment`, and `MAT-*`, `PLAN-*`, `SPEC-*`, `REC-*`, `FB-spec-templates-only-preset` (dismissed).
 
-Note: `PROP-dist-global-scope` does not appear in the `CAP-DIST-manifest-spec` inbound list.
+Note: `SPEC-dist-global-scope` does not appear in the `CAP-DIST-manifest-spec` inbound list.
 
 ## 7. Normative lines found in `docs/architecture/` and projection-related capability text
 

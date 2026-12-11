@@ -2,7 +2,7 @@
 id: PROP-dist-global-scope-target
 title: Target Living Spec Structure for PROP-dist-global-scope
 status: draft
-proposal: PROP-dist-global-scope
+proposal: SPEC-dist-global-scope
 created_at: 2026-12-11
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -25,7 +25,7 @@ targets:
 
 This document defines the target blueprint of the Living Spec changes proposal PROP-dist-global-scope makes if it is accepted, its capability rule drafts included. It represents a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
 
-Items cite the decisions D1-D11 of `proposal.md` section 3 and `PADR-dist-global-scope-root`. Line numbers are at
+Items cite the decisions D1-D11 of `proposal.md` section 3 and `ADR-dist-global-scope-root`. Line numbers are at
 HEAD `995a37a81`. CAP-DIST-global-scope (planned) is written as plain text until the document exists; Development
 writes it as a backticked ID.
 
@@ -33,8 +33,8 @@ writes it as a backticked ID.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
-Drafts that name a question (`q1`-`q7` of `envelopes/worker-01.yaml`) state the user's answer recorded in
-`envelopes/answer-01.yaml`.
+Drafts that name a question (`q1`-`q7` of historical Git `038e9dbef5a257f27343b9a7bac3920173954915:docs/proposals/PROP-dist-global-scope/envelopes/worker-01.yaml`) state the user's answer recorded in
+historical Git `038e9dbef5a257f27343b9a7bac3920173954915:docs/proposals/PROP-dist-global-scope/envelopes/answer-01.yaml`.
 
 ### CAP-DIST-global-scope (new document)
 
@@ -177,11 +177,11 @@ journeys). No screens change.
   normative line the change contradicts: `ARCH-08-2-resource-taxonomy` line 79 (`get-context` unless
   `context_prerequisite = false`) holds, since an eligible global skill receives no prerequisite;
   `ARCH-04-1-ecosystem-boundaries` lines 109-111 (host support status) are unchanged
-  (`materials/20261211-dist-global-scope-scout-projection.md`).
+  (`docs/materials/2026-12/20261211-dist-global-scope/20261211-dist-global-scope-scout-projection.md`).
 
 ### Decisions
 
-- `PADR-dist-global-scope-root` is promoted to an ADR at handoff. It supersedes no ADR; it applies
+- `ADR-dist-global-scope-root` is promoted to an ADR at handoff. It supersedes no ADR; it applies
   `ADR-prune-dist-cli-surface` (one route per question) without changing it.
 
 ---
@@ -223,7 +223,7 @@ journeys). No screens change.
 | Responsibility | IDs / destination or unaffected reason | Source identity and statement owner | Action / evidence |
 | --- | --- | --- | --- |
 | Domain | `DOMAIN-bundle-selection-and-installation`: add one relationship row "Installation scope": a workspace installation and the user-global installation have separate selections, receipts and destinations; one conceptual asset can be deployed in both, which the skill overlap notice reports; global eligibility is an authored manifest fact | Owner of the rule: CAP-DIST-global-scope (planned); the domain row cites it | Update the table; `devkit rules check` on the file |
-| Design | Unaffected: `DESIGN-distribution-file-directory-replacement` describes the replacement mechanism, which global scope calls unchanged at another root (`PADR-dist-global-scope-root`, D2) | `CAP-DIST-sync-and-transactions` | Reconcile confirms no mechanism text changed |
+| Design | Unaffected: `DESIGN-distribution-file-directory-replacement` describes the replacement mechanism, which global scope calls unchanged at another root (`ADR-dist-global-scope-root`, D2) | `CAP-DIST-sync-and-transactions` | Reconcile confirms no mechanism text changed |
 | Operations | `OPS-distribution-sync`: add one routing row "`WORKSPACE_UNSAFE` or `SYNC_CONFLICT` at a global destination": evidence is a link or unowned entry under a host's user asset directory, often a legacy setup-script link; owner CAP-DIST-global-scope (planned) (the actual advisory lists the paths; devkit never removes them). Existing rows apply to global recovery unchanged | CAP-DIST-global-scope (planned) | Update the table; `devkit rules check` on the file |
 
 Boundaries: `proposal.md` `owns` lists every target directory; `docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md`

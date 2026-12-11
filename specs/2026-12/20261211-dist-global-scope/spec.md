@@ -1,47 +1,26 @@
 ---
-id: PROP-dist-global-scope
+id: SPEC-dist-global-scope
 title: User-Global Asset Synchronization Scope in devkit-dist
-summary: "Add an isolated, receipt-tracked user-global distribution scope to devkit-dist with per-host HOME projections, standalone asset-kind guards, global subagent contract headers, and overlap notices."
-status: accepted                       # draft | reviewing | accepted
-created_at: 2026-12-11
-target_area: capabilities/distribution/
-priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-milestone: MS-agent-asset-consolidation
-boundaries:
-  owns:
-    - docs/architecture/
-    - docs/capabilities/distribution/
-    - docs/development/reference/
-    - docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md
-    - docs/operations/OPS-distribution-sync.md
-    - docs/steering/glossary.md
-    - pyproject.toml
-    - scripts/module.sh
-    - scripts/dist_only.sh
-    - guides/
-    - packages/devkit-dist/
-    - tests/e2e/
-    - README.md
-  excludes:
-    - packages/devkit/
-    - packages/devkit-docs/
-    - packages/devkit-spec/
-    - packages/devkit-adaptive/
-    - packages/devkit-catalog/
-    - packages/devkit-viewer/
-    - models/devkit-embed/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+summary: Add an isolated, receipt-tracked user-global distribution scope to devkit-dist with per-host HOME projections, standalone asset-kind guards, global subagent contract headers, and overlap notices.
+status: planned
+created: 2026-12-11
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-dist-global-scope] User-Global Asset Synchronization Scope in devkit-dist
+# [SPEC-dist-global-scope] User-Global Asset Synchronization Scope in devkit-dist
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
 
-Evidence is pinned at HEAD `995a37a81` of `plan-dist-global-scope`; scout returns are `envelopes/scout-01.yaml` to
+Handed off from proposal PROP-dist-global-scope on 2026-12-11.
+- **Preserved Materials**: `docs/materials/2026-12/20261211-dist-global-scope`
+- Target Docs Blueprint: `PROP-dist-global-scope-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
+
+Evidence is pinned at HEAD `995a37a81` of `plan-dist-global-scope`; scout returns are historical Git `038e9dbef5a257f27343b9a7bac3920173954915:docs/proposals/PROP-dist-global-scope/envelopes/scout-01.yaml` to
 `scout-03.yaml` with detail in `materials/20261211-dist-global-scope-scout-{state,projection,hosts}.md`.
 
 `devkit-dist` currently operates only on project workspaces:
@@ -64,7 +43,7 @@ Evidence is pinned at HEAD `995a37a81` of `plan-dist-global-scope`; scout return
    - The setup scripts' `modules/agents/skills/install.sh:201-228` link each skill into `~/.gemini/config/skills`,
      `~/.claude/skills` and `~/.codex/skills` (`ln -sfn`, moving a real directory aside to `.bak`) with no receipt,
      journal or prune path, so retired or renamed skills leave dangling links. `~/.codex/skills` is not a documented
-     Codex user skills location (`materials/20261211-dist-global-scope-scout-hosts.md`).
+     Codex user skills location (`docs/materials/2026-12/20261211-dist-global-scope/20261211-dist-global-scope-scout-hosts.md`).
 3. **Workspace-relative `Role contract:` header**:
    - `packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/subagents.py:187-196` prefixes every
      projected subagent prompt with ``Role contract: `.devkit/managed/<bundle>/subagents/<role>.md`.`` The projected
@@ -86,9 +65,28 @@ citation and a cross-scope overlap notice, will let personal standalone skills a
 transactionally across every repository while workspace sync (`CAP-DIST-sync-and-transactions`) and `just test-dist`
 stay unchanged.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-- **Q1 (CLI grammar and global state root)**: answered by D1 and D2 and `PADR-dist-global-scope-root`.
+- **US-1**: As a developer/agent, I want to implement User-Global Asset Synchronization Scope in devkit-dist so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
+- **Q1 (CLI grammar and global state root)**: answered by D1 and D2 and `ADR-dist-global-scope-root`.
 - **Q2 (Per-host global projection paths)**: answered by D3 from official documentation; live discovery is not
   verified (open items).
 - **Q3 (Eligibility guard and foreign-file ownership)**: answered by D4 and D5; the user decided the eligibility criterion, the
@@ -96,7 +94,7 @@ stay unchanged.
 - **Q4 (Global `Role contract:` header and overlap notice)**: answered by D6 and D7; the user decided the notice scope
   (question `q5`).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Extend `devkit-dist` (`ARCH-05-4-distribution-components`, `CAP-DIST-sync-and-transactions`,
 `CAP-DIST-workspace-ownership`, `CAP-DIST-agent-projections`, `CAP-DIST-manifest-spec`) with a user-global
@@ -104,7 +102,7 @@ installation scope, owned by a new capability CAP-DIST-global-scope (planned). R
 Where a decision waits on a question, the text states the recommended option and names the question; the fold of the
 answer edits only that part.
 
-### Planning decisions
+#### Planning decisions
 
 - **D1 Grammar**: `devkit sync`, `devkit add`, `devkit remove` and `devkit status` take `--global`; it cannot be
   combined with `--workspace-root` (`ARGUMENT_INVALID`). Deciding driver: one route per question
@@ -135,7 +133,7 @@ answer edits only that part.
   post-sync and preview extension (`devkit.post_sync`, such as devkit-agt's commit-gate hooks), which have no meaning
   there. A workspace rooted at the home directory itself stays possible and shares the host destinations; ownership
   checks turn any collision into `SYNC_CONFLICT`, and this case is accepted, not refused (the workspace contract
-  stays unchanged). Recorded in `PADR-dist-global-scope-root`. The transaction services take a layout value (root, state paths,
+  stays unchanged). Recorded in `ADR-dist-global-scope-root`. The transaction services take a layout value (root, state paths,
   owned prefixes, destination map); existing module constants keep their names because 40 `packages/devkit/`
   modules import these internals (scout-01 finding 4).
 - **D3 Per-host destinations** (one static global map beside `NATIVE_DIRS`, relative to the home directory):
@@ -207,16 +205,16 @@ answer edits only that part.
   `PROP-dispatch-package` depends on both. Development's manual host check uses the first eligible real bundle on the
   base when one exists, otherwise a fixture bundle, and says which.
 
-### Options compared
+#### Options compared
 
 | Option | Immediate cost | Later cost | Reversibility | Verdict |
 | --- | --- | --- | --- | --- |
 | Minimal (mine): `--global` on four commands, home-rooted layout parameter, one global map (D1-D11) | Moderate: layout threading through `devkit-dist` services | One more map entry per new host directory | Root path and flag are callers' contracts; inside this repository they move locally | Selected |
 | Target structure (mine): a new `global` feature package and `devkit global` group calling the shared services | Higher: second use-case orchestration and a new feature edge in `.devkit/architecture.toml` | Two statements of the sync flow to keep in step | Same contracts plus a second command group | Rejected on structural coherence: it restates the sync flow and the verb set |
-| Content-addressed generations (`moonshot` Design B) | High: store, generations, GC | Store maintenance | Rollback built in | Rejected: link mode is blocked by verbatim copies; no rollback requirement (`materials/20261211-dist-global-scope-moonshot.md`) |
+| Content-addressed generations (`moonshot` Design B) | High: store, generations, GC | Store maintenance | Rollback built in | Rejected: link mode is blocked by verbatim copies; no rollback requirement (`docs/materials/2026-12/20261211-dist-global-scope/20261211-dist-global-scope-moonshot.md`) |
 | Keep the external script | None here | Dangling links, no ownership, every rename patched by hand | Trivial | Rejected: fails the goal |
 
-### Non-Goals
+#### Non-Goals
 
 - Extracting `devkit-essential` bundles, marking shipped bundles `global_eligible` or retiring
   `devkit-catalog:maintenance` (owned by `PROP-essential-package` and each bundle's package).
@@ -231,14 +229,15 @@ answer edits only that part.
 - Adopting, repairing or deleting files devkit does not own in host directories, including legacy links.
 - A default install scope per preset: global installation is always an explicit `--global` call.
 
-### Open items carried to Development
+#### Open items carried to Development
 
 - Live discovery of `~/.agents/skills` by Codex and of `~/.gemini/config/agents/` by Antigravity is documented but not
   run on a host; Development records a manual host check in its final report (D11).
 - A globally installed skill whose body names `.devkit/managed/` paths still points at workspace paths; global scope
   does not rewrite bodies. `global_eligible = true` is the bundle author's statement that the body is standalone.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr dist-global-scope "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -251,3 +250,4 @@ answer edits only that part.
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-dist-global-scope --discard deletes the Planning branch unmerged.
 -->
+

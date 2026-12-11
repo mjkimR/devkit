@@ -1,7 +1,7 @@
 # PROP-dist-global-scope scout: host global scope and precedence
 
 Scope: spike Q2 (per-host global projection paths) and the precedence claims in Background item 4 of
-`PROP-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md`). Retrieved 2026-12-11. None of the
+`SPEC-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md`). Retrieved 2026-12-11. None of the
 official pages carries a publication date or version number; the retrieval date is the only dating available.
 
 ## 1. Host x global location and precedence

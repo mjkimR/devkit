@@ -283,7 +283,7 @@ Non-spec, ID-bearing referrers (path:line where a mention was located):
 - `OPS-distribution-sync` (`docs/operations/OPS-distribution-sync.md:17-40`), `OPS-host-hook-dispatch-routing` (`docs/operations/OPS-host-hook-dispatch-routing.md:31`, `:46`)
 - `UC-snapshot-bundle-sources` (`docs/usecases/distribution/UC-snapshot-bundle-sources.md:13`)
 - `ARCH-08-2-resource-taxonomy` and `ADR-document-system` (`docs/decisions/2026-11/20261102-document-system.md:83`) mention the journal and lock
-- `PROP-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md:63`)
+- `SPEC-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md:63`)
 - Remaining referrers are `PLAN-`, `SPEC-`, `REC-`, `TASKS-`, `FB-`, `PROP-*-target` and `MAT-` documents under `specs/`
   and `docs/materials/` (listed by `devkit docs refs`; not individually cited here).
 
@@ -295,7 +295,7 @@ Non-spec, ID-bearing referrers:
 - `ARCH-08-2-resource-taxonomy` (`docs/architecture/ARCH-08-2-resource-taxonomy.md`)
 - `CAP-DIST-agent-projections` (`:79`, `:112`, `:211`), `CAP-DIST-context-and-playbooks` (`:26`, `:56`),
   `CAP-DIST-manifest-spec` (`:73`, `:80`), `CAP-DLV-deep-research` (`:167`)
-- `DOMAIN-override-lifecycle`, `UC-snapshot-bundle-sources`, `PROP-dist-global-scope`
+- `DOMAIN-override-lifecycle`, `UC-snapshot-bundle-sources`, `SPEC-dist-global-scope`
   (`docs/proposals/PROP-dist-global-scope/proposal.md`)
 - Remaining referrers are `SPEC-`, `PLAN-`, `REC-`, `FB-` and `PROP-*-target` documents under `specs/`.
 
@@ -303,7 +303,7 @@ Non-spec, ID-bearing referrers:
 
 Inbound referrers: `ADR-package-ownership-and-release-version`, `ARCH-08-2-resource-taxonomy`,
 `DESIGN-distribution-file-directory-replacement` (`docs/designs/distribution/DESIGN-distribution-file-directory-replacement/design.md:54`),
-`PROP-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md:63`), `MAT-subagent-move-evidence`, and
+`SPEC-dist-global-scope` (`docs/proposals/PROP-dist-global-scope/proposal.md:63`), `MAT-subagent-move-evidence`, and
 `PLAN-`/`SPEC-`/`REC-`/`PROP-*-target` documents under `specs/`.
 
 The proposal's ARCH reference is `ARCH-05-4-distribution-components` (exact ID, resolves to

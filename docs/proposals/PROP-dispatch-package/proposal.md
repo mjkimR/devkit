@@ -10,7 +10,7 @@ size: M                               # advisory estimate, gates nothing: S | M 
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: high                      # low | medium | high (hint for Development)
 milestone: MS-agent-asset-consolidation
-depends_on: [PROP-essential-package, PROP-dist-global-scope]
+depends_on: [PROP-essential-package, SPEC-dist-global-scope]
 boundaries:
   owns:
     - docs/architecture/
@@ -85,13 +85,13 @@ Once `MS-agent-asset-consolidation`'s three `devkit` proposals land on `main`, e
 - **`../setup-scripts`**:
   - Retire `polish-doc` (`../setup-scripts/modules/agents/skills/polish-doc/`), headless `agy` (`agy/`, `handoff/{polish,style}.py`, `commands/{agy,handoff}.py`), legacy `agentkit` subsystems (`repoconfig.py`, `commands/commitcmd.py`, `handoff/{work,runner,tasks}.py`, `gitutil.py`, `commands/gitcmd.py`, `scratch.py`, `commands/scratch.py`, `errors.py`), and `../setup-scripts/modules/agents/skills/*/`.
   - Keep human-chat diff/prompt clipboard utilities (`copy-diff`, `prompt` from `../setup-scripts/tools/agentkit/src/agentkit/devkit/`) inside `../setup-scripts` as an independent non-agent utility completely decoupled from `devkit`.
-  - Keep OS/terminal/IDE/host configuration (`modules/terminal/`, `modules/terminal-addons/`, `modules/ide/`, `modules/agents/{instructions,permissions,hooks}`) and convert `../setup-scripts/modules/agents/skills/install.sh` into a thin wrapper that installs the global `devkit` `uv tool` and invokes `devkit` global bundle sync (`PROP-dist-global-scope`).
+  - Keep OS/terminal/IDE/host configuration (`modules/terminal/`, `modules/terminal-addons/`, `modules/ide/`, `modules/agents/{instructions,permissions,hooks}`) and convert `../setup-scripts/modules/agents/skills/install.sh` into a thin wrapper that installs the global `devkit` `uv tool` and invokes `devkit` global bundle sync (`SPEC-dist-global-scope`).
 - **Workbench (`../../config/cli-tools.yaml`)**:
   - Replace the `setup-scripts/tools/agentkit` entry with `devkit/packages/devkit-dist` and `--with-editable` plugins (`devkit-agt`, `devkit-essential`, `devkit-catalog`, `devkit-dispatch`, etc.).
 
 ### Non-Goals
 
-- Extracting `devkit-essential` bundles (owned by `PROP-essential-package`) or implementing user-global `$HOME` distribution in `devkit-dist` (owned by `PROP-dist-global-scope`).
+- Extracting `devkit-essential` bundles (owned by `PROP-essential-package`) or implementing user-global `$HOME` distribution in `devkit-dist` (owned by `SPEC-dist-global-scope`).
 - Modifying `../setup-scripts` or `../../config/cli-tools.yaml` inside a `devkit` Development worker turn.
 - Porting `polish-doc`, headless `agy`, legacy `agentkit` commit/handoff/scratch subsystems, or human clipboard helpers (`copy-diff`, `prompt`) into `devkit`.
 

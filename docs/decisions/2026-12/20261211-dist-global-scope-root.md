@@ -1,13 +1,13 @@
 ---
-id: PADR-dist-global-scope-root
+id: ADR-dist-global-scope-root
 title: Isolated user-global distribution root
 summary: For standalone skills and subagents needed in every repository, we add --global to devkit sync, add, remove and status with one home-rooted installation at ~/.config/devkit, to reuse receipt and transaction safety, accepting a second root whose paths callers rely on.
-proposal: PROP-dist-global-scope
-status: draft
+proposal: SPEC-dist-global-scope
+status: accepted
 created_at: 2026-12-11
 ---
 
-# [PADR-dist-global-scope-root] Isolated user-global distribution root
+# [ADR-dist-global-scope-root] Isolated user-global distribution root
 
 ## 1. Context & Problem Statement
 
