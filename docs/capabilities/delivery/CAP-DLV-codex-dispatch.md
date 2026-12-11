@@ -50,9 +50,11 @@ that does all the work, its commits included, through the user's global devkit t
    optional `-latest`), the plugin MUST resolve it to the newest listed model of that family in the Codex models
    cache (`packages/devkit-dispatch/tests/unit/features/codex/services/test_models_cache.py`).
 6. **Alias without a cache**: IF a Codex models cache file exists but cannot be read or holds no models list, or
-   `--model` names a family alias and no cache file exists, or `--model` names a concrete slug for which a readable
-   cache with a non-empty list holds no entry, whatever its visibility, THEN the plugin MUST refuse it with `CODEX_MODEL_INVALID` and start no
-   session; a concrete slug MUST run as given only when no cache file exists or the cache lists no model.
+   `--model` names a family alias and no cache file exists, or `--model` names a family alias for which a readable
+   cache lists no model of that family, or `--model` names a concrete slug for which a readable cache with a
+   non-empty list holds no entry, whatever its visibility, THEN the plugin MUST refuse it with `CODEX_MODEL_INVALID`
+   and start no session; a concrete slug MUST run as given only when no cache file exists or the cache lists no
+   model.
 7. **Effort before launch**: IF `--effort` is not a lower-case word, or the models cache lists the model's supported
    levels and the effort is not one of them, THEN the plugin MUST refuse it with `ARGUMENT_INVALID` and start no
    session.

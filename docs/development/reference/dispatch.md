@@ -69,7 +69,7 @@ The final message after `[CODEX_FINAL_MESSAGE: - lines=<n>]` is free text of exa
 | --- | --- | --- | --- |
 | `ARGUMENT_INVALID` | 2 | sandbox bypass, `--add-dir` with `read-only` or empty, effort grammar or level, empty prompt, `--timeout`, `--cd`, session ID or model token | the named option |
 | `CODEX_NOT_INSTALLED` | 2 | the Codex executable cannot be found or started | install the Codex CLI or set `DEVKIT_CODEX_BIN` |
-| `CODEX_MODEL_INVALID` | 2 | unreadable or malformed models cache, alias without a cache, slug the cache does not list | a listed slug |
+| `CODEX_MODEL_INVALID` | 2 | unreadable or malformed models cache, alias without a cache, alias with no listed model of its family, slug the cache does not list | a listed slug |
 | `CODEX_WRITER_ACTIVE` | 2 | a live run holds the writer lock of the workspace or session | wait until that process ends |
 | `CODEX_STATE_INVALID` | 2 | the state directory cannot be created, is not owned by the user or cannot be made private, or its file system refuses locks | `DEVKIT_CODEX_STATE_DIR` |
 | `CODEX_GIT_FAILED` | 2 | a Git read the fingerprint needs failed (no digest), or the check whether `--cd` of `run` or `resume` is in a Git work tree failed other than by reporting no repository (no session starts) | the Git error in `[DETAIL]` |

@@ -2,7 +2,7 @@
 id: SPEC-dispatch-package
 title: Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness
 summary: Add devkit-dispatch with the devkit codex streaming CLI plugin, an orchestrate-codex bundle that runs from the global devkit tool, and the extended global uv tool release closure enabling ../setup-scripts agentkit retirement.
-status: in-progress
+status: completed
 created: 2026-12-11
 depends_on:
   - SPEC-essential-package
