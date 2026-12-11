@@ -1,0 +1,15 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T14:40:43.013412Z'
+status: completed
+summary: 'Planning turn 2 at high effort. Recorded answer-01 (q1, q2, q5 by user; q3, q4 by host) in its own commit, then folded: role roots libs/, packages/, bundles/, extensions/ with checked boundaries; devkit-starter stays a released wheel under bundles/; ADR bodies keep historical paths with only the 3 partial-supersession notices; README and hub restructure is wave 3 after the move wave is green; the coordinated 0.2.0 baseline includes bundles, selective rules resume after 0.2.0 and the coordinated option stays, used only for a release a decision record declares a coordinated baseline. Added Planning decision P8 (new reference/docs.md and reference/spec.md take the reference content of the thin devkit-docs and devkit-spec READMEs). Recomputed target-docs for the chosen layout (65 files citing moved paths, all listed, plus the 2 hubs, 3 ADRs and 2 new pages) and tightened the domain and operations unaffected reasons. Moonshot not rerun: the direction is settled by the user. Challenger round 3 on the fold had 1 P3 (no test that selective rules resume after 0.2.0), fixed as suggested and self-verified; the loop ended with no open finding. Feedback sweep found no observation. No open questions; ready for plan-accept.'
+findings: []
+checks:
+  rules: PASS devkit rules check proposal dir errors=0
+  swept: PASS recorded=0
+diff_scope:
+  base: ''
+  head: 7fb0d254f060d24bdaeaf5333e0c2776d00f6a11
+activity_effort: high

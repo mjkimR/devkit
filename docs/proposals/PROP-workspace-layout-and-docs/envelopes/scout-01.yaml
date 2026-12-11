@@ -1,0 +1,37 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T13:48:11.398779Z'
+status: completed
+summary: 'Path enforcement audit: root names packages/ and tools/ are hardcoded in root pyproject literals, scripts discovery globs, the devkit-dev orphan scan and ~97 test files; architecture.toml declares per-package roots; uv workspace members is the only glob membership source and already drives release identity.'
+findings:
+- issue: uv workspace members (packages/*, tools/*) is the only glob membership declaration and already feeds release identity; root pyproject also holds literal lists (ruff namespace-packages, 21 pyright extraPaths, 20 pytest testpaths, 9 pythonpath) that cannot be globbed
+  evidence: pyproject.toml:2-5,10,31-52,83-114; scripts/releases/identity.py:102-113; scripts/releases/artifacts.py:62-70
+  suggested_action: Derive every discovery site from [tool.uv.workspace] members; keep literal tool lists and validate them
+  resolution: open
+- issue: Scripts hardcode the roots in discovery globs and classifiers; affected_tests.py is the heaviest site (DEVKIT=packages/devkit constant, DATA rows, test_roots/groups/test_tree/full-mode enumeration over (packages, tools), regex classifiers)
+  evidence: scripts/_lib.sh:29; scripts/affected_tests.py:31-37,42-101,137,683,695-697,898,935,1012,1024,1075,1102,1112; scripts/dist_only.sh:36-39; scripts/module.sh:157; scripts/viewer.sh:2,20,44,58,63; scripts/check_test_environment.py:15-16; tests/e2e/smoke.sh:79-80
+  suggested_action: Replace root literals by a members-derived reader; packages under a new root otherwise fall out of full-mode and module discovery silently
+  resolution: open
+- issue: devkit-dev architecture rule reads declared per-package roots (any relative existing dir accepted) but its orphan scan hardcodes (packages, tools); schema keys are closed
+  evidence: tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/rule.py:163,181,196-198,231-237; .devkit/architecture.toml:6,12,19,26,56,89,120,157,167,176,183,189,203,209
+  suggested_action: Derive the orphan-scan areas from workspace members; no new architecture.toml key needed
+  resolution: open
+- issue: 'Silent-gap tests: devkit-dev integration tests glob packages/* and pass when a path is missing'
+  evidence: tools/devkit-dev/tests/integration/test_architecture.py:28,75-76; tools/devkit-dev/tests/integration/test_bundle_citations.py:105; tools/devkit-dev/tests/integration/test_viewer_archive_parity.py:17
+  suggested_action: Make these globs members-derived and assert non-empty
+  resolution: open
+- issue: 'Runtime source carries install hints with #subdirectory=packages/devkit and packages/devkit-viewer, and devkit-docs QUICK_REFERENCES default globs packages/*/README.md and tools/*/README.md'
+  evidence: packages/devkit-dist/src/devkit_dist/base/errors.py:17-18; packages/devkit-viewer/src/devkit_viewer/features/browse/models/errors.py:77,101; packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:64
+  suggested_action: Update install hints with the rename/move; set repo quick_references in .devkit/config.toml instead of changing the product default
+  resolution: open
+- issue: 2-level depth keeps every Path(__file__).parents[N] and ../../models/devkit-embed ref valid; cross-package sibling ../<pkg> refs (7 lines in 5 pyproject files) break only when a sibling changes root; no hatch force-include embeds directory names
+  evidence: packages/devkit/pyproject.toml:75; packages/devkit-viewer/pyproject.toml:63,67; packages/devkit-docs/pyproject.toml:88; packages/devkit-spec/pyproject.toml:103,107; packages/devkit-dist/pyproject.toml:49,61
+  suggested_action: Rewrite sibling refs for moved siblings
+  resolution: open
+- issue: 'Mechanical size: ~15 config/script files (~120 lines), uv.lock regeneration (61 editable lines), 97 test files (~400 literal lines, no shared helper), ~122 canonical doc files (~640 lines, ~30 carry install URLs); specs/ and docs/decisions are records'
+  evidence: rg counts over the worktree at 7eee062e7
+  suggested_action: Plan the move as its own wave with lockfile regeneration
+  resolution: open
+checks: {}
