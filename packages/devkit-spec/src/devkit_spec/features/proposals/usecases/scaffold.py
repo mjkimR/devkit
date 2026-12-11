@@ -42,6 +42,7 @@ from devkit_spec.base.errors import (
     ProposalDecisionExistsError,
     ProposalExistsError,
     ProposalInPlanningError,
+    ProposalInvalidError,
     ProposalMilestoneInactiveNotice,
     ProposalNotApprovedError,
     ProposalNotFoundError,
@@ -506,6 +507,104 @@ created_at: {created}
 """
 
 
+CREATION_OPTIONS = {
+    "title": "--title",
+    "target_area": "--target-area",
+    "milestone": "--milestone",
+    "task_kind": "--task-kind",
+    "planning_effort": "--planning-effort",
+    "dev_effort": "--dev-effort",
+    "namespace": "--namespace",
+    "summary": "--summary",
+    "supersedes": "--supersedes",
+    "decomposed_from": "--decomposed-from",
+    "needs_decompose": "--needs-decompose",
+}
+"""The arguments of ``CreateProposalUseCase.execute`` that only shape a new ``proposal.md``, with their CLI options."""
+
+
+def _require_not_in_planning(root: Path, slug: str, what: str) -> None:
+    """``ProposalInPlanningError`` when ``plan-<slug>`` exists and the checkout at ``root`` is not on it: ``what``
+    (for example ``a PADR``) is written on that branch only."""
+    branch = planning_branch_elsewhere(root, slug)
+    if branch is None:
+        return
+    rel = (bundle_dir(root, slug) / PROPOSAL_FILE).relative_to(root).as_posix()
+    raise ProposalInPlanningError(
+        f"PROP-{slug} is in Planning on {branch}; {what} is written on that branch only",
+        target_files=[rel],
+        fix=f"Run it in the checkout of {branch} ({DEVKIT} worktree start plan-{slug} --existing-branch {branch}"
+        f" --unit {proposal_unit(slug)} attaches one), or wait until that branch is merged and removed",
+    )
+
+
+def _existing_meta(root: Path, proposal: Path) -> dict[str, object]:
+    """The frontmatter of an existing ``proposal.md``; ``ProposalInvalidError`` when it cannot be read or parsed."""
+    rel = proposal.relative_to(root).as_posix()
+    try:
+        data = parse(proposal.read_text("utf-8")).data
+    except (FrontmatterError, OSError, UnicodeError) as exc:
+        raise ProposalInvalidError(f"{rel} cannot be read: {exc}", target_files=[rel]) from exc
+    return data if isinstance(data, dict) else {}
+
+
+def _text(meta: dict[str, object], key: str) -> str:
+    value = meta.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _add_target_docs(root: Path, slug: str, given: list[str], today: date | None) -> CreatedProposal:
+    """Add ``target-docs.md`` to the existing bundle of ``slug``, checking everything before the one write.
+
+    Raises ``ArgumentError`` when ``given`` names creation-only options (``[TARGET]`` lists them),
+    ``ProposalInPlanningError`` when ``plan-<slug>`` exists and the checkout is not on it, ``ProposalExistsError``
+    when ``target-docs.md`` exists and ``ProposalInvalidError`` when ``proposal.md`` cannot be read. The result reports
+    the existing ``proposal.md``: its binding, effort hints and namespace (the field, else ``global`` in a project that
+    registers namespaces).
+    """
+    bundle = bundle_dir(root, slug)
+    if given:
+        raise ArgumentError(
+            f"PROP-{slug} exists, so --with-target-docs only adds target-docs.md; {', '.join(given)} set fields of"
+            " a new proposal",
+            target_files=given,
+            fix=f"Rerun {DEVKIT} spec proposal new {slug} --with-target-docs without {' '.join(given)}; set those"
+            f" fields in {(bundle / PROPOSAL_FILE).relative_to(root).as_posix()} instead",
+        )
+    _require_not_in_planning(root, slug, "target-docs.md")
+    target_docs = bundle / TARGET_DOCS
+    rel_target = target_docs.relative_to(root).as_posix()
+    if target_docs.exists():
+        raise ProposalExistsError(
+            f"PROP-{slug} already has {rel_target}",
+            target_files=[rel_target],
+            fix="Edit the existing target-docs.md named in [TARGET]",
+        )
+    proposal = bundle / PROPOSAL_FILE
+    meta = _existing_meta(root, proposal)
+    namespace = _text(meta, "namespace") or (GLOBAL if read_docs_config(root).namespaces else None)
+    planning, dev = _text(meta, "planning_effort"), _text(meta, "dev_effort")
+    text = _target_docs(slug, _text(meta, "title") or slug, (today or date.today()).isoformat())
+    from devkit_spec.features.proposals.usecases.specs import roll_back
+
+    try:
+        target_docs.write_text(text, encoding="utf-8")
+    except BaseException:
+        # A partial target-docs.md would refuse the rerun with ProposalExistsError.
+        roll_back([target_docs])
+        raise
+    return CreatedProposal(
+        id=f"PROP-{slug}",
+        dir=bundle.relative_to(root).as_posix(),
+        path=proposal.relative_to(root).as_posix(),
+        target_docs=rel_target,
+        workflow=_text(meta, "workflow") or None,
+        namespace=namespace,
+        planning_effort=planning if planning in EFFORTS else DEFAULT_EFFORT,
+        dev_effort=dev if dev in EFFORTS else DEFAULT_EFFORT,
+    )
+
+
 class CreateProposalUseCase(BaseUseCase):
     """Application entrypoint for create proposal."""
 
@@ -544,10 +643,30 @@ class CreateProposalUseCase(BaseUseCase):
         ``ProposalNotFoundError`` for a ``supersedes`` naming no proposal and ``ProposalNotApprovedError`` for one that is not ``accepted``, ``ProposalExistsError`` when the
         bundle or a single-file proposal of the slug exists, ``ProposalSlugConflictError`` when ``SPEC-<slug>`` exists.
         ``LifecycleInactiveError`` first, before any check or write, under the ``adaptive-dev`` development approach.
+
+        With ``with_target_docs`` and an existing ``docs/proposals/PROP-<slug>/proposal.md``, only ``target-docs.md``
+        is added (``_add_target_docs``): any argument of ``CREATION_OPTIONS`` is refused with ``ArgumentError``, and
+        ``cwd`` is ignored. A bundle without ``proposal.md`` or a single-file proposal keeps the ``ProposalExistsError``.
         """
         require_sdd(root)
         root = root.resolve()
         slug = new_slug(slug)
+        if with_target_docs and (bundle_dir(root, slug) / PROPOSAL_FILE).is_file():
+            arguments = {
+                "title": title,
+                "target_area": target_area,
+                "milestone": milestone,
+                "task_kind": task_kind,
+                "planning_effort": planning_effort,
+                "dev_effort": dev_effort,
+                "namespace": namespace,
+                "summary": summary,
+                "supersedes": supersedes,
+                "decomposed_from": decomposed_from,
+                "needs_decompose": needs_decompose or None,
+            }
+            given = [CREATION_OPTIONS[name] for name, value in arguments.items() if value is not None]
+            return _add_target_docs(root, slug, given, today)
         namespace, reported = bundle_namespace(root, namespace, cwd)
         summary = require_summary(summary)
         kind = require_task_kind(task_kind)
@@ -691,15 +810,7 @@ class CreateProposalDecisionUseCase(BaseUseCase):
                 target_files=[rel],
                 fix=f"Create the bundle first with {DEVKIT} spec proposal new {slug}",
             )
-        branch = planning_branch_elsewhere(root, slug)
-        if branch is not None:
-            rel = (bundle / PROPOSAL_FILE).relative_to(root).as_posix()
-            raise ProposalInPlanningError(
-                f"PROP-{slug} is in Planning on {branch}; a PADR is written on that branch only",
-                target_files=[rel],
-                fix=f"Run it in the checkout of {branch} ({DEVKIT} worktree start plan-{slug} --existing-branch {branch}"
-                f" --unit {proposal_unit(slug)} attaches one), or wait until that branch is merged and removed",
-            )
+        _require_not_in_planning(root, slug, "a PADR")
         path = bundle / DECISIONS / f"{padr_id}.md"
         existing = [document.path for document in DocumentIndex.load(root).declares(padr_id)]
         if path.exists() and path.relative_to(root).as_posix() not in existing:

@@ -8,7 +8,7 @@ target: devkit spec proposal new --with-target-docs
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -29,3 +29,7 @@ devkit spec proposal --help: accept, accept-plan, check, handoff, new, padr, rep
 planning.md step 3: "in target-docs.md (scaffolded by devkit spec proposal new <slug> --with-target-docs)"
 Template source: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py _target_docs()
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-feedback-followups` (AC-06 to AC-10): `devkit spec proposal new <slug> --with-target-docs` on an existing bundle without `target-docs.md` adds only that file; it refuses an existing `target-docs.md` (`SPEC_PROPOSAL_EXISTS`), creation-only options (`ARGUMENT_INVALID`) and a proposal in Planning elsewhere (`SPEC_PROPOSAL_IN_PLANNING`), writing nothing. `CAP-DLV-proposal-authoring`, `CAP-DLV-proposal-planning` and the planning and proposals-catalog references state it. Verified by the proposals integration tests (429 passed) and code review round 1.

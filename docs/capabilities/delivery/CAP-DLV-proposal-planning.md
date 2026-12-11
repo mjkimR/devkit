@@ -173,8 +173,9 @@ removes it.
     proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a
     branch made elsewhere. The list display of `CAP-DLV-proposal-planning#discovery-is-dynamic` is not the check:
     Planning may start right after a listing.
-    `padr` applies the branch half of the guard itself: while `plan-<slug>` exists it writes a PADR only from the
-    checkout of that branch (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
+    `padr` and `new --with-target-docs` on an existing bundle apply the branch half of the guard themselves: while
+    `plan-<slug>` exists they write a PADR or `target-docs.md` only from the checkout of that branch
+    (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
     draft directly (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`), the one status change it makes, and, on
     the user's explicit decision at pickup, delete a draft without PADRs to do it as a `session` task
     (`ADR-delivery-classification`), preserving its open feedback (3.1); both commit only on the base checkout. The
@@ -385,7 +386,7 @@ Do not copy observations into every decomposed child or automatically settle the
 ```text
 docs/proposals/PROP-<slug>/
 ├── proposal.md       # required: background, hypothesis, spike questions, design; the workflow anchor
-├── target-docs.md    # optional (--with-target-docs): the rule drafts and the other Living Spec changes
+├── target-docs.md    # optional (new --with-target-docs, also later): rule drafts and other Living Spec changes
 ├── decisions/        # preliminary decision records, PADR-<slug>.md; devkit's gate records <NN>-<request>.yaml
 ├── envelopes/        # devkit envelopes of the proposal unit (a delegated spike), when any
 ├── feedback/         # direct feedback files; open files follow the spec at handoff
@@ -393,7 +394,9 @@ docs/proposals/PROP-<slug>/
 ```
 
 `new` writes only the files (`proposal.md`, and `target-docs.md` with `--with-target-docs`): Git tracks no empty
-directory, so a `plan-<slug>` worktree would not hold one. Each directory is created by the command that first writes
+directory, so a `plan-<slug>` worktree would not hold one. To an existing bundle without `target-docs.md`,
+`new <slug> --with-target-docs` adds only that file, titled from `proposal.md`, and leaves every other file unchanged
+(`CAP-DLV-proposal-authoring` §4.4 lists its refusals). Each directory is created by the command that first writes
 into it: `decisions/` by `padr` or devkit's first gate record, `envelopes/` by the first envelope, `feedback/` by the
 first feedback file and `materials/` by its first file (`SPEC-proposal-scaffold-and-handoff-pointers`).
 

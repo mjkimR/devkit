@@ -1,0 +1,44 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T13:06:35.357443Z'
+status: completed
+review: review-01.yaml
+summary: 'Round 1 closed by the worker: findings 1-2 fixed in df579f0ea (rule 13 names new --with-target-docs; use-case area in the waiver example, resynced); 3-4 waived with recorded readings.'
+findings:
+- issue: CAP-DLV-proposal-planning rule 13 text names only padr as applying the branch half of the Backlog guard; new --with-target-docs on an existing bundle now applies it too
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:176
+  failure_condition: An agent reading the rule to learn which commands enforce the plan-<slug> guard misses new --with-target-docs; the tagged tests cite behaviour the rule text does not state
+  suggested_action: Name new --with-target-docs on an existing bundle beside padr
+  resolution: resolved
+  severity: P3
+- issue: The waived target in the spec-sync step 2 example uses docs/usecases/UC-<slug>.md without the area directory
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md:59
+  failure_condition: An agent copying the example writes a reconcile target path that cannot exist
+  suggested_action: Use docs/usecases/<area>/UC-<slug>.md and resync
+  resolution: resolved
+  severity: P3
+- issue: AC-02 asks that the three former mentions name the code-sweep docs drift area; lines 24 and 69 name only the skill
+  evidence: docs/roadmap/MS-living-spec-status-simplification.md:24, :69
+  failure_condition: AC-02 read literally is not met and the choice is unrecorded
+  suggested_action: Name the docs drift area in all three places or record the reading
+  resolution: waived
+  waiver: Lines 24 and 68 named only the sweep playbook, never its drift area; each replacement keeps the original granularity (skill for the layer lists, docs drift area at line 55), so the intent of AC-02 is met
+  severity: P3
+- issue: AC-05 says a test asserting absence keeps the package out explicitly; no test passes exclude= and the reading is unrecorded
+  evidence: packages/devkit-catalog/tests/e2e/bundles/design_explore/test_installed_consumer.py:17,43
+  failure_condition: A future pin pulling an asserted-absent package into a closure installs it silently; the absence assertion then fails rather than an explicit keep-out
+  suggested_action: Record that the kept absence assertions are the explicit keep-out, or add exclude=
+  resolution: waived
+  waiver: The kept absence assertions are the explicit keep-out AC-05 requires; exclude= is unnecessary while no closure reaches devkit-agt, devkit-docs, devkit-spec or devkit-catalog, and a future pin fails those assertions loudly
+  severity: P3
+checks:
+  tests: PASS devkit-spec proposals integration 429 passed
+  rules: PASS devkit rules check
+  lint: PASS just lint-check
+  sync: PASS devkit sync --check
+diff_scope:
+  base: fdb10fffdd7f2adf62fd14fd69debc5d2822270b
+  head: df579f0eabd14c7af06f6c4aa2c968ce2313dba3
+activity_effort: medium

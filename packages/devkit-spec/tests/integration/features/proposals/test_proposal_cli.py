@@ -8,6 +8,7 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from spec_support.proposals import GATED, PROPOSAL_WORKFLOW, accept, write_workflow
+from spec_support.scope import git
 from spec_support.types import Write
 
 from devkit_spec.features.proposals.usecases import handoff as handoff_module
@@ -60,6 +61,68 @@ def test_padr_slug_option(workspace: Path) -> None:
     assert result.stdout.splitlines() == [
         "[PADR: PADR-roadmap-2024 path=docs/proposals/PROP-plans/decisions/PADR-roadmap-2024.md proposal=PROP-plans]"
     ]
+
+
+def _bundle_bytes(bundle: Path) -> dict[str, bytes]:
+    return {path.relative_to(bundle).as_posix(): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+
+
+def test_new_with_target_docs_adds_the_blueprint_to_an_existing_bundle(workspace: Path) -> None:
+    write_workflow(workspace, "sdd-proposal", PROPOSAL_WORKFLOW)
+    assert _proposal(workspace, "new", "late", "--title", "Late Blueprint", "--dev-effort", "low").exit_code == 0
+    assert _proposal(workspace, "padr", "late", "Pick").exit_code == 0
+    bundle = workspace / "docs/proposals/PROP-late"
+    before = _bundle_bytes(bundle)
+
+    result = _proposal(workspace, "new", "late", "--with-target-docs")
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout.splitlines() == [
+        "[PROPOSAL: PROP-late path=docs/proposals/PROP-late/proposal.md dir=docs/proposals/PROP-late "
+        "target_docs=docs/proposals/PROP-late/target-docs.md workflow=sdd-proposal planning_effort=medium "
+        "dev_effort=low]",
+        "[NEXT_CMD: uv run devkit workflow next --unit docs/proposals/PROP-late]",
+    ]
+    assert result.stderr == ""
+    after = _bundle_bytes(bundle)
+    target = after.pop("target-docs.md").decode("utf-8")
+    assert after == before
+    assert "# [Blueprint] PROP-late: Target Living Spec Structure for Late Blueprint\n" in target
+
+
+def test_new_with_target_docs_refuses_what_it_cannot_add(workspace: Path) -> None:
+    assert _proposal(workspace, "new", "late", "--with-target-docs").exit_code == 0
+    assert _proposal(workspace, "new", "bare").exit_code == 0
+    before = {slug: _bundle_bytes(workspace / f"docs/proposals/PROP-{slug}") for slug in ("late", "bare")}
+    cases = [
+        (("late", "--with-target-docs"), "SPEC_PROPOSAL_EXISTS", "docs/proposals/PROP-late/target-docs.md"),
+        (("bare", "--with-target-docs", "--title", "Other"), "ARGUMENT_INVALID", "--title"),
+        (("bare", "--with-target-docs", "--task-kind", "bugfix"), "ARGUMENT_INVALID", "--task-kind"),
+        (("bare",), "SPEC_PROPOSAL_EXISTS", "docs/proposals/PROP-bare"),  # without the flag: unchanged
+    ]
+    for args, code, target in cases:
+        result = _proposal(workspace, "new", *args)
+        assert result.exit_code == 2, result.output
+        assert result.stdout == ""
+        assert f"({code})" in result.stderr and f"[TARGET] {target}" in result.stderr, result.stderr
+    assert {slug: _bundle_bytes(workspace / f"docs/proposals/PROP-{slug}") for slug in ("late", "bare")} == before
+
+
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning",
+    "CAP-DLV-proposal-authoring#planning-policy",
+)
+def test_new_with_target_docs_refuses_a_proposal_in_planning_elsewhere(workspace: Path) -> None:
+    assert _proposal(workspace, "new", "late").exit_code == 0
+    git(workspace, "init", "-q", "-b", "main")
+    git(workspace, "add", "-A")
+    git(workspace, "commit", "-q", "-m", "init")
+    git(workspace, "branch", "plan-late")
+    before = _bundle_bytes(workspace / "docs/proposals/PROP-late")
+    result = _proposal(workspace, "new", "late", "--with-target-docs", "--format", "json")
+    error = json.loads(result.stdout)["error"]
+    assert result.exit_code == 2 and error["code"] == "SPEC_PROPOSAL_IN_PLANNING" and "plan-late" in error["message"]
+    assert _bundle_bytes(workspace / "docs/proposals/PROP-late") == before
 
 
 def test_new_json(workspace: Path) -> None:

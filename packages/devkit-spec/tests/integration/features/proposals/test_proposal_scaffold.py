@@ -7,17 +7,21 @@ from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.core.frontmatter import parse
 from spec_support.proposals import PROPOSAL_WORKFLOW, TODAY, accept, write_workflow
+from spec_support.scope import git
 from spec_support.types import Write
 
 from devkit_spec.base.errors import (
     ProposalDecisionExistsError,
     ProposalExistsError,
+    ProposalInPlanningError,
+    ProposalInvalidError,
     ProposalNotApprovedError,
     ProposalNotFoundError,
     ProposalSlugConflictError,
     ProposalSlugError,
 )
 from devkit_spec.features.proposals import CreateProposalUseCase, clean_slug, create_spec
+from devkit_spec.features.proposals.usecases import scaffold
 from devkit_spec.features.proposals.usecases.scaffold import CreateProposalDecisionUseCase
 
 
@@ -333,3 +337,155 @@ def test_generated_blueprint_records_change_specific_formal_impact(workspace: Pa
     ):
         assert term in text
     assert "System Capabilities Plan" in text and "Use Cases Plan" in text and "Architecture & Decision Impact" in text
+
+
+def _bundle_bytes(bundle: Path) -> dict[str, bytes]:
+    return {path.relative_to(bundle).as_posix(): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+
+
+@pytest.mark.contract("CAP-DLV-proposal-authoring#planning-policy")
+def test_with_target_docs_adds_the_blueprint_to_an_existing_bundle(workspace: Path) -> None:
+    write_workflow(workspace, "sdd-proposal", PROPOSAL_WORKFLOW)
+    CreateProposalUseCase().execute(
+        workspace, "fast-engine", title="Fast: Engine", planning_effort="low", dev_effort="high", today=TODAY
+    )
+    CreateProposalDecisionUseCase().execute(workspace, "fast-engine", "Use AST parser", today=TODAY)
+    bundle = workspace / "docs/proposals/PROP-fast-engine"
+    before = _bundle_bytes(bundle)
+
+    added = CreateProposalUseCase().execute(workspace, "PROP-fast-engine", with_target_docs=True, today=TODAY)
+
+    assert added.to_dict() == {
+        "id": "PROP-fast-engine",
+        "dir": "docs/proposals/PROP-fast-engine",
+        "path": "docs/proposals/PROP-fast-engine/proposal.md",
+        "target_docs": "docs/proposals/PROP-fast-engine/target-docs.md",
+        "workflow": "sdd-proposal",
+        "namespace": None,
+        "planning_effort": "low",
+        "dev_effort": "high",
+        "next_command": "uv run devkit workflow next --unit docs/proposals/PROP-fast-engine",
+        "notices": [],
+    }
+    after = _bundle_bytes(bundle)
+    target = after.pop("target-docs.md").decode("utf-8")
+    assert after == before
+    # The creation template, titled from proposal.md.
+    assert target == scaffold._target_docs("fast-engine", "Fast: Engine", TODAY.isoformat())
+
+
+def test_with_target_docs_reports_the_namespace_of_the_existing_bundle(workspace: Path, write: Write) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "api"\npath = "services/api"\n')
+    (workspace / "services/api").mkdir(parents=True)
+    CreateProposalUseCase().execute(workspace, "scoped", namespace="api")
+    CreateProposalUseCase().execute(workspace, "plain")
+    assert CreateProposalUseCase().execute(workspace, "scoped", with_target_docs=True).namespace == "api"
+    plain = CreateProposalUseCase().execute(workspace, "plain", with_target_docs=True)
+    assert plain.namespace == "global" and plain.workflow is None
+    assert (
+        (workspace / "docs/proposals/PROP-plain/target-docs.md")
+        .read_text(encoding="utf-8")
+        .startswith("---\nid: PROP-plain-target\n")
+    )
+
+
+def test_with_target_docs_refuses_an_existing_blueprint(workspace: Path) -> None:
+    CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
+    bundle = workspace / "docs/proposals/PROP-fast-engine"
+    before = _bundle_bytes(bundle)
+    with pytest.raises(ProposalExistsError) as raised:
+        CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
+    assert raised.value.code == "SPEC_PROPOSAL_EXISTS"
+    assert raised.value.target_files == ("docs/proposals/PROP-fast-engine/target-docs.md",)
+    assert _bundle_bytes(bundle) == before
+
+
+@pytest.mark.parametrize(
+    ("fields", "flags"),
+    [
+        ({"title": "Other"}, ("--title",)),
+        ({"target_area": "capabilities/x"}, ("--target-area",)),
+        ({"milestone": "MS-none"}, ("--milestone",)),
+        ({"task_kind": "bugfix"}, ("--task-kind",)),
+        ({"planning_effort": "low"}, ("--planning-effort",)),
+        ({"dev_effort": "high"}, ("--dev-effort",)),
+        ({"namespace": "global"}, ("--namespace",)),
+        ({"summary": "Adds a blueprint."}, ("--summary",)),
+        ({"supersedes": "PROP-old"}, ("--supersedes",)),
+        ({"decomposed_from": "PROP-wide"}, ("--decomposed-from",)),
+        ({"needs_decompose": True}, ("--needs-decompose",)),
+        ({"title": "Other", "task_kind": "bugfix"}, ("--title", "--task-kind")),
+    ],
+)
+def test_with_target_docs_refuses_creation_options_for_an_existing_bundle(
+    workspace: Path, fields: dict[str, object], flags: tuple[str, ...]
+) -> None:
+    CreateProposalUseCase().execute(workspace, "fast-engine")
+    bundle = workspace / "docs/proposals/PROP-fast-engine"
+    before = _bundle_bytes(bundle)
+    with pytest.raises(ArgumentError) as raised:
+        CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True, **fields)  # type: ignore[arg-type]
+    assert raised.value.code == "ARGUMENT_INVALID" and raised.value.target_files == flags
+    assert _bundle_bytes(bundle) == before
+
+
+def test_only_an_existing_bundle_anchor_takes_the_target_docs_branch(workspace: Path, write: Write) -> None:
+    CreateProposalUseCase().execute(workspace, "dup")
+    with pytest.raises(ProposalExistsError) as plain:
+        CreateProposalUseCase().execute(workspace, "dup")  # without --with-target-docs: unchanged refusal
+    assert plain.value.target_files == ("docs/proposals/PROP-dup",)
+    (workspace / "docs/proposals/PROP-empty").mkdir()
+    write("docs/proposals/PROP-single.md", "---\nid: PROP-single\n---\n")
+    for slug, rel in (("empty", "docs/proposals/PROP-empty"), ("single", "docs/proposals/PROP-single.md")):
+        with pytest.raises(ProposalExistsError) as raised:
+            CreateProposalUseCase().execute(workspace, slug, with_target_docs=True)
+        assert raised.value.target_files == (rel,)
+    assert not (workspace / "docs/proposals/PROP-empty/target-docs.md").exists()
+    assert not (workspace / "docs/proposals/PROP-dup/target-docs.md").exists()
+
+
+def test_with_target_docs_refuses_an_unreadable_proposal(workspace: Path, write: Write) -> None:
+    write("docs/proposals/PROP-broken/proposal.md", "---\nid: [unterminated\n")
+    with pytest.raises(ProposalInvalidError) as raised:
+        CreateProposalUseCase().execute(workspace, "broken", with_target_docs=True)
+    assert raised.value.target_files == ("docs/proposals/PROP-broken/proposal.md",)
+    assert not (workspace / "docs/proposals/PROP-broken/target-docs.md").exists()
+
+
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning",
+    "CAP-DLV-proposal-authoring#planning-policy",
+)
+def test_with_target_docs_refuses_a_proposal_in_planning_elsewhere(workspace: Path) -> None:
+    CreateProposalUseCase().execute(workspace, "fast-engine")
+    git(workspace, "init", "-q", "-b", "main")
+    git(workspace, "add", "-A")
+    git(workspace, "commit", "-q", "-m", "init")
+    git(workspace, "branch", "plan-fast-engine")
+    target = workspace / "docs/proposals/PROP-fast-engine/target-docs.md"
+    with pytest.raises(ProposalInPlanningError) as raised:
+        CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
+    assert raised.value.code == "SPEC_PROPOSAL_IN_PLANNING" and "plan-fast-engine" in raised.value.message
+    assert raised.value.target_files == ("docs/proposals/PROP-fast-engine/proposal.md",)
+    assert not target.exists()
+    git(workspace, "switch", "-q", "plan-fast-engine")
+    assert CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True).target_docs
+    assert target.is_file()
+
+
+def test_with_target_docs_removes_a_partial_blueprint(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    CreateProposalUseCase().execute(workspace, "fast-engine")
+    bundle = workspace / "docs/proposals/PROP-fast-engine"
+    before = _bundle_bytes(bundle)
+    real = Path.write_text
+
+    def partial(self: Path, data: str, *args: object, **kwargs: object) -> int:
+        real(self, data[:10], encoding="utf-8")
+        raise OSError("disk full")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", partial)
+        with pytest.raises(OSError, match="disk full"):
+            CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
+    assert _bundle_bytes(bundle) == before
+    assert CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True).target_docs

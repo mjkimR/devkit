@@ -202,7 +202,8 @@ One `[CHANGE: <create|update|remove|seed> <path>]` line follows per write (a pat
 or a backslash is a JSON string), `.devkit/config.toml` included when a selection command creates or changes it (also under
 `--dry-run`, which renders the edit without writing it), and `[OK: the workspace matches the selection]` when there
 is nothing to write. A command named in a `[FIX]` or `[DETAIL]` line is written as the agent runs it, `uv run devkit
-...` (`ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`). The warnings
+...` (`ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`); at global scope it is `devkit <verb> --global ...`
+(`ADR-user-global-advisory-invocation`, [User-global scope](#user-global-scope)). The warnings
 and notices follow on stderr as `[WARN]` and `[NOTICE]` blocks
 (`CAP-ADV-agent-advisory-protocol`); `-q` hides the notices, never the warnings, and
 `--strict` exits `1` when there is a warning.

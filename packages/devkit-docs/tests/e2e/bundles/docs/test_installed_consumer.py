@@ -11,15 +11,8 @@ from distsupport.wheels import wheel_cache, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
 DOCS_RULES = ROOT / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules"
-PACKAGES = (
-    "packages/devkit-advisory",
-    "packages/devkit-cli",
-    "packages/devkit-core",
-    "packages/devkit-dist",
-    "packages/devkit",  # devkit-agt
-    "packages/devkit-docs",
-    "packages/devkit-essential",  # devkit-docs pins it
-)
+# devkit-docs pins the CLI, devkit-agt and devkit-essential; workspace_wheels adds that runtime closure.
+PACKAGES = ("packages/devkit-docs",)
 
 __all__ = ["wheel_cache"]  # The session wheel cache fixture, shared by every xdist worker of the run.
 

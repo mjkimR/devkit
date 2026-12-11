@@ -1,0 +1,48 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T13:05:50.774009Z'
+status: completed
+summary: 'REVISE: AC-01..AC-12 delivered; closure and add branch correct; four P3 wording/recording findings.'
+findings:
+- issue: CAP-DLV-proposal-planning rule 13 text names only padr as applying the branch half of the Backlog guard; new --with-target-docs on an existing bundle now applies it too
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:176
+  failure_condition: An agent reading the rule to learn which commands enforce the plan-<slug> guard misses new --with-target-docs; the tagged tests cite behaviour the rule text does not state
+  suggested_action: Name new --with-target-docs on an existing bundle beside padr
+  resolution: open
+  severity: P3
+- issue: The waived target in the spec-sync step 2 example uses docs/usecases/UC-<slug>.md without the area directory
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md:59
+  failure_condition: An agent copying the example writes a reconcile target path that cannot exist
+  suggested_action: Use docs/usecases/<area>/UC-<slug>.md and resync
+  resolution: open
+  severity: P3
+- issue: AC-02 asks that the three former mentions name the code-sweep docs drift area; lines 24 and 69 name only the skill
+  evidence: docs/roadmap/MS-living-spec-status-simplification.md:24, :69
+  failure_condition: AC-02 read literally is not met and the choice is unrecorded
+  suggested_action: Name the docs drift area in all three places or record the reading
+  resolution: open
+  severity: P3
+- issue: AC-05 says a test asserting absence keeps the package out explicitly; no test passes exclude= and the reading is unrecorded
+  evidence: packages/devkit-catalog/tests/e2e/bundles/design_explore/test_installed_consumer.py:17,43
+  failure_condition: A future pin pulling an asserted-absent package into a closure installs it silently; the absence assertion then fails rather than an explicit keep-out
+  suggested_action: Record that the kept absence assertions are the explicit keep-out, or add exclude=
+  resolution: open
+  severity: P3
+assumptions:
+- Host settled the in-place narrowing of ADR-global-tool-dispatch-invocation
+- 'proposal: SPEC-dist-global-scope on the new ADR is acceptable'
+- 'Route: native reviewer subagent; snapshot 25f7b46c before and after, HEAD unchanged'
+unverified_areas:
+- e2e and test-dist not rerun by the reviewer; worker PASS reused
+- workspace_closure ignores [tool.uv.workspace] exclude, unused today
+checks:
+  tests: PASS 450 passed (closure, guide bundle, proposals integration)
+  rules: PASS devkit rules check --ci --base fdb10fffd
+  lint: SKIP not rerun; worker reports PASS in tasks.md Wave 1 attempt 1 at aa284db6f
+  e2e: SKIP not rerun; worker reports PASS in tasks.md Wave 1 attempt 1 at aa284db6f
+diff_scope:
+  base: fdb10fffdd7f2adf62fd14fd69debc5d2822270b
+  head: aa284db6f1e254087c0fb44828bef614d5f0d546
+activity_effort: medium

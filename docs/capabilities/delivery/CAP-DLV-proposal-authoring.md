@@ -16,9 +16,9 @@ entrypoints:
 
 ## 1. Summary
 
-`new` creates a proposal bundle bound to `sdd-proposal`, `padr` adds a preliminary decision record (PADR) to it,
-and `check` answers, before any Backlog edit, split or delete, whether a proposal may still change. Each command
-validates its arguments before its first write.
+`new` creates a proposal bundle bound to `sdd-proposal` or adds `target-docs.md` to an existing one, `padr` adds a
+preliminary decision record (PADR) to it, and `check` answers, before any Backlog edit, split or delete, whether a
+proposal may still change. Each command validates its arguments before its first write.
 
 ## 2. Scope & Boundary
 
@@ -47,6 +47,7 @@ Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and 
 ```bash
 uv run devkit spec proposal new fast-engine --title "Fast Engine" --target-area capabilities/governance/
 uv run devkit spec proposal new fast-engine --milestone MS-foundation --with-target-docs
+uv run devkit spec proposal new fast-engine --with-target-docs       # existing bundle: adds target-docs.md only
 uv run devkit spec proposal new rate-limits --namespace api --task-kind bugfix --planning-effort low --dev-effort high
 uv run devkit spec proposal new fast-engine-v2 --supersedes PROP-fast-engine        # close by supersede
 uv run devkit spec proposal new fast-engine --summary "Replaces the regex rule engine with an AST parser."
@@ -69,7 +70,7 @@ uv run devkit spec proposal check fast-engine                        # before an
 | `--namespace` | `new` | Write `namespace: <name>`: `global` or registered in `[[tool.docs.namespaces]]`, else `ARGUMENT_INVALID` with the valid names in `[FIX]`. Omitted: the namespace the current directory lies in (`CAP-DOCS-namespaces`), else no field and the bundle is global. |
 | `--slug` | `padr` | The PADR slug for its ID and file name (default: the title's slug); refused when its first segment has no letter. |
 | `--summary` | `new`, `padr` | Write `summary: <text>`. After stripping surrounding whitespace, empty, longer than 300 characters, or with a letter outside the Latin script: `ARGUMENT_INVALID` (`[TARGET] --summary`), nothing written. A promoted ADR keeps its PADR's summary. |
-| `--with-target-docs` | `new` | Also write `target-docs.md`. |
+| `--with-target-docs` | `new` | Also write `target-docs.md`. When `docs/proposals/PROP-<slug>/proposal.md` exists, write only `target-docs.md` (the creation template, titled from `proposal.md`'s `title`, else the slug) and leave every other bundle file unchanged; any other option of `new` except `-w`, `--format`, `-q`, `-v` and `--strict` is then `ARGUMENT_INVALID`, an existing `target-docs.md` `SPEC_PROPOSAL_EXISTS` and a `plan-<slug>` the checkout is not on `SPEC_PROPOSAL_IN_PLANNING`; nothing written. This add branch reports no notices (no `SPEC_PROPOSAL_UNBOUND` or `SPEC_PROPOSAL_MILESTONE_INACTIVE`) and reads `[tool.docs]` only when `proposal.md` has no `namespace` field. |
 
 ### 4.2 Output
 
@@ -80,7 +81,7 @@ uv run devkit spec proposal check fast-engine                        # before an
 [PROPOSAL: PROP-fast-engine path=docs/proposals/PROP-fast-engine/proposal.md status=draft editable=yes]
 ```
 
-- `new`: one `[PROPOSAL: ...]` line (`target_docs=-` without `--with-target-docs`, `workflow=-` when unbound, `planning_effort=<effort>`, `dev_effort=<effort>`), ending
+- `new`: one `[PROPOSAL: ...]` line (`target_docs=-` without `--with-target-docs`, `workflow=-` when unbound, `planning_effort=<effort>`, `dev_effort=<effort>`; adding `target-docs.md` to an existing bundle, `target_docs=` names the new file and the other fields report the existing `proposal.md`), ending
   with `namespace=<name>` when the bundle reports a namespace: the field written, else `global` in a workspace that
   registers namespaces (none for a global bundle in a workspace without them); then `[NEXT_CMD: ...]` when
   `proposal.md` is bound to `sdd-proposal`. JSON: `id`, `dir`, `path`, `target_docs`, `workflow`, `planning_effort`, `dev_effort`, `namespace`
@@ -102,7 +103,9 @@ padr.execute(root, "fast-engine", "2024 roadmap", padr_slug="roadmap-2024")  # P
 
 `CreateProposalUseCase().execute` also takes `target_area`, `milestone`, `task_kind`, `planning_effort`, `dev_effort`, `namespace`, `summary`, `supersedes`, `decomposed_from`,
 `needs_decompose` and `cwd` (the
-directory whose namespace applies when `namespace` is omitted).
+directory whose namespace applies when `namespace` is omitted). With `with_target_docs=True` and an existing bundle
+`proposal.md`, it adds `target-docs.md` only, raises `ArgumentError` when any of those arguments except `cwd` is
+given, and returns a `CreatedProposal` read from the existing `proposal.md`.
 
 ### 4.4 Codes
 
@@ -114,15 +117,15 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
 | `SPEC_PROPOSAL_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalSlugError` | The slug, or a PADR title or `--slug`, keeps no letter or digit after normalization; a new proposal's or PADR's slug has no letter in its first segment (`[FIX]`: rename it, or pass `--slug` to `padr`). |
-| `SPEC_PROPOSAL_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalExistsError` | `new`: the bundle or `PROP-<slug>.md` exists, or another document declares `PROP-<slug>` as an alias; `[TARGET]` lists it. |
+| `SPEC_PROPOSAL_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalExistsError` | `new`: the bundle or `PROP-<slug>.md` exists, or another document declares `PROP-<slug>` as an alias; `[TARGET]` lists it. `new --with-target-docs` on an existing bundle: its `target-docs.md` exists (`[TARGET]`); a bundle without `proposal.md` and a single-file proposal keep the first condition. |
 | `SPEC_PADR_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalDecisionExistsError` | `padr`: a document already declares the PADR ID; `[TARGET]` lists it. |
 | `SPEC_PROPOSAL_SLUG_CONFLICT` | `ERROR` (`INTERACTION`) | `ProposalSlugConflictError` | `SPEC-<slug>` exists (`[TARGET]`); the user picks another slug or drops the duplicate. |
 | `SPEC_PROPOSAL_NOT_FOUND` | `ERROR` (`INPUT_ERROR`) | `ProposalNotFoundError` | No bundle or single-file proposal has the slug (`padr`: no bundle); `new`: `--supersedes` names a proposal that does not exist. |
 | `SPEC_PROPOSAL_REJECTED_PENDING` | `WARNING` | `ProposalRejectedPendingWarning` | `rules check -p hygiene` (whole workspace): a proposal with `status: rejected` is on the base, merged before the rejection procedure or by mistake; `[FIX]` finds the commit that set the status and its reason, then applies the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` in one base commit (rejection ADR when lasting, feedback retirement, prerequisite disposition, deletion) and reverts what the merged Planning branch changed outside the proposal directory, planned rules included. |
-| `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`, its negative answer): Backlog may not change the proposal, because its `plan-<slug>` exists (locally or fetched; `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`, whose one exception is the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) or it is no longer `draft`. `padr` and `new --decomposed-from` (exit `2`): `plan-<slug>` exists and the checkout is not on it, or the parent left `draft`. |
-| `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse. |
+| `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`, its negative answer): Backlog may not change the proposal, because its `plan-<slug>` exists (locally or fetched; `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`, whose one exception is the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) or it is no longer `draft`. `padr`, `new --with-target-docs` on an existing bundle and `new --decomposed-from` (exit `2`): `plan-<slug>` exists and the checkout is not on it, or the parent left `draft`. |
+| `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; `new --with-target-docs` reads an existing bundle's `proposal.md`. |
 | `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `new`: the proposal `--supersedes` names is not `accepted`; a supersede replaces an accepted proposal only. |
 | `SPEC_PROPOSAL_MILESTONE_INACTIVE` | `NOTICE` | `ProposalMilestoneInactiveNotice` | `new --milestone`: the canonical milestone is done or dropped; creation succeeds and the notice names its ID and state and advises membership review. Milestone status and completion assertions are unchanged; no approval gate is added and `--strict` still exits `0` for this notice. |
 | `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `new`: `sdd-proposal` is not available, `proposal.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `new`: `--namespace` is neither `global` nor registered, `--task-kind` is not `feature` or `bugfix`, `--planning-effort` or `--dev-effort` is not `low`, `medium` or `high`, `--supersedes` names no other proposal. `new`, `padr`: stripped `--summary` is empty, longer than 300 characters or not English. |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `new`: `--namespace` is neither `global` nor registered, `--task-kind` is not `feature` or `bugfix`, `--planning-effort` or `--dev-effort` is not `low`, `medium` or `high`, `--supersedes` names no other proposal. `new --with-target-docs` on an existing bundle: a creation option is given (`[TARGET]` lists each). `new`, `padr`: stripped `--summary` is empty, longer than 300 characters or not English. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace registry must be read: `new` without `--namespace global` (`CAP-DOCS-namespaces`). |

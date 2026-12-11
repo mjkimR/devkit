@@ -13,10 +13,8 @@ from distsupport.guidance import assert_rule
 from distsupport.wheels import session_cache_dir, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
-PACKAGES = tuple(
-    f"packages/{name}"
-    for name in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-essential", "devkit-catalog")
-)
+# The owning package and the CLI the test runs; workspace_wheels adds their runtime closure (devkit-essential, ...).
+PACKAGES = ("packages/devkit-dist", "packages/devkit-catalog")
 ROLES = ("designer", "unconventional-designer", "reference-researcher", "critic")
 
 

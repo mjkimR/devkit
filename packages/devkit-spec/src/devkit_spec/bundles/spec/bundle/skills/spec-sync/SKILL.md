@@ -55,7 +55,10 @@ The `spec` skill's references own the record and verification rules this skill a
    status: pending            # pending | resolved
    targets:
      - file: docs/capabilities/<area>/CAP-<AREA>-<slug>.md
-       resolution: modified   # modified | waived (with a substantive rationale)
+       resolution: modified   # modified | waived (waived requires rationale:)
+     - file: docs/usecases/<area>/UC-<slug>.md
+       resolution: waived
+       rationale: "The change renames an internal helper; no step, extension or postcondition changes."
    related_designs: [DESIGN-<slug>]   # affected IDs created, changed or retired by the change
    formal_docs:
      domain: "none: <bounded source-based reason>"

@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T13:11:24.391270Z'
+status: completed
+summary: 'Worker self-verification closing reconcile-check-01.yaml: its finding 1 is resolved in 0a7d45376 (the add branch''s no-notice behavior and [tool.docs] read are stated in CAP-DLV-proposal-authoring); reconcile.md resolved; no finding open.'
+findings: []
+assumptions:
+- 'Medium effort: the implementer verifies fixes itself after the initial reconcile-reviewer call'
+checks:
+  rules: PASS devkit rules check
+  lint: PASS just lint-check
+diff_scope:
+  base: fdb10fffdd7f2adf62fd14fd69debc5d2822270b
+  head: 86cdab30d0221edc28fb26e24069f2745bdba0b3
+activity_effort: medium

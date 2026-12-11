@@ -12,16 +12,8 @@ import yaml
 from distsupport.wheels import session_cache_dir, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
-PACKAGES = (
-    "packages/devkit-advisory",
-    "packages/devkit-cli",
-    "packages/devkit-core",
-    "packages/devkit-dist",
-    "packages/devkit",
-    "packages/devkit-docs",
-    "packages/devkit-essential",  # devkit-catalog pins it
-    "packages/devkit-catalog",
-)
+# The owning package, the docs bundle and the CLI the test runs; workspace_wheels adds their runtime closure.
+PACKAGES = ("packages/devkit-dist", "packages/devkit-docs", "packages/devkit-catalog")
 ROLES = ("direction-explorer", "discovery-critic", "discovery-planner", "research-investigator")
 MATERIAL = """---
 id: MAT-reading-tools

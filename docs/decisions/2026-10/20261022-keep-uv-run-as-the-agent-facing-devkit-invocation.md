@@ -10,6 +10,8 @@ created_at: 2026-10-22
 
 Superseded in part by `ADR-global-tool-dispatch-invocation`: The documented agent-facing form is `uv run devkit` on every path.
 
+Superseded in part by `ADR-user-global-advisory-invocation`: The documented agent-facing form is `uv run devkit` on every path, for the advisories the user-global installation raises.
+
 ## 1. Context & Problem Statement
 
 Agent guidance tells agents to call `uv run devkit ...`: the managed `AGENTS.md` block, the generated

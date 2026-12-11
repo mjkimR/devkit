@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T13:10:43.775963Z'
+status: completed
+summary: 'Reflection complete and matching the diff across eight targets; dispositions hold; one P3: the add branch''s absence of notices is undocumented.'
+findings:
+- issue: CAP-DLV-proposal-authoring does not say the add branch of new --with-target-docs reports no notices; the SPEC_PROPOSAL_UNBOUND and SPEC_PROPOSAL_MILESTONE_INACTIVE rows read as applying to every new
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-authoring.md:73,126-128; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py:556-605
+  failure_condition: An agent adding target-docs.md to an unbound proposal while sdd-proposal is unavailable expects SPEC_PROPOSAL_UNBOUND and gets none
+  suggested_action: State in the --with-target-docs row that the add branch reports no notices
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: native reconcile-reviewer subagent; snapshot a5e83677 before and after, HEAD unchanged'
+unverified_areas:
+- e2e, test-dist, lint and sync not rerun by the reviewer; worker results reused
+checks:
+  tests: PASS 23 passed (-k target_docs on scaffold and CLI tests)
+diff_scope:
+  base: fdb10fffdd7f2adf62fd14fd69debc5d2822270b
+  head: 058c0c563dcb4291f6aa8d1442185da18bf56a38
+activity_effort: medium

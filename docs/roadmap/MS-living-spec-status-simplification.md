@@ -21,8 +21,8 @@ merge-conflict overhead and keeping high-ROI rule-level addressing and lightweig
 This milestone enforces a strict **layer responsibility separation**: `devkit-docs` remains workflow-neutral (minimal
 structural and reference checks, unified status schema, bare `[planned]`/`[partial]` parsing, and factual CLI
 lookup/overlays with no reverse import of `devkit-spec`), while consumer layers (`devkit-spec`, `devkit-adaptive`,
-`hygiene`, and the `sweep` playbook) absorb drift through lightweight, non-blocking guidance and periodic
-cleanup rather than migrating blocking coverage or drift gates into consumer workflows.
+`hygiene`, and the `essential` bundle's `code-sweep` skill) absorb drift through lightweight, non-blocking guidance
+and periodic cleanup rather than migrating blocking coverage or drift gates into consumer workflows.
 
 ## Exit condition
 
@@ -52,7 +52,8 @@ cleanup rather than migrating blocking coverage or drift gates into consumer wor
   on `devkit-spec`), `devkit docs evidence` summarizes active (`linked`/`unlinked`), `partial`, and `planned` counts per
   area, and non-blocking drift signals cover `[planned]` + `linked` notices, `status: planned` + live `entrypoints:`
   notices, `spec-sync`/`reconcile-reviewer` target-document `[planned]`/`status: planned` checks, `hygiene`
-  planned-inventory counts, and active `[planned]`/`status: planned` inspection in the `sweep` playbook's docs drift area.
+  planned-inventory counts, and active `[planned]`/`status: planned` inspection in the docs drift area of the
+  `essential` bundle's `code-sweep` skill.
 - Cross-cutting guidance, bundle seed files, glossary, reference docs, and reciprocal ADR supersession metadata are
   reconciled with the Doc-first design and contract model and the layer responsibility separation (`devkit-docs` stays
   minimal and workflow-neutral; consumer workflows mitigate drift non-blockingly).
@@ -65,7 +66,7 @@ cleanup rather than migrating blocking coverage or drift gates into consumer wor
   `devkit docs show` navigation.
 - **Scope Excluded**: Introducing a reverse dependency from `devkit-docs` on `devkit-spec`, or migrating blocking
   coverage or drift gates into consumer workflows (`devkit-spec`, `devkit-adaptive`, `hygiene`, or
-  the `sweep` playbook).
+  the `essential` bundle's `code-sweep` skill).
 - **Scope Excluded**: Executing test suites during `devkit docs evidence` collection or storing test-run results or
   per-rule verification SHAs in the repository.
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or retroactively rewriting historical `specs/` records

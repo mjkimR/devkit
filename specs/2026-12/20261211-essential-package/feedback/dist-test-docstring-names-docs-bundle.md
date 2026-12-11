@@ -8,7 +8,7 @@ target: packages/devkit-dist/tests/integration/features/distribution/test_guide_
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -30,3 +30,7 @@ created_at: 2026-12-11
 packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py:4-6:
 "The generic development subagents, ``role-worker`` among them, ship in devkit-docs' ``docs`` bundle"
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-feedback-followups` (AC-01) rewrites the module docstring of `test_guide_bundle.py` to place the generic development subagents in devkit-essential's `essential` bundle (`ADR-essential-delegation-package`). Verified by the AC-01 `rg` check (0 matches of the old wording), the file's 14 passing tests and code review round 1.

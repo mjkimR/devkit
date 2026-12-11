@@ -11,6 +11,10 @@ loser of a race discards its own build. Callers receive a private copy in ``out_
 ``session_cache_dir(tmp_path_factory)`` is the documented location: one directory under pytest's temporary root of
 the current run, shared by every xdist worker and removed with pytest's normal temporary-directory retention. It is
 never inside the repository.
+
+``workspace_closure(root, projects)`` expands workspace member directories with every member their runtime
+``[project] dependencies`` reach, so ``workspace_wheels`` callers name only the packages under test and a new pin
+between members needs no edit to their lists.
 """
 
 from __future__ import annotations
@@ -18,15 +22,19 @@ from __future__ import annotations
 import functools
 import hashlib
 import os
+import re
 import shutil
 import stat
 import subprocess
 import tempfile
+import tomllib
+from collections import deque
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement  # pytest depends on packaging, so every distsupport user has it.
 
 Builder = Callable[[Path, Path], object]
 """Build exactly one wheel for the project (first argument) into the empty directory (second argument)."""
@@ -179,6 +187,51 @@ def build_wheel(
     return Path(shutil.copyfile(wheel, out_dir / wheel.name))
 
 
+def _normalize(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()  # PEP 503
+
+
+def _workspace_members(root: Path) -> dict[str, tuple[str, list[str]]]:
+    """Map each member directory (relative to ``root``) to its normalized name and runtime dependency names."""
+    workspace = tomllib.loads((root / "pyproject.toml").read_text())["tool"]["uv"]["workspace"]
+    members: dict[str, tuple[str, list[str]]] = {}
+    for pattern in workspace.get("members", ()):
+        for directory in sorted(root.glob(pattern)):
+            manifest = directory / "pyproject.toml"
+            if not manifest.is_file():
+                continue
+            project = tomllib.loads(manifest.read_text())["project"]
+            requires = [_normalize(Requirement(item).name) for item in project.get("dependencies", ())]
+            members[directory.relative_to(root).as_posix()] = (_normalize(project["name"]), requires)
+    return members
+
+
+def workspace_closure(root: Path, projects: Iterable[str], *, exclude: Iterable[str] = ()) -> list[str]:
+    """Return ``projects`` plus every workspace member their runtime dependencies reach, minus ``exclude``.
+
+    ``projects`` and ``exclude`` are member directories relative to ``root`` (e.g. ``packages/devkit-docs``).
+    Members come from the root ``[tool.uv.workspace] members`` globs; only ``[project] dependencies`` are followed
+    (no extras or dependency groups; markers ignored) and requirements on non-members are skipped. The result lists
+    the requested projects in their given order, then the added members breadth-first, each once. An excluded member
+    is omitted and its own dependencies are not followed through it. An unknown directory raises ``ValueError``.
+    """
+    members = _workspace_members(root)
+    by_name = {name: directory for directory, (name, _) in members.items()}
+    requested, excluded = list(projects), set(exclude)
+    unknown = sorted({*requested, *excluded} - members.keys())
+    if unknown:
+        raise ValueError(f"not workspace members of {root}: {', '.join(unknown)}")
+    closure: list[str] = []
+    queue = deque(requested)
+    while queue:
+        directory = queue.popleft()
+        if directory in excluded or directory in closure:
+            continue
+        closure.append(directory)
+        queue.extend(by_name[name] for name in members[directory][1] if name in by_name)
+    return closure
+
+
 def workspace_wheels(
     root: Path,
     projects: Iterable[str],
@@ -186,14 +239,17 @@ def workspace_wheels(
     *,
     cache: Path,
     env: Mapping[str, str] | None = None,
+    exclude: Iterable[str] = (),
 ) -> list[Path]:
-    """Build workspace members (directories relative to ``root``, e.g. ``packages/devkit-docs``) into ``out_dir``.
+    """Build ``workspace_closure(root, projects, exclude=exclude)`` into ``out_dir``, one wheel per member.
 
-    Equivalent to ``uv build --package <name> --wheel`` from ``root``; the root ``.gitignore`` joins the key because
+    ``projects`` names only the packages under test (directories relative to ``root``, e.g.
+    ``packages/devkit-docs``); workspace members they depend on at runtime join automatically. Each build is
+    equivalent to ``uv build --package <name> --wheel`` from ``root``; the root ``.gitignore`` joins the key because
     the build backend applies it.
     """
     builder = UvBuilder(env=env)
     return [
         build_wheel(root / project, out_dir, cache=cache, builder=builder, inputs=(root / ".gitignore",))
-        for project in projects
+        for project in workspace_closure(root, projects, exclude=exclude)
     ]

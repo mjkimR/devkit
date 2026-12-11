@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T13:14:38.793917Z'
+status: completed
+summary: 'Development turn complete through final-change-report: one wave of four parallel implementer leaves (green), code review round 1 (4 P3: 2 fixed, 2 waived with recorded readings), reconcile-check 1 (1 P3 fixed) and 2 (self-verified), all seven source FBs resolved, follow-up FB-in-planning-error-docstring-omits-target-docs recorded. Sync output: .devkit/installation.json (sync output). No scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  types: PASS just check
+  rules: PASS devkit rules check --ci --base fdb10fffd
+  sync: PASS devkit sync --check
+  tests: PASS just test-affected full fallback 8788 passed 4 skipped
+  e2e: PASS just test-affected --tier e2e 435 passed 12 skipped
+  dist: PASS just test-dist 1458 passed
+diff_scope:
+  base: ''
+  head: c7ff7d0866c2e9175f965659dfe180af649ca316
+activity_effort: medium

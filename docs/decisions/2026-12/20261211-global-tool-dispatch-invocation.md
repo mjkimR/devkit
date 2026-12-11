@@ -49,7 +49,8 @@ because it is the only option that meets the portability and correctness drivers
 - The `orchestrate-codex` skill calls `devkit codex` through the user's global devkit tool, resolved once per run from
   `uv tool dir --bin` and then used as a literal absolute path, in every repository. → `CAP-DLV-codex-dispatch#global-tool-invocation`
 - A plugin command meant for use outside a project ships in the `tool` release closure, and its own skill names the
-  global tool; every other agent-facing devkit invocation keeps `uv run devkit`. → `ARCH-05-3-command-plugins` §2
+  global tool; every other agent-facing devkit invocation keeps `uv run devkit`, except the advisories of the
+  user-global installation (`ADR-user-global-advisory-invocation`). → `ARCH-05-3-command-plugins` §2
 - `devkit codex` output suggests no devkit invocation in its `fix` fields, so the output rule of
   `CAP-DIST-context-and-playbooks` (`uv run devkit` for every suggested invocation) stays true without a project.
   → `CAP-DLV-codex-dispatch#no-project-bound-suggestions`
@@ -58,9 +59,10 @@ because it is the only option that meets the portability and correctness drivers
 Supersedes in part `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`: The documented agent-facing form is `uv run devkit` on every path.
 
 The replaced clause continues to hold for every agent-facing devkit invocation except the `orchestrate-codex`
-skill's `devkit codex` calls. The earlier decision's measurement condition for a new invocation form concerns the
-per-call overhead of `uv run`; this change answers its portability driver, which `uv run devkit` cannot meet outside a
-devkit project, so no overhead measurement bears on it.
+skill's `devkit codex` calls and the advisories of the user-global installation
+(`ADR-user-global-advisory-invocation`). The earlier decision's measurement condition for a new invocation form
+concerns the per-call overhead of `uv run`; this change answers its portability driver, which `uv run devkit` cannot
+meet outside a devkit project, so no overhead measurement bears on it.
 
 ## 5. Consequences
 
