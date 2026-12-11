@@ -11,7 +11,7 @@ When an activity starts, choose the effort within the authorized scope, state it
 - Propose `medium` by default, also for work that changes an accepted decision or contract, creates a document kind, or spans several packages.
 - Propose `high` only for an effect that cannot be undone locally (a release, a persisted-data migration, deletion of user data, a change to a contract with external consumers), or when an earlier activity or review of the same work left P1 findings unresolved or was returned or closed for a defect.
 - Propose `low` only for work whose direction leaves nothing to criticize.
-- For `high` on a `session` task, also advise on depth: a contract or document-kind change proposes `spec` depth, reversing an accepted decision proposes `proposal` depth, other work gets no depth advice. If the user keeps `session`, the work runs at `high` and its review loop reports a hand-over in the conversation.
+- For `high` on a `session` task, also advise on depth: a contract or document-kind change proposes `spec` depth, reversing an accepted decision proposes `proposal` depth, other work gets no depth advice. If the user keeps `session`, the work runs at `high` and its review loop ends as the Session column of [bounded recovery](review-loop.md#4-bounded-recovery) states.
 
 ## Procedure per effort
 

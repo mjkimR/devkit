@@ -19,7 +19,8 @@ Fill the skeleton's `Defect Characterization` items; write no user story.
 
 ## Stage `reproduce`
 
-Write a test that fails on the characterized defect before any fix and keep it as the regression test. Then:
+Write a test that fails on the characterized defect before any fix, keep it as the regression test and commit it
+before the fix. Then:
 
 ```bash
 devkit workflow envelope new --unit <dir> --kind red --stage reproduce \
@@ -30,7 +31,8 @@ devkit workflow envelope new --unit <dir> --kind red --stage reproduce \
 
 - If the failure is not the characterized one, record `--check reproduced="FAIL ..."` and run
   `devkit workflow return --unit <dir> --to characterize`.
-- If the reproduction ran on uncommitted work, omit `--head` and say so with `--assume`.
+- If the commit of the reproduction test is refused (a sandbox or a denied commit), omit `--head` and state the
+  refusal with `--assume`.
 
 ## Stage `fix-verify`
 
