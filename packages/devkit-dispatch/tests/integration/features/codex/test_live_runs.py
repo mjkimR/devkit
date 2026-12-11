@@ -192,7 +192,7 @@ def test_a_terminated_devkit_stops_codex_and_frees_the_workspace(
         process.wait(timeout=20)
         assert process.returncode == 128 + signum
         assert _status() == []
-        # The Codex group is gone with its inherited lock, so a new writer starts at once.
+        # devkit stopped the Codex group before it exited and released its lock, so a new writer starts at once.
         assert len(codex_stub.calls()) == 1
         result = _run_once(workspace)
         assert result.exit_code == 0, result.output

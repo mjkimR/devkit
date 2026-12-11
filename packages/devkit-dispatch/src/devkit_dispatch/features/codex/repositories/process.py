@@ -124,6 +124,11 @@ def _run(
     on_line: Callable[[bytes], None],
 ) -> Completion:
     data = prompt.encode("utf-8") if prompt.endswith("\n") else (prompt + "\n").encode("utf-8")
+    tail: collections.deque[str] = collections.deque(maxlen=STDERR_TAIL)
+    timed_out = threading.Event()
+    threads: list[threading.Thread] = []
+    timers: list[threading.Timer] = []
+    finished = False
     try:
         process = subprocess.Popen(
             command,
@@ -134,16 +139,14 @@ def _run(
         )
     except (FileNotFoundError, PermissionError) as exc:
         raise CodexNotInstalledError(f"the Codex executable {command[0]} cannot be started: {exc}") from exc
-    tail: collections.deque[str] = collections.deque(maxlen=STDERR_TAIL)
-    timed_out = threading.Event()
-    threads = [
-        threading.Thread(target=_feed, args=(process.stdin, data), daemon=True),
-        threading.Thread(target=_drain, args=(process.stderr, tail), daemon=True),
-    ]
-    timers: list[threading.Timer] = []
-    finished = False
-    # Everything after a successful start runs inside the try, so any interruption stops the Codex group.
+    # The try follows the start directly, so an interruption at any statement after it stops the Codex group.
     try:
+        threads.extend(
+            (
+                threading.Thread(target=_feed, args=(process.stdin, data), daemon=True),
+                threading.Thread(target=_drain, args=(process.stderr, tail), daemon=True),
+            )
+        )
         for thread in threads:
             thread.start()
         if timeout is not None:
