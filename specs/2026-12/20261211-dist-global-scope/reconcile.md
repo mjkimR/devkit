@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-dist-global-scope
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-global-scope.md
     resolution: modified

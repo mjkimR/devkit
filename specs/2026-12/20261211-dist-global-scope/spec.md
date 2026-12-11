@@ -2,7 +2,7 @@
 id: SPEC-dist-global-scope
 title: User-Global Asset Synchronization Scope in devkit-dist
 summary: Add an isolated, receipt-tracked user-global distribution scope to devkit-dist with per-host HOME projections, standalone asset-kind guards, global subagent contract headers, and overlap notices.
-status: in-progress
+status: completed
 created: 2026-12-11
 related_capabilities: [CAP-DIST-global-scope, CAP-DIST-agent-projections, CAP-DIST-sync-and-transactions, CAP-DIST-workspace-ownership, CAP-DIST-manifest-spec]
 related_usecases: []
