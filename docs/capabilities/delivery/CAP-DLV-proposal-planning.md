@@ -173,8 +173,9 @@ removes it.
     proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a
     branch made elsewhere. The list display of `CAP-DLV-proposal-planning#discovery-is-dynamic` is not the check:
     Planning may start right after a listing.
-    `padr` applies the branch half of the guard itself: while `plan-<slug>` exists it writes a PADR only from the
-    checkout of that branch (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
+    `padr` and `new --with-target-docs` on an existing bundle apply the branch half of the guard themselves: while
+    `plan-<slug>` exists they write a PADR or `target-docs.md` only from the checkout of that branch
+    (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
     draft directly (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`), the one status change it makes, and, on
     the user's explicit decision at pickup, delete a draft without PADRs to do it as a `session` task
     (`ADR-delivery-classification`), preserving its open feedback (3.1); both commit only on the base checkout. The

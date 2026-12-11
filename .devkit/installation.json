@@ -1385,7 +1385,7 @@
     },
     ".agents/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "b2ba2e8c0e5d52bd0cd5bf9382bda8c661f6a537102a5b6190a415d3518821e7"
+      "sha256": "4db255c9c9224678499c5a241abea2ef4262af0069e94a9d604ac1b51b10474b"
     },
     ".agents/skills/spec-sync/references/formal-documents.md": {
       "mode": 420,
@@ -1741,7 +1741,7 @@
     },
     ".claude/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "b2ba2e8c0e5d52bd0cd5bf9382bda8c661f6a537102a5b6190a415d3518821e7"
+      "sha256": "4db255c9c9224678499c5a241abea2ef4262af0069e94a9d604ac1b51b10474b"
     },
     ".claude/skills/spec-sync/references/formal-documents.md": {
       "mode": 420,
@@ -2685,7 +2685,7 @@
     },
     ".devkit/managed/spec/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "b2ba2e8c0e5d52bd0cd5bf9382bda8c661f6a537102a5b6190a415d3518821e7"
+      "sha256": "4db255c9c9224678499c5a241abea2ef4262af0069e94a9d604ac1b51b10474b"
     },
     ".devkit/managed/spec/skills/spec-sync/references/formal-documents.md": {
       "mode": 420,
