@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T15:53:45.004467Z'
+status: completed
+summary: 'Explicit ASCII rule IDs: a capability rule may write {#<id>} after its bold name, replacing the derived slug; RULE-capability-rule-ids requires one when the name yields no slug and states the exact edit; derived IDs unchanged; all ID consumers read Rule.slug; trace names resolve to explicit-ID rules when unique; memo format 5. Review PASS after one P3 fix; reconcile verified, one P3 docstring waived to FB-evidence-rules-docstring-explicit-id. Consumer Living Specs in other scripts must add explicit IDs.'
+findings: []
+checks:
+  tests: PASS just test-affected 4271 passed (mode=partial)
+  build: PASS just check (pyright, all modules) 0 errors
+  lint: PASS just lint-check; devkit rules check --ci --base 6c0ba69e7 0 violations; devkit sync --check; git diff --check
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: 28f08e76f5dc4592cacee100729209c9d59b1ab9
