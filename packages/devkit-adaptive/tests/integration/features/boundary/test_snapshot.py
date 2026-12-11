@@ -77,6 +77,24 @@ def test_second_snapshot_needs_replace(repo, run):
     assert sorted(item.name for item in path.parent.iterdir()) == ["t1.json"]
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot")
+def test_replace_keeps_the_fields_the_call_does_not_restate(repo, linked, run):
+    """AC-01 regression: a replace run from the main worktree keeps the task worktree and commit authority."""
+    (linked / "notes.txt").write_text("dirty\n")
+    first = run("snapshot", "--task", "t1", "--scope", "src", "--commit", "--worktree", str(linked)).document
+    (linked / "src/a").write_text("task\n")
+    git(linked, "commit", "-qam", "task work")
+
+    record = run("snapshot", "--task", "t1", "--scope", "src", "--replace").document["boundary"]
+
+    assert record["worktree"] == str(linked)
+    assert record["commit"] is True
+    assert record["scope"] == ["src"]
+    assert record["head"] == git(linked, "rev-parse", "HEAD")
+    assert record["dirty_at_assign"] == first["boundary"]["dirty_at_assign"] == {"notes.txt": sha256("dirty\n")}
+    assert json.loads((records_dir(repo) / "t1.json").read_text()) == record
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#literal-scope")
 @pytest.mark.parametrize("scope", ["", "  ", "../outside", "/elsewhere"])
 def test_empty_or_outside_scope_is_an_input_error(repo, run, scope):
