@@ -2,7 +2,7 @@
 id: SPEC-boundary-replace-keeps-fields
 title: Boundary replace keeps unrestated fields
 summary: Fixes devkit adaptive boundary snapshot --replace so it keeps the existing record's fields that the call does not restate.
-status: planned
+status: in-progress
 created: 2026-12-11
 related_capabilities: [CAP-DLV-adaptive-kernel]
 related_usecases: []

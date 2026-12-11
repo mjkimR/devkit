@@ -22,7 +22,7 @@ Give every writing task one brief with:
 
 Before dispatch, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`, then run `uv run devkit adaptive boundary check`; on `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks.
 Run `uv run devkit adaptive boundary clear --task <id>` when the task joins the batch or is dropped.
-Before you merge the base into a task worktree, run `uv run devkit adaptive boundary audit --task <id>`; merge only when it passes, then record the merged HEAD with `boundary snapshot --task <id> --scope <prefix>... --replace`.
+Before you merge the base into a task worktree, run `uv run devkit adaptive boundary audit --task <id>`; merge only when it passes, then record the merged HEAD with `uv run devkit adaptive boundary snapshot --task <id> --replace`, which keeps the recorded scope, worktree and commit authority unless you restate them.
 
 Example brief: role `implementer` with role file `<project>/.devkit/managed/adaptive-dev/roles/implementer.md`, then the overlay files of its extensions in order; implement the parser fix in worktree `../app-wt-parser`, scope `src/parser/` and `tests/parser/`, commit granted; dependency `none`; checks `parser-lint`; governing documents `CAP-<AREA>-<slug>`; return status, base/final commit, actual changed paths, checks with outcomes and unverified areas; joins the batch after the task tier passes.
 
