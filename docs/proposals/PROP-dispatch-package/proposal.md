@@ -2,7 +2,7 @@
 id: PROP-dispatch-package
 title: Cross-Agent Codex Dispatch Package and Global Tool Cutover Readiness
 summary: "Add devkit-dispatch with the devkit codex streaming CLI plugin, an orchestrate-codex bundle that runs from the global devkit tool, and the extended global uv tool release closure enabling ../setup-scripts agentkit retirement."
-status: reviewing                     # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-11
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
