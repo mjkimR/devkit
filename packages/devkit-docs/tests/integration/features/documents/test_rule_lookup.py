@@ -1,4 +1,5 @@
-"""``devkit docs resolve`` and ``refs`` for capability rule IDs (``SPEC-capability-rule-ids`` AC-05 to AC-07)."""
+"""``devkit docs resolve`` and ``refs`` for capability rule IDs (``SPEC-capability-rule-ids`` AC-05 to AC-07,
+``SPEC-capability-rule-ids-non-ascii`` AC-01 and AC-02)."""
 
 from __future__ import annotations
 
@@ -205,3 +206,26 @@ def test_a_renamed_rule_gets_its_new_id_and_nothing_stores_rule_ids(workspace: P
         if file.is_file():
             text = file.read_text(encoding="utf-8", errors="replace")
             assert "old-name" not in text and "new-name" not in text, file
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#explicit-rule-id", "CAP-DOCS-document-model#rule-resolution")
+def test_a_rule_with_an_explicit_id_resolves_and_lists_its_citations_by_that_id(workspace: Path, write: Write) -> None:
+    body = "1. **장비 강화** {#equipment-upgrade}: [planned] cites `UC-c`.\n2. **보상**: no ID.\n"
+    write("docs/capabilities/a/CAP-A-k.md", _doc("CAP-A-k", body, status="active"))
+    write("docs/usecases/a/UC-a.md", _doc("UC-a", "`CAP-A-k#equipment-upgrade`\n"))
+    write("docs/usecases/a/UC-c.md", _doc("UC-c", status="active"))
+    index = DocumentIndex.load(workspace)
+    document, rule, alias = index.lookup_rule("CAP-A-k#equipment-upgrade")
+    assert (document.id, rule.name, rule.slug, rule.marker, alias) == (
+        "CAP-A-k",
+        "장비 강화",
+        "equipment-upgrade",
+        "planned",
+        None,
+    )
+    assert list(index.rule_incoming(document, rule.slug)) == ["UC-a"]
+    with pytest.raises(UnresolvedRuleError):
+        index.lookup_rule("CAP-A-k#장비-강화")
+    result = _docs("resolve", "CAP-A-k#equipment-upgrade", workspace=workspace)
+    assert result.exit_code == 0, result.output
+    assert result.stdout.startswith("[CAP_RULE: CAP-A-k#equipment-upgrade document=CAP-A-k ")

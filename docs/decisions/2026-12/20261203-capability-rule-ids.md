@@ -12,6 +12,10 @@ created_at: 2026-12-03
 Superseded in part by `ADR-warning-contract-validation`: Decision Outcome clause 8, the sentence that the contract marker rejects a
 stale test marker; a stale marker now warns, and fails only under strict validation.
 
+Superseded in part by `ADR-explicit-rule-ids`: Decision Outcome clause 2, the sentence that text after the closing `**`
+never changes the slug, clause 3, the sentence that a name yielding an empty slug is invalid, and clause 7, that no
+anchor stores rule IDs; an explicit `{#<id>}` suffix right after the bold name now sets the rule's ID.
+
 ## 1. Context & Problem Statement
 
 Capability rules are numbered list items that start with a short bold name, and the `capability-writing` instruction

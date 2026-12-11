@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T15:51:13.621438Z'
+status: completed
+summary: 'reconcile-reviewer (native subagent, medium): CAP-DOCS-document-model, CAP-GOV-spec-rules, ADR-explicit-rule-ids and the ADR-capability-rule-ids pointer agree with the code; reconcile targets and formal_docs reasons hold; no stale Living Spec restatement; one P3 on stale source docstrings'
+findings:
+- issue: Source docstrings still say rule IDs are purely computed or come only from the name
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/rules.py:16; packages/devkit-docs/src/devkit_docs/features/evidence/usecases/report.py:172
+  failure_condition: A reader of the parser module takes 'no anchor stores them' as current and misses the explicit ID suffix; behavior unaffected
+  suggested_action: Amend rules.py:16 and report.py:172 docstrings
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent; delegate snapshot unchanged (5942e6256ae8)'
+checks:
+  lint: PASS devkit rules check --ci --base 6c0ba69e7
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: 990f69220473f12a4133351ae10f9a6004b6c191

@@ -47,9 +47,9 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
 - **Declarations**: the duplicate-ID, shared-slug and alias checks (shape and collisions) cover every targeted
   document, materials and completed specs included.
 - **Rule citations**: a capability rule is cited as `` `<CAP ID>#<slug>` `` (or in brackets): a reference to the
-  capability that also names one of its rules, the slug computed from the rule's bold name. In documents, steering
-  files and quick references the fragment must be a valid slug (`[a-z0-9]` words joined by `-`) of a rule the
-  resolved capability declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
+  capability that also names one of its rules, the slug written in the rule's explicit `{#<id>}` or else computed
+  from its bold name. In documents, steering files and quick references the fragment must be a valid slug (`[a-z0-9]`
+  words joined by `-`) of a rule the resolved capability declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
   completed spec or a material is not reported; one in a bundle asset, a source comment or a docstring is outside the
   rule. Only the `CAP` prefix takes a fragment.
 - **Planned markers**: a capability rule's `[planned]` marker names no document. Text after the keyword of a

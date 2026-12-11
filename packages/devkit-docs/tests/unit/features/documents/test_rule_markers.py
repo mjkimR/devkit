@@ -136,7 +136,7 @@ def test_markers_round_trip_through_the_memo() -> None:
     document = parse_document("docs/capabilities/a/CAP-A-x.md", text)
     assert document is not None
     entry = json.loads(json.dumps(encode_entry(digest(text), document)))
-    assert [len(rule) for rule in entry[2][-1]] == [6, 6, 6, 6]
+    assert [len(rule) for rule in entry[2][-1]] == [7, 7, 7, 7]
     assert [len(reference) for reference in entry[2][3]] == [9]
     restored = decode_entry("docs/capabilities/a/CAP-A-x.md", entry)
     assert restored == document

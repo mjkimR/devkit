@@ -32,9 +32,60 @@ def test_a_shared_slug_is_reported_at_every_rule_sharing_it(tmp_path: Path) -> N
 @pytest.mark.contract("CAP-GOV-spec-rules#empty-slug", "CAP-DOCS-document-model#slug-collisions")
 def test_a_name_without_a_slug_is_reported(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, {CAP: _capability("1. **Good**: a\n2. ***** b\n3. **日本**: c\n")})) == [
-        (CAP, 6, "rule name '*' yields no slug for a rule ID", False),
-        (CAP, 7, "rule name '日本' yields no slug for a rule ID", False),
+        (CAP, 6, "rule name '*' yields no ASCII slug for a rule ID", False),
+        (CAP, 7, "rule name '日本' yields no ASCII slug for a rule ID", False),
     ]
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#empty-slug")
+def test_the_remediation_of_a_name_without_a_slug_spells_out_the_explicit_id(tmp_path: Path) -> None:
+    (violation,) = check(RULE, tmp_path, {CAP: _capability("1. **장비 강화**: text\n")})
+    assert violation.remediation == (
+        "Add an explicit ASCII ID right after the bold name: **장비 강화** {#<id>}, the ID lower-case ASCII letters "
+        "and digits joined by single '-' and unique in the document (for example {#damage-formula}); then cite the "
+        "rule as CAP-A-x#<id>"
+    )
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#explicit-id-accepted", "CAP-DOCS-document-model#explicit-rule-id")
+def test_explicit_ids_give_non_ascii_rules_their_ids(tmp_path: Path) -> None:
+    body = "1. **장비 강화** {#equipment-upgrade}: a\n2. **보상 공식**{#reward-formula} [planned] b\n3. **Name** {#name}: c\n"
+    assert check(RULE, tmp_path, {CAP: _capability(body)}) == []
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#malformed-explicit-id", "CAP-DOCS-document-model#explicit-rule-id")
+@pytest.mark.parametrize(
+    ("suffix", "suggestion"),
+    [("{#Equipment_Upgrade}", "{#equipment-upgrade}"), ("{#}", "{#name}"), ("{#장비}", "{#name}")],
+)
+def test_a_malformed_explicit_id_is_reported_with_a_suggestion(tmp_path: Path, suffix: str, suggestion: str) -> None:
+    name = "장비 강화" if suggestion == "{#equipment-upgrade}" else "Name"
+    (violation,) = check(RULE, tmp_path, {CAP: _capability(f"1. **{name}** {suffix}: text\n")})
+    declared = suffix[2:-1]
+    assert (violation.line, violation.message, violation.fixable) == (
+        5,
+        f"explicit rule ID '{{#{declared}}}' is not a valid slug ([a-z0-9] words joined by '-')",
+        False,
+    )
+    assert violation.remediation == (
+        f"Write the explicit ID in lower-case ASCII letters and digits joined by single '-', for example {suggestion}"
+    )
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#shared-slug")
+def test_an_explicit_id_shared_with_a_derived_slug_is_reported_at_both(tmp_path: Path) -> None:
+    body = "1. **Upgrade**: a\n2. **강화** {#upgrade}: b\n3. **1단계**: c\n4. **1 단계**: d\n"
+    violations = check(RULE, tmp_path, {CAP: _capability(body)})
+    assert _found(violations) == [
+        (CAP, 5, "rule ID CAP-A-x#upgrade is shared with the rule at line 6", False),
+        (CAP, 6, "rule ID CAP-A-x#upgrade is shared with the rule at line 5", False),
+        (CAP, 7, "rule ID CAP-A-x#1 is shared with the rule at line 8", False),
+        (CAP, 8, "rule ID CAP-A-x#1 is shared with the rule at line 7", False),
+    ]
+    assert violations[0].remediation == (
+        "Rename one of the rules, or give one an explicit ID {#<id>} right after its bold name, so each rule ID of "
+        "the document is unique; then update the citations of the changed rule's old ID"
+    )
 
 
 def test_unique_slugs_bullets_nested_and_unnamed_items_pass(tmp_path: Path) -> None:

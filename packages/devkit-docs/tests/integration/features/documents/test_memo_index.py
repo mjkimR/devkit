@@ -95,7 +95,7 @@ def _memo(root: Path) -> dict[str, Any]:
 
 def _assert_valid_memo(root: Path) -> None:
     stored = _memo(root)
-    assert stored["version"] == memo_module.FORMAT_VERSION == 4 and stored["fingerprint"] == memo_module.fingerprint()
+    assert stored["version"] == memo_module.FORMAT_VERSION == 5 and stored["fingerprint"] == memo_module.fingerprint()
     for relative, entry in stored["entries"].items():
         decode_entry(relative, entry)
 

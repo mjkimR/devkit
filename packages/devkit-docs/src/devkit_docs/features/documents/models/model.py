@@ -73,8 +73,11 @@ class Reference:
 class Rule:
     """One rule of a capability (``ADR-capability-rule-ids``): a column-0 numbered item opening with a bold span.
 
-    ``name`` is the bold span's content, ``slug`` its ``ids.rule_slug`` (``""`` when the name yields none), ``line`` the
-    1-based line of the item and ``end_line`` the last non-blank line of its extent.
+    ``name`` is the bold span's content and ``declared`` the text of the explicit ``{#...}`` ID suffix written right
+    after it (``None`` without one, ``ADR-explicit-rule-ids``). ``slug`` is the rule's ID fragment,
+    ``ids.effective_rule_slug(name, declared)``: the declared ID when it is valid, ``""`` when it is malformed, else
+    the name's ``ids.rule_slug`` (``""`` when the name yields none). ``line`` is the 1-based line of the item and
+    ``end_line`` the last non-blank line of its extent.
 
     ``marker`` is the keyword of the bracket right after the bold span (``ADR-bare-planned-markers``,
     ``ADR-opt-in-contract-links``): ``"planned"``, ``"partial"`` or ``None``; it names no work item. ``malformed``
@@ -88,6 +91,7 @@ class Rule:
     end_line: int
     marker: str | None = None
     malformed: bool = False
+    declared: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

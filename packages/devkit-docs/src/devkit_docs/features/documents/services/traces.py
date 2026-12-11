@@ -1,8 +1,9 @@
 """The state of a decision outcome trace against the index (``CAP-DOCS-document-model#trace-state``).
 
 A trace marked ``(planned)`` or naming a drafted rule (``the **<name>** draft``) is ``stale`` once what it names has
-landed: every rule it names resolves, by fragment or by bold rule name, to a rule of a current document that is not
-planned, or, when it names no rule, every document it names is a current document whose status is not ``planned``.
+landed: every rule it names resolves, by fragment or by bold rule name (``ADR-explicit-rule-ids``: a name matches the
+one rule whose bold name derives the same non-empty slug, else the one whose bold name is the same text, so a rule
+with an explicit ID is found by its name), to a rule of a current document that is not planned, or, when it names no rule, every document it names is a current document whose status is not ``planned``.
 Otherwise it stays ``planned``. Any other trace is ``restated``. ``RULE-*`` targets resolve to no document, so they
 never make a trace stale. Nothing here reads a file: ``decision_traces`` reads the decisions through the index's
 repository helper.
@@ -54,6 +55,18 @@ def _rule(document: Document, slug: str) -> Rule | None:
     return found[0] if len(found) == 1 else None
 
 
+def _named(document: Document, name: str) -> Rule | None:
+    """The one rule of ``document`` that the bold rule name ``name`` names, with an ID no other rule shares: the one
+    rule whose bold name derives the same non-empty slug, else the one rule whose bold name is the same text."""
+    slug = rule_slug(name)
+    found = [rule for rule in document.rules if slug and rule_slug(rule.name) == slug]
+    if len(found) != 1:
+        found = [rule for rule in document.rules if rule.name.strip() == name.strip()]
+    if len(found) != 1 or not found[0].slug:
+        return None
+    return _rule(document, found[0].slug)
+
+
 def resolve_target(index: DocumentIndex, target: TraceTarget) -> ResolvedTarget:
     """Read ``target`` against ``index``: a rule lands when it resolves to exactly one rule of a current document
     that is not planned (its capability not ``status: planned``, the rule not marked ``[planned]``); a target naming
@@ -63,10 +76,10 @@ def resolve_target(index: DocumentIndex, target: TraceTarget) -> ResolvedTarget:
         return ResolvedTarget(target, None, (), False)
     if not target.names_rules:
         return ResolvedTarget(target, document, (), not _planned_document(document))
-    slugs = [*target.slugs, *(rule_slug(name) for name in (*target.titles, *target.drafts))]
+    named = [_rule(document, slug) if slug else None for slug in target.slugs]
+    named += [_named(document, name) for name in (*target.titles, *target.drafts)]
     landed: list[str] = []
-    for slug in slugs:
-        rule = _rule(document, slug) if slug else None
+    for rule in named:
         if rule is None or rule.marker == PLANNED or _planned_document(document):
             return ResolvedTarget(target, document, tuple(landed), False)
         landed.append(rule_id(document.id, rule.slug))

@@ -47,6 +47,7 @@ _DOCUMENT = (
     "---\n"
     "# [CAP-A-a] Title\n\nSee `UC-b` and [UC-c].\n\n"
     "1. **Some Rule**: cites `CAP-A-a#other` and [CAP-B-b#Bad Name].\n   more\n2. **Other.** text\n"
+    "3. **세 번째** {#third}: [planned] text\n"
 )
 
 
@@ -136,11 +137,12 @@ def test_stored_values_the_codec_cannot_have_written_are_refused(stored: object)
 def test_document_entries_round_trip() -> None:
     document = parse_document("docs/a.md", _DOCUMENT)
     assert document is not None and document.references and document.provenance and document.aliases
-    assert len(document.rules) == 2 and [ref.rule for ref in document.references if ref.rule] == ["other", "Bad Name"]
+    assert len(document.rules) == 3 and [ref.rule for ref in document.references if ref.rule] == ["other", "Bad Name"]
     text_digest = digest(_DOCUMENT)
     entry = json.loads(json.dumps(encode_entry(text_digest, document)))
     assert entry[0] == text_digest
     assert decode_entry("docs/a.md", entry) == document
+    assert document.rules[2].declared == "third" and document.rules[2].slug == "third"
 
 
 def test_no_document_invalid_and_unstorable_entries() -> None:
@@ -180,6 +182,8 @@ def _payload() -> list[Any]:
         lambda p: [*p[:9], [["slug", "name", 1]]],
         lambda p: [*p[:9], [["slug", "name", "1", 2]]],
         lambda p: [*p[:9], "rules"],
+        lambda p: [*p[:9], [["slug", "name", 1, 1, None, False]]],
+        lambda p: [*p[:9], [["slug", "name", 1, 1, None, False, 5]]],
         lambda p: [*p[:3], [["UC-b", "body", 1, 1, 1, 1, False, 5, None]], *p[4:]],
         lambda p: [*p[:3], [["UC-b", "body", 1, 1, 1, 1, False, "x", "9"]], *p[4:]],
     ],

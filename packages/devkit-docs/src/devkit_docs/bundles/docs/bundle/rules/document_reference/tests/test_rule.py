@@ -815,6 +815,15 @@ def test_rule_citations_of_declared_slugs_pass(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, _rule_files("`CAP-A-x#some-rule` and `CAP-A-x#other`\n")) == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#explicit-rule-id", "CAP-DOCS-document-model#rule-citations")
+def test_a_citation_of_an_explicit_rule_id_passes_and_its_name_is_no_rule(tmp_path: Path) -> None:
+    files = _rule_files("`CAP-A-x#equipment-upgrade` `CAP-A-x#pinned` `CAP-A-x#named`\n")
+    files["docs/capabilities/a/CAP-A-x.md"] = _doc(
+        "CAP-A-x", "1. **장비 강화** {#equipment-upgrade}: text\n2. **Named** {#pinned}: text\n"
+    )
+    assert [(v.line, v.message) for v in check(RULE, tmp_path, files)] == [(5, "CAP-A-x declares no rule named")]
+
+
 @pytest.mark.contract("CAP-DOCS-document-model#rule-citations", "CAP-DOCS-document-model#prose-references")
 def test_invalid_and_undeclared_fragments_are_reported_in_documents(tmp_path: Path) -> None:
     files = _rule_files("`CAP-A-x#missing` `CAP-A-x#Bad Name` `CAP-A-x#` `CAP-A-gone#a` `CAP-A-old#some-rule`\n")

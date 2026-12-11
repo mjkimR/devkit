@@ -51,7 +51,7 @@ commit.
 | Rule | Checks | Fix |
 | --- | --- | --- |
 | `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
-| `RULE-capability-rule-ids` | Every bold-named rule of a capability yields a non-empty slug, and no two rules of one capability share a slug. | none |
+| `RULE-capability-rule-ids` | Every bold-named rule of a capability has a valid ID, written as an explicit `{#<id>}` or derived from its name, and no two rules of one capability share one. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
 | `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; archive placement matching the status; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
 | `RULE-spec-format` | Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
@@ -183,10 +183,19 @@ Owners, steering files, quick references) is indexed or adds graph edges.
 1. **Shared slug**: IF two or more rules of one capability (`CAP-DOCS-document-model` section 3.6) yield the same
    slug, THEN the rule MUST report a non-fixable error at each of those rules' lines:
    `rule ID <CAP ID>#<slug> is shared with the rule at line <n>`.
-2. **Empty slug**: IF a rule's bold name yields no slug, THEN the rule MUST report a non-fixable error at its line:
-   `rule name '<name>' yields no slug for a rule ID`.
+2. **Empty slug**: IF a rule without an explicit ID (`CAP-DOCS-document-model#explicit-rule-id`) has a bold name
+   that yields no slug, THEN the rule MUST report a non-fixable error at its line, `rule name '<name>' yields no ASCII
+   slug for a rule ID`, whose remediation names the edit `**<name>** {#<id>}` right after the bold name, the ID grammar
+   (lower-case ASCII letters and digits joined by single `-`, unique in the document) and the citation
+   `<CAP ID>#<id>` it gives.
 3. **Scope**: the rule checks targeted current capability documents (history only when explicitly targeted); other
    kinds have no rules. The same slug in two capabilities is not reported.
+4. **Malformed explicit ID**: IF a rule's explicit ID is not a valid slug, THEN the rule MUST report a non-fixable
+   error at its line, `explicit rule ID '{#<declared>}' is not a valid slug ([a-z0-9] words joined by '-')`, whose
+   remediation suggests `{#<suggestion>}`: the slug derived from the declared text, else from the name, else `<id>`.
+5. **Explicit ID accepted**: a rule whose valid explicit ID no other rule of the document shares MUST NOT be reported,
+   whatever its name yields; the shared-slug check compares explicit and derived slugs alike, and its remediation
+   names renaming one rule or giving one an explicit `{#<id>}`.
 
 The rule is deployed with `docs:core`, phase linter and severity error, with no settings; it names
 `docs:capability-writing` in `related`. Tests: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/capability_rule_ids/tests/`.
