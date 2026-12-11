@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T09:51:45.532875Z'
+status: completed
+summary: round 1; reconcile-reviewer (native nested subagent) verified the five targets against the diff; rule 31 deviation and D8 accepted; 2 findings (P2 waiver clause, P3 operations reason)
+findings:
+- issue: The change narrows the waiver of a P2 omission whose purpose is unmet to an answer entry, a resolution or a follow-up feedback or draft proposal ID, but the capability clause still says without qualification that a P2 or P3 may be waived with a reason.
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:187; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:65
+  failure_condition: A reader waives a P2 unmet-purpose omission with a free-text reason, valid by the capability but not by review-loop.md section 3.
+  suggested_action: Qualify the clause to name the records of the owed-deliverables rule for a P2 unmet-purpose omission and record the edit in reconcile.md.
+  resolution: open
+  severity: P2
+- issue: formal_docs.operations says docs/operations/ holds no wave-handoff route, but OPS-spec-wave-recovery reads handoff item 4; the no-impact conclusion holds because that row covers only admitted expected failures.
+  evidence: specs/2026-12/20261211-review-plan-completeness/reconcile.md:19; docs/operations/OPS-spec-wave-recovery.md:22
+  failure_condition: A later reader trusts the reason and skips OPS-spec-wave-recovery when item 4 semantics change again.
+  suggested_action: Reword the reason to name OPS-spec-wave-recovery and why it is unaffected.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native isolated reviewer subagent; delegate snapshot unchanged (23fe41617 before and after)'
+checks: {}
+diff_scope:
+  base: ddab328c961e14af1adadbd97785d0e9257be99c
+  head: c6773284279519d91a736abe582966cfca199b67
