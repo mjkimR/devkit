@@ -15,14 +15,15 @@ because its branch exists. Recommend; do not start, accept or activate anything.
    2. Then milestone groups: active, ready planned, none; ties by milestone `created_at`, then ID.
    3. Within a group: priority critical/high/medium/low (default high), size S/M/L/XL (default M), draft
       `created_at` (missing sorts last), draft ID.
-4. Recommend Planning for the first eligible draft; start only on an explicit task instruction. Offer a direct acceptance
-   (`devkit spec proposal accept <slug> --by user --direct --check --note "<reason>"`) when its direction is settled,
-   or a session reclassification for `session`-depth work (the `spec` skill's `references/backlog.md`). Report as
-   Backlog actions: other drafts in unready/done/dropped milestones, `needs_decompose` drafts (split with the
-   `decomposer`: the `spec` skill's `references/backlog.md`) and invalid dependencies. For a draft that shows mixed
-   task kinds or goals that can be verified, shipped and rolled back separately, recommend the
-   [split screen](../../spec/references/backlog.md#size-estimates-and-the-split-screen) once before Planning; never
-   recommend a split for its `size` alone.
+4. Recommend Planning for the first eligible draft; start it only on an explicit task instruction.
+   - If its direction is settled, offer a direct acceptance
+     (`devkit spec proposal accept <slug> --by user --direct --check --note "<reason>"`).
+   - If it is `session`-depth work, offer a session reclassification (the `spec` skill's `references/backlog.md`).
+   - For a draft that shows mixed task kinds or goals that can be verified, shipped and rolled back separately,
+     recommend the [split screen](../../spec/references/backlog.md#size-estimates-and-the-split-screen) once before
+     Planning; never recommend a split for its `size` alone.
+   - Report as Backlog actions: other drafts in unready/done/dropped milestones, `needs_decompose` drafts (split with
+     the `decomposer`: the `spec` skill's `references/backlog.md`) and invalid dependencies.
 5. When a milestone's known work has finished, offer the
    [milestone completion review](../../spec/references/milestone-completion.md); never close one silently.
 

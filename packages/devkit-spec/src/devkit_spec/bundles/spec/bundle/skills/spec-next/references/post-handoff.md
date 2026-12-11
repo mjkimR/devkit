@@ -1,10 +1,15 @@
 # Post-handoff link check
 
-Run after `devkit spec proposal handoff <slug>`, after following each warning's `[FIX]`. The plain handoff commits
-nothing: commit these fixes with its writes. The composed handoff (`--effort`) already committed its transaction
-(`commit=`); `accept-plan --mode accept_and_handoff` leaves the handoff `not_started` and names that `--effort` command. Review any unresolved links or rewritten references it reports
-(`SPEC_PROPOSAL_LINK_UNRESOLVED`, `SPEC_PROPOSAL_REFS_REWRITTEN`; JSON `handoff.unresolved`, `handoff.rewritten`),
-including those outside the new spec and promoted ADRs. Commit link fixes on `dev-<slug>` as a later Host commit before a worker starts.
+Run after `devkit spec proposal handoff <slug>`, after following each warning's `[FIX]`. After
+`accept-plan --mode accept_and_handoff`, the handoff is still `not_started`: run the `--effort` command it names first.
+
+Review every unresolved link or rewritten reference the handoff reports (`SPEC_PROPOSAL_LINK_UNRESOLVED`,
+`SPEC_PROPOSAL_REFS_REWRITTEN`; JSON `handoff.unresolved`, `handoff.rewritten`), including those outside the new spec
+and promoted ADRs, by the steps below. Commit the fixes by handoff variant:
+
+- The plain handoff commits nothing: commit these fixes with its writes.
+- The composed handoff (`--effort`) already committed its transaction (`commit=`): commit the fixes on `dev-<slug>`
+  as a later Host commit before a worker starts.
 
 1. Fix each `[UNRESOLVED_LINK]`: point it at the new spec or promoted ADR by full ID (`` `SPEC-<slug>` ``,
    `` `ADR-<slug>` ``), or drop it.

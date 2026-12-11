@@ -1,6 +1,6 @@
 ---
 name: spec-next
-description: Entry skill for orientation; inspect repository state and active specs and recommend the next concrete engineering action.
+description: Recommend the next concrete engineering step from the repository, spec, proposal and feedback state. Use when the user asks what's next, where they left off or what to work on, or resumes after a break.
 ---
 
 # spec-next: Engineering Workflow Navigator
@@ -15,7 +15,7 @@ the user approves.
    branches with their resume or discard path (`spec` skill's `references/branches.md` §4). Never remove or resume
    one unasked.
 2. `devkit docs list spec`: tasks done vs pending and pending reconciliation per bundle. Status `completed` does not
-   prove integration; check Git/PR state.
+   prove integration: confirm `dev-<slug>` is merged (`git branch -a --merged <base>`) or its PR merged.
 3. `devkit docs list proposal --history`: proposals `reviewing`, `accepted` awaiting handoff, or legacy `rejected`
    ones still in the base.
 4. `devkit docs list feedback --status open --where severity=critical`, and the open count without `--where`.
@@ -33,7 +33,8 @@ the user approves.
 | :--- | :--- |
 | Unit with a `[STAGE]` | Its `[NEXT_SKILL]`. In a multi-skill stage, `spec-specify`, `spec-plan` or `spec-tasks` for the first of `spec.md`, `plan.md`, `tasks.md` an unmet check names. `[NEXT_SKILL: -]`: implement the next unchecked task within its `_Boundary:` and run its tests |
 | Proposal `accepted`, `[STAGE: - complete=yes]` | After the landed checks, `devkit spec proposal handoff <slug> --effort low\|medium\|high` from the base checkout ([`spec-review-proposal`](../spec-review-proposal/SKILL.md) steps 5-6), then in the same change the [post-handoff link check](references/post-handoff.md) |
-| Proposal `draft` or `reviewing` | Queued draft: [next-work selection](references/next-work.md). Otherwise review the hypothesis, add research to `materials/`, draft a PADR (`devkit spec proposal padr <slug> "<title>" --slug <decision-slug>`) or delegate a spike to `scout`/`challenger` (`spec-delegate`) |
+| Proposal `reviewing` | Its `[STAGE]` row. Where its `[NEXT_SKILL]` leaves the Planning work open, review the hypothesis; for the gap the review names, add research to `materials/`, draft a PADR (`devkit spec proposal padr <slug> "<title>" --slug <decision-slug>`) or delegate a spike to `scout`/`challenger` (`spec-delegate`) |
+| Proposal `draft` (queued) | [next-work selection](references/next-work.md) |
 | Proposal `rejected` (legacy) | The [rejection procedure](../spec/references/proposal-rejection.md) the `SPEC_PROPOSAL_REJECTED_PENDING` `[FIX]` names; never back to `reviewing` |
 | Nothing in progress | [next-work selection](references/next-work.md) |
 
