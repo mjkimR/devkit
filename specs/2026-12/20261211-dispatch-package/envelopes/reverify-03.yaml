@@ -1,0 +1,29 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T12:27:57.829385Z'
+status: completed
+review: review-03.yaml
+summary: 'Developer fixed the round 3 batch: all state is built before Popen and the group-stopping try is the statement right after it, with a test interrupting at that first statement; the stale lock comment is reworded; #1 recurred, so the cap round 4 runs'
+findings:
+- issue: 'recurs: review-02.yaml #3; an interruption after a successful Popen but before the try/finally still leaves Codex running, because the deque, Event and Thread construction stay outside the try'
+  evidence: packages/devkit-dispatch/src/devkit_dispatch/features/codex/repositories/process.py:127-146; probe scratch/review-03/test_probe_pre_try_window.py (CODEX_ALIVE True)
+  failure_condition: SIGTERM/SIGHUP or Ctrl-C while the objects after Popen are built
+  suggested_action: Build them before Popen so the try starts right after it; extend test_process.py to raise at the first statement after Popen
+  resolution: resolved
+  severity: P3
+- issue: A test comment still says the writer lock is inherited by Codex
+  evidence: packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py:195
+  failure_condition: A maintainer reads the comment as current lock behavior
+  suggested_action: Reword it
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS just test-affected mode=full 8759 passed 4 skipped
+  dispatch: PASS pytest packages/devkit-dispatch/tests 167 passed
+  types: PASS just check
+diff_scope:
+  base: b60c0a9c6062f0442194a4ed1932be8800d3923d
+  head: 5fa9662673d71eec852ae600c7f629cbf04b217c
+activity_effort: high
