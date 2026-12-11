@@ -74,4 +74,4 @@ All seven sources are resolved, each with a Disposition naming SPEC-feedback-fol
 
 None. The `ProposalInPlanningError` docstring in `packages/devkit-spec/src/devkit_spec/base/errors.py` lists the
 writes it refuses without `new --with-target-docs`; the file is outside the write scope and the omission is a
-docstring only, reported to the Host.
+docstring only, tracked as `FB-in-planning-error-docstring-omits-target-docs`.
