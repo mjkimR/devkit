@@ -1,0 +1,23 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:04:38.627000Z'
+status: completed
+summary: 'round 2 close; closes reconcile-check-02; implementer rechecked the whole reflection: its new finding fixed by changing caller to developer in the UC-run-a-maintenance-sweep Success guarantee as suggested, a wording-only edit at the named location that changes no contract meaning, so minor-fix self-verification applies; reconcile-check-01 finding 7 stays waived; findings 1-6 and 8 stay resolved as cited by reconcile-check-01 and reconcile-check-02.'
+findings:
+- issue: 'The reference repairs in the partly superseded ADRs point reversed clauses at successor rules that state the opposite (repeated from reconcile-check-01 #7)'
+  evidence: docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md:56-58; docs/decisions/2026-12/20261210-maintenance-sweep.md:48-56
+  failure_condition: A reader takes the successor rule for a restatement of the reversed clause
+  suggested_action: Drop the trace arrow for reversed clauses
+  resolution: waived
+  waiver: The user granted reference repair with this exact citation mapping (worker-01 recovery, resolution-01); each ADR's Superseded-in-part line names the reversed clause and the decision-writing instruction makes the restating document prevail; reconcile.md records the reason.
+  severity: P3
+assumptions:
+- 'self-verification by review-loop section 2: location, nature, contract and evidence conditions hold; the diff is one word in the named sentence'
+checks:
+  rules: PASS devkit rules check 0 errors at d9eef5d29
+diff_scope:
+  base: 34ca30aade526687cec653ba30e0c7286464a1a3
+  head: d9eef5d297d3edf621bca2329e9512490a5df9f6
+activity_effort: high
