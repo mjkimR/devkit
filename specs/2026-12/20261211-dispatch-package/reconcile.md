@@ -68,7 +68,8 @@ formal_docs:
   decision text changed.
 - Review additions after reconcile-check-01: rule 6 states the concrete-slug refusals (unlisted slug, unreadable
   cache) and rule 11 covers the `fingerprint` command, while rule 12 gives a run failure precedence over
-  `CODEX_GIT_FAILED`.
+  `CODEX_GIT_FAILED`. After reconcile-check-02, rule 11 also states the pre-session `CODEX_GIT_FAILED` refusal of
+  `run` and `resume` when the Git work-tree check fails, and rule 6 matches a concrete slug against any cache entry.
 
 ## Unaffected
 
