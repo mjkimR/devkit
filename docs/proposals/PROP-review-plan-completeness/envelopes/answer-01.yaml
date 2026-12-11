@@ -1,0 +1,15 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:30:13.215214Z'
+status: completed
+summary: q1 decided
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: q1
+  choice: a
+  decision: 'A recorded reason alone does not dispose of an omission whose purpose is unmet: it stays P2 and carried in handoff item 4 until a task clears it or an answer, resolution, or follow-up feedback or draft proposal ID disposes of it.'
+  by: user
