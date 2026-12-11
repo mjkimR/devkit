@@ -66,7 +66,7 @@ stages:
     entry: [envelope-check-pass(red reproduced)]
     exit: [tasks-all-checked, envelope-check-pass(green resolved), envelope-check-pass(green preserved), lint-clean]
     artifacts: [code, tests, envelopes/green-NN.yaml]
-    skills: []
+    skills: [spec-specify]
     role: developer
     isolation: none
     returns:

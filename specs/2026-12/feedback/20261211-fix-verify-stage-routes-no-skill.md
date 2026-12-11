@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-s
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -37,3 +37,4 @@ created_at: 2026-12-11
 sdd-spec-bugfix.md:52  - id: reproduce ... :58  skills: [spec-specify]
 sdd-spec-bugfix.md:63  - id: fix-verify ... :69  skills: []
 ```
+- **Disposition**: session (`workflows/sdd-spec-bugfix.md`, `CAP-DLV-delivery-workflows` stage table): stage `fix-verify` declares `skills: [spec-specify]`, so `spec-next` routes it to the Green evidence recipe, and the capability's Skills cell for bugfix `fix-verify` names `spec-specify`; verified by the spec bundle tests and `just test-affected`.
