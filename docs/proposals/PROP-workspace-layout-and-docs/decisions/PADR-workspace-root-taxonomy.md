@@ -46,8 +46,9 @@ Pending the Planning answer to `q1`; the recommended option is written here.
 - `libs/` holds libraries that depend on nothing outside `libs/`. `packages/` holds the platform and delivery engines.
   `bundles/` holds content-only wheels with no runtime dependency other than content bundles. `extensions/` holds
   `devkit.commands` plugins that nothing outside `extensions/` depends on. The devkit-dev architecture rule checks
-  these boundaries over each member's `[project]` `dependencies` and `optional-dependencies`; development-only
-  dependency groups and imports are outside the check.
+  these boundaries over each member's `[project]` `dependencies` and `optional-dependencies`. Each requirement maps
+  to a member's root or a `[tool.uv.sources]` path; third-party names, development-only dependency groups and imports
+  are outside the check.
 - `packages/devkit` becomes `packages/devkit-agt`, so every directory name equals its distribution name.
 - `ARCH-05-1-containers` owns the taxonomy; other hubs link it.
 - Supersedes in part `ADR-package-ownership-and-release-version`: the clause that keeps `devkit-agt` in
@@ -70,6 +71,7 @@ Pending the Planning answer to `q1`; the recommended option is written here.
 - `devkit rules check` passes, including `RULE-code-entrypoints` and the architecture rule with its root boundary
   check.
 - Discovery in `scripts/` and devkit-dev tests fails loudly when a declared root matches nothing.
-- `rg -n 'subdirectory=packages/devkit(["#'"'"' ]|$)' --glob '!specs/**' --glob '!docs/decisions/**' --glob '!docs/proposals/**'`
-  matches only the 0.2.0 migration table of `guides/INSTALL_GUIDE.md`; no runtime source, README or other guide names
-  an old path of a moved unit.
+- With the exclusions `--glob '!specs/**' --glob '!docs/decisions/**' --glob '!docs/proposals/**'`,
+  `rg -n 'subdirectory=packages/devkit([`"#'"'"' ]|$)'` and
+  `rg -n 'packages/devkit-(advisory|cli|core|essential|catalog|starter|dispatch|viewer)\b'` match only the 0.2.0
+  migration table of `guides/INSTALL_GUIDE.md`.

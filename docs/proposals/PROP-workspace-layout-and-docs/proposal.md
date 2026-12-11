@@ -111,9 +111,9 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
 
 | Layer | Root | Units | Boundary |
 | --- | --- | --- | --- |
-| Foundation and runtime libraries | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Checked: declares no requirement outside `libs/` |
-| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt` (renamed from `packages/devkit`), `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Checked: declares requirements only on `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and each other |
-| Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | Checked: declares no requirement other than content bundles. Shipped rule modules (for example `devkit-catalog`'s, which import `devkit_agt`) run inside the `devkit-agt` rule engine; imports are not checked |
+| Foundation and runtime libraries | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Checked: no requirement on a member or source outside `libs/` |
+| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt` (renamed from `packages/devkit`), `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Checked: no requirement on a member or source outside `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and `packages/` |
+| Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | Checked: no requirement on a member or source outside `bundles/`. Shipped rule modules (for example `devkit-catalog`'s, which import `devkit_agt`) run inside the `devkit-agt` rule engine; imports are not checked |
 | Optional CLI extensions | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Checked: no unit outside `extensions/` declares a requirement on them; mounted through `devkit.commands` |
 | Repository tooling | `tools/` | `devkit-dev` | Published in the release inventory, but not a consumer install target (not checked) |
 | Model and examples | `models/`, `examples/` | `devkit-embed`, `examples/bundles/` | Not workspace members |
@@ -126,7 +126,9 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
 - A "Checked" boundary is enforced by the devkit-dev architecture rule (P3) over each member's `[project]`
   `dependencies` plus `optional-dependencies`: the set `scripts/releases/identity.py` `requirements()` reads.
   `[dependency-groups]` (development-only; the bundles' dev groups name `devkit-dist`, `devkit-agt` and
-  `devkit-adaptive`) and `.devkit/architecture.toml` `dependencies` are not the source. The check covers declared
+  `devkit-adaptive`) and `.devkit/architecture.toml` `dependencies` are not the source. Each requirement's canonical
+  name maps to a workspace member's root, or to the path of a `[tool.uv.sources]` entry for a non-member (for example
+  `devkit-embed` in `models/`). Names that resolve to neither (third-party) are ignored. The check covers declared
   requirements, not imports, and a test exercises it on each root.
 
 ### 3.2 Workspace, tooling and path alignment
@@ -169,8 +171,9 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
   CI release workflow, which passes no mode flag) and a prepare/revert/prepare cycle reproduce the coordinated plan
   without the flag. Tests cover prepare, check and build, and prepare/revert/prepare, in coordinated mode, including
   forced bundle versions. Whether the option stays after 0.2.0 is part of `q5`.
-- The plan is regenerated against the completed 0.1.7 inventory (the `pending.json` committed at tag `v0.1.7`, or its
-  release asset). The new plan's `packages`, `closure` and every `requires` hold no `devkit-mcp`. The embedded
+- The plan is regenerated against the completed 0.1.7 inventory: the `release-inventory.json` asset of the v0.1.7
+  release, the only valid baseline source (the `pending.json` at tag `v0.1.7` is a `kind: pending` plan, which the
+  inventory reader rejects). The first prepare takes the coordinated flag from the command line. The new plan's `packages`, `closure` and every `requires` hold no `devkit-mcp`. The embedded
   `baseline` copy of the 0.1.7 inventory may still name it, as an immutable record of what 0.1.7 shipped.
   Preparation refuses only a removed package that is still required, so no retirement handling is expected; a test
   asserts the absence. The sealed file is never hand-edited.
