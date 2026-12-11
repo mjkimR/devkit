@@ -43,44 +43,57 @@ Rule drafts (section 3, Business Rules and Policies):
    Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
 2. **Explicit invocation**: The skill MUST run only on explicit user invocation.
    Review: the entry guard and the user-only projection integration test.
-3. **Unobserved behavior**: WHILE start mode is active, the agent MUST work as it would unobserved, asking no
-   additional questions and adding no extra caution, narration or confirmation because of the observation.
-   Review only: the start-mode instruction.
+3. **Minimal observation**: WHILE start mode is active, the agent MUST add no questions, caution, narration or
+   confirmation because of the observation beyond recording its entries. Review only: the start-mode instruction.
 4. **Observation entries**: WHILE start mode is active, WHEN the agent guesses at an ambiguous instruction, works
    around a problem without reporting it, skips, abandons or contradicts a skill or rule, receives a user correction,
-   meets unexpected tool or workflow friction, or the user flags a moment, the agent MUST append one line to the run's
-   observation log. Review only: the start-mode instruction.
-5. **Ignored log place**: WHEN start mode begins, the skill MUST write the observation log in a new run directory
-   under `.devkit/transient/pilot-debrief/` only after Git reports that path ignored, and MUST keep the log in
-   conversation otherwise. Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
-6. **Log retention**: The skill MUST NOT stage, delete or move an observation log; the debrief MUST name the log's
-   path. Review only: the entry procedure.
-7. **Debrief lenses**: WHEN debriefing, the agent MUST audit the session's visible history, the observation log when
-   one exists, the working-tree diff and verification outcomes for skill, rule and protocol adherence, silent
-   workarounds and blockers, user corrections, and avoidable exploration or round trips.
-   Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
-8. **Stated coverage**: IF earlier turns were compacted and no observation log exists, THEN the debrief MUST state
-   that coverage limit. Review only: the debrief procedure.
-9. **Grouped dispositions**: WHEN reporting, the agent MUST group findings by root cause, lead with the groups and
-   their proposed dispositions (feedback item, fix candidate or dismissal) and give the evidence after them.
+   meets unexpected tool or workflow friction, or the user flags a moment, the agent MUST record one line for it in
+   the run's observation log at the end of that turn or the next natural pause, not in the middle of a step.
+   Review only: the start-mode instruction.
+5. **Ignored log place**: WHEN start mode begins, the skill MUST write the observation log, headed by its start, in
+   a new run directory under `.devkit/transient/pilot-debrief/` only after Git reports that path ignored, and MUST
+   keep the log in conversation otherwise.
+   Test: `packages/devkit-catalog/tests/e2e/bundles/pilot_debrief/test_installed_consumer.py`.
+6. **Start notice**: WHEN start mode begins, the agent MUST tell the user the log location, that log writes may ask
+   for permission and that a moment can be flagged with a short marker. Review only: the start-mode instruction.
+7. **Start mode end**: WHEN the debrief runs, start mode MUST end. Review only: the debrief procedure.
+8. **Log preservation**: The skill MUST NOT stage, delete or move an observation log. Review only: the entry procedure.
+9. **Log path report**: WHEN the debrief used an observation log, the report MUST name the log's path.
    Review only: the report shape in the skill.
-10. **Report authority**: WHEN the debrief finishes, the agent MUST return the report in conversation and MUST NOT
-    change repository files, record feedback, apply a fix candidate or commit unless the user selects that action.
+10. **Debrief lenses**: WHEN debriefing, the agent MUST audit the session's visible history, the observation log when
+    one exists, the working-tree diff and verification outcomes for skill, rule and protocol adherence, silent
+    workarounds and blockers, user corrections, and avoidable exploration or round trips.
     Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
-11. **Feedback routing**: WHEN the user selects a feedback disposition, the agent MUST record it through the installed
-    `spec-feedback` skill's procedure, and IF that skill is not installed, THEN keep it in the report or write it to a
-    destination the user explicitly names under that destination's existing format.
+11. **Stated coverage**: IF earlier turns of the session were compacted, THEN the report MUST state that coverage
+    limit, naming the last log entry when a log exists. Review only: the debrief procedure.
+12. **Grouped dispositions**: WHEN reporting, the agent MUST group findings by root cause, lead with the groups and
+    their proposed dispositions (feedback item, fix candidate or dismissal) and give the evidence after them.
+    Review only: the report shape in the skill.
+13. **Report authority**: WHEN the debrief finishes, the agent MUST return the report in conversation and change no
+    file other than the observation log, record no feedback and commit nothing beyond the dispositions the user
+    selects. Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
+14. **Fix candidates shown only**: The debrief MUST present a fix candidate as a proposed change without applying it;
+    implementation starts only on a separate user request through the project's own workflow.
+    Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
+15. **SDD feedback routing**: WHERE the `spec-feedback` skill is projected in the project and the configured
+    development approach is `sdd`, WHEN the user selects a feedback disposition, the agent MUST record it through
+    that skill's procedure. Review only: the routing section of the skill.
+16. **Other feedback routing**: IF the `spec-feedback` skill is not projected or the configured development approach
+    is not `sdd`, THEN WHEN the user selects a feedback disposition, the agent MUST keep it in the report or write it
+    to a destination the user explicitly names under that destination's existing format.
     Review only: the routing section of the skill.
-12. **No lifecycle artifacts**: The debrief MUST NOT create a proposal, spec, decision record, envelope or approval.
+17. **No lifecycle artifacts**: The debrief MUST NOT create a proposal, spec, decision record, envelope or approval.
     Review only: the entry procedure.
-13. **Evidence privacy**: WHEN logging or reporting, the agent MUST cite evidence by pointer and short paraphrase and
-    MUST NOT record secrets, credentials or personal data. Review only: the entry procedure.
-14. **Inline debrief**: The skill MUST run inline in the invoking agent without delegating to a subagent.
+18. **Evidence privacy**: WHEN logging or reporting, the agent MUST cite evidence only by pointer and short
+    paraphrase that excludes secrets, credentials and personal data. Review only: the entry procedure.
+19. **Inline debrief**: The skill MUST run inline in the invoking agent without delegating to a subagent.
     Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py` (no agents directory).
-15. **Independent lifecycle**: WHEN the bundle is removed or reselected, sync MUST preserve observation logs, user
-    artifacts and other selected bundles. Test: the integration removal check.
+20. **Independent lifecycle**: WHEN the bundle is removed or reselected, sync MUST preserve observation logs, user
+    artifacts and other selected bundles. Test: the integration removal check, with a log file under
+    `.devkit/transient/pilot-debrief/`.
 
-Note for Development: rule 11 splits into two rules if `RULE` checks report two responses; keep the bold names.
+Closing paragraph (after the rules, as in `CAP-DLV-design-exploration`): rules 3, 4 and 11 are review-only
+instructions; tests check deployment, projection and instruction text, not model obedience.
 
 ---
 
@@ -94,10 +107,11 @@ Note for Development: rule 11 splits into two rules if `RULE` checks report two 
   Trigger: the developer invokes `/pilot-debrief` (optionally `start` earlier in the session).
 - Main success scenario: (1) the agent locates the session's observation log if any; (2) audits the history, log,
   diff and verification outcomes through the four lenses; (3) groups findings by root cause; (4) presents the triage
-  summary with dispositions and the evidence; (5) carries out the dispositions the developer selects.
-- Extensions: 1a no log and compacted history: state the coverage limit; 1b several candidate logs: ask the developer
-  to pick; start-mode path not ignored: log stays in conversation; 5a `spec-feedback` absent: keep selected feedback
-  in the report or the named destination; 5b no disposition selected: the use case ends with the report.
+  summary with dispositions and the evidence; (5) records the feedback items and dismissals the developer selects;
+  fix candidates stay proposals for the project's own workflow.
+- Extensions: 1a compacted history: state the coverage limit and the last log entry; 1b several candidate logs: ask the developer
+  to pick; start-mode path not ignored: log stays in conversation; 5a `spec-feedback` not projected or approach not `sdd`: keep
+  selected feedback in the report or the named destination; 5b no disposition selected: the use case ends with the report.
 
 ---
 
@@ -121,5 +135,7 @@ Note for Development: rule 11 splits into two rules if `RULE` checks report two 
 - `packages/devkit-catalog/README.md`: table row and a short section.
 - `guides/install/bundle-recommendations.md`: one row (explicit `core`, user-invoked, dist and catalog suffice, works
   under either approach).
+- `tests/e2e/smoke.sh:226`: add `pilot-debrief` to the asserted devkit-catalog bundle set (the same line
+  `PROP-essential-package` edits to retire `maintenance`; settle at integration).
 - Tests: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py` and
   `packages/devkit-catalog/tests/e2e/bundles/pilot_debrief/` following the design-explore precedent.

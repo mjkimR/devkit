@@ -30,8 +30,9 @@ Scout conclusions with the evidence they rest on; recorded in `envelopes/scout-0
   `devkit docs search --kind feedback`, validates with `devkit rules check`; a user-requested session sweep
   covers the whole session regardless of `FEEDBACK_POLICY` (`references/sweep.md:7-26`).
 - devkit-adaptive has no feedback or retrospective channel; devkit-catalog cannot assume devkit-spec is installed.
-- Retrospective lifecycle artifacts are rejected (`docs/decisions/2026-11/20261102-adaptive-development-and-research.md:149,446`;
-  `CAP-DLV-sdd-baseline-adoption.md:24`).
+- "Retrospective lifecycle artifacts" in `docs/decisions/2026-11/20261102-adaptive-development-and-research.md:149,446`
+  means after-the-fact Units during baseline adoption, not session debriefs (corrected by challenger-01 finding 7);
+  the no-lifecycle-artifact rule rests on the proposal's own drivers.
 - `.devkit/transient/` is ignored through `.devkit/.gitignore:4` once devkit sync seeds it; deep-research writes
   collision-free run directories under `.devkit/transient/deep-research/`, verifies ignore state, leaves earlier
   runs in place and never stages them (`CAP-DLV-deep-research.md:63,94,196,198`).
@@ -51,6 +52,9 @@ Scout conclusions with the evidence they rest on; recorded in `envelopes/scout-0
 
 - `PROP-essential-package` owns `packages/devkit-catalog/` and edits the same `pyproject.toml` entry-point block and
   README table (retiring `maintenance`) and renames docs role keys; expect line conflicts settled at integration.
-  Pilot-debrief delegates to no role, so the role rename does not affect it.
+  Pilot-debrief delegates to no role, so the role rename does not affect it. Both also edit the catalog bundle set
+  asserted at `tests/e2e/smoke.sh:226`.
+- Probe: `git check-ignore -v .devkit/transient/pilot-debrief/run-1/observations.md` matches `.devkit/.gitignore:4`
+  before the directory exists.
 - `PROP-dispatch-package` and `PROP-dist-global-scope` exclude devkit-catalog; `PROP-review-plan-completeness`
   touches no file this proposal changes.

@@ -21,6 +21,7 @@ boundaries:
     - docs/architecture/ARCH-05-2-components.md
     - guides/install/bundle-recommendations.md
     - .devkit/architecture.toml
+    - tests/e2e/smoke.sh
   excludes:
     - packages/devkit-docs/
     - packages/devkit-spec/
@@ -49,8 +50,8 @@ projected with `disable-model-invocation: true` in Claude Code and `policy.allow
 
 **Hypothesis**: Shipping an opt-in `pilot-debrief` bundle in `devkit-catalog` with a single `invocation = "user"`
 skill (`/pilot-debrief`) that supports (1) an optional lightweight session-start observation mode and (2) a
-structured post-run debrief will capture high-signal workflow friction during pilots and complex sessions without
-distorting normal agent behavior or adding always-loaded guidance to unrelated projects.
+structured post-run debrief will capture high-signal workflow friction during pilots and complex sessions with
+minimal added agent behavior and no always-loaded guidance in unrelated projects.
 
 ## 2. Technical Spike Questions
 
@@ -62,8 +63,9 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
   log stays in conversation. The skill never stages, deletes or moves it; the debrief names its path for the user to
   remove. `devkit docs remarks` does not fit (it stores situational facts, not session logs). See PD-1.
 - **Q2 (Observer-effect guardrail)**: one fixed instruction in start mode (PD-2).
-- **Q3 (Output routing)**: conversation report first; each disposition needs the user's selection; approved feedback
-  goes through `spec-feedback` when it is installed and stays in the report otherwise (PD-3).
+- **Q3 (Output routing)**: conversation report first; each disposition needs the user's selection; selected feedback
+  goes through `spec-feedback` when that skill is projected and the approach is `sdd`, and stays in the report or a
+  user-named destination otherwise (PD-3).
 - **Q4 (Independent critique delegation)**: strictly inline (PD-4).
 - **Q5 (Subcommand ergonomics and scope)**: explicit `start [focus]` argument; the default invocation is the debrief;
   it covers formal pilots and any troubled session (PD-5).
@@ -81,7 +83,8 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
   adds no always-loaded guidance, subagent, Python command or hook, and no `context_prerequisite` asset.
 - New Living Spec owners: CAP-DLV-pilot-debrief and UC-debrief-an-agent-session (drafted in `target-docs.md`);
   one line in `ARCH-05-2-components` beside the other catalog bundles; a row in
-  `guides/install/bundle-recommendations.md`; the bundle table and a section in `packages/devkit-catalog/README.md`.
+  `guides/install/bundle-recommendations.md`; the bundle table and a section in `packages/devkit-catalog/README.md`;
+  the catalog bundle set asserted in `tests/e2e/smoke.sh`.
 
 ### Two-Phase Skill Flow
 
@@ -89,31 +92,36 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
    - Records up to three user-stated focus areas or hypotheses in the log header.
    - Gives the agent the PD-2 guardrail and the one-line entry triggers: a guess at an ambiguous instruction, a
      silent workaround, a skipped, abandoned or contradicted skill or rule, a user correction, unexpected tool or
-     workflow friction, and a user-flagged moment (PD-6).
+     workflow friction, and a user-flagged moment (PD-6), written at the end of the turn or the next pause.
+   - Tells the user the log location, that log writes may ask for permission, and the flag marker.
+   - Ends when the debrief runs.
    - Creates no feedback item during the session.
 2. **Post-run debrief (`/pilot-debrief`)**:
    - Works after `start` (reading the log) and standalone at the end of a session started without it.
    - Audits the session's visible history, the log when present, the working-tree diff and verification outcomes
      through four lenses: (1) skill, rule and protocol adherence and misinterpretation, (2) silent workarounds and
      blockers, (3) user-correction points, (4) avoidable exploration and round trips.
-   - States the coverage limit when earlier turns were compacted and no log exists.
+   - States the coverage limit whenever earlier turns were compacted, naming the last log entry when a log exists.
    - Groups findings by root cause and presents a triage summary first, then the evidence (PD-7), with a proposed
-     disposition per group: feedback item, fix candidate (a wording or code change shown, never applied) or dismiss.
-   - Changes no file other than the log, and commits nothing, without the user's explicit selection.
+     disposition per group: feedback item, fix candidate (a wording or code change shown, never applied; implementation
+     starts on a separate request through the project's workflow) or dismiss.
+   - Changes no file other than the log, and commits nothing, beyond the feedback and dismissals the user selects.
 
 ### Planning Decisions
 
 - **PD-1 Log place**: `.devkit/transient/pilot-debrief/<run>/` after an ignore check, conversation otherwise; the
   debrief never depends on the log alone. Driver: survive compaction without polluting diffs; precedent
   `CAP-DLV-deep-research` transient runs. Recorded in `PADR-pilot-debrief-conversation-first`.
-- **PD-2 Guardrail**: start mode tells the agent to work exactly as it would unobserved (no extra questions,
-  caution, narration or confirmation) and only to append one line when a listed trigger occurs. Driver: observer
-  effect named in the hypothesis.
+- **PD-2 Guardrail**: start mode tells the agent to add no questions, caution, narration or confirmation because of
+  the observation, and to batch its one-line entries at the end of a turn or the next pause instead of mid-step.
+  Driver: observer effect named in the hypothesis; the claim is minimal added behavior, checked by review only
+  (challenger-01 finding 4).
 - **PD-3 Routing**: the report stays in conversation; on the user's selection, feedback items are recorded through
-  the installed `spec-feedback` skill's own procedure (no second template); without it, they stay in the report, or
-  go to a destination the user explicitly names, under that destination's format. The debrief creates no proposal,
-  spec, ADR or other lifecycle artifact (retrospective artifacts are rejected in
-  `docs/decisions/2026-11/20261102-adaptive-development-and-research.md`).
+  the `spec-feedback` skill's own procedure (no second template) when that skill is projected and the configured
+  approach is `sdd`; otherwise they stay in the report or go to a destination the user explicitly names, under that
+  destination's format (adaptive development keeps no SDD records). Fix candidates are shown only. The debrief
+  creates no proposal, spec, decision record, envelope or approval: it is not a lifecycle stage and must work
+  without devkit-spec.
 - **PD-4 Inline**: no subagent delegation. Driver: the session evidence lives only in the invoking agent's context,
   so a fresh child would audit the coordinator's summary, not independent evidence; this also avoids the
   `role-worker` dependency and the delegating-skill test tuple.

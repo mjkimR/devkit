@@ -15,7 +15,7 @@ created_at: 2026-12-11
 Subtle workflow friction (guesses at ambiguous instructions, silent workarounds, skipped or mis-triggered skills,
 repeated corrections, avoidable exploration) is rarely recorded during work and is lost when long sessions are
 compacted. A debrief must work under SDD, adaptive development and plain repositories; only SDD ships a feedback
-channel (`spec-feedback`), and the project rejects retrospective lifecycle artifacts. Host session transcripts are not
+channel (`spec-feedback`), and adaptive development keeps no SDD records. Host session transcripts are not
 a documented skill input: their format and compaction retention are undocumented and a skill cannot learn its own
 transcript path.
 
@@ -44,16 +44,19 @@ transcript path.
 - Start mode writes one append-only log per run under `.devkit/transient/pilot-debrief/` only after Git reports the
   path ignored, and keeps the log in conversation otherwise; the skill never stages or deletes it.
   → CAP-DLV-pilot-debrief (planned)
-- The report stays in conversation; feedback items are recorded on the user's selection through an installed
-  `spec-feedback`, or kept in the report or written to a destination the user names when it is absent.
+- The report stays in conversation; feedback items are recorded on the user's selection through `spec-feedback`
+  when that skill is projected and the approach is `sdd`, and are otherwise kept in the report or written to a
+  destination the user names; fix candidates are shown, never applied.
   → CAP-DLV-pilot-debrief (planned)
-- The debrief creates no proposal, spec, ADR or other lifecycle artifact.
+- The debrief creates no proposal, spec, decision record, envelope or approval, because it is not a lifecycle stage.
 - Whether the debrief may read a host transcript the user names is left to the Planning question round.
 
 ## 5. Consequences
 
 - Positive: one skill serves every development approach; feedback recording keeps its single owner.
-- Negative: without a log, compacted turns are a coverage gap the report must state.
+- Negative: compacted turns are a coverage gap the report must state; a log covers only entries written while the
+  start-mode instruction was in context.
+- Risk: log writes may prompt for permission; entries are batched at turn ends and the user is told at start.
 - Follow-up: if a host documents a stable transcript path and format for skills, revisit transcript evidence.
 
 ## 6. Confirmation
