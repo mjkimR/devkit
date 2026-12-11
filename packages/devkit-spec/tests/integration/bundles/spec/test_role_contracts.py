@@ -1,7 +1,7 @@
 """The spec subagent contracts and role files; caller guidance lives in ``spec-delegate``.
 
-A spec subagent's contract body is its prompt. A spec role file is the assignment contract a generic ``docs``
-subagent reads first (``ADR-generic-subagents-in-docs-bundle``).
+A spec subagent's contract body is its prompt. A spec role file is the assignment contract a generic subagent of the
+``essential`` bundle reads first (``ADR-essential-delegation-package``).
 """
 
 from __future__ import annotations

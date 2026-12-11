@@ -99,8 +99,11 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
     Test: `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 15. **One-sync upgrade**: WHEN a project synchronized with a `devkit-docs` release that shipped the generic subagents in
     `docs:core` syncs after upgrading to a release with `devkit-essential`, the first `devkit sync` MUST complete
-    without a conflict error, keep each projected subagent at its native path and remove the superseded
-    `.devkit/managed/docs/subagents/` and `.devkit/managed/docs/skills/orchestration/` copies.
+    without a conflict error, keep each projected subagent at its native path and remove each unmodified superseded
+    copy under `.devkit/managed/docs/subagents/` and `.devkit/managed/docs/skills/orchestration/`; a hand-modified
+    copy stays in place with an `ORPHAN_LEFT` notice, and an override left at
+    `.devkit/overrides/docs/subagents/<subagent>.md` no longer applies and sync reports `OVERRIDE_ORPHANED` naming
+    `docs:<subagent>`.
     Test: `packages/devkit-essential/tests/integration/bundles/essential/test_one_sync_upgrade.py`.
 
 ## 4. Interfaces and Data Contracts

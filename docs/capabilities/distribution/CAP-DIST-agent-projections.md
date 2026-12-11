@@ -175,6 +175,8 @@ the `essential` bundle receives no generic subagent; a skill that assigns one th
 the cause (`CAP-DLV-deep-research`). A generic subagent's role key is `essential:<subagent>`: the `docs:<subagent>`
 role keys and `.devkit/overrides/docs/subagents/` overrides of releases that shipped it in the `docs` bundle map to
 `essential:<subagent>` and `.devkit/overrides/essential/subagents/` with no alias (`ADR-essential-delegation-package`).
+Until the `PROP-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
+`essential:skills`, because a same-name user-global skill can shadow the project copy (`CAP-DIST-essential-bundle`).
 
 ### Moonshot Subagent
 

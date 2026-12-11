@@ -128,7 +128,9 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   ([migration table](../packages/devkit-essential/README.md#migration-from-the-docs-bundle)). `doc-writer` stays in
   the `docs` bundle.
 - The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
-  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`
+  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select
+  `essential:skills` only after the `PROP-dispatch-package` cutover removes same-name user-global skills, because a
+  same-name user-global skill can shadow the project copy
   ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it).
 - Upgrading a pinned requirement: when `pyproject.toml` pins a ref (`rev = ...` under `[tool.uv.sources]`, or
   `@<ref>` in the Git URL), `uv lock --upgrade-package` keeps the pinned commit and changes nothing. Re-declare each

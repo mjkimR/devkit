@@ -111,7 +111,8 @@ Priority follows consequence, not wording:
 
 Drop a candidate without named evidence and cost, and count it; AI origin and line count are never findings, while a
 cleanup pattern with a location and a named cost is. Leave out what the configured formatter or linter enforces.
-Before proposing a follow-up, search open feedback, proposals and issues and reuse a match.
+Before proposing a follow-up, search open feedback, proposals and issues and reuse a match; otherwise record the
+proposed destination in the report and create no feedback file, issue or other item during the run.
 
 On a repeat run, read the previous report's decisions first:
 
@@ -137,7 +138,7 @@ on which message):
 | Change, behavior preserved | The preservation evidence its reference requires. |
 | Behavior change or fix | Its regression evidence, naming each changed behavior. |
 | Contract change | The inputs, outputs or callers no longer accepted. |
-| Defer | Reason, follow-up destination (existing or newly created) and restart condition. |
+| Defer | Reason, restart condition and a follow-up destination: a matching open item, or a proposed new one that the run does not create. |
 | Keep | The reason the cost is accepted. |
 
 - Leave an unanswered finding pending with nothing applied.

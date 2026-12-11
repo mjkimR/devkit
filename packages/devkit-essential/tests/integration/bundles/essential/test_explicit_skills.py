@@ -25,7 +25,13 @@ FORBIDDEN = ("agentkit", "setup-scripts", "disable-model-invocation", "polish-do
 USER_PATH = re.compile(r"/Users/|/home/|~/|\$HOME\b|%USERPROFILE%")
 LINK = re.compile(r"\]\(([^)#:]+)\)")
 DEVKIT_MENTION = re.compile(r"\.devkit/|`devkit ")
-CONDITION = re.compile(r"\b(if|where|when|only when|otherwise)\b")
+# A condition that names devkit itself: the clause after if/when/where/unless reaches `.devkit/` or `devkit`.
+DEVKIT_CONDITION = re.compile(r"\b(if|when|where|unless)\b[^.;:]*?(\.devkit/|\bdevkit\b)")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+# Sections whose heading states the devkit condition for every block under it: a bundle is installed only by devkit.
+CONDITIONAL_HEADINGS = {
+    "code-sweep/references/docs-drift.md": "## 3. checks where the docs or spec bundles are installed"
+}
 SELF_CONTAINED = "CAP-DIST-essential-bundle#self-contained-skills"
 DECISION_BRIEF = "CAP-DIST-essential-bundle#decision-brief"
 REVIEW_TRIAGE = "CAP-DIST-essential-bundle#review-triage"
@@ -89,11 +95,27 @@ def test_every_reference_and_role_is_linked_relative_to_the_skill(skill: str) ->
 @pytest.mark.contract(SELF_CONTAINED)
 @pytest.mark.parametrize("skill", SKILLS)
 def test_every_devkit_path_or_command_is_conditional(skill: str) -> None:
+    root = BUNDLE / "skills"
     for path in _files(skill):
-        for heading, body in _sections(path.read_text()):
+        pinned = CONDITIONAL_HEADINGS.get(path.relative_to(root).as_posix())
+        sections = _sections(path.read_text())
+        if pinned:
+            assert pinned in {heading for heading, _ in sections}, (path, pinned)
+        for heading, body in sections:
+            if heading == pinned:
+                continue
             for block in blocks(body):
-                if DEVKIT_MENTION.search(block):
-                    assert CONDITION.search(block) or CONDITION.search(heading), (path, block)
+                _assert_devkit_sentences_are_conditional(path, block)
+
+
+def _assert_devkit_sentences_are_conditional(path: Path, block: str) -> None:
+    """Each sentence naming a devkit path or command states a devkit condition or is the ``otherwise`` of one."""
+    conditioned = False
+    for sentence in SENTENCE_END.split(block):
+        conditioned = conditioned or bool(DEVKIT_CONDITION.search(sentence))
+        if DEVKIT_MENTION.search(sentence):
+            otherwise = conditioned and sentence.startswith("otherwise")
+            assert DEVKIT_CONDITION.search(sentence) or otherwise, (path, sentence)
 
 
 @pytest.mark.contract(SELF_CONTAINED)
@@ -141,4 +163,18 @@ def test_polish_skill_applies_the_authoring_rules_only_when_that_bundle_is_insta
         "if the repository holding the skill has the `authoring` bundle installed",
         "agent-asset-writing.md",
         "otherwise use [review-checklist.md](references/review-checklist.md) alone",
+    )
+
+
+@pytest.mark.contract(POLISH_SKILL)
+def test_polish_skill_edits_no_managed_or_projected_copy() -> None:
+    assert_rule(
+        _skill("polish-skill"),
+        "if the repository has `.devkit/`",
+        "`.devkit/managed/`",
+        "projected skill root",
+        "`.claude/skills/`",
+        "`.agents/skills/`",
+        "edit nothing",
+        "source bundle or `devkit override`",
     )

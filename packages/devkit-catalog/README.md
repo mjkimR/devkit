@@ -100,7 +100,7 @@ skill is projected under SDD, otherwise in the report or a destination the user 
 `uv run devkit add command-design` selects one instruction for creating, configuring or extending justfile,
 CLI and MCP interfaces. It asks for the operation and caller before adding an entry point, reuses suitable
 commands and keeps detailed help conditional. It adds no runtime generator, automatic cleanup or guidance
-pointer. `cli-tool` separately covers Python CLI implementation; the `code-sweep` skill's CLI surface and refactor
+pointer. `cli-tool` separately covers Python CLI implementation; the `code-sweep` skill's `cli-surface` and `cleanup`
 areas, in devkit-essential's opt-in `skills` preset, cover requested cleanup of existing interfaces. See `CAP-HARN-command-design`.
 
 ## Adding a bundle

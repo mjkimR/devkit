@@ -93,6 +93,20 @@ def test_one_decision_round_records_each_decision_and_leaves_unanswered_ones_pen
     assert_rule(text, "unanswered finding pending", "nothing applied")
 
 
+@pytest.mark.contract(f"{CAP}#one-decision-round")
+def test_a_deferred_finding_proposes_its_follow_up_and_the_run_creates_none() -> None:
+    text = _skill()
+    assert_rule(text, "the run report is the only file this skill writes")
+    assert_rule(text, "| defer |", "restart condition", "proposed new one that the run does not create")
+    assert_rule(
+        text,
+        "before proposing a follow-up",
+        "reuse a match",
+        "record the proposed destination in the report",
+        "create no feedback file, issue or other item during the run",
+    )
+
+
 @pytest.mark.contract(f"{CAP}#exit-without-application")
 def test_the_run_ends_with_a_local_report_and_prescribes_no_application() -> None:
     text = _skill()
@@ -132,10 +146,15 @@ def test_performance_keeps_the_measurement_protocol_and_its_classification() -> 
 def test_tests_area_keeps_native_required_checks_and_optional_tooling() -> None:
     tests = _reference("tests")
     assert_rule(tests, "affected-selection full fallbacks", "required final integrated-result checks")
-    assert_rule(tests, "independently runnable groups", "keep the existing required commands synchronous")
     assert_rule(
         tests,
-        "keep required native checks synchronous",
+        "independently runnable groups",
+        "keep the existing required commands synchronous",
+        "never fabricate an e2e tier or empty coverage",
+    )
+    assert_rule(
+        tests,
+        "keep required native checks synchronous in a worker's assigned worktree",
         "asynchronous launch, wait and cleanup out of worker payloads",
         "devkit, a harness, a spec workflow",
         "optional",

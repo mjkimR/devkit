@@ -10,6 +10,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from devkit_dist.features.distribution.models.results import SyncResult
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
@@ -59,20 +60,30 @@ def _pre_change_docs(root: Path) -> Path:
     return root
 
 
-@pytest.fixture(scope="module")
-def upgraded(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict[str, bool]]:
-    target = tmp_path_factory.mktemp("consumer")
-    old_docs = load_bundle(_pre_change_docs(tmp_path_factory.mktemp("old") / "bundle"))
+def _pre_change_install(target: Path, old: Path) -> list[InstalledBundle]:
+    """Sync ``target`` with the pre-change ``docs`` bundle built under ``old``; return that installation."""
+    installed = [InstalledBundle("devkit-docs", "0.1.6", load_bundle(_pre_change_docs(old)))]
     update_config(target, presets={"docs": ["core"]}, agents=list(HOSTS))
-    sync_project(target, [InstalledBundle("devkit-docs", "0.1.6", old_docs)])
-    before = {path: (target / path).exists() for path in SUPERSEDED}
-    sync_project(
+    sync_project(target, installed)
+    return installed
+
+
+def _upgrade(target: Path) -> SyncResult:
+    return sync_project(
         target,
         [
             InstalledBundle("devkit-docs", "0.1.7", load_bundle(DOCS_BUNDLE)),
             InstalledBundle("devkit-essential", "0.1.7", load_bundle(BUNDLE)),
         ],
     )
+
+
+@pytest.fixture(scope="module")
+def upgraded(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict[str, bool]]:
+    target = tmp_path_factory.mktemp("consumer")
+    _pre_change_install(target, tmp_path_factory.mktemp("old") / "bundle")
+    before = {path: (target / path).exists() for path in SUPERSEDED}
+    _upgrade(target)
     return target, before
 
 
@@ -108,3 +119,40 @@ def test_the_superseded_copies_are_removed_and_essential_owns_the_subagents(
     assert {a.id for a in receipt.assets("subagent") if a.bundle == "essential"} == set(SUBAGENTS)
     assert not [a for a in receipt.assets("subagent") if a.bundle == "docs"]
     assert not [a for a in receipt.assets("skill") if a.id == "orchestration"]
+
+
+@pytest.mark.contract(RULE)
+def test_a_hand_modified_superseded_copy_stays_with_an_orphan_left_notice(tmp_path: Path) -> None:
+    target = tmp_path / "consumer"
+    target.mkdir()
+    _pre_change_install(target, tmp_path / "old/bundle")
+    modified = target / ".devkit/managed/docs/subagents/scout.md"
+    modified.write_text(modified.read_text() + "\nLocal edit.\n")
+    result = _upgrade(target)
+    assert modified.read_text().endswith("\nLocal edit.\n")
+    left = [str(n) for n in result.notices if n.code == "ORPHAN_LEFT"]
+    assert any(".devkit/managed/docs/subagents/scout.md" in notice for notice in left), left
+    # The unmodified siblings are still removed, and essential owns the projection.
+    assert not (target / ".devkit/managed/docs/subagents/reviewer.md").exists()
+    assert not (target / ".devkit/managed/docs/skills/orchestration").exists()
+    assert ".devkit/managed/essential/subagents/scout.md" in (target / ".claude/agents/scout.md").read_text()
+
+
+@pytest.mark.contract(RULE)
+def test_an_old_path_override_no_longer_applies_and_is_reported_orphaned(tmp_path: Path) -> None:
+    target = tmp_path / "consumer"
+    target.mkdir()
+    installed = _pre_change_install(target, tmp_path / "old/bundle")
+    override = target / ".devkit/overrides/docs/subagents/scout.md"
+    override.parent.mkdir(parents=True)
+    marker = "Old-path override line."
+    override.write_text((BUNDLE / "subagents/scout.md").read_text().replace("# Scout\n", f"# Scout\n\n{marker}\n", 1))
+    sync_project(target, installed)
+    assert marker in (target / ".claude/agents/scout.md").read_text()
+    result = _upgrade(target)
+    orphaned = [str(n) for n in result.notices if n.code == "OVERRIDE_ORPHANED"]
+    assert any("docs:scout" in notice for notice in orphaned), orphaned
+    assert override.is_file()
+    for host in HOSTS:
+        assert marker not in (target / PROJECTIONS[host].format("scout")).read_text(), host
+    assert marker not in (target / ".devkit/managed/essential/subagents/scout.md").read_text()

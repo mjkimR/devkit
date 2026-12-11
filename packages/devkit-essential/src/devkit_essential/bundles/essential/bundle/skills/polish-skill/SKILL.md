@@ -27,6 +27,10 @@ each separately.
   unapplied.
 - Modify files only inside the skill directory; scratch copies (snapshot,
   inventory) go in `<scratch>` (see Procedure).
+- If the repository has `.devkit/` and the target skill sits under
+  `.devkit/managed/` or a projected skill root (`.claude/skills/`,
+  `.agents/skills/` and similar roots that `devkit sync` writes), edit
+  nothing: report it and point at its source bundle or `devkit override`.
 - When the frontmatter `description` changes, keep any other copy of the
   description inside the skill directory (for example `agents/openai.yaml`)
   consistent with it.
