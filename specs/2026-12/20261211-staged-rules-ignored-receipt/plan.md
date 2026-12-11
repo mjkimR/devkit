@@ -22,8 +22,8 @@ changes.
   bool`. When the snapshot holds no `.devkit/installation.json` and Git lists the working tree's receipt as an
   ignored untracked file (`git ls-files --others --ignored --exclude-standard` against the snapshot's index: the
   commit index for a staged snapshot, Git's own index otherwise), it copies the receipt's bytes into the materialized
-  directory and returns `True`. A symlinked or non-regular receipt is not copied (the strict reader then reports what
-  it reports in place). Otherwise it writes nothing and returns `False`.
+  directory and returns `True`. A symlinked receipt is copied by content when the link resolves to a regular file inside the work tree, as
+  the receipt reader follows it in place; any other non-regular receipt is not copied. Otherwise it writes nothing and returns `False`.
 - `devkit_agt.features.rules.usecases.project.RunProjectRulesUseCase`: calls it right after
   `materialize_snapshot`, so the workspace, `resolve_managed_rules` (with `source_root` as today) and every rule that
   reads the receipt see the same installation record.

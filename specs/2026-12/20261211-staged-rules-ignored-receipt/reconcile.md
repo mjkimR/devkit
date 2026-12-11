@@ -20,7 +20,8 @@ formal_docs:
 
 - `CAP-GOV-evaluation-lifecycle` §6 "Materialized": the ignored-local-files bullet names the receipt exception; the
   receipt bullet states that a snapshot holding no receipt takes the working tree's receipt when Git lists it as
-  untracked and ignored against the snapshot's index (regular files only), and that a tracked or untracked,
+  untracked and ignored against the snapshot's index (its content, through a symlink only when the link resolves to a regular file inside the
+  work tree), and that a tracked or untracked,
   non-ignored receipt is never borrowed. Source: `supply_ignored_receipt` in
   `packages/devkit/src/devkit_agt/features/rules/repositories/workspace/snapshot.py`, called by
   `RunProjectRulesUseCase` after `materialize_snapshot`.

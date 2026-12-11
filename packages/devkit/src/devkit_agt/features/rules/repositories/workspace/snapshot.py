@@ -200,14 +200,16 @@ def supply_ignored_receipt(snapshot: Snapshot, directory: Path) -> bool:
     A receipt the project ignores is never part of a Git tree, so the working tree holds the only installation
     record; without it a materialized run would load no synchronized rule and reject the ``[rules]`` entries that
     name them. Only a receipt Git lists as untracked and ignored, against the index the snapshot was taken from
-    (``commit_index`` for a staged snapshot, Git's own index for a ``ci`` one), and that is a regular file, not a
-    symlink, is copied. A receipt in the snapshot, or a working-tree one that is tracked or untracked but not
-    ignored, is left as it is: the snapshot's own receipt, or none, applies. Returns whether a receipt was copied.
+    (``commit_index`` for a staged snapshot, Git's own index for a ``ci`` one), is copied: its content, also through
+    a symlink that resolves to a regular file inside the work tree, as the receipt reader follows it in place. A
+    receipt in the snapshot, or a working-tree one that is tracked or untracked but not ignored, is left as it is:
+    the snapshot's own receipt, or none, applies. Returns whether a receipt was copied.
     """
     if any(name == RECEIPT_PATH for name, _, _ in snapshot.files):
         return False
     source = snapshot.root / RECEIPT_PATH
-    if source.is_symlink() or not source.is_file():
+    resolved = source.resolve()
+    if not resolved.is_file() or not resolved.is_relative_to(snapshot.root):
         return False
     index = commit_index(snapshot.root) if snapshot.mode == "staged" else None
     listed = _git(
@@ -217,7 +219,7 @@ def supply_ignored_receipt(snapshot: Snapshot, directory: Path) -> bool:
         return False
     target = directory / RECEIPT_PATH
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(source.read_bytes())
+    target.write_bytes(resolved.read_bytes())
     return True
 
 

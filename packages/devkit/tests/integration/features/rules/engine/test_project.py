@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from devkit_agt.features.rules import (
+    COMMIT_INDEX_VARIABLE,
     Phase,
     ProjectRun,
     RulesConfigError,
@@ -518,6 +519,63 @@ def test_an_untracked_receipt_that_is_not_ignored_must_be_staged(tmp_path: Path)
     _git(root, "add", ".devkit/installation.json")
     run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
     assert run.errors == [] and "RULE-managed" in [v.rule_id for v in run.result.violations]
+
+
+IGNORED_RECEIPT = "/.devkit/installation.json\n/.devkit/managed/\n"
+
+
+def test_the_commit_index_decides_whether_the_receipt_is_ignored(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _installed_repo(tmp_path, ignore=IGNORED_RECEIPT)
+    _git(root, "add", "-f", ".devkit/installation.json")  # tracked in Git's own index only
+    _write(root, "docs/c.md", "# C\n")
+    _write(root, "docs/a.md", "# A unstaged\n")
+    git_dir = root / ".git"
+    commit_index = str(git_dir / "commit-index")  # the temporary index of ``git commit docs/c.md``
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | {"GIT_INDEX_FILE": commit_index}
+    subprocess.run(["git", "-C", str(root), "read-tree", "HEAD"], check=True, env=env)
+    subprocess.run(["git", "-C", str(root), "add", "docs/c.md"], check=True, env=env)
+    monkeypatch.delenv("GIT_INDEX_FILE", raising=False)
+    monkeypatch.setenv(COMMIT_INDEX_VARIABLE, commit_index)
+
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert run.workspace_root != root and run.errors == []
+    assert [(v.rule_id, v.file) for v in run.result.violations] == [("RULE-managed", "docs/c.md")]
+
+
+def test_a_receipt_removed_from_the_index_and_ignored_is_supplied(tmp_path: Path) -> None:
+    root = _installed_repo(tmp_path, ignore=IGNORED_RECEIPT)
+    _git(root, "add", "-f", ".devkit/installation.json")
+    _git(root, "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "track the receipt")
+    _git(root, "rm", "-q", "--cached", ".devkit/installation.json")
+    _write(root, "docs/a.md", "# A unstaged\n")
+
+    snapshot = git_snapshot(root, staged=True)
+    assert snapshot.deleted == (".devkit/installation.json",)
+    run = run_project_rules(root, snapshot=snapshot)
+    assert run.workspace_root != root and run.errors == []
+
+
+def test_a_symlinked_ignored_receipt_is_supplied_only_inside_the_work_tree(tmp_path: Path) -> None:
+    root = _installed_repo(tmp_path, ignore=IGNORED_RECEIPT)
+    receipt = root / ".devkit/installation.json"
+    inside = root / ".devkit/managed/receipt.json"
+    receipt.rename(inside)
+    receipt.symlink_to("managed/receipt.json")
+    _write(root, "docs/c.md", "# C\n")
+    _git(root, "add", "docs/c.md")
+    _write(root, "docs/a.md", "# A unstaged\n")
+
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert run.workspace_root != root and run.errors == []
+
+    outside = tmp_path / "receipt.json"
+    inside.rename(outside)
+    receipt.unlink()
+    receipt.symlink_to(outside)
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert _unknown_rules(run) == ["RULE-managed"]
 
 
 PYTHON_RULE = """from devkit_agt.features.rules import RuleContext, Violation
