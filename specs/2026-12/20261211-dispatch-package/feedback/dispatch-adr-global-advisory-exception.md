@@ -8,7 +8,7 @@ target: docs/decisions/2026-12/20261211-global-tool-dispatch-invocation.md
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -40,3 +40,7 @@ docs/decisions/2026-12/20261211-global-tool-dispatch-invocation.md: "every other
 docs/decisions/2026-12/20261211-global-tool-dispatch-invocation.md: "The replaced clause continues to hold for every agent-facing devkit invocation except the orchestrate-codex skill's devkit codex calls"
 docs/capabilities/distribution/CAP-DIST-global-scope.md rule 15: "the command MUST carry --global and use the bare devkit form, never uv run devkit"
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-feedback-followups` (AC-12) narrows the two sentences of `ADR-global-tool-dispatch-invocation` so they name the user-global advisory exception (`ADR-user-global-advisory-invocation`) beside the `orchestrate-codex` exception; the decision is otherwise unchanged. Verified by `devkit rules check` and code review round 1.

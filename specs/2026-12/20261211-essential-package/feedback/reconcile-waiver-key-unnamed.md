@@ -8,7 +8,7 @@ target: the spec-sync skill (step 2 reconcile.md example)
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -29,3 +29,7 @@ created_at: 2026-12-11
 RULE-reconcile-contract: targets[46] waiver of docs/development/reference/adaptive.md needs a rationale of at least
 20 non-whitespace characters, has 0 ... targets: [{file, resolution: modified|waived, rationale}]
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-feedback-followups` (AC-03) adds a waived target with its `rationale:` key to the spec-sync step 2 `reconcile.md` example in the spec bundle source, synchronized to the managed copy. Verified by `devkit sync --check` (exit 0), `devkit rules check` and code review round 1.

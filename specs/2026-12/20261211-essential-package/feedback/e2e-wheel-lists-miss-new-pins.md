@@ -8,7 +8,7 @@ target: packages/*/tests/e2e/bundles/*/test_installed_consumer.py
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -35,3 +35,7 @@ Test maintenance: each installed-consumer test lists the workspace packages to b
 devkit-catalog==0.1.6 depends on devkit-essential==0.1.7 ... devkit-essential was not found in the package registry
 (4 catalog installed-consumer tests failed, 2 adaptive errors) before the package lists were extended.
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-feedback-followups` (AC-04, AC-05) adds `workspace_closure` to `distsupport.wheels` and makes `workspace_wheels` build the workspace dependency closure (runtime `[project] dependencies`, optional `exclude`). The six installed-consumer tests now name only the packages under test, keep their absence assertions and install the same package sets. Verified by `test_wheel_closure.py` (7 passed), `just test-affected --tier e2e` (435 passed, the six tests included) and `just test-dist` (1458 passed).

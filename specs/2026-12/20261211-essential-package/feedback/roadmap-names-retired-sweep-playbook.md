@@ -8,7 +8,7 @@ target: docs/roadmap/MS-living-spec-status-simplification.md
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -30,3 +30,7 @@ created_at: 2026-12-11
 ```text
 docs/roadmap/MS-living-spec-status-simplification.md:24, :55, :68 name "the `sweep` playbook".
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-feedback-followups` (AC-02) replaces the three `sweep` playbook mentions in `MS-living-spec-status-simplification` with the `essential` bundle's `code-sweep` skill (its docs drift area where the original named the drift area); wording only. Verified by the AC-02 `rg` check (0 matches), `devkit rules check` and code review round 1.
