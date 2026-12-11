@@ -1,8 +1,10 @@
 # spec-rule templates
 
-Start a new rule asset in the in-repository bundle (`tools/<repo>-devkit/src/<package>/bundle/`) from this fixable
-example (Markdown files under the configured paths end with a newline): rename `RULE-myrepo-final-newline`,
-`final_newline` and the classes; keep the structure.
+Start a new rule asset in the in-repository bundle from this fixable example (Markdown files under the configured
+paths end with a newline): rename `RULE-myrepo-final-newline`, `final_newline` and the classes; keep the structure.
+
+Contents: [Layout and registration](#layout-and-registration), [Guide](#guide), [Rule file](#rule-file),
+[Tests](#tests), [Inputs](#inputs).
 
 ## Layout and registration
 
