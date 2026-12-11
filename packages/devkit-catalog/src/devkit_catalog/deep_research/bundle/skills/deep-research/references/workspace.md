@@ -1,7 +1,7 @@
 # Allocate and promote research work
 
-1. After the question and bound are set, allocate a new run directory under `.devkit/transient/deep-research/` with a collision-free name (`mktemp -d`, example below); never reuse an existing run. Read an earlier run only when the user names it as an input source.
-2. In a Git project, verify the exact run and task paths are ignored and contain no tracked files before writing scratch content (a task-specific ignore exception can differ from the parent); on an ignore/tracking conflict, report it and stop allocation instead of editing ignore rules, hiding files or changing location.
+1. After the question and bound are set, allocate a new run directory under `.devkit/transient/deep-research/` with a collision-free name (`mktemp -d`, example below); never reuse an existing run.
+2. In a Git project, before writing scratch content, verify the exact run and task paths are ignored with `git check-ignore --no-index -- <path>` (each path printed) and contain no tracked files with `git ls-files -- <path>` (empty output); check each task path, since a task-specific ignore exception can differ from the parent. On an ignore/tracking conflict, report it and stop allocation instead of editing ignore rules, hiding files or changing location.
 3. Without Git, report that ignore/index checks are unavailable; the run is still temporary project-owned scratch, not a durable artifact store.
 4. Give each writing assignment its own task directory inside the run, resolved to an absolute path before passing it to the role; other task directories and retained product files are outside its write boundary.
 5. Record the run question, input identities, assignments, stopping conditions and in-flight state in the run brief; keep role outputs, source notes and experiment files in their assigned directories.
