@@ -21,6 +21,7 @@ from devkit_dist.adapters.cli import (
     is_json,
     workspace_option,
 )
+from devkit_dist.base.invocation import global_command
 from devkit_dist.features.distribution.models.errors import NotSynchronizedError
 from devkit_dist.features.distribution.models.results import OverrideChange, SyncResult
 
@@ -64,7 +65,7 @@ def _echo_sync_text(result: SyncResult) -> None:
         click.echo("[OK: the workspace matches the selection]")
 
 
-def _report(result: SyncResult, output_format: str, *, check: bool = False) -> None:
+def _report(result: SyncResult, output_format: str, *, check: bool = False, global_scope: bool = False) -> None:
     """Print the result, then its warnings and notices on stderr.
 
     ``check`` (``sync --check``) that finds a synchronization needed reports it as ``NOT_SYNCHRONIZED`` (exit
@@ -73,10 +74,12 @@ def _report(result: SyncResult, output_format: str, *, check: bool = False) -> N
     """
     problems: list[AdvisoryError] = []
     if check and result.actions:
+        target = "the global installation" if global_scope else "the workspace"
         problems.append(
             NotSynchronizedError(
-                f"the workspace does not match the selection: {len(result.actions)} planned changes",
+                f"{target} does not match the selection: {len(result.actions)} planned changes",
                 exit_code=ExitCode.FINDINGS,
+                fix=global_command("sync") if global_scope else None,
             )
         )
     if is_json(output_format):

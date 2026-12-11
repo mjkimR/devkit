@@ -127,7 +127,8 @@ entries of the D3 table. Error advisories exit `2`, `--check` findings exit `1`.
   `global_eligible = true`, or an eligible skill that would receive a generated context prerequisite
 - **When** `devkit sync --global` or `devkit add --global <bundle>` runs
 - **Then** it exits `2` with `GLOBAL_ASSET_INELIGIBLE` naming each `<bundle>:<asset>` with its reason, writes no
-  file and leaves the global `config.toml` byte-identical (absent when it was absent).
+  file other than the installation lock (`.config/devkit/transient/lock`, as a workspace writer takes it) and
+  leaves the global `config.toml` byte-identical (absent when it was absent).
 
 ### [AC-04] Global selection is explicit and carries no workspace-only content
 - **Given** an installed bundle with `auto_select = true` that the global `config.toml` does not name
@@ -168,7 +169,8 @@ entries of the D3 table. Error advisories exit `2`, `--check` findings exit `1`.
 - **Then** the first exits `2` with `TRANSACTION_PENDING` whose fix is `devkit sync --global --recover`, and the
   second restores the files and prints `[RECOVER: files=<n>]`
 - **And** `devkit sync --global --check` exits `1` with `NOT_SYNCHRONIZED` while a change is planned and `0` once
-  synchronized; `--check` and `--dry-run` write nothing, not even the state directory; every devkit command an
+  synchronized; `--check` and `--dry-run` write no file other than the shared lock and create no state directory
+  when it is absent (`test_no_configuration_means_nothing_to_do`, the AC-03 cases); every devkit command an
   advisory names at global scope is the bare `devkit <verb> --global ...` form.
 
 ### [AC-10] Global subagent projections cite their absolute managed contract
