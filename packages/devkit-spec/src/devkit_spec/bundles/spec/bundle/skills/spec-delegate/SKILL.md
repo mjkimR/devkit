@@ -1,6 +1,6 @@
 ---
 name: spec-delegate
-description: Delegate to Scout, Challenger, Code Reviewer, Reconcile Reviewer, UX Reviewer, Triage, Decomposer, an implementer or an orchestrated-mode worker with an explicit payload; verify the returned envelope and the actual diff against write boundaries.
+description: Delegates one isolated task to a spec support role (Scout, Challenger, Code Reviewer, Reconcile Reviewer, UX Reviewer, Triage, Decomposer), an implementer or an orchestrated-mode worker. Use when spawning a reviewer, scout or worker, or sending a task to a subagent.
 ---
 
 # spec-delegate: Support Role Invocation
@@ -9,12 +9,11 @@ Hand one isolated task to a support role (`scout`, `challenger`, `code-reviewer`
 
 Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This skill's sequencing, scope and delegation rules bind over it where they differ.
 
-For a writing leaf, follow [waves within one activity](../spec-orchestrate/references/waves.md) and send an `implementer` brief from [payload](references/payload.md). Collect its factual return and verify actual edits after all writers stop. The support-role snapshot and worker envelope procedures below apply to their respective roles.
+Route by what you delegate:
 
-For recurring lifecycle execution in `orchestrated` mode, use `git-operator` through
-[dispatch](../spec-orchestrate/references/git-operator-dispatch.md), with its per-job authority and effect checks.
-It returns a message rather than a support-role envelope; the read-only support-role snapshot procedure below does
-not prohibit its expressly authorized guarded lifecycle effects.
+- Support role or worker: follow the Procedure below; its snapshot steps cover support roles, its committed-range steps workers.
+- Writing leaf: follow [waves within one activity](../spec-orchestrate/references/waves.md) and send an `implementer` brief from [payload](references/payload.md). Collect its factual return and verify actual edits after all writers stop.
+- Recurring lifecycle execution in `orchestrated` mode: use `git-operator` through [dispatch](../spec-orchestrate/references/git-operator-dispatch.md), with its per-job authority and effect checks. It returns a message, not an envelope, and the support-role snapshot check does not cover its expressly authorized guarded lifecycle effects.
 
 ## Constraints
 
