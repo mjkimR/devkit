@@ -1,0 +1,101 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T10:17:23.157370Z'
+status: completed
+review: challenger-01.yaml
+summary: 'Decision-needed findings of round 1 settled by the user''s answers carried as worker-01 questions and folded in turn 2: #2 by answer-01 q2 (premise recorded source-derived and unverified, item 2.3) with answer-02 q1 making the Codex run commit itself, so the lead-commits rule draft no longer applies; #4 by answer-01 q3 (Antigravity-only variant, D7); #5 by answer-02 q1 (the Codex worker commits in devkit repositories, so cutover leaves no devkit repository without orchestrate-codex)'
+findings:
+- issue: Option (a) stops every dispatch when .devkit/config.toml exists, also read-only runs, adaptive-dev workspaces (no SDD records or gates) and workspaces without the spec bundle; its stated reason (SDD commits) does not apply there, and after cutover the user loses Codex dispatch in every devkit repository
+  evidence: '(lens: necessity) target-docs.md:76-78; proposal.md:88-89, :145-150; packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/delegation.md:5,16,51-53; (lens: feasibility) docs/capabilities/delivery/CAP-DLV-project-policy.md:310-313; proposal.md:175-176, :182-190'
+  failure_condition: The user invokes /orchestrate-codex for a read-only review or in an adaptive-dev repository and the skill refuses with a reason that does not apply
+  suggested_action: 'Narrow (a): stop only before a workspace-write dispatch where the effective approach is sdd; allow read-only dispatch everywhere; treat adaptive-dev as standalone with brief-granted authority; state the remaining loss'
+  resolution: resolved
+  severity: P2
+- issue: The no-commit premise behind q1 is source-derived and unprobed, and it contradicts standalone rule draft 13, which keeps user-authorized commits by the Codex lead
+  evidence: '(lens: necessity) proposal.md:73-78; envelopes/scout-04.yaml unverified_areas; target-docs.md:73-75; ../setup-scripts/modules/agents/skills/orchestrate-codex/SKILL.md:66-68,92-94; (lens: feasibility) references/acceptance.md:13-14,49,55-57'
+  failure_condition: A user authorizes a commit in a standalone repository and the Codex lead's git commit fails on the read-only .git; or q1 is decided on a premise a probe would overturn
+  suggested_action: 'Decision needed: run the commit probe before q1 is settled or record the premise as unverified; make rule 13 consistent (the lead session commits after acceptance)'
+  resolution: resolved
+  severity: P2
+- issue: Under (a) a project installation (devkit add) can never reach the standalone flow, yet success outcome 2 and the guide row promise it
+  evidence: '(lens: necessity) proposal.md:132-136, :186-187; target-docs.md:76-78, :127-128'
+  failure_condition: A user project-installs the skill per the guide and every invocation stops
+  suggested_action: Make project installation meaningful (narrowed stop) or global-only
+  resolution: resolved
+  severity: P2
+- issue: 'Hidden host-scope decision: the absorbed skill is Antigravity-only (Neon, invoke_subagent, run_command; meta.yaml targets antigravity), but a source skill projects to every selected host and even an Antigravity variant lands in .agents/skills, which Codex reads'
+  evidence: '(lens: necessity) ../setup-scripts/modules/agents/skills/orchestrate-codex/meta.yaml; SKILL.md:3-5,11-12; docs/capabilities/distribution/CAP-DIST-manifest-spec.md:36-41; (lens: feasibility) docs/capabilities/distribution/CAP-DIST-agent-projections.md:62-67; CAP-DIST-manifest-spec.md:171-177'
+  failure_condition: After sync, /orchestrate-codex appears in Claude Code or Codex with steps their tools cannot run
+  suggested_action: 'Decision needed: Antigravity-only variant (Codex visibility accepted as user-only) or a host-neutral lead text supporting Claude Code too; state it in D7 and the CAP draft scope'
+  resolution: resolved
+  severity: P2
+- issue: Cutover steps 3-4 remove the only orchestrate-codex that runs in devkit repositories today; the loss until the follow-up lands is not recorded as accepted
+  evidence: '(lens: necessity) proposal.md:63, :149-150, :166-180; .devkit/config.toml in agents, app-common, autohub, devkit, resource-indexer, rside under /Users/mj/workspace/workbench/repos/'
+  failure_condition: After cutover the user gets a refusal where the old skill worked
+  suggested_action: 'Decision needed: accept the loss as a consequence or gate cutover steps 3-4 on the workspace-mode follow-up'
+  resolution: resolved
+  severity: P2
+- issue: Rule 14 walks every parent for .devkit/config.toml; if PROP-dist-global-scope picks ~/.devkit/ as its global root, every directory under $HOME matches
+  evidence: '(lens: necessity) target-docs.md:73,76; docs/proposals/PROP-dist-global-scope/proposal.md:56,65'
+  failure_condition: The global root lands at ~/.devkit/config.toml and standalone dispatch stops in every repository
+  suggested_action: Stop the walk at the Git top level (or --cd outside Git)
+  resolution: resolved
+  severity: P2
+- issue: 'q1 is framed unevenly: (b) also conflicts with ADR-codex-native-worker-execution (command-scoped approval for shared Git; codex exec rejects approvals, so its native workers fail at commit) and exposes writable hooks; (b) and (c) both change CAP-DLV-delivery-roles outside the boundaries; the option list is not in proposal.md'
+  evidence: '(lens: feasibility) docs/decisions/2026-11/20261102-orchestration-workers.md:340-344; envelopes/scout-04.yaml findings 2-3; materials/20261211-dispatch-package-moonshot.md:68-69; target-docs.md:93-95; proposal.md:148-150'
+  failure_condition: The user picks (b) as the cheaper option and Planning finds an undeclared ADR conflict or Codex workers failing at commit
+  suggested_action: Write every option into section 3.3 with the clauses each supersedes and the probe it needs
+  resolution: resolved
+  severity: P2
+- issue: D4's named inputs (net diff against HEAD plus untracked contents) still change the digest when git add moves a new file from untracked into the HEAD diff; a failing git subprocess is hashed as empty output
+  evidence: '(lens: feasibility) proposal.md:120-123; target-docs.md:61-63; ../setup-scripts/tools/agentkit/src/agentkit/codex/exec_stream.py:245-262'
+  failure_condition: A file the lead created is staged and the acceptance probe reports a false mismatch; a git error yields a plausible digest
+  suggested_action: Digest HEAD plus a sorted list of (path, mode, content hash or deletion marker) for every path differing from HEAD including untracked non-ignored; read-only git (no -w, --no-optional-locks); git failure is a coded error; test untracked→staged→unstaged equality
+  resolution: resolved
+  severity: P2
+- issue: 'Rule 6 carries the PID-file lock that lets two writers run: the lock is created before its PID is written, a concurrent reader treats it as stale and unlinks it; PID reuse keeps a dead lock alive'
+  evidence: '(lens: feasibility) ../setup-scripts/tools/agentkit/src/agentkit/codex/exec_stream.py:335-365; target-docs.md:55-57'
+  failure_condition: Two near-simultaneous workspace-write runs on one workspace both start
+  suggested_action: Hold an fcntl.flock for the run's lifetime; keep the PID only as holder information; reword rule 6; add a concurrent-acquire test
+  resolution: resolved
+  severity: P2
+- issue: 'D8''s driver is weak: release notes are generated per tag, so extending the existing tool closure changes no published line, while a second tool variant adds a second smoke path and install form; catalog is traced to no requirement'
+  evidence: '(lens: necessity) proposal.md:154-157,213; scripts/releases/install.py:19,50-64,67-72; docs/architecture/ARCH-07-deployment.md:99-104'
+  failure_condition: Two global tool variants diverge and both keep costing release, smoke and README text
+  suggested_action: Extend the existing tool closure with devkit-dispatch (and devkit-essential); list catalog only if a requirement names it
+  resolution: resolved
+  severity: P3
+- issue: depends_on holds the whole proposal although only the closure and cutover need the dependencies; option (a) moves a milestone exit criterion to an uncreated follow-up without saying so
+  evidence: '(lens: necessity) proposal.md:13, :149-150, :154-157, :175-176; docs/roadmap/MS-agent-asset-consolidation.md:20; docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:59'
+  failure_condition: devkit codex waits for two larger proposals; the milestone keeps an exit criterion no proposal owns
+  suggested_action: State which deliverable needs each prerequisite; name the workspace-mode follow-up in the milestone when q1 settles
+  resolution: waived
+  waiver: The dependency map per deliverable is written in section 3; the milestone names the workspace-mode follow-up only once q1 selects one, in the turn that folds that answer
+  severity: P3
+- issue: The brief drops its own review request when $orchestrate is installed, but Neon cannot know whether Codex resolves that skill
+  evidence: '(lens: feasibility) proposal.md:139-141; docs/proposals/PROP-dist-global-scope/proposal.md (Q2)'
+  failure_condition: $orchestrate is inert for Codex and the run returns without independent review
+  suggested_action: Always keep the one-sentence independent read-only review request
+  resolution: resolved
+  severity: P3
+- issue: The PADR does not address the earlier ADR's Confirmation clause requiring a new measurement for an invocation-form change
+  evidence: '(lens: feasibility) docs/decisions/2026-10/20261022-keep-uv-run-as-the-agent-facing-devkit-invocation.md section 6; decisions/PADR-global-tool-dispatch-invocation.md:58-61'
+  failure_condition: A later reviewer flags the missing measurement or the exception widens by analogy
+  suggested_action: State that the measurement threshold concerns overhead and this change concerns portability
+  resolution: resolved
+  severity: P3
+- issue: Command substitution $(uv tool dir --bin) in every run_command may defeat Antigravity command allowlisting and the reviewer's command limit
+  evidence: '(lens: feasibility) decisions/PADR-global-tool-dispatch-invocation.md:49-50; target-docs.md:70-72; ../setup-scripts/modules/agents/skills/orchestrate-codex/references/acceptance.md:31-33'
+  failure_condition: Every dispatch asks for approval or the read-only reviewer's limit cannot be matched
+  suggested_action: Resolve the path once in the preflight and use the literal absolute path afterwards
+  resolution: resolved
+  severity: P3
+- issue: install.py renders uv tool install only for the literal variant tool; cutover step 1 omits devkit-core, devkit-cli and devkit-advisory, which devkit-dist pins exactly
+  evidence: '(lens: feasibility) scripts/releases/install.py:52-62; proposal.md:170-172; packages/devkit-dist/pyproject.toml:7-15; tests/e2e/smoke.sh:181; docs/architecture/ARCH-05-3-command-plugins.md:40'
+  failure_condition: Release notes print a wrong line for a new variant; the global install fails to resolve or resolves a foreign package
+  suggested_action: Name the renderer change or keep the tool variant; add core, cli and advisory editable entries to cutover step 1
+  resolution: resolved
+  severity: P3
+checks: {}
