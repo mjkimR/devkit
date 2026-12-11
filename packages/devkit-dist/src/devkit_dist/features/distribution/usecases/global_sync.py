@@ -305,7 +305,13 @@ def sync_global(
             return _empty_result(dry_run)
         if not dry_run and not (root / LAYOUT.lock).exists():
             # The first writer plans once without the lock, so a refused selection writes nothing, not even the lock.
-            _commit(root, installed, agents, presets, deselect, True, save() if save is not None else None)
+            # A failure that coincides with another writer creating the lock is that writer's state: the exclusive
+            # lock below reports it (LOCK_HELD) or plans again once it finished.
+            try:
+                _commit(root, installed, agents, presets, deselect, True, save() if save is not None else None)
+            except Exception:
+                if not (root / LAYOUT.lock).exists():
+                    raise
         if dry_run:
             result = _read_consistently(
                 root, lambda: _commit(root, installed, agents, presets, deselect, True, save() if save else None)
