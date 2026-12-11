@@ -56,8 +56,8 @@ that does all the work, its commits included, through the user's global devkit t
    session.
 8. **One live writer per workspace**: WHILE a `workspace-write` session without Codex `--worktree`, or a resume of the
    same session, holds the writer lock of a workspace or session, the plugin MUST refuse a second one for it with
-   `CODEX_WRITER_ACTIVE` naming the holder's process; the lock MUST be held exactly as long as the holding run or its
-   Codex process lives (`packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
+   `CODEX_WRITER_ACTIVE` naming the holder's process; the lock MUST be held exactly as long as its process lives, and
+   `SIGTERM` or `SIGHUP` to that process MUST stop its Codex session before the lock is released (`packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
 9. **Run status**: WHEN `devkit codex status` is called, the plugin MUST list each live run's process, workspace,
    sandbox, model, effort, session ID, start and update times, event counts and last item type and outcome, and MUST
    NOT store or print prompt text, commands, command output or message text
@@ -103,7 +103,7 @@ that does all the work, its commits included, through the user's global devkit t
 | --- | --- |
 | Commands | `devkit codex run --cd <dir> --model <slug-or-alias> --effort <level> [--sandbox workspace-write\|read-only] [--add-dir <dir>]... [--worktree] [--timeout <duration>] [--save-log <path>] [--prompt <text>]`; `devkit codex resume <session-id>` with the same options except `--worktree`; `devkit codex status [--cd <dir>]`; `devkit codex fingerprint --cd <dir>`; each with `--format text\|json` |
 | Environment | `DEVKIT_CODEX_BIN` (Codex executable), `DEVKIT_CODEX_MODELS_CACHE` (models cache), `DEVKIT_CODEX_STATE_DIR` (state directory) |
-| Errors | `ARGUMENT_INVALID`, `CODEX_NOT_INSTALLED`, `CODEX_MODEL_INVALID`, `CODEX_WRITER_ACTIVE`, `CODEX_STATE_INVALID`, `CODEX_GIT_FAILED` (exit `2`, before or without a session); `CODEX_TIMEOUT`, `CODEX_QUOTA`, `CODEX_AUTH`, `CODEX_FAILED` (exit `1`, after the run result) |
+| Errors | `ARGUMENT_INVALID`, `CODEX_NOT_INSTALLED`, `CODEX_MODEL_INVALID`, `CODEX_WRITER_ACTIVE`, `CODEX_STATE_INVALID`, `CODEX_GIT_FAILED` (exit `2`, before a session starts; `CODEX_GIT_FAILED` also after a run result whose end-of-run fingerprint failed); `CODEX_TIMEOUT`, `CODEX_QUOTA`, `CODEX_AUTH`, `CODEX_FAILED` (exit `1`, after the run result) |
 | Run result | `session_id`, `exit_code`, `sandbox`, `model`, `effort`, `workspace`, `workspace_fingerprint`, `timed_out`, `saved_log`, `error_events`, `stderr`, `final_message`, `errors` |
 | Status entry | `pid`, `workspace`, `sandbox`, `model`, `effort`, `session_id`, `started_at`, `updated_at`, `event_counts`, `last_event`, `last_item`, `last_item_outcome` |
 | Fingerprint | `workspace`, `fingerprint` (`sha256:<16 hex>` or `not-git`) |

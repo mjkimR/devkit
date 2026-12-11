@@ -1,8 +1,8 @@
 """Starting the Codex executable and streaming its standard output line by line.
 
 Codex runs in a session of its own, so a timeout, an interruption, ``SIGTERM`` or ``SIGHUP`` stops it together with the
-commands it started; the caller's writer-lock descriptors are passed to it, so the lock lives as long as either process
-does (also when devkit itself is killed with ``SIGKILL``); the prompt is written on its standard input from a thread, so a long prompt never blocks reading its output, and its
+commands it started before devkit exits and releases its writer locks (only ``SIGKILL`` of devkit itself, which no
+process can catch, leaves Codex running unlocked); the prompt is written on its standard input from a thread, so a long prompt never blocks reading its output, and its
 standard error is drained into a bounded tail.
 """
 
@@ -15,7 +15,7 @@ import shutil
 import signal
 import subprocess
 import threading
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from types import FrameType
 from typing import IO
@@ -105,17 +105,14 @@ def run_codex(
     prompt: str,
     timeout: int | None,
     on_line: Callable[[bytes], None],
-    *,
-    inherited_fds: Sequence[int] = (),
 ) -> Completion:
     """Run ``command`` with ``prompt`` on standard input, passing each standard output line to ``on_line``.
 
-    ``inherited_fds`` (the writer locks) stay open in Codex. ``SIGTERM`` or ``SIGHUP`` stops the Codex process group,
-    then exits with ``128 + <signal>``.
+    ``SIGTERM`` or ``SIGHUP`` stops the Codex process group, then exits with ``128 + <signal>``.
     """
     with _stop_signals():
         try:
-            return _run(command, prompt, timeout, on_line, tuple(inherited_fds))
+            return _run(command, prompt, timeout, on_line)
         except _Stopped as stopped:
             raise SystemExit(128 + stopped.signum) from None
 
@@ -125,7 +122,6 @@ def _run(
     prompt: str,
     timeout: int | None,
     on_line: Callable[[bytes], None],
-    inherited_fds: tuple[int, ...],
 ) -> Completion:
     data = prompt.encode("utf-8") if prompt.endswith("\n") else (prompt + "\n").encode("utf-8")
     try:
@@ -135,7 +131,6 @@ def _run(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=True,
-            pass_fds=inherited_fds,
         )
     except (FileNotFoundError, PermissionError) as exc:
         raise CodexNotInstalledError(f"the Codex executable {command[0]} cannot be started: {exc}") from exc
@@ -145,25 +140,26 @@ def _run(
         threading.Thread(target=_feed, args=(process.stdin, data), daemon=True),
         threading.Thread(target=_drain, args=(process.stderr, tail), daemon=True),
     ]
-    for thread in threads:
-        thread.start()
     timers: list[threading.Timer] = []
-    if timeout is not None:
-
-        def expire() -> None:
-            timed_out.set()
-            _signal_group(process, signal.SIGTERM)
-            kill = threading.Timer(_KILL_GRACE, _signal_group, args=(process, signal.SIGKILL))
-            kill.daemon = True
-            timers.append(kill)
-            kill.start()
-
-        timer = threading.Timer(timeout, expire)
-        timer.daemon = True
-        timers.append(timer)
-        timer.start()
     finished = False
+    # Everything after a successful start runs inside the try, so any interruption stops the Codex group.
     try:
+        for thread in threads:
+            thread.start()
+        if timeout is not None:
+
+            def expire() -> None:
+                timed_out.set()
+                _signal_group(process, signal.SIGTERM)
+                kill = threading.Timer(_KILL_GRACE, _signal_group, args=(process, signal.SIGKILL))
+                kill.daemon = True
+                timers.append(kill)
+                kill.start()
+
+            timer = threading.Timer(timeout, expire)
+            timer.daemon = True
+            timers.append(timer)
+            timer.start()
         assert process.stdout is not None
         for raw in process.stdout:
             on_line(raw)
@@ -179,7 +175,8 @@ def _run(
             if process.stdout is not None:
                 process.stdout.close()
         for thread in threads:
-            thread.join(timeout=5)
+            if thread.is_alive():
+                thread.join(timeout=5)
     if timed_out.is_set():
         _signal_group(process, signal.SIGKILL)  # commands Codex started may outlive it
         return Completion(TIMEOUT_EXIT_CODE, tuple(tail), True)

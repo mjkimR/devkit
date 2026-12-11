@@ -20,7 +20,7 @@ devkit codex fingerprint --cd /src/app
 | --- | --- |
 | `--cd <dir>` | Workspace directory (required); resolved to an absolute path |
 | `--sandbox workspace-write\|read-only` | Codex sandbox, default `workspace-write`; any other value is `ARGUMENT_INVALID` |
-| `--model <slug-or-alias>` | Model slug, or a family alias `astra`, `luna`, `terra`, `sol` (any case, optional `-latest`) resolved to the newest listed model of the family: highest `gpt-<version>-<family>` version, then lowest `priority`, then the first slug |
+| `--model <slug-or-alias>` | Model slug, or a family alias `astra`, `luna`, `terra`, `sol` (any case, optional `-latest`) resolved to the newest listed model of the family: highest `gpt-<version>-<family>` version, then lowest `priority`, then the lexically first slug |
 | `--effort <level>` | Reasoning effort, `[a-z]+`; checked against the model's `supported_reasoning_levels` when the cache lists any; passed as `-c model_reasoning_effort="<level>"` |
 | `--add-dir <dir>` | Extra writable root, repeatable, `workspace-write` only; passed as absolute `--add-dir` values in order |
 | `--worktree` | `run` only, `workspace-write` in Git only: Codex's own managed worktree; no workspace lock |
@@ -38,7 +38,7 @@ The Codex command line is `codex exec --cd <dir> --sandbox <s> --model <slug> -c
 [CODEX_RUN: 019a-session exit_code=0 sandbox=workspace-write model=gpt-6-luna effort=high workspace=/src/app fingerprint=sha256:1a2b3c4d5e6f7a8b error_events=0 timed_out=false]
 [CODEX_ERROR_EVENT: {"type":"error","message":"..."}]
 [CODEX_STDERR: ...]
-[CODEX_FINAL_MESSAGE: lines=3]
+[CODEX_FINAL_MESSAGE: - lines=3]
 <final agent message>
 [CODEX_STATUS: 4242 session_id=019a-session sandbox=workspace-write model=gpt-6-luna effort=high workspace=/src/app started_at=2026-12-11T10:00:00Z updated_at=2026-12-11T10:02:13Z events=item.completed:4,thread.started:1 last_event=item.completed last_item=command_execution last_item_outcome="exit 0"]
 [OK: no live Codex runs]
@@ -80,7 +80,7 @@ The final message after `[CODEX_FINAL_MESSAGE: - lines=<n>]` is free text of exa
 
 The classification order is timeout, quota, authentication, invalid line, other failure. The quota and
 authentication match is a text heuristic over Codex's wording; a bare status number is not matched. A run whose end-of-run
-fingerprint read fails reports `CODEX_GIT_FAILED` (exit 1 after the result) with its session ID and final message in
+fingerprint read fails reports `CODEX_GIT_FAILED` (exit 2 after the result) with its session ID and final message in
 `[DETAIL]`, unless the run itself failed. No `fix` names a devkit command.
 
 ## Environment and state
@@ -100,9 +100,10 @@ Every file in it is created `0600`:
 | `session-<digest>.lock` | Writer lock of a resumed session ID |
 | `run-<id>.lock`, `run-<id>.json` | One live run: its lock and its status entry, replaced atomically on each event other than `item.updated` |
 
-A writer lock is an exclusive `fcntl.flock` held for the run's whole life and passed open to the Codex process, so
-the kernel releases it only when both have ended; the file records the devkit process ID and is never removed.
-`SIGTERM` or `SIGHUP` to `run` or `resume` stops the Codex process group first and exits `128 + <signal>`. A status entry whose lock no process holds is
+A writer lock is an exclusive, close-on-exec `fcntl.flock` the devkit process holds for the run's whole life, so the
+kernel releases it when that process ends and no process Codex starts keeps it; the file records the holder's process
+ID and is never removed. `SIGTERM` or `SIGHUP` to `run` or `resume` stops the Codex process group first and exits
+`128 + <signal>`; `SIGKILL`, which no process can catch, releases the lock while Codex may still run. A status entry whose lock no process holds is
 stale: `status` skips and removes it.
 
 ## Fingerprint

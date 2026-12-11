@@ -118,7 +118,7 @@ def writer_lock(directory: Path, namespace: str, key: str) -> Iterator[int]:
     """Hold the writer lock of ``key`` (a workspace path or session ID) for the ``with`` block; yields its descriptor.
 
     ``CODEX_WRITER_ACTIVE`` names the holder's process ID when another live process holds it. The lock is released
-    when the block ends and no process it was passed to (the Codex run) still holds the descriptor.
+    when the block ends or the process exits; the descriptor is close-on-exec, so no child keeps it.
     """
     path = directory / f"{namespace}-{_digest(key)}.lock"
     try:

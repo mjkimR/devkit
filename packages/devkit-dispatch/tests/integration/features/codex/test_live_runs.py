@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import signal
 import subprocess
 import sys
@@ -152,22 +153,32 @@ def _run_once(workspace: Path) -> Result:
     return _invoke(*_args(["run"], workspace), "--prompt", "x", "--format", "json")
 
 
-def test_a_killed_devkit_leaves_the_lock_with_the_live_codex_run(codex_stub: CodexStub, tmp_path: Path) -> None:
+def test_a_killed_holder_releases_its_lock_and_leaves_no_listed_run(codex_stub: CodexStub, tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     with _held_run(codex_stub, *_args(["run"], workspace)) as process:
         process.send_signal(signal.SIGKILL)
         process.wait(timeout=20)
         assert _status() == []
-        # Codex still runs and holds the inherited writer lock: no second writer starts.
-        refused = _run_once(workspace)
-        assert refused.exit_code == 2 and json.loads(refused.stdout)["error"]["code"] == "CODEX_WRITER_ACTIVE"
-        codex_stub.release.touch()
-        deadline = time.monotonic() + 20
-        while (result := _run_once(workspace)).exit_code == 2:
-            assert time.monotonic() < deadline, result.output
-            time.sleep(0.05)
+        # The lock lives exactly as long as the devkit process (SIGKILL cannot stop the Codex group first).
+        result = _run_once(workspace)
         assert result.exit_code == 0, result.output
+
+
+def test_a_process_left_behind_by_a_run_holds_no_lock(
+    codex_stub: CodexStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    codex_stub.mode(monkeypatch, "daemon")
+    pids = tmp_path / "pids"
+    monkeypatch.setenv("STUB_PIDS", str(pids))
+    assert _run_once(workspace).exit_code == 0
+    daemon = int(pids.read_text())
+    try:
+        assert _run_once(workspace).exit_code == 0
+    finally:
+        os.kill(daemon, signal.SIGKILL)
 
 
 @pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGHUP])

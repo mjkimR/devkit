@@ -16,6 +16,7 @@ one JSON line to ``calls`` and behaves by ``STUB_MODE``:
     array_line    session thr-bad, a JSON line that is not an object, exit 0
     unknown_event session thr-abc-123, an event of a new type among the ok events, exit 0
     slow          session thr-slow, records its PID and a TERM-ignoring child's in STUB_PIDS, then sleeps (for --timeout)
+    daemon        as ok, but first leaves a detached child (its PID in STUB_PIDS) that keeps every inherited descriptor
     failed_command as ok, but the command item exits 1 (status failed) with 401/429 text in its output, exit 0
     corrupt_index as ok, then overwrites <--cd>/.git/index, so the end-of-run fingerprint cannot read Git
 """
@@ -101,6 +102,20 @@ if mode == "slow":
             handle.write(f"{os.getpid()} {child.pid}")
     time.sleep(30)
     sys.exit(0)
+
+if mode == "daemon":
+    import subprocess
+
+    child = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(60)"],
+        start_new_session=True,
+        close_fds=False,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    with open(os.environ["STUB_PIDS"], "w", encoding="utf-8") as handle:
+        handle.write(str(child.pid))
 
 session("thr-abc-123")
 emit({"type": "turn.started"})

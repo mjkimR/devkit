@@ -34,9 +34,8 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
   `code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
-  (`CAP-HARN-agent-guidance`).
-- **Out-of-Scope**: the mechanics of user-global installation (`CAP-DIST-global-scope`); this capability owns only
-  which essential assets are eligible for it.
+  (`CAP-HARN-agent-guidance`), and the mechanics of user-global installation (`CAP-DIST-global-scope`); this
+  capability owns only which essential assets are eligible for it.
 
 ## 3. Business Rules and Policies
 

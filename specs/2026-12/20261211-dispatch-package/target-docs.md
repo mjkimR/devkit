@@ -11,6 +11,9 @@ targets:
   - file: docs/architecture/ARCH-07-deployment.md
   - file: docs/development/reference/README.md
   - file: docs/development/reference/dispatch.md
+  - file: docs/architecture/ARCH-05-2-components.md
+  - file: docs/architecture/ARCH-08-1-agent-output.md
+  - file: docs/capabilities/distribution/CAP-DIST-essential-bundle.md
 ---
 
 # [Blueprint] PROP-dispatch-package: Target Living Spec Structure
@@ -149,3 +152,18 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
 - Not Living Spec, kept in step by Development: `README.md` (package list, module short names, install closure and
   tool-install note), `guides/install/bundle-recommendations.md` (an `orchestrate-codex` row: user-invoked, installed
   globally or with `devkit add orchestrate-codex`), `packages/devkit-dispatch/README.md`.
+
+## 4. Development additions (review-01)
+
+Code review round 1 found statements the delivered change makes false or leaves without an owner; Development added
+these targets, which supersede the "unaffected" reasons above for the same documents:
+
+- `ARCH-05-2-components` (review-01 #19): the package list, component diagram and module table gain
+  `devkit_dispatch`.
+- `ARCH-08-1-agent-output` §3 (review-01 #14): the Codex final message joins the listed free-text exceptions.
+- `CAP-DIST-essential-bundle` (review-01 #6): the stale project-only scope exclusion is replaced and rule 16 states
+  the global eligibility of D11.
+- `ARCH-07-deployment` (review-01 #6): also the essential-root sentence, since the `tool` variant names
+  `devkit-essential` as a root.
+- `docs/development/reference/dispatch.md` (review-01 #7, #15): also the text sentinels, the full code table with
+  `CODEX_STATE_INVALID`, the alias tie-break and the status order.
