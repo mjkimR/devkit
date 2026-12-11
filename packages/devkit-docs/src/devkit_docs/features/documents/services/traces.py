@@ -56,13 +56,15 @@ def _rule(document: Document, slug: str) -> Rule | None:
 
 
 def _named(document: Document, name: str) -> Rule | None:
-    """The one rule of ``document`` that the bold rule name ``name`` names, with an ID: the one rule whose bold name
-    derives the same non-empty slug, else the one rule whose bold name is the same text."""
+    """The one rule of ``document`` that the bold rule name ``name`` names, with an ID no other rule shares: the one
+    rule whose bold name derives the same non-empty slug, else the one rule whose bold name is the same text."""
     slug = rule_slug(name)
     found = [rule for rule in document.rules if slug and rule_slug(rule.name) == slug]
     if len(found) != 1:
         found = [rule for rule in document.rules if rule.name.strip() == name.strip()]
-    return found[0] if len(found) == 1 and found[0].slug else None
+    if len(found) != 1 or not found[0].slug:
+        return None
+    return _rule(document, found[0].slug)
 
 
 def resolve_target(index: DocumentIndex, target: TraceTarget) -> ResolvedTarget:

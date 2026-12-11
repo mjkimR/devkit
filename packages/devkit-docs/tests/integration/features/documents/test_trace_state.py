@@ -88,3 +88,12 @@ def test_a_rule_with_an_explicit_id_is_found_by_its_name_and_reported_by_its_id(
     ]
     assert replacement(index, drafted) == "→ `CAP-A-k#equipment-upgrade` (MUST)"
     assert replacement(index, titled) == "→ `CAP-A-k#pinned` (MUST)"
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#trace-state")
+def test_a_name_matching_a_rule_whose_id_is_shared_stays_planned(workspace: Path, write: Write) -> None:
+    rules = "1. **Foo bar**: one.\n2. **Foo-bar**: two.\n"
+    write("docs/capabilities/a/CAP-A-d.md", CAP.format(id="CAP-A-d", status="active", rules=rules))
+    index = DocumentIndex.load(workspace)
+    (trace,) = outcome_traces("## Decision Outcome\n\n- D. → `CAP-A-d` the **Foo bar** draft (MUST)\n")
+    assert trace_state(index, trace) == "planned"
