@@ -10,6 +10,7 @@ supporting_actors:
 status: active
 capabilities:
   - CAP-DLV-maintenance-sweep
+  - CAP-DIST-essential-bundle
 created_at: 2026-12-10
 ---
 
@@ -23,8 +24,8 @@ created_at: 2026-12-10
   repository's own tools; applying agreed findings stays with the developer
 - **Trigger**: before a release, after substantial growth, on request or after an agent offers it, the developer
   invokes `/code-sweep`
-- **Preconditions**: the project selects `essential:skills`, so the `code-sweep` skill is projected
-  (`CAP-DIST-essential-bundle`)
+- **Preconditions**: the project selects `essential:skills`, so the `code-sweep` skill is projected; projects are not
+  told to select it before the `PROP-dispatch-package` cutover (`CAP-DIST-essential-bundle`)
 
 ## 2. Main Success Scenario
 
@@ -36,8 +37,7 @@ created_at: 2026-12-10
 4. The agent presents every finding in one decision round, `P1` first; the developer decides each one
    (`CAP-DLV-maintenance-sweep`).
 5. The agent writes the run report with coverage, findings, decisions, counts and the outcome, and ends the run
-   with nothing applied (`CAP-DLV-maintenance-sweep`).
-6. The caller applies agreed findings in its own way, outside the skill (`CAP-DLV-maintenance-sweep`).
+   with nothing applied; agreed findings are left to the developer (`CAP-DLV-maintenance-sweep`).
 
 ## 3. Extensions
 
@@ -49,6 +49,8 @@ created_at: 2026-12-10
   `partially decided`; resumes at step 5.
 - **4b.** No developer answers the decision round: the agent stops there with nothing applied and the report outcome
   is `stopped at decision round`; the use case ends.
+- **5a.** HEAD or a cited dirty path moved since intake: the agent marks the findings whose cited paths changed as
+  needing revalidation in the report; resumes at step 5.
 
 ## 4. Postconditions
 

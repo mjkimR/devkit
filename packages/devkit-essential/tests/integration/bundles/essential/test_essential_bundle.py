@@ -171,5 +171,6 @@ def test_who_orchestrates_precedes_the_stance_and_bounds_it() -> None:
         "follow your assignment and contract",
         "make you split and dispatch work",
         "their limits bind over this stance",
+        "If you work with the user directly, orchestrate the current task",
     ]:
         assert phrase in scope, phrase

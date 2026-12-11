@@ -53,7 +53,8 @@ review only unless they name a check.
    counted and MUST NOT be presented.
 5. **One decision round**: The agent MUST present every finding of the run in one decision round, `P1` first, and
    record each decision as change with behavior preserved, behavior change or fix (with its regression evidence,
-   naming no work item), contract change, defer (destination and restart condition) or keep (reason) with its
+   naming no work item), contract change, defer (restart condition and a matching open item or a proposed destination the run does not
+   create) or keep (reason) with its
    provenance; an unanswered finding MUST stay pending with nothing applied.
    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 6. **Area checklists**: The cleanup checklist MUST keep the review questions, reduction grounds and preservation
@@ -83,7 +84,8 @@ review only unless they name a check.
     projected agent files as read-only and state a finding about them against the source bundle or `devkit override`.
     Test: `packages/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 12. **Exit without application**: The skill MUST end its run when every verified finding has a recorded decision or
-    stays pending and the run report is written, MUST apply no change itself and MUST prescribe no application
+    stays pending and the run report is written, MUST write no file but that report, MUST apply no change itself and
+    MUST prescribe no application
     procedure (no apply mode, applier subagent or workflow routing); how agreed findings are applied is the caller's
     choice.
     Test: `packages/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
@@ -91,7 +93,8 @@ review only unless they name a check.
 ## 4. Interfaces & Data Contracts
 
 - Select with `essential = ["subagents", "skills"]` and run by explicit `/code-sweep` invocation; the default
-  selection does not project it (`CAP-DIST-essential-bundle`). User-global installation is left to an explicit
+  selection does not project it, and projects are not told to select it before the `PROP-dispatch-package` cutover
+  (`CAP-DIST-essential-bundle`). User-global installation is left to an explicit
   global `devkit add` call of `PROP-dist-global-scope`, never a default.
 - Areas: MCP surface, CLI surface, cleanup, performance, tests, docs drift, docs compress and docs split, run in that
   order.

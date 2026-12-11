@@ -52,7 +52,7 @@ devkit-docs dependency keeps every current installation equipped.
   docs, spec, adaptive or catalog installation and `role-worker` is present beside the catalog skills that delegate to
   it; the `docs` bundle keeps the `doc-writer` role file. → `CAP-DOCS-docs-bundle`, `CAP-DIST-content-packages`
 - An absent generic subagent still stops that delegation with a report; no consumer falls back to a host's general
-  subagent. → `CAP-DIST-essential-bundle`
+  subagent. → `CAP-DIST-agent-projections`, `CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate`
 - Spec and adaptive-dev workflows read the stance at `.devkit/managed/essential/orchestration.md`.
   → `CAP-HARN-agent-guidance`
 - Role keys move from `docs:<subagent>` to `essential:<subagent>` and host-setting overrides from

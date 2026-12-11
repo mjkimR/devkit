@@ -11,6 +11,8 @@ entrypoints:
   - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
   - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/
 created_at: 2026-12-11
+usecases:
+  - UC-run-a-maintenance-sweep
 ---
 
 # [CAP-DIST-essential-bundle] Essential Bundle
@@ -59,8 +61,10 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
 5. **Orchestration stance scope**: The orchestration stance document MUST state, before its stance, that an agent
    another agent started follows its assignment and contract, delegates only where they allow it, orchestrates only
    when they make it split and dispatch work and keeps their sequencing, scope, delegation and depth limits over the
-   stance, and MUST contain the anchor phrases "If another agent started you", "follow your assignment and contract",
-   "make you split and dispatch work" and "their limits bind over this stance".
+   stance, and that an agent working with the user directly orchestrates the current task, and MUST contain the
+   anchor phrases "If another agent started you", "follow your assignment and contract", "make you split and dispatch
+   work", "their limits bind over this stance" and "If you work with the user directly, orchestrate the current
+   task".
    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 6. **One stance source**: The `orchestrate` skill MUST carry the orchestration stance from the same bundle source file
    as the stance document, or, where the manifest cannot deploy one source twice, a test MUST assert that both
@@ -102,7 +106,8 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
 15. **One-sync upgrade**: WHEN a project synchronized with a `devkit-docs` release that shipped the generic subagents in
     `docs:core` syncs after upgrading to a release with `devkit-essential`, the first `devkit sync` MUST complete
     without a conflict error, keep each projected subagent at its native path and remove each unmodified superseded
-    copy under `.devkit/managed/docs/subagents/` and `.devkit/managed/docs/skills/orchestration/`; a hand-modified
+    copy under `.devkit/managed/docs/subagents/` and `.devkit/managed/docs/skills/orchestration/` and the projected
+    `orchestration` skill directories; a hand-modified
     copy stays in place with an `ORPHAN_LEFT` notice, and an override left at
     `.devkit/overrides/docs/subagents/<subagent>.md` no longer applies and sync reports `OVERRIDE_ORPHANED` naming
     `docs:<subagent>`.

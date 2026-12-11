@@ -117,8 +117,16 @@ formal_docs:
   names an existing test under `packages/devkit-essential/tests/integration/bundles/essential/`.
 - **Deviations from the drafts, recorded in review**: rule 14 adds the polish-skill managed/projected-copy guard and
   rule 15 qualifies removal for hand-modified copies (`ORPHAN_LEFT`) and old-path overrides (`OVERRIDE_ORPHANED`), both
-  from code review round 1 and 2 (`envelopes/review-01.yaml`, `envelopes/review-02.yaml`); each is tested.
-  `target-docs.md` stays as the Planning draft.
+  from code review round 1 and 2 (`envelopes/review-01.yaml`, `envelopes/review-02.yaml`); each is tested. From
+  `envelopes/reconcile-check-01.yaml`: rule 5 restates the stance's direct-user line (tested), rule 15 names the
+  projected `orchestration` skill directories it removes, `CAP-DLV-maintenance-sweep#one-decision-round` and
+  `#exit-without-application` state that a deferral names a matching open item or a proposed destination the run does
+  not create and that the report is the only file written, and the sweep capability and use case carry the
+  `PROP-dispatch-package` cutover caveat. `target-docs.md` stays the Planning draft except that its citations of the
+  three removed `CAP-DOCS-docs-bundle` orchestration rules became plain text, so they resolve to no removed anchor.
+- **Use case**: `UC-run-a-maintenance-sweep` follows the code-sweep skill: it lists `CAP-DIST-essential-bundle`, ends
+  its main scenario at the report with agreed findings left to the developer, and keeps extension 5a (HEAD or a cited
+  dirty path moved since intake: findings marked as needing revalidation).
 - **Replaced rules**: `CAP-DIST-agent-projections#generic-subagents` and `#moonshot-subagent` keep their IDs with the
   `essential` source (spec assumption 2); the agent projections capability also carries the
   do-not-select-`essential:skills`-before-`PROP-dispatch-package` instruction (assumption 4).
@@ -137,7 +145,10 @@ formal_docs:
 - **ADR reference repairs**: `ADR-essential-delegation-package` (its `proposal:` names this spec) cites the written
   rule IDs instead of the draft capability. Under user-granted reference-repair-only authority, the three earlier ADRs
   `20261207-adaptive-doc-first-direction`, `20261208-orchestration-stance-as-docs-skill` and `20261210-maintenance-sweep`
-  cite the successor rule IDs above; no decision text changed.
+  cite the successor rule IDs above; no decision text changed. Where a successor reverses a superseded clause, the
+  ADR's `Superseded in part` line governs and the citation names the rule that now owns the topic, as the granted
+  mapping states. `ADR-essential-delegation-package` cites `CAP-DIST-agent-projections` and
+  `CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate` for the no-fallback clause.
 - **Consumers**: use cases, architecture pages (`ARCH-04-*`, `ARCH-05-*`, `ARCH-07-deployment`), the distribution
   reference, the adaptive extension design, guides, the root README and the package READMEs name the `essential`
   bundle or the `code-sweep` skill where they named the docs-bundle subagents, the stance skill or the maintenance
