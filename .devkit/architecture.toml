@@ -193,7 +193,7 @@ public_modules = ["devkit_adaptive.features.boundary.usecases.changes", "devkit_
 namespace = "devkit_catalog"
 root = "packages/devkit-catalog/src/devkit_catalog"
 kind = "content"
-data_roots = ["response_style", "host_observer", "maintenance", "cli_tool", "deep_research", "command_design", "app_uiux_improve", "design_explore"]
+data_roots = ["response_style", "host_observer", "maintenance", "cli_tool", "deep_research", "command_design", "app_uiux_improve", "design_explore", "pilot_debrief"]
 
 [[import_exceptions]]
 source = "devkit_agt.features.rules.models.contracts"

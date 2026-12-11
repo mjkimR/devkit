@@ -223,7 +223,7 @@ with discover_bundles() as bundles:
         'devkit': 'devkit-dist', 'advisory': 'devkit-dist', 'git-commits': 'devkit-dist',
         'authoring': 'devkit-agt', 'harness': 'devkit-agt',
     }
-    assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'response-style', 'maintenance', 'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore'}
+    assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'response-style', 'maintenance', 'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore', 'pilot-debrief'}
     assert {item.bundle.name for item in bundles if item.package == 'devkit-adaptive'} == {'adaptive-dev'}
 "
     echo "--- devkit sync (built-in bundles are selected by default)"

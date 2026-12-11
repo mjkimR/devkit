@@ -9,6 +9,7 @@ the project selects it with `devkit add`, and a preset picks its assets.
 | `deep-research` | `core` | Explicit discovery for half-formed ideas and bounded research with retained evidence, under either development approach |
 | `app-uiux-improve` | `core` | User-invoked UI/UX improvement for software interfaces: proportionate object framing, optional local perspectives or a user-selected Impeccable session, and implementation through the consumer workflow |
 | `design-explore` | `core` | User-invoked general solution design with optional local premise exploration, mechanisms and tradeoffs; conversation-first result |
+| `pilot-debrief` | `core` | User-invoked debrief of one agent session's workflow friction, with an optional start-mode observation log; conversation-first triage with proposed dispositions |
 | `response-style` | `all` | Answer-first user-facing replies that keep decision-critical facts, with configurable conversation language |
 | `maintenance` | `all` | A manual checklist sweep over CLI surface, refactoring, performance, tests and docs drift |
 | `command-design` | `core` | Creation-time guidance for necessary justfile, CLI and MCP entry points; one conditional instruction, no always-loaded pointer |
@@ -80,6 +81,18 @@ questions. Local roles stay out of global specialist lists. Small questions can 
 option count, score, research report or comparative-benefit experiment. The result stays in conversation unless a
 destination is requested; only the coordinator writes it. Exploration grants no implementation, commit, approval
 or publication authority. Selection starts no work and changes no development approach. See `CAP-DLV-design-exploration`.
+
+## Pilot and session debrief
+
+`uv run devkit add pilot-debrief` selects the content-only bundle; dist and catalog suffice and it works under either
+development approach. Explicitly invoke `/pilot-debrief start [focus]` at session start to keep a lightweight
+observation log in an ignored run directory under `.devkit/transient/pilot-debrief/` (or in conversation when that
+path is not ignored), then `/pilot-debrief` to debrief; the debrief also runs without start mode. It audits the
+visible session, the log, the working-tree diff and verification outcomes, groups friction by root cause and proposes
+a feedback item, fix candidate or dismissal per group. It runs inline, reads no host transcript, applies no fix,
+creates no lifecycle artifact and records only the dispositions the user selects: through `spec-feedback` where that
+skill is projected under SDD, otherwise in the report or a destination the user names. Selection starts no work. See
+`CAP-DLV-pilot-debrief`.
 
 ## Command design
 

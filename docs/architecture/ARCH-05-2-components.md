@@ -77,7 +77,7 @@ A package may explicitly declare shared transport adapters: dist owns `adapters/
 its common CLI boundary, and docs and spec each own `adapters/cli.py` for the sentinel output their commands share. docs also owns `adapters/pytest_plugin.py`, the pytest transport of its `evidence` feature, beside `adapters/cli.py`. These adapters remain above application layers and call use cases. Application-owned bundles live under
 `bundles/<name>/bundle/`, including a package with only one bundle. Content-only packages
 may retain their existing bundle-only layouts. The content-only catalog owns the opt-in `deep-research` bundle under
-`devkit_catalog/deep_research/bundle/` and the `app-uiux-improve` and `design-explore` bundles below.
+`devkit_catalog/deep_research/bundle/` and the `app-uiux-improve`, `design-explore` and `pilot-debrief` bundles below.
 `devkit_adaptive` owns the opt-in `adaptive-dev` kernel bundle under `devkit_adaptive/bundles/adaptive_dev/bundle/`,
 with the `extensions`, `plan`, `boundary` and `context` features and an exact-pinned requirement on `devkit-docs`.
 Its feature edges are `extensions` → `devkit_dist.features.project`; `boundary` and `context` → `extensions` and
@@ -96,7 +96,9 @@ install, and its human usage guide lives outside the bundle under `guides/bundle
 (`CAP-DLV-uiux-improvement`). The opt-in `design-explore` bundle lives under
 `devkit_catalog/design_explore/bundle/`; its user-invoked skill, local solution-explorer/researcher/critic roles
 and references are content only, with no runtime dependency, shared orchestration module or companion asset import
-(`CAP-DLV-design-exploration`). `CAP-DLV-adaptive-development` and `CAP-DLV-deep-research` own the agent behavior. `tools/devkit-dev` owns the repository's
+(`CAP-DLV-design-exploration`). The opt-in `pilot-debrief` bundle lives under `devkit_catalog/pilot_debrief/bundle/`; its
+user-invoked skill and start-mode reference are content only, with no roles, subagents or runtime dependency
+(`CAP-DLV-pilot-debrief`). `CAP-DLV-adaptive-development` and `CAP-DLV-deep-research` own the agent behavior. `tools/devkit-dev` owns the repository's
 structure and layering rules and the release handbook playbook (`CAP-DLV-release-handbook`) in a development bundle;
 its initial layout is bundle-only.
 
