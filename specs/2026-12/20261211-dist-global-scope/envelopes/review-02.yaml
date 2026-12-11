@@ -1,0 +1,44 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:48:24.093923Z'
+status: completed
+summary: 'round 2; fresh reviewer over the round-1 fix batch: resolutions of review-01 #1-9, #11-15, #17 hold, no recurrence; new 1 P2 (PackageError uv remove at global scope), 3 P3; review-01 #10 stays open for the Host'
+findings:
+- issue: At global scope an unusable selected bundle's PACKAGE advisory still names a project-environment command (`uv remove <package>`), against CAP-DIST-global-scope rule 15's installation-step clause
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/discovery.py:68; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/global_scope.py:58-69; docs/capabilities/distribution/CAP-DIST-global-scope.md:82-87; probe scratch/review-02/test_probe_r2.py::test_unusable_selected_bundle_fix_at_global_scope
+  failure_condition: 'An installed content package fails to load and the global selection or `add --global` names its bundle: the agent is told to run `uv remove`, which fails outside a project or edits the cwd project'
+  suggested_action: Give PackageError a tool-environment fix inside globalize; extend the advisory sweep test with an unusable bundle
+  resolution: open
+  severity: P2
+- issue: The reference GlobalAssetIneligibleError row still says the installation lock is written on refusal
+  evidence: docs/development/reference/distribution.md:306
+  failure_condition: A reader expects transient/lock after a refused add --global, contradicting AC-03 and CAP rule 9
+  suggested_action: Say nothing is written, not even the lock or the state directory
+  resolution: open
+  severity: P3
+- issue: The lock-free reader is not serialized against a concurrent first writer when transient/lock is absent
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:179-183; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:462-468
+  failure_condition: A reader in a home without transient/lock overlaps a first global writer and sees its journal (spurious TRANSACTION_PENDING) or half-applied files
+  suggested_action: State the window, or re-check the lock file after a lock-free read and retry under the shared lock
+  resolution: open
+  severity: P3
+- issue: test_check_and_dry_run_write_nothing never asserts the exit codes of --check/--dry-run, so an early failure passes vacuously
+  evidence: packages/devkit-dist/tests/integration/features/distribution/test_global_scope.py:554-560
+  failure_condition: A regression making --check/--dry-run error out at global scope passes the AC-09 test
+  suggested_action: Assert exit 1 with NOT_SYNCHRONIZED for --check and 0 for --dry-run
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent, snapshot b2e0e5af5d7f before and after, HEAD unchanged'
+unverified_areas:
+- D11 live host discovery
+- concurrent reader/first-writer race probed by code reading only
+checks:
+  tests: 'PASS targeted pytest 183 passed (reviewer); implementer: just test-affected 8516 passed, just test-dist 1444 passed, just smoke passed at 0ef246341'
+  lint: PASS devkit rules check --ci --base a45ea7bc1
+diff_scope:
+  base: 9e67d0ba34f4e63c82efdc9a6c4b630d08c43a66
+  head: b3b8ec8939fe348f84daac4808b452270bdc6d5e
+activity_effort: high
