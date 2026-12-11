@@ -26,6 +26,7 @@ class CodexNotInstalledError(CodexError):
     actor = Actor.USER
     retry = Retry.AFTER_FIX
     fix = "Install the Codex CLI so that codex is on PATH, or set DEVKIT_CODEX_BIN to its executable"
+    what_to_report = "The Codex CLI is not installed, or DEVKIT_CODEX_BIN does not name its executable"
 
 
 class CodexWriterActiveError(CodexError):
@@ -42,7 +43,8 @@ class CodexStateInvalidError(CodexError):
     code = "CODEX_STATE_INVALID"
     actor = Actor.USER
     retry = Retry.AFTER_FIX
-    fix = "Set DEVKIT_CODEX_STATE_DIR to a directory owned by you, or remove the directory named in [TARGET]"
+    fix = "Set DEVKIT_CODEX_STATE_DIR to a directory owned by you that no other user can write"
+    what_to_report = "The devkit codex state directory is unusable; the message names it"
 
 
 class CodexModelInvalidError(CodexError):
@@ -91,7 +93,8 @@ class CodexAuthError(CodexRunError):
     code = "CODEX_AUTH"
     actor = Actor.USER
     retry = Retry.AFTER_FIX
-    fix = "Ask the user to log in to the Codex CLI (codex login), then start the run again"
+    fix = "codex login"
+    what_to_report = "Codex is not logged in; ask the user to run codex login, then start the run again"
 
 
 class CodexFailedError(CodexRunError):

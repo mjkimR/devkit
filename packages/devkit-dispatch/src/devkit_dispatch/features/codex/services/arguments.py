@@ -8,6 +8,7 @@ started. The effort is interpolated into a TOML string (``model_reasoning_effort
 from __future__ import annotations
 
 import re
+import threading
 from pathlib import Path
 
 from devkit.advisory import ArgumentError
@@ -120,9 +121,9 @@ def timeout_seconds(value: str | None) -> int | None:
         return None
     match = _DURATION.fullmatch(value.strip())
     seconds = int(match.group(1)) * _UNIT_SECONDS[match.group(2)] if match else 0
-    if seconds <= 0:
+    if seconds <= 0 or seconds > threading.TIMEOUT_MAX:
         raise ArgumentError(
-            f"--timeout {value!r} is not a positive duration",
+            f"--timeout {value!r} is not a positive duration a timer can wait for",
             target_files=["--timeout"],
             fix="Pass a positive duration such as --timeout 600s, 30m or 1h",
         )

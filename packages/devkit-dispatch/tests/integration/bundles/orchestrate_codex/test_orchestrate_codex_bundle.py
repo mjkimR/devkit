@@ -94,6 +94,9 @@ def test_the_global_tool_is_resolved_once_and_serves_codex() -> None:
     assert_rule(body, "resolve the global devkit tool once", '"$(uv tool dir --bin)/devkit"')
     assert_rule(body, "serves `codex`", '"<abs>/devkit" codex --help')
     assert_rule(body, "if the path is missing or the check fails, stop", "install the global devkit tool")
+    install = " ".join(body.split("uv tool install", 1)[1].split("`", 1)[0].split())
+    for member in ("devkit-dist", "devkit-agt", "devkit-essential", "devkit-dispatch"):
+        assert f"'<{member} requirement>'" in install
     assert_rule(body, "literal absolute path in place of `<devkit>`", "every later `devkit codex` command")
     assert_rule(body, "call no devkit command other than `devkit codex`")
 

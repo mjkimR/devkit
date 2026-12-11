@@ -30,7 +30,9 @@ the skill to the text after the invocation or, if there is none, to the work und
 2. Check that it serves `codex`: `"<abs>/devkit" codex --help`, with the absolute path from step 1 in place of
    `<abs>`.
 3. If the path is missing or the check fails, stop and tell the user to install the global devkit tool with the
-   dispatch plugin: `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-dispatch requirement>'`.
+   release's `tool` command, which keeps the harness and the essential bundles beside the dispatch plugin:
+   `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>' --with
+   '<devkit-essential requirement>' --with '<devkit-dispatch requirement>'`.
 4. Write that literal absolute path in place of `<devkit>` in every later `devkit codex` command, never a shell
    variable, so command allowlisting sees one stable command.
 

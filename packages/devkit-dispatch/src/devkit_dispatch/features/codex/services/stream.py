@@ -1,7 +1,9 @@
 """Filtering the ``codex exec --json`` event stream down to what a caller needs, and classifying a failed run.
 
-Only the session ID (``thread.started``), the last agent message, error events and a count of every event type are
-kept; command output and intermediate messages are dropped as they stream by. A line that is not a JSON object is
+Only the session ID (``thread.started``), the last agent message, the run's error events (top-level ``error`` and
+``turn.failed``, each line cut to 2000 characters, the last 20 kept) and a count of every event type are kept;
+command output and intermediate messages are dropped as they stream by. An item that completed as ``failed`` (a
+command that exited non-zero) is part of the run's work, never a run failure. A line that is not a JSON object is
 counted as invalid and fails the run (``CODEX_FAILED``); an event of an unknown type is counted and ignored.
 """
 
@@ -22,10 +24,20 @@ from devkit_dispatch.features.codex.models.errors import (
 )
 from devkit_dispatch.features.codex.models.status import event_kind
 
-QUOTA = re.compile(r"quota|rate.?limit|usage.?limit|\b429\b|too many requests", re.IGNORECASE)
-AUTH = re.compile(r"unauthenticated|unauthorized|not logged in|login required|\b401\b|auth\w*\s+fail", re.IGNORECASE)
+# Codex's own failure wording; a bare status number is not matched, so incidental text rarely misclassifies a run.
+QUOTA = re.compile(
+    r"quota exceeded|exceeded (?:your|the) (?:current )?quota|rate.?limit(?:ed| exceeded| reached)|usage.?limit"
+    r"|too many requests",
+    re.IGNORECASE,
+)
+AUTH = re.compile(
+    r"unauthenticated|401 unauthorized|not logged in|login required|authentication (?:failed|required)",
+    re.IGNORECASE,
+)
+FAILURE_EVENTS = frozenset({"error", "turn.failed"})
 _DETAIL_LIMIT = 5
 _LINE_LIMIT = 2000
+_ERROR_EVENT_LIMIT = 20
 
 
 @dataclass(frozen=True)
@@ -71,14 +83,11 @@ class StreamFilter:
             if isinstance(thread_id, str) and thread_id:
                 self.session_id = thread_id
         elif event_type == "item.completed" and item is not None:
-            item_type = item.get("type")
-            item_type = item_type if isinstance(item_type, str) else ""
-            if item_type == "agent_message" and isinstance(item.get("text"), str):
+            if item.get("type") == "agent_message" and isinstance(item.get("text"), str):
                 self.final_message = item["text"]
-            if item.get("status") == "failed" or "error" in item_type:
-                self.error_events.append(line)
-        elif "error" in event_type.lower() or "fail" in event_type.lower() or event.get("status") == "failed":
-            self.error_events.append(line)
+        elif event_type in FAILURE_EVENTS:
+            self.error_events.append(line[:_LINE_LIMIT])
+            del self.error_events[:-_ERROR_EVENT_LIMIT]
         return Event(event_type, item)
 
 
@@ -87,9 +96,9 @@ def classify_failure(
 ) -> AdvisoryError | None:
     """The advisory a finished run ends with, or ``None`` when it succeeded.
 
-    A timeout is ``CODEX_TIMEOUT``; otherwise a quota or rate limit in the error events or standard error is
-    ``CODEX_QUOTA``, an authentication failure ``CODEX_AUTH``, and any other non-zero exit, error event or invalid
-    event line ``CODEX_FAILED``. The details keep the last error events (else the last standard error lines).
+    A timeout is ``CODEX_TIMEOUT``; otherwise Codex's quota or rate-limit wording in the error events or standard
+    error is ``CODEX_QUOTA``, its authentication wording ``CODEX_AUTH``, and any other non-zero exit, error event or
+    invalid event line ``CODEX_FAILED``. The details keep the last error events (else the last standard error lines).
     """
     if not (timed_out or exit_code != 0 or stream.error_events or stream.invalid_lines):
         return None

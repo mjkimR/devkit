@@ -1,7 +1,8 @@
 """Starting the Codex executable and streaming its standard output line by line.
 
-Codex runs in a session of its own, so a timeout or an interruption stops it together with the commands it started;
-the prompt is written on its standard input from a thread, so a long prompt never blocks reading its output, and its
+Codex runs in a session of its own, so a timeout, an interruption, ``SIGTERM`` or ``SIGHUP`` stops it together with the
+commands it started; the caller's writer-lock descriptors are passed to it, so the lock lives as long as either process
+does (also when devkit itself is killed with ``SIGKILL``); the prompt is written on its standard input from a thread, so a long prompt never blocks reading its output, and its
 standard error is drained into a bounded tail.
 """
 
@@ -14,8 +15,9 @@ import shutil
 import signal
 import subprocess
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
+from types import FrameType
 from typing import IO
 
 from devkit_dispatch.features.codex.models.errors import CodexNotInstalledError
@@ -25,6 +27,33 @@ BIN_ENV = "DEVKIT_CODEX_BIN"
 DEFAULT_BIN = "codex"
 STDERR_TAIL = 30
 _KILL_GRACE = 5.0
+_STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
+
+
+class _Stopped(BaseException):
+    """Raised in the main thread by ``SIGTERM`` or ``SIGHUP`` while Codex runs, so its group is stopped first."""
+
+    def __init__(self, signum: int) -> None:
+        super().__init__(signum)
+        self.signum = signum
+
+
+def _raise_stopped(signum: int, _frame: FrameType | None) -> None:
+    raise _Stopped(signum)
+
+
+@contextlib.contextmanager
+def _stop_signals() -> Iterator[None]:
+    """Turn ``SIGTERM`` and ``SIGHUP`` into ``_Stopped`` for the block (main thread only; elsewhere a no-op)."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    previous = {signum: signal.signal(signum, _raise_stopped) for signum in _STOP_SIGNALS}
+    try:
+        yield
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
 
 
 @dataclass(frozen=True)
@@ -71,8 +100,33 @@ def _drain(stream: IO[bytes] | None, tail: collections.deque[str]) -> None:
             tail.append(raw.decode("utf-8", errors="replace").rstrip("\r\n"))
 
 
-def run_codex(command: list[str], prompt: str, timeout: int | None, on_line: Callable[[bytes], None]) -> Completion:
-    """Run ``command`` with ``prompt`` on standard input, passing each standard output line to ``on_line``."""
+def run_codex(
+    command: list[str],
+    prompt: str,
+    timeout: int | None,
+    on_line: Callable[[bytes], None],
+    *,
+    inherited_fds: Sequence[int] = (),
+) -> Completion:
+    """Run ``command`` with ``prompt`` on standard input, passing each standard output line to ``on_line``.
+
+    ``inherited_fds`` (the writer locks) stay open in Codex. ``SIGTERM`` or ``SIGHUP`` stops the Codex process group,
+    then exits with ``128 + <signal>``.
+    """
+    with _stop_signals():
+        try:
+            return _run(command, prompt, timeout, on_line, tuple(inherited_fds))
+        except _Stopped as stopped:
+            raise SystemExit(128 + stopped.signum) from None
+
+
+def _run(
+    command: list[str],
+    prompt: str,
+    timeout: int | None,
+    on_line: Callable[[bytes], None],
+    inherited_fds: tuple[int, ...],
+) -> Completion:
     data = prompt.encode("utf-8") if prompt.endswith("\n") else (prompt + "\n").encode("utf-8")
     try:
         process = subprocess.Popen(
@@ -81,6 +135,7 @@ def run_codex(command: list[str], prompt: str, timeout: int | None, on_line: Cal
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=True,
+            pass_fds=inherited_fds,
         )
     except (FileNotFoundError, PermissionError) as exc:
         raise CodexNotInstalledError(f"the Codex executable {command[0]} cannot be started: {exc}") from exc

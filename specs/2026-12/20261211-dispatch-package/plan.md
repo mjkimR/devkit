@@ -58,7 +58,9 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
   `click`, `devkit-core`, `devkit-cli`, `devkit-advisory` and `devkit-dist` at exact release pins
   (`ARCH-07-deployment`), as `devkit-viewer` does; no `devkit-agt` and no `devkit_agt` import (its own read-only Git
   helpers replace `gitutil.head_sha`). One feature `codex` with the layers it needs (`cli`, `usecases`, `services`,
-  `models`; `ARCH-05-2-components`), declared in `.devkit/architecture.toml`. Entry points: `devkit.commands` `codex`
+  `models`; `ARCH-05-2-components`), declared in `.devkit/architecture.toml`. Development deviation (review-01): the
+  external I/O (Codex process, Git fingerprint reads, models cache file, state directory and locks, raw log) moved
+  into a `repositories` layer, because `ARCH-05-2-components` §1.2 gives repositories those operations. Entry points: `devkit.commands` `codex`
   and `devkit.bundles` `orchestrate-codex`.
 - **D2 Command surface**: `devkit codex run`, `resume <session-id>`, `status`, `fingerprint`, with the retired
   runner's options (`--cd`, `--sandbox workspace-write|read-only`, `--model <alias|slug>`, `--effort`, `--worktree`,
@@ -225,7 +227,7 @@ separate-process SDD worker and any spec-delegate change.
 | AC-15 | `packages/devkit-dispatch/tests/integration/bundles/orchestrate_codex/` manifest and content test |
 | AC-16 | `packages/devkit-essential/tests/integration/bundles/essential/` eligibility test |
 | AC-17 | `packages/devkit/tests/integration/package/test_selective_releases.py`; `bash -n tests/e2e/smoke.sh`; `just smoke` where the turn can build wheels; `just test-dist` |
-| AC-18 | `uv run devkit rules check`; `uv run devkit docs show CAP-DLV-codex-dispatch` |
+| Living Spec (`living-spec-draft`, no AC) | `uv run devkit rules check`; `uv run devkit docs show CAP-DLV-codex-dispatch` |
 
 Project checks before the final report: lint (`just lint`), type checks (`just typecheck`), `just test-affected`
 (no suppression of its full fallback), `just test-dist`, `uv run devkit rules check`, `uv run devkit sync --check`.

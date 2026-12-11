@@ -58,10 +58,11 @@ class RunCodexUseCase(BaseUseCase):
         events = stream.StreamFilter(session_id=session_id)
         saved_log: Path | None = None
         with contextlib.ExitStack() as stack:
+            locks: list[int] = []
             if sandbox == "workspace-write" and not request.worktree:
-                stack.enter_context(state.writer_lock(directory, "workspace", str(workdir)))
+                locks.append(stack.enter_context(state.writer_lock(directory, "workspace", str(workdir))))
             if session_id is not None:
-                stack.enter_context(state.writer_lock(directory, "session", session_id))
+                locks.append(stack.enter_context(state.writer_lock(directory, "session", session_id)))
             log: IO[bytes] | None = None
             if request.save_log is not None:
                 saved_log, log = raw_log.open_raw_log(request.save_log)
@@ -88,7 +89,7 @@ class RunCodexUseCase(BaseUseCase):
                     record = status.record.observed(event.type, event.item, events.session_id, state.now())
                     status.update(record, persist=record.last_event in MILESTONES)
 
-            completion = process.run_codex(command, prompt, timeout, on_line)
+            completion = process.run_codex(command, prompt, timeout, on_line, inherited_fds=locks)
             # Read while the writer lock is still held, so the digest is of this run's result.
             try:
                 digest: str | None = fingerprint.workspace_fingerprint(workdir)

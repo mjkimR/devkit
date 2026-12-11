@@ -114,11 +114,11 @@ def _holder_pid(fd: int) -> int | None:
 
 
 @contextlib.contextmanager
-def writer_lock(directory: Path, namespace: str, key: str) -> Iterator[Path]:
-    """Hold the writer lock of ``key`` (a workspace path or session ID) for the ``with`` block.
+def writer_lock(directory: Path, namespace: str, key: str) -> Iterator[int]:
+    """Hold the writer lock of ``key`` (a workspace path or session ID) for the ``with`` block; yields its descriptor.
 
     ``CODEX_WRITER_ACTIVE`` names the holder's process ID when another live process holds it. The lock is released
-    when the block ends or the process exits.
+    when the block ends and no process it was passed to (the Codex run) still holds the descriptor.
     """
     path = directory / f"{namespace}-{_digest(key)}.lock"
     try:
@@ -130,7 +130,11 @@ def writer_lock(directory: Path, namespace: str, key: str) -> Iterator[Path]:
     try:
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+        except OSError as exc:
+            if not isinstance(exc, BlockingIOError):
+                raise CodexStateInvalidError(
+                    f"the writer lock {path} cannot be locked on this file system: {exc}", target_files=[str(path)]
+                ) from exc
             pid = _holder_pid(fd)
             holder = f"process {pid}" if pid is not None else "another process"
             raise CodexWriterActiveError(
@@ -141,7 +145,7 @@ def writer_lock(directory: Path, namespace: str, key: str) -> Iterator[Path]:
             ) from None
         os.ftruncate(fd, 0)
         os.pwrite(fd, json.dumps({"pid": os.getpid(), "started_at": _now()}).encode("ascii") + b"\n", 0)
-        yield path
+        yield fd
     finally:
         os.close(fd)
 

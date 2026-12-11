@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -295,11 +298,45 @@ def test_unknown_events_are_counted_and_ignored(
 
 def test_a_timeout_stops_the_run(codex_stub: CodexStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     codex_stub.mode(monkeypatch, "slow")
+    pids = tmp_path / "pids"
+    monkeypatch.setenv("STUB_PIDS", str(pids))
+    started = time.monotonic()
     result = _invoke(*_run(tmp_path, "--timeout", "1s", "--prompt", "x", "--format", "json", sandbox="read-only"))
+    assert time.monotonic() - started < 20  # the stub sleeps 30 s; only the group kill ends it sooner
     assert result.exit_code == 1, result.output
     document = _json(result)
     assert (document["timed_out"], document["exit_code"], document["session_id"]) == (True, 124, "thr-slow")
     assert document["errors"][0]["code"] == "CODEX_TIMEOUT"
+    for pid in (int(value) for value in pids.read_text().split()):
+        deadline = time.monotonic() + 10
+        while _alive(pid):
+            assert time.monotonic() < deadline, f"process {pid} outlived the timeout"
+            time.sleep(0.05)
+
+
+def _alive(pid: int) -> bool:
+    try:
+        waited, _ = os.waitpid(pid, os.WNOHANG)
+    except ChildProcessError:
+        waited = 0
+    if waited == pid:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def test_a_failed_command_inside_a_completed_turn_is_not_a_run_failure(
+    codex_stub: CodexStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    codex_stub.mode(monkeypatch, "failed_command")
+    result = _invoke(*_run(tmp_path, "--prompt", "x", "--format", "json", sandbox="read-only"))
+    assert result.exit_code == 0, result.output
+    document = _json(result)
+    assert (document["error_events"], document["errors"], document["final_message"]) == ([], [], FINAL_MESSAGE)
+    assert "401" not in result.stdout
 
 
 def test_a_missing_codex_executable(codex_stub: CodexStub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -330,3 +367,30 @@ def test_the_raw_log_is_opt_in_and_owner_only(codex_stub: CodexStub, tmp_path: P
     ]
     assert written == []
     assert list(codex_stub.state.glob("run-*")) == []
+
+
+def test_the_raw_log_never_follows_a_symbolic_link(codex_stub: CodexStub, tmp_path: Path) -> None:
+    victim = tmp_path / "victim.txt"
+    victim.write_text("precious", encoding="utf-8")
+    victim.chmod(0o644)
+    link = tmp_path / "events.jsonl"
+    link.symlink_to(victim)
+    result = _invoke(*_run(tmp_path, "--save-log", str(link), "--prompt", "x", "--format", "json", sandbox="read-only"))
+    assert result.exit_code == 2
+    assert _json(result)["error"]["code"] == "ARGUMENT_INVALID"
+    assert (victim.read_text(encoding="utf-8"), victim.stat().st_mode & 0o777) == ("precious", 0o644)
+    assert codex_stub.calls() == []
+
+
+def test_the_group_lists_its_commands_and_imports_no_harness() -> None:
+    result = CliRunner().invoke(cli, ["codex", "--help"])
+    assert result.exit_code == 0, result.output
+    commands = result.output.split("Commands:", 1)[1].split()
+    assert {"run", "resume", "status", "fingerprint"} <= set(commands)
+    source = Path(__file__).resolve().parents[4] / "src" / "devkit_dispatch"
+    importing = [
+        path.name
+        for path in source.rglob("*.py")
+        if re.search(r"^\s*(from|import) devkit_agt\b", path.read_text(), re.M)
+    ]
+    assert importing == []

@@ -148,12 +148,40 @@ def test_racing_writers_leave_exactly_one(codex_stub: CodexStub, tmp_path: Path,
     assert len(codex_stub.calls()) == 1
 
 
-def test_a_killed_holder_releases_its_lock_and_leaves_no_listed_run(codex_stub: CodexStub, tmp_path: Path) -> None:
+def _run_once(workspace: Path) -> Result:
+    return _invoke(*_args(["run"], workspace), "--prompt", "x", "--format", "json")
+
+
+def test_a_killed_devkit_leaves_the_lock_with_the_live_codex_run(codex_stub: CodexStub, tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     with _held_run(codex_stub, *_args(["run"], workspace)) as process:
         process.send_signal(signal.SIGKILL)
         process.wait(timeout=20)
         assert _status() == []
-        result = _invoke(*_args(["run"], workspace), "--prompt", "x")
+        # Codex still runs and holds the inherited writer lock: no second writer starts.
+        refused = _run_once(workspace)
+        assert refused.exit_code == 2 and json.loads(refused.stdout)["error"]["code"] == "CODEX_WRITER_ACTIVE"
+        codex_stub.release.touch()
+        deadline = time.monotonic() + 20
+        while (result := _run_once(workspace)).exit_code == 2:
+            assert time.monotonic() < deadline, result.output
+            time.sleep(0.05)
+        assert result.exit_code == 0, result.output
+
+
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGHUP])
+def test_a_terminated_devkit_stops_codex_and_frees_the_workspace(
+    codex_stub: CodexStub, tmp_path: Path, signum: int
+) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    with _held_run(codex_stub, *_args(["run"], workspace)) as process:
+        process.send_signal(signum)
+        process.wait(timeout=20)
+        assert process.returncode == 128 + signum
+        assert _status() == []
+        # The Codex group is gone with its inherited lock, so a new writer starts at once.
+        assert len(codex_stub.calls()) == 1
+        result = _run_once(workspace)
         assert result.exit_code == 0, result.output

@@ -29,15 +29,34 @@ def test_the_filter_keeps_the_session_the_last_message_and_error_events() -> Non
     assert stream.invalid_lines == 0
 
 
-def test_failed_items_and_error_events_are_kept() -> None:
+def test_failed_items_are_work_and_only_run_failure_events_are_kept() -> None:
     stream = StreamFilter()
+    failed = {"type": "command_execution", "command": "rg x", "aggregated_output": "401 Unauthorized quota 429"}
     _feed(
         stream,
-        {"type": "item.completed", "item": {"type": "command_execution", "status": "failed"}},
+        {"type": "thread.started", "thread_id": "thr-1"},
+        {"type": "item.completed", "item": {**failed, "exit_code": 1, "status": "failed"}},
         {"type": "item.completed", "item": {"type": "error", "message": "x"}},
-        {"type": "error", "message": "stream disconnected"},
+        {"type": "item.completed", "item": {"type": "agent_message", "text": "All done."}},
+        {"type": "turn.completed"},
     )
-    assert len(stream.error_events) == 3
+    assert stream.error_events == []
+    assert classify_failure(stream, exit_code=0, timed_out=False, stderr=()) is None
+    _feed(stream, {"type": "error", "message": "stream disconnected"})
+    assert len(stream.error_events) == 1
+
+
+def test_kept_error_events_are_bounded() -> None:
+    stream = StreamFilter()
+    _feed(stream, *({"type": "error", "message": f"{index} " + "x" * 5000} for index in range(30)))
+    assert len(stream.error_events) == 20 and stream.error_events[0].startswith('{"type": "error", "message": "10 ')
+    assert all(len(line) <= 2000 for line in stream.error_events)
+
+
+@pytest.mark.parametrize("text", ["test_quota_429.py failed at line 401", "unauthorized_access_test failed"])
+def test_incidental_numbers_and_words_are_not_quota_or_auth(text: str) -> None:
+    error = classify_failure(StreamFilter(), exit_code=1, timed_out=False, stderr=(text,))
+    assert error is not None and error.code == "CODEX_FAILED"
 
 
 def test_unknown_event_types_are_counted_and_ignored() -> None:

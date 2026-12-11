@@ -15,7 +15,8 @@ one JSON line to ``calls`` and behaves by ``STUB_MODE``:
     invalid_line  session thr-bad, a line that is not JSON, exit 0
     array_line    session thr-bad, a JSON line that is not an object, exit 0
     unknown_event session thr-abc-123, an event of a new type among the ok events, exit 0
-    slow          session thr-slow, then sleeps (for --timeout)
+    slow          session thr-slow, records its PID and a TERM-ignoring child's in STUB_PIDS, then sleeps (for --timeout)
+    failed_command as ok, but the command item exits 1 (status failed) with 401/429 text in its output, exit 0
     corrupt_index as ok, then overwrites <--cd>/.git/index, so the end-of-run fingerprint cannot read Git
 """
 
@@ -88,7 +89,16 @@ if mode == "array_line":
     print("[1, 2]", flush=True)
     sys.exit(0)
 if mode == "slow":
+    import signal
+    import subprocess
+
     session("thr-slow")
+    child = subprocess.Popen(
+        [sys.executable, "-c", "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(30)"]
+    )
+    if os.environ.get("STUB_PIDS"):
+        with open(os.environ["STUB_PIDS"], "w", encoding="utf-8") as handle:
+            handle.write(f"{os.getpid()} {child.pid}")
     time.sleep(30)
     sys.exit(0)
 
@@ -96,7 +106,11 @@ session("thr-abc-123")
 emit({"type": "turn.started"})
 item = {"id": "0", "type": "command_execution", "command": __COMMAND__, "status": "in_progress"}
 emit({"type": "item.started", "item": item})
-emit({"type": "item.completed", "item": {**item, "aggregated_output": __OUTPUT__, "exit_code": 0, "status": "completed"}})
+if mode == "failed_command":
+    failed = {"aggregated_output": "Error: 401 Unauthorized; 429 rate limit exceeded", "exit_code": 1, "status": "failed"}
+    emit({"type": "item.completed", "item": {**item, **failed}})
+else:
+    emit({"type": "item.completed", "item": {**item, "aggregated_output": __OUTPUT__, "exit_code": 0, "status": "completed"}})
 if mode == "unknown_event":
     emit({"type": "brand.new.event", "payload": {"x": 1}})
 emit({"type": "item.completed", "item": {"id": "1", "type": "agent_message", "text": __INTERIM__}})

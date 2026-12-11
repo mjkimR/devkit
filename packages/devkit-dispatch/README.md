@@ -15,7 +15,8 @@ devkit codex fingerprint --cd .
 
 - `run` starts one `codex exec --json` session in `--cd` and prints its filtered result: session ID, exit code,
   sandbox, model, effort, workspace fingerprint, error events and the final agent message. Command output and
-  intermediate messages are dropped as they stream by. `resume <session-id>` continues a recorded session with the
+  intermediate messages are dropped as they stream by; a command that exits non-zero is part of the work, not a run
+  failure. `resume <session-id>` continues a recorded session with the
   same options (no `--worktree`). The prompt is `--prompt`, else standard input.
 - `--sandbox` is `workspace-write` (default) or `read-only`; no bypass value is accepted. `--add-dir <dir>`
   (repeatable, `workspace-write` only) is passed to Codex as an absolute extra writable root, in order.
@@ -30,7 +31,7 @@ devkit codex fingerprint --cd .
   objects or locks, and `not-git` outside Git.
 
 Every command takes `--format text|json`. Text output is sentinel lines (`[CODEX_RUN: ...]`,
-`[CODEX_ERROR_EVENT: ...]`, `[CODEX_FINAL_MESSAGE: lines=<n>]` followed by the message, `[CODEX_STATUS: ...]`,
+`[CODEX_ERROR_EVENT: ...]`, `[CODEX_FINAL_MESSAGE: - lines=<n>]` followed by the message's `<n>` lines, `[CODEX_STATUS: ...]`,
 `[CODEX_FINGERPRINT: ...]`). A run that started and failed prints its result, then its advisory.
 
 | Code | Exit | When |
@@ -44,7 +45,7 @@ Every command takes `--format text|json`. Text output is sentinel lines (`[CODEX
 | `CODEX_TIMEOUT` | 1 | the run exceeded `--timeout` |
 | `CODEX_QUOTA` | 1 | Codex reported a quota or rate limit |
 | `CODEX_AUTH` | 1 | Codex reported an authentication failure (actor user) |
-| `CODEX_FAILED` | 1 | Codex exited non-zero, emitted an error event, or wrote a line that is not a JSON object |
+| `CODEX_FAILED` | 1 | Codex exited non-zero, emitted an `error` or `turn.failed` event, or wrote a line that is not a JSON object |
 
 No `[FIX]` names a devkit command: the commands run outside any devkit project.
 

@@ -63,7 +63,7 @@ def test_timeouts_parse_to_seconds(value: str | None, seconds: int | None) -> No
     assert timeout_seconds(value) == seconds
 
 
-@pytest.mark.parametrize("value", ["0s", "10x", "-5", "", "1.5m"])
+@pytest.mark.parametrize("value", ["0s", "10x", "-5", "", "1.5m", "999999999h"])
 def test_invalid_timeouts_are_argument_errors(value: str) -> None:
     with pytest.raises(ArgumentError):
         timeout_seconds(value)
