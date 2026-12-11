@@ -42,6 +42,8 @@ extraPaths = [
     "./packages/devkit-catalog/src",
     "./packages/devkit-docs/src",
     "./packages/devkit-essential/src",
+    "./packages/devkit-dispatch/src",
+    "./packages/devkit-dispatch/tests/support",
     "./packages/devkit-docs/tests/support",
     "./packages/devkit-spec/src",
     "./packages/devkit-spec/tests/support",
@@ -56,6 +58,7 @@ dev = [
     "devkit-docs[search]",
     "devkit-spec[search]",
     "devkit-viewer",
+    "devkit-dispatch",
     "devkit-dev",
     "pyright>=1.1.390",
     "pytest>=8.0.0",
@@ -72,6 +75,7 @@ devkit-docs = { workspace = true }
 devkit-embed = { path = "models/devkit-embed/wheels/devkit_embed-0.1.0-py3-none-any.whl" }
 devkit-spec = { workspace = true }
 devkit-viewer = { workspace = true }
+devkit-dispatch = { workspace = true }
 devkit-dev = { workspace = true }
 
 [tool.pytest.ini_options]
@@ -91,6 +95,7 @@ testpaths = [
     "packages/devkit-docs/tests",
     "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules",
     "packages/devkit-essential/tests",
+    "packages/devkit-dispatch/tests",
     "packages/devkit-spec/tests",
     "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules",
     "packages/devkit-viewer/tests",
@@ -104,6 +109,7 @@ pythonpath = [
     "packages/devkit-docs/tests/support",
     "packages/devkit-spec/tests/support",
     "packages/devkit-viewer/tests/support",
+    "packages/devkit-dispatch/tests/support",
     "tools/devkit-dev/tests",
     "tools/devkit-dev/src",
 ]

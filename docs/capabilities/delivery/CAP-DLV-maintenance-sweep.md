@@ -93,7 +93,7 @@ review only unless they name a check.
 ## 4. Interfaces & Data Contracts
 
 - Select with `essential = ["subagents", "skills"]` and run by explicit `/code-sweep` invocation; the default
-  selection does not project it, and projects are not told to select it before the `PROP-dispatch-package` cutover
+  selection does not project it, and projects are not told to select it before the `SPEC-dispatch-package` cutover
   (`CAP-DIST-essential-bundle`). User-global installation is left to an explicit
   global `devkit add` call of `SPEC-dist-global-scope`, never a default.
 - Areas: MCP surface, CLI surface, cleanup, performance, tests, docs drift, docs compress and docs split, run in that

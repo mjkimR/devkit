@@ -24,5 +24,6 @@ distribution that ships the module (`ARCH-05-1-containers`).
 | `devkit_docs` | `devkit-docs` | [devkit-docs README](../../../packages/devkit-docs/README.md) | `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`, `CAP-DOCS-document-lookup`, `CAP-DOCS-contract-evidence` |
 | `devkit_spec` | `devkit-spec` | [devkit-spec README](../../../packages/devkit-spec/README.md) | `CAP-HARN-command-mount`, `CAP-DLV-delivery-workflows` |
 | `devkit_viewer` | `devkit-viewer` | [Viewer](viewer.md) | `CAP-VIEW-repository-viewer` |
+| `devkit_dispatch.features.codex` | `devkit-dispatch` | [Dispatch](dispatch.md) | `CAP-DLV-codex-dispatch` |
 
 - [Adaptive kernel commands](adaptive.md): resolve extensions, plan tier checks and document targets, record and audit task boundaries, and check the current context.

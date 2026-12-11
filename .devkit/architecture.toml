@@ -163,6 +163,15 @@ data_roots = ["static"]
 dependencies = ["devkit_dist", "devkit_core", "devkit.advisory", "devkit_docs"]
 
 [[packages]]
+namespace = "devkit_dispatch"
+root = "packages/devkit-dispatch/src/devkit_dispatch"
+kind = "features"
+features = ["codex"]
+feature_dependencies.codex = []
+data_roots = ["bundles"]
+dependencies = ["devkit_dist", "devkit_cli", "devkit_core", "devkit.advisory"]
+
+[[packages]]
 namespace = "devkit_dev"
 root = "tools/devkit-dev/src/devkit_dev"
 kind = "content"

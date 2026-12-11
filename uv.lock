@@ -17,6 +17,7 @@ members = [
     "devkit-cli",
     "devkit-core",
     "devkit-dev",
+    "devkit-dispatch",
     "devkit-dist",
     "devkit-docs",
     "devkit-essential",
@@ -29,6 +30,7 @@ members = [
 dev = [
     { name = "devkit-agt", extras = ["search"], editable = "packages/devkit" },
     { name = "devkit-dev", editable = "tools/devkit-dev" },
+    { name = "devkit-dispatch", editable = "packages/devkit-dispatch" },
     { name = "devkit-docs", extras = ["search"], editable = "packages/devkit-docs" },
     { name = "devkit-spec", extras = ["search"], editable = "packages/devkit-spec" },
     { name = "devkit-viewer", editable = "packages/devkit-viewer" },
@@ -302,6 +304,27 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [{ name = "devkit-agt", editable = "packages/devkit" }]
+
+[[package]]
+name = "devkit-dispatch"
+version = "0.1.7"
+source = { editable = "packages/devkit-dispatch" }
+dependencies = [
+    { name = "click" },
+    { name = "devkit-advisory" },
+    { name = "devkit-cli" },
+    { name = "devkit-core" },
+    { name = "devkit-dist" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "click", specifier = ">=8.2" },
+    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
+    { name = "devkit-cli", editable = "packages/devkit-cli" },
+    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-dist", editable = "packages/devkit-dist" },
+]
 
 [[package]]
 name = "devkit-dist"

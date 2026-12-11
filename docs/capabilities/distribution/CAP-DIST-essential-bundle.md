@@ -34,10 +34,8 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
   `code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
-  (`CAP-HARN-agent-guidance`).
-- **Scope Excluded**: user-global (`$HOME`) installation. The bundle deploys into the project only; user-global
-  installation of `essential:skills` is left to the explicit devkit add --global call that `SPEC-dist-global-scope`
-  proposes.
+  (`CAP-HARN-agent-guidance`), and the mechanics of user-global installation (`CAP-DIST-global-scope`); this
+  capability owns only which essential assets are eligible for it.
 
 ## 3. Business Rules and Policies
 
@@ -112,6 +110,11 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
     `.devkit/overrides/docs/subagents/<subagent>.md` no longer applies and sync reports `OVERRIDE_ORPHANED` naming
     `docs:<subagent>`.
     Test: `packages/devkit-essential/tests/integration/bundles/essential/test_one_sync_upgrade.py`.
+16. **Global eligibility of the essential assets**: The `essential` bundle MUST declare `global_eligible = true` on the
+    five skills of `essential:skills` and the five generic subagents of `essential:subagents`, and no such key on the
+    orchestration stance document, and each marked body MUST work without `.devkit/` or a project document (a
+    conditional mention is allowed), so a user-global selection of either preset installs them
+    (`packages/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`).
 
 ## 4. Interfaces and Data Contracts
 
@@ -135,5 +138,5 @@ Role keys and host-setting overrides of the generic subagents moved with them, w
 A project that keeps the old role key fails `devkit sync` until it renames the key; an override left under the old
 path is an orphan until moved.
 
-Until the `PROP-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
+Until the `SPEC-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
 `essential:skills`, because a same-name user-global skill can shadow the project copy.

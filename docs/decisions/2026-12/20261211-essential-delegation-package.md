@@ -97,7 +97,7 @@ input, which no current project uses.
 - The catalog is no longer a bundle source snapshot input: snapshot creation refuses a provider with runtime
   dependencies.
 - Until the setup-scripts symlinks of `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and
-  `polish-skill` are removed (the `PROP-dispatch-package` cutover), a project MUST NOT be told to select
+  `polish-skill` are removed (the `SPEC-dispatch-package` cutover), a project MUST NOT be told to select
   `essential:skills`: a same-name user-global skill could shadow the project copy. Release notes state this order.
 - The `maintenance` bundle is removed with no alias, stub, notice or compatibility handling; devkit is its only user,
   and a selection left behind fails `devkit sync` with the existing selection fix.

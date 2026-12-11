@@ -1,0 +1,31 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T12:24:56.415193Z'
+status: completed
+summary: round 3; one fresh whole-scope code-reviewer verified six of the seven round-2 fixes; the post-Popen interruption window recurs narrower (P3) and one stale test comment (P3)
+findings:
+- issue: 'recurs: review-02.yaml #3; an interruption after a successful Popen but before the try/finally still leaves Codex running, because the deque, Event and Thread construction stay outside the try'
+  evidence: packages/devkit-dispatch/src/devkit_dispatch/features/codex/repositories/process.py:127-146; probe scratch/review-03/test_probe_pre_try_window.py (CODEX_ALIVE True)
+  failure_condition: SIGTERM/SIGHUP or Ctrl-C while the objects after Popen are built
+  suggested_action: Build them before Popen so the try starts right after it; extend test_process.py to raise at the first statement after Popen
+  resolution: open
+  severity: P3
+- issue: A test comment still says the writer lock is inherited by Codex
+  evidence: packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py:195
+  failure_condition: A maintainer reads the comment as current lock behavior
+  suggested_action: Reword it
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent, one pass; snapshot 179d0a154 before and after, HEAD 1cd689b58 unchanged; no reads outside the worktree'
+unverified_areas:
+- the signal window inside subprocess.Popen itself
+checks:
+  tests: PASS just test-affected mode=full 8758 passed 4 skipped
+  probes: FAIL scratch/review-03/test_probe_pre_try_window.py
+diff_scope:
+  base: a2353d3d5082d64c69bdf137b8a7920e87161716
+  head: b60c0a9c6062f0442194a4ed1932be8800d3923d
+activity_effort: high

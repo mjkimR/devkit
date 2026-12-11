@@ -1,0 +1,133 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T12:14:31.358786Z'
+status: completed
+review: review-01.yaml
+summary: 'Developer fixed the round 1 batch: failed items no longer fail a run and error events are bounded, writer locks pass to Codex and SIGTERM/SIGHUP stop its group, save-log refuses links, timeout capped, narrower quota/auth wording, stronger tests, install closure in the skill, advisory fields, README, plan deviation and the Living Spec targets; fixes change behavior and contracts, so round 2 runs'
+findings:
+- issue: A successful Codex turn is classified as failed whenever any item completed with status failed (a command that exited non-zero), and the QUOTA/AUTH regexes then run over that item's command output, so a run that exits 0 can end CODEX_AUTH or CODEX_QUOTA
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/services/stream.py:78-79,94-104; tests/support/dispatchsupport/codex.py:97-99; probe scratch/review-01/edge/probe_failed_cmd.sh printed CODEX_AUTH exit 1 (lens: edge)'
+  failure_condition: Any real run in which Codex runs a command that exits non-zero, especially one whose output contains 401/429/quota text
+  suggested_action: Fail the run only on top-level error/turn.failed events, a non-zero exit or invalid lines; count failed items as observability and keep them out of the QUOTA/AUTH match; add stub modes for a failed command item with exit 0, one with 401 in its output
+  resolution: resolved
+  severity: P1
+- issue: Failed items' raw JSON lines, with command text and full aggregated output, are copied unfiltered and without limit into error_events, printed and repeated in advisory details, contradicting the documented filter
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/services/stream.py:3-5,78-79; models/run.py:38; packages/devkit-dispatch/README.md:17-18 (lens: edge)'
+  failure_condition: Any run with a failed command, file-change or mcp item, or an error event with large text
+  suggested_action: Stop collecting failed items as error events; cap each kept error-event line and their number
+  resolution: resolved
+  severity: P2
+- issue: SIGTERM or SIGHUP to devkit codex run ends devkit without the finally cleanup; Codex runs on in its own session, the kernel releases the O_CLOEXEC writer lock and the status entry turns stale, so a second workspace-write run is admitted while the first Codex still writes
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/repositories/process.py:3-4,78-83,117-122; repositories/state.py:100,125; probes scratch/review-01/contract/test_probe_sigterm_orphan.py (second run exit 0, calls 2) (lens: contract) and scratch/review-01/edge/probe_sigterm.sh (stub still alive) (lens: edge)'
+  failure_condition: A host cancels the background command, a wrapper timeout fires or the terminal closes while Codex is writing the workspace
+  suggested_action: Handle SIGTERM/SIGHUP by killing the Codex process group before exit and let the Codex child inherit the writer-lock fds (pass_fds); add a test that SIGTERMs a held run and asserts a second writer is refused and the stub group is gone
+  resolution: resolved
+  severity: P2
+- issue: --save-log resolves symlinks before os.open(O_NOFOLLOW), so a symlinked log path truncates and overwrites the link target and chmods it to 0600
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/repositories/raw_log.py:14-18; probe scratch/review-01/edge/probe_savelog_symlink.sh (lens: edge)'
+  failure_condition: The --save-log final component is a symlink
+  suggested_action: Resolve only the parent, keep O_NOFOLLOW on the final component, refuse a non-regular target; add a symlink test
+  resolution: resolved
+  severity: P2
+- issue: The skill's preflight install instruction reinstalls the global tool with devkit-dist and devkit-dispatch only, dropping devkit-agt and devkit-essential, contrary to the one documented tool closure and the ARCH-05-3 harness MUST
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/bundles/orchestrate_codex/bundle/skills/orchestrate-codex/SKILL.md:32-33 (lens: contract, drift); docs/architecture/ARCH-05-3-command-plugins.md:40 (lens: drift); scripts/releases/install.py:19; README.md:129-131 (lens: contract)'
+  failure_condition: A user without the global tool or with one lacking codex follows the printed command
+  suggested_action: Name the full release tool closure (devkit-agt, devkit-essential and devkit-dispatch) or point to the release notes' tool command; pin it in the bundle-content test
+  resolution: resolved
+  severity: P2
+- issue: The planned Living Spec targets leave ARCH-07-deployment (no variant names devkit-essential as a root) and CAP-DIST-essential-bundle (the bundle deploys into the project only; global installation is proposed) contradicted by the diff
+  evidence: 'docs/architecture/ARCH-07-deployment.md:106-108; docs/capabilities/distribution/CAP-DIST-essential-bundle.md:37-39; scripts/releases/install.py:19; essential bundle.toml (lens: drift)'
+  failure_condition: living-spec-draft follows target-docs.md as written
+  suggested_action: Add both documents as reconcile targets and rewrite the statements
+  resolution: resolved
+  severity: P2
+- issue: The text result lines and the new CODEX_STATE_INVALID code have no planned owner statement (the dispatch.md target omits text lines; plan and target-docs never name CODEX_STATE_INVALID)
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/cli/app.py:57-80,186-204,217; models/errors.py:39-45; docs/architecture/ARCH-08-1-agent-output.md:144 (lens: drift)'
+  failure_condition: The Living Spec is written from target-docs.md as planned
+  suggested_action: Cover the text result lines and the full code table, CODEX_STATE_INVALID included, in dispatch.md and the capability interfaces
+  resolution: resolved
+  severity: P2
+- issue: A --timeout the grammar accepts can exceed threading.TIMEOUT_MAX; the timer thread prints an OverflowError traceback and the run continues without a timeout
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/services/arguments.py:20-21,117-129; repositories/process.py:106-109; probe scratch/review-01/edge/probe_timeout_overflow.sh (lens: edge)'
+  failure_condition: --timeout larger than threading.TIMEOUT_MAX
+  suggested_action: Refuse it with ARGUMENT_INVALID; add a unit case
+  resolution: resolved
+  severity: P3
+- issue: The quota and auth heuristics match bare 401/429/quota words anywhere in stderr and error events, misreporting a genuine failure as CODEX_QUOTA or CODEX_AUTH
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/services/stream.py:25-26,100-104 (lens: edge)'
+  failure_condition: A non-zero exit whose stderr tail incidentally contains such text
+  suggested_action: Match narrower Codex error shapes, or record the heuristic and its false-positive class in the reference
+  resolution: resolved
+  severity: P3
+- issue: The timeout test cannot detect a failed process-group kill
+  evidence: 'packages/devkit-dispatch/tests/integration/features/codex/test_run.py:296-302; tests/support/dispatchsupport/codex.py:90-93 (lens: edge)'
+  failure_condition: A regression in _signal_group/start_new_session still passes, only slower
+  suggested_action: Have the slow stub record its PID and a child; assert both are gone and the command returned well under the sleep
+  resolution: resolved
+  severity: P3
+- issue: The services to repositories move (5addcb4c5) and the test_agent_output_contract.py extension are recorded in no handoff or envelope, and worker-01 scope_extensions lists only 2 of the annotated extensions
+  evidence: 'specs/2026-12/20261211-dispatch-package/plan.md 3.1 D1; tasks.md Wave handoffs (lens: contract, drift); envelopes/resolution-01.yaml (lens: contract)'
+  failure_condition: The Host or inspect comparison finds extensions and a layer change with no recorded reason
+  suggested_action: Record the move with ARCH-05-2 1.2 as reason and list every extension in the final worker envelope
+  resolution: resolved
+  severity: P3
+- issue: plan.md verification table has an AC-18 row that spec.md does not define
+  evidence: 'specs/2026-12/20261211-dispatch-package/plan.md section 6 (lens: contract)'
+  failure_condition: A reviewer traces a nonexistent acceptance criterion
+  suggested_action: Relabel it as the living-spec-draft check
+  resolution: resolved
+  severity: P3
+- issue: AC-14's help listing and the no-devkit_agt import have no automated regression test
+  evidence: 'tests/e2e/smoke.sh:308; packages/devkit-dispatch/tests (lens: contract)'
+  failure_condition: A subcommand is dropped and every test still passes
+  suggested_action: Add an integration test asserting the four subcommands and no devkit_agt import
+  resolution: resolved
+  severity: P3
+- issue: The raw multi-line final message after CODEX_FINAL_MESSAGE is a free-text exception ARCH-08-1 section 3 does not list
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/cli/app.py:77-80; docs/architecture/ARCH-08-1-agent-output.md:53 (lens: drift)'
+  failure_condition: A final message line looks like a sentinel
+  suggested_action: Add the excerpt to ARCH-08-1 section 3 or state it in the reference
+  resolution: resolved
+  severity: P3
+- issue: The alias tie-break and the status listing order have no owner statement
+  evidence: 'services/models_cache.py:3-5,48-66; repositories/state.py:238,269 (lens: drift)'
+  failure_condition: Same-version models or two live runs
+  suggested_action: Name them in the reference datasheet
+  resolution: resolved
+  severity: P3
+- issue: Filesystem I/O remains in services (check_workdir, check_add_dirs), read_models is tested under unit/services, and writer_lock reimplements flock without mapping file systems that refuse it
+  evidence: 'services/arguments.py:47-54,96-103; tests/unit/features/codex/services/test_models_cache.py:11-19; repositories/state.py:130-141; packages/devkit-core/src/devkit_core/core/locks.py (lens: drift)'
+  failure_condition: A state dir on a file system refusing flock raises a bare OSError (UNEXPECTED_ERROR)
+  suggested_action: Move path resolution to a repository or record the exception; map NO_LOCK_ERRNOS to CODEX_STATE_INVALID
+  resolution: waived
+  waiver: Writer locks now map a refused flock to CODEX_STATE_INVALID; check_workdir and check_add_dirs keep Path.resolve as input normalization of CLI arguments, and a repository solely to forward that call is what ARCH-05-2 section 1 forbids; read_models stays tested beside the resolution it feeds with tmp_path files as before
+  severity: P3
+- issue: CODEX_NOT_INSTALLED, CODEX_STATE_INVALID and CODEX_AUTH lack what_to_report; CODEX_AUTH's fix is prose; CODEX_STATE_INVALID's fix references [TARGET]
+  evidence: 'packages/devkit-dispatch/src/devkit_dispatch/features/codex/models/errors.py:22-28,39-45,88-94; docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md:191-200,261 (lens: drift)'
+  failure_condition: Any of these errors is raised
+  suggested_action: Add what_to_report, make CODEX_AUTH's fix codex login, phrase the state fix without [TARGET]
+  resolution: resolved
+  severity: P3
+- issue: 'README documents [CODEX_FINAL_MESSAGE: lines=<n>] but the command prints [CODEX_FINAL_MESSAGE: - lines=<n>]'
+  evidence: 'packages/devkit-dispatch/README.md:33; cli/app.py:78 (lens: drift)'
+  failure_condition: An agent matches the README form
+  suggested_action: Fix the README form
+  resolution: resolved
+  severity: P3
+- issue: ARCH-05-2 is marked unaffected though its application package list, component diagram and module table omit devkit_dispatch
+  evidence: 'docs/architecture/ARCH-05-2-components.md:18-20,24-52,212-235 (lens: drift)'
+  failure_condition: ARCH-05-2's component view omits the new container
+  suggested_action: Add ARCH-05-2 as a reconcile target
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS just test-affected mode=full 8756 passed 4 skipped
+  dispatch: PASS pytest packages/devkit-dispatch/tests 164 passed
+  types: PASS just check
+  rules: PASS devkit rules check 0 errors
+diff_scope:
+  base: 5addcb4c56da7d840404d08624235ef256afe05a
+  head: a2353d3d5082d64c69bdf137b8a7920e87161716
+activity_effort: high

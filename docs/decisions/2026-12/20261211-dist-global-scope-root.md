@@ -17,7 +17,7 @@ projections all hang off `.devkit/` and repository-relative agent directories
 skills and subagents that should reach every repository on a machine are linked into the hosts' home directories by
 an external shell script with no receipt, so retired or renamed skills leave dangling links and nothing records
 ownership. A user-global install needs a second root whose layout, CLI grammar and home destinations external
-callers (the setup scripts, `SPEC-essential-package`, `PROP-dispatch-package`) will invoke and rely on.
+callers (the setup scripts, `SPEC-essential-package`, `SPEC-dispatch-package`) will invoke and rely on.
 
 ## 2. Decision Drivers
 
@@ -53,18 +53,22 @@ Chosen: the `--global` flag with a home-rooted installation, because it reuses t
 ownership code paths with one more layout, keeps one installation per home directory and keeps one route per command.
 
 - `devkit sync`, `devkit add`, `devkit remove` and `devkit status` take `--global`, which selects the user-global
-  installation instead of a workspace and cannot be combined with `--workspace-root`. → CAP-DIST-global-scope (planned)
+  installation instead of a workspace and cannot be combined with `--workspace-root`. → `CAP-DIST-global-scope#global-flag`,
+  `CAP-DIST-global-scope#global-flag-exclusivity` (MUST)
 - The global state is `~/.config/devkit/` under the home directory, holding `config.toml`, `installation.json`,
-  `managed/` and `transient/` in the `.devkit/` layout; `XDG_CONFIG_HOME` is not read. → CAP-DIST-global-scope (planned)
+  `managed/` and `transient/` in the `.devkit/` layout; `XDG_CONFIG_HOME` is not read. →
+  `CAP-DIST-global-scope#global-state-directory` (MUST)
 - At global scope the transaction root is the home directory, and receipt and journal paths are relative to it. →
-  `CAP-DIST-sync-and-transactions` the **Receipt path base** edit (MUST)
+  `CAP-DIST-global-scope#global-transaction-root` and `CAP-DIST-sync-and-transactions` section 1 (receipt paths) (MUST)
 - Global scope writes only its state directory and the per-host user asset directories, runs no workspace check or
-  post-sync extension, and never treats the home directory as a workspace. → CAP-DIST-global-scope (planned)
+  post-sync extension, and never treats the home directory as a workspace. →
+  `CAP-DIST-global-scope#global-write-boundary`, `CAP-DIST-global-scope#no-workspace-steps-at-global-scope` (MUST)
 - Global scope selects only bundles its `config.toml` names, ignoring `auto_select`, and admits only eligible skills,
-  eligible subagents and unseeded documents. → CAP-DIST-global-scope (planned)
+  eligible subagents and unseeded documents. → `CAP-DIST-global-scope#explicit-global-selection`,
+  `CAP-DIST-global-scope#global-eligibility` (MUST)
 - Global installs keep the workspace receipt-signature ownership, pre-flight conflict checks, lock, write-ahead
-  journal, atomic replacement, pruning and recovery. → `ARCH-05-4-distribution-components` the **Global scope reuse**
-  draft (MUST)
+  journal, atomic replacement, pruning and recovery. → `ARCH-05-4-distribution-components` principle 6
+  (**Global scope reuse**) (MUST)
 
 ## 5. Consequences
 

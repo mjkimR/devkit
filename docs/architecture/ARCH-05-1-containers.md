@@ -32,6 +32,7 @@ graph TD
         PkgEss["packages/devkit-essential<br>(devkit-essential wheel, generic delegation content)"]
         PkgStart["packages/devkit-starter<br>(devkit-starter wheel)"]
         PkgViewer["packages/devkit-viewer<br>(devkit-viewer wheel, internal repository viewer)"]
+        PkgDispatch["packages/devkit-dispatch<br>(devkit-dispatch wheel, Codex dispatch plugin)"]
         ModelEmbed["models/devkit-embed<br>(devkit-embed wheel, manual release)"]
     end
 
@@ -63,6 +64,8 @@ graph TD
     PkgViewer -->|Exact actual-version dependency| PkgDist
     PkgViewer -.->|Optional docs extra| PkgDocs
     PkgViewer -.->|Local read-only viewer| DevTools
+    PkgDispatch -->|Exact actual-version dependency| PkgDist
+    PkgDispatch -.->|Headless Codex dispatch from the global tool| DevTools
 ```
 
 ---
@@ -167,7 +170,18 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`, `ADR-viewer-without-harness-dependency`,
   `ADR-viewer-area-status-data-path`.
 
-### 2.7 Content, Opt-in and Example Packages
+### 2.7 `devkit-dispatch` (`packages/devkit-dispatch`)
+- **Distribution Wheel**: `devkit_dispatch-<version>-py3-none-any.whl`.
+- **CLI**: `devkit codex run|resume|status|fingerprint`, mounted through `devkit.commands`: a headless runner for the
+  Codex CLI, meant for use outside a project from the user's global devkit tool.
+- **Contents**: the `codex` feature (`devkit_dispatch.features.codex`) and the user-invoked `orchestrate-codex`
+  bundle, an Antigravity-only, globally eligible skill that calls `devkit codex` through the global tool's executable.
+- **Dependencies**: `devkit-core`, `devkit-cli`, `devkit-advisory`, `devkit-dist` and `click`, each direct and the
+  internal wheels at exact pins; it never imports `devkit_agt`. The `tool` release closure installs it with
+  `devkit-dist` (`ARCH-07-deployment`).
+- **Contracts**: `CAP-DLV-codex-dispatch`, `ADR-global-tool-dispatch-invocation`.
+
+### 2.8 Content, Opt-in and Example Packages
 - **`devkit-adaptive` (`packages/devkit-adaptive`)**: Owns the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and context commands. It requires `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual versions), and never imports `devkit_spec`.
 - **`devkit-essential` (`packages/devkit-essential`)**: Content-only wheel with no runtime dependency. It owns the auto-selected `essential` bundle: the default `subagents` preset carries the generic `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the orchestration stance document, and the opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and `polish-skill` skills (`CAP-DIST-essential-bundle`, `ADR-essential-delegation-package`). devkit-docs and devkit-catalog require it at an exact pin; devkit-spec and devkit-adaptive get it through devkit-docs.
 - **`devkit-catalog` (`packages/devkit-catalog`)**: Ships opt-in bundle assets that are installed in the environment but only deployed when explicitly selected (`devkit add <bundle>`). It requires `devkit-essential` at an exact pin and nothing else.

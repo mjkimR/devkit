@@ -1,0 +1,37 @@
+kind: worker
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:52:58.621797Z'
+status: failed
+summary: 'Specified spec, plan and tasks (one wave, T-01 to T-04) and ran wave 1 with four implementer leaves: devkit-dispatch with devkit codex run/resume/status/fingerprint (CODEX_ codes plus CODEX_STATE_INVALID, flock writer lock, read-only fingerprint via git diff-files), the Antigravity-only orchestrate-codex bundle (global_eligible), global_eligible on the five essential skills and five subagents, the tool release variant extended with devkit-essential and devkit-dispatch and its smoke section. Orchestrator wrote the .devkit/architecture.toml declaration; sync output .devkit/installation.json. Repaired the Host-granted ADR-dist-global-scope-root citations to CAP-DIST-global-scope rule IDs, and stale proposal-ID citations in guides/INSTALL_GUIDE.md, guides/install/bundle-recommendations.md and packages/devkit-essential/README.md. FB-global-scope-adr-follow-up item 2 stays open: ADR-global-tool-dispatch-invocation covers only the orchestrate-codex devkit codex exception, not the user-global advisory exception. ADR-global-tool-dispatch-invocation itself still cites CAP-DLV-codex-dispatch (planned) and needs the same reference repair at living-spec-draft, but docs/decisions/ is excluded from this payload apart from the granted file. Wave 1 recorded held; review, reconcile and the Living Spec are not started.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  types: PASS just check
+  rules: PASS 0 errors
+  sync: PASS sync --check
+  test-dist: PASS 1451
+  smoke: PASS just smoke
+  test-affected: FAIL 8746 passed 1 failed test_bundle_citations::test_every_shipped_bundle_is_scanned
+diff_scope:
+  base: ''
+  head: 4d95a8568cdfdb440367f365f8797717abce165d
+scope_extensions:
+- path: docs/decisions/2026-12/20261211-dist-global-scope-root.md
+  task: 3
+  reason: Host-granted reference repair rewriting the rule-draft citations to the written CAP-DIST-global-scope rule IDs that the global eligibility of AC-16 relies on, with no decision change
+  requirements:
+  - AC-16
+- path: packages/devkit-essential/README.md
+  task: 3
+  reason: reference repair of the stale proposal-ID citation to SPEC-dispatch-package in the passage on essential skills at global scope that AC-16 marks eligible
+  requirements:
+  - AC-16
+problem:
+  cause: 'The final wave tier fails one test outside the write scope: tools/devkit-dev/tests/integration/test_bundle_citations.py::test_every_shipped_bundle_is_scanned requires every shipped bundle module in its SHIPPING list, and the new devkit_dispatch.bundles is missing; tools/ is not admitted by the Development payload.'
+  attempts:
+  - Ran the full check tier on the combined tree; every other check passes; did not write the file; recorded Wave 1 attempt 1 held.
+  recovery: Grant tools/devkit-dev/tests/integration/test_bundle_citations.py, add import devkit_dispatch.bundles and the SHIPPING entry, rerun just test-affected, record attempt 2 green, then continue review-refine, living-spec-draft with ADR-global-tool-dispatch-invocation admitted for reference repair, and the final report.
+activity_effort: high

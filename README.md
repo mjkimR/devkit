@@ -32,7 +32,8 @@ repositories' runtime,
 `packages/devkit-essential` a content-only wheel with the generic subagents, the orchestration stance and opt-in
 explicit skills (the auto-selected `essential` bundle that devkit-docs and devkit-catalog require),
 `packages/devkit-starter` an example content package, `packages/devkit-catalog` opt-in content bundles,
-`packages/devkit-viewer` the local repository viewer (`devkit viewer serve`, with its Svelte frontend), `models/devkit-embed` the embedding model of the
+`packages/devkit-viewer` the local repository viewer (`devkit viewer serve`, with its Svelte frontend),
+`packages/devkit-dispatch` the `devkit codex` command plugin and the `orchestrate-codex` bundle, `models/devkit-embed` the embedding model of the
 `search` extra of `devkit-dist` and `devkit-agt` (built by hand, outside the workspace), `examples/bundles/` further example bundles, `scripts/` the shell logic
 behind the justfile recipes, `guides/` the agent-facing installation guides and, under `guides/bundles/`, human bundle usage guides, and `docs/` the Living Spec documentation; see
 `ARCH-05-1-containers`.
@@ -71,8 +72,8 @@ just --list                # every recipe (rules-fix, rules-phases, rules-explai
 
 Module commands discover projects from `packages/*/pyproject.toml` and
 `tools/*/pyproject.toml`; pass a project name (`devkit-core`, `devkit-cli`, `devkit-dist`, `devkit-agt`, `devkit-advisory`,
-`devkit-docs`, `devkit-spec`, `devkit-adaptive`, `devkit-essential`, `devkit-starter`, `devkit-catalog` or `devkit-viewer`) or `all`. Short names are accepted too:
-`agt` and `devkit` for `devkit-agt`, and `dev`, `core`, `cli`, `dist`, `starter`, `adaptive`, `essential`, `catalog`, `docs`, `spec` and `viewer` for
+`devkit-docs`, `devkit-spec`, `devkit-adaptive`, `devkit-essential`, `devkit-starter`, `devkit-catalog`, `devkit-viewer` or `devkit-dispatch`) or `all`. Short names are accepted too:
+`agt` and `devkit` for `devkit-agt`, and `dev`, `core`, `cli`, `dist`, `starter`, `adaptive`, `essential`, `catalog`, `docs`, `spec`, `viewer` and `dispatch` for
 `devkit-<name>` (`scripts/_lib.sh` `module_short_names`; an unknown name prints both lists). Feature names select their tests across tiers and matching source subtrees; tier names (`unit`, `integration`, `e2e`) or explicit paths also narrow `test` and `test-cov`, and extra pytest arguments follow them: `just test devkit gate worktree -k cache`. `just test-affected [--base REF] [--list] [--tier unit-integration|e2e|all] [-- PYTEST-ARGS]` derives the paths from the changes since the merge base with `main`.
 
 This repository's lint, type-check and test recipes use `devkit run` for bounded output.
@@ -84,7 +85,7 @@ and separately runs the compact tests through `devkit run`.
 
 The CLI (`devkit`), bundle names and entry-point groups retain their names. Python imports expose
 wheel ownership: `devkit_dist`, `devkit_agt`, `devkit_core`, `devkit_cli`, `devkit_docs`, `devkit_spec`, `devkit_adaptive`,
-`devkit_essential` and `devkit_viewer`. The runtime advisory library preserves `devkit.advisory`. The distributions are
+`devkit_essential`, `devkit_viewer` and `devkit_dispatch`. The runtime advisory library preserves `devkit.advisory`. The distributions are
 `devkit-dist` and `devkit-agt` to avoid confusion with the unrelated `devkit` project on PyPI.
 They are not published to PyPI; install them from Git or an explicit wheel URL/path.
 
@@ -125,7 +126,9 @@ and renders advisories at runtime depends on `devkit-advisory` alone (standard l
 its development tooling adds `devkit-dist` or `devkit-agt`. A click tool that agents run depends at runtime on
 `devkit-cli` (with `devkit-advisory`) for devkit's output contract, and its repository can select the opt-in `cli-tool`
 bundle of `devkit-catalog` for the structure guide and rules. The import remains `devkit.advisory`; only the advisory wheel contributes to the `devkit` namespace. A tool installation names the owner of the `devkit` executable
-and adds the harness: `uv tool install <devkit-dist requirement> --with <devkit-agt requirement>`.
+and adds the harness: `uv tool install <devkit-dist requirement> --with <devkit-agt requirement>`. The release
+`tool` installation also adds `devkit-essential` and `devkit-dispatch`, so the global tool serves `devkit codex` and
+offers the `essential` and `orchestrate-codex` bundles to `devkit add --global`.
 
 A wheel built here works the same way by path
 (`uv build --all-packages --wheel --out-dir dist`). Installing from Git
@@ -208,6 +211,8 @@ requirement on it, run `just model-build` (fetches and verifies the files, build
   opt-in explicit skills of the `essential` bundle.
 - [devkit-catalog](packages/devkit-catalog/README.md): opt-in content bundles and how to add one.
 - [devkit-viewer](packages/devkit-viewer/README.md): the local repository viewer and its frontend commands (`just viewer ...`).
+- [devkit-dispatch](packages/devkit-dispatch/README.md): the `devkit codex` command plugin and the `orchestrate-codex`
+  bundle.
 - Handbook for people: a release snapshot of the Living Spec in English and Korean under `handbook/en/` and
   `handbook/ko/`, written when a release preparation refreshes it on request; each page names the release it
   describes, and `docs/` prevails on any conflict (`CAP-DLV-release-handbook`).

@@ -129,7 +129,7 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   the `docs` bundle.
 - The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
   `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select
-  `essential:skills` only after the `PROP-dispatch-package` cutover removes same-name user-global skills, because a
+  `essential:skills` only after the `SPEC-dispatch-package` cutover removes same-name user-global skills, because a
   same-name user-global skill can shadow the project copy
   ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it).
 - Upgrading a pinned requirement: when `pyproject.toml` pins a ref (`rev = ...` under `[tool.uv.sources]`, or

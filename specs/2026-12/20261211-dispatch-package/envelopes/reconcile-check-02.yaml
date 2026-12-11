@@ -1,0 +1,30 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T12:35:48.068139Z'
+status: completed
+summary: 'round 2; closes reconcile-check-01; a fresh reconcile-reviewer re-verified the whole reflection (all targets of reconcile-check-01 plus ADR-dist-global-scope-root); reconcile-check-01 #1-#4 resolved; new P2 rule 11 omits the pre-session workspace check and P3 rule 6 wording'
+findings:
+- issue: After rule 11 was narrowed, no rule states that run or resume refuse with CODEX_GIT_FAILED before a session when the Git workspace check fails with an error other than not a git repository
+  evidence: docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:72-73,109; usecases/run.py:40; repositories/fingerprint.py:77-88; docs/development/reference/dispatch.md:75
+  failure_condition: A reimplementation treats a failed workspace check as not-git and starts Codex with --skip-git-repo-check
+  suggested_action: Extend rule 11 and the reference's When cell
+  resolution: open
+  severity: P2
+- issue: Rule 6 'does not list' can be read as visibility list, but a concrete slug matches any cache entry
+  evidence: docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:49-55; services/models_cache.py:49,87-100
+  failure_condition: A reimplementation refuses a hidden concrete slug the code runs
+  suggested_action: Say 'holds no entry with that slug'
+  resolution: open
+  severity: P3
+assumptions:
+- snapshot 61e4c6113 before and after, HEAD dc9218ec8 unchanged; no reads outside the worktree
+unverified_areas:
+- tests not rerun (docs and records only since 5fa966267)
+checks:
+  rules: PASS devkit rules check 0 errors
+diff_scope:
+  base: 88405654b77388a1a877c027125449efe2a36b4b
+  head: dc9218ec8f38f724313513516143f1c0406fe3f1
+activity_effort: high
