@@ -1,0 +1,33 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:39:51.045172Z'
+status: completed
+summary: q1-q5 decided
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: q1
+  choice: a
+  decision: A new zero-dependency devkit-essential package that devkit-docs pins carries the generic subagents and the orchestration stance, so essential is always installed.
+  by: user
+- question: q2
+  choice: null
+  decision: code-sweep carries only its checklists and exit conditions and prescribes no application procedure, neither direct application nor routing to /spec; the caller decides how findings are applied.
+  constraints:
+  - If an existing rule blocks this, raise it as a question instead of folding.
+  by: user
+- question: q3
+  choice: c
+  decision: devkit-catalog depends on devkit-essential so role-worker is always present; the host-general-subagent fallback drafts and their before/after check are dropped, and deep-research and discovery keep stop-and-report unchanged.
+  by: user
+- question: q4
+  choice: a
+  decision: Retire the maintenance bundle with no alias, stub or compatibility handling; devkit is its only user.
+  by: user
+- question: q5
+  choice: a
+  decision: The stance is a managed document only and orchestrate is user-invoked; the reach loss is accepted.
+  by: user
