@@ -48,7 +48,8 @@ accepted, its capability rule drafts included. It represents a hypothesis plan s
 implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md
 targets.
 
-Drafts marked "pending q<N>" change with the answer to that question of the first Planning turn's `worker` envelope.
+The answers to the first Planning turn's questions (q1-q5) are folded. Drafts marked "pending q6" change with the
+answer to that question of the second Planning turn's `worker` envelope; they state the recommended answer.
 
 ---
 
@@ -90,10 +91,9 @@ stays in `CAP-DLV-maintenance-sweep`. Entrypoints: `packages/devkit-essential/sr
 - **Code-reviewer role**: The `orchestrate` skill's `roles/code-reviewer.md` MUST grade only a reachable defect or
   regression as `P1` and a maintainability change with a clear payoff as `P2`, drop speculative guards and style
   remarks, and end review at `P1=0` or after two rounds.
-- **Missing generic subagent in orchestrate**: [pending q3] IF a generic subagent the `orchestrate` skill routes to
-  is not available on the host, THEN the skill MUST direct the agent to use the host's general subagent with the same
-  brief and role file path, compare the working tree before and after a read-only assignment, and name the
-  substitution in its report.
+- **Missing generic subagent in orchestrate**: IF a generic subagent the `orchestrate` skill routes to is not
+  available on the host, THEN the skill MUST direct the agent to stop that delegation and report the missing
+  subagent, and MUST NOT substitute another subagent type.
 - **Caller contract in descriptions**: Each generic subagent's `description` MUST state, in at most two sentences,
   when to select it and the brief inputs its caller supplies or withholds: `implementer` an assigned write scope and
   a verification command, `role-worker` a role file's absolute path or a multi-step assignment, `scout` and
@@ -142,9 +142,14 @@ stays in `CAP-DLV-maintenance-sweep`. Entrypoints: `packages/devkit-essential/sr
 
 ### `CAP-DIST-content-packages`
 
-- Summary and §6: remove "Opt-in Maintenance" with the `maintenance` bundle [pending q4 for its retirement notice];
-  add a §4-level paragraph naming `devkit-essential` as a content-only wheel with no runtime dependency that
-  devkit-docs depends on, and citing the new Essential Bundle capability (`docs/capabilities/distribution/`).
+- Summary and §6: remove "Opt-in Maintenance" with the `maintenance` bundle, with no alias, stub or retirement
+  notice; add a §4-level paragraph naming `devkit-essential` as a content-only wheel with no runtime dependency that
+  devkit-docs and devkit-catalog depend on with an exact pin, and citing the new Essential Bundle capability
+  (`docs/capabilities/distribution/`).
+- [pending q6] The catalog paragraphs that call `devkit-catalog` dependency-free (§6 lead and any other catalog
+  sentence) state its one runtime requirement, `devkit-essential`, and that the catalog is therefore no bundle source
+  snapshot input (`CAP-DIST-in-repo-bundles` §7 **Snapshot source** refuses it); the snapshot rule itself is
+  unchanged. Under "keep the catalog dependency-free", this bullet is dropped.
 
 ### `CAP-DIST-sync-and-transactions`, `CAP-DIST-context-and-playbooks`
 
@@ -164,32 +169,32 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
   and selection, an offer, invocation or a clean check MUST NOT authorize a change; WHEN no user answers the decision
   round, the run MUST stop there with nothing applied.
 - **Managed files protected**: WHILE the repository has `.devkit/`, the sweep MUST treat `.devkit/managed/` and
-  projected agent files as read-only and route a finding about them to the source bundle or `devkit override`.
-- **Route or apply agreed findings**: [pending q2] Replaces **Route through the development workflow**. WHEN the user
-  agrees a finding, the agent MUST route it through the repository's development workflow (`/spec` where the spec
-  bundle is installed under `sdd`), except that WHERE the repository has no `.devkit/` development workflow bundle
-  and the user chose direct application in the decision round, the agent MAY apply the agreed finding in the session
-  with its preservation or regression evidence.
+  projected agent files as read-only and state a finding about them against the source bundle or `devkit override`.
+- **Exit without application**: Replaces **Route through the development workflow**. The skill MUST end its run when
+  every verified finding has a recorded decision or stays pending and the run report is written, MUST apply no
+  change itself and MUST prescribe no application procedure (no apply mode, applier subagent or workflow routing);
+  how agreed findings are applied is the caller's choice.
+  `packages/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+- **Decision round without work items**: Replaces **One decision round**, with the same text except that a behavior
+  change or fix records its regression evidence without naming a work item.
 - **Compact and self-contained** is replaced by a per-file limit: Replaces **Compact and self-contained**. Each file of
   the skill MUST stay within the `RULE-skill-document-size` limit and MUST cite no document of this repository.
 - **Area checklists**, **Native test checks**, **Docs drift without spec** and **CLI surface** keep their text with
-  "playbook" read as "skill"; **Verified findings**, **Priorities** and **One decision round** stay unchanged.
-- §2 Out-of-Scope: "applying changes" narrows by the q2 answer.
+  "playbook" read as "skill"; **Verified findings** and **Priorities** stay unchanged.
+- Summary, §1 and §2: the skill finds, verifies, prioritizes and decides; applying, branching, review and
+  integration stay out of scope and belong to the caller, with no named workflow. §4: the report outcome values
+  become `stopped at decision round`, `decided` and `partially decided`; the selection and retrieval line becomes
+  `essential = ["subagents", "skills"]` and explicit `/code-sweep` invocation.
 
 ### `CAP-DLV-design-exploration`, `CAP-DLV-uiux-improvement`
 
-- [pending q3] Under the recommended answer: **Local assignments fallback** (design-exploration): Replaces **Local
-  assignments**, with the same text except that IF `role-worker` is unavailable, THEN the coordinator MUST give the
-  assignment to the host's general subagent with the same role path and packet and name the substitution in its
-  report, comparing the working tree before and after a read-only assignment. **Role packet fallback**
-  (uiux-improvement): Replaces **Role packet**, the same change. Under "keep the rule", only the cited decision
-  changes to `ADR-generic-subagents-in-docs-bundle`'s successor PADR. Under "catalog depends on essential", neither
-  rule changes and `packages/devkit-catalog/pyproject.toml` declares the exact `devkit-essential` pin.
-- `CAP-DLV-deep-research` and `CAP-DLV-idea-discovery` keep stop-and-report under every q3 answer: their roles forbid
-  substituting another subagent type, so the fallback supersedes the stop clause only for `orchestrate`,
-  design-explore and app-uiux-improve.
-- `CAP-DLV-design-exploration` line 109: design-explore needs `devkit-essential`'s `role-worker` (or the q3
-  fallback), not only dist and catalog.
+- **Local assignments** and **Role packet** keep their rule text (no fallback; q3): the source of `role-worker`
+  becomes the `essential` bundle and their cited decision gains `PADR-essential-delegation-package`.
+  [pending q6] `packages/devkit-catalog/pyproject.toml` declares the exact `devkit-essential` pin; under "keep the
+  catalog dependency-free", it declares none and an absent `role-worker` stops that delegation with a report, as now.
+- `CAP-DLV-deep-research` and `CAP-DLV-idea-discovery` keep stop-and-report unchanged.
+- `CAP-DLV-design-exploration` line 109: design-explore needs `devkit-essential`'s `role-worker`, which devkit-catalog
+  brings [pending q6], not only dist and catalog.
 
 ### `CAP-DLV-deep-research`, `CAP-DLV-idea-discovery`, `CAP-DLV-delivery-roles`, `CAP-DLV-adaptive-development`, `CAP-DLV-proposal-planning`, `CAP-DLV-delivery-workflows`
 
@@ -221,17 +226,19 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 ## 2. Use cases (docs/usecases/)
 
 - `UC-run-a-maintenance-sweep`: the actor invokes the `code-sweep` skill (`essential:skills`) instead of selecting
-  `maintenance`; the flow adds the direct-application branch under the q2 answer. The ID stays.
+  `maintenance`; the flow ends at the decided findings and the report, and the step that routes agreed findings
+  becomes "the caller applies agreed findings in its own way". The ID stays.
 - `UC-keep-the-living-spec-consistent`, `UC-plan-and-hand-off-a-proposal`, `UC-extend-adaptive-development`: source
   bundle and managed path mentions move to `essential`.
 
 ## 3. Architecture and designs
 
-- `ARCH-05-1-containers`: add the `devkit-essential` content package node and list entry.
+- `ARCH-05-1-containers`: add the `devkit-essential` content package node and list entry, with requirement edges from
+  devkit-docs and [pending q6] devkit-catalog.
 - `ARCH-05-2-components`: add the `devkit_essential/bundles/essential/bundle` ownership row; remove the generic
   subagents and orchestration skill from the docs bundle row; drop `maintenance` from the catalog row.
 - `ARCH-07-deployment`: add `devkit-essential` to the release inventory and the bundle wheel deployment list; the
-  consumer install example notes that devkit-docs brings devkit-essential.
+  consumer install example notes that devkit-docs and devkit-catalog bring devkit-essential [catalog: pending q6].
 - `ARCH-04-1-ecosystem-boundaries`, `ARCH-04-delivery-strategy`: repoint the docs-bundle subagent and maintenance
   mentions.
 - `DESIGN-adaptive-extension-schema`: the kernel role to generic subagent table keeps the subagent names and changes
@@ -252,11 +259,8 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
   `ADR-generic-subagents-in-docs-bundle`, `ADR-orchestration-stance-as-docs-skill` and
   `ADR-brief-only-moonshot-subagent` (placement clauses only); promoted at handoff.
 - `PADR-essential-delegation-package` also supersedes `ADR-maintenance-sweep` in part (playbook to skill, playbook ID
-  and bundle removal, entry); [pending q2] its routing clause is superseded only when the answer allows direct
-  application.
-- [pending q3] the q3 answer, when it allows a fallback, is a clause of `PADR-essential-delegation-package` that
-  supersedes the stop-and-report clause of `ADR-generic-subagents-in-docs-bundle` for `orchestrate`, design-explore
-  and app-uiux-improve only.
-- [pending q5] the stance-reach answer: under "model-invocable stance skill", the **Subagents preset**, **One stance
-  source** and **Orchestration stance as base** drafts name `.devkit/managed/essential/skills/orchestration/SKILL.md`
-  and an `auto` `orchestration` skill instead of the document.
+  and bundle removal, entry, and the routing clause: the skill prescribes no application procedure).
+- The stop-and-report clause of `ADR-generic-subagents-in-docs-bundle` stays in force for every consumer (q3).
+- [pending q6] `PADR-essential-delegation-package` supersedes `ADR-adaptive-dev-distribution` in part: the catalog's
+  dependency-free, snapshot-source property and the rejection of a catalog requirement, as far as they concern
+  `devkit-essential`. Under "keep the catalog dependency-free", no such clause.
