@@ -1,0 +1,42 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T12:33:07.742573Z'
+status: completed
+summary: 'round 1; reconcile-reviewer (native reviewer subagent) verified CAP-DLV-codex-dispatch, CAP-DIST-essential-bundle, ARCH-05-1, ARCH-05-2, ARCH-05-3, ARCH-07, ARCH-08-1, the ADR reference repair, the dispatch reference and its index row; 4 P2: a missing ADR target, rules 6 and 11 less complete than the code, and a feedback that does not name the ADR'
+findings:
+- issue: reconcile.md omits docs/decisions/2026-12/20261211-dist-global-scope-root.md, a formal document this diff modified by Host-granted reference repair, and does not record that it closes FB-global-scope-adr-follow-up item 1
+  evidence: specs/2026-12/20261211-dispatch-package/reconcile.md:4-24,79-86; docs/decisions/2026-12/20261211-dist-global-scope-root.md:55-71
+  failure_condition: A reader cannot tell this unit changed the ADR or closed feedback item 1
+  suggested_action: Add the ADR as a modified target and record item 1 closed, item 2 open
+  resolution: open
+  severity: P2
+- issue: CAP-DLV-codex-dispatch rule 6 omits the CODEX_MODEL_INVALID refusal of a concrete slug a non-empty cache does not list and of any model beside an unreadable cache
+  evidence: docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:52-54; services/models_cache.py:87-100; repositories/models_cache.py:32-44
+  failure_condition: A reimplementation passes an unlisted slug or runs beside a corrupt cache where the code exits 2
+  suggested_action: State the slug refusals and when a slug runs as given
+  resolution: open
+  severity: P2
+- issue: CAP-DLV-codex-dispatch rule 11 requires CODEX_GIT_FAILED for any failed fingerprint read, but a failed run reports its own code first
+  evidence: docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:70-77; usecases/run.py:98-109
+  failure_condition: A failed run with a failed end-of-run fingerprint exits 1 with the run's code
+  suggested_action: Limit rule 11 to the fingerprint command and state the precedence in rule 12
+  resolution: open
+  severity: P2
+- issue: The Deferred-work note says FB-global-scope-adr-follow-up carries the conflict of ADR-global-tool-dispatch-invocation with CAP-DIST-global-scope#global-advisory-commands, but that feedback never names this ADR
+  evidence: specs/2026-12/20261211-dispatch-package/reconcile.md:81-86; specs/2026-12/20261211-dist-global-scope/feedback/global-scope-adr-follow-up.md:26-32; docs/decisions/2026-12/20261211-global-tool-dispatch-invocation.md:51-52,60-61
+  failure_condition: A follow-up doing exactly item 2 leaves this ADR's two sentences false
+  suggested_action: Open a feedback naming this ADR and its sentences and cite it
+  resolution: open
+  severity: P2
+assumptions:
+- snapshot 4e2cfb267 before and after, HEAD dfdc2b98c unchanged; no reads outside the worktree
+unverified_areas:
+- tests not rerun by the reviewer (only docs and records changed since 5fa966267)
+checks:
+  rules: PASS devkit rules check 0 errors
+diff_scope:
+  base: 88405654b77388a1a877c027125449efe2a36b4b
+  head: dfdc2b98cb448eb8c4425b6e5db198eef7bea529
+activity_effort: high
