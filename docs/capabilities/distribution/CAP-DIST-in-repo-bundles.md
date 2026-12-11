@@ -163,8 +163,8 @@ matches the `files` entry of the receipt committed to the snapshot (or of the wo
 Git-ignores it); a staged snapshot evaluated in place checks the same hash
 (`CAP-GOV-evaluation-lifecycle`). Hence:
 
-- After editing a rule, the developer MUST run `devkit sync` and stage the receipt with the rule source; a stale
-  receipt fails the gate, whose `[FIX]` says to run `devkit sync`.
+- After editing a rule, the developer MUST run `devkit sync` and stage the receipt with the rule source (a
+  Git-ignored receipt needs the sync only); a stale receipt fails the gate, whose `[FIX]` says to run `devkit sync`.
 - A fresh clone MUST run `uv sync` and `uv run devkit sync --locked` before the gate can run; otherwise it reports
   the managed rule as missing, as for upstream bundles. CI SHOULD run the same: it fails (`RECEIPT_STALE`) when a
   bundle source was committed without the receipt it produces.

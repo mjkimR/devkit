@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-staged-rules-ignored-receipt
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md
     resolution: modified
@@ -20,15 +20,17 @@ formal_docs:
 
 - `CAP-GOV-evaluation-lifecycle` §6 "Materialized": the ignored-local-files bullet names the receipt exception; the
   receipt bullet states that a snapshot holding no receipt takes the working tree's receipt when Git lists it as
-  untracked and ignored against the snapshot's index (its content, through a symlink only when the link resolves to a regular file inside the
-  work tree), and that a tracked or untracked,
-  non-ignored receipt is never borrowed. Source: `supply_ignored_receipt` in
+  untracked and ignored against the index a `--staged` snapshot was taken from (Git's own index for `--ci`), copying
+  its content, through a symlink only when the link resolves to a regular file inside the work tree, and that a
+  tracked or untracked, non-ignored receipt is never borrowed. The managed-copies bullet qualifies the load-failure
+  fix ("commit the receipt": the sync alone repairs an ignored one) and says the supplied ignored receipt pins the
+  rule code like a committed one. Source: `supply_ignored_receipt` in
   `packages/devkit/src/devkit_agt/features/rules/repositories/workspace/snapshot.py`, called by
   `RunProjectRulesUseCase` after `materialize_snapshot`.
 - `CAP-GATE-commit-gates` `rules-check`: the snapshot's receipt is a Git-ignored one from the working tree when the
   project ignores it; the details stay owned by `CAP-GOV-evaluation-lifecycle`.
 - `CAP-DIST-in-repo-bundles` snapshot paragraph: managed copies are checked against the working tree's receipt when
-  the project Git-ignores it.
+  the project Git-ignores it; the "stage the receipt" obligation notes that an ignored receipt needs the sync only.
 
 Code-adjacent statements: the module docstrings of `snapshot.py`, `usecases/project.py` (`RunProjectRulesUseCase`)
 and `repositories/discovery.py` state the same source.
@@ -51,6 +53,10 @@ and `repositories/discovery.py` state the same source.
 The targets hold no `[planned]` rule this change delivers and no `status: planned` frontmatter; nothing changed.
 
 ## Deferred work and source feedback
+
+The `RULES_LOAD_FAILED` fix text (`SYNC_FIX`: "Run `uv run devkit sync` and commit the receipt") still names a
+commit an ignored-receipt project cannot make; changing the code message is outside this bugfix and is recorded as
+feedback at `collect-feedback`.
 
 No source feedback (FB IDs). Non-goals (the in-place condition, a fallback for other ignored `.devkit/` files) are
 excluded scope, not deferred work.

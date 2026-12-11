@@ -2,7 +2,7 @@
 id: SPEC-staged-rules-ignored-receipt
 title: Staged rules gate keeps an ignored installation receipt
 summary: The staged rules evaluation resolves installed bundles and rules from the working-tree receipt when .devkit/installation.json is not tracked, so config entries for selected bundles' rules no longer fail as unknown.
-status: in-progress
+status: completed
 created: 2026-12-11
 related_capabilities: [CAP-GOV-evaluation-lifecycle, CAP-GATE-commit-gates, CAP-DIST-in-repo-bundles]
 related_usecases: []
