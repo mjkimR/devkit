@@ -1,0 +1,70 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:28:20.110124Z'
+status: completed
+review: challenger-01.yaml
+summary: 'Self-verified fold of challenger-01: rule 30 limited to defects (D4), carry limited to owed deliverables, pre-implementation plan version, result-only rules with order as procedure, rules trigger on any review-refine spec-review (D12), non-circular purpose test, UC Scenario 3 added to targets and owns, one final-review disposition for carried deferrals, rule drafts split one response each with test paths, D7 names record kinds.'
+findings:
+- issue: Planned rule 30 (grade as if unrecorded) contradicts D5 and the new P3 cell, and implements the rejected disclosure-blind option F.
+  evidence: docs/proposals/PROP-review-plan-completeness/target-docs.md:33-36; docs/proposals/PROP-review-plan-completeness/proposal.md:107,122,123
+  failure_condition: A recorded in-intent substitution is a P3 under rule 30 and no finding under D5; recording a reason never prevents a finding.
+  suggested_action: 'Limit rule 30 and D4 to defects: disclosure never lowers a P1 or P2; a recorded reason still settles an in-intent change.'
+  resolution: resolved
+  severity: P2
+- issue: Planned rule 31 carries every substitution in Item 4 until cleared or dropped by decision, though an in-intent substitution leaves nothing to clear.
+  evidence: docs/proposals/PROP-review-plan-completeness/target-docs.md:37-39 vs :57; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:91-92
+  failure_condition: Recorded in-intent choices become carried items needing a decision step and a final P2.
+  suggested_action: Item 2 records any omission, deferral or substitution; Item 4 carries only deferred deliverables and purpose-unmet omissions.
+  resolution: resolved
+  severity: P2
+- issue: The design never says which plan.md and tasks.md version commitments come from; D5 lets Development edit plan.md in the reviewed range.
+  evidence: docs/proposals/PROP-review-plan-completeness/proposal.md:90,123; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:150
+  failure_condition: A cleanup item deleted from plan.md mid-build is invisible to the new Step 2.
+  suggested_action: Derive commitments from the pre-implementation plan.md and tasks.md (first wave's starting HEAD); treat in-range edits as deviations to verify.
+  resolution: resolved
+  severity: P2
+- issue: The read-order MUST in rule 29 cannot be checked and hardly fits the payload, since handoffs are the tail of tasks.md.
+  evidence: docs/proposals/PROP-review-plan-completeness/target-docs.md:27-28; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md:18; docs/capabilities/delivery/CAP-DLV-spec-bundles.md:248-249
+  failure_condition: A capability MUST with no observable delivery.
+  suggested_action: State the result in the rule; keep the reading order as procedure guidance in spec-review Step 2 and code-reviewer.md.
+  resolution: resolved
+  severity: P2
+- issue: Rules 29 and 30 bind only a code-reviewer pass, while low-effort Units are self-reviewed with spec-review.
+  evidence: docs/proposals/PROP-review-plan-completeness/target-docs.md:26,33; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/effort.md.jinja:23; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:156-158
+  failure_condition: Capability and shipped skill disagree on who audits plan completeness at low effort.
+  suggested_action: Trigger the rules on any spec-review at review-refine, self-review included.
+  resolution: resolved
+  severity: P2
+- issue: 'The purpose test is circular: the commitment''s own aim always counts as a purpose.'
+  evidence: docs/proposals/PROP-review-plan-completeness/proposal.md:119; docs/proposals/PROP-review-plan-completeness/target-docs.md:29-31
+  failure_condition: Two reviewers grade the same dropped cleanup P2 and P3; the inconsistency persists.
+  suggested_action: Allow as purpose only an AC, a Living Spec contract or ADR, or a quoted rationale sentence in plan.md, tasks.md or the proposal; anything else at most P3.
+  resolution: resolved
+  severity: P2
+- issue: UC-handle-delivery-problems-and-exceptions states the same reason-location list as sdd-spec-feature.md:150, yet target-docs says no use case changes.
+  evidence: docs/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md:122-123; docs/proposals/PROP-review-plan-completeness/target-docs.md:64
+  failure_condition: After landing the UC lists fewer locations than the workflow.
+  suggested_action: Add the UC to targets and boundaries.owns and update Scenario 3.
+  resolution: resolved
+  severity: P2
+- issue: A deferral still carried at final review gets two dispositions (accepted with authorization vs P2 carried deferral).
+  evidence: docs/proposals/PROP-review-plan-completeness/proposal.md:91,106; docs/proposals/PROP-review-plan-completeness/target-docs.md:37-39,57
+  failure_condition: One reviewer passes an unassigned carried deferral, another files P2.
+  suggested_action: 'One rule: a carried deferral at final review is P2 unless a dropping record or follow-up record exists; reuse D7 wording.'
+  resolution: resolved
+  severity: P2
+- issue: 'Rule drafts break capability-writing form: rule 29 and rule 31 each hold several responses, and none names its enforcing test.'
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md:14,25,27; docs/proposals/PROP-review-plan-completeness/target-docs.md:26-39
+  failure_condition: Landed rules mix obligations under one ID.
+  suggested_action: Split into one response per rule and end each with its test path.
+  resolution: resolved
+  severity: P3
+- issue: D7 names no record kind for the authorizing user or Host decision.
+  evidence: docs/proposals/PROP-review-plan-completeness/proposal.md:129; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md:61-73
+  failure_condition: A waiver citing an unrecorded session decision cannot be verified.
+  suggested_action: Name answer envelope entry, resolution envelope, feedback ID or draft proposal ID.
+  resolution: resolved
+  severity: P3
+checks: {}
