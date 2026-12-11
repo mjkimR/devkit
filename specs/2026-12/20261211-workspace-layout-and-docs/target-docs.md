@@ -1,6 +1,6 @@
 ---
 id: PROP-workspace-layout-and-docs-target
-title: Target Living Spec Structure for PROP-workspace-layout-and-docs
+title: Target Living Spec Structure for SPEC-workspace-layout-and-docs
 status: draft
 proposal: SPEC-workspace-layout-and-docs
 created_at: 2026-12-11
@@ -81,9 +81,9 @@ targets:
   - file: docs/usecases/viewer/UC-read-formal-document.md
 ---
 
-# [Blueprint] PROP-workspace-layout-and-docs: Target Living Spec Structure for Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
+# [Blueprint] SPEC-workspace-layout-and-docs: Target Living Spec Structure for Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
 
-This document defines the target blueprint of the Living Spec changes proposal PROP-workspace-layout-and-docs makes if it is accepted. It is a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
+This document defines the target blueprint of the Living Spec changes of SPEC-workspace-layout-and-docs, carried from its accepted Planning. It is a hypothesis plan subject to adjustment during implementation and serves as the baseline for plan.md boundaries and reconcile.md targets.
 
 The `targets` list is computed for the chosen layout (`q1`, role-based roots): it names every Living Spec file that cites a moved or renamed unit's path (`packages/devkit/`, `devkit-advisory`, `devkit-cli`, `devkit-core`, `devkit-essential`, `devkit-catalog`, `devkit-starter`, `devkit-dispatch`, `devkit-viewer`) or a `packages/*`/`tools/*` glob, archived documents included (`RULE-code-entrypoints` checks them too). A recount at the Planning head over `docs/` without `docs/decisions/`, `docs/materials/` and `docs/proposals/` found 65 such files, all listed. The list adds `ARCH-05-2-components` and `docs/capabilities/README.md` (layout and hub text), the three ADRs that take supersession notices, and the two new reference pages of Planning decision P8 (`docs/development/reference/docs.md`, `docs/development/reference/spec.md`). `docs/materials/` and other ADR bodies keep their historical paths as records (`q3`).
 
