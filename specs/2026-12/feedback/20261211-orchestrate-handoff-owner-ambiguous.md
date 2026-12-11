@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orc
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -38,3 +38,4 @@ SKILL.md:27: "you run its acceptance, landing and handoff steps yourself."
 git-operator-operations.md:9: | `handoff` | ... Run `uv run devkit spec proposal handoff <slug> --effort <level>` ...
 git-operator-dispatch.md:25: "Before starting a worker on a `prepare-worktree` or `handoff` result, ..."
 ```
+- **Disposition**: session (`spec-orchestrate` `SKILL.md` step 4, `spec-review-proposal` `SKILL.md` step 6): the `git-operator` `handoff` operation stays delegated execution; in `orchestrated` mode the Host runs acceptance and landing itself and, once the landed head passes and `proposal-handoff` authority is current, dispatches the handoff as one `handoff` job and verifies the result before starting the Development worker; in `direct` mode the Host runs the handoff command itself; verified by the spec bundle tests and `just test-affected`.

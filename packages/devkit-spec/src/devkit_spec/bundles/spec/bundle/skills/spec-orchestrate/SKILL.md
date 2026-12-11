@@ -24,7 +24,7 @@ Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` a
 1. **Prepare** through the reusable `git-operator` using [dispatch](references/git-operator-dispatch.md); keep the returned absolute path and prepare the unit's input.
 2. **Run a turn** through `spec-delegate` with `planning-worker` or `development-worker`.
 3. **Validate** the committed range through `spec-delegate`'s worker reference. A failing range is blocked, never discarded.
-4. **Accept** Planning through [spec-review-proposal](../spec-review-proposal/SKILL.md), first naming any support role the effort required but no envelope shows; you run its acceptance, landing and handoff steps yourself.
+4. **Accept** Planning through [spec-review-proposal](../spec-review-proposal/SKILL.md), first naming any support role the effort required but no envelope shows; you run its acceptance and landing steps yourself. Once the landed head passes and `proposal-handoff` authority is current, dispatch its handoff step as one `handoff` job to `git-operator` by [dispatch](references/git-operator-dispatch.md), and verify the result before you start the Development worker.
 5. **Integrate** Development through `spec-integrate`, one unit at a time in overlap order. Before the run's first merge, save the base branch HEAD as the batch start. Delegate only guarded execution after Host authority.
 
 Keep one conversation line per unit: slug, activity, stage, worker state. After context loss, or to return to `direct`, read [recovery](references/recovery.md).
