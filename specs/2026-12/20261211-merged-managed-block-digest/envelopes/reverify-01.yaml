@@ -1,0 +1,29 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-11T03:50:01.632335Z'
+status: completed
+review: review-01.yaml
+summary: 'Author re-verified: the status reference now states the adopted merged block and that sync --check and --locked still report the receipt behind; finding 2 accepted as the agreed design (status follows sync''s conflict rule) and pinned by test (dry run updates the receipt, locked sync raises RECEIPT_STALE); main merged into the branch'
+findings:
+- issue: The devkit status reference still says modified means a hand-edited block and does not state that a recorded block identical to the plain sync block is ok
+  evidence: docs/development/reference/distribution.md:226-230
+  failure_condition: A reader after a merge with a Git-ignored receipt expects modified (exit 1) but gets ok
+  suggested_action: Add the identical-block clause to the status reference
+  resolution: resolved
+  severity: P3
+- issue: Status reports plain ok for an adopted recorded block while the receipt still holds the old digest; with a tracked receipt, sync --locked then reports RECEIPT_STALE
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/usecases/status.py:306-307; sync.py:743-757
+  failure_condition: 'Tracked receipt, AGENTS.md alone restored to a block a plain sync renders: status clean, sync --locked refuses'
+  suggested_action: Accept as agreed design (status follows sync's conflict rule) and state it in the reference, or report NOT_SYNCHRONIZED
+  resolution: resolved
+  severity: P3
+- issue: red-01 and green-01 record diff_scope.base as main's moved tip, not an ancestor of HEAD
+  evidence: specs/2026-12/20261211-merged-managed-block-digest/envelopes/red-01.yaml, green-01.yaml diff_scope.base
+  failure_condition: git diff base..head shows unrelated main commits reverted
+  suggested_action: Merge moved main into the branch before later envelopes, or record the merge-base
+  resolution: waived
+  waiver: red-01 and green-01 are recorded evidence and stay as written; main is now merged into the branch so later envelopes name an ancestor base, and the review envelope used the merge-base
+  severity: P3
+checks: {}
