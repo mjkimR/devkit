@@ -1,0 +1,30 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:39:04.445320Z'
+status: completed
+summary: 'PASS: AC-01..AC-03 covered, no P1/P2; two P3 (symlinked receipt dropped with a wrong plan sentence; untested commit-index and rm --cached paths)'
+findings:
+- issue: A symlinked ignored receipt works in place but is dropped when the snapshot is materialized, failing with the original unknown-rule error; plan.md section 2 wrongly says the strict reader then reports it
+  evidence: packages/devkit/src/devkit_agt/features/rules/repositories/workspace/snapshot.py:210; probe scratch/review-01/test_probe_symlink_receipt.py (in place errors == [], materialized RULES_POLICY_INVALID)
+  failure_condition: The project ignores .devkit/installation.json and keeps it as a symlink or non-regular file; a partial commit or --ci run fails as before
+  suggested_action: Correct the plan sentence; surface a diagnostic or copy an in-repository target; test the chosen behavior
+  resolution: open
+  severity: P3
+- issue: No test covers the staged branch using commit_index (DEVKIT_GIT_INDEX_FILE temporary index), the symlink refusal, or the receipt removed with git rm --cached and ignored
+  evidence: packages/devkit/tests/integration/features/rules/engine/test_project.py new tests use the default index; snapshot.py:212 selects the index by mode
+  failure_condition: A later change passing index=None for staged snapshots breaks the git commit <paths> gate case with no failing test
+  suggested_action: Add a DEVKIT_GIT_INDEX_FILE case and a git rm --cached case
+  resolution: open
+  severity: P3
+assumptions:
+- native isolated reviewer subagent; delegate snapshot cfaddadfb unchanged before/after
+unverified_areas:
+- just lint-check, just check, just test-affected (run separately by the worker)
+checks:
+  tests: SKIP not rerun; caller reports PASS 634 in envelopes/green-01.yaml at 32b4e80a04358cd895af16b360a3575ade7e2ad5
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: 32b4e80a04358cd895af16b360a3575ade7e2ad5
+activity_effort: medium

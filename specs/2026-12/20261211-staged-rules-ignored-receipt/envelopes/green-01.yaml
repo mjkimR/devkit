@@ -1,0 +1,14 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:36:37.055782Z'
+status: completed
+summary: A materialized staged or CI snapshot now takes a Git-ignored working-tree receipt; tracked and untracked non-ignored receipts keep the snapshot's own
+findings: []
+checks:
+  resolved: PASS test_project.py::test_a_materialized_snapshot_reads_an_ignored_receipt_from_the_working_tree (staged and ci) passes
+  preserved: 'PASS test_a_tracked_receipt_is_read_from_the_snapshot, test_an_untracked_receipt_that_is_not_ignored_must_be_staged; uv run pytest packages/devkit/tests/integration/features/rules packages/devkit/tests/integration/features/gate packages/devkit/tests/unit/features/rules: 634 passed'
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: fbe494e6b748bab77e1c6febdc6b09c5455dcafa

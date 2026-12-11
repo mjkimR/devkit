@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:43:11.297349Z'
+status: completed
+summary: round 1; closes reconcile-check-01; implementer rechecked the whole reflection after wording fixes (ci index named in CAP-GOV §6, ignored-receipt qualification of the commit/stage advice in CAP-GOV and CAP-DIST); both P3 findings stay cited by reconcile-check-01 as resolved; SYNC_FIX code text deferred to feedback
+findings: []
+checks:
+  rules: PASS devkit rules check docs/capabilities and the unit
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: 8774a47148aeba227f4552439f5aef8f058e8d4d
+activity_effort: medium

@@ -159,12 +159,12 @@ installation with `devkit-dist` alone they are deployed with a `HARNESS_ENGINE_M
 
 Snapshot gates (`devkit rules check --staged`, `--ci`) evaluate a Git tree whose receipt pins the Git-ignored managed
 copies: a materialized tree lacks them, and the gate reads such a file from the working tree only when its SHA-256
-matches the `files` entry of the receipt committed to the snapshot; a staged snapshot evaluated in place checks the
-same hash
+matches the `files` entry of the receipt committed to the snapshot (or of the working tree's receipt when the project
+Git-ignores it); a staged snapshot evaluated in place checks the same hash
 (`CAP-GOV-evaluation-lifecycle`). Hence:
 
-- After editing a rule, the developer MUST run `devkit sync` and stage the receipt with the rule source; a stale
-  receipt fails the gate, whose `[FIX]` says to run `devkit sync`.
+- After editing a rule, the developer MUST run `devkit sync` and stage the receipt with the rule source (a
+  Git-ignored receipt needs the sync only); a stale receipt fails the gate, whose `[FIX]` says to run `devkit sync`.
 - A fresh clone MUST run `uv sync` and `uv run devkit sync --locked` before the gate can run; otherwise it reports
   the managed rule as missing, as for upstream bundles. CI SHOULD run the same: it fails (`RECEIPT_STALE`) when a
   bundle source was committed without the receipt it produces.

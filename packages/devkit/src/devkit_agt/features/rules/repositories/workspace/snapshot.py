@@ -10,7 +10,10 @@ evaluated in place instead, which costs what the commit changes rather than
 what the repository holds; untracked files elsewhere are then visible to the
 rules. Otherwise the tree is materialized into a temporary
 directory, which becomes the workspace root for the run: ``.devkit/config.toml``, the installation receipt
-and synchronized rules are therefore taken from the same snapshot. Managed rule
+and synchronized rules are therefore taken from the same snapshot. A project
+that Git-ignores the receipt cannot put it in any tree, so ``supply_ignored_receipt``
+copies the working tree's ignored receipt into the materialized directory; a
+tracked or untracked, non-ignored receipt is never borrowed. Managed rule
 copies are usually Git-ignored and absent from the tree; the rule engine then
 reads them from the working tree only when they match the hash recorded in the
 snapshot's receipt (see ``engine.discovery``).
@@ -40,6 +43,7 @@ from typing import IO
 
 from devkit_core.core import GitError, is_safe_relpath, run_git
 from devkit_core.core.git import DEFAULT_TIMEOUT
+from devkit_dist.features.project.models.receipt import RECEIPT_PATH
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
 from devkit_agt.features.rules.models.errors import SnapshotError
@@ -188,6 +192,35 @@ def matches_working_tree(snapshot: Snapshot) -> bool:
     if _has_unchecked_entries(snapshot.root, index):
         return False
     return not _git(snapshot.root, "ls-files", "-z", "--others", "--exclude-standard", "--", ".devkit", index=index)
+
+
+def supply_ignored_receipt(snapshot: Snapshot, directory: Path) -> bool:
+    """Copy the working tree's Git-ignored installation receipt into a materialized snapshot that lacks one.
+
+    A receipt the project ignores is never part of a Git tree, so the working tree holds the only installation
+    record; without it a materialized run would load no synchronized rule and reject the ``[rules]`` entries that
+    name them. Only a receipt Git lists as untracked and ignored, against the index the snapshot was taken from
+    (``commit_index`` for a staged snapshot, Git's own index for a ``ci`` one), is copied: its content, also through
+    a symlink that resolves to a regular file inside the work tree, as the receipt reader follows it in place. A
+    receipt in the snapshot, or a working-tree one that is tracked or untracked but not ignored, is left as it is:
+    the snapshot's own receipt, or none, applies. Returns whether a receipt was copied.
+    """
+    if any(name == RECEIPT_PATH for name, _, _ in snapshot.files):
+        return False
+    source = snapshot.root / RECEIPT_PATH
+    resolved = source.resolve()
+    if not resolved.is_file() or not resolved.is_relative_to(snapshot.root):
+        return False
+    index = commit_index(snapshot.root) if snapshot.mode == "staged" else None
+    listed = _git(
+        snapshot.root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", RECEIPT_PATH, index=index
+    )
+    if RECEIPT_PATH.encode() not in listed.split(b"\0"):
+        return False
+    target = directory / RECEIPT_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(resolved.read_bytes())
+    return True
 
 
 def _has_unchecked_entries(root: Path, index: str | None) -> bool:

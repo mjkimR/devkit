@@ -45,7 +45,11 @@ from devkit_agt.features.rules.models.snapshot import Snapshot
 from devkit_agt.features.rules.repositories.config import load_rules_config
 from devkit_agt.features.rules.repositories.discovery import resolve_managed_rules
 from devkit_agt.features.rules.repositories.workspace.cache import WorkspaceCache
-from devkit_agt.features.rules.repositories.workspace.snapshot import matches_working_tree, materialize_snapshot
+from devkit_agt.features.rules.repositories.workspace.snapshot import (
+    matches_working_tree,
+    materialize_snapshot,
+    supply_ignored_receipt,
+)
 from devkit_agt.features.rules.services.builtins.base import guide_path
 from devkit_agt.features.rules.services.changes import refresh_context_changes
 from devkit_agt.features.rules.services.evaluator import EvaluationResult, evaluate_rules
@@ -373,7 +377,9 @@ class RunProjectRulesUseCase(BaseUseCase):
 
         With ``snapshot`` (from ``git_snapshot(root, ...)``) the snapshot's tree is
         materialized into a temporary directory that becomes the workspace: the
-        policy, the receipt and tracked rules come from the snapshot, Git-ignored
+        policy, the receipt and tracked rules come from the snapshot (a receipt
+        ``root`` Git-ignores, which no snapshot can hold, comes from ``root``:
+        ``supply_ignored_receipt``), Git-ignored
         managed rule copies come from ``root`` when they match the receipt's hash,
         and the snapshot's changed files are the targets, together with the
         Markdown files whose links point at a path the snapshot deletes. ``rules_dir`` must lie
@@ -432,6 +438,7 @@ class RunProjectRulesUseCase(BaseUseCase):
         with tempfile.TemporaryDirectory(prefix=SNAPSHOT_PREFIX) as directory:
             workspace = Path(directory).resolve()
             materialize_snapshot(snapshot, workspace)
+            supply_ignored_receipt(snapshot, workspace)
             snapshot_rules = None
             if rules_rel is not None:
                 snapshot_rules = workspace / rules_rel

@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:33:48.185154Z'
+status: completed
+summary: 'Materialized staged snapshot with an ignored receipt reports ''severity override for unknown rule: RULE-managed'' (RULES_POLICY_INVALID) as characterized'
+findings: []
+checks:
+  reproduced: PASS packages/devkit/tests/integration/features/rules/engine/test_project.py::test_a_materialized_snapshot_reads_an_ignored_receipt_from_the_working_tree fails with RULES_POLICY_INVALID unknown rule
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: e02d265b1323029e970ab017e1f78de7158432a3
