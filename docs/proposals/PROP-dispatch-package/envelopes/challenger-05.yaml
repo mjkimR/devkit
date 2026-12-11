@@ -1,0 +1,21 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T10:16:57.191209Z'
+status: completed
+summary: 'round 5; Host-directed recovery round outside the cap (resolves worker-02.yaml) on 42e19b986..08ed0287a, the fold of challenger-04: all five folds resolve their failure conditions with no new defect; #1 dropping the currency clause removes the withheld-sibling and stale-without-baseline cases, D4 stays for command parity; #3 the standalone definition matches PROP-dist-global-scope eligibility and routes a failing body to the user; #2, #4, #5 applied as written; 0 findings, 0 recurrences'
+findings: []
+assumptions:
+- single whole-scope challenger, all six procedure items; native reviewer subagent with the challenger role file; snapshot tree 46fbe028 before and after, HEAD 940a9b65d unchanged
+- 'reads outside the worktree reported: setup-scripts agentkit codex/exec_stream.py and gitutil.py; devkit main proposals of PROP-dist-global-scope (target-docs.md included) and PROP-essential-package; a listing of devkit main packages/ (no devkit-essential yet)'
+- 'optional, not a finding: proposal.md:130 still justifies the no --worktree rule by the workspace the run fingerprints; it stays valid since the run reports the fingerprint of --cd'
+unverified_areas:
+- Final bodies of the devkit-essential skills and subagents (package not yet built), so whether any fails the standalone definition and triggers the D11 question
+- How the shipped skill handles a coded CODEX_ failure exit, including rule 11's end-of-run Git error; no rule draft in 14-19 states it
+- Runtime premises of item 2.3 (Git common dir writable root, resume flags, subagent spawning under codex exec), left unverified by answer-01 q2
+checks: {}
+diff_scope:
+  base: 42e19b9867169b2e53a5e45eea95ff3c17c7b1c4
+  head: 08ed0287a1d942e4fe54aa59dca81695577ab513
+activity_effort: high

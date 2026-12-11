@@ -1,0 +1,57 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:40:16.139554Z'
+status: needs_input
+summary: 'Planning turn 1 at high: status reviewing; 4 scouts (agentkit inventory, plugin and release wiring, SDD collisions, Codex sandbox sources) and moonshot (native) recorded with routing; design D1-D10 and PADR-global-tool-dispatch-invocation (supersedes in part ADR-keep-uv-run-as-the-agent-facing-devkit-invocation); target-docs drafts new CAP-DLV-codex-dispatch plus ARCH-05-1, ARCH-05-3, ARCH-07 and reference edits; challenger round 1 (feasibility and necessity lenses, 15 findings) folded and closed by reverify-01 with #2, #4, #5 open as q2, q3, q1; round 2 runs on this batch with the answers next turn; a local codex sandbox probe was refused by the permission system and not rerouted'
+findings: []
+checks:
+  rules: PASS docs/proposals/PROP-dispatch-package
+diff_scope:
+  base: ''
+  head: fe1aec6923ddf59e76adbf3456479a8258a5ebd9
+questions:
+- id: q1
+  title: 'Direction tradeoff: SDD write dispatch'
+  prompt: In a repository that uses SDD, what should /orchestrate-codex do when the work needs Codex to edit files (workspace-write)?
+  context: 'Decides section 3.3 and rule draft 18, the scope of this proposal and whether cutover steps 3-4 wait. Rests on scout-04: a headless Codex run cannot write .git under workspace-write and codex exec rejects approval requests, so a Codex lead cannot make the commits SDD needs. Read-only dispatch, non-devkit and adaptive-dev repositories are already settled (D10). Today''s old skill runs in SDD repositories but ignores SDD (proposal item 2).'
+  options:
+  - id: a
+    description: 'Stop and queue a follow-up: the skill refuses SDD write dispatch with the reason; a follow-up draft proposal owns an SDD write mode; cutover proceeds. Now: smallest, no SDD contract change. Later: no Codex write dispatch in SDD repositories until the follow-up lands. Reversible: yes. Rules affected: none.'
+    recommended: true
+  - id: a2
+    description: 'As (a), but cutover steps 3-4 keep the old agentkit codex runner and old skill installed until the follow-up lands. Now: same as (a). Later: two dispatch tools stay installed for a while, with the old skill still colliding with SDD. Reversible: yes. Rules affected: none.'
+    recommended: false
+  - id: b
+    description: 'Widen this proposal: the Codex lead becomes the SDD Host with the Git common directory added as a writable root. Now: adds packages/devkit-spec and docs/decisions to scope and needs the q2 probe; .git/hooks and config become writable during the run (a way around commit gates). Later: Codex native workers still cannot commit, because exec rejects the approvals they need. Reversible: hard once projects rely on it. Rules affected: ADR-orchestration-workers (Codex worker approval clauses), CAP-DLV-delivery-roles host rules.'
+    recommended: false
+  - id: c
+    description: 'Widen this proposal: Antigravity (Neon) stays the SDD Host and launches Codex through devkit codex run as a worker or implementer in a task worktree; Neon commits. Now: adds packages/devkit-spec and docs/decisions to scope. Later: one Host in the user session, and Codex never writes .git. Reversible: moderate. Rules affected: ADR-orchestration-workers (the excluded separate process worker), the spec-delegate host table in CAP-DLV-delivery-roles.'
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Probe Codex commit premise?
+  prompt: Should the Codex sandbox commit behavior be checked live before plan-accept, or recorded as source-derived?
+  context: 'challenger-01 #2 (Decision needed). The premise that a headless Codex run cannot commit comes from Codex 0.172.0 source and docs; the local check (codex sandbox in a scratch repository under the ignored probe path, no model call) was refused by the permission system this turn. Under q1 (a) or (a2) no design decision depends on it, because D10 never lets the Codex lead commit. Under (b) it is required.'
+  options:
+  - id: record
+    description: Record the premise as source-derived and unverified in the proposal; no probe. If q1 is (b), this option does not apply and the probe runs.
+    recommended: true
+  - id: probe
+    description: Authorize the next Planning turn to run the local codex sandbox probe (git commit in place and in a linked worktree, with and without an added Git common directory) in a scratch repository inside the ignored probe path, with no model call, and record the result in materials/.
+    recommended: false
+  allow_note: true
+- id: q3
+  title: Host targets of orchestrate-codex
+  prompt: Should orchestrate-codex target Antigravity only, or be written so Claude Code can also act as the lead console?
+  context: 'challenger-01 #4 (Decision needed). The retired skill targets Antigravity only (meta.yaml targets antigravity; it uses Neon, invoke_subagent and run_command). A devkit skill with one source projects to every selected agent, and Antigravity''s .agents/skills is also read by Codex. Decides D7, the CAP draft scope and how much text Development rewrites.'
+  options:
+  - id: antigravity
+    description: Antigravity only, through an Antigravity variant; other agents get no copy. Codex can still see the skill as user-invoked only, and the text says a Codex session must not invoke it. Least rewriting.
+    recommended: true
+  - id: neutral
+    description: Host-neutral lead text (run in the background and wait, spawn a read-only reviewer subagent) so Claude Code is also a supported lead console; Codex is still excluded as a lead. More rewriting and a second host to test.
+    recommended: false
+  allow_note: true
+activity_effort: high

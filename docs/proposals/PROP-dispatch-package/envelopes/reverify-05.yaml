@@ -1,0 +1,40 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T10:17:03.155043Z'
+status: completed
+review: challenger-04.yaml
+summary: 'round 4 closure after the Host-directed recovery round: challenger-05 (round 5, fresh, outside the cap) found the folds of #1 (currency clause dropped, D4 kept for parity) and #3 (D11 standalone definition and question routing) free of their failure conditions and of new defects; with #2, #4 and #5 resolved in reverify-04, the round-4 batch ends with no open finding'
+findings:
+- issue: 'recurs: challenger-03.yaml #3; rule 17 compares the named worktree with the run''s final fingerprint of it, but the runner fingerprints only --cd, so a sibling worktree has no baseline'
+  evidence: proposal.md:137,171,177-178; target-docs.md:86-88; /Users/mj/workspace/workbench/repos/setup-scripts/tools/agentkit/src/agentkit/codex/exec_stream.py:724,869-876; /Users/mj/workspace/workbench/repos/setup-scripts/modules/agents/skills/orchestrate-codex/SKILL.md:121-122
+  failure_condition: Neon withholds a valid sibling result that never matches, or presents a stale one with nothing to compare
+  suggested_action: Take a baseline fingerprint of the named worktree at run end and recheck before presenting, or drop the currency clause, which has no driver beyond the removed acceptance flow
+  resolution: resolved
+  severity: P3
+- issue: Section 3.3's new direct-mode reason (orchestrated workers need further sibling worktrees) contradicts CAP-DLV-delivery-roles, where activity workers run in the activity's own worktree, and target-docs keeps a different reason
+  evidence: proposal.md:193-196; target-docs.md:115-116; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:207-209,304-305; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worktree.md.jinja:3,9-11
+  failure_condition: A reviewer finds the stated reason false, or Development writes from one of two diverging reasons
+  suggested_action: 'One reason in both places: under codex exec the Host lacks the approval capability workers need, so CAP-DLV-delivery-roles selects direct execution'
+  resolution: resolved
+  severity: P3
+- issue: D11 leaves out any essential asset failing a literal no-.devkit/managed-path check, but global scope refuses the whole selection on any ineligible asset, and code-sweep names .devkit/managed only conditionally; leaving an asset out of global use is a silent scope choice
+  evidence: proposal.md:224-227,246-248; main docs/proposals/PROP-dist-global-scope/proposal.md:156-163,239; main docs/proposals/PROP-essential-package/proposal.md:100
+  failure_condition: code-sweep stays unmarked and cutover step 3 stops with GLOBAL_ASSET_INELIGIBLE for essential:skills
+  suggested_action: Define standalone as working without .devkit/ or a project document, conditional mentions allowed; route a failing asset to the user as a question, naming a global-only preset in devkit-essential as the remedy
+  resolution: resolved
+  severity: P2
+- issue: Rule draft 16 allows a resume after an ungrantable refusal only with a report that the user performed it, narrower than D10; a declined operation cannot redirect the run
+  evidence: target-docs.md:82-85; proposal.md:175-177
+  failure_condition: The user declines a network operation and the skill cannot resume with that decision
+  suggested_action: 'Rule 16: resume only with the user''s decision or report of the outcome, performed or declined'
+  resolution: resolved
+  severity: P3
+- issue: The D4 port leaves an unborn HEAD undefined against the coded Git error, and rule 11 does not keep the session ID when the end-of-run fingerprint read fails
+  evidence: proposal.md:135-138; target-docs.md:64-71; /Users/mj/workspace/workbench/repos/setup-scripts/tools/agentkit/src/agentkit/gitutil.py:64-72; /Users/mj/workspace/workbench/repos/setup-scripts/modules/agents/skills/orchestrate-codex/SKILL.md:92-94
+  failure_condition: A dispatch before the first commit ends with a Git error, or a completed session loses the session ID needed to resume
+  suggested_action: An unborn HEAD is an empty HEAD input, not a failed read; add the end-of-run fingerprint failure to rule 11's list
+  resolution: resolved
+  severity: P3
+checks: {}

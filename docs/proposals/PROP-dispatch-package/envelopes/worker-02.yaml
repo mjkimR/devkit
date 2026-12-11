@@ -1,0 +1,23 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T10:13:21.696513Z'
+status: failed
+summary: 'Planning turn 2 at high: recorded answer-01 (q1 free-form, q2 record, q3 antigravity) and answer-02 (Host''s correction of q1: Codex commits itself with the Git common dir writable); scouts 05 (SDD fit) and 06 (Antigravity-only projection); folded to one scenario without modes: the Codex run does all work and commits as the direct-mode Host under the repository''s instructions with the Git common dir and uv cache as writable roots on every launch and resume; Neon relays decisions, refusals and blockers verbatim and makes no Git write; Antigravity-only variant with a capability host guard; D4 ported as-is; only SKILL.md and continue.md absorbed; D11 global_eligible on orchestrate-codex and the essential skills and subagents with explicit --global cutover (Host context); no SDD contract change, no question needed; challenger rounds 2-4 recorded (round 2 ran on the pre-correction fold), rounds 2-3 closed, round 4 leaves #1 and #3 open; moonshot not rerun: the user settled the direction this turn and turn 1''s moonshot stands'
+findings: []
+assumptions:
+- 'Premises recorded unverified by answer-01 q2: Git common dir root lifts the protected .git subpath, codex exec resume accepts --sandbox and --add-dir, Codex subagents spawn under codex exec'
+- 'Reads outside the worktree by roles and planner: setup-scripts permissions README, orchestrate-codex skill and agentkit codex sources; devkit main copies of PROP-dist-global-scope and PROP-essential-package'
+checks:
+  rules: PASS docs/proposals/PROP-dispatch-package
+  swept: PASS recorded=0
+diff_scope:
+  base: ''
+  head: 13a2bc1a9e3984def74f920172e23e07aaf6eb1b
+problem:
+  cause: 'Review-loop cap: challenger round 4 (the third after the initial review) ends with a batch failing review-loop section 2: challenger-04 #1 recurs challenger-03 #3 (fixed by dropping the currency check) and #3 changes the D11 procedure (standalone definition, question routing); both are folded but cannot be self-verified, so they stay open in reverify-04'
+  attempts:
+  - 'Folded all five round-4 findings in 3b4e7457a and 08ed0287a; self-verified and resolved #2, #4 and #5'
+  recovery: 'Host directs one fresh challenger round outside the cap on 42e19b986..08ed0287a covering challenger-04 #1 and #3, or treats the mid-turn q1 correction (answer-02) as a re-plan that restarts the loop count, which would make round 4 a second round; then reverify closes #1 and #3 before plan-accept'
+activity_effort: high

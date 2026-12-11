@@ -1,0 +1,37 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:26:35.548558Z'
+status: completed
+summary: No Living Spec rule covers an outer agent driving a Codex Host; one Host and user-only gate answers stand; collision item 2 cites wrong lines and plan-intent is retired
+findings:
+- issue: No Living Spec rule describes an outer agent driving a Codex Host through codex exec; the separate process worker was excluded (ADR-codex-native-worker-execution) and the Host-less external-runner topology was retired (ADR-retire-host-less-topology); every delivery has one Host
+  evidence: docs/decisions/2026-11/20261102-orchestration-workers.md:162-167, :322-359; docs/decisions/2026-12/20261209-retire-host-less-topology.md:15-18, :60
+  suggested_action: Any workspace-mode design must keep one Host and the user as the only gate answerer
+  resolution: open
+- issue: Collision item 2 cites spec/SKILL.md.jinja:49-50, which are intake playbook lines; commit rules are development-worker.md:49 and spec/SKILL.md.jinja:58. Q2 and section 3 name a plan-intent gate removed by ADR-remove-plan-intent-gate
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md:49; docs/decisions/2026-11/20261110-remove-plan-intent-gate.md:2-4
+  suggested_action: Correct the citation and drop plan-intent
+  resolution: open
+- issue: 'Collision item 3 overstates ''blocks'': devkit documents sibling-worktree and shared-Git writes on Codex as operations needing a separate per-operation approval; no devkit document covers --add-dir or writable_roots'
+  evidence: .devkit/managed/spec/skills/spec/references/worker-records.md (Host approvals); orchestration-workers.md:338-340
+  suggested_action: Settle the headless case with Codex sources (exec cannot ask for approval)
+  resolution: open
+- issue: Approval gates are answered only by the user, recorded after the user's explicit answer; the Host puts approval-boundary decisions to the user; adaptive-dev has no approval gates and lets roles commit only with brief-granted authority
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:127, :538; CAP-DLV-human-interaction.md:17; packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/references/delegation.md:16, :48-50
+  suggested_action: A relayed gate answer is an approval-boundary decision for the user
+  resolution: open
+- issue: devkit worktree start supports --no-worktree (switches the base checkout), --existing-branch, --unit; the sibling path is <parent of base>/<base name>-wt-<branch>; each independently scheduled activity gets its own worktree
+  evidence: packages/devkit/src/devkit_agt/features/worktree/cli.py:112-160; docs/capabilities/worktree/CAP-WT-task-worktrees.md:23-70; spec-orchestrate/SKILL.md:17
+  suggested_action: Compare in-place, sibling and widened-root options against the Codex sandbox facts
+  resolution: open
+assumptions:
+- 'Outside read: ../setup-scripts/modules/agents/skills/orchestrate-codex'
+unverified_areas:
+- Antigravity host behavior not tested
+checks: {}
+diff_scope:
+  base: ''
+  head: 535ebecf8fc656ff18d9b4a1aba7f545a5da929b
+activity_effort: high

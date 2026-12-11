@@ -1,0 +1,11 @@
+kind: resolution
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T10:17:03.280217Z'
+status: completed
+summary: 'Host-directed recovery (by: host, review-loop section 4): one fresh challenger round outside the cap, challenger-05 (round 5) over 42e19b986..08ed0287a, returned 0 findings; reverify-05 closes challenger-04 #1 and #3, so no Planning finding stays open; the answer-02 q1 correction was not treated as a loop-count reset'
+findings: []
+checks: {}
+resolves: worker-02.yaml
+activity_effort: high
