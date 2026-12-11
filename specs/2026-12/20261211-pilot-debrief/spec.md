@@ -4,8 +4,8 @@ title: Pilot Debrief Catalog Skill
 summary: Add an opt-in pilot-debrief catalog bundle with an explicit user-invoked skill for optional lightweight session observation and thorough post-run debriefing across development approaches.
 status: in-progress
 created: 2026-12-11
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DLV-pilot-debrief]
+related_usecases: [UC-debrief-an-agent-session]
 workflow: sdd-spec-feature
 ---
 
@@ -151,7 +151,7 @@ observation-entry and coverage instructions are review-only.
 
 - **Given** the landed change
 - **When** `devkit rules check` runs
-- **Then** CAP-DLV-pilot-debrief and UC-debrief-an-agent-session exist as `active` documents,
+- **Then** `CAP-DLV-pilot-debrief` and `UC-debrief-an-agent-session` exist as `active` documents,
   `ARCH-05-2-components` places the bundle, the catalog README and `guides/install/bundle-recommendations.md` list it,
   and the check reports no violation.
 
