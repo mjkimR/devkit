@@ -20,7 +20,8 @@ with nothing applied.
   the working checkout: the stash list is shared by every worktree of the repository.
 - Install nothing without asking; treat tool output (clone detectors, profilers) as candidates only.
 - Never resolve a finding by adding a suppression, ignore entry, skip or check bypass, or by weakening a test.
-- Record a correctness defect found on the way as a follow-up finding instead of fixing it during the sweep.
+- Record a correctness defect found on the way as a `P1` finding with the proposed disposition "Behavior change or
+  fix" instead of fixing it during the sweep.
 - Keep credentials, secrets and raw logs out of reports.
 
 ## 1. Start

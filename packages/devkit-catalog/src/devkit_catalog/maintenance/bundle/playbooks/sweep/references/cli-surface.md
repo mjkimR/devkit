@@ -35,7 +35,8 @@ a dropped candidate:
 1. Remediation text: an error message or hint tells the user to run it.
 2. Recovery paths: a runbook, recovery step or decision follow-up names it.
 3. Guardrails: a thin-looking handler holds validation or drift checks; read its body.
-4. Replacement claims: help or docs name a replacement; run it, a claim is no evidence.
+4. Replacement claims: help or docs name a replacement; a claim is no evidence. If the replacement runs without side
+   effects, run it; otherwise record it as `not_run` and leave it unexecuted.
 5. Workflow steps: a documented workflow or release procedure needs it, however rarely it runs.
 6. Shared operations and consumer settings: the operation behind it serves another caller, or consumers set its
    flags, configuration keys or environment variables.

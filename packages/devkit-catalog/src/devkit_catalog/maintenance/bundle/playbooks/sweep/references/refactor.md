@@ -23,8 +23,10 @@ it first and install none. If it reports live code, check its configuration (ent
 and record a gap there as a configuration finding. Without a tool, count references of each candidate over the whole
 tracked tree. Record each candidate with a confidence tier:
 
-- 100: unreachable code after `return`, `raise` or `exit`; unused locals and imports.
-- 90: unused imports of modules with import-time side effects; unused dependencies.
+- 100: unreachable code after `return`, `raise` or `exit`; unused locals and imports; it becomes a finding on the
+  reference count alone.
+- 90: unused imports of modules with import-time side effects; unused dependencies; it becomes a finding once you
+  record that no import-time side effect or indirect use (plugin, entry point, build step) depends on it.
 - 60: unused functions, classes, methods, attributes, exports and parameters, or a flag set from configuration; it
   needs the reachability evidence of section 4 before it becomes a finding.
 
