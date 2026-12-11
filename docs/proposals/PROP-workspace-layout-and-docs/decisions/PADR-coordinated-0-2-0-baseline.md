@@ -74,3 +74,6 @@ cannot be edited by hand.
   coordinated mode.
 - Every bundle manifest version in the plan is `0.2.0`.
 - No `devkit-mcp` occurs in the plan's `packages`, `closure` or any `requires`.
+- A test retains a completed coordinated plan, takes its inventory as the baseline and prepares the next release
+  without the flag: only payload-changed distributions and their exact-pin dependents advance, and unchanged bundles
+  keep their version.

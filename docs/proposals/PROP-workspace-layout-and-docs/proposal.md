@@ -172,7 +172,9 @@ The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already ex
   `compute()` reads it from the same-release pending plan, so `just version-check`, `just release-build` (and the
   CI release workflow, which passes no mode flag) and a prepare/revert/prepare cycle reproduce the coordinated plan
   without the flag. Tests cover prepare, check and build, and prepare/revert/prepare, in coordinated mode, including
-  forced bundle versions.
+  forced bundle versions. A further test retains a completed coordinated plan, takes its inventory as the baseline and
+  prepares the next release without the flag: the plan is selective (only payload-changed distributions and their
+  exact-pin dependents advance; unchanged bundles keep their version).
 - **After 0.2.0** (`q5`, user): the selective rules of `ADR-selective-package-versions` apply again with the 0.2.0
   inventory as the baseline. The coordinated option stays in the release tooling, tested and documented in
   `ARCH-07-deployment` 1.1 and `docs/development/ci-cd.md`. A later release uses it only when a decision record
