@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:09:44.996410Z'
+status: completed
+summary: snapshot --replace from the main worktree records the main worktree and drops commit authority, as characterized
+findings: []
+checks:
+  reproduced: 'PASS test_snapshot.py::test_replace_keeps_the_fields_the_call_does_not_restate fails: worktree is the main worktree instead of the linked one'
+diff_scope:
+  base: 3373cc861825ea8f052bacd7bd0d5b048f639d40
+  head: 72a1cc6e40ce00ab6fca4a4f4c3522dc398e08b1

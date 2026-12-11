@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:18:59.306338Z'
+status: completed
+summary: 'reconcile-reviewer (nested reviewer subagent, native) on 75eeff2e9..af5ce51d3: CAP-DLV-adaptive-kernel, DESIGN-adaptive-extension-schema and the adaptive reference reflect the change; README, bundle guidance, UC-advance-an-idea, CAP-DLV-adaptive-development and ADR-adaptive-check-tiers confirmed unaffected; one P3'
+findings:
+- issue: CAP code-table severity cell for ADAPTIVE_BOUNDARY_RECORD_INVALID says error 1 for the named task's own record without qualification, contradicting the snapshot --replace warning path in the same row
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:188
+  failure_condition: A reader of the CAP table expects snapshot --replace on a corrupt own record to exit 1
+  suggested_action: 'Qualify the cell: error 1 for the named task''s own record in boundary audit and plan --task'
+  resolution: open
+  severity: P3
+assumptions:
+- snapshot pair 2a549251 before and after, HEAD unchanged
+checks:
+  reflection: PASS targets agree with snapshot.py and commands.py
+diff_scope:
+  base: 75eeff2e9505ca26a5afa9abb4d19444b5393364
+  head: af5ce51d3f0f8ff49ddff5129cd083f50d80a889

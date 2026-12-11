@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:19:22.889798Z'
+status: completed
+summary: 'Developer self-verification at medium: the reconcile-check-01 P3 is fixed (CAP code row now limits the exit-1 case to boundary audit and plan --task, matching rule 22 and the reference); targets unchanged otherwise; reconcile.md resolved'
+findings: []
+checks:
+  reflection: PASS CAP-DLV-adaptive-kernel code row agrees with rule corrupt-record-replace and snapshot.py; devkit rules check errors=0
+diff_scope:
+  base: 75eeff2e9505ca26a5afa9abb4d19444b5393364
+  head: 6b0a0887aae81eabb1aa293b6005508d25d3efb9

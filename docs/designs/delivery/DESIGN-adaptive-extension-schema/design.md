@@ -167,7 +167,7 @@ src/engine/physics.gd
 | Location | `<git-common-dir>/devkit-adaptive/boundary/<task>.json`, shared by every worktree of the repository |
 | Identity | The task ID; one record per task |
 | Encoding | JSON object in ASCII (non-ASCII characters as `\u` escapes, a path that is not valid UTF-8 as its surrogate-escaped form, read back unchanged), written to a temporary file in the same directory and moved into place with `os.replace` |
-| Lifetime | Written by `boundary snapshot`, replaced by `snapshot --replace`, removed by `boundary clear`; never tracked |
+| Lifetime | Written by `boundary snapshot`, replaced by `snapshot --replace` (which keeps `worktree`, `scope` and `commit` unless restated, always keeps `dirty_at_assign` and writes a new `head` and `recorded_at`), removed by `boundary clear`; never tracked |
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ src/engine/physics.gd
 | `head` | string | Full commit ID of the worktree HEAD at snapshot |
 | `scope` | array of strings | Literal prefixes relative to the worktree root, normalized lexically without resolving symbolic links (`.` covers the worktree), or patterns as written without a trailing `/` |
 | `commit` | boolean | Whether the task may commit |
-| `dirty_at_assign` | object | Each uncommitted or untracked path at snapshot mapped to the SHA-256 hex digest of its content (a symbolic link's target text), or `null` when it is no regular file or link, such as a deleted path |
+| `dirty_at_assign` | object | Each uncommitted or untracked path at the first snapshot (a replace keeps it, also when `--worktree` names another worktree) mapped to the SHA-256 hex digest of its content (a symbolic link's target text), or `null` when it is no regular file or link, such as a deleted path |
 | `recorded_at` | string | UTC ISO 8601 timestamp with seconds and a `Z` suffix |
 
 ```json

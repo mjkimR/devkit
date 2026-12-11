@@ -125,14 +125,26 @@ def boundary() -> None:
 @click.option(
     "--scope",
     multiple=True,
-    required=True,
-    help="Literal path prefix relative to the worktree root the task may change, repeatable; . covers the worktree",
+    help="Literal path prefix or pattern relative to the worktree root the task may change, repeatable; . covers "
+    "the worktree; required unless --replace keeps the recorded scope",
 )
-@click.option("--commit", is_flag=True, help="Grant commits; without it HEAD must stay at the recorded HEAD")
 @click.option(
-    "--worktree", help="Present worktree of this repository; defaults to the one containing the workspace root"
+    "--commit/--no-commit",
+    default=None,
+    help="Grant or revoke commits; without a grant HEAD must stay at the recorded HEAD [default: not granted, or the "
+    "recorded authority under --replace]",
 )
-@click.option("--replace", is_flag=True, help="Replace an existing record of the task")
+@click.option(
+    "--worktree",
+    help="Present worktree of this repository; defaults to the recorded worktree under --replace, else the one "
+    "containing the workspace root",
+)
+@click.option(
+    "--replace",
+    is_flag=True,
+    help="Record a recorded task again: keep each recorded field not restated and the dirty-at-assignment digests, "
+    "and record the current HEAD",
+)
 @workspace_option()
 @FORMAT_OPTION
 @BOUNDARY
@@ -141,14 +153,15 @@ def snapshot_cmd(
     output_format: str,
     task: str,
     scope: tuple[str, ...],
-    commit: bool,
+    commit: bool | None,
     worktree: str | None,
     replace: bool,
 ) -> None:
     """Record the task worktree, HEAD, scope, commit authority and the digests of the paths dirty now under the
-    common Git directory; exit 1 when the task is already recorded and --replace is not given."""
+    common Git directory; exit 1 when the task is already recorded and --replace is not given. --replace keeps each
+    recorded field the call does not restate and records the current HEAD."""
     result = SnapshotBoundaryUseCase().execute(
-        resolve_root(workspace_root), task, list(scope), commit=commit, worktree=worktree, replace=replace
+        resolve_root(workspace_root), task, list(scope) or None, commit=commit, worktree=worktree, replace=replace
     )
     _emit(result, output_format, _print_snapshot)
 

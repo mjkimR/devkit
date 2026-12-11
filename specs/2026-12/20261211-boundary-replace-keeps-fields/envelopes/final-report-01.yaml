@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:21:05.542999Z'
+status: completed
+summary: boundary snapshot --replace keeps the unrestated worktree, scope and commit authority and the dirty-at-assignment digests, re-records HEAD and recorded_at; --no-commit revokes explicitly; --scope optional only when a record is kept; an unparseable record is replaced from the arguments with an ADAPTIVE_BOUNDARY_RECORD_INVALID warning. AC-01..AC-06 tested. No Host-answered questions.
+findings: []
+assumptions:
+- base is the branch merge-base 75eeff2e9; main has moved since and integration will need to merge it
+checks:
+  tests: PASS just test-affected 620 passed (partial); just test-e2e adaptive 4 passed
+  build: PASS just check (pyright 0 errors)
+  lint: PASS just lint-check; devkit rules check --ci --base 75eeff2e9 errors=0; devkit sync --check OK; git diff --check clean
+diff_scope:
+  base: 75eeff2e9505ca26a5afa9abb4d19444b5393364
+  head: 68bddf666bad79bca96f0e5617c606d99d38dcf4

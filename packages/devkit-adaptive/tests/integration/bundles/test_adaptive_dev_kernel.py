@@ -140,8 +140,11 @@ def test_assignment_brief_is_recorded_before_dispatch_and_cleared_on_join() -> N
         "before you merge the base",
         "`uv run devkit adaptive boundary audit --task <id>`",
         "only when it passes",
-        "--replace",
+        "`uv run devkit adaptive boundary snapshot --task <id> --replace`",
+        "keeps the recorded scope, worktree and commit authority",
     )
+    merge = next(line for line in delegation.splitlines() if "before you merge the base" in line.lower())
+    assert "--scope" not in merge and "--commit" not in merge and "--worktree" not in merge
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#kernel-roles")

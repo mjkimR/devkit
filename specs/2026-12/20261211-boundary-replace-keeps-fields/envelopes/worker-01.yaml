@@ -1,0 +1,16 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:21:18.874558Z'
+status: completed
+summary: 'Development turn complete through the final change report: unit created, defect characterized and reproduced (red-01), fix with --replace keeping unrestated worktree/scope/commit and dirty_at_assign, --no-commit, optional --scope when a record is kept, unparseable record replaced with a warning (green-01); adaptive-dev delegation.md re-snapshots with --replace alone; CAP-DLV-adaptive-kernel rules boundary-replace and corrupt-record-replace, DESIGN-adaptive-extension-schema and the adaptive reference updated. code-reviewer review-01 (P2 test gap fixed, two P3 accepted or handled) closed by reverify-01; reconcile-reviewer reconcile-check-01 P3 fixed, reconcile-check-02 clean. No sync outputs (adaptive-dev not selected here). No scope extensions. Envelopes record base 75eeff2e9 except red-01/green-01, which name moved main 3373cc861. Next: integrate (merge main first).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 620 passed; just test-e2e adaptive 4 passed
+  lint: PASS just lint-check, just check, devkit rules check --ci, devkit sync --check, git diff --check
+diff_scope:
+  base: ''
+  head: af7ef2003f15702f35686358bce375aaa9a48546
+activity_effort: medium
