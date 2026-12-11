@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-pilot-debrief
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-pilot-debrief.md
     resolution: modified

@@ -2,7 +2,7 @@
 id: SPEC-pilot-debrief
 title: Pilot Debrief Catalog Skill
 summary: Add an opt-in pilot-debrief catalog bundle with an explicit user-invoked skill for optional lightweight session observation and thorough post-run debriefing across development approaches.
-status: in-progress
+status: completed
 created: 2026-12-11
 related_capabilities: [CAP-DLV-pilot-debrief]
 related_usecases: [UC-debrief-an-agent-session]
