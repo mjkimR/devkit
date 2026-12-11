@@ -151,11 +151,16 @@ case "$action" in
         ;;
 esac
 
+# Every pytest run loads the global-home isolation plugin (SPEC-dist-global-scope D9); its support directory is
+# importable before pytest applies an ini pythonpath, and the environment reaches pytest through `devkit run`.
+isolation=(-p distsupport.global_home)
+export PYTHONPATH="$PWD/packages/devkit-dist/tests/support${PYTHONPATH:+:$PYTHONPATH}"
+
 # One pytest session over every module: the root configuration lists all test paths.
 if [ "$target" = all ]; then
     case "$action" in
         test)
-            run_check pytest "${xdist[@]}" "$@"
+            run_check pytest "${isolation[@]}" "${xdist[@]}" "$@"
             exit 0
             ;;
         test-e2e)
@@ -167,7 +172,7 @@ if [ "$target" = all ]; then
                 fi
             done
             if [ ${#e2e_paths[@]} -gt 0 ]; then
-                run_check pytest "${xdist[@]}" "${e2e_paths[@]}" "$@"
+                run_check pytest "${isolation[@]}" "${xdist[@]}" "${e2e_paths[@]}" "$@"
             fi
             exit 0
             ;;
@@ -176,7 +181,7 @@ if [ "$target" = all ]; then
             for module in $modules; do
                 cov+=("--cov=$(resolve_module_path "$module")/src")
             done
-            run_check pytest "${xdist[@]}" "${cov[@]}" --cov-config=pyproject.toml "$@"
+            run_check pytest "${isolation[@]}" "${xdist[@]}" "${cov[@]}" --cov-config=pyproject.toml "$@"
             exit 0
             ;;
     esac
@@ -203,17 +208,18 @@ for module in $modules; do
             run_check ruff format --check "$path"
             ;;
         check) run_check pyright "$path" ;;
-        test) run_check pytest "${xdist[@]}" "${test_paths[@]}" "$@" ;;
+        test) run_check pytest "${isolation[@]}" "${xdist[@]}" "${test_paths[@]}" "$@" ;;
         test-e2e)
             if [ ${#selected[@]} -gt 0 ]; then
-                run_check pytest "${xdist[@]}" "${selected[@]}" "$@"
+                run_check pytest "${isolation[@]}" "${xdist[@]}" "${selected[@]}" "$@"
             elif [ -d "$path/tests/e2e" ]; then
-                run_check pytest "${xdist[@]}" "$path/tests/e2e" "$@"
+                run_check pytest "${isolation[@]}" "${xdist[@]}" "$path/tests/e2e" "$@"
             fi
             ;;
         test-cov)
             COVERAGE_FILE=".coverage.$module" \
-                run_check pytest "${xdist[@]}" --cov="$path/src" --cov-config=pyproject.toml "${test_paths[@]}" "$@"
+                run_check pytest "${isolation[@]}" "${xdist[@]}" --cov="$path/src" --cov-config=pyproject.toml \
+                "${test_paths[@]}" "$@"
             ;;
         *) echo "Unknown action: $action" >&2; exit 1 ;;
     esac

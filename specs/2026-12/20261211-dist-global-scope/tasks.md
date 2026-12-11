@@ -8,16 +8,16 @@ plan: PLAN-dist-global-scope
 
 ## Phase 1: Implementation
 
-- [ ] **Task 1**: Installation layout threaded through the workspace path guard, transactions and receipt reader, with the workspace layout pinned to today's constants
+- [x] **Task 1**: Installation layout threaded through the workspace path guard, transactions and receipt reader, with the workspace layout pinned to today's constants
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/models/layout.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/models/settings.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/workspace.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/transaction.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/receipt.py`, `packages/devkit-dist/tests/unit/features/distribution/`
   - _Requirements: AC-09, AC-15_
   - **Verification**: `uv run pytest packages/devkit-dist/tests -q`
-- [ ] **Task 2**: The `global_eligible` manifest key, with validation tests
+- [x] **Task 2**: The `global_eligible` manifest key, with validation tests
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/manifest.py`, `packages/devkit-dist/tests/integration/features/distribution/test_bundle_validation.py`
   - _Requirements: AC-14_
   - **Verification**: `uv run pytest packages/devkit-dist/tests/integration/features/distribution/test_bundle_validation.py -q`
-- [ ] **Task 3**: Test isolation plugin for the global home, loaded by the root pytest configuration and both test scripts
-  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/repositories/home.py`, `packages/devkit-dist/tests/support/distsupport/global_home.py`, `packages/devkit-dist/tests/unit/features/distribution/test_global_home_plugin.py`, `pyproject.toml`, `scripts/module.sh`, `scripts/dist_only.sh`
+- [x] **Task 3**: Test isolation plugin for the global home, loaded by the root pytest configuration and both test scripts
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/repositories/home.py`, `packages/devkit-dist/tests/support/distsupport/global_home.py`, `packages/devkit-dist/tests/unit/features/distribution/test_global_home_plugin.py`, `packages/devkit-dist/pyproject.toml`, `pyproject.toml`, `scripts/module.sh`, `scripts/dist_only.sh`
   - _Requirements: AC-15_
   - **Verification**: `uv run pytest packages/devkit-dist/tests/unit/features/distribution/test_global_home_plugin.py -q`; `bash -n scripts/module.sh scripts/dist_only.sh`
 - [ ] **Task 4**: Global sync, recover, status, add and remove with eligibility, global configuration, destinations, contract citation, ownership, symlink refusal, downgrade notice and global advisory commands, with integration tests

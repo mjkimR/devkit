@@ -15,6 +15,7 @@ from typing import Any
 from devkit_dist.base.errors import ConfigError, ReceiptError
 from devkit_dist.features.distribution.models.content import Content, json_content
 from devkit_dist.features.distribution.models.errors import BundleError
+from devkit_dist.features.distribution.models.layout import Layout
 from devkit_dist.features.distribution.models.results import (
     asset_json,
     overrides_json,
@@ -28,7 +29,7 @@ from devkit_dist.features.distribution.services.bundles.manifest import seed_tar
 from devkit_dist.features.distribution.services.installation.config import parse_presets
 from devkit_dist.features.distribution.services.installation.workspace import (
     METADATA,
-    OWNED_PREFIXES,
+    WORKSPACE_LAYOUT,
     checked_path,
     owned_path,
     snapshot,
@@ -43,14 +44,20 @@ from devkit_dist.features.project.repositories.receipt import (
 )
 
 
-def asset_path_allowed(bundle: str, name: str) -> bool:
-    """Whether an asset's recorded path is one devkit writes for ``bundle``: owned, or that bundle's override."""
+def asset_path_allowed(bundle: str, name: str, layout: Layout = WORKSPACE_LAYOUT) -> bool:
+    """Whether an asset's recorded path is one devkit writes for ``bundle``: owned, or that bundle's override.
+
+    At another ``layout`` than the workspace's (the user-global installation) there are no overrides, and the owned
+    destinations are the layout's own.
+    """
+    if layout != WORKSPACE_LAYOUT:
+        return name not in layout.metadata and name.startswith(layout.owned_prefixes)
     return name.startswith(f"{OVERRIDES_PATH}/{bundle}/") or (
         name not in METADATA and name.startswith((f"{MANAGED_PATH}/", *(f"{native}/" for native in NATIVE_ROOTS)))
     )
 
 
-def read_receipt(root: Path, *, check_disk: bool = True) -> Receipt | None:
+def read_receipt(root: Path, *, check_disk: bool = True, layout: Layout = WORKSPACE_LAYOUT) -> Receipt | None:
     """The validated receipt of ``root``; ``None`` when there is none.
 
     A malformed receipt, or one that claims paths devkit never writes, is
@@ -58,29 +65,30 @@ def read_receipt(root: Path, *, check_disk: bool = True) -> Receipt | None:
     recorded path is ``UnsafeWorkspaceError``, unless ``check_disk`` is off for
     a reader that checks each path itself (``devkit status`` reports them).
     """
-    content = snapshot(root, RECEIPT_PATH)
+    path = layout.receipt
+    content = snapshot(root, path)
     if content is None:
         return None
     receipt = parse_receipt(content.data)
     for name in receipt.file_records:
-        if name in METADATA or name.startswith(f"{OVERRIDES_PATH}/"):
-            raise ReceiptError(f"{RECEIPT_PATH}: receipt cannot own installation metadata: {name}")
-        if not name.startswith(OWNED_PREFIXES):
-            raise ReceiptError(f"{RECEIPT_PATH}: files: path outside what devkit owns: {name}")
+        if name in layout.metadata or name.startswith(f"{OVERRIDES_PATH}/"):
+            raise ReceiptError(f"{path}: receipt cannot own installation metadata: {name}")
+        if not name.startswith(layout.owned_prefixes):
+            raise ReceiptError(f"{path}: files: path outside what devkit owns: {name}")
         if check_disk:
-            owned_path(root, name)
+            owned_path(root, name, layout)
     if not set(receipt.selection.agents) <= set(AGENT_NAMES):
-        raise ReceiptError(f"{RECEIPT_PATH}: selection.agents: unsupported agent")
+        raise ReceiptError(f"{path}: selection.agents: unsupported agent")
     try:
         parse_presets({name: list(values) for name, values in receipt.selection.presets.items()}, "receipt")
         for entry in receipt.seeded:
             seed_target(entry.path, "receipt seeded")
     except (ConfigError, BundleError) as exc:
-        raise ReceiptError(f"{RECEIPT_PATH}: {exc.message}") from exc
+        raise ReceiptError(f"{path}: {exc.message}") from exc
     for asset in receipt.asset_records:
         for name in (*asset.paths, *asset.entrypoints):
-            if not asset_path_allowed(asset.bundle, name):
-                raise ReceiptError(f"{RECEIPT_PATH}: invalid asset path: {name}")
+            if not asset_path_allowed(asset.bundle, name, layout):
+                raise ReceiptError(f"{path}: invalid asset path: {name}")
             if check_disk:
                 checked_path(root, name)
     for record in receipt.host_hooks:

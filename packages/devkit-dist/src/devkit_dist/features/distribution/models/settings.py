@@ -10,6 +10,13 @@ NATIVE_DIRS = {
     "claude-code": (".claude/skills", ".claude/agents"),
     "antigravity": (".agents/skills", ".agents/agents"),
 }
+# Agent name -> (skill directory, subagent directory) of the user-global projections, relative to the home directory
+# (CAP-DIST-global-scope). Unlike a workspace, Codex and Antigravity read different user skill directories.
+GLOBAL_DIRS = {
+    "codex": (".agents/skills", ".codex/agents"),
+    "claude-code": (".claude/skills", ".claude/agents"),
+    "antigravity": (".gemini/config/skills", ".gemini/config/agents"),
+}
 # Agents devkit projects native assets for; also the only valid ``variants`` and ``[subagents.levels.<level>]`` keys.
 AGENT_NAMES = tuple(sorted(NATIVE_DIRS))
 # The workspace roots of the native projections (``.agents``, ``.claude``, ``.codex``).

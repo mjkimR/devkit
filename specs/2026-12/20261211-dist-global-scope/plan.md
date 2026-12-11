@@ -45,7 +45,7 @@ spec: SPEC-dist-global-scope
 | `cli/selection.py` | `--global` on `sync`, `add`, `remove`, `status`; refusals |
 | `models/errors.py` | `GlobalAssetIneligibleError`, `GlobalSkillOverlapNotice`, `GlobalBundleDowngradeNotice` |
 | `tests/support/distsupport/global_home.py` (new) | pytest plugin isolating `user_home()` per test |
-| root `pyproject.toml`, `scripts/module.sh`, `scripts/dist_only.sh` | load the plugin with `-p`; the scripts prepend its directory to `PYTHONPATH` |
+| root `pyproject.toml`, `packages/devkit-dist/pyproject.toml`, `scripts/module.sh`, `scripts/dist_only.sh` | load the plugin with `-p`; the scripts prepend its directory to `PYTHONPATH`. Deviation from D9 ("the only `pyproject.toml` change"): a direct `pytest packages/devkit-dist/...` run takes the package's own configuration, so its `addopts` loads the plugin too; the package configuration already has the plugin's directory on its `pythonpath` |
 | `tests/e2e/smoke.sh` | global section in the dist-only consumer with a fixture content wheel |
 
 No new dependency.
