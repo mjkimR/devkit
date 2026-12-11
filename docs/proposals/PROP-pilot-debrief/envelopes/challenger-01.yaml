@@ -1,0 +1,61 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:24:57.075481Z'
+status: completed
+summary: Direction holds (opt-in user-invoked inline catalog skill, conversation-first); no P1; five P2 contract/scope defects and two P3 improvements
+findings:
+- issue: tests/e2e/smoke.sh hard-codes the devkit-catalog bundle set and is outside boundaries.owns
+  evidence: tests/e2e/smoke.sh:226; docs/development/ci-cd.md:28; proposal.md boundaries.owns
+  failure_condition: Registering pilot-debrief fails just smoke or forces an out-of-scope edit; line conflict with PROP-essential-package
+  suggested_action: Add tests/e2e/smoke.sh to owns and target-docs section 4; note the shared line
+  resolution: open
+  severity: P2
+- issue: Fix-candidate authority contradicts itself (never applied vs applied on selection)
+  evidence: proposal.md fix candidate never applied; target-docs Out-of-Scope; rule 10; UC step 5
+  failure_condition: Agents disagree on editing skills or code inside the debrief, bypassing the project workflow
+  suggested_action: Fix candidates are shown only; implementation starts on a separate request through the project workflow
+  resolution: open
+  severity: P2
+- issue: Start mode has no end and the coverage rule misses compaction with a log
+  evidence: target-docs rules 3, 4 and 8
+  failure_condition: Logging stops silently after compaction and the report implies full coverage
+  suggested_action: End start mode at the debrief or session end; state coverage whenever turns were compacted and name the last log entry
+  resolution: open
+  severity: P2
+- issue: Observer-effect guardrail conflicts with mid-step file writes
+  evidence: target-docs rules 3 and 4; proposal hypothesis; CAP-DLV-design-exploration closing disclaimer
+  failure_condition: Each append interrupts the task or prompts for permission, adding friction the pilot then measures
+  suggested_action: Batch entries at turn end or the next pause; warn about prompts; phrase as minimal added behavior with the review-only disclaimer
+  resolution: open
+  severity: P2
+- issue: Routing condition for spec-feedback availability is underspecified and ignores the development approach
+  evidence: target-docs rule 11; spec-feedback SKILL.md recording paths under specs/; spec constitution approach rule
+  failure_condition: An adaptive-dev project gets SDD feedback records under specs/
+  suggested_action: Route through spec-feedback only when the skill is projected and the approach is sdd
+  resolution: open
+  severity: P2
+- issue: Several rule drafts carry two responses
+  evidence: capability-writing.md:25; target-docs rules 6, 10, 11, 13
+  failure_condition: Landed CAP violates one-response rule and rule IDs churn when split later
+  suggested_action: Split rules 6 and 11; rephrase 10 and 13 as one response
+  resolution: open
+  severity: P3
+- issue: PD-3 misreads ADR-adaptive-development-and-research's retrospective artifacts
+  evidence: docs/decisions/2026-11/20261102-adaptive-development-and-research.md:148-150,446; CAP-DLV-sdd-baseline-adoption.md:24
+  failure_condition: Promoted ADR carries a misattributed rationale
+  suggested_action: Ground rule 12 on the proposal's own drivers and drop the citation
+  resolution: open
+  severity: P3
+assumptions:
+- PADR promotion into docs/decisions is done by handoff
+- 'devkit sync seeds .devkit/.gitignore with /transient/; the run path is ignored before it exists (probed by the worker: git check-ignore matches .devkit/.gitignore:4)'
+unverified_areas:
+- Whether hosts re-inject an invoked skill body after compaction
+- Per-host permission prompts for appends under .devkit/transient/
+checks: {}
+diff_scope:
+  base: ''
+  head: 7b27ab9249b159a96c32d0c9a5849eea27fc0672
+activity_effort: medium
