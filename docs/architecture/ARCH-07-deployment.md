@@ -101,11 +101,12 @@ Release notes generate the complete URL closure for harness, dist-only, search, 
 viewer with its `docs` extra), tool, advisory-only and CLI-only variants. Consumers MUST use each selected artifact's original URL; constructing every wheel URL from
 the newest tag is invalid. Git installs continue to resolve all workspace packages from one monorepo commit with
 consistent actual-version pins. A tool installation names the executable owner and adds its required closure:
-`uv tool install <devkit-dist requirement> --with <devkit-agt requirement>` (`ARCH-05-3-command-plugins`). The viewer
+`uv tool install <devkit-dist requirement> --with <devkit-agt requirement> --with <devkit-essential requirement>
+--with <devkit-dispatch requirement>` (`ARCH-05-3-command-plugins`); the `tool` variant installs that closure. The viewer
 ships only as the `devkit-viewer` wheel with its committed page build and is not published to npm
-(`CAP-VIEW-repository-viewer`). The completed inventory lists `devkit-essential` like every workspace package; no
-variant names it as a root, because each variant that needs it reaches it through the exact `devkit-docs` or
-`devkit-catalog` pin.
+(`CAP-VIEW-repository-viewer`). The completed inventory lists `devkit-essential` like every workspace package; only
+the `tool` variant names it as a root, because the tool closure carries neither `devkit-docs` nor `devkit-catalog`;
+every other variant that needs it reaches it through their exact pin.
 
 Python runtime YAML reads require PyYAML's `yaml.CSafeLoader`; package dependency metadata does not guarantee that optional binding. For uv-managed environments, install PyYAML without building it from source with `uv add --no-build-package pyyaml ...` or `uv tool install --no-build-package pyyaml ...`. A compatible binary wheel needs no system LibYAML development headers. Installation guidance then checks the active interpreter with `uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader')"`; runtime availability is authoritative, and a missing binding raises `YAML_BINDING_UNAVAILABLE` with exit `2` at the first YAML read. This check does not guarantee support for every operating system or Python build.
 
@@ -206,6 +207,10 @@ by every installation carrying devkit-essential, which devkit-docs and devkit-ca
 and adaptive installations deploy it as well. It deploys the generic subagents and the orchestration stance document
 at `.devkit/managed/essential/orchestration.md`; the user-invoked skills deploy only after explicit selection of the
 `skills` preset (`CAP-DIST-essential-bundle`).
+
+The devkit-dispatch wheel registers `codex` in `devkit.commands` and `orchestrate-codex` in `devkit.bundles`. The
+bundle is never auto-selected: it deploys after `devkit add orchestrate-codex`, or globally with `devkit add --global
+orchestrate-codex`, and its one skill reaches only Antigravity (`CAP-DLV-codex-dispatch`).
 
 The devkit-adaptive wheel registers `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`; it deploys only after explicit
 selection of `adaptive-dev:core`, its only preset. A clean adaptive-dev installation uses

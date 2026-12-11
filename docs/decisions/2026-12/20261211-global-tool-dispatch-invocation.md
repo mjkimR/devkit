@@ -47,12 +47,12 @@ Chosen: the skill resolves the global devkit tool's executable at run time and c
 because it is the only option that meets the portability and correctness drivers without changing devkit-dist.
 
 - The `orchestrate-codex` skill calls `devkit codex` through the user's global devkit tool, resolved once per run from
-  `uv tool dir --bin` and then used as a literal absolute path, in every repository. → CAP-DLV-codex-dispatch (planned)
+  `uv tool dir --bin` and then used as a literal absolute path, in every repository. → `CAP-DLV-codex-dispatch#global-tool-invocation`
 - A plugin command meant for use outside a project ships in the `tool` release closure, and its own skill names the
   global tool; every other agent-facing devkit invocation keeps `uv run devkit`. → `ARCH-05-3-command-plugins` §2
 - `devkit codex` output suggests no devkit invocation in its `fix` fields, so the output rule of
   `CAP-DIST-context-and-playbooks` (`uv run devkit` for every suggested invocation) stays true without a project.
-  → CAP-DLV-codex-dispatch (planned)
+  → `CAP-DLV-codex-dispatch#no-project-bound-suggestions`
 - devkit-dist keeps its command lookup; no dispatch name joins `HARNESS_COMMANDS`.
 
 Supersedes in part `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`: The documented agent-facing form is `uv run devkit` on every path.

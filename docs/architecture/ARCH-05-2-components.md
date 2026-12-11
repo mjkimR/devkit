@@ -17,7 +17,8 @@ created_at: 2026-10-17
 
 Each application wheel owns a regular Python package (`ARCH-05-1-containers`): `devkit_dist`
 holds distribution behavior and the root command line; `devkit_agt` holds the harness engines;
-`devkit_docs` holds the document system; `devkit_spec`, `devkit_adaptive` and `devkit_viewer` own their extensions.
+`devkit_docs` holds the document system; `devkit_spec`, `devkit_adaptive`, `devkit_viewer` and `devkit_dispatch` own
+their extensions.
 The public advisory API remains `devkit.advisory`. `ADR-package-ownership-and-release-version` records the ownership and
 layout decision; `ADR-document-system` places the document layer in `devkit_docs` below `devkit_spec`.
 
@@ -28,6 +29,7 @@ graph TD
     Docs["devkit_docs.features: documents, document rules, contract evidence and rule status, volatile remarks"]
     Spec["devkit_spec.features: SDD"]
     Viewer["devkit_viewer.features: local viewer"]
+    Dispatch["devkit_dispatch.features: headless Codex dispatch"]
     Dist["devkit_dist.features: distribution, project, search, host"]
     Core["devkit_core: base contracts and core primitives"]
     Advisory["devkit.advisory: protocol"]
@@ -38,12 +40,14 @@ graph TD
     CLI -.->|devkit.commands| Docs
     CLI -.->|devkit.commands| Spec
     CLI -.->|devkit.commands| Viewer
+    CLI -.->|devkit.commands| Dispatch
     Spec --> Docs
     Spec --> Agt
     Docs --> Agt
     Docs -.->|devkit.docs.status_overlay, devkit.docs.active_work, devkit.docs.blockers| Spec
     Agt --> Dist
     Viewer --> Dist
+    Dispatch --> Dist
     Viewer -.->|optional docs extra: area status| Docs
     Dist --> Core
     Agt --> Core
@@ -233,6 +237,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_agt.features.integration`** (agt) | Approval-bound integration through Host-authorized CLI operations. | `integration` |
 | **`devkit_agt.features.generated`** (agt) | Tracking and deterministic regeneration of machine-generated files. | `generated check`, `generated regen` |
 | **`devkit_agt.features.isolated_execution`** (agt) | Native commands at fixed commits in isolated background checkouts, with persistent inspection and explicit recovery. | `exec start`, `exec list`, `exec status`, `exec wait`, `exec cancel`, `exec clean` |
+| **`devkit_dispatch.features.codex`** (dispatch) | Headless Codex CLI runs: argument checks, model resolution, writer locks, run status and the read-only workspace fingerprint; no `devkit_agt` import (`CAP-DLV-codex-dispatch`). | `codex run`, `codex resume`, `codex status`, `codex fingerprint` |
 
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared
 instructions, document rule wrappers, templates, steering context and the `doc-writer` role;
