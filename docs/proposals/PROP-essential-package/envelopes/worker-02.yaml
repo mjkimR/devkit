@@ -1,0 +1,27 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:42:03.017628Z'
+status: needs_input
+summary: 'Second Planning turn at medium: recorded the user''s q1-q5 answers (answer-01) and folded them into proposal.md, target-docs.md and the PADR. code-sweep now carries only checklists and exit conditions with no application procedure (no blocking rule: the routing clause is ADR-maintenance-sweep''s, superseded in part); fallback drafts and their before/after check withdrawn, stop-and-report kept for every consumer; maintenance retired with no alias, stub or notice; stance stays a managed document and challenger-01 finding 3 closed (reverify-02). The q3 catalog pin is blocked by ADR-adaptive-dev-distribution''s dependency-free snapshot-source driver and the snapshot source check, so it is raised as q6 with drafts stating the recommended answer. No new scout, challenger or moonshot: the direction was settled by the answers.'
+findings: []
+checks:
+  swept: PASS recorded=0
+diff_scope:
+  base: ''
+  head: 190887649ada9eb4d0ea9f9e830062d8ae82912c
+questions:
+- id: q6
+  title: Catalog dependency vs snapshot source
+  prompt: devkit-catalog requiring devkit-essential (your q3 answer) ends the catalog's dependency-free snapshot-source contract. Revise that contract or keep the catalog dependency-free?
+  context: ADR-adaptive-dev-distribution keeps the driver that the catalog stays content-only, dependency-free and a snapshot source, and rejected a catalog requirement because it ends snapshot support for every catalog bundle; CAP-DIST-in-repo-bundles section 7 Snapshot source requires empty runtime dependencies and devkit-dist's snapshot source check refuses a provider that declares any (BUNDLE_SNAPSHOT_UNSUPPORTED). No snapshot of devkit-catalog was found in this repository. Without the pin, essential still arrives with every devkit-docs, devkit-spec and devkit-adaptive installation; only a catalog-only project lacks role-worker and its delegations stop with a report.
+  options:
+  - id: a
+    description: 'Pin devkit-essential in devkit-catalog and supersede ADR-adaptive-dev-distribution in part through PADR-essential-delegation-package; the catalog is no longer a snapshot source (drafts as written). Immediate cost: one pin and one supersession; later cost: no bundle source snapshot of the catalog; reversible by dropping the pin.'
+    recommended: true
+  - id: b
+    description: 'Keep the catalog dependency-free and the ADR unchanged; catalog skills name essential''s role-worker and stop with a report when it is absent (catalog-only projects install devkit-essential themselves). Immediate cost: none; later cost: role-worker not guaranteed in catalog-only projects.'
+    recommended: false
+  allow_note: true
+activity_effort: medium
