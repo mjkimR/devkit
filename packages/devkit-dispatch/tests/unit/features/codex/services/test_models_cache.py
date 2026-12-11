@@ -8,7 +8,14 @@ from pathlib import Path
 import pytest
 from devkit.advisory import ArgumentError
 from devkit_dispatch.features.codex.models.errors import CodexModelInvalidError
-from devkit_dispatch.features.codex.services.models_cache import family_of, resolve_model
+from devkit_dispatch.features.codex.repositories.models_cache import read_models
+from devkit_dispatch.features.codex.services import models_cache
+from devkit_dispatch.features.codex.services.models_cache import family_of
+
+
+def resolve_model(model: str, effort: str, cache_path: Path) -> str:
+    """Resolve ``model`` against the cache file as a run does: read the entries, then resolve."""
+    return models_cache.resolve_model(model, effort, read_models(cache_path), cache_path)
 
 
 @pytest.fixture

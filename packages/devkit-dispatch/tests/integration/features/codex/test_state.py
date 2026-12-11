@@ -13,14 +13,14 @@ from pathlib import Path
 import pytest
 from devkit_dispatch.features.codex.models.errors import CodexStateInvalidError, CodexWriterActiveError
 from devkit_dispatch.features.codex.models.status import RunStatus
-from devkit_dispatch.features.codex.services import state
+from devkit_dispatch.features.codex.repositories import state
 
 HOLDER = """
 import os, sys, time
 from pathlib import Path
 from devkit_dispatch.features.codex.models.errors import CodexWriterActiveError
 from devkit_dispatch.features.codex.models.status import RunStatus
-from devkit_dispatch.features.codex.services import state
+from devkit_dispatch.features.codex.repositories import state
 
 directory, go, release, out, kind = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5]
 while not go.exists():

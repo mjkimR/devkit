@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from devkit_dispatch.features.codex.models.errors import CodexGitFailedError
-from devkit_dispatch.features.codex.services.fingerprint import NOT_GIT, workspace_fingerprint
+from devkit_dispatch.features.codex.repositories.fingerprint import NOT_GIT, workspace_fingerprint
 from devkit_dist.cli import cli
 from dispatchsupport.codex import git, init_repo
 

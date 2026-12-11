@@ -50,6 +50,7 @@ PACKAGES = (
     "devkit_docs",
     "devkit_adaptive",
     "devkit_viewer",
+    "devkit_dispatch",
 )
 INSTALLED = tuple(name for name in PACKAGES if importlib.util.find_spec(name) is not None)
 SOURCES = tuple(
@@ -62,6 +63,7 @@ SOURCES = tuple(
         REPO / "packages/devkit/src/devkit_agt",
         REPO / "packages/devkit-spec/src/devkit_spec",
         REPO / "packages/devkit-viewer/src/devkit_viewer",
+        REPO / "packages/devkit-dispatch/src/devkit_dispatch",
     )
     if path.is_dir()
 )

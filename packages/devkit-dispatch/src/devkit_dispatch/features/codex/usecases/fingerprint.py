@@ -6,7 +6,8 @@ from pathlib import Path
 
 from devkit_core.base.usecase import BaseUseCase
 
-from devkit_dispatch.features.codex.services import arguments, fingerprint
+from devkit_dispatch.features.codex.repositories import fingerprint
+from devkit_dispatch.features.codex.services import arguments
 
 
 class FingerprintUseCase(BaseUseCase):

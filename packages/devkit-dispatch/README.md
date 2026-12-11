@@ -70,9 +70,10 @@ calls `devkit codex` through that tool's executable.
 ## Layout
 
 - `src/devkit_dispatch/features/codex/`: `cli/app.py` is the click group; `usecases/` holds run (and resume),
-  status and fingerprint; `services/` holds the models cache, argument checks and the `codex exec` command line, the
-  event stream filter, the state directory and locks, the read-only Git fingerprint and the Codex process;
-  `models/` holds the errors, the run request and result and the status record.
+  status and fingerprint; `services/` holds model resolution, argument checks and the `codex exec` command line and
+  the event stream filter; `repositories/` holds the external reads and writes: the models cache file, the state
+  directory and locks, the read-only Git fingerprint, the Codex process and the raw log; `models/` holds the errors,
+  the run request and result and the status record.
 - `src/devkit_dispatch/bundles/orchestrate_codex/`: the `orchestrate-codex` bundle.
 - `tests/`: unit tests per service and integration tests that drive the commands against a stub Codex executable
   (`tests/support/dispatchsupport/`); no test calls the real Codex service.

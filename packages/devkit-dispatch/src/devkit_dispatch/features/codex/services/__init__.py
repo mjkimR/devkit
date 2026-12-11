@@ -1,1 +1,1 @@
-"""Codex run policy and I/O: models cache, arguments, event stream, run state and workspace fingerprint."""
+"""Codex run policy: model resolution, argument checks and the command line, and the event stream filter."""

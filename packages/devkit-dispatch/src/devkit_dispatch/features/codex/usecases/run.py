@@ -7,37 +7,15 @@ import os
 from pathlib import Path
 from typing import IO
 
-from devkit.advisory import AdvisoryError, ArgumentError
+from devkit.advisory import AdvisoryError
 from devkit_core.base.usecase import BaseUseCase
 
 from devkit_dispatch.features.codex.models.errors import CodexGitFailedError
 from devkit_dispatch.features.codex.models.run import RunRequest, RunResult
 from devkit_dispatch.features.codex.models.status import MILESTONES, RunStatus
-from devkit_dispatch.features.codex.services import arguments, fingerprint, models_cache, process, state, stream
-
-CACHE_ENV = "DEVKIT_CODEX_MODELS_CACHE"
-
-
-def models_cache_path() -> Path:
-    """``DEVKIT_CODEX_MODELS_CACHE``, else Codex's own ``~/.codex/models_cache.json``."""
-    raw = os.environ.get(CACHE_ENV, "").strip()
-    return Path(raw).expanduser() if raw else Path.home() / ".codex" / "models_cache.json"
-
-
-def _open_log(path: Path) -> tuple[Path, IO[bytes]]:
-    """``path`` resolved and opened for the raw event stream, owner-only (``0600``) even when it existed."""
-    resolved = path.expanduser().resolve()
-    try:
-        resolved.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(resolved, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
-        os.fchmod(fd, 0o600)
-    except OSError as exc:
-        raise ArgumentError(
-            f"--save-log {path}: cannot be written: {exc}",
-            target_files=["--save-log"],
-            fix="Pass a writable file path to --save-log",
-        ) from exc
-    return resolved, os.fdopen(fd, "wb")
+from devkit_dispatch.features.codex.repositories import fingerprint, process, raw_log, state
+from devkit_dispatch.features.codex.repositories import models_cache as models_cache_file
+from devkit_dispatch.features.codex.services import arguments, models_cache, stream
 
 
 class RunCodexUseCase(BaseUseCase):
@@ -61,7 +39,9 @@ class RunCodexUseCase(BaseUseCase):
         timeout = arguments.timeout_seconds(request.timeout)
         in_git = fingerprint.is_git_worktree(workdir)
         arguments.check_worktree(request.worktree, resume=resume, sandbox=sandbox, in_git=in_git, workdir=workdir)
-        model = arguments.check_model(models_cache.resolve_model(request.model, effort, models_cache_path()))
+        cache_path = models_cache_file.models_cache_path()
+        entries = models_cache_file.read_models(cache_path)
+        model = arguments.check_model(models_cache.resolve_model(request.model, effort, entries, cache_path))
         executable = process.codex_executable()
         directory = state.state_dir()
         command = arguments.build_command(
@@ -84,7 +64,7 @@ class RunCodexUseCase(BaseUseCase):
                 stack.enter_context(state.writer_lock(directory, "session", session_id))
             log: IO[bytes] | None = None
             if request.save_log is not None:
-                saved_log, log = _open_log(request.save_log)
+                saved_log, log = raw_log.open_raw_log(request.save_log)
                 stack.enter_context(log)
             started = state.now()
             record = RunStatus(
