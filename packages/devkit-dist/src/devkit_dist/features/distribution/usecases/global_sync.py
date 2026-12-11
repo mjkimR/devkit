@@ -179,12 +179,18 @@ def _read_consistently[T](root: Path, read: Callable[[], T]) -> T:
     """``read`` under the shared lock, or without it before any writer created the lock file, so it writes nothing.
 
     A first writer creates the lock file before its journal and files, so a lock-free read during which the file
-    appeared may have seen a half-applied run: it is repeated under the shared lock, which waits for the writer.
+    appeared may have seen a half-applied run, whether it returned or raised (a pending journal, a conflict): it is
+    repeated under the shared lock, which waits for the writer.
     """
     if not (root / LAYOUT.lock).exists():
-        result = read()
-        if not (root / LAYOUT.lock).exists():
-            return result
+        try:
+            result = read()
+        except Exception:
+            if not (root / LAYOUT.lock).exists():
+                raise
+        else:
+            if not (root / LAYOUT.lock).exists():
+                return result
     with project_lock(root, shared=True, layout=LAYOUT):
         return read()
 
