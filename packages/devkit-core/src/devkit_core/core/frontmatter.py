@@ -169,10 +169,13 @@ def load_header(header: str, *, line_offset: int = 0, source: str = "document fr
         raise FrontmatterError("invalid YAML frontmatter: nested too deeply") from exc
     except (yaml.YAMLError, ValueError) as exc:  # PyYAML may raise ValueError for an impossible date
         mark = getattr(exc, "problem_mark", None)
-        location = (
-            f" at document line {line_offset + mark.line + 1}, column {mark.column + 1}" if mark is not None else ""
-        )
-        raise FrontmatterError(f"invalid YAML frontmatter{location}: {exc}") from exc
+        if mark is None:
+            raise FrontmatterError(f"invalid YAML frontmatter: {exc}") from exc
+        # The parser's own marks are relative to the header string; name only the document position.
+        parts = [getattr(exc, name, None) for name in ("context", "problem", "note")]
+        detail = "\n".join(part for part in parts if part) or str(exc)
+        location = f"document line {line_offset + mark.line + 1}, column {mark.column + 1}"
+        raise FrontmatterError(f"invalid YAML frontmatter at {location}: {detail}") from exc
     if data is None:
         return {}
     if not isinstance(data, dict):

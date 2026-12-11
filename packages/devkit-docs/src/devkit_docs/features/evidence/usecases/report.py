@@ -169,7 +169,7 @@ def _marker_notice(item: InvalidLink) -> AdvisoryError:
 
 
 def _rules(document: Document) -> list[Rule]:
-    """The rules of a capability that have an ID (a rule whose name yields no slug has none)."""
+    """The rules of a capability that have an ID (a malformed explicit ID, or no explicit ID and a name yielding no slug, gives none)."""
     return [rule for rule in document.rules if rule.slug]
 
 

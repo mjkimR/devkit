@@ -8,7 +8,7 @@ target: packages/devkit/src/devkit_agt/features/rules/models/errors.py (SYNC_FIX
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -41,3 +41,9 @@ created_at: 2026-12-11
 errors.py: SYNC_FIX = "Run `uv run devkit sync` and commit the receipt"
 reconcile-check-01 finding 2 (P3) in this unit.
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: session change to `packages/devkit/src/devkit_agt/features/rules/models/errors.py`:
+  `SYNC_FIX` now reads "Run `uv run devkit sync`, then commit the receipt unless the project Git-ignores it",
+  matching the qualified `CAP-GOV-evaluation-lifecycle` text. Verified by `just test-affected`.

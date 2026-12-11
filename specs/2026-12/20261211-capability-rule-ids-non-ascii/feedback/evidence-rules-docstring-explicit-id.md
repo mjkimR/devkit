@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/features/evidence/usecases/report.p
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -39,3 +39,9 @@ created_at: 2026-12-11
 ```text
 report.py:172  """The rules of a capability that have an ID (a rule whose name yields no slug has none)."""
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: session change to `packages/devkit-docs/src/devkit_docs/features/evidence/usecases/report.py`:
+  the `_rules` docstring now names both causes of a missing ID, a malformed explicit ID and a name yielding no slug
+  without an explicit ID. Docstring only; verified by lint and type checks.

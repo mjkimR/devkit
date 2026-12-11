@@ -201,8 +201,9 @@ def test_nesting_past_the_parser_limit_is_invalid_yaml() -> None:
     # The bracket that reaches the limit sits at header column 3 + 49, so document column 53.
     header = f"title: t\nk: {nested(NESTING_LIMIT + 10)}\n"
     expected = r"(?s)^invalid YAML frontmatter at document line {line}, column 53: .*exceeded maximum nesting depth"
-    with pytest.raises(FrontmatterError, match=expected.format(line=3)):
+    with pytest.raises(FrontmatterError, match=expected.format(line=3)) as raised:
         parse(f"---\n{header}---\nbody\n")
+    assert '"<unicode string>"' not in str(raised.value)
     with pytest.raises(FrontmatterError, match=expected.format(line=2)):
         frontmatter.load_header(header)
     assert frontmatter.load_header(f"k: {nested(NESTING_LIMIT - 1)}\n")["k"]

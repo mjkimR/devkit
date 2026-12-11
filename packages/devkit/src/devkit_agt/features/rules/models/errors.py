@@ -22,7 +22,7 @@ from devkit.advisory import Actor, AdvisoryError, AdvisoryFields, Level, Retry
 from devkit_dist.base import errors as core_errors
 from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 
-SYNC_FIX = "Run `uv run devkit sync` and commit the receipt"
+SYNC_FIX = "Run `uv run devkit sync`, then commit the receipt unless the project Git-ignores it"
 
 
 class RulesError(AdvisoryError):

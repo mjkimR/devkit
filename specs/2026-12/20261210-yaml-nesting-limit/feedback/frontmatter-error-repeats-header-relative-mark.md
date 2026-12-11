@@ -8,7 +8,7 @@ target: packages/devkit-core/src/devkit_core/core/frontmatter.py
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -32,3 +32,11 @@ invalid YAML frontmatter at document line 3, column 53: while increasing flow le
 exceeded maximum nesting depth
   in "<unicode string>", line 2, column 53
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: session change to `packages/devkit-core/src/devkit_core/core/frontmatter.py`:
+  `load_header` builds the detail after the document position from the parser's context, problem and note, falling
+  back to the exception text, so the header-relative mark no longer appears; an error without a position keeps its
+  message. `packages/devkit-core/tests/unit/core/test_frontmatter.py` asserts the absence of `"<unicode string>"`.
+  Verified by `just test-affected`.
