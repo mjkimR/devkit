@@ -8,7 +8,7 @@ target: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -44,3 +44,4 @@ refactor.md:24: "Record each candidate with a confidence tier:"
 ```
 
 - **Partial disposition** (the item stays `open`): session (maintenance `sweep` playbook `SKILL.md`, `references/refactor.md`, `references/cli-surface.md`): ideas (1), (4) and (5) fixed: a correctness defect found on the way is a `P1` finding with the proposed disposition "Behavior change or fix", tiers 100 and 90 state when a candidate becomes a finding, and a replacement command runs only when it has no side effects, otherwise it is recorded as `not_run`; verified by `test_sweep_playbook.py` and `just test-affected`. Ideas (3) and (7) dismissed: (3) is already covered by the unattended-run rule in `SKILL.md`, (7) is low value. Ideas (2), (6) and (8) remain pending the user's decision.
+- **Disposition**: session (maintenance `sweep` playbook `SKILL.md`): idea (2) fixed: a repeat run reads the previous report's decisions, presents a `Keep` finding again only when its evidence changed, presents a pending finding again and rechecks a finding routed as a change against its evidence; verified by `test_sweep_playbook.py` and `just test-affected`. Ideas (6) and (8) dismissed (user): (6) exit code 2 is the Click and argparse usage-error convention and the wording is test-pinned; (8) a fan-out threshold cuts against the parallel-by-default preference. With (1), (4) and (5) fixed and (3) and (7) dismissed earlier, all eight ideas are disposed.

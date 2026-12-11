@@ -94,8 +94,13 @@ Priority follows consequence, not wording:
 - `P3`: a nitpick (renames for taste, rewording, reordering). Count it in the coverage; do not present it.
 
 Drop a candidate without named evidence and cost, and count it; AI origin and line count are never findings. Before
-proposing a follow-up, search open feedback, proposals and issues and reuse a match. On a repeat run, recheck earlier
-dispositions.
+proposing a follow-up, search open feedback, proposals and issues and reuse a match.
+
+On a repeat run, read the previous report's decisions first:
+
+- Present a `Keep` finding again only when its evidence changed; otherwise count it as kept.
+- Present a finding left pending again.
+- Recheck a finding routed as a change against its evidence; if it still holds, present it as a new finding.
 
 ## 4. Decision round
 
