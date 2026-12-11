@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T09:52:44.359586Z'
+status: completed
+summary: reconcile-reviewer verified CAP-DLV-pilot-debrief, UC-debrief-an-agent-session, ARCH-05-2-components and the ADR trace repair against 7b72d4e8e..ab855d58c; no findings
+findings: []
+assumptions:
+- native Claude Code reviewer subagent; reconcile.md pending until resolution after this check
+checks:
+  rules: SKIP not rerun; worker reports PASS devkit rules check 0 violations at ab855d58cc7833312f19e879282833ac326527a6
+diff_scope:
+  base: 7b72d4e8e50bd50e1715939d1f3ad8a6864d1012
+  head: ab855d58cc7833312f19e879282833ac326527a6

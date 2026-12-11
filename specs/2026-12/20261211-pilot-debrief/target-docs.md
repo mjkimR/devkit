@@ -2,7 +2,7 @@
 id: PROP-pilot-debrief-target
 title: Target Living Spec Structure for PROP-pilot-debrief
 status: draft
-proposal: PROP-pilot-debrief
+proposal: SPEC-pilot-debrief
 created_at: 2026-12-11
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -126,7 +126,7 @@ instructions; tests check deployment, projection and instruction text, not model
   (sync-owned files only); `ARCH-04-2-delivery-policy` rule 1 "non-blocking improvements become feedback records"
   (the debrief records feedback only through `spec-feedback`, consistent with it); `ARCH-05-4-distribution-components`
   lock and journal (sync-owned). None constrains a catalog skill's own subdirectory under `.devkit/transient/`.
-- PADR `PADR-pilot-debrief-conversation-first` is promoted at handoff.
+- PADR `ADR-pilot-debrief-conversation-first` is promoted at handoff.
 
 ## 4. Non-Living-Spec changes
 

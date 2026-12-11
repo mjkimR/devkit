@@ -15,6 +15,7 @@ command-design = "devkit_catalog.command_design"
 deep-research = "devkit_catalog.deep_research"
 app-uiux-improve = "devkit_catalog.app_uiux_improve"
 design-explore = "devkit_catalog.design_explore"
+pilot-debrief = "devkit_catalog.pilot_debrief"
 
 [dependency-groups]
 dev = ["devkit-dist", "devkit-agt", "devkit-adaptive"]  # bundle tests use devkit-dist's manifest reader; rule tests the rules engine

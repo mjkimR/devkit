@@ -1,14 +1,13 @@
 ---
-id: PADR-pilot-debrief-conversation-first
+id: ADR-pilot-debrief-conversation-first
 title: Keep pilot debriefs conversation-first and inline with an optional transient log
 summary: For session friction debriefs under any approach, we debrief inline with an optional ignored transient log and record feedback only via an installed spec-feedback on user selection, to survive compaction without diff noise, accepting unlogged compacted turns as a stated gap.
-proposal: PROP-pilot-debrief
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-pilot-debrief
+status: accepted
 created_at: 2026-12-11
 ---
 
-# [PADR-pilot-debrief-conversation-first] Keep pilot debriefs conversation-first and inline with an optional transient log
+# [ADR-pilot-debrief-conversation-first] Keep pilot debriefs conversation-first and inline with an optional transient log
 
 ## 1. Context & Problem Statement
 
@@ -40,16 +39,20 @@ transcript path.
 
 ## 4. Decision Outcome
 
-- The debrief runs inline in the invoking agent and delegates to no subagent. → CAP-DLV-pilot-debrief (planned)
+- The debrief runs inline in the invoking agent and delegates to no subagent.
+  → `CAP-DLV-pilot-debrief#inline-debrief` (MUST)
 - Start mode writes one append-only log per run under `.devkit/transient/pilot-debrief/` only after Git reports the
   path ignored, and keeps the log in conversation otherwise; the skill never stages or deletes it.
-  → CAP-DLV-pilot-debrief (planned)
+  → `CAP-DLV-pilot-debrief#ignored-log-place` (MUST), `CAP-DLV-pilot-debrief#log-preservation` (MUST NOT)
 - The report stays in conversation; feedback items are recorded on the user's selection through `spec-feedback`
   when that skill is projected and the approach is `sdd`, and are otherwise kept in the report or written to a
   destination the user names; fix candidates are shown, never applied.
-  → CAP-DLV-pilot-debrief (planned)
+  → `CAP-DLV-pilot-debrief#sdd-feedback-routing` (MUST), `CAP-DLV-pilot-debrief#other-feedback-routing` (MUST),
+  `CAP-DLV-pilot-debrief#fix-candidates-shown-only` (MUST)
 - The debrief creates no proposal, spec, decision record, envelope or approval, because it is not a lifecycle stage.
+  → `CAP-DLV-pilot-debrief#no-lifecycle-artifacts` (MUST NOT)
 - The debrief reads no host transcript, even one the user names; compaction gaps are stated instead.
+  → `CAP-DLV-pilot-debrief#no-transcript-evidence` (MUST NOT), `CAP-DLV-pilot-debrief#stated-coverage` (MUST)
 
 ## 5. Consequences
 
