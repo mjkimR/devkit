@@ -1,0 +1,42 @@
+schema = 1
+name = "essential"
+version = "0.1.7"
+default_preset = "subagents"
+auto_select = true
+
+# Generic development subagents, one per host permission set; a bundle's role files specialize them.
+[[assets]]
+id = "role-worker"
+kind = "subagent"
+source = "subagents/role-worker.md"
+
+[[assets]]
+id = "scout"
+kind = "subagent"
+source = "subagents/scout.md"
+
+[[assets]]
+id = "reviewer"
+kind = "subagent"
+source = "subagents/reviewer.md"
+
+[[assets]]
+id = "implementer"
+kind = "subagent"
+source = "subagents/implementer.md"
+
+# Brief-only alternative designer: no file reads, so its body is its whole contract and it takes no role file.
+[[assets]]
+id = "moonshot"
+kind = "subagent"
+source = "subagents/moonshot.md"
+
+# Delegation stance for the agent that leads a task, landing at .devkit/managed/essential/orchestration.md;
+# workflows cite it as their base stance, and nothing projects it.
+[[assets]]
+id = "orchestration"
+kind = "document"
+source = "orchestration.md"
+
+[presets.subagents]
+assets = ["role-worker", "scout", "reviewer", "implementer", "moonshot", "orchestration"]

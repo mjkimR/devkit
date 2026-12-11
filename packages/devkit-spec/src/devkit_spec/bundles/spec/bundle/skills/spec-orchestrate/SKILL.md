@@ -7,7 +7,7 @@ description: "Orchestrated mode: delegates the Planning and Development turns of
 
 Use `orchestrated` mode instead of `direct` for an activity when units can run in parallel, when a unit is large enough that you keep your context for coordination, or when the user asks to delegate; preserve an explicit user preference. The mode changes no gate, policy or authority, needs no approval and is not recorded, so it can change at a worker's turn boundary.
 
-Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This skill's sequencing, scope and delegation rules bind over it where they differ.
+Before you delegate, read `.devkit/managed/essential/orchestration.md` as your base stance. This skill's sequencing, scope and delegation rules bind over it where they differ.
 
 ## Units
 

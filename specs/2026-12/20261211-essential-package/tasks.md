@@ -14,7 +14,7 @@ plan: PLAN-essential-package
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-essential/tests packages/devkit-docs/tests/integration/bundles/docs tools/devkit-dev/tests/integration/test_bundle_citations.py_
 - [ ] [T-02] Spec bundle consumers: stance path, essential subagent source and the milestone code-sweep offer
-  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/bundle.toml`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/classification.md`, `packages/devkit-spec/README.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py`
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/bundle.toml`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/classification.md`, `packages/devkit-spec/README.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py` (scope extension: spec role-contract test reads the generic subagents from the essential bundle after the move, AC-13)
   - _Requirements: AC-13, AC-14_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py_
@@ -54,7 +54,7 @@ plan: PLAN-essential-package
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit rules check packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep_
 - [ ] [T-10] Living Spec: distribution capabilities, the new Essential Bundle capability, the distribution reference and the ADR draft citations
-  - **_Boundary**: `docs/capabilities/distribution/CAP-DIST-essential-bundle.md`, `docs/capabilities/distribution/CAP-DIST-agent-projections.md`, `docs/capabilities/distribution/CAP-DIST-content-packages.md`, `docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md`, `docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md`, `docs/development/reference/distribution.md`, `docs/decisions/2026-12/20261211-essential-delegation-package.md`
+  - **_Boundary**: `docs/capabilities/distribution/CAP-DIST-essential-bundle.md`, `docs/capabilities/distribution/CAP-DIST-agent-projections.md`, `docs/capabilities/distribution/CAP-DIST-content-packages.md`, `docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md`, `docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md`, `docs/development/reference/distribution.md`, `docs/decisions/2026-12/20261211-essential-delegation-package.md`, `docs/decisions/2026-12/20261207-adaptive-doc-first-direction.md` (scope extension: user-granted reference repair of its CAP-HARN-agent-guidance milestone rule citation to the renamed rule with no decision change, AC-16), `docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md` (scope extension: user-granted reference repair of its orchestration rule citations to CAP-DIST-essential-bundle and CAP-HARN-agent-guidance with no decision change, AC-16), `docs/decisions/2026-12/20261210-maintenance-sweep.md` (scope extension: user-granted reference repair of its CAP-DLV-maintenance-sweep rule citations with no decision change, AC-16)
   - _Requirements: AC-16_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/distribution docs/development/reference/distribution.md docs/decisions/2026-12/20261211-essential-delegation-package.md_
@@ -64,12 +64,12 @@ plan: PLAN-essential-package
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/documents docs/capabilities/harness docs/capabilities/traceability_
 - [ ] [T-12] Living Spec: delivery capabilities, use cases, the adaptive extension design and the adaptive reference
-  - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md`, `docs/capabilities/delivery/CAP-DLV-delivery-roles.md`, `docs/capabilities/delivery/CAP-DLV-adaptive-development.md`, `docs/capabilities/delivery/CAP-DLV-proposal-planning.md`, `docs/capabilities/delivery/CAP-DLV-delivery-workflows.md`, `docs/capabilities/delivery/CAP-DLV-design-exploration.md`, `docs/capabilities/delivery/CAP-DLV-uiux-improvement.md`, `docs/capabilities/delivery/CAP-DLV-deep-research.md`, `docs/capabilities/delivery/CAP-DLV-idea-discovery.md`, `docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md`, `docs/usecases/governance/UC-run-a-maintenance-sweep.md`, `docs/usecases/governance/UC-keep-the-living-spec-consistent.md`, `docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md`, `docs/usecases/delivery/UC-extend-adaptive-development.md`, `docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md`, `docs/development/reference/adaptive.md`
+  - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md`, `docs/capabilities/delivery/CAP-DLV-delivery-roles.md`, `docs/capabilities/delivery/CAP-DLV-adaptive-development.md`, `docs/capabilities/delivery/CAP-DLV-proposal-planning.md`, `docs/capabilities/delivery/CAP-DLV-delivery-workflows.md`, `docs/capabilities/delivery/CAP-DLV-design-exploration.md`, `docs/capabilities/delivery/CAP-DLV-uiux-improvement.md`, `docs/capabilities/delivery/CAP-DLV-deep-research.md`, `docs/capabilities/delivery/CAP-DLV-idea-discovery.md`, `docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md`, `docs/usecases/governance/UC-run-a-maintenance-sweep.md`, `docs/usecases/governance/UC-keep-the-living-spec-consistent.md`, `docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md`, `docs/usecases/delivery/UC-extend-adaptive-development.md`, `docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md`, `docs/development/reference/adaptive.md`, `docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md` (scope extension: reference repair of its citation of the renamed CAP-HARN-agent-guidance milestone rule, AC-16)
   - _Requirements: AC-16_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/delivery docs/usecases docs/designs/delivery docs/development/reference/adaptive.md_
 - [ ] [T-13] Architecture pages, root README and install guides
-  - **_Boundary**: `docs/architecture/ARCH-04-1-ecosystem-boundaries.md`, `docs/architecture/ARCH-04-delivery-strategy.md`, `docs/architecture/ARCH-05-1-containers.md`, `docs/architecture/ARCH-05-2-components.md`, `docs/architecture/ARCH-07-deployment.md`, `README.md`, `guides/INSTALL_GUIDE.md`, `guides/install/bundle-recommendations.md`
+  - **_Boundary**: `docs/architecture/ARCH-04-1-ecosystem-boundaries.md`, `docs/architecture/ARCH-04-delivery-strategy.md`, `docs/architecture/ARCH-05-1-containers.md`, `docs/architecture/ARCH-05-2-components.md`, `docs/architecture/ARCH-07-deployment.md`, `README.md`, `guides/INSTALL_GUIDE.md`, `guides/install/bundle-recommendations.md`, `docs/architecture/ARCH-05-4-distribution-components.md` (scope extension: its bundle placement line named the docs bundle as the generic subagents' source, AC-16)
   - _Requirements: AC-16_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit rules check docs/architecture README.md guides_
@@ -89,3 +89,33 @@ plan: PLAN-essential-package
   - _Exit-Check: uv run --frozen devkit sync --check_
 
 ## Wave handoffs
+### Wave 1 / attempt 1 — held
+
+Starting HEAD `6e3d6b056`; observed base `34ca30aad`; tasks T-01 to T-13.
+
+1. Changes by file and task: every leaf wrote inside its `_Boundary:` (union inspection only; emulated hosts give no
+   independent writer attribution, so a sibling-path edit cannot be attributed). Not done: T-04's deletion of
+   `packages/devkit-catalog/src/devkit_catalog/maintenance/`,
+   `packages/devkit-catalog/tests/integration/bundles/test_sweep_playbook.py` and
+   `packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py` (the host permission system
+   refused the removal; not retried by any other route). Orchestrator: `.devkit/architecture.toml` (declares
+   `devkit_essential`, drops the catalog `maintenance` data root); `.devkit/installation.json` and the managed `AGENTS.md` block (sync output);
+   recorded scope extensions `test_role_contracts.py` (T-02), `CAP-DLV-backlog-and-milestones.md` (T-12),
+   `ARCH-05-4-distribution-components.md` (T-13); `CAP-DIST-context-and-playbooks.md` drops its
+   `UC-run-a-maintenance-sweep` link (T-10 scope); `target-docs.md` citations of removed rules made plain text.
+2. Plan deviations: rule names follow spec assumption 2; `devkit add --global` is written as plain text because
+   `RULE-cli-contract` refuses the not-yet-existing option; the docs `test_generic_subagents.py` keeps the doc-writer
+   tests; T-07 continues a review inline after reporting a missing `reviewer`.
+3. Checks on the combined tree: `just lint-check` exit 0; `just check` exit 0; `just test-affected --base 6e3d6b056`
+   17 failed, 8455 passed (14 `test_role_contracts.py` failures since fixed: 71 passed), the 3 remaining caused by the
+   undeleted `maintenance/` directory; `uv run devkit rules check` 10 errors: `RULE-architecture` on the undeleted
+   `maintenance/` and `RULE-document-reference` on rule citations in `docs/decisions/2026-12/20261207-adaptive-doc-first-direction.md:71`,
+   `docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md:58,60,64,68` and
+   `docs/decisions/2026-12/20261210-maintenance-sweep.md:51,56`, which the payload excludes from write scope. Not run:
+   smoke, `just test-dist`, catalog e2e consumer tests.
+4. Remaining issues: the three deletions above (unassigned; needs Host action); the reference repair of the three
+   ADRs above to their successor rule IDs (unassigned; needs Host authority over those exact files); the catalog e2e
+   consumer tests (`packages/devkit-catalog/tests/e2e/bundles/*/test_installed_consumer.py`) probably need the
+   devkit-essential wheel now that the catalog pins it (unassigned, unverified). No expected failures.
+5. Next-wave inputs: hold. Resume after the Host resolves the problem in this turn's `worker` envelope, rerun the
+   wave 1 tier and record attempt 2; then dispatch T-14.

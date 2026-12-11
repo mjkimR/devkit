@@ -15,13 +15,11 @@ from spec_support.bundle_text import BUNDLE, raw, text
 
 SKILL = "skills/spec/SKILL.md"
 REFERENCE = "skills/spec/references/playbooks.md"
-CATALOG = Path(__file__).resolve().parents[5] / "devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks"
 PLAYBOOKS = [
     BUNDLE / "playbooks/brownfield-adoption/SKILL.md",
     BUNDLE / "playbooks/feedback-hygiene/SKILL.md",
     BUNDLE / "playbooks/adr-consolidation/SKILL.md",
     BUNDLE / "playbooks/feedback-consolidation/SKILL.md",
-    CATALOG / "sweep/SKILL.md",
 ]
 
 

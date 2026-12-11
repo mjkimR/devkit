@@ -45,14 +45,14 @@ devkit-docs dependency keeps every current installation equipped.
 
 - The `essential` bundle is auto-selected with default preset `subagents`: the five generic subagents and the
   orchestration stance as an unprojected managed document, adding no skill projection, guidance line or context load.
-  → the new Essential Bundle capability (`docs/capabilities/distribution/`) (MUST)
+  → `CAP-DIST-essential-bundle#subagents-preset` (MUST)
 - The opt-in `skills` preset carries the user-invoked `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`
-  and `polish-skill` skills. → the new Essential Bundle capability (`docs/capabilities/distribution/`) (MUST)
+  and `polish-skill` skills. → `CAP-DIST-essential-bundle#skills-preset` (MUST)
 - devkit-docs and devkit-catalog depend on devkit-essential with an exact pin, so essential is installed with every
   docs, spec, adaptive or catalog installation and `role-worker` is present beside the catalog skills that delegate to
   it; the `docs` bundle keeps the `doc-writer` role file. → `CAP-DOCS-docs-bundle`, `CAP-DIST-content-packages`
 - An absent generic subagent still stops that delegation with a report; no consumer falls back to a host's general
-  subagent. → the new Essential Bundle capability (`docs/capabilities/distribution/`)
+  subagent. → `CAP-DIST-essential-bundle`
 - Spec and adaptive-dev workflows read the stance at `.devkit/managed/essential/orchestration.md`.
   → `CAP-HARN-agent-guidance`
 - Role keys move from `docs:<subagent>` to `essential:<subagent>` and host-setting overrides from

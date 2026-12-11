@@ -1,0 +1,11 @@
+kind: resolution
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:25:31.753296Z'
+status: completed
+summary: The user deleted the catalog maintenance bundle and its two tests (staged), and under user-granted reference-repair-only authority the three ADR citations now name CAP-DIST-essential-bundle, CAP-HARN-agent-guidance and CAP-DLV-maintenance-sweep successor rules with no decision change; rules check passes and the preserved wave-1 tree is committed.
+findings: []
+checks: {}
+resolves: worker-01.yaml
+activity_effort: high

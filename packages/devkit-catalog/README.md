@@ -11,7 +11,6 @@ the project selects it with `devkit add`, and a preset picks its assets.
 | `design-explore` | `core` | User-invoked general solution design with optional local premise exploration, mechanisms and tradeoffs; conversation-first result |
 | `pilot-debrief` | `core` | User-invoked debrief of one agent session's workflow friction, with an optional start-mode observation log; conversation-first triage with proposed dispositions |
 | `response-style` | `all` | Answer-first user-facing replies that keep decision-critical facts, with configurable conversation language |
-| `maintenance` | `all` | A manual checklist sweep over CLI surface, refactoring, performance, tests and docs drift |
 | `command-design` | `core` | Creation-time guidance for necessary justfile, CLI and MCP entry points; one conditional instruction, no always-loaded pointer |
 | `cli-tool` | `all`, `guide` | Structure guide for agent-facing click tools on `devkit-cli`, with rules for the feature layout, layer imports, command boundaries, library output and heavy imports; `CAP-CLI-agent-cli-toolkit` |
 
@@ -23,9 +22,10 @@ uv run devkit add response-style                    # an opt-in catalog bundle
 
 Adaptive development ships in [devkit-adaptive](../devkit-adaptive/README.md).
 
-Catalog skills that delegate spawn the `role-worker` subagent that the `docs` bundle of devkit-docs ships. Without
-that bundle (`[presets] docs = false`, or devkit-docs not installed) they stop the delegation and report the
-deselected `docs` bundle as its cause.
+devkit-catalog requires devkit-essential with an exact `==` pin on its version, so catalog skills that delegate find
+the `role-worker` subagent that the `essential` bundle of devkit-essential ships. Without that bundle (a deselected
+`essential` bundle, a selection without its `subagents` preset, or a host without its projection) they stop the
+delegation and report the cause, such as the deselected `essential` bundle; no other subagent type takes its place.
 
 ## Deep research
 
@@ -61,7 +61,7 @@ exploration starts no delivery Unit or implementation. See `CAP-DLV-idea-discove
 ## UI/UX improvement
 
 `uv run devkit add app-uiux-improve` selects the content-only bundle with no required spec package; its delegation
-needs the `docs` bundle's `role-worker`. Explicitly invoke `/app-uiux-improve <goal>` to improve a software interface
+needs the `essential` bundle's `role-worker`. Explicitly invoke `/app-uiux-improve <goal>` to improve a software interface
 or flow. Before restructuring views or
 flows, the coordinator frames the affected objects, from the project's glossary, object register and UX documents
 when they exist. It implements inline, optionally with the skill-local designer, unconventional-designer,
@@ -74,7 +74,8 @@ covers setup, the per-task flow and troubleshooting. See `CAP-DLV-uiux-improveme
 
 ## General solution exploration
 
-`uv run devkit add design-explore` selects the content-only bundle; dist and catalog suffice.
+`uv run devkit add design-explore` selects the content-only bundle; dist and catalog suffice, with the `essential`
+bundle's `role-worker` that the catalog's devkit-essential requirement brings.
 Explicitly invoke `/design-explore <problem>` for architecture, data models, module boundaries or workflows.
 Optional solution-explorer instances use different premises; reference-researcher and design-critic serve concrete
 questions. Local roles stay out of global specialist lists. Small questions can stay inline, with no required cast,
@@ -99,8 +100,8 @@ skill is projected under SDD, otherwise in the report or a destination the user 
 `uv run devkit add command-design` selects one instruction for creating, configuring or extending justfile,
 CLI and MCP interfaces. It asks for the operation and caller before adding an entry point, reuses suitable
 commands and keeps detailed help conditional. It adds no runtime generator, automatic cleanup or guidance
-pointer. `cli-tool` separately covers Python CLI implementation; the `maintenance` sweep's CLI surface and refactor
-areas cover requested cleanup of existing interfaces. See `CAP-HARN-command-design`.
+pointer. `cli-tool` separately covers Python CLI implementation; the `code-sweep` skill's CLI surface and refactor
+areas, in devkit-essential's opt-in `skills` preset, cover requested cleanup of existing interfaces. See `CAP-HARN-command-design`.
 
 ## Adding a bundle
 
@@ -135,13 +136,3 @@ language = "ko"
 Run `devkit sync` after changing variables. Language values are natural-language names or codes understood by the
 agent, not a closed locale registry. The language is rendered into the skill from `SKILL.md.jinja`; the root
 reminder only references the skill. Documentation and code-comment language still follow repository requirements.
-
-## Maintenance
-
-`devkit add maintenance` deploys one playbook, `sweep`; the bundle has no other preset. Invoke it explicitly through
-`devkit-playbook` or exact `devkit playbook get maintenance/sweep`, or confirm the one-line offer that `spec` intake
-makes when a request names its operation; selection never executes it. The sweep reviews user-selected areas
-(CLI surface, refactor, performance, tests, docs drift) against one checklist each, verifies and prioritizes findings,
-decides them with the user in one round and routes agreed findings through the repository's development workflow
-(`/spec` when the spec bundle is installed). Unattended runs apply nothing; no runtime, scheduler or history backend
-is added. See `CAP-DLV-maintenance-sweep`.

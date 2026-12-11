@@ -190,10 +190,16 @@ dependencies = ["devkit_docs", "devkit_dist", "devkit_core", "devkit.advisory"]
 public_modules = ["devkit_adaptive.features.boundary.usecases.changes", "devkit_adaptive.features.context.models.headings", "devkit_adaptive.features.extensions.models.schema", "devkit_adaptive.features.extensions.usecases.resolve"]
 
 [[packages]]
+namespace = "devkit_essential"
+root = "packages/devkit-essential/src/devkit_essential"
+kind = "content"
+data_roots = ["bundles"]
+
+[[packages]]
 namespace = "devkit_catalog"
 root = "packages/devkit-catalog/src/devkit_catalog"
 kind = "content"
-data_roots = ["response_style", "host_observer", "maintenance", "cli_tool", "deep_research", "command_design", "app_uiux_improve", "design_explore", "pilot_debrief"]
+data_roots = ["response_style", "host_observer", "cli_tool", "deep_research", "command_design", "app_uiux_improve", "design_explore", "pilot_debrief"]
 
 [[import_exceptions]]
 source = "devkit_agt.features.rules.models.contracts"

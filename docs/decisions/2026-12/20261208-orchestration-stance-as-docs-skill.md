@@ -55,17 +55,17 @@ text.
 
 - The `docs:core` preset ships the `orchestration` skill with `auto` invocation: the agent loads it for large or
   multi-part work by its description, and the user may invoke it directly. →
-  `CAP-DOCS-docs-bundle#orchestration-skill` (MUST)
+  `CAP-DIST-essential-bundle#subagents-preset` (MUST)
 - The skill states the stance in devkit's words, names no other skill and uses no spec concept. →
-  `CAP-DOCS-docs-bundle#orchestration-skill-wording` (MUST)
+  `CAP-DIST-essential-bundle#orchestration-stance-wording` (MUST)
 - An agent another agent started follows its assignment and contract: it delegates only where they allow it,
   orchestrates only when they make it split and dispatch work, and keeps their sequencing, scope, delegation and depth
   limits over the stance. An agent working with the user directly orchestrates.
-  → `CAP-DOCS-docs-bundle#orchestration-skill-scope` (MUST)
+  → `CAP-DIST-essential-bundle#orchestration-stance-scope` (MUST)
 - Spec and adaptive-dev cite the skill as their base and keep only what their layer adds; spec cites it by its managed
   path, and its own sequencing, scope and delegation rules bind over the base. Every spec-layer addition, such as
   literal write scopes, snapshot pairs, the wave journal, the turn-end wait and the delegation depth limit, stays. →
-  `CAP-HARN-agent-guidance#orchestration-skill-as-base` (MUST)
+  `CAP-HARN-agent-guidance#orchestration-stance-as-base` (MUST)
 - The skill is not named `orchestrate`, so it does not collide with the owner's personal `/orchestrate` skill, which
   stays unchanged outside the repository.
 

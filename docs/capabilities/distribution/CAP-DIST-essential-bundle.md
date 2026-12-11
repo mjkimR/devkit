@@ -1,0 +1,129 @@
+---
+id: CAP-DIST-essential-bundle
+title: Essential Bundle
+summary: "The auto-selected essential bundle of the devkit-essential wheel: its presets, the five generic subagents' placement, the orchestration stance document and the user-invoked skills. Subagent projection and contracts and the code sweep's behavior belong elsewhere."
+area: distribution
+status: active
+entrypoints:
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/
+created_at: 2026-12-11
+---
+
+# [CAP-DIST-essential-bundle] Essential Bundle
+
+## 1. Summary
+
+The content-only `devkit-essential` wheel registers one bundle, `essential`, that carries generic delegation assets
+without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
+deploys the five generic subagents and the orchestration stance as a managed document; its opt-in `skills` preset
+projects five user-invoked skills. devkit-docs and devkit-catalog depend on the wheel with an exact pin
+(`CAP-DIST-content-packages`), so every docs, spec, adaptive or catalog installation also receives
+`essential:subagents`.
+
+## 2. Scope and Boundary
+
+- **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the
+  orchestration stance document and the contents of the `orchestrate`, `decision-brief`, `review-triage` and
+  `polish-skill` skills.
+- **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
+  `code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
+  (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
+  (`CAP-HARN-agent-guidance`).
+- **Scope Excluded**: user-global (`$HOME`) installation. The bundle deploys into the project only; user-global
+  installation of `essential:skills` is left to the explicit devkit add --global call that `PROP-dist-global-scope`
+  proposes.
+
+## 3. Business Rules and Policies
+
+1. **Essential bundle**: The `devkit-essential` wheel MUST register the `essential` bundle with `auto_select = true`
+   and `default_preset = "subagents"`, and MUST declare no runtime dependency.
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+2. **Subagents preset**: WHEN a project syncs `essential:subagents`, devkit MUST deploy the generic subagents
+   `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` and the orchestration stance document at
+   `.devkit/managed/essential/orchestration.md`, project no skill, add no line to the root `AGENTS.md` guidance block
+   and require no context load.
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `orchestrate`,
+   `decision-brief`, `code-sweep`, `review-triage` and `polish-skill`, each with `invocation = "user"` and
+   `context_prerequisite = false`; the default selection MUST NOT include them.
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
+4. **Orchestration stance wording**: The orchestration stance document MUST name no skill and use no spec term (Unit,
+   wave, envelope), and MUST contain the anchor phrases "keep the plan and decisions", "delegate exploration, edits,
+   tests, research and review to subagents", "launch independent tasks together", "conclusions, not file dumps", "as
+   finely as disjoint write scopes allow", "never share a file to modify" and "wait for its result".
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+5. **Orchestration stance scope**: The orchestration stance document MUST state, before its stance, that an agent
+   another agent started follows its assignment and contract, delegates only where they allow it, orchestrates only
+   when they make it split and dispatch work and keeps their sequencing, scope, delegation and depth limits over the
+   stance, and MUST contain the anchor phrases "If another agent started you", "follow your assignment and contract",
+   "make you split and dispatch work" and "their limits bind over this stance".
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+6. **One stance source**: The `orchestrate` skill MUST carry the orchestration stance from the same bundle source file
+   as the stance document, or, where the manifest cannot deploy one source twice, a test MUST assert that both
+   copies are byte-identical.
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+7. **Orchestrate routing**: The `orchestrate` skill MUST add to the stance a roster of the five generic subagents,
+   routing by task type (parallel read-only `scout` calls for investigation; `implementer` instances on disjoint
+   write scopes followed by an independent `reviewer` with the skill-local `roles/code-reviewer.md` for a non-trivial
+   change; `moonshot` with a repository-free brief on request or at a major design fork), and a before/after
+   working-tree check of every writer on a host whose subagent status is not `native`.
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+8. **Code-reviewer role**: The `orchestrate` skill's `roles/code-reviewer.md` MUST grade only a reachable defect or
+   regression as `P1` and a maintainability change with a clear payoff as `P2`, drop speculative guards and style
+   remarks, and end review at `P1=0` or after two rounds.
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+9. **Missing generic subagent in orchestrate**: IF a generic subagent the `orchestrate` skill routes to is not
+   available on the host, THEN the skill MUST direct the agent to stop that delegation and report the missing
+   subagent, and MUST NOT substitute another subagent type.
+   Test: `packages/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+10. **Caller contract in descriptions**: Each generic subagent's `description` MUST state, in at most two sentences,
+    when to select it and the brief inputs its caller supplies or withholds: `implementer` an assigned write scope and
+    a verification command, `role-worker` a role file's absolute path or a multi-step assignment, `scout` and
+    `reviewer` a read scope and evidence criteria, `moonshot` no repository paths, code or rules.
+    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
+11. **Self-contained skills**: Each skill of `essential:skills` MUST resolve its references and roles relative to its
+    own `SKILL.md`, MUST run in a repository without `.devkit/` and MUST name no tool, path or skill that the
+    `essential` bundle or the host does not provide.
+    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+12. **Decision brief**: The `decision-brief` skill MUST run only on explicit user invocation and MUST ship its
+    `roles/challenger.md` as a skill-local role.
+    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+13. **Review triage**: The `review-triage` skill MUST run only on explicit user invocation.
+    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+14. **Polish skill**: The `polish-skill` skill MUST run only on explicit user invocation, create its scratch directory
+    with `mktemp -d`, and apply the repository's `authoring` rules when that bundle is installed.
+    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+15. **One-sync upgrade**: WHEN a project synchronized with a `devkit-docs` release that shipped the generic subagents in
+    `docs:core` syncs after upgrading to a release with `devkit-essential`, the first `devkit sync` MUST complete
+    without a conflict error, keep each projected subagent at its native path and remove the superseded
+    `.devkit/managed/docs/subagents/` and `.devkit/managed/docs/skills/orchestration/` copies.
+    Test: `packages/devkit-essential/tests/integration/bundles/essential/test_one_sync_upgrade.py`.
+
+## 4. Interfaces and Data Contracts
+
+| Selection | Deploys |
+| --- | --- |
+| `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`; `.devkit/managed/essential/orchestration.md` |
+| `essential:skills` (opt-in) | `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill` |
+| `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
+
+The bundle ships no root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.
+`[presets] essential = false` opts the bundle out; delegations that assign a generic subagent then stop with a report
+(`CAP-DIST-agent-projections`).
+
+Role keys and host-setting overrides of the generic subagents moved with them, with no alias:
+
+| Before | Now |
+| --- | --- |
+| `[subagents.roles."docs:<subagent>"]` | `[subagents.roles."essential:<subagent>"]` |
+| `.devkit/overrides/docs/subagents/<subagent>.md` | `.devkit/overrides/essential/subagents/<subagent>.md` |
+
+A project that keeps the old role key fails `devkit sync` until it renames the key; an override left under the old
+path is an orphan until moved.
+
+Until the `PROP-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
+`essential:skills`, because a same-name user-global skill can shadow the project copy.

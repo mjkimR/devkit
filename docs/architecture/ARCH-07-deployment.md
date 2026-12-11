@@ -29,7 +29,7 @@ In consumer projects managed with `uv`, devkit is declared either via release wh
 uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
 # Or distribution only (no harness commands or guidance), never next to devkit-agt:
 uv add --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
-# Optional SDD extension; uv brings devkit-docs and its base dependencies from the same monorepo:
+# Optional SDD extension; uv brings devkit-docs, devkit-essential and their base dependencies from the same monorepo:
 uv add --dev "devkit-spec @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-spec"
 # Optional local viewer; its page is committed, so installing from Git needs no Node:
 uv add --dev "devkit-viewer @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
@@ -38,7 +38,8 @@ uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#sub
 ```
 
 `uv.lock` pins the resolved commits. A Git requirement on `devkit-agt` brings `devkit-dist`, `devkit-core`, `devkit-cli` and
-`devkit-advisory` from the same commit (their workspace sources), and the `search` extra brings the model wheel from the release
+`devkit-advisory` from the same commit (their workspace sources); a requirement on `devkit-docs` or `devkit-catalog`
+also brings the content-only `devkit-essential` from that commit, and the `search` extra brings the model wheel from the release
 `packages/devkit-dist/pyproject.toml` pins. Root `VERSION` selects one human-authored `X.Y.Z` release version, strictly newer than the selected completed
 baseline. Only distributions whose canonical shipped payload changes and the fixed point of their exact-pin
 reverse dependencies MUST take it. Unchanged packages MUST retain their published versions. A bundle MUST advance
@@ -102,7 +103,9 @@ the newest tag is invalid. Git installs continue to resolve all workspace packag
 consistent actual-version pins. A tool installation names the executable owner and adds its required closure:
 `uv tool install <devkit-dist requirement> --with <devkit-agt requirement>` (`ARCH-05-3-command-plugins`). The viewer
 ships only as the `devkit-viewer` wheel with its committed page build and is not published to npm
-(`CAP-VIEW-repository-viewer`).
+(`CAP-VIEW-repository-viewer`). The completed inventory lists `devkit-essential` like every workspace package; no
+variant names it as a root, because each variant that needs it reaches it through the exact `devkit-docs` or
+`devkit-catalog` pin.
 
 Python runtime YAML reads require PyYAML's `yaml.CSafeLoader`; package dependency metadata does not guarantee that optional binding. For uv-managed environments, install PyYAML without building it from source with `uv add --no-build-package pyyaml ...` or `uv tool install --no-build-package pyyaml ...`. A compatible binary wheel needs no system LibYAML development headers. Installation guidance then checks the active interpreter with `uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader')"`; runtime availability is authoritative, and a missing binding raises `YAML_BINDING_UNAVAILABLE` with exit `2` at the first YAML read. This check does not guarantee support for every operating system or Python build.
 
@@ -179,7 +182,8 @@ When installed and synchronized, devkit establishes the following layout inside 
 │   ├── managed/               # Pristine read-only bundle asset copies
 │   │   ├── devkit/
 │   │   ├── advisory/
-│   │   └── harness/           # with devkit-agt (auto-selected harness bundle)
+│   │   ├── harness/           # with devkit-agt (auto-selected harness bundle)
+│   │   └── essential/         # with devkit-docs or devkit-catalog (auto-selected essential bundle)
 │   ├── overrides/             # Local modifications to upstream bundle assets
 │   └── transient/             # Atomic transaction journals
 ├── .agents/skills/            # Projected skills shared by Codex and Antigravity
@@ -197,6 +201,12 @@ The devkit-docs wheel registers `docs = "devkit_docs.bundles.docs"` in `devkit.b
 auto-selected by every installation carrying devkit-docs, including adaptive and SDD installations. Built-wheel isolation without devkit-spec is
 verified by `packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py`.
 
+The devkit-essential wheel registers `essential` in `devkit.bundles`. Its default `subagents` preset is auto-selected
+by every installation carrying devkit-essential, which devkit-docs and devkit-catalog require at an exact pin, so SDD
+and adaptive installations deploy it as well. It deploys the generic subagents and the orchestration stance document
+at `.devkit/managed/essential/orchestration.md`; the user-invoked skills deploy only after explicit selection of the
+`skills` preset (`CAP-DIST-essential-bundle`).
+
 The devkit-adaptive wheel registers `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`; it deploys only after explicit
 selection of `adaptive-dev:core`, its only preset. A clean adaptive-dev installation uses
 devkit-adaptive alone without devkit-spec; it requires devkit-docs at an exact pin like every internal requirement. The adaptive distribution owns the `adaptive-dev` entry skill with its
@@ -206,7 +216,8 @@ subagent (`CAP-DLV-adaptive-development`). The coordinator's
 isolation, common policy inspection and context preservation are exercised by
 `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
 
-The devkit-catalog wheel registers `deep-research = "devkit_catalog.deep_research"`; it deploys only after explicit
+The devkit-catalog wheel requires devkit-essential at an exact pin and registers
+`deep-research = "devkit_catalog.deep_research"`; it deploys only after explicit
 `deep-research:core` selection and needs no devkit-spec under either approach. The catalog owns its entry, references
 and four role contracts; retained materials under `docs/materials/` are project-owned and never a deployment output.
 Built-wheel isolation under the default `sdd` approach, the transient workspace example and material preservation are

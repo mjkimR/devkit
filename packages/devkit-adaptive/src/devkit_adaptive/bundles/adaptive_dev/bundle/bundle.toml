@@ -18,7 +18,7 @@ id = "current-context-template"
 kind = "document"
 source = "templates/current-context.md"
 
-# Kernel role files for the docs bundle's generic subagents, landing at .devkit/managed/adaptive-dev/roles/<role>.md.
+# Kernel role files for the essential bundle's generic subagents, landing at .devkit/managed/adaptive-dev/roles/<role>.md.
 [[assets]]
 id = "roles"
 kind = "document"

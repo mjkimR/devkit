@@ -5,7 +5,7 @@ The axes and workflows are in the spec constitution (`devkit get-context spec`);
 ## 1. Classify (Backlog)
 
 - `bugfix` only for a defect against an agreed contract.
-- Classify a behavior-preserving change across several areas, including a work item an installed maintenance playbook agreed with the user, by the ordinary `task-kind` (`feature`, or `bugfix` for a defect) and depth criteria; a multi-area refactor is normally `spec` depth with waves (`spec-orchestrate`).
+- Classify a behavior-preserving change across several areas, including a work item from findings the user agreed in a `code-sweep` run, by the ordinary `task-kind` (`feature`, or `bugfix` for a defect) and depth criteria; a multi-area refactor is normally `spec` depth with waves (`spec-orchestrate`).
 - `task-kind` stays provisional until `plan-accept` or the spec Unit's creation.
 - Large but clear work is `spec`; small work with an open direction is `proposal`.
 - Choose `activity-effort` per later activity ([effort](effort.md)), preserving explicit user choices and required review.

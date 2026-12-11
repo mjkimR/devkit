@@ -115,8 +115,8 @@ stays in `CAP-DLV-maintenance-sweep`. Entrypoints: `packages/devkit-essential/sr
 - Summary, §1, §2 and the §3.1 lead paragraph: the docs bundle no longer owns the orchestration skill or the generic
   subagents; it owns the `doc-writer` role file for `essential`'s `implementer`. The devkit-docs wheel depends on
   devkit-essential with an exact pin, so every devkit-docs installation also receives `essential:subagents`.
-- Remove `CAP-DOCS-docs-bundle#orchestration-skill`, `CAP-DOCS-docs-bundle#orchestration-skill-wording` and
-  `CAP-DOCS-docs-bundle#orchestration-skill-scope`; their successors are the Essential Bundle capability drafts
+- Remove CAP-DOCS-docs-bundle#orchestration-skill, CAP-DOCS-docs-bundle#orchestration-skill-wording and
+  CAP-DOCS-docs-bundle#orchestration-skill-scope; their successors are the Essential Bundle capability drafts
   **Subagents preset**, **Orchestration stance wording** and **Orchestration stance scope** above.
 - Remove the `skills/orchestration/` entrypoint.
 - **Doc-writer role** stays; its text names `implementer` without a bundle, which stays correct.

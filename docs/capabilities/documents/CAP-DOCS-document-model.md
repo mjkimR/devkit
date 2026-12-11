@@ -635,4 +635,4 @@ replacement(index, traces[0])  # the backticked trace for a stale one: "→ `CAP
 scanner behind reference extraction; `SOURCE_DIRECTORIES`, `is_document_file` and `in_source_directory` expose the
 file selection.
 
-The docs bundle's assets, writing instructions, templates and orchestration skill: `CAP-DOCS-docs-bundle`.
+The docs bundle's assets, writing instructions, templates and `doc-writer` role: `CAP-DOCS-docs-bundle`.

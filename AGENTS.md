@@ -55,7 +55,7 @@ integration, post-landing checks, E2E and CI: [CI/CD](docs/development/ci-cd.md)
 <!-- DEVKIT:START -->
 ## devkit
 
-- Before using assets of `advisory`, `authoring`, `devkit`, `devkit-dev`, `docs`, `harness`, `spec`, run `uv run devkit get-context <bundle>` once per agent context and again after context loss; other installed bundles need no load. A skill without a context prerequisite needs no load.
+- Before using assets of `advisory`, `authoring`, `devkit`, `devkit-dev`, `docs`, `harness`, `spec`, run `uv run devkit get-context <bundle>` once per agent context and again after context loss; other installed bundles need no load.
 - `devkit sync` manages this block: edit only outside its markers, and never edit `.devkit/managed/` or projected agent files; change the source bundle or use `devkit override`.
 - Before document work, run `uv run devkit get-context docs`.
 - Before replying, read and apply the `response-style` skill: conclusion first, `→ **Core sentence.** Explanation` for ordinary points, required facts and formats kept, unfinished work and user decisions stated.

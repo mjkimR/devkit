@@ -8,7 +8,9 @@
    reference; locate the skill first if its installed location is missing. Verify the file exists.
 3. Pass its absolute path and the assignment below to a `role-worker`, instructing it to read that file first;
    leave unselected role bodies unread. Use a fresh context without parent inheritance where supported.
-4. If `role-worker` is unavailable, stop that delegation and report its cause; never substitute another type.
+4. If `role-worker` is unavailable, stop that delegation and report its cause, such as a deselected `essential`
+   bundle of devkit-essential, a selection without its `subagents` preset or a host without its projection; never
+   spawn another subagent type in its place.
    Continue useful work inline without claiming independent execution, and disclose any shared-context limitation.
 5. Give explorers common facts and owner constraints without peer conclusions or a preferred winner until first
    returns. Give researchers a question and decision informed rather than a conclusion to defend.
