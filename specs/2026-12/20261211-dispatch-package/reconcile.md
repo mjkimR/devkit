@@ -18,6 +18,8 @@ targets:
     resolution: modified
   - file: docs/decisions/2026-12/20261211-global-tool-dispatch-invocation.md
     resolution: modified
+  - file: docs/decisions/2026-12/20261211-dist-global-scope-root.md
+    resolution: modified
   - file: docs/development/reference/dispatch.md
     resolution: modified
   - file: docs/development/reference/README.md
@@ -60,6 +62,13 @@ formal_docs:
 - `ADR-global-tool-dispatch-invocation`: reference repair only; "CAP-DLV-codex-dispatch (planned)" became
   `CAP-DLV-codex-dispatch#global-tool-invocation` and `CAP-DLV-codex-dispatch#no-project-bound-suggestions`. No
   decision text changed.
+- `ADR-dist-global-scope-root`: Host-granted reference repair only (T-03 scope extension); the draft citations
+  ("`CAP-DIST-global-scope` (planned)", the **Receipt path base** edit, the **Global scope reuse** draft) became the
+  written `CAP-DIST-global-scope`, `CAP-DIST-sync-and-transactions` and `ARCH-05-4-distribution-components` IDs. No
+  decision text changed.
+- Review additions after reconcile-check-01: rule 6 states the concrete-slug refusals (unlisted slug, unreadable
+  cache) and rule 11 covers the `fingerprint` command, while rule 12 gives a run failure precedence over
+  `CODEX_GIT_FAILED`.
 
 ## Unaffected
 
@@ -78,10 +87,12 @@ formal_docs:
 
 ## Deferred work and source feedback
 
-- `FB-global-scope-adr-follow-up` item 2 stays open: `ADR-global-tool-dispatch-invocation` supersedes
-  `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation` in part only for the `orchestrate-codex` skill's
-  `devkit codex` calls and does not record the user-global advisory exception (bare `devkit <verb> --global`) that
-  `CAP-DIST-global-scope#global-advisory-commands` states; its sentence "every other agent-facing devkit invocation
-  keeps `uv run devkit`" also reads against that rule. Recording that exception is a decision change outside this
-  reference repair; the open feedback carries it.
+- `FB-global-scope-adr-follow-up`: this unit performed item 1 (the `ADR-dist-global-scope-root` reference repair
+  above); the feedback file lies outside this unit's write scope, so the Host records that item 1 is done. Item 2 (the
+  user-global advisory exception to `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`) stays open.
+- `FB-dispatch-adr-global-advisory-exception` (new, open): `ADR-global-tool-dispatch-invocation` does not record the
+  bare `devkit ... --global` advisory exception of `CAP-DIST-global-scope#global-advisory-commands`, and its sentences
+  "every other agent-facing devkit invocation keeps `uv run devkit`" and "The replaced clause continues to hold ..."
+  read against that rule. The conflict existed at the accepted handoff; this unit may only repair references in the
+  ADR, so the feedback carries the decision-text change beside `FB-global-scope-adr-follow-up` item 2.
 - The post-landing agentkit cutover (`plan.md` section 7) is a user checklist outside devkit workers (non-goal 4).

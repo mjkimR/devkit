@@ -49,16 +49,18 @@ that does all the work, its commits included, through the user's global devkit t
 5. **Model families**: WHEN `--model` names a family alias (`astra`, `luna`, `terra` or `sol`, case-insensitive,
    optional `-latest`), the plugin MUST resolve it to the newest listed model of that family in the Codex models
    cache (`packages/devkit-dispatch/tests/unit/features/codex/services/test_models_cache.py`).
-6. **Alias without a cache**: IF `--model` names a family alias and no Codex models cache is readable, or the cache
-   holds no models list, THEN the plugin MUST refuse it with `CODEX_MODEL_INVALID` and start no session; a concrete
-   slug without a cache MUST run as given.
+6. **Alias without a cache**: IF a Codex models cache file exists but cannot be read or holds no models list, or
+   `--model` names a family alias and no cache file exists, or `--model` names a concrete slug that a readable cache
+   with a non-empty list does not list, THEN the plugin MUST refuse it with `CODEX_MODEL_INVALID` and start no
+   session; a concrete slug MUST run as given only when no cache file exists or the cache lists no model.
 7. **Effort before launch**: IF `--effort` is not a lower-case word, or the models cache lists the model's supported
    levels and the effort is not one of them, THEN the plugin MUST refuse it with `ARGUMENT_INVALID` and start no
    session.
 8. **One live writer per workspace**: WHILE a `workspace-write` session without Codex `--worktree`, or a resume of the
    same session, holds the writer lock of a workspace or session, the plugin MUST refuse a second one for it with
    `CODEX_WRITER_ACTIVE` naming the holder's process; the lock MUST be held exactly as long as its process lives, and
-   `SIGTERM` or `SIGHUP` to that process MUST stop its Codex session before the lock is released (`packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
+   `SIGTERM` or `SIGHUP` to that process MUST stop its Codex session before the lock is released
+   (`packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
 9. **Run status**: WHEN `devkit codex status` is called, the plugin MUST list each live run's process, workspace,
    sandbox, model, effort, session ID, start and update times, event counts and last item type and outcome, and MUST
    NOT store or print prompt text, commands, command output or message text
@@ -67,13 +69,13 @@ that does all the work, its commits included, through the user's global devkit t
     fingerprint, the plugin MUST print a digest of HEAD (empty when unborn), the index and the working tree state,
     read without writing Git objects or optional locks, and `not-git` outside a Git repository
     (`packages/devkit-dispatch/tests/integration/features/codex/test_fingerprint.py`).
-11. **Fingerprint without a Git read**: IF a Git read the fingerprint needs fails, THEN the plugin MUST exit with
-    `CODEX_GIT_FAILED` and print no digest.
+11. **Fingerprint without a Git read**: IF a Git read `devkit codex fingerprint` needs fails, THEN the plugin MUST
+    exit with `CODEX_GIT_FAILED` and print no digest.
 12. **Coded failures**: IF the Codex executable is missing, the session times out, reports a quota or authentication
     failure, exits non-zero or emits an `error` or `turn.failed` event or a line that is not an event, THEN the
-    plugin MUST exit with
-    the matching `CODEX_` advisory and keep the session ID and error events in its output; IF the end-of-run
-    fingerprint read fails, THEN the plugin MUST keep the session ID and final message beside `CODEX_GIT_FAILED`. A
+    plugin MUST exit with the matching `CODEX_` advisory and keep the session ID and error events in its output; IF
+    the end-of-run fingerprint read of a run that otherwise succeeded fails, THEN the plugin MUST keep the session ID
+    and final message beside `CODEX_GIT_FAILED`; a run failure MUST take precedence over `CODEX_GIT_FAILED`. A
     command item that exited non-zero inside a completed turn MUST NOT fail the run.
 13. **No project-bound suggestions**: `devkit codex` output MUST NOT suggest a devkit invocation in a `fix` field.
 14. **Raw log opt-in**: WHERE `--save-log <path>` is given, the plugin MUST write the unfiltered event stream to that
