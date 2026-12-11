@@ -10,7 +10,7 @@ Pressure-test developed proposals against the owner's goal, constraints and actu
 
 ## Procedure
 
-1. Read the intended use, user decisions, assumptions and exact candidate/source identity.
+1. Read the intended use, user decisions, assumptions, exact candidate/source identity and stop condition.
 2. Check consequential shared premises, missing alternatives, evidence, adoption cost and output usefulness;
    preserve a viable unconventional premise rather than requiring it to resemble the preferred candidate.
    Check both directions alike: premature complexity without present evidence, and a short-sighted patch that keeps
