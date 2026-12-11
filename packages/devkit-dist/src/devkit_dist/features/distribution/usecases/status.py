@@ -285,8 +285,9 @@ def _block_state(
 ) -> _BlockState:
     """The guidance block state and the conflict ``devkit sync`` would raise for it (``block_conflict``).
 
-    An ``unowned`` block is compared with the block a sync would write: an
-    identical one is adopted by the next sync, so it is no conflict.
+    An ``unowned`` block, or a recorded one whose digest differs, is compared
+    with the block a plain sync would write: an identical one is adopted by the
+    next sync, so it is no conflict (``ok`` for a recorded block).
     """
     if not config.guidance_block:
         return _BlockState("disabled")
@@ -302,7 +303,7 @@ def _block_state(
     if recorded is None:
         desired = _planned_block(root, installed, config, receipt)
         return _BlockState("unowned", block_conflict(existing, None, desired))
-    conflict = block_conflict(existing, recorded, None)
+    conflict = block_conflict(existing, recorded, None, lambda: _planned_block(root, installed, config, receipt))
     return _BlockState("ok" if conflict is None else "modified", conflict)
 
 
