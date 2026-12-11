@@ -275,8 +275,8 @@ A trace runs from its `→` to the next `→` in the item or the item's end, and
 keyword or `planned` group, so prose after `(MUST).` is not read as a target. An item continued over several lines is
 one item; fenced code, indented code and HTML comments yield no trace, and an ID inside a quoted rule title is no
 target. A rule title or drafted name resolves to the one rule whose bold name derives the same non-empty slug, else
-the one whose bold name is the same text, and is reported by that rule's ID (section 3.6), so a rule with an explicit
-ID is found by its name. The `[FIX]` keeps a target that has
+the one whose bold name is the same text, and is reported by that rule's ID (section 3.6) when no other rule shares
+it, so a rule with an explicit ID is found by its name. The `[FIX]` keeps a target that has
 not landed as written. The extension is registered as `docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`); it reports
 existing traces and never rewrites them, and it never changes the exit code. The area rollup use case counts the
 traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related-decisions`).
