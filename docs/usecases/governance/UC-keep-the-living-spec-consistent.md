@@ -52,10 +52,11 @@ created_at: 2026-10-13
 ## 3. Extensions
 
 - **1a.** The agent prepares a milestone completion candidate: it runs `devkit rules check -p hygiene`, reviews the
-  `SPEC_PLANNED_INVENTORY` notice for planned direction that delivered or dropped work left behind, and offers the
-  `sweep` playbook (its docs drift area) where the `maintenance` bundle is installed, running it once the user confirms; each stale planned item or drift
-  becomes feedback or follow-up work, and no finding alone holds the milestone open or fails a check
-  (`CAP-HARN-agent-guidance`); resumes at step 1.
+  `SPEC_PLANNED_INVENTORY` notice for planned direction that delivered or dropped work left behind, and, where the
+  `code-sweep` skill is projected, offers the user to invoke it for its docs drift area, which runs only on the
+  user's invocation (`CAP-DLV-maintenance-sweep`); each stale planned item or drift becomes feedback or follow-up
+  work, and no finding alone holds the milestone open or fails a check (`CAP-HARN-agent-guidance`); resumes at
+  step 1.
 - **2a.** The `[tool.docs]` table is malformed: the run fails with `DOCS_CONFIG_INVALID` attributed to the rule,
   because the rules cannot tell which documents follow which conventions; the agent corrects the table; resumes at
   step 1.

@@ -15,7 +15,7 @@ entrypoints:
 
 The `command-design` bundle in devkit-catalog guides agents creating, configuring or extending justfile recipes,
 CLI commands and MCP tools. It adds no runtime code. CAP-CLI-agent-cli-toolkit owns Python CLI implementation;
-CAP-GATE-commit-gates owns command execution; CAP-DLV-maintenance-sweep owns requested cleanup of existing interfaces.
+CAP-GATE-commit-gates owns command execution; CAP-DLV-maintenance-sweep owns requested cleanup of existing interfaces through the `code-sweep` skill.
 
 ## 2. Behavior
 

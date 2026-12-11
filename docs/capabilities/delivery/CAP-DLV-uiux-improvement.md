@@ -74,7 +74,7 @@ Alternatives, research and criticism are optional means, not a required final re
    goal, relevant facts/artifacts, hard constraints, permitted actions, stop condition and expected return to a
    `role-worker` subagent, or to the host's general subagent (`general-purpose` on Claude Code) for an assignment
    that interacts with a running UI. IF `role-worker` is unavailable, THEN the coordinator MUST stop that delegation
-   and report the missing subagent and its cause (`ADR-role-worker-subagent`).
+   and report the missing subagent and its cause (`ADR-role-worker-subagent`, `ADR-essential-delegation-package`).
    Test: `test_entry_preserves_improvement_scope_and_consumer_authority`; review: representative payload.
 8. **Independent context**: WHERE the host supports fresh children, the coordinator SHOULD use fresh context without
    parent conversation inheritance and withhold peer conclusions from independent first passes.
@@ -231,6 +231,8 @@ constitution.
 
 Select `uv run devkit add app-uiux-improve` or app-uiux-improve:core, then explicitly invoke `/app-uiux-improve <goal>`.
 Registration is `app-uiux-improve = "devkit_catalog.app_uiux_improve"`. The helper is skill content; no devkit command or Python runtime feature is added.
+Local roles run on the `essential` bundle's `role-worker` subagent, which devkit-catalog brings through its exact
+devkit-essential pin.
 
 The entry routes optional reads to `references/design-guidance.md` (object framing, its conditional sources, design
 lenses and baseline craft checks), `references/orchestration.md` (local roles) and `references/impeccable-session.md`

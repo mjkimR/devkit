@@ -10,6 +10,13 @@ created_at: 2026-12-10
 
 # [ADR-maintenance-sweep] Consolidate maintenance playbooks into one checklist sweep
 
+Superseded in part by `ADR-essential-delegation-package`: the clauses that the `maintenance` bundle ships one `sweep` playbook and
+that a confirmed `spec` intake offer loads it; the sweep becomes the user-invoked `code-sweep` skill of
+`essential:skills`, the `maintenance` bundle and the `maintenance/sweep` playbook ID are removed, and its checklist,
+verified-finding, priority and decision-round clauses remain. Its routing clause is replaced: the skill carries only
+its checklists and exit conditions, applies nothing and prescribes no application procedure, neither direct
+application nor routing through a development workflow; the caller decides how agreed findings are applied.
+
 ## 1. Context & Problem Statement
 
 The `maintenance` bundle shipped five playbooks, about 70 KB: `drift-reconciliation`, `weekly-report`,
@@ -41,12 +48,12 @@ the judgment criteria while the repository's workflow owns application.
 - The `maintenance` bundle ships one playbook, `sweep`, with only the implicit `all` preset; `weekly-report`,
   `drift-reconciliation`, `review-refactor`, `performance-pass`, `test-management` and the presets `upkeep`,
   `reporting`, `refactoring`, `performance` and `testing` are removed with no alias.
-  → `CAP-DLV-maintenance-sweep#one-sweep-playbook` (MUST)
+  → `CAP-DLV-maintenance-sweep#one-code-sweep-skill` (MUST)
 - The entry gate, unattended stop and decision round are stated once in the router.
   → `CAP-DLV-maintenance-sweep#entry` (MUST), `CAP-DLV-maintenance-sweep#one-decision-round` (MUST)
 - Agreed findings are applied through the repository's normal development workflow; the playbook holds no
   branching, editing, review or integration procedure.
-  → `CAP-DLV-maintenance-sweep#route-through-the-development-workflow` (MUST)
+  → `CAP-DLV-maintenance-sweep#exit-without-application` (MUST)
 - Measurement protocol, behavior-preservation evidence and test assessment criteria stay as checklist items.
   → `CAP-DLV-maintenance-sweep#area-checklists` (MUST), `CAP-DLV-maintenance-sweep#native-test-checks` (MUST)
 - Docs drift checks that need `devkit docs` apply only where the docs or spec bundles are installed.

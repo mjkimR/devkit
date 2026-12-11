@@ -76,7 +76,12 @@ shared contracts and errors, and `devkit_core.core` holds generic implementation
 A package may explicitly declare shared transport adapters: dist owns `adapters/cli.py` for
 its common CLI boundary, and docs and spec each own `adapters/cli.py` for the sentinel output their commands share. docs also owns `adapters/pytest_plugin.py`, the pytest transport of its `evidence` feature, beside `adapters/cli.py`. These adapters remain above application layers and call use cases. Application-owned bundles live under
 `bundles/<name>/bundle/`, including a package with only one bundle. Content-only packages
-may retain their existing bundle-only layouts. The content-only catalog owns the opt-in `deep-research` bundle under
+may retain their existing bundle-only layouts. The content-only `devkit_essential` owns the auto-selected `essential`
+bundle under `devkit_essential/bundles/essential/bundle/`: its default `subagents` preset carries the generic
+`role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the bundle-root `orchestration.md`
+stance document, and its opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`, `code-sweep`,
+`review-triage` and `polish-skill` skills, with no runtime dependency or feature layer (`CAP-DIST-essential-bundle`).
+The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve`, `design-explore` and `pilot-debrief` bundles below.
 `devkit_adaptive` owns the opt-in `adaptive-dev` kernel bundle under `devkit_adaptive/bundles/adaptive_dev/bundle/`,
 with the `extensions`, `plan`, `boundary` and `context` features and an exact-pinned requirement on `devkit-docs`.
@@ -164,7 +169,7 @@ guidance absorbs documentation drift without blocking: the `adaptive-dev` bundle
 when work is integrated or dropped, and the `spec` milestone completion review, the planned inventory of the
 `devkit_spec.features.governance` hygiene extension, the non-blocking stale-trace notice of the
 `devkit_docs.features.governance` hygiene extension (`CAP-DOCS-document-model#stale-trace-notice`) and the
-`sweep` playbook of the opt-in `maintenance` bundle
+user-invoked `code-sweep` skill of the opt-in `essential:skills` preset
 (`CAP-DLV-maintenance-sweep`) report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
 
 Repository structure rules check folder conventions, layer direction and explicit per-feature
@@ -230,8 +235,10 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_agt.features.isolated_execution`** (agt) | Native commands at fixed commits in isolated background checkouts, with persistent inspection and explicit recovery. | `exec start`, `exec list`, `exec status`, `exec wait`, `exec cancel`, `exec clean` |
 
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared
-instructions, document rule wrappers, templates and steering context; `devkit_spec/bundles/spec/bundle/` owns SDD
-lifecycle assets. No asset has two owners (`ADR-document-system`).
+instructions, document rule wrappers, templates, steering context and the `doc-writer` role;
+`devkit_essential/bundles/essential/bundle/` owns the generic subagents, the orchestration stance document and the
+essential skills (`ADR-essential-delegation-package`); `devkit_spec/bundles/spec/bundle/` owns SDD lifecycle assets.
+No asset has two owners (`ADR-document-system`).
 
 
 The project feature owns typed shared development approach inspection in devkit-dist. Integration in devkit-agt owns approved Git effects and scoped cleanup, without content readiness. The Host runs branch checks and fresh-process final checks after synchronizing landed dependencies. SDD rule applicability and mutation judgments remain in devkit-spec. The common committed-ownership repository reads workflow anchor frontmatter without importing the

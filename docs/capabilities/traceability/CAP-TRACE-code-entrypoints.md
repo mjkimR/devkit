@@ -27,9 +27,9 @@ the path contract (`devkit_docs.utils.paths` and `devkit_docs.features.governanc
 MAY also name the files that build it on an indented `Entrypoints:` line, read under the same path contract (files
 only) by `devkit docs show` (`CAP-DOCS-contract-evidence`).
 
-The docs drift area of the manual sweep in `CAP-DLV-maintenance-sweep` consumes entrypoints only to locate evidence. Changed paths,
-document age and passing path checks establish neither semantic drift nor consistency; path-based stale-document
-hints remain outside this capability.
+The docs drift area of the `code-sweep` skill (`CAP-DLV-maintenance-sweep`) consumes entrypoints only to locate
+evidence. Changed paths, document age and passing path checks establish neither semantic drift nor consistency;
+path-based stale-document hints remain outside this capability.
 
 ## 2. Scope & Boundary
 

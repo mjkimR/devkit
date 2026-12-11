@@ -1,7 +1,7 @@
 ---
 id: ARCH-04-1-ecosystem-boundaries
 title: Ecosystem Boundaries & Responsibilities
-summary: "Package dependencies, shared delivery contracts and execution roles across devkit, devkit-docs and devkit-spec, including authority within a shared spec checkout and the sibling autohub repository as a pinned toolchain consumer."
+summary: "Package dependencies, shared delivery contracts and execution roles across devkit, devkit-docs, devkit-essential and devkit-spec, including authority within a shared spec checkout and the sibling autohub repository as a pinned toolchain consumer."
 status: active
 created_at: 2026-10-21
 ---
@@ -24,6 +24,7 @@ flowchart BT
     DKD["devkit-dist<br/>distribution & CLI"]
     DKA["devkit-agt<br/>harness & workflows"]
     DKO["devkit-docs<br/>document system"]
+    DKE["devkit-essential<br/>generic subagents & stance"]
     DKS["devkit-spec<br/>SDD methodology bundle"]
     AH["autohub<br/>sibling toolchain consumer"]
     PRJ[(Consumer Project<br/>.devkit/)]
@@ -31,6 +32,7 @@ flowchart BT
     DKD --> DKC
     DKA --> DKD
     DKO -->|rules engine| DKA
+    DKO -->|delegation content| DKE
     DKS -->|document model & rules| DKO
     DKS -->|bundle & extension points| DKA
     AH -.->|fixed runtime pins| DKS
@@ -42,6 +44,7 @@ flowchart BT
     style DKD fill:none,stroke:#3b82f6,stroke-width:2px
     style DKA fill:none,stroke:#1d4ed8,stroke-width:2px
     style DKO fill:none,stroke:#16a34a,stroke-width:2px
+    style DKE fill:none,stroke:#22c55e,stroke-width:2px
     style DKS fill:none,stroke:#15803d,stroke-width:2px
     style AH fill:none,stroke:#9ca3af,stroke-dasharray:2 4
 ```
@@ -51,8 +54,9 @@ flowchart BT
    exposes the `devkit` executable and MUST NOT import `devkit-agt` (`RULE-architecture`). `devkit-agt` mounts the
    developer harness. `devkit-docs` owns the document system and MUST NOT
    import `devkit-spec` (`RULE-architecture`). `devkit-spec` packages SDD assets and hooks (`ADR-document-system`).
-   The distribution layer (devkit-dist bundles) ships no development asset; the `docs` bundle of devkit-docs owns
-   the generic development subagents (`ADR-generic-subagents-in-docs-bundle`).
+   The distribution layer (devkit-dist bundles) ships no development asset; the auto-selected `essential` bundle of
+   the content-only `devkit-essential` wheel owns the generic development subagents and the orchestration stance,
+   and devkit-docs requires it (`ADR-essential-delegation-package`).
 2. **Runtime pinning**: The sibling `autohub` repository consumes fixed distribution wheel pins rather than ad-hoc
    repository checkouts and runs `devkit sync --locked`, `devkit run`, `devkit rules check` and `devkit.advisory`. It
    is a toolchain consumer only and runs no delivery activity (`ADR-retire-host-less-topology`).
@@ -66,7 +70,8 @@ flowchart BT
 | **`devkit-core`** | Filesystem/Git primitives, plugin dispatch, shared errors. | Application CLI commands, workflow logic. |
 | **`devkit-dist`** | Distribution engine (`devkit sync`), projection management, bundle packaging, `devkit` CLI executable. | SDD concepts, delivery stages, commit gate evaluation. |
 | **`devkit-agt`** | Workflow engine (`devkit workflow`), worktree lifecycle, commit gates, rules engine, scoped CLI integration (`CAP-INT-mcp-services`). | Methodology semantics (spec vs proposal, task classification, roadmap authoring). |
-| **`devkit-docs`** | Document model (kinds, IDs, references, namespaces), document index, `devkit docs` lookup and search, document rule implementations, the `devkit.docs.status_overlay`, `devkit.docs.active_work` and `devkit.docs.blockers` extension points, the generic development subagents and the `doc-writer` role. | SDD delivery process: proposals, spec lifecycle, workflows. |
+| **`devkit-docs`** | Document model (kinds, IDs, references, namespaces), document index, `devkit docs` lookup and search, document rule implementations, the `devkit.docs.status_overlay`, `devkit.docs.active_work` and `devkit.docs.blockers` extension points and the `doc-writer` role. | SDD delivery process: proposals, spec lifecycle, workflows; the generic development subagents and the orchestration stance (`devkit-essential`). |
+| **`devkit-essential`** | The auto-selected `essential` bundle: the generic `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents, the orchestration stance document and the opt-in user-invoked skills of its `skills` preset; required by devkit-docs and devkit-catalog. | Runtime code and dependencies, document rules, always-loaded guidance. |
 | **`devkit-spec`** | SDD workflows (`sdd-*`), planning and development skills, spec role files and spec-only subagents, proposal Planning, roadmap & backlog procedures, lifecycle rules, extension hooks (`attach_check`, `hygiene`, the `spec` status overlay), the `spec` bundle with every rule asset. | Agent host execution, slot management. |
 | **`autohub`** (sibling consumer) | Pins devkit wheels and runs `devkit sync --locked`, `devkit run`, `devkit rules check` and `devkit.advisory` in its own repository. | Delivery activities: Planning, Development, review or integration of devkit Units. |
 

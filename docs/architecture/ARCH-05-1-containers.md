@@ -1,7 +1,7 @@
 ---
 id: ARCH-05-1-containers
 title: Building Block View - Containers
-summary: "Container topology of devkit: workspace packages, the devkit-dist, devkit-agt, devkit-docs, devkit-spec, devkit-advisory and devkit-cli wheels selected through release inventories, and external content packages."
+summary: "Container topology of devkit: workspace packages, the devkit-dist, devkit-agt, devkit-docs, devkit-spec, devkit-advisory and devkit-cli wheels selected through release inventories, the devkit-essential content wheel, and external content packages."
 status: active
 created_at: 2026-10-17
 ---
@@ -29,6 +29,7 @@ graph TD
         PkgAdv["packages/devkit-advisory<br>(devkit-advisory wheel)"]
         PkgAdaptive["packages/devkit-adaptive<br>(devkit-adaptive wheel)"]
         PkgCat["packages/devkit-catalog<br>(devkit-catalog wheel)"]
+        PkgEss["packages/devkit-essential<br>(devkit-essential wheel, generic delegation content)"]
         PkgStart["packages/devkit-starter<br>(devkit-starter wheel)"]
         PkgViewer["packages/devkit-viewer<br>(devkit-viewer wheel, internal repository viewer)"]
         ModelEmbed["models/devkit-embed<br>(devkit-embed wheel, manual release)"]
@@ -52,6 +53,9 @@ graph TD
     ModelEmbed -.->|Optional search extra| PkgDist
     PkgAdaptive -->|Exact actual-version dependency| PkgDocs
     PkgDocs -->|Harness dependency| PkgDevkit
+    PkgDocs -->|Exact actual-version dependency| PkgEss
+    PkgCat -->|Exact actual-version dependency| PkgEss
+    PkgEss -.->|Generic subagents and orchestration stance| DevTools
     PkgDocs -.->|Document commands and rules| DevTools
     PkgSpec -->|Document dependency| PkgDocs
     PkgSpec -->|Harness dependency| PkgDevkit
@@ -126,7 +130,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   package change how `devkit docs list` shows a document's status, `devkit.docs.active_work` supplies the work under
   way per document and `devkit.docs.blockers` what holds an area's documents up (the `blockers` option of the area
   rollup use case `AreaRollupUseCase`).
-- **Dependencies**: `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual
+- **Dependencies**: `devkit-agt`, `devkit-essential`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual
   versions); its `search` extra requires `devkit-agt[search]`. It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.
 
@@ -163,11 +167,12 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`, `ADR-viewer-without-harness-dependency`,
   `ADR-viewer-area-status-data-path`.
 
-### 2.7 Opt-in and Example Content Packages
+### 2.7 Content, Opt-in and Example Packages
 - **`devkit-adaptive` (`packages/devkit-adaptive`)**: Owns the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and context commands. It requires `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual versions), and never imports `devkit_spec`.
-- **`devkit-catalog` (`packages/devkit-catalog`)**: Ships opt-in bundle assets that are installed in the environment but only deployed when explicitly selected (`devkit add <bundle>`).
+- **`devkit-essential` (`packages/devkit-essential`)**: Content-only wheel with no runtime dependency. It owns the auto-selected `essential` bundle: the default `subagents` preset carries the generic `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the orchestration stance document, and the opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and `polish-skill` skills (`CAP-DIST-essential-bundle`, `ADR-essential-delegation-package`). devkit-docs and devkit-catalog require it at an exact pin; devkit-spec and devkit-adaptive get it through devkit-docs.
+- **`devkit-catalog` (`packages/devkit-catalog`)**: Ships opt-in bundle assets that are installed in the environment but only deployed when explicitly selected (`devkit add <bundle>`). It requires `devkit-essential` at an exact pin and nothing else.
 - **`devkit-starter` (`packages/devkit-starter`)**: Example external content package demonstrating bundle authoring.
-- Both test their bundles against the manifest reader of `devkit-dist`, their only development dependency.
+- devkit-essential, devkit-catalog and devkit-starter test their bundles against the manifest reader of `devkit-dist`, a development dependency only.
 - **`devkit-embed` (`models/devkit-embed`)**: Hand-built data package containing the default dense embedding model for the `search` extra of `devkit-dist` (and `devkit-agt[search]`).
 
 ### Repository development bundle

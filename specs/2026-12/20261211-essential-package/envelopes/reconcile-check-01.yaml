@@ -1,0 +1,65 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:01:23.751479Z'
+status: completed
+summary: 'round 1; two reconcile-reviewer lens leaves over the whole reflection: targets, waivers and formal_docs hold, no contradiction with the implementation; 3 P2 and 5 P3 precision findings.'
+findings:
+- issue: 'CAP-DLV-maintenance-sweep does not state that a deferred finding names a matching open item or a proposed destination the run does not create, nor that the run report is the only file the skill writes, though the skill and a #one-decision-round test do'
+  evidence: 'skills/code-sweep/SKILL.md:27,114-115,141; test_code_sweep.py:95-106; docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md:54-58 (lens: formal)'
+  failure_condition: A reimplementation from the capability creates a follow-up item during the run and still satisfies rule 5
+  suggested_action: 'State it in rule 5 or #exit-without-application and in the reconcile comparison'
+  resolution: open
+  severity: P2
+- issue: CAP-DIST-essential-bundle#orchestration-stance-scope omits the direct-user half of the scope clause that the stance document states and an in-force ADR clause traces to it; no test asserts the line
+  evidence: 'docs/capabilities/distribution/CAP-DIST-essential-bundle.md:59-64; essential/bundle/orchestration.md:6; docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md:61-64 (lens: contracts)'
+  failure_condition: An edit drops the direct-user orchestration line and no rule or test flags it
+  suggested_action: Add the direct-user sentence to rule 5 and an anchor-phrase assertion in test_essential_bundle.py
+  resolution: open
+  severity: P2
+- issue: CAP-DLV-maintenance-sweep section 4 and the UC-run-a-maintenance-sweep precondition tell the reader to select essential:skills without the PROP-dispatch-package cutover caveat ADR-essential-delegation-package requires
+  evidence: 'docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md:93; docs/usecases/governance/UC-run-a-maintenance-sweep.md:26; docs/decisions/2026-12/20261211-essential-delegation-package.md:99-101 (lens: contracts)'
+  failure_condition: An agent working from the sweep documents recommends selecting essential:skills before the cutover
+  suggested_action: Add the caveat or cite CAP-DIST-essential-bundle section 4 next to the selection line, and in the UC precondition
+  resolution: open
+  severity: P2
+- issue: UC-run-a-maintenance-sweep dropped extension 5a (HEAD or a dirty path moved since intake) while the skill still marks such findings as needing revalidation
+  evidence: 'UC-run-a-maintenance-sweep diff 34ca30a..e07b906; skills/code-sweep/SKILL.md:157-158 (lens: formal)'
+  failure_condition: The repository changes between intake and report and no Living Spec document gives the outcome
+  suggested_action: Add the extension back
+  resolution: open
+  severity: P3
+- issue: ADR-essential-delegation-package points the no-fallback clause at the whole CAP-DIST-essential-bundle, whose only matching rule covers orchestrate alone
+  evidence: 'docs/decisions/2026-12/20261211-essential-delegation-package.md:54-55; CAP-DIST-essential-bundle.md:79-82 (lens: formal)'
+  failure_condition: A reader following the citation finds no rule binding other consumers
+  suggested_action: Re-point to CAP-DIST-agent-projections plus CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate
+  resolution: open
+  severity: P3
+- issue: reconcile.md says target-docs.md stays as the Planning draft though the change de-linked three removed anchors in it; UC-run-a-maintenance-sweep cites CAP-DIST-essential-bundle without listing it in capabilities, and its step 6 says caller and lies outside the system
+  evidence: 'reconcile.md Contract comparison; target-docs.md diff; UC-run-a-maintenance-sweep frontmatter and section 2 step 6 (lens: formal)'
+  failure_condition: The record misstates the changed planning artifacts and the use case index misses a capability
+  suggested_action: Note the de-linking; add the capability; reword step 6
+  resolution: open
+  severity: P3
+- issue: The reference repairs in the partly superseded ADRs point reversed clauses (docs:core ships the orchestration skill; findings applied through the development workflow; the maintenance bundle ships one playbook) at successor rules that state the opposite
+  evidence: 'docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md:56-58; docs/decisions/2026-12/20261210-maintenance-sweep.md:48-56 (lens: contracts)'
+  failure_condition: A reader takes the successor rule for a restatement of the reversed clause
+  suggested_action: Drop the trace arrow for reversed clauses
+  resolution: open
+  severity: P3
+- issue: CAP-DIST-essential-bundle#one-sync-upgrade omits removing the projected orchestration skill directories that AC-06 and the test require
+  evidence: 'CAP-DIST-essential-bundle.md:102-108; spec.md AC-06; test_one_sync_upgrade.py:30-35 (lens: contracts)'
+  failure_condition: A reimplementation leaves projected orchestration skill directories after the upgrade
+  suggested_action: Add the projected orchestration skill directories to the removal clause
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: contracts = procedure step 2 contract comparison; formal = designs, domain, operations, glossary, entrypoints, links, planned markers, targets and waivers'
+- 'route: native reviewer subagents carrying .devkit/managed/spec/roles/reconcile-reviewer.md; snapshot pair f659bc7 equal, HEAD unchanged'
+checks:
+  rules: PASS devkit rules check --ci --base 34ca30aad errors=0 (formal lens)
+diff_scope:
+  base: 34ca30aade526687cec653ba30e0c7286464a1a3
+  head: e07b9064d7492be4b6dd1b22d10fd915e3a3be8f
+activity_effort: high

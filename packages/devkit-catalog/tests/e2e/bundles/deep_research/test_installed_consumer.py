@@ -19,6 +19,7 @@ PACKAGES = (
     "packages/devkit-dist",
     "packages/devkit",
     "packages/devkit-docs",
+    "packages/devkit-essential",  # devkit-catalog pins it
     "packages/devkit-catalog",
 )
 ROLES = ("direction-explorer", "discovery-critic", "discovery-planner", "research-investigator")

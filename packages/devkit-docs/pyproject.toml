@@ -10,6 +10,7 @@ dependencies = [
     "devkit-agt==0.1.7",
     "devkit-advisory==0.1.6",
     "devkit-dist==0.1.6",
+    "devkit-essential==0.1.7",
 ]
 
 [project.optional-dependencies]
@@ -57,6 +58,7 @@ devkit-core = { workspace = true }
 devkit-agt = { workspace = true }
 devkit-advisory = { workspace = true }
 devkit-dist = { workspace = true }
+devkit-essential = { workspace = true }
 
 [build-system]
 requires = ["hatchling==1.27.0"]

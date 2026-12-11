@@ -1,10 +1,10 @@
-"""Verify that the spec layer cites the docs bundle's orchestration skill as its base stance."""
+"""Verify that the spec layer cites the `essential` bundle's orchestration stance document as its base stance."""
 
 import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw, text
 
-BASE = "`.devkit/managed/docs/skills/orchestration/SKILL.md`"
+BASE = "`.devkit/managed/essential/orchestration.md`"
 SKILLS = ("skills/spec-orchestrate/SKILL.md", "skills/spec-delegate/SKILL.md")
 CONTRACTS = ("subagents/planning-worker.md", "subagents/development-worker.md")
 REMOVED = (
@@ -14,7 +14,7 @@ REMOVED = (
     "conflicting files",
 )
 
-pytestmark = pytest.mark.contract("CAP-HARN-agent-guidance#orchestration-skill-as-base")
+pytestmark = pytest.mark.contract("CAP-HARN-agent-guidance#orchestration-stance-as-base")
 
 
 @pytest.mark.parametrize(

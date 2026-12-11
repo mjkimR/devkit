@@ -14,7 +14,8 @@ from distsupport.wheels import session_cache_dir, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
 PACKAGES = tuple(
-    f"packages/{name}" for name in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-catalog")
+    f"packages/{name}"
+    for name in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-essential", "devkit-catalog")
 )
 ROLES = ("solution-explorer", "reference-researcher", "design-critic")
 

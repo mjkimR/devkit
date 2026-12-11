@@ -203,7 +203,7 @@ answer edits only that part.
   bundle with both versions and the environment running `devkit`; it names no command (the remedy, running from the
   environment with the newer bundle, is outside devkit), and the sync still proceeds.
 - **D11 Ordering**: this proposal lands independently and is verified with fixture bundles; no bundle shipped today
-  sets `global_eligible`. `PROP-essential-package` is the expected first eligible bundle set, and
+  sets `global_eligible`. `SPEC-essential-package` is the expected first eligible bundle set, and
   `PROP-dispatch-package` depends on both. Development's manual host check uses the first eligible real bundle on the
   base when one exists, otherwise a fixture bundle, and says which.
 
@@ -219,7 +219,7 @@ answer edits only that part.
 ### Non-Goals
 
 - Extracting `devkit-essential` bundles, marking shipped bundles `global_eligible` or retiring
-  `devkit-catalog:maintenance` (owned by `PROP-essential-package` and each bundle's package).
+  `devkit-catalog:maintenance` (owned by `SPEC-essential-package` and each bundle's package).
 - Implementing `devkit-dispatch`, `devkit codex`, `orchestrate-codex`, or changing the setup scripts and removing
   their legacy links (owned by `PROP-dispatch-package`).
 - Modifying user-level host configuration, permissions, credentials, notification hooks or `~/.gemini/GEMINI.md`;

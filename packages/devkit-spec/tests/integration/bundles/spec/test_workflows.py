@@ -27,7 +27,7 @@ WORKFLOWS = (
 )
 GATES = {"plan-accept", "dev-integration", False}
 ROLES = ("triage", "decomposer")
-# Spec role files and the docs bundle's generic subagent that carries each (ADR-generic-subagents-in-docs-bundle).
+# Spec role files and the `essential` bundle's generic subagent that carries each.
 ROLE_FILES = {"challenger": "reviewer", "reconcile-reviewer": "reviewer", "code-reviewer": "reviewer", "scout": "scout"}
 AGENT_FILES = (".claude/agents/{role}.md", ".codex/agents/{role}.toml", ".agents/agents/{role}.md")
 
@@ -65,7 +65,7 @@ def test_every_role_is_projected_for_every_agent(synced_template: Path) -> None:
             assert (synced_template / pattern.format(role=role)).is_file(), pattern.format(role=role)
     for role, generic in ROLE_FILES.items():
         assert (synced_template / f".devkit/managed/spec/roles/{role}.md").is_file()
-        assert (synced_template / f".devkit/managed/docs/subagents/{generic}.md").is_file()
+        assert (synced_template / f".devkit/managed/essential/subagents/{generic}.md").is_file()
         for pattern in AGENT_FILES:
             assert (synced_template / pattern.format(role=generic)).is_file(), pattern.format(role=generic)
             if role != generic:
@@ -78,7 +78,7 @@ def test_stage_roles_resolve_to_spec_role_files_on_their_generic_subagent(synced
     assert vocabulary is not None and vocabulary.problems == ()
     for role, generic in ROLE_FILES.items():
         assert vocabulary.roles[role] == RoleContract(f".devkit/managed/spec/roles/{role}.md", generic)
-    assert vocabulary.roles["reviewer"] == RoleContract(".devkit/managed/docs/subagents/reviewer.md")
+    assert vocabulary.roles["reviewer"] == RoleContract(".devkit/managed/essential/subagents/reviewer.md")
     assert vocabulary.roles["triage"] == RoleContract(".devkit/managed/spec/subagents/triage.md")
 
 
@@ -491,7 +491,8 @@ def test_intake_and_prerequisite_overrides_need_no_intent_record() -> None:
 def test_classification_names_no_opt_in_bundle_and_envelope_md_owns_the_kind_list() -> None:
     classification = raw("skills/spec/references/classification.md")
     assert "sweep" not in classification
-    assert_rule(classification, "an installed maintenance playbook", "ordinary `task-kind`")
+    assert "maintenance" not in classification
+    assert_rule(classification, "findings the user agreed after a review", "ordinary `task-kind`")
     envelope = raw("skills/spec/references/envelope.md")
     assert_rule(envelope, "`kind` is `scout | challenger | review | reverify | reconcile-check | worker")
     assert_rule(envelope, "`devkit workflow envelope --help`", "`new --kind` writes the rest")

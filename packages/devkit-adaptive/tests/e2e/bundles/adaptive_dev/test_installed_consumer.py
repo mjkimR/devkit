@@ -30,6 +30,7 @@ WHEEL_PROJECTS = (
     "packages/devkit-core",
     "packages/devkit-dist",
     "packages/devkit",  # devkit-agt
+    "packages/devkit-essential",  # devkit-docs pins it
     "packages/devkit-docs",
     "packages/devkit-adaptive",
 )
