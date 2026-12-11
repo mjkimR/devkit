@@ -16,8 +16,9 @@ targets:
 # [Blueprint] PROP-dispatch-package: Target Living Spec Structure
 
 Planning decisions D1 to D8 of `proposal.md` section 3 and `PADR-global-tool-dispatch-invocation` drive these
-drafts. Line numbers are at HEAD `535ebecf8`. The `.devkit/` workspace drafts follow q1; the drafts below state
-option (a), the recommendation, and change if q1 selects another option.
+drafts, folded with `envelopes/challenger-01.yaml`. Line numbers are at HEAD `535ebecf8`. Rule draft 18 states option (a)
+of q1, the recommendation, and changes if q1 selects another option; q3 (host targets) may add a host limit to the
+Scope.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
@@ -47,35 +48,43 @@ Rule drafts (section 3 of the new document):
 4. **Model families**: WHEN `--model` names a family alias (`astra`, `luna`, `terra` or `sol`, case-insensitive,
    optional `-latest`), the plugin MUST resolve it to the newest listed model of that family in the Codex models
    cache.
-15. **Alias without a cache**: IF `--model` names a family alias and no Codex models cache is readable, THEN the
-    plugin MUST refuse the alias with a `CODEX_` model error and start no session.
-5. **Effort before launch**: IF `--effort` is not a lower-case word, or the models cache lists the model's supported
+5. **Alias without a cache**: IF `--model` names a family alias and no Codex models cache is readable, THEN the
+   plugin MUST refuse the alias with a `CODEX_` model error and start no session.
+6. **Effort before launch**: IF `--effort` is not a lower-case word, or the models cache lists the model's supported
    levels and the effort is not one of them, THEN the plugin MUST refuse it with `ARGUMENT_INVALID` and start no
    session.
-6. **One live writer per workspace**: WHILE a `workspace-write` session without Codex `--worktree`, or a resume of the
-   same session, is live, the plugin MUST refuse a second one for the same workspace or session with
-   `CODEX_WRITER_ACTIVE` naming the holder's process, and MUST clear a lock whose process is gone.
-7. **Run status**: WHEN `devkit codex status` is called, the plugin MUST list each live run's process, workspace,
+7. **One live writer per workspace**: WHILE a `workspace-write` session without Codex `--worktree`, or a resume of the
+   same session, holds the writer lock of a workspace or session, the plugin MUST refuse a second one for it with
+   `CODEX_WRITER_ACTIVE` naming the holder's process; the lock MUST be held exactly as long as its process lives.
+8. **Run status**: WHEN `devkit codex status` is called, the plugin MUST list each live run's process, workspace,
    sandbox, model, effort, session ID, start and update times, event counts and last item type and outcome, and MUST
    NOT store or print prompt text, commands or command output.
-8. **Staging-independent fingerprint**: WHEN `devkit codex fingerprint --cd <dir>` is called, or a run reports its
-   fingerprint, the plugin MUST print a digest of HEAD, the working tree's net change against HEAD and the untracked,
-   non-ignored files, such that staging or unstaging alone never changes it, and `not-git` outside a Git repository.
-9. **Coded failures**: IF the Codex executable is missing, the session times out, reports a quota or authentication
-   failure, exits non-zero or emits an error event, THEN the plugin MUST exit with the matching `CODEX_` advisory and
-   keep the session ID and error events in its output.
-10. **No project-bound suggestions**: `devkit codex` output MUST NOT suggest a devkit invocation in a `fix` field.
-11. **Raw log opt-in**: WHERE `--save-log <path>` is given, the plugin MUST write the unfiltered event stream to that
+9. **Staging-independent fingerprint**: WHEN `devkit codex fingerprint --cd <dir>` is called, or a run reports its
+   fingerprint, the plugin MUST print a digest of HEAD and of the path, mode and content of every path whose working
+   tree state differs from HEAD, untracked non-ignored paths included, such that staging or unstaging alone never
+   changes it, and `not-git` outside a Git repository.
+10. **Fingerprint without a Git read**: IF a Git read the fingerprint needs fails, THEN the plugin MUST exit with a
+    `CODEX_` Git error and print no digest.
+11. **Coded failures**: IF the Codex executable is missing, the session times out, reports a quota or authentication
+    failure, exits non-zero or emits an error event, THEN the plugin MUST exit with the matching `CODEX_` advisory and
+    keep the session ID and error events in its output.
+12. **No project-bound suggestions**: `devkit codex` output MUST NOT suggest a devkit invocation in a `fix` field.
+13. **Raw log opt-in**: WHERE `--save-log <path>` is given, the plugin MUST write the unfiltered event stream to that
     path readable only by the owner, and write no raw event anywhere without it.
-12. **Global tool invocation**: The `orchestrate-codex` skill MUST call `devkit codex` through the user's global
-    devkit tool, resolved at run time from `uv tool dir --bin`, and MUST stop with the install instruction when that
-    executable lacks the `codex` command.
-13. **Standalone dispatch**: WHILE no `.devkit/config.toml` exists in `--cd` or its parents, the skill MUST brief the
-    Codex lead with a Git boundary of no commit, push or publish unless the user authorized one, and MUST accept the
-    result through the workspace fingerprint and a read-only verification run.
-14. **Stop in devkit workspaces**: WHEN `.devkit/config.toml` exists in `--cd` or its parents, the skill MUST state
-    the detected mode and stop before any dispatch with the reason that a headless Codex run cannot record SDD commits
-    under its sandbox. (Option (a) of q1; replaced by the selected option's rules otherwise.)
+14. **Global tool invocation**: The `orchestrate-codex` skill MUST resolve the user's global devkit tool executable
+    once from `uv tool dir --bin`, call `devkit codex` through that absolute path, and stop with the install
+    instruction when it lacks the `codex` command.
+15. **Mode detection**: Before dispatch, the skill MUST decide its mode from `.devkit/config.toml` at the Git top level
+    of `--cd` (or `--cd` outside Git) and the configured development approach, never from a parent directory, and
+    MUST state the mode it detected.
+16. **No commits by the lead**: WHILE in standalone or adaptive-dev mode, or for a read-only dispatch, the skill MUST
+    brief the Codex lead with a Git boundary of no commit, push or publish, and MUST leave any commit the user
+    authorized to the lead session after acceptance.
+17. **Accept by fingerprint and verification**: WHEN a dispatched run returns, the skill MUST accept its result only
+    after comparing the workspace fingerprint and running a read-only verification run.
+18. **Stop SDD write dispatch**: IF the mode is `sdd` and the dispatch needs `workspace-write`, THEN the skill MUST
+    stop before dispatch with the reason that a headless Codex run cannot record SDD commits under its sandbox.
+    (Option (a) of q1; replaced by the selected option's rules otherwise.)
 
 Interfaces (section 4): the four commands with their options and `--format text|json`; environment overrides
 `DEVKIT_CODEX_MODELS_CACHE`, `DEVKIT_CODEX_BIN`, `DEVKIT_CODEX_STATE_DIR`; the `CODEX_` codes and `ARGUMENT_INVALID`
@@ -84,14 +93,14 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
 
 ### Unaffected capabilities
 
-- `CAP-DIST-context-and-playbooks` **Agent-facing invocation** (line 34): stays true; rule draft 10 keeps
+- `CAP-DIST-context-and-playbooks` **Agent-facing invocation** (line 34): stays true; rule draft 12 keeps
   `devkit codex` from suggesting any devkit invocation, and skill prose may name a bare `devkit` command under the same
   rule. Its trace to `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation` gains the partial superseder at handoff
   (docs/decisions repair only).
 - `CAP-DIST-content-packages`, `CAP-DIST-manifest-spec`: the bundle follows the existing entry point, layout,
   invocation and citation rules (lines 22-66 and 37-42, 179-183); no rule changes.
 - `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`, `CAP-DLV-human-interaction`, `CAP-WT-task-worktrees`:
-  under option (a) no SDD contract changes; the skill refuses `.devkit/` workspaces. Options (b) and (c) of q1 would
+  under option (a) no SDD contract changes; the skill only reads the configured approach and refuses SDD write dispatch. Options (b) and (c) of q1 would
   change `CAP-DLV-delivery-roles` (host table) and are out of this proposal's boundaries.
 - `CAP-CLI-agent-cli-toolkit`, `CAP-ADV-agent-advisory-protocol`: the plugin uses their boundary and codes unchanged.
 
@@ -104,12 +113,11 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
   `devkit-dist` and `click` with no `devkit-agt`, contracts CAP-DLV-codex-dispatch (planned) and the promoted
   `PADR-global-tool-dispatch-invocation`.
 - `ARCH-05-3-command-plugins` §2, line 40: after "Plugins run in the project environment like every devkit command:
-  `uv run devkit <name>`." add "A plugin meant for use outside a project (`devkit codex`) ships in the full tool
+  `uv run devkit <name>`." add "A plugin meant for use outside a project (`devkit codex`) ships in the tool
   closure (`ARCH-07-deployment`), and its own skill calls the global tool's executable
   (`PADR-global-tool-dispatch-invocation`)."
-- `ARCH-07-deployment` lines 99-104: add `tool-full` to the generated variant list and state its form:
-  `uv tool install <devkit-dist requirement> --with <devkit-agt requirement> --with <devkit-essential requirement>
-  --with <devkit-catalog requirement> --with <devkit-dispatch requirement>`; the `tool` variant is unchanged.
+- `ARCH-07-deployment` lines 99-104: the `tool` variant's form becomes `uv tool install <devkit-dist requirement>
+  --with <devkit-agt requirement> --with <devkit-essential requirement> --with <devkit-dispatch requirement>`.
 - Unaffected, searched for "plugin", "uv tool", "codex", "Host" and "worktree": `ARCH-05-2-components` (the new package
   follows the feature and layer rules; no rule changes), `ARCH-05-4-distribution-components` (projection hosts
   unchanged), `ARCH-04-1-ecosystem-boundaries` line 109 and `ARCH-04-2-delivery-policy` (Codex emulated worker

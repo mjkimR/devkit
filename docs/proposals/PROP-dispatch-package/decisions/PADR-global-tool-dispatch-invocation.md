@@ -46,9 +46,9 @@ the plugin and end in a code-less `No such command` (`packages/devkit-dist/src/d
 Chosen: the skill resolves the global devkit tool's executable at run time and calls `devkit codex` through it,
 because it is the only option that meets the portability and correctness drivers without changing devkit-dist.
 
-- The `orchestrate-codex` skill calls `devkit codex` through the user's global devkit tool, resolved at run time as
-  `"$(uv tool dir --bin)/devkit"`, in every repository. → CAP-DLV-codex-dispatch (planned)
-- A plugin command meant for use outside a project ships in the full global tool closure, and its own skill names the
+- The `orchestrate-codex` skill calls `devkit codex` through the user's global devkit tool, resolved once per run from
+  `uv tool dir --bin` and then used as a literal absolute path, in every repository. → CAP-DLV-codex-dispatch (planned)
+- A plugin command meant for use outside a project ships in the `tool` release closure, and its own skill names the
   global tool; every other agent-facing devkit invocation keeps `uv run devkit`. → `ARCH-05-3-command-plugins` §2
 - `devkit codex` output suggests no devkit invocation in its `fix` fields, so the output rule of
   `CAP-DIST-context-and-playbooks` (`uv run devkit` for every suggested invocation) stays true without a project.
@@ -58,7 +58,9 @@ because it is the only option that meets the portability and correctness drivers
 Supersedes in part `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`: The documented agent-facing form is `uv run devkit` on every path.
 
 The replaced clause continues to hold for every agent-facing devkit invocation except the `orchestrate-codex`
-skill's `devkit codex` calls.
+skill's `devkit codex` calls. The earlier decision's measurement condition for a new invocation form concerns the
+per-call overhead of `uv run`; this change answers its portability driver, which `uv run devkit` cannot meet outside a
+devkit project, so no overhead measurement bears on it.
 
 ## 5. Consequences
 
@@ -71,5 +73,5 @@ skill's `devkit codex` calls.
 
 ## 6. Confirmation
 
-Review only for the skill text; the release smoke test (`tests/e2e/smoke.sh`) installs the full tool closure and runs
+Review only for the skill text; the release smoke test (`tests/e2e/smoke.sh`) installs the `tool` closure and runs
 `devkit codex --help` from a directory without devkit.
