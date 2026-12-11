@@ -1,0 +1,30 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:45:48.086984Z'
+status: completed
+summary: 'round 3; D9 plugin import fails in four single-package runs (new) and test-affected all-branch runs miss the plugin (recurs challenger-02 #1); other round-2 fixes hold'
+findings:
+- issue: The D9 plugin passed with -p by scripts/module.sh cannot be imported in single-package runs of devkit-core, devkit-cli, devkit-advisory and devkit-viewer, whose pythonpath lacks packages/devkit-dist/tests/support; pytest stops before any test (new defect from the round-2 fix)
+  evidence: 'docs/proposals/PROP-dist-global-scope/proposal.md:188-192; target-docs.md:198-200; scripts/module.sh:206; packages/devkit-core/pyproject.toml:19-21; packages/devkit-cli/pyproject.toml:20; packages/devkit-advisory/pyproject.toml:18; reviewer probe: pytest -p distsupport --co packages/devkit-core/tests -> ImportError'
+  failure_condition: just test devkit-core (and cli, advisory, viewer) stop with a plugin ImportError
+  suggested_action: scripts/module.sh prepends packages/devkit-dist/tests/support to PYTHONPATH when it passes -p
+  resolution: open
+  severity: P2
+- issue: 'recurs: challenger-02.yaml #1; module.sh passes -p only for per-module runs, but just test-affected runs the all branch with paths, and a single-package selection uses that package''s ini, so neither the root addopts nor module.sh loads the plugin'
+  evidence: 'docs/proposals/PROP-dist-global-scope/proposal.md:190-191; scripts/affected_tests.py:1234; scripts/module.sh:154-158; reviewer probe: pytest --co packages/devkit-dist/tests/unit reports configfile packages/devkit-dist/pyproject.toml'
+  failure_condition: just test-affected after a devkit-dist-only change runs workspace sync and status tests without isolation on a machine with a global receipt
+  suggested_action: module.sh passes -p with the PYTHONPATH fix on every pytest invocation including the all branch; duplicate -p is harmless
+  resolution: open
+  severity: P2
+assumptions:
+- 'route: one native whole-scope reviewer with the challenger role file'
+- reviewer ran read-only collect-only pytest probes; worktree clean before and after
+unverified_areas:
+- ci.yml:54 compact run and devkit rules test load neither root config nor scripts; tests/e2e/smoke.sh foundation stage
+checks: {}
+diff_scope:
+  base: 744b3f21309bd3b755a5c31cea053b57610f9e30
+  head: 339c2646c13c5693e7ee2da70f824d057d282204
+activity_effort: high

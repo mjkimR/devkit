@@ -1,0 +1,33 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:21:30.546215Z'
+status: completed
+summary: 'Host global paths: Claude Code confirmed; Codex user skills at ~/.agents/skills; Antigravity ~/.gemini/config/{skills,agents}; Codex/Antigravity precedence undocumented'
+findings:
+- issue: 'Claude Code: ~/.claude/skills and ~/.claude/agents confirmed; subagents project > user; skills enterprise > personal > project (personal shadows project)'
+  evidence: https://code.claude.com/docs/en/sub-agents (Choose the subagent scope); https://code.claude.com/docs/en/skills (Resolve skills that share a name)
+  suggested_action: Keep the overlap notice motivated by Claude Code skill shadowing
+  resolution: open
+- issue: Codex user skills are documented at $HOME/.agents/skills, not ~/.codex/skills; personal agents at ~/.codex/agents; no documented personal-vs-project precedence; same-name skills both appear in selectors
+  evidence: https://learn.chatgpt.com/docs/build-skills (Where Codex loads local skills); https://learn.chatgpt.com/docs/agent-configuration/subagents (Custom agents)
+  suggested_action: Codex global skills go to ~/.agents/skills; drop the Repo > User claim or mark it unverified
+  resolution: open
+- issue: Antigravity global skills ~/.gemini/config/skills (legacy ~/.gemini/antigravity/skills in IDE) and global agents ~/.gemini/config/agents confirmed; ~/.agents/agents is workspace-only; precedence undocumented
+  evidence: https://antigravity.google/docs/skills (skill locations); https://antigravity.google/docs/subagents.md (Discovery Locations)
+  suggested_action: 'Antigravity global dirs: ~/.gemini/config/skills and ~/.gemini/config/agents; note Codex and Antigravity do NOT share a global skills dir'
+  resolution: open
+- issue: setup-scripts install.sh:201-228 symlinks into ~/.gemini/config/skills, ~/.claude/skills and ~/.codex/skills with no receipt, journal or prune path (read outside the worktree)
+  evidence: /Users/mj/workspace/workbench/repos/setup-scripts/modules/agents/skills/install.sh:63-76,201-228
+  suggested_action: Legacy links sit in exactly the global destinations; plan migration
+  resolution: open
+assumptions:
+- 'route: native scout subagent'
+- 'one read outside the worktree: setup-scripts install.sh'
+unverified_areas:
+- live Codex and Antigravity collision behavior; whether Codex still reads ~/.codex/skills
+checks: {}
+diff_scope:
+  base: ''
+  head: 995a37a8124bc179ee9ce3b4a8047b11b4070644
