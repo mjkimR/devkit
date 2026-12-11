@@ -152,3 +152,19 @@ Starting HEAD `f5950ae68`; observed base `34ca30aad`; task T-14; verified source
 4. Remaining issues: none; no expected failures.
 5. Next-wave inputs: none; final wave.
 
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `4da513789`; observed base `34ca30aad`; task T-14; verified source `020d1e076` (after code review
+rounds 1-2 and reconcile checks 1-2).
+
+1. Changes by file and task: review and reconcile fixes inside the declared boundaries (T-01, T-02, T-03, T-04,
+   T-08, T-09, T-10, T-12, T-13, T-14 paths); orchestrator `devkit sync` updated `.devkit/installation.json` (sync
+   output) after the classification.md change.
+2. Plan deviations: none beyond the review-recorded capability precisions in `reconcile.md`.
+3. Checks on the final tree (every declared exit): essential tests 122 passed; `just lint-check` exit 0; `just check`
+   exit 0; `just test-affected --base 34ca30aad` mode=full, 8519 passed, 4 skipped; `just test-dist` 1387 passed;
+   `uv run devkit rules check` 0 errors; `uv run devkit sync --check` in sync; e2e (catalog, adaptive, docs installed
+   consumers, spec package, devkit affected-tests) 182 passed; `just smoke` passed.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: none; final wave.
