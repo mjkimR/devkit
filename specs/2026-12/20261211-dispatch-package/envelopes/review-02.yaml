@@ -1,0 +1,61 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T12:19:12.080863Z'
+status: completed
+summary: 'round 2; one fresh whole-scope code-reviewer verified 17 of 18 round-1 fixes and found 1 P1, 2 P2 and 4 P3, mainly from the pass_fds lock inheritance the #3 fix introduced and reference mismatches'
+findings:
+- issue: Writer-lock descriptors passed to Codex with pass_fds are inherited by every process Codex starts, so a background process a command leaves behind keeps the workspace lock after devkit and Codex exit and every later run is refused
+  evidence: packages/devkit-dispatch/src/devkit_dispatch/features/codex/repositories/process.py:4-5,138; usecases/run.py:61-65,92; probe scratch/review-02/test_probe_daemon_holds_lock.py (second run CODEX_WRITER_ACTIVE)
+  failure_condition: Any run whose commands leave a process that does not close inherited descriptors
+  suggested_action: Drop pass_fds, keep the SIGTERM/SIGHUP group stop and document SIGKILL of devkit as the remaining gap, or use a pid lease; add a detached-child test
+  resolution: open
+  severity: P1
+- issue: Passing the lock to Codex changes AC-08's holder meaning while the advisory still names devkit's dead pid and status lists no run
+  evidence: repositories/state.py:138-147; tests/integration/features/codex/test_live_runs.py:155-171; spec.md:162-163; docs/development/reference/dispatch.md:73
+  failure_condition: devkit is SIGKILLed or exits while a process holding the inherited lock lives
+  suggested_action: Keep the lock tied to the devkit process as AC-08 states, or record the contract change and name the real holder
+  resolution: open
+  severity: P2
+- issue: SIGTERM/SIGHUP arriving after Popen but before the try/finally becomes SystemExit without killing the Codex group
+  evidence: packages/devkit-dispatch/src/devkit_dispatch/features/codex/repositories/process.py:132-166; probe scratch/review-02/test_probe_sigterm_window.py (EXIT 143 CODEX_ALIVE True)
+  failure_condition: A cancel in the milliseconds right after Codex is spawned
+  suggested_action: Put everything after a successful Popen inside the try/finally; add a test raising during thread start
+  resolution: open
+  severity: P3
+- issue: The reference says an end-of-run CODEX_GIT_FAILED exits 1, but the code and test exit 2; the capability Errors row omits the after-run case
+  evidence: docs/development/reference/dispatch.md:83; models/errors.py:59-65; tests/integration/features/codex/test_run.py:238,248; docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:106
+  failure_condition: An agent branches on the documented exit 1
+  suggested_action: Document exit 2 and the after-run case
+  resolution: open
+  severity: P2
+- issue: 'The reference example repeats [CODEX_FINAL_MESSAGE: lines=3] and calls the alias tie-break the first slug instead of the lexically first'
+  evidence: docs/development/reference/dispatch.md:23,41; cli/app.py:78; services/models_cache.py:66
+  failure_condition: An agent copies the example form or reads cache order as the tie-break
+  suggested_action: Fix both phrases
+  resolution: open
+  severity: P3
+- issue: target-docs.md still lists ARCH-05-2 and ARCH-08-1 as unaffected and omits them and CAP-DIST-essential-bundle from targets
+  evidence: specs/2026-12/20261211-dispatch-package/target-docs.md:7-13,133-137
+  failure_condition: The reconcile check finds edits to documents declared unaffected
+  suggested_action: Record the added targets and reasons in target-docs.md or the reconcile record
+  resolution: open
+  severity: P3
+- issue: CAP-DIST-essential-bundle section 2 has two separate Out-of-Scope bullets
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:34-39
+  failure_condition: A reader or parser expects one Out-of-Scope list
+  suggested_action: Merge the bullets
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent, one whole-scope pass, no lens split; snapshot 2f1ee29ba before and after, HEAD 88920f40e unchanged; no reads outside the worktree'
+unverified_areas:
+- whether real Codex closes inherited descriptors (non-goal 7)
+checks:
+  tests: PASS just test-affected mode=full 8756 passed 4 skipped
+  probes: FAIL review-02 probes daemon lock and sigterm window
+diff_scope:
+  base: 5addcb4c56da7d840404d08624235ef256afe05a
+  head: a2353d3d5082d64c69bdf137b8a7920e87161716
+activity_effort: high
