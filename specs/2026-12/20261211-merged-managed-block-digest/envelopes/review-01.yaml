@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-11T03:49:26.775323Z'
+status: completed
+summary: 'Independent code-reviewer pass: AC-01..AC-04 confirmed by code reading and tests; behavior correct; three P3 findings on reference drift, status reporting and envelope base'
+findings:
+- issue: The devkit status reference still says modified means a hand-edited block and does not state that a recorded block identical to the plain sync block is ok
+  evidence: docs/development/reference/distribution.md:226-230
+  failure_condition: A reader after a merge with a Git-ignored receipt expects modified (exit 1) but gets ok
+  suggested_action: Add the identical-block clause to the status reference
+  resolution: open
+  severity: P3
+- issue: Status reports plain ok for an adopted recorded block while the receipt still holds the old digest; with a tracked receipt, sync --locked then reports RECEIPT_STALE
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/usecases/status.py:306-307; sync.py:743-757
+  failure_condition: 'Tracked receipt, AGENTS.md alone restored to a block a plain sync renders: status clean, sync --locked refuses'
+  suggested_action: Accept as agreed design (status follows sync's conflict rule) and state it in the reference, or report NOT_SYNCHRONIZED
+  resolution: open
+  severity: P3
+- issue: red-01 and green-01 record diff_scope.base as main's moved tip, not an ancestor of HEAD
+  evidence: specs/2026-12/20261211-merged-managed-block-digest/envelopes/red-01.yaml, green-01.yaml diff_scope.base
+  failure_condition: git diff base..head shows unrelated main commits reverted
+  suggested_action: Merge moved main into the branch before later envelopes, or record the merge-base
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS uv run pytest packages/devkit-dist/tests (1374 passed, 13 skipped)
+  lint: PASS devkit rules check --ci --base main; ruff
+diff_scope:
+  base: ec3ff244994447cc56d2cad99d306f442eb61549
+  head: d26896ced0cc27fb0b9292cfe4a3caddefe5de82

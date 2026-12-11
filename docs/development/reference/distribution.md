@@ -223,7 +223,10 @@ the recorded versus running tool version, and `host_hooks`: one entry per receip
 needs acting on is listed under `errors`, each an error object with exit code `1`: missing managed files and stale ones, as this clone's last sync left them behind a receipt that moved (`NOT_SYNCHRONIZED`, fix `uv run devkit sync`), edited or mode-changed managed files
 (`SYNC_CONFLICT`), recorded paths that became symlinks or non-regular files (`WORKSPACE_UNSAFE`), a root
 `AGENTS.md` that is a symlink, malformed or not UTF-8 while the block is managed (`WORKSPACE_UNSAFE`,
-`GUIDANCE_BLOCK_INVALID`; state `invalid`), a guidance block edited by hand (state `modified`) or not recorded by
+`GUIDANCE_BLOCK_INVALID`; state `invalid`), a guidance block edited by hand (state `modified`: its digest differs
+from the receipt's and it is not the block a plain `devkit sync` would write; an identical one, as a merge brings
+into a checkout whose receipt is Git-ignored, is `ok`, since the next sync adopts it and records its digest, while
+`sync --check` and `sync --locked` still report the receipt behind) or not recorded by
 the receipt and different from the block a plain `devkit sync` would write (state `unowned`), with the
 `SYNC_CONFLICT` and fix `devkit sync` raises for it; an `unowned` block identical to the one sync writes is no
 error, since the next sync adopts it without a write (nor is an `unowned` block while that sync cannot be planned:
