@@ -31,7 +31,7 @@ This document defines the target blueprint of the Living Spec changes proposal P
   proposed dispositions, routing selected feedback. Out-of-Scope: runtime projection (`CAP-DIST-agent-projections`),
   feedback item format and recording (the `spec-feedback` skill of devkit-spec), sourced research
   (`CAP-DLV-deep-research`), design exploration (`CAP-DLV-design-exploration`), implementation of fix candidates (the
-  consumer's workflow). Scope Excluded: host transcript reading (pending question q1), cross-session analysis,
+  consumer's workflow). Scope Excluded: host session transcript reading, cross-session analysis,
   subagent delegation, hooks, lifecycle artifacts.
 - Interface: `/pilot-debrief start [focus]`; `/pilot-debrief` (debrief); log
   `.devkit/transient/pilot-debrief/<run>/observations.md`.

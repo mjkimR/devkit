@@ -49,7 +49,7 @@ transcript path.
   destination the user names; fix candidates are shown, never applied.
   → CAP-DLV-pilot-debrief (planned)
 - The debrief creates no proposal, spec, decision record, envelope or approval, because it is not a lifecycle stage.
-- Whether the debrief may read a host transcript the user names is left to the Planning question round.
+- The debrief reads no host transcript, even one the user names; compaction gaps are stated instead.
 
 ## 5. Consequences
 

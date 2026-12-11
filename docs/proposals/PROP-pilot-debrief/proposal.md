@@ -69,7 +69,8 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
 - **Q4 (Independent critique delegation)**: strictly inline (PD-4).
 - **Q5 (Subcommand ergonomics and scope)**: explicit `start [focus]` argument; the default invocation is the debrief;
   it covers formal pilots and any troubled session (PD-5).
-- **Open (q1 of the turn-1 question round)**: whether the debrief may read a host session transcript the user names.
+- **Transcript evidence (q1 of the turn-1 question round, decided by the user)**: the debrief reads no host session
+  transcript; it states compaction gaps instead (PD-9).
 
 ## 3. Proposed Design & Impact
 
@@ -134,6 +135,10 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
   evidence after.
 - **PD-8 Privacy**: log entries and findings cite evidence by pointer and short paraphrase and never record secrets,
   credentials or personal data.
+- **PD-9 No transcript reading** (user decision on q1): the debrief reads no host session transcript file, even one
+  the user names; its evidence is the visible session, the observation log, the working-tree diff and verification
+  outcomes, and it states any compaction gap (rule draft **Stated coverage**). Recorded in
+  `PADR-pilot-debrief-conversation-first`.
 
 ### Non-Goals
 
@@ -141,6 +146,7 @@ Answers settled in Planning turn 1 (evidence: `materials/20261211-pilot-debrief-
 - Adding Python CLI commands, hooks, subagents or auto-selected guidance in `devkit-docs` or `devkit-dist`.
 - Modifying repository files, creating lifecycle artifacts or committing debrief output without the user's
   explicit selection.
+- Reading host session transcript files (PD-9).
 - Cross-session pattern mining, counterfactual replay and pre-registered predictions (moonshot B, D, F).
 
 ## 4. Lifecycle & Retirement Criteria
