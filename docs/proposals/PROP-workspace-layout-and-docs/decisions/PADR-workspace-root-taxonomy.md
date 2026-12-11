@@ -38,7 +38,7 @@ lookups and the `../../models/devkit-embed` path assume `<root>/<unit>`.
 
 ## 4. Decision Outcome
 
-Pending the Planning answer to `q1`; the recommended option is written here.
+The user chose role-based roots, with `devkit-starter` kept as a released wheel under `bundles/`.
 
 - Each workspace unit lives at `<root>/<distribution-name>/` under the root its role names. `[tool.uv.workspace]
   members` in the root `pyproject.toml` is the single declaration of member roots, and repository scripts and

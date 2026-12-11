@@ -96,18 +96,20 @@ do not change.
 
 ## 2. Technical Spike Questions (Planning status)
 
-- **Q1 (taxonomy and `devkit-starter`)**: open; asked as `q1` and `q2` of the Planning round.
+- **Q1 (taxonomy and `devkit-starter`)**: settled by the user: role roots (`q1`) and `devkit-starter` kept as a
+  released wheel under `bundles/` (`q2`).
 - **Q2 (discovery, scripts, tests, entrypoints)**: settled by Planning decisions P2-P4 (scout-01, scout-02).
-- **Q3 (README template vs reference ownership)**: template settled in section 3.4; timing asked as `q4`.
+- **Q3 (README template vs reference ownership)**: template settled in section 3.4, reference pages by P8; the
+  restructure stays in this proposal as wave 3 (`q4`, Host).
 - **Q4 (0.2.0 release baseline, consumer cutover, governance)**: the coordinated baseline was decided by the user
-  (P1); its scope after 0.2.0 is asked as `q5`. Consumer cutover is section 3.6. The README structure stays a review
-  convention (P6).
+  (P1), with bundles included, selective rules resuming after 0.2.0 and the coordinated option kept (`q5`, user).
+  Consumer cutover is section 3.6. The README structure stays a review convention (P6).
 
 ## 3. Proposed Design & Impact
 
-### 3.1 Two-level role-based layout (subject to `q1`, `q2`)
+### 3.1 Two-level role-based layout (`q1`, `q2`)
 
-Recommended layout. `tools/`, `models/` and `examples/` already exist. Development creates the new top-level roots `libs/`, `bundles/` and `extensions/` at the repository root (they have no existing parent to name in `boundaries.owns`) and fills them only by moving units out of `packages/`:
+The layout the user chose (`q1`). `tools/`, `models/` and `examples/` already exist. Development creates the new top-level roots `libs/`, `bundles/` and `extensions/` at the repository root (they have no existing parent to name in `boundaries.owns`) and fills them only by moving units out of `packages/`:
 
 | Layer | Root | Units | Boundary |
 | --- | --- | --- | --- |
@@ -121,8 +123,8 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
 - `devkit-core` goes to `libs/`: it depends only on `devkit-advisory`, and every platform package pins it. "Internal"
   describes its API promise, not a different dependency position.
 - `devkit-adaptive` goes to `packages/`, beside `devkit-spec`, as a delivery approach with runtime code and a CLI.
-- `devkit-starter` stays a released wheel under `bundles/` (`q2`). Moving it to `examples/` would end a published
-  wheel and its bundle ID's install path, which no driver requires.
+- `devkit-starter` stays a released wheel under `bundles/` (`q2`, user): its wheel, bundle ID and
+  `devkit add starter` install path do not change.
 - A "Checked" boundary is enforced by the devkit-dev architecture rule (P3) over each member's `[project]`
   `dependencies` plus `optional-dependencies`: the set `scripts/releases/identity.py` `requirements()` reads.
   `[dependency-groups]` (development-only; the bundles' dev groups name `devkit-dist`, `devkit-agt` and
@@ -164,13 +166,18 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
   pins at `0.2.0`. `devkit-embed` (a manual model wheel recorded under `extras`) keeps its own version.
 - The release tooling gains an explicit coordinated mode on the existing preparation path
   (`just version-sync --baseline FILE` with a coordinated option). It treats every workspace distribution as changed,
-  recording the reason `coordinated` instead of `payload`. When `q5` keeps bundles in the baseline, it also forces
-  every bundle version to the release number.
+  recording the reason `coordinated` instead of `payload`. It also forces every bundle version to the release
+  number (`q5`).
 - The mode is **persisted in the sealed plan** (a plan field such as `mode: coordinated`, covered by the digest).
   `compute()` reads it from the same-release pending plan, so `just version-check`, `just release-build` (and the
   CI release workflow, which passes no mode flag) and a prepare/revert/prepare cycle reproduce the coordinated plan
   without the flag. Tests cover prepare, check and build, and prepare/revert/prepare, in coordinated mode, including
-  forced bundle versions. Whether the option stays after 0.2.0 is part of `q5`.
+  forced bundle versions.
+- **After 0.2.0** (`q5`, user): the selective rules of `ADR-selective-package-versions` apply again with the 0.2.0
+  inventory as the baseline. The coordinated option stays in the release tooling, tested and documented in
+  `ARCH-07-deployment` 1.1 and `docs/development/ci-cd.md`. A later release uses it only when a decision record
+  declares that release a coordinated baseline; that record supersedes the selective clauses for its release, as
+  `PADR-coordinated-0-2-0-baseline` does for 0.2.0.
 - The plan is regenerated against the completed 0.1.7 inventory: the `release-inventory.json` asset of the v0.1.7
   release, the only valid baseline source (the `pending.json` at tag `v0.1.7` is a `kind: pending` plan, which the
   inventory reader rejects). The first prepare takes the coordinated flag from the command line. The new plan's `packages`, `closure` and every `requires` hold no `devkit-mcp`. The embedded
@@ -184,7 +191,7 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
 - Fix the citation of the missing `scripts/releases/baseline-v0.1.6.json` (`README.md:162-164`,
   `ARCH-07-deployment:86-98`).
 
-### 3.4 Package README template and documentation hubs (timing: `q4`)
+### 3.4 Package README template and documentation hubs (wave 3, `q4`)
 
 - **Thin README template** (review convention, P6), about 40-80 lines: Overview (purpose, layer, dependency
   boundary), Provides (commands, bundles or public entry points), Install and Quick Start (0.2.0 install form, no
@@ -197,7 +204,11 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
   names and links grouped by the same layer headings and link `ARCH-05-1-containers` for roles and boundaries
   instead of restating them.
 - `docs/capabilities/README.md` adds an area-to-owning-package column. `docs/development/reference/README.md` covers
-  every package and evaluates dedicated `reference/docs.md` and `reference/spec.md` pages.
+  every package, including `devkit-adaptive` in its table instead of a trailing bullet.
+- **Reference pages (P8)**: new `docs/development/reference/docs.md` and `docs/development/reference/spec.md` take
+  the command, configuration and error reference that the thin `devkit-docs` (159 lines) and `devkit-spec` (134 lines)
+  READMEs drop, and the reference index links them instead of those READMEs. `devkit-cli` (64 lines) fits the
+  template and keeps its README as its reference link.
 - Keep the 14 `docs/` directories unchanged.
 
 ### 3.5 Decisions recorded as PADRs
@@ -211,9 +222,9 @@ Recommended layout. `tools/`, `models/` and `examples/` already exist. Developme
     `packages/devkit-viewer/`.
   All other clauses remain.
 - `PADR-coordinated-0-2-0-baseline`: every distribution at `0.2.0`. It supersedes in part
-  `ADR-selective-package-versions`, namely the distribution clause and (per `q5`) the bundle clause of its version
-  selection; the scope after 0.2.0 is fixed by `q5`.
-- Existing ADR bodies keep their historical paths (`q3`). Only partial-supersession notices are added to
+  `ADR-selective-package-versions`, for release 0.2.0 only: the distribution clause and the bundle clause of its
+  version selection (`q5`). Selective rules resume after 0.2.0, and the coordinated option stays in the tooling.
+- Existing ADR bodies keep their historical paths as records (`q3`, Host). Only partial-supersession notices are added to
   `ADR-package-ownership-and-release-version`, `ADR-internal-repository-viewer` and
   `ADR-selective-package-versions`.
 
@@ -244,9 +255,10 @@ Development writes none of these. The Host cuts over after integration:
    *path* fixes (archived documents included), `quick_references`, AGENTS.md and `ARCH-05-2-components` layout text;
    the root boundary check; PADR supersession notices. The viewer's generated static build is regenerated or proven
    unchanged after its frontend moves (`.devkit/generated.toml`). Green on `just test-affected` (full fallback) and `devkit rules check`.
-2. **Release baseline**: the coordinated mode and the regenerated plan of 3.3, `VERSION`, `ARCH-07-deployment` and README release
-   text.
-3. **README and hubs** (3.4), when `q4` keeps it in this proposal.
+2. **Release baseline**: the coordinated mode and the regenerated plan of 3.3, `VERSION`, `ARCH-07-deployment`,
+   the release section of `docs/development/ci-cd.md` and README release text.
+3. **README and hubs** (3.4, `q4`): after the move wave is green, the thin package READMEs, the `ARCH-05-1-containers`
+   taxonomy, the root README and the reference and capabilities indexes, and the new reference pages of P8.
 
 ### 3.8 Planning decisions
 
@@ -263,6 +275,11 @@ Development writes none of these. The Host cuts over after integration:
   divergence: the original design stated it four times). No generated catalog or per-unit metadata table.
 - **P6**: the README template is a review convention; no devkit-dev rule. No observed failure warrants a check.
 - **P7**: the local `packages/devkit-mcp/` leftover no longer exists; that item is dropped.
+- **P8**: wave 3 moves the reference content of the `devkit-docs` and `devkit-spec` READMEs into new
+  `reference/docs.md` and `reference/spec.md` pages rather than dropping it or keeping long READMEs. Driver: the thin
+  template of 3.4 and the reference index's role as the CLI/API quick reference.
+- Answers `q1`-`q5` of the Planning round are recorded in `answer-01` (`q1`, `q2`, `q5` by the user; `q3`, `q4` by
+  the Host) and folded into sections 3.1, 3.3, 3.4, 3.5 and 3.7 and both PADRs.
 
 ### 3.9 Non-Goals
 
