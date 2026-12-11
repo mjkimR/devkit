@@ -30,6 +30,7 @@ narrowed or opted out.
 | Conceptual asset | Identified by `(bundle, kind, id)`; a source can yield multiple physical representations | `CAP-DIST-manifest-spec` §2 |
 | Managed and projected destinations | Represent selected assets in managed content and supported host paths according to kind and selected agents | `CAP-DIST-agent-projections` |
 | Installation receipt | Records the applied selection, asset paths and installed file evidence | `CAP-DIST-sync-and-transactions` §1 |
+| Installation scope | A workspace installation and the user-global installation have separate selections, receipts and destinations; one conceptual asset can be deployed in both, which the skill overlap notice reports; global eligibility is an authored manifest fact | `CAP-DIST-global-scope` |
 
 For example, one selected skill can have a managed copy under `.devkit/managed/` and a native representation under
 `.agents/skills/`. These paths represent the same conceptual asset rather than separate requested assets.

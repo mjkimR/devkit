@@ -32,6 +32,10 @@ same commit; only a release-wheel installation names the `devkit-dist` wheel nex
 installation names the script owner and adds the harness:
 `uv tool install 'devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist' --with 'devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit'`.
 
+A tool installation can also install standalone skills and subagents for every repository: `devkit add --global
+<bundle>` writes `~/.config/devkit/` and the hosts' user asset directories, only for assets whose manifest entry
+sets `global_eligible = true` (`CAP-DIST-global-scope`).
+
 ## Package structure
 
 `devkit_dist` is an independently owned regular package. `devkit.advisory` remains the public advisory library
@@ -98,7 +102,8 @@ devkit-spec.
 
 Context loading is required only for synchronized bundles with a constitution, selected instructions or a declared
 `context_documents` directory. Root guidance lists those bundles and deployed skills carry the same prerequisite,
-unless a skill's manifest entry sets `context_prerequisite = false`.
+unless a skill's manifest entry sets `context_prerequisite = false`. A user-global installation deploys no
+constitution, so a skill that would receive this prerequisite is not global-eligible.
 `playbook get` adds `context.required`; execute `context.argv` only when it is true and context is not already
 loaded. The existing argv and reuse policy remain available for explicit inspection. A declared document directory
 counts even when absent or empty; its files and provider results are discovered at execution time.

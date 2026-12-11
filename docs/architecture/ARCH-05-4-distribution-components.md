@@ -21,13 +21,17 @@ Commands, configuration and codes are in the [reference](../development/referenc
    stripped or degraded.
 2. **Standard Python packaging**: content ships as wheels installed with `uv` as dev dependencies and discovered through
    `importlib.metadata`; versions are pinned by `uv.lock`. devkit MUST NOT add a custom resolver, downloader or cache
-   (review only).
+   (review only). At global scope the bundles are those installed in the environment running `devkit`, normally a
+   `uv tool` install, with no project lock.
 3. **Deterministic, side-effect-free ingestion**: reproducible manifests, normalized modes (`0644`/`0755`), strict
    relative path containment. A sync MUST NOT execute bundle code.
 4. **Explicit ownership**: managed assets, overrides, seeded files and foreign files are kept apart; an unmanaged
    collision or a modified deployed file MUST halt the sync before any write.
 5. **Transactional integrity**: every installation, upgrade and removal MUST be planned and conflict-checked up front,
    then executed under a project lock with a write-ahead journal, atomic replacement and recovery.
+6. **Global scope reuse**: the user-global installation MUST reuse principles 3-5 at its own root; it adds a layout
+   and a destination map, never a second transaction or ownership mechanism (`CAP-DIST-global-scope`,
+   `ADR-dist-global-scope-root`).
 
 ## 2. Architecture Units
 

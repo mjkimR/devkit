@@ -228,6 +228,18 @@ result with `uv run devkit config show`. Governance and selection keys cannot be
 are independent and attach preserves an existing file or intentional absence. Raw Git worktrees and clones need
 explicit provisioning. Do not commit the local file or render ledger.
 
+## User-global installation
+
+Only when the user asks for personal skills or subagents in every repository, outside any project: install devkit
+once as a tool with the content package (`uv tool install devkit-dist --with <content package>`, from the same
+sources as Step 3), then run `devkit add --global <bundle>[:<preset>]` (bare `devkit`: no project runs it). It
+writes `~/.config/devkit/` and each host's user asset directories (`~/.claude/skills/`, `~/.agents/skills/`,
+`~/.gemini/config/skills/` and their agent directories) and nothing in a repository. Only assets a bundle marks
+`global_eligible` qualify; `GLOBAL_ASSET_INELIGIBLE` names the rest, so offer another preset instead. Check it with
+`devkit status --global`; the [distribution reference](../docs/development/reference/distribution.md#user-global-scope)
+has the details. Never move or delete an existing link or file under those directories yourself: report the paths a
+`WORKSPACE_UNSAFE` or `SYNC_CONFLICT` names.
+
 ## Troubleshooting
 
 | Code or symptom | Meaning | What to do |
@@ -237,6 +249,7 @@ explicit provisioning. Do not commit the local file or render ledger.
 | `WORKSPACE_UNSAFE` | `AGENTS.md` is a symlink | Ask the user: make `AGENTS.md` the real file, or set `guidance_block = false`. |
 | `GATE_HOOK_INSTALL_SKIPPED`, `GATE_HOOKS_PATH_SET` | `core.hooksPath` or a foreign hook layout keeps devkit's hooks out, so no gate runs | Report it; the installation is otherwise complete. |
 | `GATE_HOOK_ENTRY_MISSING` from `devkit gate status` | An enabled gate's stage has no devkit hook entry | Run `uv run devkit gate install`, then `uv run devkit gate status` again; if hooks were skipped (`GATE_HOOK_INSTALL_SKIPPED`), report that instead. |
+| `GLOBAL_SKILL_OVERLAP` | A skill is installed both in this workspace and globally, so a host sees two copies | Tell the user; removing one installation is their decision. |
 | `SELECTION_INVALID` | A selected bundle's package is not installed, or a selected preset does not exist | Run `uv sync`, or remove the bundle with `uv run devkit remove <bundle>`. |
 | `HARNESS_COMMAND_UNAVAILABLE`, `HARNESS_ENGINE_MISSING` | A harness command, or deployed rule, gate or workflow assets, with `devkit-dist` only | Tell the user; apply the `[FIX]` (switch to `devkit-agt`) only once they agree. |
 | `RECEIPT_STALE` from `devkit sync --locked` | The committed receipt does not match the installed packages | Run a plain `uv run devkit sync` and include its changes in the commit. |

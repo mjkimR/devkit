@@ -42,6 +42,9 @@ AGENTS.md                 # Project-owned; only the DEVKIT:START/END block insid
 
 ## 2. Ownership Categories and Invariants
 
+The user-global installation applies the foreign-file and user-modification rules to its own destinations
+(`CAP-DIST-global-scope`).
+
 Selected lifecycle `hook` assets add one scoped ownership category: exact matcher groups in the shared
 `.codex/hooks.json`, recorded under `host_hooks` rather than `files`. All foreign entries remain project-owned;
 edited or missing owned groups conflict, and removal MUST NOT adopt or delete foreign entries. Planning, writes

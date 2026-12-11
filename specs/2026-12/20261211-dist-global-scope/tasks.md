@@ -32,7 +32,7 @@ plan: PLAN-dist-global-scope
   - **_Boundary**: `tests/e2e/smoke.sh`, `tests/e2e/README.md`
   - _Requirements: AC-16_
   - **Verification**: `bash -n tests/e2e/smoke.sh`; `just smoke`
-- [ ] **Task 7**: Living Spec, references, guides and package README for global scope
+- [x] **Task 7**: Living Spec, references, guides and package README for global scope
   - **_Boundary**: `docs/capabilities/distribution/`, `docs/architecture/ARCH-05-4-distribution-components.md`, `docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md`, `docs/operations/OPS-distribution-sync.md`, `docs/development/reference/distribution.md`, `docs/steering/glossary.md`, `guides/INSTALL_GUIDE.md`, `packages/devkit-dist/README.md`
   - _Requirements: AC-01, AC-11, AC-14_
   - **Verification**: `uv run devkit rules check`

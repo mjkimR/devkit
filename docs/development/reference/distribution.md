@@ -111,6 +111,30 @@ existing shared host files are never edited by locked sync. See `CAP-HOST-lifecy
   after the interrupted sync is `RECOVERY_BLOCKED` and nothing is restored. Combined with `--agent`, `--no-agents`,
   `--preset`, `--no-save`, `--dry-run`, `--check` or `--locked` it is `ARGUMENT_INVALID` (exit `2`).
 
+### User-global scope
+
+`--global` on `devkit sync`, `devkit add`, `devkit remove` and `devkit status` manages one installation per home
+directory instead of a workspace (`CAP-DIST-global-scope`). Install devkit and the content packages once with
+`uv tool install devkit-dist --with <content package>`; the bundles available globally are those of the environment
+running `devkit`.
+
+- State: `~/.config/devkit/config.toml` (`schema`, `agents`, `[presets]`, `[bundles]`, `[subagents]`,
+  `[presentation]`; any other table is `CONFIG_INVALID`), `installation.json`, `managed/<bundle>/` and `transient/`
+  (lock and journal). `XDG_CONFIG_HOME` is not read.
+- Destinations: Claude Code `~/.claude/skills/<id>/` and `~/.claude/agents/<id>.md`; Codex `~/.agents/skills/<id>/`
+  and `~/.codex/agents/<id>.toml`; Antigravity `~/.gemini/config/skills/<id>/` and `~/.gemini/config/agents/<id>.md`.
+  A projected subagent cites its contract by absolute path under `~/.config/devkit/managed/`.
+- Selection: only the bundles the global `config.toml` names; `auto_select` is ignored, and no constitution or
+  guidance block is deployed. A selection deploying anything but `global_eligible` skills and subagents (a skill
+  with no generated context prerequisite) and unseeded documents is refused with `GLOBAL_ASSET_INELIGIBLE`.
+- Flags: `sync --global` takes `--check`, `--recover`, `--dry-run`, `--agent`, `--no-agents`, `--preset` and
+  `--no-save`; `--locked`, and `--workspace-root` on any command, is `ARGUMENT_INVALID`. `add --global` and
+  `remove --global` take `--dry-run` and edit only the global `config.toml`; `status --global` takes `--bundles`.
+- Output: advisories name `devkit <verb> --global ...` in the bare form, since no project environment runs the global
+  installation. An edited global file's `SYNC_CONFLICT` fix restores or deletes the file; there are no global
+  overrides. `status --global` prints the [status](#devkit-status) object without `guidance_block`, `seeded`,
+  `override_drift`, `host_hooks` and `opted_out`.
+
 ---
 
 ## 3. Project Configuration (`.devkit/config.toml`)
@@ -206,6 +230,8 @@ they run in their own `notices` list.
 | `HARNESS_ENGINE_MISSING` | `WARNING` | `HarnessEngineMissingNotice` | deployed `rule`, `gate` or `workflow` assets in an installation with no `devkit.commands` entry point named `rules`, `gate` or `workflow` (devkit-agt not installed); the assets are deployed as selected. Also in `devkit status` `notices` | message: each bundle with its kinds; `[DETAIL]`: one line per bundle; `fix`: the install directive that adds `devkit-agt` (shared with `HARNESS_COMMAND_UNAVAILABLE`, [core reference](core.md)) |
 | `BUNDLE_AUTO_SELECTED` | `NOTICE` | `BundleAutoSelectedNotice` | auto-selected bundles of packages other than the first-party `devkit-dist` and `devkit-agt` that the sync deploys with their default preset and the previous receipt does not record | `fix`: `uv run devkit remove <bundle>` (opts out) for one bundle, else `uv run devkit status --bundles`; one `[DETAIL]` per bundle with its package and preset; `what_to_report`: the bundles now deployed |
 | `TOOL_VERSION_CHANGED` | `NOTICE` (brief) | `ToolVersionChangedNotice` | the receipt now records a different running tool: `devkit-dist <recorded> -> <running>`, or with both packages when the package changed (`devkit-agt 0.1.1 -> devkit-dist 0.1.1`) | — |
+| `GLOBAL_SKILL_OVERLAP` | `NOTICE` | `GlobalSkillOverlapNotice` | workspace `sync` and `status`: a skill the workspace receipt and the global receipt both deploy into directories one host reads (`.claude/skills/<id>` with `~/.claude/skills/<id>`; `.agents/skills/<id>` with `~/.agents/skills/<id>` or `~/.gemini/config/skills/<id>`); nothing when the global receipt is absent or unreadable | message: the skill IDs; `[DETAIL]`: one line per skill with both paths; no fix |
+| `GLOBAL_BUNDLE_DOWNGRADE` | `NOTICE` | `GlobalBundleDowngradeNotice` | `sync --global` replaced a bundle with an older version than the global receipt recorded | `[DETAIL]`: `<bundle> <recorded> -> <running>` per bundle and the environment running `devkit`; no command |
 | `POST_SYNC_NOTICE` | `NOTICE` (brief) | `PostSyncNotice` | a line a post-sync extension returned | `details`: the extension |
 
 Each class above derives from `SyncNotice` (`SYNC_NOTICE`), which is never reported on its own. A post-sync extension may also return `AdvisoryError` objects with codes of its own, or raise one; they keep their level, except that an
@@ -273,6 +299,7 @@ error's `fix`, never in its message. The others are `DistributionError` subclass
 | `BundleError` | `BUNDLE_INVALID` | `INPUT_ERROR` | `bundle.toml`, a declared source or an asset header is invalid or unreadable; from `bundle validate` and `plan`, `target_files` names the bundle directory |
 | `PackageError` | `BUNDLE_PACKAGE_INVALID` | `MAINTENANCE` | an installed content package registers an unusable, misnamed or duplicate bundle, or its resource module fails to import or load; `fix` names the package to upgrade or uninstall. Only a selected bundle's package (or a duplicate) is an error; any other is a `WARNING` under `notices` (`CAP-DIST-content-packages`) |
 | `SelectionError` | `SELECTION_INVALID` | `INPUT_ERROR` | an unknown or unselected bundle, preset, asset or override, or a selected bundle (by `config.toml`, or deployed per the receipt) whose package is not installed. `target_files` names the argument that named it (`SELECTIONS` of `add`, `--preset` of `sync` and `bundle plan`, `BUNDLES` of `remove`, `SELECTOR` of `override`, `BUNDLE_NAME` of `get-context`, `PLAYBOOK_ID` of `playbook get`), or the file (`.devkit/config.toml`, `.devkit/installation.json`) for a selection the project records. `fix` is one exact command: `uv run devkit remove <names>` for an uninstalled selected bundle (installing its package is a `[DETAIL]`), `uv run devkit add <bundle>` for an installed bundle `get-context` finds unselected, and otherwise `uv run devkit status --bundles`, with one `[DETAIL]` per preset in the caller's own form (`uv run devkit add <bundle>:<preset>`, `uv run devkit sync --preset <bundle>:<preset>`, `uv run devkit bundle plan <source> --preset <preset>`) when a preset is unknown or has to be named |
+| `GlobalAssetIneligibleError` | `GLOBAL_ASSET_INELIGIBLE` | `INPUT_ERROR` | a global selection (`sync`, `add --global`) would deploy an asset that cannot be installed outside a workspace; nothing but the installation lock is written. `target_files`: `~/.config/devkit/config.toml`; `[DETAIL]`: `<bundle>:<asset> (<reason>)` per asset; `fix`: select another preset, then `devkit sync --global`; a `SelectionError` subclass |
 | `PlaybookAliasAmbiguousError` | `PLAYBOOK_ALIAS_AMBIGUOUS` | `INPUT_ERROR` | `devkit playbook get <bundle>/<alias>`: more than one effective playbook header of the bundle (overrides included) declares the alias; `target_files` names the declaring playbooks; `fix`: name the exact asset ID or keep the alias on one playbook |
 | `NotSynchronizedError` | `NOT_SYNCHRONIZED` | `AUTO` (`devkit sync`) | no receipt, or a context file no longer matches it |
 | `ReceiptStaleError` | `RECEIPT_STALE` | `INTERACTION` | `devkit sync --locked` refused because the committed state no longer matches the installed bundles (no receipt, a changed receipt, a missing or stale guidance block, or a missing `.devkit/.gitignore`); nothing was written and the exit code is `1`. `target_files`: the committed paths that would change (the receipt, `AGENTS.md`, seeded files, `.devkit/.gitignore`); `[DETAIL]`: up to 20 planned writes; `fix`: `uv run devkit sync`, once the user agrees; `what_to_report` asks whether to run it and commit what it changes |
