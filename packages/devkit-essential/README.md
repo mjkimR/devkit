@@ -11,7 +11,7 @@ it with an exact pin.
 | `skills` | no | The user-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and `polish-skill` |
 
 The bundle declares `auto_select = true`: every installation deploys the `subagents` preset with no selection. It
-adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Until the `PROP-dispatch-package`
+adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Until the `SPEC-dispatch-package`
 cutover removes the same-name user-global skills, do not select `essential:skills`; user-global installation is left
 to the explicit global `devkit add` call that `SPEC-dist-global-scope` provides.
 

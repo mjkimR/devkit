@@ -21,7 +21,7 @@ plan: PLAN-dispatch-package
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dispatch/tests/integration/bundles -q_
 - [ ] [T-03] `global_eligible = true` on the essential skills and generic subagents, with an eligibility test
-  - **_Boundary**: `packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml`, `packages/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`
+  - **_Boundary**: `packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml`, `packages/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`, `docs/decisions/2026-12/20261211-dist-global-scope-root.md` (scope extension: Host-granted reference repair rewriting the rule-draft citations to the written CAP-DIST-global-scope rule IDs that the global eligibility of AC-16 relies on, with no decision change), `packages/devkit-essential/README.md` (scope extension: reference repair of the stale proposal-ID citation to SPEC-dispatch-package in the passage on essential skills at global scope that AC-16 marks eligible)
   - _Requirements: AC-16_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-essential/tests -q_
@@ -38,3 +38,18 @@ plan: PLAN-dispatch-package
   - _Exit-Check: uv run --frozen devkit sync --check_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — held
+
+Starting HEAD `3756cb398054869271ba147ae099c4730d4e2a0c`, observed base `88405654b77388a1a877c027125449efe2a36b4b`, tasks T-01, T-02, T-03, T-04.
+
+1. Changes by file and task:
+   - T-01: `packages/devkit-dispatch/` (pyproject, README, `features/codex/` models, services, usecases, cli; tests `conftest.py`, `support/dispatchsupport/`, `unit/features/codex/`, `integration/features/codex/`), root `pyproject.toml`, `uv.lock`, `scripts/_lib.sh`, `scripts/releases/install.py`, `packages/devkit/tests/integration/package/test_selective_releases.py`.
+   - T-02: `packages/devkit-dispatch/src/devkit_dispatch/bundles/` (`orchestrate_codex` manifest, Antigravity variant `SKILL.md`, `references/continue.md`), `packages/devkit-dispatch/tests/integration/bundles/orchestrate_codex/`.
+   - T-03: essential `bundle.toml`, `test_global_eligibility.py`; scope extensions `docs/decisions/2026-12/20261211-dist-global-scope-root.md` (Host-granted rule-ID repair) and `packages/devkit-essential/README.md` (stale proposal-ID citation).
+   - T-04: `tests/e2e/smoke.sh`, `tests/e2e/README.md`, `README.md`, `guides/install/bundle-recommendations.md`; `guides/INSTALL_GUIDE.md` (stale proposal-ID citation only).
+   - Orchestrator: `.devkit/architecture.toml` (`devkit_dispatch` declaration); `.devkit/installation.json` (sync output).
+2. Plan deviations and reasons: new code `CODEX_STATE_INVALID` for an unusable state directory (not a run failure); fingerprint reads the unstaged diff with `git diff-files` because `git diff` rewrites the index even with `--no-optional-locks`; timeout is classified before quota and authentication; writer lock files are never removed (removal would admit two writers); bundle `default_preset = "all"` so `devkit add orchestrate-codex` works without a preset.
+3. Checks: `just lint-check` pass; `just check` pass; `uv run devkit rules check` 0 errors; `uv run devkit sync --check` pass; `bash -n tests/e2e/smoke.sh` pass; `just smoke` pass (tool closure serves `devkit codex --help` outside a project, lists `orchestrate-codex`); `just test-dist` 1451 passed; `just test-affected` (mode=full) 8746 passed, 4 skipped, 1 failed: `tools/devkit-dev/tests/integration/test_bundle_citations.py::test_every_shipped_bundle_is_scanned`.
+4. Remaining issues: the failing test needs `devkit_dispatch.bundles` added to its `SHIPPING` list; the file is outside the Development write scope (`tools/` is not admitted), clearing task `unassigned` until the Host grants the path.
+5. Next-wave inputs, disposition: held; no release. After the grant, add the import and `SHIPPING` entry, rerun `just test-affected`, record attempt 2 `green` and check off T-01 to T-04.

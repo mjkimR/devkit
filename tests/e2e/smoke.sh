@@ -6,7 +6,9 @@
 # HOME set to a fresh directory, add a fixture content wheel's bundle globally
 # (`--global`: eligibility refusal, host projections, absolute contract, overlap
 # notice, journal recovery and pruning); install
-# devkit-dist and devkit-agt as a uv tool and run a harness command; install the
+# devkit-dist with devkit-agt, devkit-essential and devkit-dispatch (the release
+# `tool` closure) as a uv tool, run a harness command, serve `devkit codex --help`
+# from a directory without devkit and list the orchestrate-codex bundle; install the
 # devkit-agt wheel (with the devkit-dist and devkit-advisory wheels it requires), the starter and
 # catalog content wheels (with the devkit-essential wheel the docs and catalog wheels require) into a fresh project the way a consumer would, verify the built-in bundles are deployed by default
 # and the catalog bundles are not, select the starter and a catalog bundle, verify the workspace converges, exercise every CLI group, run
@@ -60,6 +62,7 @@ docs_wheel=$(wheel devkit_docs)
 essential_wheel=$(wheel devkit_essential)
 spec_wheel=$(wheel devkit_spec)
 viewer_wheel=$(wheel devkit_viewer)
+dispatch_wheel=$(wheel devkit_dispatch)
 
 echo "==> foundation-only consumer: no CLI or application packages"
 foundation="$work/foundation"
@@ -288,14 +291,28 @@ MD
     test -d "$HOME/.claude/skills"
 )
 
-echo "==> tool installation: devkit-dist owns the executable, devkit-agt adds the harness"
+echo "==> tool installation: devkit-dist owns the executable; devkit-agt, devkit-essential and devkit-dispatch join it"
 (
     unset VIRTUAL_ENV
     export UV_TOOL_DIR="$work/tools" UV_TOOL_BIN_DIR="$work/tool-bin"
-    uv tool install "$dist_wheel" --no-build-package pyyaml --with "$devkit_wheel" --with "$core_wheel" --with "$cli_wheel" --with "$advisory_wheel" >/dev/null 2>&1
+    uv tool install "$dist_wheel" --no-build-package pyyaml --with "$devkit_wheel" --with "$essential_wheel" \
+        --with "$dispatch_wheel" --with "$core_wheel" --with "$cli_wheel" --with "$advisory_wheel" >/dev/null 2>&1
     "$work/tool-bin/devkit" --version
     "$work/tool-bin/devkit" rules --help >/dev/null
     "$work/tool-bin/devkit" run --help >/dev/null
+    echo "--- devkit codex --help from a directory without devkit"
+    outside="$work/no-devkit"
+    mkdir -p "$outside"
+    codex_help=$(cd "$outside" && "$work/tool-bin/devkit" codex --help)
+    grep -Eq '^[[:space:]]+run([[:space:]]|$)' <<<"$codex_help" || { echo "error: devkit codex --help lists no run command" >&2; exit 1; }
+    echo "--- the tool environment lists the orchestrate-codex bundle"
+    (cd "$outside" && "$work/tools/devkit-dist/bin/python" -c "
+from devkit_dist.features.distribution.services.installation.discovery import discover_bundles
+with discover_bundles() as bundles:
+    packages = {item.bundle.name: item.package for item in bundles}
+assert packages.get('orchestrate-codex') == 'devkit-dispatch', packages
+assert packages.get('essential') == 'devkit-essential', packages
+")
 )
 
 echo "==> creating a fresh consumer project"

@@ -16,7 +16,7 @@ VARIANTS = {
     "sdd": {"devkit-spec": set()},
     "viewer": {"devkit-viewer": set()},
     "viewer-docs": {"devkit-viewer": {"docs"}},
-    "tool": {"devkit-dist": set(), "devkit-agt": set()},
+    "tool": {"devkit-dist": set(), "devkit-agt": set(), "devkit-essential": set(), "devkit-dispatch": set()},
     "advisory": {"devkit-advisory": set()},
     "cli": {"devkit-cli": set()},
 }

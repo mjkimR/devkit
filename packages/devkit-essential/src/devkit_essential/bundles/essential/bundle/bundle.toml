@@ -4,47 +4,55 @@ version = "0.1.7"
 default_preset = "subagents"
 auto_select = true
 
-# Generic development subagents, one per host permission set; a bundle's role files specialize them.
+# Generic development subagents, one per host permission set; a bundle's role files specialize them. Their bodies
+# need no .devkit/ or project document, so each is eligible for `devkit add --global`.
 [[assets]]
 id = "role-worker"
 kind = "subagent"
 source = "subagents/role-worker.md"
+global_eligible = true
 
 [[assets]]
 id = "scout"
 kind = "subagent"
 source = "subagents/scout.md"
+global_eligible = true
 
 [[assets]]
 id = "reviewer"
 kind = "subagent"
 source = "subagents/reviewer.md"
+global_eligible = true
 
 [[assets]]
 id = "implementer"
 kind = "subagent"
 source = "subagents/implementer.md"
+global_eligible = true
 
 # Brief-only alternative designer: no file reads, so its body is its whole contract and it takes no role file.
 [[assets]]
 id = "moonshot"
 kind = "subagent"
 source = "subagents/moonshot.md"
+global_eligible = true
 
 # Delegation stance for the agent that leads a task, landing at .devkit/managed/essential/orchestration.md;
-# workflows cite it as their base stance, and nothing projects it.
+# workflows cite it as their base stance, and nothing projects it. A document takes no global_eligible key.
 [[assets]]
 id = "orchestration"
 kind = "document"
 source = "orchestration.md"
 
-# Explicitly invoked skills: user-only, self-contained, needing no context load.
+# Explicitly invoked skills: user-only, self-contained, needing no context load; every devkit mention in their
+# bodies is conditional, so each is eligible for `devkit add --global`.
 [[assets]]
 id = "orchestrate"
 kind = "skill"
 source = "skills/orchestrate"
 invocation = "user"
 context_prerequisite = false
+global_eligible = true
 
 [[assets]]
 id = "decision-brief"
@@ -52,6 +60,7 @@ kind = "skill"
 source = "skills/decision-brief"
 invocation = "user"
 context_prerequisite = false
+global_eligible = true
 
 [[assets]]
 id = "code-sweep"
@@ -59,6 +68,7 @@ kind = "skill"
 source = "skills/code-sweep"
 invocation = "user"
 context_prerequisite = false
+global_eligible = true
 
 [[assets]]
 id = "review-triage"
@@ -66,6 +76,7 @@ kind = "skill"
 source = "skills/review-triage"
 invocation = "user"
 context_prerequisite = false
+global_eligible = true
 
 [[assets]]
 id = "polish-skill"
@@ -73,6 +84,7 @@ kind = "skill"
 source = "skills/polish-skill"
 invocation = "user"
 context_prerequisite = false
+global_eligible = true
 
 [presets.subagents]
 assets = ["role-worker", "scout", "reviewer", "implementer", "moonshot", "orchestration"]

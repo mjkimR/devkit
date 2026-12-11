@@ -246,6 +246,13 @@ def test_command_variants_follow_original_urls_and_extras():
             "devkit-advisory==0.1.0",
             'devkit-docs==0.1.1; extra == "docs"',
         ],
+        "devkit-essential": [],
+        "devkit-dispatch": [
+            "devkit-core==0.1.0",
+            "devkit-cli==0.1.0",
+            "devkit-advisory==0.1.0",
+            "devkit-dist==0.1.1",
+        ],
     }
     for name, requires in deps.items():
         version = "0.1.0" if name in {"devkit-advisory", "devkit-core", "devkit-cli"} else "0.1.1"
@@ -265,6 +272,9 @@ def test_command_variants_follow_original_urls_and_extras():
     assert "devkit-viewer[docs] @ " in commands["viewer-docs"]
     assert "devkit-docs @ " in commands["viewer-docs"] and "devkit-agt @ " in commands["viewer-docs"]
     assert commands["tool"].startswith('uv tool install "devkit-dist @ ')
+    for member in ("devkit-agt", "devkit-essential", "devkit-dispatch"):
+        assert f' --with "{member} @ https://example/v0.1.1/{member}.whl"' in commands["tool"]
+    assert "devkit-docs" not in commands["tool"] and "devkit-viewer" not in commands["tool"]
 
 
 def test_bootstrap_verifies_originals_and_source_tag(repo, tmp_path):
