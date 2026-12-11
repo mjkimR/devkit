@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T15:53:56.438599Z'
+status: completed
+summary: 'Created and specified the unit (inline planning), implemented explicit ASCII rule IDs ({#id} suffix after the bold name) with tests, ADR-explicit-rule-ids (partial supersession of ADR-capability-rule-ids), CAP-DOCS-document-model and CAP-GOV-spec-rules updates, rule guides, capability-writing instruction and template; code review PASS (P3 fixed), reconcile verified (P3 waived to FB-evidence-rules-docstring-explicit-id); final report recorded. Sync output: .devkit/installation.json (Task 3). Pending for the Host: integration.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 4271 passed
+  build: PASS just check
+  lint: PASS just lint-check; devkit rules check --ci; devkit sync --check; git diff --check
+diff_scope:
+  base: ''
+  head: d5ed75c2bf507c47c81a41b5f21df7448da9d03a
+activity_effort: medium
