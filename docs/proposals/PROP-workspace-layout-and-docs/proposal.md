@@ -2,7 +2,7 @@
 id: PROP-workspace-layout-and-docs
 title: Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
 summary: "Reorganize devkit packages into 2-level role-based top-level directories for 0.2.0, rename packages/devkit to devkit-agt, standardize package READMEs as thin entry points, and consolidate package taxonomy across architecture, reference, and capability indexes."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-11
 target_area: docs/architecture/
 priority: medium                      # critical | high | medium | low
