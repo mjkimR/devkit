@@ -2,7 +2,7 @@
 id: PROP-review-plan-completeness-target
 title: Target Living Spec Structure for PROP-review-plan-completeness
 status: draft
-proposal: PROP-review-plan-completeness
+proposal: SPEC-review-plan-completeness
 created_at: 2026-12-11
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
