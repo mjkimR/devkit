@@ -81,8 +81,10 @@ and brief-only contract remain.
 
 Supersedes in part `ADR-adaptive-dev-distribution`: the driver that the catalog stays dependency-free and a snapshot
 source, and the rejection of a catalog requirement, as far as they concern `devkit-essential`; the catalog stays
-content-only and its other clauses remain. This clause awaits the catalog-dependency question of the second Planning
-turn and is withdrawn if the catalog stays dependency-free.
+content-only and gains no requirement on `devkit-adaptive`, and its other clauses remain. That driver recorded that no
+package then existed worth depending on, not a requirement to enforce; a pin on devkit-essential keeps `role-worker`
+beside the catalog skills that delegate to it with no fallback, and the catalog stops being a bundle source snapshot
+input, which no current project uses.
 
 ## 5. Consequences
 

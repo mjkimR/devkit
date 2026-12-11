@@ -48,8 +48,7 @@ accepted, its capability rule drafts included. It represents a hypothesis plan s
 implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md
 targets.
 
-The answers to the first Planning turn's questions (q1-q5) are folded. Drafts marked "pending q6" change with the
-answer to that question of the second Planning turn's `worker` envelope; they state the recommended answer.
+The answers to the first and second Planning turns' questions (q1-q6) are folded.
 
 ---
 
@@ -146,10 +145,19 @@ stays in `CAP-DLV-maintenance-sweep`. Entrypoints: `packages/devkit-essential/sr
   notice; add a §4-level paragraph naming `devkit-essential` as a content-only wheel with no runtime dependency that
   devkit-docs and devkit-catalog depend on with an exact pin, and citing the new Essential Bundle capability
   (`docs/capabilities/distribution/`).
-- [pending q6] The catalog paragraphs that call `devkit-catalog` dependency-free (§6 lead and any other catalog
-  sentence) state its one runtime requirement, `devkit-essential`, and that the catalog is therefore no bundle source
-  snapshot input (`CAP-DIST-in-repo-bundles` §7 **Snapshot source** refuses it); the snapshot rule itself is
-  unchanged. Under "keep the catalog dependency-free", this bullet is dropped.
+- The catalog's only "no runtime dependencies" sentence (the §6 lead) goes with §6. The new paragraph also states
+  that `devkit-catalog` has one runtime requirement, the exact `devkit-essential` pin, so it is no bundle source
+  snapshot input (`CAP-DIST-in-repo-bundles#snapshot-source` refuses it), and cites
+  `PADR-essential-delegation-package`. The **Command design catalog bundle** sentence "adds no runtime dependency"
+  stays true of the bundle and is unchanged.
+
+### `CAP-DIST-in-repo-bundles` (unaffected)
+
+- §7 rule text is unchanged: `CAP-DIST-in-repo-bundles#snapshot-source` already requires empty runtime dependencies
+  and **Supported inputs** refuses others with `BUNDLE_SNAPSHOT_UNSUPPORTED`, so the pin makes devkit-catalog an
+  unsupported snapshot input with no rule edit. Bounded reason: the rule names no provider, and no test, reference
+  page or guide uses devkit-catalog as a snapshot source (searched `packages/devkit-dist/` sources and tests,
+  `docs/development/reference/distribution.md`, `guides/`); the file is not a target.
 
 ### `CAP-DIST-sync-and-transactions`, `CAP-DIST-context-and-playbooks`
 
@@ -190,11 +198,10 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 
 - **Local assignments** and **Role packet** keep their rule text (no fallback; q3): the source of `role-worker`
   becomes the `essential` bundle and their cited decision gains `PADR-essential-delegation-package`.
-  [pending q6] `packages/devkit-catalog/pyproject.toml` declares the exact `devkit-essential` pin; under "keep the
-  catalog dependency-free", it declares none and an absent `role-worker` stops that delegation with a report, as now.
+  `packages/devkit-catalog/pyproject.toml` declares the exact `devkit-essential` pin (q6).
 - `CAP-DLV-deep-research` and `CAP-DLV-idea-discovery` keep stop-and-report unchanged.
 - `CAP-DLV-design-exploration` line 109: design-explore needs `devkit-essential`'s `role-worker`, which devkit-catalog
-  brings [pending q6], not only dist and catalog.
+  brings, not only dist and catalog.
 
 ### `CAP-DLV-deep-research`, `CAP-DLV-idea-discovery`, `CAP-DLV-delivery-roles`, `CAP-DLV-adaptive-development`, `CAP-DLV-proposal-planning`, `CAP-DLV-delivery-workflows`
 
@@ -234,11 +241,11 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 ## 3. Architecture and designs
 
 - `ARCH-05-1-containers`: add the `devkit-essential` content package node and list entry, with requirement edges from
-  devkit-docs and [pending q6] devkit-catalog.
+  devkit-docs and devkit-catalog.
 - `ARCH-05-2-components`: add the `devkit_essential/bundles/essential/bundle` ownership row; remove the generic
   subagents and orchestration skill from the docs bundle row; drop `maintenance` from the catalog row.
 - `ARCH-07-deployment`: add `devkit-essential` to the release inventory and the bundle wheel deployment list; the
-  consumer install example notes that devkit-docs and devkit-catalog bring devkit-essential [catalog: pending q6].
+  consumer install example notes that devkit-docs and devkit-catalog bring devkit-essential.
 - `ARCH-04-1-ecosystem-boundaries`, `ARCH-04-delivery-strategy`: repoint the docs-bundle subagent and maintenance
   mentions.
 - `DESIGN-adaptive-extension-schema`: the kernel role to generic subagent table keeps the subagent names and changes
@@ -261,6 +268,6 @@ The ID stays; the title becomes "Code Sweep" and the entrypoint becomes
 - `PADR-essential-delegation-package` also supersedes `ADR-maintenance-sweep` in part (playbook to skill, playbook ID
   and bundle removal, entry, and the routing clause: the skill prescribes no application procedure).
 - The stop-and-report clause of `ADR-generic-subagents-in-docs-bundle` stays in force for every consumer (q3).
-- [pending q6] `PADR-essential-delegation-package` supersedes `ADR-adaptive-dev-distribution` in part: the catalog's
-  dependency-free, snapshot-source property and the rejection of a catalog requirement, as far as they concern
-  `devkit-essential`. Under "keep the catalog dependency-free", no such clause.
+- `PADR-essential-delegation-package` supersedes `ADR-adaptive-dev-distribution` in part (q6): the catalog's
+  dependency-free, snapshot-source driver and the rejection of a catalog requirement, as far as they concern
+  `devkit-essential`; the catalog gains no requirement on `devkit-adaptive`.
