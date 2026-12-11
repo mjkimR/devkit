@@ -134,8 +134,9 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
   is built. An unknown JSONL or cache shape is a coded error, never a traceback.
 - **D4 Fingerprint ported as-is**: the retired digest of HEAD, the index and the working tree, `not-git` outside Git,
   with read-only Git reads (`--no-optional-locks`, no object writes) and a failed Git read as a coded error, never a
-  digest. Its one consumer is Neon's currency check (D10), between whose two reads nothing stages, so the
-  staging-independent redesign of turn 1 is dropped with the acceptance probe it served (challenger-03 #6).
+  digest; an unborn HEAD is an empty HEAD input, not a failed read. The skill no longer consumes it (D10 has no
+  acceptance or currency check), so it stays for command parity, and the staging-independent redesign of turn 1 is
+  dropped with the acceptance probe it served (challenger-03 #6, challenger-04 #1).
 - **D5 State and logs**: run status lives under a per-user directory in the temporary directory; status holds
   counts, item types and short outcome summaries, never prompt, command, path inside the workspace or output text.
   `--save-log` stays opt-in, writes the raw event stream owner-only and is documented as unredacted.
@@ -174,8 +175,8 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
     refused operation to the user verbatim with its options, resumes the run (`devkit codex resume`) with the user's
     decision verbatim, and presents the result. A refused operation that no path grant resolves (network access, a
     push, a pull request) is a blocker: the user performs it outside the run, and Neon resumes with the user's report
-    of the outcome. Neon edits no file and runs no Git write; it presents a result as current only while
-    `devkit codex fingerprint` of the worktree the run named equals the run's final fingerprint of it.
+    of the outcome, performed or declined. Neon edits no file and runs no Git write, and presents the result with the
+    worktree and head the run named.
   - **Writable roots**: every `workspace-write` launch and resume passes `--add-dir` for the absolute Git common
     directory of `--cd` (when `--cd` is in Git) and for `uv cache dir`, the two grants the user's own Codex profile
     makes, because the command-line sandbox flag replaces that profile, plus every path the user granted earlier in
@@ -191,8 +192,8 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
 
 In a repository whose approach is `sdd`, the Codex run reads it from its own instructions and runs the lifecycle as
 the session's Host in `direct` mode, like any session agent there; the brief asks for `direct` mode, since execution
-mode is the Host's judgment (`ARCH-04-2-delivery-policy`) and `orchestrated` workers each run in a further sibling
-worktree that would need its own grant through the relay (`CAP-DLV-delivery-roles`). Read-only reviewer roles still
+mode is the Host's judgment (`ARCH-04-2-delivery-policy`) and under `codex exec` the Host lacks the approval
+capability workers need, for which `CAP-DLV-delivery-roles` selects Host direct execution. Read-only reviewer roles still
 spawn as the lifecycle requires (an unverified premise, item 2.3). The Codex run therefore owns every
 stage, record and commit of its activity, a depth raise, a commit-gate refusal and integration included, as one
 orchestrator (`CAP-DLV-delivery-roles` rule 3, `CAP-DLV-delivery-workflows` rule 18). Its user-owned decisions
@@ -223,8 +224,10 @@ separate-process SDD worker and any spec-delegate change.
   both and its cutover needs it, so it takes it under the owned `packages/`. `orchestrate-codex` declares the key, as
   do the five skills of `essential:skills` and the five generic subagents of `essential:subagents`, which the
   brief's `$orchestrate` delegates to in repositories without devkit. Development checks that each marked body is
-  standalone (no `.devkit/managed/` path, no project document) and leaves out any that is not; the unprojected
-  orchestration document takes no key. The
+  standalone: it works without `.devkit/` or a project document, and a conditional mention ("where `.devkit/`
+  exists") is allowed. Since global scope refuses a whole selection holding an ineligible asset, a body that fails is
+  not silently left unmarked: Development raises it as a question, naming the remedy of `PROP-dist-global-scope`, a
+  global-only preset in `devkit-essential`. The unprojected orchestration document takes no key. The
   accepted wording of `PROP-essential-package` that `essential:skills` installs at user-global scope by default yields
   to the explicit `--global` call.
 - A bundle-content integration test pins in the shipped `SKILL.md` each clause of rule drafts 14-18: the

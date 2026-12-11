@@ -17,7 +17,7 @@ targets:
 
 Planning decisions D1 to D11 of `proposal.md` section 3 and `PADR-global-tool-dispatch-invocation` drive these
 drafts, folded with `envelopes/challenger-01.yaml`, `challenger-02.yaml` and the answers of `envelopes/answer-01.yaml`
-as corrected by `answer-02.yaml`. Line numbers are at HEAD `535ebecf8`. Rule drafts 14 to 19 state D6, D7 and D10.
+as corrected by `answer-02.yaml`, and challenger rounds 3 and 4. Line numbers are at HEAD `535ebecf8`. Rule drafts 14 to 19 state D6, D7 and D10.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
@@ -62,13 +62,14 @@ Rule drafts (section 3 of the new document):
    sandbox, model, effort, session ID, start and update times, event counts and last item type and outcome, and MUST
    NOT store or print prompt text, commands or command output.
 9. **Workspace fingerprint**: WHEN `devkit codex fingerprint --cd <dir>` is called, or a run reports its
-   fingerprint, the plugin MUST print a digest of HEAD, the index and the working tree state, read without writing
-   Git objects or optional locks, and `not-git` outside a Git repository.
+   fingerprint, the plugin MUST print a digest of HEAD (empty when unborn), the index and the working tree state,
+   read without writing Git objects or optional locks, and `not-git` outside a Git repository.
 10. **Fingerprint without a Git read**: IF a Git read the fingerprint needs fails, THEN the plugin MUST exit with a
     `CODEX_` Git error and print no digest.
 11. **Coded failures**: IF the Codex executable is missing, the session times out, reports a quota or authentication
     failure, exits non-zero or emits an error event, THEN the plugin MUST exit with the matching `CODEX_` advisory and
-    keep the session ID and error events in its output.
+    keep the session ID and error events in its output; IF the end-of-run fingerprint read fails, THEN the plugin
+    MUST keep the session ID and final message beside the `CODEX_` Git error.
 12. **No project-bound suggestions**: `devkit codex` output MUST NOT suggest a devkit invocation in a `fix` field.
 13. **Raw log opt-in**: WHERE `--save-log <path>` is given, the plugin MUST write the unfiltered event stream to that
     path readable only by the owner, and write no raw event anywhere without it.
@@ -82,10 +83,9 @@ Rule drafts (section 3 of the new document):
 16. **User decisions through the lead**: WHEN a Codex run ends its turn with a question, approval request, gate
     decision or refused operation for the user, the skill MUST present it to the user verbatim with its options and
     MUST resume the run only with the user's decision, never deciding it itself; for a refused operation no path
-    grant resolves, it MUST resume only with the user's report that the user performed it.
+    grant resolves, it MUST resume only with the user's decision or report of the outcome, performed or declined.
 17. **No workspace changes by the lead**: The skill MUST NOT edit files or write Git state in the dispatched
-    workspace, and MUST present a run's result as current only while the fingerprint of the worktree the run named
-    equals the run's final fingerprint of it.
+    workspace, and MUST present a run's result with the worktree and head the run named.
 18. **Writable roots**: WHEN the skill launches or resumes a `workspace-write` run, it MUST add as writable roots the
     absolute Git common directory of `--cd` when `--cd` is in Git, the uv cache directory and every path the user
     granted earlier in that dispatch, and MUST add a further path only with the user's grant for that path.
