@@ -102,6 +102,9 @@ def test_replace_alone_re_records_head_and_keeps_the_rest(repo, linked, run):
     first = run("snapshot", "--task", "t1", "--scope", "src", "--commit", "--worktree", str(linked)).document
     (linked / "src/a").write_text("task\n")
     git(linked, "commit", "-qm", "task work", "--", "src/a")
+    # Uncommitted task work after assignment stays a change: the replace keeps the digests taken at assignment.
+    (linked / "notes.txt").write_text("task edit\n")
+    (linked / "src/later.txt").write_text("task\n")
     path = records_dir(repo) / "t1.json"
     stale = json.loads(path.read_text())
     stale["recorded_at"] = "2000-01-01T00:00:00Z"
@@ -113,6 +116,7 @@ def test_replace_alone_re_records_head_and_keeps_the_rest(repo, linked, run):
     assert record == expected
     assert record["head"] != first["boundary"]["head"]
     assert record["recorded_at"] != "2000-01-01T00:00:00Z"
+    assert record["dirty_at_assign"] == {"notes.txt": sha256("dirty\n")}
     assert json.loads(path.read_text()) == record
 
 

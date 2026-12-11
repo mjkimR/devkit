@@ -76,7 +76,12 @@ CLI: `boundary snapshot --task <id> [--scope <entry>...] [--commit|--no-commit] 
 - No record and no `--scope` (with or without `--replace`): `ARGUMENT_INVALID`, exit `2` (the existing `normalize`
   refusal), no record written.
 - Unparseable record with `--replace`: warning `ADAPTIVE_BOUNDARY_RECORD_INVALID`, exit `0` (`1` under `--strict`).
-- Existing record without `--replace`: `ADAPTIVE_BOUNDARY_EXISTS`, exit `1`, unchanged.
+- Existing record without `--replace`: `ADAPTIVE_BOUNDARY_EXISTS`, exit `1`, unchanged. The existence check now runs
+  before the worktree and scope are resolved (a replace needs the record first), so it also wins over an invalid
+  `--scope` or an unavailable `--worktree` given for a recorded task; every one of those refusals writes nothing, so
+  the order only changes which refusal is reported first.
+- A restated `--worktree` keeps `dirty_at_assign`, whose digests then describe paths of the earlier worktree; to
+  move a task to another worktree with a fresh dirty set, clear its record and snapshot it again.
 
 ## 6. Verification & Test Plan
 
