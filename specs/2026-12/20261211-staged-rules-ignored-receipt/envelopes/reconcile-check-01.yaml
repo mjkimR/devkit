@@ -1,0 +1,29 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:42:27.624172Z'
+status: completed
+summary: 'round 1; reconcile-reviewer: targets match supply_ignored_receipt; no P1/P2; two P3 wording findings'
+findings:
+- issue: CAP-GOV-evaluation-lifecycle section 6 says the receipt is listed against the snapshot's index, but a --ci snapshot has none; the code uses Git's own index
+  evidence: docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md:194; snapshot.py supply_ignored_receipt index selection
+  failure_condition: A reader building --ci behavior from the CAP cannot tell which index decides
+  suggested_action: 'Say: against the index the snapshot was taken from, Git''s own index for --ci'
+  resolution: open
+  severity: P3
+- issue: Ignored-receipt projects now reach advice to commit or stage the receipt (CAP-GOV section 6 load-failure fix, CAP-DIST-in-repo-bundles Hence list, SYNC_FIX text), which they cannot follow
+  evidence: docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md:195; docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md:166-174; packages/devkit/src/devkit_agt/features/rules/models/errors.py:25
+  failure_condition: A drifted managed rule in a materialized snapshot of an ignored-receipt project reports RULES_LOAD_FAILED telling the user to commit an ignored file
+  suggested_action: Qualify the CAP text for a tracked receipt, or record feedback on SYNC_FIX
+  resolution: open
+  severity: P3
+assumptions:
+- native isolated reviewer; delegate snapshot 9e0e17d7 unchanged before/after
+unverified_areas:
+- inbound refs beyond the first page per CAP
+checks: {}
+diff_scope:
+  base: 6c0ba69e7aa9e68b2edad2ad439ff21928619b91
+  head: 0041af9d7369933c259a7ffea933f3019eb9b501
+activity_effort: medium
