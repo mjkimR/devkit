@@ -2,7 +2,7 @@
 id: SPEC-essential-package
 title: Extract devkit-essential Subagents and Core Explicit Workflow Skills
 summary: Extract generic subagents from devkit-docs into a zero-dependency devkit-essential package alongside unified orchestrate, code-sweep, decision-brief, review-triage, and polish-skill assets.
-status: planned
+status: in-progress
 created: 2026-12-11
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-DIST-agent-projections, CAP-DIST-content-packages, CAP-DLV-maintenance-sweep, CAP-HARN-agent-guidance, CAP-DLV-design-exploration, CAP-DLV-uiux-improvement]
 related_usecases: [UC-run-a-maintenance-sweep, UC-keep-the-living-spec-consistent, UC-plan-and-hand-off-a-proposal, UC-extend-adaptive-development]
