@@ -2,7 +2,7 @@
 id: PROP-review-plan-completeness
 title: Plan and Task Completeness Verification in Code Review
 summary: Add explicit plan.md, tasks.md, and wave-handoff completeness verification to final code review without adding per-wave review or denser handoff boilerplate.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-11
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
