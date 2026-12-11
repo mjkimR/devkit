@@ -76,7 +76,7 @@ plan: PLAN-essential-package
 
 ## Wave 2
 
-- [ ] [T-14] Register the `skills` preset and test the five skills
+- [x] [T-14] Register the `skills` preset and test the five skills
   - **_Boundary**: `packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml`, `packages/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`, `packages/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`, `packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`, `packages/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`, `packages/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`
   - _Requirements: AC-01, AC-07, AC-08, AC-09, AC-10, AC-15_
   - _Depends-On: T-01, T-05, T-06, T-07, T-08, T-09_
@@ -137,4 +137,18 @@ Starting HEAD `6e3d6b056`; observed base `34ca30aad`; tasks T-01 to T-13; verifi
    spec package, devkit affected-tests) 169 passed after the essential wheel fix.
 4. Remaining issues: none; no expected failures.
 5. Next-wave inputs: release T-14.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `f5950ae68`; observed base `34ca30aad`; task T-14; verified source `4da513789`.
+
+1. Changes by file and task: orchestrator `devkit sync` after the `bundle.toml` change updated
+   `.devkit/installation.json` (sync output).
+2. Plan deviations: none.
+3. Checks on the final tree (every declared exit): essential tests 118 passed; `just lint-check` exit 0; `just check`
+   exit 0; `just test-affected --base 34ca30aad` mode=full, 8515 passed, 4 skipped; `just test-dist` 1387 passed;
+   `uv run devkit rules check` 0 errors; `uv run devkit sync --check` in sync; e2e (catalog, adaptive, docs installed
+   consumers, spec package, devkit affected-tests) and essential tests 300 passed; `just smoke` passed.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: none; final wave.
 
