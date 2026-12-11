@@ -36,13 +36,13 @@ from devkit_dist.features.distribution.services.installation.config_template imp
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
 from devkit_dist.features.distribution.services.installation.receipt import read_receipt
 from devkit_dist.features.distribution.services.installation.workspace import checked_path
+from devkit_dist.features.project.repositories.local_config import validate_runtime_tables
+from devkit_dist.features.project.repositories.receipt import PackageRecord
 from devkit_dist.features.project.services.presentation import (
     PRESENTATION_LANGUAGES,
     PresentationLanguage,
     PresentationLanguageUnsupportedNotice,
 )
-from devkit_dist.features.project.repositories.local_config import validate_runtime_tables
-from devkit_dist.features.project.repositories.receipt import PackageRecord
 
 # How the global configuration is named in messages and targets.
 CONFIG_DISPLAY = f"~/{GLOBAL_LAYOUT.config}"
@@ -62,8 +62,17 @@ def _globalized(text: str | None) -> str | None:
     return _WORKSPACE_COMMAND.sub(lambda match: global_command(match.group(1)), text)
 
 
+def _home_path(target: str) -> str:
+    """A home-relative installation path as the user reads it (``~/<path>``); other targets as they are."""
+    if target.startswith(("~", "/", "-")) or not target.startswith("."):
+        return target
+    return f"~/{target}"
+
+
 def globalize(advisory: AdvisoryError) -> AdvisoryError:
-    """``advisory`` with every workspace command it names (``uv run devkit <verb> ...``) in the global form."""
+    """``advisory`` with every workspace command it names (``uv run devkit <verb> ...``) in the global form and its
+    home-relative target paths as ``~/<path>``."""
+    advisory.target_files = tuple(_home_path(target) for target in advisory.target_files)
     advisory.message = _globalized(advisory.message) or advisory.message
     advisory.args = (advisory.message, *advisory.args[1:])
     advisory.details = tuple(_globalized(detail) or detail for detail in advisory.details)

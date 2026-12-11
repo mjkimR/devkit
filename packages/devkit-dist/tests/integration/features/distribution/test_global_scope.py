@@ -366,6 +366,7 @@ def test_transactions_check_and_recover(
     assert (global_home / GLOBAL_LAYOUT.journal).is_file()
     payload = error(run("sync", "--global", "--format", "json"))
     assert payload["code"] == "TRANSACTION_PENDING" and payload["fix"] == "devkit sync --global --recover"
+    assert payload["target_files"] == [f"~/{GLOBAL_LAYOUT.journal}"]
     recovered = run("sync", "--global", "--recover")
     assert recovered.exit_code == 0, recovered.output
     assert recovered.output.startswith("[RECOVER: files=")

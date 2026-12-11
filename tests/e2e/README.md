@@ -3,6 +3,7 @@
 Run `just smoke` from the repository root. The suite builds workspace wheels, installs
 them in isolated consumer environments, and exercises public CLI and viewer
 flows. It also checks foundation and advisory-only installations.
+The distribution-only consumer also exercises `--global` against an isolated `HOME`.
 
 `smoke_integration.py` is the installed-consumer integration scenario invoked by
 `smoke.sh`. These scenarios are explicit commands, not pytest
