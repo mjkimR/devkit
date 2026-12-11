@@ -2,7 +2,7 @@
 id: SPEC-feedback-followups
 title: Feedback follow-ups of the 2026-12-11 batch
 summary: Resolve the seven open feedback records the 2026-12-11 batch left outside its write scopes, adding target-docs.md to an existing proposal bundle, a workspace dependency closure for installed-consumer wheels and the user-global advisory ADR.
-status: in-progress
+status: completed
 created: 2026-12-11
 related_capabilities:
   - CAP-DLV-proposal-authoring

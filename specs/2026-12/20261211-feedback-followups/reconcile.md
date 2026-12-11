@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-feedback-followups
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
     resolution: modified
