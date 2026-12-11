@@ -16,9 +16,8 @@ targets:
 # [Blueprint] PROP-dispatch-package: Target Living Spec Structure
 
 Planning decisions D1 to D11 of `proposal.md` section 3 and `PADR-global-tool-dispatch-invocation` drive these
-drafts, folded with `envelopes/challenger-01.yaml` and the answers of `envelopes/answer-01.yaml`. Line numbers are at
-HEAD `535ebecf8`. Rule drafts 15 to 18 state D10 and D11; rule draft 18 changes if q4 of turn 2 widens SDD write
-dispatch.
+drafts, folded with `envelopes/challenger-01.yaml`, `challenger-02.yaml` and the answers of `envelopes/answer-01.yaml`
+as corrected by `answer-02.yaml`. Line numbers are at HEAD `535ebecf8`. Rule drafts 14 to 19 state D6, D7 and D10.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
@@ -31,7 +30,8 @@ codex`, and its user-invoked `orchestrate-codex` skill lets a lead agent dispatc
 user's global devkit tool."
 
 Scope: In-Scope are the `devkit codex` commands, their state, outputs and errors, and the `orchestrate-codex` skill
-for one scenario: an Antigravity lead that relays between the user and a Codex run doing the work. The skill ships as
+for one scenario: an Antigravity lead that is the user's interface to a Codex run doing all the work, its commits
+included. The skill ships as
 an Antigravity variant only; Codex sees it through the shared `.agents/skills/` when Antigravity is selected, and its
 text states the host requirement. Out-of-Scope: other lead consoles and routing between agents, SDD Host and worker contracts (`CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`), task
 worktrees (`CAP-WT-task-worktrees`), bundle deployment and global sync (`CAP-DIST-content-packages` and the global
@@ -43,8 +43,8 @@ Rule drafts (section 3 of the new document):
    `--effort` and a prompt from `--prompt` or stdin, the plugin MUST start one non-interactive Codex session in that
    directory with that sandbox, model and effort, and report its session ID, exit code, sandbox, model, effort,
    workspace fingerprint, error events and final message.
-2. **No sandbox bypass**: IF `--sandbox` names a value other than `workspace-write` or `read-only`, THEN the plugin
-   MUST refuse it with `ARGUMENT_INVALID` and start no session.
+2. **No sandbox bypass**: IF `--sandbox` names a value other than `workspace-write` or `read-only`, or `--add-dir`
+   is given with `read-only`, THEN the plugin MUST refuse it with `ARGUMENT_INVALID` and start no session.
 3. **Resume a recorded session**: WHEN `devkit codex resume <session-id>` is called, the plugin MUST continue that
    session with the given prompt and options and report the same fields as a run.
 4. **Model families**: WHEN `--model` names a family alias (`astra`, `luna`, `terra` or `sol`, case-insensitive,
@@ -74,25 +74,28 @@ Rule drafts (section 3 of the new document):
 13. **Raw log opt-in**: WHERE `--save-log <path>` is given, the plugin MUST write the unfiltered event stream to that
     path readable only by the owner, and write no raw event anywhere without it.
 14. **Global tool invocation**: The `orchestrate-codex` skill MUST resolve the user's global devkit tool executable
-    once from `uv tool dir --bin`, call `devkit codex` through that absolute path, and stop with the install
-    instruction when it lacks the `codex` command.
-15. **Mode detection**: Before dispatch, the skill MUST decide its mode from `.devkit/config.toml` at the Git top level
-    of `--cd` (or `--cd` outside Git) and the configured development approach, never from a parent directory, and
-    MUST state the mode it detected.
-16. **No commits by the Codex run**: The skill MUST brief every Codex run with a Git boundary of no commit, push or
-    publish, and MUST leave any commit the user authorized to the lead session after acceptance.
-17. **Accept by fingerprint and verification**: WHEN a dispatched run returns, the skill MUST accept its result only
-    after comparing the workspace fingerprint and running a read-only verification run.
-18. **SDD write dispatch at session depth**: WHILE the mode is `sdd` and the dispatch needs `workspace-write`, the
-    skill MUST brief the Codex run to classify the task by the repository's spec guidance before any change and to
-    stop with its classification, changing nothing, when the depth is `spec` or `proposal`.
-19. **Antigravity host guard**: IF the skill runs outside Antigravity, or its Antigravity tools for background
-    commands and subagents are unavailable, THEN the skill MUST stop with a host-mismatch report and dispatch nothing.
+    once from `uv tool dir --bin`, call `devkit codex` through that absolute path, call no other devkit command, and
+    stop with the install instruction when it lacks the `codex` command.
+15. **Work under the repository's instructions**: The skill MUST brief every Codex run to do the work under the
+    repository's own agent instructions, to make only the commits those instructions or the user's request call
+    for, and never to push or publish.
+16. **User decisions through the lead**: WHEN a Codex run ends its turn with a question, approval request, gate
+    decision or refused operation for the user, the skill MUST present it to the user verbatim with its options and
+    MUST resume the run only with the user's decision, never deciding it itself.
+17. **No workspace changes by the lead**: The skill MUST NOT edit files or write Git state in the dispatched
+    workspace, and MUST present a run's result as current only while the workspace fingerprint equals the run's
+    final fingerprint.
+18. **Writable roots**: WHEN the skill launches a `workspace-write` run, it MUST add the absolute Git common directory
+    of `--cd` and the uv cache directory as writable roots, and MUST add any further path only with the user's grant
+    for that path.
+19. **Antigravity host guard**: IF the skill cannot run a background command, wait for it and resume it, THEN the skill
+    MUST stop with a host-mismatch report and dispatch nothing.
 
-Interfaces (section 4): the four commands with their options and `--format text|json`; environment overrides
+Interfaces (section 4): the four commands with their options, the repeatable `--add-dir` of `run` and `resume`
+(`workspace-write` only) and `--format text|json`; environment overrides
 `DEVKIT_CODEX_MODELS_CACHE`, `DEVKIT_CODEX_BIN`, `DEVKIT_CODEX_STATE_DIR`; the `CODEX_` codes and `ARGUMENT_INVALID`
 with their actors; the JSON fields of a run, a status entry and a fingerprint; the bundle `orchestrate-codex`
-(`invocation = "user"`, `context_prerequisite = false`).
+(`invocation = "user"`, `context_prerequisite = false`, `global_eligible = true`, the global-eligibility key of `PROP-dist-global-scope`, only `variants.antigravity`).
 
 ### Unaffected capabilities
 
@@ -101,13 +104,15 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
   rule. Its trace to `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation` gains the partial superseder at handoff
   (docs/decisions repair only).
 - `CAP-DIST-content-packages`, `CAP-DIST-manifest-spec`: the bundle follows the existing entry point, layout,
-  invocation and citation rules (lines 22-66 and 37-42, 179-183); no rule changes.
+  invocation, variant and citation rules (lines 22-66 and 37-42, 171-183); no rule changes. Its `global_eligible`
+  key and the explicit `--global` installation are drafted by `PROP-dist-global-scope`.
 - `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`, `CAP-DLV-human-interaction`, `CAP-WT-task-worktrees`,
-  `CAP-DLV-project-policy`: no SDD contract changes. In an `sdd` workspace the Codex run does only `session` work,
-  which writes no Unit, records or worktree (`CAP-DLV-project-policy` Git policy levels), and stops at `spec` or
-  `proposal` depth; it never attempts a commit, so no refused Git step is rerouted. Handing refused Git steps of a
-  deeper activity to the lead session would change `CAP-DLV-delivery-roles` rule 3, `CAP-DLV-delivery-workflows`
-  rule 18 and the spec bundle's completion reference, and is q4.
+  `CAP-DLV-project-policy`: no SDD contract changes. In an `sdd` workspace the Codex run is the session's `direct`-mode
+  Host and the one orchestrator of its activity, committing its own records (`CAP-DLV-delivery-roles` rule 3,
+  `CAP-DLV-delivery-workflows` rule 18); the lead only relays user decisions as the one user channel and writes no
+  Git state, so no refused operation is rerouted. The Git common directory, uv cache and any sibling worktree path
+  are writable roots the user grants, the alternative to per-operation approval those rules already name; the brief
+  asks for `direct` mode, so no Codex worker needs approvals `codex exec` rejects.
 - `CAP-CLI-agent-cli-toolkit`, `CAP-ADV-agent-advisory-protocol`: the plugin uses their boundary and codes unchanged.
 
 ## 2. Architecture (docs/architecture/)
@@ -127,7 +132,7 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
 - Unaffected, searched for "plugin", "uv tool", "codex", "Host" and "worktree": `ARCH-05-2-components` (the new package
   follows the feature and layer rules; no rule changes), `ARCH-05-4-distribution-components` (projection hosts
   unchanged), `ARCH-04-1-ecosystem-boundaries` line 109 and `ARCH-04-2-delivery-policy` (Codex emulated worker
-  execution and the one-Host model stay true: the Codex run is no SDD Host or worker), `ARCH-08-1-agent-output` (the plugin uses the
+  execution and the one-Host model stay true: the Codex run is the one `direct`-mode Host and spawns no SDD worker), `ARCH-08-1-agent-output` (the plugin uses the
   standard boundary).
 
 ## 3. Reference and guides
@@ -137,6 +142,9 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
   here, not a capability rule).
 - `docs/development/reference/README.md` table (lines 14-26): row `devkit_dispatch.features.codex | devkit-dispatch |
   `[Dispatch](dispatch.md)` | CAP-DLV-codex-dispatch`.
+- Not Living Spec, written by Development (D11): `global_eligible = true` on the five skills of `essential:skills`
+  and the five generic subagents of `essential:subagents` in the `devkit-essential` package of
+  `PROP-essential-package`, beside `orchestrate-codex` in this proposal's bundle.
 - Not Living Spec, kept in step by Development: `README.md` (package list, module short names, install closure and
   tool-install note), `guides/install/bundle-recommendations.md` (an `orchestrate-codex` row: user-invoked, installed
   globally or with `devkit add orchestrate-codex`), `packages/devkit-dispatch/README.md`.
