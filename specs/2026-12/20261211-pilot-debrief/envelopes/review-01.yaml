@@ -1,0 +1,28 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T09:50:22.830151Z'
+status: completed
+summary: AC-01..AC-11 confirmed by test_pilot_debrief.py, test_bundles.py, the installed-consumer e2e and rules check; scope inside task boundaries; two P3 wording findings
+findings:
+- issue: UC main scenario step 5 says the agent records selected dismissals, while the skill records nothing for a dismissal
+  evidence: docs/usecases/delivery/UC-debrief-an-agent-session.md:33 vs packages/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/SKILL.md:71
+  failure_condition: A reader follows the UC and records a selected dismissal, contradicting the skill and CAP rule 13
+  suggested_action: 'Reword UC step 5: record selected feedback items; keep selected dismissals in the report with their reason'
+  resolution: open
+  severity: P3
+- issue: Start-mode trigger 6 'recorded as flagged and otherwise ignored' can read as ignoring the flagged message's request
+  evidence: packages/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/references/start-mode.md:39
+  failure_condition: A user starts a real request with !pd and the agent drops or deprioritizes it
+  suggested_action: State that otherwise the message is treated as if the marker were absent
+  resolution: open
+  severity: P3
+assumptions:
+- native Claude Code reviewer subagent, isolation preferred; worker test-affected full 8450 passed and catalog e2e 4 passed accepted at 1b305fa30
+checks:
+  tests: PASS pytest packages/devkit-catalog/tests/integration/bundles 113 passed (reviewer rerun)
+  lint: PASS devkit rules check --ci --base 7b72d4e8e errors=0 (reviewer rerun)
+diff_scope:
+  base: 7b72d4e8e50bd50e1715939d1f3ad8a6864d1012
+  head: 1b305fa303639558547122218a0c2d2bc0692ba0

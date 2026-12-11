@@ -147,21 +147,22 @@ def test_merge_procedure() -> None:
 
 
 @pytest.mark.contract(
-    "CAP-HARN-agent-guidance#milestone-anti-rot-review",
+    "CAP-HARN-agent-guidance#milestone-code-sweep-offer",
     "CAP-HARN-agent-guidance#non-blocking-anti-rot-findings",
 )
 def test_close_review_runs_a_non_blocking_anti_rot_review() -> None:
-    """SPEC-living-spec-guidance-cleanup AC-03: the candidate reviews planned direction without a gate."""
+    """The candidate reviews planned direction and offers the `code-sweep` skill without a gate."""
     procedure = raw(PROCEDURE)
     assert_rule(
         procedure,
         "`devkit rules check -p hygiene`",
         "`spec_planned_inventory`",
         "`status: planned` documents",
-        "`devkit playbook get maintenance/sweep`",
+        "if the `code-sweep` skill is projected",
+        "offer the user to invoke it",
         "docs drift area",
-        "run it once the user confirms",
     )
+    assert "maintenance" not in procedure
     assert_rule(
         procedure,
         "stale planned item or drift",

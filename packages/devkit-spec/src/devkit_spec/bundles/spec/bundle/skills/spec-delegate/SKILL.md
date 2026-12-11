@@ -7,7 +7,7 @@ description: Delegates one isolated task to a spec support role (Scout, Challeng
 
 Hand one isolated task to a support role (`scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `triage`, `decomposer`) or, in `orchestrated` mode, a worker (`planning-worker`, `development-worker`). A role's result is an opinion with evidence; completion rests on the agreed AC, checks, final diff and reconciliation.
 
-Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This skill's sequencing, scope and delegation rules bind over it where they differ.
+Before you delegate, read `.devkit/managed/essential/orchestration.md` as your base stance. This skill's sequencing, scope and delegation rules bind over it where they differ.
 
 Route by what you delegate:
 

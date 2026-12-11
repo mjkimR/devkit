@@ -10,7 +10,7 @@ size: M                               # advisory estimate, gates nothing: S | M 
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: high                      # low | medium | high (hint for Development)
 milestone: MS-agent-asset-consolidation
-depends_on: [PROP-essential-package, PROP-dist-global-scope]
+depends_on: [SPEC-essential-package, SPEC-dist-global-scope]
 boundaries:
   owns:
     - docs/architecture/
@@ -110,8 +110,8 @@ included, under the repository's own agent instructions (section 3.3).
 ## 3. Proposed Design & Impact
 
 Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the `tool` closure member
-`devkit-essential` (D8) needs `PROP-essential-package`; D11 and cutover step 3 need both, for the
-`global_eligible` key and the explicit `--global` installation of `PROP-dist-global-scope`. `depends_on` keeps both because the proposal lands as one unit.
+`devkit-essential` (D8) needs `SPEC-essential-package`; D11 and cutover step 3 need both, for the
+`global_eligible` key and the explicit `--global` installation of `SPEC-dist-global-scope`. `depends_on` keeps both because the proposal lands as one unit.
 
 ### 3.1 Package `packages/devkit-dispatch` (`devkit_dispatch`)
 
@@ -185,7 +185,7 @@ Dependencies by deliverable: D1 to D7, D9 and D10 need neither prerequisite; the
   - **Review**: the brief keeps one sentence asking for an independent read-only review of the result by the Codex
     run (in a repository with its own review stages, those stages); Neon runs no separate `luna` probe (item 2.4).
 - **Lead brief**: carries the D10 clauses of the Codex run, starts with `$orchestrate` when available (the unified orchestration skill of
-  `PROP-essential-package`) and always keeps the review sentence, since Neon cannot see whether Codex resolves
+  `SPEC-essential-package`) and always keeps the review sentence, since Neon cannot see whether Codex resolves
   `$orchestrate`; the brief drops the retired skill's longer technical-review list and its "Do not commit" default.
 
 ### 3.3 SDD repositories (D10 applied)
@@ -218,17 +218,17 @@ separate-process SDD worker and any spec-delegate change.
   `docs/development/reference/` (new dispatch page and index row), `README.md` and
   `guides/install/bundle-recommendations.md`.
 - **D11 Global eligibility**: global installation is always an explicit `--global` call and each globally installable
-  skill or subagent declares `global_eligible = true` (the global-scope decisions of `PROP-dist-global-scope`).
-  Marking the shipped essential assets is owned by neither dependency: `PROP-dist-global-scope` leaves it to
-  `PROP-essential-package`, which leaves the global default to `PROP-dist-global-scope`; this proposal lands after
+  skill or subagent declares `global_eligible = true` (the global-scope decisions of `SPEC-dist-global-scope`).
+  Marking the shipped essential assets is owned by neither dependency: `SPEC-dist-global-scope` leaves it to
+  `SPEC-essential-package`, which leaves the global default to `SPEC-dist-global-scope`; this proposal lands after
   both and its cutover needs it, so it takes it under the owned `packages/`. `orchestrate-codex` declares the key, as
   do the five skills of `essential:skills` and the five generic subagents of `essential:subagents`, which the
   brief's `$orchestrate` delegates to in repositories without devkit. Development checks that each marked body is
   standalone: it works without `.devkit/` or a project document, and a conditional mention ("where `.devkit/`
   exists") is allowed. Since global scope refuses a whole selection holding an ineligible asset, a body that fails is
-  not silently left unmarked: Development raises it as a question, naming the remedy of `PROP-dist-global-scope`, a
+  not silently left unmarked: Development raises it as a question, naming the remedy of `SPEC-dist-global-scope`, a
   global-only preset in `devkit-essential`. The unprojected orchestration document takes no key. The
-  accepted wording of `PROP-essential-package` that `essential:skills` installs at user-global scope by default yields
+  accepted wording of `SPEC-essential-package` that `essential:skills` installs at user-global scope by default yields
   to the explicit `--global` call.
 - A bundle-content integration test pins in the shipped `SKILL.md` each clause of rule drafts 14-18: the
   `uv tool dir --bin` preflight, no other devkit command, `--add-dir` for the Git common directory and `uv cache dir`
@@ -246,7 +246,7 @@ Run by the user after this proposal and both dependencies land on `main`:
    it).
 2. Check `"$(uv tool dir --bin)/devkit" codex --help` and one `devkit codex run --sandbox read-only` smoke in a scratch
    repository.
-3. Install the global assets with explicit calls (`PROP-dist-global-scope`, D11): `devkit add --global
+3. Install the global assets with explicit calls (`SPEC-dist-global-scope`, D11): `devkit add --global
    essential:skills`, `devkit add --global essential:subagents` and `devkit add --global orchestrate-codex`, all
    through the global tool's executable; then remove the old
    `../setup-scripts/modules/agents/skills/orchestrate-codex` link. Until the global scope projects the Antigravity
@@ -274,8 +274,8 @@ Run by the user after this proposal and both dependencies land on `main`:
 
 ### Non-Goals
 
-- Extracting `devkit-essential` bundles (`PROP-essential-package`) or the user-global distribution scope
-  (`PROP-dist-global-scope`).
+- Extracting `devkit-essential` bundles (`SPEC-essential-package`) or the user-global distribution scope
+  (`SPEC-dist-global-scope`).
 - Changing devkit-dist command lookup, `HARNESS_COMMANDS` or the spec bundle's Host and worker contracts: no SDD Host
   redesign, separate-process SDD worker or orchestrated mode for the Codex run.
 - Lead consoles other than Antigravity (Claude Code, Codex) and broader routing between agents: deferred by the user,
@@ -299,7 +299,7 @@ Run by the user after this proposal and both dependencies land on `main`:
 | D8 | Extend the existing `tool` variant; no catalog | One smoke path and form; per-tag notes (challenger-01 #10) |
 | D9 | Kernel file lock for the writer | Two-writer race in the retired lock (challenger-01 #9) |
 | D10 | One scenario, no modes: the Codex run does the work and commits under the repository's own instructions with the Git common directory and uv cache as writable roots; Neon relays, resumes and presents, and makes no Git write | answer-02; the command-line sandbox replaces the user's profile (item 2.3); one orchestrator (`CAP-DLV-delivery-roles` rule 3); challenger-02 #1, #2, #6-#10 |
-| D11 | `global_eligible = true` on `orchestrate-codex` and the essential skills and subagents; explicit `--global` cutover | The global-scope decisions of `PROP-dist-global-scope`; `PROP-essential-package` |
+| D11 | `global_eligible = true` on `orchestrate-codex` and the essential skills and subagents; explicit `--global` cutover | The global-scope decisions of `SPEC-dist-global-scope`; `SPEC-essential-package` |
 
 ## 4. Lifecycle & Retirement Criteria
 <!--

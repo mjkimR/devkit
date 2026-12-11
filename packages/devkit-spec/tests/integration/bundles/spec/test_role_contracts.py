@@ -1,7 +1,7 @@
 """The spec subagent contracts and role files; caller guidance lives in ``spec-delegate``.
 
-A spec subagent's contract body is its prompt. A spec role file is the assignment contract a generic ``docs``
-subagent reads first (``ADR-generic-subagents-in-docs-bundle``).
+A spec subagent's contract body is its prompt. A spec role file is the assignment contract a generic subagent of the
+``essential`` bundle reads first (``ADR-essential-delegation-package``).
 """
 
 from __future__ import annotations
@@ -18,6 +18,9 @@ from devkit_dist.features.distribution.services.bundles.subagents import (
 )
 from distsupport.guidance import assert_rule, states_rule
 from spec_support.bundle_text import BUNDLE, DOCS, flat, raw, text
+
+# The generic subagents a spec role file names ship in the `essential` bundle of devkit-essential.
+ESSENTIAL = DOCS.parents[5] / "devkit-essential/src/devkit_essential/bundles/essential/bundle"
 
 WORKERS = ("development-worker", "planning-worker")
 BACKLOG_ROLES = ("triage", "decomposer")
@@ -56,8 +59,8 @@ def _contract(role: str) -> tuple[dict[str, Any], str]:
 
 
 def _generic(name: str) -> dict[str, Any]:
-    """The frontmatter of the docs bundle's generic subagent ``name``."""
-    return yaml.safe_load((DOCS / f"subagents/{name}.md").read_text().split("---\n", 2)[1])
+    """The frontmatter of the essential bundle's generic subagent ``name``."""
+    return yaml.safe_load((ESSENTIAL / f"subagents/{name}.md").read_text().split("---\n", 2)[1])
 
 
 @pytest.mark.parametrize("role", ROLES)
@@ -90,7 +93,7 @@ def test_a_spec_role_file_names_its_generic_subagent_and_loads_spec_context(role
     metadata, body = _contract(role)
     assert {key: metadata[key] for key in ("role", "subagent")} == {"role": role, "subagent": ROLE_FILES[role]}
     assert set(metadata) <= {"role", "subagent", "skill"}
-    assert (DOCS / f"subagents/{ROLE_FILES[role]}.md").is_file()
+    assert (ESSENTIAL / f"subagents/{ROLE_FILES[role]}.md").is_file()
     assert _generic(ROLE_FILES[role])["x-git-actions"] == ["read"]
     assert_rule(body, "`uv run devkit get-context spec`", "once")
     if role != "implementer":
@@ -659,3 +662,30 @@ def test_the_challenger_weighs_both_directions_on_the_direction_axes() -> None:
     assert_rule(body, "simpler or the more durable alternative", "`suggested_action`")
     assert "Recommend the smallest change" not in body
     assert len([line for line in body.splitlines() if re.match(r"^\d\. \*\*", line)]) == 6
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#wave-deviations-recorded")
+def test_a_wave_handoff_records_omitted_deferred_or_substituted_deliverables() -> None:
+    """SPEC-review-plan-completeness AC-04: item 2 records plan deviations; the handoff stays exception-only."""
+    records = raw("skills/spec/references/worker-records.md")
+    assert_rule(records, "plan deviations and reasons", "omitted, deferred or substituted", "`plan.md` commitment")
+    assert_rule(records, "handoff exception-only", "never restate an on-plan task")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#owed-deliverables-carry-forward")
+def test_a_wave_handoff_carries_owed_deliverables_until_cleared_or_disposed_of() -> None:
+    """SPEC-review-plan-completeness AC-04: item 4 carries deferred deliverables and unmet-purpose omissions."""
+    records = raw("skills/spec/references/worker-records.md")
+    assert_rule(
+        records,
+        "remaining issues",
+        "every deferred deliverable",
+        "omission with an unmet purpose",
+        "cleared by a task",
+        "`answer` entry",
+        "`resolution`",
+        "follow-up feedback or draft proposal id",
+        "clearing task or `unassigned`",
+        "carried forward from earlier handoffs",
+    )
+    assert_rule(records, "in-intent substitution whose purpose is met", "item 2 only")

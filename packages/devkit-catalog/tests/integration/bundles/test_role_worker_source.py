@@ -1,32 +1,54 @@
-"""Catalog delegation names the ``docs`` bundle as the source of ``role-worker`` (SPEC-generic-subagents AC-10).
+"""Catalog delegation names the devkit-essential ``essential`` bundle as the source of ``role-worker``.
 
-``ADR-generic-subagents-in-docs-bundle`` moved ``role-worker`` from the devkit-dist ``devkit`` bundle to the
-``docs`` bundle; catalog bundles declare no dependency and state the need in text only.
+``ADR-essential-delegation-package`` moved ``role-worker`` from the ``docs`` bundle to the ``essential`` bundle of
+devkit-essential, which devkit-catalog requires with an exact pin (SPEC-essential-package AC-11, AC-12).
 """
 
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 
 import pytest
 from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).parents[3]
+ESSENTIAL = PACKAGE.parent / "devkit-essential"
+ROLE_WORKER = ESSENTIAL / "src/devkit_essential/bundles/essential/bundle/subagents/role-worker.md"
 ORCHESTRATION = (
     "deep_research/bundle/skills/deep-research/references/orchestration.md",
+    "deep_research/bundle/skills/discovery/references/orchestration.md",
     "design_explore/bundle/skills/design-explore/references/orchestration.md",
     "app_uiux_improve/bundle/skills/app-uiux-improve/references/orchestration.md",
 )
 
 
+def test_role_worker_ships_in_the_essential_bundle() -> None:
+    assert ROLE_WORKER.is_file()
+
+
 @pytest.mark.parametrize("reference", ORCHESTRATION)
-def test_the_stop_cause_names_a_deselected_docs_bundle(reference: str) -> None:
+def test_the_stop_cause_names_a_deselected_essential_bundle(reference: str) -> None:
     text = (PACKAGE / "src/devkit_catalog" / reference).read_text()
-    assert_rule(text, "`role-worker` is unavailable", "stop", "deselected `docs` bundle")
-    assert "deselected `devkit` bundle" not in text
+    assert_rule(
+        text,
+        "`role-worker` is unavailable",
+        "stop that delegation",
+        "deselected `essential` bundle",
+        "without its `subagents` preset",
+        "never spawn another subagent type",
+    )
+    assert "deselected `docs` bundle" not in text
 
 
-def test_the_readme_states_the_docs_bundle_need() -> None:
+def test_the_catalog_pins_the_essential_version_exactly() -> None:
+    catalog = tomllib.loads((PACKAGE / "pyproject.toml").read_text())["project"]
+    essential = tomllib.loads((ESSENTIAL / "pyproject.toml").read_text())["project"]
+    requirements = [item for item in catalog["dependencies"] if item.startswith("devkit-essential")]
+    assert requirements == [f"devkit-essential=={essential['version']}"]
+
+
+def test_the_readme_states_the_essential_bundle_need() -> None:
     readme = (PACKAGE / "README.md").read_text()
-    assert_rule(readme, "skills that delegate", "`role-worker`", "`docs` bundle of devkit-docs")
-    assert_rule(readme, "without that bundle", "stop the delegation", "deselected `docs` bundle")
+    assert_rule(readme, "skills that delegate", "`role-worker`", "`essential` bundle of devkit-essential")
+    assert_rule(readme, "without that bundle", "stop the delegation", "deselected `essential` bundle")

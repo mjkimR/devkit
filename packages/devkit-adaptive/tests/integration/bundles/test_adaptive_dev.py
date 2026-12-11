@@ -17,9 +17,9 @@ from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).parents[3]
 BUNDLE = PACKAGE / "src/devkit_adaptive/bundles/adaptive_dev/bundle"
-DOCS_SUBAGENTS = PACKAGE.parent / "devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents"
+ESSENTIAL_SUBAGENTS = PACKAGE.parent / "devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents"
 CORE = {"adaptive-dev", "adaptive-dev-pointer", "current-context-template", "roles"}
-# Kernel role -> the docs bundle generic subagent it runs on.
+# Kernel role -> the essential bundle generic subagent it runs on.
 KERNEL_ROLES = {
     "planner": "role-worker",
     "implementer": "implementer",
@@ -151,7 +151,7 @@ def test_kernel_role_file_names_its_generic_base_and_reads_overlays_after_itself
     """AC-17: each kernel role names its generic base and tells the child to read the brief's overlays after it."""
     path = BUNDLE / f"roles/{role}.md"
     assert _frontmatter(path) == {"role": role, "subagent": base, "skill": "adaptive-dev"}
-    assert _frontmatter(DOCS_SUBAGENTS / f"{base}.md")["role"] == base
+    assert _frontmatter(ESSENTIAL_SUBAGENTS / f"{base}.md")["role"] == base
     text = path.read_text()
     assert_rule(text, "after this file", "extension overlays the brief lists", "in order", "none widens it")
     assert_rule(text, "narrows the assignment only", "no tool, write or Git authority")
@@ -191,7 +191,7 @@ def test_reviewer_checks_returns_against_governing_documents_and_overlays() -> N
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#coordinator-led-delegation")
 def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
-    base_stance = "`.devkit/managed/docs/skills/orchestration/SKILL.md`"
+    base_stance = "`.devkit/managed/essential/orchestration.md`"
     assert_rule(
         (BUNDLE / "AGENTS.md").read_text(),
         base_stance,

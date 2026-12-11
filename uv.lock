@@ -19,6 +19,7 @@ members = [
     "devkit-dev",
     "devkit-dist",
     "devkit-docs",
+    "devkit-essential",
     "devkit-spec",
     "devkit-starter",
     "devkit-viewer",
@@ -236,6 +237,9 @@ dev = [{ name = "pytest", specifier = ">=8.0.0" }]
 name = "devkit-catalog"
 version = "0.1.6"
 source = { editable = "packages/devkit-catalog" }
+dependencies = [
+    { name = "devkit-essential" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -245,6 +249,7 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "devkit-essential", editable = "packages/devkit-essential" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -356,6 +361,7 @@ dependencies = [
     { name = "devkit-agt" },
     { name = "devkit-core" },
     { name = "devkit-dist" },
+    { name = "devkit-essential" },
 ]
 
 [package.optional-dependencies]
@@ -379,6 +385,7 @@ requires-dist = [
     { name = "devkit-agt", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit" },
     { name = "devkit-core", editable = "packages/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
+    { name = "devkit-essential", editable = "packages/devkit-essential" },
 ]
 provides-extras = ["search"]
 
@@ -396,6 +403,25 @@ version = "0.1.0"
 source = { path = "models/devkit-embed/wheels/devkit_embed-0.1.0-py3-none-any.whl" }
 wheels = [
     { filename = "devkit_embed-0.1.0-py3-none-any.whl", hash = "sha256:2b8534b60d85e36c2027e2c0d13d110289fa877b9c0b2639b8c4daedbe461f38" },
+]
+
+[[package]]
+name = "devkit-essential"
+version = "0.1.7"
+source = { editable = "packages/devkit-essential" }
+
+[package.dev-dependencies]
+dev = [
+    { name = "devkit-agt" },
+    { name = "devkit-dist" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "devkit-agt", editable = "packages/devkit" },
+    { name = "devkit-dist", editable = "packages/devkit-dist" },
 ]
 
 [[package]]

@@ -9,6 +9,9 @@ created_at: 2026-12-07
 
 # [ADR-brief-only-moonshot-subagent] Brief-only moonshot subagent in the docs bundle
 
+Superseded in part by `ADR-essential-delegation-package`: the placement of `moonshot` in the `docs` bundle; its isolation
+and brief-only contract remain.
+
 Superseded in part by `ADR-moonshot-by-judgment`: the default first-turn run at `medium` and
 `high` effort and the counter line of the per-run material. The brief-only isolation, divergence routing, the rule
 that a runner never writes `moonshot` designs itself and the per-run material stay.

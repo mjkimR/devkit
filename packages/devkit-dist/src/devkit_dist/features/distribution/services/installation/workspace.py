@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import stat
+from collections.abc import Iterable
 from pathlib import Path
 
 from devkit_core.base.errors import UnsafePathError
@@ -18,13 +19,12 @@ from devkit_core.core.paths import normalize_relpath
 
 from devkit_dist.features.distribution.models.content import Content
 from devkit_dist.features.distribution.models.errors import UnsafeWorkspaceError
+from devkit_dist.features.distribution.models.layout import Layout
 from devkit_dist.features.distribution.models.settings import NATIVE_DIRS
 from devkit_dist.features.project.repositories.receipt import (
     AGENTS_FILE,
     CONFIG_PATH,
-    MANAGED_PATH,
     OVERRIDES_PATH,
-    RECEIPT_PATH,
 )
 
 TRANSIENT = ".devkit/transient"
@@ -47,10 +47,12 @@ DEVKIT_GITIGNORE_TEXT = """\
 # Pristine upstream copies taken when an override is created or accepted, for ``override diff``.
 BASELINE = f"{OVERRIDES_PATH}/.baseline"
 
+# The workspace installation: ``.devkit/`` and the repository's agent directories (``GLOBAL_LAYOUT`` is the other).
+WORKSPACE_LAYOUT = Layout(".devkit", NATIVE_DIRS, frozenset({SEEN_BUNDLES, AGENTS_FILE, DEVKIT_GITIGNORE}))
 # Destinations the receipt may own: devkit's managed cache and native agent projections.
-OWNED_PREFIXES = (f"{MANAGED_PATH}/", *sorted({f"{path}/" for paths in NATIVE_DIRS.values() for path in paths}))
+OWNED_PREFIXES = WORKSPACE_LAYOUT.owned_prefixes
 # Installation metadata the receipt can never own.
-METADATA = frozenset({RECEIPT_PATH, JOURNAL, LOCK, SEEN_BUNDLES, DEPLOYED, CONFIG_PATH, AGENTS_FILE, DEVKIT_GITIGNORE})
+METADATA = WORKSPACE_LAYOUT.metadata
 
 
 def _unlinked_path(root: Path, name: str) -> Path:
@@ -88,10 +90,10 @@ def checked_path(root: Path, name: str) -> Path:
     return path
 
 
-def directory_at(root: Path, name: str) -> bool:
+def directory_at(root: Path, name: str, layout: Layout = WORKSPACE_LAYOUT) -> bool:
     """Whether an owned destination ``name`` (no symlinked component) is a directory, which a file written there
     replaces only once the same transaction has emptied it (``transaction.require_writable``)."""
-    return owned_prefix(name) is not None and _unlinked_path(root, name).is_dir()
+    return owned_prefix(name, layout) is not None and _unlinked_path(root, name).is_dir()
 
 
 def project_path(root: Path, name: str) -> Path:
@@ -112,15 +114,40 @@ def project_path(root: Path, name: str) -> Path:
     return checked_path(root, name)
 
 
-def owned_path(root: Path, name: str) -> Path:
+def owned_path(root: Path, name: str, layout: Layout = WORKSPACE_LAYOUT) -> Path:
     """A path the receipt's ``files`` map may own: managed cache or agent projection."""
-    if name in METADATA or not name.startswith(OWNED_PREFIXES):
+    if name in layout.metadata or not name.startswith(layout.owned_prefixes):
         raise UnsafeWorkspaceError(f"unsafe deployment path: {name}", target_files=[name])
     return project_path(root, name)
 
 
-def owned_prefix(name: str) -> str | None:
-    return next((prefix for prefix in OWNED_PREFIXES if name.startswith(prefix)), None)
+def owned_prefix(name: str, layout: Layout = WORKSPACE_LAYOUT) -> str | None:
+    return next((prefix for prefix in layout.owned_prefixes if name.startswith(prefix)), None)
+
+
+def linked_components(root: Path, names: Iterable[str]) -> list[str]:
+    """Every symlinked component of the relative ``names`` below ``root``, each once, sorted.
+
+    Unlike ``checked_path``, which stops at the first link, this names them all, for a refusal that lists every path
+    to fix at once. The walk of a name ends at its first missing or non-directory component, or at its first link.
+    """
+    linked: set[str] = set()
+    for name in names:
+        path = root
+        parts: list[str] = []
+        for part in name.split("/"):
+            path /= part
+            parts.append(part)
+            try:
+                mode = path.lstat().st_mode
+            except OSError:
+                break
+            if stat.S_ISLNK(mode):
+                linked.add("/".join(parts))
+                break
+            if not stat.S_ISDIR(mode):
+                break
+    return sorted(linked)
 
 
 def snapshot(root: Path, name: str) -> Content | None:

@@ -68,7 +68,7 @@ Supersedes in part `ADR-planned-direction-placement`: clause 9, adaptive develop
   `active` one.
 - Risk: planned direction left after an abandoned experiment;
   `CAP-DLV-adaptive-development#planned-direction-upkeep` and the milestone anti-rot review
-  (`CAP-HARN-agent-guidance#milestone-anti-rot-review` and `CAP-HARN-agent-guidance#non-blocking-anti-rot-findings`)
+  (`CAP-HARN-agent-guidance#milestone-code-sweep-offer` and `CAP-HARN-agent-guidance#non-blocking-anti-rot-findings`)
   surface it without a gate.
 - Follow-up: `UC-advance-an-idea` step 5b5 and the adaptive `references/documents.md` and `roles/documenter.md`
   change with the rules in the same Development.

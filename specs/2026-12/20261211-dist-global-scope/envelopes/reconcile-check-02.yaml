@@ -1,0 +1,39 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:05:46.692609Z'
+status: completed
+summary: 'round 2; closes reconcile-check-01; fresh reconcile-reviewer: #1, #4, #5, #6 resolved by d8a2d17a8 (cited by reconcile-check-01); #2 and #3 waived as disposed by FB-global-scope-adr-follow-up; 1 new P2: widened rule 13 overstates status and recover'
+findings:
+- issue: 'Unrepaired ADR-dist-global-scope-root draft citations (reconcile-check-01 #2)'
+  evidence: docs/decisions/2026-12/20261211-dist-global-scope-root.md:56,58,60,62,64,66
+  failure_condition: The accepted ADR describes active rules as planned drafts
+  suggested_action: Repair the citations to the written rule IDs
+  resolution: waived
+  waiver: Disposed by FB-global-scope-adr-follow-up, which carries the reference repair; docs/decisions is outside the worker's write scope (review-loop section 3)
+  severity: P2
+- issue: 'No ADR records the D1 exception to ADR-keep-uv-run-as-the-agent-facing-devkit-invocation (reconcile-check-01 #3)'
+  evidence: docs/decisions/2026-10/20261022-keep-uv-run-as-the-agent-facing-devkit-invocation.md:45; docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md:34-41
+  failure_condition: The capability and its cited ADR disagree
+  suggested_action: Record the exception in an ADR
+  resolution: waived
+  waiver: Disposed by FB-global-scope-adr-follow-up, cited in reconcile.md Deferred work and source feedback; docs/decisions is outside the worker's write scope (review-loop section 3)
+  severity: P2
+- issue: Widened rule 13 promises that every global command reading or writing a linked managed path stops naming every path, but status --global reports WORKSPACE_UNSAFE in errors per receipt file and returns its object, and sync --global --recover names only the first linked journaled destination
+  evidence: docs/capabilities/distribution/CAP-DIST-global-scope.md:75-78; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:407-413,466-474; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/status.py:240-245
+  failure_condition: A consumer expects status --global to abort and --recover to list every linked path
+  suggested_action: 'Split rule 13 by command: sync/add/remove stop before any write naming every linked component; status --global reports WORKSPACE_UNSAFE in errors (exit 1); every command stops on a link in the state directory'
+  resolution: open
+  severity: P2
+assumptions:
+- 'route: native reviewer subagent, snapshot 92ebce233639 before and after, HEAD unchanged'
+unverified_areas:
+- no runtime probe with a symlinked HOME tree for the rule 13 finding
+- D11 live host discovery
+checks:
+  rules: PASS devkit rules check --ci --base a45ea7bc1
+diff_scope:
+  base: bcc51d7d0a30950298ad54867d15773116416dd9
+  head: d8a2d17a8491b1b6a3cfb5113dace669714a8390
+activity_effort: high

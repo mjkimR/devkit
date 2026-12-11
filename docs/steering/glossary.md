@@ -27,6 +27,7 @@ For relationships among availability, requested selection, asset identity, desti
 | **Managed files** | Pristine synchronized copies under `.devkit/managed/<bundle>/`; never edited by hand. | `CAP-DIST-workspace-ownership` |  | `.devkit/managed/<bundle>/` |
 | **Projections** | Native agent files projected into `.agents/skills/`, `.claude/skills/`, `.claude/agents/`, `.codex/agents/` and `.agents/agents/`. | `CAP-DIST-agent-projections` |  | `.agents/skills/`, `.claude/skills/`, `.claude/agents/`, `.codex/agents/`, `.agents/agents/` |
 | **Receipt** | `.devkit/installation.json`: records every deployed file, checksum, and origin bundle in one transaction. | `CAP-DIST-sync-and-transactions` |  | `.devkit/installation.json` |
+| **User-global scope** | The installation devkit-dist manages under `~/.config/devkit/` and the hosts' user asset directories with `--global`; excludes a workspace and host settings. | `CAP-DIST-global-scope` |  | `--global`, `GLOBAL_LAYOUT` |
 | **Project override** | Local adaptation of an upstream asset placed under `.devkit/overrides/`, tracked against an upstream baseline. | `CAP-DIST-workspace-ownership` |  | `.devkit/overrides/` |
 | **Alias** | A previous or alternate identifier of a document (`aliases` in its frontmatter) or of a playbook (a previous asset ID in its header's `aliases`). It resolves to the canonical document or playbook and counts as a declaration; it is identity, not a reference. | `CAP-DOCS-document-model` | search keyword | `aliases`, `DocumentIndex.canonical` |
 

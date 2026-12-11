@@ -60,6 +60,7 @@ starter devkit-starter
 adaptive devkit-adaptive
 catalog devkit-catalog
 docs devkit-docs
+essential devkit-essential
 spec devkit-spec
 viewer devkit-viewer
 NAMES

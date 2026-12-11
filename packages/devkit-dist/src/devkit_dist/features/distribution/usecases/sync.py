@@ -29,6 +29,7 @@ from devkit_dist.features.distribution.models.errors import (
     UnprojectedNotice,
     UnsafeWorkspaceError,
 )
+from devkit_dist.features.distribution.models.layout import Layout
 from devkit_dist.features.distribution.models.results import Action, SyncResult, Unselected
 from devkit_dist.features.distribution.models.subagents import SubagentPolicy
 from devkit_dist.features.distribution.repositories.projection_git import projection_git_notices
@@ -51,6 +52,7 @@ from devkit_dist.features.distribution.services.installation.discovery import (
 )
 from devkit_dist.features.distribution.services.installation.engines import engine_notices
 from devkit_dist.features.distribution.services.installation.extensions import run_post_sync, run_post_sync_preview
+from devkit_dist.features.distribution.services.installation.global_scope import overlap_notices
 from devkit_dist.features.distribution.services.installation.host_hooks import plan_host_hooks
 from devkit_dist.features.distribution.services.installation.inventory import (
     Inventory,
@@ -82,8 +84,8 @@ from devkit_dist.features.distribution.services.installation.workspace import (
     DEPLOYED,
     DEVKIT_GITIGNORE,
     DEVKIT_GITIGNORE_TEXT,
-    METADATA,
     SEEN_BUNDLES,
+    WORKSPACE_LAYOUT,
     checked_path,
     directory_at,
     occupied,
@@ -200,7 +202,7 @@ def guidance_block_error(state: str, *, exit_code: ExitCode | None = None) -> Co
     return ConflictError(message, target_files=[AGENTS_FILE], fix=fix, what_to_report=report, exit_code=exit_code)
 
 
-def stray_managed_files(root: Path, owned: set[str]) -> list[str]:
+def stray_managed_files(root: Path, owned: set[str], managed_root: str = MANAGED_PATH) -> list[str]:
     """Files under the managed root that neither the receipt nor the desired inventory owns.
 
     The managed root is a regenerated cache; a file placed there by hand is
@@ -208,7 +210,7 @@ def stray_managed_files(root: Path, owned: set[str]) -> list[str]:
     the directory (such as rule loading). It is reported, not deleted.
     Python bytecode caches (``__pycache__``) are not reported: nothing reads them as content.
     """
-    managed = root / MANAGED_PATH
+    managed = root / managed_root
     if not managed.is_dir():
         return []
     stray = []
@@ -253,7 +255,7 @@ def _refuse_override_drift(drift: list[Drift]) -> None:
 
 
 @dataclass
-class _Conflicts:
+class Conflicts:
     """Everything a sync would overwrite without owning it, raised together as one ``SYNC_CONFLICT``."""
 
     edited: list[str] = field(default_factory=list)
@@ -291,14 +293,15 @@ class _Conflicts:
             )
 
 
-def _plan_managed_files(
+def plan_managed_files(
     root: Path,
     old_files: dict[str, FileRecord],
     deployed: dict[str, FileRecord],
     desired: dict[str, Content],
     changes: Changes,
     actions: list[Action],
-    conflicts: _Conflicts,
+    conflicts: Conflicts,
+    layout: Layout = WORKSPACE_LAYOUT,
 ) -> list[AdvisoryError]:
     """Add every managed-file change; return an ``ORPHAN_LEFT`` notice per orphan.
 
@@ -318,7 +321,7 @@ def _plan_managed_files(
     for name in sorted(old_files.keys() | desired.keys() | deployed.keys()):
         after = desired.get(name)
         # A directory where a file goes reads as absent: ``require_writable`` admits it only when this sync empties it.
-        current = None if after is not None and directory_at(root, name) else snapshot(root, name)
+        current = None if after is not None and directory_at(root, name, layout) else snapshot(root, name)
         if current is not None and not same_content(current, after):
             records = [record for record in (old_files.get(name), deployed.get(name)) if record is not None]
             if not records:
@@ -499,7 +502,7 @@ def _plan_guidance_block(
     root: Path,
     changes: Changes,
     actions: list[Action],
-    conflicts: _Conflicts,
+    conflicts: Conflicts,
     recorded: str | None,
     desired: str,
     *,
@@ -697,7 +700,7 @@ def _plan_receipt(
     if (
         previous is not None
         and not previous.legacy_keys
-        and _without_tool(receipt) == _without_tool(previous)
+        and without_tool(receipt) == without_tool(previous)
         and (not changes or receipt.tool == previous.tool)
     ):
         # The writing tool's version alone is not a change: a no-op keeps the exact receipt bytes;
@@ -717,7 +720,7 @@ def _plan_receipt(
     ]
 
 
-def _without_tool(receipt: Receipt) -> dict[str, object]:
+def without_tool(receipt: Receipt) -> dict[str, object]:
     value = receipt_json(receipt)
     value.pop("tool", None)
     return value
@@ -753,7 +756,7 @@ def _restores_only(
     return (
         previous is not None
         and not previous.legacy_keys
-        and _without_tool(receipt) == _without_tool(previous)
+        and without_tool(receipt) == without_tool(previous)
         and all(
             _restores(item, previous.file_records, deployed)
             or (
@@ -788,7 +791,7 @@ def _receipt_stale(
     ]
     if previous is None:
         reason, targets = "there is no committed receipt to restore from", [RECEIPT_PATH, *unrecorded]
-    elif _without_tool(receipt) != _without_tool(previous):
+    elif without_tool(receipt) != without_tool(previous):
         reason, targets = "the installed bundles no longer match the committed receipt", [RECEIPT_PATH, *unrecorded]
     else:
         reason, targets = "committed files no longer match the receipt", unrecorded
@@ -964,18 +967,23 @@ def _record_seen_bundles(root: Path, installed: list[InstalledBundle], seen: fro
         atomic_write(root, SEEN_BUNDLES, Content(data.encode("utf-8"), 0o644))
 
 
-def read_deployed(root: Path) -> dict[str, FileRecord]:
+def read_deployed(root: Path, layout: Layout = WORKSPACE_LAYOUT) -> dict[str, FileRecord]:
     """The signatures this clone's last sync left (``DEPLOYED``); a missing or unreadable record means none.
 
     Only paths the receipt may own are taken, so the record can never name a file outside devkit's destinations.
     """
-    data = _read_transient(root, DEPLOYED)
+    data = _read_transient(root, layout.deployed)
     files = data.get("files") if isinstance(data, dict) else None
     if not isinstance(files, dict):
         return {}
     deployed: dict[str, FileRecord] = {}
     for name, record in files.items():
-        if not isinstance(name, str) or not isinstance(record, dict) or owned_prefix(name) is None or name in METADATA:
+        if (
+            not isinstance(name, str)
+            or not isinstance(record, dict)
+            or owned_prefix(name, layout) is None
+            or name in layout.metadata
+        ):
             continue
         sha, mode = record.get("sha256"), record.get("mode")
         if isinstance(sha, str) and isinstance(mode, int) and not isinstance(mode, bool):
@@ -992,8 +1000,12 @@ def _deployed_personal(root: Path, deployed: Mapping[str, FileRecord], canonical
     return {name for name in canonical if name in deployed and deployed[name] != canonical[name]}
 
 
-def _record_deployed(
-    root: Path, files: Mapping[str, FileRecord], recorded: dict[str, FileRecord], personal: set[str]
+def record_deployed(
+    root: Path,
+    files: Mapping[str, FileRecord],
+    recorded: dict[str, FileRecord],
+    personal: set[str],
+    layout: Layout = WORKSPACE_LAYOUT,
 ) -> None:
     """Remember actual signatures and personal provenance, including an explicit empty set."""
     data = {
@@ -1001,8 +1013,8 @@ def _record_deployed(
         "personal": sorted(personal),
     }
     content = json_content(data)
-    if dict(files) != recorded or snapshot(root, DEPLOYED) != content:
-        atomic_write(root, DEPLOYED, content)
+    if dict(files) != recorded or snapshot(root, layout.deployed) != content:
+        atomic_write(root, layout.deployed, content)
 
 
 # A sync creates, moves or removes no repository, so where each one is holds for the whole run.
@@ -1115,13 +1127,13 @@ def commit_locked(
     old_files = dict(previous.file_records) if previous else {}
     changes: Changes = {}
     actions: list[Action] = []
-    conflicts = _Conflicts()
+    conflicts = Conflicts()
     notices = unusable_notices(installed, selection.presets)
     notices.extend(language_notices(root))
     notices.extend(deprecated_table_notices(root))
     deployed = read_deployed(root)
     plan_host_hooks(root, previous.host_hooks if previous else (), inventory.host_hooks, changes, actions)
-    notices.extend(_plan_managed_files(root, old_files, deployed, effective.files, changes, actions, conflicts))
+    notices.extend(plan_managed_files(root, old_files, deployed, effective.files, changes, actions, conflicts))
     recorded_seeds = frozenset(entry.path for entry in previous.seeded) if previous else frozenset()
     seeded = _plan_seeds(root, inventory.seeds, recorded_seeds, changes, actions, locked=locked)
     _plan_devkit_gitignore(root, changes, actions)
@@ -1149,6 +1161,7 @@ def commit_locked(
     notices.extend(_orphaned_notices(installed, overrides))
     receipt = _build_receipt(selection, inventory, overrides, seeded, block_hash)
     notices.extend(engine_notices(receipt.asset_records))
+    notices.extend(overlap_notices(receipt.file_records))
     if config_update is not None and config_update.text is not None:
         before = config_update.before
         written = Content(config_update.text.encode(), before.mode if before else 0o644)
@@ -1187,7 +1200,7 @@ def commit_locked(
     def finish() -> SyncResult:
         if not dry_run:
             _record_seen_bundles(root, installed, seen)
-            _record_deployed(
+            record_deployed(
                 root,
                 {name: FileRecord(*signature(content)) for name, content in effective.files.items()},
                 deployed,

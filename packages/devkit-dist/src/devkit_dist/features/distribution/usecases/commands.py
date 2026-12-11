@@ -12,6 +12,7 @@ from devkit_core.base.usecase import BaseUseCase
 
 from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.errors import OverrideRetainedNotice, SelectionError
+from devkit_dist.features.distribution.models.layout import GLOBAL_LAYOUT
 from devkit_dist.features.distribution.models.results import (
     ConfigurationReport,
     OverrideChange,
@@ -19,6 +20,8 @@ from devkit_dist.features.distribution.models.results import (
     OverrideStatus,
     SyncResult,
 )
+from devkit_dist.features.distribution.models.settings import global_command
+from devkit_dist.features.distribution.repositories import home
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import (
     ConfigTemplateResult,
@@ -35,9 +38,21 @@ from devkit_dist.features.distribution.services.installation.discovery import (
     discover_bundles,
     unusable_bundles,
 )
+from devkit_dist.features.distribution.services.installation.global_scope import (
+    global_advisories,
+    prepare_global_config_update,
+    read_global_config,
+)
 from devkit_dist.features.distribution.services.installation.plan import BundlePlan, plan_bundle
 from devkit_dist.features.distribution.services.installation.receipt import read_receipt
 from devkit_dist.features.distribution.services.installation.transaction import project_lock
+from devkit_dist.features.distribution.usecases.global_sync import (
+    GlobalStatus,
+    global_listing,
+    global_status,
+    recover_global,
+    sync_global,
+)
 from devkit_dist.features.distribution.usecases.override_commands import (
     accept_override,
     create_override,
@@ -322,3 +337,95 @@ class RefreshConfigTemplate(BaseUseCase):
     def execute(self, root: Path) -> ConfigTemplateResult:
         """Apply missing configuration template keys under the project lock."""
         return refresh_config_template(root)
+
+
+class SyncGlobal(BaseUseCase):
+    """Execute ``devkit sync --global``: the user-global installation, at the home directory."""
+
+    def execute(
+        self,
+        *,
+        agents: list[str] | None = None,
+        presets: dict[str, list[str]] | None = None,
+        save: bool = True,
+        dry_run: bool = False,
+    ) -> SyncResult:
+        """Replace requested selections in the global ``config.toml`` (unless ``save`` is off) and synchronize."""
+        root = home.user_home()
+        persist = save and (bool(presets) or agents is not None)
+        with global_advisories(), discover_bundles() as installed:
+            requested = resolve_selection(installed, presets or {}, command="sync --preset", target="--preset")
+            if persist:
+                return sync_global(
+                    root,
+                    installed,
+                    save=lambda: prepare_global_config_update(root, agents=agents, presets=requested),
+                    dry_run=dry_run,
+                )
+            return sync_global(root, installed, agents=agents, presets=requested, dry_run=dry_run)
+
+
+class AddGlobal(BaseUseCase):
+    """Execute ``devkit add --global``."""
+
+    def execute(self, presets: dict[str, list[str]], *, dry_run: bool = False) -> SyncResult:
+        """Union requested presets with the global selection and synchronize atomically."""
+        root = home.user_home()
+        with global_advisories(), discover_bundles() as installed:
+            requested = resolve_selection(installed, presets, command="add", target="SELECTIONS")
+
+            def save() -> Any:
+                current = read_global_config(root).config.presets
+                merged = {
+                    name: list(dict.fromkeys([*current.get(name, []), *values])) for name, values in requested.items()
+                }
+                return prepare_global_config_update(root, presets=merged)
+
+            return sync_global(root, installed, save=save, dry_run=dry_run)
+
+
+class RemoveGlobal(BaseUseCase):
+    """Execute ``devkit remove --global``."""
+
+    def execute(self, bundles: tuple[str, ...], *, dry_run: bool = False) -> SyncResult:
+        """Delete the bundles' entries from the global ``config.toml`` and synchronize, pruning their files."""
+        root = home.user_home()
+        with global_advisories(), discover_bundles() as installed:
+
+            def save() -> Any:
+                configured = read_global_config(root).config
+                receipt = read_receipt(root, check_disk=False, layout=GLOBAL_LAYOUT)
+                selected = set(configured.presets) | set(receipt.selection.presets if receipt else ())
+                missing = sorted(set(bundles) - selected)
+                if missing:
+                    raise SelectionError(
+                        f"bundle is not selected globally: {', '.join(missing)}",
+                        fix=global_command("status --bundles"),
+                        target_files=["BUNDLES"],
+                    )
+                return prepare_global_config_update(root, deselect=bundles)
+
+            return sync_global(root, installed, save=save, deselect=bundles, dry_run=dry_run)
+
+
+class InspectGlobal(BaseUseCase):
+    """Execute ``devkit status --global``."""
+
+    def execute(self) -> GlobalStatus:
+        with global_advisories(), discover_bundles() as installed:
+            return global_status(home.user_home(), installed)
+
+
+class ListGlobal(BaseUseCase):
+    """Execute ``devkit status --global --bundles``."""
+
+    def execute(self) -> ProjectListing:
+        with global_advisories(), discover_bundles() as installed:
+            return global_listing(home.user_home(), installed)
+
+
+class RecoverGlobal(BaseUseCase):
+    """Execute ``devkit sync --global --recover``."""
+
+    def execute(self) -> int:
+        return recover_global(home.user_home())

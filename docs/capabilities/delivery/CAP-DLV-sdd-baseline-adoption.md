@@ -30,7 +30,7 @@ adaptive development.
   evidence, a bounded material report, activation effects and partial-state recovery.
 - **Out-of-Scope**: development-approach ownership and enforcement (`CAP-DLV-project-policy`); shared document
   formats (`CAP-DOCS-document-model`); legacy debt containment (`CAP-HARN-agent-guidance`); broad drift review
-  (`CAP-DLV-maintenance-sweep`).
+  (the `code-sweep` skill, `CAP-DLV-maintenance-sweep`).
 - **Scope Excluded**: automatic graduation, a new baseline CLI/workflow/Unit, reconstructed experimentation history,
   automatic legacy moves, unrelated product corrections and a universal SDD settings profile.
 

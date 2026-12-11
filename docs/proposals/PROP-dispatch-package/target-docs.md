@@ -35,7 +35,7 @@ included. The skill ships as
 an Antigravity variant only; Codex sees it through the shared `.agents/skills/` when Antigravity is selected, and its
 text states the host requirement. Out-of-Scope: other lead consoles and routing between agents, SDD Host and worker contracts (`CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`), task
 worktrees (`CAP-WT-task-worktrees`), bundle deployment and global sync (`CAP-DIST-content-packages` and the global
-scope of `PROP-dist-global-scope`), Codex CLI itself (external).
+scope of `SPEC-dist-global-scope`), Codex CLI itself (external).
 
 Rule drafts (section 3 of the new document):
 
@@ -96,7 +96,7 @@ Interfaces (section 4): the four commands with their options, the repeatable `--
 (`workspace-write` only) and `--format text|json`; environment overrides
 `DEVKIT_CODEX_MODELS_CACHE`, `DEVKIT_CODEX_BIN`, `DEVKIT_CODEX_STATE_DIR`; the `CODEX_` codes and `ARGUMENT_INVALID`
 with their actors; the JSON fields of a run, a status entry and a fingerprint; the bundle `orchestrate-codex`
-(`invocation = "user"`, `context_prerequisite = false`, `global_eligible = true`, the global-eligibility key of `PROP-dist-global-scope`, only `variants.antigravity`).
+(`invocation = "user"`, `context_prerequisite = false`, `global_eligible = true`, the global-eligibility key of `SPEC-dist-global-scope`, only `variants.antigravity`).
 
 ### Unaffected capabilities
 
@@ -106,7 +106,7 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
   (docs/decisions repair only).
 - `CAP-DIST-content-packages`, `CAP-DIST-manifest-spec`: the bundle follows the existing entry point, layout,
   invocation, variant and citation rules (lines 22-66 and 37-42, 171-183); no rule changes. Its `global_eligible`
-  key and the explicit `--global` installation are drafted by `PROP-dist-global-scope`.
+  key and the explicit `--global` installation are drafted by `SPEC-dist-global-scope`.
 - `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`, `CAP-DLV-human-interaction`, `CAP-WT-task-worktrees`,
   `CAP-DLV-project-policy`: no SDD contract changes. In an `sdd` workspace the Codex run is the session's `direct`-mode
   Host and the one orchestrator of its activity, committing its own records (`CAP-DLV-delivery-roles` rule 3,
@@ -145,7 +145,7 @@ with their actors; the JSON fields of a run, a status entry and a fingerprint; t
   `[Dispatch](dispatch.md)` | CAP-DLV-codex-dispatch`.
 - Not Living Spec, written by Development (D11): `global_eligible = true` on the five skills of `essential:skills`
   and the five generic subagents of `essential:subagents` in the `devkit-essential` package of
-  `PROP-essential-package`, beside `orchestrate-codex` in this proposal's bundle.
+  `SPEC-essential-package`, beside `orchestrate-codex` in this proposal's bundle.
 - Not Living Spec, kept in step by Development: `README.md` (package list, module short names, install closure and
   tool-install note), `guides/install/bundle-recommendations.md` (an `orchestrate-codex` row: user-invoked, installed
   globally or with `devkit add orchestrate-codex`), `packages/devkit-dispatch/README.md`.

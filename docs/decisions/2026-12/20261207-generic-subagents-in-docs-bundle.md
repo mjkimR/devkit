@@ -10,6 +10,10 @@ created_at: 2026-12-07
 
 # [ADR-generic-subagents-in-docs-bundle] Generic development subagents in the docs bundle with role-file overlays
 
+Superseded in part by `ADR-essential-delegation-package`: the clause that the `docs` bundle's `core` preset ships the
+generic subagents and the rejection of a new package; its role-file overlay, fixed limits and the `devkit` bundle's
+exclusion of subagents remain.
+
 ## 1. Context & Problem Statement
 
 Research, critique and implementation subagents are needed in any development work, yet `scout`, `challenger`,

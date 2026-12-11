@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-essential-package
+by: user
+at: '2026-12-11T09:58:03.407673Z'

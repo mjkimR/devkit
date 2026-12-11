@@ -1,0 +1,30 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:11:36.725030Z'
+status: completed
+summary: 'round 4; closes reconcile-check-04; implementer self-verification by review-loop section 2 of 06aad8edc: wording only, in the named document and reconcile.md entry, applying reconcile-check-04 #1''s suggested_action as written (managed-path links limited to files the receipt, selection or deployed record names; others neither checked nor reported); no code changed, so the contract''s meaning is unchanged; the edited text matches global_sync._commit''s linked_components inputs and the round-4 probe (managed/stray exits 0); whole reflection rechecked: 13 targets, formal_docs and entrypoints unchanged since reconcile-check-04 apart from this sentence; round-1 #2 and #3 stay waived via FB-global-scope-adr-follow-up'
+findings:
+- issue: 'Unrepaired ADR-dist-global-scope-root draft citations (reconcile-check-01 #2)'
+  evidence: docs/decisions/2026-12/20261211-dist-global-scope-root.md:56,58,60,62,64,66
+  failure_condition: The accepted ADR describes active rules as planned drafts
+  suggested_action: Repair the citations to the written rule IDs
+  resolution: waived
+  waiver: Disposed by FB-global-scope-adr-follow-up; docs/decisions is outside the worker's write scope (review-loop section 3)
+  severity: P2
+- issue: 'No ADR records the D1 exception to ADR-keep-uv-run-as-the-agent-facing-devkit-invocation (reconcile-check-01 #3)'
+  evidence: docs/decisions/2026-10/20261022-keep-uv-run-as-the-agent-facing-devkit-invocation.md:45
+  failure_condition: The capability and its cited ADR disagree
+  suggested_action: Record the exception in an ADR
+  resolution: waived
+  waiver: Disposed by FB-global-scope-adr-follow-up; docs/decisions is outside the worker's write scope (review-loop section 3)
+  severity: P2
+assumptions:
+- 'reconcile-check-01 #1, #4-#6, reconcile-check-02 #3 and reconcile-check-03 #1 are resolved as cited by the later checks'
+checks:
+  rules: PASS devkit rules check docs specs/2026-12/20261211-dist-global-scope
+diff_scope:
+  base: 7e4c9041ef629f27cf5df5c090de89a41ae5e9d9
+  head: 06aad8edc11f091fe29c02eb5fd9f8529201248c
+activity_effort: high

@@ -123,7 +123,8 @@ name, or `project` for the project table. `plan` lists checks in this merge orde
 ## Kernel roles
 
 The kernel roles are a code constant, never read from a file. Each role file is a bundle role file of the
-`adaptive-dev` bundle, deployed at `.devkit/managed/adaptive-dev/roles/<id>.md`.
+`adaptive-dev` bundle, deployed at `.devkit/managed/adaptive-dev/roles/<id>.md`. Each base subagent is a generic
+subagent of the `essential` bundle (`CAP-DIST-essential-bundle`).
 
 | Role ID | Base subagent | Role file |
 | --- | --- | --- |
@@ -265,7 +266,8 @@ This design states formats only. The behavior that reads and writes them is owne
 `CAP-DLV-adaptive-kernel#boundary-snapshot`, `CAP-DLV-adaptive-kernel#corrupt-record`,
 `CAP-DLV-adaptive-kernel#literal-scope` and `CAP-DLV-adaptive-kernel#glob-scope`. `ADR-adaptive-extension-points` owns the extension points and the merge
 decision; `ADR-adaptive-kernel-recast` owns the ledger-free boundary records. Bundle role files are
-`CAP-DIST-agent-projections#bundle-role-files`; the `document` asset kind is `CAP-DIST-manifest-spec`.
+`CAP-DIST-agent-projections#bundle-role-files`; the `document` asset kind is `CAP-DIST-manifest-spec`; the base
+subagents' source bundle is `CAP-DIST-essential-bundle`.
 
 ## Update triggers
 

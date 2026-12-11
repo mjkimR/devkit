@@ -7,11 +7,11 @@ status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/subagents.py
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/role-worker.md
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/scout.md
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/reviewer.md
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/implementer.md
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moonshot.md
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/role-worker.md
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/scout.md
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/reviewer.md
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/implementer.md
+  - packages/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/moonshot.md
 created_at: 2026-10-17
 ---
 
@@ -20,7 +20,8 @@ created_at: 2026-10-17
 Skills and subagents are projected into each selected agent's own directories. Every supported agent
 (`codex`, `claude-code`, `antigravity`) is a target unless `agents` in `.devkit/config.toml` narrows the list; the
 flags that set it are in the [reference](../../development/reference/distribution.md#sync-options), and `devkit bundle plan <source> --agent <name>`
-previews the projections of a bundle before it is installed.
+previews the projections of a bundle before it is installed. User-global destinations and what may be installed
+there are owned by `CAP-DIST-global-scope`.
 
 ## 1. Projection Matrix
 
@@ -76,7 +77,8 @@ and are reached through `get-context`, playbook search or their paths.
 - **Host configuration boundary**: selected `hook` assets manage only their receipt-recorded matcher groups in
   `.codex/hooks.json` (`CAP-HOST-lifecycle-observation`); foreign entries are
   preserved. devkit never touches other host settings, credentials, trust configuration or user-level instruction files. Outside `.devkit/` and the agent directories it writes only the guidance block of the root
-  `AGENTS.md` and seeded files (`CAP-DIST-workspace-ownership`);
+  `AGENTS.md` and seeded files (`CAP-DIST-workspace-ownership`), and at global scope only the global state directory
+  and the user asset directories of `CAP-DIST-global-scope`;
   `CLAUDE.md` is never written.
 
 ### Role Contract Format
@@ -109,7 +111,7 @@ Values are strings, integers, booleans or lists of strings. The rendered `descri
 is a quoted scalar whose line breaks are escaped, never folded. Because every supported agent is a target by
 default, a contract names all three hosts (`status: unsupported` for a host that gets no file). The contract
 stays under `.devkit/managed/<bundle>/` and may be overridden like any asset; its cited path follows
-`CAP-DIST-workspace-ownership` §3.
+`CAP-DIST-workspace-ownership` §3, and at global scope `CAP-DIST-global-scope#global-contract-citation`.
 
 Keys of the form `x-<name>` (`x-[a-z][a-z0-9-]*`, any YAML value) are extension keys for tools built on devkit
 (for example `x-model-profile`, `x-git-actions`). devkit validates only their shape, never renders or interprets
@@ -118,10 +120,11 @@ rejected.
 
 ### Generic Development Subagents
 
-The auto-selected `docs` bundle's `core` preset ships the generic development subagents `role-worker`, `scout`,
-`reviewer` and `implementer` (`ADR-generic-subagents-in-docs-bundle`): neutral subagents whose names and descriptions
-name no skill, bundle or role, one per host permission set. Each workflow specializes them with role files the caller
-names at spawn time; no generic body runs `devkit get-context` for a bundle.
+The auto-selected `essential` bundle's `subagents` preset ships the generic development subagents `role-worker`,
+`scout`, `reviewer` and `implementer` (`ADR-generic-subagents-in-docs-bundle`, `ADR-essential-delegation-package`;
+`CAP-DIST-essential-bundle`): neutral subagents whose names and descriptions name no skill, bundle or role, one per
+host permission set. Each workflow specializes them with role files the caller names at spawn time; no generic body
+runs `devkit get-context` for a bundle.
 
 | Subagent | Agent | Status | Native settings |
 | --- | --- | --- | --- |
@@ -138,27 +141,27 @@ names at spawn time; no generic body runs `devkit get-context` for a bundle.
 | `implementer` | `codex` | `emulated` | `sandbox_mode: workspace-write`; the no-delegation limit rests on the contract text |
 | `implementer` | `antigravity` | `unverified` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox` |
 
-Roles that run on one generic subagent share its model level (§3): the four spec reviewers share `docs:reviewer`.
+Roles that run on one generic subagent share its model level (§3): the four spec reviewers share `essential:reviewer`.
 
-1. **Generic subagents**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project `role-worker`,
-   `scout`, `reviewer` and `implementer` for each selected agent with the status and native settings of the table
-   above. `scout` keeps `level: compact`; the others author no `level`, model or effort field and follow §3.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+1. **Generic subagents**: WHEN a project syncs the `essential` bundle's `subagents` preset, devkit MUST project
+   `role-worker`, `scout`, `reviewer` and `implementer` for each selected agent with the status and native settings of
+   the table above. `scout` keeps `level: compact`; the others author no `level`, model or effort field and follow §3.
+   `packages/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 2. **Role-file assignment**: Each generic subagent contract MUST direct the child to read the role file its prompt
    names before acting and follow it as the assignment contract, to stop and return the cause without acting when
    that file is missing or unreadable, and to treat the prompt as the assignment when it names none. The
    `role-worker` contract MUST also direct it to delegate only independent work, preferring `role-worker` or a
    fitting dedicated subagent over `general-purpose`.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+   `packages/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 3. **Overlay precedence**: A generic subagent contract MUST state that its host tool block and fixed limits bind
    before any text, that a role file and the payload may narrow its read and write boundaries and set its return
    fields but never widen them, and that the child returns `needs_input` when the payload contradicts the role file.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+   `packages/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 4. **Fixed variant limits**: A generic subagent contract MUST state its fixed limit: `reviewer` modifies, stages and
    commits nothing except throwaway probes inside the probe path class its role file permits, at the instance the
    payload names; `scout` writes only inside the artifact path class its role file permits, at the instance the
    payload names; and `implementer` edits only its assigned paths and never delegates.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+   `packages/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 5. **Bundle role files**: WHERE a bundle specializes a generic subagent, it MUST ship each role file as a managed
    document at `.devkit/managed/<bundle>/roles/<role>.md` whose frontmatter names `role`, `subagent` (a generic
    subagent) and an optional `skill`; a skill-local role stays in its skill's `roles/` directory.
@@ -166,17 +169,21 @@ Roles that run on one generic subagent share its model level (§3): the four spe
 6. **Reviewer host settings**: The `reviewer` contract MUST set no Codex `sandbox_mode`, so it runs in the parent
    session's sandbox, and MUST state that its write boundary rests on the caller's before/after snapshot comparison
    on every host.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+   `packages/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 
 A role file is overridable like any managed document (`.devkit/overrides/<bundle>/roles/<role>.md`); host settings
-are overridden on the generic subagent (`.devkit/overrides/docs/subagents/<subagent>.md`). A project without the
-`docs` bundle receives no generic subagent; a skill that assigns one then stops that delegation and reports the cause
-(`CAP-DLV-deep-research`).
+are overridden on the generic subagent (`.devkit/overrides/essential/subagents/<subagent>.md`). A project without
+the `essential` bundle receives no generic subagent; a skill that assigns one then stops that delegation and reports
+the cause (`CAP-DLV-deep-research`). A generic subagent's role key is `essential:<subagent>`: the `docs:<subagent>`
+role keys and `.devkit/overrides/docs/subagents/` overrides of releases that shipped it in the `docs` bundle map to
+`essential:<subagent>` and `.devkit/overrides/essential/subagents/` with no alias (`ADR-essential-delegation-package`).
+Until the `PROP-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
+`essential:skills`, because a same-name user-global skill can shadow the project copy (`CAP-DIST-essential-bundle`).
 
 ### Moonshot Subagent
 
-The `docs` bundle's `core` preset also ships `moonshot`, a subagent with a fixed stance outside the generic role-file
-set: from the brief in its prompt alone it designs at least one complete alternative and raises any further
+The `essential` bundle's `subagents` preset also ships `moonshot`, a subagent with a fixed stance outside the generic
+role-file set: from the brief in its prompt alone it designs at least one complete alternative and raises any further
 alternatives, variants or ideas (`ADR-moonshot-design-plus-ideas`). Its body is its whole contract, because a child
 without file reads cannot read a role file (`ADR-brief-only-moonshot-subagent`). Any workflow spawns it by name with
 its own brief; spec Planning's use is in `CAP-DLV-proposal-planning`.
@@ -195,12 +202,12 @@ this criterion (`MAT-moonshot-live-isolation-probe`, beside the documented setti
 `MAT-moonshot-isolation-evidence`). A later probe that finds repository instructions, documents, memory or file tools
 in the child's context turns the row `emulated`.
 
-7. **Moonshot subagent**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project `moonshot` for
-   each selected agent with the status and native settings of the moonshot host table and `x-git-actions: [read]`,
-   its contract directing the child to design only from the brief in its prompt, read no repository content, and
-   return at least one ambitious alternative design and any further alternatives, variants or ideas, each with its
-   assumptions, while modifying nothing.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py`.
+7. **Moonshot subagent**: WHEN a project syncs the `essential` bundle's `subagents` preset, devkit MUST project
+   `moonshot` for each selected agent with the status and native settings of the moonshot host table and
+   `x-git-actions: [read]`, its contract directing the child to design only from the brief in its prompt, read no
+   repository content, and return at least one ambitious alternative design and any further alternatives, variants or
+   ideas, each with its assumptions, while modifying nothing.
+   `packages/devkit-essential/tests/integration/bundles/essential/test_moonshot_subagent.py`.
 
 ### Skill Context Opt-out
 

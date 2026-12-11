@@ -8,6 +8,7 @@ from pathlib import Path
 
 from devkit_dist.features.distribution.models.content import Content, normal_mode
 from devkit_dist.features.distribution.models.errors import BundleConflictError, BundleError, SelectionError
+from devkit_dist.features.distribution.models.layout import Layout
 from devkit_dist.features.distribution.models.settings import NATIVE_DIRS
 from devkit_dist.features.distribution.models.subagents import SubagentPolicy
 from devkit_dist.features.distribution.models.unprojected import Unprojected
@@ -43,10 +44,10 @@ from devkit_dist.features.distribution.services.installation.overrides import (
     resolve_source,
     track_override,
 )
+from devkit_dist.features.distribution.services.installation.workspace import WORKSPACE_LAYOUT
 from devkit_dist.features.distribution.services.subagents import resolve_settings
 from devkit_dist.features.host import adapter_for, read_hook
 from devkit_dist.features.project.repositories.receipt import (
-    MANAGED_PATH,
     AssetRecord,
     HostHookRecord,
     OverrideRecord,
@@ -150,14 +151,21 @@ class _BundleInventory:
         variables: dict[str, Scalar],
         language: str | None,
         subagents: SubagentPolicy,
+        layout: Layout = WORKSPACE_LAYOUT,
+        citation_root: Path | None = None,
+        constitution: bool = True,
     ) -> None:
         self.inventory = inventory
+        self.layout = layout
+        # Absolute base of the contract a subagent projection cites; ``None`` cites the root-relative managed path.
+        self.citation_root = citation_root
+        self.with_constitution = constitution
         self.bundle = bundle
         self.agents = agents
         self.root = root
         self.subagents = subagents
         self.variables = resolve_variables(bundle.variables, variables, bundle.name, language=language)
-        self.prefix = f"{MANAGED_PATH}/{bundle.name}/"
+        self.prefix = f"{layout.managed}/{bundle.name}/"
         self.context_files: set[Path] = set()
         self.selected: set[str] = set()
 
@@ -166,7 +174,7 @@ class _BundleInventory:
         selected = bundle.select(presets)
         self.inventory.copy(self.prefix + "bundle.toml", bundle.root / "bundle.toml")
         constitution = bundle.constitution
-        if constitution is not None:
+        if constitution is not None and self.with_constitution:
             data = constitution.read_bytes()
             if constitution.name.endswith(".md.jinja"):
                 data = render_template(data, self.variables, str(constitution))
@@ -285,8 +293,14 @@ class _BundleInventory:
                             path.relative_to(self.bundle.root / source).as_posix(), read_from.read_bytes(), cited
                         )
                     self.inventory.copy(self.prefix + rel, path, self._context(path))
-                paths.add(consumer_path(self.root, self.bundle, rel))
+                paths.add(self._consumer(rel))
         return paths
+
+    def _consumer(self, rel: str) -> str:
+        """The path consumers read for ``rel``: the override or managed copy, at another layout the managed copy."""
+        if self.layout == WORKSPACE_LAYOUT:
+            return consumer_path(self.root, self.bundle, rel)
+        return self.prefix + output_path(rel)
 
     def _fragment(self, asset: Asset) -> None:
         """Render a guidance asset (the project override, if any) with its placeholders resolved."""
@@ -321,7 +335,7 @@ class _BundleInventory:
             self.inventory.unprojected.append(Unprojected(self.bundle.name, asset.id, agent))
             return set()
         origin = self.bundle.root / source
-        skill_dir, subagent_dir = NATIVE_DIRS[agent]
+        skill_dir, subagent_dir = self.layout.native_dirs[agent]
         owner = f"{self.bundle.name}:{asset.id}"
         if asset.kind == "skill":
             self.inventory.claim(f"{skill_dir}/{asset.id}", owner)
@@ -364,12 +378,18 @@ class _BundleInventory:
         if rel.endswith(".md.jinja"):
             data = render_template(data, self.variables, cited)
             cited = self.prefix + output_path(rel)
+        if self.citation_root is not None:
+            cited = str(self.citation_root / (self.prefix + output_path(rel)))
         contract = read_contract(data, f"{self.bundle.name}/{asset.id}", asset.id)
         settings = resolve_settings(self.subagents, f"{self.bundle.name}:{asset.id}", contract.level, agent)
         rendered = render_projection(agent, contract, cited, settings=settings)
         if rendered is None:
             return set()
-        dest = projection_path(agent, asset.id)
+        dest = (
+            projection_path(agent, asset.id)
+            if self.layout == WORKSPACE_LAYOUT
+            else f"{self.layout.native_dirs[agent][1]}/{asset.id}{HOST_FILES[agent]}"
+        )
         self.inventory.claim(dest, f"{self.bundle.name}:{asset.id}")
         self.inventory.put(dest, Content(rendered, 0o644))
         return {dest}
@@ -402,12 +422,17 @@ def desired_inventory(
     variables: dict[str, dict[str, Scalar]] | None = None,
     language: str | None = None,
     subagents: SubagentPolicy | None = None,
+    layout: Layout = WORKSPACE_LAYOUT,
+    citation_root: Path | None = None,
+    constitution: bool = True,
 ) -> Inventory:
     """Everything ``installed`` deploys for ``presets`` and ``agents``.
 
     ``root`` enables project overrides (``None`` plans pristine upstream
     content); ``previous_overrides`` carries override baselines over from the
-    last receipt.
+    last receipt. ``layout`` places the managed copies and projections (the user-global installation passes
+    ``GLOBAL_LAYOUT``, no ``root``, its home as ``citation_root`` so a subagent cites the absolute path of its managed
+    contract, and ``constitution=False``).
     """
     # Every bundle passed in is deployed, so each needs an explicit preset selection.
     if set(presets) != {item.bundle.name for item in installed}:
@@ -426,13 +451,16 @@ def desired_inventory(
             (variables or {}).get(bundle.name, {}),
             language,
             subagents or SubagentPolicy(),
+            layout,
+            citation_root,
+            constitution,
         ).add(presets[bundle.name], dict((previous_overrides or {}).get(bundle.name, {})))
     for kind, module in GENERATED_SKILLS.items():
         if not any(asset.kind == kind for asset in inventory.assets):
             continue
         projections = [
             (module.MANAGED_ROOT, None),
-            *((f"{NATIVE_DIRS[agent][0]}/{module.NAME}", agent) for agent in agents),
+            *((f"{layout.native_dirs[agent][0]}/{module.NAME}", agent) for agent in agents),
         ]
         for directory, agent in projections:
             if agent is not None:

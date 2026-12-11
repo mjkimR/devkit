@@ -119,8 +119,8 @@ capabilities:
 - **Covers**: 1a
 - **Given**: two implementation options that both satisfy the agreed goal, scope and contract
 - **When**: the executor reaches the choice
-- **Then**: it takes the recommended option and records the reason in `plan.md`, an envelope's assumptions or the
-  final report, and writes no problem
+- **Then**: it takes the recommended option and records the reason in `plan.md`, a wave handoff's item 2, an envelope's
+  assumptions or the final report, and writes no problem
 
 ### Scenario 4: A non-blocking improvement becomes feedback
 - **Covers**: 1b

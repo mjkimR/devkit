@@ -18,6 +18,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/isolated-execution.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md
 ---
 
 # [CAP-DLV-delivery-workflows] Delivery Workflows
@@ -63,10 +64,10 @@ sequence.
 1. **One definition per classification**: the workflow id is `sdd-<planning-depth>[-<task-kind>]`. `session` uses
    `sdd-session-feature` or `sdd-session-bugfix`, `spec` uses `sdd-spec-feature` or `sdd-spec-bugfix`, `proposal` uses
    `sdd-proposal` until handoff and then `sdd-spec-<task_kind>`. A team review is `proposal` depth plus PR policy, not
-   a workflow. A behavior-preserving change across several areas, including a work item agreed in the maintenance
-   sweep's decision round (`CAP-DLV-maintenance-sweep`), takes the ordinary task kind and depth criteria and is normally `spec`
-   depth with waves (`ADR-remove-overall-refactor`). The axes are not stored as
-   fields: the Unit's kind and the bound workflow show them.
+   a workflow. A behavior-preserving change across several areas, including a finding agreed in the `code-sweep`
+   skill's decision round (`CAP-DLV-maintenance-sweep`), takes the ordinary task kind and depth criteria and is
+   normally `spec` depth with waves (`ADR-remove-overall-refactor`). The axes are not stored as fields: the Unit's
+   kind and the bound workflow show them.
 2. **Definitions are authoritative**: an executor MUST take stage order, checks, gates and returns from
    `devkit workflow show <id>` / `devkit workflow show --unit <dir>` and `devkit workflow next --unit <dir>`. The
    Markdown body of a definition keeps only rules the schema cannot express.
@@ -121,7 +122,7 @@ sequence.
    `RULE-reconcile-contract` requires when a commit newly resolves the record (`ADR-recorded-formal-docs-assessment`).
    Core identity and role policy remain with `CAP-DOCS-document-model` and `CAP-DOCS-documentation-ownership`.
    Per-feature `spec-sync` reflects the core contract delta. The docs drift area of the separately invoked
-   `sweep` maintenance playbook (`CAP-DLV-maintenance-sweep`) reviews accumulated drift; it adds no delivery stage
+   `code-sweep` skill (`CAP-DLV-maintenance-sweep`) reviews accumulated drift; it adds no delivery stage
    or scheduler. Each mismatch needs the user's explicit disposition before corrections enter this workflow.
 10. **Integration is a stage, not a persona**: its code authority is limited to conflict resolution and the
     verification that needs; its docs authority is the reflection the approved change requires. It re-verifies only
@@ -183,7 +184,8 @@ sequence.
     At `high`, code review, reconcile verification and Planning criticism run in rounds. Each round is a fresh
     reviewer given the earlier rounds' findings, the round's diff scope and the effort: round 1 covers the whole
     change, each later round every fix since the previous round, never a subset. The implementer fixes every finding
-    of a round together (a `P2` or `P3` may be waived with a reason) and closes the round with `reverify` (for
+    of a round together (a `P2` or `P3` may be waived with a reason; a `P2` omission whose purpose is unmet only by
+    a record `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names) and closes the round with `reverify` (for
     Planning, a reverify of the `challenger-NN` round, written after each fold at `medium` too) or a new
     `reconcile-check`; a P1 the implementer holds invalid stays open
     there with its counter-evidence and sends the batch to the next round. The loop ends when a round finds nothing, or
@@ -363,6 +365,32 @@ sequence.
     (`CAP-DLV-proposal-planning#advisory-execution-estimate`) and MAY note the grown estimate in the plan-deviations
     item of the wave handoff. A changed goal or scope or a newly required direction still stops the work as a problem
     (`CAP-DLV-delivery-workflows#no-development-direction-gate`).
+29. **Plan commitments verified at final review**: WHEN a `spec-review` at `review-refine` reviews a Unit that has
+    `plan.md` and `tasks.md`, the reviewer MUST verify that every `plan.md` commitment and every checked task, as
+    written before implementation started, is delivered in the diff or covered by a reason recorded in `plan.md`, a
+    wave handoff's item 2 or an envelope's assumptions. The rule applies to every such review, the `low`-effort
+    self-review included.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+30. **Handoff entries are claims**: WHEN a `spec-review` at `review-refine` reads `## Wave handoffs`, the reviewer
+    MUST verify each recorded plan deviation, deferral and remaining issue against the final state instead of
+    accepting the entry as evidence.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+31. **An omission quotes its purpose**: IF a `spec-review` finding reports a `plan.md` commitment or task as omitted
+    without quoting the acceptance criterion, Living Spec contract, ADR or written `plan.md`, `tasks.md` or proposal
+    rationale it leaves unmet, THEN the reviewer MUST grade it no higher than `P3`. A deferral still carried at
+    final review without a disposing record (`CAP-DLV-delivery-workflows#owed-deliverables-carry-forward`) is not
+    graded by this rule.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+32. **Disclosure never lowers a defect**: WHEN a `spec-review` finding reports a defect that a wave handoff,
+    `plan.md` or an envelope records, the reviewer MUST grade it at the level it would carry unrecorded.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py`.
+33. **Wave deviations recorded**: WHEN a wave omits, defers or substitutes a `plan.md` commitment or a task
+    deliverable, the orchestrator MUST record it in that handoff's item 2.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+34. **Owed deliverables carry forward**: WHILE a deferred deliverable, or an omission whose quoted purpose is unmet,
+    is neither cleared by a task nor disposed of by an `answer` entry, a `resolution` or a recorded follow-up
+    feedback or draft proposal, the orchestrator MUST carry it in item 4 of every later handoff.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
 
 ## 4. Interfaces & Data Contracts
 

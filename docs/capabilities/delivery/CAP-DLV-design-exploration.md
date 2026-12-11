@@ -42,7 +42,8 @@ within the existing critique/refinement pass.
    stop condition and expected return, to a `role-worker` subagent, or to the host's general subagent
    (`general-purpose` on Claude Code) for an assignment that interacts with a running UI. IF `role-worker` is
    unavailable, THEN the coordinator MUST stop that delegation and report the missing subagent and its cause
-   (`ADR-role-worker-subagent`). Review: `test_optional_local_assignments_and_evidence_boundaries`.
+   (`ADR-role-worker-subagent`, `ADR-essential-delegation-package`).
+   Review: `test_optional_local_assignments_and_evidence_boundaries`.
 4. **Independent first passes**: WHERE fresh children without parent inheritance are supported, the coordinator
    SHOULD withhold peer conclusions from their first-pass assignments.
    Review: `test_optional_local_assignments_and_evidence_boundaries`.
@@ -107,7 +108,8 @@ superiority. Fresh context and Markdown role boundaries provide no native filesy
 
 Select `uv run devkit add design-explore` or design-explore:core, then explicitly invoke `/design-explore <problem>`.
 Registration is `design-explore = "devkit_catalog.design_explore"`. Dist and catalog suffice without agt, docs or
-spec packages. Selection starts no work and changes no development approach.
+spec packages: local assignments need the `essential` bundle's `role-worker` subagent, and devkit-catalog brings
+devkit-essential with an exact pin. Selection starts no work and changes no development approach.
 
 The skill routes conditional reads to `references/exploration-methods.md` and `references/orchestration.md`.
 Local role files are solution-explorer, reference-researcher and design-critic; only selected bodies are loaded.

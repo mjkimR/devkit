@@ -90,7 +90,9 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   for distribution without the harness: it deploys the `devkit` and `advisory` bundles and has no `devkit rules`,
   `devkit gate`, `devkit workflow` or `devkit run` (they fail with `HARNESS_COMMAND_UNAVAILABLE`). Adding the harness
   later replaces the `devkit-dist` requirement with the `devkit-agt` one in the same dependency group.
-- `devkit-docs` brings the harness and the auto-selected `docs` bundle (`docs:core`) without the SDD lifecycle.
+- `devkit-docs` brings the harness and the auto-selected `docs` bundle (`docs:core`) without the SDD lifecycle. It
+  also brings `devkit-essential`, whose auto-selected `essential` bundle (`essential:subagents`) deploys the generic
+  `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the orchestration stance document.
   `uv run devkit remove spec` removes lifecycle assets and routing guidance, but installed devkit-spec extensions
   remain active: a document-only runtime omits devkit-spec. Restore docs after an explicit opt-out with
   `uv run devkit add docs`.
@@ -101,7 +103,8 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   evidence); never declare `devkit-agt` next to it.
 - `devkit-adaptive` (optional) owns the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and context commands, and brings the document system and harness without devkit-spec; install it for adaptive development or for a domain bundle built on the kernel.
 - `devkit-catalog` (optional) adds opt-in bundles that deploy nothing until selected; add it only when a
-  [recommended bundle](install/bundle-recommendations.md) comes from it.
+  [recommended bundle](install/bundle-recommendations.md) comes from it. It requires `devkit-essential` too, so the
+  `essential` bundle deploys even with devkit-dist alone.
 - Both packages require Python 3.12 or newer; the project's `requires-python` must allow 3.12 (the route documents
   cover a project that does not).
 - `--no-build-package pyyaml` prevents a new source build; after installation, check the runtime binding because uv
@@ -115,8 +118,20 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
 - Upgrading later, when the requirement names no ref (the commands above): `uv lock --upgrade-package devkit-agt
   --upgrade-package devkit-dist --upgrade-package devkit-core --upgrade-package devkit-cli --upgrade-package
   devkit-advisory` (plus `--upgrade-package devkit-spec --upgrade-package devkit-docs` when `devkit-spec` is declared, and
-  `--upgrade-package devkit-catalog` when declared, and `--upgrade-package devkit-adaptive --upgrade-package devkit-docs` when devkit-adaptive is declared), then
+  `--upgrade-package devkit-catalog` when declared, and `--upgrade-package devkit-adaptive --upgrade-package devkit-docs` when devkit-adaptive is declared,
+  and `--upgrade-package devkit-essential` with any of devkit-docs, devkit-spec, devkit-adaptive or devkit-catalog), then
   `uv sync` and `uv run devkit sync`.
+- Upgrading from a release whose `docs` bundle carried the generic subagents: one `uv run devkit sync` deploys them
+  from the `essential` bundle. Rename each `[subagents.roles."docs:<subagent>"]` entry to `"essential:<subagent>"`,
+  because a remaining `docs:<subagent>` key fails `devkit sync`, and move each override under
+  `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/`
+  ([migration table](../packages/devkit-essential/README.md#migration-from-the-docs-bundle)). `doc-writer` stays in
+  the `docs` bundle.
+- The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
+  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select
+  `essential:skills` only after the `PROP-dispatch-package` cutover removes same-name user-global skills, because a
+  same-name user-global skill can shadow the project copy
+  ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it).
 - Upgrading a pinned requirement: when `pyproject.toml` pins a ref (`rev = ...` under `[tool.uv.sources]`, or
   `@<ref>` in the Git URL), `uv lock --upgrade-package` keeps the pinned commit and changes nothing. Re-declare each
   pinned devkit requirement with the new ref instead, for example
@@ -228,6 +243,19 @@ result with `uv run devkit config show`. Governance and selection keys cannot be
 are independent and attach preserves an existing file or intentional absence. Raw Git worktrees and clones need
 explicit provisioning. Do not commit the local file or render ledger.
 
+## User-global installation
+
+Only when the user asks for personal skills or subagents in every repository, outside any project: install devkit
+once as a uv tool with the harness and the content package (`uv tool install <devkit-dist requirement> --with
+<devkit-agt requirement> --with <content package requirement>`, each the Git requirement or wheel path of Step 3,
+never a bare package name), then run `devkit add --global <bundle>[:<preset>]` (bare `devkit`: no project runs it). It
+writes `~/.config/devkit/` and each host's user asset directories (`~/.claude/skills/`, `~/.agents/skills/`,
+`~/.gemini/config/skills/` and their agent directories) and nothing in a repository. Only assets a bundle marks
+`global_eligible` qualify; `GLOBAL_ASSET_INELIGIBLE` names the rest, so offer another preset instead. Check it with
+`devkit status --global`; the [distribution reference](../docs/development/reference/distribution.md#user-global-scope)
+has the details. Never move or delete an existing link or file under those directories yourself: report the paths a
+`WORKSPACE_UNSAFE` or `SYNC_CONFLICT` names.
+
 ## Troubleshooting
 
 | Code or symptom | Meaning | What to do |
@@ -237,6 +265,7 @@ explicit provisioning. Do not commit the local file or render ledger.
 | `WORKSPACE_UNSAFE` | `AGENTS.md` is a symlink | Ask the user: make `AGENTS.md` the real file, or set `guidance_block = false`. |
 | `GATE_HOOK_INSTALL_SKIPPED`, `GATE_HOOKS_PATH_SET` | `core.hooksPath` or a foreign hook layout keeps devkit's hooks out, so no gate runs | Report it; the installation is otherwise complete. |
 | `GATE_HOOK_ENTRY_MISSING` from `devkit gate status` | An enabled gate's stage has no devkit hook entry | Run `uv run devkit gate install`, then `uv run devkit gate status` again; if hooks were skipped (`GATE_HOOK_INSTALL_SKIPPED`), report that instead. |
+| `GLOBAL_SKILL_OVERLAP` | A skill is installed both in this workspace and globally, so a host sees two copies | Tell the user; removing one installation is their decision. |
 | `SELECTION_INVALID` | A selected bundle's package is not installed, or a selected preset does not exist | Run `uv sync`, or remove the bundle with `uv run devkit remove <bundle>`. |
 | `HARNESS_COMMAND_UNAVAILABLE`, `HARNESS_ENGINE_MISSING` | A harness command, or deployed rule, gate or workflow assets, with `devkit-dist` only | Tell the user; apply the `[FIX]` (switch to `devkit-agt`) only once they agree. |
 | `RECEIPT_STALE` from `devkit sync --locked` | The committed receipt does not match the installed packages | Run a plain `uv run devkit sync` and include its changes in the commit. |

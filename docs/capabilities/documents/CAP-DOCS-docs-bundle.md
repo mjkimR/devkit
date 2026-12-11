@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The auto-selected docs:core bundle of devkit-docs ships the shared writing instructions, document rule assets, templates, orchestration skill, generic subagents and doc-writer role, and the opt-in docs-skeleton preset seeds absent document files, without SDD obligations."
+summary: "The auto-selected docs:core bundle of devkit-docs ships the shared writing instructions, document rule assets, templates and the doc-writer role for essential's implementer, and the opt-in docs-skeleton preset seeds absent document files, without SDD obligations."
 area: documents
 status: active
 created_at: 2026-12-09
@@ -9,7 +9,6 @@ usecases:
   - UC-adopt-in-an-existing-repository
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/skills/orchestration/
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/roles/doc-writer.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/docs/
@@ -20,20 +19,23 @@ entrypoints:
 ## 1. Summary
 
 The `docs` bundle is the half of devkit-docs an agent reads: the shared writing instructions, the document rule
-assets, the document templates, the steering context, the `orchestration` skill and the generic development
-subagents with the `doc-writer` role file. Its `core` preset is auto-selected; its `docs-skeleton` preset seeds an
-absent `docs/` tree only when a project selects it. The bundle works under either development approach
-(`ADR-document-system`).
+assets, the document templates, the steering context and the `doc-writer` role file for the `essential` bundle's
+`implementer` subagent. Its `core` preset is auto-selected; its `docs-skeleton` preset seeds an absent `docs/` tree
+only when a project selects it. The bundle works under either development approach (`ADR-document-system`). The
+generic subagents and the orchestration stance belong to the `essential` bundle of devkit-essential, which devkit-docs
+requires (`ADR-essential-delegation-package`).
 
 ## 2. Scope & Boundary
 
 - **In-Scope**: the `docs:core` and `docs:docs-skeleton` assets, the writing instructions' headers and ownership,
-  reading the root and namespace steering registers, the template conventions, the seeded skeleton, the `doc-writer`
-  role and the `orchestration` skill.
+  reading the root and namespace steering registers, the template conventions, the seeded skeleton and the
+  `doc-writer` role.
 - **Out-of-Scope**:
   - Document identity, references, indexing and status semantics: `CAP-DOCS-document-model`.
   - What the document rules check: `CAP-GOV-spec-rules`.
-  - Generic subagent projection: `CAP-DIST-agent-projections`; context loading: `CAP-DIST-context-and-playbooks`.
+  - The generic subagents, the orchestration stance and the `essential` bundle that ships them:
+    `CAP-DIST-essential-bundle`; generic subagent projection: `CAP-DIST-agent-projections`; context loading:
+    `CAP-DIST-context-and-playbooks`.
   - The spec bundle, its guidance pointer and the `authoring` bundle's `agent-asset-writing` authoring guidance:
     `CAP-HARN-agent-guidance`.
 
@@ -42,9 +44,10 @@ absent `docs/` tree only when a project selects it. The bundle works under eithe
 ### 3.1 Bundle assets
 
 The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns the writing instructions, the
-document rule assets, the formal templates, the reference page template, the docs-pointer, the model-invocable
-`orchestration` skill, the generic development subagents `role-worker`, `scout`, `reviewer` and `implementer`, the
-`moonshot` subagent (`CAP-DIST-agent-projections`) and the `doc-writer` role file. The reference page template has no
+document rule assets, the formal templates, the reference page template, the docs-pointer and the `doc-writer` role
+file for the `implementer` subagent. The devkit-docs wheel MUST require devkit-essential with an exact version pin, so
+every devkit-docs installation also receives `essential:subagents` with the generic subagents and the orchestration
+stance (`CAP-DIST-essential-bundle`, `ADR-essential-delegation-package`). The reference page template has no
 frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies to new reference
 pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/steering` context
 directory and registers the `devkit.context_documents` provider that adds a registered namespace's steering
@@ -63,25 +66,6 @@ Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devk
 2. **Doc-writer route**: The `document-writing` instruction MUST tell an agent that delegates a document draft to spawn
    `implementer` with the `doc-writer` role file.
    `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
-3. **Orchestration skill**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project the
-   `orchestration` skill with `auto` invocation and `context_prerequisite = false`
-   (`CAP-DIST-manifest-spec#skill-context-switch`) for each selected agent, with or without the `spec` or
-   `adaptive-dev` bundle, so its managed and projected copies carry no context prerequisite, and MUST add no line
-   naming it to the root `AGENTS.md` guidance block.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
-4. **Orchestration skill wording**: The `orchestration` skill MUST name no other skill and use no spec term (Unit,
-   wave, envelope). Its body MUST contain these anchor phrases: "keep the plan and decisions", "delegate exploration,
-   edits, tests, research and review to subagents", "launch independent tasks together", "conclusions, not file
-   dumps", "as finely as disjoint write scopes allow", "never share a file to modify" and "wait for its result". Its
-   description MUST name large or multi-part work and the user's request to orchestrate as its triggers.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
-5. **Orchestration skill scope**: The `orchestration` skill MUST state, before its stance, that an agent another agent
-   started follows its assignment and contract: it delegates only where they allow it, orchestrates only when they
-   make it split and dispatch work, and keeps every sequencing, scope, delegation and depth limit they state over the
-   stance. Only an agent working with the user directly orchestrates by default. It MUST contain the anchor phrases
-   "If another agent started you", "follow your assignment and contract", "make you split and dispatch work" and
-   "their limits bind over this stance".
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
 
 ### 3.2 Shared writing instructions
 

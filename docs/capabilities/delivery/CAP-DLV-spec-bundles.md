@@ -255,13 +255,19 @@ checklists or headings. Record the starting HEAD, observed base and task IDs, th
 order:
 
 1. Changes by file and task, marking exact tracked orchestrator-produced sync paths with `(sync output)`.
-2. Plan deviations and their reasons.
+2. Plan deviations and their reasons, including any omitted, deferred or substituted `plan.md` commitment or task
+   deliverable (`CAP-DLV-delivery-workflows#wave-deviations-recorded`). An in-intent substitution, whose purpose is
+   met, appears here only.
 3. Checks run and their results, plus unrun checks and their reasons.
-4. Remaining issues, and every admitted expected failure not yet cleared, by test ID with its case (declared or
-   recorded) and clearing task, carried forward from earlier handoffs
-   (`CAP-DLV-delivery-workflows#declared-red-handoff`). A `green` entry carries a nonempty list when earlier `red`
-   entries are not yet cleared and this wave added no failure; a `red` entry adds at least one.
+4. Remaining issues, every deferred deliverable and every omission with an unmet purpose not yet cleared or disposed
+   of, with its clearing task or `unassigned` (`CAP-DLV-delivery-workflows#owed-deliverables-carry-forward`), and
+   every admitted expected failure not yet cleared, by test ID with its case (declared or recorded) and clearing
+   task, carried forward from earlier handoffs (`CAP-DLV-delivery-workflows#declared-red-handoff`). A `green` entry
+   carries a nonempty list when earlier `red` entries are not yet cleared and this wave added no failure; a `red`
+   entry adds at least one.
 5. Inputs for the next wave, disposition and any user question.
+
+The handoff stays exception-only: it never restates an on-plan task.
 
 The CLI checks the tail's structure. The orchestrator verifies the recorded evidence on release and restart
 under `CAP-DLV-delivery-workflows`.

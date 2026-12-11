@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T09:50:52.724540Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified both P3 wording fixes in 3525da633: UC step 5 keeps dismissals in the report; start-mode trigger 6 keeps the flagged message''s request; integration tests 113 passed, rules and hygiene checks clean'
+findings:
+- issue: UC main scenario step 5 says the agent records selected dismissals, while the skill records nothing for a dismissal
+  evidence: docs/usecases/delivery/UC-debrief-an-agent-session.md:33 vs packages/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/SKILL.md:71
+  failure_condition: A reader follows the UC and records a selected dismissal, contradicting the skill and CAP rule 13
+  suggested_action: 'Reword UC step 5: record selected feedback items; keep selected dismissals in the report with their reason'
+  resolution: resolved
+  severity: P3
+- issue: Start-mode trigger 6 'recorded as flagged and otherwise ignored' can read as ignoring the flagged message's request
+  evidence: packages/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/references/start-mode.md:39
+  failure_condition: A user starts a real request with !pd and the agent drops or deprioritizes it
+  suggested_action: State that otherwise the message is treated as if the marker were absent
+  resolution: resolved
+  severity: P3
+checks: {}

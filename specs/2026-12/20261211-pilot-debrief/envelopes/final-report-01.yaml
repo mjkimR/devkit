@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T09:56:28.858622Z'
+status: completed
+summary: 'SPEC-pilot-debrief delivered: opt-in devkit-catalog bundle pilot-debrief (user-invoked skill plus start-mode reference), registration, integration and installed-consumer e2e tests, CAP-DLV-pilot-debrief, UC-debrief-an-agent-session, ARCH-05-2 placement, ADR trace repair, catalog README and install recommendation rows, smoke.sh catalog set. Review-01 two P3 fixed and reverified; reconcile-check-01 no findings. No Host-answered questions.'
+findings: []
+assumptions:
+- tests/e2e/smoke.sh not run locally; only its asserted catalog set changed (CI e2e)
+- PROP-essential-package edits the same catalog pyproject entry-point block, README table and smoke.sh set; settle at integration
+checks:
+  tests: PASS just test-affected mode=full 8450 passed 4 skipped; catalog e2e 4 passed
+  build: PASS just check pyright 0 errors; devkit sync --check exit 0
+  lint: PASS just lint-check; devkit rules check --ci --base 7b72d4e8e 0 violations
+diff_scope:
+  base: 7b72d4e8e50bd50e1715939d1f3ad8a6864d1012
+  head: 816a3dd061b03520aa06aa855c8741c273e71f5a

@@ -92,7 +92,7 @@ the spec subagent contracts declare `x-execution` (`isolated`), `x-invocation` (
 lifecycle effects are bounded by the current job); the generic subagents declare only `x-git-actions: [read]`.
 
 The generic `scout` subagent selects `level: compact` with effort omitted. Roles on one generic subagent share its
-model level, so the four spec reviewers share `docs:reviewer`. The git-operator contract selects `level: lean`, at
+model level, so the four spec reviewers share `essential:reviewer`. The git-operator contract selects `level: lean`, at
 medium effort where the host supports it.
 All other shipped roles omit neutral level, model, effort and `x-model-profile` settings and inherit through
 native host defaults. Projects can override or reset role levels in `.devkit/config.toml`.
@@ -107,7 +107,7 @@ The `Skill` column reads from the role file or contract.
 | --- | --- | --- | --- | --- | --- |
 | `challenger` | `reviewer` | none: the procedure is in the role file or contract | inherit | nothing | `challenger` |
 | `reconcile-reviewer` | `reviewer` | `spec-sync` | inherit | nothing: verifies the implementer's reconcile at `medium`/`high`, subject to `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor` | `reconcile-check` |
-| `code-reviewer` | `reviewer` | `spec-review` | inherit | nothing but throwaway probe tests in its round's own subdirectory, or its lens's subdirectory within it, of the ignored probe path the payload names, read by no other round, left for worktree removal and never the unit's tests: verifies implementation against requirements and checks | `review`, `reverify`, or a message for a session |
+| `code-reviewer` | `reviewer` | `spec-review` | inherit | nothing but throwaway probe tests in its round's own subdirectory, or its lens's subdirectory within it, of the ignored probe path the payload names, read by no other round, left for worktree removal and never the unit's tests: verifies implementation against requirements, `plan.md` commitments, checked tasks, wave handoffs and checks | `review`, `reverify`, or a message for a session |
 | `scout` | `scout` | none: the procedure is in the role file or contract | compact / inherited | nothing, or the proposal's `materials/` on request | `scout` |
 | `ux-reviewer` | `reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
 | `triage` | its own contract | none: the contract cites `feedback-hygiene` Steps 1 and 2 | inherit | nothing: groups open feedback and recommends a destination per group, in Backlog | none: a message |

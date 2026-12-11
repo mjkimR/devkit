@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T09:53:45.217910Z'
+status: completed
+summary: 'Development turn from specify to the final change report: spec, plan and 3 sequential tasks; bundle guidance (spec-review Step 2, code-reviewer, review-loop severity, worker-records handoff items, lens-fan-out, sdd-spec-feature), guidance tests and Living Spec rules 29-34 with the roles, spec-bundles, design and use case edits. Sync output: .devkit/installation.json (sync output). No scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 2046 passed
+  lint: PASS just lint-check devkit-spec; just check devkit-spec; devkit rules check --ci
+  sync: PASS devkit sync --check
+diff_scope:
+  base: ''
+  head: f21c74794a47000a7c65a6bea56330de2ba8689e
+activity_effort: medium

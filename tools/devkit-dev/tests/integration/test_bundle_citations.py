@@ -19,6 +19,7 @@ import devkit_agt.bundles
 import devkit_catalog
 import devkit_dist.bundles
 import devkit_docs.bundles
+import devkit_essential.bundles
 import devkit_spec.bundles
 import devkit_starter
 from devkit_docs.features.documents.models.ids import ID_SOURCE
@@ -31,6 +32,7 @@ SHIPPING = (
     devkit_catalog,
     devkit_dist.bundles,
     devkit_docs.bundles,
+    devkit_essential.bundles,
     devkit_spec.bundles,
     devkit_starter,
 )

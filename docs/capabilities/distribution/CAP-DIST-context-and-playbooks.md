@@ -12,8 +12,6 @@ entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/context_documents.py
   - packages/devkit-dist/src/devkit_dist/features/distribution/cli/context.py
 created_at: 2026-10-17
-usecases:
-  - UC-run-a-maintenance-sweep
 ---
 
 # [CAP-DIST-context-and-playbooks] Context Loading and Playbook Discovery
@@ -33,7 +31,9 @@ it in stages:
 
 **Agent-facing invocation**: every devkit invocation that an output suggests to an agent (an advisory `fix`, a
 sentinel, a next-step field, the context `argv`) MUST take the form `uv run devkit ...`
-(`packages/devkit/tests/integration/package/test_agent_output_contract.py`). Bundle prose MAY name a bare
+(`packages/devkit/tests/integration/package/test_agent_output_contract.py`). The user-global installation, which no
+project environment runs, is the one exception: its advisories name `devkit <verb> --global ...` in the bare form
+(`CAP-DIST-global-scope#global-advisory-commands`). Bundle prose MAY name a bare
 `devkit ...` command; the spec bundle's constitution directs agents to run it in the project's documented form. Hooks MAY keep their own direct forms,
 such as the worktree's `.venv` interpreter or `devkit` from `PATH`
 (`ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`).

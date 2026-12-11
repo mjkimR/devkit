@@ -1,13 +1,14 @@
 ---
 id: CAP-DIST-content-packages
 title: "Content Packages"
-summary: "Content wheel packaging, bundle distribution and dependency boundaries, the devkit-dist and devkit-agt installations and their built-in bundles, including the auto-selected harness bundle, opt-in response-style and maintenance bundles, and standalone signals."
+summary: "Content wheel packaging, bundle distribution and dependency boundaries, the devkit-dist and devkit-agt installations and their built-in bundles, including the auto-selected harness bundle, the opt-in response-style bundle, the devkit-essential dependency position and standalone signals."
 area: distribution
 status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/discovery.py
   - packages/devkit/src/devkit_agt/bundles/harness/
   - packages/devkit-catalog/src/devkit_catalog/
+  - packages/devkit-essential/pyproject.toml
 created_at: 2026-10-17
 usecases:
   - UC-snapshot-bundle-sources
@@ -200,16 +201,15 @@ limit MUST rest on observed host behavior, an aggregate guidance budget and a ne
 MUST carry a source's ideas in original wording and MUST NOT reuse its examples, structure or copyleft or
 unknown-licence expression (`ADR-response-style`).
 
-## 6. Opt-in Maintenance
+## 6. Essential Delegation Package
 
-The content-only `devkit-catalog` wheel registers `maintenance` as a resource module with no runtime dependencies
-or automatic selection. `devkit add maintenance` selects default `all`, which deploys the one `sweep` playbook, a
-directory-form playbook (`SKILL.md` with `references/`); `all` is implicit, not a declared preset table, and the
-bundle declares no named presets.
+`devkit-essential` is a content-only wheel with no runtime dependency; it registers the auto-selected `essential`
+bundle (`CAP-DIST-essential-bundle`). `devkit-docs` and `devkit-catalog` depend on it with an exact pin, so every
+docs, spec, adaptive or catalog installation also installs it and deploys `essential:subagents`, and the generic
+subagents the catalog skills delegate to are present beside them (`ADR-essential-delegation-package`).
 
-Selection makes the playbook available to explicit `devkit-playbook` invocation, a confirmed `spec` intake offer and
-independent on-demand lookup (`CAP-DIST-context-and-playbooks`); it never executes a sweep.
-`CAP-DLV-maintenance-sweep` defines the sweep.
+That pin is the one runtime requirement of `devkit-catalog`, so `devkit-catalog` is no bundle source snapshot input:
+snapshot creation refuses a provider with runtime dependencies (`CAP-DIST-in-repo-bundles#snapshot-source`).
 
 ## Command design catalog bundle
 

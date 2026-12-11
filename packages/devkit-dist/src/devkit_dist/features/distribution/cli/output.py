@@ -23,6 +23,7 @@ from devkit_dist.adapters.cli import (
 )
 from devkit_dist.features.distribution.models.errors import NotSynchronizedError
 from devkit_dist.features.distribution.models.results import OverrideChange, SyncResult
+from devkit_dist.features.distribution.models.settings import global_command
 
 WORKSPACE = workspace_option()
 SOURCE = click.argument("source", type=click.Path(path_type=Path))
@@ -48,7 +49,7 @@ def _json_command(fn: Callable[..., Any]) -> Callable[..., None]:
     return wrapper
 
 
-def _echo_sync_text(result: SyncResult) -> None:
+def _echo_sync_text(result: SyncResult, *, global_scope: bool = False) -> None:
     """The text form of a synchronization: what it wrote (or would write), never the deployed state it kept.
 
     The state (selection, packages, assets) is the same on every run, so it is left to
@@ -61,10 +62,10 @@ def _echo_sync_text(result: SyncResult) -> None:
     for item in result.actions:
         click.echo(f"[CHANGE: {item.action} {field_value(item.path)}]")
     if not result.actions:
-        click.echo("[OK: the workspace matches the selection]")
+        click.echo(f"[OK: {'the global installation' if global_scope else 'the workspace'} matches the selection]")
 
 
-def _report(result: SyncResult, output_format: str, *, check: bool = False) -> None:
+def _report(result: SyncResult, output_format: str, *, check: bool = False, global_scope: bool = False) -> None:
     """Print the result, then its warnings and notices on stderr.
 
     ``check`` (``sync --check``) that finds a synchronization needed reports it as ``NOT_SYNCHRONIZED`` (exit
@@ -73,17 +74,19 @@ def _report(result: SyncResult, output_format: str, *, check: bool = False) -> N
     """
     problems: list[AdvisoryError] = []
     if check and result.actions:
+        target = "the global installation" if global_scope else "the workspace"
         problems.append(
             NotSynchronizedError(
-                f"the workspace does not match the selection: {len(result.actions)} planned changes",
+                f"{target} does not match the selection: {len(result.actions)} planned changes",
                 exit_code=ExitCode.FINDINGS,
+                fix=global_command("sync") if global_scope else None,
             )
         )
     if is_json(output_format):
         data = result.to_dict()
         echo_json({**data, "errors": [problem.to_dict() for problem in problems]} if check else data)
     else:
-        _echo_sync_text(result)
+        _echo_sync_text(result, global_scope=global_scope)
     echo_notices(result.notices)
     exit_on_problems(problems)
     exit_on_warnings(result.notices)

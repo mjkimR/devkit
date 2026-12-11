@@ -1,0 +1,76 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T11:09:56.794444Z'
+status: completed
+summary: 'Recovery turn 2: committed the preserved wave-1 tree with resolution-01 (user-deleted maintenance paths, user-granted ADR reference repair), fixed the catalog and adaptive installed-consumer e2e tests to build the pinned devkit-essential wheel, recorded wave 1 attempt 2 green, ran wave 2 (T-14 skills preset and tests), two code review rounds, three reconcile checks, the feedback sweep and the final change report. Sync outputs: .devkit/installation.json (sync output). .devkit/architecture.toml was written in attempt 1 under AC-01/AC-11 and plan section 1; review-01 #2 waived on that basis and needs Host confirmation. Baseline measurement: not applicable, the spec names no measured outcome.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check exit 0
+  types: PASS just check exit 0
+  tests: PASS just test-affected --base 34ca30aad mode=full 8519 passed 4 skipped; e2e 182 passed; smoke passed
+  dist: PASS just test-dist 1387 passed
+  rules: PASS devkit rules check 0 errors
+  sync: PASS devkit sync --check in sync
+diff_scope:
+  base: ''
+  head: cc09bc2ad8d1256380cfb626f1a9841743b0d0ba
+scope_extensions:
+- path: packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py
+  task: 2
+  reason: spec role-contract test reads the generic subagents from the essential bundle after the move, AC-13
+  requirements:
+  - AC-13
+- path: packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py
+  task: 3
+  reason: the installed adaptive consumer must build the devkit-essential wheel that devkit-docs now pins so the stance consumer installs, AC-13
+  requirements:
+  - AC-13
+- path: packages/devkit-catalog/tests/e2e/bundles/app_uiux_improve/test_installed_consumer.py
+  task: 4
+  reason: the installed catalog consumer must build the devkit-essential wheel the catalog now pins, AC-11
+  requirements:
+  - AC-11
+- path: packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py
+  task: 4
+  reason: the installed catalog consumer must build the devkit-essential wheel the catalog now pins, AC-11
+  requirements:
+  - AC-11
+- path: packages/devkit-catalog/tests/e2e/bundles/design_explore/test_installed_consumer.py
+  task: 4
+  reason: the installed catalog consumer must build the devkit-essential wheel the catalog now pins, AC-11
+  requirements:
+  - AC-11
+- path: packages/devkit-catalog/tests/e2e/bundles/pilot_debrief/test_installed_consumer.py
+  task: 4
+  reason: the installed catalog consumer must build the devkit-essential wheel the catalog now pins, AC-11
+  requirements:
+  - AC-11
+- path: docs/decisions/2026-12/20261207-adaptive-doc-first-direction.md
+  task: 10
+  reason: user-granted reference repair of its CAP-HARN-agent-guidance milestone rule citation to the renamed rule with no decision change, AC-16
+  requirements:
+  - AC-16
+- path: docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md
+  task: 10
+  reason: user-granted reference repair of its orchestration rule citations to CAP-DIST-essential-bundle and CAP-HARN-agent-guidance with no decision change, AC-16
+  requirements:
+  - AC-16
+- path: docs/decisions/2026-12/20261210-maintenance-sweep.md
+  task: 10
+  reason: user-granted reference repair of its CAP-DLV-maintenance-sweep rule citations with no decision change, AC-16
+  requirements:
+  - AC-16
+- path: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
+  task: 12
+  reason: reference repair of its citation of the renamed CAP-HARN-agent-guidance milestone rule, AC-16
+  requirements:
+  - AC-16
+- path: docs/architecture/ARCH-05-4-distribution-components.md
+  task: 13
+  reason: its bundle placement line named the docs bundle as the generic subagents' source, AC-16
+  requirements:
+  - AC-16
+activity_effort: high

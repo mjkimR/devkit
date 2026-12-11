@@ -21,13 +21,13 @@ entrypoints:
 
 The opt-in `adaptive-dev` bundle of `devkit-adaptive` is the orchestration kernel of the `adaptive-dev` development
 approach. It supplies one entry, `/adaptive-dev`, with its references, five kernel role files (`planner`,
-`implementer`, `reviewer`, `documenter` and `clarifier`) that the Host names as the role file of the docs bundle's
-generic subagents, a current-context template and a pointer. The invoking agent, the Host, coordinates decomposition,
-delegation, integration and final validation; roles return only to the Host. A product can remain in adaptive
-development; no amount of work implies eventual SDD adoption. Retained results land in the project's current-state
-documents, and agreed direction not yet built in planned capability rules or `status: planned` documents. Explicit
-research teams are a separate bundle (`CAP-DLV-deep-research`); this bundle neither invokes nor suggests them and
-links their retained material by ID.
+`implementer`, `reviewer`, `documenter` and `clarifier`) that the Host names as the role file of the `essential`
+bundle's generic subagents, a current-context template and a pointer. The invoking agent, the Host, coordinates
+decomposition, delegation, integration and final validation; roles return only to the Host. A product can remain in
+adaptive development; no amount of work implies eventual SDD adoption. Retained results land in the project's
+current-state documents, and agreed direction not yet built in planned capability rules or `status: planned`
+documents. Explicit research teams are a separate bundle (`CAP-DLV-deep-research`); this bundle neither invokes nor
+suggests them and links their retained material by ID.
 
 Domain bundles build on the kernel without editing it: a selected bundle's extension file and the project's
 configuration add domain roles, overlays of kernel roles, task and batch checks, named gates, Host-only paths,
@@ -57,7 +57,7 @@ verification.
   and retained results to the project's current-state documents, and of shared interfaces and agreed direction to
   planned capability rules or `status: planned` documents.
 - **Out-of-Scope**: the `devkit adaptive` commands and the extension contract (`CAP-DLV-adaptive-kernel`), the generic
-  subagents the kernel roles run on (`CAP-DOCS-docs-bundle`), explicit research teams and their retained materials
+  subagents the kernel roles run on (`CAP-DIST-essential-bundle`), explicit research teams and their retained materials
   (`CAP-DLV-deep-research`), shared approach policy (`CAP-DLV-project-policy`), generic projection and bundle role
   files (`CAP-DIST-agent-projections`), document formats (`CAP-DOCS-document-model`), project build/test tools and
   the separate baseline readiness/activation procedure (`CAP-DLV-sdd-baseline-adoption`); project-owned bundle
@@ -99,9 +99,10 @@ verification.
 12. **Changed direction**: IF the goal or constraints change, THEN the coordinator MUST obtain user direction before
     dependent work.
 13. **Coordinator-led delegation**: WHERE useful work is separable, the coordinator SHOULD delegate research,
-    implementation and verification under the `docs` bundle's `orchestration` skill
-    (`CAP-DOCS-docs-bundle#orchestration-skill`), while retaining decomposition, coordination, integration and final
-    validation; no action requires all roles or a fixed team count.
+    implementation and verification under the `essential` bundle's orchestration stance document
+    `.devkit/managed/essential/orchestration.md` (`CAP-DIST-essential-bundle#subagents-preset`), while retaining
+    decomposition, coordination, integration and final validation; no action requires all roles or a fixed team
+    count.
 14. **Hub-only collaboration**: WHEN the coordinator delegates, each role MUST return only to the Host and MUST NOT
     delegate or address another role; a role that needs another task's output returns `needs_input`.
 15. **Role boundaries**: WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
@@ -121,7 +122,7 @@ verification.
     that rule or document ID plus source identity then identify it, while a short-lived interface stays in the
     assignment.
 19. **Kernel roles**: WHERE a kernel role is used, the Host MUST name its kernel role file as the role file of the
-    docs-bundle generic subagent the kernel-role table names and list in the brief every extension overlay that
+    `essential` bundle generic subagent the kernel-role table names and list in the brief every extension overlay that
     extends it, which the child reads after the kernel role file; no overlay expands tool, write or Git authority
     beyond the assignment.
 20. **Current context record**: WHEN a batch is complete (before it lands), work pauses or a failure checkpoint is
@@ -259,11 +260,11 @@ entries; a project `disable` entry or deselecting the bundle removes them.
 | documenter | `implementer` | `.devkit/managed/adaptive-dev/roles/documenter.md` | Writes only its assigned document paths; commits only with the brief's commit authority; never edits `.devkit/adaptive-dev.md` |
 | clarifier | `role-worker` | `.devkit/managed/adaptive-dev/roles/clarifier.md` | Read-only; invents no user decision |
 
-The base subagents are the docs bundle's generic subagents (`CAP-DOCS-docs-bundle`), whose host support statements
-apply; a role file grants no host, model or approval override. An extension overlay is a role file that only narrows
-authority; the brief lists it and the child reads it after the kernel role file. A domain role runs on its bundle's
-own subagent asset under the same brief and return contract; when the extension gives it a role file, the brief names
-that file as the subagent's role file.
+The base subagents are the `essential` bundle's generic subagents (`CAP-DIST-essential-bundle`), whose host support
+statements apply; a role file grants no host, model or approval override. An extension overlay is a role file that
+only narrows authority; the brief lists it and the child reads it after the kernel role file. A domain role runs on
+its bundle's own subagent asset under the same brief and return contract; when the extension gives it a role file,
+the brief names that file as the subagent's role file.
 
 Briefs and returns identify goal/result, source/base/final SHA where committed, actual paths, permitted actions,
 checks/commands/outcomes, stop condition, defects and unverified areas. A return contains status (`completed`,

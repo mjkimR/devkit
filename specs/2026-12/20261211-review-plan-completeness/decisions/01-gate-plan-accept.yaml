@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-review-plan-completeness
+by: user
+at: '2026-12-11T09:39:18.170437Z'

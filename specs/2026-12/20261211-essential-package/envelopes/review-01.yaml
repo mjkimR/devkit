@@ -1,0 +1,106 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:45:49.884883Z'
+status: completed
+summary: 'round 1; three code-reviewer lens leaves over the whole change: every AC has a delivered producer and passing check; 2 P2 and 12 P3 findings, no P1.'
+findings:
+- issue: 'The affected-tests measured-miss row that replaced the retired maintenance sweep pair no longer exercises literal-read discovery: the design-explore SKILL.md and its reader are in the same package, so package selection picks the reader anyway'
+  evidence: 'packages/devkit/tests/e2e/package/test_affected_tests.py:852-855, :894; probe scratch/review-01/edge/test_affected_row.py selects the reader with Workspace.readers patched to {} (lens: edge)'
+  failure_condition: A regression in cross-package literal-read discovery leaves the row passing
+  suggested_action: Replace the row with a cross-package literal read selected only through read discovery, or drop it with a reason
+  resolution: open
+  severity: P2
+- issue: .devkit/architecture.toml was edited (devkit_essential declared, catalog maintenance data root dropped) but sits in no task _Boundary, has no scope-extension annotation and no record of authority
+  evidence: '.devkit/architecture.toml:192-202; tasks.md T-01 _Boundary; envelopes/worker-01.yaml scope_extensions; .devkit/managed/spec/subagents/development-worker.md:77-79 (lens: edge)'
+  failure_condition: Final Host inspection finds a protected-class write with neither typed record nor annotation
+  suggested_action: Host records the authority explicitly (AC-01/AC-11 initial scope); do not self-admit as Tier B
+  resolution: open
+  severity: P2
+- issue: AC-13's literal clause (no test or source outside specs and decisions names a docs:<generic subagent> key or .devkit/managed/docs/subagents/) is contradicted by negative assertions AC-05 and AC-06 require and by migration tables spec assumption 4 requires; no record states the reading
+  evidence: 'packages/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py:133,223; test_one_sync_upgrade.py:30; test_essential_bundle.py:117; packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py:62 (lens: contract); packages/devkit-essential/README.md:63,70; docs/capabilities/distribution/CAP-DIST-essential-bundle.md:103,122-123 (lens: drift)'
+  failure_condition: A literal AC-13 search reports violations, or someone removes the required negative assertions
+  suggested_action: Record the reading that AC-13 excludes negative assertions and migration mappings; do not weaken tests
+  resolution: open
+  severity: P3
+- issue: classification.md now names the opt-in code-sweep skill and its guard test was inverted, so the test name contradicts its body, with no recorded reason; AC-14 required only milestone-completion.md to offer it
+  evidence: 'packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/classification.md:8; packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py:491-494 (lens: contract)'
+  failure_condition: Spec consumers read a skill name that is not projected by default; the guard no longer protects what its name claims
+  suggested_action: Reword classification.md generically and restore a no-opt-in-name assertion, or rename the test with a recorded reason
+  resolution: open
+  severity: P3
+- issue: Spec assumption 4 puts the do-not-select-essential:skills-before-PROP-dispatch-package-cutover instruction in CAP-DIST-agent-projections, which does not carry it
+  evidence: 'specs/2026-12/20261211-essential-package/spec.md:240-243; docs/capabilities/distribution/CAP-DIST-agent-projections.md; docs/capabilities/distribution/CAP-DIST-essential-bundle.md:128-129 (lens: contract)'
+  failure_condition: A release-notes author reading CAP-DIST-agent-projections misses the instruction
+  suggested_action: Add one sentence to CAP-DIST-agent-projections
+  resolution: open
+  severity: P3
+- issue: The catalog README names a code-sweep refactor area that does not exist; the areas are cli-surface and cleanup
+  evidence: 'packages/devkit-catalog/README.md:103-104; skills/code-sweep/SKILL.md:56-63 (lens: contract)'
+  failure_condition: A reader looks for a refactor area in code-sweep and finds none
+  suggested_action: Replace refactor areas with cleanup areas
+  resolution: open
+  severity: P3
+- issue: Two test docstrings still say the generic subagents ship in the docs bundle
+  evidence: 'packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py:3-4; packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py:4-6 (lens: drift)'
+  failure_condition: A maintainer learns the wrong owning bundle
+  suggested_action: Change both docstrings to the essential bundle
+  resolution: open
+  severity: P3
+- issue: A planned roadmap milestone still names the retired sweep playbook
+  evidence: 'docs/roadmap/MS-living-spec-status-simplification.md:24,55,68 (lens: drift)'
+  failure_condition: A planner looks for a sweep playbook that no longer exists
+  suggested_action: Replace the mentions with the code-sweep skill's docs drift area
+  resolution: open
+  severity: P3
+- issue: INSTALL_GUIDE sends former maintenance users to code-sweep in essential:skills without the do-not-select-before-cutover caveat its siblings state
+  evidence: 'guides/INSTALL_GUIDE.md:130-132; guides/install/bundle-recommendations.md essential row (lens: drift)'
+  failure_condition: An upgrading user selects essential:skills immediately and meets the shadowing the other documents warn about
+  suggested_action: Add the timing clause to INSTALL_GUIDE
+  resolution: open
+  severity: P3
+- issue: CAP-DIST-essential-bundle rule 15 says the first sync MUST remove the superseded managed copies, but a hand-edited copy is left with ORPHAN_LEFT, and an old-path override stops applying with only OVERRIDE_ORPHANED; neither case is tested
+  evidence: 'docs/capabilities/distribution/CAP-DIST-essential-bundle.md:100-103; test_one_sync_upgrade.py; probe scratch/review-01/edge/test_upgrade_edges.py (lens: edge)'
+  failure_condition: A consumer with a modified copy or an old-path override upgrades
+  suggested_action: Qualify rule 15 for modified copies and test the OVERRIDE_ORPHANED warning for docs:scout
+  resolution: open
+  severity: P3
+- issue: The self-contained-skills conditional check accepts any block containing if/where/when/otherwise anywhere
+  evidence: 'packages/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:29, :92-98 (lens: edge)'
+  failure_condition: An unconditional devkit instruction in a paragraph using when for something else passes
+  suggested_action: Require the condition to name devkit or .devkit/, or pin the known conditional sentences
+  resolution: open
+  severity: P3
+- issue: code-sweep's Defer disposition may create a follow-up destination although the run report is the only file the skill writes
+  evidence: 'skills/code-sweep/SKILL.md:26-27 and the Decision round Defer row (lens: edge)'
+  failure_condition: A deferred finding creates a feedback file or issue during the run and the completion check fails
+  suggested_action: Record a proposed destination in the report and create none during the run
+  resolution: open
+  severity: P3
+- issue: polish-skill edits a target in place with no guard against managed or projected copies
+  evidence: 'skills/polish-skill/SKILL.md:15-29 (lens: edge)'
+  failure_condition: The target sits under .devkit/managed/ or a projected skill root and the next sync overwrites or reports drift
+  suggested_action: Add a conditional constraint like code-sweep's
+  resolution: open
+  severity: P3
+- issue: The retired verification-ownership test's assertions (worker's assigned worktree; never fabricate an e2e tier or empty coverage) have no successor in the code-sweep tests
+  evidence: 'deleted packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py; test_code_sweep.py:142-153; references/tests.md:51-57 (lens: edge)'
+  failure_condition: Those clauses are dropped in a later edit and no test fails
+  suggested_action: Add the two assert_rule clauses
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: contract = spec-review Steps 1-2; edge = Step 3; drift = Step 4'
+- 'route: native reviewer subagents carrying .devkit/managed/spec/roles/code-reviewer.md; batch snapshot pair 28bfc32 equal, HEAD unchanged'
+unverified_areas:
+- Release tooling handling of a new package with no pending.json baseline
+- Model-obedience of the skill routing and grading text
+checks:
+  targeted_tests: PASS 276 passed (edge lens); 200 passed (contract lens)
+  rules_ci: PASS devkit rules check --ci --base 34ca30aad errors=0 (edge lens)
+  tests: SKIP not rerun; caller reports PASS test-affected 8515 passed, test-dist 1387, e2e 300, smoke at 6c070c132
+diff_scope:
+  base: 34ca30aade526687cec653ba30e0c7286464a1a3
+  head: 6c070c1328a49185d6f6069208a2ee4614a61b29
+activity_effort: high
