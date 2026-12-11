@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T15:45:59.409190Z'
+status: completed
+summary: 'Development turn complete through final-report-01: unit created; red-01 reproduced RULES_POLICY_INVALID unknown rule for a materialized snapshot with an ignored receipt; fix supply_ignored_receipt in rules snapshot repository called after materialize_snapshot; review-01 (2 P3) closed by reverify-01; reconcile-check-01 (2 P3) closed by reconcile-check-02; FB-sync-fix-says-commit-an-ignored-receipt recorded. No sync outputs; no scope extensions. Ready for integration.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 6103 passed
+  build: PASS just check
+  lint: PASS just lint-check, devkit rules check, rules check --ci, sync --check, git diff --check
+diff_scope:
+  base: ''
+  head: f2596dde7a5d234073bc51580612f544d324fd37
+activity_effort: medium
