@@ -1,0 +1,98 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T09:36:26.108744Z'
+status: completed
+review: challenger-01.yaml
+summary: 'Round 1 folded at bb479ef20: home-rooted transaction root and receipt path base edit (1, 3), post-sync skip (4), shared test isolation (5), flag matrix, status fields and advisory commands (6), host-directory overlap match (7), ordering D11 (10), presentation admitted and D1 driver corrected (13), constitution rule (14). Decision-needed findings 2, 8, 9, 11, 12 stay open for questions q4, q5, q1, q6, q7; fixes change decisions, so round 2 runs'
+findings:
+- issue: 'Global receipt and journal paths have no defined base: D2 puts state under $XDG_CONFIG_HOME/devkit while D3 writes under $HOME; receipt/journal paths are canonical relative paths under one root, so either XDG outside HOME breaks or destinations escape the root, conflicting with CAP-DIST-sync-and-transactions section 1 (no absolute paths, escaping paths RECEIPT_INVALID) with no declared change'
+  evidence: '(lens: feasibility) docs/proposals/PROP-dist-global-scope/proposal.md:109-125; target-docs.md:62-64; decisions/PADR-dist-global-scope-root.md:48-49; docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:19,110-114; packages/devkit-core/src/devkit_core/core/paths.py:45-48; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/workspace.py:50-51,56-80'
+  failure_condition: 'Any global sync: destinations refused by checked_path or the receipt reader, or state unreachable when XDG_CONFIG_HOME is outside HOME'
+  suggested_action: One transaction root equal to $HOME with receipt and journal paths relative to it, global state under ~/.config/devkit; add an edit draft for the section 1 receipt clauses; correct 'unchanged in meaning'
+  resolution: resolved
+  severity: P1
+- issue: 'Symlink boundary underspecified: following ancestors needs a second path checker, the per-host asset directory itself is not covered, and rule 4 forbids creating missing host directories'
+  evidence: '(lens: feasibility) proposal.md:135-141; target-docs.md:65-66,83-85; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/workspace.py:56-88; transaction.py:93-105; docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:133-134'
+  failure_condition: ~/.claude, ~/.config or ~/.claude/skills is a symlink, or a host directory is missing on first sync
+  suggested_action: 'Decision needed: answer q4 for the per-host asset directory too; widen rule 4 to per-host asset directories including parent creation; decide whether directories of unselected agents are created'
+  resolution: open
+  severity: P2
+- issue: Two global roots can manage the same HOME destinations when XDG_CONFIG_HOME differs between runs, with separate locks and receipts
+  evidence: '(lens: feasibility) proposal.md:109-115; target-docs.md:62-64; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py:294-343; transaction.py:224-257'
+  failure_condition: 'Two global syncs with different XDG_CONFIG_HOME and the same HOME: files flip, prune deletes another receipt''s file, runs race'
+  suggested_action: Derive the global root from HOME alone (~/.config/devkit)
+  resolution: resolved
+  severity: P2
+- issue: Post-sync extensions (devkit-agt gate-hooks) still run at global scope and may install Git hooks into a dotfiles repository containing the global root
+  evidence: '(lens: feasibility) proposal.md:110-111; target-docs.md:65-68; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py:1052-1060; packages/devkit/pyproject.toml:45-49'
+  failure_condition: devkit sync --global from a devkit-agt-enabled install while the global root is inside a Git work tree
+  suggested_action: Global scope runs no post-sync or preview extensions; add to D2 and rule 5 and test it
+  resolution: resolved
+  severity: P2
+- issue: The overlap notice makes workspace sync and status tests read the real global receipt, including tests in excluded packages asserting empty notices
+  evidence: '(lens: feasibility) proposal.md:145-157; packages/devkit-dist/tests/conftest.py:9-13; packages/devkit/tests/integration/package/test_mounted_commands.py:95; tests/e2e/smoke.sh:18-20'
+  failure_condition: 'A developer machine with a global install sharing an asset ID with a test workspace: local runs fail intermittently'
+  suggested_action: Isolate the global root once for every package's tests (root conftest or session override); scope HOME in smoke.sh to the global section and keep UV_CACHE_DIR
+  resolution: resolved
+  severity: P2
+- issue: '--global CLI and output contract left open: --preset, --no-save, --dry-run, --locked handling; status fields at global scope; [FIX] texts naming workspace commands'
+  evidence: '(lens: feasibility) target-docs.md:50,58-61,93-94,155-157; packages/devkit-dist/src/devkit_dist/features/distribution/cli/selection.py:81-150; usecases/status.py:154-190; services/installation/config.py:266-280'
+  failure_condition: --global --locked or --preset behaves as implemented; global status carries meaningless fields; a global fix points at a workspace command
+  suggested_action: Add an allowed/refused flag matrix (refuse --locked), name status fields global omits, add a rule that global fixes carry --global
+  resolution: resolved
+  severity: P3
+- issue: Overlap matching by receipt agent misses hosts reading shared .agents/skills regardless of agents selection
+  evidence: '(lens: feasibility) proposal.md:145-149; packages/devkit-dist/src/devkit_dist/features/distribution/models/settings.py:6-12; materials/20261211-dist-global-scope-scout-hosts.md'
+  failure_condition: 'Workspace agents=[antigravity], global agents=[codex], same skill ID: Codex lists both, no notice'
+  suggested_action: Match overlaps on host directories each host reads
+  resolution: resolved
+  severity: P3
+- issue: Overlap notice on every workspace sync including subagents becomes recurring noise once essential subagents are auto-selected in workspaces and installed globally; the milestone records a skill-only GLOBAL_SKILL_OVERLAP
+  evidence: '(lens: necessity) proposal.md:145-150; target-docs.md:88-92; docs/roadmap/MS-agent-asset-consolidation.md:19; docs/proposals/PROP-essential-package/proposal.md:63,76'
+  failure_condition: Every sync, sync --check and status in such a workspace carries an unactionable notice
+  suggested_action: 'Decision needed: limit to skills (or hosts with documented personal-over-project precedence), and possibly status only'
+  resolution: open
+  severity: P2
+- issue: 'The eligibility predicate (no generated context prerequisite) does not measure ''standalone'': every shipped skill passing it is workspace-bound in its body'
+  evidence: '(lens: necessity) proposal.md:126-134; target-docs.md:71-74; packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md:13,21,25; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py:176-190'
+  failure_condition: devkit add --global deep-research passes and fails in a non-devkit repository
+  suggested_action: 'Decision needed, folded into q1: one explicit manifest opt-in for skills and subagents, or keep the predicate and state its narrower guarantee'
+  resolution: open
+  severity: P2
+- issue: The proposal is not useful alone and does not record that PROP-essential-package supplies the first eligible bundles
+  evidence: '(lens: necessity) proposal.md:80-84,168-172; packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml:196-229; docs/proposals/PROP-dispatch-package/proposal.md:13'
+  failure_condition: Landing alone delivers machinery validated only by fixtures
+  suggested_action: Record the ordering and the day-one bundle set; host check after both land
+  resolution: resolved
+  severity: P3
+- issue: Refusing a whole selection (not skipping ineligible assets) is presented as settled without a driver; it keeps response-style out of global scope
+  evidence: '(lens: necessity) proposal.md:130-134; target-docs.md:71-74; packages/devkit-dist/src/devkit_dist/features/distribution/models/errors.py:294-299'
+  failure_condition: devkit add --global response-style fails with GLOBAL_ASSET_INELIGIBLE and nothing lets the user install the skill alone
+  suggested_action: 'Decision needed: keep refusal (relaxable later) and record the driver, or skip with a NOTICE'
+  resolution: open
+  severity: P3
+- issue: Global scope has no version lock and nothing reports a downgrade when another environment runs the global sync
+  evidence: '(lens: necessity) target-docs.md:138-139; decisions/PADR-dist-global-scope-root.md:69-70; packages/devkit-dist/src/devkit_dist/features/project/models/receipt.py:24-29'
+  failure_condition: Global sync run from repositories pinned to different bundle versions flips personal skills between versions silently
+  suggested_action: 'Decision needed: document, add a downgrade NOTICE, or refuse outside a uv tool environment'
+  resolution: open
+  severity: P2
+- issue: D8 refuses [presentation], the only default_from source; D1 cites a sibling draft that cites this proposal
+  evidence: '(lens: necessity) proposal.md:103-108,151-153; target-docs.md:75-76; packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/templates.py:38-40,52'
+  failure_condition: A global skill template defaulting from presentation.language cannot follow a global language
+  suggested_action: Admit [presentation]; drop PROP-essential-package as a D1 driver
+  resolution: resolved
+  severity: P3
+- issue: Rule 7 does not say how a bundle constitution is handled at global scope though the inventory always writes it
+  evidence: '(lens: necessity) proposal.md:133-134; target-docs.md:71-74; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py:168-180'
+  failure_condition: 'A selected bundle with a constitution: Development must choose refuse, skip or write without a rule'
+  suggested_action: State the constitution case in rule 7
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: 9cdd637eaa5b66f8cbaab268557ad49b20cbbf15
+  head: bb479ef20d86b65792eaade646b40bde038aae92
+activity_effort: high
