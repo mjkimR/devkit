@@ -74,9 +74,12 @@ through each host's user asset directory, with a receipt, pruning and recovery (
    global `config.toml` or receipt exists yet.
 13. **Global symlink boundary**: IF any component of a managed path below the home directory is a symbolic link,
     THEN `devkit sync|add|remove --global` MUST stop with `WORKSPACE_UNSAFE` before any write, naming every such path,
-    and leave the link in place; every global command MUST stop with `WORKSPACE_UNSAFE` on a link in the global state
-    directory, `--recover` also on a link at a journaled path, and `status --global` MUST report each managed file
-    behind a link as `WORKSPACE_UNSAFE` under `errors` (exit `1`).
+    and leave the link in place. Every global command MUST stop with `WORKSPACE_UNSAFE` on a link at a component of
+    the global state directory, its `transient/` or `managed/` directory, or its `config.toml`, receipt, lock, journal
+    or deployed record. A link deeper under `managed/` is a managed path: `devkit sync|add|remove --global` stop on it
+    as above, `status --global` MUST report each managed file behind a link as `WORKSPACE_UNSAFE` under `errors` (exit
+    `1`), and `status --global --bundles` does not check managed paths. `--recover` MUST also stop on a link at a
+    journaled path.
 14. **Global contract citation**: WHEN a subagent is projected at global scope, its `Role contract:` line MUST cite
     the absolute path of its managed contract in the global state directory, under the home directory as given with
     a leading `//` collapsed and no symbolic link resolved; IF the home directory is not an absolute path to a
