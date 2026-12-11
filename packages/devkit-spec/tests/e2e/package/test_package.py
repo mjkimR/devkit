@@ -37,7 +37,6 @@ RELATED = {
     "RULE-id-convention": ("docs:living-spec-writing",),
     "RULE-traceability-link": ("docs:living-spec-writing",),
     "RULE-spec-lifecycle": ("docs:living-spec-writing",),
-    "RULE-document-summary": ("docs:living-spec-writing",),
     "RULE-task-coverage": ("docs:contract-authoring",),
 }
 PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -98,10 +97,12 @@ def test_devkit_sync_deploys_the_default_preset_and_its_rules_run(tmp_path: Path
     for rule in RULES:
         explain = _devkit("rules", "explain", rule, "-w", str(tmp_path))
         assert explain.returncode == 0 and f"# [{rule}] " in explain.stdout, explain.stderr
-        for ref in RELATED.get(rule, ()):
+        refs = RELATED.get(rule, ())
+        for ref in refs:
             name = ref.split(":", 1)[1]
             line = f"[RELATED: {ref} kind=instruction path=.devkit/managed/docs/instructions/{name}.md]"
             assert line in explain.stdout, explain.stdout
+        assert explain.stdout.count("[RELATED: ") == len(refs), explain.stdout
 
 
 def test_devkit_config_template_writes_the_spec_tables(tmp_path: Path) -> None:
