@@ -1,0 +1,44 @@
+---
+id: FB-maintenance-sweep-playbook-gaps
+title: The maintenance sweep playbook leaves several run decisions unstated
+scope: repo
+kind: suggestion
+category: other
+target: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/
+origin: agent
+severity: noise
+recurring: false
+status: open
+created_at: 2026-12-11
+---
+
+# [FB-maintenance-sweep-playbook-gaps] The maintenance sweep playbook leaves several run decisions unstated
+
+Nature: a set of related gaps in one playbook, recorded together for one revision pass.
+
+## 2. Suggestion / Change Request (suggestion, change-request)
+
+- **Current Procedure**: The sweep playbook (SKILL.md and references/*.md) runs intake, finders, classification and a decision round across areas.
+- **Proposed Procedure**: (1) Record a correctness defect found en route as a P1 "behavior change or fix" finding. (2) On a repeat run, drop previously kept candidates unless their evidence changed, and re-present a Defer whose restart condition holds. (3) An unattended run skips the decision round and reports every finding as pending. (4) Give refactor confidence tiers a consequence (what each tier allows). (5) In cli-surface, run a replacement command only when it is side-effect free; otherwise read its handler and record not_run. (6) Word the removed-command check as "the tool's usage-error exit code" instead of exit code 2 (the wording a test asserts must follow). (7) Define a run ID format and write the intake at step 1.3. (8) Fan out to finders only above a stated scope size.
+- **Expected Benefit**: Fewer guesses per run, safer cli-surface checks, repeat runs that do not re-present settled candidates, portable exit-code wording.
+- **Cost & Risk**: Each item is a small text change; (6) changes test-asserted wording; (3) and (8) set new defaults a maintainer should confirm.
+- **Attempted**: Hypothesis from a critique; not tested in a run.
+
+## Diagnostic Details
+
+- **Reproduction**: Read the playbook files named below.
+- **Expected / Actual**: Expected the decisions above to be stated; actual they are absent or implicit.
+- **Versions**: revision 6c0ba69e7 (main).
+- **Conditions**: In-repository spec/catalog bundle sources at the revision; observed by an independent skill-polish critique.
+- **Workarounds Attempted**: Not attempted.
+- **Related Assets**: playbooks/sweep/SKILL.md (intake line 40, finders lines 63-76, repeat run line 96), references/cli-surface.md (lines 38, 58), references/refactor.md (line 24).
+
+## Evidence
+
+```text
+SKILL.md:12: "... so an unattended run stops at the decision round"
+SKILL.md:63-65: area batches with read-only finders (no size threshold stated)
+cli-surface.md:38: "Replacement claims: help or docs name a replacement; run it, a claim is no evidence."
+cli-surface.md:58: "Each removed command path fails with a usage error (exit code 2)."
+refactor.md:24: "Record each candidate with a confidence tier:"
+```
