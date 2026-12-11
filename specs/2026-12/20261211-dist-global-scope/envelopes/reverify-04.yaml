@@ -1,0 +1,24 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T10:57:00.388864Z'
+status: completed
+review: review-04.yaml
+summary: 'closes review-04; 228a4e765 applies the finding''s suggested_action as written: the first writer''s lock-free pre-plan re-raises a failure only when the lock file is still absent, otherwise continues to the exclusive lock; minor-fix self-verification (review-loop section 2): location is the evidence''s global_sync.py:306-308 only; nature is the concrete suggested_action; contract unchanged (no API, schema, code or ordinary CLI output; an overlapping writer now meets the documented LOCK_HELD); evidence: test_a_first_writer_overlapping_another_takes_the_exclusive_lock reproduces the failure condition, fails on the pre-fix code and passes; the loop ends here'
+findings:
+- issue: 'The first writer''s lock-free pre-plan still calls _commit directly instead of retrying like _read_consistently: overlapping another first writer it raises that writer''s in-progress state (TRANSACTION_PENDING or a spurious SYNC_CONFLICT) instead of reaching the exclusive lock (LOCK_HELD or success)'
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/usecases/global_sync.py:306-308; probe scratch/review-04/test_probe_r4.py::test_first_writer_preplan_overlapping_another_first_writer
+  failure_condition: 'Two first global writers overlap in a home without transient/lock: the second reports TRANSACTION_PENDING or edited files instead of LOCK_HELD or success'
+  suggested_action: In the pre-plan, catch an Exception from _commit; re-raise only if the lock file is still absent, otherwise continue to the exclusive project_lock path; add a unit test
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'review-01 #10 (ADR for the D1 bare global command form) remains open in reverify-01 for the Host'
+checks:
+  tests: 'PASS pytest packages/devkit-dist/tests -n auto: 1438 passed, 13 skipped; the new test fails on 9581a6b5a'
+  lint: PASS ruff, pyright packages/devkit-dist, devkit rules check --staged
+diff_scope:
+  base: 636d46d7cea3192be46d45f028724dbec29600a4
+  head: 228a4e7657fb0dffe157319696b0a33004476563
+activity_effort: high
