@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-review-plan-completeness
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
     resolution: modified
@@ -16,7 +16,7 @@ related_designs:
   - DESIGN-spec-wave-execution
 formal_docs:
   domain: "none: docs/domain/ holds no review, severity or wave-handoff statement (rg search, blueprint section 6); commitment and purpose test are bundle procedure wording, not domain terms"
-  operations: "none: docs/operations/ holds no review or wave-handoff route; the change adds no symptom, command or recovery path and no file under packages/*/src outside bundle text"
+  operations: "none: OPS-spec-wave-recovery reads handoff item 4 only for admitted expected failures, which item 4 still carries unchanged; no other docs/operations/ document holds a review or wave-handoff route, and the change adds no symptom, command or recovery path"
 ---
 
 # Reconcile: `SPEC-review-plan-completeness`
@@ -58,6 +58,9 @@ cleared or disposed of. Source identity: `worker-records.md` "Recording a wave a
 - `docs/architecture/`: unaffected; the blueprint's section 3 search (`spec-review`, `code-reviewer`, `severity`,
   `wave handoff`, `plan deviation`, `remaining issues`) finds only lines on review effort, read-only role scope and
   rule severity, all still true.
+- `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`: its waiver parenthesis adds that a
+  `P2` omission whose purpose is unmet is waived only by a record the owed-deliverables rule names, matching
+  `review-loop.md` section 3 (reconcile-check-01 finding 1).
 - `ADR-review-loop`: unchanged (D8). Its "P2/P3 may be waived with a reason" stays; `review-loop.md` narrows only the
   waiver of a `P2` omission whose purpose is unmet to the D7 records, as D7 and D13 decide.
 

@@ -184,7 +184,8 @@ sequence.
     At `high`, code review, reconcile verification and Planning criticism run in rounds. Each round is a fresh
     reviewer given the earlier rounds' findings, the round's diff scope and the effort: round 1 covers the whole
     change, each later round every fix since the previous round, never a subset. The implementer fixes every finding
-    of a round together (a `P2` or `P3` may be waived with a reason) and closes the round with `reverify` (for
+    of a round together (a `P2` or `P3` may be waived with a reason; a `P2` omission whose purpose is unmet only by
+    a record `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names) and closes the round with `reverify` (for
     Planning, a reverify of the `challenger-NN` round, written after each fold at `medium` too) or a new
     `reconcile-check`; a P1 the implementer holds invalid stays open
     there with its counter-evidence and sends the batch to the next round. The loop ends when a round finds nothing, or
