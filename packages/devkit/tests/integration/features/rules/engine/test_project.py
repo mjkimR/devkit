@@ -438,6 +438,53 @@ def test_snapshot_policy_ignores_personal_language(tmp_path: Path) -> None:
     assert before.config == after.config
 
 
+MANAGED_RULE = """from devkit_agt.features.rules import RuleContext, Violation
+from devkit_agt.features.rules.services.builtins import BaseRule
+
+
+class ManagedRule(BaseRule):
+    def __init__(self) -> None:
+        super().__init__(id="RULE-managed", name="managed", description="flags every changed file")
+
+    def check(self, ctx: RuleContext) -> list[Violation]:
+        return [Violation(self.id, path, 1, "seen") for path in ctx.changed_files]
+"""
+MANAGED_PATH = ".devkit/managed/team/rules/managed/managed.py"
+
+
+def _installed_repo(tmp_path: Path, *, ignore: str) -> Path:
+    """A committed repository with one synchronized rule and a tracked ``[rules]`` entry for it.
+
+    ``ignore`` is the ``.gitignore`` body; the receipt is written to the working tree only.
+    """
+    root = _committed_repo(tmp_path)
+    _write(root, ".gitignore", ignore)
+    _write(root, ".devkit/config.toml", '[rules.severity_overrides]\nRULE-managed = "warning"\n')
+    _write(root, MANAGED_PATH, MANAGED_RULE)
+    _git(root, "add", ".gitignore", ".devkit/config.toml")
+    _git(root, "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "install")
+    write_receipt(
+        root, [{"bundle": "team", "id": "rules", "kind": "rule", "paths": [MANAGED_PATH]}], digests(root, MANAGED_PATH)
+    )
+    return root
+
+
+def test_a_materialized_snapshot_reads_an_ignored_receipt_from_the_working_tree(tmp_path: Path) -> None:
+    root = _installed_repo(tmp_path, ignore="/.devkit/installation.json\n/.devkit/managed/\n")
+    _write(root, "docs/c.md", "# C\n")
+    _git(root, "add", "docs/c.md")
+    _write(root, "docs/a.md", "# A unstaged\n")  # an unstaged edit: the snapshot is materialized
+
+    run = run_project_rules(root, snapshot=git_snapshot(root, staged=True))
+    assert run.workspace_root != root
+    assert run.errors == [] and run.load_errors == ()
+    assert [(v.rule_id, v.file) for v in run.result.violations] == [("RULE-managed", "docs/c.md")]
+
+    _git(root, "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "c")
+    ci = run_project_rules(root, snapshot=git_snapshot(root, staged=False, base="HEAD~1"))
+    assert ci.errors == [] and [(v.rule_id, v.file) for v in ci.result.violations] == [("RULE-managed", "docs/c.md")]
+
+
 PYTHON_RULE = """from devkit_agt.features.rules import RuleContext, Violation
 from devkit_agt.features.rules.services.builtins import BaseRule
 
