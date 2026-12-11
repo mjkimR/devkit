@@ -72,7 +72,7 @@ The final message after `[CODEX_FINAL_MESSAGE: - lines=<n>]` is free text of exa
 | `CODEX_MODEL_INVALID` | 2 | unreadable or malformed models cache, alias without a cache, slug the cache does not list | a listed slug |
 | `CODEX_WRITER_ACTIVE` | 2 | a live run holds the writer lock of the workspace or session | wait until that process ends |
 | `CODEX_STATE_INVALID` | 2 | the state directory cannot be created, is not owned by the user or cannot be made private, or its file system refuses locks | `DEVKIT_CODEX_STATE_DIR` |
-| `CODEX_GIT_FAILED` | 2 | a Git read the fingerprint needs failed; no digest | the Git error in `[DETAIL]` |
+| `CODEX_GIT_FAILED` | 2 | a Git read the fingerprint needs failed (no digest), or the check whether `--cd` of `run` or `resume` is in a Git work tree failed other than by reporting no repository (no session starts) | the Git error in `[DETAIL]` |
 | `CODEX_TIMEOUT` | 1 | the run exceeded `--timeout` | inspect partial changes before resuming |
 | `CODEX_QUOTA` | 1 | an error event or standard error carries Codex's quota or rate-limit wording (`quota exceeded`, `rate limit exceeded`, `usage limit`, `too many requests`) | retry after the limit resets |
 | `CODEX_AUTH` | 1 | an error event or standard error carries Codex's authentication wording (`401 Unauthorized`, `not logged in`, `login required`, `authentication failed`) | `codex login` |

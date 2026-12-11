@@ -50,8 +50,8 @@ that does all the work, its commits included, through the user's global devkit t
    optional `-latest`), the plugin MUST resolve it to the newest listed model of that family in the Codex models
    cache (`packages/devkit-dispatch/tests/unit/features/codex/services/test_models_cache.py`).
 6. **Alias without a cache**: IF a Codex models cache file exists but cannot be read or holds no models list, or
-   `--model` names a family alias and no cache file exists, or `--model` names a concrete slug that a readable cache
-   with a non-empty list does not list, THEN the plugin MUST refuse it with `CODEX_MODEL_INVALID` and start no
+   `--model` names a family alias and no cache file exists, or `--model` names a concrete slug for which a readable
+   cache with a non-empty list holds no entry, whatever its visibility, THEN the plugin MUST refuse it with `CODEX_MODEL_INVALID` and start no
    session; a concrete slug MUST run as given only when no cache file exists or the cache lists no model.
 7. **Effort before launch**: IF `--effort` is not a lower-case word, or the models cache lists the model's supported
    levels and the effort is not one of them, THEN the plugin MUST refuse it with `ARGUMENT_INVALID` and start no
@@ -70,7 +70,9 @@ that does all the work, its commits included, through the user's global devkit t
     read without writing Git objects or optional locks, and `not-git` outside a Git repository
     (`packages/devkit-dispatch/tests/integration/features/codex/test_fingerprint.py`).
 11. **Fingerprint without a Git read**: IF a Git read `devkit codex fingerprint` needs fails, THEN the plugin MUST
-    exit with `CODEX_GIT_FAILED` and print no digest.
+    exit with `CODEX_GIT_FAILED` and print no digest; IF the check whether `--cd` of `run` or `resume` is in a Git
+    work tree fails other than by reporting no repository, THEN the plugin MUST refuse it with `CODEX_GIT_FAILED` and
+    start no session.
 12. **Coded failures**: IF the Codex executable is missing, the session times out, reports a quota or authentication
     failure, exits non-zero or emits an `error` or `turn.failed` event or a line that is not an event, THEN the
     plugin MUST exit with the matching `CODEX_` advisory and keep the session ID and error events in its output; IF
