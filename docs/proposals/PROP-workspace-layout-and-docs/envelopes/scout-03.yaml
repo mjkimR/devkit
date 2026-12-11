@@ -1,0 +1,33 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-11T13:48:32.911664Z'
+status: completed
+summary: 'Release and consumers: tag is repo-level vX.Y.Z with selective per-distribution versions; no coordinated-bump option exists and pending.json is a sealed plan of the completed 0.1.7 release still holding 6 devkit-mcp entries; external editable installs hardcode packages/ paths.'
+findings:
+- issue: Root VERSION/tag selects one release number; only payload-changed distributions and exact-pin dependents take it (version-only bump is no change); no lockstep or --all option exists
+  evidence: scripts/releases/cli.py:28-79; scripts/releases/prepare.py:205-233; scripts/releases/metadata.py:70-100; docs/decisions/2026-11/20261105-selective-package-versions.md:43-53; docs/architecture/ARCH-07-deployment.md:55-98
+  suggested_action: A coordinated baseline needs a release-tooling option and a decision superseding the selective MUST for that release
+  resolution: open
+- issue: Fingerprints hash wheel contents, not source paths; a pure move is reused; package path is recorded per entry
+  evidence: scripts/releases/identity.py:124-194; scripts/releases/prepare.py:107-142
+  suggested_action: Recompute the plan after the move
+  resolution: open
+- issue: pending.json holds 6 devkit-mcp occurrences (baseline devkit-agt requires and baseline package at :78,:241-249; current at :499,:663-672); the seal digest blocks hand edits; no drop command; the plan also predates devkit-dispatch and devkit-essential
+  evidence: scripts/releases/pending.json:78,241-249,499,663-672; scripts/releases/prepare.py:123; scripts/releases/identity.py:40-41
+  suggested_action: Regenerate the plan against the completed 0.1.7 inventory; verify devkit-mcp leaves the new plan's packages and requires
+  resolution: open
+- issue: README.md and ARCH-07-deployment cite scripts/releases/baseline-v0.1.6.json, which does not exist
+  evidence: README.md:162-164; docs/architecture/ARCH-07-deployment.md:86-98
+  suggested_action: Fix with the release-doc update
+  resolution: open
+- issue: 'External cutover: workbench config/cli-tools.yaml (path devkit/packages/devkit-dist, with_editable core, cli, advisory, devkit, essential, dispatch) consumed by workbench scripts/init.py as uv tool install -e; setup-scripts modules/agents/skills/install.sh (DEVKIT_OWNER, DEVKIT_WITH) and its integration test; workbench README subdirectory=packages/devkit-spec'
+  evidence: /Users/mj/workspace/workbench/config/cli-tools.yaml:3-12; /Users/mj/workspace/workbench/scripts/init.py:53-65; /Users/mj/workspace/workbench/repos/setup-scripts/modules/agents/skills/install.sh:42-87; /Users/mj/workspace/workbench/repos/setup-scripts/tests/integration/modules/agents/skills/test-install-skills.sh:25-27,75-77; /Users/mj/workspace/workbench/README.md:45
+  suggested_action: Host cutover after landing; reinstall the global editable devkit tool
+  resolution: open
+- issue: 'In-repo subdirectory= install URLs: README.md:135,147,149; guides/INSTALL_GUIDE.md:75-84,138; guides/install/*.md; docs/development/reference/{advisory,rules,workflow,search,gate}.md; ARCH-07-deployment:29-37; CAP-DIST-content-packages:86,149; package READMEs; devkit-spec brownfield-adoption SKILL.md:22; tests test_extra_directives.py, test_cli_plugins.py, test_standalone.py'
+  evidence: rg subdirectory= over the worktree
+  suggested_action: Update with the move
+  resolution: open
+checks: {}

@@ -1,7 +1,7 @@
 ---
 id: PROP-workspace-layout-and-docs
 title: Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
-summary: "Reorganize devkit packages into 2-level role-based top-level directories for 0.2.0, rename packages/devkit to devkit-agt, standardize package READMEs as thin entry points, and consolidate package taxonomy across architecture, reference, and capability indexes."
+summary: "Reorganize devkit packages into 2-level role-based top-level directories for 0.2.0, rename packages/devkit to devkit-agt, cut 0.2.0 as one coordinated version baseline, standardize package READMEs as thin entry points, and give the package taxonomy one owner linked from the hubs."
 status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-11
 target_area: docs/architecture/
@@ -17,20 +17,28 @@ boundaries:
     - docs/architecture/
     - docs/capabilities/
     - docs/designs/
+    - docs/usecases/
+    - docs/domain/
+    - docs/operations/
     - docs/development/
+    - docs/decisions/
     - guides/
     - scripts/
     - tests/
     - .devkit/architecture.toml
     - .devkit/generated.toml
+    - .devkit/config.toml
     - .github/
     - pyproject.toml
+    - uv.lock
+    - justfile
+    - VERSION
     - README.md
     - AGENTS.md
   excludes:
     - models/devkit-embed/
-    - docs/decisions/
     - handbook/
+    - specs/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 workflow: sdd-proposal
 ---
@@ -39,87 +47,202 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-Recent package additions (`devkit-essential` and `devkit-dispatch` on `main`) brought `packages/` to 13 workspace distributions alongside `tools/devkit-dev` and `models/devkit-embed` (15 units total), exposing four structural and documentation issues ahead of `0.2.0`:
+`main` now holds 13 workspace distributions under `packages/` (`ls packages/*/pyproject.toml` = 13) plus
+`tools/devkit-dev` and the non-member `models/devkit-embed` (15 units). Recent breaking changes (agentkit retirement,
+the global devkit tool, `devkit-dispatch`) already break compatibility for 0.2.0, so a breaking layout change lands in
+the same release. Facts below were rechecked at the Planning head (scout-01 to scout-04).
 
-1. **Flat package directory and naming mismatch**:
-   - `packages/` currently holds 13 workspace packages (`ls packages/*/pyproject.toml | wc -l` = 13: `devkit`, `devkit-adaptive`, `devkit-advisory`, `devkit-catalog`, `devkit-cli`, `devkit-core`, `devkit-dispatch`, `devkit-dist`, `devkit-docs`, `devkit-essential`, `devkit-spec`, `devkit-starter`, `devkit-viewer`) alongside `tools/devkit-dev` and `models/devkit-embed`, mixing standalone runtime libraries, core platform/harness distributions, document/delivery engines, zero-dependency content bundles, and optional CLI extension tools in one alphabetical directory.
-   - `packages/devkit` is the only package directory whose folder name does not match its distribution name `devkit-agt` (`packages/devkit/pyproject.toml:2`).
-   - An untracked leftover `packages/devkit-mcp/` directory containing only `__pycache__/` and `.pytest_cache/` remains locally on disk after `devkit-mcp` removal, while `scripts/releases/pending.json` still retains `packages/devkit-mcp` entries.
-2. **Unclear package taxonomy across root `README.md` and `ARCH-05-1-containers`**:
-   - Root `README.md:21-39` describes all 15 units in one comma-separated paragraph and omits 6 packages (`devkit-core`, `devkit-cli`, `devkit-advisory`, `devkit-docs`, `devkit-spec`, `devkit-dev`, plus `devkit-embed`) from its `## Documentation` links (`README.md:205-219`).
-   - `ARCH-05-1-containers` (`docs/architecture/ARCH-05-1-containers.md:86-197`) numbers packages by historical arrival order (`2.1`–`2.8`, including `2.3.1`) and places the runtime + CLI `devkit-adaptive` package inside `2.8 Content, Opt-in and Example Packages` alongside pure content wheels.
-3. **Package `README.md` inconsistency and contract drift**:
-   - Across the 15 units, package READMEs range from 16 to 159 lines (`models/devkit-embed/README.md` at 16 lines to `packages/devkit-docs/README.md` at 159 lines; `wc -l models/devkit-embed/README.md packages/*/README.md tools/*/README.md`) with no common section template.
-   - Verbatim `Development approach` paragraphs are duplicated across `packages/devkit/README.md:90-94`, `packages/devkit-dist/README.md:93-97`, and `packages/devkit-spec/README.md:128-132`.
-   - Feature additions are appended without section headings (`packages/devkit-viewer/README.md:60-79`, `packages/devkit-dist/README.md:89-104`), `packages/devkit-catalog/README.md:106` places `## Adding a bundle` between bundle descriptions, and `packages/devkit-advisory/README.md:19` hardcodes `v0.1.0` in its install example URL.
-4. **Fragmented documentation hubs**:
-   - `docs/development/reference/README.md:7-29` mixes dedicated `docs/development/reference/*.md` pages with direct links to package READMEs (`devkit-cli`, `devkit-docs`, `devkit-spec`), leaves `devkit-adaptive` outside the table on a trailing bullet, and omits content and internal packages.
-   - `docs/capabilities/README.md:11-48` lists 17 capability areas without mapping each area to its owning package.
-5. **Preserving 2-level directory depth for `0.2.0`**:
-   - Consumers pinning Git commits are insulated until upgrading to `0.2.0`, and release-wheel consumers depend on distribution/import names rather than monorepo subdirectories. Because `0.2.0` already permits breaking changes, consumers using Git `subdirectory=` URLs can update paths once at the `0.2.0` cutover.
-   - Extending the existing 2-level `<role>/<package>` convention (`tools/devkit-dev`, `models/devkit-embed`) achieves physical domain separation without breaking the 214 `Path(__file__).parents[N]` root lookups (`rg -n "parents\[" packages/ tools/ scripts/ | wc -l` = 214) or `packages/devkit-dist/pyproject.toml:49`'s `../../models/devkit-embed/...` relative depth, which a 3-level `packages/<group>/<pkg>` hierarchy would break.
+1. **Flat package directory and naming mismatch**
+   - `packages/` mixes standalone runtime libraries, the platform and delivery engines, zero-dependency content
+     bundles and optional CLI plugins in one alphabetical directory.
+   - `packages/devkit` is the only directory whose name differs from its distribution (`devkit-agt`,
+     `packages/devkit/pyproject.toml:2`).
+   - `scripts/releases/pending.json` is the sealed plan of the completed 0.1.7 release. It still holds 6 `devkit-mcp`
+     occurrences (`:78`, `:241-249`, `:499`, `:663-672`) and predates `devkit-dispatch` and `devkit-essential`.
+     Its seal digest refuses hand edits and no command drops a package (scout-03).
+2. **Unclear package taxonomy**
+   - Root `README.md` `## Structure` (`:21-52`) describes all units in one paragraph (`:23-39`), and
+     `## Documentation` (`:205-219`) omits `devkit-core`, `devkit-cli`, `devkit-advisory`, `devkit-docs`,
+     `devkit-spec`, `devkit-dev` and `devkit-embed`.
+   - `ARCH-05-1-containers` numbers packages by arrival (`2.1`-`2.8`, with `2.3.1` for `devkit-cli`) and files the
+     runtime and CLI package `devkit-adaptive` under `2.8` with pure content wheels.
+3. **Package README inconsistency**
+   - Package READMEs range from 16 lines (`models/devkit-embed`) to 159 (`packages/devkit-docs`), 1,128 lines in
+     total, with no common section template. No template or README-structure check exists.
+   - The `Development approach` paragraph is copied verbatim in `packages/devkit/README.md:90-94`,
+     `packages/devkit-dist/README.md:97-101` and `packages/devkit-spec/README.md:130-134`; its owners are
+     `CAP-DLV-project-policy` and `CAP-DIST-sync-and-transactions`.
+   - Later additions sit under mismatched headings (`packages/devkit-viewer/README.md:60-79` under `## Layout`,
+     `packages/devkit-dist/README.md:89-104` under `## Tests`). `packages/devkit-catalog/README.md:106` places
+     `## Adding a bundle` between bundle descriptions. `packages/devkit-advisory/README.md:19` hardcodes `v0.1.0`.
+4. **Fragmented documentation hubs**
+   - `docs/development/reference/README.md:7-29` mixes reference pages with direct package README links (`:11`,
+     `:24`, `:25`) and leaves `devkit-adaptive` on a trailing bullet.
+   - `docs/capabilities/README.md:11-48` lists 17 areas with no owning package.
+5. **Depth is load-bearing; root names are not yet declared once**
+   - All `Path(__file__).parents[N]` lookups and `packages/devkit-dist/pyproject.toml:49`'s `../../models/...` stay
+     valid at two levels; a three-level `packages/<group>/<pkg>` would break them.
+   - The root names `packages/` and `tools/` are hardcoded in discovery globs (`scripts/_lib.sh:29`,
+     `scripts/affected_tests.py` at about 15 sites), in the devkit-dev orphan scan
+     (`tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/rule.py:231-237`) and in about 97 test files. A
+     package under a new root would silently drop out of full-mode tests, module discovery and the orphan scan
+     (scout-01).
 
-**Hypothesis**: Reorganizing the monorepo into 2-level role-based top-level directories (`libs/`, `packages/`, `bundles/`, `extensions/`, `tools/`, `models/`, `examples/`), renaming `packages/devkit` to `packages/devkit-agt`, standardizing every package `README.md` into a concise 5-section entry point, and consolidating `ARCH-05-1-containers`, `docs/development/reference/README.md`, `docs/capabilities/README.md`, and root `README.md` around one consistent 6-layer taxonomy will make package ownership and boundaries clear for both humans and AI agents in `0.2.0` without changing Python import names, wheel distribution names, CLI commands, or bundle IDs.
+**Hypothesis**: Role-based two-level roots, the `devkit-agt` rename, one taxonomy owned by `ARCH-05-1-containers`
+and linked from the hubs, thin package READMEs and one coordinated 0.2.0 version baseline make package ownership and
+boundaries clear to humans and agents in 0.2.0. Python import names, distribution names, CLI commands and bundle IDs
+do not change.
 
-## 2. Technical Spike Questions
+## 2. Technical Spike Questions (Planning status)
 
-- **Q1 (Final 2-level directory taxonomy and `devkit-starter` disposition)**: Confirm the exact set of 2-level top-level roots (`libs/`, `packages/`, `bundles/`, `extensions/`, `tools/`, `models/`, `examples/`) versus a smaller split, confirm renaming `packages/devkit` to `packages/devkit-agt`, and decide whether `devkit-starter` stays a released wheel under `bundles/devkit-starter` or moves to `examples/devkit-starter` as a non-release example alongside `examples/bundles/`.
-- **Q2 (Workspace discovery, scripts, tests, and Living Spec entrypoint migration)**: Audit every hardcoded `packages/` path and glob across `pyproject.toml`, `scripts/_lib.sh`, `scripts/affected_tests.py`, `scripts/dist_only.sh`, `scripts/viewer.sh`, `scripts/check_test_environment.py`, `tests/e2e/smoke.sh`, `.devkit/architecture.toml`, `.devkit/generated.toml`, `.github/`, Living Spec `entrypoints:` (`rg -n "packages/" docs/capabilities/ docs/designs/ | wc -l` = 486 lines), and test files (`rg -l "packages/" packages/*/tests/ | wc -l` = 77 files), and design generalized multi-root workspace discovery so adding a package in any declared root requires minimal wiring.
-- **Q3 (Package `README.md` template vs `docs/development/reference/` ownership boundary)**: Settle the canonical 5-section package README template (`Overview`, `Provides`, `Install & Quick Start`, `Structure & Verification`, `Documentation`) and decide whether `devkit-docs` and `devkit-spec` receive dedicated `docs/development/reference/{docs,spec}.md` pages (keeping package READMEs thin) and whether standalone runtime libraries (`devkit-advisory`, `devkit-cli`) retain inline quick-use snippets or defer fully to `docs/development/reference/`.
-- **Q4 (`0.2.0` selective-release baseline, consumer cutover, and governance enforcement)**: Define how `scripts/releases/pending.json` and `scripts/version.py` reset or rebase for `0.2.0` across relocated paths (and remove stale `devkit-mcp` entries), define the consumer Git `subdirectory=` migration instructions for `0.2.0` release notes and `guides/`, and decide whether package `README.md` structure remains a review convention or receives a lightweight `tools/devkit-dev` rule.
+- **Q1 (taxonomy and `devkit-starter`)**: open; asked as `q1` and `q2` of the Planning round.
+- **Q2 (discovery, scripts, tests, entrypoints)**: settled by Planning decisions P2-P4 (scout-01, scout-02).
+- **Q3 (README template vs reference ownership)**: template settled in section 3.4; timing asked as `q4`.
+- **Q4 (0.2.0 release baseline, consumer cutover, governance)**: the coordinated baseline was decided by the user
+  (P1); its scope after 0.2.0 is asked as `q5`. Consumer cutover is section 3.6. The README structure stays a review
+  convention (P6).
 
 ## 3. Proposed Design & Impact
 
-### 1. 2-Level Role-Based Top-Level Layout (`0.2.0`)
+### 3.1 Two-level role-based layout (subject to `q1`, `q2`)
 
-Preserve the 2-level `<role>/<package>` directory depth (`Path(__file__).parents[N]` and `../../models/...` stay valid) while grouping the 15 workspace/model units into 6 explicit architectural layers:
+Recommended layout. `tools/`, `models/` and `examples/` already exist. Development creates the new top-level roots `libs/`, `bundles/` and `extensions/` at the repository root (they have no existing parent to name in `boundaries.owns`) and fills them only by moving units out of `packages/`:
 
-| Layer | Top-Level Root | Packages | Role & Dependency Boundary |
+| Layer | Root | Units | Boundary (checked) |
 | --- | --- | --- | --- |
-| **1. Foundation & Runtime Libraries** | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Standalone consumer runtime libraries (`advisory`, `cli`) and internal shared foundation (`core`). |
-| **2. Core Platform & Delivery** | `packages/` | `devkit-dist`, `devkit-agt` *(renamed from `packages/devkit`)*, `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Root `devkit` CLI & asset distribution, harness engines, Living Spec document engine, and SDD / adaptive delivery approaches. |
-| **3. Content Bundles (Zero-dep)** | `bundles/` | `devkit-essential`, `devkit-catalog` *(plus `devkit-starter` if kept released)* | Pure data bundles with zero runtime code dependencies, deployable with `devkit-dist` alone. |
-| **4. Optional CLI Extensions** | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Optional `devkit.commands` tool plugins (`devkit codex`, `devkit viewer`) mounted under `devkit`. |
-| **5. Repository-Internal Tooling** | `tools/` | `devkit-dev` | Repo-only architecture/layering rules, test helpers, and release handbook playbook (never published to consumers). |
-| **6. Models & Examples** | `models/`, `examples/` | `devkit-embed`, `examples/bundles/` *(and `devkit-starter` if moved from released wheels)* | Manual embedding model wheel (`models/devkit-embed`) and example/starter content. |
+| Foundation and runtime libraries | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Depend on nothing outside `libs/` |
+| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt` (renamed from `packages/devkit`), `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Depend only on `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and each other |
+| Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | No runtime dependency other than other content bundles |
+| Optional CLI extensions | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Mounted through `devkit.commands`; nothing outside `extensions/` depends on them |
+| Repository tooling | `tools/` | `devkit-dev` | Never published |
+| Model and examples | `models/`, `examples/` | `devkit-embed`, `examples/bundles/` | Not workspace members |
 
-- **Preserved runtime contracts**: Wheel distribution names (`devkit-agt`, `devkit-dist`, etc.), Python import names (`devkit.advisory`, `devkit_core`, `devkit_cli`, `devkit_dist`, `devkit_agt`, `devkit_docs`, `devkit_spec`, `devkit_adaptive`, `devkit_essential`, `devkit_catalog`, `devkit_dispatch`, `devkit_viewer`), CLI commands, and bundle/preset IDs do not change.
-- **Local cleanup note**: Remove any leftover untracked `packages/devkit-mcp/` cache directory outside versioned source migrations.
+- `devkit-core` goes to `libs/`: it depends only on `devkit-advisory`, and every platform package pins it. "Internal"
+  describes its API promise, not a different dependency position.
+- `devkit-adaptive` goes to `packages/`, beside `devkit-spec`, as a delivery approach with runtime code and a CLI.
+- `devkit-starter` stays a released wheel under `bundles/` (`q2`). Moving it to `examples/` would end a published
+  wheel and its bundle ID's install path, which no driver requires.
+- Each "Boundary" is checked by the devkit-dev architecture rule from the declared dependencies (P3), so the root is
+  an enforced fact, not a second unchecked statement of the role.
 
-### 2. Workspace, Tooling, and Path Alignment
+### 3.2 Workspace, tooling and path alignment
 
-- **Workspace & tools config**: Update root `pyproject.toml` (`[tool.uv.workspace] members`, `ruff.namespace-packages`, `pyright.extraPaths`, `pytest.testpaths`, `pythonpath`), `.devkit/architecture.toml`, `.devkit/generated.toml`, and `.github/` workflows to cover the declared multi-root layout.
-- **Generalized discovery in scripts**: Update `scripts/_lib.sh`, `scripts/affected_tests.py`, `scripts/dist_only.sh`, `scripts/viewer.sh`, `scripts/check_test_environment.py`, and `tests/e2e/smoke.sh` to discover workspace packages across all declared top-level package roots (`libs/`, `packages/`, `bundles/`, `extensions/`, `tools/`) rather than hardcoding `packages/*`.
-- **Living Spec, guides, and tests**: Migrate all `entrypoints:` paths in `docs/capabilities/` and `docs/designs/`, repository path references in `tests/`, `guides/` install snippets (`#subdirectory=...`), and `0.2.0` selective-release metadata (`scripts/releases/pending.json`, removing legacy `devkit-mcp` records).
+- **One declaration of package roots (P2)**: `[tool.uv.workspace] members` in the root `pyproject.toml` lists the
+  member roots (`libs/*`, `packages/*`, `bundles/*`, `extensions/*`, `tools/*`). Release identity already reads it.
+  `scripts/_lib.sh`, `scripts/affected_tests.py` (discovery, full mode, test-tree enumeration and classifiers),
+  `scripts/dist_only.sh`, `scripts/module.sh`, `scripts/viewer.sh`, `scripts/check_test_environment.py`,
+  `tests/e2e/smoke.sh` and the devkit-dev orphan scan derive their roots from it.
+- **Literal tool lists**: ruff `namespace-packages`, pyright `extraPaths` and pytest `testpaths`/`pythonpath` stay
+  literal lists. A devkit-dev integration test asserts that each lists every member that has `src/` or `tests/`.
+- **Loud failure over silent gaps**: discovery globs in scripts and devkit-dev tests
+  (`tools/devkit-dev/tests/integration/test_architecture.py:28,75-76`, `test_bundle_citations.py:105`) assert a
+  non-empty match.
+- **`.devkit/architecture.toml`** keeps its per-package `root` declarations, rewritten to the new paths. The
+  architecture rule adds the root boundary check of 3.1 and needs no new top-level key (P3).
+- **Repository rule settings**: `.devkit/config.toml` sets `[rules] quick_references` to cover the README of each
+  member root. The product default in `devkit-docs` (`document_reference.py:64`, `CAP-GOV-spec-rules`) stays
+  unchanged (P4).
+- **Runtime install hints**: `devkit-dist` `base/errors.py:17-18` and `devkit-viewer` `browse/models/errors.py:77,101`
+  name the new `subdirectory=` paths, with their tests.
+- **Living Spec**: rewrite every frontmatter `entrypoints:` path (CAP 179 lines in 58 files, UC 36 in 16, DESIGN 16 in
+  5; `RULE-code-entrypoints` fails otherwise) and the body path citations of `docs/architecture/`,
+  `docs/capabilities/`, `docs/development/`, `docs/domain/` and `docs/operations/`. `specs/` keeps historical paths.
+- **Lockfile**: regenerate `uv.lock` with `uv lock`; never hand-edit it.
 
-### 3. Standardized Package `README.md` Format
+### 3.3 Coordinated 0.2.0 version baseline (P1, `q5`)
 
-Apply `CAP-DOCS-documentation-ownership` single-owner placement so every package `README.md` acts as a thin, scannable entry point (roughly 40–80 lines) using a uniform 5-section skeleton:
+- Root `VERSION` becomes `0.2.0`, and every workspace distribution takes `0.2.0` in one release, with exact internal
+  pins at `0.2.0`. `devkit-embed` (a manual model wheel recorded under `extras`) keeps its own version.
+- The release tooling gains an explicit coordinated mode on the existing preparation path
+  (`just version-sync --baseline FILE` with a coordinated option). It treats every workspace distribution as changed,
+  recording the reason `coordinated` instead of `payload`, and the plan's seal covers it as usual. Bundle versions follow
+  `q5`.
+- The plan is regenerated against the completed 0.1.7 inventory (the `pending.json` committed at tag `v0.1.7`, or its
+  release asset). The new plan's `packages`, `closure` and every `requires` hold no `devkit-mcp`. The embedded
+  `baseline` copy of the 0.1.7 inventory may still name it, as an immutable record of what 0.1.7 shipped. If
+  preparation refuses a package that is in the baseline but missing from the workspace, Development adds explicit
+  handling for a retired distribution instead of editing the sealed file.
+- `ARCH-07-deployment` 1.1 and `ADR-selective-package-versions` state that only changed distributions take the
+  release number (MUST). The coordinated baseline therefore needs a PADR that supersedes that clause in part (section
+  3.5).
+- Fix the citation of the missing `scripts/releases/baseline-v0.1.6.json` (`README.md:162-164`,
+  `ARCH-07-deployment:86-98`).
 
-1. **Overview**: One-sentence purpose, layer placement, and dependency boundary (what it brings and what it excludes).
-2. **Provides**: Concise table of exported CLI commands, bundles/presets, or public Python entry points.
-3. **Install & Quick Start**: `0.2.0` path/URL placeholder install snippet (removing hardcoded `v0.1.0` examples) and 3–5 representative commands or usage lines.
-4. **Structure & Verification**: Brief `features/` or `bundles/` layout summary and `just test <short>` / `just check <short>` commands.
-5. **Documentation**: Links to canonical `CAP-*` / `ARCH-*` IDs and dedicated `docs/development/reference/*.md` pages.
+### 3.4 Package README template and documentation hubs (timing: `q4`)
 
-- Remove duplicated `Development approach` prose across `devkit-dist`, `devkit-agt`, and `devkit-spec` READMEs, give unheaded appended paragraphs proper owners in `CAP-*` or `docs/development/reference/`, and place `Adding a bundle` at the end of `devkit-catalog`'s README.
+- **Thin README template** (review convention, P6), about 40-80 lines: Overview (purpose, layer, dependency
+  boundary), Provides (commands, bundles or public entry points), Install and Quick Start (0.2.0 install form, no
+  hardcoded old version), Structure and Verification (`just test <short>`), Documentation (canonical IDs and
+  reference pages). Drop the copied `Development approach` paragraphs in favor of links to `CAP-DLV-project-policy`.
+  Move misplaced paragraphs to their owners and `## Adding a bundle` to the end of the `devkit-catalog` README.
+- **One taxonomy owner (P5)**: `ARCH-05-1-containers` owns the layer table of 3.1. It replaces arrival-order
+  numbering with layer-grouped sections and Mermaid subgraphs and moves `devkit-adaptive` to the platform layer. Root
+  `README.md` `## Structure`, `docs/development/reference/README.md` and `docs/capabilities/README.md` list package
+  names and links grouped by the same layer headings and link `ARCH-05-1-containers` for roles and boundaries
+  instead of restating them.
+- `docs/capabilities/README.md` adds an area-to-owning-package column. `docs/development/reference/README.md` covers
+  every package and evaluates dedicated `reference/docs.md` and `reference/spec.md` pages.
+- Keep the 14 `docs/` directories unchanged.
 
-### 4. Documentation Hubs Consolidation (Within Existing `docs/` Taxonomy)
+### 3.5 Decisions recorded as PADRs
 
-Keep the existing 14 directories in `docs/README.md` unchanged and consolidate package navigation across four hubs around the same 6-layer model:
+- `PADR-workspace-root-taxonomy`: the role-based roots and their checked boundaries, and the `packages/devkit-agt`
+  rename. It supersedes in part `ADR-package-ownership-and-release-version`, namely the clause that keeps
+  `devkit-agt` in `packages/devkit` so `#subdirectory=packages/devkit` keeps working, and the URL path inside the
+  `HARNESS_INSTALL_FIX` directive form. All other clauses remain.
+- `PADR-coordinated-0-2-0-baseline`: every distribution at `0.2.0`. It supersedes in part
+  `ADR-selective-package-versions`, namely the clause that only changed distributions take the release number; the
+  scope is fixed by `q5`.
+- Existing ADR bodies keep their historical paths (`q3`); only the partial-supersession notices are added to
+  `ADR-package-ownership-and-release-version` and `ADR-selective-package-versions`.
 
-- **`ARCH-05-1-containers`**: Replace arrival-order numbering (`2.1`–`2.8`) with 6 layer-grouped sections, 6 matching Mermaid `subgraph`s, and a top-level summary matrix table (moving `devkit-adaptive` out of the content-only bucket into Layer 2 alongside `devkit-docs` and `devkit-spec`).
-- **`docs/development/reference/README.md`**: Reorganize into a complete 6-layer reference index covering all packages/modules, resolving the current split between `reference/*.md` pages and direct README links (evaluating dedicated `reference/docs.md` and `reference/spec.md` pages in Q3).
-- **`docs/capabilities/README.md`**: Add an `Area -> Owning Package` mapping across all 17 capability areas (`distribution`, `governance`, `delivery`, `worktree`, `gate`, `compact`, `search`, `host`, `integration`, `generated`, `advisory`, `cli`, `collaboration`, `documents`, `harness`, `traceability`, `viewer`).
-- **Root `README.md`**: Replace the single comma-separated `## Structure` paragraph with a 6-layer summary table linking to every package `README.md` (including `libs/`, `tools/`, and `models/`).
+### 3.6 External cutover (Host-owned, outside this repository)
 
-### 5. Non-Goals
+Development writes none of these. The Host cuts over after integration:
 
-- Renaming Python import namespaces/modules, wheel distribution names, CLI command names, or bundle/preset IDs.
-- Introducing 3-level nested workspace package directories (`packages/<group>/<pkg>`).
-- Adding new top-level `docs/` directories outside `docs/README.md`.
-- Modifying external consumer repositories' `pyproject.toml` files inside a `devkit` Development worker turn.
-- Refreshing `handbook/` release snapshots inside this proposal (handled on request by the `devkit-dev/handbook` playbook during `0.2.0` release preparation).
+- workbench `config/cli-tools.yaml:3-12`: `path: devkit/packages/devkit-dist` and the `with_editable` entries for
+  `devkit-core`, `devkit-cli`, `devkit-advisory`, `devkit` (agt), `devkit-essential` and `devkit-dispatch`. It is read
+  by workbench `scripts/init.py:53-65` as `uv tool install --force -e`.
+- setup-scripts `modules/agents/skills/install.sh:46-54,77-87` (`DEVKIT_OWNER`, `DEVKIT_WITH`), its integration test
+  `tests/integration/modules/agents/skills/test-install-skills.sh:25-27,75-77`, and `README.md:47-48`.
+- workbench `README.md:45` (`subdirectory=packages/devkit-spec`).
+- The user's global editable `uv tool` devkit install needs a reinstall from the new paths after the move.
+- `guides/INSTALL_GUIDE.md` gains a 0.2.0 migration table from old to new `subdirectory=` paths.
+
+### 3.7 Development waves
+
+1. **Move**: `git mv` into the roots of 3.1 and the rename; members-derived discovery; literal tool lists; sibling
+   `../<pkg>` refs (7 lines in 5 `pyproject.toml` files); `architecture.toml`, `generated.toml`, `ci.yml`; runtime
+   install hints; every test path; `uv.lock`. Then Living Spec entrypoints and body paths, guides, README and hub
+   *path* fixes, `quick_references`, AGENTS.md and `ARCH-05-2-components` layout text; the root boundary check;
+   PADR supersession notices. Green on `just test-affected` (full fallback) and `devkit rules check`.
+2. **Release baseline**: the coordinated mode and the regenerated plan of 3.3, `VERSION`, `ARCH-07-deployment` and README release
+   text.
+3. **README and hubs** (3.4), when `q4` keeps it in this proposal.
+
+### 3.8 Planning decisions
+
+- **P1 (user, relayed by the Host)**: 0.2.0 bumps every distribution to `0.2.0` as one coordinated baseline, with no
+  selective mix.
+- **P2**: `[tool.uv.workspace] members` is the single declaration of package roots; no `package_roots` key in
+  `.devkit/architecture.toml`, which would be a second source (scout-01).
+- **P3**: the architecture rule derives its orphan-scan areas from the members and checks the root boundaries of
+  3.1. Driver: the hypothesis's "boundaries clear", and the moonshot's single-owner divergence.
+- **P4**: README coverage of `quick_references` is a repository setting; the `devkit-docs` default stays generic
+  for consumer projects.
+- **P5**: `ARCH-05-1-containers` owns the taxonomy; the other hubs link it instead of restating it (moonshot
+  divergence: the original design stated it four times). No generated catalog or per-unit metadata table.
+- **P6**: the README template is a review convention; no devkit-dev rule. No observed failure warrants a check.
+- **P7**: the local `packages/devkit-mcp/` leftover no longer exists; that item is dropped.
+
+### 3.9 Non-Goals
+
+- Renaming import namespaces, distribution names, CLI command names or bundle and preset IDs.
+- Three-level package directories (`packages/<group>/<pkg>`).
+- New top-level `docs/` directories.
+- Editing external consumer repositories (3.6) inside a devkit Development turn.
+- Refreshing `handbook/`.
+- Rewriting `specs/` or historical ADR bodies.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--
