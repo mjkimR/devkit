@@ -8,7 +8,7 @@ target: packages/devkit/src/devkit_agt/features/rules/models/settings.py
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-10
 ---
 
@@ -46,3 +46,9 @@ Nature: duplicated implementation of one documented dialect across two packages.
 packages/devkit-adaptive/pyproject.toml dependencies: devkit-core, devkit-docs, devkit-advisory, devkit-dist
 packages/devkit-adaptive/src/devkit_adaptive/utils/patterns.py: _match mirrors match_path of the rules settings module
 ```
+
+## Disposition
+
+- **Disposition (dismissed)**: feedback triage: no drift between the two matchers has been observed,
+  and the cross-package move would have to settle the rules engine's unclosed `[` handling. Reopen on an observed
+  divergence or a third copy.
