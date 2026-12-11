@@ -49,7 +49,9 @@ One observation, one file, committed with the work. Capture writes `status: open
    - `target`: the asset path or command a maintainer should open.
    - `origin: user` when the user raised the point; if the user's word is the only support, record a `question`.
    - Assess the merits yourself, never "the user asked for it".
-   - `severity: critical` only when the next task here will certainly block at the same point.
+   - `severity: critical` only when the next task here will certainly block at the same point; otherwise
+     `blocked` when the task could not proceed at that point, `workaround` when it proceeded by a workaround, and
+     `noise` when it cost time but changed no result.
    - `recurring: true` when you have seen this before in this repository.
 5. Return to the task; `devkit docs list feedback` discovers the file.
 

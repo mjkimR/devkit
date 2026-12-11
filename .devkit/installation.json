@@ -1283,7 +1283,7 @@
     },
     ".agents/skills/spec-feedback/SKILL.md": {
       "mode": 420,
-      "sha256": "76fb33566d743db7a64ecb2288b7f3a1ff2fa3d5b05cca29c3fb22ddf8806b27"
+      "sha256": "9e5a810418b57110e3699214f7c4c2d4d36e656d7cee50d3c09c5a6ace8a6996"
     },
     ".agents/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
@@ -1647,7 +1647,7 @@
     },
     ".claude/skills/spec-feedback/SKILL.md": {
       "mode": 420,
-      "sha256": "76fb33566d743db7a64ecb2288b7f3a1ff2fa3d5b05cca29c3fb22ddf8806b27"
+      "sha256": "9e5a810418b57110e3699214f7c4c2d4d36e656d7cee50d3c09c5a6ace8a6996"
     },
     ".claude/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
@@ -2587,7 +2587,7 @@
     },
     ".devkit/managed/spec/skills/spec-feedback/SKILL.md": {
       "mode": 420,
-      "sha256": "76fb33566d743db7a64ecb2288b7f3a1ff2fa3d5b05cca29c3fb22ddf8806b27"
+      "sha256": "9e5a810418b57110e3699214f7c4c2d4d36e656d7cee50d3c09c5a6ace8a6996"
     },
     ".devkit/managed/spec/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
