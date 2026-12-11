@@ -73,6 +73,8 @@ ownership code paths with one more layout, keeps one installation per home direc
 - Negative: the root path, the flag and the home destinations become a contract for callers such as the setup
   scripts; moving them later needs a migration of existing global receipts.
 - Negative: users who set `XDG_CONFIG_HOME` still find the global state at `~/.config/devkit/`.
+- Risk: a workspace rooted at the home directory shares the host destinations; ownership checks turn a collision
+  into `SYNC_CONFLICT`, and the case is accepted rather than refused, so the workspace contract stays unchanged.
 - Risk: a global sync run from a project virtual environment sees that environment's bundles; a selected bundle it
   lacks is refused (`SELECTION_INVALID`), never pruned.
 - Follow-up: when a host documents a new user-level directory, the per-host destination map changes in one place.

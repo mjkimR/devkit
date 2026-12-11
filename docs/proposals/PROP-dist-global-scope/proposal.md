@@ -19,6 +19,8 @@ boundaries:
     - docs/operations/OPS-distribution-sync.md
     - docs/steering/glossary.md
     - pyproject.toml
+    - scripts/module.sh
+    - scripts/dist_only.sh
     - guides/
     - packages/devkit-dist/
     - tests/e2e/
@@ -116,19 +118,24 @@ answer edits only that part.
   | `add`, `remove` | `--dry-run` | none |
   | `status` | `--bundles` | none |
 
-  `config`, `override`, `context`, `playbook` and `bundle` get no `--global`. Every command an advisory names at
+  `config`, `override`, `context`, `playbook` and `bundle` get no `--global`. Every devkit command an advisory names at
   global scope (`fix`, `[DETAIL]`) carries `--global` in the bare `devkit` form, never `uv run` (a project
-  environment is not the global installation's environment).
+  environment is not the global installation's environment). Advisories whose workspace fix has no global form
+  change at global scope: an edited-file `SYNC_CONFLICT` offers only the discard path (restore or delete the edited
+  file, then sync), never `devkit override create`; the auto-selection notices never arise because `auto_select` is
+  ignored.
 - **D2 Isolated root**: the global installation lives at `~/.config/devkit/` under the home directory
   (`Path.home()`), holding `config.toml`, `installation.json`, `managed/` and `transient/` in the `.devkit/` layout.
   `XDG_CONFIG_HOME` is not read, so one home directory has exactly one global installation, lock and receipt
   (challenger-01 findings 1 and 3). The transaction root at global scope is the home directory: receipt `files` and
   asset `paths`, journal entries and the deployed record are canonical paths relative to it, and the owned prefixes
-  are `.config/devkit/` plus the D3 per-host asset directories. The section 1 receipt clauses of
+  are `.config/devkit/managed/` plus the D3 per-host asset directories (as `.devkit/managed/` is in a workspace). The section 1 receipt clauses of
   `CAP-DIST-sync-and-transactions` are edited to say paths are relative to the installation root (target-docs). Global
   mode skips the devkit-root and Git checks, Git policy, ignore checks, projection Git diagnostics and every
   post-sync and preview extension (`devkit.post_sync`, such as devkit-agt's commit-gate hooks), which have no meaning
-  there. Recorded in `PADR-dist-global-scope-root`. The transaction services take a layout value (root, state paths,
+  there. A workspace rooted at the home directory itself stays possible and shares the host destinations; ownership
+  checks turn any collision into `SYNC_CONFLICT`, and this case is accepted, not refused (the workspace contract
+  stays unchanged). Recorded in `PADR-dist-global-scope-root`. The transaction services take a layout value (root, state paths,
   owned prefixes, destination map); existing module constants keep their names because 40 `packages/devkit/`
   modules import these internals (scout-01 finding 4).
 - **D3 Per-host destinations** (one static global map beside `NATIVE_DIRS`, relative to the home directory):
@@ -172,21 +179,24 @@ answer edits only that part.
   `.agents/skills/<id>` with `~/.agents/skills/<id>` (Codex) or with `~/.gemini/config/skills/<id>` (Antigravity). The
   match uses the receipts' recorded paths, not their `agents` selections (challenger-01 finding 7). Subagents are
   excluded: Claude Code documents that the project copy wins, and the milestone motivates the notice by skill
-  shadowing. An absent or unreadable global receipt adds nothing and fails nothing. Global sync and status read no
-  workspace.
+  shadowing. The overlap read parses only the global receipt's recorded paths, with no on-disk check of global files,
+  and a global receipt that is absent, unparsable or unsafe to read (any `RECEIPT_INVALID` or `WORKSPACE_UNSAFE` from
+  reading it) adds nothing and fails nothing. Global sync and status read no workspace.
 - **D8 Configuration**: the global `config.toml` accepts `[presets]`, `agents`, bundle variables, `[subagents]` and
   `[presentation]` of the workspace schema; any other table is refused with `CONFIG_INVALID`. It is maintained by
   `add --global` and `remove --global` or by hand.
-- **D9 Verification**: `just test-dist` stays standalone without `devkit-agt`. One isolation point that every
-  package's test session loads (a new repository-root `conftest.py`, or a plugin registered in the root
-  `pyproject.toml` pytest configuration, whose `[tool.pytest.ini_options]` is the only `pyproject.toml` change) isolates the global home directory for all tests (so workspace sync and status tests
+- **D9 Verification**: `just test-dist` stays standalone without `devkit-agt`. One pytest plugin, kept in
+  `packages/devkit-dist/tests/support/` and loaded explicitly (`-p`) by the root `pyproject.toml` pytest configuration
+  (the only `pyproject.toml` change), by `scripts/module.sh` for per-module runs and by `scripts/dist_only.sh` for
+  `just test-dist`, so it loads whichever ini file a run uses, isolates the global home directory for all tests (so workspace sync and status tests
   in any package never read a developer's real global receipt), without changing the Git or uv configuration the
   tests use; subprocess tests that run the CLI pass an isolated home explicitly. `tests/e2e/smoke.sh` gains a global
   section whose `devkit` invocations run with an isolated `HOME` and the pinned `UV_CACHE_DIR`, covering sync, prune,
   recovery, eligibility refusal, the contract citation and the overlap notice.
 - **D10 Version skew** (recommended option of `q7`): a global sync that would replace a bundle whose receipt
   `bundle_version` is higher than the running environment's adds the NOTICE `GLOBAL_BUNDLE_DOWNGRADE` naming each
-  bundle with both versions and the global install command as `fix`; the sync still proceeds.
+  bundle with both versions and the environment running `devkit`; it names no command (the remedy, running from the
+  environment with the newer bundle, is outside devkit), and the sync still proceeds.
 - **D11 Ordering**: this proposal lands independently and is verified with fixture bundles; no bundle shipped today
   sets `global_eligible`. `PROP-essential-package` is the expected first eligible bundle set, and
   `PROP-dispatch-package` depends on both. Development's manual host check uses the first eligible real bundle on the

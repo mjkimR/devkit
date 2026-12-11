@@ -56,7 +56,7 @@ of scope, by owner: workspace layout and ownership (`CAP-DIST-workspace-ownershi
 | Destinations | `~/.claude/skills/<id>/`, `~/.claude/agents/<id>.md`, `~/.agents/skills/<id>/`, `~/.codex/agents/<id>.toml`, `~/.gemini/config/skills/<id>/`, `~/.gemini/config/agents/<id>.md` |
 | Errors | `ARGUMENT_INVALID`, `GLOBAL_ASSET_INELIGIBLE`, `CONFIG_INVALID`, and the workspace codes `SYNC_CONFLICT`, `WORKSPACE_UNSAFE`, `SELECTION_INVALID`, `TRANSACTION_PENDING`, `RECOVERY_BLOCKED` |
 | Notices | `GLOBAL_SKILL_OVERLAP` (NOTICE, workspace `sync` and `status`), `GLOBAL_BUNDLE_DOWNGRADE` (NOTICE, global `sync`), and the workspace notices that apply (`ORPHAN_LEFT`, `ASSET_UNPROJECTED`) |
-| `status --global` result | The `devkit status` object with `bundles`, `files`, `errors` and `notices`; the workspace-only fields (`guidance_block`, `seeded`, `override_drift`, `host_hooks`, `opted_out`) are omitted |
+| `status --global` result | The workspace `devkit status` object without `guidance_block`, `seeded`, `override_drift`, `host_hooks` and `opted_out`; `receipt`, `schema`, `selection`, `files`, `pending_journal`, `tool`, `errors` and `notices` are kept |
 
 #### Rule drafts
 
@@ -95,19 +95,23 @@ of scope, by owner: workspace layout and ownership (`CAP-DIST-workspace-ownershi
     THEN global sync MUST stop with `WORKSPACE_UNSAFE` before any write, naming every such path (question `q4`).
 14. **Global contract citation**: WHEN a subagent is projected at global scope, its `Role contract:` line MUST cite
     the absolute path of its managed contract in the global state directory.
-15. **Global advisory commands**: WHEN devkit-dist names a command in an advisory raised at global scope, the command
-    MUST carry `--global` and use the bare `devkit` form.
+15. **Global advisory commands**: WHEN devkit-dist names a devkit command in an advisory raised at global scope, the
+    command MUST carry `--global` and use the bare `devkit` form.
 16. **Global skill overlap notice**: WHEN workspace `devkit sync` or `devkit status` runs and the global receipt
     exists and parses, devkit-dist MUST add one `GLOBAL_SKILL_OVERLAP` NOTICE naming each skill ID that the two
     receipts record in directories one host reads: `.claude/skills/<id>` with `~/.claude/skills/<id>`, and
     `.agents/skills/<id>` with `~/.agents/skills/<id>` or `~/.gemini/config/skills/<id>` (question `q5`).
-17. **Overlap read failure**: IF the global receipt is absent or cannot be parsed, THEN workspace `devkit sync` and
-    `devkit status` MUST report nothing about it and keep their result.
+17. **Overlap read failure**: IF the global receipt is absent, cannot be parsed or is unsafe to read (`RECEIPT_INVALID`
+    or `WORKSPACE_UNSAFE`), THEN workspace `devkit sync` and `devkit status` MUST report nothing about it and keep
+    their result; the overlap read checks no global file on disk.
 18. **Global bundle downgrade notice**: WHEN a global sync replaces the files of a bundle whose global receipt records
     a higher `bundle_version` than the running environment provides, devkit-dist MUST add one
-    `GLOBAL_BUNDLE_DOWNGRADE` NOTICE naming each bundle with both versions (question `q7`).
+    `GLOBAL_BUNDLE_DOWNGRADE` NOTICE naming each bundle with both versions and the environment running `devkit`, and
+    naming no command (question `q7`).
 19. **Global status**: WHEN `devkit status --global` runs, devkit-dist MUST report the global installation with the
-    fields of the Interface table and read no workspace.
+    fields the Interface table keeps and read no workspace.
+20. **Global edited-file fix**: IF a global sync stops with `SYNC_CONFLICT` for an edited file, THEN its fix MUST
+    offer only restoring or deleting the edited file and syncing again, and name no `devkit override` command.
 
 ### CAP-DIST-manifest-spec
 
@@ -136,8 +140,8 @@ of scope, by owner: workspace layout and ownership (`CAP-DIST-workspace-ownershi
 
 - **Receipt path base** (section 1, lines 110-114): "The receipt holds no absolute paths" becomes "The receipt holds
   no absolute paths: its paths are relative to the installation root, the workspace root or, at global scope, the
-  home directory (CAP-DIST-global-scope (planned))." The owned-destination sentence names the global state directory
-  and the global destinations as the owned prefixes at global scope. Escaping and non-canonical paths stay
+  home directory (CAP-DIST-global-scope (planned))." The owned-destination sentence names `.config/devkit/managed/` and the
+  global destinations as the owned prefixes at global scope. Escaping and non-canonical paths stay
   `RECEIPT_INVALID`.
 - Section 3 lead (before rule 1 at line 392): add "The user-global installation applies these guarantees at its own
   root (CAP-DIST-global-scope (planned))."
@@ -191,8 +195,9 @@ journeys). No screens change.
   CAP-DIST-global-scope (planned); code identifier `--global`.
 - `guides/INSTALL_GUIDE.md` and `packages/devkit-dist/README.md`: one short section each on installing personal
   standalone assets with `devkit add --global` and `devkit sync --global`.
-- Repository-root `conftest.py` (new) or a plugin in the root `pyproject.toml` pytest configuration: isolates the global home directory for every package's test session (D9); not a Living
-  Spec file.
+- A pytest plugin in `packages/devkit-dist/tests/support/`, loaded with `-p` by the root `pyproject.toml` pytest
+  configuration, `scripts/module.sh` and `scripts/dist_only.sh`: isolates the global home directory in every test
+  run (D9); not a Living Spec file.
 - No rule, workflow or skill changes; no `.devkit/architecture.toml` feature edge (the work stays in the
   `distribution` feature).
 
