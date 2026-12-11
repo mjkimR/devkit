@@ -8,7 +8,7 @@ target: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -77,10 +77,8 @@ tiers.md: "No tier has a pre-declared red"
 
 ## Disposition
 
-The record stays `open` while the Host-only paths item awaits a decision.
-
 - **Disposition**: `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/delegation.md`: read-only roles fixed; the Assignment brief adds one brief for `planner`, `clarifier` and `reviewer` with no write scope, commit authority or `boundary snapshot`; verified by `uv run pytest packages/devkit-adaptive/tests`.
-- **Disposition**: Host-only paths: pending the user's decision between a brief field and the `boundary.hub_only` mechanism of `references/extensions.md`.
+- **Disposition**: `references/delegation.md`, `references/extensions.md`: Host-only paths fixed (user decision: one mechanism, the brief names Host-only paths); the write-scope brief field names every printed `boundary.hub_only` entry under the scope as Host-only, `extensions.md` step 5 states the same rule beside `boundary audit`, `roles/implementer.md` keeps its Host-only line, and `tests/integration/bundles/test_adaptive_dev_kernel.py` pins the Host-only and repair-bound brief fields; verified by `uv run pytest packages/devkit-adaptive/tests`.
 - **Disposition**: `references/delegation.md`: repair bound fixed; the brief lists an optional repair bound that defers to the `references/evidence-and-iteration.md` rule when absent; verified by `uv run pytest packages/devkit-adaptive/tests`.
 - **Disposition**: Stop condition dismissed: `SKILL.md` Completion of an action already reports per action, and `references/evidence-and-iteration.md` reports the blocker.
 - **Disposition**: Trigger phrasings dismissed: the description is narrowed on purpose and the project approach gates the skill; broader phrasings would match SDD projects.

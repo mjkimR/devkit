@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orc
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-11
 ---
 
@@ -39,3 +39,7 @@ recovery.md:23: from devkit_spec.base.errors import WaveGraphInvalidError
 recovery.md:24: from devkit_spec.features.entrypoints.repositories.bundle import parse_wave_handoffs, task_prose
 ```
 - **Decision (user)**: deferred; the item stays `open` as the Backlog follow-up. A new CLI surface is not justified now, and `test_wave_recovery.py` runs the shipped script, so script breakage fails a test. Restart when the script breaks without that test catching it or the replay needs a CLI for another reason.
+
+## Disposition
+
+- **Disposition**: Dismissed (user decision), replacing the deferral that nothing rechecks: `test_wave_recovery.py` runs the shipped script and catches its breakage. Record a new item when the script breaks without that test catching it or a second consumer of wave replay appears.

@@ -125,6 +125,8 @@ def test_assignment_brief_is_recorded_before_dispatch_and_cleared_on_join() -> N
         "governing documents",
         "completion evidence",
         "expected integration",
+        "Host-only",
+        "repair bound",
     ):
         assert field in brief, field
     assert_rule(

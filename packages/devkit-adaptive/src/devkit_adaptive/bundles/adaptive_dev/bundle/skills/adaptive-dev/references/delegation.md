@@ -12,14 +12,14 @@
 Give every writing task one brief with:
 
 - one owner role and its role file (below);
-- the literal write scope, as repository-relative path prefixes, and the worktree;
+- the literal write scope, as repository-relative path prefixes, and the worktree; when a `boundary.hub_only` path that `uv run devkit adaptive extensions show` prints falls under the scope, name it as Host-only;
 - commit authority, granted or not;
 - the dependency or `none`;
 - the task-tier checks from `uv run devkit adaptive plan --tier task --paths <path>...` for the planned paths;
 - the governing documents by ID, by absolute path where a document has no ID, or `none`;
 - the source/base identity, permitted actions, stop condition, completion evidence and expected return fields;
 - the expected integration: how and when the result joins the batch;
-- an optional repair bound for equivalent repair attempts; without one, the no-progress rule of `references/evidence-and-iteration.md` applies.
+- an optional repair bound for equivalent repair attempts; without one, the no-progress guidance of `references/evidence-and-iteration.md` (Failure probes and repair) applies.
 
 Give a read-only task (`planner`, `clarifier`, `reviewer`) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
 

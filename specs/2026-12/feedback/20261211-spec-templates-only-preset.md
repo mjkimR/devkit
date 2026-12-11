@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/bundle.toml
 origin: user
 severity: workaround
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-11
 ---
 
@@ -55,3 +55,7 @@ Selection model: Selection(agents, presets) - no per-asset selection.
 Consumer state: adaptive-dev repository with the spec bundle installed for its templates; SDD guidance and
 subagents are projected but unused.
 ```
+
+## Disposition
+
+- **Disposition**: Dismissed (user decision): the spec bundle's only template is `templates/proposal.md`, and document templates come from the docs bundle; an adaptive-dev project opts out with `[presets] spec = false` or by not installing devkit-spec. Reopen if a consumer needs `proposal.md` without the rest of the spec bundle.
