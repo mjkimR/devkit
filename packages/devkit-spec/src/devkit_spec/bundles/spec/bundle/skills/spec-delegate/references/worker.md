@@ -45,7 +45,11 @@ The range from `<accepted>` to the returned final HEAD `<returned>` (the commit 
   - `devkit sync --check` exits `0` on `<returned>`;
   - the path is under `seeded` or `files` in the returned head's `.devkit/installation.json`, is `.devkit/installation.json` itself, or is the file that holds the managed guidance block (`AGENTS.md`; the receipt records that block only as a hash).
 
-- For a wave graph, match handoff item 1 and the worker summary to the actual tracked sync changes and verify each output by the three provenance checks above. Before adding paths, check the derived entries against the authorized payload and extension evidence, and require every outside path to be a verified sync output. Rerun `devkit spec worker inspect --format json --scope-add <path>` with one `--scope-add` per verified orchestrator-owned output (`.devkit/installation.json`, `.devkit/architecture.toml` or another tracked sync output) and nothing else. Keep those outputs out of leaf `_Boundary:` declarations, since `devkit spec wave check` refuses them there, and keep the leaf graph unchanged. Require passing scope and extension checks on the returned range.
+- For a wave graph, check derived paths against the payload and extension evidence. Match handoff item 1 and the worker summary to the diff before using `--scope-add` for verified orchestrator changes missing from the derived scope.
+  - For a manual registration, verify that the initial payload expressly authorized the exact edit, no deny applies and the diff matches `plan.md`. For example, use `--scope-add .devkit/architecture.toml` only for that declared registration.
+  - For every path outside declared scope and admitted extensions, require a tracked sync output verified by all three provenance checks above.
+  - Reject unexplained paths. Keep leaf `_Boundary:` declarations unchanged.
+  - Rerun `devkit spec worker inspect --format json --scope-add <path>` with one flag per verified path and require passing scope and extension checks.
 
 Base advances (yours, another session's or an unknown author's) never block the range, and validation needs no base merge first; inspection's `base_checkout` is information you compare with nothing. A dirty base checkout still stops handoff and integration. Accepted residual: a worker commit made on the base branch through a wrong cwd, with the rest of its turn on its branch, passes every condition.
 

@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-12
 ---
 
@@ -41,3 +41,14 @@ envelope.md section 1: failure_condition ... (required for challenger and review
 roles/scout.md Return: refers readers to that template
 First returns: 5 and 3 findings, all without failure_condition
 ```
+
+## Disposition
+
+Resolved in the spec bundle under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
+The caller supplies the snapshot in `skills/spec-delegate/references/payload.md`.
+`roles/scout.md` requires the returned range, a HEAD check and evidence with a failure condition for
+each finding. The shared template in `skills/spec/references/envelope.md` retains the failing input
+or state for reviewers and applies the field to every finding.
+
+`test_scout_return_matches_delegation_checks` failed on the previous guidance and passed after the
+changes. Review verified the distinction between scout conclusions and defect reproduction.

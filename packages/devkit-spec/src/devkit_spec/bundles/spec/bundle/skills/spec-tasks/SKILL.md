@@ -42,6 +42,7 @@ Keep an unmarked checklist for sequential work. To opt in, start consecutive col
 ```
 
 - Declare literal boundaries and direct-child requirements on every task. Give it exactly one `_Depends-On:` field with `none` or distinct IDs from earlier waves and one or more `_Exit-Check:` commands.
+- Keep `.devkit/` out of every leaf `_Boundary:`. For an explicitly authorized manual registration, name the exact path, wave and orchestrator in `plan.md`.
 - Write `_Exit-Check:` commands that read the working tree, because leaves do not commit before the wave commit: name `devkit rules check`, or `devkit rules check --staged` after staging, never `devkit rules check --ci`, which checks only committed changes.
 - If a task edits a rule in a source bundle, name pytest on that rule's source `tests/` directory in its `_Exit-Check:` (`pytest <bundle root>/rules/<rule_folder>/tests`), not `devkit rules test RULE-<id>`: that command runs the `.devkit/managed` copy, which only the orchestrator's `devkit sync` refreshes. The orchestrator runs `devkit rules test RULE-<id>` after that sync.
 - Split tasks as finely as disjoint literal boundaries allow.

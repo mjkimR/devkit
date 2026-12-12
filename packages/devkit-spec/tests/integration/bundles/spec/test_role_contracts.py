@@ -165,6 +165,15 @@ def test_a_subagent_only_procedure_lives_in_the_contract(role: str) -> None:
     assert not (BUNDLE / f"skills/spec-{role}").exists()
 
 
+def test_scout_return_matches_delegation_checks() -> None:
+    scout = _contract("scout")[1].split("## Return", 1)[1]
+    assert_rule(scout, "each finding", "evidence", "failure_condition")
+    assert_rule(scout, "diff_scope", "base", "head", "HEAD")
+    assert_rule(raw("skills/spec-delegate/references/payload.md"), "scout", "diff_scope")
+    template = raw("skills/spec/references/envelope.md").split("## 2.", 1)[0]
+    assert_rule(template, "failure_condition", "every finding")
+
+
 @pytest.mark.parametrize("role", (*ROLES, *ROLE_FILES))
 def test_a_contract_body_holds_only_the_role_prompt(role: str) -> None:
     body = flat(_contract(role)[1])

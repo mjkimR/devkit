@@ -7,7 +7,7 @@ from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
 from devkit_dist.features.distribution.usecases.sync import sync_project
-from distsupport.guidance import assert_rule
+from distsupport.guidance import assert_rule, states_rule
 from spec_support.bundle_text import raw
 from spec_support.scope import SPEC, git, write
 
@@ -113,6 +113,15 @@ def test_wave_procedure_names_the_tiers_and_the_closing_confirmation() -> None:
     assert_rule(orchestrate, "final change report", "`devkit spec wave check", "recovery replay", "current `green`")
     body = " ".join(orchestrate.split())
     assert "--diff-filter=AMR" not in body
+
+
+def test_manual_registration_stays_with_the_orchestrator() -> None:
+    path = ".devkit/architecture.toml"
+    assert_rule(raw("skills/spec-tasks/SKILL.md"), ".devkit/", "leaf", "_Boundary:", "plan.md")
+    assert_rule(raw("skills/spec-orchestrate/references/waves.md"), path, "orchestrator", "handoff item 1")
+    worker = raw("skills/spec-delegate/references/worker.md")
+    assert_rule(worker, path, "initial payload", "manual", "--scope-add")
+    assert not any(states_rule(worker, path, label) for label in ("another tracked sync output", "(sync output)"))
 
 
 def test_sync_receipt_is_admitted_only_to_the_returned_worker_scope(tmp_path: Path) -> None:

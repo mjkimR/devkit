@@ -8,7 +8,7 @@ target: spec-tasks and spec-delegate worker scope guidance
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-12
 ---
 
@@ -44,3 +44,15 @@ SPEC_WAVE_RESERVED_OUTPUT T-01 boundary '.devkit/architecture.toml' intersects r
 FIX Remove the reserved output from the assignment and give its production to the orchestrator
 WAVE_CHECK valid after moving the assignment
 ```
+
+## Disposition
+
+Resolved under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/`.
+`spec-tasks/SKILL.md` and `spec-orchestrate/references/waves.md` put the authorized manual registration
+in the plan and orchestrator handoff, outside leaf boundaries. `spec-delegate/references/worker.md`
+checks the initial authority and actual edit separately from sync provenance before adding a path
+to inspection.
+
+`test_manual_registration_stays_with_the_orchestrator` failed before the guidance change and passed
+after it. The sync receipt regression passed and the wave check for `SPEC-dispatch-alpha` returned
+`valid`. Review confirmed that leaf permissions and the three sync checks are unchanged.

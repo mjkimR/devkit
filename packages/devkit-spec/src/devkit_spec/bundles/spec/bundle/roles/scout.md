@@ -21,6 +21,8 @@ Cite evidence for every claim: `path:line` internally, the URL and section exter
 
 The fields of a `scout` envelope ("Return envelope" in `.devkit/managed/spec/skills/spec/references/envelope.md`) as YAML, with a 1-3 line `summary` and everything not reached in `unverified_areas`. A search that found nothing is `completed` with empty `findings`.
 
+- For each finding, give `evidence` and a `failure_condition` stating when the conclusion would fail.
+- Return the supplied `diff_scope` with its `base` and `head` even for empty findings. If `git rev-parse HEAD` differs from `head`, report the stale scope as `failed`.
 - If the answer depends on a choice only the caller can make, return `needs_input`.
 - On a timeout, blocked network access or an unreadable file, return `failed` or `needs_input` naming the unreached scope.
 

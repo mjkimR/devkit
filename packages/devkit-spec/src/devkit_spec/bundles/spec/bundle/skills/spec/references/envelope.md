@@ -12,7 +12,7 @@ summary: "1-3 line judgment or result"
 findings:
   - issue: "Issue found or change made"
     evidence: "path:line or source URL"
-    failure_condition: "Under which input or state it fails (required for challenger and reviewer)"
+    failure_condition: "Under which input or state it fails (required for every finding)"
     suggested_action: "Recommended next step"
     severity: "P2"            # see below
 assumptions: ["Assumptions made inside the approved scope"]

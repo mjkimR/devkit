@@ -8,7 +8,7 @@ Read this when building a payload (`spec-delegate` step 2).
 | `relevant_files` | Starting points: files, AC, non-goals, ADRs |
 | `allowed_boundaries` | Read scope, write scope and denied paths, as the repository's declared paths |
 | `changed_paths` | Review roles: `changed_paths` of `devkit spec worker inspect --format json`, or `git diff --no-renames --name-only <base> <head>` |
-| `diff_scope` | Base and head under review; required for reviewers and workers |
+| `diff_scope` | Supply the base and head for reviewers, workers and scouts. For a scout investigating a single snapshot, use its HEAD SHA for both. |
 | `expected_output_format` | Summary, comparison table, envelope or docs diff |
 
 | Role | `relevant_files` | Also pass |
