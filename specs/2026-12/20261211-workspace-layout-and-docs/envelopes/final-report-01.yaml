@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T00:55:45.280116Z'
+status: completed
+summary: 'SPEC-workspace-layout-and-docs complete: role-based roots (libs, packages, bundles, extensions, tools), packages/devkit renamed to packages/devkit-agt, members-derived discovery with loud empty-pattern failure, RULE-architecture root boundaries, coordinated 0.2.0 release plan, thin member READMEs and ARCH-05-1-containers as the one taxonomy owner; code review closed at round 4 (review-04, reverify-02), reconcile closed at round 2 (reconcile-check-02); AC-06 and Non-Goal 6 amendments approved by the user (answer-02, corrected record answer-03). Limits: publishing 0.2.0 (Non-Goal 8) and the external consumer cutover (Non-Goal 4) stay with the Host; FB-boundaries-cannot-name-new-top-level-roots stays open'
+findings: []
+checks:
+  tests: PASS just test-affected mode=full 8829 passed 4 skipped; just test-dist 1458 passed; just smoke passed at 4def16a6a
+  build: PASS just smoke built and installed the 0.2.0 wheels; devkit generated check exit 0; devkit sync --check exit 0 at 4def16a6a
+  lint: PASS just lint-check exit 0; just check (pyright) exit 0; devkit rules check 0 errors at 4def16a6a
+diff_scope:
+  base: 4222c0bf19603877471fb04c1069a1b90a3ad61f
+  head: 4def16a6a7199fd5226dd56415a68639e54fd284
