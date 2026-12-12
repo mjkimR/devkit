@@ -1,38 +1,49 @@
 ---
-id: PROP-pi-ui-review-feasibility
+id: SPEC-pi-ui-review-feasibility
 title: Evaluate Pi for parallel UI reviews
-summary: "Compare Pi as an acpx reviewer, a shared agent harness and a model API for independent screenshot reviews. Test what acpx and Pi preserve of Codex imagegen and Antigravity Nano Banana access, and who maintains each route."
-status: accepted
-created_at: 2026-12-12
-target_area: capabilities/delivery/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-milestone: MS-oss-agent-dispatch
-boundaries:
-  owns:
-    - docs/materials/
-  excludes:
-    - extensions/devkit-dispatch/
-    - packages/
-    - bundles/
-    - docs/capabilities/
-    - docs/decisions/
-task_kind: feature
-workflow: sdd-proposal
+summary: Compare Pi as an acpx reviewer, a shared agent harness and a model API for independent screenshot reviews. Test what acpx and Pi preserve of Codex imagegen and Antigravity Nano Banana access, and who maintains each route.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-pi-ui-review-feasibility] Evaluate Pi for parallel UI reviews
+# [SPEC-pi-ui-review-feasibility] Evaluate Pi for parallel UI reviews
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-pi-ui-review-feasibility on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-pi-ui-review-feasibility`
+
+### 1. Background & Hypothesis
 
 The offline acpx and Orca trials left live visual review and reviewer isolation unverified
 (`MAT-oss-dispatch-results`, lines 10–32). Pi could reduce provider-specific maintenance if reviewers
 only need different models. A shared harness changes what the comparison measures when each reviewer
 must retain its own agent's tools, instructions and session behavior.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Evaluate Pi for parallel UI reviews so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1.** Can [acpx](https://github.com/openclaw/acpx) run Pi alongside other agents with the same
   screenshot and rubric? Which adapter and version does that require?
@@ -44,13 +55,13 @@ must retain its own agent's tools, instructions and session behavior.
 - **Q4.** Can acpx or Pi retain the native Codex imagegen and Antigravity Nano Banana tools?
   Which component uses which account, and what can the caller recover after the turn?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Produce one offline comparison report under `docs/materials/`. Use `MAT-pi-ui-review-evidence`
 for starting versions and `MAT-oss-dispatch-results` for the historical acpx and Orca controls.
 Assess generation as another requirement on the same routes. Keep the review runs tool-free.
 
-### Planning decisions
+#### Planning decisions
 
 Use real local clients with synthetic peers. A source-only comparison misses dropped bytes and partial
 results. The per-attempt checks from `MAT-pi-ui-review-feasibility-moonshot` expose those failures.
@@ -80,7 +91,7 @@ Use public documentation and source separately. Never install the third-party im
    Exercise a bounded timeout with a delayed synthetic reply. Record the deadline, cancellation,
    surviving outputs and whether a stale result can replace a later attempt.
 
-### Native image generation and recovery
+#### Native image generation and recovery
 
 Cross both tools with acpx and each Pi route. Identify built-in, extension, external CLI and separate
 model API paths. Trace the launcher, adapter, underlying agent, tool name or schema where exposed,
@@ -102,7 +113,7 @@ unknown separately. An image-capable prompt, a matching brand or OAuth login can
 **Scope Excluded**: Live or paid provider requests, account or credential access, real generation,
 adoption, shipping dependencies or adapters, and runtime or workflow changes.
 
-### Living Spec impact
+#### Living Spec impact
 
 Measurements belong to the report. No production mechanism or persisted interface changes
 (`ARCH-05-2-components`, `ARCH-07-deployment`). This adds no domain identity or lifecycle to
@@ -110,7 +121,7 @@ Measurements belong to the report. No production mechanism or persisted interfac
 `CAP-DLV-uiux-improvement` and `CAP-DLV-codex-dispatch` retain their review and dispatch boundaries.
 Verify a materials-only deliverable alongside Unit records. No screen, rule or architectural decision changes.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 For each cell distinguish historical evidence, source claims, offline observation and unverified live
 behavior. Give the evidence or blocker, next check and condition that would change the conclusion.
@@ -123,3 +134,4 @@ adapter ownership, dated upstream releases, upgrade checks and retained code for
 timeouts, attribution, recovery and storage. Separate subscriptions and quota from API billing. Count
 requests, repeated inputs and possible generation retries without inferring entitlement or spend.
 Leave adoption and any live trial undecided.
+
