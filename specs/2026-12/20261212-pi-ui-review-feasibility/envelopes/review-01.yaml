@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T12:28:06.664082Z'
+status: completed
+summary: REVISE. All routes and image cases covered. AC-02 needs stale-result checks after unavailability as well as delay.
+findings:
+- issue: AC-02 tests obsolete results after delay only.
+  evidence: $U/spec.md:44-49 and $F:72-88,493-505. Only the delayed token survives until retry.
+  failure_condition: The caller cannot detect acceptance of a stale C result from an unavailable attempt after ACP session failure or HTTP 403.
+  suggested_action: Replay unavailable and delayed tokens against the successful replacement on each route. Record cancellation applicability.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated Codex read-only review. Scoped worktree reads, unchanged HEAD and matching temporary-index tree e06e7d89e6a9 before and after. No outside reads reported.
+unverified_areas:
+- External archives and private probe logs outside reviewer scope.
+checks:
+  tests: SKIP caller ran 16 affected tests, E2E selected none at 2784c6bf3e0db2ac0c8a35bfb9e66304645ca57d
+  lint: SKIP caller reports diff, sync, lint, type and 23 rules passed at 2784c6bf3e0db2ac0c8a35bfb9e66304645ca57d
+  fixtures: PASS reviewer independently recomputed input, output and truncated PNG digests
+diff_scope:
+  base: 900d0ed1bbd295b5fb8be5c1c9770194ce103366
+  head: 2784c6bf3e0db2ac0c8a35bfb9e66304645ca57d
+activity_effort: medium

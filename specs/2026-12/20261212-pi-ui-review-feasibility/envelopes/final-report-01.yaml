@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T12:31:30.257905Z'
+status: completed
+summary: All three offline routes overlapped and retained two attributed answers under failure. Real pi-acp 0.0.33 and 0.0.36 forwarded the image. Two of four successful synthetic ACP completions yielded verified bytes. No native generator qualified without live evidence.
+findings: []
+assumptions:
+- Historical baseline and synthetic peers. Use explicit CLI paths for an independent-agent trial and direct pi-ai for a model-only trial. These are research recommendations.
+unverified_areas:
+- Live model identity, capability, account access, quota, performance, privacy isolation, native generation and recovery.
+checks:
+  tests: PASS just test-affected --base main, selective --tier e2e mode=none, full network-denied fixture replay including six stale tokens
+  build: PASS just check and uv run devkit sync --check. Materials only, no build target.
+  lint: PASS git diff --check, just lint-check and uv run devkit rules check --ci --base main, 23 rules clean
+diff_scope:
+  base: 900d0ed1bbd295b5fb8be5c1c9770194ce103366
+  head: faacb7a537ed426c508ebfdc07b5501f446f847a
+activity_effort: medium
