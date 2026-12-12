@@ -203,6 +203,7 @@ def test_mcp_filtering_requires_no_per_item_get_to_choose_a_record() -> None:
     assert_rule(mcp, "rate no description or response finding")
 
 
+@pytest.mark.contract(f"{CAP}#cli-surface")
 def test_cli_output_has_its_own_row_even_for_a_high_command() -> None:
     cli = _reference("cli-surface")
     assert_rule(cli, "bytes per run", "fields callers use")

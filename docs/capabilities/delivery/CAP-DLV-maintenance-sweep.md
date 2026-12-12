@@ -79,6 +79,9 @@ review only unless they name a check.
     qualified command path and checked every usage evidence class, MUST propose it only for a command rated Low with
     every class clean, MUST present it as a contract change, and MUST ask a separate explicit confirmation for a
     command with no usage data.
+    The CLI decision table shows each verified output issue on a retained command in a separate `output` row
+    outside the removal funnel. The command keeps its rating. High ratings appear only in the count.
+    Rows follow finding priority (`P1` first), then Low first within each priority, then impact.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 11. **Managed files protected**: WHILE the repository has `.devkit/`, the sweep MUST treat `.devkit/managed/` and
     projected agent files as read-only and state a finding about them against the source bundle or `devkit override`.
