@@ -2,7 +2,7 @@
 id: SPEC-shared-test-clock
 title: Shared test infrastructure for deterministic deadline tests
 summary: "Share a development-only clock across Python tests to exercise exact deadline boundaries while Git operations retain real timeouts."
-status: in-progress
+status: completed
 created: 2026-12-12
 related_capabilities: []
 related_usecases: []
