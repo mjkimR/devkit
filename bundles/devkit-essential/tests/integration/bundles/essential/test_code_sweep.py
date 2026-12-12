@@ -144,7 +144,7 @@ def test_only_the_main_agent_uses_a_verified_private_plan_or_an_inline_fallback(
 def test_cross_batch_review_uses_bounded_leads_and_checks_sources_before_verify() -> None:
     protocol = _reference("run-protocol")
     assert_rule(_skill(), "cross-batch review", "gap before verify")
-    assert_rule(_skill(), "finders read-only", "tests and measurements serially")
+    assert_rule(_skill(), "finders read-only", "only the main agent runs tests and measurements", "serially")
     assert_rule(protocol, "once per distinct scope and revision", "never substitute discovery")
     assert_rule(protocol, "`scout`", "`reviewer`", "locally", "gap")
     assert_rule(protocol, "read-only work", "run no tests or timed measurements")

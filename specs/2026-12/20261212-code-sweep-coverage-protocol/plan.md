@@ -55,7 +55,7 @@ The paths are fictitious. No live sweep, temporary file deletion or recall measu
 A numbered group refers to the corresponding checklist heading. These are observed outcomes of following
 the instructions by hand, not evidence that every host or model follows them.
 
-Planning's 11,207-byte router required no group rows. At the implementation check it was 9,886 bytes
+Planning's 11,207-byte router required no group rows. At the implementation check it was 9,899 bytes
 and the required protocol was 9,752 bytes. Counting the selected references' headings with a Markdown
 heading scan gave 40 level-two headings. Substituting the four children of Cleanup 1 produced 43 expected
 rows for one batch in each of the eight areas. One missing child now prevents a complete result.

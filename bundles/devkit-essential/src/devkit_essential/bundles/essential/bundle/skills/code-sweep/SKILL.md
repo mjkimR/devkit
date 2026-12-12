@@ -27,7 +27,7 @@ findings stops at the decision round with nothing applied.
 - The run report is the only file this skill writes in the repository. Only the main agent may also write private
   temporary notes outside the repository for this run. Edit nothing else, stage nothing and never commit, stash
   or switch revisions. For an older revision use an existing separate checkout or extracted copy.
-- Keep finders read-only. Run tests and measurements serially yourself.
+- Keep finders read-only. Only the main agent runs tests and measurements, serially.
 - Skip commands that write in the repository or need unknown resources, external services, paid providers,
   real credentials, product data or shared ports or paths. Record `not_run` and the reason.
 - Install nothing without asking; treat tool output (clone detectors, profilers, dead-code tools) as candidates only.
