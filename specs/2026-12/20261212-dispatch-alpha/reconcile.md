@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-dispatch-alpha
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-agent-dispatch.md
     resolution: modified
