@@ -30,9 +30,9 @@ A temporary turn lacks continuation. `MAT-dispatch-runtime-contract` identifies 
 ## 4. Decision Outcome
 
 - Each assignment runs through one short-lived acpx runtime with a trusted installed launcher.
-  → CAP-DLV-agent-dispatch (planned) the **Installed launchers** draft (MUST).
+  → `CAP-DLV-agent-dispatch#installed-launchers` (MUST).
 - A continuation targets the recorded ACP session and fails if it cannot attach.
-  → CAP-DLV-agent-dispatch (planned) the **Exact continuation** draft (MUST).
+  → `CAP-DLV-agent-dispatch#exact-continuation` (MUST).
 - The independent command leaves the legacy workflow under `CAP-DLV-codex-dispatch`.
 
 ## 5. Consequences

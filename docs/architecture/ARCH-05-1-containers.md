@@ -51,7 +51,7 @@ graph TD
             PkgStart["bundles/devkit-starter<br>(devkit-starter wheel)"]
         end
         subgraph Extensions ["Optional CLI extensions (extensions/)"]
-            PkgDispatch["extensions/devkit-dispatch<br>(devkit-dispatch wheel, Codex dispatch plugin)"]
+            PkgDispatch["extensions/devkit-dispatch<br>(devkit-dispatch wheel, Codex and ACP commands)"]
             PkgViewer["extensions/devkit-viewer<br>(devkit-viewer wheel, internal repository viewer)"]
         end
         subgraph Tools ["Repository tooling (tools/)"]
@@ -92,7 +92,7 @@ graph TD
     PkgViewer -.->|Optional docs extra| PkgDocs
     PkgViewer -.->|Local read-only viewer| DevTools
     PkgDispatch -->|Exact actual-version dependency| PkgDist
-    PkgDispatch -.->|Headless Codex dispatch from the global tool| DevTools
+    PkgDispatch -.->|Headless Codex and foreground agent dispatch| DevTools
 ```
 
 ---
@@ -223,12 +223,13 @@ Example external content package demonstrating bundle authoring.
 - **Distribution Wheel**: `devkit_dispatch-<version>-py3-none-any.whl`.
 - **CLI**: `devkit codex run|resume|status|fingerprint`, mounted through `devkit.commands`: a headless runner for the
   Codex CLI, meant for use outside a project from the user's global devkit tool.
-- **Contents**: the `codex` feature (`devkit_dispatch.features.codex`) and the user-invoked `orchestrate-codex`
+  The independent `devkit dispatch` group runs agent assignments through an installed acpx runtime.
+- **Contents**: the `dispatch` feature with its Node bridge, the `codex` feature (`devkit_dispatch.features.codex`) and the user-invoked `orchestrate-codex`
   bundle, an Antigravity-only, globally eligible skill that calls `devkit codex` through the global tool's executable.
 - **Dependencies**: `devkit-core`, `devkit-cli`, `devkit-advisory`, `devkit-dist` and `click`, each direct and the
   internal wheels at exact pins; it never imports `devkit_agt`. The `tool` release closure installs it with
   `devkit-dist` (`ARCH-07-deployment`).
-- **Contracts**: `CAP-DLV-codex-dispatch`, `ADR-global-tool-dispatch-invocation`.
+- **Contracts**: `CAP-DLV-agent-dispatch`, `ADR-dispatch-acpx-runtime`, `CAP-DLV-codex-dispatch`, `ADR-global-tool-dispatch-invocation`.
 
 #### `devkit-viewer` (`extensions/devkit-viewer`)
 - **Distribution Wheel**: `devkit_viewer-<version>-py3-none-any.whl`, carrying the committed page build.
