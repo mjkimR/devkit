@@ -2,7 +2,7 @@
 id: PROP-shared-test-clock
 title: Shared test infrastructure for deterministic deadline tests
 summary: "Introduce a shared, development-only fake clock so Python tests can verify deadline boundaries across packages without sleeping."
-status: reviewing
+status: accepted
 created_at: 2026-12-12
 target_area: libs/devkit-core/
 priority: medium
