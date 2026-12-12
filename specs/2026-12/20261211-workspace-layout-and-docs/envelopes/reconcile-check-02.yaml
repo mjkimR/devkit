@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T00:51:44.171208Z'
+status: completed
+summary: 'round 2; closes reconcile-check-01; fresh reconcile-reviewer over 1d15d6a4f..5bdc41c7a with 4222c0bf1..5bdc41c7a for context: the four reconcile-check-01 findings are resolved as cited there (#1 the three README targets and their body comparison, #2 the CAP-GEN line cites root members, #3 ci-cd.md states the --coordinated RELEASE_OPTIONS_INVALID combinations matching scripts/releases/cli.py:49, #4 the R100 root mapping matches git diff -M); every A/D/M Markdown path outside specs/ is a target; the whole reflection holds; 0 findings'
+findings: []
+checks:
+  fix1_targets_and_body: PASS
+  fix2_cap_gen_wording: PASS
+  fix3_coordinated_options: PASS cli.py:49 and justfile:91-104
+  fix4_rename_mapping: PASS 90 R100
+  targets_vs_changed_docs: PASS 12 A, 9 D, 88 M all targets
+  whitespace: PASS git diff --check
+diff_scope:
+  base: 1d15d6a4ffea896e8f071da8ed72bf7aed412915
+  head: 5bdc41c7a02a588279fa67c79021d49574360de2
+activity_effort: high
