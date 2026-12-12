@@ -2,7 +2,7 @@
 id: SPEC-workspace-layout-and-docs
 title: Reorganize 0.2.0 Monorepo Package Layout, Package READMEs, and Documentation Hubs
 summary: Reorganize devkit packages into 2-level role-based top-level directories for 0.2.0, rename packages/devkit to devkit-agt, cut 0.2.0 as one coordinated version baseline, standardize package READMEs as thin entry points, and give the package taxonomy one owner linked from the hubs.
-status: in-progress
+status: completed
 created: 2026-12-11
 related_capabilities:
   - CAP-DIST-content-packages

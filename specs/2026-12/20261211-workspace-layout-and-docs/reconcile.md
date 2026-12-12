@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-workspace-layout-and-docs
-status: pending
+status: resolved
 targets:
   - file: docs/_archive/capabilities/delivery/CAP-DLV-maintenance-history.md
     resolution: modified
