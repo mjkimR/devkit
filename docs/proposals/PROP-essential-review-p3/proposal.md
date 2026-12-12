@@ -2,7 +2,7 @@
 id: PROP-essential-review-p3
 title: Include P3 findings in essential review and triage
 summary: "Show optional, evidence-backed P3 findings in essential code review and explicit triage. Keep rework limited to P1 and distinguish review convergence from the caller’s remaining choices."
-status: reviewing
+status: accepted
 created_at: 2026-12-12
 target_area: capabilities/distribution/
 priority: medium
