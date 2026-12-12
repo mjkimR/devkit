@@ -1,0 +1,42 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T12:47:52.926053Z'
+status: completed
+summary: Mount dispatch separately and preserve Codex state, commands and bundle. Document the two feature boundaries and the output contract.
+findings:
+- issue: Preserve Codex behavior and state.
+  evidence: docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:18-34,107-120
+  failure_condition: Mutating legacy commands, bundle or state breaks the compatibility requirement.
+  suggested_action: Keep a separate command and separate state.
+  resolution: open
+- issue: Register the optional command.
+  evidence: extensions/devkit-dispatch/pyproject.toml:15-21, docs/architecture/ARCH-05-3-command-plugins.md:11-25
+  failure_condition: Without an entry point the CLI cannot mount the group.
+  suggested_action: Add dispatch = devkit_dispatch.features.dispatch.cli.app:cli beside codex.
+  resolution: open
+- issue: Preserve attribution and domain errors.
+  evidence: docs/architecture/ARCH-05-3-command-plugins.md:42-49, docs/development/reference/dispatch.md:38-87
+  failure_condition: Reusing CODEX_ codes or dropping partial results confuses callers.
+  suggested_action: Use the public CLI boundary and dispatch-specific codes.
+  resolution: open
+- issue: Declare the feature.
+  evidence: .devkit/architecture.toml:165-172, docs/architecture/ARCH-05-2-components.md:81-95,153-165
+  failure_condition: A Codex-only inventory omits the feature and its dependency boundary.
+  suggested_action: Declare dispatch and update container and component descriptions.
+  resolution: open
+- issue: Separate capability ownership.
+  evidence: docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:23-34
+  failure_condition: Adding general dispatch to Codex conflates two independent interfaces.
+  suggested_action: Create a delivery capability for the generic command.
+  resolution: open
+assumptions:
+- Emulated read-only scope, absolute worktree queries and unchanged HEAD and alternate-index snapshots checked by caller.
+- Existing exclusions apply.
+unverified_areas:
+- Transport, state sharing, milestone and prior trial details.
+checks: {}
+diff_scope:
+  base: e85a551112f6d78077e6897332ead2a1c6f5e817
+  head: 87049f334a845f11c1da95431fe32fa219eef7f9

@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T12:47:53.063310Z'
+status: completed
+summary: The acpx CLI exposes prompt frames and structured image input. Startup text, temporary sessions and timeout each limit what the caller can infer.
+findings:
+- issue: Startup may emit an agent message before the prompt.
+  evidence: https://github.com/openclaw/acpx/blob/v0.24.0/docs/output-formats.md#json and docs/materials/2026-12/20261212-pi-ui-review-feasibility/20261212-pi-ui-review-results.md:49
+  failure_condition: Accepting the first message misreports startup as an answer.
+  suggested_action: Delimit chunks at session/prompt and require its terminal response.
+  resolution: open
+- issue: The image fixture proves only adapter receipt.
+  evidence: https://github.com/openclaw/acpx/blob/v0.24.0/docs/prompting.md#forms and docs/materials/2026-12/20261212-pi-ui-review-feasibility/20261212-pi-ui-review-results.md:49,90
+  failure_condition: An adapter may fail to forward a structured image.
+  suggested_action: Verify the last observed hop.
+  resolution: open
+- issue: Exec sessions are temporary and exit 3 gives no upstream cancellation proof.
+  evidence: https://github.com/openclaw/acpx/blob/v0.24.0/docs/prompting.md#persistent-vs-one-shot and docs/materials/2026-12/20261212-pi-ui-review-feasibility/20261212-pi-ui-review-results.md:98
+  failure_condition: Assuming timeout cancelled upstream or reusing stale output can misreport an attempt.
+  suggested_action: Use explicit persistent identities, retain partial results and mark unconfirmed cancellation unknown.
+  resolution: open
+assumptions:
+- Emulated read-only scope, absolute worktree queries and unchanged HEAD and alternate-index snapshots checked by caller.
+- acpx 0.24.0 and pi-acp 0.0.36 fixture boundary.
+unverified_areas:
+- Image forwarding, cancellation and resume through other adapters and live providers.
+checks: {}
+diff_scope:
+  base: e85a551112f6d78077e6897332ead2a1c6f5e817
+  head: 87049f334a845f11c1da95431fe32fa219eef7f9
