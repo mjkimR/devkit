@@ -1,0 +1,42 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T00:49:49.967203Z'
+status: completed
+summary: 'round 1; fresh reconcile-reviewer over 4222c0bf1..1d15d6a4f: ARCH-05-1/05-2/07, ci-cd.md, root README, AGENTS.md, capabilities README, reference index, the 14 member READMEs, the four ADR pointer repairs and the CAP/UC/_archive/DESIGN path-only edits match the implementation; domain, operations, related_designs, planned direction and declined entrypoint candidates hold; FB-boundaries-cannot-name-new-top-level-roots stays open; 4 findings (2 P2, 2 P3) on record completeness and accuracy, no contradiction'
+findings:
+- issue: The reconcile record omits packages/devkit/README.md (deleted; replaced by packages/devkit-agt/README.md) and packages/devkit-viewer/frontend/README.md (moved R100 to extensions/devkit-viewer/frontend/README.md); the skill requires every modified or deleted support file as a modified target with each removed path compared with its replacement
+  evidence: specs/2026-12/20261211-workspace-layout-and-docs/reconcile.md:297
+  failure_condition: A reader tracing where the old packages/devkit/README.md and packages/devkit-viewer/frontend/README.md went finds neither path recorded
+  suggested_action: Add packages/devkit/README.md, packages/devkit-viewer/frontend/README.md and extensions/devkit-viewer/frontend/README.md as modified targets and add both moves to the body's old-path comparison
+  resolution: open
+  severity: P2
+- issue: The body says the CAP-GEN-tracked-artifacts example inputs match .devkit/generated.toml, which declares only viewer-assets and no uv-lock artifact
+  evidence: specs/2026-12/20261211-workspace-layout-and-docs/reconcile.md:277
+  failure_condition: A reviewer checks the stated source identity and finds no uv-lock artifact in .devkit/generated.toml
+  suggested_action: Say the illustrative uv-lock example lists every member root's pyproject.toml, following root pyproject.toml [tool.uv.workspace] members; drop 'matching .devkit/generated.toml'
+  resolution: open
+  severity: P2
+- issue: AC-08 adds a RELEASE_OPTIONS_INVALID trigger (--coordinated with --check, build, publish or --bootstrap, scripts/releases/cli.py:49) that no release document states
+  evidence: docs/development/ci-cd.md:178
+  failure_condition: A maintainer passes --coordinated to version-check or release-build and gets RELEASE_OPTIONS_INVALID that no document predicts
+  suggested_action: 'Add one sentence to ci-cd.md: --coordinated is accepted only by just version-sync --baseline FILE and with --check, build, publish or --bootstrap exits with RELEASE_OPTIONS_INVALID'
+  resolution: open
+  severity: P3
+- issue: Moved bundle instructions and rule guides (R100) are excluded as a class instead of listed as targets
+  evidence: specs/2026-12/20261211-workspace-layout-and-docs/reconcile.md:307-309
+  failure_condition: An audit applying 'every modified or deleted support file is a target' finds moved bundle guides and instructions with no target entry
+  suggested_action: Keep the class statement and add the root-level mapping (packages/devkit-catalog -> bundles/devkit-catalog and so on) with git diff -M showing R100 as evidence
+  resolution: open
+  severity: P3
+checks:
+  ac06_searches_as_written: PASS only INSTALL_GUIDE.md:179-186 and pending.json baseline lines
+  arch_vs_rule: PASS ARCH-05-1, ARCH-05-2 and guide.md agree with rule.py
+  coordinated_mode_docs_vs_code: PASS
+  markdown_links_in_targets: PASS
+  targets_vs_changed_docs: FAIL packages/devkit/README.md, packages/devkit-viewer/frontend/README.md and extensions/devkit-viewer/frontend/README.md missing
+diff_scope:
+  base: 4222c0bf19603877471fb04c1069a1b90a3ad61f
+  head: 1d15d6a4ffea896e8f071da8ed72bf7aed412915
+activity_effort: high
