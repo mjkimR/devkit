@@ -23,6 +23,10 @@ exists. The Planning executor clears its reports before the `plan-accept` reques
   names the repository's `src/`, never a capability area of that name.
 - **Paths the Development will create**: name the nearest existing parent directory (for a new rule folder,
   `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/`) and name the new path itself in the proposal text.
+- **New top-level directories**: the repository root is never an entry, because it would own everything. Leave a
+  top-level directory the Development creates (`libs/`) out of `target_area` and `boundaries.owns` and name it in the
+  proposal text; a directory filled only by moves is covered by the owned directory its content moves from
+  (`packages/`). Development writes the new path in its `_Boundary:` entries.
 - **Paths a prerequisite creates or moves**: while a `depends_on` prerequisite that creates or moves a path has not
   landed, keep the path as it exists now (or its nearest existing parent) and name the expected path in the proposal
   text. The handoff runs after the prerequisite lands, and Development writes the expected path in its `_Boundary:`
@@ -49,7 +53,8 @@ Reported at the entry's line, or at its key:
 ## 3. Remediation
 
 Not fixable: the rule cannot know the intended area. Name the capability area or repository path the proposal owns;
-for a path the Development will create, its nearest existing parent directory. An `accepted` proposal is never edited:
+for a path the Development will create, its nearest existing parent directory; for a new top-level directory, no
+entry, only the proposal text. An `accepted` proposal is never edited:
 when an owned path moves after acceptance, the warning stays, and Development treats the boundary that no longer holds
 as a problem.
 

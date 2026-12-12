@@ -409,6 +409,11 @@ A proposal's boundary is copied into its spec at handoff, so it names real paths
 - Resolution, in order: relative to the repository root; relative to the proposal's namespace docs root (when
   `namespace` names a registered namespace), then to `docs/`; as a capability area under the namespace's, then the
   global `capabilities/`. A trailing `/` requires a directory. A snapshot run resolves in the snapshot's tree.
+- A path the Development will create is declared by its nearest existing parent directory. The repository root is
+  never an entry: a new top-level directory stays out of `target_area` and `boundaries.owns` and is named in the
+  proposal text, a directory filled only by moves being covered by the owned directory its content moves from;
+  Development writes the new path in its `_Boundary:` entries. A missing top-level entry still warns, and the
+  remediation names this form.
 - Reported for targeted anchors and in a whole-workspace run, whatever their history; no deleted-path rescan. Not
   fixable.
 

@@ -1,0 +1,20 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T01:06:40.430720Z'
+status: completed
+summary: 'code-reviewer (nested native subagent, medium effort): AC-01..AC-03 confirmed by docstring vs scaffold.py, new rule test (6/6) and devkit rules explain; documented-convention option holds against ADR-proposal-acceptance; AC-04 pending by design; one P3 on the CAP-DLV row'
+findings:
+- issue: 'The CAP-DLV-proposal-planning target_area row states the top-level convention only in part: no root-never-an-entry statement and no _Boundary: hand-off for a new top-level directory.'
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:431 vs docs/capabilities/governance/CAP-GOV-spec-rules.md:412-416
+  failure_condition: 'A Planning executor reading only CAP-DLV-proposal-planning finds no root-never-an-entry statement and no _Boundary: hand-off for a new top-level directory.'
+  suggested_action: Extend the parenthetical to state all four parts or point to CAP-GOV-spec-rules section 3.12.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS pytest rules/proposal_boundaries/tests 6 passed
+  lint: PASS devkit rules check --ci --base 24631469c
+diff_scope:
+  base: 24631469c4b1e42737a516a5409fcc8ca0ad8708
+  head: 58a58c412c355aa861e4115eb4689b9d372b8a03

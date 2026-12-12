@@ -43,7 +43,8 @@ OWNS_FIELD = f"{BOUNDARIES}.{OWNS}"
 PLACEHOLDER = re.compile(r"<[^<>]*>")
 REMEDIATION = (
     "Name an existing repository path, docs-root path or capability area; for a path the Development will create, "
-    "name its nearest existing parent directory and the new path in the proposal text"
+    "name its nearest existing parent directory and the new path in the proposal text; for a new top-level directory, "
+    "add no entry and name it in the proposal text"
 )
 PLACEHOLDER_REMEDIATION = "Replace the placeholder with the capability area (for example delivery/) or repository path"
 

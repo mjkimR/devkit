@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T01:06:59.174275Z'
+status: completed
+review: review-01.yaml
+summary: 'worker self-verified the doc-only fix at 3eff5175b: the CAP-DLV-proposal-planning target_area row now states root-never-an-entry, proposal text, Development _Boundary: entries and the move-only cover, matching CAP-GOV-spec-rules 3.12 and the guide; no reviewer re-call (no expanded scope)'
+findings:
+- issue: 'The CAP-DLV-proposal-planning target_area row states the top-level convention only in part: no root-never-an-entry statement and no _Boundary: hand-off for a new top-level directory.'
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:431 vs docs/capabilities/governance/CAP-GOV-spec-rules.md:412-416
+  failure_condition: 'A Planning executor reading only CAP-DLV-proposal-planning finds no root-never-an-entry statement and no _Boundary: hand-off for a new top-level directory.'
+  suggested_action: Extend the parenthetical to state all four parts or point to CAP-GOV-spec-rules section 3.12.
+  resolution: resolved
+  severity: P3
+checks: {}

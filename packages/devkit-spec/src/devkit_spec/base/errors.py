@@ -147,7 +147,8 @@ class PlannedInventoryNotice(SpecError):
 class ProposalInPlanningError(SpecError):
     """``proposal check``: Backlog may not change the proposal: its ``plan-<slug>`` exists (Planning runs there), or
     it is no longer a draft (``BLOCKED``): a workflow guardrail. ``proposal check`` raises it as its negative answer
-    (exit ``1``); a write it refuses (``padr``, ``new --decomposed-from``) exits ``2``."""
+    (exit ``1``); a write it refuses (``padr``, ``new --decomposed-from``, ``new --with-target-docs`` on an existing
+    bundle) exits ``2``."""
 
     code = "SPEC_PROPOSAL_IN_PLANNING"
     guardrail = True
