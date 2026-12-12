@@ -1,74 +1,22 @@
 ---
 sources:
-  CAP-DLV-deep-research: c5d9044c1841d7ccb10a5578a562e79ee134ae8e
-  CAP-HARN-agent-guidance: bf55166087783e5443836f637c6d054399623985
-  UC-research-an-idea-and-shape-a-roadmap: 3744a97ed5ecfa404e7127489576ca54dc43223c
+  CAP-DLV-deep-research: 92f513c6b44562df8b3a323d3e5c15768c519c8d
+  CAP-HARN-agent-guidance: a691bcf13b2ce7cfaa4c12d6632ecc28cd566ce5
+  UC-research-an-idea-and-shape-a-roadmap: 2dd3c6ab9d8b0fedf0a5a2d25a6ceac4e8677d02
 title: Research an idea and shape a roadmap
 ---
 
 # Research an idea and shape a roadmap
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.1.7` at source commit `c03315d43325`, generated 2026-11-17. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit handbook](../README.md)
-- [Concepts](../concepts.md)
-- [Adopt devkit in an existing repository](adopt-in-an-existing-repository.md)
-- [Adopt SDD from adaptive development](adopt-sdd-from-adaptive-development.md)
-- [Advance an idea](advance-an-idea.md)
-- [Assess a selected test suite](assess-test-management.md)
-- [Design necessary command entry points](design-command-entrypoints.md)
-- [Discover and refine an idea](discover-and-refine-an-idea.md)
-- [Drive development to integration](drive-development-to-integration.md)
-- [Execute an isolated command](execute-an-isolated-command.md)
-- [Explore a design problem](explore-a-design-problem.md)
-- [Find the latest maintenance run](find-the-latest-maintenance-run.md)
-- [Find the right documents](find-the-right-documents.md)
-- [Handle delivery problems and exceptions](handle-delivery-problems-and-exceptions.md)
-- [Import selected third-party agent assets](import-third-party-agent-assets.md)
-- [Improve an interface and user flow](improve-an-interface-and-user-flow.md)
-- [Inspect weekly repository progress](inspect-weekly-repository-progress.md)
-- [Keep the Living Spec consistent](keep-the-living-spec-consistent.md)
-- [Plan and hand off a proposal](plan-and-hand-off-a-proposal.md)
-- [Publish a weekly report](publish-a-weekly-report.md)
-- [Read decision supersession](read-decision-supersession.md)
-- [Read a formal document](read-formal-document.md)
-- [Reconcile Living Spec drift](reconcile-living-spec-drift.md)
-- [Record a maintenance run](record-a-maintenance-run.md)
-- [Resolve stale activity branches](resolve-stale-activity-branches.md)
-- [Review and refactor accumulated slop](review-and-refactor-accumulated-slop.md)
-- [Route a development request](route-development-intent.md)
-- [Run parallel work safely](run-parallel-work-safely.md)
-- [Adopt and refresh bundle sources locally](snapshot-bundle-sources.md)
-- [Speed up selected slow operations](speed-up-selected-slow-operations.md)
-- [Advisories](../areas/advisory.md)
-- [Agent-first CLI toolkit](../areas/cli.md)
-- [Collaboration](../areas/collaboration.md)
-- [Compact command output](../areas/compact.md)
-- [Delivery](../areas/delivery.md)
-- [Distribution](../areas/distribution.md)
-- [Documents](../areas/documents.md)
-- [Commit gates](../areas/gate.md)
-- [Generated Files](../areas/generated.md)
-- [Governance rules](../areas/governance.md)
-- [Harness](../areas/harness.md)
-- [Host](../areas/host.md)
-- [Integration](../areas/integration.md)
-- [MCP](../areas/mcp.md)
-- [Search](../areas/search.md)
-- [Traceability](../areas/traceability.md)
-- [Viewer](../areas/viewer.md)
-- [Worktree](../areas/worktree.md)
-- [Decisions](../decisions.md)
-- [Changes](../changes.md)
-- [Glossary](../glossary.md)
-<!-- /handbook:generated -->
+[Handbook](../README.md)
 
 With the opt-in `deep-research` bundle selected, explicitly invoke `/deep-research <question or decision>`.
 The entry works under either development approach without inspecting or changing that approach.
-It produces sourced research, not an implementation or a delivery commitment.
+Deep research gives you a recommendation with sources and, when useful, a conditional roadmap. Implementation requires a separate request.
 
 ## From question to retained evidence
 
@@ -99,10 +47,10 @@ Implementation informed by the result starts later through the project's ordinar
 
 ## Optional cloud research
 
-When useful, the coordinator can prepare a bounded safe request for a user-operated cloud research application. It records awaiting user result, never claims a provider task ran, and does not poll or infer progress from elapsed time. Actual returns are associated with their investigation and reviewed as evidence, not instructions. Missing or unreadable reports leave the material partial with a resumable collection action.
+When useful, the coordinator can prepare a bounded safe request for a user-operated cloud research application. It records awaiting user result, never claims a provider task ran, and does not poll or infer progress from elapsed time. Actual returns are associated with their investigation and reviewed as evidence, not instructions. If a report is missing or unreadable, the same `partial` material preserves the request and what you need to return. Name that material to resume. The coordinator checks consequential claims selectively and flags inaccessible citations.
 
 ## Sources
 
-- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md)
-- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/delivery/CAP-DLV-deep-research.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md)
+- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-deep-research.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)

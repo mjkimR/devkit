@@ -1,304 +1,82 @@
 ---
 sources:
-  ADR-package-ownership-and-release-version: 1c3a45d595b068a7c7277c6124ef77802390bbf3
-  CAP-DIST-agent-projections: 55e51a4d47e28808486ffa1c12c4fa3fe563f7b5
-  CAP-DIST-content-packages: 4f9b5893c0b732c10d59925ec4dbcc12c5146308
-  CAP-DIST-context-and-playbooks: 1125fdd792cfd9b8142113b407be4c9af9a552cc
-  CAP-DIST-in-repo-bundles: 7d71d79b481fbdf7cbc1c86d61fea924dfc924d6
-  CAP-DIST-manifest-spec: c36062832b0a088f0cdfba7bea04c6eceb3ae0d4
-  CAP-DIST-sync-and-transactions: 15ae876fa3e36568346c795bbe17d34183f15d85
-  CAP-DIST-workspace-ownership: f176254d1c8de2cbc4e8b898bf4a02a5d80f001d
-  UC-reconcile-living-spec-drift: 972538db7ca3eccccada61d606ed7a176a4effe0
-  UC-route-development-intent: e3be291799759fd445b4dc4b6ddfe3c77c0addee
+  CAP-DIST-agent-projections: 1d4bd3027a9c378a689ac231e38f9abb4ff6e1a7
+  CAP-DIST-content-packages: 84fb2feb5b5d6e40f5d9fecbd0f8a70e996c953e
+  CAP-DIST-context-and-playbooks: 9fd60fd845102f2782e64a837f6b3e385536edd6
+  CAP-DIST-essential-bundle: 7785558350dfb03727d2c084c7115ef5155afebc
+  CAP-DIST-global-scope: 99148b80a4359540e2717da49699bd373152493c
+  CAP-DIST-in-repo-bundles: 165950f278aa87d4cede01b8b7d8144f68f8c135
+  CAP-DIST-manifest-spec: e1b9b3ec6902befe65f9768fa5cf7b0618deec67
+  CAP-DIST-sync-and-transactions: 0f26deb3c972f9bddc14010a57802de609cabecd
+  CAP-DIST-workspace-ownership: 0c6798099c9efc13c7177ad8e68175abec151dec
 title: Distribution
 ---
 
 # Distribution
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.1.7` at source commit `c03315d43325`, generated 2026-11-17. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit handbook](../README.md)
-- [Concepts](../concepts.md)
-- [Adopt devkit in an existing repository](../journeys/adopt-in-an-existing-repository.md)
-- [Adopt SDD from adaptive development](../journeys/adopt-sdd-from-adaptive-development.md)
-- [Advance an idea](../journeys/advance-an-idea.md)
-- [Assess a selected test suite](../journeys/assess-test-management.md)
-- [Design necessary command entry points](../journeys/design-command-entrypoints.md)
-- [Discover and refine an idea](../journeys/discover-and-refine-an-idea.md)
-- [Drive development to integration](../journeys/drive-development-to-integration.md)
-- [Execute an isolated command](../journeys/execute-an-isolated-command.md)
-- [Explore a design problem](../journeys/explore-a-design-problem.md)
-- [Find the latest maintenance run](../journeys/find-the-latest-maintenance-run.md)
-- [Find the right documents](../journeys/find-the-right-documents.md)
-- [Handle delivery problems and exceptions](../journeys/handle-delivery-problems-and-exceptions.md)
-- [Import selected third-party agent assets](../journeys/import-third-party-agent-assets.md)
-- [Improve an interface and user flow](../journeys/improve-an-interface-and-user-flow.md)
-- [Inspect weekly repository progress](../journeys/inspect-weekly-repository-progress.md)
-- [Keep the Living Spec consistent](../journeys/keep-the-living-spec-consistent.md)
-- [Plan and hand off a proposal](../journeys/plan-and-hand-off-a-proposal.md)
-- [Publish a weekly report](../journeys/publish-a-weekly-report.md)
-- [Read decision supersession](../journeys/read-decision-supersession.md)
-- [Read a formal document](../journeys/read-formal-document.md)
-- [Reconcile Living Spec drift](../journeys/reconcile-living-spec-drift.md)
-- [Record a maintenance run](../journeys/record-a-maintenance-run.md)
-- [Research an idea and shape a roadmap](../journeys/research-an-idea-and-shape-a-roadmap.md)
-- [Resolve stale activity branches](../journeys/resolve-stale-activity-branches.md)
-- [Review and refactor accumulated slop](../journeys/review-and-refactor-accumulated-slop.md)
-- [Route a development request](../journeys/route-development-intent.md)
-- [Run parallel work safely](../journeys/run-parallel-work-safely.md)
-- [Adopt and refresh bundle sources locally](../journeys/snapshot-bundle-sources.md)
-- [Speed up selected slow operations](../journeys/speed-up-selected-slow-operations.md)
-- [Advisories](advisory.md)
-- [Agent-first CLI toolkit](cli.md)
-- [Collaboration](collaboration.md)
-- [Compact command output](compact.md)
-- [Delivery](delivery.md)
-- [Documents](documents.md)
-- [Commit gates](gate.md)
-- [Generated Files](generated.md)
-- [Governance rules](governance.md)
-- [Harness](harness.md)
-- [Host](host.md)
-- [Integration](integration.md)
-- [MCP](mcp.md)
-- [Search](search.md)
-- [Traceability](traceability.md)
-- [Viewer](viewer.md)
-- [Worktree](worktree.md)
-- [Decisions](../decisions.md)
-- [Changes](../changes.md)
-- [Glossary](../glossary.md)
-<!-- /handbook:generated -->
+[Handbook](../README.md)
 
-Distribution is how agent assets (skills, subagents, instructions, playbooks, rules, workflows, gates, hooks and
-documents) get from a Python package into your repository and into each coding agent's own directories. You install
-packages with `uv`, pick bundles in `.devkit/config.toml`, and run `uv run devkit sync`. It writes managed copies,
-native projections and a committed receipt in one transaction. The terms bundle, sync and receipt are explained in
-[Concepts](../concepts.md).
+Choose a workspace installation for a team's tools. Choose user-global scope for personal skills you want in every repository. Each installation has its own configuration and receipt.
 
-The model in one paragraph: a **bundle** is a directory with a `bundle.toml` manifest, shipped inside a wheel that
-registers it under the `devkit.bundles` entry point. Installing the wheel makes the bundle *available*; a bundle is
-*selected* when `config.toml` names it or when it declares `auto_select`. `devkit sync` deploys the selected
-presets, projects skills and subagents for each agent, and records every file it owns in
-`.devkit/installation.json`.
+## Select project bundles
 
-## Install devkit and pick bundles
+Use the wheel URLs in the release inventory or the install command in the release notes. A package can keep its earlier version and download URL across releases. Choose `devkit-dist` for distribution or `devkit-agt` for the [harness](harness.md). The latter depends on `devkit-dist`, which provides the `devkit` executable. Run it in the project environment so it can discover installed content packages.
 
-You declare exactly one devkit requirement in your dev dependencies: `devkit-dist` for distribution only, or
-`devkit-agt` when you want the harness (rules, workflows, commit gates, worktrees, integration). `devkit-agt`
-depends on `devkit-dist` at its selected actual version, so never declare both (`ADR-package-ownership-and-release-version`). Always run
-the tool as `uv run devkit ...` from the project environment; a globally installed tool cannot see your project's
-content packages. Setting devkit up in a repository that already has code is the journey
-[Adopt in an existing repository](../journeys/adopt-in-an-existing-repository.md).
-
-```bash
-uv run devkit sync               # deploys auto-selected bundles (devkit, advisory, harness)
-uv run devkit add starter        # selects a bundle that is not auto-selected, then syncs
-uv run devkit add advisory:python  # joins another preset of a bundle
-uv run devkit remove starter     # deselects; unchanged deployed files are removed
+```sh
+uv run devkit status --bundles
+uv run devkit sync --dry-run
+uv run devkit sync
+uv run devkit add advisory:python
 ```
 
-Things worth knowing when you choose:
+A bundle's `bundle.toml` groups assets into presets. For example, the last command adds the Python advisory guide and rule to the selection and synchronizes it. An auto-selected bundle follows its default preset until you make an explicit selection. `add` records the resolved preset name. Before uninstalling a package, run `uv run devkit remove <bundle>` for each deployed bundle it provides. Otherwise sync reports `SELECTION_INVALID` to protect deployed files.
 
-- `devkit add` records the *resolved* preset name, so an upstream change to `default_preset` never changes your
-  explicit choice. An auto-selected bundle with no entry follows its current default.
-- An auto-selected bundle you do not want is opted out with `devkit remove <bundle>`, which writes
-  `<bundle> = false`.
-- Every sync lists installed but unselected bundles under `unselected`; a `BUNDLE_UNSELECTED` notice announces a
-  new one once per clone.
-- Upgrade with `uv lock --upgrade-package <package>` and then `uv run devkit sync`. A release inventory records each
-  package's actual version and original wheel URL and checksum: changed packages and their exact-pin dependents take
-  the release version while unchanged packages keep their published versions, so install from the selected inventory
-  rather than deriving every URL from the newest tag. Removal is always explicit: a deployed bundle whose package
-  disappeared fails the sync (`SELECTION_INVALID`) instead of deleting committed files.
+## Choose where agents find assets
 
-The built-in bundles (`devkit`, `advisory`, `git-commits`, `harness`, `authoring`) and the opt-in
-`response-style` and `maintenance` bundles of `devkit-catalog` are listed in
-[CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/distribution/CAP-DIST-content-packages.md),
-together with the dependency rules for layering one content package on another. Methodology layers add their own
-auto-selected bundles the same way: `devkit-docs` ships `docs` and `devkit-spec` ships `spec`
-([Harness](harness.md)).
+The `agents` setting controls native projections. For example, Codex reads project skills from `.agents/skills/` and subagents from `.codex/agents/`. The `essential:subagents` preset comes with docs, spec, adaptive and catalog installations. It supplies `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` plus the project's orchestration guidance. If you configured these roles under `docs`, rename keys such as `docs:scout` to `essential:scout` and move corresponding overrides from `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/`.
 
-## What sync writes and what you commit
+For personal use, install `devkit-essential` in the environment that runs your global `devkit`. Preview the selection, then apply it.
 
-| Path | Owner | Commit it? |
-| --- | --- | --- |
-| `.devkit/config.toml` | you | yes |
-| `.devkit/installation.json` (the receipt) | devkit | yes |
-| `.devkit/overrides/` | you | yes |
-| root `AGENTS.md` | you, except the `DEVKIT:START/END` block | yes |
-| seeded files (written once, for example a docs skeleton) | you, after the first write | yes |
-| `.devkit/managed/`, `.devkit/transient/` | devkit | no (ignored) |
-| `.agents/`, `.claude/`, `.codex/` projections | devkit | your repository's choice |
-
-devkit only touches files the receipt records. A planned write onto an unrecorded existing file stops the sync
-before any byte is written (`SYNC_CONFLICT`), unless the file is already identical. A file you edited that devkit
-still wants to deploy is also a `SYNC_CONFLICT`; one it no longer wants is left on disk as an orphan
-(`ORPHAN_LEFT`). `CLAUDE.md` is never written: point it at `AGENTS.md` yourself. Details are in
-[CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md).
-
-## Keep clones, worktrees and CI in step
-
-The receipt, the guidance block and seeded files are shared through Git; the managed copies are rebuilt per clone.
-
-- A fresh clone, a new task worktree and CI run `uv sync` and then `uv run devkit sync --locked`. It only restores
-  ignored copies to what the committed receipt records. If the receipt itself would change, it writes nothing and
-  exits `1` with `RECEIPT_STALE`: someone changed a bundle source, the lock or the selection without committing the
-  receipt. Run a plain `uv run devkit sync` and commit the result; an agent does not retry it away.
-- `uv run devkit sync --check` is the read-only readiness check against desired state: when a sync is needed it exits `1`
-  with `NOT_SYNCHRONIZED`, whose fix is `uv run devkit sync`. `--dry-run` shows the planned actions, including what
-  post-sync extensions such as the commit-gate hooks would change.
-- `uv run devkit status` diagnoses installed state against the receipt (and cannot replace `sync --check`), reporting
-  errors and drift. Installed packages can add read-only checks to it; with `devkit-agt` it also warns about broken
-  commit-gate hooks ([Commit gates](gate.md)).
-
-## When a sync stops
-
-Every writing command takes a project lock, journals its writes and replaces files atomically, so a failure never
-leaves a half-written workspace.
-
-| Code | What happened | What you do |
-| --- | --- | --- |
-| `LOCK_HELD` | another writer holds the project lock | wait and rerun |
-| `TRANSACTION_PENDING` | an earlier sync was interrupted | `uv run devkit recover` |
-| `RECOVERY_BLOCKED` | a file changed after the interrupted sync | follow the `[FIX]`; decide which content to keep |
-| `SYNC_CONFLICT` | an unowned or user-edited file is in the way | move the file, or turn your edit into an override |
-| `WORKSPACE_UNSAFE` | a symlink or file stands where devkit writes | move it out of the way |
-| `HARNESS_ENGINE_MISSING` | rule, gate or workflow assets deployed without `devkit-agt` | add `devkit-agt` if you want them run |
-
-Sync warns about untracked native projections without ignore coverage (`PROJECTION_NOT_IGNORED`) and tracked
-projections (`PROJECTION_TRACKED`), giving exact repair advice without editing root ignore files or the Git index.
-`PROJECTION_GIT_CHECK_FAILED` reports unavailable Git diagnostics without aborting an otherwise successful sync.
-
-The full transaction steps, the notice list and post-sync extensions are in
-[CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md).
-
-An override whose upstream asset no longer exists has no upstream digest: `override diff` and `override accept` return `SELECTION_INVALID`.
-
-## Change an upstream asset without forking it
-
-Never edit `.devkit/managed/`. To change one asset, create an override, a set of complete files you own:
-
-```bash
-uv run devkit override create starter:development   # copies the files to .devkit/overrides/starter/
-uv run devkit override list                         # tracked overrides and their drift
-uv run devkit override diff starter:development     # what upstream changed, what you changed
-uv run devkit override accept starter:development   # record the new upstream as your baseline
-uv run devkit override remove starter:development   # go back to upstream
+```sh
+devkit add --global --dry-run essential:skills
+devkit add --global essential:skills
+devkit status --global
 ```
 
-When upstream changes an overridden asset, sync reports `OVERRIDE_DRIFT` with the `override diff` and
-`override accept` commands to run. Under the default `override_drift = "warn"` it is a warning and the sync
-continues; set `"block"` where an override shadows governance content, and the sync stops before writing anything
-until you decide. `devkit status` follows the same policy. After you merge the upstream change into your files,
-`override accept` records the new baseline and synchronizes in one step (under `"block"`, only once no other override
-still drifts). `devkit remove <bundle>` keeps the bundle's override directory and says so with `OVERRIDE_RETAINED`.
-To change a distributed rule's settings, use `[rules]` in `config.toml` instead of an override.
+This selects five skills you invoke explicitly, including `orchestrate` and [`code-sweep`](../journeys/run-a-maintenance-sweep.md). Global selection is explicit even for bundles that projects select automatically. It accepts eligible standalone skills and subagents, plus unseeded documents. State lives under `~/.config/devkit/`. Host trust, permissions and project guidance stay untouched. Avoid selecting the same skills in a project while a global copy can shadow them. A workspace `GLOBAL_SKILL_OVERLAP` notice identifies names shared by the two receipts.
 
-## Load context and find playbooks
+## Share a reproducible installation
 
-Startup files stay small; guidance is loaded in stages
-([CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)):
+Commit `.devkit/config.toml`, the receipt `.devkit/installation.json`, overrides, the managed block in `AGENTS.md` and seeded project files. Keep `.devkit/managed/`, `.devkit/transient/` and personal preferences in `.devkit/config.local.toml` out of Git. Use `uv run devkit config show` to trace each effective setting to its file.
 
-- The root `AGENTS.md` block holds orientation only: installed bundles, the context rule, entry skills and short
-  guidance pointers.
-- `uv run devkit get-context <bundle>` returns a bundle's constitution, the headers of its instructions and, when
-  the bundle declares a context document directory, the title and summary of each project file in it (the `docs`
-  bundle lists `docs/steering/` this way; `uv run devkit get-context docs --for <directory>` adds the registered
-  namespace selected by an existing project directory, with `documents_elsewhere` pointing to other namespace steering
-  directories, while instruction bodies stay on-demand reads). Automatic context loading applies only to bundles with at
-  least one of those sources; explicit `get-context` inspection remains available for bundles without them. Every
-  deployed skill carries a prerequisite telling the agent to load context once per bundle per agent context.
-- Playbooks are occasional procedures that `get-context` never lists. You invoke the generated `devkit-playbook`
-  skill explicitly; it runs `uv run devkit playbook search "<query>"` and reads the chosen body.
-  `uv run devkit playbook get <bundle>/<playbook>` returns one playbook exactly, by asset ID or declared alias, and
-  reports `context.required`; when true, load that bundle's context once per agent context and again after context loss.
-
-Ordinary task wording never starts a playbook. An entry skill such as `spec` may offer one candidate at intake, and
-your confirmation is the explicit invocation; see [Route development intent](../journeys/route-development-intent.md)
-(`UC-route-development-intent`) and [Reconcile Living Spec drift](../journeys/reconcile-living-spec-drift.md)
-(`UC-reconcile-living-spec-drift`). Search ranking is described in [Search](search.md).
-
-## Choose which agents get skills and subagents
-
-By default every supported agent (`codex`, `claude-code`, `antigravity`) is a target; `agents` in `config.toml`
-narrows the list, `uv run devkit sync --agent <name>` sets it and `--no-agents` turns projection off. Skills land in
-`.claude/skills/` or the shared `.agents/skills/`; subagents in `.claude/agents/`, `.codex/agents/` or
-`.agents/agents/`. A skill declared `invocation = "user"` gets each agent's native "explicit invocation only"
-setting. A subagent ships either native files per agent or one host-neutral role contract rendered per agent. The
-matrix and the role-contract format are in
-[CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/distribution/CAP-DIST-agent-projections.md).
-
-By default a role contract runs on whatever model and effort the host would give it. To choose, set a subagent
-model level: `inherit`, `minimal`, `lean`, `compact`, `standard`, `deep` or `maximal`, each mapped to a native model and
-effort per agent (`lean` maps to Sonnet/medium on Claude Code, `gpt-6.1-terra`/medium on Codex and Flash without an
-effort override on Antigravity). A contract may name its own level (devkit's `scout` asks for `compact`); the project decides in
-the tracked `[subagents]` table, with `default_level`, per-host `levels` remappings and per-role `roles` overrides:
-
-```toml
-[subagents]
-default_level = "inherit"
-[subagents.roles."spec:scout"]
-level = "standard"
-```
-
-Run `uv run devkit sync` after changing it. A level is a resource preset, not a quality guarantee or authority grant, and
-it does not set delivery activity-effort: the host and your account still decide what actually runs.
-
-## Personal preferences in one checkout
-
-Two tables of `config.toml` are shared policy rather than preference: `[subagents]` above, and `[development]
-approach`, which chooses between spec-driven delivery (`sdd`, the default) and `adaptive-dev` for the whole project
-(see [Harness](harness.md)). `uv run devkit config show` reports both.
-
-`.devkit/config.local.toml` is an ignored file for this checkout only. It accepts a short list of keys:
-`[execution] environment`, `[mcp] register`, `[presentation] language`, `[shared] adapter`, `[playbooks]` search
-settings and bundle variables. Anything else is `CONFIG_LOCAL_KEY_FORBIDDEN`. Personal values may change only the
-bytes of skills, instructions, subagents and playbooks at ignored destinations; the receipt stays canonical.
-`[subagents]` and `[development]` are rejected there too, since every clone has to agree on them.
-`uv run devkit config show --effective` shows each value and where it came from, and
-`uv run devkit config template` adds the commented template keys your `config.toml` lacks without changing a line.
-
-## Author a bundle
-
-A bundle manifest declares assets by `(kind, id, source)`, presets, and optional template variables. Run
-`uv run devkit bundle validate <source>` and `uv run devkit bundle plan <source> --agent <name>` on a source
-directory before it is installed. Key points from
-[CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/distribution/CAP-DIST-manifest-spec.md):
-
-- The schema is strict: unknown keys are errors, and slugs, versions and source paths are validated.
-- `default_preset` is what `devkit add <bundle>` selects; `auto_select` deploys the bundle as soon as its package is
-  installed. Use it only for content nearly every installer wants.
-- A `guidance` asset adds at most 300 bytes of list items to the root `AGENTS.md` block.
-- A seeded `document` is written once to a `target` and then belongs to the project.
-- `context_documents` names one project directory whose Markdown titles and summaries `get-context` lists.
-- A role contract may set `level` instead of native model and effort fields; combining the two is invalid.
-- Explicit `.md.jinja` files render in a sandbox with declared `[variables.*]` inputs and the
-  `execution.environment` value; ordinary Markdown stays literal.
-
-### Ship assets that belong to your repository
-
-For a repository-specific rule, skill or playbook, create an ordinary content package under `tools/<repo>-devkit/`
-and add it to the dev dependency group next to your devkit requirement; there is no separate local asset directory.
-Edit its sources, run `uv run devkit sync`, and commit the source change together with the updated receipt. A stale
-receipt fails Git snapshot gates, so rule edits always travel with their receipt. The layout, the `pyproject.toml`
-and the decision table for overrides versus in-repository bundles are in
-[CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md).
-To preserve a complete supported content provider locally without private-origin access, see
-[Adopt and refresh bundle sources locally](../journeys/snapshot-bundle-sources.md) for `devkit bundle snapshot` and
-`devkit bundle refresh` (keeping consumer adaptations in project overrides).
-
-## Capabilities in this area
-
-| Capability | Read it when you need |
+| Situation | Next action |
 | --- | --- |
-| `CAP-DIST-content-packages` | wheels, entry points, installation, built-in bundles, standalone signals |
-| `CAP-DIST-manifest-spec` | the `bundle.toml` schema, asset kinds, validation, templates |
-| `CAP-DIST-sync-and-transactions` | the receipt, selection, transactions, locked sync, shared policy and local configuration |
-| `CAP-DIST-workspace-ownership` | who owns which path, the guidance block, seeded files, overrides and drift |
-| `CAP-DIST-agent-projections` | per-agent destinations, invocation settings, role contracts, subagent model levels |
-| `CAP-DIST-context-and-playbooks` | `get-context`, playbook search and exact retrieval |
-| `CAP-DIST-in-repo-bundles` | packaging a repository's own assets |
+| Fresh clone, worktree or CI | Run `uv sync` and `uv run devkit sync --locked` to restore ignored copies. |
+| `RECEIPT_STALE` | Review the package and preset changes before running ordinary sync and committing the result. |
+| Checking readiness | Run `uv run devkit sync --check`. For diagnostics against the receipt, use `uv run devkit status`. |
+| `TRANSACTION_PENDING` | Run `uv run devkit sync --recover`, then sync again. If recovery stops, inspect the conflicting edits. |
+| `SYNC_CONFLICT` | Review the existing file and preserve your edits before restoring the managed copy. |
+
+To customize an asset, run `uv run devkit override create <bundle>:<asset>`. Edit the copy in `.devkit/overrides/` and sync. On `OVERRIDE_DRIFT`, inspect `uv run devkit override diff <bundle>:<asset>`, merge the upstream changes you need and record the baseline with `uv run devkit override accept <bundle>:<asset>`. To keep a whole provider in the repository, see [Adopt and refresh bundle sources locally](../journeys/snapshot-bundle-sources.md).
+
+## Load guidance for a task
+
+Follow the context instructions in the root `AGENTS.md`. For example, `uv run devkit get-context docs` lists instruction headers and steering documents so you can open the relevant files. Repeat required context loads after losing context.
+
+Find an occasional procedure with `uv run devkit playbook search "adopt existing documents"`. Read it with `uv run devkit playbook get <bundle>/<playbook>` and check `context.required`. To start it, name the playbook in your request or confirm the entry skill's offer.
+
+## Sources
+
+- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-agent-projections.md)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-content-packages.md)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)
+- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-essential-bundle.md)
+- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-global-scope.md)
+- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md)
+- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-manifest-spec.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md)

@@ -1,204 +1,58 @@
 ---
 sources:
-  ADR-worktrees-and-scope: null
-  CAP-COLL-shared-artifacts: null
   CAP-COLL-work-scope-registry: null
-  CAP-DLV-project-policy: null
-  CAP-MCP-runtime-registration: null
-  CAP-TRACE-code-entrypoints: null
-  CAP-WT-task-worktrees: null
   UC-run-parallel-work-safely: null
 title: 협업
-translated_from: en/areas/collaboration.md@5f16b8776e3aab0f
+translated_from: en/areas/collaboration.md@cdfa429253610689
 ---
 
 # 협업
 
 <!-- handbook:provenance -->
-> 소스 커밋 `c03315d43325` 기준 devkit `v0.1.7` 스냅숏이며 2026-11-17에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit 핸드북](../README.md)
-- [개념](../concepts.md)
-- [기존 저장소에 devkit 도입하기](../journeys/adopt-in-an-existing-repository.md)
-- [적응형 개발에서 SDD 도입하기](../journeys/adopt-sdd-from-adaptive-development.md)
-- [아이디어 발전시키기](../journeys/advance-an-idea.md)
-- [선택한 테스트 스위트 평가하기](../journeys/assess-test-management.md)
-- [필요한 명령 진입점 설계하기](../journeys/design-command-entrypoints.md)
-- [아이디어 발굴하고 구체화하기](../journeys/discover-and-refine-an-idea.md)
-- [개발에서 통합까지 진행하기](../journeys/drive-development-to-integration.md)
-- [격리된 명령 실행하기](../journeys/execute-an-isolated-command.md)
-- [설계 문제 탐색하기](../journeys/explore-a-design-problem.md)
-- [최신 유지보수 실행 찾기](../journeys/find-the-latest-maintenance-run.md)
-- [알맞은 문서 찾기](../journeys/find-the-right-documents.md)
-- [전달 문제와 예외 처리하기](../journeys/handle-delivery-problems-and-exceptions.md)
-- [선택한 외부 에이전트 자산 가져오기](../journeys/import-third-party-agent-assets.md)
-- [인터페이스와 사용 흐름 개선하기](../journeys/improve-an-interface-and-user-flow.md)
-- [주간 저장소 진행 상황 점검하기](../journeys/inspect-weekly-repository-progress.md)
-- [Living Spec 일관성 유지하기](../journeys/keep-the-living-spec-consistent.md)
-- [제안 계획 후 넘기기](../journeys/plan-and-hand-off-a-proposal.md)
-- [주간 보고서 게시하기](../journeys/publish-a-weekly-report.md)
-- [결정 대체 관계 읽기](../journeys/read-decision-supersession.md)
-- [정식 문서 읽기](../journeys/read-formal-document.md)
-- [Living Spec 드리프트 조정하기](../journeys/reconcile-living-spec-drift.md)
-- [유지보수 실행 기록하기](../journeys/record-a-maintenance-run.md)
-- [아이디어 조사와 로드맵 구체화하기](../journeys/research-an-idea-and-shape-a-roadmap.md)
-- [오래된 활동 브랜치 정리하기](../journeys/resolve-stale-activity-branches.md)
-- [누적된 군더더기 검토와 리팩터링](../journeys/review-and-refactor-accumulated-slop.md)
-- [개발 요청 라우팅하기](../journeys/route-development-intent.md)
-- [병렬 작업 안전하게 실행하기](../journeys/run-parallel-work-safely.md)
-- [번들 소스를 로컬로 도입하고 갱신하기](../journeys/snapshot-bundle-sources.md)
-- [선택한 느린 작업 빠르게 하기](../journeys/speed-up-selected-slow-operations.md)
-- [어드바이저리](advisory.md)
-- [에이전트 우선 CLI 도구 키트](cli.md)
-- [컴팩트 명령 출력](compact.md)
-- [전달](delivery.md)
-- [배포](distribution.md)
-- [문서](documents.md)
-- [커밋 게이트](gate.md)
-- [생성 파일](generated.md)
-- [거버넌스 규칙](governance.md)
-- [하네스](harness.md)
-- [호스트](host.md)
-- [통합](integration.md)
-- [MCP](mcp.md)
-- [검색](search.md)
-- [추적성](traceability.md)
-- [뷰어](viewer.md)
-- [워크트리](worktree.md)
-- [결정](../decisions.md)
-- [변경 사항](../changes.md)
-- [용어집](../glossary.md)
-<!-- /handbook:generated -->
+[핸드북](../README.md)
 
-협업(collaboration) 영역은 여러 작업, 세션, 에이전트가 단일 저장소 내에서 상호 간섭 없이 동시에 작업할 수 있도록 지원하는 기능을 다룹니다.
-크게 두 가지 구성 요소로 나뉩니다.
+작업 범위 관찰(Work scope observation)로 여러 활동이 같은 문서나 코드를 다루는지 확인합니다.
+Host는 [병렬 작업을 계획할 때](../journeys/run-parallel-work-safely.md) 필요한 근거를 수집합니다.
+작업자는 평소처럼 자신이 맡은 파일을 편집하면 됩니다.
 
-- **작업 범위 비교**(`CAP-COLL-work-scope-registry`): 작업을 병렬로 실행하기 전이나 실행하는 동안, 둘 이상의 작업이 동시에
-  수정하는 문서 및 코드 경로를 명확히 파악할 수 있습니다. 이 근거 데이터는 작업 스케줄링과 통합 순서를 결정하는 데 활용되며, 파일 쓰기 자체를
-  인위적으로 차단하지는 않습니다.
-- **공유 아티팩트**(shared artifact, `CAP-COLL-shared-artifacts`): 재생성 가능한 Markdown 보고서(예: 제안 리뷰 등)를 위한
-  7일 보존 주기의 불변(immutable) 저장소로, 저장소에 연결된 모든 워크트리에서 일관되게 접근할 수 있는 정확한 고유 URI를 부여합니다.
-
-두 기능 모두 저장소의 Git 공통 메타데이터 영역에 위치하므로, 모든 [작업 워크트리](worktree.md)가 별도 설정 없이 즉시 공유합니다.
-전체적인 흐름은 [병렬 작업 안전하게 실행하기](../journeys/run-parallel-work-safely.md)(`UC-run-parallel-work-safely`) 가이드를 참고하십시오.
-본문에서 사용되는 기본 용어(워크트리, 스펙 번들, 제안 등)는 [개념](../concepts.md)에서 자세히 설명합니다.
-
-## 선언된 범위 비교
-
-작업에 활동 소스가 생긴 뒤 `uv run devkit spec scope collect`를 실행합니다. 작업 쌍별 공유 문서·코드 경로와 증거 출처·미해결 입력을 보고합니다. 생성 스냅샷·활동 ref·접근 가능한 워크트리 변경을 함께 읽으며 활동 소스가 없는 Backlog 초안은 제외합니다. 결과는 일정 판단 자료이며 쓰기 권한을 부여하지 않습니다.
-
-## 실행 중인 작업 관찰하기
-
-작업이 실행되는 동안 오케스트레이션하는 Host는 스케줄링이나 통합 순서를 정할 증거가 필요할 때 작업을 관찰합니다. 워커는 게시할
-것이 없습니다. 작업 범위를 등록하지도, 갱신을 보내지도, 확인 응답(ACK)을 하지도 않습니다. Host가 볼 수 있는 것을 읽기 전용으로
-수집하는 명령은 하나입니다.
+## Host가 확인할 수 있는 범위
 
 ```sh
-devkit spec scope collect [--base <ref>] [--fetch <remote>]
+uv run devkit spec scope collect
+uv run devkit spec scope collect --base main --fetch origin --format json
 ```
 
-- **통합 수집.** 생성 스냅샷·활동 ref·접근 가능한 워크트리를 한 번에 읽습니다. 활동 소스가 없는 초안은 제외합니다.
-- **네트워크는 선택 사항.** `--fetch`가 없으면 원격 ref는 마지막으로 fetch한 상태 그대로입니다. `--fetch <remote>`(반복 가능,
-  설정된 원격만)는 해당 원격 추적 브랜치만 갱신합니다. 다른 컴퓨터에서 push하지 않은 작업은 절대 보이지 않으므로, 여러 PC에서
-  자주 작업한다면 선언과 변경을 풀 리퀘스트로 push하십시오.
-- **빈틈은 드러납니다.** 베이스를 알 수 없거나, 작업 식별이 모호하거나, 소스를 읽을 수 없거나 바뀌고 있거나, 시간 예산
-  (`--timeout`, `--source-timeout`)이 소진되면, 사용 가능한 증거는 그대로 두고 누락된 범위(수명 주기상 아직 없는 청사진·조정 파일 포함)와 함께
-  `SPEC_SCOPE_COLLECTION_PARTIAL`을 보고합니다. 계산되지 않은 쌍을 겹침 0으로 세지 않습니다. 어떤 인벤토리 소스도 읽을 수 없을
-  때만 `SPEC_SCOPE_COLLECTION_FAILED`로 실패합니다.
+실행할 때마다 세 가지 출처를 함께 비교합니다.
 
-출력은 후보(`[SCOPE_CANDIDATE: ...]`), 각 관찰, 그리고 쌍별(pairwise) `[PAIR: ...]`·`[EVIDENCE: ...]` 줄을 나열하고,
-쌍별 개수, `summary.current_overlapping`, 그리고 범위와 비교가 완전한지 알려 주는 요약으로 끝납니다. 각 근거 항목에는
-`horizon=current|future`가 표시됩니다. Planning에서 실제 관찰된 쓰기와 그 밖의 관찰은 현재(`current`), Planning에서 선언한
-문서·코드·후보 범위는 미래(`future`)입니다. 모든 겹침은 목록에 유지되며 `horizon`이 쓰기 권한을 부여하지는 않습니다. 현재(`current`)
-겹침은 실행 중인 활동을 직렬화하며, 미래(`future`)만 겹치는 경우에는 Planning을 병행하면서 handoff와 통합 순서를 정합니다.
+- **생성 기록.** 등록 대상인 연결된 작업 워크트리(Task worktree)에서 `devkit spec new`와
+  `devkit spec proposal handoff`는 초기 범위를 기록합니다. 기록에 실패해도 생성 결과는 유지됩니다.
+  이 기록에는 이후 작업이 반영되지 않습니다.
+- **브랜치.** 로컬과 원격 추적 `plan-*`, `dev-*` 브랜치에서 커밋된 변경을 확인합니다.
+  두 번째 예시는 설정된 원격 저장소의 추적 브랜치를 갱신합니다. `--fetch`를 생략하면 로컬에 저장된 참조를 사용합니다.
+  여러 컴퓨터에서 협업할 때는 범위 선언과 변경을 푸시해 리뷰할 수 있게 하십시오. 각 컴퓨터의 미공개 변경은 다른 곳에서 볼 수 없습니다.
+- **접근 가능한 [워크트리](worktree.md).** 선언과 커밋한 경로, 스테이징한 경로, 스테이징하지 않은 경로, 미추적 경로를 확인합니다.
+  관찰 시점이 서로 달라 수집 도중 변경이 생기면 일부 결과가 빠질 수 있습니다.
 
-### 공유 레지스트리
+## 결과 읽기
 
-레지스트리는 저장소의 모든 워크트리가 공유하는 각 작업 범위의 스냅샷을 보관합니다. 연결된 워크트리에서
-`devkit spec proposal handoff`나 `devkit spec new`가 유닛을 만들 때 스냅샷이 자동으로 기록됩니다. 이는 최선 노력(best effort)
-방식이며, 실패해도 생성 작업에는 영향을 주지 않습니다. `collect`는 이 스냅샷을 읽지만, 스냅샷은 워크트리보다 뒤처질 수 있습니다.
-레지스트리 명령을 직접 실행할 일은 드뭅니다.
+각 `[PAIR]`와 그 아래 `[EVIDENCE]`의 경로를 확인하십시오. JSON의 `summary.current_overlapping`은
+지금 범위가 겹치는 관찰 쌍의 수입니다. 값이 0이면 `coverage`와 `comparisons_complete`도 확인하십시오.
+범위 수집은 기록이나 소유자 토큰을 변경하지 않습니다. 결과가 쓰기 권한을 부여하지도 않습니다.
 
-| 작업 목적 | 실행 명령어 |
-| --- | --- |
-| 중단된 작업의 등록 철회 | `devkit spec scope release` |
-| 워크트리가 삭제된 잔여 기록 정리 | `devkit spec scope sweep --apply` |
+## 레지스트리 관리하기
 
-알아 두면 유용한 핵심 동작 방식은 다음과 같습니다.
+기본적으로 연결된 워크트리는 Git 공통 디렉터리 아래 `devkit-spec-scope/`를 공유합니다.
+별도로 복제한 저장소에는 각자의 레지스트리가 있습니다. `[tool.spec.scope]`에서 `shared_path`, `namespace`와 잠금 대기 시간을 설정할 수 있습니다.
 
-- 워크트리당 하나의 토큰만 보유합니다. 동일한 워크트리에서 중복 등록을 시도하면 거부되므로(`SPEC_SCOPE_TOKEN_EXISTS`)
-  기록이 고아 상태로 남지 않습니다.
-- 조회와 `collect`는 일체의 부작용을 유발하지 않습니다. 디렉터리, 잠금, 파일을 생성하지 않고 소유자 토큰도 건드리지 않습니다.
-  응답이 비어 있거나 일부만 읽을 수 있다고 해서 겹침이 전혀 없다는 증거는 아닙니다.
-- 작업이 `devkit worktree finish` 또는 `devkit integration integrate`를 통해 통합되면, devkit-spec의 완료 후 정리 루틴이
-  해당 작업의 레지스트리 기록을 제거하고 인계된 제안 디렉터리를 정리합니다. 그 외의 오래된 잔여 기록은 명시적인 `sweep`으로
-  정리하며, 읽은 뒤 바뀐 기록은 유지됩니다(`SPEC_SCOPE_STALE_REVISION`).
-
-중복 감지 결과는 문서 선언과 Git 추적 데이터를 결합한 참고 지표입니다. 이는 Git 병합 충돌 가능성이나 완전한 작업 독립성을 단정하는 것이
-아니며, 자원에 대한 배타적 점유를 의미하지도 않습니다. 병렬 실행 여부에 대한 최종 판단은 오케스트레이터의 역할입니다.
-
-### 레지스트리 설정하기
-
-기본적으로 레지스트리는 Git 공통 디렉터리 내의 `devkit-spec-scope/`에 위치하며, 네임스페이스는 해당 디렉터리의 절대 경로로부터
-도출됩니다. 여러 클론이나 호스트 환경에서 단일 레지스트리를 공유하려면 각 환경의 `[tool.spec.scope]` 테이블 아래에 동일한 절대 경로
-`shared_path`와 `namespace`를 지정하십시오(`CAP-DLV-project-policy`가 유효성을 검증합니다).
-
-```toml
-[tool.spec.scope]
-shared_path = "/srv/devkit-scope"
-namespace = "team"
-timeout = 10
-```
-
-파일 잠금은 로컬 파일 시스템의 POSIX `flock` 메커니즘에 의존합니다. Windows 환경 및 네트워크 파일 시스템(NFS 등)은 지원 대상에서 제외됩니다.
-
-## 워크트리 사이에서 보고서 공유하기
-
-공유 아티팩트는 한 워크트리에서 생성하고 다른 워크트리에서 소비하는 각종 보고서를 전달합니다. 예를 들어 Planning 워커가 작성하고
-이를 오케스트레이션하는 Host가 읽는 제안 리뷰 보고서가 이에 해당합니다. stdin을 통해 Markdown 문서를 발행하면 고유한 URI를 반환받습니다.
-
-```sh
-printf '# Review\n' | devkit shared put --kind proposal-review --slug example \
-  --source-sha <full-commit-sha> --language en --format json
-devkit shared get <artifact-uri> --format json
-devkit shared list --kind proposal-review --slug example --format json
-```
-
-공유 아티팩트의 주요 특성은 다음과 같습니다.
-
-- **불변성과 정확성:** 아티팩트의 식별자는 저장소 네임스페이스, kind, slug, 전체 `source_sha`, 언어 코드, 본문 다이제스트의
-  조합으로 결정됩니다. "최신 버전" 조회나 기존 파일 덮어쓰기는 지원하지 않으며, 본문 내용이 다르면 완전히 새로운 아티팩트로 취급됩니다.
-  유효 기간 내에 동일한 내용을 다시 게시하면 기존 메타데이터가 그대로 반환됩니다.
-- **7일 보존 주기:** 생성 후 7일이 경과하면 `get` 명령어는 `SHARED_ARTIFACT_EXPIRED`로 응답하고 `list` 목록에서 제외됩니다.
-  물리적인 파일 삭제는 `devkit shared sweep --apply`를 통해서만 수행되며, 일반 `sweep` 명령어는 실제 삭제 없이 삭제 대상 현황만 보고합니다.
-- **데이터로서의 내용:** 아티팩트 보고서는 해당 커밋 시점의 상태를 보여주는 증거 자료일 뿐이며, 그 자체로 실행 지시나 승인을 의미하지 않습니다.
-  보고서 내용을 바탕으로 후속 작업을 진행하기 전에, 보고서에 명시된 `source_sha` 및 언어가 실제로 검토한 대상 커밋과 일치하는지 먼저 확인하십시오.
-- **로컬 저장소 격리:** 기본 탑재된 `local` 어댑터는 메인 체크아웃의 `.devkit/.shared/artifacts` 디렉터리(동일 사용자 소유, POSIX,
-  권한 모드 0600/0700)에 데이터를 저장하며, 어떤 워크트리도 해당 경로에 외부 파일이나 이물질을 두고 있지 않음을 검증한 후에만 좁은 범위의
-  클론 로컬 Git 제외 규칙을 추가합니다(그렇지 않은 경우 `SHARED_EXCLUSION_CONFLICT` 오류 발생).
-
-선택형 MCP 런타임이 설치되어 있다면 동일한 put, get, list 작업을 로컬 MCP 도구인 `shared_put`, `shared_get`, `shared_list`로도
-수행할 수 있습니다([MCP](mcp.md) 및 `CAP-MCP-runtime-registration` 참고). 대량 정리(sweep)는 CLI 명령어로만 실행됩니다.
-로컬 오케스트레이션 호출자는 종속된 공유 작업을 수행하기 전에 연결된 프로젝트 도구를 먼저 확인합니다. 연결이 누락된 경우
-자동 CLI 폴백 대신 연결 복구가 필요하며, 명시적으로 승인된 CLI 선택은 여전히 가능합니다.
-
-### 원격 어댑터 연결하기
-
-`[shared] adapter`(또는 `DEVKIT_SHARED_ADAPTER` 환경 변수)를 통해 `devkit_dist.features.shared.adapters` 진입점 그룹에 등록된
-커스텀 어댑터를 선택할 수 있습니다. 알 수 없거나 형식이 잘못된 어댑터가 지정되면 로컬 어댑터로 자동 폴백하지 않고 `SHARED_ADAPTER_UNAVAILABLE`
-오류와 함께 즉시 실패합니다. 어댑터 개발자는 재사용 가능한 `assert_conformance` 헬퍼로 적합성을 검증할 수 있으며, 사용자 인증,
-네임스페이스 프로비저닝, 분산 호스트 간의 정합성 보장은 어댑터 개발자의 책임입니다. 현재 릴리스에는 기본 원격 백엔드가 포함되어 있지 않습니다.
+작업이 정상적으로 끝나면 해당 기록도 정리됩니다. 중단한 작업의 등록을 해제하려면 해당 워크트리에서
+`uv run devkit spec scope release`를 실행하십시오. 워크트리가 사라진 뒤에도 기록이 남았다면
+`uv run devkit spec scope sweep` 결과를 확인한 다음 `--apply`를 추가하십시오.
+정리 도중 바뀐 기록은 그대로 두고 `SPEC_SCOPE_STALE_REVISION`을 표시합니다.
 
 ## 출처
 
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문):
-  작업 범위 입력 요소, 비교 알고리즘, 레지스트리 아키텍처, CLI 명령어, 출력 규격 및 어드바이저리 코드.
-- [CAP-COLL-shared-artifacts](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/collaboration/CAP-COLL-shared-artifacts.md) (영어 원문):
-  아티팩트 식별 체계, 보존 주기 정책, 로컬 저장소 구조 및 어댑터 확장 규격.
-- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/usecases/collaboration/UC-run-parallel-work-safely.md) (영어 원문):
-  안전한 병렬 작업 시나리오.
-- [ADR-worktrees-and-scope](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/decisions/2026-11/20261102-worktrees-and-scope.md) (영어 원문):
-  Host가 관찰하고 워커는 아무것도 게시하지 않는 이유.
-- 관련 문서: [워크트리](worktree.md)(`CAP-WT-task-worktrees`), [MCP](mcp.md).
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문)
+- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/collaboration/UC-run-parallel-work-safely.md) (영어 원문)

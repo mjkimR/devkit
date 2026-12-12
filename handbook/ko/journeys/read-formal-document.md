@@ -3,20 +3,29 @@ sources:
   CAP-VIEW-repository-viewer: null
   UC-read-formal-document: null
 title: 정식 문서 읽기
-translated_from: en/journeys/read-formal-document.md@f15e2840065af03a
+translated_from: en/journeys/read-formal-document.md@9861af7ddd1dcbb9
 ---
 
 # 정식 문서 읽기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `c03315d43325` 기준 devkit `v0.1.7` 스냅숏이며 2026-11-17에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
-Living Spec 책을 열어 네임스페이스와 영역을 선택하거나 design, domain, operations 문서를 검색합니다. 뷰어는 정식 문서와 출처를 보여줍니다. 현재 참조나 과거 맥락을 따라 관련 문서를 열고, 상위 문서에서 지원 파일을 연 뒤 Back으로 돌아갈 수 있습니다.
+[핸드북](../README.md)
 
-ID가 없거나 모호하면 임의의 링크 없이 표시됩니다. 인덱스를 일부만 읽었더라도 본문과 성공한 관계를 볼 수 있고 다시 불러올 수 있습니다. 없거나 지원하지 않는 파일은 출처와 경로, 사용 가능한 재시도 또는 돌아가기 동작을 유지합니다. 출처를 바꾸면 이전 읽기는 취소됩니다.
+1. [뷰어](../areas/viewer.md)의 **Files**에서 설계, 도메인 또는 운영 문서를 엽니다.
+   제안이나 명세를 읽으려면 **Proposals** 또는 **Specs**에서 번들을 선택합니다. 목록이 비어 있으면 필터를 해제합니다.
+2. 본문 위의 정식 ID, 상태와 출처를 확인합니다. 폐기한 문서는 과거 맥락을 파악할 때 참고합니다.
+3. 이 문서를 인용한 문서나 이 문서가 인용한 문서를 따라갑니다. 작성 배경은 현재 참조와 구분해 표시합니다.
+   누락되거나 모호한 ID는 링크 없이 보여 줍니다.
+4. 독립 문서는 ID로 열고, 지원 파일은 상위 문서의 목록에서 선택합니다. **Back**으로 읽던 위치에 돌아갑니다.
+
+참조 인덱스가 불완전해도 본문과 불러온 행을 읽을 수 있습니다. 다시 불러와 재시도합니다.
+파일이 없거나 형식을 지원하지 않으면 경로와 출처를 확인합니다. 원본 보기나 다운로드 기능이 제공되면 이용할 수 있습니다.
+저장소를 바꾸면 진행 중인 읽기 작업을 취소합니다.
 
 ## 출처
 
-- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/usecases/viewer/UC-read-formal-document.md) (영어 원문)
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md) (영어 원문)
+- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/viewer/UC-read-formal-document.md) (영어 원문)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md) (영어 원문)
