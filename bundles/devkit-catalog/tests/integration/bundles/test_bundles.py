@@ -47,7 +47,10 @@ def test_the_maintenance_bundle_is_retired() -> None:  # SPEC-essential-package 
 
 def test_response_style_is_retired() -> None:
     assert "response-style" not in ENTRY_POINTS
-    assert not (SOURCE / "devkit_catalog/response_style").exists()
+    retired = SOURCE / "devkit_catalog/response_style"
+    assert not (retired / "bundle").exists()
+    if retired.exists():  # An editable installation can leave ignored bytecode after an upgrade.
+        assert {entry.name for entry in retired.iterdir()} == {"__pycache__"}
 
 
 def _collapsed(text: str) -> str:
