@@ -110,7 +110,7 @@ Python import names, distribution names, CLI commands and bundle IDs do not chan
 - **Given** the move of AC-01
 - **When** `devkit rules check` and the confirmation search of `ADR-workspace-root-taxonomy` run
 - **Then** `devkit rules check` reports 0 errors (including `RULE-code-entrypoints` over archived documents), and
-  `rg -n 'subdirectory=packages/devkit([`"#' ]|$)'` and
+  ``rg -n 'subdirectory=packages/devkit([`"#' ]|$)'`` and
   `rg -n 'packages/devkit-(advisory|cli|core|essential|catalog|starter|dispatch|viewer)\b'` with the exclusions
   `specs/**`, `docs/decisions/**`, `docs/proposals/**` (and `docs/materials/**`, `handbook/**`) match only the 0.2.0
   migration table of `guides/INSTALL_GUIDE.md` and, inside `scripts/releases/pending.json`, only its embedded

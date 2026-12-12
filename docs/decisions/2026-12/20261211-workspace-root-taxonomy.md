@@ -73,7 +73,7 @@ The user chose role-based roots, with `devkit-starter` kept as a released wheel 
 - Discovery in `scripts/` and devkit-dev tests fails loudly when a declared root matches nothing.
 - With the exclusions `--glob '!specs/**' --glob '!docs/decisions/**' --glob '!docs/proposals/**'
   --glob '!docs/materials/**' --glob '!handbook/**'`,
-  `rg -n 'subdirectory=packages/devkit([`"#'"'"' ]|$)'` and
+  ``rg -n 'subdirectory=packages/devkit([`"#'"'"' ]|$)'`` and
   `rg -n 'packages/devkit-(advisory|cli|core|essential|catalog|starter|dispatch|viewer)\b'` match only the 0.2.0
   migration table of `guides/INSTALL_GUIDE.md` and, inside `scripts/releases/pending.json`, only its embedded
   `baseline` record: the immutable v0.1.7 inventory that `ADR-coordinated-0-2-0-baseline` keeps.
