@@ -22,18 +22,23 @@ targets:
 
 Append to Business Rules and Policies. Preserve `CAP-DIST-essential-bundle#orchestration-stance-wording`,
 `CAP-DIST-essential-bundle#orchestration-stance-scope` and `CAP-DIST-essential-bundle#one-stance-source`.
-These drafts govern deployed text. Q1 and Q2 in `PROP-orchestration-reply-style` remain provisional.
+These drafts govern the text deployed in both copies of the stance.
 
 1. **Direct replies**: The orchestration stance MUST limit its reply preference to agents working directly with
-   the user and give required formats and artifact-only requests precedence over ordinary prose.
+   the user and give explicit user instructions, required formats and artifact-only requests precedence over
+   ordinary prose.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 2. **Reply content**: The orchestration stance MUST advise leading with the result or uncertainty, retaining
    necessary facts, conditions and risks, matching requested depth and cutting repetition without reducing work
    or verification, and reporting finished and remaining work, checks, limits and pending
    decisions in work reports.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
-3. **Reply language**: The orchestration stance MUST advise following the language of the current request unless
-   the user asks otherwise, subject to task and repository language requirements for deliverables.
+3. **Ordinary layout**: The orchestration stance MUST discourage long blocks of prose, allow short answers in
+   plain sentences and favor short bullets for several distinct points without requiring a particular marker,
+   bold text or a list in every reply.
+   Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+4. **Language scope**: The orchestration stance MUST preserve task and repository language requirements for
+   deliverables without directing the conversation language or prompting the user to choose one.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 
 ### `CAP-DIST-content-packages`
@@ -80,7 +85,8 @@ ownership with their existing documents. Make no workflow, hook or validator cha
 | --- | --- | --- |
 | Selected project | Root instruction and rendered style skill | Explicit deselection drops both managed outputs |
 | Shared stance | Delegation only | Direct reply preference also carried by the invoked skill |
-| Conversation language | Optional rendered default | No configured default from this bundle |
+| Ordinary replies | Prescribed arrow and bold sentence | Conclusion first, short bullets preferred for several points |
+| Conversation language | Optional rendered default | Host and project instructions retain control of the default |
 | Worker report | Existing return contract | Same contract |
 
 ## 6. Formal responsibility impact and maintenance

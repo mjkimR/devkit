@@ -36,12 +36,17 @@ shared source and a byte-checked copy in a globally eligible skill. Unlike the o
 
 - The catalog retires the bundle, its language variable and pointer without automatic migration. Explicit removal
   uses the existing teardown path in `CAP-DIST-content-packages`.
-- The stance limits reply advice to direct user work and preserves required formats and artifact-only returns.
+- The stance limits reply advice to direct user work and preserves explicit user instructions,
+  required formats and artifact-only returns.
   → `CAP-DIST-essential-bundle` the **Direct replies** draft (MUST).
-- Guidance favors the outcome, necessary facts and the requested depth without repetitive reporting or reduced verification.
+- Guidance puts the outcome first and preserves essential facts and requested depth without repetition
+  or reduced verification.
   → `CAP-DIST-essential-bundle` the **Reply content** draft (MUST).
-- Conversation follows the request by default while deliverables retain their language constraints.
-  → `CAP-DIST-essential-bundle` the **Reply language** draft (MUST).
+- To avoid long blocks of prose, the stance favors short bullets for several distinct points and allows
+  plain sentences for short answers. It imposes no fixed marker, bolding or universal list format.
+  → `CAP-DIST-essential-bundle` the **Ordinary layout** draft (MUST).
+- The stance omits any conversation-language directive or prompt. Deliverables retain task and repository
+  language requirements. → `CAP-DIST-essential-bundle` the **Language scope** draft (MUST).
 - Shared placement avoids an extra standing instruction. The ordinary guidance limit and presentation resolver
   keep their existing owners. Review uses original wording and checks deployed text without claiming a measured
   effect on model behavior.
@@ -53,7 +58,9 @@ Supersedes in part `ADR-configuration-language-and-rendering`: the response-styl
 ## 5. Consequences
 
 Stance readers get the same advice in a project or through global skill invocation. Other sessions lose the
-project-wide default. A previously configured conversation language no longer controls these replies.
+project-wide default. Host and project instructions determine the conversation default. The stance does
+not infer one from the request. The `presentation.language` setting still governs approval text and remains
+available to templates through `default_from`.
 Consumers with a deployed selection must remove it explicitly. Restoring the old contract after release would
 require publishing the bundle again and users selecting it again.
 
@@ -61,4 +68,6 @@ require publishing the bundle again and users selecting it again.
 
 Check `CAP-DIST-essential-bundle#one-stance-source`, the direct reply rules, the catalog retirement test and
 installed-wheel smoke. Exercise explicit removal and verify the managed block, selection and receipt. Review
-examples against required formats and inspect the unchanged language resolver tests.
+a short plain answer and a multi-point update with optional bullets against explicit instructions and required
+formats. Check for any fixed ordinary layout, conversation-language directive or prompt. Verify deliverable constraints and inspect the unchanged
+language resolver tests.

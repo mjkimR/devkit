@@ -11,9 +11,13 @@ the placement, removal and retained language mechanism, so no open structural fo
 | Retain an unpointed skill alongside the stance | Add stance and adapt the skill tests | Two locations for reply policy and their future updates. Keeps the external selection but violates direct retirement. |
 | Stance with direct retirement | Remove the package resource, update selection, tests and guides | Byte comparison keeps one owner. Consumers must remove a deployed selection. A later release cannot restore their choice locally. |
 
-The explicit retirement constraint resolves the structural tradeoff. Q1 and Q2 concern user preference. Both
-ordinary layouts cost a text change and a check. Both language options are static. None preserves a configurable
-conversation default. Reversing these wording choices requires editing the same stance pair and tests.
+The explicit retirement constraint resolves the structural tradeoff. Both ordinary layouts cost a text change
+and a check. The user chose conclusion-first content without a prescribed layout (Q1). The clarification
+favors short bullets for several distinct points to avoid long blocks of prose. Short answers can use plain
+sentences. The arrow is optional. Both language options were static. The user chose to omit conversation-language guidance (Q2), leaving the default to host and
+project instructions even when a request uses a different language. Neither choice calls for a prompt.
+Explicit user instructions and deliverable requirements still apply. Reversing these wording choices requires
+editing the same stance pair and tests.
 
 ## Reach and tests
 

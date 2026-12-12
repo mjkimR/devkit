@@ -59,14 +59,16 @@ invoking them. No reader-quality, prompt-token, host-retention or adherence impr
 ## 2. Technical Spike Questions
 
 The placement, direct retirement without migration and preservation of `presentation.language` and
-`default_from` are settled. The following draft leaves two preferences to the user under `ADR-response-style`.
+`default_from` are settled. The user decided both presentation questions under `ADR-response-style`.
 The comparison and source checks are in [Planning evidence](materials/20261212-orchestration-reply-style-evidence.md).
 
-- **Q1. Ordinary replies.** Prefer conclusion-first points without prescribed punctuation. The alternative retains
-  `→ **Core sentence.** Supporting explanation` and blank lines for ordinary explanatory points. Both preserve
-  format precedence, artifact-only output and facts. Internal returns always follow the assignment.
-- **Q2. Language.** Prefer the current request's language unless the user requests another. The alternative leaves
-  the conversation default to the host and project. Neither reads settings or changes deliverable requirements.
+- **Q1. Ordinary replies.** Lead with the conclusion and keep essential facts. Leave the layout open.
+  Avoid long blocks of prose. A short answer can use plain sentences. Prefer short bullets for several
+  distinct points. An arrow such as `→` is optional. Require no specific marker, bold text or list for
+  every reply. Required formats still apply.
+- **Q2. Language.** Leave the conversation default to host and project instructions. Omit any conversation-language
+  directive from the stance. Add no prompt or fallback based on the request's language. Honor explicit user
+  requests and keep task and repository language requirements for deliverables.
 - **Q3. Separate dispatcher.** Keep `orchestrate-codex` unchanged. Its required result already leads with the
   outcome and retains worktree, head, verification and decisions. Copying this preference there creates drift.
 - **Q4. Examples.** Use the synthetic `style` manifest from the inheritance tests only where an example needs a
@@ -78,17 +80,21 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
 ### Planning decisions
 
 1. Append one section in `orchestration.md` and carry it verbatim before `## Roster` in `orchestrate/SKILL.md`.
-   Preserve every existing anchor and nested assignment limit. Candidate text pending Q1 and Q2 follows.
+   Preserve every existing anchor and nested assignment limit. Use the following text.
 
    > ## Replies to the user
    >
-   > Apply this section only when working directly with the user. Lead with the result or what is still unknown. Keep necessary
-   > facts, conditions and risks. Match the requested depth. Cut repetition without reducing the work or
-   > verification. For work reports, distinguish finished and remaining work, state checks and
-   > limits, and end with any decision the user needs to make.
+   > Apply this section only when working directly with the user. Follow explicit user instructions and required
+   > formats first. Return a requested artifact alone when asked. For deliverables, follow task and repository
+   > language requirements.
    >
-   > Follow required formats first. Return a requested artifact alone when asked. Use the language of the
-   > current request unless the user asks otherwise. Follow task and repository language requirements for deliverables.
+   > Lead with the result or what is still unknown. Keep necessary facts, conditions and risks. Match the
+   > requested depth. Cut repetition without reducing the work or verification. Avoid long blocks of prose.
+   > Plain sentences work for a short answer. For several distinct points, prefer short bullets.
+   > An arrow such as `→` is optional.
+   >
+   > In work reports, distinguish finished and remaining work, state checks and limits, and end with any
+   > decision the user needs to make.
 
 2. Retire the catalog entry point, resource package and its `data_roots` entry in `.devkit/architecture.toml`.
    Change no feature edge. Remove the catalog recommendation, stale commands and test assumptions. Add no alias,
@@ -115,12 +121,17 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
 
 ### Development acceptance checks
 
-- **AC-1.** Test the direct-user restriction, agreed Q1/Q2 wording, required formats, requested depth,
-  concision without reduced verification, report content and
-  artifact exception in the managed stance. Retain wording prohibitions and scope tests. Compare the complete
-  carried bytes from `## Who orchestrates` through the reply section, replacing the old end assertion.
-  Run essential integration tests including global eligibility. Review a work update, an artifact-only request,
-  a language override and a fixed-format worker return against the text.
+- **AC-1.** Check the managed reply section against the agreed text. Verify the direct-user limit, conclusion
+  first, essential facts, requested depth, brevity without reduced work or verification, and report content.
+  Check that it prescribes no fixed layout, conversation language, request-language fallback or language prompt.
+  Review a one-sentence answer and a work update with several distinct points. The text should discourage
+  long blocks and favor short bullets for the update. Accept bullets with or without arrows. Verify that
+  neither bold text, a specific marker nor a list is mandatory for every reply.
+  Check an artifact-only request, a user-specified format or language, a deliverable with a required language
+  and a fixed-format worker return. When the request and project default differ in language, verify that the
+  stance leaves the default alone. Retain wording prohibitions and scope tests.
+  Compare the complete carried bytes from `## Who orchestrates` through the reply section, replacing the old
+  end assertion. Run essential integration tests including global eligibility.
 - **AC-2.** The catalog retirement test checks both absent registration and absent resource directory. Confirm
   built-wheel discovery lists the remaining catalog entries, no retired skill or pointer appears, and the default
   managed stance includes the reply section. Keep the smoke discovery check that `jinja2` stays unloaded and
@@ -137,6 +148,6 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
 
 ## 4. Lifecycle & Retirement Criteria
 
-Settle both preferences, update `PADR-orchestration-replies` and the drafts, and close related review findings
-before the Host considers direction approval. Acceptance and Development handoff remain separate Host decisions.
+The user decisions on format and language are reflected in `PADR-orchestration-replies` and the rule drafts.
+Acceptance and Development handoff remain separate Host decisions.
 On rejection the Host follows the proposal rejection procedure. No production file changes in Planning.
