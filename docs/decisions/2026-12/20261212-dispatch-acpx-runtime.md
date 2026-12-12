@@ -1,13 +1,13 @@
 ---
-id: PADR-dispatch-acpx-runtime
+id: ADR-dispatch-acpx-runtime
 title: Use the acpx runtime for attributable dispatch attempts
 summary: "For multi-agent dispatch, we run one installed acpx runtime per attempt to bind each turn to its exact session and launcher, accepting a small Node bridge and a versioned runtime dependency."
-proposal: PROP-dispatch-alpha
-status: draft
+proposal: SPEC-dispatch-alpha
+status: accepted
 created_at: 2026-12-12
 ---
 
-# [PADR-dispatch-acpx-runtime] Use the acpx runtime for attributable dispatch attempts
+# [ADR-dispatch-acpx-runtime] Use the acpx runtime for attributable dispatch attempts
 
 ## 1. Context & Problem Statement
 

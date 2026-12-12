@@ -2,7 +2,7 @@
 id: PROP-dispatch-alpha-target
 title: Target Living Spec Structure for Dispatch
 status: draft
-proposal: PROP-dispatch-alpha
+proposal: SPEC-dispatch-alpha
 created_at: 2026-12-12
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-agent-dispatch.md
@@ -120,7 +120,7 @@ No existing screen or workflow changes. Exercise these scenarios through the ins
 
 Update the optional extension diagram and inventory in `ARCH-05-1-containers`, the diagram and feature row
 in `ARCH-05-2-components`, and the two command registrations and opt-in prerequisites in `ARCH-07-deployment`.
-`PADR-dispatch-acpx-runtime` records the runtime choice. Repair the promoted decision's planned traces when
+`ADR-dispatch-acpx-runtime` records the runtime choice. Repair the promoted decision's planned traces when
 writing the capability. `ARCH-05-3-command-plugins` §§1–3 already permits this registration.
 Keep the existing tool closure and the skill-specific scope of `ADR-global-tool-dispatch-invocation`.
 

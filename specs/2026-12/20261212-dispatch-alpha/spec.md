@@ -1,36 +1,24 @@
 ---
-id: PROP-dispatch-alpha
+id: SPEC-dispatch-alpha
 title: Dispatch work and collect results through acpx
-summary: "Add an opt-in devkit dispatch alpha for one or several agents, including Pi. Keep each answer, artifact and session tied to the attempt that produced it."
-status: accepted
-created_at: 2026-12-12
-target_area: capabilities/delivery/
-priority: high
-size: L
-planning_effort: medium
-dev_effort: medium
-milestone: MS-oss-agent-dispatch
-boundaries:
-  owns:
-    - extensions/devkit-dispatch/
-    - .devkit/architecture.toml
-    - docs/capabilities/delivery/
-    - docs/architecture/
-    - docs/development/reference/
-    - docs/decisions/
-    - docs/designs/delivery/
-  excludes:
-    - extensions/devkit-dispatch/src/devkit_dispatch/features/codex/
-    - extensions/devkit-dispatch/src/devkit_dispatch/bundles/
-    - bundles/
-    - scripts/releases/
-task_kind: feature
-workflow: sdd-proposal
+summary: Add an opt-in devkit dispatch alpha for one or several agents, including Pi. Keep each answer, artifact and session tied to the attempt that produced it.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-dispatch-alpha] Dispatch work and collect results through acpx
+# [SPEC-dispatch-alpha] Dispatch work and collect results through acpx
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-dispatch-alpha on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-dispatch-alpha`
+- Target Docs Blueprint: `PROP-dispatch-alpha-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 An operator wants several independent opinions on one screenshot and the original artifacts from each agent.
 A later turn may need only one participant. The optional dispatch extension already hosts a Codex-specific
@@ -42,14 +30,33 @@ Antigravity and Claude. Let upstream tools own authentication, model catalogs an
 from an answer, retain partial results and check artifact bytes. Its synthetic completions establish no
 live account or generator guarantee. Ship the alpha against reproducible local fixtures.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Dispatch work and collect results through acpx so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - How can a named profile select agents and models without trusting project-controlled executable commands?
 - Which acpx calls and events identify one attempt, its answer and its resumable session across interruption?
 - How can the caller deliver identical images, bound concurrent work and keep partial answers after failure?
 - Which inline and saved artifacts can be recovered without reading arbitrary paths or accepting stale files?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Add `devkit dispatch` to the installed `devkit-dispatch` extension. Implement one shared execution and
 result contract across these operations.
@@ -73,11 +80,11 @@ and exercise the actual acpx interface against isolated peers where feasible.
 clients, authentication stores, model registries, a resident scheduler, automatic tool installation and live
 or paid requests. No external service is a prerequisite for verification.
 
-### Planning decisions
+#### Planning decisions
 
 Use one foreground runner in the optional extension. The CLI fans out to one short-lived Node process per
 active assignment. The wheel ships a thin bridge to the installed public `acpx/runtime` export.
-`PADR-dispatch-acpx-runtime` covers the choice and `MAT-dispatch-runtime-contract` gives the package evidence.
+`ADR-dispatch-acpx-runtime` covers the choice and `MAT-dispatch-runtime-contract` gives the package evidence.
 The shared contract keeps one implementation for attribution, interruption and validation across all operations.
 
 - **Select.** An operator configures trusted binary directories in `~/.config/devkit/dispatch.toml`.
@@ -108,10 +115,11 @@ The shared contract keeps one implementation for attribution, interruption and v
 The first version adds no screen, routing policy, release or migration. Development effort is medium because
 removing the optional command leaves existing consumers and saved Codex state untouched.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Complete the alpha when a caller can compare screenshots, retain each result, inspect a failed or interrupted
 attempt and independently continue a supported session. Verify successful, degraded and interrupted runs,
 machine-readable errors, artifact handling and compatibility of the existing commands. Record live gaps by
 agent. Removing the optional entry point and its owned implementation reverses the alpha without migrating
 Codex state. Adoption in other workflows and retirement of the original command remain separate decisions.
+
