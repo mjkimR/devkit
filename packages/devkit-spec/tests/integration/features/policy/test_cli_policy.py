@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,6 +16,24 @@ from devkit_spec.features.policy.services.config import SpecConfig, read_spec_co
 
 def _policy(workspace: Path, *args: str) -> Result:
     return CliRunner().invoke(devkit_cli, ["spec", "policy", "-w", str(workspace), *args])
+
+
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#lazy-commands")
+def test_policy_loads_only_its_command_in_a_fresh_process(workspace: Path) -> None:
+    probe = """
+import sys
+from devkit_dist.cli import cli
+
+cli.main(["spec", "policy", "-w", sys.argv[1]], prog_name="devkit", standalone_mode=False)
+for name in sorted(sys.modules):
+    if name.startswith("devkit_spec.features.") and name.endswith(".cli"):
+        print(name)
+"""
+    result = subprocess.run([sys.executable, "-c", probe, str(workspace)], capture_output=True, text=True, check=True)
+    assert result.stdout.startswith("[DEVELOPMENT_APPROACH:")
+    assert [line for line in result.stdout.splitlines() if line.startswith("devkit_spec.")] == [
+        "devkit_spec.features.policy.cli"
+    ]
 
 
 @pytest.mark.contract("CAP-DLV-project-policy#defaults", "CAP-DLV-project-policy#feedback-defaults")

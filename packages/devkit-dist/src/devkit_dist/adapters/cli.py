@@ -31,6 +31,7 @@ import click
 from devkit_cli import (
     FORMAT_OPTION,
     Boundary,
+    LazyGroup,
     OutputSettings,
     Reported,
     echo_json,
@@ -57,6 +58,7 @@ __all__ = [
     "STRICT_ENV",
     "VERBOSE_ENV",
     "WORKSPACE_HELP",
+    "LazyGroup",
     "OutputSettings",
     "Reported",
     "boundary",

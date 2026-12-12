@@ -251,9 +251,9 @@ Example external content package demonstrating bundle authoring.
 #### `devkit-dev` (`tools/devkit-dev`)
 
 `tools/devkit-dev` owns repository-specific project structure and layering checks and the release handbook
-playbook (`handbook` preset; `CAP-DLV-release-handbook`), whose script lives in root `scripts/handbook.py`. It is a
-bundle-only development package; optional `base`, `utils` or feature layers may be added when it
-acquires Python behavior. Its rules and playbook are separate from the reusable assets shipped to consumers.
+playbook (`handbook` preset; `CAP-DLV-release-handbook`), whose script lives in root `scripts/handbook.py`. The
+content package includes `devkit_dev.source_index`, which the architecture and use-case boundary rules share
+to discover Python modules and resolve imports. Its rules and playbook are separate from the reusable assets shipped to consumers.
 
 ### Model and examples (`models/`, `examples/`)
 

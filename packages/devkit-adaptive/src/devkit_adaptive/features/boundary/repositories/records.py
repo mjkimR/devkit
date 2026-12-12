@@ -7,7 +7,7 @@ from pathlib import Path
 from devkit_core.core.files import atomic_write_text
 
 from devkit_adaptive.features.boundary.models.record import TASK_PATTERN, BoundaryRecord
-from devkit_adaptive.features.boundary.repositories.git import common_dir
+from devkit_adaptive.utils.git import common_dir
 
 SUFFIX = ".json"
 

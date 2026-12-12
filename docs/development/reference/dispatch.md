@@ -14,6 +14,9 @@ devkit codex status --format json
 devkit codex fingerprint --cd /src/app
 ```
 
+`devkit codex status` lists all live runs for the current user. Use `devkit codex status --cd /src/app` to
+list only runs in that workspace.
+
 `run` and `resume` options:
 
 | Option | Meaning |
