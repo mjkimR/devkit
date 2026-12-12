@@ -84,7 +84,8 @@ The shared contract keeps one implementation for attribution, interruption and v
   Resolve Node, the installed acpx npm link and explicit adapter argv there, independent of project settings.
   A role profile names an agent and optional model. A compare preset selects an ordered set of agents or
   profiles in one command. Direct selection uses the same four launcher recipes.
-  Select installed Pi through `pi-acp` with `pi`, Codex through `codex-acp` with explicit `CODEX_PATH`,
+  Select installed Pi through `pi-acp` with explicit `PI_ACP_PI_COMMAND`,
+  Codex through `codex-acp` with explicit `CODEX_PATH`,
   Antigravity through `agy acp` where available, and Claude through `claude-agent-acp`.
   Use the operator's existing upstream login. Document separate subscriber, adapter and model requirements.
 - **Run.** Capture the prompt and required local images once. Use private per-session working directories.

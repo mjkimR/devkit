@@ -63,6 +63,8 @@ Upstream agents own login, entitlement, tool execution and continuity beyond ACP
     credentials, thoughts and child diagnostics from reports and logs.
 21. **Compare presets**: WHEN a compare preset is selected, Dispatch MUST expand its ordered selectors with
     their per-profile models before admitting work.
+22. **Child executables**: Dispatch MUST bind the resolved absolute Pi and Codex executables through
+    `PI_ACP_PI_COMMAND` and `CODEX_PATH` respectively, including on resume.
 
 ### Interface and verification
 
@@ -106,7 +108,7 @@ No existing screen or workflow changes. Exercise these scenarios through the ins
 
 | Case | Given / When | Required observation |
 | --- | --- | --- |
-| A | Pi and one profile with a requested model, project launcher traps | Explicit installed argv and model only. Missing adapter gives setup guidance. |
+| A | Pi and one profile with a requested model, project launcher traps | Verify actual Pi RPC receiver despite inherited `PI_ACP_PI_COMMAND`, `PATH` and prefixed overrides. Missing adapter gives setup guidance. |
 | B | Three synchronized peers, one offline, two conflicting answers | Overlapping work within the limit, identical image digests and text, stable ordered results, exit 1. |
 | C | Independent jobs, startup and replay messages, timeout after partial text | Correct per-job input, startup excluded, partial text survives status, bounded exit. |
 | D | Stop during execution, crash the parent, then inspect | Only the intended attempt stops, no stale PID signal, interrupted records recover and uncertain cancellation stays visible. |
@@ -126,7 +128,9 @@ Keep the existing tool closure and the skill-specific scope of `ADR-global-tool-
 
 Add the `dispatch` entry point in the extension and declare the feature in `.devkit/architecture.toml`
 without a cross-feature edge. Keep the bridge beside its repository adapter in the wheel.
-Use explicit trusted binary directories and absolute argv. Document npm prefix setup with a pinned acpx
+Use explicit trusted binary directories and absolute argv. Start Node with a minimal environment and
+a trusted PATH. Exclude inherited launcher, loader and `ACPX_AUTH_*` overrides before Node starts.
+Bind both adapter and underlying CLI paths to the session. Test refusal after either changes. Document npm prefix setup with a pinned acpx
 bin symlink, supported Node version and per-agent install and login checks in the extension README.
 Show installed Pi plus pi-acp, installed Codex selection with `CODEX_PATH`, `agy acp` and Claude ACP.
 Separate CLI subscription access from API billing and image-tool availability. Keep setup manual.

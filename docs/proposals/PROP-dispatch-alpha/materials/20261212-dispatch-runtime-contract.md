@@ -51,6 +51,10 @@ covers the CLI alternative.
   `MAT-pi-ui-review-results` lines 97–108 and 196–219 show the timeout and missing-byte cases.
   The bridge still needs an independent wall deadline and artifact validation.
 
+`MAT-pi-ui-review-results` lines 157–164 identify the secondary Pi executable.
+`queue-owner-runtime-CLNlebA9.js:4184–4191,4226–4256` inherits the parent environment by default and
+protects keys promoted from `ACPX_AUTH_*` against overrides. Control the environment before spawning Node.
+
 The source inspection establishes API availability only. Exercise the packaged bridge against an isolated
 ACP fixture with the pinned runtime during Development. Synthetic adapters cannot prove login, entitlement,
 provider receipt, tool behavior, live cancellation or durable session support for any of the four peers.
