@@ -8,16 +8,10 @@ related_capabilities: []
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-oss-dispatch-feasibility] Evaluate open-source runners for agent dispatch
 
 ## 1. Problem Statement & Motivation
-
-Handed off from proposal PROP-oss-dispatch-feasibility on 2026-12-12.
-- **Preserved Materials**: `docs/materials/2026-12/20261212-oss-dispatch-feasibility`
-
-### 1. Background & Hypothesis
 
 An Antigravity lead delegates development to one Codex session (`SPEC-dispatch-package`, lines 24–29,
 and `CAP-DLV-codex-dispatch`, lines 18–34). Subagent model levels select host settings during projection
@@ -30,35 +24,41 @@ much local setup, recovery and compatibility work remains. Development and criti
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Evaluate open-source runners for agent dispatch so that system capabilities are extended.
+- **US-1** As a lead, I need evidence of session continuity, approval handling and workspace protection
+  before delegating a development task through an upstream runner.
+- **US-2** As a designer, I need to know whether three separate reviewers saw the same screen at once.
+- **US-3** As a maintainer, I need to know which model choices I can save and which checks I must repeat.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded**: Building adapters, introducing a configuration schema, changing global settings, shipping
+a skill, requiring an external daemon, replacing native SDD roles or changing the dispatch package, release
+contents or supported contracts.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Development control and candidate
 
-## 5. Carried Proposal Notes
+- **Given** the matched task and versions from the trial protocol below
+- **When** a maintainer compares MCO and native dispatch
+- **Then** the report covers all 20 rules in §3 of `CAP-DLV-codex-dispatch` and the first five trials below.
+  Each result names its evidence or blocker, retest condition for missing proof, enforcement owner and Host work.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Parallel critique
 
-### 2. Technical Spike Questions
+- **Given** one synthetic image and a shared rubric
+- **When** three reviewers are requested together and again with one unavailable
+- **Then** the report scores the full and degraded cases against every parallel UI check below.
+  Missing live evidence includes the blocked step and retest condition.
 
-- **Q1.** Can a Neon lead delegate to Astra and resume the same Codex session after interruption while preserving
-  the safeguards in `CAP-DLV-codex-dispatch` §3?
-- **Q2.** Can Neon, Codex and Claude independently critique the same screen in parallel with evidence that each
-  model saw the image?
-- **Q3.** Can a maintainer assign a model to an additional role or change only the UI reviewers through upstream
-  configuration? What must the maintainer repeat after a provider upgrade?
+### [AC-03] Model assignment and maintenance
 
-### 3. Proposed Design & Impact
+- **Given** the two routes and a separate reviewer role
+- **When** a maintainer adds that role and changes its model
+- **Then** the report scores configuration separately, accounts for setup and recurring work and gives
+  one evidence-based recommendation per use case under the decision rule below.
 
-#### Planning decisions
+## 5. Trial protocol and privacy
 
 Development delivers one comparison report under `docs/materials/`. Use the MCO CLI first. Try upstream
 configuration, an official skill or MCP where it addresses a named gap. Test another runner from
@@ -72,7 +72,7 @@ transcripts out of the report. Use stable labels for sessions and sanitized invo
 trials only within the available permissions for setup, provider calls and costs. If permissions, isolation or
 an account are missing, record the blocked step and retest condition. Do not weaken controls to obtain a result.
 
-#### Evidence required in the report
+### Evidence required in the report
 
 For each route, pin runner and provider CLI versions, configuration, platform, fixture recipe, invocation,
 expected result, observed result and evidence source. Match the native development control to the same task,
@@ -95,11 +95,7 @@ For each protection, identify the enforcing component, any remaining Host action
 Instructions alone cannot demonstrate enforcement. Use the comparison in `MAT-oss-dispatch-trial-design`
 to distinguish local checks from claims that require a live provider.
 
-**Scope Excluded**: Building adapters, introducing a configuration schema, changing global settings, shipping
-a skill, requiring an external daemon, replacing native SDD roles or changing the dispatch package, release
-contents or supported contracts.
-
-### 4. Lifecycle & Retirement Criteria
+## 6. Decision rule
 
 Finish the report when each trial has reproducible evidence or a specific blocker and retest condition. Mark
 a demonstrated violation or model substitution as failed. Mark a blocked trial or missing proof as inconclusive.
