@@ -1,7 +1,7 @@
 ---
 id: MAT-oss-dispatch-results
 title: Parallel UI critique with acpx and Orca
-summary: "acpx delivered identical image blocks to three synthetic peers in separate flows. Orca preserved attributed dispatch outcomes in memory but needed a separate image read. Neither trial established live review or isolation."
+summary: "acpx delivered identical image blocks to three synthetic peers via CLI stdin and separate flows. Orca preserved attributed dispatch outcomes in memory but needed a separate image read. Neither trial established live review or isolation."
 created_at: 2026-12-12
 ---
 
@@ -11,21 +11,22 @@ Keep native development dispatch by user decision. Keep the current UI review pa
 demonstrated independent, simultaneous review by three serving models under `SPEC-oss-dispatch-feasibility`.
 No provider received a request. This study adds no integration or dependency.
 
-**For a future isolated UI trial, start with acpx if the separate Antigravity ACP runtime is acceptable.**
-It transported the pixels and rejected a peer without image support. Its built-in comparison ran serially.
-Parallelism required three host launches. **If the installed agy CLI is mandatory**, that result does
-not cover it. Orca becomes the more relevant trial when an existing Orca installation already supervises
-those agents and an observed file read can establish image receipt. Installing and maintaining that service
-solely for three reviews has no demonstrated saving over the direct control.
+**For a future isolated UI trial, start with three concurrent acpx `exec` calls and the `agy acp`
+override.** The installed CLI advertises that server. This route can reuse the CLI installation and
+avoid both a separate Antigravity runtime and a custom flow. The offline trial delivered the same
+pixels over stdin to all three fixtures. The built-in comparison ran serially. Orca merits a live
+trial when an existing Orca installation already supervises those agents and an observed file read
+can establish image receipt. Installing and maintaining that service solely for three reviews has no
+demonstrated saving over the direct control.
 
 ## What the comparison established
 
 | Required evidence | acpx 0.24.0 | Orca 1.4.307 |
 | --- | --- | --- |
-| Three parallel sessions | **Failed** for CLI `compare`. Three host-started isolated flows overlapped locally. | Three host-started processes overlapped. Runtime placement, scheduling and readiness remain inconclusive. |
-| Identical rubric and image | All responding ACP fixtures received the same two blocks, with matching PNG bytes. | The tested worker request accepted text. Only the stand-ins opened the local file. Native image attachment on this interface failed the contract probe. |
+| Three parallel sessions | **Failed** for CLI `compare`. Three host-started exec calls overlapped locally, as did three isolated flows. | Three host-started processes overlapped. Runtime placement, scheduling and readiness remain inconclusive. |
+| Identical rubric and image | All responding exec and flow fixtures received the same two blocks, with matching PNG bytes. | The tested worker request accepted text. Only the stand-ins opened the local file. Native image attachment on this interface failed the contract probe. |
 | Independent read-only reviews | Fresh process, home and input copy per flow. Disabled ACP file operations and filesystem permissions stopped the tested writes. | Fresh process, home and input copy per reviewer. Only filesystem permissions stopped the tested writes. No worker-start read-only switch in the tested contract. |
-| Attributed disagreement and one missing peer | The harness joined independent flow outputs and the rejected call by role. | The harness supplied the outcomes. Orca stored distinct dispatch states and messages, including a failed start beside two successes. |
+| Attributed disagreement and one missing peer | The harness joined independent outputs and the failed invocation by role. | The harness supplied the outcomes. Orca stored distinct dispatch states and messages, including a failed start beside two successes. |
 | Visual key, actual model, overlap and isolation | **Inconclusive** in both cases. No visual answer, serving record, live interval or proof of peer unreadability. | **Inconclusive** for the same reasons. No running Orca service participated. |
 | Role configuration | Saved flow node changed the requested Codex model. A host resolver still maps profiles to executables. | Per-start selections compiled and prior requests were retrievable. No reusable visual role established by this path. |
 
@@ -84,9 +85,12 @@ neither an adversarial sandbox nor independent live sessions.
 ### acpx command and flow controls
 
 The [agent registry](https://github.com/openclaw/acpx/blob/1e3a7298508e0e858d510fab873ecdfb5ad2d97e/src/agent-registry.ts)
-uses ACP adapters for Codex and Claude. The [Antigravity route](https://github.com/openclaw/acpx/blob/1e3a7298508e0e858d510fab873ecdfb5ad2d97e/agents/Antigravity.md)
+uses ACP adapters for Codex and Claude. The default [Antigravity route](https://github.com/openclaw/acpx/blob/1e3a7298508e0e858d510fab873ecdfb5ad2d97e/agents/Antigravity.md)
 requires its own ACP server, matching helper and sign-in. On macOS the server is `agy_acp_server.par`.
-The installed `agy` CLI alone cannot satisfy that requirement.
+The same guide documents an override when `agy --help` lists `acp`. It did in the isolated help check
+for agy 1.5.29. In the disposable acpx config, `{"agents":{"antigravity":{"argv":["agy","acp"]}}}`
+selects the CLI server and its own sign-in. Start a fresh session after switching servers. This check
+did not start the actual server, authenticate or verify advertised image and model capabilities.
 
 For the CLI control, define `agents.<alias>.argv` in the disposable home's `.acpx/config.json`
 to run the corresponding local ACP fixture. Give the text-only fixture the local file read fallback.
@@ -96,7 +100,27 @@ on each row and exit 5. All three final texts remained. With Claude offline, the
 were 0–405 and 487–887 ms. The last row said `error` and `offline`, exit 1. Neither run overlapped.
 No `session/set_model` occurred in this alias-only control.
 
-For the parallel path, run this [flow](https://github.com/openclaw/acpx/blob/1e3a7298508e0e858d510fab873ecdfb5ad2d97e/docs/flows.md)
+For the lighter parallel path, give each process a private alias `visual` pointing at its own ACP
+fixture and an empty 0555 input directory. Pipe the JSON array of text and required image blocks
+shown in the flow below to [each CLI](https://github.com/openclaw/acpx/blob/1e3a7298508e0e858d510fab873ecdfb5ad2d97e/docs/CLI.md)
+using `acpx --deny-all --no-fs --no-terminal --format json --model ID visual exec --file -`.
+The harness launched three processes together and matched streams to requested roles. With no
+local PNG in the working directory, all eight responding peers across these extra runs decoded
+the original digest from the prompt. They logged the same rubric and requested models. All direct
+creates failed with EACCES and all input directories stayed empty.
+
+| Additional exec case | Antigravity (ms) | Codex (ms) | Claude (ms) | CLI exits in that order |
+| --- | --- | --- | --- | --- |
+| Full | 0–410 | 1–406 | 1–410 | 0, 0, 0 |
+| Claude offline | 0–406 | 0–407 | No prompt | 0, 0, 1 with offline error |
+| Sol for Codex only | 0–410 | 0–410 | 0–410 | 0, 0, 0 |
+
+The three separate JSON streams retained the scripted answers or the offline error. They also
+exposed the fixture's attempted ACP write. Protect captured output and check errors even on exit 0.
+This route needs a Host to prepare the blocks, launch, join and validate. Per-call model selection
+does not save the visual role's model.
+
+For the saved-node alternative, run this [flow](https://github.com/openclaw/acpx/blob/1e3a7298508e0e858d510fab873ecdfb5ad2d97e/docs/flows.md)
 shape once per process. Supply the profile, model ID, rubric, image bytes, private output directory and
 a resolver returning the fixture's agent name, command, complete argv and input directory.
 
@@ -172,12 +196,12 @@ calls. Assign separate prepared workspaces. Treat readiness separately from comp
 
 ## Long-term ownership and retest threshold
 
-| Cost | Direct baseline | Parallel acpx flows | Orca orchestration |
+| Cost | Direct baseline | Parallel acpx | Orca orchestration |
 | --- | --- | --- | --- |
-| One-time setup | Three isolated CLIs and a collector | Node, acpx, two ACP adapters, Antigravity ACP server and helper, separate sign-in, reviewed flow definitions and resolver | Compatible runtime and CLI, enabled workers, provider CLIs, coordinator, prepared workspaces and private state |
+| One-time setup | Three isolated CLIs and a collector | Node, acpx, two ACP adapters and the agy ACP override if supported. Otherwise add the registry server, matching helper and sign-in. Only saved flows need a flow definition and resolver. | Compatible runtime and CLI, enabled workers, provider CLIs, coordinator, prepared workspaces and private state |
 | Upstream responsibility if adopted | Provider interfaces only | ACP negotiation, typed image delivery, model capability checks and flow records | Launch preferences, dispatch identity, task lifecycle, inbox and recovery primitives |
-| Host work per screen | Three launches, observed reads and three outcome checks | Three launches, join by role, catch failures, audit image support and retain or dispose of artifacts | One run, three starts, verify file placement and reads, reconcile three dispatches with reports, inspect failures and release workers |
-| Maintainer checks after change | Retest each CLI's flags and evidence | Pin compatible adapters and helper. Repeat unsupported-model and image tests, inspect stored content and recheck concurrency. | Pin compatible CLI and runtime. Verify model and effort defaults, terminal versus chat routing, storage migration, interrupted workers and replay before updating. |
+| Host work per screen | Three launches, observed reads and three outcome checks | Encode the blocks, launch three calls, join by role, catch failures, audit image support and protect output | One run, three starts, verify file placement and reads, reconcile three dispatches with reports, inspect failures and release workers |
+| Maintainer checks after change | Retest each CLI's flags and evidence | Pin compatible adapters. Recheck CLI ACP support or the registry server and helper pair. Repeat unsupported-model and image tests, inspect stored content and recheck concurrency. | Pin compatible CLI and runtime. Verify model and effort defaults, terminal versus chat routing, storage migration, interrupted workers and replay before updating. |
 
 The six most recent non-prerelease entries sampled on 2026-12-12 span October 20 to December 11 for
 [acpx](https://github.com/openclaw/acpx/releases) and December 9–12 for
