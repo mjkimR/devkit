@@ -9,6 +9,7 @@ import stat
 import struct
 import uuid
 import zlib
+from collections.abc import Callable
 from contextlib import ExitStack, suppress
 from pathlib import Path
 from types import TracebackType
@@ -28,7 +29,50 @@ class _Rejected(ValueError):
     """Only fixed reasons from this exception may reach an attempt report."""
 
 
-def _scanlines(header: bytes, compressed: bytearray) -> None:
+def _paeth(left: int, above: int, diagonal: int) -> int:
+    prediction = left + above - diagonal
+    a, b, c = abs(prediction - left), abs(prediction - above), abs(prediction - diagonal)
+    if a <= b and a <= c:
+        return left
+    return above if b <= c else diagonal
+
+
+def _indexed_pass(
+    raw: bytes, start: int, end: int, stride: int, pixels: int, depth: int, palette: int, check: Callable[[], None]
+) -> None:
+    """Undo byte filters before testing packed palette indices. Each Adam7 pass starts a new row history."""
+    mask = (1 << depth) - 1
+    previous = bytearray(stride - 1)
+    budget = 0
+    for offset in range(start, end, stride):
+        method = raw[offset]
+        row = bytearray(raw[offset + 1 : offset + stride])
+        left = diagonal = 0
+        for column, delta in enumerate(row):
+            if budget == 0:
+                check()
+                budget = 16384
+            budget -= 1
+            above = previous[column]
+            if method == 1:
+                delta += left
+            elif method == 2:
+                delta += above
+            elif method == 3:
+                delta += (left + above) // 2
+            elif method == 4:
+                delta += _paeth(left, above, diagonal)
+            left = row[column] = delta & 255
+            diagonal = above
+            # Discard padding bits in the last byte of a short packed row.
+            used = min(8, pixels * depth - column * 8)
+            for shift in range(8 - depth, 7 - used, -depth):
+                if (left >> shift) & mask >= palette:
+                    raise _Rejected("invalid_png")
+        previous = row
+
+
+def _scanlines(header: bytes, compressed: bytearray, palette: int, check: Callable[[], None]) -> None:
     width, height, depth, color, compression, method, interlace = struct.unpack(">IIBBBBB", header)
     if not width or not height or compression or method or interlace > 1:
         raise _Rejected("invalid_png")
@@ -44,7 +88,7 @@ def _scanlines(header: bytes, compressed: bytearray) -> None:
         stride = 1 + (pixels * bits + 7) // 8
         rows = (height - y + dy - 1) // dy
         expected += rows * stride
-        passes.append((stride, expected))
+        passes.append((stride, expected, pixels))
     if expected > _MAX_SCANLINES:
         raise _Rejected("oversize")
     decoder = zlib.decompressobj()
@@ -55,13 +99,15 @@ def _scanlines(header: bytes, compressed: bytearray) -> None:
     if len(raw) != expected or not decoder.eof or decoder.unused_data:
         raise _Rejected("invalid_png")
     start = 0
-    for stride, end in passes:
+    for stride, end, pixels in passes:
         if max(raw[start:end:stride]) > 4:
             raise _Rejected("invalid_png")
+        if color == 3 and palette < 1 << depth:
+            _indexed_pass(raw, start, end, stride, pixels, depth, palette, check)
         start = end
 
 
-def _validate_png(data: bytes) -> None:
+def _validate_png(data: bytes, check: Callable[[], None] = lambda: None) -> None:
     if not data.startswith(_SIGNATURE):
         raise _Rejected("invalid_png")
     offset = len(_SIGNATURE)
@@ -109,7 +155,7 @@ def _validate_png(data: bytes) -> None:
         elif tag == b"IEND":
             if length or offset != len(data) or not compressed:
                 raise _Rejected("invalid_png")
-            _scanlines(header, compressed)
+            _scanlines(header, compressed, palette, check)
             return
         elif tag[:1].isupper():
             raise _Rejected("invalid_png")
@@ -177,7 +223,8 @@ def _check_directory(path: Path, fd: int) -> None:
 class Collector:
     """Pin fresh private directories before launching the peer. Never reopen them by path."""
 
-    def __init__(self, output: Path, evidence: Path) -> None:
+    def __init__(self, output: Path, evidence: Path, check: Callable[[], None] = lambda: None) -> None:
+        self._check = check
         self._output = output.absolute()
         self._evidence = evidence.absolute()
         self._remaining = _TOTAL
@@ -248,7 +295,7 @@ class Collector:
                 raise _Rejected("empty")
             self._remaining -= len(data)
             if kind == "image":
-                _validate_png(data)
+                _validate_png(data, self._check)
             return self._save(kind, data)
         except _Rejected as error:
             return {"kind": kind, "reason": str(error)}

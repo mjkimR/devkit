@@ -99,3 +99,17 @@ Tasks T-04, T-05, T-06, T-07, T-08, T-09.
    and ACP peers. Exact load recovered a matching saved PNG. A rejected load sent zero extra prompts.
 4. No open deliverables or expected failures. Provider accounts, model execution and live tools untested.
 5. Ready for the independent whole-spec review. No questions.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD `ee01cb7c46884316544bef923c9f0ade00b14c64`, observed base `79d4ec1b6d852d0dd3698b128ace715f76cdd464`.
+Tasks T-01, T-02, T-03.
+
+1. T-02 repaired artifacts.py and test_artifacts.py for the indexed PNG review finding.
+   T-01 and T-03 unchanged.
+2. Undo PNG filters and discard packed row padding before checking partial palettes. A callback
+   allows the caller to check cancellation during larger indexed passes.
+3. Four malformed inputs reproduced acceptance before the fix. Afterward 54 declared tests and
+   393 affected tests passed. Lint, type checks, rules and sync clean. No E2E files changed.
+4. Review findings 1–3 carry to T-08, T-06 and T-07 in Wave 2. No expected test failures.
+5. Recheck Wave 2 against the repaired validator and wire its progress check.

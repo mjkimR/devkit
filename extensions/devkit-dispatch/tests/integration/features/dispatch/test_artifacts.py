@@ -250,3 +250,33 @@ def test_file_and_aggregate_limits(tmp_path: Path) -> None:
             assert collector.collect({"kind": "file", "path": "file"})["size"] == _LIMIT
         _reject(collector.collect({"kind": "file", "data": "Zg=="}))
         _reject(collector.collect({"kind": "file", "path": "file"}))
+
+
+@pytest.mark.parametrize(
+    ("depth", "width", "interlace", "raw", "valid"),
+    [
+        (8, 1, 0, b"\x00\xff", False),  # Pixel 255 exceeds a two-color palette.
+        (8, 2, 0, b"\x01\x01\x01", False),  # Sub reconstructs indices 1 and 2.
+        (8, 2, 0, b"\x01\x01\xff", True),  # Sub wraps the second index back to 0.
+        (8, 2, 1, b"\x00\x01\x02\x01", True),  # Up resets for each Adam7 pass.
+        (8, 2, 1, b"\x00\x01\x02\x02", False),
+        (2, 2, 0, b"\x00\x1f", True),  # Last four bits are padding.
+        (2, 2, 0, b"\x00\x2f", False),
+    ],
+)
+def test_filtered_palette_indices(
+    tmp_path: Path, depth: int, width: int, interlace: int, raw: bytes, valid: bool
+) -> None:
+    header = _header(width, 1, depth, 3, interlace)
+    data = header + _chunk(b"PLTE", bytes(6)) + _chunk(b"IDAT", zlib.compress(raw)) + _END
+    path = tmp_path / "indexed.png"
+    path.write_bytes(data)
+    with Collector(tmp_path / "out", tmp_path / "evidence") as collector:
+        result = collector.collect({"kind": "image", "data": _encode(data)})
+        if valid:
+            assert result["size"] == len(data)
+            assert read_image(str(path)) == _encode(data)
+        else:
+            assert result == {"kind": "image", "reason": "invalid_png"}
+            with pytest.raises(ValueError, match="invalid local PNG"):
+                read_image(str(path))
