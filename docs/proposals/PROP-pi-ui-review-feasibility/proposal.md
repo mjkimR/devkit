@@ -93,10 +93,11 @@ unknown separately. An image-capable prompt, a matching brand or OAuth login can
 - Check pi-ai `generateImages` with injected data-URL, URL-only and missing-auth fixtures for both
   OpenRouter IDs in `MAT-pi-ui-review-evidence`. Count fetches and decoded images. Compare bytes with
   a distinct known output PNG. Treat these as API parser tests.
-- Credit recovery only for matching decoded bytes or a readable, fresh file in the private output
-  directory bound to this attempt. Never follow remote links or paths outside the fixture. Record
-  lost output, automatic resubmission, upload risks and retention separately. Keep generation fixtures
-  away from read-only review inputs.
+- For both decoded inline bytes and saved files, require the SHA-256 of the known output PNG.
+  Accept only fresh files inside this attempt's private output directory. Replay a saved path with
+  truncated bytes and require a reported path with failed recovery. Never follow remote links or paths
+  outside the fixture. Record lost output, automatic resubmission, upload risks and retention separately.
+  Keep generation fixtures away from read-only review inputs.
 
 **Scope Excluded**: Live or paid provider requests, account or credential access, real generation,
 adoption, shipping dependencies or adapters, and runtime or workflow changes.
