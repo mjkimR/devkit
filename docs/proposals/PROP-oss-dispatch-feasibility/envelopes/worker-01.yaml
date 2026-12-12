@@ -1,0 +1,21 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T07:30:39.312564Z'
+status: completed
+summary: Defined a report-only MCO-first comparison with a matched native control, verified model and image evidence and independent outcomes. Folded three scout findings and closed the session-lock challenge. Development effort stays medium. Awaiting plan-accept.
+findings: []
+assumptions:
+- Codex emulated. Used absolute worktree paths, per-operation permissions, scoped commits and matching HEAD and snapshot pairs for both read-only roles. No outside reads reported.
+- The research direction was fixed by the proposal. No moonshot or screen draft was needed.
+unverified_areas:
+- No provider launches, installations or upstream validation in Planning. Development must establish live results or record blockers and retest conditions.
+checks:
+  rules: PASS 23 rules on proposal and bundle
+  envelopes: PASS scout, challenger, reverify and feedback
+  scope: PASS proposal-only diff and identical support-role snapshots
+diff_scope:
+  base: 567d14f8c395868c6a85494da845d0b52c942098
+  head: 76b51b57aad44509ba7ed4e507954bc2be904c5e
+activity_effort: medium
