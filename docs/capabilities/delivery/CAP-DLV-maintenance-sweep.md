@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-maintenance-sweep
 title: Code Sweep
-summary: "The explicitly invoked code-sweep skill sweeps user-selected areas (MCP and CLI surfaces, cleanup, performance, tests, docs drift, compression and splitting) by checklist and decides evidenced findings with the user in one round; applying agreed findings is the caller's choice."
+summary: "The explicitly invoked code-sweep skill reconciles checklist coverage across selected areas before one decision round. Its report separates remaining gaps from decisions and leaves application to the caller."
 area: delivery
 status: active
 usecases:
@@ -17,8 +17,9 @@ created_at: 2026-12-10
 
 The opt-in `skills` preset of the `essential` bundle supplies one directory-form skill, `code-sweep`
 (`CAP-DIST-essential-bundle`): `SKILL.md` is a router holding the entry gate, the area run order, the finding format,
-the single decision round, the exit condition and the report, and one reference per area under `references/` holds
-that area's checklist. Only the user's explicit `/code-sweep` invocation runs it. The skill finds, verifies,
+the single decision round and the exit condition. The required `references/run-protocol.md` governs planning,
+cross-batch review, reconciliation and reporting (`ADR-code-sweep-coverage`). Each area has one checklist.
+Only the user's explicit `/code-sweep` invocation runs it. The skill finds, verifies,
 prioritizes and decides; applying agreed findings, branching, review and integration belong to the caller, and the
 skill names no workflow for them (`ADR-essential-delegation-package`, `ADR-maintenance-sweep`). It complements
 per-feature `spec-sync` with periodic, user-decided drift review
@@ -29,7 +30,8 @@ review only unless they name a check.
 
 - **In-Scope**: checklist review of user-selected roots for the MCP tool surface, the command-line surface, cleanup,
   measured performance cost, test-suite arrangement and documentation drift, compression and splitting; verification
-  of each finding at its location; priorities; one decision round; a local run report.
+  at each cited location, private planning, cross-batch review, coverage reconciliation, priorities, one decision
+  round and a local run report.
 - **Out-of-Scope**: applying changes, branching, review and integration (the caller); a scheduler, trigger or run
   history; weekly progress reports and their publication; projecting and selecting the skill
   (`CAP-DIST-essential-bundle`); user-global installation (`SPEC-dist-global-scope`); executor runtime semantics
@@ -38,16 +40,18 @@ review only unless they name a check.
 ## 3. Business Rules & Policies
 
 1. **One code-sweep skill**: The `essential` bundle's `skills` preset MUST ship one directory-form `code-sweep` skill
-   whose `SKILL.md` routes to one reference per area: `mcp-surface`, `cli-surface`, `cleanup`, `performance`,
+   whose `SKILL.md` requires `references/run-protocol.md` before Start and routes to one checklist per area in
+   this order, `mcp-surface`, `cli-surface`, `cleanup`, `performance`,
    `tests`, `docs-drift`, `docs-compress` and `docs-split`.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 2. **Entry**: The skill MUST run only when the user invoked it, also after an agent's offer, and selection, an offer,
-   invocation or a clean check MUST NOT authorize a change; WHEN no user answers the decision round, the run MUST stop
-   there with nothing applied.
+   invocation or a clean check MUST NOT authorize a change; WHEN no user answers presented findings, the run MUST stop
+   at the decision round with nothing applied.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
-3. **Verified findings**: WHEN a candidate enters the decision round, the agent MUST have confirmed it at its cited
-   location, re-run any verification, reachability or measurement command a subagent reported, and recorded its
-   evidence and named cost; a candidate without them MUST be dropped and counted in the coverage.
+3. **Verified findings**: WHEN preparing a finding for decision, the main agent MUST verify every cited location
+   including both sides of a cross-module claim, rerun any finder-reported verification, reachability or measurement
+   command, record evidence and named cost and drop and count any claim it cannot confirm.
+   Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 4. **Priorities**: Each finding MUST carry `P1` (bug, safety or data-loss risk, measured cost, a test that proves
    nothing, misleading drift), `P2` (maintenance cost with a clear payoff) or `P3` (nitpick); `P3` findings MUST be
    counted and MUST NOT be presented.
@@ -86,11 +90,30 @@ review only unless they name a check.
 11. **Managed files protected**: WHILE the repository has `.devkit/`, the sweep MUST treat `.devkit/managed/` and
     projected agent files as read-only and state a finding about them against the source bundle or `devkit override`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
-12. **Exit without application**: The skill MUST end its run when every verified finding has a recorded decision or
-    stays pending and the run report is written, MUST write no file but that report, MUST apply no change itself and
-    MUST prescribe no application
-    procedure (no apply mode, applier subagent or workflow routing); how agreed findings are applied is the caller's
-    choice.
+12. **Exit without application**: The skill MUST end when all verified findings are decided or pending and
+    the report is written, limit writes to that report and private temporary notes outside the repository,
+    apply nothing and leave application entirely to the caller without prescribing a mode, applier or workflow.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+13. **Temporary plan**: WHEN safe temporary storage is available, the main agent MUST create a private
+    directory outside the checkout and Git metadata once per run with `mktemp -d`, restrict access to itself
+    and attempt cleanup of only its own verified notes and empty directory on exit or a handled stop.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+14. **Inline fallback**: IF safe storage is unavailable, THEN the main agent MUST disclose the fallback,
+    keep the same plan inline and mark any lost evidence as a gap.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+15. **Cross-batch evidence**: WHEN an area spans multiple batches, the agent MUST complete one read-only
+    comparison before verification or report the missing comparison as a gap.
+    Shared probes and summaries of at most eight lines per batch supply leads alongside findings.
+    The reviewer reads both sources
+    before raising a cross-module candidate. If the role is unavailable, the main agent reports the fallback
+    and performs the comparison locally or records the gap.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+16. **Coverage reconciliation**: WHEN preparing the decision round, even on an unattended or empty run,
+    the main agent MUST reconcile assignments, reads, batch results, checklist groups, shared checks, required
+    comparisons and evidence freshness against intake once and identify remaining gaps with reasons before decisions.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+17. **Independent coverage**: The agent MUST report coverage separately from decisions and claim an area
+    complete only with every applicable check covered, current evidence and no pending decisions.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 
 ## 4. Interfaces & Data Contracts
@@ -101,7 +124,23 @@ review only unless they name a check.
   global `devkit add` call of `SPEC-dist-global-scope`, never a default.
 - Areas: MCP surface, CLI surface, cleanup, performance, tests, docs drift, docs compress and docs split, run in that
   order.
-- The report is an ordinary local Markdown file under the repository's materials location, else a path the user
-  names: intake (run ID, repository identity, revision, dirty state, areas, scope), coverage per area, findings with
-  priority, decision and provenance, follow-ups, counts, and the outcome `stopped at decision round`, `decided` or
-  `partially decided`.
+- The only repository write is a local Markdown report under the materials location or at the path the
+  user names if none exists. It omits scratch paths, secrets and raw logs. It discloses fallback and cleanup
+  issues. Read-only finders receive sanitized summaries inline.
+- Intake includes run ID, repository identity, HEAD, dirty state, selected areas, scope and baseline.
+  Each area assigns every in-scope path once and reports assigned and read paths by batch, exclusions with
+  reasons, shared checks, comparison status and gaps. Unreviewed scope remains a gap.
+- Groups follow each checklist’s level-two headings, using their level-three children where present.
+  Each group identifies read paths, a probe or the missing check
+  and reports `checked N` with verified keys, `clean`,
+  `N/A (reason)` or `gap (reason)`. A gap can retain confirmed keys. For post-change proof, the sweep checks
+  the evidence requirements attached to a finding. Execution belongs to the caller because no change was applied.
+- Recheck changed evidence before presentation or withhold the candidate and mark a gap. At exit compare
+  findings and coverage with their presentation versions. Flag stale findings for revalidation and record
+  affected coverage as a gap while preserving decisions. Separately check HEAD, dirty paths and dirty content
+  against intake. Unexpected changes beyond the report leave the checkout check unmet.
+- The report gives verified counts first, counts distinct findings once, keeps dropped and `P3` counts
+  separate and omits `P3` keys. It includes findings, evidence, priorities, decisions, provenance, follow-ups,
+  required proof, disposition totals and pending count. No answer to presented findings gives
+  `stopped at decision round`, some answers give `partially decided` and all answered or none needed gives
+  `decided` with zero pending. A report can close an incomplete run.

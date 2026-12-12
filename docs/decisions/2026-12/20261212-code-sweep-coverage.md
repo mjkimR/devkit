@@ -35,15 +35,15 @@ We chose a temporary plan because the agent needs the expected scope while recon
 The report remains the only repository change.
 
 - A single shared reference governs execution across the eight area checklists.
-  → `CAP-DLV-maintenance-sweep` the **Router and run protocol** draft (MUST).
+  → `CAP-DLV-maintenance-sweep#one-code-sweep-skill` (MUST).
 - The main agent can keep private notes outside the repository for one invocation and attempts cleanup.
-  → `CAP-DLV-maintenance-sweep` the **Report and temporary writes** and **Temporary plan** drafts (MUST).
+  → `CAP-DLV-maintenance-sweep#exit-without-application` (MUST), `CAP-DLV-maintenance-sweep#temporary-plan` (MUST).
 - Unsafe or unavailable temporary storage leads to the same accounting inline.
-  → `CAP-DLV-maintenance-sweep` the **Inline fallback** draft (MUST).
+  → `CAP-DLV-maintenance-sweep#inline-fallback` (MUST).
 - Cross-batch comparison uses summaries as leads and checks both sources.
-  → `CAP-DLV-maintenance-sweep` the **Cross-batch evidence** and **Evidence at every cited location** drafts (MUST).
+  → `CAP-DLV-maintenance-sweep#cross-batch-evidence` (MUST), `CAP-DLV-maintenance-sweep#verified-findings` (MUST).
 - The agent reconciles coverage before decisions and reports it separately from disposition counts.
-  → `CAP-DLV-maintenance-sweep` the **Coverage reconciliation** and **Independent coverage** drafts (MUST).
+  → `CAP-DLV-maintenance-sweep#coverage-reconciliation` (MUST), `CAP-DLV-maintenance-sweep#independent-coverage` (MUST).
 
 ## 5. Consequences
 

@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:14:29.746892Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified the copied Constraints explicitly name only the main agent for serial runs and the finder prohibition remains in the brief.
+findings:
+- issue: The finder brief both directs and forbids running tests and measurements.
+  evidence: SKILL.md:30 uses yourself. references/run-protocol.md:45–50 copies Constraints into a brief banning test runs. test_code_sweep.py:143–151 omits the actor check.
+  failure_condition: A finder follows the copied instruction and duplicates baseline runs or overlaps measurements.
+  suggested_action: Explicitly restrict serial tests and measurements to the main agent and assert that actor while keeping the finder prohibition.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 29 focused, five new rule links pending reconciliation
+  sync: PASS no drift
+diff_scope:
+  base: f6d7abcb2f691af2dbc3dcca5e69962773703419
+  head: d47f86a2d1ecf6bf17ba40066ca7492eb6728724
