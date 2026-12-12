@@ -28,7 +28,8 @@ These drafts govern deployed text. Q1 and Q2 in `PROP-orchestration-reply-style`
    the user and give required formats and artifact-only requests precedence over ordinary prose.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 2. **Reply content**: The orchestration stance MUST advise leading with the result or uncertainty, retaining
-   necessary facts, conditions and risks, and reporting finished and remaining work, checks, limits and pending
+   necessary facts, conditions and risks, matching requested depth and cutting repetition without reducing work
+   or verification, and reporting finished and remaining work, checks, limits and pending
    decisions in work reports.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 3. **Reply language**: The orchestration stance MUST advise following the language of the current request unless
@@ -59,7 +60,7 @@ The stance is agent text. No view renders it as a product control.
 
 Promote `PADR-orchestration-replies` on handoff. Include its actual dated ADR path in Development reconciliation
 and replace draft traces with the delivered rule IDs. Mark `ADR-response-style` wholly superseded after handoff.
-Keep `ADR-configuration-language-and-rendering` accepted with the exact partial pointer to the promoted decision.
+Keep `ADR-configuration-language-and-rendering` accepted with the exact partial pointer to the promoted decision, including the override and conversation alignment claims in Consequences.
 Verify both supersession links and the retained language rules.
 
 No architecture edits. The check in [Planning evidence](materials/20261212-orchestration-reply-style-evidence.md)

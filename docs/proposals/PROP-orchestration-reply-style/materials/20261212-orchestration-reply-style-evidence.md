@@ -44,8 +44,29 @@ The scout found that explicit removal handles a missing package. A further check
 receipt alone keeps a missing provider selected. Deleting the preset after upgrade cannot be the general recovery
 instruction. `packages/devkit-dist/src/devkit_dist/features/distribution/usecases/commands.py:273-322` deselects
 during sync and reports retained overrides. `CAP-DIST-workspace-ownership` also protects edited files and the
-managed block. Test the clean case separately from ownership conflicts. This was a source review, with no live
-removal or personal-file inspection.
+managed block. Test the clean case separately from ownership conflicts. This review started from source and was then checked in isolated fixtures.
+
+### Removal probe
+
+At `7411b72e6c074f0fee3736e41843526167b91b1d` four disposable projects used the actual `response-style`
+and `essential` bundles, Codex and Claude Code projections and a project-owned line outside the managed block.
+Each started with `response-style = "all"` in `[presets]` and a normal sync. For receipt-only cases, remove
+the preset from the fixture config. For provider loss, omit the style bundle from discovery and the sync inputs.
+Exercise the existing `RemoveSelection` use case with those discovery results. No package was uninstalled.
+
+| Preset | Provider | Observed result |
+| --- | --- | --- |
+| Present | Available | Explicit removal succeeded. |
+| Absent | Available | Removal refused an unselected bundle. Plain sync cleared it. |
+| Present | Missing | Sync failed with `SELECTION_INVALID` and preserved the receipt. Explicit removal succeeded. |
+| Absent | Missing | Sync failed with `SELECTION_INVALID` and preserved the receipt. Explicit removal succeeded. |
+
+All four cleared the style selection, receipt references, pointer, managed directory and both native skills.
+The project line and essential receipt entry remained. Repeating sync without the provider produced no actions.
+The repository installation was untouched. These cases cover clean assets. Nine existing distribution integration
+cases passed for missing selections and status, retained overrides, edited files and language inheritance
+(`test_builtin_selection.py`, `test_sync_reporting.py`, `test_sync.py`, `test_local_config.py`).
+No built release, conflicting user block or model adherence was tested.
 
 `.devkit/installation.json:575-590,3042-3044` identifies deployed paths and selection. `.devkit/architecture.toml:211`
 classifies the catalog data root. `scripts/releases/pending.json:120,686,861` records release evidence, outside

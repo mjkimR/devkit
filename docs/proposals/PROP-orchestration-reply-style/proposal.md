@@ -83,7 +83,8 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
    > ## Replies to the user
    >
    > Apply this section only when working directly with the user. Lead with the result or what is still unknown. Keep necessary
-   > facts, conditions and risks. For work reports, distinguish finished and remaining work, state checks and
+   > facts, conditions and risks. Match the requested depth. Cut repetition without reducing the work or
+   > verification. For work reports, distinguish finished and remaining work, state checks and
    > limits, and end with any decision the user needs to make.
    >
    > Follow required formats first. Return a requested artifact alone when asked. Use the language of the
@@ -92,11 +93,16 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
 2. Retire the catalog entry point, resource package and its `data_roots` entry in `.devkit/architecture.toml`.
    Change no feature edge. Remove the catalog recommendation, stale commands and test assumptions. Add no alias,
    warning implementation, migration, new preset, template, global guidance or configuration reader.
-3. **Existing consumers.** Document `uv run devkit remove response-style` in the installation guide for projects
-   with a selection or deployed receipt. Prefer running it before upgrading. It also works after the entry point
-   disappears. A missing bundle retained by the receipt can still cause `SELECTION_INVALID` after deleting only
-   the preset. The remove command reconciles selection and outputs. Run `uv run devkit sync` after upgrading
-   and verify with `uv run devkit sync --check`. Unselected projects with no deployment skip removal.
+3. **Existing consumers.** In the installation guide, distinguish the following cases.
+   - Configured selection present. Run `uv run devkit remove response-style` preferably before upgrading.
+     The command also works after the entry point disappears.
+   - Preset already deleted but deployment still in the receipt. While the provider still loads, run
+     `uv run devkit sync`. The opt-in bundle is already unselected and `remove` would refuse.
+     After provider loss, the receipt keeps it selected and plain sync fails with `SELECTION_INVALID`.
+     Run `uv run devkit remove response-style` to drop that retained selection.
+   - No selection or deployment, or explicitly opted out. Skip removal.
+
+   Run `uv run devkit sync` after upgrading and verify with `uv run devkit sync --check`.
    Preserve unrelated selections and the catalog wheel. Valid unused bundle-variable tables can be pruned by
    their owners. Never remove `[presentation]` or user overrides as part of this change. Inspect conflicts,
    `ORPHAN_LEFT`, `OVERRIDE_RETAINED` and `OVERRIDE_ORPHANED` before claiming complete cleanup.
@@ -109,7 +115,8 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
 
 ### Development acceptance checks
 
-- **AC-1.** Test the direct-user restriction, agreed Q1/Q2 wording, required formats, report content and
+- **AC-1.** Test the direct-user restriction, agreed Q1/Q2 wording, required formats, requested depth,
+  concision without reduced verification, report content and
   artifact exception in the managed stance. Retain wording prohibitions and scope tests. Compare the complete
   carried bytes from `## Who orchestrates` through the reply section, replacing the old end assertion.
   Run essential integration tests including global eligibility. Review a work update, an artifact-only request,
@@ -119,9 +126,9 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
   managed stance includes the reply section. Keep the smoke discovery check that `jinja2` stays unloaded and
   `sync --check` passes. Drop the retired add/render/remove scenario. Run the maintained inventory tests and
   generic template, local config and rules snapshot tests to retain independent coverage.
-- **AC-3.** Record removal in this worktree and exercise a disposable previously selected fixture after loss of
-  its provider. Verify refusal before explicit removal, successful removal even with receipt-only selection,
-  and repeat sync convergence. Check receipt selections, asset paths, native and managed files, and the managed
+- **AC-3.** Record removal in this worktree and exercise disposable deployments with and without the
+  preset, both before and after provider loss. Verify the four cases in Planning decisions, including refusal
+  on missing selection providers, receipt-only cleanup and repeat sync convergence. Check receipt selections, asset paths, native and managed files, and the managed
   pointer are clear for unchanged outputs. Check unrelated content remains. Verify edited outputs and overrides
   against existing ownership tests. Run lint, types, `just test-affected`, `just smoke`, rules and sync checks.
 - **AC-4.** Reconcile `PROP-orchestration-reply-style-target`, promoted decision, reference pages, installation guide

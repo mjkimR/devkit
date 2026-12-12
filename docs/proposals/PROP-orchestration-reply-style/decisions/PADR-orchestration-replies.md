@@ -38,7 +38,7 @@ shared source and a byte-checked copy in a globally eligible skill. Unlike the o
   uses the existing teardown path in `CAP-DIST-content-packages`.
 - The stance limits reply advice to direct user work and preserves required formats and artifact-only returns.
   → `CAP-DIST-essential-bundle` the **Direct replies** draft (MUST).
-- Guidance favors the outcome and decision-relevant facts over a fixed visual layout.
+- Guidance favors the outcome, necessary facts and the requested depth without repetitive reporting or reduced verification.
   → `CAP-DIST-essential-bundle` the **Reply content** draft (MUST).
 - Conversation follows the request by default while deliverables retain their language constraints.
   → `CAP-DIST-essential-bundle` the **Reply language** draft (MUST).
@@ -48,7 +48,7 @@ shared source and a byte-checked copy in a globally eligible skill. Unlike the o
 
 Supersedes in part `ADR-response-style`: all decisions on reply format, guidance budget, measurement and source selection for the retired bundle.
 
-Supersedes in part `ADR-configuration-language-and-rendering`: the response-style conversation behavior for `auto` and its opt-in and explicit override commitments in Presentation language preference.
+Supersedes in part `ADR-configuration-language-and-rendering`: the response-style conversation behavior for `auto` and its opt-in and explicit override commitments in Presentation language preference, plus the response-style override, documentation and conversation alignment claims in Consequences.
 
 ## 5. Consequences
 
