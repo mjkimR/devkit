@@ -18,7 +18,7 @@ packages = ["src/devkit_core"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests/support"]
+pythonpath = ["tests/support", "../../tools/devkit-dev/src"]
 addopts = ["--import-mode=importlib", "--strict-markers"]
 # Declared for the smoke foundation-only stage, which runs these tests without devkit-docs; the devkit-contract plugin
 # registers and validates the marker in every workspace run (CAP-DOCS-contract-evidence).
