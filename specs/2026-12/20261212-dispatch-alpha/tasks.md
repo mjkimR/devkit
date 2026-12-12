@@ -113,3 +113,19 @@ Tasks T-01, T-02, T-03.
    393 affected tests passed. Lint, type checks, rules and sync clean. No E2E files changed.
 4. Review findings 1–3 carry to T-08, T-06 and T-07 in Wave 2. No expected test failures.
 5. Recheck Wave 2 against the repaired validator and wire its progress check.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `070e10f89702333c5df754410221ebdcd572a4c1`, observed base `79d4ec1b6d852d0dd3698b128ace715f76cdd464`.
+Tasks T-04, T-05, T-06, T-07, T-08, T-09.
+
+1. T-06 and T-07 repaired process.py and usecases.py with regression tests in test_process.py.
+   T-08 repaired cli.py and test_cli.py. T-04, T-05 and T-09 stayed unchanged.
+2. Reject conflicting repeated model values. Check UTF-8 before appending a chunk. Signal unsent
+   internally when the atomic go write fails so the caller can clear a reservation with no submission.
+   Check the wall deadline while reconstructing indexed samples. No sync output.
+3. All three cases reproduced before repair. Both waves' exits passed after repair, including 193
+   focused tests, lint, types, rules, sync, full affected tests (9042 passed, 4 skipped) and full E2E (454 passed, 12 skipped).
+   Rebuilt isolated wheel passed pinned runtime, Pi RPC and exact ACP continuation checks again.
+4. No remaining findings or expected failures. Live agent accounts and tools untested.
+5. Close review with the regression evidence and proceed to Living Spec reconciliation.

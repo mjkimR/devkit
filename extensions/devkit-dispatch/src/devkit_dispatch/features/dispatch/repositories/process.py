@@ -182,7 +182,13 @@ def execute(
             if payload.get("backend") not in (None, backend):
                 raise Failure("DISPATCH_SESSION")
             receive(ready)
-            channel.send(b'{"type":"go"}\n')
+            # This control line is smaller than POSIX PIPE_BUF. A nonblocking pipe
+            # accepts it atomically or writes nothing. Never undo an uncertain submission.
+            try:
+                channel.send(b'{"type":"go"}\n')
+            except (Failure, OSError):
+                receive({"type": "unsent"})
+                raise
             try:
                 reason = _response(channel, receive)
             except Failure as error:

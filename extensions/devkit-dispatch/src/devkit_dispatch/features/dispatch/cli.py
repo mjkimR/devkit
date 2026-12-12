@@ -127,13 +127,18 @@ def cli() -> None:
 
 @cli.command()
 @click.option("--target", multiple=True, required=True, help="One agent or @profile")
-@click.option("--model", help="Requested model ID")
+@click.option("--model", multiple=True, help="Requested model ID")
 @_turn
 @FORMAT_OPTION
 @boundary
-def run(target: tuple[str, ...], timeout: str, output_format: str, **turn: Any) -> None:
+def run(target: tuple[str, ...], model: tuple[str, ...], timeout: str, output_format: str, **turn: Any) -> None:
     """Run one assignment."""
-    _execute(Request("run", target=target, timeout=_number(timeout, "--timeout", 3600), **turn), output_format)
+    if len(set(model)) > 1:
+        raise ArgumentError("Choose one model", code="DISPATCH_INPUT", target_files=["--model"])
+    request = Request(
+        "run", target=target, model=model[0] if model else None, timeout=_number(timeout, "--timeout", 3600), **turn
+    )
+    _execute(request, output_format)
 
 
 @cli.command()

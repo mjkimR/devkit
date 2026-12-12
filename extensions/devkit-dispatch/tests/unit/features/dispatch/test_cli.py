@@ -54,6 +54,7 @@ def test_request(execute: Mock, args: str, expected: Request) -> None:
         "compare --target pi --prompt p --timeout bad",
         "resume s --prompt p --timeout 3601",
         "status r --recent",
+        "run --target pi --model first --model second --prompt check",
     ],
 )
 def test_invalid_options_are_json_errors(execute: Mock, args: str) -> None:

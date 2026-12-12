@@ -62,15 +62,30 @@ class _Attempt:
             "images": list(self.job.images),
             "timeout": timeout,
         }
-        with artifacts.Collector(output, directory / "evidence") as collector:
+
+        def check_budget() -> None:
+            if monotonic() >= deadline:
+                raise Failure("DISPATCH_TIMEOUT")
+            if stopping():
+                raise Failure("DISPATCH_STOPPED")
+
+        with artifacts.Collector(output, directory / "evidence", check_budget) as collector:
 
             def receive(event: dict[str, object]) -> None:
                 match event["type"]:
                     case "ready":
                         self.session.submit(str(event["backend"]))
                         return
+                    case "unsent":
+                        self.session.resolve()
+                        return
                     case "text":
-                        result.text += str(event["text"])
+                        chunk = str(event["text"])
+                        try:
+                            chunk.encode("utf-8")
+                        except UnicodeEncodeError:
+                            raise Failure("DISPATCH_TRANSPORT") from None
+                        result.text += chunk
                     case "artifact":
                         result.artifacts.append(collector.collect(event))
                     case "done":

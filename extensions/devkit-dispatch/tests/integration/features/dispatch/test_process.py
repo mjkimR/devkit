@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import fcntl
+import json
 import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from devkit_dispatch.features.dispatch.models import Failure, Launch
+from devkit_dispatch.features.dispatch.models import Failure, Launch, Request
 from devkit_dispatch.features.dispatch.repositories import process
+from devkit_dispatch.features.dispatch.repositories.config import Config
+from devkit_dispatch.features.dispatch.repositories.state import Session, Store
+from devkit_dispatch.features.dispatch.usecases import Dispatch
 
 _NODE = r"""
 import json, os, sys, time
@@ -24,6 +28,19 @@ if sys.argv[1] == "--version":
     print(os.environ["VERSION"])
     sys.exit()
 
+if mode == "workflow":
+    req = json.loads(input())
+    def emit(**event):
+        print(json.dumps(event), flush=True)
+    emit(type="ready", backend=req["backend"] or "initial")
+    assert json.loads(input()) == {"type": "go"}
+    with Path("sent").open("a") as log:
+        print(req["prompt"], file=log)
+    emit(type="text", text=req["prompt"])
+    if req["prompt"] == "malformed":
+        emit(type="text", text=chr(0xd800))
+    emit(type="done", stopReason="end_turn")
+    sys.exit()
 assert Path(sys.argv[1]).name == "bridge.mjs"
 assert Path(os.environ["DISPATCH_OUTPUT_DIR"]) == Path.cwd() / "out"
 assert "UNTRUSTED" not in os.environ
@@ -193,7 +210,7 @@ def test_wrong_backend_cannot_submit(attempt: _Attempt) -> None:
 def test_stop_after_checkpoint_cannot_submit(attempt: _Attempt) -> None:
     with pytest.raises(Failure, match="DISPATCH_STOPPED"):
         attempt.run("good", stopping=lambda: bool(attempt.events))
-    assert [event["type"] for event in attempt.events] == ["ready"]
+    assert [event["type"] for event in attempt.events] == ["ready", "unsent"]
     assert not (attempt.directory / "submitted").exists()
 
 
@@ -212,3 +229,45 @@ def test_checkpoint_failure_prevents_submission(attempt: _Attempt, monkeypatch: 
     with pytest.raises(Failure, match="DISPATCH_BUSY"):
         attempt.run("good")
     assert not (attempt.directory / "submitted").exists()
+
+
+@pytest.fixture
+def workflow(attempt: _Attempt, monkeypatch: pytest.MonkeyPatch) -> Dispatch:
+    monkeypatch.setenv("HOME", str(attempt.directory))
+    attempt.launch.env["MODE"] = "workflow"
+    attempt.launch.argv.append("/trusted/pi-acp")
+    monkeypatch.setattr(Config, "launch", lambda self, agent: attempt.launch)
+    return Dispatch()
+
+
+def test_malformed_chunk_preserves_batch(workflow: Dispatch, tmp_path: Path) -> None:
+    jobs = tmp_path / "jobs.json"
+    jobs.write_text(json.dumps([{"target": "pi", "prompt": p} for p in ("malformed", "valid")]))
+    report = workflow.execute(Request("parallel", file=str(jobs)))
+    first, second = report["results"]
+    assert first["code"] == "DISPATCH_TRANSPORT" and first["partial"] and first["text"] == "malformed"
+    assert second["code"] == "DISPATCH_OK" and second["text"] == "valid"
+    assert workflow.execute(Request("status", identity=report["run_id"])) == report
+    with pytest.raises(Failure, match="DISPATCH_BUSY"):
+        workflow.execute(Request("resume", identity=first["session_id"], prompt="unsafe"))
+
+
+def test_resume_after_stop_before_go(workflow: Dispatch, monkeypatch: pytest.MonkeyPatch) -> None:
+    fresh = workflow.execute(Request("run", target=("pi",), prompt="initial"))
+    identity = fresh["results"][0]["session_id"]
+    original = Session.submit
+
+    def stop_on_ready(session: Session, backend: str) -> None:
+        original(session, backend)
+        assert session.attempt_id
+        assert Store().stop(session.attempt_id)["state"] == "requested"
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Session, "submit", stop_on_ready)
+        stopped = workflow.execute(Request("resume", identity=identity, prompt="blocked"))
+        assert stopped["results"][0]["code"] == "DISPATCH_STOPPED"
+    follow = workflow.execute(Request("resume", identity=identity, prompt="allowed"))
+    assert follow["results"][0]["code"] == "DISPATCH_OK"
+    with Store().session(identity) as session:
+        assert session.backend == "initial"
+        assert (session.cwd / "sent").read_text().splitlines() == ["initial", "allowed"]
