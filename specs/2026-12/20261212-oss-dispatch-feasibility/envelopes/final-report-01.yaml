@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:17:31.490903Z'
+status: completed
+summary: Retain native development and current UI review. Parallel acpx exec merits the first isolated live trial. Orca stored attributed outcomes but still needs observed image reads and its runtime. Neither proved live review.
+findings: []
+assumptions:
+- Three Host launches are acceptable for the comparison. No adoption, integration or upgrade. CLI override depends on agy ACP support.
+unverified_areas:
+- Serving models, live image comprehension, process isolation, concurrent live intervals and upgrade cost.
+checks:
+  tests: PASS just test-affected --base main 16 passed, --tier e2e selected none. Synthetic CLI, flows and Orca module trials completed.
+  build: PASS just check, documentation only with no packaged source changes
+  lint: PASS just lint-check, uv run devkit rules check --ci --base main, uv run devkit sync --check and git diff --check
+diff_scope:
+  base: 4764305c6f30683ed5be498be298f58d378b746a
+  head: 2d96af0c8bf867db190bf5a3e58e98a676269096
