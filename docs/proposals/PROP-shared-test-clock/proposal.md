@@ -17,15 +17,12 @@ boundaries:
     - libs/devkit-core/src/devkit_core/core/deadline.py
     - libs/devkit-core/tests/unit/core/
     - libs/devkit-core/tests/integration/core/test_deadline.py
-    - libs/devkit-core/tests/support/coresupport/
     - libs/devkit-core/pyproject.toml
-    - packages/devkit-spec/src/devkit_spec/features/scope/
     - packages/devkit-spec/tests/integration/features/scope/test_collection.py
     - packages/devkit-spec/pyproject.toml
     - docs/architecture/ARCH-05-2-components.md
     - docs/development/ci-cd.md
   excludes:
-    - docs/decisions/
     - extensions/devkit-viewer/frontend/
     - libs/devkit-core/tests/integration/core/test_locks.py
 task_kind: feature
@@ -54,14 +51,22 @@ establishes a suite-wide speedup or a measured rate of intermittent failures.
 
 ## 2. Technical Spike Questions
 
-- **Q1.** Can both packages import `devkit_dev.testing` from the workspace and their own test configurations
-  without adding a runtime dependency? Compare the changes required by `coresupport`. Check how a change to
-  the shared helper selects both consumers in `just test-affected`.
-- **Q2.** What is the smallest way to supply the same monotonic reading at construction and on subsequent
-  checks? Keep the public `Deadline` signature and the scope subclass's error factory intact
-  (`packages/devkit-spec/src/devkit_spec/features/scope/models/deadline.py:18-26`).
-- **Q3.** How can the collection test advance to the computation cutoff after reading real sources while
-  the total deadline still allows finalization? Verify that the clock affects only the intended deadlines.
+Planning settled the three questions below. The source checks in `MAT-shared-test-clock`
+explain the import and test selection paths. `PADR-shared-test-clock` compares the options.
+
+- **Where does the utility live?** Use one module, `tools/devkit-dev/src/devkit_dev/testing.py`.
+  Add `testing` to the development tool's `root_modules`. Keep all product dependency lists unchanged.
+  Both tests import `FakeClock` directly. Add the tool's source to package-local test search paths and
+  any package-local type checker paths that need it.
+- **What reads the clock?** Add a protected instance method `Deadline._now()` returning
+  `time.monotonic()`. Use it for construction and `remaining()`. A test subclass overrides only
+  that method to read its own clock. The inherited constructor still computes the end, and the
+  inherited checks still select the original error factory. Keep the public signature unchanged.
+- **How does collection expire?** Subclass the scope `Deadline` in the test and use pytest's
+  `monkeypatch` to replace only the collection service's `Deadline` binding for that test. The
+  collector creates all budgets against one clock. After the original `read_sources` returns,
+  advance by `self.compute.remaining()`. Assert that computation has expired and the total deadline
+  still has time. The collector owns the budget calculation. Real Git commands retain subprocess timeouts.
 
 ## 3. Proposed Design & Impact
 
@@ -71,7 +76,7 @@ Use `devkit_dev.testing` as the preferred home for concrete utilities with consu
 as allowed by `ARCH-05-2-components`. Start with one utility, `FakeClock`. The workspace includes `devkit-dev`
 in its development group and exposes its source to pytest (`pyproject.toml:58-69`, `pyproject.toml:108-119`).
 The structure configuration lists only `source_index` as a root module for `devkit_dev`
-(`.devkit/architecture.toml:174-179`). Declare the chosen utility there if it lives under `devkit_dev`.
+(`.devkit/architecture.toml:174-179`). Keep this declaration in the existing schema.
 
 Keep package-specific helpers in the owning package's `tests/support/`. Register fixtures in the narrowest
 `conftest.py` that needs them. Document how to run each consumer from its package root in the CI/CD guide.
@@ -82,6 +87,13 @@ Preserve the existing examples of cross-package reuse.
 | `coresupport.git` | Docs imports Git isolation fixtures in `packages/devkit-docs/tests/conftest.py:6-7`. |
 | `distsupport.bundle_text` | Spec reuses bundle readers in `packages/devkit-spec/tests/support/spec_support/bundle_text.py:15`. |
 | `docs_support.formal_lifecycle` | Spec runs lifecycle scenarios in `packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py:15`. |
+
+### Clock behavior
+
+Create a fresh `FakeClock()` at zero for each test. Its `monotonic()` returns seconds without advancing.
+`advance(seconds)` moves forward by the specified amount. Zero leaves the reading unchanged.
+Reject a negative or non-finite advance with `ValueError` and keep the old reading. Keep the helper
+independent of pytest, product classes, wall time and process-wide patches.
 
 ### Verification
 
@@ -94,6 +106,7 @@ Preserve the existing examples of cross-package reuse.
    at least one candidate pair, verify zero comparisons, incomplete coverage and a `comparisons` problem with
    reason `source-timeout`. Keep the real Git worktree setup.
 4. **Integration and packaging.** Run the two consumers together and separately from their package roots.
+   Verify that a change limited to `testing.py` selects both tests, allowing the normal full fallback.
    Verify that production imports succeed without `devkit-dev`. Retain the real process timeout and lock
    contention tests (`libs/devkit-core/tests/integration/core/test_deadline.py:94-98`,
    `libs/devkit-core/tests/integration/core/test_locks.py:44-88`). Run lint, type checks and `just test-affected`.
@@ -105,7 +118,7 @@ changes and simulation of external workers. This proposal sets no suite runtime 
 
 ## 4. Lifecycle & Retirement Criteria
 
-Before acceptance, settle the utility location and clock wiring against both consumers. Hand off the helper,
+Hand off the helper,
 its two uses and the ownership guidance together so the first delivery demonstrates reuse. If either consumer
 requires global time changes or a runtime dependency, revisit the design before handoff.
 
