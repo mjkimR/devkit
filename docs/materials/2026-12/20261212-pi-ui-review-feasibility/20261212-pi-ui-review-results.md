@@ -30,7 +30,7 @@ or actual generation was used. No adoption decision follows.
 
 The historical `MAT-oss-dispatch-results` comparison at `b9438f0c` recorded serial acpx `compare`,
 overlapping host-started `exec` peers and Orca dispatch with a separate image read. The planning
-baseline `MAT-pi-ui-review-evidence` recorded CLI advertisements and Pi API parsing. This run at
+baseline `MAT-pi-ui-review-evidence` recorded CLI advertisements and Pi API parsing. This study based on
 `401d371d` adds an observed Pi adapter hop, matched provider payloads and artifact recovery.
 `MAT-pi-ui-review-feasibility-moonshot` motivated the per-attempt checks.
 
@@ -69,26 +69,26 @@ No scripted answer located the marker. This tests transport and scheduling only.
 Intervals in ms use Node `process.hrtime.bigint()` on one machine, relative to the first post-decode
 start per row. A normal interval ends just before emitting the scripted text. Success means exactly
 the role's answer above and ACP `end_turn` with exit 0 or Pi `stop`. Each row is a fresh batch.
-The retry replaces only C from the preceding delayed batch. All three full batches satisfied
+The retry replaces C after both failures. All three full batches satisfied
 latest start before earliest finish. The 400 ms synthetic holds cannot rank performance.
 
 | Route and attempt | A | B | C | Common interval among completed reviewers |
 | --- | --- | --- | --- | --- |
-| acpx full | 111–512 | 0–402 | 0–402 | 291 ms |
-| acpx down | 97–498 | 0–402 | offline, exit 1 | 305 ms |
-| acpx delayed | 111–513 | 0–402 | starts 0, timeout exit 3 | 291 ms |
+| acpx full | 153–554 | 0–401 | 0–401 | 248 ms |
+| acpx down | 102–502 | 0–402 | offline, exit 1 | 300 ms |
+| acpx delayed | 99–500 | 0–402 | starts 0, timeout exit 3 | 303 ms |
 | acpx retry | — | — | 0–402 | single |
-| SDK full | 0–402 | 0–401 | 0–402 | 401 ms |
-| SDK down | 0–400 | 0–401 | error 403 | 400 ms |
-| SDK delayed | 0–401 | 0–400 | 0–928 cancelled | 400 ms |
-| SDK retry | — | — | 0–402 | single |
-| direct full | 0–401 | 0–400 | 0–402 | 400 ms |
-| direct down | 0–402 | 1–402 | error 403 | 401 ms |
-| direct delayed | 0–402 | 0–402 | 0–956 cancelled | 402 ms |
-| direct retry | — | — | 0–402 | single |
+| SDK full | 0–402 | 0–402 | 0–402 | 402 ms |
+| SDK down | 0–401 | 0–401 | error 403 | 401 ms |
+| SDK delayed | 0–401 | 0–402 | 0–928 cancelled | 401 ms |
+| SDK retry | — | — | 0–401 | single |
+| direct full | 0–402 | 1–403 | 1–403 | 401 ms |
+| direct down | 0–402 | 0–400 | error 403 | 400 ms |
+| direct delayed | 0–400 | 0–400 | 0–954 cancelled | 400 ms |
+| direct retry | — | — | 0–401 | single |
 
 The expected rubric was `Locate the marker in screen.png and assess contrast`. The PNG SHA-256
-was `cb5969b054c6fe25cccfb0d4e8ae2c44fd417eabe14fda80f9c07a535e30a68a`.
+was `2251050449ff6dc75d0eabd9f5ac4bbf4f82a3bdce5cbf1a8e04e602c89d6fde`.
 All nine ACP/RPC prompt receipts and all twenty Pi wire bodies matched. The additional 0.0.33
 control matched too. The two 403 handlers returned before the timed canary step. All 27 timed
 matrix receivers plus the extra control got `EACCES` creating `canary`. All 31 review input
@@ -100,10 +100,12 @@ The CLI's `--timeout 1` produced −32070 `TIMEOUT` with unknown session ID. No 
 finish or answer appeared for the 3 s sleeper. Provider cancellation remains unknown. For both
 Pi clients the 403 and `aborted` were assistant results with no text, even though the Node
 process exited 0. A 1 s timer armed before prompt or completion called `session.abort()` or
-`AbortController.abort()`. The fake fetch saw cancellation 1 ms after each call.
-All six affected batches preserved A and B separately. Each replacement C succeeded. The caller
-replayed a stale token after retry and accepted only the current directory token. This checks a
-caller guard only. The old peer did not actually return a late answer.
+`AbortController.abort()`. The fake fetch saw cancellation within 1 ms of each call.
+The terminal offline error and 403 responses left no outstanding request to cancel.
+All six affected batches preserved A and B separately. Each replacement C succeeded. On each route the caller replayed
+one stale token from the offline attempt and one from the timeout after retry. It rejected all six
+and accepted only the current attempt's `add label`. This tests the caller's directory-token guard.
+No old peer actually returned a late answer.
 
 ## Native generation by route
 
@@ -497,12 +499,16 @@ for route in sys.argv[1:]:
   pairs=[launch(route,i,case if i==2 or route in ["gen","api"] else "ok") for i in ids]
   current={i:d for i,(d,p) in zip(ids,pairs)}
   for i,pair in zip(ids,pairs):collect(pair)
+  if case=="down":offline=current[2]
   if case=="late":old=current[2]
   if case=="retry":
+   result=(current[2]/"log").read_text()
+   assert "add label" in result and len({current[2],offline,old})==3
    accepted=[]
-   for token,text in [(current[2],"add label"),(old,"stale")]:
+   for token,text in [(current[2],"add label"),(offline,"stale offline"),(old,"stale late")]:
     if token==current[2]:accepted.append(text)
    assert accepted==["add label"]
+   print("rejected offline and late",route,accepted)
 ```
 
 Run the fixtures with system utilities and absolute paths to the two local executables.
