@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-essential-review-p3
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-essential-bundle.md
     resolution: modified
