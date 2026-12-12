@@ -2,7 +2,7 @@
 id: PROP-oss-dispatch-feasibility
 title: Evaluate open-source runners for agent dispatch
 summary: "Test whether upstream tools can handle delegated development and parallel UI critique with less devkit maintenance. Recommend a path for each use case based on observed behavior and remaining risks."
-status: draft
+status: reviewing
 created_at: 2026-12-12
 target_area: capabilities/delivery/
 priority: high
