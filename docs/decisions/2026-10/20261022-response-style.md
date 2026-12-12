@@ -2,7 +2,8 @@
 id: ADR-response-style
 title: Response style for adaptive agent replies
 summary: "For agent replies, we use one conclusion-first, arrow-marked response style with a 300-byte pointer, synthesized from screened sources and verified by example review and bundle checks, to keep replies consistent and faithful, accepting no measured quality gain or long-session retention claim."
-status: accepted
+status: superseded
+superseded_by: ADR-orchestration-replies
 created_at: 2026-10-22
 aliases:
   - ADR-response-style-adaptive-replies
@@ -12,8 +13,6 @@ aliases:
 ---
 
 # [ADR-response-style] Response style for adaptive agent replies
-
-Superseded in part by `ADR-orchestration-replies`: all decisions on reply format, guidance budget, measurement and source selection for the retired bundle.
 
 ## 1. Context & Problem Statement
 

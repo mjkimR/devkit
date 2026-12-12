@@ -38,20 +38,20 @@ shared source and a byte-checked copy in a globally eligible skill. Unlike the o
   uses the existing teardown path in `CAP-DIST-content-packages`.
 - The stance limits reply advice to direct user work and preserves explicit user instructions,
   required formats and artifact-only returns.
-  → `CAP-DIST-essential-bundle` the **Direct replies** draft (MUST).
+  → `CAP-DIST-essential-bundle#direct-replies` (MUST).
 - Guidance puts the outcome first and preserves essential facts and requested depth without repetition
   or reduced verification.
-  → `CAP-DIST-essential-bundle` the **Reply content** draft (MUST).
+  → `CAP-DIST-essential-bundle#reply-content` (MUST).
 - To avoid long blocks of prose, the stance favors short bullets for several distinct points and allows
   plain sentences for short answers. It imposes no fixed marker, bolding or universal list format.
-  → `CAP-DIST-essential-bundle` the **Ordinary layout** draft (MUST).
+  → `CAP-DIST-essential-bundle#ordinary-layout` (MUST).
 - The stance omits any conversation-language directive or prompt. Deliverables retain task and repository
-  language requirements. → `CAP-DIST-essential-bundle` the **Language scope** draft (MUST).
+  language requirements. → `CAP-DIST-essential-bundle#language-scope` (MUST).
 - Shared placement avoids an extra standing instruction. The ordinary guidance limit and presentation resolver
   keep their existing owners. Review uses original wording and checks deployed text without claiming a measured
   effect on model behavior.
 
-Supersedes in part `ADR-response-style`: all decisions on reply format, guidance budget, measurement and source selection for the retired bundle.
+This decision supersedes `ADR-response-style` in full, covering reply format, guidance budget, measurement and source selection for the retired bundle.
 
 Supersedes in part `ADR-configuration-language-and-rendering`: the response-style conversation behavior for `auto` and its opt-in and explicit override commitments in Presentation language preference, plus the response-style override, documentation and conversation alignment claims in Consequences.
 
