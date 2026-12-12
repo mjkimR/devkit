@@ -1,13 +1,13 @@
 ---
-id: PADR-code-sweep-coverage
+id: ADR-code-sweep-coverage
 title: Reconcile code sweep coverage independently of decisions
 summary: "For code sweeps, we reconcile checklist coverage independently of finding decisions using a private temporary plan outside the repository, to expose skipped work even with zero pending decisions, accepting temporary storage and one reconciliation per run."
-proposal: PROP-code-sweep-coverage-protocol
-status: draft
+proposal: SPEC-code-sweep-coverage-protocol
+status: accepted
 created_at: 2026-12-12
 ---
 
-# [PADR-code-sweep-coverage] Reconcile code sweep coverage independently of decisions
+# [ADR-code-sweep-coverage] Reconcile code sweep coverage independently of decisions
 
 ## 1. Context & Problem Statement
 

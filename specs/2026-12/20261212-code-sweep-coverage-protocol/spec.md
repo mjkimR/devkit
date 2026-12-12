@@ -1,32 +1,24 @@
 ---
-id: PROP-code-sweep-coverage-protocol
+id: SPEC-code-sweep-coverage-protocol
 title: Add mktemp scratchpad, checklist coverage tracking, and run protocol reference to code-sweep
-summary: "Extract code-sweep's protocol into a dedicated reference and add an mktemp -d scratchpad plan, section-level coverage tracking, cross-module digests with central probes, and a pre-decision gate to cut omissions on large sweeps without bloat."
-status: accepted
-created_at: 2026-12-12
-target_area: capabilities/delivery/
-priority: medium
-size: M
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - capabilities/delivery/
-    - docs/usecases/governance/
-    - docs/decisions/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/
-    - bundles/devkit-essential/tests/integration/bundles/essential/
-  excludes:
-    - packages/devkit-spec/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md
-task_kind: feature
-workflow: sdd-proposal
+summary: Extract code-sweep's protocol into a dedicated reference and add an mktemp -d scratchpad plan, section-level coverage tracking, cross-module digests with central probes, and a pre-decision gate to cut omissions on large sweeps without bloat.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-code-sweep-coverage-protocol] Add mktemp scratchpad, checklist coverage tracking, and run protocol reference to code-sweep
+# [SPEC-code-sweep-coverage-protocol] Add mktemp scratchpad, checklist coverage tracking, and run protocol reference to code-sweep
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-code-sweep-coverage-protocol on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-code-sweep-coverage-protocol`
+- Target Docs Blueprint: `PROP-code-sweep-coverage-protocol-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A sweep can produce a decision for every finding while leaving whole checklist groups unexamined.
 Finders list paths and the report names reviewed roots. Neither record accounts for checklist groups.
@@ -34,7 +26,26 @@ A comparison of planned work with actual evidence should expose omissions before
 This is a testable reporting improvement. It promises no increase in recall.
 See `MAT-code-sweep-coverage-evidence` for the baseline, comparison and limitations.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Add mktemp scratchpad, checklist coverage tracking, and run protocol reference to code-sweep so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 1. Where do the router and shared execution reference divide responsibility?
 2. How can temporary state survive a long run without changing the checkout or finder permissions?
@@ -43,9 +54,9 @@ See `MAT-code-sweep-coverage-evidence` for the baseline, comparison and limitati
 5. What evidence can reveal issues that look valid within one batch?
 6. When should cross-batch review occur relative to later areas?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 **Q1. One required protocol.** Keep explicit invocation, constraints, intake questions, ordered eight-area
 table, Find → Verify → Classify, finding format, priorities, repeat-run rules, the single decision round
@@ -136,7 +147,7 @@ If unavailable, the main agent performs that same review locally or records a ga
 Pass earlier removal candidates and relevant shared signals forward through the existing area order.
 Handle a concrete cross-area lead during the later selected area's verification. No generic final review pass.
 
-### Development verification and boundaries
+#### Development verification and boundaries
 
 - In `test_code_sweep.py`, assert the exact eight area references plus one required protocol, explicit read
   conditions, the per-file size limit and no repository document IDs. Update wording checks for moved clauses
@@ -149,8 +160,9 @@ Handle a concrete cross-area lead during the later selected area's verification.
   No new area, feature edge, runtime, permanent
   index, workflow gate, subagent change, application step or cross-run recovery.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
-Planning proposes the rule drafts and `PADR-code-sweep-coverage` for direction review. Development effort stays
+Planning proposes the rule drafts and `ADR-code-sweep-coverage` for direction review. Development effort stays
 medium for a local skill contract and evidence tests. Acceptance and handoff are separate Host actions.
 If the direction is declined, retain useful evidence through the proposal rejection procedure.
+
