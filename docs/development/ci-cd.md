@@ -44,8 +44,8 @@ page, a script and `/api/repos`.
 Package tests use `tests/unit/`, `tests/integration/` and `tests/e2e/`, creating only tiers they
 need. Below each tier, paths mirror source ownership (`features/<feature>/`, `base/`, `core/`,
 `adapters/` or `bundles/`); package-wide installation and architecture checks use `package/`.
-Shared helper modules live in `tests/support/`, and fixtures live in the narrowest useful
-`conftest.py`.
+Keep package helpers in `tests/support/` and fixtures in the narrowest useful `conftest.py`.
+See `ARCH-05-2-components` section 1.3 for ownership of utilities shared across packages.
 
 - **Unit** tests isolate a behavior or contract. CLI parsing and output with a substituted use case
   are unit tests.
@@ -58,6 +58,37 @@ Shared helper modules live in `tests/support/`, and fixtures live in the narrowe
 A rule's tests remain under `<rule>/tests/`, where they deploy and can run independently with the
 rule (`CAP-GOV-rule-authoring`). These tiers classify the exercised boundary, regardless of whether
 the owning package is an application, library or content wheel.
+
+To check a deadline exactly at expiry, create a clock inside the test and override only the time reading.
+The deadline reads its clock during construction, so create the clock first.
+
+```python
+from devkit_core.core import Deadline
+from devkit_dev.testing import FakeClock
+
+
+def test_exact_cutoff() -> None:
+    clock = FakeClock()
+
+    class ClockDeadline(Deadline):
+        def _now(self) -> float:
+            return clock.monotonic()
+
+    deadline = ClockDeadline(5)
+    clock.advance(5)
+    assert deadline.expired()
+```
+
+Keep real time for subprocesses and locks. The scope collection test binds its fake only while
+the collector creates the total and computation deadlines. It restores the original class before
+Git starts reading so a stalled process can still time out.
+
+Run each example from its package root after workspace setup.
+
+| Directory | Command |
+| --- | --- |
+| `libs/devkit-core` | `uv run pytest tests/unit/core/test_deadline.py` |
+| `packages/devkit-spec` | `uv run pytest tests/integration/features/scope/test_collection.py::test_total_deadline_cannot_be_spent_inside_comparison` |
 
 `just test [module]` and `just test-cov [module]` use pytest-xdist with
 `-n auto --maxprocesses 8 --dist worksteal`: up to eight workers, sharing work as workers become available.
