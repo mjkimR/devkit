@@ -1,0 +1,30 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:02:13.244817Z'
+status: completed
+summary: Seven code-sweep references and focused tests completed. Fixed P2 mixed CLI ordering and P1 missing capability restatement. No sync outputs. Final report committed. Integration remains with Host under auto policy.
+findings: []
+assumptions:
+- Codex boundaries emulated with absolute paths, scoped approvals, four matching reviewer snapshot pairs and committed range checks. No outside project reads reported.
+- Host confirmed Tier B for the existing CLI rule. The router remains the entrypoint.
+unverified_areas:
+- No live sweep, model quality or speedup measurement. E2E selected no cases. No integration performed.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 25 focused, 142 essential integration, 203 affected against main, E2E mode none
+  lint: PASS just lint-check, just check, rules check and CI rules against main, sync --check at 524f54a6a73346cdbe35af5cbf3f5d55e2e32067
+  review: PASS independent scope and reconciliation checks closed all findings
+  scenarios: PASS seven comparisons against Planning evidence, largest changed reference 9828 bytes
+diff_scope:
+  base: 58dbc3b6f512804c0124bcdb892ef5fb5ab11001
+  head: ada0f577d110bec06bba261ebae1738390144f8d
+scope_extensions:
+- path: docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md
+  task: 1
+  reason: Restate CAP-DLV-maintenance-sweep#cli-surface for retained command output rows and priority order
+  requirements:
+  - AC-03
+  - AC-07
+activity_effort: medium
