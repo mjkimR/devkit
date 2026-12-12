@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T09:55:38.843510Z'
+status: completed
+summary: Essential review and explicit triage now surface evidence-backed optional P3. Only P1 drives rework. Against MAT-essential-review-p3, the timeout example changes from absent to one visible choice while taste alone yields zero. Both reports carry three counts.
+findings: []
+assumptions:
+- Keep independent rubrics for self-contained skills. The reviewer counts its current round while triage counts open findings. Entrypoint derivation excluded tests since the source skills are already covered.
+unverified_areas:
+- Instruction walkthroughs and asset assertions do not measure live model behavior. No E2E selected for these changes.
+checks:
+  tests: PASS uv run pytest -q bundles/devkit-essential/tests/integration/bundles/essential/ 139 passed. just test-affected --base main 197 passed, --tier e2e selected none.
+  build: PASS uv build --offline --wheel bundles/devkit-essential into ignored probes/wheels. All three assets matched source bytes. Orchestrate 3371 to 3878 and triage 9775 to 9814 vs Planning, both below 12288.
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base main, --phase hygiene on changed files and uv run devkit sync --check
+diff_scope:
+  base: b9aca1078c94dc28a0b7820efeb82de4207c89ef
+  head: ad6bc854e02c699d16ff0a6eb828111b2eca33e7

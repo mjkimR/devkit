@@ -35,7 +35,14 @@ Text after the invocation is the task; without it, orchestrate the work already 
 2. If the task is a non-trivial code change, split it into disjoint write scopes and give each to its own
    `implementer` with the local checks to run. Then give the combined change to an independent `reviewer` with the
    absolute path of [roles/code-reviewer.md](roles/code-reviewer.md), resolved against this file's directory, as
-   its role file. Route each `P1` finding back to an `implementer`, and stop at `P1=0` or after two review rounds.
+   its role file.
+   - If round one reports `P1`, send only `P1` findings to an `implementer` for rework.
+   - After rework, start round two. Give the reviewer earlier `P1` findings and changes since round one to check
+     fixes and regressions without collecting new `P3`.
+   - Stop at `P1=0` or after two rounds. If `P1` remains at the cap, report it with evidence for the
+     caller to decide and leave review unconverged.
+   - When review ends, show the caller each still-applicable `P2` then optional `P3` once for choice.
+     Combine suggestions across rounds, removing duplicates and those invalidated by fixes.
 3. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
    the outcomes and the constraints only; leave out repository paths, code and rules.
 4. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.

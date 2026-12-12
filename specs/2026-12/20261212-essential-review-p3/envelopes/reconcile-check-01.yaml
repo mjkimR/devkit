@@ -1,0 +1,28 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T09:52:39.085641Z'
+status: completed
+summary: Independent reconciliation confirmed both modified targets, four ADR traces, formal-document exclusions and AC-01 to AC-06. One optional test marker is missing.
+findings:
+- issue: The verifier test lacks the Triage verification marker.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:147 and bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:239. docs show returned unlinked counted=0.
+  failure_condition: A reader looking up triage-verification cannot discover the AC-06 verifier test.
+  suggested_action: Add CAP-DIST-essential-bundle#triage-verification to the verifier test contract marker.
+  resolution: open
+  severity: P3
+assumptions:
+- Read-only Codex review emulated. HEAD and snapshots a7fef1e4 unchanged. No external reads reported.
+unverified_areas:
+- No live model runs or caller test reruns.
+checks:
+  diff: PASS git diff --check and HEAD verification
+  reflection: PASS both modified targets, no planned marker or waiver
+  scenarios: PASS AC-01 to AC-06 including grading before filtering
+  evidence: PASS docs show reproduced unlinked verification rule
+  tests: SKIP review-01.yaml reports caller checks at 6642055944f10577ce7321a58bdf410fb2a8c810
+  lint: SKIP review-01.yaml reports caller checks at 6642055944f10577ce7321a58bdf410fb2a8c810
+diff_scope:
+  base: b9aca1078c94dc28a0b7820efeb82de4207c89ef
+  head: 33e1c6944107c71470f9dfbc706f736ea5409804
