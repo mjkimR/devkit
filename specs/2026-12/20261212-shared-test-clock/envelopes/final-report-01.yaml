@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T07:24:13.840325Z'
+status: completed
+summary: Implemented a development-only FakeClock shared by core and scope tests. Verified exact expiry and the finalization reserve while preserving real Git deadlines and public signatures. Independent code and document reviews passed.
+findings: []
+assumptions:
+- Retained the existing real-time integration tests. Only per-test budget clocks are virtual. No suite speedup claim.
+unverified_areas:
+- Four suite skips, no full E2E or hosted CI. Installed CLI behavior was unchanged.
+checks:
+  tests: PASS just test-affected --base 09382ac15c9840a117acbc53dbf695c838293b52 full 8838 passed, 4 skipped at code c9271e3740d31b2a09510453eb6b7142a93fb1c5. Targeted 65 passed, both local consumers passed, 16 additional doc checks passed after reflection.
+  build: PASS uv build --wheel for devkit-core, devkit-spec, devkit-dev. Verified only development wheel contains clock and products import with tool blocked.
+  lint: PASS just lint-check, just check, sync --check and 23 CI rules
+  selection: PASS helper-only partial selection, 12 paths including both consuming tests and helper tests
+diff_scope:
+  base: 09382ac15c9840a117acbc53dbf695c838293b52
+  head: 9417747008b00d6333337b38fc7d14ccf661e8f5
