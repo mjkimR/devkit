@@ -63,9 +63,9 @@ graph TD
 tooling stays in `tools/devkit-dev`.
 
 `RULE-architecture` derives its orphan-source scan from those members patterns and reports a pattern that matches no
-directory. It also enforces the declared-requirement root boundaries of `ADR-workspace-root-taxonomy` over each
-member's `[project]` `dependencies` and `optional-dependencies` (not `[dependency-groups]` or imports); the root
-taxonomy itself is owned by `ARCH-05-1-containers`:
+member directory (none holds a `pyproject.toml`). It also enforces the declared-requirement root boundaries of
+`ADR-workspace-root-taxonomy` over each member's `[project]` `dependencies` and `optional-dependencies` (not
+`[dependency-groups]` or imports); the root taxonomy itself is owned by `ARCH-05-1-containers`:
 
 | Member root | Its requirements MAY reach |
 | --- | --- |
