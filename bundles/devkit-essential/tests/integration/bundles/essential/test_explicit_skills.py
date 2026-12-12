@@ -236,7 +236,9 @@ def test_supplied_direct_and_delegated_findings_are_graded_before_follow_up_filt
     assert "`P1`, `P2`, or `dropped`" not in triage
 
 
-@pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#optional-review-evidence")
+@pytest.mark.contract(
+    REVIEW_TRIAGE, "CAP-DIST-essential-bundle#optional-review-evidence", "CAP-DIST-essential-bundle#triage-verification"
+)
 def test_verifier_checks_local_evidence_without_grades_even_for_correct_code() -> None:
     procedure = dict(_sections(_skill("review-triage")))["## procedure"]
     verify = procedure.split("2. Verify every candidate")[1].split("3. Mark each prior")[0]
