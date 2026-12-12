@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:01:51.731726Z'
+status: completed
+summary: Seven independent checklists distinguish optional detail, weak tests and risky document edits. The CLI table separates retained output issues and orders by priority. Both review findings are resolved. No live sweep or speedup measurement.
+findings: []
+assumptions:
+- The single adjacent CLI restatement reflects the agreed visible row under the existing rule. No router or report format changes.
+checks:
+  tests: PASS uv run pytest 25 focused and 142 essential integration, just test-affected --base main 203 passed, --tier e2e selected none
+  build: PASS just check, devkit sync --check, docs show confirmed both CLI tests. No separate packaging step for checklist text.
+  lint: PASS just lint-check, devkit rules check and --ci --base main, git diff --check. Source 524f54a6a73346cdbe35af5cbf3f5d55e2e32067 unchanged through records.
+diff_scope:
+  base: 58dbc3b6f512804c0124bcdb892ef5fb5ab11001
+  head: c1438b8e1aeddb0552d916d684d00cce7c9322f4

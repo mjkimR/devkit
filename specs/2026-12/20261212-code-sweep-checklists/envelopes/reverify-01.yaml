@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T09:52:49.001951Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified the requested local ordering fix. P1 output precedes P2 removal, with Low first only at equal priority. The regression failed before the fix and passed after it. No scope change.
+findings:
+- issue: CLI output rows can place a P1 finding after a P2 removal candidate.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/references/cli-surface.md:64–78 mixes output issues and command changes, Low first. SKILL.md:107–109,125–126 and AC-07 require P1 first.
+  failure_condition: A High command has a P1 measured output cost alongside a Low removal candidate with P2 maintenance cost.
+  suggested_action: Order by priority first, Low first within the same priority, then impact. Cover the mixed case in the CLI regression checks.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 25 focused, 142 essential integration, 200 affected against main, E2E selection none
+  lint: PASS just lint-check, just check, rules check, rules check --ci --base main, sync --check
+diff_scope:
+  base: 748216db552f1b2c9623b14aa3ab390e3d10f824
+  head: 7e4d79a3e8bc3026eff52b9b9368e367ac4a6f42

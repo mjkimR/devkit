@@ -1,0 +1,25 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T09:55:29.635364Z'
+status: completed
+summary: Independent reviewer found a missing CLI output presentation statement in CAP-DLV-maintenance-sweep. Use case, distribution, architecture and formal-document assessments agree.
+findings:
+- issue: The capability omits how verified output issues on retained commands appear in the decision round.
+  evidence: reconcile.md:4,21–24 records no target. cli-surface.md:64–78 and test_code_sweep.py:206–214 require an output row outside removal. CAP-DLV-maintenance-sweep:54–59,78–82 covers P1 first and removal checks. living-spec-writing.md:54 assigns visible behavior and tie-breaks to the capability.
+  failure_condition: A High command has a verified output issue alongside a Low removal proposal. Following only the capability permits treating the issue as a command change or including it in removal, contrary to AC-03.
+  suggested_action: Restate the separate output row, preserved rating and High count, exclusion from removal and ordering within priority under CAP-DLV-maintenance-sweep#cli-surface. Record the target and recheck.
+  resolution: open
+  severity: P1
+assumptions:
+- User-visible table semantics are observable. Emulated read-only role with absolute paths, matching HEAD and temporary-index snapshots and no outside reads reported.
+unverified_areas:
+- Reviewer ran no live sweep.
+checks:
+  independent: PASS source identity, git diff --check and seven byte counts
+  tests: SKIP reverify-01.yaml reports PASS at 7e4d79a3e8bc3026eff52b9b9368e367ac4a6f42, only records since
+  lint: SKIP reverify-01.yaml reports PASS at 7e4d79a3e8bc3026eff52b9b9368e367ac4a6f42, only records since
+diff_scope:
+  base: 58dbc3b6f512804c0124bcdb892ef5fb5ab11001
+  head: 824d3bf1e74d491d04f06ad3a2ddd7212caf3bbc

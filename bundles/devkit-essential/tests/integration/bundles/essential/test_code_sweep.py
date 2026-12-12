@@ -182,6 +182,74 @@ def test_cli_removal_needs_full_usage_evidence_and_a_separate_confirmation() -> 
     assert_rule(cli, '"no usage data"', "own explicit confirmation")
 
 
+@pytest.mark.parametrize("area", ["performance", "mcp-surface", "cli-surface"])
+def test_list_review_keeps_bulk_access_and_identifies_output_contract_changes(area: str) -> None:
+    text = _reference(area)
+    assert_rule(text, "keep bulk", "access controls", "ordering", "pagination", "errors")
+    assert_rule(text, "changed default, schema or output", "contract change", "even with a fallback")
+
+
+def test_list_projection_accounts_for_all_requests_and_observable_effects() -> None:
+    performance = _reference("performance")
+    assert_rule(performance, "projecting fewer fields internally", "every observable effect")
+    assert_rule(performance, "requests for the whole task", "n+1")
+    assert_rule(performance, "payload bytes separately", "speedups measured")
+
+
+def test_mcp_filtering_requires_no_per_item_get_to_choose_a_record() -> None:
+    mcp = _reference("mcp-surface")
+    assert_rule(mcp, "forced get per item", "optional detail by key", "no fragmentation")
+    assert_rule(mcp, "fields callers use", "`response_format`", "bulk path")
+    assert_rule(mcp, "rate no description or response finding")
+
+
+@pytest.mark.contract(f"{CAP}#cli-surface")
+def test_cli_output_has_its_own_row_even_for_a_high_command() -> None:
+    cli = _reference("cli-surface")
+    assert_rule(cli, "bytes per run", "fields callers use")
+    assert_rule(cli, "stable selector", "detail command or flag")
+    assert_rule(cli, "scripts reading the default")
+    assert_rule(cli, "any retained command", "rating `output`", "outside the removal funnel")
+    assert_rule(cli, "count high commands only", "output has a row")
+    # A P1 output issue precedes even a Low command with a P2 removal proposal.
+    assert_rule(cli, "`p1` first", "within each priority", "low first", "then by impact")
+
+
+def test_test_findings_need_a_counterexample_or_evidence_of_cost() -> None:
+    tests = _reference("tests")
+    assert_rule(tests, "binding the caller reads", "by-name import", "patched module")
+    assert_rule(tests, "wrong result it accepts", "when a match is required", "inverted guard")
+    assert_rule(tests, "automatic setup", "invocation counts and timings", "enforce isolation")
+    assert_rule(tests, "inherited process settings", "leaked state")
+    assert_rule(tests, "tier selection", "contract owner", "keep distinct boundary tests")
+
+
+def test_general_drift_checks_trace_guidance_and_status_to_behavior() -> None:
+    drift = _reference("docs-drift")
+    general = drift[drift.index("## 2.") : drift.index("## 3.")]
+    assert_rule(general, "public docstrings", "recovery hints", "actual behavior")
+    assert_rule(general, "link resolves", "visible label")
+    assert_rule(general, "documented status", "producer", "consumer", "intentional aliases")
+    assert_rule(general, "current claim and code evidence", "code-only mismatches out")
+
+
+@pytest.mark.parametrize(("area", "action"), [("docs-compress", "cut"), ("docs-split", "move")])
+def test_document_changes_check_constraints_before_the_proposal(area: str, action: str) -> None:
+    text = _reference(area)
+    assert_rule(text, f"before proposing a {action}", "tests and contract markers", "inspect each match")
+    assert_rule(text, "affected check", "preserve the constraint", "raise the conflict", "no test edit")
+    assert_rule(text, "record the gap", "withhold any preservation claim")
+
+
+def test_document_cuts_keep_unique_information_and_navigation() -> None:
+    compress = _reference("docs-compress")
+    assert_rule(compress, "transition prose", "live compatibility promise", "unique fact")
+    assert_rule(compress, "pointer-only sections", "navigation value")
+    split = _reference("docs-split")
+    assert_rule(split, "leave stubs")
+    assert_rule(split, "no stronger keep signal", "keep the document together")
+
+
 @pytest.mark.contract(f"{CAP}#compact-and-self-contained")
 def test_every_file_is_within_the_size_limit_and_cites_no_repository_document() -> None:
     for path in _files():

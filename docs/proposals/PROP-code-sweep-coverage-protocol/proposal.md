@@ -144,7 +144,7 @@ Handle a concrete cross-area lead during the later selected area's verification.
   Run the essential integration tests including explicit skill and global eligibility checks, plus repository checks.
 - Exercise the scenarios in `MAT-code-sweep-coverage-evidence` against the written instructions. Record the
   actual plan, sanitized returns, reconciliation and report outcomes. Text assertions alone cannot show agent behavior.
-- `PROP-code-sweep-checklists` independently owns checklist content. Preserve its additions in either landing
+- `SPEC-code-sweep-checklists` independently owns checklist content. Preserve its additions in either landing
   order and rerun the shared test file after combining changes. Only the promoted decision needs trace repair under `docs/decisions/`.
   No new area, feature edge, runtime, permanent
   index, workflow gate, subagent change, application step or cross-run recovery.

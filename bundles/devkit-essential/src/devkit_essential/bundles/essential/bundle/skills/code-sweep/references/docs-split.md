@@ -25,6 +25,14 @@ Keep-together signals:
 - A split would leave stubs or files that are mostly links.
 - The length comes from one subject's depth, not from mixed subjects.
 
+Before a move:
+
+- Before proposing a move, search tests and contract markers with `rg` or an available equivalent for the
+  affected wording, headings, counts and paths. Inspect each match in context.
+  - Name each affected check and its constraint in the proposal. Preserve the constraint or raise the conflict
+    in the decision round. A match authorizes no test edit.
+  - If evidence is unavailable, record the gap and withhold any preservation claim.
+
 ## 2. Dispositions
 
 - Present every split as a decision with the proposed cut, the signal behind it, and the new file names and

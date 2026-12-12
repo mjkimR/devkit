@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-code-sweep-checklists
+by: user
+at: '2026-12-12T09:41:13.819083Z'
