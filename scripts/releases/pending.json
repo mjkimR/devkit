@@ -371,7 +371,7 @@
       "coordinated"
     ]
   },
-  "digest": "b91b5acda9543fb29a6e019e189850df955aa4cbd0965131c9d72e0d350a7679",
+  "digest": "50321b38824784fbb983efe599dab98efa3ed51dc6322f81d200c8a7960a57dc",
   "edits": [
     {
       "after": "0.2.0",
@@ -780,7 +780,7 @@
         }
       },
       "disposition": "changed",
-      "fingerprint": "8625b5ae0bfc2ec623614330b588ec00de6d0a6218a9701dd771dc2a62b7b241",
+      "fingerprint": "3c4e08cdd1690c2cd67476a8c7962cc11aef81eb4c74905a967dff83558cc647",
       "path": "packages/devkit-adaptive",
       "requires": [
         "click>=8.1.7",
@@ -897,13 +897,13 @@
     "devkit-dev": {
       "bundles": {
         "devkit-dev": {
-          "fingerprint": "6eb2fa8454476b6d3f90b3ecf3609cbac24d71ac52e4f700dc95821a876aa965",
+          "fingerprint": "1e0383e6368e9646338e80f2b6bbb4fa0105dbbbcdca690de4bc6a2c8fb0ddd8",
           "manifest": "src/devkit_dev/bundle/bundle.toml",
           "version": "0.2.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "6807c02a3645f39c229ff0dc328733b4d9010aa4f701c6beac36dc07f99a5fdc",
+      "fingerprint": "59d064c603cccfd169f41da89dbf3a5a0cbe6d66e83e8d79e02a0a2eca89dc98",
       "path": "tools/devkit-dev",
       "requires": [],
       "version": "0.2.0"
@@ -947,7 +947,7 @@
         }
       },
       "disposition": "changed",
-      "fingerprint": "2f04a7990b0be673786cdaa515eb983d4b7c3177571ea42984ecc7a9d59ee34a",
+      "fingerprint": "f3bc45325b443388a46c30c45d85eaa36bd174f965efd6eb9ffce8f9fe8a1e4c",
       "path": "packages/devkit-dist",
       "requires": [
         "click>=8.2",
@@ -1002,13 +1002,13 @@
     "devkit-spec": {
       "bundles": {
         "spec": {
-          "fingerprint": "06b4339792e0c107974ad844bc616448b6d9ac0ad1e18319b42b87649d68ca8c",
+          "fingerprint": "4a520a256e4cff652809c5cc224eebe4036ab7a8e464db5d943ad29a3a97e7cf",
           "manifest": "src/devkit_spec/bundles/spec/bundle/bundle.toml",
           "version": "0.2.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "628d300c2e882b3a288b83387b70380ba0035a8e6bed3735fafe3ceaa6f4acba",
+      "fingerprint": "f8bc82f9b509e88f0c95a9c89e61ac936425eee97e15346fc087a2e0308a45db",
       "path": "packages/devkit-spec",
       "requires": [
         "click>=8.1.7",
