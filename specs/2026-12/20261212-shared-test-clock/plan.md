@@ -2,32 +2,62 @@
 id: PLAN-shared-test-clock
 spec: SPEC-shared-test-clock
 ---
-<!-- devkit:skeleton -->
 
-# Technical Plan: `SPEC-shared-test-clock` Shared test infrastructure for deterministic deadline tests
+# Technical Plan for `SPEC-shared-test-clock`
 
-## 1. Architecture Overview & Impact
-- Target Area: libs/devkit-core/
-- Target Docs Blueprint: `PROP-shared-test-clock-target` (Living Spec targets for this plan and reconcile.md)
+## 1. Constitution & Invariant Review
 
-## 2. Component Breakdown & Interface Contracts
+No conflict. `ADR-shared-test-clock` uses the development tool allowed by `ARCH-05-2-components`.
+Retain the product dependency lists and public constructors. Existing helpers keep their import paths.
 
-### Planned Boundaries:
-- `tools/devkit-dev/src/devkit_dev/`
-- `tools/devkit-dev/tests/`
-- `.devkit/architecture.toml`
-- `libs/devkit-core/src/devkit_core/core/deadline.py`
-- `libs/devkit-core/tests/unit/core/`
-- `libs/devkit-core/tests/integration/core/test_deadline.py`
-- `libs/devkit-core/pyproject.toml`
-- `packages/devkit-spec/tests/integration/features/scope/test_collection.py`
-- `packages/devkit-spec/pyproject.toml`
-- `docs/architecture/ARCH-05-2-components.md`
-- `docs/development/ci-cd.md`
+## 2. Architecture Overview & Impact
 
-### Excluded Boundaries:
-- `extensions/devkit-viewer/frontend/`
-- `libs/devkit-core/tests/integration/core/test_locks.py`
+- US-1 and US-3 share a single `testing.py` in `devkit_dev`. Declare the module under the tool in
+  `.devkit/architecture.toml`. Expose its source on package-local pytest paths. The workspace already includes it.
+- US-2 uses the scope deadline subclass only for the collector's total and compute budgets.
+  Keep the source deadlines on real time so blocked Git output can still time out.
+- `ARCH-05-2-components` owns utility placement. The CI/CD guide shows test imports, local clock use
+  and package commands. Follow `PROP-shared-test-clock-target` for these two edits.
 
-## 3. Verification & Test Plan
-- <commands and checks that verify the acceptance criteria>
+| Responsibility | Owner and impact | Verification |
+| --- | --- | --- |
+| Design | The clock and core deadline source own the in-memory arithmetic. No persisted data or cross-process contract changes. | Exercise exact cutoff values. |
+| Domain | Scope collection retains the meaning of total, compute and per-source budgets. | Show finalization retains time. |
+| Operations | The Git reader still uses the original timeout and cleanup path. No operator action changes. | Run both slow process group tests. |
+
+## 3. Component & Interface Design
+
+```text
+core unit test ────┐
+                   ├── FakeClock.monotonic() ← test subclass overrides Deadline._now()
+scope budget test ─┘
+Git source deadline ── Deadline._now() → time.monotonic()
+```
+
+```python
+class FakeClock:
+    def monotonic(self) -> float: ...
+    def advance(self, seconds: float) -> None: ...
+```
+
+Use a fresh clock at zero. Core reads `self._now()` at construction and in `remaining()`.
+Test subclasses override only this reading and capture an initialized clock.
+For scope, wrap the original collector initializer and bind the test deadline in a nested
+`monkeypatch.context()` only during that call. Check both budgets and the real source class
+before reading. After the original read, advance by `self.compute.remaining()` without writing private state.
+
+## 5. Error Handling & Edge Cases
+
+Validate increments before changing the reading. Keep the existing expiry condition at zero and
+the caller's error factory. Restore the collector binding even if initialization fails.
+Rollback removes the test bindings and protected method together, then the helper and test paths.
+
+## 6. Verification & Test Plan
+
+- AC-01 and AC-02 run the tool unit tests. AC-03 runs the core unit and real integration tests.
+- AC-04 and AC-05 run scope collection, including both stalled Git cases, and retain real lock tests.
+- AC-06 runs both test consumers separately from their package roots and together from the workspace.
+  Block the tool import in a fresh Python process for product imports. Call `scripts.affected_tests.select`
+  with only the helper path as in `MAT-shared-test-clock` to separate helper coverage from core's full fallback.
+- Run `just lint-check`, `just check`, `just test-affected --base main` and workspace rules.
+  Reuse unchanged test results for record-only commits. No E2E paths or installed CLI behavior change.

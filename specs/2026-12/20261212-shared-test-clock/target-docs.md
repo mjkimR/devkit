@@ -32,7 +32,7 @@ Only the way the test triggers expiry changes. No user scenario or screen change
 In `ARCH-05-2-components` section 1.3, identify `devkit_dev.testing.FakeClock` as a concrete example
 of the existing allowance for development-only utilities. Show that the development tool declares
 `testing` in `root_modules` and that only tests import it. Retain the runtime dependency boundary.
-The placement and clock binding decision is recorded in `ADR-shared-test-clock` for promotion at handoff.
+The placement and clock binding decision is recorded in `ADR-shared-test-clock`.
 
 ## 4. Development Conventions & Governance
 
