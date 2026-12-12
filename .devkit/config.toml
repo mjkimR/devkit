@@ -52,6 +52,24 @@ consolidated_max_bytes = 65536
 path = "docs/capabilities/**"
 max_bytes = 65536
 
+# Keep the delivery workflow contract and the distribution command reference each in one file.
+[[rules.settings.RULE-file-length.overrides]]
+path = "docs/capabilities/delivery/CAP-DLV-delivery-workflows.md"
+max_bytes = 73728
+
+[[rules.settings.RULE-file-length.overrides]]
+path = "docs/development/reference/distribution.md"
+max_bytes = 65536
+
+# Preserve the original maintenance history and rule citation inventory as historical records.
+[[rules.settings.RULE-file-length.overrides]]
+path = "docs/materials/2026-11/20261104-maintenance-history/internal-constraints.md"
+max_bytes = 65536
+
+[[rules.settings.RULE-file-length.overrides]]
+path = "specs/2026-12/20261207-rule-id-citations/inventory.md"
+max_bytes = 98304
+
 # Release handbook chapters can span multiple source documents.
 [[rules.settings.RULE-file-length.overrides]]
 path = "handbook/**"
