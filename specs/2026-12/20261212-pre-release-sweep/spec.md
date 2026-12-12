@@ -2,7 +2,7 @@
 id: SPEC-pre-release-sweep
 title: Reduce CLI startup cost and reconcile pre-release findings
 summary: Load spec commands on demand, consolidate proposal and Git helpers, and align four documentation passages with existing behavior.
-status: planned
+status: completed
 created: 2026-12-12
 related_capabilities: [CAP-DLV-project-policy, CAP-DLV-proposal-authoring, CAP-DLV-adaptive-kernel, CAP-DLV-codex-dispatch]
 related_usecases: [UC-drive-development-to-integration]
