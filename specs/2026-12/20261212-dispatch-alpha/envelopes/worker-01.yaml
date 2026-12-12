@@ -1,0 +1,24 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T14:03:00.546182Z'
+status: completed
+summary: Implemented and documented six dispatch commands, trusted launcher bindings, ordered comparison and parallel jobs, bounded artifact validation, private recovery and exact resume. Verified four code and three documentation repairs. Both waves green. No sync outputs. Host owns integration.
+findings: []
+assumptions:
+- Emulated worktree isolation through absolute paths, approved writes, union scope and index checks, and identical independent review snapshots. No native attribution of edits within sibling paths. Explicit orchestrator registration in .devkit/architecture.toml.
+- POSIX locks and process groups. PNG and file limit 8 MiB, aggregate 32 MiB, inflated PNG limit 64 MiB. Shell-free trusted paths. No provider or workflow adoption.
+unverified_areas:
+- No live Pi, Codex, Claude or Antigravity requests, account access, provider receipt, quota, billing, native tool or durable upstream session tests. Four unit/integration and twelve E2E tests skipped in the repository runs.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS uv run pytest per-task exits 193 passed. just test-affected --base main 9042 passed 4 skipped. just test-affected --base main --tier e2e 454 passed 12 skipped. Source e139576660e08fb3cad8c3a290adc69b3c89a097. At 95a11e43c8384acb9a4eb09803ea2af07d68a686 subsequent docs-only range 19 passed, E2E mode none.
+  build: PASS uv build --offline --wheel and isolated uv pip install at 95a11e43c8384acb9a4eb09803ea2af07d68a686. Without runtime both groups have help and dispatch reports DISPATCH_SETUP. Node 22.23.4, acpx 0.24.0 and pi-acp 0.0.36 delivered matching PNG bytes to synthetic ACP and Pi RPC. One exact resume recovered the PNG digest. One refused load sent zero subsequent prompts.
+  lint: PASS just lint-check and just check at e139576660e08fb3cad8c3a290adc69b3c89a097 with no subsequent code edits. uv run devkit rules check --ci --base main and uv run devkit sync --check at 95a11e43c8384acb9a4eb09803ea2af07d68a686.
+  review: PASS review-01 closed by reverify-01, reconcile-check-01 closed by reconcile-check-02. Wave replay green for 1 and 2.
+  baseline: PASS at 6ee11c7ee497a2693b2ab06f2857deac6e55c702 uv run devkit dispatch --help had no such command. Rebuilt wheel exposes run, parallel, compare, resume, status and stop.
+diff_scope:
+  base: 6ee11c7ee497a2693b2ab06f2857deac6e55c702
+  head: 5a99b0189a5f38bd20652e36df6f44d54aadc317
+activity_effort: medium
