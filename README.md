@@ -20,23 +20,41 @@ and asks before writing anything or committing. The guides live in [`guides/`](g
 
 ## Structure
 
-`libs/devkit-core` owns the independent `devkit_core` foundation; `libs/devkit-cli` the agent-first
-command-line boundary (`devkit_cli`) that `devkit` and other repositories' click tools build on;
-`packages/devkit-dist` is the distribution package with the CLI, `packages/devkit-agt` the harness package
-(`devkit-agt`), `libs/devkit-advisory` the `devkit.advisory` library shipped on its own for other
-repositories' runtime,
-`packages/devkit-docs` the document system (`devkit docs`, the document model and the document rules),
-`packages/devkit-spec` the Spec-Driven Development (SDD) extension built on it,
-`tools/devkit-dev` the repository development bundle and its structure rules,
-`packages/devkit-adaptive` the adaptive orchestration kernel bundle and `devkit adaptive` commands,
-`bundles/devkit-essential` a content-only wheel with the generic subagents, the orchestration stance and opt-in
-explicit skills (the auto-selected `essential` bundle that devkit-docs and devkit-catalog require),
-`bundles/devkit-starter` an example content package, `bundles/devkit-catalog` opt-in content bundles,
-`extensions/devkit-viewer` the local repository viewer (`devkit viewer serve`, with its Svelte frontend),
-`extensions/devkit-dispatch` the `devkit codex` command plugin and the `orchestrate-codex` bundle, `models/devkit-embed` the embedding model of the
-`search` extra of `devkit-dist` and `devkit-agt` (built by hand, outside the workspace), `examples/bundles/` further example bundles, `scripts/` the shell logic
-behind the justfile recipes, `guides/` the agent-facing installation guides and, under `guides/bundles/`, human bundle usage guides, and `docs/` the Living Spec documentation; see
-`ARCH-05-1-containers`.
+Workspace units live under role-based roots; `ARCH-05-1-containers` owns each layer's role, units and checked
+dependency boundary.
+
+### Foundation and runtime libraries
+
+[`libs/devkit-advisory`](libs/devkit-advisory/), [`libs/devkit-cli`](libs/devkit-cli/),
+[`libs/devkit-core`](libs/devkit-core/)
+
+### Platform and delivery
+
+[`packages/devkit-dist`](packages/devkit-dist/), [`packages/devkit-agt`](packages/devkit-agt/),
+[`packages/devkit-docs`](packages/devkit-docs/), [`packages/devkit-spec`](packages/devkit-spec/),
+[`packages/devkit-adaptive`](packages/devkit-adaptive/)
+
+### Content bundles
+
+[`bundles/devkit-essential`](bundles/devkit-essential/), [`bundles/devkit-catalog`](bundles/devkit-catalog/),
+[`bundles/devkit-starter`](bundles/devkit-starter/)
+
+### Optional CLI extensions
+
+[`extensions/devkit-dispatch`](extensions/devkit-dispatch/), [`extensions/devkit-viewer`](extensions/devkit-viewer/)
+
+### Repository tooling
+
+[`tools/devkit-dev`](tools/devkit-dev/)
+
+### Model and examples
+
+[`models/devkit-embed`](models/devkit-embed/), [`examples/bundles/`](examples/bundles/)
+
+### Other directories
+
+`scripts/` holds the shell logic behind the justfile recipes, `guides/` the agent-facing installation guides and,
+under `guides/bundles/`, human bundle usage guides, and `docs/` the Living Spec documentation.
 
 Application packages place behavior in `features/<feature>/`, with transport adapters, use cases,
 services, repositories and models added as needed. Shared contracts and technical helpers belong in
@@ -205,15 +223,38 @@ requirement on it, run `just model-build` (fetches and verifies the files, build
 ## Documentation
 
 - `ARCH-01-introduction-and-goals`: modules, interaction model, and the full documentation index.
-- [devkit-dist](packages/devkit-dist/README.md) and [devkit-agt](packages/devkit-agt/README.md): module tables with links to each module's reference.
-- [devkit-adaptive](packages/devkit-adaptive/README.md): the adaptive orchestration kernel bundle and its extensions, plan, boundary and context commands.
-- [devkit-essential](bundles/devkit-essential/README.md): the generic subagents, the orchestration stance and the
-  opt-in explicit skills of the `essential` bundle.
-- [devkit-catalog](bundles/devkit-catalog/README.md): opt-in content bundles and how to add one.
-- [devkit-viewer](extensions/devkit-viewer/README.md): the local repository viewer and its frontend commands (`just viewer ...`).
-- [devkit-dispatch](extensions/devkit-dispatch/README.md): the `devkit codex` command plugin and the `orchestrate-codex`
-  bundle.
+- `ARCH-05-1-containers`: the layer taxonomy, each package's role and its dependency boundary.
+- [Module References](docs/development/reference/README.md): CLI/API quick references per module.
 - Handbook for people: a release snapshot of the Living Spec in English and Korean under `handbook/en/` and
   `handbook/ko/`, written when a release preparation refreshes it on request; each page names the release it
   describes, and `docs/` prevails on any conflict (`CAP-DLV-release-handbook`).
-- Examples: [devkit-starter](bundles/devkit-starter/README.md), [delivery-workflow bundle](examples/bundles/delivery-workflow/README.md).
+
+Package READMEs, grouped by layer:
+
+- **Foundation and runtime libraries**
+  - [devkit-advisory](libs/devkit-advisory/README.md): the `devkit.advisory` library for other repositories' runtime.
+  - [devkit-cli](libs/devkit-cli/README.md): the agent-first command-line boundary for click tools.
+  - [devkit-core](libs/devkit-core/README.md): the shared `devkit_core` foundation.
+- **Platform and delivery**
+  - [devkit-dist](packages/devkit-dist/README.md) and [devkit-agt](packages/devkit-agt/README.md): module tables
+    with links to each module's reference.
+  - [devkit-docs](packages/devkit-docs/README.md): the document system (`devkit docs`, the document model and the
+    document rules).
+  - [devkit-spec](packages/devkit-spec/README.md): the Spec-Driven Development (SDD) extension built on devkit-docs.
+  - [devkit-adaptive](packages/devkit-adaptive/README.md): the adaptive orchestration kernel bundle and its
+    extensions, plan, boundary and context commands.
+- **Content bundles**
+  - [devkit-essential](bundles/devkit-essential/README.md): the generic subagents, the orchestration stance and the
+    opt-in explicit skills of the `essential` bundle.
+  - [devkit-catalog](bundles/devkit-catalog/README.md): opt-in content bundles and how to add one.
+  - [devkit-starter](bundles/devkit-starter/README.md): an example content package.
+- **Optional CLI extensions**
+  - [devkit-dispatch](extensions/devkit-dispatch/README.md): the `devkit codex` command plugin and the
+    `orchestrate-codex` bundle.
+  - [devkit-viewer](extensions/devkit-viewer/README.md): the local repository viewer and its frontend commands
+    (`just viewer ...`).
+- **Repository tooling**
+  - [devkit-dev](tools/devkit-dev/README.md): the repository development bundle and its structure rules.
+- **Model and examples**
+  - [devkit-embed](models/devkit-embed/README.md): the embedding model of the `search` extra, built by hand.
+  - [delivery-workflow bundle](examples/bundles/delivery-workflow/README.md): an example bundle.

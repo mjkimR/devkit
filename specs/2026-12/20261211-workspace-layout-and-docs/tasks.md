@@ -49,32 +49,32 @@ release preparation and owns their outputs.
 
 ## Wave 3
 
-- [ ] [T-06] Thin READMEs of the `libs/` members
+- [x] [T-06] Thin READMEs of the `libs/` members
   - **_Boundary**: `libs/devkit-advisory/README.md`, `libs/devkit-cli/README.md`, `libs/devkit-core/README.md`
   - _Requirements: AC-11_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check_
-- [ ] [T-07] Thin READMEs of `devkit-dist`, `devkit-agt` and `devkit-adaptive`
+- [x] [T-07] Thin READMEs of `devkit-dist`, `devkit-agt` and `devkit-adaptive`
   - **_Boundary**: `packages/devkit-dist/README.md`, `packages/devkit-agt/README.md`, `packages/devkit-adaptive/README.md`
   - _Requirements: AC-11_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check_
-- [ ] [T-08] Thin `devkit-docs` and `devkit-spec` READMEs and their new reference pages
+- [x] [T-08] Thin `devkit-docs` and `devkit-spec` READMEs and their new reference pages
   - **_Boundary**: `packages/devkit-docs/README.md`, `packages/devkit-spec/README.md`, `docs/development/reference/docs.md`, `docs/development/reference/spec.md`
   - _Requirements: AC-11, AC-12_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check_
-- [ ] [T-09] Thin READMEs of the `bundles/` members, `## Adding a bundle` last in `devkit-catalog`
+- [x] [T-09] Thin READMEs of the `bundles/` members, `## Adding a bundle` last in `devkit-catalog`
   - **_Boundary**: `bundles/devkit-essential/README.md`, `bundles/devkit-catalog/README.md`, `bundles/devkit-starter/README.md`
   - _Requirements: AC-11_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check_
-- [ ] [T-10] Thin READMEs of the `extensions/` members and `devkit-dev`
+- [x] [T-10] Thin READMEs of the `extensions/` members and `devkit-dev`
   - **_Boundary**: `extensions/devkit-dispatch/README.md`, `extensions/devkit-viewer/README.md`, `tools/devkit-dev/README.md`
   - _Requirements: AC-11_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check_
-- [ ] [T-11] Taxonomy owner `ARCH-05-1-containers` and the layer-grouped hubs
+- [x] [T-11] Taxonomy owner `ARCH-05-1-containers` and the layer-grouped hubs
   - **_Boundary**: `docs/architecture/ARCH-05-1-containers.md`, `README.md`, `docs/development/reference/README.md`, `docs/capabilities/README.md`
   - _Requirements: AC-12_
   - _Depends-On: T-02, T-04_
@@ -116,3 +116,13 @@ Starting HEAD `ba65f370c`; observed base `5880ff7c13af4b56a68d89adabdbb668768a9a
 3. Checks: `just lint-check` passed; `just check` 0 errors; `devkit rules check` 0 errors after `devkit sync`; `devkit rules test RULE-architecture` passed; `just test-affected --base ba65f370c` `mode=full` 8816 passed, 4 skipped; `just test-e2e devkit-agt tests/e2e/package/test_affected_tests.py` 158 passed; `devkit spec wave check` valid. Unrun: none.
 4. Remaining issues: none; no expected failures.
 5. Next-wave inputs: wave 3 READMEs and hubs use the layer table of `ADR-workspace-root-taxonomy`; T-12 runs `just version-sync --baseline <v0.1.7 release-inventory.json> --coordinated`. Disposition: release wave 3. No user question.
+
+### Wave 3 / attempt 1 — green
+
+Starting HEAD `a83c0679b`; observed base `5880ff7c13af4b56a68d89adabdbb668768a9ad6`; tasks T-06, T-07, T-08, T-09, T-10, T-11.
+
+1. Changes: T-06 `libs/devkit-{advisory,cli,core}/README.md`; T-07 `packages/devkit-{dist,agt,adaptive}/README.md`; T-08 `packages/devkit-{docs,spec}/README.md` and new `docs/development/reference/docs.md` and `spec.md`; T-09 `bundles/devkit-{essential,catalog,starter}/README.md`; T-10 `extensions/devkit-{dispatch,viewer}/README.md`, `tools/devkit-dev/README.md`; T-11 `ARCH-05-1-containers` (layer table, layer-grouped sections, Mermaid subgraphs), root `README.md` Structure and Documentation, `docs/development/reference/README.md`, `docs/capabilities/README.md` (areas and owning packages). Orchestrator repairs inside the task boundaries: `reference/spec.md` drops the retired `project` readiness provider (`ARCH-05-2-components`); the `devkit-catalog` README restores the essential-bundle paragraph and the `uv run devkit add deep-research` line its content tests pin. Orchestrator-owned: AGENTS.md Packages sentence names `ARCH-05-1-containers` for roles. No sync output.
+2. Deviations: `ARCH-05-1-containers` sections are unnumbered layer and unit headings, so "§2.x" citations in four historical ADR bodies (`ADR-viewer-area-status-data-path`, `ADR-viewer-without-harness-dependency`, `ADR-document-system`, `ADR-steering-documents`) name sections that no longer exist; ADR bodies keep historical text (Non-Goal 6). The reference index also lists the bundle, tool and model READMEs. Facts a README dropped exist in their CAP, ARCH or reference owner; a few with no other owner stay in their README.
+3. Checks: `just lint-check` passed; `just check` 0 errors; `devkit rules check` 0 errors; `devkit sync --check` exit 0; `just test-affected --base a83c0679b` `mode=full` 8814 passed, 2 failed (catalog README content tests, fixed; `just test catalog` 106 passed). No e2e test changed.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: T-12 prepares the coordinated 0.2.0 plan on this tree. Disposition: release wave 4. No user question.

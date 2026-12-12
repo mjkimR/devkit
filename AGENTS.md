@@ -44,7 +44,7 @@ The primary consumer is an AI coding agent. Before changing a command, library A
 
 ## Packages
 
-The [README](README.md#structure) names each package's role; each package's README describes its modules.
+`ARCH-05-1-containers` names each package's layer, role and boundary; the [README](README.md#structure) lists them by layer and each package's README is its entry point.
 
 ## Verification
 

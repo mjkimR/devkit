@@ -1,0 +1,167 @@
+# devkit_docs
+
+Commands, configuration, codes and extension points of the `devkit-docs` distribution: the document model, the
+`devkit docs` command group, the `devkit-contract` pytest plugin and the `docs` bundle. `CAP-DOCS-document-model` owns
+the model, `CAP-DOCS-document-lookup` the lookup commands, `CAP-DOCS-contract-evidence` the evidence and
+`CAP-DOCS-volatile-remarks` the remarks; this page lists their surface.
+
+## Usage
+
+```bash
+uv run devkit docs --version                       # [VERSION: devkit-docs <version>]
+uv run devkit docs resolve CAP-DOCS-document-model # workspace-relative path; a rule ID also prints its line
+uv run devkit docs refs ADR-document-system --direction in
+uv run devkit docs list capability --active-work
+uv run devkit docs search "contract evidence"
+uv run devkit docs evidence CAP-DOCS-contract-evidence --status unlinked
+uv run devkit docs show CAP-DOCS-contract-evidence
+uv run devkit docs remarks list
+```
+
+Every command takes `-w/--workspace-root` (default: the devkit project containing the current directory),
+`--format text|json` and the shared output options `-q`, `-v` and `--strict`.
+
+| Command | Effect |
+| --- | --- |
+| `devkit docs resolve <ID>...` | Path of each document ID; a capability rule ID `<CAP ID>#<slug>` also prints its line |
+| `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<CAP ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
+| `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
+| `devkit docs search <QUERY>...` | Ranked documents; the `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
+| `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
+| `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, or a Living Spec document's metadata, with the active work of each document and rule capability |
+| `devkit docs remarks add\|list\|renew` | Write and read one Markdown file per transient fact under a docs root's `remarks/<area>/`, outside the document index, with non-blocking signals |
+
+The area rollup has no command: the library use cases `AreaRollupUseCase` and `AreaListUseCase`
+(`features/evidence/usecases/area.py`), which the repository viewer calls, roll up one capability area (its
+capabilities with rule-status counts, its other documents, the accepted decisions whose references or Decision
+Outcome traces name them and the related operations guides) with the opt-in options `with_evidence`, `active_work`,
+`blockers` and `with_remarks`.
+
+## Contract marker plugin
+
+Every pytest run of an environment that installs devkit-docs loads the `devkit-contract` plugin (`pytest11` entry
+point, `adapters/pytest_plugin.py`), consumer projects included, with no configuration. It registers the `contract`
+marker, `--contract-index`, `--contract-strict` and the ini option `contract_strict`, and loads the project and its
+documents only when a collected test carries the marker, so unmarked suites run unchanged.
+
+A marker argument that is not a rule ID of the project's capabilities is a `ContractMarkerWarning`: its link is
+dropped and the test still runs. `--contract-strict` or `contract_strict = true` turns it back into a collection
+error, as does a project's `filterwarnings = error`. A test carrying the project's own `contract` marker therefore
+warns: add `-p no:devkit-contract` to the project's pytest `addopts` and keep `contract` in its own `markers`. Managed
+rule tests that `devkit rules test` runs name devkit's own rule IDs, so in a consumer project they warn as unresolved
+and need no action. After upgrading, run `uv sync` before testing.
+
+## Configuration
+
+`uv run devkit config template` writes the supported keys of `.devkit/config.toml` as commented defaults.
+
+| Key | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `[[tool.docs.namespaces]]` `name`, `path` | string, string | none | A package with its own Living Spec under `docs/packages/<name>/`, its sources at `path` (`CAP-DOCS-namespaces`) |
+| `[[tool.docs.evidence.sources]]` `name`, `command` | string, argument list | none | A suite pytest does not collect (a frontend runner, for example) that counts as rule evidence |
+| `[[tool.docs.evidence.sources]]` `cwd`, `setup`, `capabilities` | optional | none | Working directory, the setup named as the fix when unavailable, and the capabilities whose selection runs the source |
+
+An evidence source's command writes the `--contract-index` JSON format to `DEVKIT_CONTRACT_INDEX`; devkit validates
+and canonicalizes its rule IDs and merges its tests after the pytest collection. A source with `capabilities` runs only
+when the selection holds one of them, and a key it writes for another capability never counts. A source that exits
+`69` or whose bare command is not on `PATH` is unavailable: the rules of its scope without a counted test and not
+`planned` or `partial` have no status (`uncollected`). Any other failure degrades `devkit docs show` to the lookup
+without statuses (`CAP-DOCS-contract-evidence` section 3.7).
+
+## Codes
+
+| Code | Level | Condition | Fix |
+| --- | --- | --- | --- |
+| `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's capabilities; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<CAP ID>#<slug>` |
+| `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
+| `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
+| `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
+| `DOCS_ADR_TRACE_PLANNED_STALE` | hygiene note | `devkit rules check -p hygiene` (extension `docs-adr-traces`): a Decision Outcome item of an accepted decision has a `(planned)` or drafted-rule trace naming what has landed | Update the trace (`CAP-DOCS-document-model`) |
+| `REMARK_SIGNAL` | hygiene note | `devkit rules check -p hygiene` (extension `docs-remarks`): a signal of a remark | Renew, update or remove the remark |
+| `REMARK_INVALID` | hygiene warning | A remark file is invalid | Correct or remove the remark file |
+
+`DOCS_` codes of the model live in `base/`.
+
+## Extension points
+
+devkit-docs knows no delivery process. Other distributions register through entry points:
+
+| Entry point group | Provider registers | Read by |
+| --- | --- | --- |
+| `devkit.docs.status_overlay` | How `devkit docs list` shows proposals under Planning (devkit-spec) | `devkit docs list` |
+| `devkit.docs.active_work` | Which proposals and specs are under way per document (devkit-spec) | `devkit docs show` (rule and Living Spec document IDs), `devkit docs list --active-work`, the area rollup's `active_work` option |
+| `devkit.docs.blockers` | What holds a document up: pending questions, unresolved problems and unfinished dependencies of the work targeting it, blocking feedback on it (devkit-spec) | the area rollup's `blockers` option only |
+
+devkit-docs itself provides the `devkit.context_documents` provider (`features/documents/services/context_documents.py`):
+`devkit get-context` lists a registered namespace's mirror of a `docs/`-rooted context directory
+(`docs/packages/<name>/steering/`) when the working directory lies in that package, and names the other namespaces'
+under `documents_elsewhere`. It also provides the `devkit.hygiene` extensions `docs-adr-traces`
+(`features/governance/usecases/adr_traces.py`) and `docs-remarks` (`features/remarks/usecases/hygiene.py`).
+
+## Document placement
+
+- A milestone lives at one docs root, global `docs/` or a registered namespace's `docs/packages/<name>/`:
+  planned/active in its `roadmap/`, done/dropped in its `_archive/roadmap/`. A done or dropped milestone still at the
+  legacy `roadmap/_archive/` stays indexed and is reported as misplaced. The same IDs and aliases resolve in every
+  location; history visibility remains status-derived. Document rules report invalid placement without moving files
+  or changing lifecycle status.
+- The formal role kinds `design` (DESIGN), `domain` (DOMAIN) and `operations` (OPS) append to the public `Kind`
+  values: a `designs/<AREA>/DESIGN-<slug>/design.md` bundle, `domain/<AREA>/DOMAIN-<slug>.md` or flat
+  `operations/OPS-<slug>.md` with `id`, `title`, `status` and a double-quoted English `summary` (plus `area` matching
+  the area directory for a design or domain document), then `# [ID] title`. Status is the shared Living Spec status
+  (`planned`, `active`, `retired`); history browsing exposes retired documents while `resolve` and `refs` still work.
+- A retired document lives under its docs root's archive, `<docs-root>/_archive/<kind-directory>/<remainder>`; the
+  author moves it with `git mv`, and the rules judge it by its logical path, the same path without `_archive/`.
+- Optional typed `related_designs`, `related_domains` and `related_operations` lists work on every indexed kind.
+  Same-prefix aliases retain identity; no reciprocal role links are required. Existing Document/Reference JSON keys
+  stay unchanged.
+- Independent Markdown detail has its own formal ID (a peer bundle for a design); ID-free parent-owned support belongs
+  in the design bundle, or under `<PARENT-ID>/artifacts/` beside a domain or operations document, and supporting
+  Markdown names its parent. Rename, area and root moves carry support and repair ordinary links. Only DESIGN accepts
+  optional safe existing workspace-relative `entrypoints` for source reading and reverse `--file` lookup; DOMAIN and
+  OPS use body links instead.
+
+## Bundle and subagents
+
+The auto-selected `docs` bundle ships the shared writing instructions, the formal and reference page templates, the
+`doc-writer` role file and the document rules (`document-reference`, `capability-rule-ids`,
+`decision-supersession`, `id-convention`, `spec-format`, `traceability-link`, `document-summary`,
+`steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`); `CAP-DOCS-docs-bundle` lists them. Run
+`uv run devkit get-context docs` before document work.
+
+devkit-docs requires devkit-essential with an exact pin, so every installation also receives the auto-selected
+`essential` bundle: its default `subagents` preset deploys the generic subagents `role-worker`, `scout`, `reviewer`,
+`implementer` and `moonshot` and the orchestration stance (`.devkit/managed/essential/orchestration.md`). `devkit sync`
+with `docs:core` deploys `.devkit/managed/docs/roles/doc-writer.md` for the `essential` bundle's `implementer`: pass
+its absolute path in the `implementer` prompt to delegate a document draft. Role files narrow boundaries and set return
+fields; they never widen the host tool block or fixed limits. Role keys and overrides name the `essential` bundle:
+
+```toml
+[subagents]
+roles = { "essential:scout" = { level = "compact" }, "essential:reviewer" = { level = "standard" } }
+```
+
+`uv run devkit override create essential:<subagent>` writes `.devkit/overrides/essential/subagents/<subagent>.md`;
+`uv run devkit override create docs:roles` writes `.devkit/overrides/docs/roles/doc-writer.md`. Projection rules and
+model-level mappings: `CAP-DIST-agent-projections` and the [distribution reference](distribution.md).
+
+Installing devkit-spec additionally selects its lifecycle assets. `uv run devkit remove spec` removes selected assets,
+not installed Python command extensions. A clean document-only runtime installs devkit-docs without devkit-spec.
+
+## Modules
+
+Paths are relative to `packages/devkit-docs/src/devkit_docs/`.
+
+- `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
+  references and dependencies (`services/`), the active-work and blockers overlays (`services/active_work.py`,
+  `services/blockers.py`), the Decision Outcome trace parser and trace state (`models/traces.py`,
+  `services/traces.py`), browsing and search (`usecases/`) and the commands (`cli/`).
+- `features/governance/`: the document rules' implementations, the services they share and the stale-trace hygiene
+  extension (`usecases/adr_traces.py`).
+- `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources
+  (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the computed rule status
+  (`services/status.py`), `devkit docs evidence`, `devkit docs show` and the area rollup use cases
+  (`usecases/area.py`); `adapters/pytest_plugin.py` is its pytest transport.
+- `features/remarks/`: volatile remarks and their hygiene extension (`usecases/hygiene.py`); the area rollup's
+  `with_remarks` option adds the area's remark layer.
+- `base/`: the `DOCS_` errors and the document layout vocabulary.
