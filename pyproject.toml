@@ -1,13 +1,16 @@
 [tool.uv.workspace]
 members = [
+    "libs/*",
     "packages/*",
+    "bundles/*",
+    "extensions/*",
     "tools/*",
 ]
 
 [tool.ruff]
 exclude = [".git", ".venv", "build", "dist", "docs", "specs"]
 # Only devkit-advisory retains the public devkit namespace.
-namespace-packages = ["packages/devkit-advisory/src/devkit"]
+namespace-packages = ["libs/devkit-advisory/src/devkit"]
 line-length = 120
 target-version = "py312"
 
@@ -29,26 +32,26 @@ venv = ".venv"
 pythonVersion = "3.12"
 typeCheckingMode = "basic"
 extraPaths = [
-    "./packages/devkit-core/src",
-    "./packages/devkit-core/tests/support",
-    "./packages/devkit-cli/src",
+    "./libs/devkit-core/src",
+    "./libs/devkit-core/tests/support",
+    "./libs/devkit-cli/src",
     "./packages/devkit-dist/src",
     "./packages/devkit-dist/tests/support",
-    "./packages/devkit/src",
-    "./packages/devkit/tests/support",
-    "./packages/devkit-advisory/src",
-    "./packages/devkit-starter/src",
+    "./packages/devkit-agt/src",
+    "./packages/devkit-agt/tests/support",
+    "./libs/devkit-advisory/src",
+    "./bundles/devkit-starter/src",
     "./packages/devkit-adaptive/src",
-    "./packages/devkit-catalog/src",
+    "./bundles/devkit-catalog/src",
     "./packages/devkit-docs/src",
-    "./packages/devkit-essential/src",
-    "./packages/devkit-dispatch/src",
-    "./packages/devkit-dispatch/tests/support",
+    "./bundles/devkit-essential/src",
+    "./extensions/devkit-dispatch/src",
+    "./extensions/devkit-dispatch/tests/support",
     "./packages/devkit-docs/tests/support",
     "./packages/devkit-spec/src",
     "./packages/devkit-spec/tests/support",
-    "./packages/devkit-viewer/src",
-    "./packages/devkit-viewer/tests/support",
+    "./extensions/devkit-viewer/src",
+    "./extensions/devkit-viewer/tests/support",
     "./tools/devkit-dev/src",
 ]
 
@@ -81,35 +84,35 @@ devkit-dev = { workspace = true }
 [tool.pytest.ini_options]
 # Rule tests live in each rule's folder under src (`<rule>/tests/`), so the devkit wheels' sources are collected too.
 testpaths = [
-    "packages/devkit-core/tests",
-    "packages/devkit-cli/tests",
+    "libs/devkit-core/tests",
+    "libs/devkit-cli/tests",
     "packages/devkit-dist/tests",
     "packages/devkit-dist/src",
-    "packages/devkit/tests",
-    "packages/devkit/src",
-    "packages/devkit-advisory/tests",
-    "packages/devkit-starter/tests",
+    "packages/devkit-agt/tests",
+    "packages/devkit-agt/src",
+    "libs/devkit-advisory/tests",
+    "bundles/devkit-starter/tests",
     "packages/devkit-adaptive/tests",
-    "packages/devkit-catalog/tests",
-    "packages/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules",
+    "bundles/devkit-catalog/tests",
+    "bundles/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules",
     "packages/devkit-docs/tests",
     "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules",
-    "packages/devkit-essential/tests",
-    "packages/devkit-dispatch/tests",
+    "bundles/devkit-essential/tests",
+    "extensions/devkit-dispatch/tests",
     "packages/devkit-spec/tests",
     "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules",
-    "packages/devkit-viewer/tests",
+    "extensions/devkit-viewer/tests",
     "tools/devkit-dev/tests",
     "tools/devkit-dev/src",
 ]
 pythonpath = [
-    "packages/devkit-core/tests/support",
+    "libs/devkit-core/tests/support",
     "packages/devkit-dist/tests/support",
-    "packages/devkit/tests/support",
+    "packages/devkit-agt/tests/support",
     "packages/devkit-docs/tests/support",
     "packages/devkit-spec/tests/support",
-    "packages/devkit-viewer/tests/support",
-    "packages/devkit-dispatch/tests/support",
+    "extensions/devkit-viewer/tests/support",
+    "extensions/devkit-dispatch/tests/support",
     "tools/devkit-dev/tests",
     "tools/devkit-dev/src",
 ]

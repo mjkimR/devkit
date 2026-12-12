@@ -28,7 +28,7 @@ devkit rules test [RULE-ID]... [-w DIR] [--rules-dir DIR] [--format text|json] [
 `phases` and `test` are authoring commands: callable with their own `--help`, hidden from `devkit rules --help`
 (`CAP-GOV-rules-engine`).
 
-In another project: `uv add "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"`,
+In another project: `uv add "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"`,
 then `uv run devkit rules check`. In this monorepo, `just rules-check`,
 `just rules-fix`, `just rules-phases`, `just rules-explain` and `just rules-test`
 pass their arguments through.
@@ -155,7 +155,7 @@ parseable:
   reported with the warnings.
 
 ```text
-[RULE_TEST: RULE-markdown-link tests=packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests result=passed exit=0 log=/tmp/devkit-run-501/a8ae3cd8d8a1/20261013-135346-python3-m-uysb0n32.log]
+[RULE_TEST: RULE-markdown-link tests=packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/markdown_link/tests result=passed exit=0 log=/tmp/devkit-run-501/a8ae3cd8d8a1/20261013-135346-python3-m-uysb0n32.log]
 [RULE_TEST: RULE-doc-heading tests=rules/doc_heading/tests result=failed exit=1 log=/tmp/devkit-run-501/a8ae3cd8d8a1/20261013-135346-python3-m-8k9ofwgf.log]
 [RULE_TEST_SUMMARY: RULE-doc-heading "1 failed, 1 passed in 0.04s"]
 [RULE_TEST_OUTPUT: RULE-doc-heading shown=1188 omitted=0 filtered=4]
@@ -216,11 +216,11 @@ executes, with the rule ID in the message.
 
 | Rule | Module | Phase, severity | Checks | Guide |
 | --- | --- | --- | --- | --- |
-| `RULE-markdown-link` | `rules.markdown_link` | linter, error | relative Markdown links point at existing files and no link uses a `file:` URL (never fixable); autofix rewrites a broken link when exactly one Markdown file has its basename, outside remark stores | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/guide.md) |
-| `RULE-file-length` | `rules.file_length` | hygiene, warning | raw evaluated bytes above `max_bytes` (49152-byte default; settings `max_bytes`, `extensions`, optional `consolidated_max_bytes`) | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/file_length/guide.md) |
-| `RULE-secret-leak` | `rules.secret_leak` | linter, error | credential file names and private key or token patterns in explicit targets | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/secret_leak/guide.md) |
-| `RULE-clean-artifacts` | `rules.clean_artifacts` | linter, error | compiled binaries, database files and logs above 1 MiB in explicit targets | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/clean_artifacts/guide.md) |
-| `RULE-cli-contract` | `rules.cli_contract` | linter, error | `devkit` invocations in Markdown code name commands and options the running command line has, plugins included; a Markdown file whose frontmatter `status`, trimmed and case-insensitive, is `planned` or `retired` is skipped, while one without frontmatter, with a malformed block or a non-string status is checked (settings `exclude`, `unchecked_commands`) | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/cli_contract/guide.md) |
+| `RULE-markdown-link` | `rules.markdown_link` | linter, error | relative Markdown links point at existing files and no link uses a `file:` URL (never fixable); autofix rewrites a broken link when exactly one Markdown file has its basename, outside remark stores | [guide.md](../../../packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/markdown_link/guide.md) |
+| `RULE-file-length` | `rules.file_length` | hygiene, warning | raw evaluated bytes above `max_bytes` (49152-byte default; settings `max_bytes`, `extensions`, optional `consolidated_max_bytes`) | [guide.md](../../../packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/file_length/guide.md) |
+| `RULE-secret-leak` | `rules.secret_leak` | linter, error | credential file names and private key or token patterns in explicit targets | [guide.md](../../../packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/secret_leak/guide.md) |
+| `RULE-clean-artifacts` | `rules.clean_artifacts` | linter, error | compiled binaries, database files and logs above 1 MiB in explicit targets | [guide.md](../../../packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/clean_artifacts/guide.md) |
+| `RULE-cli-contract` | `rules.cli_contract` | linter, error | `devkit` invocations in Markdown code name commands and options the running command line has, plugins included; a Markdown file whose frontmatter `status`, trimmed and case-insensitive, is `planned` or `retired` is skipped, while one without frontmatter, with a malformed block or a non-string status is checked (settings `exclude`, `unchecked_commands`) | [guide.md](../../../packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/cli_contract/guide.md) |
 
 The guide of each rule is canonical for its behavior; `devkit rules explain
 <RULE-id>` prints it. The safety rules report nothing for a run without
@@ -240,8 +240,8 @@ uv run devkit rules check --phase hygiene
 
 | Preset | Rule (warning, hygiene) | Playbook |
 | --- | --- | --- |
-| `skill-authoring` | `RULE-skill-document-size`: a skill or playbook Markdown file above `max_bytes` (12288 UTF-8 bytes) ([guide](../../../packages/devkit/src/devkit_agt/bundles/authoring/bundle/rules/skill_document_size/guide.md)); `RULE-agent-asset-wording`: a hedge, emphatic capitals or a time-relative word in a skill, playbook, instruction or role contract, outside quotes and code ([guide](../../../packages/devkit/src/devkit_agt/bundles/authoring/bundle/rules/agent_asset_wording/guide.md)) | `skill-authoring`: router structure for new skills, the four restructuring steps, helper-script rules; with the `agent-asset-writing` instruction for sentence-level writing |
-| `agent-guide-authoring` | `RULE-agent-guide-size`: an `AGENTS.md` or `CLAUDE.md` above `max_bytes` (8192 UTF-8 bytes), reporting the devkit guidance block's share ([guide](../../../packages/devkit/src/devkit_agt/bundles/authoring/bundle/rules/agent_guide_size/guide.md)) | `agent-guide-authoring`: what stays in an always-loaded guide (no structure trees; module specifics only as links), where the rest moves, per-host loading |
+| `skill-authoring` | `RULE-skill-document-size`: a skill or playbook Markdown file above `max_bytes` (12288 UTF-8 bytes) ([guide](../../../packages/devkit-agt/src/devkit_agt/bundles/authoring/bundle/rules/skill_document_size/guide.md)); `RULE-agent-asset-wording`: a hedge, emphatic capitals or a time-relative word in a skill, playbook, instruction or role contract, outside quotes and code ([guide](../../../packages/devkit-agt/src/devkit_agt/bundles/authoring/bundle/rules/agent_asset_wording/guide.md)) | `skill-authoring`: router structure for new skills, the four restructuring steps, helper-script rules; with the `agent-asset-writing` instruction for sentence-level writing |
+| `agent-guide-authoring` | `RULE-agent-guide-size`: an `AGENTS.md` or `CLAUDE.md` above `max_bytes` (8192 UTF-8 bytes), reporting the devkit guidance block's share ([guide](../../../packages/devkit-agt/src/devkit_agt/bundles/authoring/bundle/rules/agent_guide_size/guide.md)) | `agent-guide-authoring`: what stays in an always-loaded guide (no structure trees; module specifics only as links), where the rest moves, per-host loading |
 
 The size remediations name the playbook and its `uv run devkit playbook search`
 query; the wording rule relates the `agent-asset-writing` instruction. The rules are bundle assets (one plugin package directory each) loaded

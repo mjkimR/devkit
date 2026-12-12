@@ -138,7 +138,7 @@ def test_latest_record_wins_and_metadata_change_needs_new_record(repo: Path) -> 
         "src/bundle/rules/example/rule.py",
         ".github/workflows/ci.yml",
         "uv.lock",
-        "packages/devkit-viewer/frontend/package.json",
+        "extensions/devkit-viewer/frontend/package.json",
         "AGENTS.md",
         "packages/example/CLAUDE.md",
     ],

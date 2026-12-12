@@ -9,8 +9,8 @@ usecases:
   - UC-keep-the-living-spec-consistent
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/
-  - packages/devkit-core/src/devkit_core/core/frontmatter.py
-  - packages/devkit-core/src/devkit_core/core/yaml.py
+  - libs/devkit-core/src/devkit_core/core/frontmatter.py
+  - libs/devkit-core/src/devkit_core/core/yaml.py
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/decision_supersession.py
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/adr_traces.py
 created_at: 2026-10-13
@@ -78,7 +78,7 @@ become graph edges.
    problem text, and MUST NOT be parsed again with another parser. IF the PyYAML LibYAML binding is unavailable, THEN
    a YAML-reading operation MUST fail with `YAML_BINDING_UNAVAILABLE` and exit `2` before reusing a memoized parse
    result; it MUST NOT fall back to Python parsing or report the binding failure as `DOCS_DOCUMENT_INVALID`.
-   These contracts are verified by `packages/devkit-core/tests/unit/core/test_frontmatter.py` and
+   These contracts are verified by `libs/devkit-core/tests/unit/core/test_frontmatter.py` and
    `packages/devkit-docs/tests/integration/features/documents/test_memo_index.py`.
 5. **Uniqueness**: IDs are repository-wide and MUST be unique across `docs/`, `specs/` and every namespace docs root.
    The index keeps every declaration of an ID, so a duplicate is detectable (`DOCS_ID_DUPLICATE`). Aliases share

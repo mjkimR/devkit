@@ -8,7 +8,7 @@ Prerequisites and initial setup for contributing to devkit.
 - **Python**: 3.12+
 - **Tooling**: `uv` (>= 0.4.0), `just` (>= 1.35.0), and `git`.
 - **Frontend changes only**: Node (^22.22.2, ^24.15.0 or >= 26) and npm, for the `devkit-viewer` page under
-  `packages/devkit-viewer/frontend/`. Installing and testing the Python packages never needs Node.
+  `extensions/devkit-viewer/frontend/`. Installing and testing the Python packages never needs Node.
 
 ## 2. Workspace Initialization
 
@@ -20,7 +20,7 @@ cd devkit
 just init
 ```
 
-`just init` resolves all workspace members (`packages/*`), installs test and development dependencies, and links the local packages.
+`just init` resolves all workspace members (`libs/*`, `packages/*`, `bundles/*`, `extensions/*`, `tools/*`), installs test and development dependencies, and links the local packages.
 
 ## 3. Common Verification Commands
 
@@ -44,7 +44,7 @@ The commit gate's `verify-commands` runs `uv run devkit sync --check` (`.devkit/
 bundle source must carry the receipt `devkit sync` writes for it. The gate sees the working tree, so stage the
 receipt with the source.
 
-After changing `packages/devkit-viewer/frontend/` (see [viewer](reference/viewer.md)):
+After changing `extensions/devkit-viewer/frontend/` (see [viewer](reference/viewer.md)):
 
 ```bash
 just viewer install        # npm ci

@@ -13,7 +13,7 @@ from devkit_dist.base.errors import AGT_REQUIREMENT, DIST_REQUIREMENT, extra_ins
 from devkit_dist.features.search.models.errors import ModelNotFoundError, SearchExtraMissingError
 from distsupport.distribution import cli
 
-AGT = "devkit-agt[{extra}] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+AGT = "devkit-agt[{extra}] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 DIST = "devkit-dist[{extra}] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
 
 
@@ -26,7 +26,7 @@ def test_the_directive_names_the_extra_on_either_requirement(extra: str) -> None
 
 
 def test_the_requirements_are_source_explicit() -> None:
-    assert AGT_REQUIREMENT == "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+    assert AGT_REQUIREMENT == "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
     assert (
         DIST_REQUIREMENT == "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
     )

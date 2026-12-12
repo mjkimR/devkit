@@ -8,7 +8,7 @@ created_at: 2026-11-13
 usecases:
   - UC-discover-and-refine-an-idea
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md
 ---
 
 # [CAP-DLV-idea-discovery] Idea discovery
@@ -33,7 +33,7 @@ supports the choice when needed. The result stays in conversation unless retenti
 
 1. **Explicit entry**: WHERE deep-research:core is selected, sync MUST deploy discovery and research with user-only
    invocation policy and no registered discovery subagents. Test:
-   `packages/devkit-catalog/tests/integration/bundles/test_deep_research.py`.
+   `bundles/devkit-catalog/tests/integration/bundles/test_deep_research.py`.
 2. **Context before questions**: WHEN framing discovery, the coordinator SHOULD recover the desired change,
    audience/use scene, consequential constraints and session outcome from supplied context before asking.
 3. **Minimum interview**: WHEN an unanswered user-only choice changes the first proposals or avoids substantial
@@ -55,8 +55,8 @@ supports the choice when needed. The result stays in conversation unless retenti
 10. **Minimal and target premises**: WHILE direction is open on an existing codebase or workflow, the coordinator SHOULD
     develop a minimal-change premise beside a target-structure premise when both are plausible, treating existing
     decisions and the absence of current local instances as revision or adoption cost to examine rather than as
-    grounds to discard a premise. `packages/devkit-catalog/tests/integration/bundles/test_deep_research.py`
-    Entrypoints: `packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md`
+    grounds to discard a premise. `bundles/devkit-catalog/tests/integration/bundles/test_deep_research.py`
+    Entrypoints: `bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md`
 11. **Critique timing**: AFTER developing candidates, the coordinator MAY assign a challenger to consequential
     premises, evidence and output usefulness; zero supported findings is valid and consensus is not required.
 12. **Uncertainty routing**: WHEN selecting a next step, the coordinator SHOULD route user-only choices to focused
@@ -81,7 +81,7 @@ supports the choice when needed. The result stays in conversation unless retenti
     leaving it uncommitted and reporting its coverage status separately from the discovery outcome.
 20. **Upgrade compatibility**: WHEN the core preset is upgraded, removed or reselected, sync MUST preserve existing
     research overrides and retained materials. Tests: the integration upgrade case and
-    `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
+    `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
 
 Distribution checks enforce deployment and upgrade boundaries. Interview quality, proposal usefulness, role
 independence and routing are semantic agent contracts verified through behavioral exercise and review.

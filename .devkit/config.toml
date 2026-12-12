@@ -31,6 +31,19 @@ commands = ["uv run devkit sync --check"]
 # own verification checks its citations at refresh (CAP-DLV-release-handbook).
 exclude = ["docs/decisions/**", "docs/proposals/**", "docs/materials/**", "specs/**", "handbook/**"]
 
+# The package READMEs under every workspace member root are quick references too; a configured list replaces the
+# product default (CAP-GOV-spec-rules), so it repeats the default's docs and guides patterns.
+[rules.settings.RULE-document-reference]
+quick_references = [
+    "docs/development/**/*.md",
+    "guides/**/*.md",
+    "libs/*/README.md",
+    "packages/*/README.md",
+    "bundles/*/README.md",
+    "extensions/*/README.md",
+    "tools/*/README.md",
+]
+
 [rules.settings.RULE-file-length]
 consolidated_max_bytes = 65536
 

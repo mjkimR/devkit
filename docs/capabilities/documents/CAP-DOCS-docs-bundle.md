@@ -84,7 +84,7 @@ the spec constitution.
 - **Instruction headers**: every writing instruction of the docs bundle and the `authoring` bundle's
   `agent-asset-writing` MUST have a `description` that starts with `Read before` and stays within 300 characters.
   Check: `packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py` (docs bundle) and
-  `packages/devkit/tests/integration/bundles/authoring/test_bundle.py` (the `Read before` prefix only).
+  `packages/devkit-agt/tests/integration/bundles/authoring/test_bundle.py` (the `Read before` prefix only).
 - **One owner per writing rule**: a writing rule MUST be stated in only one writing instruction of the docs bundle;
   the per-kind instructions add to `document-writing` instead of restating it. Rationale:
   `ADR-writing-and-terminology-guidance`.

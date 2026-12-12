@@ -8,8 +8,8 @@ supporting_actors: []
 status: active
 capabilities: [CAP-VIEW-repository-viewer]
 entrypoints:
-  - packages/devkit-viewer/frontend/src/features/areas/
-  - packages/devkit-viewer/src/devkit_viewer/features/browse/usecases/area.py
+  - extensions/devkit-viewer/frontend/src/features/areas/
+  - extensions/devkit-viewer/src/devkit_viewer/features/browse/usecases/area.py
 ---
 
 # [UC-read-area-status] Read a capability area's status

@@ -26,7 +26,7 @@ project_name() {
 # "<name> <path>" for every module, in path order.
 module_table() {
     local metadata name found=0
-    for metadata in packages/*/pyproject.toml tools/*/pyproject.toml; do
+    for metadata in libs/*/pyproject.toml packages/*/pyproject.toml bundles/*/pyproject.toml extensions/*/pyproject.toml tools/*/pyproject.toml; do
         [ -f "$metadata" ] || continue
         if ! name=$(project_name "$metadata") || [ -z "$name" ]; then
             echo "error: no [project] name in $metadata" >&2
@@ -36,7 +36,7 @@ module_table() {
         found=1
     done
     if [ "$found" -eq 0 ]; then
-        echo "error: no modules under packages/ or tools/ (run from the workspace root)" >&2
+        echo "error: no modules under libs/, packages/, bundles/, extensions/ or tools/ (run from the workspace root)" >&2
         return 1
     fi
 }

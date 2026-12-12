@@ -118,7 +118,7 @@ members = ["packages/*", "tools/*"]
 dev = ["devkit-agt", "my-repo-devkit"]
 
 [tool.uv.sources]
-devkit-agt = { git = "https://github.com/mjkimR/devkit.git", subdirectory = "packages/devkit" }
+devkit-agt = { git = "https://github.com/mjkimR/devkit.git", subdirectory = "packages/devkit-agt" }
 my-repo-devkit = { workspace = true }
 ```
 

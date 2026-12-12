@@ -5,7 +5,7 @@ summary: "Workflow schema, stage definitions, entry and exit checks, and workflo
 area: delivery
 status: active
 entrypoints:
-  - packages/devkit-core/src/devkit_core/core/yaml.py
+  - libs/devkit-core/src/devkit_core/core/yaml.py
 created_at: 2026-10-17
 ---
 

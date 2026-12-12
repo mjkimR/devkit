@@ -10,7 +10,7 @@ created_at: 2026-11-13
 capabilities:
   - CAP-DLV-idea-discovery
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md
 ---
 
 # [UC-discover-and-refine-an-idea] Discover and refine an idea

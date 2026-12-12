@@ -28,12 +28,12 @@ members = [
 
 [manifest.dependency-groups]
 dev = [
-    { name = "devkit-agt", extras = ["search"], editable = "packages/devkit" },
+    { name = "devkit-agt", extras = ["search"], editable = "packages/devkit-agt" },
     { name = "devkit-dev", editable = "tools/devkit-dev" },
-    { name = "devkit-dispatch", editable = "packages/devkit-dispatch" },
+    { name = "devkit-dispatch", editable = "extensions/devkit-dispatch" },
     { name = "devkit-docs", extras = ["search"], editable = "packages/devkit-docs" },
     { name = "devkit-spec", extras = ["search"], editable = "packages/devkit-spec" },
-    { name = "devkit-viewer", editable = "packages/devkit-viewer" },
+    { name = "devkit-viewer", editable = "extensions/devkit-viewer" },
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8.0.0" },
     { name = "pytest-cov", specifier = ">=5.0.0" },
@@ -186,8 +186,8 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.1.7" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
     { name = "devkit-docs", editable = "packages/devkit-docs" },
 ]
@@ -195,12 +195,12 @@ requires-dist = [
 [[package]]
 name = "devkit-advisory"
 version = "0.1.6"
-source = { editable = "packages/devkit-advisory" }
+source = { editable = "libs/devkit-advisory" }
 
 [[package]]
 name = "devkit-agt"
 version = "0.1.7"
-source = { editable = "packages/devkit" }
+source = { editable = "packages/devkit-agt" }
 dependencies = [
     { name = "click" },
     { name = "devkit-advisory" },
@@ -223,8 +223,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.1.7" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
     { name = "devkit-dist", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit-dist" },
     { name = "pyyaml", specifier = ">=6.0.1" },
@@ -238,7 +238,7 @@ dev = [{ name = "pytest", specifier = ">=8.0.0" }]
 [[package]]
 name = "devkit-catalog"
 version = "0.1.6"
-source = { editable = "packages/devkit-catalog" }
+source = { editable = "bundles/devkit-catalog" }
 dependencies = [
     { name = "devkit-essential" },
 ]
@@ -251,19 +251,19 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "devkit-essential", editable = "packages/devkit-essential" }]
+requires-dist = [{ name = "devkit-essential", editable = "bundles/devkit-essential" }]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "devkit-adaptive", editable = "packages/devkit-adaptive" },
-    { name = "devkit-agt", editable = "packages/devkit" },
+    { name = "devkit-agt", editable = "packages/devkit-agt" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
 ]
 
 [[package]]
 name = "devkit-cli"
 version = "0.1.6"
-source = { editable = "packages/devkit-cli" }
+source = { editable = "libs/devkit-cli" }
 dependencies = [
     { name = "click" },
     { name = "devkit-advisory" },
@@ -272,13 +272,13 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.2" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
 ]
 
 [[package]]
 name = "devkit-core"
 version = "0.1.6"
-source = { editable = "packages/devkit-core" }
+source = { editable = "libs/devkit-core" }
 dependencies = [
     { name = "devkit-advisory" },
     { name = "pyyaml" },
@@ -286,7 +286,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
     { name = "pyyaml", specifier = ">=6.0.1" },
 ]
 
@@ -303,12 +303,12 @@ dev = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "devkit-agt", editable = "packages/devkit" }]
+dev = [{ name = "devkit-agt", editable = "packages/devkit-agt" }]
 
 [[package]]
 name = "devkit-dispatch"
 version = "0.1.7"
-source = { editable = "packages/devkit-dispatch" }
+source = { editable = "extensions/devkit-dispatch" }
 dependencies = [
     { name = "click" },
     { name = "devkit-advisory" },
@@ -320,9 +320,9 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.2" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-cli", editable = "packages/devkit-cli" },
-    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-cli", editable = "libs/devkit-cli" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
 ]
 
@@ -356,9 +356,9 @@ dist-test = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.2" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-cli", editable = "packages/devkit-cli" },
-    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-cli", editable = "libs/devkit-cli" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-embed", marker = "extra == 'search'", path = "models/devkit-embed/wheels/devkit_embed-0.1.0-py3-none-any.whl" },
     { name = "jinja2", specifier = ">=3.1.6,<4" },
     { name = "numpy", marker = "extra == 'search'", specifier = ">=2.0" },
@@ -403,12 +403,12 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.1.7" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-agt", editable = "packages/devkit" },
-    { name = "devkit-agt", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit" },
-    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-agt", editable = "packages/devkit-agt" },
+    { name = "devkit-agt", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit-agt" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
-    { name = "devkit-essential", editable = "packages/devkit-essential" },
+    { name = "devkit-essential", editable = "bundles/devkit-essential" },
 ]
 provides-extras = ["search"]
 
@@ -431,7 +431,7 @@ wheels = [
 [[package]]
 name = "devkit-essential"
 version = "0.1.7"
-source = { editable = "packages/devkit-essential" }
+source = { editable = "bundles/devkit-essential" }
 
 [package.dev-dependencies]
 dev = [
@@ -443,7 +443,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "devkit-agt", editable = "packages/devkit" },
+    { name = "devkit-agt", editable = "packages/devkit-agt" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
 ]
 
@@ -476,9 +476,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.1.7" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-agt", editable = "packages/devkit" },
-    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-agt", editable = "packages/devkit-agt" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
     { name = "devkit-docs", editable = "packages/devkit-docs" },
     { name = "devkit-docs", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit-docs" },
@@ -496,7 +496,7 @@ dev = [
 [[package]]
 name = "devkit-starter"
 version = "0.1.6"
-source = { editable = "packages/devkit-starter" }
+source = { editable = "bundles/devkit-starter" }
 
 [package.dev-dependencies]
 dev = [
@@ -511,7 +511,7 @@ dev = [{ name = "devkit-dist", editable = "packages/devkit-dist" }]
 [[package]]
 name = "devkit-viewer"
 version = "0.1.7"
-source = { editable = "packages/devkit-viewer" }
+source = { editable = "extensions/devkit-viewer" }
 dependencies = [
     { name = "click" },
     { name = "devkit-advisory" },
@@ -535,8 +535,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.1.7" },
-    { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-core", editable = "packages/devkit-core" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
     { name = "devkit-docs", marker = "extra == 'docs'", editable = "packages/devkit-docs" },
 ]

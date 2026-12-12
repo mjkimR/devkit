@@ -5,9 +5,9 @@ summary: "Rule protocols, exact change-span evidence, nonblocking considerations
 area: governance
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/rules/services/builtins/base.py
-  - packages/devkit/src/devkit_agt/features/rules/services/testing.py
-  - packages/devkit/src/devkit_agt/features/rules/repositories/workspace/cache.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/base.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/services/testing.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/repositories/workspace/cache.py
 created_at: 2026-10-17
 ---
 
@@ -239,7 +239,7 @@ Rules read files through `ctx.cache`, not direct disk I/O:
 3. **Executing provenance**: WHEN a descriptor declares its source dependencies, it MUST capture its implementation,
    helpers and codec at module load, using `capture_facts_dependency(name, filename, module_name=__name__)` in each
    implementing module. Framework source and Python implementation/full version also participate in identity.
-   Missing provenance disables persistent reuse. `packages/devkit/tests/integration/features/rules/workspace/test_file_facts.py`.
+   Missing provenance disables persistent reuse. `packages/devkit-agt/tests/integration/features/rules/workspace/test_file_facts.py`.
 4. **Strict codecs**: WHEN decoding memo payloads, the rule MUST reject invalid shapes and semantic record roles with
    `ValueError` or `TypeError`, including impossible receiver or call-collection records. Warm corruption regressions
    live in the advisory and usecase-boundaries rule tests.

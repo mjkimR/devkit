@@ -102,7 +102,11 @@ def test_shipped_bundles_cite_no_repository_document_id() -> None:  # AC-01
 
 
 def test_every_shipped_bundle_is_scanned() -> None:  # AC-03
-    expected = {manifest.parent for manifest in ROOT.glob("packages/*/src/**/bundle.toml")}
+    expected = {
+        manifest.parent
+        for home in ("libs", "packages", "bundles", "extensions")  # released wheels; tools/ is in-repo
+        for manifest in ROOT.glob(f"{home}/*/src/**/bundle.toml")
+    }
     assert set(shipped_bundles()) == expected
 
 

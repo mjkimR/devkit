@@ -12,7 +12,8 @@ operations and published compatibility contracts.
 
 Read `ARCH-05-2-components` before adding a package, feature, layer or test tier; the `devkit-dev` rules enforce it.
 
-- Sources live in `packages/<package>/src/` or `tools/<tool>/src/`; tests in each package's
+- Units live at `<root>/<unit>/` under the member roots `[tool.uv.workspace] members` declares (`libs/`, `packages/`,
+  `bundles/`, `extensions/`, `tools/`; roles in `ARCH-05-1-containers`): sources in `src/`, tests in
   `tests/{unit,integration,e2e}/` mirroring source ownership, helpers in `tests/support/`, a rule's tests in
   `<rule>/tests/`.
 - Each wheel owns its regular package (`devkit-agt` → `devkit_agt`, others by distribution name); `devkit-advisory`

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Frontend commands of the devkit-viewer package (packages/devkit-viewer/frontend); they need Node and npm:
+# Frontend commands of the devkit-viewer package (extensions/devkit-viewer/frontend); they need Node and npm:
 #   viewer.sh install   npm ci (into the checkout's own node_modules: a link to another checkout's is removed first)
 #   viewer.sh lint      prettier --check
 #   viewer.sh format    prettier --write (applies what lint reports)
@@ -17,7 +17,7 @@
 # Every action but install, in a task worktree without node_modules, links node_modules to the primary checkout's
 # when that checkout of the same repository has it, so a worktree needs no network to run them.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/../packages/devkit-viewer/frontend"
+cd "$(dirname "${BASH_SOURCE[0]}")/../extensions/devkit-viewer/frontend"
 
 action=${1:?Expected an action: install, lint, format, check, test, contract-index, probe or build}
 
@@ -41,7 +41,7 @@ if [[ $action == install ]]; then
         rm node_modules
     fi
 elif [[ ! -e node_modules && ! -L node_modules ]] && primary=$(primary_checkout); then
-    shared="$primary/packages/devkit-viewer/frontend/node_modules"
+    shared="$primary/extensions/devkit-viewer/frontend/node_modules"
     if [[ -d $shared ]]; then
         ln -s "$shared" node_modules
         echo "note: linked node_modules to the primary checkout's dependencies ($shared)" >&2
@@ -55,12 +55,12 @@ if [[ $action == contract-index ]]; then
         exit $unavailable
     fi
     if [[ ! -d node_modules ]]; then
-        echo "error: viewer frontend dependencies are not installed (no packages/devkit-viewer/frontend/node_modules); run \`just viewer install\` first" >&2
+        echo "error: viewer frontend dependencies are not installed (no extensions/devkit-viewer/frontend/node_modules); run \`just viewer install\` first" >&2
         exit $unavailable
     fi
 fi
 if [[ $action != install && ! -d node_modules ]]; then
-    echo "error: viewer frontend dependencies are not installed (no packages/devkit-viewer/frontend/node_modules); run \`just viewer install\` first" >&2
+    echo "error: viewer frontend dependencies are not installed (no extensions/devkit-viewer/frontend/node_modules); run \`just viewer install\` first" >&2
     exit 2
 fi
 case "$action" in

@@ -8,7 +8,7 @@ supporting_actors: []
 status: active
 capabilities: [CAP-HARN-command-design]
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/command_design/bundle/instructions/command-design.md
+  - bundles/devkit-catalog/src/devkit_catalog/command_design/bundle/instructions/command-design.md
 ---
 
 # [UC-design-command-entrypoints] Design Necessary Command Entry Points

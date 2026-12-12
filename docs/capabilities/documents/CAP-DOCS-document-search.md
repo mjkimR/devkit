@@ -8,7 +8,7 @@ usecases:
   - UC-find-the-right-documents
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py
-  - packages/devkit-core/src/devkit_core/core/yaml.py
+  - libs/devkit-core/src/devkit_core/core/yaml.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py
 created_at: 2026-10-13
 ---

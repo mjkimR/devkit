@@ -57,6 +57,11 @@ graph TD
 
 ### 1.1 Package Layout
 
+`[tool.uv.workspace] members` in the root `pyproject.toml` declares the member roots: `libs/`, `packages/`,
+`bundles/`, `extensions/` and `tools/` (`ADR-workspace-root-taxonomy`). Each unit's sources live in
+`<root>/<unit>/src/` and its tests in `<root>/<unit>/tests/{unit,integration,e2e}/`; the repository's development
+tooling stays in `tools/devkit-dev`.
+
 Application behavior lives under `features/<feature>/`. A feature adds only the layers it needs:
 
 ```text
@@ -182,10 +187,11 @@ independent-wheel tests cover import isolation.
 
 ### 1.3 Test Layout
 
-Each package uses only the test tiers it needs, with source ownership mirrored below the tier:
+Each package uses only the test tiers it needs under `<root>/<unit>/tests/`, with source ownership mirrored below the
+tier:
 
 ```text
-tests/
+<root>/<unit>/tests/
 ├── unit/
 │   ├── base/
 │   └── features/<feature>/

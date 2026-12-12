@@ -6,8 +6,8 @@ area: viewer
 status: active
 usecases: [UC-read-formal-document, UC-read-area-status]
 entrypoints:
-  - packages/devkit-viewer/src/devkit_viewer/
-  - packages/devkit-viewer/frontend/src/
+  - extensions/devkit-viewer/src/devkit_viewer/
+  - extensions/devkit-viewer/frontend/src/
 created_at: 2026-10-19
 ---
 
@@ -298,7 +298,7 @@ roadmap and RoadmapView frontend tests; backend working-tree selective-header te
 
 ## 6. Frontend build and data source
 
-`packages/devkit-viewer/frontend/` is one Svelte 5 Vite application with one source tree under `frontend/src/`
+`extensions/devkit-viewer/frontend/` is one Svelte 5 Vite application with one source tree under `frontend/src/`
 (`ADR-internal-repository-viewer`). It is not packaged as a library: there is no component-library build output,
 package `exports`, peer dependency or tarball.
 Its test suite is also an evidence source of rule status (6.1).

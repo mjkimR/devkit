@@ -7,7 +7,7 @@ Lexical, dense and hybrid search over a caller's documents. Semantics, measureme
 Lexical search is part of `devkit`, and the default `auto` mode uses it when nothing more is installed. Dense and hybrid search need the extra, which adds `numpy`, `tokenizers` and the `devkit-embed` model package (15 MB):
 
 ```bash
-uv add 'devkit-agt[search] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit'
+uv add 'devkit-agt[search] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt'
 # or, in a project that depends on devkit-dist alone:
 uv add 'devkit-dist[search] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist'
 ```

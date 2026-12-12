@@ -28,7 +28,7 @@ consumer smoke and the viewer job run on Linux. The workflow executes:
 | **Consumer Smoke** | `just smoke` | Builds wheels and verifies installation in a clean consumer environment. |
 | **Viewer Frontend** | `just viewer install`, `lint`, `check`, `test` | With Node 24: formatting, `svelte-check` and the frontend tests. |
 | **Viewer Contract Tags** | `uv run --no-active devkit docs evidence --strict --limit 1` | After `just init` (the full workspace environment) and `just viewer install`: fails when a declared frontend contract tag does not resolve or names a rule outside the `viewer` source's `capabilities`, or when the source is unavailable or broken (`CAP-VIEW-repository-viewer` section 6.1). A test without a tag never fails it. |
-| **Viewer Build** | `uv run --no-active devkit generated check viewer-assets` | Rebuilds the page from the lockfile in a clean checkout and fails when the committed build under `packages/devkit-viewer/src/devkit_viewer/static/` differs. The receipt, the other registered artifact, is checked by the Managed Copies step. |
+| **Viewer Build** | `uv run --no-active devkit generated check viewer-assets` | Rebuilds the page from the lockfile in a clean checkout and fails when the committed build under `extensions/devkit-viewer/src/devkit_viewer/static/` differs. The receipt, the other registered artifact, is checked by the Managed Copies step. |
 
 For cumulative branch verification before integration, also run `just rules-check --ci --base <base-ref>` locally.
 The consumer smoke first installs the `devkit-dist` wheel alone (distribution-only sync, the coded answers to harness
@@ -118,7 +118,7 @@ types and governance remain required:
     pattern also matches a new or deleted subdirectory. `iterdir` and a join with a runtime segment read the base
     directory; a read of the repository root or one the scan cannot resolve adds nothing. Read discovery only adds
     tests: the rules above and the full-suite fallback below keep precedence.
-  - The devkit-viewer frontend (`packages/devkit-viewer/frontend/`, `scripts/viewer.sh`) names the frontend checks
+  - The devkit-viewer frontend (`extensions/devkit-viewer/frontend/`, `scripts/viewer.sh`) names the frontend checks
     (below) and selects only the pytest tests that read it by literal path: `scripts/viewer.sh` selects
     `test_viewer_script.py`, and a Svelte source no test reads selects none. The page the checks rebuild under
     `src/devkit_viewer/static/` is package source and selects the viewer's tests.
@@ -151,7 +151,7 @@ workspace Python environment. Every selection checks a one-byte local socketpair
 timeouts: asyncio uses these sockets to wake event loops from other threads, even without internet access.
 
 Full-suite selections and paths covering the viewer HTTP tests (`test_cli.py` or `test_server.py` under
-`packages/devkit-viewer/tests/integration/features/browse/`) also bind and listen on IPv4 `127.0.0.1`, port `0`, then
+`extensions/devkit-viewer/tests/integration/features/browse/`) also bind and listen on IPv4 `127.0.0.1`, port `0`, then
 close the socket. This creates no external traffic. Other selected paths do not need TCP binding. Recipes forward
 resolved module selectors, directory paths and node IDs with repeated `--test-path` options. For `all`, no leading
 positional test path conservatively keeps full-suite requirements; pytest expressions and ignore flags do not

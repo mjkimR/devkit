@@ -17,7 +17,7 @@ usecases:
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md
-  - packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md
 ---
 
 # [CAP-HARN-agent-guidance] Agent Guidance Assets
@@ -202,7 +202,7 @@ Authors SHOULD name the subagent type per role or assignment: `role-worker` by d
 a capability outside the `role-worker` tool list, and the skill's own delegation for a child that holds commit
 authority or worktree ownership, such as adaptive-dev's implementer role on the `implementer` subagent. A missing
 `role-worker` stops that delegation with its cause reported, never a runtime fallback (`ADR-role-worker-subagent`,
-`ADR-generic-subagents-in-docs-bundle`, `ADR-essential-delegation-package`). Test: `packages/devkit/tests/integration/bundles/authoring/test_bundle.py`.
+`ADR-generic-subagents-in-docs-bundle`, `ADR-essential-delegation-package`). Test: `packages/devkit-agt/tests/integration/bundles/authoring/test_bundle.py`.
 Authors SHOULD specify fresh context without parent conversation inheritance where supported and report the
 limitation otherwise. Unavailable delegation or permissions leave explicit missing coverage. Review checks these
 semantic criteria; authoring bundle tests check distribution, self-containment and size.

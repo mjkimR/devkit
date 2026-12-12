@@ -9,7 +9,7 @@ status: active
 capabilities:
   - CAP-DLV-design-exploration
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/design_explore/bundle/skills/design-explore/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/design_explore/bundle/skills/design-explore/SKILL.md
 ---
 
 # [UC-explore-a-design-problem] Explore a design problem

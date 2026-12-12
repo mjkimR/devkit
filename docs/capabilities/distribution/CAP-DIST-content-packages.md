@@ -6,9 +6,9 @@ area: distribution
 status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/discovery.py
-  - packages/devkit/src/devkit_agt/bundles/harness/
-  - packages/devkit-catalog/src/devkit_catalog/
-  - packages/devkit-essential/pyproject.toml
+  - packages/devkit-agt/src/devkit_agt/bundles/harness/
+  - bundles/devkit-catalog/src/devkit_catalog/
+  - bundles/devkit-essential/pyproject.toml
 created_at: 2026-10-17
 usecases:
   - UC-snapshot-bundle-sources
@@ -146,7 +146,7 @@ to `harness`; the `devkit` bundle has no `run` preset, so a `devkit:run` selecti
 
 An installation without `devkit-agt` reports what it cannot run instead of failing silently, with one directive
 (`HARNESS_INSTALL_FIX`): in a project, replace the `devkit-dist` requirement with
-`devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit` in the same dependency group; for
+`devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt` in the same dependency group; for
 a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>'`.
 
 - A harness command name (`exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration` and

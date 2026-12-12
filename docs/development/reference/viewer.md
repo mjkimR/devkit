@@ -83,7 +83,7 @@ selection and Refresh request the area again, with no cache. Contract: `CAP-VIEW
 ## Frontend
 
 ```bash
-just viewer install   # npm ci in packages/devkit-viewer/frontend
+just viewer install   # npm ci in extensions/devkit-viewer/frontend
 just viewer lint      # prettier --check
 just viewer format    # prettier --write; applies what lint reports
 just viewer check     # svelte-check

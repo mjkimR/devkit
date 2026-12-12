@@ -85,7 +85,7 @@ statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
 ### Generic subagents and the doc-writer role
 
-devkit-docs requires [devkit-essential](../devkit-essential/README.md) with an exact pin, so every installation also
+devkit-docs requires [devkit-essential](../../bundles/devkit-essential/README.md) with an exact pin, so every installation also
 receives the auto-selected `essential` bundle: its default `subagents` preset deploys the generic subagents
 `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` and the orchestration stance document
 (`.devkit/managed/essential/orchestration.md`). The devkit-essential README lists their hosts and levels.

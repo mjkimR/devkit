@@ -11,7 +11,7 @@ This module implements the Agent Advisory Protocol and nothing else.
 
 ## Contents
 
-- **Runtime**: `devkit.advisory` in the `devkit-advisory` distribution (`packages/devkit-advisory/`): standard library only, no entry points, and the lowest layer of `devkit` (it imports no other devkit module; tests in both packages enforce this). `devkit-dist` and `devkit-agt` pin the selected actual version, so the module is present wherever `devkit` is. `error.py` (`AdvisoryError`, `ArgumentError`), `types.py` (`ExitCode`, `Level`, `ActionMode`, `Actor`, `Retry`), `advisory.py` (`Advisory`, mode derivation, `ACTION_TEXT`, the block sentinels `HEADLINE`, `FIELDS` and `CONTINUATION`, rendering). Every other devkit module raises `AdvisoryError` subclasses and returns warnings and notices as `AdvisoryError` instances at a lower level (`ARCH-08-cross-cutting`).
+- **Runtime**: `devkit.advisory` in the `devkit-advisory` distribution (`libs/devkit-advisory/`): standard library only, no entry points, and the lowest layer of `devkit` (it imports no other devkit module; tests in both packages enforce this). `devkit-dist` and `devkit-agt` pin the selected actual version, so the module is present wherever `devkit` is. `error.py` (`AdvisoryError`, `ArgumentError`), `types.py` (`ExitCode`, `Level`, `ActionMode`, `Actor`, `Retry`), `advisory.py` (`Advisory`, mode derivation, `ACTION_TEXT`, the block sentinels `HEADLINE`, `FIELDS` and `CONTINUATION`, rendering). Every other devkit module raises `AdvisoryError` subclasses and returns warnings and notices as `AdvisoryError` instances at a lower level (`ARCH-08-cross-cutting`).
 - **Bundle** `advisory` (`devkit_dist.bundles.advisory`, `bundle/`, `default_preset = "core"`), built into `devkit-dist` (not `devkit-advisory`, so a runtime environment carries no agent content) with `auto_select = true` and therefore selected by default. Its `python` preset's rule runs where `devkit-agt` is installed; a distribution-only installation deploys it with a `HARNESS_ENGINE_MISSING` warning:
 
 | Preset | Assets | For |
@@ -55,14 +55,14 @@ preset of the guide, which `devkit-dist` ships:
 
 ```bash
 # Runtime: devkit.advisory, standard library only
-uv add "devkit-advisory @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-advisory"
+uv add "devkit-advisory @ git+https://github.com/mjkimR/devkit.git#subdirectory=libs/devkit-advisory"
 # Tooling (instead of the runtime-only install): requires the inventory-selected advisory version
-uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 uv run devkit add advisory:python
 ```
 
 Neither is on a package index: name both wheels by URL, or both Git sources at the same `rev`
-(`subdirectory = "packages/devkit"` and `"packages/devkit-advisory"`); see the
+(`subdirectory = "packages/devkit-agt"` and `"libs/devkit-advisory"`); see the
 [root README](../../../README.md#using-devkit-in-another-project).
 
 Other repositories need only the guide, which `devkit sync` deploys with the `core` preset by default:

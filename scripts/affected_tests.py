@@ -28,11 +28,13 @@ from devkit.advisory import Actor, AdvisoryError, Retry
 from devkit_dist.adapters.cli import boundary
 
 ROOT = Path(__file__).resolve().parents[1]
-DEVKIT = "packages/devkit"
+DEVKIT = "packages/devkit-agt"
 DIST = "packages/devkit-dist"
 DIST_SRC = f"{DIST}/src/devkit_dist"
 # Application features are separate dependency nodes; foundation changes still trigger the full suite.
 HOMES = {DIST: "devkit_dist", DEVKIT: "devkit_agt"}
+# Workspace member roots (T-03 derives them from [tool.uv.workspace] members).
+HOMES_ROOTS = ("libs", "packages", "bundles", "extensions", "tools")
 # Shared test helper packages: name -> directory.
 HELPERS = {"distsupport": f"{DIST}/tests/support/distsupport", "testsupport": f"{DEVKIT}/tests/support/testsupport"}
 
@@ -40,12 +42,12 @@ logger = logging.getLogger(__name__)
 
 # Changes every test can depend on: the lowest layers, the CLI assembly, packaging and shared test fixtures.
 FULL_PREFIXES = (
-    "packages/devkit-core/",
-    "packages/devkit-cli/",
+    "libs/devkit-core/",
+    "libs/devkit-cli/",
     f"{DIST_SRC}/base/",
     f"{DIST_SRC}/adapters/",
     f"{DIST_SRC}/features/project/",
-    "packages/devkit-advisory/",
+    "libs/devkit-advisory/",
     *(f"{path}/" for path in HELPERS.values()),
 )
 FULL_FILES = frozenset({f"{DIST_SRC}/cli.py", f"{DIST_SRC}/__main__.py", f"{DIST_SRC}/__init__.py", "uv.lock"})
@@ -88,7 +90,7 @@ DATA: tuple[tuple[str, tuple[str, ...]], ...] = (
         "docs/usecases/",
         ("packages/devkit-docs/tests/integration/features/governance/test_ux_repository_usecases.py",),
     ),
-    ("examples/", ("packages/devkit-starter/tests", f"{DEVKIT}/tests/integration/features/workflow/test_library.py")),
+    ("examples/", ("bundles/devkit-starter/tests", f"{DEVKIT}/tests/integration/features/workflow/test_library.py")),
     ("models/", (f"{DIST}/tests/unit/features/search", f"{DIST}/tests/integration/features/search")),
     ("scripts/module.sh", (f"{DEVKIT}/tests/integration/package/test_module_script.py",)),
     ("scripts/_lib.sh", (f"{DEVKIT}/tests/integration/package/test_module_script.py",)),
@@ -116,7 +118,7 @@ ALL_SOURCES_TESTS = (f"{DEVKIT}/tests/integration/package/test_agent_output_cont
 
 # The devkit-viewer frontend: a change there names the frontend checks (Node and npm), as the CI viewer job runs them,
 # rebuilding the committed page last; it selects only the pytest tests that read it by a literal path.
-FRONTEND_PREFIXES = ("packages/devkit-viewer/frontend/", "scripts/viewer.sh")
+FRONTEND_PREFIXES = ("extensions/devkit-viewer/frontend/", "scripts/viewer.sh")
 FRONTEND_CHECK = "just viewer install && just viewer lint && just viewer check && just viewer test && just viewer build"
 
 # Paths that select no test unless a test reads them by a literal path: agent projections, guides, the handbook
@@ -680,7 +682,7 @@ class Workspace:
                     raise UnsafeGraph(f"ambiguous:{module}")
                 self.fine[module] = path
         self.modules = {path: module for module, path in self.fine.items()}
-        self.test_roots = sorted(root.glob("packages/*/tests")) + sorted(root.glob("tools/*/tests"))
+        self.test_roots = [p for home in HOMES_ROOTS for p in sorted(root.glob(f"{home}/*/tests"))]
         config = root / "pyproject.toml"
         if config.exists():
             try:
@@ -692,9 +694,9 @@ class Workspace:
 
     def _packages(self) -> dict[str, str]:
         found: dict[str, str] = {}
-        for src in sorted([*self.root.glob("packages/*/src"), *self.root.glob("tools/*/src")]):
+        for src in sorted(p for home in HOMES_ROOTS for p in self.root.glob(f"{home}/*/src")):
             directory = src.parent.relative_to(self.root).as_posix()
-            if directory in HOMES or directory == "packages/devkit-advisory":
+            if directory in HOMES or directory == "libs/devkit-advisory":
                 continue
             names = [p.name for p in src.iterdir() if p.is_dir() and p.name.isidentifier() and p.name != "__pycache__"]
             if len(names) != 1:
@@ -895,7 +897,7 @@ class Workspace:
     @cached_property
     def groups(self) -> list[Group]:
         groups: list[Group] = []
-        for path in sorted([*self.root.glob("packages/**/test_*.py"), *self.root.glob("tools/**/test_*.py")]):
+        for path in sorted(p for home in HOMES_ROOTS for p in self.root.glob(f"{home}/**/test_*.py")):
             if "tests" not in path.relative_to(self.root).parts or "__pycache__" in path.parts:
                 continue
             files = [path]
@@ -932,7 +934,7 @@ class Workspace:
     def test_tree(self) -> list[Path]:
         """Every Python file under a ``tests`` directory: test modules, embedded rule tests, conftests and helpers."""
         files: list[Path] = []
-        for home in ("packages", "tools"):
+        for home in HOMES_ROOTS:
             for directory, names, filenames in os.walk(self.root / home):
                 names[:] = sorted(
                     n for n in names if n not in {"__pycache__", "node_modules"} and not n.startswith(".")
@@ -1072,7 +1074,7 @@ def select(root: Path, changed: Iterable[str], *, tier: Tier | None = None) -> S
     if selection.mode == "full":
         paths = tuple(
             p.relative_to(root).as_posix()
-            for home in ("packages", "tools")
+            for home in HOMES_ROOTS
             for p in (root / home).rglob("test_*.py")
             if "tests" in p.parts and "__pycache__" not in p.parts
         )

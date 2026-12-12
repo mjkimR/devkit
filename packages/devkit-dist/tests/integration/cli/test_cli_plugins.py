@@ -196,10 +196,13 @@ def test_the_harness_names_are_never_listed_and_other_names_stay_usage_errors() 
 
 
 def test_the_install_directive_names_full_git_requirements() -> None:
-    assert "'devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit'" in HARNESS_INSTALL_FIX
+    assert (
+        "'devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt'"
+        in HARNESS_INSTALL_FIX
+    )
     assert (
         "uv tool install --reinstall 'devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist'"
-        " --with 'devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit'"
+        " --with 'devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt'"
     ) in HARNESS_INSTALL_FIX
 
 

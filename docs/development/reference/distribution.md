@@ -343,7 +343,7 @@ consumer-facing mirror of these documents; keep them in step.
 constitution with the rules-and-gates and snapshot-gate contracts and the guidance for the harness. Its default
 preset `core` adds nothing to `AGENTS.md`; the opt-in preset `run` (`uv run devkit add harness:run`) adds the
 guidance fragment `run-pointer`, one `AGENTS.md` line that sends agents to `devkit run` for tests, linters and type
-checks and to the `devkit-run` instruction. Its sources live in `packages/devkit/src/devkit_agt/bundles/harness/bundle/`.
+checks and to the `devkit-run` instruction. Its sources live in `packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/`.
 
 | Asset | Read before |
 | --- | --- |

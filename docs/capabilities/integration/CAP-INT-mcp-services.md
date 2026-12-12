@@ -5,7 +5,7 @@ summary: "Host-authorized integration binds Git effects and scoped cleanup, repo
 area: integration
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/integration/
+  - packages/devkit-agt/src/devkit_agt/features/integration/
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
 usecases:
   - UC-drive-development-to-integration
@@ -49,8 +49,8 @@ devkit integration integrate <branch> [--route local|pull-request] [--expected-d
    null before confirmation. `status=completed` and exit zero attest Git/cleanup effects only. The Host's later
    report owns final verification outcomes.
 
-These contracts are covered by `packages/devkit/tests/integration/features/integration/test_cli.py`,
-`packages/devkit/tests/integration/features/integration/test_service.py` and
+These contracts are covered by `packages/devkit-agt/tests/integration/features/integration/test_cli.py`,
+`packages/devkit-agt/tests/integration/features/integration/test_service.py` and
 `packages/devkit-spec/tests/e2e/features/delivery/test_integration_rule_runtime.py`.
 
 Text preparation prints `[INTEGRATION_PREPARED: ... target_sha= digest= route= network=]` and
@@ -76,7 +76,7 @@ reads another conflict, integration MUST retain each artifact's seed side and di
 ordinary `WORKTREE_MERGE_CONFLICT` handling. Other Git failures retain `WORKTREE_GIT_UNSUPPORTED`,
 `WORKTREE_COMMIT_FAILED` or `WORKTREE_MERGE_NOT_FF`. Composed acceptance and PR integration seed no conflicts.
 The Host synchronizes first, then regenerates and commits before final checks. Tests:
-`packages/devkit/tests/e2e/features/integration/test_base_advance.py`.
+`packages/devkit-agt/tests/e2e/features/integration/test_base_advance.py`.
 
 ## Authority and route limits
 
@@ -105,8 +105,8 @@ The Host synchronizes first, then regenerates and commits before final checks. T
 - **Checks pending.** WHEN required checks, required reviews or platform mergeability are not yet satisfied after the
   checked build, integrate MUST publish the source and PR, make no merge call and return `status=pending` with the
   `INTEGRATION_CHECKS_PENDING` notice. The merge then takes a fresh `prepare` and Host decision.
-  Covered by `packages/devkit/tests/integration/features/integration/test_github.py` and
-  `packages/devkit/tests/integration/features/integration/test_pull_request.py`.
+  Covered by `packages/devkit-agt/tests/integration/features/integration/test_github.py` and
+  `packages/devkit-agt/tests/integration/features/integration/test_pull_request.py`.
 - Neither route changes host tool permission, filesystem permission, trust or publication policy.
 
 In `orchestrated` mode, git-operator may prepare and execute the exact currently authorized CLI job
@@ -120,7 +120,7 @@ plus original CLI status, exit code and effects separately. IF requested effects
 `INTEGRATION_CLEANUP_INCOMPLETE`, THEN the role MUST return needs_input or failed rather than completed.
 Normal integration includes cleanup; no redundant cleanup job follows a completed integration. The asset boundary
 is checked by `packages/devkit-spec/tests/integration/bundles/spec/test_git_operator.py`; real CLI effects are
-checked by `packages/devkit/tests/integration/features/integration/test_cli.py`.
+checked by `packages/devkit-agt/tests/integration/features/integration/test_cli.py`.
 
 Permitted descendant target advances are rebuilt once; changed source, disallowed target history, policy or cleanup
 identity refuses before the affected mutation.
@@ -141,7 +141,7 @@ approval or recovery journal survives the invocation.
   IF remote deletion fails or its outcome is unknown, THEN the operation MUST preserve the local recovery identity.
   After resolving the blocker and inspecting the merged PR and remote ref, prepare the remaining scope and execute
   with its fresh digest; the merged PR is validated and never merged twice. This is covered by
-  `packages/devkit/tests/integration/features/integration/test_pull_request.py`.
+  `packages/devkit-agt/tests/integration/features/integration/test_pull_request.py`.
 - If the result is unknown, inspect Git or the pull request before another mutation. Never replay an unknown remote
   write or remove a worktree whose identity is ambiguous.
 - A changed target requires a fresh preparation, which checks the prospective Git merge and policy, and a fresh Host decision

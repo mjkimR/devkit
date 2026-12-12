@@ -59,7 +59,7 @@ One pass over the log (`devkit_agt.features.compact.services.scan`) produces eve
 
 WHEN an item does not fit its budget, the scan MUST count it and every later item of that part in `[RUN_OMITTED]` instead. The tail gets the larger share of the excerpt because failures usually end with the most useful lines (pytest's short test summary, a linter's last findings and counts); the head keeps the first failure in full.
 
-The budgets are measured against a corpus of real tool output in `packages/devkit/tests/integration/features/compact/fixtures/`. `tests/integration/features/compact/test_corpus.py` bounds the size of each fixture's view and checks that the lines an agent needs survive and that every failed test is named or counted; a change to a pattern or a budget is measured there, and each new tool or output shape the scan learns adds a fixture.
+The budgets are measured against a corpus of real tool output in `packages/devkit-agt/tests/integration/features/compact/fixtures/`. `tests/integration/features/compact/test_corpus.py` bounds the size of each fixture's view and checks that the lines an agent needs survive and that every failed test is named or counted; a change to a pattern or a budget is measured there, and each new tool or output shape the scan learns adds a fixture.
 
 Every omission marker MUST name the log lines it stands for, counted as `sed` counts them (1-based, filtered lines and relayed blocks included), so an agent reads exactly what was left out (`sed -n 'A,Bp' <log>`). The range covers whole lines: a line the cut runs through is included.
 

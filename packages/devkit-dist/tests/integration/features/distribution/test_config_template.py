@@ -2,7 +2,7 @@
 top-level names (``devkit.config_tables``) and the ``[tool.<name>]`` tables of installed tools.
 
 The engine templates here are stand-ins registered by the test; devkit-agt's real ``workflow`` and ``worktree``
-templates are tested with devkit-agt (``packages/devkit/tests/integration/package/test_config_tables.py``)."""
+templates are tested with devkit-agt (``packages/devkit-agt/tests/integration/package/test_config_tables.py``)."""
 
 from __future__ import annotations
 

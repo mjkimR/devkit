@@ -10,7 +10,7 @@ capabilities:
   - CAP-DLV-deep-research
   - CAP-HARN-agent-guidance
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md
 ---
 
 # [UC-research-an-idea-and-shape-a-roadmap] Research an idea and shape an initial roadmap

@@ -20,7 +20,7 @@ from distsupport.guidance import assert_rule, states_rule
 from spec_support.bundle_text import BUNDLE, DOCS, flat, raw, text
 
 # The generic subagents a spec role file names ship in the `essential` bundle of devkit-essential.
-ESSENTIAL = DOCS.parents[5] / "devkit-essential/src/devkit_essential/bundles/essential/bundle"
+ESSENTIAL = DOCS.parents[6] / "bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle"
 
 WORKERS = ("development-worker", "planning-worker")
 BACKLOG_ROLES = ("triage", "decomposer")

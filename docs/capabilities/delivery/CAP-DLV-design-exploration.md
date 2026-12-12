@@ -5,7 +5,7 @@ summary: "An opt-in user-invoked skill explores design mechanisms through option
 area: delivery
 status: active
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/design_explore/bundle/skills/design-explore/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/design_explore/bundle/skills/design-explore/SKILL.md
 created_at: 2026-11-05
 usecases:
   - UC-explore-a-design-problem
@@ -34,7 +34,7 @@ within the existing critique/refinement pass.
 
 1. **Opt-in entry**: WHERE design-explore:core is selected, sync MUST deploy one user-only skill, three local roles
    and two references without global specialist registration or ambient design guidance.
-   Test: `packages/devkit-catalog/tests/integration/bundles/test_design_explore.py`.
+   Test: `bundles/devkit-catalog/tests/integration/bundles/test_design_explore.py`.
 2. **Explicit invocation**: The skill MUST run only on explicit user invocation.
    Review: the entry guard and user-only projection integration test.
 3. **Local assignments**: WHEN delegating, the coordinator MUST pass a selected role's absolute path resolved from
@@ -79,7 +79,7 @@ within the existing critique/refinement pass.
     Review: entry procedure and local role boundaries.
 16. **Independent lifecycle**: WHEN the bundle is removed or reselected, sync MUST preserve user artifacts and other
     selected bundles. Test: integration removal check and
-    `packages/devkit-catalog/tests/e2e/bundles/design_explore/test_installed_consumer.py`.
+    `bundles/devkit-catalog/tests/e2e/bundles/design_explore/test_installed_consumer.py`.
 
 17. **Optional response exchange**: WHEN a supported objection can change feasibility, a consequential tradeoff or
     the recommendation against the goal or hard constraints, the coordinator SHOULD use one critic pass and at

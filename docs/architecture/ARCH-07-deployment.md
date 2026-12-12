@@ -26,15 +26,15 @@ Unchanged wheels remain at their original release location. The model artifact r
 In consumer projects managed with `uv`, devkit is declared either via release wheel URLs or directly via Git references in `pyproject.toml`:
 
 ```bash
-uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 # Or distribution only (no harness commands or guidance), never next to devkit-agt:
 uv add --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
 # Optional SDD extension; uv brings devkit-docs, devkit-essential and their base dependencies from the same monorepo:
 uv add --dev "devkit-spec @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-spec"
 # Optional local viewer; its page is committed, so installing from Git needs no Node:
-uv add --dev "devkit-viewer @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
+uv add --dev "devkit-viewer @ git+https://github.com/mjkimR/devkit.git#subdirectory=extensions/devkit-viewer"
 # The viewer with its Areas tab (the optional docs extra brings devkit-docs and devkit-agt):
-uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
+uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#subdirectory=extensions/devkit-viewer"
 ```
 
 `uv.lock` pins the resolved commits. A Git requirement on `devkit-agt` brings `devkit-dist`, `devkit-core`, `devkit-cli` and
@@ -81,7 +81,7 @@ Changed wheels use the new tag URL; reused wheels MUST retain original filenames
 rebuilt for publication. Missing or corrupt original artifacts MUST fail. The release workflow retains tag
 verification and main ancestry. Publication retries verify every existing asset before uploading missing assets;
 a mismatched existing asset MUST refuse. The completed inventory is uploaded last. Checks are exercised by
-`packages/devkit/tests/integration/package/test_selective_releases.py` and release CI.
+`packages/devkit-agt/tests/integration/package/test_selective_releases.py` and release CI.
 
 The first selective preparation requires explicit bootstrap of one historical lockstep release:
 
@@ -166,7 +166,7 @@ Read discovery adds the tests that read a changed path by a root-anchored litera
 - `DATA` MUST keep every row; readers by document ID, by subprocess in the repository root or through an unresolved
   base keep or gain explicit rows. The scan stores nothing between runs.
 
-Checked by `packages/devkit/tests/e2e/package/test_affected_tests.py`; the deferred-import and reduction rules are
+Checked by `packages/devkit-agt/tests/e2e/package/test_affected_tests.py`; the deferred-import and reduction rules are
 review only.
 
 ---
@@ -226,4 +226,4 @@ The devkit-catalog wheel requires devkit-essential at an exact pin and registers
 `deep-research:core` selection and needs no devkit-spec under either approach. The catalog owns its entry, references
 and four role contracts; retained materials under `docs/materials/` are project-owned and never a deployment output.
 Built-wheel isolation under the default `sdd` approach, the transient workspace example and material preservation are
-exercised by `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
+exercised by `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.

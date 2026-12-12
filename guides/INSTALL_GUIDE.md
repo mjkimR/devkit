@@ -72,7 +72,7 @@ pins the commit. Declare exactly one devkit requirement:
 
 ```bash
 # the full harness (the default): distribution plus rules, commit gates, workflows, worktrees and devkit run
-uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 # or document formats, rules and guidance without the SDD lifecycle
 uv add --no-build-package pyyaml --dev "devkit-docs @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-docs"
 # or the harness plus spec-driven delivery (brings devkit-docs and devkit-agt from the same commit; declare it instead of devkit-agt)
@@ -80,7 +80,7 @@ uv add --no-build-package pyyaml --dev "devkit-spec @ git+https://github.com/mjk
 # or distribution only, when the user wants agent assets without rules, gates or workflows
 uv add --no-build-package pyyaml --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
 
-uv add --dev "devkit-catalog @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-catalog"
+uv add --dev "devkit-catalog @ git+https://github.com/mjkimR/devkit.git#subdirectory=bundles/devkit-catalog"
 uv add --dev "devkit-adaptive @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-adaptive"
 uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
 ```
@@ -125,7 +125,7 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   from the `essential` bundle. Rename each `[subagents.roles."docs:<subagent>"]` entry to `"essential:<subagent>"`,
   because a remaining `docs:<subagent>` key fails `devkit sync`, and move each override under
   `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/`
-  ([migration table](../packages/devkit-essential/README.md#migration-from-the-docs-bundle)). `doc-writer` stays in
+  ([migration table](../bundles/devkit-essential/README.md#migration-from-the-docs-bundle)). `doc-writer` stays in
   the `docs` bundle.
 - The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
   `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select
@@ -135,8 +135,10 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
 - Upgrading a pinned requirement: when `pyproject.toml` pins a ref (`rev = ...` under `[tool.uv.sources]`, or
   `@<ref>` in the Git URL), `uv lock --upgrade-package` keeps the pinned commit and changes nothing. Re-declare each
   pinned devkit requirement with the new ref instead, for example
-  `uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<new-ref>#subdirectory=packages/devkit"`,
+  `uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<new-ref>#subdirectory=packages/devkit-agt"`,
   then `uv sync` and `uv run devkit sync`.
+- Upgrading across 0.2.0: the moved packages' Git URLs change their `subdirectory=` path
+  ([0.2.0 path migration](#020-path-migration)). Re-declare each requirement whose path changed with the new path.
 - devkit has no MCP server. A project that set up devkit's MCP server with an earlier version removes it by hand when
   upgrading, because no devkit command does:
   - before relocking, drop a `devkit-mcp` requirement and the `mcp` extra of `devkit-agt` (`devkit-agt[mcp]` becomes
@@ -164,6 +166,24 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   command is not on `PATH`, is unavailable: the report continues with the warning `EVIDENCE_SOURCE_UNAVAILABLE` and
   its `setup` as the fix. An invalid, unresolved or out-of-scope key warns `EVIDENCE_MARKER_INVALID` and is dropped;
   every other failure of a source stops the report with `EVIDENCE_SOURCE_FAILED`.
+
+### 0.2.0 path migration
+
+Release 0.2.0 moved these packages in the repository, so a Git URL or `[tool.uv.sources]` entry written for an
+earlier release names a `subdirectory` that no longer exists. Replace the old path with the new one; the distribution
+names stay the same. `devkit-dist`, `devkit-docs`, `devkit-spec` and `devkit-adaptive` keep their paths.
+
+| Distribution | Old `subdirectory=` | New `subdirectory=` |
+| --- | --- | --- |
+| `devkit-agt` | `packages/devkit` | `packages/devkit-agt` |
+| `devkit-advisory` | `packages/devkit-advisory` | `libs/devkit-advisory` |
+| `devkit-cli` | `packages/devkit-cli` | `libs/devkit-cli` |
+| `devkit-core` | `packages/devkit-core` | `libs/devkit-core` |
+| `devkit-essential` | `packages/devkit-essential` | `bundles/devkit-essential` |
+| `devkit-catalog` | `packages/devkit-catalog` | `bundles/devkit-catalog` |
+| `devkit-starter` | `packages/devkit-starter` | `bundles/devkit-starter` |
+| `devkit-dispatch` | `packages/devkit-dispatch` | `extensions/devkit-dispatch` |
+| `devkit-viewer` | `packages/devkit-viewer` | `extensions/devkit-viewer` |
 
 ### Adaptive development
 

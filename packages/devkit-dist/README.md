@@ -10,7 +10,7 @@ and the embedding model package for dense and hybrid search.
 `devkit-dist` alone deploys skills, subagents, instructions, playbooks, guidance, documents and host hooks; it runs
 no repository rules, commit gates or delivery workflows. The developer harness (`devkit exec`, `devkit rules`, `devkit workflow`,
 `devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration` and `devkit run`) is the
-[`devkit-agt`](../devkit/README.md) package, which pins the selected actual version of `devkit-dist` and mounts its
+[`devkit-agt`](../devkit-agt/README.md) package, which pins the selected actual version of `devkit-dist` and mounts its
 commands under the same `devkit` executable. In a standalone installation a harness command name answers with
 `HARNESS_COMMAND_UNAVAILABLE`, and deployed rule, gate or workflow assets with a `HARNESS_ENGINE_MISSING` warning; both
 name the requirement to add.
@@ -30,7 +30,7 @@ uv run devkit add <bundle>    # selects any other bundle: the built-in git-commi
 A project that uses the harness declares `devkit-agt` instead, never both (`devkit-agt` brings `devkit-dist` from the
 same commit; only a release-wheel installation names the `devkit-dist` wheel next to it, since no index serves it). A tool
 installation names the script owner and adds the harness:
-`uv tool install 'devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist' --with 'devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit'`.
+`uv tool install 'devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist' --with 'devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt'`.
 
 A tool installation can also install standalone skills and subagents for every repository: `devkit add --global
 <bundle>` writes `~/.config/devkit/` and the hosts' user asset directories, only for assets whose manifest entry
@@ -66,9 +66,9 @@ Distribution depends on project, search and host; host depends on project. This 
 copy and may use the public rule API. The repository development bundle checks feature/layer direction; `tests/unit/architecture/test_layering.py` independently checks wheel ownership and data-only bundle boundaries, and `tests/integration/cli/test_cli_imports.py`
 checks lazy command loading. `just test-dist` runs the package tests without the harness installed.
 
-The independent [devkit-core](../devkit-core/README.md) package owns filesystem/Git/parsing/plugin primitives,
+The independent [devkit-core](../../libs/devkit-core/README.md) package owns filesystem/Git/parsing/plugin primitives,
 logging and extension dispatch. Its tests prohibit dependencies on this wheel. The output
-contract of every command is implemented by [devkit-cli](../devkit-cli/README.md); `adapters/cli.py` binds it to the
+contract of every command is implemented by [devkit-cli](../../libs/devkit-cli/README.md); `adapters/cli.py` binds it to the
 `devkit` logger and the `DEVKIT_` environment prefix and adds the workspace options, and the root group is a
 `devkit_cli.LazyGroup` extended with plugin lookup.
 

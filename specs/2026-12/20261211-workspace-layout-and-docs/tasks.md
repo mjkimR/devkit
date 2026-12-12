@@ -15,13 +15,13 @@ release preparation and owns their outputs.
 
 ## Wave 1
 
-- [ ] [T-01] Move the units with `git mv` and rewrite every code, configuration, script and test path
-  - **_Boundary**: `packages/`, `libs/`, `bundles/`, `extensions/`, `tools/devkit-dev/`, `scripts/`, `tests/`, `pyproject.toml`, `uv.lock`, `justfile`, `.github/`
+- [x] [T-01] Move the units with `git mv` and rewrite every code, configuration, script and test path
+  - **_Boundary**: `packages/`, `libs/`, `bundles/`, `extensions/`, `tools/devkit-dev/`, `scripts/`, `tests/`, `pyproject.toml`, `uv.lock`, `justfile`, `.github/`, `.gitignore` (scope extension: the viewer frontend ignore entries name the moved extensions/devkit-viewer/frontend path that AC-01 moves)
   - _Requirements: AC-01, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit generated check_
   - _Exit-Check: just test devkit-dist tests/unit_
-- [ ] [T-02] Rewrite Living Spec entrypoints and body paths, guides and root README paths, and the 0.2.0 migration table
+- [x] [T-02] Rewrite Living Spec entrypoints and body paths, guides and root README paths, and the 0.2.0 migration table
   - **_Boundary**: `docs/capabilities/`, `docs/usecases/`, `docs/designs/`, `docs/_archive/`, `docs/architecture/ARCH-05-1-containers.md`, `docs/architecture/ARCH-05-2-components.md`, `docs/architecture/ARCH-07-deployment.md`, `docs/development/`, `docs/domain/`, `docs/operations/`, `guides/`, `README.md`
   - _Requirements: AC-06_
   - _Depends-On: none_
@@ -96,3 +96,13 @@ release preparation and owns their outputs.
   - _Exit-Check: just smoke_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `cb452b6eb`; observed base `5880ff7c13af4b56a68d89adabdbb668768a9ad6`; tasks T-01, T-02.
+
+1. Changes: T-01 (orchestrator, serial) `git mv` of the 13 units into `libs/`, `packages/`, `bundles/`, `extensions/` with `packages/devkit` → `packages/devkit-agt`; root `pyproject.toml` (members, ruff, pyright, pytest lists); member `pyproject.toml` sibling `../devkit-core` paths; `uv.lock` (`uv lock`); `.github/workflows/ci.yml`; `.gitignore` (scope extension); `scripts/` path constants and expanded root globs (`_lib.sh`, `affected_tests.py` `HOMES_ROOTS`, `check_test_environment.py`, `viewer.sh`), `tests/e2e/smoke.sh`; runtime hints in `packages/devkit-dist/src/devkit_dist/base/errors.py` and `extensions/devkit-viewer/src/devkit_viewer/features/browse/models/errors.py`; member README relative links; test sibling lookups now resolve through the repository root (essential, catalog, adaptive, viewer, spec support), bundle-manifest globs over every member root, `test_lockstep.py` and `test_pytest_configuration.py` read the members list, `test_affected_tests.py` expected orders follow the new lexical order; `tools/devkit-dev` `testing.md` example path, `test_bundle_citations.py` glob. T-02 (leaf) Living Spec entrypoints and body paths in 70 files under `docs/capabilities`, `docs/usecases`, `docs/designs`, `docs/_archive`, `docs/development`, `ARCH-05-1-containers` (labels), `ARCH-05-2-components` (member-root paragraph), `ARCH-07-deployment` (URLs), `guides/` (0.2.0 path migration table in `guides/INSTALL_GUIDE.md`), root `README.md` paths. Orchestrator-owned: `.devkit/architecture.toml` roots, `.devkit/generated.toml` viewer paths, `.devkit/config.toml` `RULE-document-reference` `quick_references`, AGENTS.md member-root sentence. Sync output: `.devkit/installation.json`.
+2. Deviations: the `CAP-DIST-in-repo-bundles` consumer example keeps its consumer `members` (only its `subdirectory=` changes); `scripts/releases/pending.json` keeps its old paths (sealed; wave 4 regenerates it).
+3. Checks: `just test-affected --base cb452b6eb` `mode=full` 8787 passed, 1 failed (`test_bundle_citations.py`, fixed, 3 passed on rerun); `just test-e2e` 433 passed, 2 failed (`test_affected_tests.py` expected order, fixed, 154 passed on rerun); `just lint-check` passed; `just check` 0 errors; `devkit rules check` 0 errors; `devkit sync` wrote the receipt; `devkit generated check` reports the uncommitted receipt as stale against the starting HEAD and passes after this commit; `devkit spec wave check` valid. Unrun: none.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: T-03 replaces the expanded globs (`_lib.sh` `module_table`, `affected_tests.py` `HOMES_ROOTS`, `check_test_environment.py`) with the members declaration; T-04 replaces the devkit-dev test globs (`test_architecture.py:28`, `test_bundle_citations.py`) and the rule's `("packages", "tools")` orphan areas. Disposition: release wave 2. No user question.

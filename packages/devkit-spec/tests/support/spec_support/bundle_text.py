@@ -16,7 +16,7 @@ from distsupport.bundle_text import bundle_reader, flat
 
 __all__ = ["BUNDLE", "DOCS", "flat", "raw", "text"]
 
-DOCS = Path(__file__).resolve().parents[4] / "devkit-docs/src/devkit_docs/bundles/docs/bundle"
+DOCS = Path(__file__).resolve().parents[5] / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle"
 
 BUNDLE = Path(__file__).resolve().parents[3] / "src/devkit_spec/bundles/spec/bundle"
 
