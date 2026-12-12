@@ -1,48 +1,58 @@
 ---
-id: PROP-essential-review-p3
+id: SPEC-essential-review-p3
 title: Include P3 findings in essential review and triage
-summary: "Show optional, evidence-backed P3 findings in essential code review and explicit triage. Keep rework limited to P1 and distinguish review convergence from the caller’s remaining choices."
-status: accepted
-created_at: 2026-12-12
-target_area: capabilities/distribution/
-priority: medium
-size: S
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - capabilities/distribution/CAP-DIST-essential-bundle.md
-    - docs/decisions/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/review-triage/
-    - bundles/devkit-essential/tests/integration/bundles/essential/
-  excludes:
-    - packages/devkit-spec/
-    - docs/capabilities/delivery/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md
-task_kind: feature
-workflow: sdd-proposal
+summary: Show optional, evidence-backed P3 findings in essential code review and explicit triage. Keep rework limited to P1 and distinguish review convergence from the caller’s remaining choices.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-essential-review-p3] Include P3 findings in essential review and triage
+# [SPEC-essential-review-p3] Include P3 findings in essential review and triage
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-essential-review-p3 on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-essential-review-p3`
+- Target Docs Blueprint: `PROP-essential-review-p3-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A reviewer can show that one reachable expression is hard to read without finding a defect or a maintenance cost.
 The two-grade output of the essential reviewer has no place for that observation. Explicit triage also discards it.
 Giving the caller a location, evidence and a small fix should let them weigh the suggestion without another fix round.
 `MAT-essential-review-p3` records the baseline and alternatives.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Include P3 findings in essential review and triage so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1** — What evidence separates an optional improvement from taste?
 - **Q2** — Which triage paths admit P3, and which findings survive a follow-up?
 - **Q3** — What does the caller see when review ends with suggestions outstanding?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 1. **Q1. Require a concrete local impediment.** Apply existing P1 and P2 criteria first. For P3, identify a
    reachable use at `file:line`, show the exact ambiguity or needless step and suggest a local, low-risk,
@@ -61,9 +71,9 @@ Giving the caller a location, evidence and a small fix should let them weigh the
    rework even if the caller has yet to choose any suggestions. At the two-round cap report remaining P1
    for decision without claiming convergence or starting a third round.
 
-`PADR-essential-review-p3` records the contract choice. See `target-docs.md` for the rule drafts and report formats.
+`ADR-essential-review-p3` records the contract choice. See `target-docs.md` for the rule drafts and report formats.
 
-### Development checks
+#### Development checks
 
 Extend the existing asset assertions under `bundles/devkit-essential/tests/integration/bundles/essential/`.
 Check each instruction in its own section, including delegated prompts and the final report. Reject stale
@@ -83,7 +93,7 @@ Run `uv run pytest bundles/devkit-essential/tests/integration/bundles/essential/
 on the changed files. Also run the hygiene phase with `--phase hygiene` for `RULE-skill-document-size`.
 Retain the 12,288-byte skill limit, explicit invocation and skill-local references.
 
-### Scope excluded
+#### Scope excluded
 
 No shared stance, generic subagent, delivery workflow, code sweep, config, dependency or feature edge changes.
 Only the Routing section changes in `orchestrate/SKILL.md`. Preserve the carried stance byte-for-byte against
@@ -91,7 +101,8 @@ the integrated source. Coordinate sequential edits to that file, its tests and t
 `PROP-orchestration-reply-style` if they overlap. Either order works. Recheck the stance and size after combining.
 The decision directory is limited to the promoted decision's draft references.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Planning ends with a reviewed direction and its evidence. The Host owns acceptance, handoff to
 `sdd-spec-feature` and any rejection. Development delivers the skill changes, tests and capability updates together.
+

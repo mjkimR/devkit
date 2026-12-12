@@ -1,13 +1,13 @@
 ---
-id: PADR-essential-review-p3
+id: ADR-essential-review-p3
 title: Optional findings in essential review and triage
 summary: "For essential code review and triage, we show evidence-backed P3 suggestions without extending rework, to preserve caller choice, accepting one more count and a short optional section."
-proposal: PROP-essential-review-p3
-status: draft
+proposal: SPEC-essential-review-p3
+status: accepted
 created_at: 2026-12-12
 ---
 
-# [PADR-essential-review-p3] Optional findings in essential review and triage
+# [ADR-essential-review-p3] Optional findings in essential review and triage
 
 ## 1. Context & Problem Statement
 

@@ -2,7 +2,7 @@
 id: PROP-essential-review-p3-target
 title: Target Living Spec Structure for PROP-essential-review-p3
 status: draft
-proposal: PROP-essential-review-p3
+proposal: SPEC-essential-review-p3
 created_at: 2026-12-12
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-essential-bundle.md
@@ -69,7 +69,7 @@ caller's retained list. Triage counts the open list.
 
 ## 3. Architecture and decision impact
 
-`PADR-essential-review-p3` records why caller choice requires both skills. At handoff include the actual promoted
+`ADR-essential-review-p3` records why caller choice requires both skills. At handoff include the actual promoted
 decision path in reconciliation and replace draft traces with delivered rule IDs. No earlier ADR changes.
 The architecture search in `MAT-essential-review-p3` found no change to deployment, ownership, configuration
 or review effort. No screen, use case, CLI, persistent record or project rule changes.
