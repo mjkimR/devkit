@@ -1,37 +1,24 @@
 ---
-id: PROP-shared-test-clock
+id: SPEC-shared-test-clock
 title: Shared test infrastructure for deterministic deadline tests
-summary: "Introduce a shared, development-only fake clock so Python tests can verify deadline boundaries across packages without sleeping."
-status: accepted
-created_at: 2026-12-12
-target_area: libs/devkit-core/
-priority: medium
-size: M
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - tools/devkit-dev/src/devkit_dev/
-    - tools/devkit-dev/tests/
-    - .devkit/architecture.toml
-    - libs/devkit-core/src/devkit_core/core/deadline.py
-    - libs/devkit-core/tests/unit/core/
-    - libs/devkit-core/tests/integration/core/test_deadline.py
-    - libs/devkit-core/pyproject.toml
-    - packages/devkit-spec/tests/integration/features/scope/test_collection.py
-    - packages/devkit-spec/pyproject.toml
-    - docs/architecture/ARCH-05-2-components.md
-    - docs/development/ci-cd.md
-  excludes:
-    - extensions/devkit-viewer/frontend/
-    - libs/devkit-core/tests/integration/core/test_locks.py
-task_kind: feature
-workflow: sdd-proposal
+summary: Introduce a shared, development-only fake clock so Python tests can verify deadline boundaries across packages without sleeping.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-shared-test-clock] Shared test infrastructure for deterministic deadline tests
+# [SPEC-shared-test-clock] Shared test infrastructure for deterministic deadline tests
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-shared-test-clock on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-shared-test-clock`
+- Target Docs Blueprint: `PROP-shared-test-clock-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Two tests need control over the same deadline calculation.
 
@@ -49,10 +36,29 @@ A shared `FakeClock` would let both tests advance through expiry on demand. The 
 coverage of the exact boundary and a scope test independent of the deadline's private state. Neither case
 establishes a suite-wide speedup or a measured rate of intermittent failures.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Shared test infrastructure for deterministic deadline tests so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 Planning settled the three questions below. The source checks in `MAT-shared-test-clock`
-explain the import and test selection paths. `PADR-shared-test-clock` compares the options.
+explain the import and test selection paths. `ADR-shared-test-clock` compares the options.
 
 - **Where does the utility live?** Use one module, `tools/devkit-dev/src/devkit_dev/testing.py`.
   Add `testing` to the development tool's `root_modules`. Keep all product dependency lists unchanged.
@@ -70,9 +76,9 @@ explain the import and test selection paths. `PADR-shared-test-clock` compares t
   `self.compute.remaining()`. Assert that computation has expired and the total deadline
   still has time. The collector owns the budget calculation.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Shared utility ownership
+#### Shared utility ownership
 
 Use `devkit_dev.testing` as the preferred home for concrete utilities with consumers in multiple packages,
 as allowed by `ARCH-05-2-components`. Start with one utility, `FakeClock`. The workspace includes `devkit-dev`
@@ -90,14 +96,14 @@ Preserve the existing examples of cross-package reuse.
 | `distsupport.bundle_text` | Spec reuses bundle readers in `packages/devkit-spec/tests/support/spec_support/bundle_text.py:15`. |
 | `docs_support.formal_lifecycle` | Spec runs lifecycle scenarios in `packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py:15`. |
 
-### Clock behavior
+#### Clock behavior
 
 Create a fresh `FakeClock()` at zero for each test. Its `monotonic()` returns seconds without advancing.
 `advance(seconds)` moves forward by the specified amount. Zero leaves the reading unchanged.
 Reject a negative or non-finite advance with `ValueError` and keep the old reading. Keep the helper
 independent of pytest, product classes, wall time and process-wide patches.
 
-### Verification
+#### Verification
 
 1. **Clock isolation.** Create two clocks in one test. Advance one and show that repeated readings of the
    other stay fixed. Keep the process-wide clock untouched. Product code uses the real monotonic clock by default.
@@ -115,15 +121,16 @@ independent of pytest, product classes, wall time and process-wide patches.
    contention tests (`libs/devkit-core/tests/integration/core/test_deadline.py:94-98`,
    `libs/devkit-core/tests/integration/core/test_locks.py:44-88`). Run lint, type checks and `just test-affected`.
 
-### Non-goals
+#### Non-goals
 
 Exclude a new distribution, public API expansion, runtime dependencies, bulk helper migration, frontend
 changes and simulation of external workers. This proposal sets no suite runtime target.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Hand off the helper, its two uses and the ownership guidance together so the first delivery demonstrates reuse. If either consumer
 requires global time changes or a runtime dependency, revisit the design before handoff.
 
 To roll back, restore the two tests and their original time sources together, then remove the unused helper and
 its configuration and documentation changes. Existing package helpers keep their import paths.
+

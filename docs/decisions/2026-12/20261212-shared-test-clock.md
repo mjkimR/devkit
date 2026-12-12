@@ -1,13 +1,13 @@
 ---
-id: PADR-shared-test-clock
+id: ADR-shared-test-clock
 title: Shared monotonic clock for Python tests
 summary: "For deadline tests in multiple packages, we share a monotonic fake in devkit_dev.testing and bind it through test subclasses, to check exact expiry without a product dependency, accepting a protected clock method and package-local test paths."
-proposal: PROP-shared-test-clock
-status: draft
+proposal: SPEC-shared-test-clock
+status: accepted
 created_at: 2026-12-12
 ---
 
-# [PADR-shared-test-clock] Shared monotonic clock for Python tests
+# [ADR-shared-test-clock] Shared monotonic clock for Python tests
 
 ## 1. Context & Problem Statement
 

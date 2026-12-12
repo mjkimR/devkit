@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-shared-test-clock
+by: user
+at: '2026-12-12T07:11:07.995776Z'
