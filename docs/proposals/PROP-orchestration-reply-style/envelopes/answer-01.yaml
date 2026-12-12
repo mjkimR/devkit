@@ -1,0 +1,19 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T07:40:05.921750Z'
+status: completed
+summary: The user chose plain replies and no conversation-language directive for q1 and q2.
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: q1
+  choice: plain
+  decision: Lead with the conclusion and preserve essential facts without prescribing arrows, bold text or another fixed format for ordinary replies.
+  by: user
+- question: q2
+  choice: omit
+  decision: Leave the default conversation language to host and project instructions and omit a conversation-language directive from the shared stance.
+  by: user

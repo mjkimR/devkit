@@ -1,0 +1,48 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T07:33:54.801055Z'
+status: needs_input
+summary: Planned direct reply guidance and explicit catalog retirement with high Development effort for external compatibility. Verified removal and folded three review findings. Challenger findings 4 and 5 await the user on ordinary formatting and conversation language.
+findings: []
+assumptions:
+- Emulated Codex boundaries, explicit worktree paths, per-operation approvals for sibling writes, read-only leaf instructions and identical before/after Git snapshots. No outside reads reported.
+- Placement, direct retirement without migration and retained presentation settings fixed at intake. No open structural fork, no moonshot or screen review.
+unverified_areas:
+- Provider loss simulated through discovery. No release build, production changes, user configuration edits or model quality measurements.
+checks:
+  rules: PASS proposal and bundle
+  tests: PASS 9 distribution integration cases
+  cleanup: PASS 4 disposable deployments
+  review: PASS 1 scout and 1 challenger, 3 resolved and 2 user decisions
+  swept: PASS recorded=0 duplicates=0
+diff_scope:
+  base: 567d14f8c395868c6a85494da845d0b52c942098
+  head: 2b5572f2927706b92812a7faf2588b34ce13ace3
+questions:
+- id: q1
+  title: Ordinary reply format
+  prompt: Should the shared advice prescribe the previous point format for ordinary replies?
+  context: ADR-response-style assigns presentation preference to the user. The stance reaches orchestrators even in projects that never selected the bundle. Required formats, standalone artifacts and worker contracts remain intact.
+  options:
+  - id: plain
+    description: Lead with conclusions and preserve facts, checks, limits and decisions without fixed visual markers.
+    recommended: true
+  - id: arrows
+    description: Keep the same substance and require → **Core sentence.** Supporting explanation with blank lines for ordinary points.
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Conversation language
+  prompt: What default should the static stance give for direct replies?
+  context: Retirement removes the rendered conversation-language variable. Approval copy and template inheritance still use presentation.language. Neither option changes explicit requests or deliverable language rules.
+  options:
+  - id: request
+    description: Follow the language of the current request unless the user asks otherwise.
+    recommended: true
+  - id: omit
+    description: Leave the conversation default to existing host and project instructions.
+    recommended: false
+  allow_note: true
+activity_effort: medium
