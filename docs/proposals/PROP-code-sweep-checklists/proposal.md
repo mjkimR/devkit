@@ -2,7 +2,7 @@
 id: PROP-code-sweep-checklists
 title: Expand code-sweep checklists for list-detail separation and sweep findings
 summary: "Extend seven code-sweep checklists to distinguish list and detail costs and catch test and documentation failures supported by prior sweeps."
-status: reviewing
+status: accepted
 created_at: 2026-12-12
 target_area: capabilities/delivery/
 priority: medium
