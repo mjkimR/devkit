@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:33:40.435560Z'
+status: completed
+review: review-01.yaml
+summary: round 1; P2 resolved by applying the suggested test-only change at the cited assertion. No other location, package or public contract changed. Implementer reproduced the original cache failure and verified both stale and clean cases plus negative controls.
+findings:
+- issue: The retirement assertion treats a stale Python cache as a live catalog resource package.
+  evidence: bundles/devkit-catalog/tests/integration/bundles/test_bundles.py:48-50 checks the whole directory. Previous entry point loaded by packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/discovery.py:70 via resources.files(). The worker confirmed __pycache__ in the original directory.
+  failure_condition: An editable checkout after normal discovery can retain ignored response_style/__pycache__ when all tracked provider files disappear. The parent still exists and the test fails.
+  suggested_action: Keep the registration assertion, assert the retired bundle directory is absent, allow only __pycache__ if the parent exists and test clean and stale-cache states.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 20 catalog tests, clean and stale-cache probes, source and bundle directory rejected
+  lint: PASS ruff check, format and pyright on the changed file
+  build: PASS uv build --wheel --package devkit-catalog and ZIP inspection, six registrations and zero retired paths
+diff_scope:
+  base: 8fdcc4efe22016fddb589356778c8af12623dae5
+  head: efc096f8f7ddfbb85e3e3ee0500afb6d8c0eb9d5
