@@ -155,7 +155,7 @@
 	{#if !source}
 		<p class="empty">Connect a repository to browse documents.</p>
 	{:else}
-		<div class="areas-layout">
+		<div class="areas-layout" class:browsing={!selected && areas?.length && !gone && !listFailure}>
 			<aside class="outline" aria-label="Area list">
 				{#if areas}
 					<p class="count">{areas.length} areas</p>
@@ -165,7 +165,18 @@
 								class="entry"
 								class:active={selected === name}
 								aria-current={selected === name ? 'true' : undefined}
-								onclick={() => select(name)}>{name}</button
+								onclick={() => select(name)}
+								>{name}{#if selected === name}<svg
+										width="14"
+										height="14"
+										viewBox="0 0 24 24"
+										stroke="currentColor"
+										stroke-width="2"
+										fill="none"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg
+									>{/if}</button
 							>
 						{/each}
 					</nav>
@@ -177,7 +188,22 @@
 				<div class="toolbar">
 					<h1>{selected ? `Area ${selected}` : 'Areas'}</h1>
 					{#if !loading}
-						<button class="nav-btn" onclick={() => void refresh()}>Refresh</button>
+						<button class="nav-btn" onclick={() => void refresh()}
+							><svg
+								width="14"
+								height="14"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+								stroke-width="1.8"
+								fill="none"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+								><path
+									d="M20 4v6h-6M4 20v-6h6M4 10a8 8 0 0 1 14-4l2 4M20 14a8 8 0 0 1-14 4l-2-4"
+								/></svg
+							>Refresh</button
+						>
 					{/if}
 				</div>
 				{#if loading}
@@ -236,30 +262,32 @@
 					<section aria-label="Capabilities">
 						<h2>Capabilities <span class="count-badge">{rollup.summary.caps}</span></h2>
 						{#if rollup.capabilities.length}
-							<table>
-								<thead>
-									<tr>
-										<th>ID</th>
-										<th>Status</th>
-										<th>Rules</th>
-										<th>Planned rules</th>
-										<th>Partial rules</th>
-										<th>Entrypoints</th>
-									</tr>
-								</thead>
-								<tbody>
-									{#each rollup.capabilities as row (row.path)}
+							<div class="table-scroll">
+								<table>
+									<thead>
 										<tr>
-											<td>{@render open(row.id, row.path)}</td>
-											<td>{status(row.status)}</td>
-											<td>{row.rules}</td>
-											<td>{row.planned}</td>
-											<td>{row.partial}</td>
-											<td>{row.entrypoints}</td>
+											<th>ID</th>
+											<th>Status</th>
+											<th>Rules</th>
+											<th>Planned rules</th>
+											<th>Partial rules</th>
+											<th>Entrypoints</th>
 										</tr>
-									{/each}
-								</tbody>
-							</table>
+									</thead>
+									<tbody>
+										{#each rollup.capabilities as row (row.path)}
+											<tr>
+												<td>{@render open(row.id, row.path)}</td>
+												<td>{status(row.status)}</td>
+												<td>{row.rules}</td>
+												<td>{row.planned}</td>
+												<td>{row.partial}</td>
+												<td>{row.entrypoints}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
 						{:else}
 							<p class="none">None</p>
 						{/if}
@@ -268,24 +296,26 @@
 					<section aria-label="Other documents">
 						<h2>Other documents <span class="count-badge">{rollup.summary.docs}</span></h2>
 						{#if rollup.documents.length}
-							<table>
-								<thead>
-									<tr>
-										<th>ID</th>
-										<th>Kind</th>
-										<th>Status</th>
-									</tr>
-								</thead>
-								<tbody>
-									{#each rollup.documents as row (row.path)}
+							<div class="table-scroll">
+								<table>
+									<thead>
 										<tr>
-											<td>{@render open(row.id, row.path)}</td>
-											<td>{row.kind}</td>
-											<td>{status(row.status)}</td>
+											<th>ID</th>
+											<th>Kind</th>
+											<th>Status</th>
 										</tr>
-									{/each}
-								</tbody>
-							</table>
+									</thead>
+									<tbody>
+										{#each rollup.documents as row (row.path)}
+											<tr>
+												<td>{@render open(row.id, row.path)}</td>
+												<td>{row.kind}</td>
+												<td>{status(row.status)}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
 						{:else}
 							<p class="none">None</p>
 						{/if}
@@ -294,26 +324,28 @@
 					<section aria-label="Decisions">
 						<h2>Decisions <span class="count-badge">{rollup.summary.adrs}</span></h2>
 						{#if rollup.decisions.length}
-							<table>
-								<thead>
-									<tr>
-										<th>ID</th>
-										<th>Traces</th>
-										<th>Planned traces</th>
-										<th>Stale traces</th>
-									</tr>
-								</thead>
-								<tbody>
-									{#each rollup.decisions as row (row.path)}
+							<div class="table-scroll">
+								<table>
+									<thead>
 										<tr>
-											<td>{@render open(row.id, row.path)}</td>
-											<td>{row.traces}</td>
-											<td>{row.planned_traces}</td>
-											<td>{row.stale_traces}</td>
+											<th>ID</th>
+											<th>Traces</th>
+											<th>Planned traces</th>
+											<th>Stale traces</th>
 										</tr>
-									{/each}
-								</tbody>
-							</table>
+									</thead>
+									<tbody>
+										{#each rollup.decisions as row (row.path)}
+											<tr>
+												<td>{@render open(row.id, row.path)}</td>
+												<td>{row.traces}</td>
+												<td>{row.planned_traces}</td>
+												<td>{row.stale_traces}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
 						{:else}
 							<p class="none">None</p>
 						{/if}
@@ -324,22 +356,24 @@
 							Operations guides <span class="count-badge">{rollup.summary.ops}</span>
 						</h2>
 						{#if rollup.operations.length}
-							<table>
-								<thead>
-									<tr>
-										<th>ID</th>
-										<th>Status</th>
-									</tr>
-								</thead>
-								<tbody>
-									{#each rollup.operations as row (row.path)}
+							<div class="table-scroll">
+								<table>
+									<thead>
 										<tr>
-											<td>{@render open(row.id, row.path)}</td>
-											<td>{status(row.status)}</td>
+											<th>ID</th>
+											<th>Status</th>
 										</tr>
-									{/each}
-								</tbody>
-							</table>
+									</thead>
+									<tbody>
+										{#each rollup.operations as row (row.path)}
+											<tr>
+												<td>{@render open(row.id, row.path)}</td>
+												<td>{status(row.status)}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
 						{:else}
 							<p class="none">None</p>
 						{/if}
@@ -357,204 +391,262 @@
 		min-height: 0;
 		height: 100%;
 		color: var(--text-primary);
+		font-size: 14px;
+		overflow-wrap: anywhere;
 	}
-
 	.areas-layout {
 		display: grid;
-		grid-template-columns: 240px minmax(0, 1fr);
+		grid-template-columns: clamp(200px, 18vw, 264px) minmax(0, 1fr);
 		flex: 1;
 		min-height: 0;
-		height: 100%;
 		overflow: hidden;
 	}
-
 	.outline {
 		overflow: auto;
-		padding: 16px;
-		border-right: 1px solid var(--border-panel);
+		padding: 16px 12px;
+		background: var(--bg-sidebar);
+		border-right: 1px solid var(--border-sidebar);
 	}
-
 	.count {
-		font-size: 12px;
+		margin: 4px 10px 12px;
+		font-size: 13px;
+		font-weight: 500;
 		color: var(--text-muted);
 	}
-
 	button {
 		font: inherit;
 		color: var(--text-primary);
 		cursor: pointer;
 	}
-
 	button:focus-visible {
 		outline: 2px solid var(--tree-selected-text);
 		outline-offset: 2px;
 	}
-
 	.entry {
-		display: block;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
 		width: 100%;
-		margin: 3px 0;
+		min-height: 36px;
 		padding: 8px 10px;
 		border: 0;
 		border-radius: 6px;
 		background: transparent;
+		color: var(--text-secondary);
 		text-align: left;
 		overflow-wrap: anywhere;
 	}
-
-	.entry:hover,
+	.entry:hover {
+		background: var(--tree-hover-bg);
+	}
 	.entry.active {
 		background: var(--tree-selected-bg);
 		color: var(--tree-selected-text);
-	}
-
-	.entry.active {
 		font-weight: 600;
 	}
-
+	.entry svg,
+	.nav-btn svg {
+		flex-shrink: 0;
+	}
 	.area-content {
 		overflow-y: auto;
-		padding: 24px clamp(16px, 4vw, 64px) 80px;
+		padding: clamp(16px, 3vw, 40px) clamp(16px, 3vw, 40px) 64px;
+		font-variant-numeric: tabular-nums;
 	}
-
 	.toolbar {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 12px;
-		margin-bottom: 16px;
+		margin-bottom: 24px;
 	}
-
 	.toolbar h1 {
-		font-size: 20px;
+		font-size: 24px;
+		font-weight: 650;
+		letter-spacing: -0.025em;
 		margin: 0;
-		overflow-wrap: anywhere;
 	}
-
 	.nav-btn {
-		padding: 6px 12px;
-		font-size: 12px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 0 12px;
+		min-height: 34px;
+		font-size: 13px;
+		font-weight: 500;
 		border: 1px solid var(--border-btn);
 		border-radius: 6px;
-		background: var(--bg-btn);
+		background: var(--bg-panel);
 		color: var(--text-btn);
 	}
-
 	.nav-btn:hover {
 		background: var(--btn-hover-bg);
 	}
-
 	section {
-		margin-bottom: 24px;
+		margin-bottom: 28px;
 	}
-
 	h2 {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 15px;
-		margin: 0 0 8px;
+		font-size: 16px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		margin: 0 0 12px;
 	}
-
 	.count-badge {
-		font-size: 11px;
-		padding: 1px 8px;
-		border-radius: 999px;
+		font-size: 12px;
+		line-height: 20px;
+		padding: 0 7px;
+		border-radius: 6px;
 		background: var(--badge-bg);
 		color: var(--badge-text);
 	}
-
 	.summary {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-		gap: 8px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 24px;
 		margin: 0;
-	}
-
-	.summary-item {
-		padding: 8px 12px;
+		padding: 12px 16px;
 		border: 1px solid var(--border-panel);
-		border-radius: 6px;
+		border-radius: 8px;
 		background: var(--bg-panel);
 	}
-
+	.summary-item {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 8px 0;
+	}
 	.summary dt {
-		font-size: 12px;
+		font-size: 13px;
 		color: var(--text-muted);
 	}
-
 	.summary dd {
-		margin: 2px 0 0;
-		font-size: 18px;
+		margin: 0;
+		font-size: 14px;
 		font-weight: 600;
 	}
-
+	.table-scroll {
+		overflow-x: auto;
+		border: 1px solid var(--table-border);
+		border-radius: 8px;
+		background: var(--bg-panel);
+	}
 	table {
 		width: 100%;
 		border-collapse: collapse;
 		font-size: 13px;
+		line-height: 1.5;
+		overflow-wrap: normal;
 	}
-
 	th,
 	td {
-		padding: 6px 10px;
-		border: 1px solid var(--table-border);
+		padding: 10px 12px;
 		text-align: left;
 	}
-
 	th {
 		background: var(--th-bg);
 		color: var(--th-text);
+		font-size: 12px;
+		font-weight: 550;
 	}
-
+	td {
+		border-top: 1px solid var(--table-border);
+		color: var(--text-secondary);
+	}
+	td:first-child {
+		min-width: 10rem;
+	}
+	tbody tr:hover {
+		background: var(--tree-hover-bg);
+	}
 	.id-link {
-		padding: 0;
+		display: block;
+		padding: 4px 0;
 		border: 0;
 		background: none;
-		color: var(--tree-selected-text);
+		color: var(--link);
+		font-family: var(--mono);
+		font-size: 12px;
 		text-align: left;
 		overflow-wrap: anywhere;
-	}
-
-	.id-link:hover {
 		text-decoration: underline;
+		text-decoration-color: var(--border-btn);
+		text-underline-offset: 3px;
 	}
-
+	.id-link:hover {
+		text-decoration-color: currentColor;
+	}
 	.notices {
 		margin: 0;
 		padding-left: 20px;
 		font-size: 13px;
 	}
-
 	.none,
 	.note,
-	.progress {
+	.progress,
+	.empty {
 		color: var(--text-muted);
-		font-size: 13px;
+		font-size: 14px;
 	}
-
 	.empty {
 		text-align: center;
-		margin: 80px 0;
-		color: var(--text-muted);
+		margin: 64px 0;
 	}
-
 	.error-banner {
 		padding: 12px 16px;
-		border-radius: 6px;
-		background-color: #7f1d1d;
-		color: #fecaca;
-		font-size: 13px;
-		overflow-wrap: anywhere;
+		border: 1px solid var(--danger);
+		border-radius: 8px;
+		background: var(--bg-panel);
+		color: var(--danger);
+		font-size: 14px;
 	}
-
 	.error-banner p {
 		margin: 4px 0;
 	}
-
-	@media (max-width: 520px) {
+	@media (max-width: 1040px) {
+		.summary {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 760px) {
 		.areas-layout {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto minmax(0, 1fr);
+		}
+		.browsing .outline {
+			max-height: 60dvh;
+		}
+		.outline {
+			max-height: 25dvh;
+			padding: 8px 12px;
+			border-right: 0;
+			border-bottom: 1px solid var(--border-sidebar);
+		}
+		.count {
+			margin-bottom: 4px;
+		}
+		nav {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+		}
+		.entry,
+		.nav-btn {
+			min-height: 40px;
+		}
+		.toolbar h1 {
+			font-size: 20px;
+		}
+	}
+	@media (max-width: 480px) {
+		.summary {
 			grid-template-columns: 1fr;
-			grid-template-rows: 180px minmax(0, 1fr);
+		}
+		.summary-item {
+			padding: 5px 0;
 		}
 	}
 </style>

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Frontmatter } from './document-parser';
 
-	let { frontmatter }: { frontmatter: Frontmatter } = $props();
+	let { frontmatter, titleInBody = false }: { frontmatter: Frontmatter; titleInBody?: boolean } =
+		$props();
 	const statusClass = $derived(
 		typeof frontmatter.status === 'string' ? frontmatter.status.trim().toLowerCase() : ''
 	);
@@ -24,95 +25,62 @@
 		{/if}
 		{#if frontmatter.milestone}
 			<span class="fm-badge milestone">
-				🎯 {frontmatter.milestone}
+				Milestone: {frontmatter.milestone}
 			</span>
 		{/if}
 		{#if frontmatter.target_area}
 			<span class="fm-badge area">
-				📂 {frontmatter.target_area}
+				Area: {frontmatter.target_area}
 			</span>
 		{/if}
 	</div>
-	{#if frontmatter.title}
+	{#if frontmatter.title && !titleInBody}
 		<h1 class="document-title">{frontmatter.title}</h1>
 	{/if}
 </div>
 
 <style>
 	.frontmatter-panel {
-		background-color: var(--bg-panel);
-		border: 1px solid var(--border-panel);
-		border-radius: 8px;
-		padding: 16px 20px;
+		padding-bottom: 16px;
+		border-bottom: 1px solid var(--border-panel);
 		margin-bottom: 24px;
+		overflow-wrap: anywhere;
 	}
-
 	.fm-header {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
-		margin-bottom: 10px;
 	}
-
 	.fm-id-badge {
-		font-family: monospace;
-		font-size: 12px;
-		font-weight: 700;
-		background-color: #1e1b4b;
-		color: #a5b4fc;
-		padding: 2px 8px;
-		border-radius: 4px;
-		border: 1px solid #4338ca;
+		font: 12px/1.5 var(--mono);
+		color: var(--text-secondary);
 	}
-
+	.fm-badge,
 	.fm-status-badge {
-		font-size: 11px;
-		font-weight: 600;
-		text-transform: uppercase;
-		padding: 2px 8px;
-		border-radius: 4px;
-	}
-
-	:global(.status-accepted),
-	:global(.status-done) {
-		background-color: #064e3b;
-		color: #6ee7b7;
-	}
-
-	:global(.status-draft),
-	:global(.status-reviewing) {
-		background-color: #78350f;
-		color: #fde68a;
-	}
-
-	.fm-status-badge.status-planned {
-		background-color: #1e3a8a;
-		color: #bfdbfe;
-	}
-
-	.fm-status-badge.status-active {
-		background-color: #14532d;
-		color: #bbf7d0;
-	}
-
-	.fm-status-badge.status-retired {
-		background-color: #374151;
-		color: #d1d5db;
-	}
-
-	.fm-badge {
-		font-size: 11px;
-		padding: 2px 8px;
-		border-radius: 4px;
-		background-color: var(--badge-bg);
+		padding: 3px 8px;
+		border-radius: 5px;
+		background: var(--badge-bg);
 		color: var(--badge-text);
+		font-size: 12px;
 	}
-
+	.fm-status-badge {
+		font-weight: 600;
+	}
+	.fm-status-badge:is(.status-active, .status-accepted, .status-done) {
+		color: var(--success);
+		background: color-mix(in srgb, var(--success) 8%, var(--bg-panel));
+	}
+	.fm-status-badge.status-retired {
+		text-decoration: line-through;
+	}
 	.document-title {
 		font-size: 20px;
-		font-weight: 700;
+		line-height: 1.35;
+		font-weight: 600;
 		color: var(--text-primary);
-		margin: 0;
+		margin: 12px 0 0;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
 	}
 </style>

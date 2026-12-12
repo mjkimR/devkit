@@ -44,31 +44,36 @@
 </script>
 
 <div class="roadmap">
-	<div class="filters">
-		<label><input type="checkbox" bind:checked={history} /> Include completed/abandoned</label>
-		{#if baseRef}<span class="note">Base: {baseRef} branch</span>{/if}
+	<div class="roadmap-content">
+		<div class="filters">
+			<div>
+				<h1>Roadmap</h1>
+				{#if baseRef}<span class="note">Base: {baseRef} branch</span>{/if}
+			</div>
+			<label><input type="checkbox" bind:checked={history} /> Include completed/abandoned</label>
+		</div>
+		{#if errors.length}
+			<details class="index-errors">
+				<summary>{errors.length} documents failed to load</summary>
+				{#each errors as error}
+					<p>{error}</p>
+				{/each}
+			</details>
+		{/if}
+		{#if loading}
+			<p role="status">Loading roadmap…</p>
+		{:else if !source}
+			<p>Connect a repository to view the roadmap.</p>
+		{:else if !milestones.length}
+			<p class="empty">No milestones to display.</p>
+		{:else}
+			<ol class="milestones">
+				{#each milestones as milestone (milestone.id)}
+					<MilestoneItem {milestone} {onOpen} />
+				{/each}
+			</ol>
+		{/if}
 	</div>
-	{#if errors.length}
-		<details class="index-errors">
-			<summary>{errors.length} documents failed to load</summary>
-			{#each errors as error}
-				<p>{error}</p>
-			{/each}
-		</details>
-	{/if}
-	{#if loading}
-		<p role="status">Loading roadmap…</p>
-	{:else if !source}
-		<p>Connect a repository to view the roadmap.</p>
-	{:else if !milestones.length}
-		<p class="empty">No milestones to display.</p>
-	{:else}
-		<ol class="milestones">
-			{#each milestones as milestone (milestone.id)}
-				<MilestoneItem {milestone} {onOpen} />
-			{/each}
-		</ol>
-	{/if}
 </div>
 
 <style>
@@ -76,42 +81,69 @@
 		height: 100%;
 		overflow: auto;
 		color: var(--text-primary);
+		overflow-wrap: anywhere;
 	}
-
+	.roadmap-content {
+		margin-inline: auto;
+		max-width: 1140px;
+		padding: clamp(16px, 3vw, 40px);
+		font-size: 14px;
+	}
 	.filters {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
+		gap: 8px 20px;
 		flex-wrap: wrap;
-		gap: 16px;
-		padding: 16px;
-		border-bottom: 1px solid var(--border-panel);
-		font-size: 13px;
+		margin-bottom: 24px;
 	}
-
+	h1 {
+		margin: 0 0 4px;
+		font-size: 24px;
+		letter-spacing: -0.025em;
+		font-weight: 650;
+	}
 	.note {
 		color: var(--text-muted);
+		font-size: 13px;
 	}
-
-	.milestones {
-		list-style: none;
-		margin: 0 auto;
-		max-width: 960px;
-		padding: 24px clamp(16px, 4vw, 64px);
-	}
-
-	.index-errors {
-		padding: 12px 16px;
+	label {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 36px;
+		cursor: pointer;
+		font-size: 13px;
 		color: var(--text-secondary);
 	}
-
-	.index-errors p {
-		font-size: 12px;
-		overflow-wrap: anywhere;
+	input {
+		margin: 0;
+		accent-color: var(--text-primary);
+		width: 16px;
+		height: 16px;
+		cursor: pointer;
 	}
-
+	.milestones {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		border: 1px solid var(--border-panel);
+		border-radius: 10px;
+		background: var(--bg-panel);
+	}
+	.index-errors {
+		margin: 0 0 20px;
+		color: var(--danger);
+	}
+	summary {
+		cursor: pointer;
+	}
+	.index-errors p {
+		font-size: 13px;
+	}
 	.empty {
 		text-align: center;
-		margin: 80px 0;
+		margin: 64px 0;
 		color: var(--text-muted);
 	}
 </style>

@@ -265,6 +265,12 @@
 			area = '';
 			selectedPath = entry.path;
 			detailPath = doc.path;
+			// Keep the list return and bundle controls visible when opening the entry itself.
+			if (!anchor && entry.path === doc.path) {
+				activePath = doc.path;
+				currentAnchor = documentAnchor(doc.path);
+				return;
+			}
 			// A tab switch before the next tick cancels the jump, so it never resolves in another view.
 			void tick().then(() => {
 				if (view === currentView) void jump(doc.path, anchor || documentAnchor(doc.path), false);
@@ -399,10 +405,26 @@
 			);
 	}
 
-	function select(doc: RepositoryDocument) {
+	async function select(doc: RepositoryDocument) {
 		selectedPath = doc.path;
 		detailPath = '';
 		currentAnchor = '';
+		await tick();
+		const reader = root.querySelector<HTMLElement>('.reading-content');
+		if (reader) {
+			reader.scrollTop = 0;
+			reader.focus({ preventScroll: true });
+		}
+	}
+
+	async function showList() {
+		const entry = root.querySelector<HTMLButtonElement>('.entry[aria-current]');
+		selectedPath = '';
+		detailPath = '';
+		activePath = '';
+		history = [];
+		await tick();
+		entry?.focus();
 	}
 </script>
 
@@ -420,7 +442,7 @@
 	{:else if !source}
 		<p>Connect a repository to browse documents.</p>
 	{:else}
-		<div class="reading-layout">
+		<div class="reading-layout" class:list-only={!selected && !artifact && !requestError}>
 			<KnowledgeSidebar
 				{view}
 				bind:namespace
@@ -437,7 +459,7 @@
 				{selected}
 				onSelect={select}
 			/>
-			<main class="reading-content" use:linkNavigation>
+			<main class="reading-content" tabindex="-1" use:linkNavigation>
 				{#if artifact}<SupportingArtifact
 						source={artifact.source}
 						{branch}
@@ -464,7 +486,23 @@
 							}
 						}}
 					/>{/if}
-				<div class:artifact-hidden={Boolean(artifact)}>
+				<div class="reader" class:artifact-hidden={Boolean(artifact)}>
+					{#if selected}
+						<button class="list-back" onclick={showList}
+							><svg
+								aria-hidden="true"
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+								fill="none"
+								stroke-width="1.8"
+								stroke-linejoin="round"
+								stroke-linecap="round"><path d="m10 5-7 7 7 7 M3 12h18" /></svg
+							>
+							All {view}</button
+						>
+					{/if}
 					{#if requestError}<p role="status">{requestError}</p>
 						<button onclick={() => (requestError = '')}>Back to documents</button><button
 							onclick={reloadRelations}>Reload documents</button
@@ -489,6 +527,8 @@
 					{/if}
 					{#each visibleDocs as doc (doc.path)}
 						<ChapterSection
+							titleInBody={rendered.get(doc.path)?.headings[0]?.level === 1 &&
+								rendered.get(doc.path)?.headings[0]?.title === doc.title}
 							{doc}
 							{source}
 							html={rendered.get(doc.path)?.html ?? ''}
@@ -505,9 +545,6 @@
 							onReloadRelations={reloadRelations}
 						/>
 					{/each}
-					{#if !visibleDocs.length}
-						<p class="empty">Select an item from the list.</p>
-					{/if}
 				</div>
 			</main>
 		</div>
@@ -515,7 +552,8 @@
 </div>
 
 <style>
-	.artifact-hidden {
+	.artifact-hidden,
+	.list-only .reading-content {
 		display: none;
 	}
 	.knowledge {
@@ -524,52 +562,81 @@
 		min-height: 0;
 		height: 100%;
 		color: var(--text-primary);
-	}
-
-	.reading-layout {
-		display: grid;
-		grid-template-columns: 280px minmax(0, 1fr);
-		flex: 1;
-		min-height: 0;
-		height: 100%;
-		overflow: hidden;
-	}
-
-	.reading-content {
-		overflow-y: auto;
-		padding: 24px clamp(16px, 4vw, 64px) 80px;
-		scroll-behavior: smooth;
-	}
-
-	.index-errors {
-		padding: 12px 16px;
-		color: var(--text-secondary);
-	}
-
-	.index-errors p {
-		font-size: 12px;
+		container-type: inline-size;
 		overflow-wrap: anywhere;
 	}
-
-	.empty {
-		text-align: center;
-		margin: 80px 0;
+	.knowledge > p {
+		padding: 12px 24px;
 		color: var(--text-muted);
 	}
-
-	@media (max-width: 760px) {
+	.reading-layout {
+		display: grid;
+		grid-template-columns: clamp(280px, 27%, 340px) minmax(0, 1fr);
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+	}
+	.reading-layout.list-only {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.list-only :global(.outline) {
+		padding: 16px clamp(16px, 4vw, 56px);
+		border: 0;
+		background: var(--bg-viewport);
+	}
+	.reading-content {
+		overflow: auto;
+		padding: 24px clamp(16px, 3vw, 48px) 80px;
+		scroll-behavior: auto;
+	}
+	.reader {
+		max-width: 74ch;
+		font-size: 1rem;
+		margin: auto;
+	}
+	.reader > button {
+		font: inherit;
+		font-size: 13px;
+		cursor: pointer;
+		color: var(--text-primary);
+		background: var(--bg-btn);
+		border: 1px solid var(--border-btn);
+		border-radius: 6px;
+		padding: 8px 12px;
+		margin: 0 8px 16px 0;
+	}
+	.reader > .list-back {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		border: none;
+		background: transparent;
+		color: var(--text-secondary);
+		padding: 8px 0;
+	}
+	.reader > button:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.index-errors {
+		overflow: auto;
+		max-height: 30%;
+		padding: 12px 16px;
+		color: var(--danger);
+		font-size: 13px;
+	}
+	.index-errors summary {
+		cursor: pointer;
+	}
+	@container (max-width: 46rem) {
 		.reading-layout {
-			grid-template-columns: 200px minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.reading-layout:not(.list-only) :global(.outline) {
+			display: none;
 		}
 		.reading-content {
-			padding: 16px;
-		}
-	}
-
-	@media (max-width: 520px) {
-		.reading-layout {
-			grid-template-columns: 1fr;
-			grid-template-rows: 180px minmax(0, 1fr);
+			padding: 12px 16px 48px;
 		}
 	}
 </style>

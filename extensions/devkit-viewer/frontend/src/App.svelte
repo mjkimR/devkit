@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from './components/shared/Icon.svelte';
 	import SddViewer from './SddViewer.svelte';
 	import {
 		listRepositories,
@@ -42,13 +43,18 @@
 	{#snippet pickerSnippet()}
 		<nav class="picker" aria-label="Repository selection">
 			<label>
-				Repository
-				<select aria-label="Repository" bind:value={repoId}>
+				<Icon name="repository" size={16} />
+				<select aria-label="Repository" title={repoId} bind:value={repoId}>
 					{#each repos as repo (repo.id)}<option value={repo.id}>{repo.id}</option>{/each}
 				</select>
+				<Icon name="chevron" size={16} />
 			</label>
-			{#if branch}<span class="branch-tag">Branch: {branch}</span>{/if}
-			{#if error}<span class="error" role="alert">{error}</span>{/if}
+			{#if branch}
+				<div class="branch-tag">
+					<Icon name="branch" size={15} />
+					<span title={branch}>Branch: {branch}</span>
+				</div>
+			{/if}
 		</nav>
 	{/snippet}
 
@@ -58,124 +64,125 @@
 		{/key}
 	{:else}
 		<header class="loading-header">
-			<div class="brand-zone">
-				<div class="logo-badge">
-					<svg
-						viewBox="0 0 24 24"
-						width="16"
-						height="16"
-						stroke="currentColor"
-						stroke-width="2"
-						fill="none"
-					>
-						<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-						<polyline points="2 17 12 22 22 17"></polyline>
-						<polyline points="2 12 12 17 22 12"></polyline>
-					</svg>
-				</div>
-				<span class="brand-title">Sdd Viewer</span>
-				{@render pickerSnippet()}
-			</div>
+			<Icon name="layers" size={24} />devkit
+			{#if error}
+				<span role="alert">{error}</span>
+			{:else}
+				<span role="status">Loading repositories…</span>
+			{/if}
 		</header>
 	{/if}
 </div>
 
 <style>
 	:global(html),
-	:global(body) {
+	:global(body),
+	:global(#app),
+	.app {
 		margin: 0;
 		height: 100%;
 		overflow: hidden;
-		background: #0b0f17;
+	}
+	:global(body) {
 		font-family:
-			-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-		scrollbar-width: thin;
-		scrollbar-color: #334155 transparent;
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+		font-size: 14px;
 	}
-
-	:global(::-webkit-scrollbar) {
-		width: 8px;
-		height: 8px;
-	}
-
-	:global(::-webkit-scrollbar-track) {
-		background: transparent;
-	}
-
-	:global(::-webkit-scrollbar-thumb) {
-		background: #334155;
-		border-radius: 4px;
-	}
-
-	:global(::-webkit-scrollbar-thumb:hover) {
-		background: #475569;
-	}
-	:global(#app) {
-		height: 100%;
-		overflow: hidden;
-	}
-	.app {
+	.picker,
+	label,
+	.branch-tag {
 		display: flex;
-		flex-direction: column;
-		height: 100%;
-		overflow: hidden;
+		align-items: center;
+		min-width: 0;
 	}
 	.picker {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		color: #cbd5e1;
-		font-size: 12px;
+		gap: 16px;
 	}
 	label {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		color: #94a3b8;
+		position: relative;
+		border-radius: 7px;
+		background: var(--bg-btn);
+		color: var(--text-secondary);
+	}
+	label :global(svg) {
+		position: absolute;
+		left: 10px;
+		pointer-events: none;
+	}
+	label :global(svg:last-child) {
+		left: auto;
+		right: 8px;
 	}
 	select {
+		min-width: 0;
+		max-width: min(32vw, 26rem);
+		height: 36px;
+		padding: 0 32px 0 34px;
 		font: inherit;
-		color: #f8fafc;
-		background: #1f2937;
-		border: 1px solid #374151;
-		border-radius: 4px;
-		padding: 2px 6px;
-		height: 26px;
-		font-size: 12px;
+		font-size: 13px;
+		font-weight: 550;
+		color: var(--text-primary);
+		background: transparent;
+		border: 1px solid var(--border-btn);
+		border-radius: inherit;
+		cursor: pointer;
+		appearance: none;
+		text-overflow: ellipsis;
 	}
-	.error {
-		color: #fecaca;
+	select:hover {
+		border-color: var(--text-muted);
+	}
+	option {
+		background: var(--bg-panel);
+		color: var(--text-primary);
+	}
+	.branch-tag {
+		gap: 6px;
 		font-size: 12px;
+		color: var(--text-muted);
+	}
+	.branch-tag span {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.loading-header {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		height: 40px;
-		padding: 0 14px;
-		background-color: #0f172a;
-		border-bottom: 1px solid #1f2937;
-		flex-shrink: 0;
-		box-sizing: border-box;
-	}
-	.brand-zone {
-		display: flex;
-		align-items: center;
 		gap: 10px;
-	}
-	.logo-badge {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 22px;
-		height: 22px;
-		background: linear-gradient(135deg, #6366f1, #a855f7);
-		color: #ffffff;
-		border-radius: 5px;
-	}
-	.brand-title {
+		padding: 18px 22px;
+		font-size: 20px;
 		font-weight: 700;
-		font-size: 13px;
-		color: #f8fafc;
+		background: #19191b;
+		color: #fafafa;
+	}
+	.loading-header span {
+		font-size: 14px;
+		font-weight: 400;
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 680px) {
+		.picker {
+			flex: 1;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 4px;
+		}
+		select {
+			width: 100%;
+			max-width: none;
+			height: 34px;
+			padding-left: 10px;
+		}
+		label :global(svg:first-child) {
+			display: none;
+		}
+		.branch-tag {
+			padding-inline: 4px;
+		}
 	}
 </style>

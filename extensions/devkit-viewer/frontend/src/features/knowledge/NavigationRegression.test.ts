@@ -91,7 +91,8 @@ it('a first bundle reference restores the actual origin and position through Bac
 			spec
 		)
 	);
-	await waitFor(() => expect(scrolled).toContain(documentAnchor(spec)));
+	await screen.findByRole('link', { name: 'Plan' });
+	expect(scrolled).not.toContain(documentAnchor(spec));
 	const content = document.querySelector('.reading-content')!;
 	content.scrollTop = 123;
 	const chapter = document.getElementById(documentAnchor(spec))!;

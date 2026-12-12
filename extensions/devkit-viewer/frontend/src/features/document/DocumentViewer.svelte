@@ -14,6 +14,7 @@
 		source = null,
 		branch = 'main',
 		renderedHtml = '',
+		firstHeading,
 		onSupportingOpen = () => {},
 		loading = false,
 		error = null,
@@ -31,6 +32,7 @@
 		source?: RepositoryDataSource | null;
 		branch?: string;
 		renderedHtml?: string;
+		firstHeading?: { level: number; title: string };
 		onSupportingOpen?: (path: string, fragment: string) => void;
 		currentBlob?: {
 			path: string;
@@ -86,21 +88,24 @@
 
 <main class="content-viewport" use:links>
 	{#if error}
-		<div class="error-banner">
-			<span class="error-icon">⚠️</span>
+		<div class="error-banner" role="alert">
 			<span>{error}</span>
 		</div>
 	{/if}
 
 	{#if loading && !currentBlob}
-		<div class="loading-placeholder">
-			<div class="spinner"></div>
+		<div class="loading-placeholder" role="status">
 			<p>Fetching content...</p>
 		</div>
 	{:else if currentBlob}
 		<div class="document-container">
 			{#if currentBlob.frontmatter}
-				<FrontmatterHeader frontmatter={currentBlob.frontmatter} />
+				<FrontmatterHeader
+					frontmatter={currentBlob.frontmatter}
+					titleInBody={!rawMode &&
+						firstHeading?.level === 1 &&
+						firstHeading.title === currentBlob.frontmatter.title}
+				/>
 			{/if}
 
 			{#if rawMode}
@@ -129,54 +134,33 @@
 <style>
 	.content-viewport {
 		flex: 1;
+		min-width: 0;
 		min-height: 0;
 		height: 100%;
-		overflow-y: auto;
-		background-color: var(--bg-viewport);
-		padding: 24px 32px 80px;
+		overflow: auto;
+		background: var(--bg-panel);
+		padding: 24px clamp(16px, 3vw, 48px) 80px;
 		position: relative;
 	}
-
 	.error-banner {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 10px 14px;
-		background-color: #7f1d1d;
-		border: 1px solid #b91c1c;
+		padding: 12px 16px;
+		border: 1px solid var(--danger);
 		border-radius: 6px;
-		color: #fecaca;
-		font-size: 13px;
+		color: var(--danger);
+		font-size: 14px;
 		margin-bottom: 20px;
+		overflow-wrap: anywhere;
 	}
-
 	.loading-placeholder {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		height: 300px;
+		display: grid;
+		place-items: center;
+		min-height: 160px;
 		color: var(--text-muted);
 	}
-
-	.spinner {
-		width: 32px;
-		height: 32px;
-		border: 3px solid var(--border-btn);
-		border-top-color: #6366f1;
-		border-radius: 50%;
-		animation: spin 0.8s linear infinite;
-		margin-bottom: 12px;
-	}
-
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
 	.document-container {
-		max-width: 900px;
+		max-width: 74ch;
+		font-size: 1rem;
 		margin: 0 auto;
+		overflow-wrap: anywhere;
 	}
 </style>

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import DashboardView from './DashboardView.svelte';
 import type { RepositoryDataSource } from '../../api/repository';
@@ -44,7 +44,7 @@ describe('DashboardView', () => {
 		});
 	}
 
-	it('renders overview stats and cards from indexed repository data', async () => {
+	it('groups repository entries by section with branch context and counts', async () => {
 		const source = mockSource();
 		render(DashboardView, { props: { source, repoId: 'test-repo', branch: 'main' } });
 
@@ -54,7 +54,14 @@ describe('DashboardView', () => {
 
 		expect(screen.getByText('Test Proposal')).toBeTruthy();
 		await waitFor(() => expect(screen.getByText('CLI Issue')).toBeTruthy());
-		expect(screen.getByText('Active Worktree Session')).toBeTruthy();
+		expect(screen.getByText('main').parentElement?.textContent).toContain(
+			'Saved files on main in test-repo'
+		);
+		for (const name of [/Open milestones 1/, /Active proposals 1/, /Open feedback & blockers 1/]) {
+			expect(
+				within(screen.getByRole('region', { name })).getByRole('heading', { level: 3 })
+			).toBeTruthy();
+		}
 		expect(document.querySelector('[aria-label*="AI Assistant"]')).toBeNull();
 		expect(document.body.textContent).not.toContain('AI Context and Operating Guidelines');
 	});
@@ -73,8 +80,9 @@ describe('DashboardView', () => {
 		source.blob.mockImplementation(async (path) => ({ path, encoding: 'utf-8', content }));
 		render(DashboardView, { props: { source, branch: 'main' } });
 		await waitFor(() => expect(screen.getByText('Reviewing Proposal')).toBeTruthy());
-		const badge = document.querySelector('.badge-status-reviewing');
-		expect(badge?.textContent).toBe('reviewing');
+		expect(
+			within(screen.getByRole('region', { name: /Active proposals 1/ })).getByText('reviewing')
+		).toBeTruthy();
 	});
 
 	it('calls onNavigate callback when clicking a card or action button', async () => {
@@ -91,7 +99,7 @@ describe('DashboardView', () => {
 		await fireEvent.click(screen.getByText('Core System'));
 		expect(onNavigate).toHaveBeenCalledWith('roadmap', undefined);
 
-		await fireEvent.click(screen.getByText('Test Proposal'));
+		await fireEvent.click(screen.getByRole('button', { name: 'Test Proposal' }));
 		expect(onNavigate).toHaveBeenCalledWith('proposals', 'docs/proposals/PROP-test/proposal.md');
 	});
 	it('publishes fast sections independently, reloads on remount and on Refresh', async () => {
@@ -109,6 +117,9 @@ describe('DashboardView', () => {
 		const view = render(DashboardView, { props });
 		await waitFor(() => expect(screen.getByText('Core System')).toBeTruthy());
 		expect(screen.getByText('Loading feedback…')).toBeTruthy();
+		expect(
+			screen.getByRole('region', { name: 'Open feedback & blockers —' }).getAttribute('aria-busy')
+		).toBe('true');
 		expect(screen.queryByText('No open feedback items found.')).toBeNull();
 		release();
 		await waitFor(() => expect(screen.getByText('CLI Issue')).toBeTruthy());
@@ -200,7 +211,7 @@ describe('DashboardView', () => {
 		expect(screen.getByRole('alert').textContent).toContain(
 			'specs/month/unit/feedback/07.md: moved'
 		);
-		expect(document.querySelector('.count-badge-amber')?.textContent).toBe('15');
+		expect(screen.getByRole('region', { name: 'Open feedback & blockers 15' })).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 		await waitFor(() => expect(source.blob).toHaveBeenCalledTimes(30));
 		await waitFor(() => expect(cards()).toHaveLength(14));

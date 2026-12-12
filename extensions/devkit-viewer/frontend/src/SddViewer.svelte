@@ -282,13 +282,13 @@
 		}
 	}
 
-	const currentHtml = $derived(
+	const renderedFile = $derived(
 		relationSubject
 			? renderDocument(relationSubject, [
 					relationSubject,
 					...relationIndex.documents.filter((doc) => doc.path !== relationSubject.path)
-				]).html
-			: ''
+				])
+			: null
 	);
 	async function scrollFileFragment(fragment: string) {
 		if (!fragment) return;
@@ -317,7 +317,7 @@
 		void scrollFileFragment(fragment);
 	}
 	$effect(() => {
-		currentHtml;
+		renderedFile;
 		currentBlob;
 		fileAnchor;
 		view;
@@ -418,7 +418,11 @@
 					<button class="nav-btn" onclick={() => (view = 'areas')}>Back to area {areaBack}</button>
 				</div>
 			{/if}
-			<div class="viewer-layout" class:hidden={view !== 'files'}>
+			<div
+				class="viewer-layout"
+				class:browsing={!currentBlob && !fileSupport && !loading && !error}
+				class:hidden={view !== 'files'}
+			>
 				<FileExplorer
 					{treeItems}
 					{currentPath}
@@ -462,7 +466,8 @@
 						{currentBlob}
 						{source}
 						{branch}
-						renderedHtml={currentHtml}
+						renderedHtml={renderedFile?.html ?? ''}
+						firstHeading={renderedFile?.headings[0]}
 						onSupportingOpen={(path, fragment) =>
 							(fileSupport = {
 								path,
@@ -501,38 +506,48 @@
 	}
 
 	.sdd-viewer-root {
-		--bg-header: #1e293b;
-		--border-header: #334155;
-		--bg-sidebar: #111827;
-		--border-sidebar: #1f2937;
-		--bg-viewport: #0b0f17;
-		--bg-panel: #111827;
-		--border-panel: #1f2937;
-		--text-primary: #f8fafc;
-		--text-secondary: #d1d5db;
-		--text-muted: #94a3b8;
-		--text-dim: #6b7280;
-		--bg-input: #1f2937;
-		--border-input: #374151;
-		--bg-btn: #334155;
-		--border-btn: #475569;
-		--text-btn: #e2e8f0;
-		--btn-hover-bg: #475569;
-		--tree-hover-bg: #1f2937;
-		--tree-selected-bg: #1e1b4b;
-		--tree-selected-text: #818cf8;
-		--code-bg: #1e293b;
-		--code-color: #38bdf8;
-		--pre-bg: #111827;
-		--pre-border: #1f2937;
-		--pre-text: #e5e7eb;
-		--table-border: #374151;
-		--th-bg: #1f2937;
-		--th-text: #f9fafb;
-		--badge-bg: #1f2937;
-		--badge-text: #9ca3af;
-		--branch-bg: #334155;
-		--branch-text: #94a3b8;
+		color-scheme: dark;
+		--nav-width: 180px;
+		--mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+		--bg-header: #19191b;
+		--border-header: var(--border-panel);
+		--bg-sidebar: #171719;
+		--border-sidebar: var(--border-panel);
+		--bg-viewport: #121214;
+		--bg-panel: #1d1d20;
+		--border-panel: #353538;
+		--text-primary: #f5f5f6;
+		--text-secondary: #d6d6da;
+		--text-muted: #b2b2b9;
+		--text-dim: #a9a9b1;
+		--bg-input: var(--bg-viewport);
+		--border-input: #535359;
+		--bg-btn: var(--bg-panel);
+		--border-btn: #45454a;
+		--text-btn: var(--text-primary);
+		--btn-hover-bg: #333336;
+		--tree-hover-bg: #262629;
+		--tree-selected-bg: #323236;
+		--tree-selected-text: var(--text-primary);
+		--code-bg: #2b2b30;
+		--code-color: var(--text-primary);
+		--pre-bg: var(--bg-sidebar);
+		--pre-border: var(--border-panel);
+		--pre-text: var(--text-primary);
+		--table-border: var(--border-panel);
+		--th-bg: var(--bg-sidebar);
+		--th-text: var(--text-primary);
+		--badge-bg: var(--tree-hover-bg);
+		--badge-text: var(--text-secondary);
+		--branch-bg: var(--bg-sidebar);
+		--branch-text: var(--text-muted);
+		--danger: #ffa09a;
+		--success: #80d5b0;
+		--attention: #efba74;
+		--link: #a8ccf3;
+		font-size: 14px;
+		font-variant-numeric: tabular-nums;
+		caret-color: var(--text-primary);
 
 		display: flex;
 		flex-direction: column;
@@ -563,38 +578,43 @@
 	}
 
 	.sdd-viewer-root.theme-light {
-		--bg-header: #ffffff;
-		--border-header: #e2e8f0;
-		--bg-sidebar: #f8fafc;
-		--border-sidebar: #e2e8f0;
-		--bg-viewport: #ffffff;
-		--bg-panel: #f8fafc;
-		--border-panel: #e2e8f0;
-		--text-primary: #0f172a;
-		--text-secondary: #334155;
-		--text-muted: #64748b;
-		--text-dim: #94a3b8;
-		--bg-input: #ffffff;
-		--border-input: #cbd5e1;
-		--bg-btn: #f1f5f9;
-		--border-btn: #cbd5e1;
-		--text-btn: #334155;
-		--btn-hover-bg: #e2e8f0;
-		--tree-hover-bg: #f1f5f9;
-		--tree-selected-bg: #e0e7ff;
-		--tree-selected-text: #4338ca;
-		--code-bg: #f1f5f9;
-		--code-color: #0284c7;
-		--pre-bg: #f8fafc;
-		--pre-border: #e2e8f0;
-		--pre-text: #1e293b;
-		--table-border: #e2e8f0;
-		--th-bg: #f1f5f9;
-		--th-text: #0f172a;
-		--badge-bg: #f1f5f9;
-		--badge-text: #475569;
-		--branch-bg: #f1f5f9;
-		--branch-text: #475569;
+		color-scheme: light;
+		--bg-header: #fff;
+		--bg-sidebar: #f6f6f7;
+		--bg-viewport: #fafafa;
+		--bg-panel: #fff;
+		--border-panel: #e1e1e4;
+		--text-primary: #19191b;
+		--text-secondary: #39393f;
+		--text-muted: #56565e;
+		--text-dim: #606068;
+		--bg-input: #fff;
+		--border-input: #b8b8bf;
+		--border-btn: #d2d2d7;
+		--btn-hover-bg: #ededf0;
+		--tree-hover-bg: #ededf0;
+		--tree-selected-bg: #e4e4e8;
+		--code-bg: #efeff2;
+		--danger: #ab2926;
+		--success: #146a4d;
+		--attention: #894a0c;
+		--link: #285a90;
+	}
+
+	.sdd-viewer-root :global(:focus-visible) {
+		outline: 2px solid var(--text-primary);
+		outline-offset: -2px;
+	}
+	.sdd-viewer-root :global(::selection) {
+		background: var(--text-primary);
+		color: var(--bg-panel);
+	}
+	.sdd-viewer-root :global(a) {
+		text-underline-offset: 0.18em;
+	}
+	.sdd-viewer-root :global(::placeholder) {
+		color: var(--text-muted);
+		opacity: 1;
 	}
 
 	.viewer-body {
@@ -659,5 +679,21 @@
 
 	.viewer-layout.hidden {
 		display: none;
+	}
+	@media (max-width: 920px) {
+		.viewer-body {
+			flex-direction: column;
+		}
+	}
+	@media (max-width: 760px) {
+		.viewer-layout {
+			flex-direction: column;
+		}
+		.viewer-layout.browsing :global(.sidebar-explorer) {
+			height: 100%;
+		}
+		.viewer-layout.browsing :global(.content-viewport) {
+			display: none;
+		}
 	}
 </style>

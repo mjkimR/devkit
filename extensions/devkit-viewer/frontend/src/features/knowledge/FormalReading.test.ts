@@ -147,11 +147,11 @@ describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
 					/^blob:/
 				)
 			);
-			await fireEvent.click(screen.getByRole('button', { name: '📝 Raw' }));
+			await fireEvent.click(screen.getByRole('button', { name: 'Raw' }));
 			await waitFor(() =>
 				expect(document.querySelector('.content-viewport')?.textContent).toContain('aliases:')
 			);
-			await fireEvent.click(screen.getByRole('button', { name: '👁️ Preview' }));
+			await fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
 			await fireEvent.click(await within(article()).findByRole('link', { name: 'Data sheet' }));
 			await screen.findByText(/name,value\s+alpha,42/);
 			expect(source.blob).toHaveBeenCalledWith(artifact, expect.anything());
@@ -253,7 +253,7 @@ it(
 		render(SddViewer, { dataSource: source });
 		await openFile('docs/plain.md');
 		await screen.findByRole('heading', { name: 'Plain' });
-		await fireEvent.click(screen.getByRole('button', { name: '📝 Raw' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Raw' }));
 		await openFile('docs/designs/DESIGN-x.md');
 		await waitFor(() =>
 			expect(

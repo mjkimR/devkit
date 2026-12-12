@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MarkdownArticle from '../document/MarkdownArticle.svelte';
 	import { tick } from 'svelte';
 	import type { RepositoryDataSource } from '../../api/repository';
 	import type { RenderedDocument, RepositoryDocument } from '../../api/documents';
@@ -126,6 +127,10 @@
 		lang = next;
 	}
 
+	function handbookLinks(node: HTMLElement) {
+		node.addEventListener('click', followLink);
+		return { destroy: () => node.removeEventListener('click', followLink) };
+	}
 	function followLink(event: MouseEvent) {
 		const link = (event.target as Element).closest<HTMLAnchorElement>('a');
 		if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -152,6 +157,7 @@
 {:else}
 	<div class="reading-layout">
 		<aside class="outline" aria-label="Handbook contents">
+			<h2>Handbook</h2>
 			{#if manifestState.manifest.langs.length > 1}
 				<div class="filters">
 					<label>
@@ -168,7 +174,10 @@
 					</label>
 				</div>
 			{/if}
-			<button class:active={page === HOME_PAGE} onclick={() => open(HOME_PAGE)}>
+			<button
+				aria-current={page === HOME_PAGE ? 'page' : undefined}
+				onclick={() => open(HOME_PAGE)}
+			>
 				Handbook home
 			</button>
 			{#each subheadings as heading}
@@ -207,10 +216,9 @@
 				<button onclick={() => open(HOME_PAGE)}>Handbook home</button>
 			{:else if doc && rendered}
 				{#key `${doc.path}-${branch}-${theme}-${doc.raw}`}
-					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-					<article class="markdown-body handbook-page" use:diagrams onclick={followLink}>
-						{@html rendered.html}
-					</article>
+					<div class="handbook-page" {lang} use:handbookLinks>
+						<MarkdownArticle html={rendered.html} diagramAction={diagrams} />
+					</div>
 				{/key}
 			{/if}
 		</main>
@@ -220,184 +228,150 @@
 <style>
 	.reading-layout {
 		display: grid;
-		grid-template-columns: 280px minmax(0, 1fr);
+		grid-template-columns: clamp(216px, 23%, 288px) minmax(0, 1fr);
 		flex: 1;
 		min-height: 0;
 		height: 100%;
 		overflow: hidden;
 	}
-
 	.reading-content {
 		overflow-y: auto;
-		padding: 24px clamp(16px, 4vw, 64px) 80px;
+		padding: 28px clamp(16px, 4vw, 64px) 80px;
+		font-size: 1rem;
+		background: var(--bg-panel);
 	}
-
 	.outline {
 		overflow: auto;
-		padding: 16px;
+		padding: 20px 16px;
 		border-right: 1px solid var(--border-panel);
 	}
-
+	h2 {
+		font-size: 18px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		margin: 0 0 16px;
+	}
 	.filters {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding-bottom: 12px;
+		padding-bottom: 16px;
 		border-bottom: 1px solid var(--border-panel);
 		margin-bottom: 12px;
 	}
-
 	label {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		font-size: 12px;
+		gap: 12px;
+		font-size: 13px;
+		color: var(--text-secondary);
 	}
-
 	select {
 		flex: 1;
 		min-width: 0;
 		padding: 6px 8px;
+		min-height: 36px;
 		font: inherit;
-		font-size: 12px;
 		color: var(--text-primary);
 		border: 1px solid var(--border-input);
 		background: var(--bg-input);
 		border-radius: 6px;
+		cursor: pointer;
 	}
-
 	button {
 		cursor: pointer;
 		font: inherit;
+		font-size: 14px;
 		color: var(--text-primary);
 		border: 1px solid var(--border-panel);
 		border-radius: 6px;
 		background: var(--bg-panel);
-		padding: 8px 10px;
+		padding: 8px 12px;
 		text-align: left;
+		line-height: 1.45;
+		overflow-wrap: anywhere;
 	}
-
 	.outline > button {
 		display: block;
 		width: 100%;
 		border: 0;
-		margin: 3px 0;
+		margin: 2px 0;
 		background: transparent;
 	}
-
-	button:hover,
-	button.active,
-	.outline > button.active,
-	.outline > button:hover {
+	.subheading {
+		font-size: 13px;
+		color: var(--text-secondary);
+	}
+	.outline > button[aria-current] {
 		background: var(--tree-selected-bg);
 		color: var(--tree-selected-text);
+		font-weight: 600;
 	}
-
-	button:focus-visible {
-		outline: 2px solid var(--tree-selected-text);
-		outline-offset: 2px;
+	.outline > button:hover,
+	button:hover {
+		background: var(--tree-hover-bg);
+		color: var(--text-primary);
 	}
-
-	.subheading {
-		font-size: 12px;
-		color: var(--text-muted);
-	}
-
-	.handbook-missing {
+	.handbook-missing,
+	p[role='status'] {
 		max-width: 640px;
-		margin: 80px auto;
+		margin: 40px auto;
+		padding: 0 16px;
 		text-align: center;
 		color: var(--text-secondary);
+		overflow-wrap: anywhere;
 	}
-
 	.handbook-header {
-		max-width: 960px;
+		max-width: 74ch;
 		margin: 0 auto 24px;
-		padding-bottom: 12px;
+		padding-bottom: 16px;
 		border-bottom: 1px solid var(--border-panel);
-		font-size: 12px;
 		color: var(--text-muted);
+		overflow-wrap: anywhere;
 	}
-
-	.handbook-note {
-		padding: 8px 12px;
-		border: 1px solid var(--border-panel);
-		border-radius: 6px;
+	.handbook-header p {
+		font-size: 13px;
+		line-height: 1.5;
+		margin: 0;
+	}
+	.handbook-header .handbook-note {
+		margin-top: 12px;
 		color: var(--text-secondary);
 	}
-
 	.handbook-error {
-		color: var(--text-secondary);
+		color: var(--danger);
 		overflow-wrap: anywhere;
 	}
-
 	.handbook-page {
-		max-width: 960px;
-		margin: 0 auto;
-		line-height: 1.8;
-		overflow-wrap: anywhere;
+		max-width: 74ch;
+		margin: auto;
 	}
-
-	.handbook-page :global([id]) {
-		scroll-margin-top: 16px;
-	}
-
-	.handbook-page :global(a) {
-		color: var(--tree-selected-text);
-	}
-
-	.handbook-page :global(a.unavailable) {
-		color: var(--text-muted);
-		text-decoration: line-through dotted;
-		cursor: not-allowed;
-	}
-
-	.handbook-page :global(pre) {
-		overflow: auto;
-		background: var(--pre-bg);
-		padding: 16px;
-		border: 1px solid var(--pre-border);
-		border-radius: 8px;
-	}
-
-	.handbook-page :global(code) {
-		font-size: 0.9em;
-		color: var(--code-color);
-	}
-
-	.handbook-page :global(table) {
-		display: block;
-		overflow: auto;
-		border-collapse: collapse;
-	}
-
-	.handbook-page :global(th),
-	.handbook-page :global(td) {
-		border: 1px solid var(--table-border);
-		padding: 8px 12px;
-	}
-
-	.handbook-page :global(blockquote) {
-		border-left: 3px solid var(--border-panel);
-		margin-left: 0;
-		padding-left: 16px;
-		color: var(--text-muted);
-	}
-
 	@media (max-width: 760px) {
 		.reading-layout {
-			grid-template-columns: 200px minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: min(30%, 164px) minmax(0, 1fr);
+		}
+		.outline {
+			padding: 12px 16px;
+			border: 0;
+			border-bottom: 1px solid var(--border-panel);
+		}
+		h2 {
+			display: inline-block;
+			margin: 4px 0 12px;
+		}
+		.filters {
+			float: right;
+			margin: 0;
+			padding: 0;
+			border: 0;
+		}
+		.outline > button {
+			clear: both;
 		}
 		.reading-content {
-			padding: 16px;
+			padding: 16px 16px 48px;
 		}
-	}
-
-	@media (max-width: 520px) {
-		.reading-layout {
-			grid-template-columns: 1fr;
-			grid-template-rows: 180px minmax(0, 1fr);
+		.handbook-header {
+			margin-bottom: 16px;
+			padding-bottom: 12px;
 		}
 	}
 </style>

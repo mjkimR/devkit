@@ -102,6 +102,8 @@
 
 <style>
 	.formal-references {
+		font-size: 14px;
+		line-height: 1.55;
 		border: 1px solid var(--border-panel);
 		border-radius: 8px;
 		padding: 12px 16px;
@@ -124,7 +126,10 @@
 	}
 	button {
 		font: inherit;
-		color: var(--tree-selected-text);
+		color: var(--link);
+		text-underline-offset: 3px;
+		overflow-wrap: anywhere;
+		padding: 0;
 		background: transparent;
 		border: 0;
 		cursor: pointer;

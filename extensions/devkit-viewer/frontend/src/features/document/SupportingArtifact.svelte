@@ -184,8 +184,12 @@
 		min-width: 0;
 		overflow: auto;
 		box-sizing: border-box;
-		padding: 20px;
+		padding: clamp(12px, 3vw, 36px);
+		font-size: 1rem;
 		overflow-wrap: anywhere;
+	}
+	.supporting-artifact :global(.markdown-body) {
+		max-width: 74ch;
 	}
 	img {
 		max-width: 100%;
@@ -193,11 +197,24 @@
 	}
 	button,
 	a {
-		margin: 8px;
+		margin: 4px 12px 4px 0;
+		max-width: 100%;
+		overflow-wrap: anywhere;
 		color: var(--text-primary);
 		font: inherit;
 	}
+	h2 {
+		font: 600 16px/1.4 var(--mono);
+	}
+	header p {
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+	button:hover {
+		background: var(--btn-hover-bg);
+	}
 	button {
+		font-size: 14px;
 		background: var(--bg-panel);
 		border: 1px solid var(--border-panel);
 		border-radius: 6px;

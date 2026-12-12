@@ -25,6 +25,7 @@
 		onSelectDetail: (path: string) => void;
 	} = $props();
 
+	const first = $derived(rendered.get(selected.path)?.headings[0]);
 	const fileLabel = (path: string) =>
 		({
 			'proposal.md': 'Proposal',
@@ -36,8 +37,10 @@
 		})[path.split('/').at(-1)!] ?? path.split('/').slice(-2).join('/');
 </script>
 
-<div class="bundle-header">
-	<h1>{selected.title}</h1>
+<div class="bundle-header" class:compact={detail === selected}>
+	{#if detail !== selected || first?.level !== 1 || first.title !== selected.title}
+		<h1>{selected.title}</h1>
+	{/if}
 	<p>
 		{selected.meta.id} · {selected.meta.status ?? 'unknown'}
 	</p>
@@ -58,65 +61,109 @@
 			{/each}
 		</div>
 	{/if}
-	<nav aria-label="Bundle documents">
-		{#each bundle as doc}
-			<button
-				class:active={detail?.path === doc.path}
-				onclick={() => {
-					onSelectDetail(doc.path);
-				}}
-			>
-				{fileLabel(doc.path)}
-			</button>
-		{/each}
-	</nav>
-	{#if detail}
-		<nav class="detail-toc" aria-label="Document outline">
-			{#each rendered.get(detail.path)?.headings ?? [] as h}
-				<button onclick={() => onJump(detail.path, h.id)}>{h.title}</button>
+	{#if bundle.length > 1}
+		<nav aria-label="Bundle documents">
+			{#each bundle as doc}
+				<button
+					class:active={detail?.path === doc.path}
+					onclick={() => {
+						onSelectDetail(doc.path);
+					}}
+				>
+					{fileLabel(doc.path)}
+				</button>
 			{/each}
 		</nav>
+	{/if}
+	{#if detail}
+		<details>
+			<summary>Document outline</summary>
+			<nav class="detail-toc" aria-label="Document outline">
+				{#each rendered.get(detail.path)?.headings ?? [] as h}
+					<button onclick={() => onJump(detail.path, h.id)}>{h.title}</button>
+				{/each}
+			</nav>
+		</details>
 	{/if}
 </div>
 
 <style>
 	.bundle-header {
-		max-width: 960px;
-		margin: 0 auto 24px;
+		margin: 0 auto 20px;
+		overflow-wrap: anywhere;
 	}
-
-	.bundle-header nav,
+	h1 {
+		margin: 0 0 6px;
+		font-size: 24px;
+		line-height: 1.3;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	.compact h1 {
+		font-size: 16px;
+		letter-spacing: normal;
+	}
+	p,
+	.relations {
+		font-size: 13px;
+		color: var(--text-muted);
+		line-height: 1.5;
+		margin: 4px 0;
+	}
+	p:first-of-type {
+		font: 12px/1.6 var(--mono);
+	}
+	nav,
 	.relations {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin: 16px 0;
 		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 12px 0;
 	}
-
 	button {
 		cursor: pointer;
-		border: 1px solid var(--border-panel);
+		max-width: 100%;
+		border: 1px solid var(--border-btn);
 		border-radius: 6px;
 		background: var(--bg-panel);
-		padding: 8px 10px;
+		padding: 8px 12px;
 		text-align: left;
 		font: inherit;
+		font-size: 13px;
 		color: var(--text-primary);
+		overflow-wrap: anywhere;
 	}
-
-	button:hover,
+	button:hover {
+		background: var(--tree-hover-bg);
+	}
 	button.active {
-		background: var(--tree-selected-bg);
-		color: var(--tree-selected-text);
+		background: var(--text-primary);
+		color: var(--bg-panel);
+		border-color: transparent;
 	}
-
-	button:focus-visible {
-		outline: 2px solid var(--tree-selected-text);
-		outline-offset: 2px;
+	summary {
+		cursor: pointer;
+		font-size: 13px;
+		color: var(--text-secondary);
+		padding: 8px 0;
 	}
-
-	.detail-toc button {
-		font-size: 12px;
+	.detail-toc {
+		display: grid;
+		gap: 0;
+		justify-items: start;
+	}
+	.detail-toc button,
+	.relations button {
+		color: var(--link);
+		padding: 6px 0;
+		line-height: 1.4;
+		border: none;
+		background: transparent;
+	}
+	.detail-toc button:hover,
+	.relations button:hover {
+		text-decoration: underline;
 	}
 </style>

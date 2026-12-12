@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { RepositoryDocument } from '../../api/documents';
 	import { documentAnchor } from '../../api/documents';
+	import MarkdownArticle from '../document/MarkdownArticle.svelte';
 	import RawViewer from '../document/RawViewer.svelte';
 	import FormalReferences from '../document/FormalReferences.svelte';
 	import { repositoryImages } from '../../api/artifacts';
@@ -11,6 +12,7 @@
 		doc,
 		source = null,
 		html,
+		titleInBody = false,
 		branch,
 		theme,
 		lazyDiagrams,
@@ -27,6 +29,7 @@
 		doc: RepositoryDocument;
 		source?: FileSource | null;
 		html: string;
+		titleInBody?: boolean;
 		branch: string;
 		theme: string;
 		lazyDiagrams: (node: HTMLElement) => { destroy: () => void };
@@ -69,7 +72,7 @@
 			<span class="chapter-group"
 				>{fileLabel(doc.path)}{formalArea(doc) ? ' · ' + formalArea(doc) : ''}</span
 			>
-			<h2>{doc.title}</h2>
+			{#if raw || !titleInBody}<h2>{doc.title}</h2>{/if}
 			<small>{doc.meta.id ? doc.meta.id + ' · ' : ''}{doc.path}</small>
 			{#if isDecision(doc) || isLivingSpec(doc)}<span
 					class="decision-status"
@@ -96,135 +99,79 @@
 	{/if}
 	{#if raw}<RawViewer content={doc.raw} />{:else}
 		{#key `${doc.path}-${branch}-${theme}-${doc.raw}-${html}`}
-			<article class="markdown-body" use:assets use:trackHeading>
-				{@html html}
-			</article>
+			<div class="chapter-body" use:trackHeading>
+				<MarkdownArticle {html} diagramAction={assets} />
+			</div>
 		{/key}
 	{/if}
 </section>
 
 <style>
 	.chapter {
-		max-width: 960px;
 		margin: 0 auto 48px;
 		scroll-margin-top: 16px;
+		overflow-wrap: anywhere;
 	}
-
-	.chapter header {
+	header {
 		display: flex;
 		justify-content: space-between;
 		align-items: start;
 		gap: 16px;
-		padding-bottom: 20px;
+		padding-bottom: 16px;
 		border-bottom: 1px solid var(--border-panel);
 	}
-
+	header > div {
+		min-width: 0;
+	}
 	.decision-status {
 		display: inline-block;
 		margin-left: 8px;
 		font-size: 12px;
 		color: var(--text-secondary);
 	}
-
-	.decision-status.status-planned {
-		color: #93c5fd;
+	.status-planned {
+		color: var(--text-muted);
 	}
-
-	.decision-status.status-active {
-		color: #86efac;
+	.status-active {
+		color: var(--success);
 	}
-
-	.decision-status.status-retired {
-		color: var(--text-secondary);
+	.status-retired {
 		text-decoration: line-through;
 	}
-
-	.chapter h2 {
-		font-size: 24px;
+	h2 {
+		font-size: 20px;
+		line-height: 1.35;
 		margin: 8px 0;
+		letter-spacing: -0.02em;
+		font-weight: 600;
 	}
-
-	.chapter small,
-	.chapter-group {
+	small {
+		display: block;
 		color: var(--text-muted);
-		overflow-wrap: anywhere;
+		font: 12px/1.55 var(--mono);
 	}
-
 	.chapter-group {
-		font-size: 12px;
+		display: block;
+		font-size: 13px;
+		font-weight: 600;
+		margin-bottom: 4px;
 	}
-
 	button {
 		cursor: pointer;
-		border: 1px solid var(--border-panel);
+		flex-shrink: 0;
+		border: 1px solid var(--border-btn);
 		border-radius: 6px;
-		background: var(--bg-panel);
-		padding: 8px 10px;
-		text-align: left;
+		background: var(--bg-btn);
+		padding: 8px 12px;
 		font: inherit;
+		font-size: 13px;
 		color: var(--text-primary);
 	}
-
 	button:hover {
-		background: var(--tree-selected-bg);
-		color: var(--tree-selected-text);
+		background: var(--btn-hover-bg);
 	}
-
-	button:focus-visible {
-		outline: 2px solid var(--tree-selected-text);
-		outline-offset: 2px;
-	}
-
-	.markdown-body {
-		line-height: 1.8;
-		overflow-wrap: anywhere;
+	.chapter-body {
 		content-visibility: auto;
 		contain-intrinsic-size: auto 600px;
-	}
-
-	.markdown-body :global([id]) {
-		scroll-margin-top: 16px;
-	}
-
-	.markdown-body :global(a) {
-		color: var(--tree-selected-text);
-	}
-
-	.markdown-body :global(pre) {
-		overflow: auto;
-		background: var(--pre-bg);
-		padding: 16px;
-		border: 1px solid var(--pre-border);
-		border-radius: 8px;
-	}
-
-	.markdown-body :global(code) {
-		font-size: 0.9em;
-		color: var(--code-color);
-	}
-
-	.markdown-body :global(table) {
-		display: block;
-		overflow: auto;
-		border-collapse: collapse;
-	}
-
-	.markdown-body :global(th),
-	.markdown-body :global(td) {
-		border: 1px solid var(--table-border);
-		padding: 8px 12px;
-	}
-
-	.markdown-body :global(img),
-	.markdown-body :global(svg) {
-		max-width: 100%;
-		height: auto;
-	}
-
-	.markdown-body :global(blockquote) {
-		border-left: 3px solid var(--border-panel);
-		margin-left: 0;
-		padding-left: 16px;
-		color: var(--text-muted);
 	}
 </style>
