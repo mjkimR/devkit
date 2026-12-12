@@ -32,13 +32,13 @@ Treating every preference as actionable would swamp the report.
 Use the same evidence threshold in both skills so a concrete suggestion can survive explicit triage.
 
 - Reviewers distinguish optional improvements from unsupported preferences. →
-  `CAP-DIST-essential-bundle` the **Optional review evidence** draft (MUST).
+  `CAP-DIST-essential-bundle#optional-review-evidence` (MUST).
 - The orchestrator leaves suggestions with the caller when P1 rework ends. →
-  `CAP-DIST-essential-bundle` the **Remaining suggestions** draft (MUST).
+  `CAP-DIST-essential-bundle#remaining-suggestions` (MUST).
 - Explicit triage reports optional findings. →
-  `CAP-DIST-essential-bundle` the **Explicit three-grade triage** draft (MUST).
+  `CAP-DIST-essential-bundle#review-triage` (MUST).
 - Triage limits follow-up to prior findings and fix-introduced P1 regressions. →
-  `CAP-DIST-essential-bundle` the **Triage follow-up** draft (MUST).
+  `CAP-DIST-essential-bundle#triage-follow-up` (MUST).
 
 ## 5. Consequences
 
