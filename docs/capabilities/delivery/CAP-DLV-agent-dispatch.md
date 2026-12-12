@@ -105,6 +105,11 @@ The per-attempt timeout is 1–3600 seconds (default 300). Inputs and image arti
 Each artifact or PNG input is at most 8 MiB. The separate input and per-attempt collection budgets
 are 32 MiB. File artifacts must be nonempty.
 
+If a job contains an unknown field or a request selects conflicting models, Dispatch MUST refuse the
+entire command before launching any peer with `DISPATCH_INPUT` and exit 2
+(`extensions/devkit-dispatch/tests/unit/features/dispatch/test_cli.py` and
+`extensions/devkit-dispatch/tests/e2e/features/dispatch/test_dispatch.py`).
+
 Exit 0 indicates successful collection or a completed inspection or stop operation. Exit 1 preserves
 the ordered attempt results alongside failures. Exit 2 indicates refusal. A previously failed
 attempt does not change the exit status of a successful inspection.

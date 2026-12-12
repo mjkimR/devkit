@@ -29,6 +29,11 @@ Request a stop in a second terminal. Check the run again to see the outcome.
 A stopped local process can leave upstream work unresolved. Inspect saved partial output before starting
 any independent replacement. No automatic retries occur.
 
+Each parallel job requires nonblank strings `target` and `prompt`. The only optional fields are
+`model` (nonblank string), `images` (ordered list of paths) and `expect` (`image` or `file`).
+An unknown field, different repeated `--model` values or a model conflicting with a profile
+refuses the whole command with `DISPATCH_INPUT` and exit 2 before any peer starts.
+
 Example `jobs.json` for two different prompts
 
 ```json
@@ -105,6 +110,26 @@ Stop reports `requested`, `terminal` or `interrupted`. For record layout see `DE
 Exit 0 means successful submission results or successful inspection or stop handling.
 Exit 1 preserves every result alongside the failed attempts' advisories. A refusal exits 2 and
 uses the standard JSON `error` envelope. The CLI keeps saved failure codes as data during inspection.
+
+For `DISPATCH_SESSION`, a changed local binding refuses resume with exit 2 and `error.code`.
+An upstream attachment failure is a collected outcome with exit 1 and `results[0].code`.
+Neither case submits the new prompt. A missing launcher is a collected `DISPATCH_SETUP`
+outcome for its assignment. If the private state cannot be opened, the same code appears
+in `error.code` with exit 2.
+
+| Artifact reason | Trigger |
+| --- | --- |
+| `invalid_report` | Unsupported block or kind, or missing or conflicting data and path fields. |
+| `invalid_base64` | Invalid or noncanonical base64. |
+| `invalid_png` | Invalid PNG structure, checksums, scanlines or palette indexes. |
+| `oversize` | The candidate exceeds 8 MiB or the remaining 32 MiB attempt budget, or PNG scanlines exceed 64 MiB. |
+| `unsafe_path` | A path fails the direct-child filename check. |
+| `unsafe_directory` | A pinned output or evidence directory was replaced or has group or other permissions. |
+| `unsafe_file` | A nonregular file or a file with a link count other than one. |
+| `changed_file` | Identity, timestamps, size or read length changed during capture. |
+| `empty` | No bytes were recovered from the candidate. |
+| `copy_failed` | The stored copy failed the size or digest check. |
+| `unavailable` | A file is missing or another read or write operation failed. |
 
 ### Codes
 
