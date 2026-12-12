@@ -1,0 +1,20 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T12:29:10.677449Z'
+status: completed
+review: review-01.yaml
+summary: Implementer reran all synthetic cases with both C failure tokens. Three fresh replacements returned add label, six obsolete replies were rejected. Terminal unavailability required no cancellation.
+findings:
+- issue: AC-02 tests obsolete results after delay only.
+  evidence: $U/spec.md:44-49 and $F:72-88,493-505. Only the delayed token survives until retry.
+  failure_condition: The caller cannot detect acceptance of a stale C result from an unavailable attempt after ACP session failure or HTTP 403.
+  suggested_action: Replay unavailable and delayed tokens against the successful replacement on each route. Record cancellation applicability.
+  resolution: resolved
+  severity: P1
+checks:
+  fixtures: PASS network-denied acp sdk direct api gen adapter replay. Three stale-pair assertions passed. Ten image cases confirmed.
+diff_scope:
+  base: bb28a4ecc5dc0431a4bca86e34999f7fcf1e706e
+  head: 0f7dc4e75ad66206450957c010f00abfa3a2a93d
