@@ -354,7 +354,7 @@ with discover_bundles() as bundles:
         'devkit': 'devkit-dist', 'advisory': 'devkit-dist', 'git-commits': 'devkit-dist',
         'authoring': 'devkit-agt', 'harness': 'devkit-agt',
     }
-    assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'response-style', 'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore', 'pilot-debrief'}
+    assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore', 'pilot-debrief'}
     assert {item.bundle.name for item in bundles if item.package == 'devkit-adaptive'} == {'adaptive-dev'}
     assert {item.bundle.name for item in bundles if item.package == 'devkit-essential'} == {'essential'}
 "
@@ -370,32 +370,17 @@ with discover_bundles() as bundles:
     test ! -e .devkit/managed/cli-tool
     test ! -e .devkit/managed/adaptive-dev
     test ! -e .devkit/managed/deep-research
-    echo "--- response templates: lazy imports, configured language and final output"
+    grep -qx '## Replies to the user' .devkit/managed/essential/orchestration.md
+    echo "--- bundle discovery leaves Jinja unloaded and reply guidance stays out of the root"
     uv run python -c '
 import sys
 from devkit_dist.features.distribution.services.installation.discovery import discover_bundles
 with discover_bundles() as bundles:
-    assert any(item.bundle.name == "response-style" for item in bundles)
+    assert "response-style" not in {item.bundle.name for item in bundles}
 assert "jinja2" not in sys.modules
 '
-    cat >> .devkit/config.toml <<'TOML'
-
-[bundles.response-style.variables]
-language = "ko"
-TOML
-    uv run devkit add response-style >/dev/null
-    uv run python -c '
-from pathlib import Path
-path = Path(".devkit/managed/response-style/skills/response-style/SKILL.md")
-text = path.read_text()
-assert "Use ko as the default" in text
-assert "→ **Core sentence.** Supporting explanation." in text
-assert "Required user and workflow formats take precedence" in text
-assert not path.with_suffix(".md.jinja").exists()
-assert "read and apply the `response-style` skill" in Path("AGENTS.md").read_text()
-'
+    uv run python -c 'from pathlib import Path; assert "response-style" not in Path("AGENTS.md").read_text()'
     uv run devkit sync --check >/dev/null
-    uv run devkit remove response-style >/dev/null
     echo "--- cli-tool: the structure rules load from the installed catalog and check a tool"
     uv run devkit add cli-tool >/dev/null
     mkdir -p src/smoketool

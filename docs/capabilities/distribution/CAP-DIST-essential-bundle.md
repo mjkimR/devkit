@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-essential-bundle
 title: Essential Bundle
-summary: "The auto-selected essential bundle of the devkit-essential wheel: its presets, the five generic subagents' placement, the orchestration stance document and the user-invoked skills. Subagent projection and contracts and the code sweep's behavior belong elsewhere."
+summary: "The auto-selected essential bundle of the devkit-essential wheel: its presets, the five generic subagents' placement, the orchestration stance with direct reply guidance and the user-invoked skills. Subagent projection and contracts and the code sweep's behavior belong elsewhere."
 area: distribution
 status: active
 entrypoints:
@@ -148,6 +148,22 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
     evidence confirming or refuting the reachable ambiguity or unnecessary step without receiving or assigning
     a proposed grade, even when the code works correctly.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+24. **Direct replies**: The orchestration stance MUST limit its reply preference to agents working directly with
+    the user and give explicit user instructions, required formats and artifact-only requests precedence over
+    ordinary prose.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+25. **Reply content**: The orchestration stance MUST advise leading with the result or uncertainty, retaining
+    necessary facts, conditions and risks, matching requested depth and cutting repetition without reducing work
+    or verification, and reporting finished and remaining work, checks and limits in work reports with any
+    pending user decision last.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+26. **Ordinary layout**: The orchestration stance MUST discourage long blocks of prose, allow short answers in
+    plain sentences and favor short bullets for several distinct points without requiring a particular marker,
+    bold text or a list in every reply.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
+27. **Language scope**: The orchestration stance MUST preserve task and repository language requirements for
+    deliverables without setting or inferring a conversation language or prompting the user to choose one.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 
 ## 4. Interfaces and Data Contracts
 

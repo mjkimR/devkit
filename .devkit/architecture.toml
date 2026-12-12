@@ -208,7 +208,7 @@ data_roots = ["bundles"]
 namespace = "devkit_catalog"
 root = "bundles/devkit-catalog/src/devkit_catalog"
 kind = "content"
-data_roots = ["response_style", "host_observer", "cli_tool", "deep_research", "command_design", "app_uiux_improve", "design_explore", "pilot_debrief"]
+data_roots = ["host_observer", "cli_tool", "deep_research", "command_design", "app_uiux_improve", "design_explore", "pilot_debrief"]
 
 [[import_exceptions]]
 source = "devkit_agt.features.rules.models.contracts"

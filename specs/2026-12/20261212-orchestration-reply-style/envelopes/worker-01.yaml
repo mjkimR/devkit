@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:38:03.321255Z'
+status: completed
+summary: Direct reply preference deployed and response-style retired. Explicit removal for existing users, breaking change for next minor. Tracked CLI outputs were .devkit/config.toml (sync output), .devkit/installation.json (sync output), AGENTS.md (sync output). Final report committed. Host owns integration.
+findings: []
+assumptions:
+- Codex boundaries emulated with absolute paths, operation-specific approvals, scoped commits and two matching reviewer snapshot pairs. No outside project reads reported.
+unverified_areas:
+- No model adherence, integration or release. Sessions that never load the stance receive no replacement.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main full 8858 passed 4 skipped and --tier e2e full 445 passed 12 skipped at 5bcd5aacb821a93bdb6943fdb6a0ce924d5317d5, 175 focused passed without warnings
+  build: PASS just smoke at 8fdcc4efe22016fddb589356778c8af12623dae5, catalog wheel ZIP and entry points clean at efc096f8f7ddfbb85e3e3ee0500afb6d8c0eb9d5
+  lint: PASS just lint-check and just check at 8fdcc4efe, changed test Ruff and Pyright at efc096f8f, uv run devkit rules check --ci --base main and uv run devkit sync --check at 5bcd5aacb
+  baseline: PASS 4 removal cases with retained unrelated settings and zero repeat actions. Root pointer and managed skill each 1 to 0, default reply section 0 to 1.
+  review: PASS independent P2 bytecode case reproduced, fixed and reverified. Independent reconciliation confirmed all eight targets.
+diff_scope:
+  base: d98ea8a77f32c59ade02716a503224e217b3392b
+  head: 9ca12a596c72c900a0770ebcb8552c60e44ad60b
+activity_effort: high

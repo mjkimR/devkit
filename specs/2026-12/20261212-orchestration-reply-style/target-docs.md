@@ -2,7 +2,7 @@
 id: PROP-orchestration-reply-style-target
 title: Target Living Spec Structure for PROP-orchestration-reply-style
 status: draft
-proposal: PROP-orchestration-reply-style
+proposal: SPEC-orchestration-reply-style
 created_at: 2026-12-12
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-essential-bundle.md
@@ -63,12 +63,12 @@ The stance is agent text. No view renders it as a product control.
 
 ## 3. Architecture and decisions
 
-Promote `PADR-orchestration-replies` on handoff. Include its actual dated ADR path in Development reconciliation
+Promote `ADR-orchestration-replies` on handoff. Include its actual dated ADR path in Development reconciliation
 and replace draft traces with the delivered rule IDs. Mark `ADR-response-style` wholly superseded after handoff.
 Keep `ADR-configuration-language-and-rendering` accepted with the exact partial pointer to the promoted decision, including the override and conversation alignment claims in Consequences.
 Verify both supersession links and the retained language rules.
 
-No architecture edits. The check in [Planning evidence](materials/20261212-orchestration-reply-style-evidence.md)
+No architecture edits. The check in [Planning evidence](../../../docs/materials/2026-12/20261212-orchestration-reply-style/20261212-orchestration-reply-style-evidence.md)
 found no change to wheel ownership, distribution, invocation, dependency pins, release procedure or global scope.
 
 ## 4. Development conventions and reference pages

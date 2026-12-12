@@ -571,8 +571,10 @@ Values are strings, booleans or integers. Each bundle table accepts only `variab
 `CONFIG_INVALID`; undeclared inputs, declaration-type mismatches and missing required inputs are `CONFIG_INVALID`
 when planning a selected bundle. Unselected bundle settings remain stored without requiring installation or selection.
 
+The synthetic `style` fixture declares a string variable named `language`.
+
 ```toml
-[bundles.response-style.variables]
+[bundles.style.variables]
 language = "ko"
 ```
 
@@ -625,7 +627,8 @@ and a digest of effective bundle variables and presentation preferences. The dep
 receipt view; core receipt loading, rule/workflow/gate engines and snapshot checks retain canonical authority.
 Missing or stale evidence or changed variables/presentation preferences raise `CONFIG_LOCAL_RENDER_STALE` (exit 1; `devkit sync --locked`, a plain sync only when it reports `RECEIPT_STALE`). Missing outputs
 use normal sync repair and hand edits retain conflict checks. Removing preferences restores canonical bytes and
-removes obsolete local evidence. The personal language fixture is `[bundles.response-style.variables] language = "ko"`.
+removes obsolete local evidence. For the synthetic `style` fixture, a personal setting is
+`[bundles.style.variables] language = "ko"`.
 
 ### Presentation language
 
@@ -641,13 +644,13 @@ no execution authority. Core `resolve_language(root, effective=True)` uses only 
 resolution uses the same validated resolver with local input excluded. `read_effective_config(root, local=False)`
 is the canonical shared-only variant. Worktrees copy the local file and then diverge independently.
 
-For response-style, `auto` follows the current user request. For devkit-owned approval copy, `auto` deterministically
-uses English; `ko` and `en` select static domain-owned copy. Unsupported strings select English for both inherited
-consumers. Only bundle declarations opting into `default_from = "presentation.language"` inherit this preference,
-and only for an absent bundle value: explicit bundle-variable values, `auto` and free text included, MUST override
-inherited presentation defaults, regardless of which layer supplied them. Per-key shared/local selection happens
-first, so a shared explicit `[bundles.response-style.variables] language = "auto"` wins over a local
-`[presentation] language = "ko"`. Templates still receive only `vars`. See `CAP-INT-mcp-services` and `CAP-DLV-proposal-planning` for approval boundaries.
+For devkit-owned approval text, `auto` selects English. Values `ko` and `en` select static domain-owned copy.
+Only a string variable declaring `default_from = "presentation.language"` inherits the resolved preference,
+including `auto` or the English fallback for unsupported strings. Explicit bundle-variable values, including
+`auto` and free text, MUST override inherited presentation defaults regardless of which layer supplied them.
+Per-key shared/local selection happens first. In the synthetic `style` fixture a shared explicit
+`[bundles.style.variables] language = "auto"` wins over a local `[presentation] language = "ko"`.
+Templates still receive only `vars`. See `CAP-DLV-proposal-planning` for approval boundaries.
 
 ### Deprecated configuration tables
 

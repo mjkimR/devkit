@@ -1,0 +1,27 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:32:35.544587Z'
+status: completed
+summary: round 1; REVISE. Reply text, carried bytes, deployment, catalog and upgrade guide agree. One retirement assertion rejects stale Python bytecode.
+findings:
+- issue: The retirement assertion treats a stale Python cache as a live catalog resource package.
+  evidence: bundles/devkit-catalog/tests/integration/bundles/test_bundles.py:48-50 checks the whole directory. Previous entry point loaded by packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/discovery.py:70 via resources.files(). The worker confirmed __pycache__ in the original directory.
+  failure_condition: An editable checkout after normal discovery can retain ignored response_style/__pycache__ when all tracked provider files disappear. The parent still exists and the test fails.
+  suggested_action: Keep the registration assertion, assert the retired bundle directory is absent, allow only __pycache__ if the parent exists and test clean and stale-cache states.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex read-only emulated through scoped commands and matching HEAD and temporary-index trees. No outside reads, writes or probes.
+unverified_areas:
+- No independent stale-cache reproduction or runtime tests. Living Spec follows this review. Model adherence outside scope.
+checks:
+  diff: PASS diff check and plan commitments at d4c9bad35
+  parity: PASS independent text, skill and deployed digest comparison with receipt
+  tests: SKIP Worker reports PASS 8858, E2E 445, focused 477 and four cleanup cases at 8fdcc4efe22016fddb589356778c8af12623dae5. Marker warnings await reconciliation.
+  lint: SKIP Worker reports PASS lint-check, check, CI rules and sync at 8fdcc4efe22016fddb589356778c8af12623dae5
+  build: SKIP Worker smoke passed at 8fdcc4efe22016fddb589356778c8af12623dae5
+diff_scope:
+  base: d98ea8a77f32c59ade02716a503224e217b3392b
+  head: 8fdcc4efe22016fddb589356778c8af12623dae5

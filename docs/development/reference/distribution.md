@@ -405,13 +405,13 @@ guidance and seeds. Details and persistence behavior: `CAP-DIST-sync-and-transac
 | `CONFIG_LOCAL_RENDER_STALE` | 1 | Run `devkit sync --locked` to refresh local evidence and output without changing committed files; run a plain sync and commit its changes only when it reports `RECEIPT_STALE`. |
 | `CONFIG_LOCAL_CHANGED` | 1 | Finish concurrent configuration edits and rerun sync. |
 
-For shared or personal approval/response defaults, set `[presentation] language = "ko"` (`auto`, `en`, `ko`)
-in shared config or ignored `.devkit/config.local.toml`. `devkit config show` reports the requested and
-resolved language, source and fallback; another value falls back to `en`, which `devkit sync`, `devkit status`
-and `devkit config show` report as a `PRESENTATION_LANGUAGE_UNSUPPORTED` warning. Run sync for response-style
-assets; approval copy reads it per request.
-Explicit response-style bundle variables win. See `CAP-DIST-sync-and-transactions` and `CAP-INT-mcp-services`;
-this does not localize host-owned controls or establish visible native Korean form support.
+Set `[presentation] language = "ko"` in shared config or ignored `.devkit/config.local.toml` for approval text.
+Approval requests read the preference each time. Supported values are `auto` (English for approvals), `en` and `ko`.
+`devkit config show` reports the requested and resolved language, source and fallback.
+Another string falls back to `en` with a `PRESENTATION_LANGUAGE_UNSUPPORTED` warning from `devkit sync`,
+`devkit status` and `devkit config show`. Run `devkit sync` to refresh templates whose variables declare
+`default_from = "presentation.language"`. Explicit variables take precedence (`CAP-DIST-sync-and-transactions`).
+Host-owned controls and the conversation language remain outside this setting.
 
 ## Bundle source snapshots
 

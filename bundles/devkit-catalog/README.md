@@ -16,7 +16,6 @@ devkit-agt rule engine, where `devkit-agt` is installed).
 | `app-uiux-improve` | `core` | User-invoked UI/UX improvement for software interfaces ([usage guide](../../guides/bundles/app-uiux-improve.md)) | `CAP-DLV-uiux-improvement` |
 | `design-explore` | `core` | User-invoked general solution design with optional premise exploration; conversation-first result | `CAP-DLV-design-exploration` |
 | `pilot-debrief` | `core` | User-invoked debrief of one agent session's workflow friction, with an optional start-mode observation log | `CAP-DLV-pilot-debrief` |
-| `response-style` | `all` | Answer-first user-facing replies with a configurable conversation `language` variable | `CAP-DIST-content-packages` |
 | `command-design` | `core` | Creation-time guidance for necessary justfile, CLI and MCP entry points; one conditional instruction | `CAP-HARN-command-design` |
 | `cli-tool` | `all`, `guide` | Structure guide and rules for agent-facing click tools on `devkit-cli` | `CAP-CLI-agent-cli-toolkit` |
 
@@ -33,14 +32,14 @@ See [INSTALL_GUIDE](../../guides/INSTALL_GUIDE.md) and [Bundle Recommendations](
 ```bash
 uv add --dev "devkit-catalog @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=bundles/devkit-catalog"
 uv run devkit status --bundles                       # catalog bundles are listed as unselected
-uv run devkit add response-style                     # an opt-in catalog bundle
+uv run devkit add cli-tool                           # an opt-in catalog bundle
 uv run devkit add deep-research                      # the research bundle with the explicit /discovery entry
 ```
 
 ## Structure and Verification
 
 - `src/devkit_catalog/<module>/bundle/`: one bundle per module (`deep_research`, `app_uiux_improve`,
-  `design_explore`, `pilot_debrief`, `response_style`, `command_design`, `cli_tool`); `cli_tool` rule tests sit in
+  `design_explore`, `pilot_debrief`, `command_design`, `cli_tool`); `cli_tool` rule tests sit in
   `bundle/rules/<rule>/tests/`.
 - `tests/integration/bundles/`: manifest and per-bundle tests; `tests/e2e/bundles/<module>/`: installed-consumer
   tests.
@@ -51,7 +50,7 @@ just test catalog
 
 ## Documentation
 
-- `CAP-DIST-content-packages`: catalog packaging, the essential pin and the `response-style` bundle.
+- `CAP-DIST-content-packages`: catalog packaging and the essential pin.
 - `CAP-DIST-manifest-spec`: the bundle manifest.
 - Per-bundle owners: see the Provides table.
 - `ARCH-05-4-distribution-components`: distribution components.

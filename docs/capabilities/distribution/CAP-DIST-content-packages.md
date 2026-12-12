@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-content-packages
 title: "Content Packages"
-summary: "Content wheel packaging, bundle distribution and dependency boundaries, the devkit-dist and devkit-agt installations and their built-in bundles, including the auto-selected harness bundle, the opt-in response-style bundle, the devkit-essential dependency position and standalone signals."
+summary: "Content wheel packaging, bundle distribution and dependency boundaries, the devkit-dist and devkit-agt installations and their built-in bundles, including the auto-selected harness bundle, the devkit-essential dependency position and standalone signals."
 area: distribution
 status: active
 entrypoints:
@@ -159,49 +159,7 @@ a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --
 
 Engine presence is read from entry point names only: `devkit-dist` never imports or locates a harness module.
 
-## 5. Opt-in Response Style
-
-The `devkit-catalog` wheel makes `response-style` available without selecting it. `devkit add response-style`
-deploys one portable skill and one guidance pointer through the existing native projections; it adds no
-host-specific style or alternate style preset.
-
-The skill's ordinary reply format is `→ **Core sentence.** Supporting explanation`, with blank lines between
-points. The first sentence gives the overall answer, recommendation or current result, including essential
-conditions or what is missing when the answer is unknown. Later points state distinct conclusions and provide
-needed reasons, conditions and examples, without fixed block or sentence counts. Requested depth determines
-the explanation needed. Decision-relevant facts, quantities, units, identifiers, qualifications, risks and
-tradeoffs remain attached to their claims; omission or distortion is the more serious failure, and unnecessary
-repetition must not obscure required information. Concise reporting does not reduce required work.
-
-Required user and workflow formats take precedence over the ordinary point format, including every required
-field. Artifact-only requests receive the artifact without conversational framing. Work reports distinguish
-what is finished from what remains, give actual verification and material limitations, and put a necessary
-user decision at the end. Style instructions authorize no invented actions or outcomes.
-
-The `language` variable opts into `default_from = "presentation.language"`, retaining its ordinary `auto` default;
-the presentation preference supplies it only when no bundle-specific value exists (precedence:
-`CAP-DIST-sync-and-transactions`). Remove the consumer override to inherit, or set a personal bundle variable to
-override it locally. Free-text consumer overrides remain supported and never control devkit-owned approval copy.
-Rerun sync to update rendered assets; approval copy rereads the owning-workspace preference for each request.
-
-The `language` variable is rendered by Jinja: `auto` follows the current request; a configured value supplies
-the conversation default; an explicit user language request overrides either. Repository and task language
-requirements govern deliverables. Korean replies retain natural sentences, a consistent polite register and
-exact technical identifiers.
-
-The single pointer inserted into `AGENTS.md` stays within `CAP-DIST-manifest-spec`'s 300 UTF-8 bytes per fragment,
-including LF. This is not a limit on the whole guide or skill body. Deployment checks verify rendered text and
-projections; the authored examples in `MAT-response-style-rewrite-draft` illustrate the accepted design and do
-not measure model adherence, reader comprehension, comparative quality or host compaction behavior
-(`ADR-response-style`).
-
-The bundle MUST NOT add presets, variables other than `language`, per-host variants, extra decorative marks, a
-manifest exception or a pointer split across fragments; an improved pointer MUST fit the current limit. Raising that
-limit MUST rest on observed host behavior, an aggregate guidance budget and a new accepted decision. Bundle text
-MUST carry a source's ideas in original wording and MUST NOT reuse its examples, structure or copyleft or
-unknown-licence expression (`ADR-response-style`).
-
-## 6. Essential Delegation Package
+## 5. Essential Delegation Package
 
 `devkit-essential` is a content-only wheel with no runtime dependency; it registers the auto-selected `essential`
 bundle (`CAP-DIST-essential-bundle`). `devkit-docs` and `devkit-catalog` depend on it with an exact pin, so every
