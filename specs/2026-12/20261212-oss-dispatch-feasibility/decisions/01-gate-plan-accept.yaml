@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-oss-dispatch-feasibility
+by: user
+at: '2026-12-12T09:40:23.795661Z'

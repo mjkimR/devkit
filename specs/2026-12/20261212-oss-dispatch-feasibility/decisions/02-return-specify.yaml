@@ -1,0 +1,9 @@
+request: return:specify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: specify
+note: Retain native development and compare acpx and Orca for parallel UI review and
+  long-term maintenance.
+by: user
+at: '2026-12-12T10:00:06.369355Z'

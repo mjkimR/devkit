@@ -1,0 +1,23 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:14:02.030837Z'
+status: completed
+review: review-01.yaml
+summary: Worker verified the pinned Antigravity guide, isolated agy help and eight matching image receipts from three additional exec cases. Corrected the registry versus CLI setup and recurring costs.
+findings:
+- issue: The acpx comparison treats the separate Antigravity server and helper as required even when the installed CLI provides its own ACP server.
+  evidence: MAT-oss-dispatch-results lines 14–19, 86–89 and 177–180. acpx 1e3a7298 agents/Antigravity.md lines 43–55 documents the override. dist/input-file-VVeYYpOe.js lines 262–275 prioritize configured argv. dist/cli.js lines 383–391 and 607–632 support structured stdin.
+  failure_condition: A maintainer with CLI ACP support could exclude acpx based on unnecessary setup and sign-in costs.
+  suggested_action: Separate the registry default from the conditional agy acp override. Verify fresh-session prerequisites and distinguish any structured-stdin exec trial from flow results and Host costs.
+  resolution: resolved
+  severity: P2
+unverified_areas:
+- The real agy acp server was not started.
+checks:
+  fixtures: PASS full, degraded and changed-model exec traces including overlap, selectors and denied creates
+  lint: PASS report rules and git diff --check
+diff_scope:
+  base: 5e13313e4f34a37412c7436f8517e3033dc807b7
+  head: 39130e866428b4d71ad65c7afc4839f296a5bd9e

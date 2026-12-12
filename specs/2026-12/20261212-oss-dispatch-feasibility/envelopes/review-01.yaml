@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:12:46.232396Z'
+status: completed
+summary: Historical controls, synthetic traces and model switches agree with AC-01 to AC-03. Revise the acpx setup comparison for CLI ACP support.
+findings:
+- issue: The acpx comparison treats the separate Antigravity server and helper as required even when the installed CLI provides its own ACP server.
+  evidence: MAT-oss-dispatch-results lines 14–19, 86–89 and 177–180. acpx 1e3a7298 agents/Antigravity.md lines 43–55 documents the override. dist/input-file-VVeYYpOe.js lines 262–275 prioritize configured argv. dist/cli.js lines 383–391 and 607–632 support structured stdin.
+  failure_condition: A maintainer with CLI ACP support could exclude acpx based on unnecessary setup and sign-in costs.
+  suggested_action: Separate the registry default from the conditional agy acp override. Verify fresh-session prerequisites and distinguish any structured-stdin exec trial from flow results and Host costs.
+  resolution: open
+  severity: P2
+assumptions:
+- Medium independent reviewer on Codex with emulated read-only scope, explicit worktree commands and unchanged separate-index snapshots. No outside checkout reads. Pinned upstream excerpt supplied by worker.
+unverified_areas:
+- No live profiles, provider identity or visual comprehension. Reviewer did not independently test release cadence or upgrades.
+checks:
+  diff: PASS git diff --check and HEAD verification
+  fixtures: PASS earlier draft, trial1, db, extra and saved traces against report
+  tests: SKIP worker reported 16 affected passed, E2E none at 5e13313e4f34a37412c7436f8517e3033dc807b7
+  lint: SKIP worker reported lint, types, CI rules and sync clean at 5e13313e4f34a37412c7436f8517e3033dc807b7
+diff_scope:
+  base: 4764305c6f30683ed5be498be298f58d378b746a
+  head: 5e13313e4f34a37412c7436f8517e3033dc807b7

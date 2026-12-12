@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:15:58.431809Z'
+status: completed
+summary: Independent reviewer confirmed no Living Spec impact. MAT-oss-dispatch-results records synthetic measurements and conditional retests without changing dispatch, UI or projection contracts.
+findings: []
+assumptions:
+- Emulated Codex read-only boundary via explicit paths and matching separate-index snapshots. No outside checkout reads or services.
+unverified_areas:
+- Reviewer did not independently retest upstream trials, provider identity, isolation or upgrades.
+checks:
+  diff: PASS all eight files, git diff --check and HEAD verification
+  contracts: PASS reconcile.md lines 4–27 against results, dispatch, global invocation, projections and role and architecture boundaries
+  scope: PASS only reverify and reconciliation after 39130e866
+diff_scope:
+  base: 4764305c6f30683ed5be498be298f58d378b746a
+  head: 6dbce4262963f30aadbdcc124f5672ee34382447
