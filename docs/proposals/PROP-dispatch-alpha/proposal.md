@@ -2,7 +2,7 @@
 id: PROP-dispatch-alpha
 title: Dispatch work and collect results through acpx
 summary: "Add an opt-in devkit dispatch alpha for one or several agents, including Pi. Keep each answer, artifact and session tied to the attempt that produced it."
-status: reviewing
+status: accepted
 created_at: 2026-12-12
 target_area: capabilities/delivery/
 priority: high
