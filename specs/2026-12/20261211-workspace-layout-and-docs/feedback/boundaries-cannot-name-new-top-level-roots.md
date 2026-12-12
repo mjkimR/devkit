@@ -8,7 +8,7 @@ target: RULE-proposal-boundaries
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -27,3 +27,12 @@ created_at: 2026-12-11
   that Development creates them, filled only by moves out of an owned directory (`packages/`).
 - **Suggestion**: Accept an `owns` entry for a not-yet-existing top-level directory when the proposal text names it,
   or document that a new top-level path is covered by the owned source directory it is moved from.
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-layout-feedback-followups` documented the convention instead of accepting a
+  missing entry (which would change the form `ADR-proposal-acceptance` fixed): the repository root is never an entry;
+  a new top-level directory stays out of `target_area` and `boundaries.owns`, is named in the proposal text, is
+  covered by the owned directory its content moves from when filled only by moves, and goes into Development's
+  `_Boundary:` entries. The rule remediation, its guide, `CAP-GOV-spec-rules` §3.12 and `CAP-DLV-proposal-planning`
+  state it. Verified by a new rule test, the spec's code review (review-01, reverify-01) and `just test-affected`.

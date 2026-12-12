@@ -2,7 +2,7 @@
 id: SPEC-layout-feedback-followups
 title: Layout feedback follow-ups
 summary: Resolve the two open feedback records the workspace layout batch left, listing new --with-target-docs among the writes ProposalInPlanningError refuses and documenting how a proposal declares a new top-level directory under RULE-proposal-boundaries.
-status: in-progress
+status: completed
 created: 2026-12-12
 related_capabilities:
   - CAP-GOV-spec-rules

@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/base/errors.py
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-11
 ---
 
@@ -30,3 +30,9 @@ created_at: 2026-12-11
 packages/devkit-spec/src/devkit_spec/base/errors.py:150: "a write it refuses (``padr``, ``new --decomposed-from``) exits ``2``."
 packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py: _add_target_docs calls _require_not_in_planning
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-layout-feedback-followups` added `new --with-target-docs` on an existing bundle to
+  the refused writes the `ProposalInPlanningError` docstring lists (`packages/devkit-spec/src/devkit_spec/base/errors.py`);
+  docstring only. Verified by the spec's code review (review-01), lint, pyright and `just test-affected`.
