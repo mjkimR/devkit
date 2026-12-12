@@ -29,6 +29,47 @@
       ]
     },
     {
+      "bundle": "app-uiux-improve",
+      "id": "app-uiux-improve",
+      "kind": "skill",
+      "paths": [
+        ".agents/skills/app-uiux-improve/SKILL.md",
+        ".agents/skills/app-uiux-improve/agents/openai.yaml",
+        ".agents/skills/app-uiux-improve/references/context-links.md",
+        ".agents/skills/app-uiux-improve/references/design-guidance.md",
+        ".agents/skills/app-uiux-improve/references/impeccable-limits.md",
+        ".agents/skills/app-uiux-improve/references/impeccable-session.md",
+        ".agents/skills/app-uiux-improve/references/orchestration.md",
+        ".agents/skills/app-uiux-improve/roles/critic.md",
+        ".agents/skills/app-uiux-improve/roles/designer.md",
+        ".agents/skills/app-uiux-improve/roles/reference-researcher.md",
+        ".agents/skills/app-uiux-improve/roles/unconventional-designer.md",
+        ".agents/skills/app-uiux-improve/scripts/link-impeccable-context.sh",
+        ".claude/skills/app-uiux-improve/SKILL.md",
+        ".claude/skills/app-uiux-improve/references/context-links.md",
+        ".claude/skills/app-uiux-improve/references/design-guidance.md",
+        ".claude/skills/app-uiux-improve/references/impeccable-limits.md",
+        ".claude/skills/app-uiux-improve/references/impeccable-session.md",
+        ".claude/skills/app-uiux-improve/references/orchestration.md",
+        ".claude/skills/app-uiux-improve/roles/critic.md",
+        ".claude/skills/app-uiux-improve/roles/designer.md",
+        ".claude/skills/app-uiux-improve/roles/reference-researcher.md",
+        ".claude/skills/app-uiux-improve/roles/unconventional-designer.md",
+        ".claude/skills/app-uiux-improve/scripts/link-impeccable-context.sh",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/SKILL.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/context-links.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/design-guidance.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/impeccable-limits.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/impeccable-session.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/orchestration.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/critic.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/designer.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/reference-researcher.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/unconventional-designer.md",
+        ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/scripts/link-impeccable-context.sh"
+      ]
+    },
+    {
       "bundle": "authoring",
       "entrypoints": [
         ".devkit/managed/authoring/playbooks/skill-authoring/SKILL.md"
@@ -1163,6 +1204,54 @@
       "mode": 420,
       "sha256": "713a03d6021b3a4df20a0827252fba32ff3edd6839da339f1dac4f76f13b1adc"
     },
+    ".agents/skills/app-uiux-improve/SKILL.md": {
+      "mode": 420,
+      "sha256": "070c6105a9f5af89acf792e4b9f9d36e5a3d88cece9c5da75451e05c026b1b93"
+    },
+    ".agents/skills/app-uiux-improve/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+    },
+    ".agents/skills/app-uiux-improve/references/context-links.md": {
+      "mode": 420,
+      "sha256": "2fbd145d91d497d04711f2552cd63952ee6282c2eee729c580ef3c2aee2af0b7"
+    },
+    ".agents/skills/app-uiux-improve/references/design-guidance.md": {
+      "mode": 420,
+      "sha256": "471a22567b5973a1822cb97a7d14d1f2aef0b9909890ad9bfa563bf5dd16fc17"
+    },
+    ".agents/skills/app-uiux-improve/references/impeccable-limits.md": {
+      "mode": 420,
+      "sha256": "36bd55b9131bd65a93e36fa6e0243f756c788668725ec9cb25b8b5ac84534954"
+    },
+    ".agents/skills/app-uiux-improve/references/impeccable-session.md": {
+      "mode": 420,
+      "sha256": "29ebf6b9cf89c350cc979c0813e7063d9046f6016806d08cfaf91b7e8064f792"
+    },
+    ".agents/skills/app-uiux-improve/references/orchestration.md": {
+      "mode": 420,
+      "sha256": "00af1d9bb7a8039bfe2a8f716fe0b502f932bcda048e3d5f438d5edd5d52c418"
+    },
+    ".agents/skills/app-uiux-improve/roles/critic.md": {
+      "mode": 420,
+      "sha256": "4efe96bcbe91e519bb1bd01999ab12e6d5186996a09ddfb209804837a1419f17"
+    },
+    ".agents/skills/app-uiux-improve/roles/designer.md": {
+      "mode": 420,
+      "sha256": "fc44103921e674a4fde5d7242db7208fe6117fb4128b0d35c99c1ea5f10c183c"
+    },
+    ".agents/skills/app-uiux-improve/roles/reference-researcher.md": {
+      "mode": 420,
+      "sha256": "ecc766a86e66c7144743ea6a7f17c56f109427054ec59322b09e3c261bebf599"
+    },
+    ".agents/skills/app-uiux-improve/roles/unconventional-designer.md": {
+      "mode": 420,
+      "sha256": "a1a141f2244df88af43e79df8006543ba04257b8caffd6adc9d8bc27c3f7e222"
+    },
+    ".agents/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
+      "mode": 420,
+      "sha256": "f2d75e9e538ddd239e1887c80c152aa1519aab0d4e94d3afd7035bdd93b175a1"
+    },
     ".agents/skills/deep-research/SKILL.md": {
       "mode": 420,
       "sha256": "484893365d063f6e5018084534911df700cd6b865818f76800ae651a8a981733"
@@ -1538,6 +1627,50 @@
     ".claude/agents/triage.md": {
       "mode": 420,
       "sha256": "657b7b08ec6fbf48e4c3cab487e84bd236f2403e88c09c9f81bd995f1043a73e"
+    },
+    ".claude/skills/app-uiux-improve/SKILL.md": {
+      "mode": 420,
+      "sha256": "8f8d2f586dfc5698dbadadd79206b4abe8c73d4656f2037caf20f85d58e19228"
+    },
+    ".claude/skills/app-uiux-improve/references/context-links.md": {
+      "mode": 420,
+      "sha256": "2fbd145d91d497d04711f2552cd63952ee6282c2eee729c580ef3c2aee2af0b7"
+    },
+    ".claude/skills/app-uiux-improve/references/design-guidance.md": {
+      "mode": 420,
+      "sha256": "471a22567b5973a1822cb97a7d14d1f2aef0b9909890ad9bfa563bf5dd16fc17"
+    },
+    ".claude/skills/app-uiux-improve/references/impeccable-limits.md": {
+      "mode": 420,
+      "sha256": "36bd55b9131bd65a93e36fa6e0243f756c788668725ec9cb25b8b5ac84534954"
+    },
+    ".claude/skills/app-uiux-improve/references/impeccable-session.md": {
+      "mode": 420,
+      "sha256": "29ebf6b9cf89c350cc979c0813e7063d9046f6016806d08cfaf91b7e8064f792"
+    },
+    ".claude/skills/app-uiux-improve/references/orchestration.md": {
+      "mode": 420,
+      "sha256": "00af1d9bb7a8039bfe2a8f716fe0b502f932bcda048e3d5f438d5edd5d52c418"
+    },
+    ".claude/skills/app-uiux-improve/roles/critic.md": {
+      "mode": 420,
+      "sha256": "4efe96bcbe91e519bb1bd01999ab12e6d5186996a09ddfb209804837a1419f17"
+    },
+    ".claude/skills/app-uiux-improve/roles/designer.md": {
+      "mode": 420,
+      "sha256": "fc44103921e674a4fde5d7242db7208fe6117fb4128b0d35c99c1ea5f10c183c"
+    },
+    ".claude/skills/app-uiux-improve/roles/reference-researcher.md": {
+      "mode": 420,
+      "sha256": "ecc766a86e66c7144743ea6a7f17c56f109427054ec59322b09e3c261bebf599"
+    },
+    ".claude/skills/app-uiux-improve/roles/unconventional-designer.md": {
+      "mode": 420,
+      "sha256": "a1a141f2244df88af43e79df8006543ba04257b8caffd6adc9d8bc27c3f7e222"
+    },
+    ".claude/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
+      "mode": 420,
+      "sha256": "f2d75e9e538ddd239e1887c80c152aa1519aab0d4e94d3afd7035bdd93b175a1"
     },
     ".claude/skills/deep-research/SKILL.md": {
       "mode": 420,
@@ -1942,6 +2075,54 @@
     ".devkit/managed/advisory/rules/unique_code/tests/test_rule.py": {
       "mode": 420,
       "sha256": "2942bb55f707dcd7230e06b9b210278fd055f98293288c0fa6deea9ba8a7959b"
+    },
+    ".devkit/managed/app-uiux-improve/bundle.toml": {
+      "mode": 420,
+      "sha256": "adbc1733eee565e09a029ab821e3c2f9033c29080194535b43f9525ed286e6da"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/SKILL.md": {
+      "mode": 420,
+      "sha256": "070c6105a9f5af89acf792e4b9f9d36e5a3d88cece9c5da75451e05c026b1b93"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/context-links.md": {
+      "mode": 420,
+      "sha256": "2fbd145d91d497d04711f2552cd63952ee6282c2eee729c580ef3c2aee2af0b7"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/design-guidance.md": {
+      "mode": 420,
+      "sha256": "471a22567b5973a1822cb97a7d14d1f2aef0b9909890ad9bfa563bf5dd16fc17"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/impeccable-limits.md": {
+      "mode": 420,
+      "sha256": "36bd55b9131bd65a93e36fa6e0243f756c788668725ec9cb25b8b5ac84534954"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/impeccable-session.md": {
+      "mode": 420,
+      "sha256": "29ebf6b9cf89c350cc979c0813e7063d9046f6016806d08cfaf91b7e8064f792"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/orchestration.md": {
+      "mode": 420,
+      "sha256": "00af1d9bb7a8039bfe2a8f716fe0b502f932bcda048e3d5f438d5edd5d52c418"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/critic.md": {
+      "mode": 420,
+      "sha256": "4efe96bcbe91e519bb1bd01999ab12e6d5186996a09ddfb209804837a1419f17"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/designer.md": {
+      "mode": 420,
+      "sha256": "fc44103921e674a4fde5d7242db7208fe6117fb4128b0d35c99c1ea5f10c183c"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/reference-researcher.md": {
+      "mode": 420,
+      "sha256": "ecc766a86e66c7144743ea6a7f17c56f109427054ec59322b09e3c261bebf599"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/roles/unconventional-designer.md": {
+      "mode": 420,
+      "sha256": "a1a141f2244df88af43e79df8006543ba04257b8caffd6adc9d8bc27c3f7e222"
+    },
+    ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
+      "mode": 420,
+      "sha256": "f2d75e9e538ddd239e1887c80c152aa1519aab0d4e94d3afd7035bdd93b175a1"
     },
     ".devkit/managed/authoring/bundle.toml": {
       "mode": 420,
@@ -2853,6 +3034,12 @@
       "package_version": "0.2.0"
     },
     {
+      "bundle": "app-uiux-improve",
+      "bundle_version": "0.2.0",
+      "package": "devkit-catalog",
+      "package_version": "0.2.0"
+    },
+    {
       "bundle": "authoring",
       "bundle_version": "0.2.0",
       "package": "devkit-agt",
@@ -3014,6 +3201,9 @@
     "presets": {
       "advisory": [
         "python"
+      ],
+      "app-uiux-improve": [
+        "core"
       ],
       "authoring": [
         "agent-guide-authoring",

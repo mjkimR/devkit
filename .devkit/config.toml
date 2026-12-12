@@ -8,6 +8,7 @@ authoring = ["skill-authoring", "agent-guide-authoring"]
 response-style = "all"
 devkit-dev = ["structure", "handbook"]
 deep-research = "core"
+app-uiux-improve = "core"
 
 [workflow.approvals] 
 dev-integration = "auto"
