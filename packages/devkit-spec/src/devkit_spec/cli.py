@@ -12,29 +12,24 @@ itself.
 from __future__ import annotations
 
 import click
-from devkit_dist.adapters.cli import version_option
-
-from devkit_spec.features.delivery.cli.proposals import proposal_group
-from devkit_spec.features.delivery.cli.specs import spec_new_cmd
-from devkit_spec.features.entrypoints.cli.commands import entrypoints_group
-from devkit_spec.features.policy.cli.commands import policy_cmd
-from devkit_spec.features.scope.cli.commands import scope_group
-from devkit_spec.features.worker.cli.commands import worker_group
-from devkit_spec.features.worker.cli.wave import wave_group
+from devkit_dist.adapters.cli import LazyGroup, version_option
 
 DISTRIBUTION = "devkit-spec"
 
 
-@click.group(name="spec")
+@click.group(
+    name="spec",
+    cls=LazyGroup,
+    lazy_commands={
+        "entrypoints": "devkit_spec.features.entrypoints.cli.commands:entrypoints_group",
+        "new": "devkit_spec.features.delivery.cli.specs:spec_new_cmd",
+        "policy": "devkit_spec.features.policy.cli.commands:policy_cmd",
+        "proposal": "devkit_spec.features.delivery.cli.proposals:proposal_group",
+        "scope": "devkit_spec.features.scope.cli.commands:scope_group",
+        "wave": "devkit_spec.features.worker.cli.wave:wave_group",
+        "worker": "devkit_spec.features.worker.cli.commands:worker_group",
+    },
+)
 @version_option(DISTRIBUTION)
 def cli() -> None:
     """Spec-driven development: proposals, feature specs, their workflows and reconciliation."""
-
-
-cli.add_command(policy_cmd)
-cli.add_command(proposal_group)
-cli.add_command(spec_new_cmd)
-cli.add_command(entrypoints_group)
-cli.add_command(scope_group)
-cli.add_command(worker_group)
-cli.add_command(wave_group)

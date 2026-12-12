@@ -38,6 +38,7 @@ from devkit_adaptive.features.plan.services.selection import (
     select_checks,
     select_roles,
 )
+from devkit_adaptive.utils.git import revision
 
 INPUT_FIX = "Pass exactly one of --paths <path>... (repeatable), --base <rev> or --task <id>"
 PATHS_FIX = "Pass literal workspace-relative paths: no glob, no leading /, no .. segment"
@@ -169,7 +170,7 @@ class PlanUseCase(BaseUseCase):
             else:
                 assert request.base is not None
                 repository = git.repository(root)
-                base, head = git.revision(repository, request.base), git.revision(repository, "HEAD")
+                base, head = revision(repository, request.base), revision(repository, "HEAD")
                 changed = tuple(git.changes(repository, base, head))
                 key = f"batch-{base}"
             changed_file = str(git.write_changed(repository, key, changed))

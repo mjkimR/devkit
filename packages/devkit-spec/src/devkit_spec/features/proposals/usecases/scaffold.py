@@ -507,22 +507,6 @@ created_at: {created}
 """
 
 
-CREATION_OPTIONS = {
-    "title": "--title",
-    "target_area": "--target-area",
-    "milestone": "--milestone",
-    "task_kind": "--task-kind",
-    "planning_effort": "--planning-effort",
-    "dev_effort": "--dev-effort",
-    "namespace": "--namespace",
-    "summary": "--summary",
-    "supersedes": "--supersedes",
-    "decomposed_from": "--decomposed-from",
-    "needs_decompose": "--needs-decompose",
-}
-"""The arguments of ``CreateProposalUseCase.execute`` that only shape a new ``proposal.md``, with their CLI options."""
-
-
 def _require_not_in_planning(root: Path, slug: str, what: str) -> None:
     """``ProposalInPlanningError`` when ``plan-<slug>`` exists and the checkout at ``root`` is not on it: ``what``
     (for example ``a PADR``) is written on that branch only."""
@@ -645,27 +629,27 @@ class CreateProposalUseCase(BaseUseCase):
         ``LifecycleInactiveError`` first, before any check or write, under the ``adaptive-dev`` development approach.
 
         With ``with_target_docs`` and an existing ``docs/proposals/PROP-<slug>/proposal.md``, only ``target-docs.md``
-        is added (``_add_target_docs``): any argument of ``CREATION_OPTIONS`` is refused with ``ArgumentError``, and
+        is added (``_add_target_docs``). Creation-only options raise ``ArgumentError``, and
         ``cwd`` is ignored. A bundle without ``proposal.md`` or a single-file proposal keeps the ``ProposalExistsError``.
         """
         require_sdd(root)
         root = root.resolve()
         slug = new_slug(slug)
         if with_target_docs and (bundle_dir(root, slug) / PROPOSAL_FILE).is_file():
-            arguments = {
-                "title": title,
-                "target_area": target_area,
-                "milestone": milestone,
-                "task_kind": task_kind,
-                "planning_effort": planning_effort,
-                "dev_effort": dev_effort,
-                "namespace": namespace,
-                "summary": summary,
-                "supersedes": supersedes,
-                "decomposed_from": decomposed_from,
-                "needs_decompose": needs_decompose or None,
+            creation_options = {
+                "--title": title,
+                "--target-area": target_area,
+                "--milestone": milestone,
+                "--task-kind": task_kind,
+                "--planning-effort": planning_effort,
+                "--dev-effort": dev_effort,
+                "--namespace": namespace,
+                "--summary": summary,
+                "--supersedes": supersedes,
+                "--decomposed-from": decomposed_from,
+                "--needs-decompose": needs_decompose or None,
             }
-            given = [CREATION_OPTIONS[name] for name, value in arguments.items() if value is not None]
+            given = [flag for flag, value in creation_options.items() if value is not None]
             return _add_target_docs(root, slug, given, today)
         namespace, reported = bundle_namespace(root, namespace, cwd)
         summary = require_summary(summary)

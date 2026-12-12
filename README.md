@@ -89,11 +89,12 @@ just smoke                 # build the wheels and exercise them from a fresh con
 just --list                # every recipe (rules-fix, rules-phases, rules-explain, workflow, gate, ...)
 ```
 
-Module commands discover projects from the `pyproject.toml` of each workspace member root (`libs/*`, `packages/*`,
-`bundles/*`, `extensions/*`, `tools/*`); pass a project name (`devkit-core`, `devkit-cli`, `devkit-dist`, `devkit-agt`, `devkit-advisory`,
-`devkit-docs`, `devkit-spec`, `devkit-adaptive`, `devkit-essential`, `devkit-starter`, `devkit-catalog`, `devkit-viewer` or `devkit-dispatch`) or `all`. Short names are accepted too:
-`agt` and `devkit` for `devkit-agt`, and `dev`, `core`, `cli`, `dist`, `starter`, `adaptive`, `essential`, `catalog`, `docs`, `spec`, `viewer` and `dispatch` for
-`devkit-<name>` (`scripts/_lib.sh` `module_short_names`; an unknown name prints both lists). Feature names select their tests across tiers and matching source subtrees; tier names (`unit`, `integration`, `e2e`) or explicit paths also narrow `test` and `test-cov`, and extra pytest arguments follow them: `just test devkit gate worktree -k cache`. `just test-affected [--base REF] [--list] [--tier unit-integration|e2e|all] [-- PYTEST-ARGS]` derives the paths from the changes since the merge base with `main`.
+Module commands accept `all`, a project name from the `[project]` table in a workspace member's `pyproject.toml`,
+or a short name. For example, `just test dev` selects `devkit-dev`. In [scripts/_lib.sh](scripts/_lib.sh),
+`list_modules` discovers projects under the workspace member roots and `module_short_names` lists their aliases.
+An unknown name prints both lists.
+
+Feature names select their tests across tiers and matching source subtrees; tier names (`unit`, `integration`, `e2e`) or explicit paths also narrow `test` and `test-cov`, and extra pytest arguments follow them: `just test devkit gate worktree -k cache`. `just test-affected [--base REF] [--list] [--tier unit-integration|e2e|all] [-- PYTEST-ARGS]` derives the paths from the changes since the merge base with `main`.
 
 This repository's lint, type-check and test recipes use `devkit run` for bounded output.
 When changing or repairing the runner, use `DEVKIT_RUN_MODE=raw just test` (also supported by
