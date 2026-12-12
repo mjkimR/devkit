@@ -1,30 +1,23 @@
 ---
-id: PROP-code-sweep-checklists
+id: SPEC-code-sweep-checklists
 title: Expand code-sweep checklists for list-detail separation and sweep findings
-summary: "Extend seven code-sweep checklists to distinguish list and detail costs and catch test and documentation failures supported by prior sweeps."
-status: accepted
-created_at: 2026-12-12
-target_area: capabilities/delivery/
-priority: medium
-size: M
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/references/
-    - bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py
-  excludes:
-    - docs/decisions/
-    - packages/devkit-spec/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md
-task_kind: feature
-workflow: sdd-proposal
+summary: Extend seven code-sweep checklists to distinguish list and detail costs and catch test and documentation failures supported by prior sweeps.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-code-sweep-checklists] Expand code-sweep checklists for list-detail separation and sweep findings
+# [SPEC-code-sweep-checklists] Expand code-sweep checklists for list-detail separation and sweep findings
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-code-sweep-checklists on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-code-sweep-checklists`
+
+### 1. Background & Hypothesis
 
 A list of jobs carries the full log for each job. The operator chooses one by status, then reads its log.
 The performance checklist asks about fetching fewer fields, the CLI checklist about output bytes and the MCP
@@ -37,7 +30,26 @@ a consumer of documentation. The hypothesis is that short, evidence-based prompt
 distinguish these cases without making an agent load another reference. Historical examples establish useful
 review cases. They establish neither a miss rate nor a speedup.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Expand code-sweep checklists for list-detail separation and sweep findings so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 | Question | Planning decision |
 | --- | --- |
@@ -45,9 +57,9 @@ review cases. They establish neither a miss rate nor a speedup.
 | Q2. Which prior findings transfer? | Include a prompt only where a reviewer can identify the failure, its cost and a plausible counterexample in the selected roots. Use the verified dispositions in the evidence material. |
 | Q3. What must change to fit? | Extend seven existing area references in place and add focused regression checks. The byte trial fits in each file. The router, eight-area inventory and Living Spec guarantees stay intact. |
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 Each selected reference stands alone. Use the existing evidence, priority and decision rules. A pattern alone
 does not justify a finding. Preserve the surviving clauses of `ADR-maintenance-sweep` and the caller's control
@@ -75,7 +87,7 @@ constraint in the proposal for that finding. Preserve it or raise the conflict i
 If evidence is unavailable, record the gap and withhold a preservation claim. A pin alone authorizes no test edit.
 Keep historical `auto` and `ask` labels out of the skill.
 
-### Scope and owners
+#### Scope and owners
 
 - The source references own these review prompts. No new area, cross-reference dependency, execution step,
   scratch space, coverage protocol or report field. Limit integration-test edits to `test_code_sweep.py`.
@@ -93,7 +105,7 @@ Keep historical `auto` and `ask` labels out of the skill.
   and stale planned direction. None prescribes these prompts. `ARCH-08-1-agent-output` still governs actual
   command output. Verify by comparing the changed paths and the existing router and contract checks.
 
-### Development verification
+#### Development verification
 
 1. Read the authoring context and apply `agent-asset-writing`. Keep each reference usable in isolation in a
    repository without devkit. Extend the existing integration tests for the distinct list decisions, false-positive
@@ -107,8 +119,9 @@ Keep historical `auto` and `ask` labels out of the skill.
 3. Confirm no change to the router, decision protocol or live CLI, MCP and query implementations. Preserve
    `CAP-DLV-maintenance-sweep#exit-without-application` and `CAP-DLV-maintenance-sweep#compact-and-self-contained`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 After acceptance and a separate handoff, carry the decisions and evidence into `sdd-spec-feature`.
 Retire the proposal through that handoff. If the direction is declined, the Host handles rejection and retention
 of useful evidence.
+
