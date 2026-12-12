@@ -33,17 +33,19 @@
 		align-items: center;
 		gap: 4px;
 		font-size: 12px;
-		margin-left: 12px;
+		min-width: 0;
+		font-family: var(--mono);
 		overflow-x: auto;
 		white-space: nowrap;
 	}
 
 	.crumb-btn {
 		background: none;
+		font: inherit;
 		border: none;
 		color: var(--text-muted);
 		cursor: pointer;
-		padding: 2px 6px;
+		padding: 8px 6px;
 		border-radius: 4px;
 		font-size: 12px;
 	}
@@ -60,6 +62,6 @@
 	.crumb-current {
 		color: var(--text-primary);
 		font-weight: 600;
-		padding: 2px 6px;
+		padding: 8px 6px;
 	}
 </style>

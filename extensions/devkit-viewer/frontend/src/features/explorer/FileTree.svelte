@@ -19,7 +19,7 @@
 
 <div class="file-tree">
 	{#if loading && !items.length}
-		<div class="loading-state">Loading directory...</div>
+		<div class="loading-state" role="status">Loading directory...</div>
 	{:else if items.length === 0}
 		<div class="empty-state">No matching items</div>
 	{:else}
@@ -37,14 +37,20 @@
 	.file-tree {
 		flex: 1;
 		overflow-y: auto;
-		padding: 6px;
+		padding: 8px;
 	}
-
 	.loading-state,
 	.empty-state {
-		padding: 24px;
+		padding: 20px;
 		text-align: center;
-		font-size: 12px;
-		color: var(--text-dim);
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+	@media (max-width: 760px) {
+		.file-tree {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+			align-content: start;
+		}
 	}
 </style>

@@ -12,14 +12,30 @@
 	} = $props();
 </script>
 
-<button class="tree-node" class:selected={isSelected} onclick={() => onselect(item)}>
-	{#if item.type === 'tree'}
-		<span class="node-icon folder">📁</span>
-	{:else if item.name.endsWith('.md')}
-		<span class="node-icon spec-file">📄</span>
-	{:else}
-		<span class="node-icon file">📑</span>
-	{/if}
+<button
+	class="tree-node"
+	class:selected={isSelected}
+	aria-current={isSelected ? 'true' : undefined}
+	onclick={() => onselect(item)}
+>
+	<svg
+		width="16"
+		height="16"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		stroke-width="1.7"
+		fill="none"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		{#if item.type === 'tree'}
+			<path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+		{:else}
+			<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5" />
+			{#if item.name.endsWith('.md')}<path d="M9 12h6m-6 4h4" />{/if}
+		{/if}
+	</svg>
 	<span class="node-name">{item.name}</span>
 </button>
 
@@ -29,35 +45,40 @@
 		align-items: center;
 		gap: 8px;
 		width: 100%;
+		min-height: 34px;
 		padding: 6px 8px;
 		background: none;
 		border: none;
 		border-radius: 6px;
-		color: var(--text-muted);
+		color: var(--text-secondary);
+		font: inherit;
 		font-size: 13px;
+		line-height: 1.4;
 		cursor: pointer;
 		text-align: left;
-		transition: background-color 0.1s ease;
 	}
-
 	.tree-node:hover {
-		background-color: var(--tree-hover-bg);
+		background: var(--tree-hover-bg);
 		color: var(--text-primary);
 	}
-
 	.tree-node.selected {
-		background-color: var(--tree-selected-bg);
+		background: var(--tree-selected-bg);
 		color: var(--tree-selected-text);
 		font-weight: 600;
 	}
-
-	.node-icon {
-		font-size: 14px;
+	svg {
+		flex-shrink: 0;
+		color: var(--text-muted);
 	}
-
+	.selected svg {
+		color: currentColor;
+	}
 	.node-name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 760px) {
+		.tree-node {
+			min-height: 40px;
+		}
 	}
 </style>

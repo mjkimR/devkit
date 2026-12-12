@@ -12,21 +12,39 @@
 
 <li class="milestone">
 	<header>
-		<span class="id">{milestone.id}</span>
-		<span class="status status-{milestone.status}">{milestone.status}</span>
-		{#if milestone.ready}
-			<span class="readiness ready">Ready</span>
-		{:else}
-			{#if milestone.waitingFor.length}
-				<span class="readiness waiting">Blocked by: {milestone.waitingFor.join(', ')}</span>
-			{/if}
-			{#if milestone.unknown.length}
-				<span class="readiness unknown">Unknown dependencies: {milestone.unknown.join(', ')}</span>
-			{/if}
-		{/if}
-		<button onclick={() => onOpen(milestone.path)}>View raw</button>
+		<div>
+			<h2>{milestone.title}</h2>
+			<div class="info">
+				<span class="id">{milestone.id}</span>
+				<span class="status status-{milestone.status}">{milestone.status}</span>
+				{#if milestone.ready}
+					<span class="readiness ready">Ready</span>
+				{:else}
+					{#if milestone.waitingFor.length}
+						<span class="readiness waiting">Blocked by: {milestone.waitingFor.join(', ')}</span>
+					{/if}
+					{#if milestone.unknown.length}
+						<span class="readiness unknown"
+							>Unknown dependencies: {milestone.unknown.join(', ')}</span
+						>
+					{/if}
+				{/if}
+			</div>
+		</div>
+		<button class="raw" onclick={() => onOpen(milestone.path)}
+			><svg
+				width="14"
+				height="14"
+				viewBox="0 0 24 24"
+				stroke="currentColor"
+				stroke-width="1.8"
+				fill="none"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg
+			>View raw</button
+		>
 	</header>
-	<h2>{milestone.title}</h2>
 	{#if milestone.members.length}
 		<ul class="members">
 			{#each milestone.members as member (member.id)}
@@ -46,145 +64,154 @@
 
 <style>
 	.milestone {
-		padding: 24px;
-		border: 1px solid var(--border-panel);
-		border-radius: 8px;
-		background: var(--bg-panel);
-		margin-bottom: 24px;
+		padding: 20px 24px;
 	}
-
-	.milestone header {
+	.milestone:not(:first-child) {
+		border-top: 1px solid var(--border-panel);
+	}
+	header {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 8px 20px;
+		align-items: start;
+	}
+	h2 {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: -0.012em;
+		margin: 0;
+	}
+	.info {
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 8px;
-		margin-bottom: 12px;
+		gap: 6px 12px;
+		margin-top: 8px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: var(--text-muted);
 	}
-
-	.milestone h2 {
-		font-size: 20px;
-		margin: 0 0 16px 0;
+	.id,
+	.meta {
+		font-family: var(--mono);
+		font-size: 12px;
 	}
-
-	.id {
-		font-weight: 700;
-		font-family: monospace;
+	.status {
+		color: var(--badge-text);
+		background: var(--badge-bg);
+		padding: 1px 7px;
+		border-radius: 5px;
+		text-transform: capitalize;
+		font-weight: 500;
 	}
-
-	.status,
-	.readiness {
-		font-size: 11px;
-		text-transform: uppercase;
-		padding: 2px 6px;
-		border-radius: 4px;
-		font-weight: 600;
+	.readiness.ready,
+	.status-done,
+	.settled.done {
+		color: var(--success);
 	}
-
-	.status-active {
-		background: #0284c7;
-		color: #ffffff;
-	}
-
-	.status-planned {
-		background: #475569;
-		color: #f1f5f9;
-	}
-
-	.status-done {
-		background: #166534;
-		color: #dcfce7;
-	}
-
-	.status-dropped {
-		background: #7f1d1d;
-		color: #fecaca;
-	}
-
-	.readiness.ready {
-		background: #166534;
-		color: #dcfce7;
-	}
-
 	.readiness.waiting,
 	.readiness.unknown {
-		background: #854d0e;
-		color: #fef9c3;
+		color: var(--attention);
 	}
-
+	.readiness.ready,
+	.settled {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.readiness.ready::before,
+	.settled::before {
+		content: '';
+		width: 6px;
+		height: 6px;
+		background: currentColor;
+		border-radius: 50%;
+	}
 	button {
-		margin-left: auto;
 		cursor: pointer;
-		border: 1px solid var(--border-input);
-		border-radius: 4px;
-		background: transparent;
-		color: var(--text-muted);
-		padding: 2px 8px;
-		font-size: 11px;
-	}
-
-	button:hover {
-		background: var(--tree-hover-bg);
+		font: inherit;
 		color: var(--text-primary);
+		background: none;
 	}
-
+	.raw {
+		display: inline-flex;
+		gap: 6px;
+		align-items: center;
+		border: 1px solid var(--border-btn);
+		border-radius: 6px;
+		padding: 0 10px;
+		min-height: 32px;
+		font-size: 12px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.raw:hover {
+		background: var(--btn-hover-bg);
+	}
 	.members {
 		list-style: none;
 		padding: 0;
-		margin: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
+		margin: 16px 0 0;
 	}
-
 	.members li {
-		display: flex;
+		display: grid;
 		align-items: center;
-		gap: 12px;
-		padding: 8px 12px;
-		background: var(--bg-viewport);
-		border: 1px solid var(--border-panel);
-		border-radius: 6px;
-		font-size: 13px;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 2px 12px;
+		border-top: 1px solid var(--border-panel);
+		padding: 12px 0;
+		color: var(--text-muted);
+		font-size: 12px;
 	}
-
+	.members li:last-child {
+		padding-bottom: 0;
+	}
 	.settled {
-		font-size: 11px;
-		padding: 2px 6px;
-		border-radius: 4px;
-		background: #854d0e;
-		color: #fef9c3;
+		grid-column: 2;
+		grid-row: 1 / span 2;
 	}
-
-	.settled.done {
-		background: #166534;
-		color: #dcfce7;
-	}
-
 	.title {
-		flex: 1;
+		font-size: 14px;
 		font-weight: 500;
 		text-align: left;
-		background: none;
-		border: none;
-		padding: 0;
-		margin: 0;
-		color: var(--text-primary);
+		border: 0;
+		padding: 4px 0;
+		overflow-wrap: anywhere;
 	}
-
-	button.title:hover {
+	.title:hover {
 		text-decoration: underline;
-		background: none;
+		text-underline-offset: 3px;
 	}
-
-	.meta {
-		font-size: 11px;
-		color: var(--text-dim);
-		font-family: monospace;
-	}
-
 	.empty-members {
-		color: var(--text-dim);
+		color: var(--text-muted);
 		font-size: 13px;
-		margin: 0;
+		margin: 12px 0 0;
+	}
+	@media (max-width: 600px) {
+		.milestone {
+			padding: 16px;
+		}
+		header {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			align-items: center;
+		}
+		h2 {
+			font-size: 15px;
+		}
+		.raw {
+			min-height: 36px;
+		}
+		.empty-members {
+			margin-top: 8px;
+		}
+		.members li {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 4px;
+		}
 	}
 </style>

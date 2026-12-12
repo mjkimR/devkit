@@ -1,35 +1,36 @@
 <script lang="ts">
-	type ViewerView = 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap' | 'areas';
-	let {
-		view = $bindable<ViewerView>('dashboard')
-	}: {
-		view?: ViewerView;
-	} = $props();
-
+	import Icon from './Icon.svelte';
 	const tabs = [
-		{ id: 'dashboard', label: 'Dashboard', icon: '📊', title: 'Status Dashboard' },
-		{ id: 'read', label: 'Read', icon: '📖', title: 'Release handbook' },
-		{ id: 'proposals', label: 'Proposals', icon: '💡', title: 'Proposals' },
-		{ id: 'specs', label: 'Specs', icon: '📋', title: 'Feature Specs' },
-		{ id: 'roadmap', label: 'Roadmap', icon: '🗺️', title: 'Roadmap' },
-		{ id: 'areas', label: 'Areas', icon: '🧭', title: 'Capability areas' },
-		{ id: 'files', label: 'Files', icon: '📁', title: 'Repository Files' }
+		{ id: 'dashboard', label: 'Dashboard', title: 'Status Dashboard' },
+		{ id: 'read', label: 'Read', title: 'Release handbook' },
+		{ id: 'proposals', label: 'Proposals', title: 'Proposals' },
+		{ id: 'specs', label: 'Specs', title: 'Feature Specs' },
+		{ id: 'roadmap', label: 'Roadmap', title: 'Roadmap' },
+		{ id: 'areas', label: 'Areas', title: 'Capability areas' },
+		{ id: 'files', label: 'Files', title: 'Repository Files' }
 	] as const;
+	type ViewerView = (typeof tabs)[number]['id'];
+	let { view = $bindable<ViewerView>('dashboard') }: { view?: ViewerView } = $props();
+	let rail: HTMLElement;
+	$effect(() => {
+		// Section links on the Dashboard also change the selected view.
+		rail
+			.querySelector<HTMLElement>(`[data-view="${view}"]`)
+			?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+	});
 </script>
 
-<nav class="view-rail view-tabs" aria-label="Views">
+<nav bind:this={rail} class="view-rail view-tabs" aria-label="Views">
 	{#each tabs as tab}
 		<button
+			data-view={tab.id}
 			aria-pressed={view === tab.id}
 			aria-label={tab.label}
-			class:active={view === tab.id}
 			title={tab.title}
-			onclick={() => {
-				view = tab.id;
-			}}
+			onclick={() => (view = tab.id)}
 		>
-			<span class="rail-icon">{tab.icon}</span>
-			<span class="rail-label">{tab.label}</span>
+			<Icon name={tab.id} />
+			{tab.label}
 		</button>
 	{/each}
 </nav>
@@ -38,63 +39,52 @@
 	.view-rail {
 		display: flex;
 		flex-direction: column;
-		width: 56px;
-		flex-shrink: 0;
-		background-color: var(--bg-sidebar);
+		width: var(--nav-width);
+		flex: none;
+		background: var(--bg-sidebar);
 		border-right: 1px solid var(--border-sidebar);
-		padding: 8px 0;
-		gap: 6px;
-		align-items: center;
+		padding: 20px 12px;
+		gap: 4px;
 		box-sizing: border-box;
+		overflow: auto;
 	}
-
-	.view-rail button {
+	button {
 		display: flex;
-		flex-direction: column;
+		flex: none;
 		align-items: center;
-		justify-content: center;
-		width: 46px;
-		height: 46px;
-		border-radius: 8px;
-		border: 1px solid transparent;
+		gap: 12px;
+		min-height: 40px;
+		padding: 0 12px;
+		border-radius: 7px;
+		border: 0;
 		background: transparent;
-		color: var(--text-dim);
+		color: var(--text-secondary);
 		cursor: pointer;
-		padding: 3px 2px;
-		transition: all 0.15s ease;
-		box-sizing: border-box;
 		font: inherit;
+		font-weight: 500;
 	}
-
-	.view-rail button:hover {
+	button:hover {
 		background: var(--tree-hover-bg);
 		color: var(--text-primary);
 	}
-
-	.view-rail button.active {
+	button[aria-pressed='true'] {
 		background: var(--tree-selected-bg);
 		color: var(--tree-selected-text);
-		border-color: rgba(99, 102, 241, 0.3);
-		font-weight: 600;
+		font-weight: 650;
 	}
-
-	.view-rail button:focus-visible {
-		outline: 2px solid var(--tree-selected-text);
-	}
-
-	.rail-icon {
-		font-size: 16px;
-		line-height: 1.1;
-	}
-
-	.rail-label {
-		font-size: 9.5px;
-		letter-spacing: -0.2px;
-		line-height: 1.1;
-		text-align: center;
-		max-width: 44px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	@media (max-width: 920px) {
+		.view-rail {
+			width: 100%;
+			flex-direction: row;
+			padding: 6px 8px;
+			border-right: 0;
+			border-bottom: 1px solid var(--border-sidebar);
+			scroll-padding-inline: 8px;
+		}
+		button {
+			gap: 6px;
+			font-size: 13px;
+			padding-inline: 10px;
+		}
 	}
 </style>

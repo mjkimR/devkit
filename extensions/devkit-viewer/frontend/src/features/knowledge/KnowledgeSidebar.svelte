@@ -35,6 +35,12 @@
 </script>
 
 <aside class="outline" aria-label="Bundle list">
+	<header>
+		<h1>{view === 'proposals' ? 'Proposals' : 'Specs'}</h1>
+		<span class="count" role="status"
+			>{entries.length} {view === 'proposals' ? 'proposals' : 'specs'}</span
+		>
+	</header>
 	<div class="filters">
 		<label>
 			Scope
@@ -45,7 +51,24 @@
 				{/each}
 			</select>
 		</label>
-		<input aria-label="Search title or ID" placeholder="Search title or ID" bind:value={query} />
+		<label class="search"
+			><svg
+				aria-hidden="true"
+				width="16"
+				height="16"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg
+			>
+			<input
+				type="search"
+				aria-label="Search title or ID"
+				placeholder="Search title or ID"
+				bind:value={query}
+			/></label
+		>
 		<div class="filter-row">
 			<select aria-label="Status" bind:value={status}>
 				<option value="">All statuses</option>
@@ -83,136 +106,200 @@
 			</label>
 		{/if}
 	</div>
-	<p class="count">{entries.length} {view === 'proposals' ? 'proposals' : 'specs'}</p>
+
 	{#each entries as doc}
-		<button class="entry" class:active={selected?.path === doc.path} onclick={() => onSelect(doc)}>
-			<strong>{doc.title}</strong>
-			<span>{doc.meta.id}</span>
-			<span>
-				{[
-					doc.meta.status,
-					doc.meta.priority,
-					doc.meta.size,
-					doc.meta.target_area,
-					doc.meta.milestone
-				]
+		<button
+			class="entry"
+			aria-current={selected?.path === doc.path ? 'true' : undefined}
+			onclick={() => onSelect(doc)}
+		>
+			<span class="identity"
+				><strong>{doc.title}</strong>{#if doc.meta.id}<code>{doc.meta.id}</code>{/if}</span
+			>
+			<span class="properties">
+				{[doc.meta.priority, doc.meta.size, doc.meta.target_area, doc.meta.milestone]
 					.filter(Boolean)
 					.join(' · ')}
 			</span>
+			{#if doc.meta.status}<span class="status">{doc.meta.status}</span>{/if}
 		</button>
 	{/each}
 	{#if !entries.length}
 		<p>No matching items found.</p>
+		{#if view === 'specs' && !includeCompleted}
+			<p class="hint">Select “Include completed” to see finished specs.</p>
+		{/if}
 	{/if}
 </aside>
 
 <style>
 	.outline {
+		container-type: inline-size;
+		min-width: 0;
 		overflow: auto;
 		padding: 16px;
+		background: var(--bg-panel);
 		border-right: 1px solid var(--border-panel);
 	}
-
-	.filters {
+	header {
 		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding-bottom: 12px;
-		border-bottom: 1px solid var(--border-panel);
-		margin-bottom: 12px;
+		align-items: baseline;
+		gap: 12px;
+		flex-wrap: wrap;
+		margin: 4px 0 16px;
 	}
-
-	.filter-row {
-		display: flex;
-		gap: 6px;
+	h1 {
+		margin: 0;
+		font-size: 18px;
+		line-height: 1.3;
+		font-weight: 600;
+		letter-spacing: -0.02em;
 	}
-
-	.filter-row select {
-		flex: 1;
-		min-width: 0;
-	}
-
-	.checkbox-label {
-		display: flex;
-		align-items: center;
-		gap: 6px;
+	.count,
+	.properties,
+	code,
+	.hint {
 		font-size: 12px;
-		color: var(--text-secondary);
+		color: var(--text-muted);
+		line-height: 1.5;
 	}
-
+	.count {
+		font-variant-numeric: tabular-nums;
+	}
+	.filters {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+		border-bottom: 1px solid var(--border-panel);
+		padding-bottom: 16px;
+	}
+	.filter-row,
 	label {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		font-size: 12px;
-	}
-
-	label select {
-		flex: 1;
 		min-width: 0;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		color: var(--text-secondary);
 	}
-
-	button,
+	.search {
+		position: relative;
+	}
+	.search svg {
+		position: absolute;
+		left: 10px;
+		color: var(--text-muted);
+		pointer-events: none;
+	}
 	input,
-	select {
-		font: inherit;
+	select,
+	button {
 		color: var(--text-primary);
+		font: inherit;
 	}
-
-	input,
+	button,
+	select,
+	.checkbox-label {
+		cursor: pointer;
+	}
+	input[type='search'],
 	select {
-		padding: 6px 8px;
-		font-size: 12px;
+		border-radius: 6px;
 		border: 1px solid var(--border-input);
 		background: var(--bg-input);
-		border-radius: 6px;
+		min-width: 0;
+		flex: 1;
+		min-height: 36px;
+		padding: 6px 8px;
 	}
-
-	button {
+	input[type='search'] {
+		padding-left: 32px;
+	}
+	input::placeholder {
+		color: var(--text-muted);
+	}
+	input[type='checkbox'] {
+		width: 16px;
+		height: 16px;
+		margin: 0;
+	}
+	.entry {
+		display: grid;
+		align-items: center;
+		gap: 4px 12px;
+		grid-template-columns: minmax(0, 1fr) auto;
+		width: 100%;
+		padding: 16px 8px;
 		cursor: pointer;
-		border: 1px solid var(--border-panel);
-		border-radius: 6px;
-		background: var(--bg-panel);
-		padding: 8px 10px;
 		text-align: left;
+		border: 0;
+		border-bottom: 1px solid var(--border-panel);
+		background: transparent;
+		overflow-wrap: anywhere;
 	}
-
-	button:hover,
-	button.active {
+	.entry:hover {
+		background: var(--tree-hover-bg);
+	}
+	.entry[aria-current] {
 		background: var(--tree-selected-bg);
 		color: var(--tree-selected-text);
 	}
-
-	button:focus-visible {
-		outline: 2px solid var(--tree-selected-text);
-		outline-offset: 2px;
+	.identity {
+		display: grid;
+		gap: 4px;
+		grid-column: 1/-1;
+		min-width: 0;
 	}
-
-	.outline button {
-		display: block;
-		width: 100%;
-		border: 0;
-		margin: 3px 0;
-		background: transparent;
+	strong {
+		font-size: 14px;
+		line-height: 1.45;
+		font-weight: 600;
 	}
-
-	.outline button.active,
-	.outline button:hover {
-		background: var(--tree-selected-bg);
+	code {
+		font-family: var(--mono);
 	}
-
-	.entry {
-		display: flex !important;
-		flex-direction: column;
-		gap: 6px;
-		padding: 12px;
-		border-bottom: 1px solid var(--border-panel) !important;
-	}
-
-	.entry span,
-	.count {
+	.status {
 		font-size: 12px;
-		color: var(--text-muted);
+		font-weight: 500;
+		line-height: 1.5;
+		color: var(--badge-text);
+		background: var(--badge-bg);
+		border-radius: 5px;
+		padding: 2px 8px;
+		justify-self: end;
+		max-width: 100%;
+	}
+	@container (min-width: 32rem) {
+		header {
+			margin: 12px 0 20px;
+		}
+		h1 {
+			font-size: 24px;
+		}
+		.filters {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+			padding-bottom: 20px;
+		}
+		.entry {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 32%) auto;
+			gap: 16px;
+			padding: 16px 12px;
+		}
+		.identity {
+			grid-column: auto;
+		}
+	}
+	@container (min-width: 60rem) {
+		.filters {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) repeat(2, minmax(0, 1.4fr));
+		}
+	}
+	@media (pointer: coarse) {
+		input[type='search'],
+		select,
+		.checkbox-label {
+			min-height: 40px;
+		}
 	}
 </style>

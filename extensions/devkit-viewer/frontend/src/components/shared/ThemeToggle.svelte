@@ -1,39 +1,27 @@
 <script lang="ts">
-	let {
-		theme = 'dark',
-		ontoggle
-	}: {
-		theme: 'dark' | 'light';
-		ontoggle: () => void;
-	} = $props();
+	import Icon from './Icon.svelte';
+	let { theme = 'dark', ontoggle }: { theme: 'dark' | 'light'; ontoggle: () => void } = $props();
+	const label = $derived(theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
 </script>
 
-<button
-	class="theme-toggle-btn"
-	title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-	onclick={ontoggle}
->
-	{theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+<button class="theme-toggle-btn" aria-label={label} title={label} onclick={ontoggle}>
+	<Icon name={theme === 'dark' ? 'sun' : 'moon'} />
 </button>
 
 <style>
-	.theme-toggle-btn {
-		background-color: var(--bg-btn);
-		border: 1px solid var(--border-btn);
-		color: var(--text-btn);
-		padding: 4px 10px;
-		border-radius: 6px;
-		font-size: 12px;
-		font-weight: 500;
+	button {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 8px;
+		border: 0;
 		cursor: pointer;
-		transition: all 0.15s ease;
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
+		background: transparent;
+		color: var(--text-secondary);
 	}
-
-	.theme-toggle-btn:hover {
-		background-color: var(--btn-hover-bg);
+	button:hover {
+		background: var(--btn-hover-bg);
 		color: var(--text-primary);
 	}
 </style>
