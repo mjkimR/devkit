@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:37:43.511975Z'
+status: completed
+summary: Direct replies lead with the result and favor short bullets for multiple points. Removed response-style and the configured conversation default. Breaking change for the next minor release. Existing selections need explicit cleanup per the installation guide.
+findings: []
+assumptions:
+- Applied high effort for external compatibility. No integration or release execution. Checks on unchanged source reused for record-only commits.
+unverified_areas:
+- Deployment and wording verified, no model adherence measurement. Ordinary sessions that never read the stance get no replacement.
+checks:
+  tests: PASS just test-affected --base main full 8858 passed 4 skipped and --tier e2e full 445 passed 12 skipped at 5bcd5aacb821a93bdb6943fdb6a0ce924d5317d5, 175 focused passed without warnings
+  build: PASS just smoke at 8fdcc4efe22016fddb589356778c8af12623dae5, catalog wheel ZIP and entry points clean at efc096f8f7ddfbb85e3e3ee0500afb6d8c0eb9d5
+  lint: PASS just lint-check and just check at 8fdcc4efe, changed test Ruff and Pyright at efc096f8f, uv run devkit rules check --ci --base main and uv run devkit sync --check at 5bcd5aacb
+  baseline: PASS 4 removal cases with retained unrelated settings and zero repeat actions. Root pointer and managed skill each 1 to 0, default reply section 0 to 1.
+diff_scope:
+  base: d98ea8a77f32c59ade02716a503224e217b3392b
+  head: 8b2d2377d3484dea1cde2c5900a075aa58ba319d
