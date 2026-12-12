@@ -223,7 +223,10 @@ and adaptive installations deploy it as well. It deploys the generic subagents a
 at `.devkit/managed/essential/orchestration.md`; the user-invoked skills deploy only after explicit selection of the
 `skills` preset (`CAP-DIST-essential-bundle`).
 
-The devkit-dispatch wheel registers `codex` in `devkit.commands` and `orchestrate-codex` in `devkit.bundles`. The
+The devkit-dispatch wheel registers `codex` and `dispatch` in `devkit.commands` and `orchestrate-codex` in `devkit.bundles`.
+The wheel ships the Node bridge. Agent submissions require a POSIX host, a trusted Node installation,
+the separately installed acpx runtime and the selected adapters and CLIs (`CAP-DLV-agent-dispatch`).
+Local inspection and the Codex group have no acpx dependency. The
 bundle is never auto-selected: it deploys after `devkit add orchestrate-codex`, or globally with `devkit add --global
 orchestrate-codex`, and its one skill reaches only Antigravity (`CAP-DLV-codex-dispatch`).
 

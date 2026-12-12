@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T14:02:29.881442Z'
+status: completed
+summary: Verified opt-in dispatch, private evidence and safe continuation through the installed wheel. At handoff the group was absent. The wheel now exposes six commands. Real pinned acpx and Pi ACP passed with synthetic peers, matching image data and no prompt after failed load. Live agents and billing remain unverified.
+findings: []
+assumptions:
+- POSIX trusted binary directories, 8 MiB per item, 32 MiB capture or attempt budget, 64 MiB inflated PNG limit. No bundle or workflow adoption. Host retains integration.
+checks:
+  tests: PASS 193 focused, full affected 9042 passed 4 skipped and E2E 454 passed 12 skipped at e139576660e08fb3cad8c3a290adc69b3c89a097. Subsequent docs-only range 19 passed, no E2E selected.
+  build: PASS rebuilt isolated wheel at 95a11e43c8384acb9a4eb09803ea2af07d68a686, Node 22.23.4 acpx 0.24.0 pi-acp 0.0.36 synthetic ACP and RPC, without runtime setup refusal and local inspection.
+  lint: PASS just lint-check and just check at e139576660e08fb3cad8c3a290adc69b3c89a097, unchanged source. Committed rules against main and sync clean at 95a11e43c8384acb9a4eb09803ea2af07d68a686.
+diff_scope:
+  base: 6ee11c7ee497a2693b2ab06f2857deac6e55c702
+  head: 95a11e43c8384acb9a4eb09803ea2af07d68a686

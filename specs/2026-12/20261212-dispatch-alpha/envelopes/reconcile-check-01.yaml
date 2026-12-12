@@ -1,0 +1,37 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T13:59:26.315858Z'
+status: completed
+summary: Independent verifier checked all eight targets and 22 rules. Three P2 reference and capability omissions remain.
+findings:
+- issue: Closed parallel schema and model conflict refusals are missing.
+  evidence: docs/development/reference/dispatch.md:32-51,70-76 and docs/capabilities/delivery/CAP-DLV-agent-dispatch.md:34-36 compared with dispatch/cli.py:136-137 and repositories/config.py:124-138,184-199.
+  failure_condition: Callers supply conflicting models or unknown parallel fields without guidance that the entire batch is refused.
+  suggested_action: Document required fields and pre-launch DISPATCH_INPUT refusal.
+  resolution: open
+  severity: P2
+- issue: The reference does not distinguish session refusal from failed upstream attachment.
+  evidence: docs/development/reference/dispatch.md:97-107,118 compared with tests/e2e/features/dispatch/test_dispatch.py:159-176.
+  failure_condition: A caller must choose between exit 2 with error and exit 1 with results on DISPATCH_SESSION.
+  suggested_action: State exit codes, JSON locations and the zero-prompt guarantee, and distinguish setup outcomes.
+  resolution: open
+  severity: P2
+- issue: Missing artifact rejection reason triggers.
+  evidence: docs/development/reference/dispatch.md:100,126 compared with repositories/artifacts.py:166-185,203-220,249-303.
+  failure_condition: A caller cannot distinguish an unavailable file from changed or unsafe evidence.
+  suggested_action: List reasons and triggers beside artifact fields.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated isolation via scoped reads and unchanged temporary-index snapshots. No reported outside reads.
+unverified_areas:
+- No live agents, logins or rerun of prior checks.
+checks:
+  reflection: FAIL three omissions
+  source: PASS documentation only since reverify
+  tests: SKIP supplied reverify-01.yaml at e139576660e08fb3cad8c3a290adc69b3c89a097
+diff_scope:
+  base: 6ee11c7ee497a2693b2ab06f2857deac6e55c702
+  head: e4ba16d00225ec736a187efc350854037e30e752

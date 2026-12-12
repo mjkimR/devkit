@@ -1,13 +1,13 @@
 ---
-id: PADR-dispatch-acpx-runtime
+id: ADR-dispatch-acpx-runtime
 title: Use the acpx runtime for attributable dispatch attempts
 summary: "For multi-agent dispatch, we run one installed acpx runtime per attempt to bind each turn to its exact session and launcher, accepting a small Node bridge and a versioned runtime dependency."
-proposal: PROP-dispatch-alpha
-status: draft
+proposal: SPEC-dispatch-alpha
+status: accepted
 created_at: 2026-12-12
 ---
 
-# [PADR-dispatch-acpx-runtime] Use the acpx runtime for attributable dispatch attempts
+# [ADR-dispatch-acpx-runtime] Use the acpx runtime for attributable dispatch attempts
 
 ## 1. Context & Problem Statement
 
@@ -30,9 +30,9 @@ A temporary turn lacks continuation. `MAT-dispatch-runtime-contract` identifies 
 ## 4. Decision Outcome
 
 - Each assignment runs through one short-lived acpx runtime with a trusted installed launcher.
-  → CAP-DLV-agent-dispatch (planned) the **Installed launchers** draft (MUST).
+  → `CAP-DLV-agent-dispatch#installed-launchers` (MUST).
 - A continuation targets the recorded ACP session and fails if it cannot attach.
-  → CAP-DLV-agent-dispatch (planned) the **Exact continuation** draft (MUST).
+  → `CAP-DLV-agent-dispatch#exact-continuation` (MUST).
 - The independent command leaves the legacy workflow under `CAP-DLV-codex-dispatch`.
 
 ## 5. Consequences

@@ -29,7 +29,7 @@ graph TD
     Docs["devkit_docs.features: documents, document rules, contract evidence and rule status, volatile remarks"]
     Spec["devkit_spec.features: SDD"]
     Viewer["devkit_viewer.features: local viewer"]
-    Dispatch["devkit_dispatch.features: headless Codex dispatch"]
+    Dispatch["devkit_dispatch.features: Codex and foreground ACP dispatch"]
     Dist["devkit_dist.features: distribution, project, search, host"]
     Core["devkit_core: base contracts and core primitives"]
     Advisory["devkit.advisory: protocol"]
@@ -263,6 +263,7 @@ cross-package e2e combinations. Individual packages need no duplicate installati
 | **`devkit_agt.features.integration`** (agt) | Approval-bound integration through Host-authorized CLI operations. | `integration` |
 | **`devkit_agt.features.generated`** (agt) | Tracking and deterministic regeneration of machine-generated files. | `generated check`, `generated regen` |
 | **`devkit_agt.features.isolated_execution`** (agt) | Native commands at fixed commits in isolated background checkouts, with persistent inspection and explicit recovery. | `exec start`, `exec list`, `exec status`, `exec wait`, `exec cancel`, `exec clean` |
+| **`devkit_dispatch.features.dispatch`** (dispatch) | Independent agent assignments with trusted launchers, private state, bounded artifact recovery and a packaged bridge to acpx (`CAP-DLV-agent-dispatch`). | `dispatch run`, `dispatch parallel`, `dispatch compare`, `dispatch status`, `dispatch stop`, `dispatch resume` |
 | **`devkit_dispatch.features.codex`** (dispatch) | Headless Codex CLI runs: argument checks, model resolution, writer locks, run status and the read-only workspace fingerprint; no `devkit_agt` import (`CAP-DLV-codex-dispatch`). | `codex run`, `codex resume`, `codex status`, `codex fingerprint` |
 
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared
