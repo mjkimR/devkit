@@ -2,7 +2,7 @@
 id: SPEC-dispatch-alpha
 title: Dispatch work and collect results through acpx
 summary: Add an opt-in devkit dispatch alpha for one or several agents, including Pi. Keep each answer, artifact and session tied to the attempt that produced it.
-status: planned
+status: in-progress
 created: 2026-12-12
 related_capabilities: []
 related_usecases: []

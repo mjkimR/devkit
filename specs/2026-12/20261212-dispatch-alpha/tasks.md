@@ -8,17 +8,17 @@ plan: PLAN-dispatch-alpha
 
 ## Wave 1
 
-- [ ] [T-01] Define and test the shared dispatch types for the independent feature
+- [x] [T-01] Define and test the shared dispatch types for the independent feature
   - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/__init__.py`, `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/models.py`, `extensions/devkit-dispatch/tests/unit/features/dispatch/test_models.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/unit/features/dispatch/test_models.py_
-- [ ] [T-02] Validate bounded PNGs and collect private evidence with adversarial filesystem tests
+- [x] [T-02] Validate bounded PNGs and collect private evidence with adversarial filesystem tests
   - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/artifacts.py`, `extensions/devkit-dispatch/tests/integration/features/dispatch/test_artifacts.py`
   - _Requirements: AC-02, AC-06, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/integration/features/dispatch/test_artifacts.py_
-- [ ] [T-03] Implement the packaged Node protocol and exercise it with a simulated runtime
+- [x] [T-03] Implement the packaged Node protocol and exercise it with a simulated runtime
   - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/bridge.mjs`, `extensions/devkit-dispatch/tests/integration/features/dispatch/test_bridge.py`, `extensions/devkit-dispatch/tests/support/dispatchsupport/runtime.mjs`
   - _Requirements: AC-01, AC-03, AC-05, AC-06, AC-07_
   - _Depends-On: none_
@@ -62,3 +62,21 @@ plan: PLAN-dispatch-alpha
   - _Exit-Check: uv run devkit sync --check_
   - _Exit-Check: just test-affected --base main_
   - _Exit-Check: just test-affected --base main --tier e2e_
+
+## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `92d20098077d82b10a367c1ece31d4d6a083f578`, observed base `79d4ec1b6d852d0dd3698b128ace715f76cdd464`.
+Tasks T-01, T-02, T-03.
+
+1. T-01 added __init__.py, models.py and test_models.py. T-02 added artifacts.py and test_artifacts.py.
+   T-03 added bridge.mjs, runtime.mjs and test_bridge.py. The orchestrator registered dispatch without
+   edges in .devkit/architecture.toml and detailed the interfaces in plan.md.
+2. The graph reserves .devkit for the orchestrator. No tracked sync outputs. Emulated scope checks
+   matched the union of paths and unchanged index but cannot attribute a sibling edit.
+3. All three declared exits passed (47 tests). Lint, type checks, working-tree rules and sync passed.
+   Affected tests since the starting HEAD selected full unit and integration coverage (8905 passed,
+   4 skipped). No E2E files changed. The isolated real runtime and Pi adapter accepted synthetic turns.
+4. No carried failures or omissions. Live providers remain outside scope.
+5. Release the shared contracts to Wave 2. No questions.

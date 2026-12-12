@@ -113,3 +113,49 @@ Use the task checks below in `TASKS-dispatch-alpha` for AC-01–07. Run the publ
 an isolated wheel with and without the pinned runtime and synthetic ACP peers, and legacy tests.
 Compare with the recorded pre-edit missing command and the planning fixtures of `MAT-pi-ui-review-results`.
 Rerun affected tests and E2E on the final source and verify committed rules against main.
+
+## 7. Shared execution interfaces
+
+The following are Python contracts for the second wave. Use positional parameters as listed.
+Command refusals raise Failure with the full code. The CLI maps these to advisories.
+Use plain dicts for public JSON. Results use zero-based indexes.
+
+- `config.Config()` reads user TOML once. Missing config permits direct selectors but fails launch.
+  `.jobs(request: Request, previous: Job | None = None) -> list[Job]` captures and validates inputs.
+  A resume reuses the recorded target, agent and model from previous without re-expanding profiles.
+  `.launch(agent: str) -> Launch` resolves pinned binaries or raises DISPATCH_SETUP.
+  Set HOME, trusted PATH, PI_SKIP_VERSION_CHECK=1, explicit child variables as appropriate.
+- `artifacts.read_image(path: str) -> str` returns base64 or raises ValueError.
+  `with artifacts.Collector(output: Path, evidence: Path) as collector` creates fresh directories.
+  `collector.collect(event: dict[str, object]) -> dict[str, object]` returns evidence or a reason.
+- `state.Store()` owns files. `with store.session(identity: str | None) as session` reserves a fresh
+  (None) or idle existing session under lock. Expose session.id (str), session.cwd (Path),
+  session.previous (Job without inputs or None) and session.backend (str or None).
+  `session.bind(job: Job, launch: Launch)` validates exact identity before starting Node.
+  `session.submit(backend: str)` atomically persists binding and outstanding submission before go.
+  `session.resolve()` clears uncertainty only after a matching terminal response.
+  Keep old binding on setup or load failure. Refuse unknown, busy or unresolved via Failure.
+  `with store.run(results: list[Result]) as run_id` publishes membership and initial snapshots
+  before work, holding a run lock to detect owner death even for queued peers. The caller creates
+  random uuid4().hex attempt IDs and reserves all sessions beforehand with ExitStack.
+  `store.save(result: Result)` atomically checkpoints the result (also set result.path).
+  `store.directory(attempt_id: str) -> Path` gives the existing private attempt directory.
+  `store.stopping(attempt_id: str) -> bool` tests an attempt-specific stop marker.
+  `store.status(identity: str | None, recent: bool) -> dict[str, Any]` reports run_id and
+  results (list of Result dicts) for a specific run, otherwise runs (list of summaries with run_id
+  and results containing attempt_id, session_id and state only). `store.stop(identity: str)`
+  returns a dict with attempt_id and state requested, terminal or interrupted. Validate all IDs.
+- `process.execute(launch: Launch, cwd: Path, output: Path, payload: dict[str, object], deadline: float,
+  stopping: Callable[[], bool], receive: Callable[[dict[str, object]], None]) -> str`
+  starts Node and sends the complete first object supplied by the caller. Use a monotonic deadline.
+  On ready call receive before sending go. Call receive for text, artifact and done in order.
+  Return the stopReason only for clean exit with done, otherwise raise Failure. On stop or timeout
+  deliver a confirmed done if received during cancellation then raise DISPATCH_STOPPED or DISPATCH_TIMEOUT.
+  Always reap the owned process and bound shutdown. Pass DISPATCH_OUTPUT_DIR only to that child.
+- `usecases.Dispatch().execute(request: Request) -> dict[str, Any]` returns state inspection or
+  run_id and results (list of Result dicts). It owns orchestration, timeout, interruption, evidence,
+  payload construction and the receive callback. On done call session.resolve and mark cancellation
+  confirmed only on cancelled. The CLI appends errors and notices and owns exit codes. Result states
+  are running, succeeded (DISPATCH_OK), failed, stopped, interrupted. Setup failures for known
+  selectors remain results. Unknown IDs, busy, unresolved or changed binding refuse with exit 2.
+  Upstream load failure is a collected DISPATCH_SESSION outcome and exits 1.
