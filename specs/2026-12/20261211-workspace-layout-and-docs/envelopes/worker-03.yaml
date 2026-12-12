@@ -1,0 +1,54 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T00:56:22.157792Z'
+status: completed
+summary: 'Turn 3: recorded the user answer (answer-02 approve, by: user; answer-03 corrects its record wording), repaired the ADR-workspace-root-taxonomy Confirmation to AC-06 and closed review-03 (reverify-01); round-4 fresh code-reviewer (review-04, cap round) raised 2 P3, fixed at their locations and self-verified by review-loop section 2 (reverify-02: answer-03, double-backtick search spans in the ADR and spec.md AC-06); reconcile.md written (108 targets, related_designs DESIGN-workflow-stage-evaluation, domain and operations none), reconcile-reviewer round 1 (reconcile-check-01, 2 P2 2 P3: missing README targets, CAP-GEN source claim, undocumented --coordinated RELEASE_OPTIONS_INVALID combinations now in docs/development/ci-cd.md, R100 rename mapping) and round 2 (reconcile-check-02, 0 findings); spec completed, feedback swept (feedback-01, 0 recorded), final-report-01 recorded. No sync output this turn. sync_start was run after the answer record and the ADR wording commit, which touch no bundle source. FB-boundaries-cannot-name-new-top-level-roots stays open; publishing 0.2.0 and the external cutover stay with the Host.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check exit 0 at 4def16a6a
+  types: PASS just check exit 0 at 4def16a6a
+  rules: PASS devkit rules check 0 errors at 4def16a6a
+  sync: PASS devkit sync --check exit 0 at 4def16a6a
+  generated: PASS devkit generated check exit 0 at 4def16a6a
+  tests: PASS just test-affected mode=full 8829 passed 4 skipped at 4def16a6a
+  dist: PASS just test-dist 1458 passed at 4def16a6a
+  e2e: PASS just smoke passed at 4def16a6a
+  frontend: PASS just viewer install, lint, check, test, build exit 0 at d3dab7c28, tree unchanged
+diff_scope:
+  base: 2da04f7e01310fb0130eab3d8485d9552f9ac5c0
+  head: d3dab7c282a536c56850fc5d52f79b999b771475
+scope_extensions:
+- path: .gitignore
+  task: 1
+  reason: the viewer frontend ignore entries name the moved extensions/devkit-viewer/frontend path that AC-01 moves
+  requirements:
+  - AC-01
+- path: tools/devkit-dev/src/devkit_dev/bundle/bundle.toml
+  task: 12
+  reason: the coordinated prepare rewrites the devkit-dev bundle.toml version that AC-10 requires at 0.2.0
+  requirements:
+  - AC-10
+- path: docs/decisions/2026-12/20261209-viewer-area-status-data-path.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+- path: docs/decisions/2026-12/20261209-viewer-without-harness-dependency.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+- path: docs/decisions/2026-11/20261102-document-system.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+- path: docs/decisions/2026-11/20261102-steering-documents.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+activity_effort: high
