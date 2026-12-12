@@ -1,6 +1,6 @@
 schema = 1
 name = "orchestrate-codex"
-version = "0.1.7"
+version = "0.2.0"
 default_preset = "all"
 
 # User-invoked dispatch skill for the Antigravity lead only: the antigravity variant alone, so no other agent gets a

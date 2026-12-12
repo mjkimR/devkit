@@ -82,8 +82,8 @@ release preparation and owns their outputs.
 
 ## Wave 4
 
-- [ ] [T-12] Coordinated 0.2.0 plan against the v0.1.7 inventory, `VERSION`, and the release documentation
-  - **_Boundary**: `VERSION`, `scripts/releases/pending.json`, `libs/`, `packages/`, `bundles/`, `extensions/`, `tools/devkit-dev/pyproject.toml`, `uv.lock`, `docs/architecture/ARCH-07-deployment.md`, `docs/development/ci-cd.md`, `README.md`
+- [x] [T-12] Coordinated 0.2.0 plan against the v0.1.7 inventory, `VERSION`, and the release documentation
+  - **_Boundary**: `VERSION`, `scripts/releases/pending.json`, `libs/`, `packages/`, `bundles/`, `extensions/`, `tools/devkit-dev/`, `uv.lock`, `docs/architecture/ARCH-07-deployment.md`, `docs/development/ci-cd.md`, `README.md`
   - _Requirements: AC-10, AC-13, AC-14_
   - _Depends-On: T-05, T-06, T-07, T-08, T-09, T-10, T-11_
   - _Exit-Check: just lint-check_
@@ -126,3 +126,13 @@ Starting HEAD `a83c0679b`; observed base `5880ff7c13af4b56a68d89adabdbb668768a9a
 3. Checks: `just lint-check` passed; `just check` 0 errors; `devkit rules check` 0 errors; `devkit sync --check` exit 0; `just test-affected --base a83c0679b` `mode=full` 8814 passed, 2 failed (catalog README content tests, fixed; `just test catalog` 106 passed). No e2e test changed.
 4. Remaining issues: none; no expected failures.
 5. Next-wave inputs: T-12 prepares the coordinated 0.2.0 plan on this tree. Disposition: release wave 4. No user question.
+
+### Wave 4 / attempt 1 — green
+
+Starting HEAD `a62a8240e`; observed base `5880ff7c13af4b56a68d89adabdbb668768a9ad6`; task T-12.
+
+1. Changes: T-12 (orchestrator) `VERSION` 0.2.0; `just version-sync --baseline <v0.1.7 release-inventory.json asset> --coordinated` wrote every member `pyproject.toml` (version 0.2.0, exact internal pins 0.2.0), every `bundle.toml` (0.2.0), `uv.lock` and `scripts/releases/pending.json` (`release` 0.2.0, `mode` coordinated, every closure reason `coordinated`, no `devkit-mcp` in `packages` or `closure`, `devkit-embed` 0.1.0); `ARCH-07-deployment` 1.1 coordinated exception and baseline source, `docs/development/ci-cd.md` coordinated option, root `README.md` Releasing; `extensions/devkit-dispatch/tests/integration/bundles/orchestrate_codex/test_orchestrate_codex_bundle.py` bundle version literal follows the release. Sync output: `.devkit/installation.json`. The boundary of T-12 names `tools/devkit-dev/` (the release preparation rewrote `tools/devkit-dev/src/devkit_dev/bundle/bundle.toml`).
+2. Deviations: the baseline file is the downloaded v0.1.7 `release-inventory.json` asset (uncommitted, under `dist/baseline/` in the documented flow); the missing `scripts/releases/baseline-v0.1.6.json` citation becomes a download/bootstrap into the ignored `dist/baseline/`, matching `.github/workflows/release.yml`.
+3. Checks: `just lint-check` passed; `just check` 0 errors; `devkit rules check` 0 errors; `devkit sync --check` exit 0; `just version-check --baseline <v0.1.7 inventory>` `[VERSION: 0.2.0 state=checked packages=14]`; `just test-affected --base a62a8240e` `mode=full` 8815 passed, 1 failed (bundle version literal, fixed), rerun 8816 passed, 4 skipped; `just test-dist` 1458 passed; `just smoke` passed; `devkit generated check` passes on the committed tree. Unrun: none.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: none (final wave). Disposition: complete. No user question.

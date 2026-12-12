@@ -1,14 +1,14 @@
 [project]
 name = "devkit-dist"
-version = "0.1.6"
+version = "0.2.0"
 description = "Agent asset distribution: bundles, agent projections, sync, context loading, playbooks and native hooks in the devkit CLI"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "devkit-core==0.1.6",
-    "devkit-cli==0.1.6",  # the agent-first command-line boundary, pinned to its selected version
+    "devkit-core==0.2.0",
+    "devkit-cli==0.2.0",  # the agent-first command-line boundary, pinned to its selected version
     "click>=8.2",
-    "devkit-advisory==0.1.6",  # exact actual version selected by the release inventory
+    "devkit-advisory==0.2.0",  # exact actual version selected by the release inventory
     "jinja2>=3.1.6,<4",
     "pyyaml>=6.0.1",
     "tomlkit>=0.13",

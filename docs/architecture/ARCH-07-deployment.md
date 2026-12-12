@@ -44,6 +44,15 @@ also brings the content-only `devkit-essential` from that commit, and the `searc
 baseline. Only distributions whose canonical shipped payload changes and the fixed point of their exact-pin
 reverse dependencies MUST take it. Unchanged packages MUST retain their published versions. A bundle MUST advance
 only when its own enumerated content changes. Repository tests and root documents alone do not advance wheels.
+
+A release that a decision record declares a coordinated baseline is the exception to the two selective MUSTs above:
+`just version-sync --baseline FILE --coordinated` gives every workspace distribution and every bundle the release
+version, with the closure reason `coordinated` and internal exact pins at that version; the model artifact keeps its
+own version. The sealed plan records `mode: coordinated` under its digest, so `just version-check`, `just
+release-build`, the release workflow and a prepare/revert/prepare cycle read the mode from the same-release plan and
+need no flag. Release 0.2.0 is the only such release so far (`ADR-coordinated-0-2-0-baseline`); the next release
+prepares against its completed inventory without the flag and is selective again. A later release uses the option
+only when a decision record declares it a coordinated baseline and supersedes the selective clauses for it.
 `devkit --version` reports installed `devkit-dist`, which can differ from the latest release version.
 
 Versions follow semver: within `0.x`, a breaking schema, command or API change bumps the minor release number;
@@ -81,14 +90,18 @@ Changed wheels use the new tag URL; reused wheels MUST retain original filenames
 rebuilt for publication. Missing or corrupt original artifacts MUST fail. The release workflow retains tag
 verification and main ancestry. Publication retries verify every existing asset before uploading missing assets;
 a mismatched existing asset MUST refuse. The completed inventory is uploaded last. Checks are exercised by
-`packages/devkit-agt/tests/integration/package/test_selective_releases.py` and release CI.
+`packages/devkit-agt/tests/integration/package/test_selective_releases.py`,
+`packages/devkit-agt/tests/integration/package/test_release_cycles.py` and release CI.
 
-The first selective preparation requires explicit bootstrap of one historical lockstep release:
+The baseline `FILE` is the `release-inventory.json` asset of the last completed release, downloaded for the run
+(for example `gh release download v0.2.0 -p release-inventory.json --dir dist/baseline`); it is not committed. Only
+a repository without any completed inventory bootstraps one historical lockstep release into a file of its choice,
+which this repository did once for 0.1.6:
 
 ```bash
 uv run python scripts/version.py --bootstrap v0.1.6 --source v0.1.6 \
-  --artifacts dist/original-v0.1.6 --output scripts/releases/baseline-v0.1.6.json --repository mjkimR/devkit
-just version-sync --baseline scripts/releases/baseline-v0.1.6.json
+  --artifacts dist/original-v0.1.6 --output dist/baseline/baseline-v0.1.6.json --repository mjkimR/devkit
+just version-sync --baseline dist/baseline/baseline-v0.1.6.json
 ```
 
 The artifacts directory MUST contain original published wheels and SHA256SUMS. Bootstrap verifies filename/version,

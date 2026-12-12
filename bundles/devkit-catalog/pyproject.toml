@@ -1,11 +1,11 @@
 [project]
 name = "devkit-catalog"
-version = "0.1.6"
+version = "0.2.0"
 description = "Opt-in devkit bundles: installed but never deployed until a project selects them"
 readme = "README.md"
 requires-python = ">=3.12"
 # Delegating skills spawn the `essential` bundle's `role-worker`; the pin keeps it beside every catalog install.
-dependencies = ["devkit-essential==0.1.7"]
+dependencies = ["devkit-essential==0.2.0"]
 
 # One entry point per bundle; the name is the bundle name. No catalog bundle declares auto_select.
 [project.entry-points."devkit.bundles"]

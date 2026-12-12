@@ -174,25 +174,28 @@ without a consumer project, point `-w` at an existing empty directory:
 
 ## Releasing
 
-Edit root `VERSION` (for example, `0.1.7`), then run:
+Edit root `VERSION` (for example, `0.2.1`), download the last completed release's inventory as the baseline, then run:
 
 ```bash
-just version-sync --baseline scripts/releases/baseline-v0.1.6.json
-just version-check --baseline scripts/releases/baseline-v0.1.6.json
-just release-build v0.1.7 --baseline scripts/releases/baseline-v0.1.6.json
+gh release download v0.2.0 -p release-inventory.json --dir dist/baseline
+just version-sync --baseline dist/baseline/release-inventory.json
+just version-check --baseline dist/baseline/release-inventory.json
+just release-build v0.2.1 --baseline dist/baseline/release-inventory.json
 ```
 
-First import one completed lockstep release's original wheels and SHA256SUMS explicitly:
+A release that a decision record declares a coordinated baseline adds `--coordinated` to `just version-sync` only;
+0.2.0 was prepared that way against the v0.1.7 inventory (`ADR-coordinated-0-2-0-baseline`). A repository without
+any completed inventory first imports one completed lockstep release's original wheels and SHA256SUMS explicitly:
 
 ```bash
 uv run python scripts/version.py --bootstrap v0.1.6 --source v0.1.6 \
-  --artifacts dist/original-v0.1.6 --output scripts/releases/baseline-v0.1.6.json --repository mjkimR/devkit
+  --artifacts dist/original-v0.1.6 --output dist/baseline/baseline-v0.1.6.json --repository mjkimR/devkit
 ```
 
 These paths and tags illustrate inputs; they do not assert that historical assets are available. Missing or corrupt
-originals block bootstrap. Commit the verified baseline, `VERSION`, generated package metadata, `uv.lock`, sync receipt
-and `scripts/releases/pending.json` together. Only changed distributions and exact-pin reverse dependents take the
-release version; unchanged packages and bundles retain their versions. Repeated preparation compares with the same
+originals block bootstrap. Commit `VERSION`, generated package metadata, `uv.lock`, sync receipt and `scripts/releases/pending.json` together;
+the baseline file stays uncommitted. Outside a coordinated baseline, only changed distributions and exact-pin reverse
+dependents take the release version; unchanged packages and bundles retain their versions. Repeated preparation compares with the same
 completed baseline and logically unwinds recorded generated edits. Lock or sync failure leaves an incomplete plan
 and no success sentinel. Resolve the failure and rerun the same command. For the next release, pass that release's completed inventory;
 tooling verifies and supersedes its retained committed plan without unwinding published metadata. An older baseline

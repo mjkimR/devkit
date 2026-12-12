@@ -1,6 +1,6 @@
 schema = 1
 name = "essential"
-version = "0.1.7"
+version = "0.2.0"
 default_preset = "subagents"
 auto_select = true
 

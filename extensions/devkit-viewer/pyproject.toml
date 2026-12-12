@@ -1,19 +1,19 @@
 [project]
 name = "devkit-viewer"
-version = "0.1.7"
+version = "0.2.0"
 description = "Local read-only viewer of devkit repositories: the Living Spec, proposals, specs and the roadmap"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "devkit-core==0.1.6",
-    "devkit-dist==0.1.6",
-    "devkit-advisory==0.1.6",
+    "devkit-core==0.2.0",
+    "devkit-dist==0.2.0",
+    "devkit-advisory==0.2.0",
     "click>=8.1.7",
 ]
 
 [project.optional-dependencies]
 # The Areas tab's area status (`/api/repos/<id>/areas` and `area`): devkit-docs, imported only by those endpoints.
-docs = ["devkit-docs==0.1.7"]
+docs = ["devkit-docs==0.2.0"]
 
 # The command group mounted under devkit: `devkit viewer ...`.
 [project.entry-points."devkit.commands"]

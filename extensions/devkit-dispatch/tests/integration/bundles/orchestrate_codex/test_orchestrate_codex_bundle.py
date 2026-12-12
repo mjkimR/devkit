@@ -38,7 +38,7 @@ def _body() -> str:
 
 def test_the_manifest_ships_one_user_invoked_antigravity_skill() -> None:
     bundle = load_bundle(BUNDLE)
-    assert (bundle.name, bundle.version) == ("orchestrate-codex", "0.1.7")
+    assert (bundle.name, bundle.version) == ("orchestrate-codex", "0.2.0")
     assert bundle.auto_select is False
     assert bundle.default_preset == "all"
     (asset,) = bundle.assets
