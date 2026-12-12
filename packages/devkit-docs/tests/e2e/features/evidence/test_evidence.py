@@ -199,7 +199,10 @@ def test_an_opted_out_project_is_evidence_plugin_disabled(tmp_path: Path, tempor
 def test_under_xdist_an_invalid_marker_warns_or_strictly_stops_its_module(
     tmp_path: Path, temporary: Path, strict: bool
 ) -> None:
+    # A temporary directory inside a checkout has an enclosing pytest project.
+    write_file(tmp_path, "pytest.ini", "[pytest]\n")
     root = write_project(tmp_path / "project")
+    write_file(root, "pyproject.toml", CONFIG.format(extra=""))
     ran = tmp_path / "ran"
     write_file(root, "tests/test_good.py", "def test_good():\n    pass\n")
     write_file(

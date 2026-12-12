@@ -31,7 +31,7 @@ def server(make_repo: MakeRepo, tmp_path: Path) -> Iterator[ViewerServer]:
     )
     (repo / "handbook/en/link.md").symlink_to(repo / "VERSION")
     viewer = ViewerServer(RegisterRepositoriesUseCase().execute([repo], [], tmp_path), 0)
-    thread = threading.Thread(target=viewer.serve_forever, daemon=True)
+    thread = threading.Thread(target=viewer.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
     thread.start()
     yield viewer
     viewer.shutdown()

@@ -74,7 +74,7 @@ def root(make_repo: MakeRepo) -> Path:
 @pytest.fixture
 def server(root: Path) -> Iterator[ViewerServer]:
     viewer = ViewerServer([Repository("alpha", root)], 0)
-    thread = threading.Thread(target=viewer.serve_forever, daemon=True)
+    thread = threading.Thread(target=viewer.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
     thread.start()
     yield viewer
     viewer.shutdown()

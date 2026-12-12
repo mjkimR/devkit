@@ -37,7 +37,7 @@ def server(make_repo: MakeRepo, tmp_path: Path) -> Iterator[ViewerServer]:
     git(alpha, "update-ref", "refs/remotes/origin/z", "HEAD")
     make_repo("beta")
     viewer = ViewerServer(RegisterRepositoriesUseCase().execute([tmp_path / "beta", alpha], [], tmp_path), 0)
-    thread = threading.Thread(target=viewer.serve_forever, daemon=True)
+    thread = threading.Thread(target=viewer.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
     thread.start()
     yield viewer
     viewer.shutdown()
