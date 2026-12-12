@@ -32,8 +32,9 @@ Design, domain and operations: unaffected. No DESIGN document owns proposal boun
 rule guide and the two capabilities above); the change adds no persisted format, identity or ordering; no OPS
 runbook covers Planning boundary checks.
 
-Sync output: editing the rule guide regenerates `.devkit/managed/spec/rules/proposal_boundaries/guide.md`; the
-worker runs `devkit sync` and records the actual tracked paths.
+Sync output: editing the rule guide and its tests regenerates the ignored managed copies under
+`.devkit/managed/spec/rules/proposal_boundaries/`; the only tracked path `devkit sync` writes is
+`.devkit/installation.json` (their checksums).
 
 ## 3. Verification & Test Plan
 

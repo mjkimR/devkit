@@ -2497,7 +2497,7 @@
     },
     ".devkit/managed/spec/rules/proposal_boundaries/guide.md": {
       "mode": 420,
-      "sha256": "2d4bc5a3f04345b0bcfb932a518a63d9fbd0c9fc50cacb97ef1310e78aebfcee"
+      "sha256": "f7e435cbd191bd52a741a8d4388013388b8b90c7f8129d4495e3a9a3fda2711b"
     },
     ".devkit/managed/spec/rules/proposal_boundaries/rule.py": {
       "mode": 420,
@@ -2505,7 +2505,7 @@
     },
     ".devkit/managed/spec/rules/proposal_boundaries/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "2619c380ba6cd585e4412f3e9e49beff877b6537530097e51346a24291a065e0"
+      "sha256": "6790ab0566b4f5f97c905fef8ac5021eadb0c473bb12d34caee20829155bb1b0"
     },
     ".devkit/managed/spec/rules/reconcile_contract/guide.md": {
       "mode": 420,

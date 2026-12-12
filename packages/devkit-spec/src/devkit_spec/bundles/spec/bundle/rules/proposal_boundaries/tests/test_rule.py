@@ -92,6 +92,24 @@ def test_a_missing_file_entry_and_a_non_mapping_boundaries(tmp_path: Path) -> No
     ]
 
 
+# SPEC-layout-feedback-followups AC-02
+def test_a_missing_top_level_directory_still_warns_and_the_remediation_names_the_convention(tmp_path: Path) -> None:
+    anchor = "docs/proposals/PROP-x/proposal.md"
+    files = {**EXISTING, anchor: _proposal("draft", None, "\n    - packages/a/\n    - libs/")}
+    violations = check(RULE, tmp_path, files)
+    assert _found(violations) == [
+        (
+            anchor,
+            8,
+            "boundaries.owns entry 'libs/' names no existing directory (repository path, docs-root path or"
+            " capability area)",
+        )
+    ]
+    assert violations[0].remediation.endswith(
+        "for a new top-level directory, add no entry and name it in the proposal text"
+    )
+
+
 def test_an_unregistered_namespace_falls_back_to_the_global_docs_root(tmp_path: Path) -> None:
     anchor = "docs/proposals/PROP-x/proposal.md"
     files = {**EXISTING, anchor: _proposal("draft", None, "\n    - core/", extra="namespace: web\n")}
