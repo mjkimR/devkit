@@ -1,0 +1,18 @@
+kind: worker
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T09:52:16.076734Z'
+status: completed
+summary: Paused by user for shortlist review at build-verify. Specification, plan and tasks committed. Local trial evidence and an unreviewed comparison draft remain under ignored .pytest_cache/dispatch-research/. No tasks checked, route selected, runtime changes or integration. Await Host direction before resuming.
+findings: []
+unverified_areas:
+- No live serving identities, lead, image or continuity proof. Isolated test accounts unavailable. Final report, review and reconciliation pending.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS uv run pytest extensions/devkit-dispatch/tests -q, 167 passed on 7e1ba71d5
+  verification: SKIP paused before final checks and independent review
+diff_scope:
+  base: 69729fe472f4891d2877f48483180ecb62995fb2
+  head: 7e1ba71d5e832cbdbdd7d61d53ce7a2da8e6bc5c
+activity_effort: medium
