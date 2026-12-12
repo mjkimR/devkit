@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T00:44:23.093643Z'
+status: completed
+summary: 'round 4; fixes 6ea893c7f..7113e5c85: review-03 #1 closed by answer-02 (by: user, approve, covers AC-06 and Non-Goal 6); #2 closed (ARCH-05-2-components:65-66 agrees with rule.py workspace_members and its message); #3 closed (ADR-workspace-root-taxonomy Confirmation mirrors AC-06; run as written it matches only INSTALL_GUIDE.md:179-186 and the six pending.json baseline lines); no recurrence; 2 new P3 findings'
+findings:
+- issue: 'answer-02''s decision sentence carries a date and a conversation reference; the spec constitution section 3 says records carry decisions, never conversation quotes, paraphrases or dates; the authority itself is valid (by: user, approve, answers worker-02.yaml)'
+  evidence: specs/2026-12/20261211-workspace-layout-and-docs/envelopes/answer-02.yaml:14
+  failure_condition: An audit of the Unit's records against the constitution's record rule finds a dated conversation reference in a decision
+  suggested_action: Write a later answer envelope for worker-02.yaml whose summary says 'q-ac06-user-authority corrected; corrects answer-02.yaml', with the decision sentence lacking the conversation and date clause; never edit answer-02
+  resolution: open
+  severity: P3
+- issue: The first Confirmation search puts a backtick inside a single-backtick code span, which ends the span early and mangles the rendered command; it predates this round and also affects spec.md AC-06
+  evidence: docs/decisions/2026-12/20261211-workspace-root-taxonomy.md:75; specs/2026-12/20261211-workspace-layout-and-docs/spec.md:113
+  failure_condition: A reader copies the Confirmation commands from rendered markdown and gets a mangled regex
+  suggested_action: Wrap each command containing a backtick in a double-backtick code span in the ADR Confirmation and in AC-06, without changing the regex
+  resolution: open
+  severity: P3
+checks:
+  adr_confirmation_as_written: PASS only guides/INSTALL_GUIDE.md:179-186 and pending.json baseline lines 47,127,139,154,297,309
+  pending_json_scan: PASS 6 old-path strings all under baseline
+  rules: PASS devkit rules check errors=0 at 7113e5c85
+  arch_vs_rule: PASS ARCH-05-2 agrees with rule.py:174-190,367 and guide.md
+diff_scope:
+  base: 6ea893c7ffc8eff793f5389cf875f865609294a4
+  head: 7113e5c85a2a24e0bb4f7514b3bad6ae98903345
+activity_effort: high
