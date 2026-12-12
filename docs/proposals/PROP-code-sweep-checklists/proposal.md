@@ -2,7 +2,7 @@
 id: PROP-code-sweep-checklists
 title: Expand code-sweep checklists for list-detail separation and sweep findings
 summary: Add list-versus-detail payload separation checks and expand code-sweep area checklists based on gaps observed across prior devkit maintenance sweeps.
-status: draft
+status: reviewing
 created_at: 2026-12-12
 target_area: capabilities/delivery/
 priority: medium
