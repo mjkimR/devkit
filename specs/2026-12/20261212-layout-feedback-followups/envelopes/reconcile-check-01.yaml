@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T01:07:57.741901Z'
+status: completed
+summary: 'self-verification (medium skip of reconcile-reviewer): both targets CAP-GOV-spec-rules 3.12 and CAP-DLV-proposal-planning target_area row state the same convention as REMEDIATION and the rule guide; AC-01 needs no Living Spec change (CAP-DLV-proposal-authoring 4.4 already lists the write); formal_docs reasons bounded; both FB records resolved with dispositions'
+findings: []
+assumptions:
+- 'Skip conditions hold: every affected document identified (refs search of RULE-proposal-boundaries and nearest existing parent), agreement with the diff shown in reconcile.md, code change confined to one package (devkit-spec), nothing open to interpretation after review-01'
+checks:
+  rules: PASS devkit rules check errors=0
+diff_scope:
+  base: 24631469c4b1e42737a516a5409fcc8ca0ad8708
+  head: 2310e8dfba61100d6fa897225ba9ac5e8daa7f18
