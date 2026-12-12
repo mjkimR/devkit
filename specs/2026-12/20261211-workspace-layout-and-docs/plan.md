@@ -99,7 +99,7 @@ outside its allowed roots (<list>)`.
 | AC-02, AC-03 | `just test devkit-agt tests/integration/package` (module, viewer, test-environment scripts) and `tests/e2e/package/test_affected_tests.py`, with empty-pattern cases |
 | AC-04 | new devkit-dev integration test over the literal lists |
 | AC-05 | `RULE-architecture` rule tests with one violating fixture per root plus the repository pass |
-| AC-06 | `uv run devkit rules check`; the two `rg` confirmations of `ADR-workspace-root-taxonomy` |
+| AC-06 | `uv run devkit rules check`; the two `rg` searches of AC-06 with its exclusions (they restate the `ADR-workspace-root-taxonomy` confirmation and add `docs/materials/**`, `handbook/**`); a JSON scan of `scripts/releases/pending.json` outside its `baseline` record |
 | AC-07 | `devkit-dist` and `devkit-viewer` error-hint tests; `devkit rules explain RULE-document-reference` |
 | AC-08, AC-09 | `test_selective_releases.py`, `test_release_cycles.py`, `test_version_script.py` coordinated cases |
 | AC-10 | `just version-check --baseline <inventory>` on the final tree; a JSON scan of `pending.json` for `devkit-mcp` |

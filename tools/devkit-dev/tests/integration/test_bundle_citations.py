@@ -104,7 +104,7 @@ def test_shipped_bundles_cite_no_repository_document_id() -> None:  # AC-01
 
 def test_every_shipped_bundle_is_scanned() -> None:  # AC-03
     patterns = workspace_members(ROOT)
-    assert patterns and all(patterns.values()), f"a workspace members pattern matches no directory: {patterns}"
+    assert patterns and all(patterns.values()), f"a workspace members pattern matches no member directory: {patterns}"
     expected = {
         manifest.parent
         for members in patterns.values()

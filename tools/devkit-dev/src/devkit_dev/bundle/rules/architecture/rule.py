@@ -361,7 +361,11 @@ def inspect_architecture(root: Path, *, cache: WorkspaceCache | None = None) -> 
     for pattern, matched in patterns.items():
         if not matched:
             findings.append(
-                (WORKSPACE, _pattern_line(root, pattern), f"workspace members pattern {pattern} matches no directory")
+                (
+                    WORKSPACE,
+                    _pattern_line(root, pattern),
+                    f"workspace members pattern {pattern} matches no member directory (none holds a pyproject.toml)",
+                )
             )
     members = tuple(dict.fromkeys(member for matched in patterns.values() for member in matched))
     findings.extend(inspect_requirement_roots(root, members, workspace))

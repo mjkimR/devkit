@@ -2093,15 +2093,15 @@
     },
     ".devkit/managed/devkit-dev/rules/architecture/guide.md": {
       "mode": 420,
-      "sha256": "462d5a83d17a797d8f5610ad834a000b2b2d3fa1c8bb8dc36b401cf8a11a8bc4"
+      "sha256": "fea31e08e203c67b32681776e0d9d16efce6d55697f78cc6f66bc6913942f099"
     },
     ".devkit/managed/devkit-dev/rules/architecture/rule.py": {
       "mode": 420,
-      "sha256": "43153030cfff08027cded59c3e9088f005273c3e303d0b6c09e7a4ded50692b0"
+      "sha256": "39bed8869baecd7ae20ef9901a13cb40d601456aaed5e0cc102e93c92dfd9565"
     },
     ".devkit/managed/devkit-dev/rules/architecture/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "a37a5ca298cb6f95371cb28a3cb3d3be10465203c73ec7d1d3cadc125b94a382"
+      "sha256": "830f626bf0261c7ba6d61a191accbfc87e008a95480d4ee386c2616b9e42422b"
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/facts.py": {
       "mode": 420,

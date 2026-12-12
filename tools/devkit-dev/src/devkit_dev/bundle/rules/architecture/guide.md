@@ -19,8 +19,9 @@ must declare permitted feature dependencies, using qualified feature names. The
 actual import graph must remain acyclic; declaring both directions or using a
 public facade does not make a cycle valid.
 
-If a members pattern matches no directory, fix or remove the pattern; the rule
-reports it at its line instead of scanning nothing.
+If a members pattern matches no member directory (a directory holding a
+`pyproject.toml`), fix or remove the pattern; the rule reports it at its line
+instead of scanning nothing.
 
 A member's `[project]` `dependencies` and `optional-dependencies` may reach
 only these roots; `[dependency-groups]` and imports are not checked:

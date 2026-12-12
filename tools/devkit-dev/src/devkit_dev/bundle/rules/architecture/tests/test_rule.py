@@ -524,7 +524,13 @@ def test_a_members_pattern_matching_nothing_is_reported_at_its_line(tmp_path: Pa
         tmp_path,
         {"pyproject.toml": WORKSPACE.replace('"tools/*",', '"tools/*",\n    "plugins/*",'), **MEMBERS},
     )
-    assert found == [("pyproject.toml", 8, "workspace members pattern plugins/* matches no directory")]
+    assert found == [
+        (
+            "pyproject.toml",
+            8,
+            "workspace members pattern plugins/* matches no member directory (none holds a pyproject.toml)",
+        )
+    ]
 
 
 # uv canonicalizes [tool.uv.sources] keys; a non-canonical key still maps its requirement to the path's root.
@@ -561,7 +567,13 @@ def test_a_pattern_matching_only_pyproject_less_directories_matches_nothing(tmp_
             "plugins/leftover/src/leftover/__init__.py": "",
         },
     )
-    assert found == [("pyproject.toml", 8, "workspace members pattern plugins/* matches no directory")]
+    assert found == [
+        (
+            "pyproject.toml",
+            8,
+            "workspace members pattern plugins/* matches no member directory (none holds a pyproject.toml)",
+        )
+    ]
 
 
 def test_orphan_sources_are_scanned_in_every_member_root_only(tmp_path: Path) -> None:
