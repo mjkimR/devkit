@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:13:38.456993Z'
+status: completed
+summary: AC-01–06 and nine walkthroughs reviewed. Clarify who runs tests in copied briefs.
+findings:
+- issue: The finder brief both directs and forbids running tests and measurements.
+  evidence: SKILL.md:30 uses yourself. references/run-protocol.md:45–50 copies Constraints into a brief banning test runs. test_code_sweep.py:143–151 omits the actor check.
+  failure_condition: A finder follows the copied instruction and duplicates baseline runs or overlaps measurements.
+  suggested_action: Explicitly restrict serial tests and measurements to the main agent and assert that actor while keeping the finder prohibition.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex emulated reviewer used absolute paths and matching HEAD and tree snapshots 5c532de59fa6. No outside read reported.
+unverified_areas:
+- Synthetic only. New rule links await Living Spec reflection.
+checks:
+  diff: PASS reviewer ran git diff --check and confirmed HEAD
+  tests: SKIP reviewer used worker results at f6d7abcb2f691af2dbc3dcca5e69962773703419, 154 integration and 212 affected passed, no selected E2E
+  lint: SKIP reviewer used worker lint, type, rules and sync results at f6d7abcb2f691af2dbc3dcca5e69962773703419
+diff_scope:
+  base: e6adbd0a9995d3bb4b5908b9710ffe8812687f2c
+  head: f6d7abcb2f691af2dbc3dcca5e69962773703419
