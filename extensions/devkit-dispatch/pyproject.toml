@@ -1,7 +1,7 @@
 [project]
 name = "devkit-dispatch"
 version = "0.2.0"
-description = "Cross-agent dispatch for devkit: the devkit codex headless Codex CLI runner and the orchestrate-codex bundle"
+description = "Cross-agent dispatch for devkit, the headless Codex CLI runner and the orchestrate-codex bundle"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -12,9 +12,10 @@ dependencies = [
     "click>=8.2",
 ]
 
-# The command group mounted under devkit: `devkit codex ...`.
+# Independent command groups mounted under devkit.
 [project.entry-points."devkit.commands"]
 codex = "devkit_dispatch.features.codex.cli.app:cli"
+dispatch = "devkit_dispatch.features.dispatch.cli:cli"
 
 # The user-invoked orchestrate-codex skill bundle.
 [project.entry-points."devkit.bundles"]
