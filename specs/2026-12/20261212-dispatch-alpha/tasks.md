@@ -3,12 +3,62 @@ id: TASKS-dispatch-alpha
 spec: SPEC-dispatch-alpha
 plan: PLAN-dispatch-alpha
 ---
-<!-- devkit:skeleton -->
 
-# Task Breakdown: `SPEC-dispatch-alpha` Dispatch work and collect results through acpx
+# Task Breakdown for `SPEC-dispatch-alpha`
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: extensions/devkit-dispatch/, .devkit/architecture.toml, docs/capabilities/delivery/, docs/architecture/, docs/development/reference/, docs/decisions/, docs/designs/delivery/
-  - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+## Wave 1
+
+- [ ] [T-01] Define and test the shared dispatch types for the independent feature
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/__init__.py`, `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/models.py`, `extensions/devkit-dispatch/tests/unit/features/dispatch/test_models.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07_
+  - _Depends-On: none_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/unit/features/dispatch/test_models.py_
+- [ ] [T-02] Validate bounded PNGs and collect private evidence with adversarial filesystem tests
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/artifacts.py`, `extensions/devkit-dispatch/tests/integration/features/dispatch/test_artifacts.py`
+  - _Requirements: AC-02, AC-06, AC-07_
+  - _Depends-On: none_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/integration/features/dispatch/test_artifacts.py_
+- [ ] [T-03] Implement the packaged Node protocol and exercise it with a simulated runtime
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/bridge.mjs`, `extensions/devkit-dispatch/tests/integration/features/dispatch/test_bridge.py`, `extensions/devkit-dispatch/tests/support/dispatchsupport/runtime.mjs`
+  - _Requirements: AC-01, AC-03, AC-05, AC-06, AC-07_
+  - _Depends-On: none_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/integration/features/dispatch/test_bridge.py_
+
+## Wave 2
+
+- [ ] [T-04] Validate jobs and selectors and bind trusted installed launchers
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/config.py`, `extensions/devkit-dispatch/tests/integration/features/dispatch/test_config.py`
+  - _Requirements: AC-01, AC-02, AC-05_
+  - _Depends-On: T-01, T-02, T-03_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/integration/features/dispatch/test_config.py_
+- [ ] [T-05] Publish atomic records and enforce session ownership, stop and recovery
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/state.py`, `extensions/devkit-dispatch/tests/integration/features/dispatch/test_state.py`
+  - _Requirements: AC-03, AC-04, AC-05, AC-07_
+  - _Depends-On: T-01, T-02, T-03_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/integration/features/dispatch/test_state.py_
+- [ ] [T-06] Supervise bounded bridge I/O, cancellation and checkpointing callbacks
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/process.py`, `extensions/devkit-dispatch/tests/integration/features/dispatch/test_process.py`
+  - _Requirements: AC-03, AC-04, AC-05, AC-06, AC-07_
+  - _Depends-On: T-01, T-02, T-03_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/integration/features/dispatch/test_process.py_
+- [ ] [T-07] Coordinate assignments and lifecycle and verify outcomes
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/__init__.py`, `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/usecases.py`, `extensions/devkit-dispatch/tests/unit/features/dispatch/test_usecases.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07_
+  - _Depends-On: T-01, T-02, T-03_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/unit/features/dispatch/test_usecases.py_
+- [ ] [T-08] Mount the CLI, format results and test the command boundary
+  - **_Boundary**: `extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/cli.py`, `extensions/devkit-dispatch/pyproject.toml`, `extensions/devkit-dispatch/tests/unit/features/dispatch/test_cli.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-07_
+  - _Depends-On: T-01, T-02, T-03_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/unit/features/dispatch/test_cli.py_
+- [ ] [T-09] Prove the installed public command with isolated synthetic launchers
+  - **_Boundary**: `extensions/devkit-dispatch/tests/e2e/features/dispatch/`, `extensions/devkit-dispatch/tests/support/dispatchsupport/peer.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07_
+  - _Depends-On: T-01, T-02, T-03_
+  - _Exit-Check: uv run pytest extensions/devkit-dispatch/tests/e2e/features/dispatch/_
+  - _Exit-Check: just lint-check_
+  - _Exit-Check: just check_
+  - _Exit-Check: uv run devkit rules check_
+  - _Exit-Check: uv run devkit sync --check_
+  - _Exit-Check: just test-affected --base main_
+  - _Exit-Check: just test-affected --base main --tier e2e_
