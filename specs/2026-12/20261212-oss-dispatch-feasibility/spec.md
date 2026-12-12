@@ -2,7 +2,7 @@
 id: SPEC-oss-dispatch-feasibility
 title: Evaluate open-source runners for agent dispatch
 summary: "Compare acpx and Orca for parallel UI critique and long-term maintenance. Retain native development dispatch and record the limits of synthetic evidence."
-status: in-progress
+status: completed
 created: 2026-12-12
 related_capabilities: []
 related_usecases: []

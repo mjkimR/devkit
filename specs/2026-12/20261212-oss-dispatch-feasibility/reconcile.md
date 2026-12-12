@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-oss-dispatch-feasibility
-status: pending
+status: resolved
 targets: []
 formal_docs:
   design: "none: The comparison at 39130e866 records upstream experiments without introducing a devkit mechanism or data format."
