@@ -1,0 +1,23 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T07:29:15.246200Z'
+status: completed
+summary: The design separates live provider evidence from fixture checks and keeps adoption out of scope. The concurrency trial can mistake workspace exclusion for session exclusion.
+findings:
+- issue: The concurrent resume trial does not isolate the session lock.
+  evidence: docs/proposals/PROP-oss-dispatch-feasibility/proposal.md:76,81-85, docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:61-65, extensions/devkit-dispatch/src/devkit_dispatch/features/codex/usecases/run.py:61-64, extensions/devkit-dispatch/tests/integration/features/codex/test_live_runs.py:104-113
+  failure_condition: A workspace lock alone can refuse both competing writes but allow concurrent resumes of the same thread from different workspaces.
+  suggested_action: Keep workspace contention. Hold a read-only resume in one disposable checkout and try the same session in another. Require refusal before launch, a different session to start and the original to resume after release.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex emulated with absolute paths, worktree-scoped commands and matching HEAD and snapshot pairs. No outside reads reported beyond authorized context commands. No files edited.
+unverified_areas:
+- No runner or provider launched. Upstream claims and live behavior remain unverified.
+checks:
+  scope: PASS HEAD and three changed files matched the supplied range
+diff_scope:
+  base: 567d14f8c395868c6a85494da845d0b52c942098
+  head: d113b430d1afb2f1caffccbef2d2016853217daf

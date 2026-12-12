@@ -1,0 +1,17 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T07:29:44.203990Z'
+status: completed
+review: challenger-01.yaml
+summary: Verified the separate read-only resume trial against test_one_live_resume_per_session and run.py. It uses two checkouts, requires same-session refusal and different-session access, then checks release. Workspace contention remains independent.
+findings:
+- issue: The concurrent resume trial does not isolate the session lock.
+  evidence: docs/proposals/PROP-oss-dispatch-feasibility/proposal.md:76,81-85, docs/capabilities/delivery/CAP-DLV-codex-dispatch.md:61-65, extensions/devkit-dispatch/src/devkit_dispatch/features/codex/usecases/run.py:61-64, extensions/devkit-dispatch/tests/integration/features/codex/test_live_runs.py:104-113
+  failure_condition: A workspace lock alone can refuse both competing writes but allow concurrent resumes of the same thread from different workspaces.
+  suggested_action: Keep workspace contention. Hold a read-only resume in one disposable checkout and try the same session in another. Require refusal before launch, a different session to start and the original to resume after release.
+  resolution: resolved
+  severity: P2
+checks:
+  proposal: PASS updated trial rows and 23 rules
