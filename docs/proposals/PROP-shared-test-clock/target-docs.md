@@ -12,7 +12,7 @@ targets:
 # [Blueprint] PROP-shared-test-clock: Shared test infrastructure for deterministic deadline tests
 
 The proposed documentation shows contributors where to share a concrete test utility and how to control
-one deadline without changing the process clock. Planning will verify the import path in both consuming packages.
+deadline budgets without changing the process clock. Both consuming packages import `FakeClock` from `devkit_dev.testing`.
 
 ## 1. System Capabilities Plan
 
@@ -29,11 +29,10 @@ Only the way the test triggers expiry changes. No user scenario or screen change
 
 ## 3. Architecture & Decision Impact
 
-Update the test layout in `ARCH-05-2-components` with the verified home of `FakeClock`.
-The preferred location, `devkit_dev.testing`, follows its existing allowance for development-only utilities
-shared across packages. Verify the structure declaration because `.devkit/architecture.toml:174-179`
-lists only `source_index` as a root module for `devkit_dev`. Compare this option with the existing
-`coresupport` import path before settling the location. Keep product runtime imports independent of both.
+In `ARCH-05-2-components` section 1.3, identify `devkit_dev.testing.FakeClock` as a concrete example
+of the existing allowance for development-only utilities. Show that the development tool declares
+`testing` in `root_modules` and that only tests import it. Retain the runtime dependency boundary.
+The placement and clock binding decision is recorded in `PADR-shared-test-clock` for promotion at handoff.
 
 ## 4. Development Conventions & Governance
 
@@ -43,7 +42,7 @@ in the narrowest useful `conftest.py`. Existing Git fixtures illustrate this sep
 (`libs/devkit-core/tests/support/coresupport/git.py:1-7`).
 
 Check the example under workspace and package-local pytest configurations. The workspace adds
-`tools/devkit-dev/src` to the search path (`pyproject.toml:108-118`). The two package configurations
+`tools/devkit-dev/src` to the search path (`pyproject.toml:108-118`). The two original package configurations
 include core test support but omit that source path (`libs/devkit-core/pyproject.toml:19-22`,
 `packages/devkit-spec/pyproject.toml:97-108`). Verify that both suites can import the helper without
 adding it to product dependencies.
@@ -53,7 +52,7 @@ adding it to product dependencies.
 | Test | Existing mechanism | Proposed evidence |
 | --- | --- | --- |
 | Core deadline | Separate tests read a five-second deadline and check an expired zero-second deadline (`libs/devkit-core/tests/integration/core/test_deadline.py:21-42`). | Advance a fresh clock to just before, exactly at and past the same deadline. Check the boundary without sleeping or changing other clocks. |
-| Scope collection | The test assigns `self.compute._end = 0` after reading sources (`packages/devkit-spec/tests/integration/features/scope/test_collection.py:268-270`). | Advance the shared helper to the computation deadline while preserving the finalization reserve. Verify that the collector skips comparisons without writing private state. |
+| Scope collection | The test assigns `self.compute._end = 0` after reading sources (`packages/devkit-spec/tests/integration/features/scope/test_collection.py:268-270`). | Advance the shared helper to the computation deadline while preserving the finalization reserve. Keep source deadlines on real time and check that the collector skips comparisons without writing private state. |
 
 ## 6. Formal Responsibility Impact and Maintenance
 

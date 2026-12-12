@@ -1,0 +1,23 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T04:20:07.394675Z'
+status: completed
+summary: A frozen source deadline could leave real Git reads unbounded in the proposed test. The existing runtime has no newly identified defect. Ownership, clock method, error factories and selection match the drivers.
+findings:
+- issue: Freezing per-source deadlines can hang the scope integration test during real Git reads.
+  evidence: proposal.md:65-69 and materials/20261212-shared-test-clock.md:13-16 put all budgets on one frozen clock. packages/devkit-spec/src/devkit_spec/features/scope/services/collection.py:84-86,223-228 creates and passes source deadlines to Git. packages/devkit-spec/src/devkit_spec/features/scope/repositories/collection_git.py:45-61 checks that deadline before each selector wait.
+  failure_condition: If a child holds an output pipe open, the frozen deadline never expires and read_sources cannot return to advance the clock.
+  suggested_action: Limit substitution to collector construction, restore the real deadline before execute and verify source deadlines use the original clock.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated read-only review. HEAD stayed fixed and both temporary-index snapshots were 0e2c494f5d2bd253f7baef0b4c1daa06ed8ca9f7.
+unverified_areas:
+- Implementation, runtime, stalled-process probes and affected selection remain for Development.
+checks:
+  tests: SKIP Planning review of documents and source only
+diff_scope:
+  base: 92568f1fbbc570757ca95d783f0464a5fab75043
+  head: ae31b81085d00c217669e0b901343d2bfea3455c
