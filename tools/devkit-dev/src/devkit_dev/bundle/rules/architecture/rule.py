@@ -174,7 +174,8 @@ def _workspace(root: Path) -> dict[str, Any]:
 def workspace_members(root: Path, workspace: dict[str, Any] | None = None) -> dict[str, tuple[Path, ...]]:
     """Map each root ``[tool.uv.workspace] members`` pattern to the member directories it matches, in declared order.
 
-    A root without a workspace declaration has no members; an empty tuple marks a pattern that matches nothing.
+    As for uv, a member is a matched directory holding a pyproject.toml. A root without a workspace declaration has no
+    members; an empty tuple marks a pattern that matches nothing.
     """
     workspace = _workspace(root) if workspace is None else workspace
     declaration = workspace.get("tool", {}).get("uv", {}).get("workspace", {})
@@ -183,16 +184,22 @@ def workspace_members(root: Path, workspace: dict[str, Any] | None = None) -> di
     if not isinstance(patterns, list) or any(not isinstance(pattern, str) for pattern in patterns):
         raise ValueError("workspace members must be an array of strings")
     return {
-        pattern: tuple(sorted(path for path in root.glob(pattern) if path.is_dir() and path not in excluded))
+        pattern: tuple(
+            sorted(path for path in root.glob(pattern) if (path / "pyproject.toml").is_file() and path not in excluded)
+        )
         for pattern in patterns
     }
 
 
 def _source_roots(root: Path, base: Path, sources: Any, name: str) -> set[str]:
-    """First path components of the ``path`` sources of ``name``, resolved against ``base``; none outside ``root``."""
-    entries = sources.get(name, []) if isinstance(sources, dict) else []
+    """First path components of the ``path`` sources of ``name``, resolved against ``base``; none outside ``root``.
+
+    Source keys are matched by canonical name, as uv does, so ``Local_Model`` names ``local-model``.
+    """
+    keys = [key for key in sources if canonical_name(key) == name] if isinstance(sources, dict) else []
+    entries = [entry for key in keys for entry in (sources[key] if isinstance(sources[key], list) else [sources[key]])]
     roots: set[str] = set()
-    for entry in entries if isinstance(entries, list) else [entries]:
+    for entry in entries:
         if isinstance(entry, dict) and isinstance(entry.get("path"), str):
             relative = Path(os.path.relpath(os.path.normpath(base / entry["path"]), root))
             if relative.parts and relative.parts[0] not in {"..", "."}:

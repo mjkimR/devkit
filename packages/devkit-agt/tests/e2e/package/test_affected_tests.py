@@ -472,6 +472,7 @@ def test_other_changes_print_no_frontend_line(
 
 def test_the_rebuilt_page_selects_the_viewer_tests(affected: ModuleType) -> None:
     selection = affected.select(ROOT, ["extensions/devkit-viewer/src/devkit_viewer/static/index.html"])
+    assert (selection.mode, selection.reason) == ("partial", "devkit_viewer")
     assert any(path.startswith("extensions/devkit-viewer/tests/integration/") for path in selection.paths)
     assert not selection.frontend
 
@@ -500,10 +501,18 @@ def graph_root(tmp_path: Path) -> Path:
     return tmp_path
 
 
+# Fixture member roots: a file under <root>/<unit>/ also gives that unit the pyproject.toml uv requires of a member.
+UNIT_ROOTS = ("libs", "packages", "bundles", "extensions", "tools", "plugins")
+
+
 def put(root: Path, name: str, content: str) -> None:
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content)
+    parts = Path(name).parts
+    metadata = root.joinpath(*parts[:2], "pyproject.toml")
+    if len(parts) > 2 and parts[0] in UNIT_ROOTS and not metadata.exists():
+        metadata.write_text(f'[project]\nname = "{parts[1]}"\n')
 
 
 def members(root: Path, *patterns: str, extra: str = "") -> None:
@@ -883,6 +892,7 @@ def test_a_delivery_capability_selects_the_guidance_test_that_reads_it(affected:
 def test_each_measured_miss_selects_its_reader(affected: ModuleType, changed: str, reader: str) -> None:
     assert (ROOT / reader).is_file()
     selection = affected.select(ROOT, [changed], tier="all")
+    assert selection.mode == "partial", selection.reason  # a full fallback would include every reader
     assert reader in selection.paths or any(reader.startswith(f"{path}/") for path in selection.paths)
 
 
@@ -894,21 +904,24 @@ def test_release_recipes_select_the_version_script_test(affected: ModuleType, ch
 
 # AC-02: read discovery never reduces a selection and keeps full triggers and existing reasons.
 @pytest.mark.parametrize(
-    "changed",
+    "changed,mode",
     [
-        "uv.lock",
-        "new-directory/tool.py",
-        "docs/x.md",
-        "specs/2026-10/x/spec.md",
-        ".devkit/architecture.toml",
-        "scripts/module.sh",
-        f"{TESTS}/integration/features/compact/fixtures/new.txt",
-        "bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/role-worker.md",
-        ".claude/skills/x/SKILL.md",
+        ("uv.lock", "full"),
+        ("new-directory/tool.py", "full"),
+        ("docs/x.md", "partial"),
+        ("specs/2026-10/x/spec.md", "partial"),
+        (".devkit/architecture.toml", "partial"),
+        ("scripts/module.sh", "partial"),
+        (f"{TESTS}/integration/features/compact/fixtures/new.txt", "partial"),
+        ("bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/role-worker.md", "partial"),
+        (".claude/skills/x/SKILL.md", "none"),
     ],
 )
-def test_read_discovery_only_adds_tests(affected: ModuleType, monkeypatch: pytest.MonkeyPatch, changed: str) -> None:
+def test_read_discovery_only_adds_tests(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, changed: str, mode: str
+) -> None:
     with_reads = affected.select(ROOT, [changed], tier="all")
+    assert with_reads.mode == mode
     monkeypatch.setattr(affected.Workspace, "readers", lambda self, changed: {})
     without = affected.select(ROOT, [changed], tier="all")
     assert (with_reads.mode == "full") == (without.mode == "full")
@@ -1100,6 +1113,60 @@ def test_a_members_pattern_matching_nothing_stops_the_selection(
     members(tmp_path, "packages/*", "plugins/*")
     with pytest.raises(SystemExit, match=r"^error: member root pattern matches nothing: plugins/\*$"):
         affected.select(tmp_path, [trigger])
+
+
+# A matched directory without pyproject.toml is no member, as for uv and the shell discovery: pre-move leftovers
+# under a member root register no unit, and a pattern matching only such directories matches nothing.
+def test_a_directory_without_pyproject_is_no_member(affected: ModuleType, tmp_path: Path) -> None:
+    put(tmp_path, "libs/sample/src/sample/mod.py", "VALUE = 1")
+    put(tmp_path, "libs/sample/tests/test_mod.py", "from sample.mod import VALUE")
+    leftover = tmp_path / "packages/sample/src/sample"
+    leftover.mkdir(parents=True)
+    (leftover / "mod.py").write_text("VALUE = 0")
+    (tmp_path / "packages/sample/tests").mkdir()
+    (tmp_path / "packages/sample/tests/test_old.py").write_text("from sample.mod import VALUE")
+    put(tmp_path, "packages/real/tests/test_real.py", "def test_ok(): pass")
+    members(tmp_path, "libs/*", "packages/*")
+    assert [m.relative_to(tmp_path).as_posix() for m in affected.member_dirs(tmp_path)] == [
+        "libs/sample",
+        "packages/real",
+    ]
+    assert affected.Workspace(tmp_path).packages == {"libs/sample": "sample"}
+    selection = affected.select(tmp_path, ["libs/sample/src/sample/mod.py"])
+    assert (selection.mode, selection.paths) == ("partial", ("libs/sample/tests/test_mod.py",))
+    assert affected.select(tmp_path, ["uv.lock"]).paths == (
+        "libs/sample/tests/test_mod.py",
+        "packages/real/tests/test_real.py",
+    )
+
+
+def test_a_pattern_matching_only_pyproject_less_directories_matches_nothing(
+    affected: ModuleType, tmp_path: Path
+) -> None:
+    put(tmp_path, "packages/sample/tests/test_mod.py", "def test_ok(): pass")
+    (tmp_path / "plugins/leftover/src/leftover").mkdir(parents=True)
+    members(tmp_path, "packages/*", "plugins/*")
+    with pytest.raises(SystemExit, match=r"^error: member root pattern matches nothing: plugins/\*$"):
+        affected.select(tmp_path, ["uv.lock"])
+
+
+# Classification follows the declared member roots, not a fixed list: a unit under any root selects partially.
+@pytest.mark.parametrize("root", ["libs", "bundles", "extensions", "plugins"])
+def test_classification_follows_the_declared_member_roots(affected: ModuleType, tmp_path: Path, root: str) -> None:
+    unit = f"{root}/sample"
+    put(tmp_path, f"{unit}/src/sample/mod.py", "VALUE = 1")
+    put(tmp_path, f"{unit}/tests/test_mod.py", "from sample.mod import VALUE")
+    put(tmp_path, "packages/other/tests/test_other.py", "def test_ok(): pass")
+    members(tmp_path, "packages/*", f"{root}/*")
+    source = affected.select(tmp_path, [f"{unit}/src/sample/mod.py"])
+    assert (source.mode, source.reason, source.paths) == ("partial", "sample", (f"{unit}/tests/test_mod.py",))
+    tests = affected.select(tmp_path, [f"{unit}/tests/test_mod.py"])
+    assert (tests.mode, tests.reason, tests.paths) == ("partial", "tests", (f"{unit}/tests/test_mod.py",))
+    assert affected.select(tmp_path, [f"{unit}/README.md"]).mode == "none"
+    support = affected.select(tmp_path, [f"{unit}/tests/support/helper.py"])
+    assert (support.mode, support.reason) == ("full", f"{unit}/tests/support/helper.py")
+    undeclared = affected.select(tmp_path, ["vendor/sample/src/sample/mod.py"])
+    assert (undeclared.mode, undeclared.reason) == ("full", "vendor/sample/src/sample/mod.py")
 
 
 def test_a_workspace_without_members_stops_the_selection(affected: ModuleType, tmp_path: Path) -> None:

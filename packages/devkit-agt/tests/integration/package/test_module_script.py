@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -365,3 +366,25 @@ def test_a_members_pattern_matching_nothing_fails_discovery(
     assert listed.returncode == 1
     assert listed.stdout == ""
     assert message in listed.stderr
+
+
+# The shell parser reads the members array as tomllib does: comments outside quotes hold no pattern, and literal
+# (single-quoted) strings are patterns too.
+@pytest.mark.parametrize(
+    "pyproject",
+    [
+        '[tool.uv.workspace]\nmembers = [\n    "packages/*", # was "models/*"\n    # "plugins/*",\n]\n',
+        '[tool.uv.workspace]\nmembers = ["packages/*"] # not "plugins/*"\n',
+        "[tool.uv.workspace]\nmembers = [\n    'packages/*',\n]\n",
+        '[tool.uv.workspace]\nmembers = [ # "models/*"\n    "packages/*" ]\n',
+        '[tool.uv.workspace] # members = ["plugins/*"]\nmembers = [\'packages/*\', "pack#ages/*"]\n',
+    ],
+    ids=["commented-entry", "trailing-comment", "literal-string", "comment-after-bracket", "hash-in-quotes"],
+)
+def test_members_parser_agrees_with_tomllib(tmp_path: Path, pyproject: str) -> None:
+    workspace = scratch_workspace(tmp_path / "workspace", pyproject)
+    result = subprocess.run(
+        ["bash", "-c", "source scripts/_lib.sh && member_patterns"], cwd=workspace, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == tomllib.loads(pyproject)["tool"]["uv"]["workspace"]["members"]

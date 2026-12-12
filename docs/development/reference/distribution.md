@@ -117,7 +117,7 @@ existing shared host files are never edited by locked sync. See `CAP-HOST-lifecy
 directory instead of a workspace (`CAP-DIST-global-scope`). Install devkit once as a uv tool with the harness and the
 content packages: `uv tool install <devkit-dist requirement> --with <devkit-agt requirement> --with <content package
 requirement>`, each a wheel path or a full Git requirement as `ARCH-05-3-command-plugins` and the
-[devkit-dist README](../../../packages/devkit-dist/README.md#install) show, never a bare package name. The bundles
+[installation guide](../../../guides/INSTALL_GUIDE.md#user-global-installation) show, never a bare package name. The bundles
 available globally are those of the environment running `devkit`.
 
 - State: `~/.config/devkit/config.toml` (`schema`, `agents`, `[presets]`, `[bundles]`, `[subagents]`,

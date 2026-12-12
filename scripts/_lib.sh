@@ -24,9 +24,10 @@ project_name() {
 }
 
 # Each [tool.uv.workspace] members pattern of the root pyproject.toml, one per line, in declared order; accepts
-# the single-line and the multi-line array forms of double-quoted entries.
+# the single-line and the multi-line array forms of double-quoted (without escapes) and single-quoted entries, and
+# skips comments outside quotes, as tomllib reads them.
 member_patterns() {
-    awk '
+    awk -v squote="'" '
         /^[[:space:]]*\[/ && !collecting { in_workspace = ($0 ~ /^[[:space:]]*\[tool\.uv\.workspace\][[:space:]]*(#.*)?$/); next }
         in_workspace && !collecting && /^[[:space:]]*members[[:space:]]*=/ {
             collecting = 1
@@ -34,13 +35,20 @@ member_patterns() {
         }
         collecting {
             line = $0
-            while (match(line, /"[^"]*"/)) {
-                print substr(line, RSTART + 1, RLENGTH - 2)
-                found = 1
-                line = substr(line, RSTART + RLENGTH)
+            while (line != "") {
+                c = substr(line, 1, 1)
+                if (c == "#") break
+                if (c == "]") { closed = 1; exit }
+                if (c == "\"" || c == squote) {
+                    end = index(substr(line, 2), c)
+                    if (!end) exit
+                    print substr(line, 2, end - 1)
+                    found = 1
+                    line = substr(line, end + 2)
+                    continue
+                }
+                line = substr(line, 2)
             }
-            sub(/#.*/, "", line)
-            if (line ~ /\]/) { closed = 1; exit }
         }
         END { if (!found || !closed) exit 1 }
     ' pyproject.toml 2>/dev/null || {

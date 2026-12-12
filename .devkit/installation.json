@@ -2097,11 +2097,11 @@
     },
     ".devkit/managed/devkit-dev/rules/architecture/rule.py": {
       "mode": 420,
-      "sha256": "60a5266632a69c57df7aee445d831442bf32f5304240ffd8bd799822b944bc1b"
+      "sha256": "43153030cfff08027cded59c3e9088f005273c3e303d0b6c09e7a4ded50692b0"
     },
     ".devkit/managed/devkit-dev/rules/architecture/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "cc9448d62fd91bea5e56736f973d86f021c91d83026fd743034fc6b644824606"
+      "sha256": "a37a5ca298cb6f95371cb28a3cb3d3be10465203c73ec7d1d3cadc125b94a382"
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/facts.py": {
       "mode": 420,

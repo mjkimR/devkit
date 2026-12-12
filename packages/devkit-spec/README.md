@@ -11,8 +11,8 @@ devkit-docs.
 
 - The `devkit spec` command group (`devkit.commands`), mounted under the project's `devkit` executable: `proposal`,
   `new`, `policy`, `scope`, `entrypoints`, `wave` and `worker`.
-- The `spec` bundle (`devkit.bundles`): instructions, skills, workflows, rules (the document rules included), role
-  files, templates and an opt-in docs skeleton.
+- The `spec` bundle (`devkit.bundles`): instructions, skills, workflows, the lifecycle rules, role
+  files, templates and an opt-in docs skeleton; the document rules ship in the `docs` bundle of devkit-docs.
 - The `[tool.spec]` settings (`worktree`, `depth_escalation`, `scope`, `feedback`).
 - The `devkit.docs.status_overlay`, `devkit.docs.active_work` and `devkit.docs.blockers` providers of devkit-docs.
 

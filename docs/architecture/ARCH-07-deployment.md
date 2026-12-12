@@ -69,7 +69,9 @@ resources and executable modes remain significant. Bundle fingerprints use manif
 `.DS_Store`, `__pycache__` and `*.pyc` exclusions. Unsupported wheel shapes MUST fail.
 
 A pending plan records the verified completed baseline and digest, selected versions, canonical fingerprints,
-closure reasons, original artifact provenance and exact generated field edits. Repreparation MUST logically unwind
+closure reasons, original artifact provenance and exact generated field edits. A coordinated plan also records
+`mode: coordinated`; the key is optional, `coordinated` is its only value, and a selective plan carries no `mode`
+key, so earlier sealed plans keep their digests. Repreparation MUST logically unwind
 only recorded changes whose generated after-value still matches, before comparing with the same completed
 baseline. It preserves removed requirements and unrelated authored edits; ambiguous generated fields or a changed
 baseline MUST fail before writes. A prepare/revert-source/prepare cycle MUST remove unnecessary generated advances.

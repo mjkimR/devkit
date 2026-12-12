@@ -227,7 +227,12 @@ def test_a_failed_import_is_unavailable_and_names_the_extra(
         error = response.json()["error"]
         assert error["code"] == "VIEWER_AREA_UNAVAILABLE"
         assert "ModuleNotFoundError" in error["message"]
-        for needle in ("devkit-viewer[docs]", "viewer-docs", "README"):
+        for needle in (
+            "devkit-viewer[docs]",
+            "viewer-docs",
+            '#subdirectory=extensions/devkit-viewer"',  # the whole subdirectory, closed by the requirement's quote
+            "extensions/devkit-viewer/README.md",
+        ):
             assert needle in error["message"]
     _others_answer(server)
 

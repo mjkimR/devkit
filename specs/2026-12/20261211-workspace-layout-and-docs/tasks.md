@@ -75,7 +75,7 @@ release preparation and owns their outputs.
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check_
 - [x] [T-11] Taxonomy owner `ARCH-05-1-containers` and the layer-grouped hubs
-  - **_Boundary**: `docs/architecture/ARCH-05-1-containers.md`, `README.md`, `docs/development/reference/README.md`, `docs/capabilities/README.md`
+  - **_Boundary**: `docs/architecture/ARCH-05-1-containers.md`, `README.md`, `docs/development/reference/README.md`, `docs/capabilities/README.md`, `docs/decisions/2026-12/20261209-viewer-area-status-data-path.md` (scope extension: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed), `docs/decisions/2026-12/20261209-viewer-without-harness-dependency.md` (scope extension: reference repair of its ARCH-05-1-containers section pointers that the layer regrouping removed), `docs/decisions/2026-11/20261102-document-system.md` (scope extension: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed), `docs/decisions/2026-11/20261102-steering-documents.md` (scope extension: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed)
   - _Requirements: AC-12_
   - _Depends-On: T-02, T-04_
   - _Exit-Check: uv run --frozen devkit rules check_
@@ -83,7 +83,7 @@ release preparation and owns their outputs.
 ## Wave 4
 
 - [x] [T-12] Coordinated 0.2.0 plan against the v0.1.7 inventory, `VERSION`, and the release documentation
-  - **_Boundary**: `VERSION`, `scripts/releases/pending.json`, `libs/`, `packages/`, `bundles/`, `extensions/`, `tools/devkit-dev/`, `uv.lock`, `docs/architecture/ARCH-07-deployment.md`, `docs/development/ci-cd.md`, `README.md`
+  - **_Boundary**: `VERSION`, `scripts/releases/pending.json`, `libs/`, `packages/`, `bundles/`, `extensions/`, `tools/devkit-dev/` (scope extension: the coordinated prepare rewrites the devkit-dev bundle.toml version that AC-10 requires at 0.2.0), `uv.lock`, `docs/architecture/ARCH-07-deployment.md`, `docs/development/ci-cd.md`, `README.md`
   - _Requirements: AC-10, AC-13, AC-14_
   - _Depends-On: T-05, T-06, T-07, T-08, T-09, T-10, T-11_
   - _Exit-Check: just lint-check_

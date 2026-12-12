@@ -43,7 +43,7 @@ def test_cached_build_equals_uncached_rebuild(release_template, tmp_path, tmp_pa
     root, _, _ = releases.copy(release_template, tmp_path)
     paths = identity.workspace(root)
     cached = releases.cached_build(wheels.session_cache_dir(tmp_path_factory))
-    texts = {"packages/devkit-advisory/README.md": "Rebuilt advisory.\n"}
+    texts = {"libs/devkit-advisory/README.md": "Rebuilt advisory.\n"}
     for overlay in ({}, texts):
         fresh_plan, fresh = prepare.describe(root, paths, overlay, prepare.build)
         cached_plan, reused = prepare.describe(root, paths, overlay, cached)
@@ -77,7 +77,7 @@ def test_payload_change_closure_reprepare_and_count(repo, monkeypatch):
 
 def test_advisory_closure_includes_inactive_optional_pins(repo):
     root, baseline, _ = repo
-    path = root / "packages/devkit-advisory/src/devkit_advisory/__init__.py"
+    path = root / "libs/devkit-advisory/src/devkit_advisory/__init__.py"
     path.write_text('VALUE = "changed literal"\n')
     plan, texts, _ = prepare.compute(root, baseline)
     assert changed(plan) == set(plan["packages"])
@@ -97,11 +97,11 @@ def test_repository_only_changes_do_not_advance(repo, relative):
 
 def test_shipped_readme_literal_add_remove_and_modes_are_significant(repo):
     root, baseline, _ = repo
-    path = root / "packages/devkit-advisory/README.md"
+    path = root / "libs/devkit-advisory/README.md"
     path.write_text(path.read_text() + "Changed description.\n")
     assert "devkit-advisory" in changed(prepare.compute(root, baseline)[0])
     path.write_text("Fixture devkit-advisory\n")
-    code = root / "packages/devkit-advisory/src/devkit_advisory/__init__.py"
+    code = root / "libs/devkit-advisory/src/devkit_advisory/__init__.py"
     code.write_text('VALUE = "0.1.1 literal"\n')
     assert "devkit-advisory" in changed(prepare.compute(root, baseline)[0])
     code.write_text('VALUE = "0.1.0 literal"\n')

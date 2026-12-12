@@ -19,13 +19,14 @@ from devkit_dist.features.distribution.usecases.sync import sync_project
 
 PACKAGE = Path(__file__).resolve().parents[4]
 ROOT = PACKAGE.parents[1]
-# Every workspace member root ([tool.uv.workspace] members) holding bundle manifests.
-MANIFESTS = sorted(
-    m
-    for home in ("libs", "packages", "bundles", "extensions", "tools")
-    for m in ROOT.glob(f"{home}/*/src/**/bundle.toml")
-)
-assert MANIFESTS, "no bundle.toml under the member roots"
+# The bundle manifests of every workspace member, following the root [tool.uv.workspace] members.
+MEMBERS = {
+    pattern: sorted(p.parent for p in ROOT.glob(f"{pattern}/pyproject.toml"))
+    for pattern in tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["uv"]["workspace"]["members"]
+}
+assert all(MEMBERS.values()), f"a members pattern matches no member: {MEMBERS}"
+MANIFESTS = sorted(m for members in MEMBERS.values() for member in members for m in member.glob("src/**/bundle.toml"))
+assert MANIFESTS, "no bundle.toml under the workspace members"
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
 DOCS_BUNDLE = ROOT / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle"
 STANCE = BUNDLE / "orchestration.md"

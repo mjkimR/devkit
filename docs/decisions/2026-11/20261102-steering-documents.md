@@ -31,7 +31,7 @@ context.
 
 The list must be current at run time (`user`). `devkit get-context <bundle>` already runs once per agent context and
 returns the constitution and instruction headers, but it is part of `devkit-dist`, which stays SDD-agnostic
-(`ARCH-05-1-containers` section 2.4). Options and costs are compared in
+(`ARCH-05-1-containers`, `devkit-dist` entry). Options and costs are compared in
 `docs/materials/2026-10/20261026-foundation-documents/steering-design.md` D1.
 
 ---

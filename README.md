@@ -59,7 +59,8 @@ under `guides/bundles/`, human bundle usage guides, and `docs/` the Living Spec 
 Application packages place behavior in `features/<feature>/`, with transport adapters, use cases,
 services, repositories and models added as needed. Shared contracts and technical helpers belong in
 optional `base/` and `utils/`; `devkit_core` uses `base/` and `core/` for the shared foundation.
-Application-owned content lives in `bundles/<name>/bundle/`, including single-bundle packages.
+Application-owned content lives in each package's `src/<import>/bundles/<name>/bundle/`, including single-bundle
+packages.
 Content packages and `tools/devkit-dev` can remain bundle-only. Package initializers manage exports,
 imports and loading; business logic lives in named modules. See `ARCH-05-2-components` for dependencies.
 
@@ -239,8 +240,8 @@ Package READMEs, grouped by layer:
   - [devkit-cli](libs/devkit-cli/README.md): the agent-first command-line boundary for click tools.
   - [devkit-core](libs/devkit-core/README.md): the shared `devkit_core` foundation.
 - **Platform and delivery**
-  - [devkit-dist](packages/devkit-dist/README.md) and [devkit-agt](packages/devkit-agt/README.md): module tables
-    with links to each module's reference.
+  - [devkit-dist](packages/devkit-dist/README.md) and [devkit-agt](packages/devkit-agt/README.md): the
+    distribution engine and the developer harness; their module references are linked from the reference index.
   - [devkit-docs](packages/devkit-docs/README.md): the document system (`devkit docs`, the document model and the
     document rules).
   - [devkit-spec](packages/devkit-spec/README.md): the Spec-Driven Development (SDD) extension built on devkit-docs.

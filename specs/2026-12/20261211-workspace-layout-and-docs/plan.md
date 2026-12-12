@@ -112,8 +112,8 @@ outside its allowed roots (<list>)`.
 | --- | --- | --- | --- |
 | Architecture | `ARCH-05-1-containers` (taxonomy owner), `ARCH-05-2-components` (member roots, boundary check), `ARCH-07-deployment` (URLs, 1.1 exception) | those documents | review; `devkit rules check` |
 | Design | `DESIGN-*` entrypoints of moved units, path only | each `design.md` frontmatter | `RULE-code-entrypoints` |
-| Domain | Unaffected: `DOMAIN-feedback-lifecycle` cites only `devkit-docs` and `devkit-spec` sources, which stay in `packages/` | `docs/domain/` | `rg` for moved paths finds none |
-| Operations | Unaffected: `OPS-distribution-sync`, `OPS-spec-wave-recovery`, `OPS-host-hook-dispatch-routing` cite only `devkit-dist` and `devkit-spec` sources | `docs/operations/` | `rg` for moved paths finds none |
+| Domain | Unaffected: no document under `docs/domain/` cites a moved unit path, a release version or the release mode; `DOMAIN-feedback-lifecycle`'s only source citations name `devkit-docs` and `devkit-spec`, which stay in `packages/` | `docs/domain/` | `rg` over `docs/domain/` for moved paths, versions and `selective` finds none |
+| Operations | Unaffected: no document under `docs/operations/` cites a moved unit path, a release version or the release mode; `OPS-distribution-sync`, `OPS-spec-wave-recovery`, `OPS-host-hook-dispatch-routing` and `OPS-search-mode-and-model-routing` cite only `devkit-dist` and `devkit-spec` sources | `docs/operations/` | `rg` over `docs/operations/` for moved paths, versions and `selective` finds none |
 
 ## Planned Boundaries
 

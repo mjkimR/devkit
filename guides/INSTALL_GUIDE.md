@@ -125,7 +125,7 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   from the `essential` bundle. Rename each `[subagents.roles."docs:<subagent>"]` entry to `"essential:<subagent>"`,
   because a remaining `docs:<subagent>` key fails `devkit sync`, and move each override under
   `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/`
-  ([migration table](../bundles/devkit-essential/README.md#migration-from-the-docs-bundle)). `doc-writer` stays in
+  (migration table in `CAP-DIST-essential-bundle`). `doc-writer` stays in
   the `docs` bundle.
 - The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
   `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select

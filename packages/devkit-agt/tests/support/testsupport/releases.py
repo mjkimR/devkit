@@ -31,6 +31,14 @@ DEPENDENCIES = {
     "devkit-dist": ["devkit-core==0.1.0", "devkit-cli==0.1.0"],
     "devkit-agt": ["devkit-dist==0.1.0"],
 }
+# Member root of each fixture distribution, following the role layout (ADR-workspace-root-taxonomy).
+ROOTS = {
+    "devkit-advisory": "libs",
+    "devkit-core": "libs",
+    "devkit-cli": "libs",
+    "devkit-dist": "packages",
+    "devkit-agt": "packages",
+}
 Builder = Callable[[Path, dict, dict], dict]
 
 
@@ -145,13 +153,13 @@ def _write_source(root: Path) -> None:
     root.mkdir()
     (root / "VERSION").write_text("0.1.1\n")
     (root / ".gitignore").write_text("dist/\n.venv/\nuv.lock\n")
-    (root / "pyproject.toml").write_text('[tool.uv.workspace]\nmembers = ["packages/*"]\n')
+    (root / "pyproject.toml").write_text('[tool.uv.workspace]\nmembers = ["libs/*", "packages/*"]\n')
     recipe = root / "scripts/releases"
     recipe.mkdir(parents=True)
     for name in ("recipe.json", "build-constraints.txt"):
         shutil.copyfile(ROOT / "scripts/releases" / name, recipe / name)
     for name, reqs in DEPENDENCIES.items():
-        directory = root / "packages" / name
+        directory = root / ROOTS[name] / name
         module = directory / "src" / name.replace("-", "_")
         module.mkdir(parents=True)
         (module / "__init__.py").write_text('VALUE = "0.1.0 literal"\n')

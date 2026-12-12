@@ -65,7 +65,7 @@ imported lazily by two read-only endpoints.
 - The area endpoints request only the default layer, load the document index read-only and start no Git or other
   process; no area request writes a file. → `CAP-VIEW-repository-viewer` §4.6 (MUST)
 - `devkit-docs` is an optional extra of `devkit-viewer`, imported only by the area endpoints; without it they answer
-  `VIEWER_AREA_UNAVAILABLE` and the other tabs work unchanged. → `ARCH-05-1-containers` §2.6.
+  `VIEWER_AREA_UNAVAILABLE` and the other tabs work unchanged. → `ARCH-05-1-containers` (`devkit-viewer` entry).
 - The area status follows the viewer's `devkit-docs` version; a repository pinning another version may count
   differently from its own CLI, and the other tabs keep parsing in the browser.
 - One serializer of the area object serves the CLI and the endpoint, and a parity test pins them together.

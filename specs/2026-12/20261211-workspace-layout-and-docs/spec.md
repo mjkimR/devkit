@@ -58,7 +58,8 @@ Python import names, distribution names, CLI commands and bundle IDs do not chan
    consumers); the Host cuts them over after integration.
 5. **Scope Excluded**: refreshing `handbook/`.
 6. **Scope Excluded**: rewriting `specs/`, `docs/materials/` or historical ADR bodies beyond the partial-supersession
-   notices.
+   notices and the reference repairs this change forces (an ADR pointer to an `ARCH-05-1-containers` section the
+   regrouping removed).
 7. **Scope Excluded**: a devkit-dev rule for README structure (the template is a review convention), a generated
    package catalog, or a change to the `quick_references` product default of `CAP-GOV-spec-rules`.
 8. **Scope Excluded**: publishing 0.2.0 (tagging, building release assets, uploading); this spec commits the
@@ -112,7 +113,9 @@ Python import names, distribution names, CLI commands and bundle IDs do not chan
   `rg -n 'subdirectory=packages/devkit([`"#' ]|$)'` and
   `rg -n 'packages/devkit-(advisory|cli|core|essential|catalog|starter|dispatch|viewer)\b'` with the exclusions
   `specs/**`, `docs/decisions/**`, `docs/proposals/**` (and `docs/materials/**`, `handbook/**`) match only the 0.2.0
-  migration table of `guides/INSTALL_GUIDE.md`.
+  migration table of `guides/INSTALL_GUIDE.md` and, inside `scripts/releases/pending.json`, only its embedded
+  `baseline` record: the immutable v0.1.7 inventory that `ADR-coordinated-0-2-0-baseline` keeps as the record of what
+  0.1.7 shipped (a JSON scan of the plan finds no old path outside `baseline`).
 
 ### [AC-07] Runtime install hints and repository settings
 - **Given** the `devkit-dist` missing-`devkit-agt` hint and the `devkit-viewer` missing-docs hint

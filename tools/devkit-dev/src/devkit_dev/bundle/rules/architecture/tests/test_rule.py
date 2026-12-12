@@ -527,6 +527,43 @@ def test_a_members_pattern_matching_nothing_is_reported_at_its_line(tmp_path: Pa
     assert found == [("pyproject.toml", 8, "workspace members pattern plugins/* matches no directory")]
 
 
+# uv canonicalizes [tool.uv.sources] keys; a non-canonical key still maps its requirement to the path's root.
+@pytest.mark.parametrize("key", ["local-model", "Local_Model", "Local.Model"])
+@pytest.mark.parametrize("scope", ["member", "root"])
+def test_source_keys_are_matched_by_canonical_name(tmp_path: Path, key: str, scope: str) -> None:
+    sources = '[tool.uv.sources]\n"{key}" = {{ path = {path!r} }}\n'
+    core = _member("core", ["local-model"])
+    workspace = WORKSPACE
+    if scope == "member":
+        core += sources.format(key=key, path="../../packages/local/model.whl")
+    else:
+        workspace += f'"{key}" = {{ path = "packages/local/model.whl" }}\n'
+    found = _inspect(tmp_path, {**MEMBERS, "pyproject.toml": workspace, "libs/core/pyproject.toml": core})
+    message = "core requires local-model under packages/, outside its allowed roots (libs/)"
+    assert found == [("libs/core/pyproject.toml", 1, message)]
+
+
+# As for uv, a matched directory without pyproject.toml is no member: a pre-move leftover registers no unit.
+def test_a_directory_without_pyproject_is_no_member(tmp_path: Path) -> None:
+    leftover = {"packages/old/src/old/__init__.py": "", "packages/old/tests/test_old.py": ""}
+    assert _workspace(tmp_path, leftover) == []
+    import sys
+
+    assert sys.modules[inspect_architecture].workspace_members(tmp_path)["packages/*"] == (tmp_path / "packages/app",)
+
+
+def test_a_pattern_matching_only_pyproject_less_directories_matches_nothing(tmp_path: Path) -> None:
+    found = _inspect(
+        tmp_path,
+        {
+            "pyproject.toml": WORKSPACE.replace('"tools/*",', '"tools/*",\n    "plugins/*",'),
+            **MEMBERS,
+            "plugins/leftover/src/leftover/__init__.py": "",
+        },
+    )
+    assert found == [("pyproject.toml", 8, "workspace members pattern plugins/* matches no directory")]
+
+
 def test_orphan_sources_are_scanned_in_every_member_root_only(tmp_path: Path) -> None:
     found = _workspace(
         tmp_path,

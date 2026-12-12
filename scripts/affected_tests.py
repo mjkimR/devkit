@@ -133,8 +133,6 @@ UNTESTED_PREFIXES = (
     "handbook/",
 )
 UNTESTED_FILES = frozenset({".gitignore", ".python-version"})
-# Markdown at the repository root or a package root (README, AGENTS), with the same literal-read exception.
-UNTESTED_MARKDOWN = re.compile(r"((packages|tools)/[^/]+/)?[^/]+\.md")
 
 # Calls whose first argument, a module name, is imported (as in the layering test).
 _IMPORTING_CALLS = frozenset({"import_module", "find_spec", "files", "__import__"})
@@ -647,8 +645,9 @@ class UnsafeGraph(Exception):
 def member_dirs(root: Path) -> tuple[Path, ...]:
     """Every workspace member directory of ``root``, from its pyproject.toml ``[tool.uv.workspace] members``.
 
-    Members order, then lexical order within a pattern. A missing members list or a pattern that matches no directory
-    stops the selection: dropping a unit silently would leave its tests unselected.
+    Members order, then lexical order within a pattern. As for uv, a member is a matched directory holding a
+    pyproject.toml. A missing members list or a pattern that matches no member stops the selection: dropping a unit
+    silently would leave its tests unselected.
     """
     config = root / "pyproject.toml"
     try:
@@ -659,11 +658,32 @@ def member_dirs(root: Path) -> tuple[Path, ...]:
         raise SystemExit(f"error: no [tool.uv.workspace] members in {config}")
     found: dict[Path, None] = {}
     for pattern in patterns:
-        matches = sorted(path for path in root.glob(pattern) if path.is_dir())
+        matches = sorted(path for path in root.glob(pattern) if (path / "pyproject.toml").is_file())
         if not matches:
             raise SystemExit(f"error: member root pattern matches nothing: {pattern}")
         found.update(dict.fromkeys(matches))
     return tuple(found)
+
+
+@dataclass(frozen=True)
+class Layout:
+    """Path classes of the member roots (the directories holding workspace members, as ``libs`` or ``tools``)."""
+
+    markdown: re.Pattern[str]  # markdown at the repository root or a unit root (README, AGENTS)
+    support: re.Pattern[str]  # a unit's shared test support
+    source: re.Pattern[str]  # a unit's source; group 1 is the unit directory
+    tests: re.Pattern[str]  # a unit's tests
+
+    @classmethod
+    def of(cls, members: Iterable[Path], root: Path) -> Layout:
+        roots = dict.fromkeys(m.parent.relative_to(root).as_posix() for m in members if m != root)
+        unit = "(?:" + "|".join(re.escape(r) for r in roots) + ")/[^/]+"
+        return cls(
+            re.compile(rf"(?:{unit}/)?[^/]+\.md"),
+            re.compile(rf"{unit}/tests/support(?:/.*)?"),
+            re.compile(rf"({unit})/src/.+"),
+            re.compile(rf"{unit}/tests/.+"),
+        )
 
 
 class Workspace:
@@ -1025,18 +1045,23 @@ class Workspace:
         return tuple(p.relative_to(self.root).as_posix() for p in paths)
 
 
-def _full_trigger(path: str) -> bool:
-    if path in UNTESTED_FILES or path.startswith(UNTESTED_PREFIXES) or bool(UNTESTED_MARKDOWN.fullmatch(path)):
+def _untested(path: str, layout: Layout) -> bool:
+    """Paths that select no test unless a test reads them by a literal path."""
+    return path in UNTESTED_FILES or path.startswith(UNTESTED_PREFIXES) or bool(layout.markdown.fullmatch(path))
+
+
+def _full_trigger(path: str, layout: Layout) -> bool:
+    if _untested(path, layout):
         return False
     return (
         path in FULL_FILES
         or path.rsplit("/", 1)[-1] in FULL_NAMES
         or path.startswith(FULL_PREFIXES)
-        or bool(re.fullmatch(r"(?:packages|tools)/[^/]+/tests/support(?:/.*)?", path))
+        or bool(layout.support.fullmatch(path))
     )
 
 
-def _source_node(workspace: Workspace, path: str) -> str | None:
+def _source_node(workspace: Workspace, layout: Layout, path: str) -> str | None:
     """The node a changed source file belongs to, if it is a package source file."""
     if path.endswith(".py") and not (workspace.root / path).is_file():
         raise UnsafeGraph(path)
@@ -1044,7 +1069,7 @@ def _source_node(workspace: Workspace, path: str) -> str | None:
         prefix = f"{home}/src/"
         if path.startswith(prefix):
             return workspace.node_of(path[len(prefix) :].replace("/", ".").removesuffix(".py"))
-    match = re.fullmatch(r"((?:packages|tools)/[^/]+)/src/.+", path)
+    match = layout.source.fullmatch(path)
     package = workspace.packages.get(match.group(1)) if match else None
     if package == "devkit_spec":
         if path.endswith(".py"):
@@ -1107,8 +1132,9 @@ def _select(root: Path, changed: Iterable[str]) -> Selection:
     """The test paths a set of changed repository-relative paths can affect."""
     changed = sorted(set(changed))
     frontend = any(path.startswith(FRONTEND_PREFIXES) for path in changed)
+    layout = Layout.of(member_dirs(root), root)
     for path in changed:
-        if _full_trigger(path):
+        if _full_trigger(path, layout):
             return Selection("full", (), path, frontend)
     workspace = Workspace(root)
     paths: set[str] = set()
@@ -1122,26 +1148,24 @@ def _select(root: Path, changed: Iterable[str]) -> Selection:
             causes.add(prefix)
         if not data and not path.startswith(FRONTEND_PREFIXES):
             uncaused.add(path)
-        if re.fullmatch(r"(?:packages|tools)/[^/]+/src/.+", path):
+        if layout.source.fullmatch(path):
             uncaused.discard(path)
             if path.startswith((f"{DIST}/src/", f"{DEVKIT}/src/")):
                 paths.update(SOURCE_TREE_TESTS)
             paths.update(ALL_SOURCES_TESTS)
-            node = _source_node(workspace, path)
+            node = _source_node(workspace, layout, path)
             if not node:
                 return Selection("full", (), path, frontend)
             nodes.add(node)
             causes.add(node)
-        elif re.fullmatch(r"(?:packages|tools)/[^/]+/tests/.+", path):
+        elif layout.tests.fullmatch(path):
             uncaused.discard(path)
             name = path.rsplit("/", 1)[-1]
             paths.add(path if re.fullmatch(r"test_.+\.py", name) else path.rsplit("/", 1)[0])
             causes.add("tests")
         elif path.startswith(FRONTEND_PREFIXES):
             causes.add("frontend")
-        elif not data and not (
-            path in UNTESTED_FILES or path.startswith(UNTESTED_PREFIXES) or UNTESTED_MARKDOWN.fullmatch(path)
-        ):
+        elif not data and not _untested(path, layout):
             return Selection("full", (), path, frontend)
     # Literal reads only add tests: full triggers and the unknown-path fallback above keep precedence.
     for path, readers in workspace.readers(changed).items():

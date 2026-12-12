@@ -96,7 +96,7 @@ def test_completed_release_plan_rolls_forward_without_unwinding_published_versio
 @pytest.mark.parametrize("edit_kind", ["comment-tool", "dependency"])
 def test_builder_time_authored_metadata_edit_is_preserved(release_repo, monkeypatch, edit_kind):
     root, baseline, _ = release_repo
-    path = root / "packages/devkit-advisory/pyproject.toml"
+    path = root / "libs/devkit-advisory/pyproject.toml"
     marker = '# Authored during comparison; retain this comment.\n[tool.consumer]\nchoice = "retain"\n'
     authored = (
         path.read_text() + "\n" + marker
@@ -179,7 +179,7 @@ def test_coordinated_build_recomputes_plan_and_next_release_is_selective(release
     assert {n: e["version"] for n, e in completed["packages"].items()} == dict.fromkeys(plan["packages"], "0.1.1")
     assert len(list((root / "dist/release").glob("*.whl"))) == len(plan["packages"])
     (root / "VERSION").write_text("0.1.2\n")
-    cli = root / "packages/devkit-cli/src/devkit_cli/__init__.py"
+    cli = root / "libs/devkit-cli/src/devkit_cli/__init__.py"
     cli.write_text('VALUE = "changed literal"\n')
     next_plan, _, _ = prepare.compute(root, root / "dist/release/release-inventory.json")
     assert "mode" not in next_plan

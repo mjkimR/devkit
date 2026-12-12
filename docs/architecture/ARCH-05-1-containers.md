@@ -24,7 +24,7 @@ devkit is structured as a Python monorepo using `uv` workspaces. Each workspace 
 | Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt`, `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Checked: no requirement outside `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and `packages/` |
 | Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | Checked: no requirement outside `bundles/`; shipped rule modules run inside the `devkit-agt` rule engine, imports not checked |
 | Optional CLI extensions | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Checked: no unit outside `extensions/` requires them; mounted through `devkit.commands` |
-| Repository tooling | `tools/` | `devkit-dev` | Published in the release inventory, not a consumer install target (not checked) |
+| Repository tooling | `tools/` | `devkit-dev` | Published in the release inventory, not a consumer install target; checked only for no requirement on an `extensions/` member |
 | Model and examples | `models/`, `examples/` | `devkit-embed`, `examples/bundles/` | Not workspace members |
 
 `RULE-architecture` (devkit-dev) enforces the checked boundaries over each member's `[project]` `dependencies` and
@@ -102,8 +102,9 @@ graph TD
 Application wheels own independent regular packages: `devkit_dist`, `devkit_agt`, `devkit_docs`,
 `devkit_spec` and `devkit_viewer`. `devkit_core` owns the shared foundation and `devkit_cli` the command-line boundary. Only `devkit-advisory`
 continues to ship the PEP 420 `devkit.advisory` API; it never ships `devkit/__init__.py`.
-No installed file belongs to two wheels. Foundation and application distributions retain unchanged versions and pin workspace runtime dependencies to
-their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deployment`).
+No installed file belongs to two wheels. Foundation and application distributions retain unchanged versions, except in a
+coordinated baseline release (`ARCH-07-deployment` §1.1, `ADR-coordinated-0-2-0-baseline`), and pin workspace runtime
+dependencies to their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deployment`).
 
 ### Foundation and runtime libraries (`libs/`)
 
@@ -152,20 +153,6 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   `harness` (auto-selected).
 - **Dependencies**: `click`, `pyyaml`, `tomlkit`, `devkit-core`, `devkit-dist` and `devkit-advisory` (internal wheels pinned to their selected actual
   versions); its `search` extra requires `devkit-dist[search]`.
-
-#### `devkit-advisory` (`libs/devkit-advisory`)
-- **Distribution Wheel**: `devkit_advisory-<version>-py3-none-any.whl`
-- **Contents**: The Agent Advisory Protocol standard library types (`AdvisoryError`, `Advisory`, `ExitCode`, `Actor`, `Level`, `Retry`).
-- **Dependencies**: None (Python standard library only).
-- **Role**: Published on its own so consumer libraries can raise and handle advisories without importing the devkit CLI or orchestration engines.
-
-### 2.3.1 `devkit-cli` (`libs/devkit-cli`)
-- **Distribution Wheel**: `devkit_cli-<version>-py3-none-any.whl`
-- **Contents**: `devkit_cli`, the agent-first output contract of `ARCH-08-1-agent-output` for any click command:
-  `Boundary`, the output helpers, `LazyGroup` and the `devkit_cli.testing` helper (`CAP-CLI-agent-cli-toolkit`).
-- **Dependencies**: `click` and `devkit-advisory` (selected actual version); nothing else is imported.
-- **Role**: The runtime dependency of click tools in other repositories and the base of `devkit_dist.adapters.cli`.
-  A semver contract like `devkit-advisory`, advanced when its payload or exact internal pins change.
 
 #### `devkit-docs` (`packages/devkit-docs`)
 - **Distribution Wheel**: `devkit_docs-<version>-py3-none-any.whl`
