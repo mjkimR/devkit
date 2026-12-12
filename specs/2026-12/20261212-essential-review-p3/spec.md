@@ -1,14 +1,13 @@
 ---
 id: SPEC-essential-review-p3
 title: Include P3 findings in essential review and triage
-summary: Show optional, evidence-backed P3 findings in essential code review and explicit triage. Keep rework limited to P1 and distinguish review convergence from the caller’s remaining choices.
+summary: "Show optional, evidence-backed P3 findings in essential code review and explicit triage. Keep rework limited to P1 and distinguish review convergence from the caller’s remaining choices."
 status: planned
 created: 2026-12-12
-related_capabilities: []
+related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-essential-review-p3] Include P3 findings in essential review and triage
 
@@ -27,82 +26,56 @@ Giving the caller a location, evidence and a small fix should let them weigh the
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Include P3 findings in essential review and triage so that system capabilities are extended.
+- **US-1** As a caller of `orchestrate`, I want to see evidence-backed suggestions after defect fixes so I can
+  choose which to apply.
+- **US-2** As a user of `review-triage`, I want the same optional suggestions checked independently of labels
+  and source so I can distinguish outstanding choices from required fixes.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded** Changes to the shared stance, generic subagents, delivery workflows, code sweep, configuration,
+dependencies and feature edges are outside this change. Triage gives no permission to edit files.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Require evidence even for an optional finding
 
-## 5. Carried Proposal Notes
+- **Given** a correct conversion beside seconds inputs where only a reachable call reveals `timeout` is in
+  milliseconds, a taste rename to `delay`, an unreachable guard and a formatter change
+- **When** either skill grades them
+- **Then** only the local rename to `timeout_ms` survives as optional P3 with `file:line`, evidence of ambiguity
+  and a low-risk behavior-preserving fix. Without it all three counts are zero.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Retain choices after rework
 
-### 2. Technical Spike Questions
+- **Given** one reachable defect, one maintainability improvement with a clear payoff and the AC-01 suggestion
+- **When** the reviewer reports `P1=1 P2=1 P3=1` in that order and the defect is fixed
+- **Then** only P1 goes to an implementer. Round two checks the fix and changed code without fresh P3.
+  A clean `P1=0 P2=0 P3=0` ends review with each still-applicable P2 and optional P3 visible once, in order.
 
-- **Q1** — What evidence separates an optional improvement from taste?
-- **Q2** — Which triage paths admit P3, and which findings survive a follow-up?
-- **Q3** — What does the caller see when review ends with suggestions outstanding?
+### [AC-03] Stop at the cap
 
-### 3. Proposed Design & Impact
+- **Given** a prior defect still open or a reachable regression introduced by its fix
+- **When** round two reports P1
+- **Then** the caller gets the open P1 evidence for decision without a third round or a convergence claim.
 
-#### Planning decisions
+### [AC-04] Triage all sources consistently
 
-1. **Q1. Require a concrete local impediment.** Apply existing P1 and P2 criteria first. For P3, identify a
-   reachable use at `file:line`, show the exact ambiguity or needless step and suggest a local, low-risk,
-   behavior-preserving edit. For example, in a correct timeout conversion next to second-based inputs, rename
-   the local `timeout` to `timeout_ms` when its units are visible only at the call site. A wrong unit passed to
-   a reachable call is a defect. A preference for `delay` over `timeout` alone gets dropped.
-2. **Q2. Grade in both skills.** Carry this filter into explicit triage for supplied findings, direct review and
-   delegated review. Visibility across those routes outweighs the smaller edit of changing the reviewer alone.
-   Keep each skill self-contained. Check both against the same examples to catch drift.
-   Grade each candidate from evidence before applying the re-review filter, regardless of its incoming label.
-   Preserve the separate triage P2 correctness and complexity criteria.
-3. **Q3. Separate rework from decisions.** Return counts for all three grades even at zero. Show surviving
-   suggestions, with P2 ahead of optional P3. Only P1 triggers automatic rework. On a second review, check
-   earlier P1 fixes and the changed code for regressions. Do not solicit fresh P3. The caller retains still
-   applicable suggestions across rounds, removing duplicates and items invalidated by fixes. Zero P1 ends
-   rework even if the caller has yet to choose any suggestions. At the two-round cap report remaining P1
-   for decision without claiming convergence or starting a third round.
+- **Given** duplicate optional findings and a reachable defect mislabeled P3
+- **When** explicitly invoked on supplied findings or equivalent direct or delegated review
+- **Then** triage reports 1/0/1 in severity order without edits. With only the suggestion it opens with
+  `Summary: P1: 0, P2: 0, P3: 1 — Converged; no further review round needed` and shows one optional entry.
 
-`ADR-essential-review-p3` records the contract choice. See `target-docs.md` for the rule drafts and report formats.
+### [AC-05] Grade before filtering follow-up findings
 
-#### Development checks
+- **Given** one resolved prior P3, one open prior P3, new P2 and P3 and a fix-introduced defect labeled P3
+- **When** triage re-reviews the fixes
+- **Then** the resolved item appears only under resolved with evidence. The open P3 and regression yield
+  1/0/1 and `Fix P1 items, then re-review fixes only`. Without the regression, 0/0/1 converges.
 
-Extend the existing asset assertions under `bundles/devkit-essential/tests/integration/bundles/essential/`.
-Check each instruction in its own section, including delegated prompts and the final report. Reject stale
-two-grade instructions. Walk these examples against the delivered texts during independent review.
-Text checks cover the instructions, not model compliance.
+### [AC-06] Verify the ambiguity independently
 
-| Case | Input | Expected observation |
-| --- | --- | --- |
-| AC1 | Timeout example, taste rename, unreachable guard, formatter change | Only the evidenced local rename survives. Without it, all counts are zero. |
-| AC2 | One defect, one clear maintenance payoff and one P3 | Reviewer returns `P1=1 P2=1 P3=1` in severity order. Only the defect goes to an implementer. A clean fix leaves applicable P2 and P3 visible once. |
-| AC3 | A prior defect still open or a regression at round two | The caller gets open P1 with evidence and no third round. |
-| AC4 | Explicit triage of duplicate optional findings and a mislabeled reachable defect, or equivalent direct and delegated reviews | Each route yields one P1 and one optional P3. The verifier receives no proposed grade. A P3 alone gives `Summary: P1: 0, P2: 0, P3: 1 — Converged; no further review round needed` and one visible suggestion. |
-| AC5 | Triage re-review with one resolved prior P3, one open prior P3, new P2/P3 and a reachable fix-introduced P1 supplied as P3 | The first P3 appears only under resolved, the second remains optional. New P2/P3 are filtered. Counts are 1/0/1 and the verdict requires a P1 fix. Without the regression, counts are 0/0/1 and review converges. |
-| AC6 | Verify multiple incomplete cross-file claims about the timeout example and a taste-only rename | The verifier confirms the reachable unit ambiguity with code evidence and refutes the unsupported ambiguity. It assigns no grade. Triage keeps only the former as optional P3. |
-
-Run `uv run pytest bundles/devkit-essential/tests/integration/bundles/essential/` and `uv run devkit rules check`
-on the changed files. Also run the hygiene phase with `--phase hygiene` for `RULE-skill-document-size`.
-Retain the 12,288-byte skill limit, explicit invocation and skill-local references.
-
-#### Scope excluded
-
-No shared stance, generic subagent, delivery workflow, code sweep, config, dependency or feature edge changes.
-Only the Routing section changes in `orchestrate/SKILL.md`. Preserve the carried stance byte-for-byte against
-the integrated source. Coordinate sequential edits to that file, its tests and the capability with
-`PROP-orchestration-reply-style` if they overlap. Either order works. Recheck the stance and size after combining.
-The decision directory is limited to the promoted decision's draft references.
-
-### 4. Lifecycle & Retirement Criteria
-
-Planning ends with a reviewed direction and its evidence. The Host owns acceptance, handoff to
-`sdd-spec-feature` and any rejection. Development delivers the skill changes, tests and capability updates together.
-
+- **Given** incomplete cross-file claims about AC-01 and a taste-only rename
+- **When** a direct or delegated verifier checks the cited use without proposed grades
+- **Then** the verifier confirms the reachable ambiguity and refutes the unsupported one with location evidence
+  and no grade. Triage keeps only the first as optional P3.
