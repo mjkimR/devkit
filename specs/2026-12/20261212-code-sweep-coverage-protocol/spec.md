@@ -4,165 +4,82 @@ title: Add mktemp scratchpad, checklist coverage tracking, and run protocol refe
 summary: Extract code-sweep's protocol into a dedicated reference and add an mktemp -d scratchpad plan, section-level coverage tracking, cross-module digests with central probes, and a pre-decision gate to cut omissions on large sweeps without bloat.
 status: planned
 created: 2026-12-12
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DLV-maintenance-sweep]
+related_usecases: [UC-run-a-maintenance-sweep]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-code-sweep-coverage-protocol] Add mktemp scratchpad, checklist coverage tracking, and run protocol reference to code-sweep
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-code-sweep-coverage-protocol on 2026-12-12.
-- **Preserved Materials**: `docs/materials/2026-12/20261212-code-sweep-coverage-protocol`
-- Target Docs Blueprint: `PROP-code-sweep-coverage-protocol-target` (Living Spec targets for this plan and reconcile.md)
-
-### 1. Background & Hypothesis
-
-A sweep can produce a decision for every finding while leaving whole checklist groups unexamined.
-Finders list paths and the report names reviewed roots. Neither record accounts for checklist groups.
-A comparison of planned work with actual evidence should expose omissions before the user decides.
-This is a testable reporting improvement. It promises no increase in recall.
-See `MAT-code-sweep-coverage-evidence` for the baseline, comparison and limitations.
+A decision for every finding can hide skipped checks. A comparison of planned and reviewed scope
+exposes omissions before the developer decides. See `MAT-code-sweep-coverage-evidence` for the
+recorded baseline and limits and `ADR-code-sweep-coverage` for the approved write boundary.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Add mktemp scratchpad, checklist coverage tracking, and run protocol reference to code-sweep so that system capabilities are extended.
+- **US-1**. As the developer in `UC-run-a-maintenance-sweep`, I want to see the paths and checklist
+  groups still unchecked before I decide, even if all local batches report zero findings.
+- **US-2**. As the agent, I need a private plan and cross-batch evidence so that I can verify a claim
+  spanning two modules without giving finders write access or changing the checkout.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+- **Scope Excluded**. No checklist expansion, additional area, persistent index, cross-run recovery,
+  runtime, feature dependency, subagent change, workflow gate, automatic application or recall guarantee.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] One required protocol
 
-## 5. Carried Proposal Notes
+- **Given** an explicit invocation selecting tests and cleanup
+- **When** the agent reads the router
+- **Then** it loads the shared protocol before Start and only the selected checklists at their triggers,
+  including tests before baseline collection. The eight area links remain ordered. Each file is at most
+  12,288 bytes and contains no repository document ID.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Private plan and fallback
 
-### 2. Technical Spike Questions
+- **Given** a known scope and a safe temporary parent
+- **When** the agent plans the run
+- **Then** it creates one verified private directory outside the checkout and Git metadata with
+  `mktemp -d`, shares only inline evidence with read-only finders and attempts cleanup on exit or handled
+  stop. Unsafe or denied storage produces a disclosed inline plan and gaps for lost evidence.
 
-1. Where do the router and shared execution reference divide responsibility?
-2. How can temporary state survive a long run without changing the checkout or finder permissions?
-3. How can a reader check coverage without a row for every bullet?
-4. Which work must be accounted for before the single decision round?
-5. What evidence can reveal issues that look valid within one batch?
-6. When should cross-batch review occur relative to later areas?
+### [AC-03] Account for paths and checklist groups
 
-### 3. Proposed Design & Impact
+- **Given** multiple batches, root configuration and a partly checked group
+- **When** the agent reconciles intake and returns
+- **Then** each path has one assignment per applicable area or a named gap. Each derived group has
+  evidence and a checked count with keys, clean status, reasoned exclusion or reasoned gap retaining
+  confirmed keys. Post-change proof is checked for attachment only. Dropped and P3 counts stay separate.
 
-#### Planning decisions
+### [AC-04] Cross-batch verification
 
-**Q1. One required protocol.** Keep explicit invocation, constraints, intake questions, ordered eight-area
-table, Find → Verify → Classify, finding format, priorities, repeat-run rules, the single decision round
-and exit in `SKILL.md`. Link `references/run-protocol.md` once with a read condition before Start.
-It owns scratch, planning, finder briefs and returns, reconciliation and report layout.
-Read only the selected area references at their existing triggers, including tests before baseline collection.
-Each file stays within 12,288 bytes. This removes the pressure to repeat shared steps in area references.
+- **Given** two locally clean batches with incompatible defaults
+- **When** the area finishes Find
+- **Then** one comparison precedes Verify using common probes and digests of at most eight lines per
+  applicable batch. Both locations and cost require independent confirmation before presentation.
+  Unreviewed overflow or a missing comparison leaves a gap. One batch needs neither digest nor comparison.
 
-**Q2. Private state for one invocation.** After intake scope is known, the main agent checks that the
-temporary parent resolves outside the repository and its Git metadata before running `mktemp -d` once
-there. Check the result is an absolute private directory under that parent before use.
-Reject paths inside the checkout even through symlinks. If unsafe, unavailable or denied, use the same plan
-inline, disclose the fallback and mark anything unreconstructable as a gap. Never fall back to repository files.
-Only the main agent writes `<scratch>/plan.md` and short batch notes, including sanitized probe summaries.
-Use generated local keys for filenames. Keep secrets, raw logs and source copies out. Pass relevant summaries
-inline to read-only finders on every host. They need no access to scratch. Record no scratch path in the report.
-On exit or a handled stop, remove only this invocation's verified notes and empty directory if permitted.
-Disclose residue without its path if cleanup fails. Never remove unknown contents or reuse a prior run's state.
+### [AC-05] Decisions and completeness
 
-**Q3. Derive groups from the loaded checklist.** For each area and batch, derive keys from the current
-`##` headings, using their `###` children instead where present. Include parent text in the children's
-checks. No heading registry or renumbering. A shared step such as a baseline may be evidenced once and
-referenced by all applicable batches. Keep one compact row per group with read paths or a probe reference,
-and one of `checked N` (verified finding keys), `clean` (checked, none), `N/A (reason)` (inapplicable)
-or `gap (reason)` (incomplete, including a missing applicable check within the group).
-A gap retains any confirmed keys. For a section requiring post-change proof, check that each applicable
-finding names the required evidence. Mark its execution outside the sweep with a reason. Use N/A if
-no change of that kind is proposed. A finder returns provisional group rows and candidate keys, evidence,
-dropped reasons and read paths. The main agent finalizes rows after verification, counts distinct keys once and keeps dropped
-and P3 totals separate. Keep P3 keys out of presented rows. Compress identical rows across batches only when their coverage remains recoverable.
-No per-bullet form. Sampled paths leave the unsampled remainder a gap unless the agreed scope was that sample.
+- **Given** a partial, empty or unattended run
+- **When** the agent reaches the single decision round
+- **Then** it reconciles once before decisions and shows gaps first. Zero presentable findings gives
+  `decided` with zero pending. Unanswered findings remain pending. The report claims completeness only
+  for fully covered, current areas without pending decisions. No change is applied.
 
-**Q4. Account for the intake before decisions.** Inventory in-scope files from the selected roots, operations,
-contracts or revision range, including relevant dirty and untracked paths. Name exclusions and why they fall
-outside scope. Assign each path once per area, including shared configuration, CI, fixtures and root documents
-in a shared/root batch or an explicit main-agent slice. Reads may overlap. Save the inventory, batch assignments,
-expected groups, central checks and required reviews before dispatch. Update `pending` to `done` or `gap`
-as results arrive. Use the existing local fallback when a role is unavailable and disclose it.
-No numeric threshold determines parallelism.
+### [AC-06] Two freshness comparisons
 
-Immediately before the decision message, even with zero findings or no user present, reconcile the plan once.
-Compare intake inventory with assignments and reads, require a supported result for every group and required
-review, and resolve duplicates and outstanding batches. Complete missing work where possible, otherwise
-record the affected scope and reason as a gap, including unfinished batches on a partial run.
-Compare HEAD, dirty paths and the content of already dirty files with intake (local fingerprints where safe).
-Recheck changed evidence or withhold affected candidates and mark gaps. If changes cannot be localized,
-invalidate the affected scope conservatively. Record the version supporting each presented finding and
-covered scope, including the revised location and content fingerprint for any rechecked evidence.
-At exit compare evidence against those presentation versions, retaining intake for the separate checkout
-comparison. Mark newly stale findings for revalidation, preserving decisions without claiming current coverage.
-Never restore concurrent edits. Report unexpected status changes as an unmet completion check.
+- **Given** evidence changed since intake, including a change within an already dirty path
+- **When** the agent presents findings and closes the report
+- **Then** it rechecks or withholds changed evidence before presentation. At exit it marks stale evidence
+  against presentation versions, preserves decisions and separately reports unexpected changes since
+  intake as unmet completion checks without restoring edits.
 
-Show coverage gaps before asking for decisions. Keep the three decision outcomes and pending counts independent
-of coverage. No answer to presented findings means `stopped at decision round` with pending findings.
-With no presentable findings, write the report directly with zero pending and `decided` (no decisions needed).
-A report may close a partial run. Claim an area complete only with all applicable checks covered, no stale evidence
-and no pending decision. Remove the inference from zero P1 to no further sweep needed.
+## 5. Security and privacy
 
-**Q5. Bounded leads, verified at source.** The main agent runs applicable safe shared discovery once per
-distinct scope and revision before its first consumer. Reuse results across later areas with identical inputs.
-Examples include co-change history, configured import and dead-code checks, environment key names against
-configuration and docs, and installed link or CLI rules. Use the existing manual alternatives when available.
-A blocked required check without equivalent evidence is a gap. Skip tools that write in the repository or
-require unsafe resources. Keep tests and measurements serial with the main agent.
-Discovery reuse never waives rerunning finder-reported verification, reachability or measurement commands.
-
-For multi-batch areas, include up to eight short location-bearing lines per batch, even for no local findings.
-Use a qualified identity, relevant behavior and `file:line` per line, or state why the batch has no signal.
-
-| Area | Signal |
-| --- | --- |
-| Cleanup | Helper behavior, shared constants or environment keys |
-| Docs drift | Documented defaults and command or configuration claims |
-| Docs compress | Repeated prescriptions and their owners |
-| CLI and MCP surfaces | Qualified names, inputs, defaults and shared backend |
-| Tests | Fixture scope, setup cost and assertions serving the same behavior |
-
-Group repeated signals and show truncation with omitted scope. Review omitted paths directly or report the
-remaining comparison gap. The line cap limits the index, never the findings or evidence.
-Performance and docs split still get cross-batch review with findings, coverage and relevant shared evidence.
-Use the index only to locate candidates. The reviewer reads both sides before reporting any cross-module issue.
-The main agent independently verifies both locations, rejects deliberate parallel structure without a demonstrated
-cost, and applies existing evidence and disposition requirements.
-
-**Q6. Review within each area.** After all batch returns or declared gaps and before Verify, run the read-only
-reviewer once per multi-batch area over findings, coverage, digests and shared probe summaries.
-If unavailable, the main agent performs that same review locally or records a gap.
-Pass earlier removal candidates and relevant shared signals forward through the existing area order.
-Handle a concrete cross-area lead during the later selected area's verification. No generic final review pass.
-
-#### Development verification and boundaries
-
-- In `test_code_sweep.py`, assert the exact eight area references plus one required protocol, explicit read
-  conditions, the per-file size limit and no repository document IDs. Update wording checks for moved clauses
-  and scratch while retaining verification, read-only finders, no application and the single decision round.
-  Run the essential integration tests including explicit skill and global eligibility checks, plus repository checks.
-- Exercise the scenarios in `MAT-code-sweep-coverage-evidence` against the written instructions. Record the
-  actual plan, sanitized returns, reconciliation and report outcomes. Text assertions alone cannot show agent behavior.
-- `SPEC-code-sweep-checklists` independently owns checklist content. Preserve its additions in either landing
-  order and rerun the shared test file after combining changes. Only the promoted decision needs trace repair under `docs/decisions/`.
-  No new area, feature edge, runtime, permanent
-  index, workflow gate, subagent change, application step or cross-run recovery.
-
-### 4. Lifecycle & Retirement Criteria
-
-Planning proposes the rule drafts and `ADR-code-sweep-coverage` for direction review. Development effort stays
-medium for a local skill contract and evidence tests. Acceptance and handoff are separate Host actions.
-If the direction is declined, retain useful evidence through the proposal rejection procedure.
-
+Only the main agent writes private notes. Keep source copies, secrets and raw logs out of notes and
+keep scratch paths, secrets and raw logs out of the report. The report is the only repository write.
