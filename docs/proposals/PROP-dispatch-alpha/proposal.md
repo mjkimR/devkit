@@ -2,13 +2,13 @@
 id: PROP-dispatch-alpha
 title: Dispatch work and collect results through acpx
 summary: "Add an opt-in devkit dispatch alpha for one or several agents, including Pi. Keep each answer, artifact and session tied to the attempt that produced it."
-status: draft
+status: accepted
 created_at: 2026-12-12
 target_area: capabilities/delivery/
 priority: high
 size: L
 planning_effort: medium
-dev_effort: high
+dev_effort: medium
 milestone: MS-oss-agent-dispatch
 boundaries:
   owns:
@@ -18,8 +18,7 @@ boundaries:
     - docs/architecture/
     - docs/development/reference/
     - docs/decisions/
-    - guides/
-    - README.md
+    - docs/designs/delivery/
   excludes:
     - extensions/devkit-dispatch/src/devkit_dispatch/features/codex/
     - extensions/devkit-dispatch/src/devkit_dispatch/bundles/
@@ -73,6 +72,41 @@ and exercise the actual acpx interface against isolated peers where feasible.
 **Scope Excluded**: Changing `devkit codex`, automatic workflow or skill integration, provider-specific API
 clients, authentication stores, model registries, a resident scheduler, automatic tool installation and live
 or paid requests. No external service is a prerequisite for verification.
+
+### Planning decisions
+
+Use one foreground runner in the optional extension. The CLI fans out to one short-lived Node process per
+active assignment. The wheel ships a thin bridge to the installed public `acpx/runtime` export.
+`PADR-dispatch-acpx-runtime` covers the choice and `MAT-dispatch-runtime-contract` gives the package evidence.
+The shared contract keeps one implementation for attribution, interruption and validation across all operations.
+
+- **Select.** An operator configures trusted binary directories in `~/.config/devkit/dispatch.toml`.
+  Resolve Node, the installed acpx npm link and explicit adapter argv there, independent of project settings.
+  A role profile names an agent and optional model. A compare preset selects an ordered set of agents or
+  profiles in one command. Direct selection uses the same four launcher recipes.
+  Select installed Pi through `pi-acp` with explicit `PI_ACP_PI_COMMAND`,
+  Codex through `codex-acp` with explicit `CODEX_PATH`,
+  Antigravity through `agy acp` where available, and Claude through `claude-agent-acp`.
+  Use the operator's existing upstream login. Document separate subscriber, adapter and model requirements.
+- **Run.** Capture the prompt and required local images once. Use private per-session working directories.
+  Deny ACP permission requests and disable filesystem and terminal callbacks. Providers can still use their own
+  tools or network. Only trusted adapters and explicitly supplied inputs belong here. No checkout access is
+  promised or needed. Use one bounded pool with an ordered result per assignment, even on setup failure.
+- **Observe.** Issue fresh run, attempt and local session IDs. Publish each attempt before launch, checkpoint
+  answer chunks and preserve partial and completed results after interruption. A local status query lists active
+  IDs without prompts. A run-specific query retrieves ordered results. One attempt's stop request targets only
+  its owner. A dead owner leaves an interrupted attempt with cancellation unknown.
+- **Continue.** Retain the exact ACP backend session ID and original launcher, model and cwd binding.
+  Resume creates one more attempt with fresh inputs and output directory. Require an idle known session,
+  the same binding and positive upstream load or resume. Refuse uncertain in-flight work. Never replay old
+  submissions automatically. Recovery of partial results remains available even if continuation is unsafe.
+- **Collect.** Accept bounded inline bytes and fresh files from explicit structured updates. A successful
+  tool status alone proves nothing. Record digest, size, kind and local copy, or a reason for rejection.
+  Require byte-level evidence for an explicitly requested artifact. Show every original response in JSON
+  without ranking or synthesizing agreement.
+
+The first version adds no screen, routing policy, release or migration. Development effort is medium because
+removing the optional command leaves existing consumers and saved Codex state untouched.
 
 ## 4. Lifecycle & Retirement Criteria
 
