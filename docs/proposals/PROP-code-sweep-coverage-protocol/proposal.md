@@ -2,7 +2,7 @@
 id: PROP-code-sweep-coverage-protocol
 title: Add mktemp scratchpad, checklist coverage tracking, and run protocol reference to code-sweep
 summary: "Extract code-sweep's protocol into a dedicated reference and add an mktemp -d scratchpad plan, section-level coverage tracking, cross-module digests with central probes, and a pre-decision gate to cut omissions on large sweeps without bloat."
-status: reviewing
+status: accepted
 created_at: 2026-12-12
 target_area: capabilities/delivery/
 priority: medium
