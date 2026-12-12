@@ -2,7 +2,7 @@
 id: SPEC-pi-ui-review-feasibility
 title: Evaluate Pi for parallel UI reviews
 summary: "Compare Pi as an acpx reviewer, a shared agent harness and a model API for independent screenshot reviews. Test what acpx and Pi preserve of Codex imagegen and Antigravity Nano Banana access, and who maintains each route."
-status: in-progress
+status: completed
 created: 2026-12-12
 related_capabilities: []
 related_usecases: []
