@@ -1,0 +1,40 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T13:56:21.677688Z'
+status: completed
+review: review-01.yaml
+summary: Worker verified each repair against a failing regression. Conflicting models refuse before launch, malformed text preserves sibling results and saved status, stopped pre-submit sessions can resume, and filtered packed and interlaced PNGs validate palette indexes.
+findings:
+- issue: Conflicting repeated --model options silently select the last value.
+  evidence: extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/cli.py:128-136. Two model options reached Dispatch.execute with the second value, exit 0.
+  failure_condition: A run supplies two different models.
+  suggested_action: Reject conflicting values before dispatch and assert exit 2 without launching.
+  resolution: resolved
+  severity: P1
+- issue: Malformed peer text can abort ordered collection.
+  evidence: extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/usecases.py:72-117 and repositories/state.py:40-45. The terminal checkpoint repeated UnicodeEncodeError after a lone surrogate.
+  failure_condition: A matching peer sends an unpaired surrogate in a JSON text chunk.
+  suggested_action: Validate before mutating the result and test successful siblings and saved status.
+  resolution: resolved
+  severity: P1
+- issue: Stopping after the ready checkpoint can leave an unsent session permanently busy.
+  evidence: extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/process.py:184-186 and state.py:143-181. The probe showed outstanding true with only the initial payload written.
+  failure_condition: Stop or timeout before any go bytes after a resumed session checkpoints.
+  suggested_action: Restore idle binding only when non-delivery is certain and test recovery.
+  resolution: resolved
+  severity: P1
+- issue: Indexed PNGs can reference missing palette entries.
+  evidence: extensions/devkit-dispatch/src/devkit_dispatch/features/dispatch/repositories/artifacts.py:31-61,87-113 accepted an indexed 1x1 image with one palette color and pixel index 255.
+  failure_condition: A PNG references a palette index outside its PLTE chunk.
+  suggested_action: Check reconstructed indexed samples, packed depths and interlaced passes on input and output.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 193 focused plus full unit, integration and E2E suites
+  build: PASS isolated wheel with pinned acpx and local synthetic peers
+  lint: PASS lint, types, rules and sync
+diff_scope:
+  base: 39b8dc73889984a96f0300b9f1162089c43fb9e4
+  head: e139576660e08fb3cad8c3a290adc69b3c89a097
