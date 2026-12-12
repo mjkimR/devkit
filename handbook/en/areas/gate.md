@@ -1,75 +1,19 @@
 ---
 sources:
-  CAP-GATE-commit-gates: d29338c7967d0820ca4b68b7061c99f0cf5a9cf0
-  UC-keep-the-living-spec-consistent: 3a6a41d611a4ad3d32ed0c3ba96efa1babf02128
+  CAP-GATE-commit-gates: 6dcf25e2cbd00c5f24cee377edf6fc5f627b70bf
+  UC-keep-the-living-spec-consistent: b226e249b3124dc7f9461f1089511ad9c8d4b924
 title: Commit gates
 ---
 
 # Commit gates
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.1.7` at source commit `c03315d43325`, generated 2026-11-17. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit handbook](../README.md)
-- [Concepts](../concepts.md)
-- [Adopt devkit in an existing repository](../journeys/adopt-in-an-existing-repository.md)
-- [Adopt SDD from adaptive development](../journeys/adopt-sdd-from-adaptive-development.md)
-- [Advance an idea](../journeys/advance-an-idea.md)
-- [Assess a selected test suite](../journeys/assess-test-management.md)
-- [Design necessary command entry points](../journeys/design-command-entrypoints.md)
-- [Discover and refine an idea](../journeys/discover-and-refine-an-idea.md)
-- [Drive development to integration](../journeys/drive-development-to-integration.md)
-- [Execute an isolated command](../journeys/execute-an-isolated-command.md)
-- [Explore a design problem](../journeys/explore-a-design-problem.md)
-- [Find the latest maintenance run](../journeys/find-the-latest-maintenance-run.md)
-- [Find the right documents](../journeys/find-the-right-documents.md)
-- [Handle delivery problems and exceptions](../journeys/handle-delivery-problems-and-exceptions.md)
-- [Import selected third-party agent assets](../journeys/import-third-party-agent-assets.md)
-- [Improve an interface and user flow](../journeys/improve-an-interface-and-user-flow.md)
-- [Inspect weekly repository progress](../journeys/inspect-weekly-repository-progress.md)
-- [Keep the Living Spec consistent](../journeys/keep-the-living-spec-consistent.md)
-- [Plan and hand off a proposal](../journeys/plan-and-hand-off-a-proposal.md)
-- [Publish a weekly report](../journeys/publish-a-weekly-report.md)
-- [Read decision supersession](../journeys/read-decision-supersession.md)
-- [Read a formal document](../journeys/read-formal-document.md)
-- [Reconcile Living Spec drift](../journeys/reconcile-living-spec-drift.md)
-- [Record a maintenance run](../journeys/record-a-maintenance-run.md)
-- [Research an idea and shape a roadmap](../journeys/research-an-idea-and-shape-a-roadmap.md)
-- [Resolve stale activity branches](../journeys/resolve-stale-activity-branches.md)
-- [Review and refactor accumulated slop](../journeys/review-and-refactor-accumulated-slop.md)
-- [Route a development request](../journeys/route-development-intent.md)
-- [Run parallel work safely](../journeys/run-parallel-work-safely.md)
-- [Adopt and refresh bundle sources locally](../journeys/snapshot-bundle-sources.md)
-- [Speed up selected slow operations](../journeys/speed-up-selected-slow-operations.md)
-- [Advisories](advisory.md)
-- [Agent-first CLI toolkit](cli.md)
-- [Collaboration](collaboration.md)
-- [Compact command output](compact.md)
-- [Delivery](delivery.md)
-- [Distribution](distribution.md)
-- [Documents](documents.md)
-- [Generated Files](generated.md)
-- [Governance rules](governance.md)
-- [Harness](harness.md)
-- [Host](host.md)
-- [Integration](integration.md)
-- [MCP](mcp.md)
-- [Search](search.md)
-- [Traceability](traceability.md)
-- [Viewer](viewer.md)
-- [Worktree](worktree.md)
-- [Decisions](../decisions.md)
-- [Changes](../changes.md)
-- [Glossary](../glossary.md)
-<!-- /handbook:generated -->
+[Handbook](../README.md)
 
-Commit gates run policy at Git's `pre-commit`, `commit-msg` and `post-commit` hooks. devkit owns the system (hook
-dispatchers, configuration layers, discovery, the stage runner); the policy itself ships in bundles as
-`kind = "gate"` assets, the same way rules do. Selecting a bundle and running `devkit sync` adds its gates; no
-per-gate install step exists. Gates are one of the checks that keep work honest without relying on the agent's
-memory; see [Concepts](../concepts.md).
+Use a commit gate to enforce a project check through Git hooks. The `pre-commit` and `commit-msg` stages can refuse a commit. The `post-commit` stage reports warnings after Git creates the commit.
 
 ## Get the hooks in place
 
@@ -110,8 +54,7 @@ Three gates are built in, all on by default:
 | `verify-commands` | `pre-commit` | Runs the project's own verification commands and refuses when one fails (`GATE_VERIFY_FAILED`) |
 | `message-nonempty` | `commit-msg` | Refuses a blank message (`GATE_MESSAGE_EMPTY`) |
 
-`rules-check` evaluates exactly what is being committed, so unstaged edits cannot hide or cause a finding. Tune the
-rules it evaluates in `[rules]`, not the gate; see [Governance rules](governance.md).
+`rules-check` evaluates the index. If you stage only part of a tracked file, the gate uses the staged version. When the working tree already matches the index, the check can run in place and see untracked files outside `.devkit/`. Stage files you link to so CI can resolve the same links. Tune [governance rules](governance.md) in `[rules]`.
 
 `verify-commands` needs your commands:
 
@@ -195,9 +138,6 @@ at `900` so it sees the final message.
 
 ## Sources
 
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/gate/CAP-GATE-commit-gates.md):
-  hook wrappers, built-in gates, the gate contract, distribution and configuration layers.
-- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/development/reference/gate.md): commands, exit
-  codes and error codes.
-- Gates are part of the everyday loop in
-  [Keep the Living Spec consistent](../journeys/keep-the-living-spec-consistent.md).
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)
+- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/development/reference/gate.md)

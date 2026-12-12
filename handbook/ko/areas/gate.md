@@ -3,74 +3,18 @@ sources:
   CAP-GATE-commit-gates: null
   UC-keep-the-living-spec-consistent: null
 title: 커밋 게이트
-translated_from: en/areas/gate.md@d8205ed8681b4603
+translated_from: en/areas/gate.md@9e91785345208140
 ---
 
 # 커밋 게이트
 
 <!-- handbook:provenance -->
-> 소스 커밋 `c03315d43325` 기준 devkit `v0.1.7` 스냅숏이며 2026-11-17에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit 핸드북](../README.md)
-- [개념](../concepts.md)
-- [기존 저장소에 devkit 도입하기](../journeys/adopt-in-an-existing-repository.md)
-- [적응형 개발에서 SDD 도입하기](../journeys/adopt-sdd-from-adaptive-development.md)
-- [아이디어 발전시키기](../journeys/advance-an-idea.md)
-- [선택한 테스트 스위트 평가하기](../journeys/assess-test-management.md)
-- [필요한 명령 진입점 설계하기](../journeys/design-command-entrypoints.md)
-- [아이디어 발굴하고 구체화하기](../journeys/discover-and-refine-an-idea.md)
-- [개발에서 통합까지 진행하기](../journeys/drive-development-to-integration.md)
-- [격리된 명령 실행하기](../journeys/execute-an-isolated-command.md)
-- [설계 문제 탐색하기](../journeys/explore-a-design-problem.md)
-- [최신 유지보수 실행 찾기](../journeys/find-the-latest-maintenance-run.md)
-- [알맞은 문서 찾기](../journeys/find-the-right-documents.md)
-- [전달 문제와 예외 처리하기](../journeys/handle-delivery-problems-and-exceptions.md)
-- [선택한 외부 에이전트 자산 가져오기](../journeys/import-third-party-agent-assets.md)
-- [인터페이스와 사용 흐름 개선하기](../journeys/improve-an-interface-and-user-flow.md)
-- [주간 저장소 진행 상황 점검하기](../journeys/inspect-weekly-repository-progress.md)
-- [Living Spec 일관성 유지하기](../journeys/keep-the-living-spec-consistent.md)
-- [제안 계획 후 넘기기](../journeys/plan-and-hand-off-a-proposal.md)
-- [주간 보고서 게시하기](../journeys/publish-a-weekly-report.md)
-- [결정 대체 관계 읽기](../journeys/read-decision-supersession.md)
-- [정식 문서 읽기](../journeys/read-formal-document.md)
-- [Living Spec 드리프트 조정하기](../journeys/reconcile-living-spec-drift.md)
-- [유지보수 실행 기록하기](../journeys/record-a-maintenance-run.md)
-- [아이디어 조사와 로드맵 구체화하기](../journeys/research-an-idea-and-shape-a-roadmap.md)
-- [오래된 활동 브랜치 정리하기](../journeys/resolve-stale-activity-branches.md)
-- [누적된 군더더기 검토와 리팩터링](../journeys/review-and-refactor-accumulated-slop.md)
-- [개발 요청 라우팅하기](../journeys/route-development-intent.md)
-- [병렬 작업 안전하게 실행하기](../journeys/run-parallel-work-safely.md)
-- [번들 소스를 로컬로 도입하고 갱신하기](../journeys/snapshot-bundle-sources.md)
-- [선택한 느린 작업 빠르게 하기](../journeys/speed-up-selected-slow-operations.md)
-- [어드바이저리](advisory.md)
-- [에이전트 우선 CLI 도구 키트](cli.md)
-- [협업](collaboration.md)
-- [컴팩트 명령 출력](compact.md)
-- [전달](delivery.md)
-- [배포](distribution.md)
-- [문서](documents.md)
-- [생성 파일](generated.md)
-- [거버넌스 규칙](governance.md)
-- [하네스](harness.md)
-- [호스트](host.md)
-- [통합](integration.md)
-- [MCP](mcp.md)
-- [검색](search.md)
-- [추적성](traceability.md)
-- [뷰어](viewer.md)
-- [워크트리](worktree.md)
-- [결정](../decisions.md)
-- [변경 사항](../changes.md)
-- [용어집](../glossary.md)
-<!-- /handbook:generated -->
+[핸드북](../README.md)
 
-커밋 게이트(commit gate)는 Git의 `pre-commit`, `commit-msg`, `post-commit` 훅에서 정책을 실행합니다. devkit이
-훅 디스패처, 설정 계층, 디스커버리, 단계 실행기 등 전체 프레임워크를 제공하며, 정책 자체는 거버넌스 규칙과 마찬가지로 번들
-내 `kind = "gate"` 에셋 형태로 배포됩니다. 번들을 지정하고 `devkit sync`를 실행하면 해당 번들의 게이트가 함께 추가되므로
-별도의 개별 설치 과정이 필요하지 않습니다. 게이트는 에이전트의 기억에 의존하지 않고도 작업의 무결성을 엄격하게 유지해 주는
-검사 체계 중 하나입니다. 자세한 내용은 [개념](../concepts.md)을 참고하십시오.
+커밋 게이트(Commit gate)는 Git 훅으로 프로젝트의 검사 정책을 적용합니다. `pre-commit`과 `commit-msg` 단계(Stage)에서 커밋을 거부할 수 있습니다. `post-commit` 단계는 Git이 커밋을 만든 뒤 경고를 보고합니다.
 
 ## 훅 설치 및 관리
 
@@ -111,9 +55,7 @@ pre-commit의 훅이 `10-pre-commit` 항목이 됩니다. devkit 다음에 `pre-
 | `verify-commands` | `pre-commit` | 프로젝트 자체 검증 명령을 실행하고, 하나라도 실패하면 커밋을 차단합니다(`GATE_VERIFY_FAILED`) |
 | `message-nonempty` | `commit-msg` | 커밋 메시지가 비어 있으면 커밋을 차단합니다(`GATE_MESSAGE_EMPTY`) |
 
-`rules-check`는 스테이징된 변경 사항만을 정확히 평가하므로, 스테이징되지 않은 수정 사항이 위반을 숨기거나 불필요한 위반을
-일으키지 않습니다. 평가 대상 규칙은 게이트가 아니라 `[rules]` 설정에서 조정합니다. 자세한 내용은
-[거버넌스 규칙](governance.md)을 참고하십시오.
+`rules-check`는 인덱스를 검사합니다. 추적 중인 파일의 일부만 스테이징하면 그 버전을 검사합니다. 작업 트리가 인덱스와 일치하면 현재 위치에서 검사할 수 있어 `.devkit/` 밖의 미추적 파일도 보입니다. CI에서도 같은 링크가 연결되도록 대상 파일을 함께 스테이징하십시오. [거버넌스 규칙](governance.md)(Governance rule)은 `[rules]`에서 조정합니다.
 
 `verify-commands`를 동작시키려면 프로젝트 고유의 검증 명령을 설정해야 합니다.
 
@@ -197,8 +139,6 @@ assets = ["staged-file-limit"]
 
 ## 출처
 
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문):
-  훅 래퍼, 내장 게이트, 게이트 인터페이스 규약, 배포 및 설정 계층.
-- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/development/reference/gate.md) (영어 원문): 명령어, 종료 코드 및
-  오류 코드 레퍼런스.
-- 커밋 게이트는 [Living Spec 일관성 유지하기](../journeys/keep-the-living-spec-consistent.md) 여정의 일상적인 개발 루프에 포함되어 있습니다.
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md) (영어 원문)
+- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/development/reference/gate.md) (영어 원문)

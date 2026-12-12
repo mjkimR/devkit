@@ -1,31 +1,38 @@
 ---
 sources:
-  CAP-HARN-isolated-execution: 7b36ba1e9522527ede0d5a91189ee2ec1efcf6ff
-  UC-execute-an-isolated-command: 97ce16cbc581039df913892de074d7cc65263803
+  CAP-HARN-isolated-execution: 1a2ca609816d9f6a5de82d78f3337bcace2baf75
+  UC-execute-an-isolated-command: 6abc4bf9114e49ad6b93787f91578e431fd2da3e
 title: Execute an isolated command
 ---
 
 # Execute an isolated command
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.1.7` at source commit `c03315d43325`, generated 2026-11-17. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
-Use `devkit exec` when a native command can run at a fixed local commit while you continue independent work. Provide disposable data, isolated services and ephemeral ports; the checkout is not an OS sandbox.
+[Handbook](../README.md)
+
+Use `devkit exec` on macOS or Linux to check a local commit while you continue working. Commit the changes you want to test first. The command gets a separate checkout, but setup and the command can still access shared services. Arrange disposable data and isolated ports before launch.
+
+## Start and inspect
 
 ```sh
 uv run devkit exec start --ref HEAD -- just lint-check
 uv run devkit exec list
+uv run devkit exec status <run-id> --format json
 uv run devkit exec wait <run-id> --clean
 ```
 
-Start returns a pending run identity. The captured supervisor prepares a detached checkout, performs setup and locked sync where applicable, then runs the command. Use `status <run-id>` and `logs <run-id>` to inspect it; full logs and results remain in the common Git directory.
+Replace `just lint-check` with your project's command. Use the ID returned by `start` in the last two commands. A successful launch means the run is pending. Setup and, for projects with a receipt, locked sync have to succeed before the command runs. Read the file named by `log` in the status or wait result for full output.
 
-A wait timeout or interrupted observer leaves execution running. `cancel <run-id>` confirms managed shutdown and retains the checkout. Explicit `clean <run-id>` removes only an eligible terminal checkout with proven process quiescence, matching ownership and clean content. Unknown ownership or unexpected files retain it. Cleanup outcomes stay separate from the command result.
+## Interpret the result
 
-Apply passing evidence only to the recorded commit and scope. `devkit run` remains the synchronous compact-output command.
+- A timeout or interruption stops the wait. Run `uv run devkit exec wait <run-id>` again to collect the outcome. To stop the execution, use `uv run devkit exec cancel <run-id>`. Cancellation retains the checkout.
+- Apply a pass only to the recorded commit and tested scope. An `unknown` result gives no passing evidence.
+- Omit `--clean` if you need artifacts inside the checkout. After collecting them, request `uv run devkit exec clean <run-id>`. Cleanup requires a terminal result, confirmed process shutdown and a clean, owned checkout. A refusal preserves the checkout and the original result. Logs and evidence remain in the common Git directory even after successful cleanup.
 
 ## Sources
 
-- [UC-execute-an-isolated-command](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/usecases/harness/UC-execute-an-isolated-command.md)
-- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/harness/CAP-HARN-isolated-execution.md)
+- [UC-execute-an-isolated-command](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/harness/UC-execute-an-isolated-command.md)
+- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-isolated-execution.md)

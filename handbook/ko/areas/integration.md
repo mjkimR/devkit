@@ -1,157 +1,70 @@
 ---
 sources:
-  ADR-delivery-approval-and-lifecycle-authority: null
-  ADR-local-and-pull-request-integration: null
-  ADR-post-merge-verification: null
   CAP-DLV-delivery-workflows: null
   CAP-DLV-project-policy: null
-  CAP-GOV-evaluation-lifecycle: null
   CAP-INT-mcp-services: null
   CAP-WT-task-worktrees: null
-  UC-drive-development-to-integration: null
 title: 통합
-translated_from: en/areas/integration.md@6003130823aade8c
+translated_from: en/areas/integration.md@43f60ed1c24fc4d0
 ---
 
 # 통합
 
 <!-- handbook:provenance -->
-> 소스 커밋 `c03315d43325` 기준 devkit `v0.1.7` 스냅숏이며 2026-11-17에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit 핸드북](../README.md)
-- [개념](../concepts.md)
-- [기존 저장소에 devkit 도입하기](../journeys/adopt-in-an-existing-repository.md)
-- [적응형 개발에서 SDD 도입하기](../journeys/adopt-sdd-from-adaptive-development.md)
-- [아이디어 발전시키기](../journeys/advance-an-idea.md)
-- [선택한 테스트 스위트 평가하기](../journeys/assess-test-management.md)
-- [필요한 명령 진입점 설계하기](../journeys/design-command-entrypoints.md)
-- [아이디어 발굴하고 구체화하기](../journeys/discover-and-refine-an-idea.md)
-- [개발에서 통합까지 진행하기](../journeys/drive-development-to-integration.md)
-- [격리된 명령 실행하기](../journeys/execute-an-isolated-command.md)
-- [설계 문제 탐색하기](../journeys/explore-a-design-problem.md)
-- [최신 유지보수 실행 찾기](../journeys/find-the-latest-maintenance-run.md)
-- [알맞은 문서 찾기](../journeys/find-the-right-documents.md)
-- [전달 문제와 예외 처리하기](../journeys/handle-delivery-problems-and-exceptions.md)
-- [선택한 외부 에이전트 자산 가져오기](../journeys/import-third-party-agent-assets.md)
-- [인터페이스와 사용 흐름 개선하기](../journeys/improve-an-interface-and-user-flow.md)
-- [주간 저장소 진행 상황 점검하기](../journeys/inspect-weekly-repository-progress.md)
-- [Living Spec 일관성 유지하기](../journeys/keep-the-living-spec-consistent.md)
-- [제안 계획 후 넘기기](../journeys/plan-and-hand-off-a-proposal.md)
-- [주간 보고서 게시하기](../journeys/publish-a-weekly-report.md)
-- [결정 대체 관계 읽기](../journeys/read-decision-supersession.md)
-- [정식 문서 읽기](../journeys/read-formal-document.md)
-- [Living Spec 드리프트 조정하기](../journeys/reconcile-living-spec-drift.md)
-- [유지보수 실행 기록하기](../journeys/record-a-maintenance-run.md)
-- [아이디어 조사와 로드맵 구체화하기](../journeys/research-an-idea-and-shape-a-roadmap.md)
-- [오래된 활동 브랜치 정리하기](../journeys/resolve-stale-activity-branches.md)
-- [누적된 군더더기 검토와 리팩터링](../journeys/review-and-refactor-accumulated-slop.md)
-- [개발 요청 라우팅하기](../journeys/route-development-intent.md)
-- [병렬 작업 안전하게 실행하기](../journeys/run-parallel-work-safely.md)
-- [번들 소스를 로컬로 도입하고 갱신하기](../journeys/snapshot-bundle-sources.md)
-- [선택한 느린 작업 빠르게 하기](../journeys/speed-up-selected-slow-operations.md)
-- [어드바이저리](advisory.md)
-- [에이전트 우선 CLI 도구 키트](cli.md)
-- [협업](collaboration.md)
-- [컴팩트 명령 출력](compact.md)
-- [전달](delivery.md)
-- [배포](distribution.md)
-- [문서](documents.md)
-- [커밋 게이트](gate.md)
-- [생성 파일](generated.md)
-- [거버넌스 규칙](governance.md)
-- [하네스](harness.md)
-- [호스트](host.md)
-- [MCP](mcp.md)
-- [검색](search.md)
-- [추적성](traceability.md)
-- [뷰어](viewer.md)
-- [워크트리](worktree.md)
-- [결정](../decisions.md)
-- [변경 사항](../changes.md)
-- [용어집](../glossary.md)
-<!-- /handbook:generated -->
+[핸드북](../README.md)
 
-통합(integration)은 커밋된 작업 브랜치를 베이스 브랜치에 반영하고 정해진 범위를 정리합니다.
-Host는 승인 전에 소스 내용을 검사하고 반영 후 최종 내용을 다시 검증합니다.
-CLI는 Git 효과와 정책을 확인합니다. `status=completed`는 해당 효과가 완료되었음을 확인하며,
-`verification=pending`은 최종 프로젝트 검증이 남았다는 뜻입니다.
+범위 지정 CLI 통합(Scoped CLI integration)은 지정한 브랜치를 반영하고 관련 Git 리소스를 정리합니다.
+Host는 승인을 요청하기 전에 소스 브랜치의 실행 환경에서 워크플로(Workflow) 보류 여부와 변경 내용을 확인합니다.
+베이스 체크아웃과 그 실행 환경은 삭제할 워크트리 바깥에 두십시오.
 
-## 정확한 효과 준비하기
+## 반영과 정리 범위 확인하기
 
-정리 시 삭제되는 워크트리 밖의 런타임을 사용해, 유지되는 베이스 체크아웃에서 실행하십시오.
+베이스 체크아웃에서 `uv run devkit integration prepare dev-login --route local`을 실행하십시오.
+결과에서 소스 SHA(Source SHA)와 대상 SHA, 경로, 정책, 병합 방식, 정리할 워크트리와 브랜치를 확인합니다.
+이 단계에서는 대상과 워크트리를 그대로 둡니다.
 
-```bash
-uv run devkit integration prepare dev-login --route local
+`dev-integration=ask`이면 Host가 해당 범위와 검증 보고서를 보여 주고 사용자의 결정을 받습니다.
+승인을 받은 뒤 준비 단계에서 나온 다이제스트를 사용하십시오.
+
+```sh
 uv run devkit integration integrate dev-login --route local --expected-digest <digest>
 ```
 
-`prepare`는 소스·대상 SHA, 워크트리 식별 정보, 정책, 병합 방식과 정리 범위를 묶습니다.
-반영하거나 삭제하지는 않습니다. `dev-integration=ask`에서는 Host가 이 효과를 제시하고 대화에서 사용자의 결정을 받은 뒤
-`integrate`를 실행합니다. digest는 범위 변경을 감지하며 승인을 인증하지 않습니다.
-공유 베이스의 `auto` 정책에서는 로컬 통합이 위임되며 `authority: policy`로 보고합니다.
-소스에서만 바뀐 정책으로 자신의 병합을 승인할 수는 없습니다.
-
-SDD와 적응형 개발(adaptive development)은 같은 명시적 브랜치 명령을 씁니다.
-task-kind, task-id, unit, claims 인자와 준비 상태 제공자(readiness provider) 선택은 없습니다.
-`[integration]` 테이블은 키를 허용하지 않으므로, 폐기된 `provider` 키는 제거하십시오. Host가 소스 런타임으로 워크플로 보류와 필수 검사를 먼저 확인합니다.
+다이제스트는 범위가 달라졌는지 검사합니다. 승인은 대화에서 받으며, 로컬 통합에서는 공유 베이스의
+`dev-integration=auto` 정책으로도 승인할 수 있습니다. 소스 쪽에서만 정책을 바꿔 자신의 병합을 승인할 수는 없습니다.
 
 ## 경로 선택하기
 
-- **로컬:** 대상 체크아웃 밖에서 예상 병합을 만들고 대상을 그 결과로 fast-forward합니다.
-  `no-ff`에서는 이동한 대상과 충돌이 없으면 소스에 베이스를 먼저 병합하지 않아도 됩니다.
-  `ff-only`에서는 소스가 대상을 조상으로 포함해야 합니다. fetch, push, 원격 브랜치 삭제는 수행하지 않습니다.
-- **풀 리퀘스트:** 인증된 `gh`로 승인된 소스 SHA를 고정하고 필수 검사·리뷰와 반영을 확인한 뒤,
-  lease를 이용한 원격 삭제와 로컬 정리를 수행합니다. 자동 실행하지 않습니다. PR 필수 정책은 로컬 경로를 거부하며,
-  병합 큐나 보호 우회가 필요한 작업은 지원하지 않습니다.
+| 경로 | 요건과 동작 |
+| --- | --- |
+| `local` | 베이스 체크아웃 밖에서 결과를 만들고 베이스를 그 커밋으로 fast-forward합니다. 기본값 `no-ff`에서는 베이스가 이동했어도 변경이 충돌하지 않으면 병합할 수 있습니다. `ff-only`에서는 소스가 대상을 조상으로 포함해야 합니다. fetch, push, 원격 브랜치 삭제는 수행하지 않습니다. |
+| `pull-request` | 명시적 승인과 인증된 `gh`가 필요하고 소스가 대상을 조상으로 포함해야 합니다. 브랜치를 게시하고 PR을 열거나 기존 PR을 사용합니다. 승인된 소스 SHA를 고정해 병합한 뒤 반영을 확인하고, 원격 브랜치를 lease로 보호해 삭제한 다음 로컬을 정리합니다. |
 
-PR 검사가 대기 중이면 `INTEGRATION_CHECKS_PENDING`과 함께 PR을 병합하지 않고 유지합니다.
-병합에는 새 준비와 권한이 필요합니다. 호스트 권한과 게시 권한은 통합 정책과 별개입니다.
+`[worktree] pull_request = "required"`이면 두 명령 모두 `--route pull-request`를 사용하십시오.
+`INTEGRATION_CHECKS_PENDING`이 표시되면 PR은 열린 채로 남습니다. 필수 검사와 리뷰를 통과한 뒤 PR을 확인하고
+범위를 다시 준비해 새 결정을 받으십시오. 병합 큐와 보호 정책 우회는 지원하지 않습니다.
 
-## 반영 후 검증하기
+## 결과 해석하기
 
-첫 병합 전에 대상 SHA를 저장하십시오. 반영이 확인되면 다음을 수행하십시오.
-
-1. 대상의 선언된 의존성을 동기화합니다.
-2. 새 프로세스에서 자산을 동기화하고 추적되는 생성 파일을 검사합니다.
-3. 오래된 생성물을 재생성·커밋하고, 저장한 대상 SHA를 기준으로 필수 lint·타입·규칙·영향 테스트를 실행합니다.
-4. 실제 검사한 최종 HEAD, 명령과 결과를 보고합니다.
-
-로컬 오케스트레이션 배치는 선택한 병합과 수리를 마친 결합 HEAD를 한 번 검증할 수 있습니다.
-그 HEAD가 통과하기 전까지 각 작업은 검증 대기입니다. 실패한 대상은 현재 위치에서 수리하고 다시 검사합니다.
-병합을 재실행하거나 자동 롤백하지 않습니다.
-
-`INTEGRATION_GENERATED_SEEDED`는 알려진 생성 파일 충돌이 선언된 seed 쪽 내용으로 유지되었음을 뜻합니다.
-결과의 `generated.seeded`, `generated.regenerate`가 대상을 나열합니다. 통합은 재생성을 실행하지 않았으므로
-Host가 동기화 후 최종 검사 전에 처리합니다. 알 수 없는 충돌은 일반적인 충돌 해결이 필요합니다.
-
-## 남은 효과만 복구하기
+`landed_sha`는 반영이 확인된 커밋을 가리킵니다. 반영 확인 전에는 `verification=not_started`로 표시됩니다.
+반영 확인 후 `status=completed`여도 Host의 [반영 결과 검증](../journeys/drive-development-to-integration.md)이 남아 있어
+`verification=pending`으로 표시됩니다. 종료 코드가 0이어도 정리 관련 안내를 확인하십시오.
 
 | 결과 | 다음 행동 |
 | --- | --- |
-| `INTEGRATION_AUTHORITY_REQUIRED`, `INTEGRATION_REQUEST_STALE` | 현재 범위를 다시 준비·제시하고 `ask`에서는 결정을 받으십시오. |
-| `INTEGRATION_TARGET_MOVED` | 현재 대상으로 다시 준비하십시오. 로컬 경로는 병합을 구성하고, PR 경로는 소스가 대상을 조상으로 포함해야 합니다. |
-| `INTEGRATION_RUNTIME_IN_WORKTREE`, `WORKTREE_RUN_FROM_BASE` | 유지되는 베이스 체크아웃과 정리 범위 밖의 런타임을 사용하십시오. |
-| `INTEGRATION_CLEANUP_INCOMPLETE` | Git·워크트리를 확인하고 보고된 남은 정리만 수행하십시오. |
+| `INTEGRATION_AUTHORITY_REQUIRED`, `INTEGRATION_REQUEST_STALE`, `INTEGRATION_TARGET_MOVED` | 현재 범위를 다시 준비하고 그 범위에 대한 권한을 새로 확인합니다. |
+| `INTEGRATION_GENERATED_SEEDED` | 의존성과 자산을 동기화한 뒤 `uv run devkit generated regen <ids>`로 표시된 파일을 다시 생성하고 최종 검사 전에 커밋합니다. |
+| `INTEGRATION_CLEANUP_INCOMPLETE` | `uv run devkit worktree status`와 대상 브랜치를 확인합니다. 이미 병합되어 등록 표시가 남은 워크트리에는 `uv run devkit worktree finish dev-login`을 실행합니다. 확장만 실패했다면 해당 확장의 복구 명령을 실행합니다. |
 
-병합이 확인된 표시된 워크트리는 `uv run devkit worktree finish <branch>`로 남은 정리를 수행합니다.
-확장 정리 작업만 남았다면 `uv run devkit spec proposal prune <slug>`처럼 정확한 소유 명령을 실행하십시오.
-원격 결과가 불명확하면 쓰기를 반복하기 전에 확인하십시오. 부분 정리의 종료 코드가 0이어도 남은 작업은 존재합니다.
-`landed_sha`는 확인된 반영을 식별합니다.
-
-로컬 오케스트레이션에서는 재사용하는 `git-operator`가 현재 승인된 정확한 수명 주기 작업을 실행할 수 있습니다.
-Host가 결정, 소스 준비, 의미적 충돌 판단과 결과 수용을 맡습니다. 정상 통합에는 이미 정리가 포함됩니다.
-[워크트리](worktree.md)와 [개발에서 통합까지 진행하기](../journeys/drive-development-to-integration.md)를 참고하십시오.
+원격 작업 결과가 불확실하면 다시 쓰기 전에 PR과 원격 참조를 확인하십시오.
+원격 정리가 확인될 때까지 로컬 복구 정보를 유지하십시오. 이미 병합한 내용을 다시 병합하지 않도록 남은 작업만 준비합니다.
 
 ## 출처
 
-- [ADR-delivery-approval-and-lifecycle-authority](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/decisions/2026-11/20261102-delivery-approval-and-lifecycle-authority.md) (영어 원문)
-- [ADR-local-and-pull-request-integration](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/decisions/2026-11/20261102-local-and-pull-request-integration.md) (영어 원문)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
-- [CAP-GOV-evaluation-lifecycle](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md) (영어 원문)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
-- [UC-drive-development-to-integration](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/usecases/delivery/UC-drive-development-to-integration.md) (영어 원문)
-- [ADR-post-merge-verification](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/decisions/2026-11/20261104-post-merge-verification.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)

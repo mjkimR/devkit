@@ -4,26 +4,18 @@ sources:
   CAP-GATE-commit-gates: null
   CAP-GEN-tracked-artifacts: null
 title: 생성 파일
-translated_from: en/areas/generated.md@aa89c21f14f026ad
+translated_from: en/areas/generated.md@e2e68409b111cd1e
 ---
 
 # 생성 파일
 
 <!-- handbook:provenance -->
-> 소스 커밋 `c03315d43325` 기준 devkit `v0.1.7` 스냅숏이며 2026-11-17에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
-`uv.lock`, devkit 자체의 설치 기록(`.devkit/installation.json`), 자동 생성된 클라이언트 코드, 렌더링된 스냅샷처럼 특정
-명령어로 생성되지만 Git으로 버전 관리(추적)되는 파일들이 있습니다. Git은 이러한 파일을 일반 텍스트로 병합하기 때문에, 양쪽
-브랜치에서 각각 파일을 재생성한 경우 원본 입력 파일들이 충돌 없이 병합되더라도 생성 파일에서 충돌이 발생하기 쉽습니다. 게다가 단순
-텍스트 병합 결과는 생성기가 실제로 출력했을 내용과 일치하지 않는 경우가 대부분입니다. `devkit generated`(`devkit-agt` 제공)는
-이러한 충돌을 텍스트 병합 대신 '명령어 재생성' 방식으로 깔끔하게 해결하며, 커밋된 파일이 최신 상태인지도 검사합니다. 관련 규약은
-[CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/generated/CAP-GEN-tracked-artifacts.md) (영어 원문)을
-참고하십시오.
+[핸드북](../README.md)
 
-이 작업은 자동으로 실행되지 않습니다. merge, rebase, cherry-pick 도중 충돌이 발생해 중단되면 사용자 또는 에이전트가 `resolve`
-명령을 실행하고, CI 파이프라인에서는 `check` 명령을 실행합니다. 브랜치 생명주기에서 이 과정이 차지하는 위치는
-[개념](../concepts.md)에서 설명합니다.
+입력 파일을 충돌 없이 병합해도 생성 파일에는 충돌이 남을 수 있습니다. Git이 추적하는 `uv.lock` 같은 잠금 파일이나 devkit 설치 기록(Receipt)인 `.devkit/installation.json`에서 충돌이 나면 `devkit generated resolve`로 생성 명령을 다시 실행하십시오. 충돌 없이 병합한 뒤에도 CI에서 `devkit generated check`로 생성 파일이 최신 상태인지 검사합니다.
 
 ## 아티팩트 등록하기
 
@@ -34,7 +26,14 @@ translated_from: en/areas/generated.md@aa89c21f14f026ad
 # .devkit/generated.toml
 [artifacts.uv-lock]
 paths = ["uv.lock"]
-inputs = ["pyproject.toml", "packages/*/pyproject.toml"]
+inputs = [
+    "pyproject.toml",
+    "libs/*/pyproject.toml",
+    "packages/*/pyproject.toml",
+    "bundles/*/pyproject.toml",
+    "extensions/*/pyproject.toml",
+    "tools/*/pyproject.toml",
+]
 command = "uv lock && uv sync"
 
 [artifacts.devkit-receipt]
@@ -89,12 +88,8 @@ uv run devkit generated resolve             # 기준 파일 초기화(seed), 재
 충돌 없이 텍스트 병합이 깔끔하게 끝난 경우 Git 충돌로 간주되지 않으므로 `resolve`가 개입하지 않습니다. 하지만 병합된 입력
 파일의 내용과 생성 파일의 내용이 불일치할 수 있습니다. 이를 점검하고 해결하기 위한 두 가지 명령이 있습니다.
 
-- `uv run devkit generated check`: `HEAD`(또는 `--rev <REV>`)의 임시 분리(detached) 워크트리에서 모든 아티팩트를 처음부터
-  다시 생성해 보고, 오래된(stale) 아티팩트가 발견되면 각각 `GENERATED_STALE`로 보고하며 정확한 `regen` 명령을 조치로
-  제시하고 종료 코드 `1`로 끝납니다. 아티팩트가 소유한 파일(`paths`)이 바뀐 경우에만 오래된 것으로 판단하며, `updates`로만 고쳐
-  쓰는 파일의 변경은 목록에 나오지만 판정에는 영향을 주지 않습니다. 텍스트 출력에는 오래된 아티팩트만 표시됩니다. 현재
-  체크아웃된 작업 공간에는 전혀 영향을 주지 않으며, 새로 클론한 환경처럼 실행되므로 Git 무시(ignored) 파일 없이도 정상 동작해야
-  합니다. 이 명령은 CI 파이프라인에서 실행하십시오.
+- `uv run devkit generated check [ID...]`는 `HEAD` 또는 `--rev REV`의 임시 분리 워크트리에서 지정한 아티팩트를 검사합니다. 기본값은 전체입니다. 소유한 `paths`가 바뀌면 `GENERATED_STALE`과 복구 명령을 출력하고 `1`로 종료합니다. `updates`만 바뀌면 오래된 것으로 판정하지 않습니다. 새로 복제한 환경에서도 명령이 동작해야 합니다. 이 워크트리의 동기화 작업이 공유 Git 훅을 갱신할 수 있습니다.
+
 - `uv run devkit generated regen [ID...]`: 현재 작업 트리에서 명령어를 직접 다시 실행하며(ID를 지정하면 선택한 아티팩트와
   후속 아티팩트만 실행), 결과를 자동으로 스테이징하지는 않습니다. Git 인덱스에 충돌이 남아 있는 상태에서는
   `GENERATED_UNMERGED` 오류와 함께 실행을 거부하며, 이 오류의 `[FIX]`는 `uv run devkit generated resolve`입니다.
@@ -116,3 +111,9 @@ uv run devkit generated resolve             # 기준 파일 초기화(seed), 재
 
 설치 기록 자체가 작성되는 원리와 여러 클론 간 일관성을 유지하는 메커니즘은 [배포](distribution.md) 및
 `CAP-DIST-sync-and-transactions`에서 자세히 다룹니다.
+
+## 출처
+
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
+- [CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/generated/CAP-GEN-tracked-artifacts.md) (영어 원문)

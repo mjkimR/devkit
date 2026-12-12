@@ -1,26 +1,20 @@
 ---
 sources:
-  CAP-DIST-sync-and-transactions: 15ae876fa3e36568346c795bbe17d34183f15d85
-  CAP-GATE-commit-gates: d29338c7967d0820ca4b68b7061c99f0cf5a9cf0
-  CAP-GEN-tracked-artifacts: ff8539b14d3af5890ba656e23b0e43c1d0d05fc8
+  CAP-DIST-sync-and-transactions: 0f26deb3c972f9bddc14010a57802de609cabecd
+  CAP-GATE-commit-gates: 6dcf25e2cbd00c5f24cee377edf6fc5f627b70bf
+  CAP-GEN-tracked-artifacts: 264a3f779b3da189da81a4e999f37dd252c6ddd0
 title: Generated Files
 ---
 
 # Generated Files
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.1.7` at source commit `c03315d43325`, generated 2026-11-17. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
-Some files are produced by a command but tracked by Git: `uv.lock`, devkit's own receipt
-`.devkit/installation.json`, generated clients, rendered snapshots. Git merges them as text, so two branches that
-each regenerated one conflict even when their inputs merge cleanly, and a textual merge is rarely what the generator
-would write. `devkit generated` (from `devkit-agt`) settles such conflicts by regenerating instead of merging, and
-checks that committed copies are up to date. The contract is
-[CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/generated/CAP-GEN-tracked-artifacts.md).
+[Handbook](../README.md)
 
-Nothing runs automatically. You, or your agent, run `resolve` when a merge, rebase or cherry-pick stops, and CI runs
-`check`. Where this fits in the life of a branch is described in [Concepts](../concepts.md).
+Git can merge the inputs to a generated file cleanly and still leave conflicts in the output. For a tracked lockfile such as `uv.lock` or the devkit receipt (`.devkit/installation.json`), use `devkit generated resolve` to rerun the generator when Git stops on a conflict. Use `devkit generated check` in CI to catch stale output after a clean merge.
 
 ## Register an artifact
 
@@ -31,7 +25,14 @@ An artifact is a set of paths owned by one command. Declare it in `.devkit/gener
 # .devkit/generated.toml
 [artifacts.uv-lock]
 paths = ["uv.lock"]
-inputs = ["pyproject.toml", "packages/*/pyproject.toml"]
+inputs = [
+    "pyproject.toml",
+    "libs/*/pyproject.toml",
+    "packages/*/pyproject.toml",
+    "bundles/*/pyproject.toml",
+    "extensions/*/pyproject.toml",
+    "tools/*/pyproject.toml",
+]
 command = "uv lock && uv sync"
 
 [artifacts.devkit-receipt]
@@ -82,11 +83,8 @@ rerun starts over cleanly.
 A clean textual merge is not a conflict, so `resolve` does not touch it, yet the file may still be inconsistent with
 the merged inputs. Two commands cover that:
 
-- `uv run devkit generated check` regenerates every artifact in a temporary detached worktree of `HEAD` (or
-  `--rev REV`) and reports each stale one as `GENERATED_STALE`, exiting `1` with the exact `regen` command as its
-  fix. Only a change to the files an artifact owns (`paths`) makes it stale; a change to a file it merely `updates`
-  is listed but does not. Text output names only the stale artifacts. Your checkout is not touched, and the
-  commands run as in a fresh clone, so they must work without ignored files. Run it in CI.
+- `uv run devkit generated check [ID...]` checks the selected artifacts, or all by default, in a temporary detached worktree of `HEAD` or `--rev REV`. A change to owned `paths` triggers `GENERATED_STALE` and exit `1` with the exact repair command. Changes limited to `updates` do not. Commands need to work from a fresh clone. A writing sync in this worktree can update shared Git hooks.
+
 - `uv run devkit generated regen [ID...]` reruns the commands in place (or only the selected artifacts and their
   downstream dependents when IDs are given) and stages nothing. It refuses with `GENERATED_UNMERGED` while the index
   has conflicts, whose `[FIX]` is `uv run devkit generated resolve`. After an integration that kept declared seed sides
@@ -106,3 +104,9 @@ the merged inputs. Two commands cover that:
 
 How the receipt itself is written and kept in step across clones is described in [Distribution](distribution.md)
 and `CAP-DIST-sync-and-transactions`.
+
+## Sources
+
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
+- [CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/generated/CAP-GEN-tracked-artifacts.md)

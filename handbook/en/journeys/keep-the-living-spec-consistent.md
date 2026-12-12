@@ -1,181 +1,51 @@
 ---
 sources:
-  CAP-DOCS-document-model: da6e3a2dfc451c26f2eff04e1f24a74baba63bab
-  CAP-DOCS-namespaces: 9197ba416c25a4fdf2538da15d52ba81b534e6f0
-  CAP-GATE-commit-gates: d29338c7967d0820ca4b68b7061c99f0cf5a9cf0
-  CAP-GOV-spec-rules: 231d1553ea205aee30516b0cf69e320560d2d9a9
-  CAP-TRACE-code-entrypoints: 5df9001f75de5efa05627e963763935bb184a6f0
-  UC-keep-the-living-spec-consistent: 3a6a41d611a4ad3d32ed0c3ba96efa1babf02128
+  CAP-DOCS-document-model: b0efc1008d8494cd84cafad183ca6c4797681667
+  CAP-DOCS-namespaces: c47122e36df29009aeb7231720ba5e831b4b27ba
+  CAP-GATE-commit-gates: 6dcf25e2cbd00c5f24cee377edf6fc5f627b70bf
+  CAP-GOV-spec-rules: 963361602636a489fd317ba47998cefbac5666c0
+  CAP-TRACE-code-entrypoints: 10a504f754b6e1c134460d9283487d6fcf8d250f
+  UC-keep-the-living-spec-consistent: b226e249b3124dc7f9461f1089511ad9c8d4b924
 title: Keep the Living Spec consistent
 ---
 
 # Keep the Living Spec consistent
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.1.7` at source commit `c03315d43325`, generated 2026-11-17. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit handbook](../README.md)
-- [Concepts](../concepts.md)
-- [Adopt devkit in an existing repository](adopt-in-an-existing-repository.md)
-- [Adopt SDD from adaptive development](adopt-sdd-from-adaptive-development.md)
-- [Advance an idea](advance-an-idea.md)
-- [Assess a selected test suite](assess-test-management.md)
-- [Design necessary command entry points](design-command-entrypoints.md)
-- [Discover and refine an idea](discover-and-refine-an-idea.md)
-- [Drive development to integration](drive-development-to-integration.md)
-- [Execute an isolated command](execute-an-isolated-command.md)
-- [Explore a design problem](explore-a-design-problem.md)
-- [Find the latest maintenance run](find-the-latest-maintenance-run.md)
-- [Find the right documents](find-the-right-documents.md)
-- [Handle delivery problems and exceptions](handle-delivery-problems-and-exceptions.md)
-- [Import selected third-party agent assets](import-third-party-agent-assets.md)
-- [Improve an interface and user flow](improve-an-interface-and-user-flow.md)
-- [Inspect weekly repository progress](inspect-weekly-repository-progress.md)
-- [Plan and hand off a proposal](plan-and-hand-off-a-proposal.md)
-- [Publish a weekly report](publish-a-weekly-report.md)
-- [Read decision supersession](read-decision-supersession.md)
-- [Read a formal document](read-formal-document.md)
-- [Reconcile Living Spec drift](reconcile-living-spec-drift.md)
-- [Record a maintenance run](record-a-maintenance-run.md)
-- [Research an idea and shape a roadmap](research-an-idea-and-shape-a-roadmap.md)
-- [Resolve stale activity branches](resolve-stale-activity-branches.md)
-- [Review and refactor accumulated slop](review-and-refactor-accumulated-slop.md)
-- [Route a development request](route-development-intent.md)
-- [Run parallel work safely](run-parallel-work-safely.md)
-- [Adopt and refresh bundle sources locally](snapshot-bundle-sources.md)
-- [Speed up selected slow operations](speed-up-selected-slow-operations.md)
-- [Advisories](../areas/advisory.md)
-- [Agent-first CLI toolkit](../areas/cli.md)
-- [Collaboration](../areas/collaboration.md)
-- [Compact command output](../areas/compact.md)
-- [Delivery](../areas/delivery.md)
-- [Distribution](../areas/distribution.md)
-- [Documents](../areas/documents.md)
-- [Commit gates](../areas/gate.md)
-- [Generated Files](../areas/generated.md)
-- [Governance rules](../areas/governance.md)
-- [Harness](../areas/harness.md)
-- [Host](../areas/host.md)
-- [Integration](../areas/integration.md)
-- [MCP](../areas/mcp.md)
-- [Search](../areas/search.md)
-- [Traceability](../areas/traceability.md)
-- [Viewer](../areas/viewer.md)
-- [Worktree](../areas/worktree.md)
-- [Decisions](../decisions.md)
-- [Changes](../changes.md)
-- [Glossary](../glossary.md)
-<!-- /handbook:generated -->
+[Handbook](../README.md)
 
-The Living Spec under `docs/` is only useful if later agents can trust it without re-reading everything. This
-journey shows how devkit keeps it structurally sound while you (or your agent) change documents and code: broken
-references, one-sided links, misplaced files, stale spec statuses, unreconciled changes and dead code entrypoints are
-each reported with a stable rule ID and, where the repair is unambiguous, fixed for you.
+After editing a document or moving code, check both ends of the references you changed. The [governance rules](../areas/governance.md) check structure. To compare the claims with actual behavior, [request a maintenance sweep](run-a-maintenance-sweep.md).
 
-Whether the documents say the *right* thing is a different question; that is
-[Reconcile Living Spec drift](reconcile-living-spec-drift.md). For the vocabulary used here (Living Spec, rules,
-commit gate), see [Concepts](../concepts.md).
+## Check and repair
 
-Source: [`UC-keep-the-living-spec-consistent`](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/usecases/governance/UC-keep-the-living-spec-consistent.md).
+1. With the `docs` bundle selected, run `uv run devkit sync` to deploy its rules. The `spec` bundle adds SDD lifecycle checks.
+2. Run `uv run devkit rules check docs/`. Use `uv run devkit rules explain RULE-document-reference` to interpret a reference error.
+3. For `status=fixable`, preview `uv run devkit rules fix --dry-run docs/`, then apply `uv run devkit rules fix docs/`. An alias can resolve to its canonical ID. A reference to an unknown ID stays open until you correct it.
+4. Review the diff and run `uv run devkit rules check`. Stage the related edits together. The [commit gate](../areas/gate.md) checks the index. CI checks the committed branch against its merge base.
 
-## Before you start
+## Resolve failures that cross files
 
-- The project selects the `docs` bundle, and `devkit sync` has deployed its document rules (they come with its
-  `core` preset). With spec-driven delivery the `spec` bundle adds the lifecycle rules of feature specs and proposals.
-- The rules are ordinary devkit rules, so everything about phases, severities and tuning in `[rules]` of
-  `.devkit/config.toml` applies; see the [governance area](../areas/governance.md).
+| Finding | What to check |
+| --- | --- |
+| `RULE-traceability-link` | A use case and capability point to one another. A fix can append a missing reverse ID unless either end is retired |
+| `RULE-code-entrypoints` | If you delete code, update every applicable declaration, even in a retired design. Paths start at the workspace root even for package documents. Planned documents can point to files that do not yet exist |
+| `RULE-id-convention` | When moving a design, domain or operations document, move its supporting files with it. A snapshot can report files left without their parent |
+| `RULE-reconcile-contract` | Stage each modified document with its record. When first marking a record resolved, account for design, domain and operations with related IDs or a specific reason each role is unaffected |
 
-## Step by step
+A `DOCS_CONFIG_INVALID` error stops evaluation. Check `[tool.docs]` and the registered namespaces first. Under adaptive development, document rules still apply. Lifecycle checks cover retained SDD workflow units. `SDD_LIFECYCLE_INACTIVE` records an omission when none applies.
 
-1. **Check what you changed.** Run the rules over the whole workspace or over the files you touched:
+## Check what is live
 
-   ```sh
-   uv run devkit rules check                      # whole workspace
-   uv run devkit rules check docs/usecases/x.md   # only these targets
-   ```
+A `[planned]` rule describes intended behavior. At milestone close, run `uv run devkit rules check -p hygiene` and review `SPEC_PLANNED_INVENTORY` for work that already shipped. Record obsolete markers for follow-up. This notice leaves the milestone decision with the reviewer.
 
-   Each violation names its rule (for example `RULE-traceability-link`), whether it is `fixable` or `open`, and what
-   to do about it. A violation is reported only in the files the run targets, and completed spec bundles are treated
-   as history: they are checked only when you name them. Findings at `notice` severity are nonblocking considerations.
-   To inspect bounded working-versus-HEAD change evidence and applicable change-scoped notices for a file, run
-   `uv run devkit rules context FILE` (native file reads do not call it automatically; missing evidence is disclosed
-   rather than replaced with whole-file history).
+## Sources
 
-2. **Apply the deterministic fixes.**
-
-   ```sh
-   uv run devkit rules fix --dry-run   # preview
-   uv run devkit rules fix
-   ```
-
-   A fix rewrites only targeted current files and only the bytes it owns, in the file's own style; alias fixes also
-   cover visible steering references, glossary Owner cells and configured quick references. It never moves or renames
-   a file, never guesses a missing ID and never rewrites a completed bundle.
-
-3. **Recheck.** `devkit rules check` again should report nothing.
-
-4. **Commit.** The built-in `rules-check` gate evaluates the exact staged tree (what `devkit rules check --staged`
-   does) and accepts the commit. Unstaged edits cannot change its verdict; `notice`-severity findings remain nonblocking
-   even under strict mode and commit gates.
-
-5. **Open a pull request.** CI runs `devkit rules check --ci --base <ref>`, judging the whole branch against its merge
-   base the same way.
-
-To learn what a rule checks and how to repair it by hand, run `uv run devkit rules explain <RULE-id>`.
-
-Compare warranted design, domain and operations documents and supporting files with the actual source. Record affected owners and verification, or a bounded reason a role is unaffected.
-
-## What the rules look for
-
-The fifteen rules, ten document rules shipped by `docs` and five lifecycle rules shipped by `spec`, are
-catalogued in
-[`CAP-GOV-spec-rules`](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/governance/CAP-GOV-spec-rules.md).
-The ones you meet most often:
-
-| Rule | You see it when | Fix |
-| --- | --- | --- |
-| `RULE-document-reference` | an ID does not resolve, or a reference uses bracket form or an alias | partly fixable |
-| `RULE-id-convention` | a file's path, `id`, `area` or heading token disagree | fixable once the path is right |
-| `RULE-traceability-link` | a use case lists a capability that does not list it back | appends the reverse ID |
-| `RULE-decision-supersession` | reciprocal whole/partial ADR replacement metadata disagrees (review decides whether its scope is accurate) | by hand |
-| `RULE-spec-lifecycle` | `spec.md`, `tasks.md` and `reconcile.md` disagree on status | sets `status: completed` |
-| `RULE-reconcile-contract` | a `resolved` record claims a `modified` target the diff did not change | by hand |
-| `RULE-code-entrypoints` | an `entrypoints` path no longer exists | by hand |
-| `RULE-steering-documents` | a file in `docs/steering/` carries an `id`, lacks `title` or `summary`, or the directory grows past its caps | by hand |
-| `RULE-ux-links` | a UX document and the use case steps that cite it disagree | by hand |
-
-While the project's development approach is adaptive development, the document rules judge as always, but the lifecycle rules
-apply only to Units explicitly bound to an SDD workflow. Where none applies, a run reports `SDD_LIFECYCLE_INACTIVE` as
-omission evidence rather than a successful check.
-
-How documents get their IDs and how references resolve is the document model,
-[`CAP-DOCS-document-model`](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/documents/CAP-DOCS-document-model.md)
-(see the [documents area](../areas/documents.md)).
-
-## When it goes wrong
-
-- **The run fails with `DOCS_CONFIG_INVALID` (exit `2`).** The `[tool.docs]` table in `.devkit/config.toml`, which
-  registers document namespaces, is malformed, for example it has an unknown key. This is not a violation: the rules cannot tell which documents follow
-  which conventions, so nothing is judged. Correct the table and run again.
-- **A violation stays `open` after `fix`.** There is no deterministic repair: a reference to an ID no document
-  declares, a dead entrypoint, missing reconcile evidence. The fix leaves it unchanged on purpose. Follow its
-  remediation by hand, then recheck.
-- **The commit is refused for a capability you did not touch.** You deleted or moved code that a capability declares
-  in `entrypoints`, and `RULE-code-entrypoints` reports every document that declares a deleted path. Restore the code,
-  point the declaration at the moved code, or remove it, then commit again. The path contract is
-  [`CAP-TRACE-code-entrypoints`](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
-  (see the [traceability area](../areas/traceability.md)).
-- **The commit is refused on a `reconcile.md`.** You marked it `resolved` with a `modified` target that this commit
-  does not change. Stage the Living Spec edit together with the record.
-- **The gate refuses with `GATE_RULES_FAILED`.** Each `[DETAIL]` line names the rule, file and line, with a `fix:` hint
-  when the rule has one. A `RULES_RUN_FAILED` instead means the run could not judge the commit at all (for example
-  managed rule files are missing in a fresh worktree: run `devkit sync`). Gate behavior is
-  [`CAP-GATE-commit-gates`](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/gate/CAP-GATE-commit-gates.md)
-  (see the [gate area](../areas/gate.md)).
-
-## What you end up with
-
-The targeted files and the committed tree pass every document and lifecycle rule, links and statuses are written in the files' own
-style, and completed bundles are untouched. A refused commit creates no commit, so nothing half-checked lands.
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-namespaces.md)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-spec-rules.md)
+- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)

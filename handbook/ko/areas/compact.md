@@ -4,75 +4,18 @@ sources:
   CAP-ADV-agent-advisory-protocol: null
   CAP-CMP-bounded-execution: null
 title: 컴팩트 명령 출력
-translated_from: en/areas/compact.md@5312592464b0a372
+translated_from: en/areas/compact.md@b814a0cf9b002b14
 ---
 
 # 컴팩트 명령 출력
 
 <!-- handbook:provenance -->
-> 소스 커밋 `c03315d43325` 기준 devkit `v0.1.7` 스냅숏이며 2026-11-17에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
-<!-- handbook:generated toc -->
-- [devkit 핸드북](../README.md)
-- [개념](../concepts.md)
-- [기존 저장소에 devkit 도입하기](../journeys/adopt-in-an-existing-repository.md)
-- [적응형 개발에서 SDD 도입하기](../journeys/adopt-sdd-from-adaptive-development.md)
-- [아이디어 발전시키기](../journeys/advance-an-idea.md)
-- [선택한 테스트 스위트 평가하기](../journeys/assess-test-management.md)
-- [필요한 명령 진입점 설계하기](../journeys/design-command-entrypoints.md)
-- [아이디어 발굴하고 구체화하기](../journeys/discover-and-refine-an-idea.md)
-- [개발에서 통합까지 진행하기](../journeys/drive-development-to-integration.md)
-- [격리된 명령 실행하기](../journeys/execute-an-isolated-command.md)
-- [설계 문제 탐색하기](../journeys/explore-a-design-problem.md)
-- [최신 유지보수 실행 찾기](../journeys/find-the-latest-maintenance-run.md)
-- [알맞은 문서 찾기](../journeys/find-the-right-documents.md)
-- [전달 문제와 예외 처리하기](../journeys/handle-delivery-problems-and-exceptions.md)
-- [선택한 외부 에이전트 자산 가져오기](../journeys/import-third-party-agent-assets.md)
-- [인터페이스와 사용 흐름 개선하기](../journeys/improve-an-interface-and-user-flow.md)
-- [주간 저장소 진행 상황 점검하기](../journeys/inspect-weekly-repository-progress.md)
-- [Living Spec 일관성 유지하기](../journeys/keep-the-living-spec-consistent.md)
-- [제안 계획 후 넘기기](../journeys/plan-and-hand-off-a-proposal.md)
-- [주간 보고서 게시하기](../journeys/publish-a-weekly-report.md)
-- [결정 대체 관계 읽기](../journeys/read-decision-supersession.md)
-- [정식 문서 읽기](../journeys/read-formal-document.md)
-- [Living Spec 드리프트 조정하기](../journeys/reconcile-living-spec-drift.md)
-- [유지보수 실행 기록하기](../journeys/record-a-maintenance-run.md)
-- [아이디어 조사와 로드맵 구체화하기](../journeys/research-an-idea-and-shape-a-roadmap.md)
-- [오래된 활동 브랜치 정리하기](../journeys/resolve-stale-activity-branches.md)
-- [누적된 군더더기 검토와 리팩터링](../journeys/review-and-refactor-accumulated-slop.md)
-- [개발 요청 라우팅하기](../journeys/route-development-intent.md)
-- [병렬 작업 안전하게 실행하기](../journeys/run-parallel-work-safely.md)
-- [번들 소스를 로컬로 도입하고 갱신하기](../journeys/snapshot-bundle-sources.md)
-- [선택한 느린 작업 빠르게 하기](../journeys/speed-up-selected-slow-operations.md)
-- [어드바이저리](advisory.md)
-- [에이전트 우선 CLI 도구 키트](cli.md)
-- [협업](collaboration.md)
-- [전달](delivery.md)
-- [배포](distribution.md)
-- [문서](documents.md)
-- [커밋 게이트](gate.md)
-- [생성 파일](generated.md)
-- [거버넌스 규칙](governance.md)
-- [하네스](harness.md)
-- [호스트](host.md)
-- [통합](integration.md)
-- [MCP](mcp.md)
-- [검색](search.md)
-- [추적성](traceability.md)
-- [뷰어](viewer.md)
-- [워크트리](worktree.md)
-- [결정](../decisions.md)
-- [변경 사항](../changes.md)
-- [용어집](../glossary.md)
-<!-- /handbook:generated -->
+[핸드북](../README.md)
 
-테스트 러너, 린터, 타입 체커와 같은 개발 도구들은 사람 개발자를 염두에 두고 결과를 출력합니다. 진행 표시 점(dot), 통과한 테스트 목록,
-소요 시간 표, 터미널 색상 등이 대표적입니다. AI 에이전트가 이러한 도구를 직접 실행하면 방대한 출력 전체를 그대로 수신하게 되며,
-출력량이 많을 경우 에이전트 호스트 환경이 임의의 지점에서 출력을 잘라내어 정작 중요한 실패 원인을 유실하기 쉽습니다.
-`devkit run`은 이 문제를 근본적으로 해결합니다. 대상 명령어를 실행하여 전체 출력은 별도의 로그 파일에 안전하게 보존하고, 에이전트에게는
-핵심 정보만 엄선된 분량으로 요약하여 보여주는 컴팩트 출력(compact output)을 제공합니다. devkit이 에이전트의 컨텍스트 예산을 이처럼
-신중하게 관리하는 이유는 [개념](../concepts.md)을 참고하십시오.
+테스트나 빌드의 출력이 길면 `devkit run`을 사용하십시오. 실행기는 전체 로그를 보관하고 에이전트에게 컴팩트 출력(Compact output)으로 결과를 보여 줍니다. 배경은 [개념](../concepts.md)을 참고하십시오.
 
 ## `devkit run`으로 명령 실행하기
 
@@ -115,14 +58,9 @@ devkit run --format json -- npm run lint
 
 ## 종료 코드
 
-실행기는 실행한 대상 명령어가 성공하면 `0`, 실패하면 `1`로 종료합니다. 대상 명령어 자체의 실제 종료 코드는 `exit=` 속성에 명시되므로,
-대상 도구가 반환한 `2`와 실행기 자체의 오류 코드 `2`가 혼동될 염려가 없습니다. 실행기는 프로세스를 시작조차 할 수 없거나
-(`RUN_COMMAND_NOT_STARTED`), 로그 파일을 쓸 수 없거나(`RUN_LOG_DIR_INVALID`), 실행기 자체의 인자 파싱에 실패한 경우에만
-종료 코드 `2`를 반환합니다.
+실행기는 성공하면 `0`, 실패하면 `1`로 종료합니다. 원래 명령의 종료 코드는 `exit=`에 표시합니다. `--strict`에서는 전달된 `[WARN]` 때문에 성공한 작업도 `1`로 종료할 수 있습니다. 종료 코드 `2`는 명령 시작, 로그 쓰기 또는 인자 해석에 실패했다는 뜻입니다.
 
-실행 도중 중단 신호(Ctrl-C 또는 에이전트 호스트의 타임아웃 시그널)가 발생하면 명령어의 프로세스 그룹 전체를 즉각 중지하고,
-`outcome=interrupted`를 포함한 `[RUN]` 한 줄만 출력한 뒤 `128 + N` 코드로 종료합니다. 실행이 중단된 후 백그라운드에 좀비 프로세스로
-남는 테스트나 빌드 작업은 발생하지 않습니다.
+실행 중에 Ctrl-C를 누르면 실행기는 프로세스 그룹에 종료를 요청하고 남은 프로세스가 끝날 때까지 최대 5초 기다립니다. `[RUN]` 줄에 `outcome=interrupted`와 로그 경로를 표시합니다. 신호 번호가 `N`이면 종료 코드는 `128 + N`입니다. 실행기가 이미 명령의 종료 상태를 회수했다면 남은 백그라운드 프로세스에는 신호를 보내지 않습니다.
 
 ## 로그
 
@@ -151,11 +89,7 @@ devkit run --format json -- npm run lint
 
 ## 출처
 
-- [CAP-CMP-bounded-execution](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/compact/CAP-CMP-bounded-execution.md) (영어 원문):
-  명령 실행 제어, 로그 관리 정책, 제한된 발췌 뷰 및 예산 계산 로직, 출력 형식과 라이브러리 API.
-- [Compact reference](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/development/reference/compact.md) (영어 원문):
-  명령어 사용법, 에러 코드 목록 및 모듈 맵.
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문):
-  `devkit run`이 모든 하위 명령어와 공유하는 출력 계약 규격.
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.1.7/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md) (영어 원문):
-  실행기가 인식하고 보존하는 어드바이저리 문법 구조.
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md) (영어 원문)
+- [CAP-CMP-bounded-execution](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/compact/CAP-CMP-bounded-execution.md) (영어 원문)
+- [Compact reference](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/development/reference/compact.md) (영어 원문)

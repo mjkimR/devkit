@@ -49,3 +49,15 @@ Package version: 패키지 버전
 Release inventory: 릴리스 인벤토리
 Bundle source snapshot: 번들 소스 스냅샷
 Idea discovery: 아이디어 발굴
+User-global scope: 사용자 전역 범위
+Contract marker: 계약 마커
+Rule status: 규칙 상태
+Planned rule: 계획된 규칙
+Doc-first authoring: 문서 우선 작성
+Docs-root archive: 문서 루트 보관소
+Logical path: 논리 경로
+Volatile remark: 임시 메모
+Adaptive extension: 적응형 확장
+Task tier: 작업 단위 검사
+Batch tier: 일괄 검사
+Task wave: 작업 묶음
