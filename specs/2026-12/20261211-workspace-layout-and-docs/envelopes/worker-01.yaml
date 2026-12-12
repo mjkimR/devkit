@@ -1,0 +1,70 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T15:57:25.511958Z'
+status: needs_input
+summary: 'Development through waves 1-4 (green), review round 1 (3 lens leaves, 16 findings, all fixed in d6789dd0d) and round 2 (review-02: 15 of 16 resolved; 3 findings). Round-2 findings 1 (plan.md AC-06 verification now points at the AC''s own searches) and 3 (architecture rule empty-pattern message names member directories) are fixed in 998101537 and await round 3. Finding 2 needs a decision: question q-ac06-baseline-exclusion. Pending after the answer: round-3 code-reviewer over d54a1a212..head plus the answer, then living-spec-draft (reconcile.md over about 100 changed Living Spec and support files, reconcile-reviewer, reconcile-check) and completion. Sync output: .devkit/installation.json (waves 1, 2, 4 and both fix commits). v0.1.7 release-inventory.json baseline was fetched; version-check reported 0.2.0 state=checked packages=14. Source feedback FB-boundaries-cannot-name-new-top-level-roots stays open (not addressed by this spec). The Host owns the external cutover (workbench, setup-scripts, autohub), push and the 0.2.0 release.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check exit 0 at 998101537
+  types: PASS just check 0 errors
+  rules: PASS devkit rules check 0 errors; RULE-architecture rules test passed
+  sync: PASS devkit sync --check exit 0
+  generated: PASS devkit generated check stale=0 at wave 4
+  tests: PASS just test-affected full 8829 passed 4 skipped at d6789dd0d; partial 193 passed at 998101537
+  e2e: PASS test_affected_tests 164 passed; just smoke passed at wave 4
+  dist: PASS just test-dist 1458 passed at wave 4
+  version: PASS version-check against v0.1.7 inventory 0.2.0 state=checked packages=14
+diff_scope:
+  base: 4222c0bf19603877471fb04c1069a1b90a3ad61f
+  head: 9981015377522f7f886617c6d40e3c1e98dc4f34
+scope_extensions:
+- path: .gitignore
+  task: 1
+  reason: the viewer frontend ignore entries name the moved extensions/devkit-viewer/frontend path that AC-01 moves
+  requirements:
+  - AC-01
+- path: tools/devkit-dev/src/devkit_dev/bundle/bundle.toml
+  task: 12
+  reason: the coordinated prepare rewrites the devkit-dev bundle.toml version that AC-10 requires at 0.2.0
+  requirements:
+  - AC-10
+- path: docs/decisions/2026-12/20261209-viewer-area-status-data-path.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+- path: docs/decisions/2026-12/20261209-viewer-without-harness-dependency.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+- path: docs/decisions/2026-11/20261102-document-system.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+- path: docs/decisions/2026-11/20261102-steering-documents.md
+  task: 11
+  reason: reference repair of its ARCH-05-1-containers section pointer that the layer regrouping removed
+  requirements:
+  - AC-12
+questions:
+- id: q-ac06-baseline-exclusion
+  title: Approve AC-06 and Non-Goal 6 edits
+  prompt: 'The accepted AC-06 says the two old-path rg searches (excluding specs, decisions, proposals, materials, handbook) match only the INSTALL_GUIDE 0.2.0 migration table. They also match scripts/releases/pending.json, but only inside its embedded baseline record: the immutable v0.1.7 release inventory that ADR-coordinated-0-2-0-baseline keeps as the record of what 0.1.7 shipped (a JSON scan finds no old path outside baseline). The regrouping also removed ARCH-05-1-containers section numbers that four active ADRs pointed at, which Non-Goal 6 as accepted does not admit repairing. This run amended AC-06 to exclude that baseline record and Non-Goal 6 to admit forced reference repairs; round-2 review (review-02 finding 2, P2) holds that an acceptance-criterion change needs a recorded decision. Approve the amendments as committed?'
+  context: 'Decides whether review-02 finding 2 is disposed by this answer and Development continues to a round-3 review and the living-spec-draft stage unchanged. It rests on the two accepted contracts conflicting: AC-06 as written cannot hold while the plan embeds the v0.1.7 baseline that ADR-coordinated-0-2-0-baseline and AC-10 require, and rewriting the baseline would break its sealed digest. The four ADR edits change only pointers, no decision text.'
+  options:
+  - id: approve
+    description: Approve both amendments as committed in spec.md (AC-06 baseline-record exclusion, Non-Goal 6 forced reference repairs); an answer by user, or by host with its policy basis, disposes review-02 finding 2
+    recommended: true
+  - id: revert-ac06-keep-ng6
+    description: Keep the accepted AC-06 text and record the pending.json baseline matches as an accepted known deviation by another record; approve only the Non-Goal 6 wording
+    recommended: false
+  - id: revert-both
+    description: Revert both amendments and the four ADR pointer repairs; the next worker restores the accepted wording, leaves the stale ADR section pointers and the baseline matches open for the Host to dispose
+    recommended: false
+  allow_note: true
+activity_effort: high
