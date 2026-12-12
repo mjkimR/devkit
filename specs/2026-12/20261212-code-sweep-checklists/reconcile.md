@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-code-sweep-checklists
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md
     resolution: modified

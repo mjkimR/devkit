@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:01:07.264359Z'
+status: completed
+summary: Closes reconcile-check-01.yaml finding 1. Independent whole-range verification confirmed CAP-DLV-maintenance-sweep#cli-surface matches output rows, removal exclusion, command ratings, High count and priority. No further target, marker or mismatch.
+findings: []
+assumptions:
+- Host confirmed Tier B. Absolute read scopes and identical HEAD and before/after snapshots emulated read-only boundaries. No outside reads reported.
+unverified_areas:
+- No live sweep. Test assertions verify instructions, not future judgments.
+checks:
+  independent: PASS diff, seven references, sole modified target, test marker and assertions
+  tests: SKIP review-02.yaml relays 25 focused, 142 essential, 203 affected, E2E none at 524f54a6a73346cdbe35af5cbf3f5d55e2e32067
+  lint: SKIP review-02.yaml relays lint, type, rules, CI rules and sync at 524f54a6a73346cdbe35af5cbf3f5d55e2e32067
+diff_scope:
+  base: 58dbc3b6f512804c0124bcdb892ef5fb5ab11001
+  head: 2f4b89c6296b801b03a1bf301c4ff9d8ae77d810
