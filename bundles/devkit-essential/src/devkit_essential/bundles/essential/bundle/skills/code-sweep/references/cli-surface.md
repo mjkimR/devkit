@@ -75,7 +75,8 @@ Present the removal funnel, then one table for command changes and verified outp
 
 - Funnel stages: candidates, one row per evidence class that dropped any, then removable.
 - Evidence: call counts, reference `file:line`s or "no usage data". Breaking: yes, no or unknown, never blank.
-- Order rows Low first, then by impact; recommend per row and state the High count below the table.
+- Order all rows with `P1` first. Within each priority, put Low first, then by impact.
+- Recommend per row and state the High count below the table.
 
 ## 5. Evidence an agreed removal records
 

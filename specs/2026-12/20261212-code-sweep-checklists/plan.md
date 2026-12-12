@@ -49,7 +49,7 @@ Planning baseline and the delivered references. They measure reading cost only, 
 | --- | --- |
 | `performance.md:64–72`, 9,042 → 9,828 | Project hidden logs only with identical effects. For selection by status, compare summary and keyed detail against any concise mode. Retain full export and count requests before claiming a gain. |
 | `mcp-surface.md:34–35,59–63`, 5,965 → 6,533 | A get per row to filter is fragmentation. A keyed read after choosing one row is legitimate. An effective concise response removes the need for another tool. |
-| `cli-surface.md:22–27,66–68`, 4,421 → 5,237 | Keep the High command in the count. Report unused bytes in an output row. A changed default affects scripts even with a flag restoring full output. |
+| `cli-surface.md:22–27,66–68,78`, 4,421 → 5,286 | Keep the High command in the count. Report unused bytes in an output row. A P1 output issue precedes a P2 removal. A changed default affects scripts even with a flag restoring full output. |
 | `tests.md:77–80`, 8,223 → 9,163 | A patch missing an imported binding and a fallback accepting a missing required result lose protection. Reject these claims for a patched module lookup or intentionally empty output. |
 | `tests.md:81–86`, same file | Count and time repeated builds. Trace inherited Git state to a wrong repository and show which contract selection skips. Keep isolation fixtures, real-process smoke tests and distinct integration coverage. |
 | `docs-drift.md:21–26`, 5,130 → 5,675 | Cite a recovery command missing a required argument, a wrong label on a working link or a promised state lost by a filter. Exclude historical text, supported aliases and code-only disagreements. |

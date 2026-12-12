@@ -210,6 +210,8 @@ def test_cli_output_has_its_own_row_even_for_a_high_command() -> None:
     assert_rule(cli, "scripts reading the default")
     assert_rule(cli, "any retained command", "rating `output`", "outside the removal funnel")
     assert_rule(cli, "count high commands only", "output has a row")
+    # A P1 output issue precedes even a Low command with a P2 removal proposal.
+    assert_rule(cli, "`p1` first", "within each priority", "low first", "then by impact")
 
 
 def test_test_findings_need_a_counterexample_or_evidence_of_cost() -> None:
