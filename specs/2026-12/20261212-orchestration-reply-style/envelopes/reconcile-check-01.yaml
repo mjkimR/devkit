@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:37:00.491570Z'
+status: completed
+summary: round 1; Independent reviewer confirmed all eight targets. Essential, content and sync contracts, three ADRs and host and distribution references agree with deployment and retirement.
+findings: []
+assumptions:
+- Codex read-only emulated by explicit paths and matching HEAD and temporary-index trees. No outside reads, staging or writes.
+- Handoff partial supersession in ADR-configuration-language-and-rendering verified against d21ae9b2c.
+unverified_areas:
+- Reviewer did not rerun tests, wheels or deployment probes. No model adherence claim.
+checks:
+  diff: PASS git diff --check and HEAD verification
+  reflection: PASS eight targets, four delivered rule traces, supersessions, planned markers and reference links
+  deployment: PASS wording and parity, managed stance, receipt hash, absent pointer and Codex skill and six registrations
+  tests: SKIP reverify-01.yaml records cache tests at efc096f8f7ddfbb85e3e3ee0500afb6d8c0eb9d5
+diff_scope:
+  base: d98ea8a77f32c59ade02716a503224e217b3392b
+  head: 5bcd5aacb821a93bdb6943fdb6a0ce924d5317d5
