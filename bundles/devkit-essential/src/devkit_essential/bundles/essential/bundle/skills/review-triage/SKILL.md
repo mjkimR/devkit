@@ -39,10 +39,15 @@ Severity rubric:
   on an unrealistic, impossible, or unreachable scenario is not `P1`.
 - `P2` (Should-fix): concrete correctness hazard or maintainability issue with
   a clear payoff and a low-complexity fix.
+- If neither applies, grade optional `P3` only for a reachable use at `file:line`
+  with code evidence of a local ambiguity or unnecessary step and a low-risk,
+  behavior-preserving local fix. Beside seconds inputs, rename `timeout` to
+  `timeout_ms` if only the call reveals its units. Passing the wrong units is
+  `P1`. Drop a preference for `delay` alone.
 
 Drop vs. simplify:
 
-- Drop candidates that have no qualifying `P1` or `P2` issue, including:
+- Drop candidates outside these three grades, including:
   - Speculative edge cases relying on violated internal invariants, impossible
     states, or unrequested future scale.
   - Defensive guards on trusted internal paths, or wrappers, factories, flags,
@@ -51,7 +56,7 @@ Drop vs. simplify:
     repository's formatter or linter.
   - Issues where even the minimal fix's added complexity outweighs the
     practical risk.
-- If the underlying `P1` or `P2` issue qualifies but the proposed fix is
+- If the underlying issue qualifies at any grade but the proposed fix is
   over-engineered, keep the finding and simplify the recommendation to the
   minimal proportionate fix.
 
@@ -86,20 +91,17 @@ Zero findings is a valid result; do not pad output to show effort.
      - These shared reviewer rules verbatim:
        - Edit nothing and ask the user nothing.
        - Format each qualifying finding as one compact entry:
-         `[P1|P2] <file:line>`, problem, concrete trigger path (for correctness
-         issues) or code evidence (for maintainability `P2`), and minimal
-         proportionate fix.
+         `[P1|P2|P3] <file:line>`, problem, concrete trigger path for correctness
+         or code evidence for maintainability and optional improvements, and
+         minimal proportionate fix.
      - Pass only the active round mode's rules verbatim:
-       - If `round 1`: Return `none` if nothing qualifies. Done when every
-         change in scope has been reviewed and all qualifying findings (or
-         `none`) are returned.
-       - If `re-review`: Check only whether each prior finding is resolved and
-         whether the fix introduced a `P1` regression; drop all new `P2` items
-         and any findings on untouched code. Return one status line per prior
-         finding (`resolved` or `unresolved` with `file:line` evidence) plus
-         `[P1]` entries for any fix-introduced regressions (`none` if no
-         regressions). Done when every prior finding has a status line with
-         evidence and the fix diff has been checked for `P1` regressions.
+       - If `round 1`: Review every change in scope and return all qualifying
+         findings or `none`.
+       - If `re-review`: Return one status per prior finding (`resolved` or
+         `unresolved` with `file:line` evidence), including untouched open items.
+         Check the fix diff for regressions. Grade from evidence before filtering.
+         Return only fix-introduced `[P1]` regressions or `none` alongside the
+         statuses. Exclude new `P2` and `P3` and unrelated findings on untouched code.
      - Withhold your own hypotheses or expected verdict.
    - Done when every review pass or reviewer returns its candidate list (or
      `none`, or `re-review` statuses).
@@ -107,44 +109,39 @@ Zero findings is a valid result; do not pad output to show effort.
 3. **Triage and re-process.** Treat every candidate finding and proposed
    severity as an unverified claim, not final output. Rewrite the findings
    yourself rather than forwarding raw review reports.
-   1. Deduplicate candidate findings sharing the same root cause.
-   2. Verify every candidate `P1`, every missing-guard or broken-contract
-      claim, any claim missing `file:line`, a concrete trigger path, or
-      supporting code evidence, and—in `re-review`—every `resolved` claim on a
-      prior `P1` finding against the cited lines and actual callers. Inspect
-      the code directly by default; delegate verification to one fresh
-      `reviewer` subagent as verifier only when checking multiple cross-file
-      call chains. If the `reviewer` subagent is not available, stop that
-      delegation, tell the user it is missing, and verify directly; do not
-      substitute another subagent type. When delegating to a verifier, pass:
-      - The absolute working directory, the exact review-target revision (if
-        not the working tree), absolute cited `file:line` paths, change intent,
-        and trust boundaries.
-      - Each numbered claim (`<id>`, factual claim, and claimed trigger path or
-        prior `P1` fix claim) stripped of proposed severities (`P1`/`P2`) and
-        your own verdict.
-      - Rules verbatim: Read-only; edit nothing and ask the user nothing.
-        Inspect the cited lines and actual callers, types, and invariants. For
-        a defect claim, mark `confirmed` if the defect exists and the trigger
-        path is reachable across the stated trust boundaries, or `refuted` if
-        the cited code does not match or callers, types, or invariants prevent
-        it. For a `resolved` claim on a prior `P1`, mark `confirmed` if the
-        cited fix resolves the prior defect or `refuted` if it remains unfixed.
-        Return one line per claim (`<id>: confirmed | refuted — <file:line
-        caller/type/invariant evidence>`). Done when every passed claim has a
-        verdict and evidence.
-      Drop defect claims already prevented by callers, types, or invariants;
-      keep any refuted `resolved` claim on a prior `P1` as `unresolved` (`P1`).
-   3. Apply the Guardrails drop vs. simplify rule to every remaining candidate.
-   4. If the round mode is `re-review`, keep only unresolved prior findings and
-      `P1` regressions introduced by the fix; drop all new `P2` items and any
+   1. Deduplicate by root cause, retaining the evidence and each prior identity.
+   2. Verify every candidate against the cited code and actual callers,
+      including missing guards, broken contracts and prior fix claims.
+      Reconstruct missing locations, triggers and evidence from the code.
+      Verify directly by default. For multiple cross-file call chains, delegate
+      to one fresh `reviewer` subagent as verifier. If unavailable, report the
+      missing `reviewer` and verify directly without substitution.
+      When delegating, pass the absolute working directory, target revision,
+      absolute cited `file:line` paths, change intent and trust boundaries.
+      Pass each numbered factual claim and its trigger, local use or prior fix.
+      Strip all proposed grades (`P1`, `P2`, `P3`) and your verdict.
+      Apply these rules directly and pass them verbatim to a delegated verifier:
+      - Edit nothing and ask the user nothing. Inspect the cited lines, callers,
+        types and invariants across the stated trust boundaries.
+      - Confirm a defect only if the code matches and the trigger is reachable.
+        Refute claims prevented by callers, types or invariants.
+      - For a local improvement, check the cited use in context. Confirm a
+        reachable ambiguity or unnecessary step with code evidence, or refute
+        it if unsupported. Correct behavior alone cannot refute ambiguity.
+      - For a prior fix, confirm resolution only if the issue is gone.
+      - Return one line per claim with no grade:
+        `<id>: confirmed | refuted — <file:line and evidence>`.
+   3. Mark each prior finding `resolved` or `unresolved` with `file:line`
+      evidence. Keep a refuted resolution of a prior defect open as `P1`.
+   4. Independently grade every open candidate from all sources using Guardrails,
+      regardless of incoming label. Apply drop vs. simplify and assign `P1`,
+      `P2`, `P3` or `dropped`. Drop unsupported claims.
+   5. After grading, in `re-review` keep only unresolved prior findings and
+      fix-introduced `P1` regressions. Drop new `P2` and `P3` and unrelated
       findings on untouched code.
-   5. Assign final severity (`P1`, `P2`, or `dropped`) using the Guardrails
-      rubric and full context. In `re-review`, mark fixed prior findings
-      `resolved` rather than `dropped`.
-   - Done when every candidate is marked `P1`, `P2`, or `dropped` with a
-     one-line drop reason, and in `re-review` every prior finding is marked
-     `resolved` or `unresolved`.
+   - Done when each candidate has a final grade (`P1`, `P2` or `P3`), a
+     one-line drop reason or a verified resolution, and each prior finding
+     has a status with evidence.
 
 4. **Report** in chat, in the conversation's language, then stop. Do not write
    the report to a file unless requested. Done when the report matches the
@@ -152,16 +149,17 @@ Zero findings is a valid result; do not pad output to show effort.
 
 ## Output
 
-Open with one status line:
+Count only surviving open findings, including zeros. Open with one status line:
 
-- `Summary: P1: <n>, P2: <m> — <verdict>`
+- `Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>`
 - If `P1` is `0`, `<verdict>` is `Converged; no further review round needed`.
 - If `P1` is greater than `0`, `<verdict>` is
   `Fix P1 items, then re-review fixes only`.
 
-List surviving findings under `P1 (Must-fix)` then `P2 (Should-fix)`. Omit
-empty sections. Use `Trigger:` for `P1` and correctness-hazard `P2` entries,
-and `Evidence:` for maintainability `P2` entries:
+List surviving findings under `P1 (Must-fix)`, `P2 (Should-fix)` then
+`P3 (Optional)`. Omit empty sections. On re-review list each open prior identity as
+`unresolved` with location evidence. Use `Trigger:` for `P1` and correctness
+hazards, and `Evidence:` for maintainability and optional improvements.
 
 ```
 - `<file:line>` — <concise problem>
@@ -170,8 +168,8 @@ and `Evidence:` for maintainability `P2` entries:
 ```
 
 ```
-- `<file:line>` — <concise maintainability issue>
-  - Evidence: <code evidence and concrete maintainability payoff>
+- `<file:line>` — <maintenance issue or optional improvement>
+  - Evidence: <code evidence of maintenance payoff or reachable local impediment>
   - Minimal fix: <smallest proportionate change>
 ```
 

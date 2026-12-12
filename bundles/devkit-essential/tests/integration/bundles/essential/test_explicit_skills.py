@@ -187,3 +187,77 @@ def test_polish_skill_edits_no_managed_or_projected_copy() -> None:
         "edit nothing",
         "source bundle or `devkit override`",
     )
+
+
+@pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#optional-review-evidence")
+def test_triage_distinguishes_an_ambiguous_unit_from_a_bug_and_a_preference() -> None:
+    sections = dict(_sections(_skill("review-triage")))
+    rubric = sections["## guardrails"]
+    assert_rule(rubric, "`P1`", "broken contract", "reachable", "concrete trigger")
+    assert_rule(rubric, "`P2`", "correctness hazard", "clear payoff", "low-complexity fix")
+    assert_rule(
+        rubric,
+        "if neither applies",
+        "optional `P3`",
+        "reachable use at `file:line`",
+        "code evidence",
+        "local ambiguity or unnecessary step",
+        "low-risk, behavior-preserving local fix",
+        "`timeout_ms`",
+        "wrong units is `P1`",
+        "drop a preference for `delay`",
+    )
+    assert_rule(rubric, "taste renames", "formatter or linter")
+    assert_rule(rubric, "at any grade", "simplify")
+    assert_rule(rubric, "zero findings", "do not pad")
+    assert "no qualifying `P1` or `P2`" not in rubric
+
+
+@pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#triage-follow-up")
+def test_supplied_direct_and_delegated_findings_are_graded_before_follow_up_filtering() -> None:
+    text = _skill("review-triage")
+    sections = dict(_sections(text))
+    assert_rule(text, "report only", "do not edit files")
+    assert_rule(sections["## input"], "un-triaged", "skip step 2")
+    collect, triage = sections["## procedure"].split("3. **Triage and re-process.**")
+    assert_rule(collect, "review the target directly", "`## Guardrails`", "active round-mode rules")
+    assert_rule(collect, "entire `## Guardrails` section verbatim")
+    assert_rule(collect, "`[P1|P2|P3] <file:line>`", "optional improvements", "proportionate fix")
+    assert_rule(
+        collect, "one status per prior finding", "`file:line`", "grade from evidence", "exclude new `P2` and `P3`"
+    )
+    assert "`[P1|P2]" not in collect
+    assert_rule(triage, "deduplicate by root cause", "each prior identity")
+    assert_rule(triage, "`resolved` or `unresolved`", "`file:line`", "prior defect open as `P1`")
+    assert_rule(triage, "independently grade", "all sources", "regardless of incoming label", "`P3` or `dropped`")
+    assert triage.index("Independently grade") < triage.index("keep only unresolved prior findings")
+    assert_rule(triage, "after grading", "fix-introduced `P1`", "drop new `P2` and `P3`", "untouched code")
+    assert_rule(triage, "done when", "`P1`, `P2` or `P3`", "status with evidence")
+    assert "`P1`, `P2`, or `dropped`" not in triage
+
+
+@pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#optional-review-evidence")
+def test_verifier_checks_local_evidence_without_grades_even_for_correct_code() -> None:
+    procedure = dict(_sections(_skill("review-triage")))["## procedure"]
+    verify = procedure.split("2. Verify every candidate")[1].split("3. Mark each prior")[0]
+    assert_rule(verify, "verify directly", "multiple cross-file", "one fresh `reviewer`", "without substitution")
+    assert_rule(verify, "strip all proposed grades (`P1`, `P2`, `P3`)", "your verdict")
+    assert_rule(verify, "apply these rules directly", "pass them verbatim")
+    rules = verify.split("delegated verifier:")[1]
+    assert_rule(rules, "cited use in context", "code evidence", "refute", "correct behavior alone")
+    assert_rule(rules, "no grade", "confirmed | refuted", "file:line")
+    assert not re.search(r"\bP[123]\b", rules)
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#triage-summary", "CAP-DIST-essential-bundle#triage-follow-up")
+def test_triage_reports_open_items_separately_from_resolved_and_filtered_counts() -> None:
+    output = dict(_sections(_skill("review-triage")))["## output"]
+    assert_rule(output, "only surviving open findings", "including zeros")
+    assert_rule(output, "Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>")
+    assert "P2: <m> —" not in output
+    assert_rule(output, "`P1` is `0`", "Converged; no further review round needed")
+    assert_rule(output, "`P1` is greater than `0`", "Fix P1 items, then re-review fixes only")
+    assert_rule(output, "`P1 (Must-fix)`, `P2 (Should-fix)` then `P3 (Optional)`", "omit empty", "`unresolved`")
+    assert_rule(output, "no findings survive", "right after the summary")
+    assert_rule(output, "`Resolved prior findings`", "`file:line` fix evidence")
+    assert_rule(output, "only `dropped` candidates", "not `resolved`")
