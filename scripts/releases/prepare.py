@@ -193,7 +193,7 @@ def model_extras(root: Path, baseline: dict, release: str) -> dict:
     return extras
 
 
-def compute(root: Path, baseline_path: Path, *, builder=None) -> tuple[dict, dict, dict]:
+def compute(root: Path, baseline_path: Path, *, builder=None, coordinated: bool = False) -> tuple[dict, dict, dict]:
     baseline = inventory(baseline_path)
     release = (root / "VERSION").read_text().strip()
     require(VERSION.fullmatch(release), "VERSION must contain X.Y.Z without leading zeroes")
@@ -204,6 +204,8 @@ def compute(root: Path, baseline_path: Path, *, builder=None) -> tuple[dict, dic
     build_recipe = recipe(root)
     paths = workspace(root)
     old_plan = pending(root, baseline, release)
+    # The same-release plan carries the mode, so later recomputation needs no flag.
+    coordinated = coordinated or bool(old_plan and old_plan.get("mode") == "coordinated")
     logical = unwind(root, old_plan)
     projects = {
         name: tomllib.loads(logical.get(path.relative_to(root).as_posix(), path.read_text()))["project"]
@@ -230,7 +232,7 @@ def compute(root: Path, baseline_path: Path, *, builder=None) -> tuple[dict, dic
                 dep not in baseline["packages"] or dep in projects,
                 "removed internal dependency is still required: " + dep,
             )
-    versions, reasons, changed = selected(projects, changed, release, baseline["packages"])
+    versions, reasons, changed = selected(projects, changed, release, baseline["packages"], coordinated=coordinated)
     bundle_versions = {}
     for name, entry in candidate.items():
         for bundle_name, bundle in entry["bundles"].items():
@@ -245,7 +247,9 @@ def compute(root: Path, baseline_path: Path, *, builder=None) -> tuple[dict, dic
                     None,
                 )
             version = (
-                release if previous is None or previous["fingerprint"] != bundle["fingerprint"] else previous["version"]
+                release
+                if coordinated or previous is None or previous["fingerprint"] != bundle["fingerprint"]
+                else previous["version"]
             )
             bundle_versions[(paths[name].parent / bundle["manifest"]).relative_to(root).as_posix()] = version
     texts, edits = generated(root, paths, logical, versions, bundle_versions)
@@ -275,6 +279,8 @@ def compute(root: Path, baseline_path: Path, *, builder=None) -> tuple[dict, dic
         "closure": reasons,
         "edits": edits,
     }
+    if coordinated:
+        plan["mode"] = "coordinated"  # A selective plan has no mode key, keeping earlier sealed plans valid.
     return seal(plan), texts, built
 
 
@@ -307,10 +313,10 @@ def verify_preparation_inputs(captured: dict[Path, bytes | None]) -> None:
             raise PreparationConflictError("metadata changed during preparation: " + str(path))
 
 
-def prepare(root: Path, baseline_path: Path, *, check: bool = False, builder=None) -> dict:
+def prepare(root: Path, baseline_path: Path, *, check: bool = False, builder=None, coordinated: bool = False) -> dict:
     captured = preparation_inputs(root, baseline_path)
     try:
-        plan, texts, _ = compute(root, baseline_path, builder=builder)
+        plan, texts, _ = compute(root, baseline_path, builder=builder, coordinated=coordinated)
     finally:
         verify_preparation_inputs(captured)
     plan_path = root / "scripts/releases/pending.json"

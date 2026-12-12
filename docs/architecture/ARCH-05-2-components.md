@@ -62,6 +62,22 @@ graph TD
 `<root>/<unit>/src/` and its tests in `<root>/<unit>/tests/{unit,integration,e2e}/`; the repository's development
 tooling stays in `tools/devkit-dev`.
 
+`RULE-architecture` derives its orphan-source scan from those members patterns and reports a pattern that matches no
+directory. It also enforces the declared-requirement root boundaries of `ADR-workspace-root-taxonomy` over each
+member's `[project]` `dependencies` and `optional-dependencies` (not `[dependency-groups]` or imports); the root
+taxonomy itself is owned by `ARCH-05-1-containers`:
+
+| Member root | Its requirements MAY reach |
+| --- | --- |
+| `libs/` | `libs/` |
+| `packages/` | `libs/`, `packages/`, `bundles/`, `models/` |
+| `bundles/` | `bundles/` |
+| `extensions/` | any root (unchecked) |
+| `tools/` | any root except `extensions/` |
+
+A member outside `extensions/` MUST NOT require an `extensions/` member. A requirement maps to the root of the member
+that provides it or, for a non-member, of its `[tool.uv.sources]` `path`; third-party names are not checked.
+
 Application behavior lives under `features/<feature>/`. A feature adds only the layers it needs:
 
 ```text

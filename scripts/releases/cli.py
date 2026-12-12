@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @click.argument("operation", type=click.Choice(["prepare", "build", "publish"]), default="prepare")
 @click.argument("tag", required=False)
 @click.option("--check", is_flag=True)
+@click.option("--coordinated", is_flag=True)
 @click.option("--baseline", type=click.Path(path_type=Path))
 @click.option("--bootstrap", "bootstrap_tag")
 @click.option("--source")
@@ -36,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @click.option("--output", type=click.Path(path_type=Path))
 @click.option("--repository", default=lambda: os.environ.get("GITHUB_REPOSITORY", "mjkimR/devkit"))
 @boundary
-def command(operation, tag, check, baseline, bootstrap_tag, source, artifacts, output, repository):
+def command(operation, tag, check, coordinated, baseline, bootstrap_tag, source, artifacts, output, repository):
     root = click.get_current_context().obj["root"]
     try:
         invalid = (
@@ -45,12 +46,17 @@ def command(operation, tag, check, baseline, bootstrap_tag, source, artifacts, o
             or (not bootstrap_tag and any([source, artifacts, output]))
             or (operation == "prepare" and tag)
             or (operation == "publish" and baseline)
+            or (coordinated and (operation != "prepare" or check or bootstrap_tag))
         )
         if invalid:
             raise ArgumentError(
                 "unsupported release option combination",
                 code="RELEASE_OPTIONS_INVALID",
-                fix="Use --check only with prepare --baseline FILE; use bootstrap, build and publish without --check and with their own inputs.",
+                fix=(
+                    "Use --check only with prepare --baseline FILE; use --coordinated only with prepare --baseline FILE "
+                    "without --check; use bootstrap, build and publish without --check or --coordinated and with "
+                    "their own inputs."
+                ),
             )
         if operation == "build":
             version = (root / "VERSION").read_text().strip()
@@ -81,7 +87,7 @@ def command(operation, tag, check, baseline, bootstrap_tag, source, artifacts, o
                 data = release(root, tag, baseline, repository)
                 click.echo(f"[RELEASE: v{data['release']} assets=dist/release]")
             else:
-                data = prepare(root, baseline, check=check)
+                data = prepare(root, baseline, check=check, coordinated=coordinated)
                 click.echo(
                     f"[VERSION: {data['release']} state={'checked' if check else 'synced'} packages={len(data['packages'])}]"
                 )

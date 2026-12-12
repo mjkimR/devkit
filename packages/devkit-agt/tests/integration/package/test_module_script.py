@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -301,3 +302,66 @@ def test_extra_pytest_path_after_options_broadens_module_preflight(script_env: d
     assert result.returncode == 0, result.stderr
     preflight = calls(script_env)[0]
     assert extra in preflight[: preflight.index("--")]
+
+
+# AC-02/AC-03: shell discovery reads [tool.uv.workspace] members and fails loudly on a pattern that matches nothing.
+def test_discovery_lists_every_workspace_member() -> None:
+    result = subprocess.run(
+        ["bash", "-c", "source scripts/_lib.sh && module_table"], cwd=ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    table = [line.split(" ") for line in result.stdout.splitlines()]
+    assert len(table) == 14
+    assert len({name for name, _ in table}) == 14
+    assert {path.split("/")[0] for _, path in table} == {"libs", "packages", "bundles", "extensions", "tools"}
+    assert ["devkit-agt", "packages/devkit-agt"] in table
+    assert all((ROOT / path / "pyproject.toml").is_file() for _, path in table)
+
+
+def scratch_workspace(root: Path, pyproject: str) -> Path:
+    """A workspace copy holding the module scripts, one devkit-agt unit and the given root pyproject.toml."""
+    (root / "scripts").mkdir(parents=True)
+    for name in ("_lib.sh", "module.sh"):
+        shutil.copy(ROOT / "scripts" / name, root / "scripts" / name)
+    (root / "packages/devkit-agt").mkdir(parents=True)
+    (root / "packages/devkit-agt/pyproject.toml").write_text('[project]\nname = "devkit-agt"\n')
+    (root / "pyproject.toml").write_text(pyproject)
+    return root
+
+
+@pytest.mark.parametrize("target", ["devkit-agt", "all"])
+@pytest.mark.parametrize(
+    "pyproject,message",
+    [
+        (
+            '[tool.uv.workspace]\nmembers = [\n    "packages/*",\n    "plugins/*",\n]\n',
+            "error: member root pattern matches nothing: plugins/*",
+        ),
+        (
+            '[tool.uv.workspace]\nmembers = ["packages/*", "plugins/*"]\n',
+            "error: member root pattern matches nothing: plugins/*",
+        ),
+        ('[project]\nname = "workspace"\n', "error: no [tool.uv.workspace] members in pyproject.toml"),
+    ],
+    ids=["multi-line", "single-line", "no-members"],
+)
+def test_a_members_pattern_matching_nothing_fails_discovery(
+    script_env: dict[str, str], tmp_path: Path, pyproject: str, message: str, target: str
+) -> None:
+    workspace = scratch_workspace(tmp_path / "workspace", pyproject)
+    result = subprocess.run(
+        ["bash", str(workspace / "scripts/module.sh"), "test", target],
+        env=script_env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert message in result.stderr
+    assert "Unknown module" not in result.stderr
+    assert not Path(script_env["CALLS"]).exists()  # no tool ran
+    listed = subprocess.run(
+        ["bash", "-c", "source scripts/_lib.sh && list_modules"], cwd=workspace, capture_output=True, text=True
+    )
+    assert listed.returncode == 1
+    assert listed.stdout == ""
+    assert message in listed.stderr

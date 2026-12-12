@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT))
 from distsupport import wheels
 from testsupport import releases
-from testsupport.releases import change_policy, finish, run
+from testsupport.releases import build_tagged, change_policy, finish, run
 
 from scripts.releases import identity, prepare
 from scripts.releases.release import release
@@ -155,3 +155,44 @@ def test_new_workspace_package_is_allowed_with_consistent_existing_versions(rele
     assert plan["packages"]["new-content"]["version"] == "0.1.1"
     assert plan["packages"]["new-content"]["disposition"] == "changed"
     assert all(e["disposition"] == "reused" for n, e in plan["packages"].items() if n != "new-content")
+
+
+def test_coordinated_prepare_revert_prepare_reproduces_without_flag(release_repo, monkeypatch):
+    root, baseline, _ = release_repo
+    plan = finish(root, baseline, monkeypatch, coordinated=True)
+    assert plan["mode"] == "coordinated"
+    policy = change_policy(root)
+    edited = finish(root, baseline, monkeypatch)
+    assert edited["mode"] == "coordinated"
+    assert edited["closure"] == plan["closure"]
+    assert edited["packages"]["devkit-dist"]["fingerprint"] != plan["packages"]["devkit-dist"]["fingerprint"]
+    policy.write_text("Fixture policy.\n")
+    assert finish(root, baseline, monkeypatch) == plan
+    assert prepare.prepare(root, baseline, check=True) == plan
+
+
+def test_coordinated_build_recomputes_plan_and_next_release_is_selective(release_repo, monkeypatch):
+    root, baseline, _ = release_repo
+    plan = finish(root, baseline, monkeypatch, coordinated=True)
+    # The build recomputes through compute() without a flag and must reproduce the tagged plan.
+    completed = build_tagged(root, baseline, "v0.1.1", monkeypatch)
+    assert {n: e["version"] for n, e in completed["packages"].items()} == dict.fromkeys(plan["packages"], "0.1.1")
+    assert len(list((root / "dist/release").glob("*.whl"))) == len(plan["packages"])
+    (root / "VERSION").write_text("0.1.2\n")
+    cli = root / "packages/devkit-cli/src/devkit_cli/__init__.py"
+    cli.write_text('VALUE = "changed literal"\n')
+    next_plan, _, _ = prepare.compute(root, root / "dist/release/release-inventory.json")
+    assert "mode" not in next_plan
+    assert next_plan["closure"] == {
+        "devkit-agt": ["devkit-dist"],
+        "devkit-cli": ["payload"],
+        "devkit-dist": ["devkit-cli"],
+    }
+    assert {n: e["version"] for n, e in next_plan["packages"].items()} == {
+        "devkit-advisory": "0.1.1",
+        "devkit-core": "0.1.1",
+        "devkit-cli": "0.1.2",
+        "devkit-dist": "0.1.2",
+        "devkit-agt": "0.1.2",
+    }
+    assert next_plan["packages"]["devkit-dist"]["bundles"]["demo"]["version"] == "0.1.1"

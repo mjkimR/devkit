@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 from devkit.advisory import AdvisoryError
 from distsupport import wheels
 from testsupport import releases
-from testsupport.releases import change_policy, changed, finish, run
+from testsupport.releases import change_policy, changed, finish, retire, run, skip_sync
 
 from scripts.releases import artifacts, identity, install, prepare
 from scripts.releases.cli import main
@@ -586,3 +586,46 @@ def test_moved_bundle_version_follows_content_not_distribution(repo, content_cha
     assert moved["bundles"]["demo"]["version"] == ("0.1.1" if content_changed else "0.1.0")
     assert plan["packages"]["devkit-dist"]["disposition"] == "changed"
     assert plan["packages"]["devkit-dist"]["bundles"] == {}
+
+
+def test_coordinated_prepare_advances_every_distribution_and_bundle(repo, monkeypatch, capsys):
+    root, baseline, _ = repo
+    skip_sync(monkeypatch)
+    assert main(["--baseline", str(baseline), "--coordinated"], root=root) == 0
+    assert "[VERSION: 0.1.1 state=synced packages=5]" in capsys.readouterr().out
+    plan = json.loads((root / "scripts/releases/pending.json").read_text())
+    assert plan["mode"] == "coordinated" and plan["state"] == "complete"
+    assert changed(plan) == set(plan["packages"])
+    assert all(e["version"] == "0.1.1" for e in plan["packages"].values())
+    assert plan["closure"] == {name: ["coordinated"] for name in plan["packages"]}
+    assert plan["packages"]["devkit-dist"]["bundles"]["demo"]["version"] == "0.1.1"
+    assert tomllib.loads((root / "packages/devkit-dist/src/devkit_dist/bundle/bundle.toml").read_text())["version"] == (
+        "0.1.1"
+    )
+    assert plan["packages"]["devkit-agt"]["requires"][0] == "devkit-dist==0.1.1"
+    identity.consistent(plan["packages"])
+    unsealed = {k: v for k, v in plan.items() if k != "digest"}
+    assert identity.seal(unsealed)["digest"] == plan["digest"]
+    assert identity.seal({k: v for k, v in unsealed.items() if k != "mode"})["digest"] != plan["digest"]
+    # Check reads the mode from the sealed plan, so it needs no flag.
+    assert prepare.prepare(root, baseline, check=True) == plan
+
+
+def test_selective_plan_records_no_mode(repo):
+    root, baseline, _ = repo
+    change_policy(root)
+    plan, _, _ = prepare.compute(root, baseline)
+    assert "mode" not in plan
+    assert plan["closure"] == {"devkit-agt": ["devkit-dist"], "devkit-dist": ["payload"]}
+
+
+@pytest.mark.parametrize("coordinated", [False, True])
+def test_retired_baseline_package_is_absent_from_plan(repo, coordinated):
+    root, baseline, _ = repo
+    retire(baseline)
+    assert "devkit-mcp" in identity.inventory(baseline)["packages"]
+    change_policy(root)
+    plan, _, _ = prepare.compute(root, baseline, coordinated=coordinated)
+    assert "devkit-mcp" not in plan["packages"] and "devkit-mcp" not in plan["closure"]
+    assert not any("devkit-mcp" in raw for e in plan["packages"].values() for raw in e["requires"])
+    assert changed(plan) == (set(plan["packages"]) if coordinated else {"devkit-dist", "devkit-agt"})

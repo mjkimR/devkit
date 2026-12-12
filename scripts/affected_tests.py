@@ -33,8 +33,6 @@ DIST = "packages/devkit-dist"
 DIST_SRC = f"{DIST}/src/devkit_dist"
 # Application features are separate dependency nodes; foundation changes still trigger the full suite.
 HOMES = {DIST: "devkit_dist", DEVKIT: "devkit_agt"}
-# Workspace member roots (T-03 derives them from [tool.uv.workspace] members).
-HOMES_ROOTS = ("libs", "packages", "bundles", "extensions", "tools")
 # Shared test helper packages: name -> directory.
 HELPERS = {"distsupport": f"{DIST}/tests/support/distsupport", "testsupport": f"{DEVKIT}/tests/support/testsupport"}
 
@@ -646,11 +644,34 @@ class UnsafeGraph(Exception):
     """An inventory or parse failure makes partial selection unsafe."""
 
 
+def member_dirs(root: Path) -> tuple[Path, ...]:
+    """Every workspace member directory of ``root``, from its pyproject.toml ``[tool.uv.workspace] members``.
+
+    Members order, then lexical order within a pattern. A missing members list or a pattern that matches no directory
+    stops the selection: dropping a unit silently would leave its tests unselected.
+    """
+    config = root / "pyproject.toml"
+    try:
+        patterns = tomllib.loads(config.read_text())["tool"]["uv"]["workspace"]["members"]
+    except (OSError, ValueError, KeyError, TypeError):
+        patterns = None
+    if not isinstance(patterns, list) or not patterns or not all(isinstance(p, str) for p in patterns):
+        raise SystemExit(f"error: no [tool.uv.workspace] members in {config}")
+    found: dict[Path, None] = {}
+    for pattern in patterns:
+        matches = sorted(path for path in root.glob(pattern) if path.is_dir())
+        if not matches:
+            raise SystemExit(f"error: member root pattern matches nothing: {pattern}")
+        found.update(dict.fromkeys(matches))
+    return tuple(found)
+
+
 class Workspace:
     """Static source inventory and per-file test dependencies; never imports inspected code."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
+        self.members = member_dirs(root)
         self.packages = self._packages()
         self._trees: dict[Path, ast.Module] = {}
         self._sources: dict[Path, bytes] = {}
@@ -682,7 +703,7 @@ class Workspace:
                     raise UnsafeGraph(f"ambiguous:{module}")
                 self.fine[module] = path
         self.modules = {path: module for module, path in self.fine.items()}
-        self.test_roots = [p for home in HOMES_ROOTS for p in sorted(root.glob(f"{home}/*/tests"))]
+        self.test_roots = [member / "tests" for member in self.members if (member / "tests").is_dir()]
         config = root / "pyproject.toml"
         if config.exists():
             try:
@@ -694,7 +715,7 @@ class Workspace:
 
     def _packages(self) -> dict[str, str]:
         found: dict[str, str] = {}
-        for src in sorted(p for home in HOMES_ROOTS for p in self.root.glob(f"{home}/*/src")):
+        for src in sorted(member / "src" for member in self.members if (member / "src").is_dir()):
             directory = src.parent.relative_to(self.root).as_posix()
             if directory in HOMES or directory == "libs/devkit-advisory":
                 continue
@@ -897,7 +918,7 @@ class Workspace:
     @cached_property
     def groups(self) -> list[Group]:
         groups: list[Group] = []
-        for path in sorted(p for home in HOMES_ROOTS for p in self.root.glob(f"{home}/**/test_*.py")):
+        for path in sorted(p for member in self.members for p in member.glob("**/test_*.py")):
             if "tests" not in path.relative_to(self.root).parts or "__pycache__" in path.parts:
                 continue
             files = [path]
@@ -934,8 +955,8 @@ class Workspace:
     def test_tree(self) -> list[Path]:
         """Every Python file under a ``tests`` directory: test modules, embedded rule tests, conftests and helpers."""
         files: list[Path] = []
-        for home in HOMES_ROOTS:
-            for directory, names, filenames in os.walk(self.root / home):
+        for member in self.members:
+            for directory, names, filenames in os.walk(member):
                 names[:] = sorted(
                     n for n in names if n not in {"__pycache__", "node_modules"} and not n.startswith(".")
                 )
@@ -1074,8 +1095,8 @@ def select(root: Path, changed: Iterable[str], *, tier: Tier | None = None) -> S
     if selection.mode == "full":
         paths = tuple(
             p.relative_to(root).as_posix()
-            for home in HOMES_ROOTS
-            for p in (root / home).rglob("test_*.py")
+            for member in member_dirs(root)
+            for p in member.rglob("test_*.py")
             if "tests" in p.parts and "__pycache__" not in p.parts
         )
     kept = _tier_paths(root, paths, chosen)

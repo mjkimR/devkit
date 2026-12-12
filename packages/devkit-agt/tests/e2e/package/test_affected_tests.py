@@ -496,6 +496,7 @@ def graph_root(tmp_path: Path) -> Path:
     }
     for name, content in files.items():
         put(tmp_path, name, content)
+    members(tmp_path, "packages/*")
     return tmp_path
 
 
@@ -503,6 +504,12 @@ def put(root: Path, name: str, content: str) -> None:
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content)
+
+
+def members(root: Path, *patterns: str, extra: str = "") -> None:
+    """Declare ``root``'s workspace members, the source of every unit the selector discovers."""
+    listed = ", ".join(f'"{pattern}"' for pattern in patterns)
+    put(root, "pyproject.toml", f"[tool.uv.workspace]\nmembers = [{listed}]\n{extra}")
 
 
 SCOPE_SOURCE = "packages/devkit-spec/src/devkit_spec/features/scope/models/registry.py"
@@ -714,6 +721,7 @@ def test_tools_packages_and_embedded_bundle_tests_are_inventoried(affected: Modu
     put(graph_root, source, "VALUE = 1")
     put(graph_root, own_test, "def test_package(): pass")
     put(graph_root, embedded_test, "def test_check(): pass")
+    members(graph_root, "packages/*", "tools/*")
     selection = affected.select(graph_root, [source])
     assert selection.mode == "partial"
     assert {own_test, embedded_test} <= set(selection.paths)
@@ -754,8 +762,10 @@ def test_category_feature_ownership_covers_tests_without_explicit_imports(
 
 
 def test_pythonpath_support_helpers_keep_cross_category_dependencies(affected: ModuleType, graph_root: Path) -> None:
-    put(
-        graph_root, "pyproject.toml", '[tool.pytest.ini_options]\npythonpath = ["packages/devkit-spec/tests/support"]\n'
+    members(
+        graph_root,
+        "packages/*",
+        extra='[tool.pytest.ini_options]\npythonpath = ["packages/devkit-spec/tests/support"]\n',
     )
     put(graph_root, f"{SPEC_TESTS}/support/spec_support/__init__.py", "")
     put(graph_root, f"{SPEC_TESTS}/support/spec_support/scope.py", "import devkit_spec.features.scope.models.registry")
@@ -777,6 +787,7 @@ def test_full_fallback_stays_in_tier_and_keeps_embedded_rules(
     }
     for name in files:
         put(tmp_path, name, "def test_ok(): pass")
+    members(tmp_path, "packages/*")
     selected = affected.select(tmp_path, [trigger], tier=tier)
     expected = files if tier == "all" else {p for p in files if ("/tests/e2e/" in p) == (tier == "e2e")}
     assert selected.mode == "full" and set(selected.paths) == expected
@@ -801,6 +812,7 @@ def test_empty_e2e_tier_never_hands_unscoped_pytest_to_runner(
     affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], tmp_path: Path
 ) -> None:
     put(tmp_path, "packages/sample/tests/unit/test_one.py", "def test_ok(): pass")
+    members(tmp_path, "packages/*")
     monkeypatch.setattr(affected, "ROOT", tmp_path)
     lines = invoke(affected, monkeypatch, ["uv.lock"], "--tier", "e2e")
     assert "mode=none" in lines[0] and command == []
@@ -1016,6 +1028,7 @@ def read_root(tmp_path: Path) -> Path:
     """Authored workspace whose test modules read repository paths in each supported form."""
     for name, content in READ_FORMS.items():
         put(tmp_path, name, content)
+    members(tmp_path, "packages/*")
     return tmp_path
 
 
@@ -1062,3 +1075,35 @@ def test_paths_no_test_reads_by_an_anchored_literal_add_no_reader(
     affected: ModuleType, read_root: Path, changed: str
 ) -> None:
     assert affected.Workspace(read_root).readers([changed]) == {}
+
+
+# AC-02/AC-03: discovery follows [tool.uv.workspace] members and fails loudly on a pattern that matches nothing.
+def test_discovery_lists_every_workspace_member(affected: ModuleType) -> None:
+    found = [member.relative_to(ROOT).as_posix() for member in affected.member_dirs(ROOT)]
+    assert len(found) == 14
+    assert {
+        "libs/devkit-core",
+        "packages/devkit-agt",
+        "bundles/devkit-essential",
+        "extensions/devkit-viewer",
+        "tools/devkit-dev",
+    } <= set(found)
+    assert affected.Workspace(ROOT).members == affected.member_dirs(ROOT)
+
+
+@pytest.mark.parametrize("trigger", ["packages/sample/src/sample/mod.py", "uv.lock"])
+def test_a_members_pattern_matching_nothing_stops_the_selection(
+    affected: ModuleType, tmp_path: Path, trigger: str
+) -> None:
+    put(tmp_path, "packages/sample/src/sample/mod.py", "VALUE = 1")
+    put(tmp_path, "packages/sample/tests/test_mod.py", "from sample.mod import VALUE")
+    members(tmp_path, "packages/*", "plugins/*")
+    with pytest.raises(SystemExit, match=r"^error: member root pattern matches nothing: plugins/\*$"):
+        affected.select(tmp_path, [trigger])
+
+
+def test_a_workspace_without_members_stops_the_selection(affected: ModuleType, tmp_path: Path) -> None:
+    put(tmp_path, "packages/sample/tests/test_mod.py", "def test_ok(): pass")
+    put(tmp_path, "pyproject.toml", '[project]\nname = "sample"\n')
+    with pytest.raises(SystemExit, match=r"no \[tool\.uv\.workspace\] members"):
+        affected.select(tmp_path, ["uv.lock"])

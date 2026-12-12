@@ -29,19 +29,19 @@ release preparation and owns their outputs.
 
 ## Wave 2
 
-- [ ] [T-03] Derive script discovery from `[tool.uv.workspace] members` with loud failure on an empty pattern, with tests
+- [x] [T-03] Derive script discovery from `[tool.uv.workspace] members` with loud failure on an empty pattern, with tests
   - **_Boundary**: `scripts/_lib.sh`, `scripts/affected_tests.py`, `scripts/dist_only.sh`, `scripts/module.sh`, `scripts/viewer.sh`, `scripts/check_test_environment.py`, `tests/e2e/smoke.sh`, `packages/devkit-agt/tests/integration/package/test_module_script.py`, `packages/devkit-agt/tests/integration/package/test_viewer_script.py`, `packages/devkit-agt/tests/integration/package/test_test_environment.py`, `packages/devkit-agt/tests/e2e/package/test_affected_tests.py`
   - _Requirements: AC-02, AC-03_
   - _Depends-On: T-01_
   - _Exit-Check: just test devkit-agt tests/integration/package/test_module_script.py tests/integration/package/test_viewer_script.py tests/integration/package/test_test_environment.py_
   - _Exit-Check: just test-e2e devkit-agt tests/e2e/package/test_affected_tests.py_
-- [ ] [T-04] `RULE-architecture`: members-derived orphan scan and the root boundary check; devkit-dev discovery asserts and the literal-list coverage test
+- [x] [T-04] `RULE-architecture`: members-derived orphan scan and the root boundary check; devkit-dev discovery asserts and the literal-list coverage test
   - **_Boundary**: `tools/devkit-dev/src/devkit_dev/bundle/`, `tools/devkit-dev/tests/`, `docs/architecture/ARCH-05-2-components.md`
   - _Requirements: AC-02, AC-03, AC-04, AC-05_
   - _Depends-On: T-01_
   - _Exit-Check: just test devkit-dev_
   - _Exit-Check: uv run --frozen devkit rules check_
-- [ ] [T-05] Coordinated mode of the release preparation, persisted in the sealed plan, with tests
+- [x] [T-05] Coordinated mode of the release preparation, persisted in the sealed plan, with tests
   - **_Boundary**: `scripts/releases/cli.py`, `scripts/releases/prepare.py`, `scripts/releases/metadata.py`, `scripts/releases/release.py`, `packages/devkit-agt/tests/integration/package/test_selective_releases.py`, `packages/devkit-agt/tests/integration/package/test_release_cycles.py`, `packages/devkit-agt/tests/integration/package/test_version_script.py`, `packages/devkit-agt/tests/support/testsupport/releases.py`
   - _Requirements: AC-08, AC-09_
   - _Depends-On: T-01_
@@ -106,3 +106,13 @@ Starting HEAD `cb452b6eb`; observed base `5880ff7c13af4b56a68d89adabdbb668768a9a
 3. Checks: `just test-affected --base cb452b6eb` `mode=full` 8787 passed, 1 failed (`test_bundle_citations.py`, fixed, 3 passed on rerun); `just test-e2e` 433 passed, 2 failed (`test_affected_tests.py` expected order, fixed, 154 passed on rerun); `just lint-check` passed; `just check` 0 errors; `devkit rules check` 0 errors; `devkit sync` wrote the receipt; `devkit generated check` reports the uncommitted receipt as stale against the starting HEAD and passes after this commit; `devkit spec wave check` valid. Unrun: none.
 4. Remaining issues: none; no expected failures.
 5. Next-wave inputs: T-03 replaces the expanded globs (`_lib.sh` `module_table`, `affected_tests.py` `HOMES_ROOTS`, `check_test_environment.py`) with the members declaration; T-04 replaces the devkit-dev test globs (`test_architecture.py:28`, `test_bundle_citations.py`) and the rule's `("packages", "tools")` orphan areas. Disposition: release wave 2. No user question.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `ba65f370c`; observed base `5880ff7c13af4b56a68d89adabdbb668768a9ad6`; tasks T-03, T-04, T-05.
+
+1. Changes: T-03 `scripts/_lib.sh` (`member_patterns`; `module_table` over the members; `validate_module` surfaces discovery errors), `scripts/affected_tests.py` (`member_dirs` replaces `HOMES_ROOTS`), tests in `test_module_script.py` and `test_affected_tests.py` (14-member discovery, empty-pattern and missing-members failures; fixture workspaces declare members). T-04 `RULE-architecture` `rule.py` (`workspace_members`, members-derived orphan scan, `inspect_requirement_roots` root boundary check), its rule tests, `guide.md`, devkit-dev `test_architecture.py` and `test_bundle_citations.py` from the members, new `tests/integration/test_tool_lists.py`, `ARCH-05-2-components` boundary statement. T-05 `scripts/releases/cli.py` (`--coordinated`), `prepare.py` (mode from the flag or the same-release plan, plan `mode`), `metadata.py` (`selected(..., coordinated)`), `testsupport/releases.py` helpers and coordinated tests in `test_selective_releases.py`, `test_release_cycles.py`, `test_version_script.py`. Sync output: `.devkit/installation.json`.
+2. Deviations: `scripts/check_test_environment.py`, `scripts/dist_only.sh`, `scripts/viewer.sh`, `scripts/module.sh` and `tests/e2e/smoke.sh` enumerate no units (they name specific units or call `_lib.sh`), so they stay unchanged and still derive from the members through `_lib.sh` where they discover; the rule canonicalizes requirement names with a PEP 503 normalization instead of importing `packaging` (not a runtime dependency of devkit-dev); coordinated selection lives in `metadata.selected()`.
+3. Checks: `just lint-check` passed; `just check` 0 errors; `devkit rules check` 0 errors after `devkit sync`; `devkit rules test RULE-architecture` passed; `just test-affected --base ba65f370c` `mode=full` 8816 passed, 4 skipped; `just test-e2e devkit-agt tests/e2e/package/test_affected_tests.py` 158 passed; `devkit spec wave check` valid. Unrun: none.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: wave 3 READMEs and hubs use the layer table of `ADR-workspace-root-taxonomy`; T-12 runs `just version-sync --baseline <v0.1.7 release-inventory.json> --coordinated`. Disposition: release wave 3. No user question.

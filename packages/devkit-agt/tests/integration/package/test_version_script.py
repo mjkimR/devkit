@@ -63,6 +63,43 @@ def test_invalid_cli_options_never_reach_release_effects(tmp_path, monkeypatch, 
     assert not (tmp_path / "baseline.json").exists()
 
 
+def test_coordinated_is_valid_only_for_preparation(tmp_path, monkeypatch, capsys):
+    import sys
+    from unittest.mock import Mock
+
+    sys.path.insert(0, str(ROOT))
+    from scripts.releases import cli
+
+    effects = {
+        name: Mock(side_effect=AssertionError("unexpected effect"))
+        for name in ("bootstrap", "publish", "release", "prepare")
+    }
+    for name, effect in effects.items():
+        monkeypatch.setattr(cli, name, effect)
+    baseline = str(tmp_path / "baseline.json")
+    for args in (
+        ["--baseline", baseline, "--coordinated", "--check"],
+        ["build", "v0.1.7", "--baseline", baseline, "--coordinated"],
+        ["publish", "v0.1.7", "--coordinated"],
+        [
+            "--bootstrap",
+            "v0.1.6",
+            "--coordinated",
+            "--source",
+            "HEAD",
+            "--artifacts",
+            str(tmp_path),
+            "--output",
+            str(tmp_path / "out.json"),
+        ],
+    ):
+        assert cli.main(args, root=tmp_path) == 2
+        captured = capsys.readouterr()
+        assert captured.out == "" and "RELEASE_OPTIONS_INVALID" in captured.err
+    for effect in effects.values():
+        effect.assert_not_called()
+
+
 def test_just_release_build_passes_tag_once():
     result = subprocess.run(
         ["just", "release-build", "v99.0.0", "--baseline", "fixture.json"],

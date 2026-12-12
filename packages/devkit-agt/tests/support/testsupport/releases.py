@@ -50,8 +50,8 @@ def change_policy(root: Path) -> Path:
     return policy
 
 
-def finish(root: Path, baseline: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
-    # Fixture does not have the devkit sync command; exercise its failure/success boundary separately.
+def skip_sync(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stub the lock and ``devkit sync`` steps of preparation; the fixture has no devkit sync command."""
     actual = prepare.subprocess.run
 
     def invoke(args, **kwargs):
@@ -60,7 +60,46 @@ def finish(root: Path, baseline: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
         return actual(args, **kwargs)
 
     monkeypatch.setattr(prepare.subprocess, "run", invoke)
-    return prepare.prepare(root, baseline)
+
+
+def finish(root: Path, baseline: Path, monkeypatch: pytest.MonkeyPatch, *, coordinated: bool = False) -> dict:
+    # Fixture does not have the devkit sync command; exercise its failure/success boundary separately.
+    skip_sync(monkeypatch)
+    return prepare.prepare(root, baseline, coordinated=coordinated)
+
+
+def build_tagged(root: Path, baseline: Path, tag: str, monkeypatch: pytest.MonkeyPatch) -> dict:
+    """Commit and tag the prepared fixture, then run the release build with lock and handbook checks stubbed."""
+    from scripts.releases.release import release
+
+    run(root, "git", "init", "-q")
+    run(root, "git", "add", ".")
+    run(root, "git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "prepared")
+    run(root, "git", "tag", tag)
+    actual = subprocess.run
+
+    def invoke(args, **kwargs):
+        if args == ["uv", "lock", "--check"] or "scripts/handbook.py" in args:
+            return subprocess.CompletedProcess(args, 0)
+        return actual(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", invoke)
+    return release(root, tag, baseline, "fixture/repo")
+
+
+def retire(baseline: Path, name: str = "devkit-mcp") -> None:
+    """Add a completed baseline package that no workspace project contains or requires."""
+    data = identity.inventory(baseline)
+    source = data["packages"]["devkit-advisory"]
+    filename = name.replace("-", "_") + "-" + source["version"] + "-py3-none-any.whl"
+    data["packages"][name] = {
+        **source,
+        "path": "packages/" + name,
+        "requires": [],
+        "bundles": {},
+        "artifact": {**source["artifact"], "filename": filename, "url": "file:///retired/" + filename},
+    }
+    identity.save(baseline, {k: v for k, v in data.items() if k != "digest"})
 
 
 def cached_build(cache: Path) -> Builder:
