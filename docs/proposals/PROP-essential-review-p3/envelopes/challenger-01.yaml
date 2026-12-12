@@ -1,0 +1,28 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T07:30:50.301496Z'
+status: completed
+summary: P1-only rework, caller choice, exclusions and sequential stance edits are coherent. Two triage details need clarification for AC4 and AC5.
+findings:
+- issue: Re-review can discard a fix-introduced defect before independently grading it.
+  evidence: PROP-essential-review-p3 proposal.md:54-55,77-78 and target-docs.md:46-48,58-62. The current review-triage/SKILL.md:139-144 filters new findings before assigning final severity.
+  failure_condition: A supplied P3 labels a reachable regression introduced by the fix. Extending the early filter to P3 drops the regression and permits false convergence.
+  suggested_action: Grade independently before filtering new findings. Include in AC5 a fix-introduced P1 supplied as P3 with unchanged open counts and verdict.
+  resolution: open
+  severity: P2
+- issue: The delegated verifier lacks a verdict rule for evidence supporting an optional improvement.
+  evidence: PROP-essential-review-p3 target-docs.md:24-27,58-60 and proposal.md:77. Review-triage/SKILL.md:111-135 defines confirmation only for defects and prior P1 fixes.
+  failure_condition: A verifier handling several cross-file claims cannot use a defect test to confirm a naming ambiguity in correct code.
+  suggested_action: Confirm or refute factual claims about reachability and ambiguity or needless work. Triage owns grading. Test the timeout example and a taste-only rename on that path.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex emulated with read-only commands scoped to the assigned worktree and unchanged HEAD and Git snapshots. No other checkout was read.
+unverified_areas:
+- Document and asset review only. No probes or tests run.
+checks: {}
+diff_scope:
+  base: 567d14f8c395868c6a85494da845d0b52c942098
+  head: 927680540d499617d59050ab5a04df6fc4fc1c02

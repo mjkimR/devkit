@@ -39,11 +39,12 @@ Keep the current names of replaced rules on delivery. Append new rules in the bu
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 6. **Explicit three-grade triage**: Replaces **Review triage**. Only on explicit user invocation,
    `review-triage` MUST report qualifying findings from supplied, directly reviewed or delegated candidates
-   after deduplication and independent grading. Keep reachable defects and broken contracts P1, and correctness
+   after deduplication and independent grading, even for claims supplied with a grade. Keep reachable defects and broken contracts P1, and correctness
    hazards or maintenance issues with a clear payoff and low-complexity fix P2. Show qualifying P3 as optional.
    Reporting authorizes no edits.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-7. **Triage follow-up**: WHEN re-reviewing fixes, `review-triage` MUST account for every prior finding with
+7. **Triage follow-up**: WHEN re-reviewing fixes, `review-triage` MUST apply the follow-up filter only after
+   independently grading candidates. Account for each prior finding with
    resolved or unresolved status and location evidence, retaining only unresolved prior findings and
    fix-introduced P1 regressions as open. Exclude new P2/P3 and unrelated findings on untouched code.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
@@ -56,9 +57,14 @@ Keep the current names of replaced rules on delivery. Append new rules in the bu
 ## 2. Implementation and verification
 
 In `review-triage/SKILL.md`, update Guardrails, delegated entry syntax, round rules, verification instructions,
-final labels, completion checks and Output together. Strip all proposed grades before verification. Preserve
+final labels, completion checks and Output together. Strip all proposed grades before verification.
+For local improvement claims, both direct and delegated verifiers check the cited use and its context.
+Confirm the reachable ambiguity or unnecessary step with location evidence, or refute it if unsupported.
+Correct behavior alone cannot refute an ambiguity. The verifier returns facts without grading.
+Triage assigns severity before filtering new P2/P3 on re-review. Apply this order to supplied claims as well.
+Preserve
 the direct fallback, drop-versus-simplify filter, evidence checks, both existing verdicts and no-findings case.
-Verify each source route against AC1–AC5 in the proposal. The reviewer's per-round count can differ from the
+Verify each source route against AC1–AC6 in the proposal. The reviewer's per-round count can differ from the
 caller's retained list. Triage counts the open list.
 
 ## 3. Architecture and decision impact

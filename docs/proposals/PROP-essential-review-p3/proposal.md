@@ -51,8 +51,9 @@ Giving the caller a location, evidence and a small fix should let them weigh the
    a reachable call is a defect. A preference for `delay` over `timeout` alone gets dropped.
 2. **Q2. Grade in both skills.** Carry this filter into explicit triage for supplied findings, direct review and
    delegated review. Visibility across those routes outweighs the smaller edit of changing the reviewer alone.
-   Keep each skill self-contained. Check both against the same examples to catch drift. Accept no incoming grade
-   on trust. Preserve the separate triage P2 correctness and complexity criteria.
+   Keep each skill self-contained. Check both against the same examples to catch drift.
+   Grade each candidate from evidence before applying the re-review filter, regardless of its incoming label.
+   Preserve the separate triage P2 correctness and complexity criteria.
 3. **Q3. Separate rework from decisions.** Return counts for all three grades even at zero. Show surviving
    suggestions, with P2 ahead of optional P3. Only P1 triggers automatic rework. On a second review, check
    earlier P1 fixes and the changed code for regressions. Do not solicit fresh P3. The caller retains still
@@ -75,10 +76,12 @@ Text checks cover the instructions, not model compliance.
 | AC2 | One defect, one clear maintenance payoff and one P3 | Reviewer returns `P1=1 P2=1 P3=1` in severity order. Only the defect goes to an implementer. A clean fix leaves applicable P2 and P3 visible once. |
 | AC3 | A prior defect still open or a regression at round two | The caller gets open P1 with evidence and no third round. |
 | AC4 | Explicit triage of duplicate optional findings and a mislabeled reachable defect, or equivalent direct and delegated reviews | Each route yields one P1 and one optional P3. The verifier receives no proposed grade. A P3 alone gives `Summary: P1: 0, P2: 0, P3: 1 — Converged; no further review round needed` and one visible suggestion. |
-| AC5 | Triage re-review with one resolved prior P3, one open prior P3, new P2/P3 and one fix-introduced P1 | The first P3 appears only under resolved, the second remains optional. New P2/P3 are filtered. Counts are 1/0/1. Without the regression, counts are 0/0/1 and review converges. |
+| AC5 | Triage re-review with one resolved prior P3, one open prior P3, new P2/P3 and a reachable fix-introduced P1 supplied as P3 | The first P3 appears only under resolved, the second remains optional. New P2/P3 are filtered. Counts are 1/0/1 and the verdict requires a P1 fix. Without the regression, counts are 0/0/1 and review converges. |
+| AC6 | Verify multiple incomplete cross-file claims about the timeout example and a taste-only rename | The verifier confirms the reachable unit ambiguity with code evidence and refutes the unsupported ambiguity. It assigns no grade. Triage keeps only the former as optional P3. |
 
 Run `uv run pytest bundles/devkit-essential/tests/integration/bundles/essential/` and `uv run devkit rules check`
-on the changed files. Retain the 12,288-byte skill limit, explicit invocation and skill-local references.
+on the changed files. Also run the hygiene phase with `--phase hygiene` for `RULE-skill-document-size`.
+Retain the 12,288-byte skill limit, explicit invocation and skill-local references.
 
 ### Scope excluded
 
