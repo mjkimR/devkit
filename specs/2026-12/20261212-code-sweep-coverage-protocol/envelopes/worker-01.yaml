@@ -1,0 +1,24 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:19:39.067583Z'
+status: completed
+summary: Completed coverage protocol, tests, Living Spec and final report. Resolved three P2 findings on test ownership, private note contents and digest coverage. No tracked sync outputs. Integration remains with the Host.
+findings: []
+assumptions:
+- Codex emulated with absolute paths, scoped approvals, scoped commits and two matching reviewer snapshot pairs. Neither reviewer reported outside project reads.
+- Kept integrated checklists and existing router entrypoint. Directory and test candidates excluded.
+unverified_areas:
+- No live sweep, real scratch cleanup or recall measurement. No selected E2E or Host integration.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS uv run pytest bundles/devkit-essential/tests/integration 154 at 9ffce1942, just test-affected --base main 217 and --tier e2e selected none at 3945b95f9
+  build: PASS uv build --offline --wheel bundles/devkit-essential at 9ffce1942, ten packaged files matched
+  lint: PASS just lint-check, just check, hygiene, sync --check at 9ffce1942 and uv run devkit rules check --ci --base main at 3945b95f9
+  review: PASS independent code and reconciliation checks with implementer rechecks
+  baseline: PASS router 11207 to 9899 bytes, protocol 9752 bytes, 43 groups for eight single batches, nine synthetic walkthroughs matched
+diff_scope:
+  base: e6adbd0a9995d3bb4b5908b9710ffe8812687f2c
+  head: 9912f5f14e6988c8ef8f246037c2a26e6dd97abc
+activity_effort: medium

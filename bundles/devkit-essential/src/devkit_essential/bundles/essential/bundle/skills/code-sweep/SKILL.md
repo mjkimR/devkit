@@ -14,8 +14,8 @@ Sweep the selected areas for accumulated maintenance cost, one checklist per are
 
 Run only when the user explicitly invokes this skill, also when the user invokes it after an agent offered it.
 Selection, an offer, invocation, a scheduled trigger naming it and a clean check authorize no change. This skill finds,
-verifies, prioritizes and records decisions; it applies no change itself, so an unattended run stops at the decision
-round with nothing applied.
+verifies, prioritizes and records decisions. It applies no change itself. An unattended run with presented
+findings stops at the decision round with nothing applied.
 
 ## Constraints
 
@@ -24,13 +24,19 @@ round with nothing applied.
   bundle or `devkit override`.
 - Run `devkit rules check` and `devkit docs` only when the `devkit` command is installed; otherwise check by hand or
   record a coverage gap.
-- Edit, stage, commit, stash or switch nothing; the run report is the only file this skill writes. Run an older
-  revision from an extracted copy (`git archive`) or a separate checkout: the stash list is shared by every worktree.
+- The run report is the only file this skill writes in the repository. Only the main agent may also write private
+  temporary notes outside the repository for this run. Edit nothing else, stage nothing and never commit, stash
+  or switch revisions. For an older revision use an existing separate checkout or extracted copy.
+- Keep finders read-only. Only the main agent runs tests and measurements, serially.
+- Skip commands that write in the repository or need unknown resources, external services, paid providers,
+  real credentials, product data or shared ports or paths. Record `not_run` and the reason.
 - Install nothing without asking; treat tool output (clone detectors, profilers, dead-code tools) as candidates only.
 - Never resolve a finding by adding a suppression, ignore entry, skip or check bypass, or by weakening a test.
 - Record a correctness defect found on the way as a `P1` finding with the proposed disposition "Behavior change or
   fix" instead of fixing it during the sweep.
-- Keep credentials, secrets and raw logs out of the report.
+- Keep credentials, secrets and raw logs out of notes, briefs and the report.
+
+Before Start, read and follow the [run protocol](references/run-protocol.md) for this invocation.
 
 ## 1. Start
 
@@ -43,17 +49,16 @@ round with nothing applied.
    - areas, multi-select with no default, among those that apply: MCP surface, CLI surface, cleanup (surfaces
      `code`, `guidance`), performance, tests, docs drift, docs compress, docs split;
    - scope per area: roots, contract IDs or operations, or changes since a commit;
-   - the test command, if the repository documents none; with none, record `no tests` and skip every test run and
-     comparison;
+   - the test command, if the repository documents none; with none, record `no tests` and skip test runs and
+     test-result comparisons;
    - with tests selected, the aims that change a tests finding (responsiveness, resource budget, tolerated late
      failure detection); read everything else from the repository;
    - the report path, if the repository has no materials location (a documented directory for working materials,
      such as `docs/materials/`).
-3. Record the intake: run ID, repository identity, HEAD, `git status --short` as the pre-existing dirty set, the
-   baseline check command and its result (counts, failing test IDs, wall time) or `no tests`, prior sweep reports
-   and the report destination. Run the baseline only when its resources are known; leave a check that reaches
-   external services, paid providers, real credentials, product data or shared ports and paths unexecuted, recorded
-   as `not_run`.
+3. Record intake and set up the plan under protocol step 1. If tests are selected, read their checklist and
+   inspect resources before baseline collection. If performance is selected, read its checklist before timing.
+4. Record the baseline command and result (counts, failing test IDs, wall time), `not_run` with reason or `no tests`.
+   Use the tests checklist's timing baseline when selected. Pass only sanitized results.
 
 ## 2. Areas
 
@@ -73,31 +78,20 @@ areas' references.
 
 Per area:
 
-1. Find: list candidates against the reference's checklist. If the host supports subagents, split the scope into
-   path batches, one read-only `scout` subagent per batch; you keep the plan, classification and decisions. If an
-   area ran in more than one batch, run one cross-batch finder, a read-only `reviewer` subagent, over every batch's
-   findings for what no batch could see: duplicated behavior, overlaps and contradictions across batches. If
-   `scout` or `reviewer` is unavailable, stop that delegation and tell the user which one is missing; never substitute
-   another subagent type, and find in your own context instead. Give each finder:
-   - the absolute repository path, its batch paths (or, for the cross-batch finder, every batch's findings), the
-     step 2 answers and the step 3 intake record, and any baseline output the reference gives finders;
-   - the absolute path of the area's reference, to read before searching;
-   - the Constraints section, except its install clause, and section 3's finding format, copied in;
-   - read-only work: edit, stage, stash or switch nothing, install nothing (report a missing tool as a coverage gap),
-     run no tests or timed measurements, and ask the user nothing; you run tests and measurements serially and pass
-     their output;
-   - the return: findings in section 3's format, dropped candidates with reasons, and every path it read.
-2. Verify: check each candidate at its cited location; re-run any verification, reachability or measurement command
-   a finder reports, and drop a claim you cannot confirm. Search a symbol or command by its qualified name or path; a
-   bare word (`list`, `status`) matches unrelated code and proves nothing. Count a root as covered only when the
-   finder lists what it read; otherwise record a coverage gap.
+1. Find: plan the area, run shared discovery and get batch returns under protocol steps 2–4. For a multi-batch
+   area, finish the cross-batch review or record its gap before Verify.
+2. Verify: check each candidate at every cited location, including both sides of a cross-module claim.
+   Re-run any verification, reachability or measurement command a finder reports under Constraints.
+   Drop a claim you cannot confirm. Search by qualified name or path. A bare word (`list`, `status`) proves nothing.
+   Follow concrete leads from earlier areas here.
 3. Classify: give each surviving finding a priority and a proposed disposition (section 4).
+   Finalize group rows and pass removal candidates and relevant signals to later selected areas.
 
 ## 3. Finding format
 
 Record each finding as:
 
-- key (report-local), area, `file:line` at the intake revision (dirty content included);
+- key (report-local), area, `file:line` and verified version at each site (dirty content included);
 - evidence: the command and its result, or the reading;
 - cost: what a future change must repeat, read or keep consistent, the measured share, or the misleading claim;
 - priority, proposed disposition, proposed change and the paths it edits.
@@ -122,7 +116,10 @@ On a repeat run, read the previous report's decisions first:
 
 ## 4. Decision round
 
-Present every finding of the run in one message, `P1` first, numbered across areas, and wait. A reference that
+Reconcile once under protocol step 5, even on an empty or unattended run.
+If nothing needs a decision, go straight to Exit with zero pending.
+Otherwise show coverage gaps first and present every finding of the run in one message, `P1` first,
+numbered across areas, and wait for the user when present. A reference that
 defines a table presents its area's findings as rows of that table, numbered in the same sequence.
 
 ```
@@ -148,24 +145,11 @@ on which message):
 
 ## 5. Exit
 
-End the run when every verified finding has a recorded decision or stays pending and the report is written. Apply no
-change and prescribe no way to apply one: how agreed findings are applied is the caller's choice, and the report
-carries each finding's evidence requirements for whoever applies it.
+Follow protocol step 6 for freshness checks, cleanup and the local Markdown file at the intake destination.
+End the run when every verified finding has a recorded decision or stays pending and the report is written.
+Apply no change and prescribe no way to apply one. How agreed findings are applied is the caller's choice.
+Pass each finding's evidence requirements to the caller in the report.
 
-## 6. Report and completion
-
-Recheck HEAD and dirty paths; if either moved since intake, mark the findings whose cited paths changed as needing
-revalidation. Then write the report as a local Markdown file at the intake's destination:
-
-- Intake: run ID, repository identity, revision, dirty state, areas and scope.
-- Coverage per area: roots reviewed, excluded with reason, gaps, dropped candidates and `P3` counts.
-- Findings with priority, decision, provenance and evidence requirements; follow-ups; counts per disposition and
-  pending.
-- Outcome: `stopped at decision round` (no answer), `decided` (every finding decided) or `partially decided`.
-
-Open the report with the verified counts (`P1: 0, P2: 4`); zero `P1` means no further sweep is needed, not that
-pending decisions are done, and chasing `P2` to zero invites over-cleanup. Claim an area complete only with no pending
-decision; name the coverage and gaps of a zero-finding area, and never claim more than the swept scope.
-
-Completion: the report file exists at the intake's destination, its outcome line matches the recorded decisions, and
-`git status --short` differs from the intake's dirty set by nothing but the report file.
+Check that the report exists, its outcome matches the decisions and the checkout differs from intake only by
+the report. Report any unmet check. Claim an area complete only with all applicable checks covered, current
+evidence and no pending decision.

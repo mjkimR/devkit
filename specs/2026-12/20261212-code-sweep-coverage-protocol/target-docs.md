@@ -2,7 +2,7 @@
 id: PROP-code-sweep-coverage-protocol-target
 title: Target Living Spec Structure for PROP-code-sweep-coverage-protocol
 status: draft
-proposal: PROP-code-sweep-coverage-protocol
+proposal: SPEC-code-sweep-coverage-protocol
 created_at: 2026-12-12
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md
@@ -80,7 +80,7 @@ coverage limitations. Update the success guarantee and add scenarios.
 
 ## 3. Architecture & Decision Impact
 
-`PADR-code-sweep-coverage` records the change to the capability's report-only write restriction.
+`ADR-code-sweep-coverage` records the change to the capability's report-only write restriction.
 At handoff promote it and at reconciliation convert draft traces in that promoted ADR to delivered rule IDs.
 `ADR-maintenance-sweep` keeps the entry gate, unattended stop and decision round in the router.
 `ADR-essential-delegation-package` keeps the user invocation, checklist and exit remit and caller ownership

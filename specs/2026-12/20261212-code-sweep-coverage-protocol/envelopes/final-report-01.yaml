@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:19:13.226461Z'
+status: completed
+summary: The required protocol accounts for coverage and evidence independently of decisions. All nine synthetic walkthroughs matched the expected observations. No live sweep or measured recall claim. Review and reconciliation passed after fixes.
+findings: []
+assumptions:
+- Preserved all integrated checklist changes. Retained the existing skill entrypoint, excluding the directory and test from derived candidates.
+checks:
+  tests: PASS 217 affected against main at 3945b95f9, no E2E selected. Essential integration 154 passed at 9ffce1942 with identical source.
+  build: PASS uv build --offline --wheel bundles/devkit-essential at 9ffce1942, all ten code-sweep files matched byte for byte
+  lint: PASS just lint-check, just check, hygiene and sync --check at 9ffce1942, CI rules and diff --check at 3945b95f9
+diff_scope:
+  base: e6adbd0a9995d3bb4b5908b9710ffe8812687f2c
+  head: 3945b95f950c309fa9f2ab3ecc2be0da000e6eeb

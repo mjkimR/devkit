@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-code-sweep-coverage-protocol
+by: user
+at: '2026-12-12T10:04:22.753602Z'
