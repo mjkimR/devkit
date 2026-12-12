@@ -2,7 +2,7 @@
 id: PROP-orchestration-reply-style
 title: Move lightweight reply guidance into orchestration stance and retire response-style bundle
 summary: "Scope short reply guidance to user-facing orchestrators. Retire the response-style selection, root pointer and configured conversation default without automatic migration, preserving presentation language for approval text and opt-in templates."
-status: reviewing
+status: accepted
 created_at: 2026-12-12
 target_area: capabilities/distribution/
 priority: medium
