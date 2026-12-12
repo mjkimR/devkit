@@ -1,0 +1,42 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T16:02:22.726425Z'
+status: completed
+summary: 'round 3; fixes d54a1a212..6ea893c7f: review-02 #1 resolved (plan.md AC-06 verification points at the AC-06 searches, which match only the INSTALL_GUIDE migration table and the pending.json baseline record); #3 resolved (rule message, guide and pinned tests name member directories, managed copy in sync); #2 recurs because answer-01 approves the AC-06 and Non-Goal 6 amendments by host while worker-records section 2 sends a question that changes acceptance criteria or scope to the user; new: ARCH-05-2-components and the ADR-workspace-root-taxonomy Confirmation keep the old wording or searches; 3 findings (1 P2, 2 P3)'
+findings:
+- issue: 'recurs: envelopes/review-02.yaml #2; answer-01 disposes the AC-06 baseline-record exclusion and the Non-Goal 6 widening with by: host, while the question itself amends an accepted acceptance criterion and a Non-Goal; worker-records section 2 lets the Host answer in Development only inside the agreed goal, scope, contract and acceptance criteria and sends a question that changes scope or acceptance criteria to the user, and review-loop section 4 says changing an acceptance criterion needs the user''s decision; no policy delegates this (plan-accept and proposal-handoff are ask). review-02 #2''s suggested_action wrongly offered a host answer as enough; this round corrects that.'
+  evidence: specs/2026-12/20261211-workspace-layout-and-docs/envelopes/answer-01.yaml:12; .devkit/managed/spec/skills/spec/references/worker-records.md:63; .devkit/managed/spec/skills/spec/references/worker-records.md:75; specs/2026-12/20261211-workspace-layout-and-docs/spec.md:61; specs/2026-12/20261211-workspace-layout-and-docs/spec.md:111
+  failure_condition: An accepted acceptance criterion (AC-06) and a Non-Goal (6) stay narrowed or widened on a Host answer that the rules reserve for the user, so the change rests on no valid authority when the unit lands
+  suggested_action: 'Put q-ac06-baseline-exclusion to the user with the same options and recommendation and record the answer with by: user in a new answer envelope; if the user picks another option, apply it'
+  resolution: open
+  severity: P2
+- issue: 'Round-2 #3 fixed the rule message and the guide, but ARCH-05-2-components still says RULE-architecture reports a pattern that matches no directory, while member discovery counts only directories holding a pyproject.toml; the path is outside this round''s diff, so it is not a recurrence'
+  evidence: docs/architecture/ARCH-05-2-components.md:65; tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/rule.py:367
+  failure_condition: A reader of ARCH-05-2-components expects the rule to accept a pattern that matches only pyproject-less directories, which the rule reports
+  suggested_action: Reword ARCH-05-2-components to say the pattern matches no member directory (none holds a pyproject.toml)
+  resolution: open
+  severity: P3
+- issue: The ADR-workspace-root-taxonomy Confirmation still says the two rg searches with only the specs, decisions and proposals exclusions match only the INSTALL_GUIDE migration table; run as written on this head they also match scripts/releases/pending.json (6 baseline lines) and about 50 docs/materials files; the path is outside this round's diff, so it is not a recurrence
+  evidence: docs/decisions/2026-12/20261211-workspace-root-taxonomy.md:73; specs/2026-12/20261211-workspace-layout-and-docs/spec.md:111
+  failure_condition: Someone runs the ADR Confirmation as written on the final tree and gets matches outside guides/INSTALL_GUIDE.md
+  suggested_action: Wording repair of the ADR Confirmation adding the docs/materials and handbook exclusions and the pending.json baseline-record exception AC-06 states, once the AC-06 authority question of finding 1 is settled
+  resolution: open
+  severity: P3
+assumptions:
+- fresh reviewer subagent carrying .devkit/managed/spec/roles/code-reviewer.md (native generic reviewer); delegate snapshot before and after equal c625429b1; HEAD unchanged 6ea893c7f
+- full suite (lint, pyright, rules check, test-affected, test-dist, smoke) accepted as the worker's run on this head; not rerun
+unverified_areas:
+- release build and publish end to end (Non-Goal 8)
+- Living Spec reflection as a whole (living-spec-draft)
+checks:
+  ac06_searches: PASS only guides/INSTALL_GUIDE.md:179-186 and pending.json baseline lines 47,127,139,154,297,309
+  ac06_json_scan: PASS 6 old-path strings all under baseline
+  adr_confirmation_as_written: FAIL matches pending.json and about 50 docs/materials files
+  rules_test: PASS devkit rules test RULE-architecture
+  citations_test: PASS test_bundle_citations.py 3 passed
+diff_scope:
+  base: d54a1a21278d72fe0e06e90e8cf2c9ed6e88dd2c
+  head: 6ea893c7ffc8eff793f5389cf875f865609294a4
+activity_effort: high

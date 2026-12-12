@@ -5,9 +5,9 @@ summary: "Workflow envelopes retain immutable stage evidence and review rounds. 
 area: delivery
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/workflow/cli/envelope.py
-  - packages/devkit/src/devkit_agt/features/workflow/services/envelope/authoring.py
-  - packages/devkit/src/devkit_agt/features/workflow/usecases/commit_envelope.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/cli/envelope.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/services/envelope/authoring.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/usecases/commit_envelope.py
 created_at: 2026-10-17
 usecases:
   - UC-drive-development-to-integration
@@ -169,7 +169,7 @@ its sole final/emergency envelope at turn end. Review reads annotations before t
 compares both and prior committed worker records, latest sequence winning repeated paths. A historical record
 without a retained annotation adds no scope. This field grants no approval, Git, sandbox or publication authority;
 `CAP-DLV-delivery-workflows` defines adjacent/protected classes and independent sync-output admission. Tests:
-`packages/devkit/tests/integration/features/workflow/test_envelope_scope_extensions.py`.
+`packages/devkit-agt/tests/integration/features/workflow/test_envelope_scope_extensions.py`.
 
 ## 2. Authoring
 
@@ -230,7 +230,7 @@ While a unit is held:
 
 ## 5. Explicit Single-Envelope Commit
 
-`devkit workflow envelope commit --unit DIR [--anchor FILE] --file envelopes/NAME.yaml` commits one existing new authored envelope; `--anchor` names the Unit's anchor when its directory holds several, and Unit resolution errors such as `ANCHOR_AMBIGUOUS` keep their own codes. `ADR-explicit-envelope-commits` records the decision. `CAP-DLV-cli-and-output` owns output fields and error codes. Tests: `packages/devkit/tests/integration/features/workflow/test_envelope_commit.py` and `packages/devkit/tests/unit/features/workflow/test_envelope_commit_policy.py`.
+`devkit workflow envelope commit --unit DIR [--anchor FILE] --file envelopes/NAME.yaml` commits one existing new authored envelope; `--anchor` names the Unit's anchor when its directory holds several, and Unit resolution errors such as `ANCHOR_AMBIGUOUS` keep their own codes. `ADR-explicit-envelope-commits` records the decision. `CAP-DLV-cli-and-output` owns output fields and error codes. Tests: `packages/devkit-agt/tests/integration/features/workflow/test_envelope_commit.py` and `packages/devkit-agt/tests/unit/features/workflow/test_envelope_commit_policy.py`.
 
 1. **Opt-in boundary**: WHEN explicit commit is invoked, the operation MUST avoid rewriting authored envelope bytes, sequence and `diff_scope`. Authoring and its library operation remain write-only, including outside Git; `next`, `check` and `show` remain read-only.
 2. **Tracked identity**: WHERE explicit commit is used, the Unit MUST have a tracked regular bound anchor inside the current Git worktree and an existing HEAD. Its tracked ID is `SPEC-<slug>` or `PROP-<slug>`, with slug matching `[a-z0-9][a-z0-9-]*`. The command derives `chore(workflow): record <slug> <kind>-<NN>` from that anchor and the selected record's file stem (`worker-007.yaml` gives `worker-007`), with workflow, segment and stage in the body; branch names do not determine the message.

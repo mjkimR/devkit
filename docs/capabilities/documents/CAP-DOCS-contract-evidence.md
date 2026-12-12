@@ -246,7 +246,7 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
 
 1. **Workspace configuration**: in this repository every `[tool.pytest.ini_options]` MUST add `--strict-markers`
    and none sets `required_plugins`; only `packages/devkit-dist/pyproject.toml` and
-   `packages/devkit-core/pyproject.toml` declare the `contract` marker in `markers`, so `just test-dist` and the
+   `libs/devkit-core/pyproject.toml` declare the `contract` marker in `markers`, so `just test-dist` and the
    smoke foundation-only stage (no `devkit-docs`) accept their markers unvalidated while every workspace run, those
    packages' runs included, loads the plugin and validates them. A `contract` marker in any other configuration's run
    without the plugin fails collection as an unregistered marker.

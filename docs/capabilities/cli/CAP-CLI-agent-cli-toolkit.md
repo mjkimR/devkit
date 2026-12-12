@@ -5,9 +5,9 @@ summary: "The devkit-cli runtime library that gives any click tool devkit's agen
 area: cli
 status: active
 entrypoints:
-  - packages/devkit-cli/
+  - libs/devkit-cli/
   - packages/devkit-dist/src/devkit_dist/adapters/cli.py
-  - packages/devkit-catalog/src/devkit_catalog/cli_tool/
+  - bundles/devkit-catalog/src/devkit_catalog/cli_tool/
 ---
 
 # [CAP-CLI-agent-cli-toolkit] Agent-First CLI Toolkit
@@ -41,7 +41,7 @@ tool around it and checks the structure with five rules.
 
 1. **Dependencies**: `devkit-cli` MUST depend on `click` and `devkit-advisory` only, and importing `devkit_cli` MUST
    load no module outside the standard library, `click`, `devkit.advisory` and `devkit_cli`
-   (`packages/devkit-cli/tests/integration/test_lazy_and_package.py`).
+   (`libs/devkit-cli/tests/integration/test_lazy_and_package.py`).
 2. **One boundary per tool**: `Boundary(name)` MUST read `<PREFIX>_QUIET`, `<PREFIX>_VERBOSE` and `<PREFIX>_STRICT`,
    where `<PREFIX>` is `name` upper-cased with `-` and `.` as `_` unless `env_prefix` is given, and MUST print the
    records of the `name` logger hierarchy as `[INFO]   <logger without name.>: <message>` under `-v`.
@@ -66,11 +66,11 @@ tool around it and checks the structure with five rules.
 10. **Semver contract**: `devkit-cli` MUST take the shared release version when its shipped payload or exact internal
     pins change and MUST retain its version otherwise (`ADR-selective-package-versions`). A removed or renamed public
     name MUST bump the minor version within `0.x`
-    (`packages/devkit/tests/integration/package/test_lockstep.py` for actual-version pins, and the pinned public names in
-    `packages/devkit-cli/tests/integration/test_lazy_and_package.py`).
+    (`packages/devkit-agt/tests/integration/package/test_lockstep.py` for actual-version pins, and the pinned public names in
+    `libs/devkit-cli/tests/integration/test_lazy_and_package.py`).
 11. **Opt-in bundle**: the `cli-tool` bundle MUST deploy nothing until a project selects it; its default preset deploys
     the instruction and the five rules, and its `guide` preset the instruction only
-    (`packages/devkit-catalog/tests/integration/bundles/test_bundles.py`).
+    (`bundles/devkit-catalog/tests/integration/bundles/test_bundles.py`).
 12. **Command boundary**: WHERE `cli-tool` is selected, a function in a CLI module with a decorator named `command`
     MUST also carry a decorator named in `boundary_names` below it; group callbacks are not checked
     (`RULE-cli-tool-command-boundary`).

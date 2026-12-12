@@ -330,7 +330,7 @@ place per kind fact.
   preset, `[presets.docs-skeleton] assets = ["docs-skeleton"]`, added with `devkit add docs:docs-skeleton`, so
   installing devkit-spec never writes files into an existing `docs/` tree. (ADR-docs-skeleton-is-opt-in)
 - A generic capability devkit-spec needs is added to devkit first. (ADR-rebuild-spec-on-devkit)
-  → `ARCH-05-1-containers` §2.5 (MUST)
+  → `ARCH-05-1-containers` (`devkit-spec` entry, MUST)
 
 ### Document package and bundles
 

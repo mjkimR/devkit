@@ -26,15 +26,15 @@ Unchanged wheels remain at their original release location. The model artifact r
 In consumer projects managed with `uv`, devkit is declared either via release wheel URLs or directly via Git references in `pyproject.toml`:
 
 ```bash
-uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 # Or distribution only (no harness commands or guidance), never next to devkit-agt:
 uv add --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
 # Optional SDD extension; uv brings devkit-docs, devkit-essential and their base dependencies from the same monorepo:
 uv add --dev "devkit-spec @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-spec"
 # Optional local viewer; its page is committed, so installing from Git needs no Node:
-uv add --dev "devkit-viewer @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
+uv add --dev "devkit-viewer @ git+https://github.com/mjkimR/devkit.git#subdirectory=extensions/devkit-viewer"
 # The viewer with its Areas tab (the optional docs extra brings devkit-docs and devkit-agt):
-uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
+uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#subdirectory=extensions/devkit-viewer"
 ```
 
 `uv.lock` pins the resolved commits. A Git requirement on `devkit-agt` brings `devkit-dist`, `devkit-core`, `devkit-cli` and
@@ -44,6 +44,15 @@ also brings the content-only `devkit-essential` from that commit, and the `searc
 baseline. Only distributions whose canonical shipped payload changes and the fixed point of their exact-pin
 reverse dependencies MUST take it. Unchanged packages MUST retain their published versions. A bundle MUST advance
 only when its own enumerated content changes. Repository tests and root documents alone do not advance wheels.
+
+A release that a decision record declares a coordinated baseline is the exception to the two selective MUSTs above:
+`just version-sync --baseline FILE --coordinated` gives every workspace distribution and every bundle the release
+version, with the closure reason `coordinated` and internal exact pins at that version; the model artifact keeps its
+own version. The sealed plan records `mode: coordinated` under its digest, so `just version-check`, `just
+release-build`, the release workflow and a prepare/revert/prepare cycle read the mode from the same-release plan and
+need no flag. Release 0.2.0 is the only such release so far (`ADR-coordinated-0-2-0-baseline`); the next release
+prepares against its completed inventory without the flag and is selective again. A later release uses the option
+only when a decision record declares it a coordinated baseline and supersedes the selective clauses for it.
 `devkit --version` reports installed `devkit-dist`, which can differ from the latest release version.
 
 Versions follow semver: within `0.x`, a breaking schema, command or API change bumps the minor release number;
@@ -60,7 +69,9 @@ resources and executable modes remain significant. Bundle fingerprints use manif
 `.DS_Store`, `__pycache__` and `*.pyc` exclusions. Unsupported wheel shapes MUST fail.
 
 A pending plan records the verified completed baseline and digest, selected versions, canonical fingerprints,
-closure reasons, original artifact provenance and exact generated field edits. Repreparation MUST logically unwind
+closure reasons, original artifact provenance and exact generated field edits. A coordinated plan also records
+`mode: coordinated`; the key is optional, `coordinated` is its only value, and a selective plan carries no `mode`
+key, so earlier sealed plans keep their digests. Repreparation MUST logically unwind
 only recorded changes whose generated after-value still matches, before comparing with the same completed
 baseline. It preserves removed requirements and unrelated authored edits; ambiguous generated fields or a changed
 baseline MUST fail before writes. A prepare/revert-source/prepare cycle MUST remove unnecessary generated advances.
@@ -81,14 +92,18 @@ Changed wheels use the new tag URL; reused wheels MUST retain original filenames
 rebuilt for publication. Missing or corrupt original artifacts MUST fail. The release workflow retains tag
 verification and main ancestry. Publication retries verify every existing asset before uploading missing assets;
 a mismatched existing asset MUST refuse. The completed inventory is uploaded last. Checks are exercised by
-`packages/devkit/tests/integration/package/test_selective_releases.py` and release CI.
+`packages/devkit-agt/tests/integration/package/test_selective_releases.py`,
+`packages/devkit-agt/tests/integration/package/test_release_cycles.py` and release CI.
 
-The first selective preparation requires explicit bootstrap of one historical lockstep release:
+The baseline `FILE` is the `release-inventory.json` asset of the last completed release, downloaded for the run
+(for example `gh release download v0.2.0 -p release-inventory.json --dir dist/baseline`); it is not committed. Only
+a repository without any completed inventory bootstraps one historical lockstep release into a file of its choice,
+which this repository did once for 0.1.6:
 
 ```bash
 uv run python scripts/version.py --bootstrap v0.1.6 --source v0.1.6 \
-  --artifacts dist/original-v0.1.6 --output scripts/releases/baseline-v0.1.6.json --repository mjkimR/devkit
-just version-sync --baseline scripts/releases/baseline-v0.1.6.json
+  --artifacts dist/original-v0.1.6 --output dist/baseline/baseline-v0.1.6.json --repository mjkimR/devkit
+just version-sync --baseline dist/baseline/baseline-v0.1.6.json
 ```
 
 The artifacts directory MUST contain original published wheels and SHA256SUMS. Bootstrap verifies filename/version,
@@ -166,7 +181,7 @@ Read discovery adds the tests that read a changed path by a root-anchored litera
 - `DATA` MUST keep every row; readers by document ID, by subprocess in the repository root or through an unresolved
   base keep or gain explicit rows. The scan stores nothing between runs.
 
-Checked by `packages/devkit/tests/e2e/package/test_affected_tests.py`; the deferred-import and reduction rules are
+Checked by `packages/devkit-agt/tests/e2e/package/test_affected_tests.py`; the deferred-import and reduction rules are
 review only.
 
 ---
@@ -226,4 +241,4 @@ The devkit-catalog wheel requires devkit-essential at an exact pin and registers
 `deep-research:core` selection and needs no devkit-spec under either approach. The catalog owns its entry, references
 and four role contracts; retained materials under `docs/materials/` are project-owned and never a deployment output.
 Built-wheel isolation under the default `sdd` approach, the transient workspace example and material preservation are
-exercised by `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
+exercised by `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.

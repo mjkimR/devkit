@@ -8,8 +8,8 @@ supporting_actors: []
 status: retired
 capabilities: [CAP-VIEW-repository-viewer]
 entrypoints:
-  - packages/devkit-viewer/frontend/src/SddViewer.svelte
-  - packages/devkit-viewer/frontend/src/features/knowledge/KnowledgeViews.svelte
+  - extensions/devkit-viewer/frontend/src/SddViewer.svelte
+  - extensions/devkit-viewer/frontend/src/features/knowledge/KnowledgeViews.svelte
 ---
 
 # [UC-read-decision-supersession] Read decision supersession

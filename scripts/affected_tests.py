@@ -28,7 +28,7 @@ from devkit.advisory import Actor, AdvisoryError, Retry
 from devkit_dist.adapters.cli import boundary
 
 ROOT = Path(__file__).resolve().parents[1]
-DEVKIT = "packages/devkit"
+DEVKIT = "packages/devkit-agt"
 DIST = "packages/devkit-dist"
 DIST_SRC = f"{DIST}/src/devkit_dist"
 # Application features are separate dependency nodes; foundation changes still trigger the full suite.
@@ -40,12 +40,12 @@ logger = logging.getLogger(__name__)
 
 # Changes every test can depend on: the lowest layers, the CLI assembly, packaging and shared test fixtures.
 FULL_PREFIXES = (
-    "packages/devkit-core/",
-    "packages/devkit-cli/",
+    "libs/devkit-core/",
+    "libs/devkit-cli/",
     f"{DIST_SRC}/base/",
     f"{DIST_SRC}/adapters/",
     f"{DIST_SRC}/features/project/",
-    "packages/devkit-advisory/",
+    "libs/devkit-advisory/",
     *(f"{path}/" for path in HELPERS.values()),
 )
 FULL_FILES = frozenset({f"{DIST_SRC}/cli.py", f"{DIST_SRC}/__main__.py", f"{DIST_SRC}/__init__.py", "uv.lock"})
@@ -88,7 +88,7 @@ DATA: tuple[tuple[str, tuple[str, ...]], ...] = (
         "docs/usecases/",
         ("packages/devkit-docs/tests/integration/features/governance/test_ux_repository_usecases.py",),
     ),
-    ("examples/", ("packages/devkit-starter/tests", f"{DEVKIT}/tests/integration/features/workflow/test_library.py")),
+    ("examples/", ("bundles/devkit-starter/tests", f"{DEVKIT}/tests/integration/features/workflow/test_library.py")),
     ("models/", (f"{DIST}/tests/unit/features/search", f"{DIST}/tests/integration/features/search")),
     ("scripts/module.sh", (f"{DEVKIT}/tests/integration/package/test_module_script.py",)),
     ("scripts/_lib.sh", (f"{DEVKIT}/tests/integration/package/test_module_script.py",)),
@@ -116,7 +116,7 @@ ALL_SOURCES_TESTS = (f"{DEVKIT}/tests/integration/package/test_agent_output_cont
 
 # The devkit-viewer frontend: a change there names the frontend checks (Node and npm), as the CI viewer job runs them,
 # rebuilding the committed page last; it selects only the pytest tests that read it by a literal path.
-FRONTEND_PREFIXES = ("packages/devkit-viewer/frontend/", "scripts/viewer.sh")
+FRONTEND_PREFIXES = ("extensions/devkit-viewer/frontend/", "scripts/viewer.sh")
 FRONTEND_CHECK = "just viewer install && just viewer lint && just viewer check && just viewer test && just viewer build"
 
 # Paths that select no test unless a test reads them by a literal path: agent projections, guides, the handbook
@@ -133,8 +133,6 @@ UNTESTED_PREFIXES = (
     "handbook/",
 )
 UNTESTED_FILES = frozenset({".gitignore", ".python-version"})
-# Markdown at the repository root or a package root (README, AGENTS), with the same literal-read exception.
-UNTESTED_MARKDOWN = re.compile(r"((packages|tools)/[^/]+/)?[^/]+\.md")
 
 # Calls whose first argument, a module name, is imported (as in the layering test).
 _IMPORTING_CALLS = frozenset({"import_module", "find_spec", "files", "__import__"})
@@ -644,11 +642,56 @@ class UnsafeGraph(Exception):
     """An inventory or parse failure makes partial selection unsafe."""
 
 
+def member_dirs(root: Path) -> tuple[Path, ...]:
+    """Every workspace member directory of ``root``, from its pyproject.toml ``[tool.uv.workspace] members``.
+
+    Members order, then lexical order within a pattern. As for uv, a member is a matched directory holding a
+    pyproject.toml. A missing members list or a pattern that matches no member stops the selection: dropping a unit
+    silently would leave its tests unselected.
+    """
+    config = root / "pyproject.toml"
+    try:
+        patterns = tomllib.loads(config.read_text())["tool"]["uv"]["workspace"]["members"]
+    except (OSError, ValueError, KeyError, TypeError):
+        patterns = None
+    if not isinstance(patterns, list) or not patterns or not all(isinstance(p, str) for p in patterns):
+        raise SystemExit(f"error: no [tool.uv.workspace] members in {config}")
+    found: dict[Path, None] = {}
+    for pattern in patterns:
+        matches = sorted(path for path in root.glob(pattern) if (path / "pyproject.toml").is_file())
+        if not matches:
+            raise SystemExit(f"error: member root pattern matches nothing: {pattern}")
+        found.update(dict.fromkeys(matches))
+    return tuple(found)
+
+
+@dataclass(frozen=True)
+class Layout:
+    """Path classes of the member roots (the directories holding workspace members, as ``libs`` or ``tools``)."""
+
+    markdown: re.Pattern[str]  # markdown at the repository root or a unit root (README, AGENTS)
+    support: re.Pattern[str]  # a unit's shared test support
+    source: re.Pattern[str]  # a unit's source; group 1 is the unit directory
+    tests: re.Pattern[str]  # a unit's tests
+
+    @classmethod
+    def of(cls, members: Iterable[Path], root: Path) -> Layout:
+        roots = dict.fromkeys(m.parent.relative_to(root).as_posix() for m in members if m != root)
+        unit = "(?:" + "|".join(re.escape(r) for r in roots) + ")/[^/]+"
+        return cls(
+            re.compile(rf"(?:{unit}/)?[^/]+\.md"),
+            re.compile(rf"{unit}/tests/support(?:/.*)?"),
+            re.compile(rf"({unit})/src/.+"),
+            re.compile(rf"{unit}/tests/.+"),
+        )
+
+
 class Workspace:
     """Static source inventory and per-file test dependencies; never imports inspected code."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
+        self.members = member_dirs(root)
         self.packages = self._packages()
         self._trees: dict[Path, ast.Module] = {}
         self._sources: dict[Path, bytes] = {}
@@ -680,7 +723,7 @@ class Workspace:
                     raise UnsafeGraph(f"ambiguous:{module}")
                 self.fine[module] = path
         self.modules = {path: module for module, path in self.fine.items()}
-        self.test_roots = sorted(root.glob("packages/*/tests")) + sorted(root.glob("tools/*/tests"))
+        self.test_roots = [member / "tests" for member in self.members if (member / "tests").is_dir()]
         config = root / "pyproject.toml"
         if config.exists():
             try:
@@ -692,9 +735,9 @@ class Workspace:
 
     def _packages(self) -> dict[str, str]:
         found: dict[str, str] = {}
-        for src in sorted([*self.root.glob("packages/*/src"), *self.root.glob("tools/*/src")]):
+        for src in sorted(member / "src" for member in self.members if (member / "src").is_dir()):
             directory = src.parent.relative_to(self.root).as_posix()
-            if directory in HOMES or directory == "packages/devkit-advisory":
+            if directory in HOMES or directory == "libs/devkit-advisory":
                 continue
             names = [p.name for p in src.iterdir() if p.is_dir() and p.name.isidentifier() and p.name != "__pycache__"]
             if len(names) != 1:
@@ -895,7 +938,7 @@ class Workspace:
     @cached_property
     def groups(self) -> list[Group]:
         groups: list[Group] = []
-        for path in sorted([*self.root.glob("packages/**/test_*.py"), *self.root.glob("tools/**/test_*.py")]):
+        for path in sorted(p for member in self.members for p in member.glob("**/test_*.py")):
             if "tests" not in path.relative_to(self.root).parts or "__pycache__" in path.parts:
                 continue
             files = [path]
@@ -932,8 +975,8 @@ class Workspace:
     def test_tree(self) -> list[Path]:
         """Every Python file under a ``tests`` directory: test modules, embedded rule tests, conftests and helpers."""
         files: list[Path] = []
-        for home in ("packages", "tools"):
-            for directory, names, filenames in os.walk(self.root / home):
+        for member in self.members:
+            for directory, names, filenames in os.walk(member):
                 names[:] = sorted(
                     n for n in names if n not in {"__pycache__", "node_modules"} and not n.startswith(".")
                 )
@@ -1002,18 +1045,23 @@ class Workspace:
         return tuple(p.relative_to(self.root).as_posix() for p in paths)
 
 
-def _full_trigger(path: str) -> bool:
-    if path in UNTESTED_FILES or path.startswith(UNTESTED_PREFIXES) or bool(UNTESTED_MARKDOWN.fullmatch(path)):
+def _untested(path: str, layout: Layout) -> bool:
+    """Paths that select no test unless a test reads them by a literal path."""
+    return path in UNTESTED_FILES or path.startswith(UNTESTED_PREFIXES) or bool(layout.markdown.fullmatch(path))
+
+
+def _full_trigger(path: str, layout: Layout) -> bool:
+    if _untested(path, layout):
         return False
     return (
         path in FULL_FILES
         or path.rsplit("/", 1)[-1] in FULL_NAMES
         or path.startswith(FULL_PREFIXES)
-        or bool(re.fullmatch(r"(?:packages|tools)/[^/]+/tests/support(?:/.*)?", path))
+        or bool(layout.support.fullmatch(path))
     )
 
 
-def _source_node(workspace: Workspace, path: str) -> str | None:
+def _source_node(workspace: Workspace, layout: Layout, path: str) -> str | None:
     """The node a changed source file belongs to, if it is a package source file."""
     if path.endswith(".py") and not (workspace.root / path).is_file():
         raise UnsafeGraph(path)
@@ -1021,7 +1069,7 @@ def _source_node(workspace: Workspace, path: str) -> str | None:
         prefix = f"{home}/src/"
         if path.startswith(prefix):
             return workspace.node_of(path[len(prefix) :].replace("/", ".").removesuffix(".py"))
-    match = re.fullmatch(r"((?:packages|tools)/[^/]+)/src/.+", path)
+    match = layout.source.fullmatch(path)
     package = workspace.packages.get(match.group(1)) if match else None
     if package == "devkit_spec":
         if path.endswith(".py"):
@@ -1072,8 +1120,8 @@ def select(root: Path, changed: Iterable[str], *, tier: Tier | None = None) -> S
     if selection.mode == "full":
         paths = tuple(
             p.relative_to(root).as_posix()
-            for home in ("packages", "tools")
-            for p in (root / home).rglob("test_*.py")
+            for member in member_dirs(root)
+            for p in member.rglob("test_*.py")
             if "tests" in p.parts and "__pycache__" not in p.parts
         )
     kept = _tier_paths(root, paths, chosen)
@@ -1084,8 +1132,9 @@ def _select(root: Path, changed: Iterable[str]) -> Selection:
     """The test paths a set of changed repository-relative paths can affect."""
     changed = sorted(set(changed))
     frontend = any(path.startswith(FRONTEND_PREFIXES) for path in changed)
+    layout = Layout.of(member_dirs(root), root)
     for path in changed:
-        if _full_trigger(path):
+        if _full_trigger(path, layout):
             return Selection("full", (), path, frontend)
     workspace = Workspace(root)
     paths: set[str] = set()
@@ -1099,26 +1148,24 @@ def _select(root: Path, changed: Iterable[str]) -> Selection:
             causes.add(prefix)
         if not data and not path.startswith(FRONTEND_PREFIXES):
             uncaused.add(path)
-        if re.fullmatch(r"(?:packages|tools)/[^/]+/src/.+", path):
+        if layout.source.fullmatch(path):
             uncaused.discard(path)
             if path.startswith((f"{DIST}/src/", f"{DEVKIT}/src/")):
                 paths.update(SOURCE_TREE_TESTS)
             paths.update(ALL_SOURCES_TESTS)
-            node = _source_node(workspace, path)
+            node = _source_node(workspace, layout, path)
             if not node:
                 return Selection("full", (), path, frontend)
             nodes.add(node)
             causes.add(node)
-        elif re.fullmatch(r"(?:packages|tools)/[^/]+/tests/.+", path):
+        elif layout.tests.fullmatch(path):
             uncaused.discard(path)
             name = path.rsplit("/", 1)[-1]
             paths.add(path if re.fullmatch(r"test_.+\.py", name) else path.rsplit("/", 1)[0])
             causes.add("tests")
         elif path.startswith(FRONTEND_PREFIXES):
             causes.add("frontend")
-        elif not data and not (
-            path in UNTESTED_FILES or path.startswith(UNTESTED_PREFIXES) or UNTESTED_MARKDOWN.fullmatch(path)
-        ):
+        elif not data and not _untested(path, layout):
             return Selection("full", (), path, frontend)
     # Literal reads only add tests: full triggers and the unknown-path fallback above keep precedence.
     for path, readers in workspace.readers(changed).items():

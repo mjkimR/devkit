@@ -3,20 +3,20 @@ schema = 1
 
 [[packages]]
 namespace = "devkit.advisory"
-root = "packages/devkit-advisory/src/devkit/advisory"
+root = "libs/devkit-advisory/src/devkit/advisory"
 kind = "advisory"
 root_modules = ["advisory", "types", "error"]
 
 [[packages]]
 namespace = "devkit_core"
-root = "packages/devkit-core/src/devkit_core"
+root = "libs/devkit-core/src/devkit_core"
 kind = "foundation"
 root_modules = ["base", "core"]
 dependencies = ["devkit.advisory"]
 
 [[packages]]
 namespace = "devkit_cli"
-root = "packages/devkit-cli/src/devkit_cli"
+root = "libs/devkit-cli/src/devkit_cli"
 kind = "foundation"
 root_modules = ["boundary", "lazy", "output", "testing"]
 dependencies = ["devkit.advisory"]
@@ -53,7 +53,7 @@ public_modules = [
 
 [[packages]]
 namespace = "devkit_agt"
-root = "packages/devkit/src/devkit_agt"
+root = "packages/devkit-agt/src/devkit_agt"
 kind = "features"
 features = ["rules", "workflow", "gate", "worktree", "integration", "generated", "compact", "isolated_execution"]
 feature_dependencies.rules = ["devkit_agt.features.compact", "devkit_dist.features.project"]
@@ -154,7 +154,7 @@ public_modules = [
 
 [[packages]]
 namespace = "devkit_viewer"
-root = "packages/devkit-viewer/src/devkit_viewer"
+root = "extensions/devkit-viewer/src/devkit_viewer"
 kind = "features"
 features = ["browse"]
 feature_dependencies.browse = ["devkit_dist.features.project", "devkit_docs.features.evidence"]
@@ -164,7 +164,7 @@ dependencies = ["devkit_dist", "devkit_core", "devkit.advisory", "devkit_docs"]
 
 [[packages]]
 namespace = "devkit_dispatch"
-root = "packages/devkit-dispatch/src/devkit_dispatch"
+root = "extensions/devkit-dispatch/src/devkit_dispatch"
 kind = "features"
 features = ["codex"]
 feature_dependencies.codex = []
@@ -180,7 +180,7 @@ data_roots = ["bundle"]
 
 [[packages]]
 namespace = "devkit_starter"
-root = "packages/devkit-starter/src/devkit_starter"
+root = "bundles/devkit-starter/src/devkit_starter"
 kind = "content"
 data_roots = ["bundle"]
 
@@ -200,13 +200,13 @@ public_modules = ["devkit_adaptive.features.boundary.usecases.changes", "devkit_
 
 [[packages]]
 namespace = "devkit_essential"
-root = "packages/devkit-essential/src/devkit_essential"
+root = "bundles/devkit-essential/src/devkit_essential"
 kind = "content"
 data_roots = ["bundles"]
 
 [[packages]]
 namespace = "devkit_catalog"
-root = "packages/devkit-catalog/src/devkit_catalog"
+root = "bundles/devkit-catalog/src/devkit_catalog"
 kind = "content"
 data_roots = ["response_style", "host_observer", "cli_tool", "deep_research", "command_design", "app_uiux_improve", "design_explore", "pilot_debrief"]
 

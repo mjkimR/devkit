@@ -51,6 +51,44 @@ capabilities/
 - Frontmatter `area` matches the parent directory name.
 - First heading opens with the token `[CAP-<AREA>-<slug>]`.
 
+### Areas and owning packages
+
+The owning package is the package whose source implements the area's capabilities, read from their `entrypoints`;
+packages after the first own some of the area's capabilities. Areas are grouped by the layer of their first owning
+package, following `ARCH-05-1-containers`.
+
+#### Foundation and runtime libraries
+
+| Area | Prefix | Owning packages |
+| --- | --- | --- |
+| `advisory` | `CAP-ADV` | `devkit-advisory`; the `advisory` bundle and its rules in `devkit-dist` |
+| `cli` | `CAP-CLI` | `devkit-cli`; the `cli-tool` bundle in `devkit-catalog` |
+
+#### Platform and delivery
+
+| Area | Prefix | Owning packages |
+| --- | --- | --- |
+| `distribution` | `CAP-DIST` | `devkit-dist`; the `essential` bundle in `devkit-essential` |
+| `host` | `CAP-HOST` | `devkit-dist` |
+| `search` | `CAP-SRCH` | `devkit-dist` |
+| `governance` | `CAP-GOV` | `devkit-agt`; lifecycle rules in `devkit-spec` |
+| `gate` | `CAP-GATE` | `devkit-agt` |
+| `worktree` | `CAP-WT` | `devkit-agt` |
+| `compact` | `CAP-CMP` | `devkit-agt` |
+| `generated` | `CAP-GEN` | `devkit-agt` |
+| `integration` | `CAP-INT` | `devkit-agt`; the `git-operator` subagent of the `spec` bundle in `devkit-spec` |
+| `harness` | `CAP-HARN` | `devkit-agt`, `devkit-docs`, `devkit-spec`, `devkit-adaptive`; the `command-design` bundle in `devkit-catalog` |
+| `delivery` | `CAP-DLV` | `devkit-agt` (workflow engine), `devkit-spec` (Spec-Driven Development), `devkit-adaptive`, `devkit-dispatch`, `devkit-dev` (release handbook); content bundles in `devkit-essential` and `devkit-catalog` |
+| `documents` | `CAP-DOCS` | `devkit-docs` |
+| `collaboration` | `CAP-COLL` | `devkit-spec` |
+| `traceability` | `CAP-TRACE` | `devkit-spec`, `devkit-docs` |
+
+#### Optional CLI extensions
+
+| Area | Prefix | Owning packages |
+| --- | --- | --- |
+| `viewer` | `CAP-VIEW` | `devkit-viewer` |
+
 ## 2. Authoring Principles
 
 1. **Durable Functional Specification**: Define permanent system capabilities and responsibilities, not transient tickets.

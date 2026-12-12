@@ -15,7 +15,7 @@ from devkit_core.base.errors import DevkitCoreError
 # a bare package that the default index would resolve to something else.
 REPOSITORY_URL = "git+https://github.com/mjkimR/devkit.git"
 DIST_REQUIREMENT = f"devkit-dist @ {REPOSITORY_URL}#subdirectory=packages/devkit-dist"
-AGT_REQUIREMENT = f"devkit-agt @ {REPOSITORY_URL}#subdirectory=packages/devkit"
+AGT_REQUIREMENT = f"devkit-agt @ {REPOSITORY_URL}#subdirectory=packages/devkit-agt"
 # The one directive that adds the devkit-agt harness to an installation, whatever its form (devkit-dist never detects
 # it): shared by ``HARNESS_COMMAND_UNAVAILABLE`` and the ``HARNESS_ENGINE_MISSING`` notice of ``devkit_dist.features.distribution``.
 HARNESS_INSTALL_FIX = (

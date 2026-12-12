@@ -60,7 +60,7 @@ rechecks the whole reflection and cannot waive a required contract mismatch (`CA
 Every command takes `-w/--workspace-root` (default: the devkit project containing the current directory). To install directly in another project:
 
 ```bash
-uv add "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+uv add "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 uv run devkit workflow next --unit <dir>
 ```
 

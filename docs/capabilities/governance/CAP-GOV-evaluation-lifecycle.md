@@ -5,9 +5,9 @@ summary: "Single-pass repairs, exact change-scoped evidence, target scoping, pha
 area: governance
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/rules/services/evaluator.py
-  - packages/devkit/src/devkit_agt/features/rules/usecases/project.py
-  - packages/devkit/src/devkit_agt/features/rules/services/builtins/file_length/rule.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/services/evaluator.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/usecases/project.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/file_length/rule.py
 created_at: 2026-10-17
 usecases:
   - UC-resolve-stale-activity-branches
@@ -52,16 +52,16 @@ Command synopsis, output and exit codes: [Rules Reference, CLI usage](../../deve
 ### Per-file facts lifecycle
 
 - **Read-only contexts**: WHERE evaluation is a dry run, a snapshot or a default library cache, the cache MUST write
-  no facts memo. `packages/devkit/tests/integration/features/rules/engine/test_project.py`.
+  no facts memo. `packages/devkit-agt/tests/integration/features/rules/engine/test_project.py`.
 - **Snapshot borrowing**: WHEN the project evaluates an in-place staged, materialized staged or CI snapshot, it MUST
   borrow only the originating worktree's memo directory in read-only mode.
-  `packages/devkit/tests/integration/features/rules/engine/test_project.py`.
+  `packages/devkit-agt/tests/integration/features/rules/engine/test_project.py`.
 - **Snapshot identity**: WHEN borrowed facts are considered, reuse MUST match snapshot source bytes and the actual
   executing rule/helper fingerprint after the existing receipt and rule-loading checks.
-  `packages/devkit/tests/integration/features/rules/engine/test_project.py`.
+  `packages/devkit-agt/tests/integration/features/rules/engine/test_project.py`.
 - **Recheck identity**: WHEN `invalidate`, `invalidate_many`, `invalidate_all` or `write_text` invalidates input,
   the cache MUST discard affected in-memory facts and pending writes before recheck. Loaded stores stay separate;
-  reuse still validates a fresh digest. `packages/devkit/tests/integration/features/rules/workspace/test_file_facts.py`.
+  reuse still validates a fresh digest. `packages/devkit-agt/tests/integration/features/rules/workspace/test_file_facts.py`.
 
 A snapshot miss extracts from its evaluation workspace and creates no memo there or in the host. Borrowing changes
 neither rule membership nor snapshot policy authority. Git worktrees retain separate memo roots.

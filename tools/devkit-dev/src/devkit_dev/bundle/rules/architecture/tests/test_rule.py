@@ -438,6 +438,152 @@ def test_facade_module_reexport_cannot_hide_attribute_layer(tmp_path: Path) -> N
     assert found == [("src/sample/features/one/cli.py", 2, "cli cannot import services: sample.features.two")]
 
 
+# --- workspace members: orphan scan areas and declared-requirement root boundaries --------------------------------
+
+WORKSPACE = """[tool.uv.workspace]
+members = [
+    "libs/*",
+    "packages/*",
+    "bundles/*",
+    "extensions/*",
+    "tools/*",
+]
+
+[tool.uv.sources]
+devkit-embed = { path = "models/devkit-embed/wheels/devkit_embed-0.1.0-py3-none-any.whl" }
+"""
+
+
+def _member(name: str, dependencies: list[str], extra: str = "") -> str:
+    return f'[project]\nname = "{name}"\ndependencies = {dependencies!r}\n{extra}'.replace("'", '"')
+
+
+MEMBERS = {
+    "src/sample/__init__.py": "",
+    "libs/core/pyproject.toml": _member("core", []),
+    "packages/app/pyproject.toml": _member("app", ["core"]),
+    "bundles/kit/pyproject.toml": _member("kit", []),
+    "extensions/viewer/pyproject.toml": _member("viewer", ["app", "core", "devkit-embed"]),
+    "tools/dev/pyproject.toml": _member("dev", []),
+}
+
+
+def _workspace(root: Path, members: dict[str, str]) -> list[Finding]:
+    return _inspect(root, {"pyproject.toml": WORKSPACE, **MEMBERS, **members})
+
+
+@pytest.mark.parametrize(
+    ("manifest", "content", "message"),
+    [
+        (
+            "libs/core/pyproject.toml",
+            _member("core", ["App>=1"]),
+            "core requires app under packages/, outside its allowed roots (libs/)",
+        ),
+        (
+            "packages/app/pyproject.toml",
+            _member("app", ["core"], '[project.optional-dependencies]\ndev = ["dev"]\n'),
+            "app requires dev under tools/, outside its allowed roots (bundles/, libs/, models/, packages/)",
+        ),
+        (
+            "bundles/kit/pyproject.toml",
+            _member("kit", ["core==0.1"]),
+            "kit requires core under libs/, outside its allowed roots (bundles/)",
+        ),
+        (
+            "tools/dev/pyproject.toml",
+            _member("dev", ["viewer"]),
+            "dev requires extension viewer; only extensions/ may depend on extensions/",
+        ),
+        (
+            "packages/app/pyproject.toml",
+            _member("app", ["core", "viewer[docs]"]),
+            "app requires extension viewer; only extensions/ may depend on extensions/",
+        ),
+    ],
+)
+def test_a_member_requiring_outside_its_allowed_roots_is_reported(
+    tmp_path: Path, manifest: str, content: str, message: str
+) -> None:
+    assert _workspace(tmp_path, {manifest: content}) == [(manifest, 1, message)]
+
+
+def test_third_party_dependency_groups_and_models_sources_are_not_boundary_findings(tmp_path: Path) -> None:
+    app = _member(
+        "app",
+        ["Core>=1", "click>=8", "local-model"],
+        '[project.optional-dependencies]\nsearch = ["devkit_embed>=0.1"]\n'
+        '[dependency-groups]\ndev = ["dev", "viewer"]\n'
+        '[tool.uv.sources]\nlocal-model = { path = "../../models/local/model.whl" }\n',
+    )
+    assert _workspace(tmp_path, {"packages/app/pyproject.toml": app}) == []
+
+
+def test_a_members_pattern_matching_nothing_is_reported_at_its_line(tmp_path: Path) -> None:
+    found = _inspect(
+        tmp_path,
+        {"pyproject.toml": WORKSPACE.replace('"tools/*",', '"tools/*",\n    "plugins/*",'), **MEMBERS},
+    )
+    assert found == [
+        (
+            "pyproject.toml",
+            8,
+            "workspace members pattern plugins/* matches no member directory (none holds a pyproject.toml)",
+        )
+    ]
+
+
+# uv canonicalizes [tool.uv.sources] keys; a non-canonical key still maps its requirement to the path's root.
+@pytest.mark.parametrize("key", ["local-model", "Local_Model", "Local.Model"])
+@pytest.mark.parametrize("scope", ["member", "root"])
+def test_source_keys_are_matched_by_canonical_name(tmp_path: Path, key: str, scope: str) -> None:
+    sources = '[tool.uv.sources]\n"{key}" = {{ path = {path!r} }}\n'
+    core = _member("core", ["local-model"])
+    workspace = WORKSPACE
+    if scope == "member":
+        core += sources.format(key=key, path="../../packages/local/model.whl")
+    else:
+        workspace += f'"{key}" = {{ path = "packages/local/model.whl" }}\n'
+    found = _inspect(tmp_path, {**MEMBERS, "pyproject.toml": workspace, "libs/core/pyproject.toml": core})
+    message = "core requires local-model under packages/, outside its allowed roots (libs/)"
+    assert found == [("libs/core/pyproject.toml", 1, message)]
+
+
+# As for uv, a matched directory without pyproject.toml is no member: a pre-move leftover registers no unit.
+def test_a_directory_without_pyproject_is_no_member(tmp_path: Path) -> None:
+    leftover = {"packages/old/src/old/__init__.py": "", "packages/old/tests/test_old.py": ""}
+    assert _workspace(tmp_path, leftover) == []
+    import sys
+
+    assert sys.modules[inspect_architecture].workspace_members(tmp_path)["packages/*"] == (tmp_path / "packages/app",)
+
+
+def test_a_pattern_matching_only_pyproject_less_directories_matches_nothing(tmp_path: Path) -> None:
+    found = _inspect(
+        tmp_path,
+        {
+            "pyproject.toml": WORKSPACE.replace('"tools/*",', '"tools/*",\n    "plugins/*",'),
+            **MEMBERS,
+            "plugins/leftover/src/leftover/__init__.py": "",
+        },
+    )
+    assert found == [
+        (
+            "pyproject.toml",
+            8,
+            "workspace members pattern plugins/* matches no member directory (none holds a pyproject.toml)",
+        )
+    ]
+
+
+def test_orphan_sources_are_scanned_in_every_member_root_only(tmp_path: Path) -> None:
+    found = _workspace(
+        tmp_path,
+        {"bundles/kit/src/kit/__init__.py": "", "models/devkit-embed/src/embed/__init__.py": ""},
+    )
+    assert found == [("bundles/kit/src/kit/__init__.py", 1, "source has no declared package owner")]
+
+
 # --- declared inputs: targeted runs skip the rule when no target can change its findings ---------------------------
 
 INPUTS: tuple[str, ...] = getattr(RULE, "inputs", None) or ()

@@ -1,0 +1,16 @@
+schema = 1
+name = "orchestrate-codex"
+version = "0.2.0"
+default_preset = "all"
+
+# User-invoked dispatch skill for the Antigravity lead only: the antigravity variant alone, so no other agent gets a
+# projection. It calls `devkit codex` through the user's global devkit tool and needs no context load.
+[[assets]]
+id = "orchestrate-codex"
+kind = "skill"
+invocation = "user"
+context_prerequisite = false
+global_eligible = true
+
+[assets.variants]
+antigravity = "skills/orchestrate-codex"

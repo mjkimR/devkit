@@ -34,7 +34,7 @@ therefore carried the harness, its commands and its bundles without using them.
 We decided to drop `devkit-agt` from the viewer's dependencies.
 
 - The `devkit-viewer` wheel requires `devkit-core`, `devkit-dist`, `devkit-advisory` and `click`, each directly, and
-  no harness package. → `ARCH-05-1-containers` §2.6.
+  no harness package. → `ARCH-05-1-containers` (`devkit-viewer` entry).
 - The rationale of `ADR-repository-viewer` for a `devkit-agt` dependency, reaching `devkit_dist.adapters.cli`, no
   longer holds: that module ships in `devkit-dist`.
 - Dropping the dependency best satisfies the first two drivers; the in-force viewer decision needs no change, which
@@ -50,4 +50,4 @@ We decided to drop `devkit-agt` from the viewer's dependencies.
 ## 6. Confirmation
 
 `packages/devkit-viewer/pyproject.toml` lists no `devkit-agt` requirement or source, `uv lock --check` passes and the
-viewer tests pass; the dependency list in `ARCH-05-1-containers` §2.6 restates the clause.
+viewer tests pass; the dependency list of the `devkit-viewer` entry in `ARCH-05-1-containers` restates the clause.

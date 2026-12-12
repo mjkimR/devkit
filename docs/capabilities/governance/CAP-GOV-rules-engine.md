@@ -5,8 +5,8 @@ summary: "Deterministic static verification, nonblocking change-scoped considera
 area: governance
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/rules/__init__.py
-  - packages/devkit/src/devkit_agt/features/rules/usecases/project.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/__init__.py
+  - packages/devkit-agt/src/devkit_agt/features/rules/usecases/project.py
 created_at: 2026-10-17
 ---
 
@@ -28,7 +28,7 @@ Related: `CAP-GOV-evaluation-lifecycle`, `CAP-GOV-rule-authoring`, [Rules Refere
 
 ## 2. Subsystem Layout
 
-The engine lives in `packages/devkit/src/devkit_agt/features/rules/`, whose modules are the file inventory: `models`
+The engine lives in `packages/devkit-agt/src/devkit_agt/features/rules/`, whose modules are the file inventory: `models`
 (rule and context contracts, settings, phases, snapshots, facts descriptors), `repositories` (rules policy, rule
 discovery, workflow ownership and the `workspace/` cache, facts stores, catalog, Git changes, link
 relocation and snapshots), `services` (evaluator, registry, rule-test helpers, built-in rules), `usecases` (project
@@ -51,18 +51,18 @@ Library callers import the public API from `devkit_agt.features.rules`; built-in
 
 1. **Fresh judgment**: WHEN a rule pulls per-file facts, the engine MUST key persistent reuse by logical relative
    POSIX path, digest of the exact cached source bytes, canonical extraction context and executing-source fingerprint.
-   `packages/devkit/tests/integration/features/rules/workspace/test_file_facts.py`.
+   `packages/devkit-agt/tests/integration/features/rules/workspace/test_file_facts.py`.
 2. **Derived state**: IF a memo is absent, malformed, incompatible or inaccessible, THEN the engine MUST compute
    facts without adding advisories or changing findings, their order or exit status. Extractor programming failures
-   retain normal rule execution semantics. `packages/devkit/tests/integration/features/rules/workspace/test_file_facts.py`.
+   retain normal rule execution semantics. `packages/devkit-agt/tests/integration/features/rules/workspace/test_file_facts.py`.
 3. **Safe memo paths**: WHEN an explicitly enabled writer flushes, it MUST use atomic per-rule JSON replacement under
    an existing `.devkit/transient/`, on the safe memo path shared with the document parse memo
    (`devkit_core.core.memo`): no symbolic link, non-directory or directory that resolves elsewhere at any component
    from `.devkit/` down, and a regular file or none at the memo path. Readers refuse the same paths.
-   `packages/devkit/tests/integration/features/rules/workspace/test_file_facts.py`.
+   `packages/devkit-agt/tests/integration/features/rules/workspace/test_file_facts.py`.
 4. **Persistence authority**: WHERE a project runs working-tree checks or fixes without dry run, the project use case
    MUST flush derived facts only after evaluation and rechecks finish without execution problems.
-   `packages/devkit/tests/integration/features/rules/engine/test_project.py`.
+   `packages/devkit-agt/tests/integration/features/rules/engine/test_project.py`.
 5. **Bounded pruning**: WHEN a full untargeted working-tree evaluation flushes, it MUST prune only descriptors with
    an explicit complete logical path set. Partial runs and caught source failures preserve unseen entries.
    `tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/tests/test_rule.py`.
@@ -85,14 +85,14 @@ of a rule the convergence recheck omits is reported as found, never `fixed`.
 WHEN omissions exist, rules JSON MUST include `omissions: [{rule_id, code, reason}]` and text MUST emit one
 `[RULE_OMITTED: <id> code=<code> reason=<reason>]` per omission, each value one sentinel field. Without omissions the
 optional omissions field is absent. An omission does not suppress document rules or independent project checks.
-Applicability errors, including a code that is not `UPPER_SNAKE`, are rule-execution errors, not omissions. `packages/devkit/tests/unit/features/rules/engine/test_scoping.py` enforces rescoping.
+Applicability errors, including a code that is not `UPPER_SNAKE`, are rule-execution errors, not omissions. `packages/devkit-agt/tests/unit/features/rules/engine/test_scoping.py` enforces rescoping.
 
 
 ## Rule finding severity
 
 1. **Nonblocking consideration**: WHEN an effective finding has `Severity.NOTICE`, the engine MUST retain it as a
    `Violation` with wire value `notice` without blocking ordinary, strict, commit-gate or workflow lint-clean checks.
-   Test: `packages/devkit/tests/integration/features/rules/engine/test_change_notices.py`.
+   Test: `packages/devkit-agt/tests/integration/features/rules/engine/test_change_notices.py`.
 2. **No repair obligation**: WHEN NOTICE findings render, text MUST use `status=consider` and summaries MUST include
    the separate `notices` count. NOTICE findings MUST NOT request or claim repair, enter remaining/promotion counts
    or invoke fixers at effective NOTICE severity. Invalid metadata is `RULES_EXECUTION_FAILED`.

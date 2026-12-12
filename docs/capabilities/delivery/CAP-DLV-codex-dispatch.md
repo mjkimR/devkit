@@ -5,9 +5,9 @@ summary: "The devkit-dispatch plugin runs, resumes, inspects and fingerprints he
 area: delivery
 status: active
 entrypoints:
-  - packages/devkit-dispatch/src/devkit_dispatch/features/codex/cli/app.py
-  - packages/devkit-dispatch/src/devkit_dispatch/bundles/orchestrate_codex/bundle/skills/orchestrate-codex/SKILL.md
-  - packages/devkit-dispatch/src/devkit_dispatch/features/codex/usecases/run.py
+  - extensions/devkit-dispatch/src/devkit_dispatch/features/codex/cli/app.py
+  - extensions/devkit-dispatch/src/devkit_dispatch/bundles/orchestrate_codex/bundle/skills/orchestrate-codex/SKILL.md
+  - extensions/devkit-dispatch/src/devkit_dispatch/features/codex/usecases/run.py
 created_at: 2026-12-11
 ---
 
@@ -39,7 +39,7 @@ that does all the work, its commits included, through the user's global devkit t
    `--effort` and a prompt from `--prompt` or stdin, the plugin MUST start one non-interactive Codex session in that
    directory with that sandbox, model and effort, and report its session ID, exit code, sandbox, model, effort,
    workspace fingerprint, error events and final message
-   (`packages/devkit-dispatch/tests/integration/features/codex/test_run.py`).
+   (`extensions/devkit-dispatch/tests/integration/features/codex/test_run.py`).
 2. **Extra writable roots**: WHEN `run` or `resume` is called with `--sandbox workspace-write` and one or more
    `--add-dir`, the plugin MUST pass each to Codex as an absolute writable root, in the given order.
 3. **No sandbox bypass**: IF `--sandbox` names a value other than `workspace-write` or `read-only`, or `--add-dir`
@@ -48,7 +48,7 @@ that does all the work, its commits included, through the user's global devkit t
    session with the given prompt and options and report the same fields as a run.
 5. **Model families**: WHEN `--model` names a family alias (`astra`, `luna`, `terra` or `sol`, case-insensitive,
    optional `-latest`), the plugin MUST resolve it to the newest listed model of that family in the Codex models
-   cache (`packages/devkit-dispatch/tests/unit/features/codex/services/test_models_cache.py`).
+   cache (`extensions/devkit-dispatch/tests/unit/features/codex/services/test_models_cache.py`).
 6. **Alias without a cache**: IF a Codex models cache file exists but cannot be read or holds no models list, or
    `--model` names a family alias and no cache file exists, or `--model` names a family alias for which a readable
    cache lists no model of that family, or `--model` names a concrete slug for which a readable cache with a
@@ -62,15 +62,15 @@ that does all the work, its commits included, through the user's global devkit t
    same session, holds the writer lock of a workspace or session, the plugin MUST refuse a second one for it with
    `CODEX_WRITER_ACTIVE` naming the holder's process; the lock MUST be held exactly as long as its process lives, and
    `SIGTERM` or `SIGHUP` to that process MUST stop its Codex session before the lock is released
-   (`packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
+   (`extensions/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
 9. **Run status**: WHEN `devkit codex status` is called, the plugin MUST list each live run's process, workspace,
    sandbox, model, effort, session ID, start and update times, event counts and last item type and outcome, and MUST
    NOT store or print prompt text, commands, command output or message text
-   (`packages/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
+   (`extensions/devkit-dispatch/tests/integration/features/codex/test_live_runs.py`).
 10. **Workspace fingerprint**: WHEN `devkit codex fingerprint --cd <dir>` is called, or a run reports its
     fingerprint, the plugin MUST print a digest of HEAD (empty when unborn), the index and the working tree state,
     read without writing Git objects or optional locks, and `not-git` outside a Git repository
-    (`packages/devkit-dispatch/tests/integration/features/codex/test_fingerprint.py`).
+    (`extensions/devkit-dispatch/tests/integration/features/codex/test_fingerprint.py`).
 11. **Fingerprint without a Git read**: IF a Git read `devkit codex fingerprint` needs fails, THEN the plugin MUST
     exit with `CODEX_GIT_FAILED` and print no digest; IF the check whether `--cd` of `run` or `resume` is in a Git
     work tree fails other than by reporting no repository, THEN the plugin MUST refuse it with `CODEX_GIT_FAILED` and
@@ -87,7 +87,7 @@ that does all the work, its commits included, through the user's global devkit t
 15. **Global tool invocation**: The `orchestrate-codex` skill MUST resolve the user's global devkit tool executable
     once from `uv tool dir --bin`, call `devkit codex` through that absolute path, call no other devkit command, and
     stop with the install instruction when it lacks the `codex` command
-    (`packages/devkit-dispatch/tests/integration/bundles/orchestrate_codex/test_orchestrate_codex_bundle.py`).
+    (`extensions/devkit-dispatch/tests/integration/bundles/orchestrate_codex/test_orchestrate_codex_bundle.py`).
 16. **Work under the repository's instructions**: The skill MUST brief every Codex run to do the work under the
     repository's own agent instructions, to make only the commits those instructions or the user's request call
     for, never to push or publish, to run in `direct` mode where the repository's workflow offers execution modes,

@@ -13,6 +13,10 @@ created_at: 2026-11-05
 
 # [ADR-selective-package-versions] Selective package versions and immutable release inventories
 
+Superseded in part by `ADR-coordinated-0-2-0-baseline`: for release 0.2.0 only, the clause that only payload-changed
+distributions and their exact-pin dependents take the release number, and the clause that a bundle advances only on
+its own change (stated in `ARCH-07-deployment` 1.1). All other decisions remain in force.
+
 ## 1. Context & Problem Statement
 
 Lockstep metadata advances independently consumed `devkit-advisory` without a distribution change.

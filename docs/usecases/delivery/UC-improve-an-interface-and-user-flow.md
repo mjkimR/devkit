@@ -9,8 +9,8 @@ status: active
 capabilities:
   - CAP-DLV-uiux-improvement
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/SKILL.md
-  - packages/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh
+  - bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh
 ---
 
 # [UC-improve-an-interface-and-user-flow] Improve an interface and user flow

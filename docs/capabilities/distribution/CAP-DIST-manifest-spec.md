@@ -6,7 +6,7 @@ area: distribution
 status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/
-  - packages/devkit-core/src/devkit_core/core/yaml.py
+  - libs/devkit-core/src/devkit_core/core/yaml.py
 created_at: 2026-10-17
 ---
 

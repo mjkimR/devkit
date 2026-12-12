@@ -57,5 +57,5 @@ models/devkit-embed/src/devkit_embed/tokenizer.json
 .codex/
 
 # devkit-viewer frontend: dependencies and local tool state (the built page is committed under src/devkit_viewer/static/)
-packages/devkit-viewer/frontend/node_modules
-packages/devkit-viewer/frontend/.svelte-kit/
+extensions/devkit-viewer/frontend/node_modules
+extensions/devkit-viewer/frontend/.svelte-kit/

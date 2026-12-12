@@ -6,8 +6,8 @@ summary: "Walks one sdd-spec-feature Unit through devkit workflow next: segment 
 area: delivery
 related_capabilities: [CAP-DLV-workflow-orchestration, CAP-DLV-human-interaction, CAP-DLV-workflow-envelopes, CAP-DLV-workflow-definitions]
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/workflow/usecases/evaluate.py
-  - packages/devkit/src/devkit_agt/features/workflow/models/decision_records.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/usecases/evaluate.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/models/decision_records.py
 ---
 
 # [DESIGN-workflow-stage-evaluation] Workflow stage evaluation order
@@ -16,7 +16,7 @@ A Unit's stage depends on several record sources at once: stage and gate policy,
 envelopes, holds and returns that void earlier evidence. Each capability states its own rule, but none shows the order
 in which `devkit workflow next` combines them on one Unit, so a reader cannot predict which source decides a reported
 `[STAGE]`. This walk-through follows `evaluate_definition` in
-[evaluate.py](../../../../packages/devkit/src/devkit_agt/features/workflow/usecases/evaluate.py) over one real Unit.
+[evaluate.py](../../../../packages/devkit-agt/src/devkit_agt/features/workflow/usecases/evaluate.py) over one real Unit.
 
 ## Evaluation order
 
@@ -25,7 +25,7 @@ is visited:
 
 1. **Segment.** Decision records count only when written in the bound workflow with a sequence above the current
    segment's start (`Decisions.segment` in
-   [decision_records.py](../../../../packages/devkit/src/devkit_agt/features/workflow/models/decision_records.py);
+   [decision_records.py](../../../../packages/devkit-agt/src/devkit_agt/features/workflow/models/decision_records.py);
    `CAP-DLV-human-interaction` §5, last paragraph).
 2. **Accepted returns.** Each accepted `return:<stage>` record becomes a pair of sequence number and target stage
    index (`Decisions.accepted_returns`).

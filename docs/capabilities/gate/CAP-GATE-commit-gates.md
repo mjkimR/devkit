@@ -5,9 +5,9 @@ summary: "Pluggable commit hooks, shell wrappers, layered policies, snapshot ver
 area: gate
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/gate/usecases/hooks/hooks.py
-  - packages/devkit/src/devkit_agt/features/gate/usecases/hooks/local_config.py
-  - packages/devkit/src/devkit_agt/features/gate/usecases/status.py
+  - packages/devkit-agt/src/devkit_agt/features/gate/usecases/hooks/hooks.py
+  - packages/devkit-agt/src/devkit_agt/features/gate/usecases/hooks/local_config.py
+  - packages/devkit-agt/src/devkit_agt/features/gate/usecases/status.py
 created_at: 2026-10-17
 usecases:
   - UC-keep-the-living-spec-consistent
@@ -32,7 +32,7 @@ usecases:
   distribution discovers no gate provider. Gate registry/configuration validation errors remain the dedicated
   `devkit gate status` report's responsibility.
 
-`packages/devkit/tests/integration/features/gate/test_project_status.py` verifies hook replacement, missing and
+`packages/devkit-agt/tests/integration/features/gate/test_project_status.py` verifies hook replacement, missing and
 non-executable entries, `core.hooksPath`, healthy and disabled gates, and the real `pre-commit install -f`
 reproduction when pre-commit is installed.
 
@@ -78,8 +78,8 @@ report.ok, report.problems, report.exit_code         # exit_code: the highest ex
 - **Rule considerations**: WHEN the staged run returns NOTICE findings, the gate MUST pass them as one
   `GATE_RULES_NOTICES` NOTICE advisory with rule IDs, locations and considerations, independently of
   `GATE_RULES_WARNINGS`; they never refuse the commit, including under strict mode. Tests:
-  `packages/devkit/tests/integration/features/rules/engine/test_change_notices.py` and
-  `packages/devkit/tests/e2e/features/gate/test_notice_cli.py`.
+  `packages/devkit-agt/tests/integration/features/rules/engine/test_change_notices.py` and
+  `packages/devkit-agt/tests/e2e/features/gate/test_notice_cli.py`.
 - Tune the rules, not the gate: severities, phases (a rule parked in `hygiene` is not evaluated at commit time), settings and `exclude` in `[rules]`. A repository that keeps rules out of its commits sets `enabled = false` in `[gates.settings.rules-check]`, or a clone does so in `devkit.config`.
 
 `verify-commands` runs the repository's own checks (formatter, linter, type checker, fast tests) as the final verification before a commit:

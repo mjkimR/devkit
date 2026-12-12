@@ -17,7 +17,9 @@ from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).parents[3]
 BUNDLE = PACKAGE / "src/devkit_adaptive/bundles/adaptive_dev/bundle"
-ESSENTIAL_SUBAGENTS = PACKAGE.parent / "devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents"
+ESSENTIAL_SUBAGENTS = (
+    PACKAGE.parents[1] / "bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents"
+)
 CORE = {"adaptive-dev", "adaptive-dev-pointer", "current-context-template", "roles"}
 # Kernel role -> the essential bundle generic subagent it runs on.
 KERNEL_ROLES = {
@@ -337,10 +339,14 @@ def test_former_incubation_selection_is_refused(tmp_path: Path) -> None:  # SPEC
 def test_distribution_declares_runtime_and_command_entrypoint() -> None:
     metadata = tomllib.loads((PACKAGE / "pyproject.toml").read_text())
     project = metadata["project"]
-    sibling = tomllib.loads((PACKAGE.parent / "devkit-docs/pyproject.toml").read_text())["project"]["version"]
-    core = tomllib.loads((PACKAGE.parent / "devkit-core/pyproject.toml").read_text())["project"]["version"]
-    dist = tomllib.loads((PACKAGE.parent / "devkit-dist/pyproject.toml").read_text())["project"]["version"]
-    advisory = tomllib.loads((PACKAGE.parent / "devkit-advisory/pyproject.toml").read_text())["project"]["version"]
+    sibling = tomllib.loads((PACKAGE.parents[1] / "packages/devkit-docs/pyproject.toml").read_text())["project"][
+        "version"
+    ]
+    core = tomllib.loads((PACKAGE.parents[1] / "libs/devkit-core/pyproject.toml").read_text())["project"]["version"]
+    dist = tomllib.loads((PACKAGE.parents[1] / "packages/devkit-dist/pyproject.toml").read_text())["project"]["version"]
+    advisory = tomllib.loads((PACKAGE.parents[1] / "libs/devkit-advisory/pyproject.toml").read_text())["project"][
+        "version"
+    ]
     assert project["name"] == "devkit-adaptive"
     assert set(project["dependencies"]) == {
         f"devkit-docs=={sibling}",

@@ -1,0 +1,38 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T15:55:25.276828Z'
+status: completed
+summary: 'round 2; fixes aabd1436b..d6789dd0d over 27 paths: round-1 #2-#16 resolved; #1 recurs through the unamended ADR Confirmation plan.md uses for AC-06; new: AC-06 and Non-Goal 6 amended without a decision record, member-pattern message wording; 3 findings (2 P2, 1 P3)'
+findings:
+- issue: 'recurs: envelopes/review-01.yaml #1; AC-06 now excludes the embedded baseline record, but the ADR-workspace-root-taxonomy Confirmation still claims the two rg searches match only the 0.2.0 migration table with only the specs/decisions/proposals exclusions, and plan.md names that Confirmation as the AC-06 verification; run as written it matches pending.json baseline lines and docs/materials files'
+  evidence: docs/decisions/2026-12/20261211-workspace-root-taxonomy.md:73; specs/2026-12/20261211-workspace-layout-and-docs/plan.md:102; scripts/releases/pending.json:47; specs/2026-12/20261211-workspace-layout-and-docs/spec.md:116
+  failure_condition: Running the AC-06 verification as plan.md:102 defines it on the final tree returns matches outside guides/INSTALL_GUIDE.md
+  suggested_action: Amend the ADR Confirmation exclusions as a wording repair, or point plan.md:102 at the AC-06 searches
+  resolution: open
+  severity: P2
+- issue: The fix commit reworded AC-06 to admit the pending.json baseline matches and widened Non-Goal 6 to admit ADR reference repairs, with no answer or resolution record carrying the authority to change an acceptance criterion or exclusion
+  evidence: specs/2026-12/20261211-workspace-layout-and-docs/spec.md:116; specs/2026-12/20261211-workspace-layout-and-docs/spec.md:61
+  failure_condition: An acceptance criterion is narrowed to pass its check with no record naming who decided it; review-loop section 4 requires the user's decision
+  suggested_action: Record the decision (an answer by the user, or by the host with its policy basis) approving the AC-06 exclusion and the Non-Goal 6 wording, or revert them and handle the baseline matches another way
+  resolution: open
+  severity: P2
+- issue: Member discovery now counts only directories holding a pyproject.toml, but the RULE-architecture finding text and guide still say a pattern matches no directory, which misleads when pyproject-less leftover directories exist
+  evidence: tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/rule.py:364; tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/guide.md:22; tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/tests/test_rule.py
+  failure_condition: A checkout with a pyproject-less leftover directory under a pattern with no real member is told the pattern matches no directory while that directory exists
+  suggested_action: Say the pattern matches no member (no directory with pyproject.toml) in the message and guide and update the pinned test
+  resolution: open
+  severity: P3
+assumptions:
+- fresh reviewer subagent carrying .devkit/managed/spec/roles/code-reviewer.md (native generic reviewer); snapshot before and after equal bb66ce17a; HEAD unchanged
+- payload-reported checks on d6789dd0d accepted; targeted tests rerun
+unverified_areas:
+- release build and publish end to end
+- Layout.of for a member at the repository root or two levels deep (no such pattern declared)
+checks:
+  tests: PASS targeted 63+242 passed
+diff_scope:
+  base: aabd1436bc604b7de45bc9900312e66a8b54e78a
+  head: d6789dd0d15348fa2463e4591acb10979434652b
+activity_effort: high

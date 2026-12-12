@@ -23,22 +23,61 @@ project_name() {
     ' "$1"
 }
 
-# "<name> <path>" for every module, in path order.
+# Each [tool.uv.workspace] members pattern of the root pyproject.toml, one per line, in declared order; accepts
+# the single-line and the multi-line array forms of double-quoted (without escapes) and single-quoted entries, and
+# skips comments outside quotes, as tomllib reads them.
+member_patterns() {
+    awk -v squote="'" '
+        /^[[:space:]]*\[/ && !collecting { in_workspace = ($0 ~ /^[[:space:]]*\[tool\.uv\.workspace\][[:space:]]*(#.*)?$/); next }
+        in_workspace && !collecting && /^[[:space:]]*members[[:space:]]*=/ {
+            collecting = 1
+            sub(/^[[:space:]]*members[[:space:]]*=[[:space:]]*/, "")
+        }
+        collecting {
+            line = $0
+            while (line != "") {
+                c = substr(line, 1, 1)
+                if (c == "#") break
+                if (c == "]") { closed = 1; exit }
+                if (c == "\"" || c == squote) {
+                    end = index(substr(line, 2), c)
+                    if (!end) exit
+                    print substr(line, 2, end - 1)
+                    found = 1
+                    line = substr(line, end + 2)
+                    continue
+                }
+                line = substr(line, 2)
+            }
+        }
+        END { if (!found || !closed) exit 1 }
+    ' pyproject.toml 2>/dev/null || {
+        echo "error: no [tool.uv.workspace] members in pyproject.toml (run from the workspace root)" >&2
+        return 1
+    }
+}
+
+# "<name> <path>" for every module, in members order and path order within a pattern. A members pattern that
+# matches no pyproject.toml fails rather than silently dropping its units.
 module_table() {
-    local metadata name found=0
-    for metadata in packages/*/pyproject.toml tools/*/pyproject.toml; do
-        [ -f "$metadata" ] || continue
-        if ! name=$(project_name "$metadata") || [ -z "$name" ]; then
-            echo "error: no [project] name in $metadata" >&2
+    local patterns pattern metadata name matched
+    patterns=$(member_patterns) || return 1
+    while IFS= read -r pattern; do
+        matched=0
+        for metadata in $pattern/pyproject.toml; do
+            [ -f "$metadata" ] || continue
+            if ! name=$(project_name "$metadata") || [ -z "$name" ]; then
+                echo "error: no [project] name in $metadata" >&2
+                return 1
+            fi
+            echo "$name ${metadata%/pyproject.toml}"
+            matched=1
+        done
+        if [ "$matched" -eq 0 ]; then
+            echo "error: member root pattern matches nothing: $pattern" >&2
             return 1
         fi
-        echo "$name ${metadata%/pyproject.toml}"
-        found=1
-    done
-    if [ "$found" -eq 0 ]; then
-        echo "error: no modules under packages/ or tools/ (run from the workspace root)" >&2
-        return 1
-    fi
+    done <<<"$patterns"
 }
 
 list_modules() {
@@ -81,7 +120,9 @@ should_run() {
     [ "$1" = all ] || [ "$1" = "$2" ]
 }
 
+# Discovery failures (including for `all`) surface as such, not as an unknown module.
 validate_module() {
+    module_table >/dev/null || return 1
     if [ "$1" != all ] && ! resolve_module_path "$1" >/dev/null; then
         echo "Unknown module: $1" >&2
         echo "Available modules: all $(list_modules | tr '\n' ' ')" >&2

@@ -5,7 +5,7 @@ summary: "An opt-in user-invoked skill debriefs workflow friction of the current
 area: delivery
 status: active
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/SKILL.md
 created_at: 2026-12-11
 usecases:
   - UC-debrief-an-agent-session
@@ -36,7 +36,7 @@ feedback and the exclusion of host transcripts.
 
 1. **Opt-in entry**: WHERE `pilot-debrief:core` is selected, sync MUST deploy one user-only skill without subagents,
    always-loaded guidance or Python commands.
-   Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
+   Test: `bundles/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
 2. **Explicit invocation**: The skill MUST run only on explicit user invocation.
    Review: the entry guard and the user-only projection integration test.
 3. **Minimal observation**: WHILE start mode is active, the agent MUST add no questions, caution, narration or
@@ -49,7 +49,7 @@ feedback and the exclusion of host transcripts.
 5. **Ignored log place**: WHEN start mode begins, the skill MUST write the observation log, headed by its start, in
    a new run directory under `.devkit/transient/pilot-debrief/` only after Git reports that path ignored and
    untracked, and MUST keep the log in conversation otherwise.
-   Test: `packages/devkit-catalog/tests/e2e/bundles/pilot_debrief/test_installed_consumer.py`.
+   Test: `bundles/devkit-catalog/tests/e2e/bundles/pilot_debrief/test_installed_consumer.py`.
 6. **Start notice**: WHEN start mode begins, the agent MUST tell the user the log location, that log writes may ask
    for permission and that a moment can be flagged with a short marker. Review only: the start-mode instruction.
 7. **Start mode end**: WHEN the debrief runs, start mode MUST end. Review only: the debrief procedure.
@@ -59,7 +59,7 @@ feedback and the exclusion of host transcripts.
 10. **Debrief lenses**: WHEN debriefing, the agent MUST audit the session's visible history, the observation log when
     one exists, the working-tree diff and verification outcomes for skill, rule and protocol adherence, silent
     workarounds and blockers, user corrections, and avoidable exploration or round trips.
-    Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
+    Test: `bundles/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
 11. **Stated coverage**: IF earlier turns of the session were compacted, THEN the report MUST state that coverage
     limit, naming the last log entry when a log exists. Review only: the debrief procedure.
 12. **Grouped dispositions**: WHEN reporting, the agent MUST group findings by root cause, lead with the groups and
@@ -67,10 +67,10 @@ feedback and the exclusion of host transcripts.
     Review only: the report shape in the skill.
 13. **Report authority**: WHEN the debrief finishes, the agent MUST return the report in conversation and change no
     file other than the observation log, record no feedback and commit nothing beyond the dispositions the user
-    selects. Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
+    selects. Test: `bundles/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
 14. **Fix candidates shown only**: The debrief MUST present a fix candidate as a proposed change without applying it;
     implementation starts only on a separate user request through the project's own workflow.
-    Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
+    Test: `bundles/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py`.
 15. **SDD feedback routing**: WHERE the `spec-feedback` skill is projected in the project and the configured
     development approach is `sdd`, WHEN the user selects a feedback disposition, the agent MUST record it through
     that skill's procedure. Review only: the routing section of the skill.
@@ -83,11 +83,11 @@ feedback and the exclusion of host transcripts.
 18. **Evidence privacy**: WHEN logging or reporting, the agent MUST cite evidence only by pointer and short
     paraphrase that excludes secrets, credentials and personal data. Review only: the entry procedure.
 19. **Inline debrief**: The skill MUST run inline in the invoking agent without delegating to a subagent.
-    Test: `packages/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py` (no roles or subagent assets).
+    Test: `bundles/devkit-catalog/tests/integration/bundles/test_pilot_debrief.py` (no roles or subagent assets).
 20. **Independent lifecycle**: WHEN the bundle is removed or reselected, sync MUST preserve observation logs, user
     artifacts and other selected bundles. Test: the integration removal check, with a log file under
     `.devkit/transient/pilot-debrief/`, and
-    `packages/devkit-catalog/tests/e2e/bundles/pilot_debrief/test_installed_consumer.py`.
+    `bundles/devkit-catalog/tests/e2e/bundles/pilot_debrief/test_installed_consumer.py`.
 21. **No transcript evidence**: The debrief MUST NOT read a host session transcript file, even one the user names.
     Review only: the entry procedure.
 

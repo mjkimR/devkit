@@ -8,8 +8,8 @@ created_at: 2026-11-05
 usecases:
   - UC-improve-an-interface-and-user-flow
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/SKILL.md
-  - packages/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh
+  - bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh
 ---
 
 # [CAP-DLV-uiux-improvement] Software interface UI/UX improvement
@@ -48,7 +48,7 @@ Alternatives, research and criticism are optional means, not a required final re
 
 1. **Opt-in distribution**: WHERE app-uiux-improve:core is selected, sync MUST deploy one skill including its context-link script and four local role
    files without registered specialist subagents; the bundle ships no human usage guide.
-   Test: `packages/devkit-catalog/tests/integration/bundles/test_app_uiux_improve.py`.
+   Test: `bundles/devkit-catalog/tests/integration/bundles/test_app_uiux_improve.py`.
 2. **Explicit invocation**: The bundle MUST declare `invocation = "user"` and an explicit-only entry guard.
    Tests: `test_explicit_selection_projects_local_roles_and_user_only_entry` and `CAP-DIST-agent-projections`.
 3. **Consumer authority**: WHEN requested changes are implemented, including accepted delegated changes and
@@ -112,7 +112,7 @@ Alternatives, research and criticism are optional means, not a required final re
     Git effects, or preserve useful partial work with a concrete blocker.
     Review: `test_entry_preserves_improvement_scope_and_consumer_authority`.
 13. **Independent installation**: The bundle MUST install through dist/catalog without agt, docs or spec packages.
-    Test: `packages/devkit-catalog/tests/e2e/bundles/app_uiux_improve/test_installed_consumer.py`.
+    Test: `bundles/devkit-catalog/tests/e2e/bundles/app_uiux_improve/test_installed_consumer.py`.
 14. **Artifact preservation**: WHEN the bundle is removed or reselected, sync MUST preserve user-owned design artifacts.
     Tests: `test_removal_preserves_user_artifacts_and_other_selected_assets` and the installed-consumer test.
 15. **User-selected delegation**: WHERE the user has not selected the Impeccable track, the coordinator MUST NOT start
@@ -210,7 +210,7 @@ Alternatives, research and criticism are optional means, not a required final re
 
 27. **Context-link helper**: WHEN the optional helper runs, it MUST implement the fixed-entry, source preflight,
     classification, stable-code/action and exit contracts in section 4.1. Tests:
-    `packages/devkit-catalog/tests/integration/bundles/test_impeccable_context_links.py`.
+    `bundles/devkit-catalog/tests/integration/bundles/test_impeccable_context_links.py`.
 28. **Read-only context inspection**: WHERE `--check` is given, the helper MUST leave filesystem, index and HEAD
     unchanged, creating no temporary file or lock. Test: `test_links_are_relative_idempotent_and_checked_without_writes`.
 29. **Bounded context setup**: WHEN link mode runs with quiescent managed root entries and source, the helper MUST

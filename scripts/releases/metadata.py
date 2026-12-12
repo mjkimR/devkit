@@ -67,10 +67,15 @@ def unwind(root: Path, pending: dict | None) -> dict[str, str]:
     return texts
 
 
-def selected(projects: dict, payload: set[str], release: str, baseline: dict) -> tuple[dict, dict, set[str]]:
-    """Versions, reasons and the changed packages: the payload changes plus their exact-pin dependents."""
-    changed = set(payload)
-    reasons = {name: ["payload"] for name in changed}
+def selected(
+    projects: dict, payload: set[str], release: str, baseline: dict, *, coordinated: bool = False
+) -> tuple[dict, dict, set[str]]:
+    """Versions, reasons and the changed packages: the payload changes plus their exact-pin dependents.
+
+    A coordinated baseline release changes every workspace distribution with the reason ``coordinated``.
+    """
+    changed = set(projects) if coordinated else set(payload)
+    reasons = {name: ["coordinated" if coordinated else "payload"] for name in changed}
     while True:
         versions = {name: release if name in changed else baseline[name]["version"] for name in projects}
         added = set()
@@ -94,7 +99,8 @@ def selected(projects: dict, payload: set[str], release: str, baseline: dict) ->
                 )
                 if req.specifier and str(req.specifier) != "==" + versions[dep]:
                     added.add(name)
-                    reasons.setdefault(name, []).append(dep)
+                    if not coordinated:  # Every coordinated package already has its single reason.
+                        reasons.setdefault(name, []).append(dep)
         added -= changed
         if not added:
             return versions, {name: sorted(set(rs)) for name, rs in sorted(reasons.items())}, changed

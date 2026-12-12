@@ -371,7 +371,7 @@ so this hint is a rule of its own (`SPEC-open-feedback-and-progress`).
   that is not a unique workspace-relative path in canonical form (`docs/a.md`, not `./docs/a.md`), a `resolution`
   other than `modified` or `waived`, or a waiver whose `rationale` has fewer than 20 non-whitespace characters.
 - **Canonical-form fix**: a `targets[].file` that is a safe relative path but not in canonical form is fixable:
-  `devkit rules fix` rewrites it to `normalize_relpath(file)` (`packages/devkit-core/src/devkit_core/core/paths.py`).
+  `devkit rules fix` rewrites it to `normalize_relpath(file)` (`libs/devkit-core/src/devkit_core/core/paths.py`).
   IF another entry's path normalizes to the same path, THEN the entry is reported and not rewritten.
 - **Diff evidence**: in a snapshot run (`--staged`, `--ci`), a `resolved` record the diff changes MUST have every
   `modified` target changed or deleted by that diff. `--ci` judges the whole branch against its merge base. A record
@@ -653,7 +653,7 @@ its existing lifecycle ownership was not preserved. Root-level Units own their c
 keys have the same meaning as plain keys. Current rules use run-scoped cached ownership; committed snapshots read
 prior ownership through the generic rule repository, without requiring installed workflow definitions.
 `packages/devkit-spec/tests/integration/features/policy/test_adaptive_dev.py` and
-`packages/devkit/tests/integration/features/rules/test_ownership.py` cover applicability and normal binding spellings.
+`packages/devkit-agt/tests/integration/features/rules/test_ownership.py` cover applicability and normal binding spellings.
 
 ### Formal role validation
 

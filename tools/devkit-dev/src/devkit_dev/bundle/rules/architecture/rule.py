@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,6 +39,18 @@ ALLOWED = {
     "adapters": CONTRACTS | {"usecases", "adapters"},
     "http": CONTRACTS | {"usecases", "http", "adapters"},
 }
+
+WORKSPACE = "pyproject.toml"
+EXTENSIONS = "extensions"
+# Member root -> the roots its declared requirements may reach; extensions are unchecked outward, tools unchecked.
+REQUIREMENT_ROOTS = {
+    "libs": {"libs"},
+    "packages": {"libs", "packages", "bundles", "models"},
+    "bundles": {"bundles"},
+}
+# Only extensions may require an extension member; roots absent here get no boundary finding.
+EXTENSION_CHECKED = {*REQUIREMENT_ROOTS, "tools"}
+_REQUIREMENT_NAME = re.compile(r"\s*([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)")
 
 
 @dataclass(frozen=True)
@@ -147,6 +161,117 @@ def _layout(parts: tuple[str, ...], package: dict[str, Any]) -> str | None:
     return None
 
 
+def canonical_name(name: str) -> str:
+    """PEP 503 normalization, so ``Devkit_Core`` and ``devkit-core`` name one distribution."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _workspace(root: Path) -> dict[str, Any]:
+    manifest = root / WORKSPACE
+    return tomllib.loads(manifest.read_text()) if manifest.is_file() else {}
+
+
+def workspace_members(root: Path, workspace: dict[str, Any] | None = None) -> dict[str, tuple[Path, ...]]:
+    """Map each root ``[tool.uv.workspace] members`` pattern to the member directories it matches, in declared order.
+
+    As for uv, a member is a matched directory holding a pyproject.toml. A root without a workspace declaration has no
+    members; an empty tuple marks a pattern that matches nothing.
+    """
+    workspace = _workspace(root) if workspace is None else workspace
+    declaration = workspace.get("tool", {}).get("uv", {}).get("workspace", {})
+    patterns = declaration.get("members", [])
+    excluded = {path for pattern in declaration.get("exclude", []) for path in root.glob(pattern)}
+    if not isinstance(patterns, list) or any(not isinstance(pattern, str) for pattern in patterns):
+        raise ValueError("workspace members must be an array of strings")
+    return {
+        pattern: tuple(
+            sorted(path for path in root.glob(pattern) if (path / "pyproject.toml").is_file() and path not in excluded)
+        )
+        for pattern in patterns
+    }
+
+
+def _source_roots(root: Path, base: Path, sources: Any, name: str) -> set[str]:
+    """First path components of the ``path`` sources of ``name``, resolved against ``base``; none outside ``root``.
+
+    Source keys are matched by canonical name, as uv does, so ``Local_Model`` names ``local-model``.
+    """
+    keys = [key for key in sources if canonical_name(key) == name] if isinstance(sources, dict) else []
+    entries = [entry for key in keys for entry in (sources[key] if isinstance(sources[key], list) else [sources[key]])]
+    roots: set[str] = set()
+    for entry in entries:
+        if isinstance(entry, dict) and isinstance(entry.get("path"), str):
+            relative = Path(os.path.relpath(os.path.normpath(base / entry["path"]), root))
+            if relative.parts and relative.parts[0] not in {"..", "."}:
+                roots.add(relative.parts[0])
+    return roots
+
+
+def _requirement_names(project: dict[str, Any]) -> list[str]:
+    declared = [*project.get("dependencies", [])]
+    for group in project.get("optional-dependencies", {}).values():
+        declared.extend(group)
+    names = (_REQUIREMENT_NAME.match(value) for value in declared if isinstance(value, str))
+    return list(dict.fromkeys(canonical_name(match.group(1)) for match in names if match))
+
+
+def inspect_requirement_roots(
+    root: Path, members: tuple[Path, ...], workspace: dict[str, Any]
+) -> list[tuple[str, int, str]]:
+    """Check each member's ``[project]`` requirements against the roots its own root may reach.
+
+    A requirement maps to a member's root or, for a non-member, to the root of its ``[tool.uv.sources]`` path (the
+    member's own sources first); third-party names map to nothing. Dependency groups and imports are not read.
+    """
+    findings: list[tuple[str, int, str]] = []
+    homes: dict[str, str] = {}
+    manifests: list[tuple[Path, str, dict[str, Any]]] = []
+    for member in members:
+        manifest = member / "pyproject.toml"
+        if not manifest.is_file():
+            continue
+        relative = manifest.relative_to(root)
+        try:
+            data = tomllib.loads(manifest.read_text())
+        except (ValueError, TypeError) as exc:
+            findings.append((relative.as_posix(), 1, f"invalid member declaration: {exc}"))
+            continue
+        name = data.get("project", {}).get("name")
+        if isinstance(name, str):
+            homes[canonical_name(name)] = relative.parts[0]
+        manifests.append((manifest, name if isinstance(name, str) else member.name, data))
+    root_sources = workspace.get("tool", {}).get("uv", {}).get("sources", {})
+    for manifest, name, data in manifests:
+        relative = manifest.relative_to(root)
+        home = relative.parts[0]
+        if home not in EXTENSION_CHECKED:
+            continue
+        sources = data.get("tool", {}).get("uv", {}).get("sources", {})
+        allowed = REQUIREMENT_ROOTS.get(home)
+        for dependency in _requirement_names(data.get("project", {})):
+            if dependency in homes:
+                targets = {homes[dependency]}
+            else:
+                targets = _source_roots(root, manifest.parent, sources, dependency) or _source_roots(
+                    root, root, root_sources, dependency
+                )
+            for target in sorted(targets):
+                if target == EXTENSIONS:
+                    message = f"{name} requires extension {dependency}; only extensions/ may depend on extensions/"
+                elif allowed is not None and target not in allowed:
+                    roots = ", ".join(f"{value}/" for value in sorted(allowed))
+                    message = f"{name} requires {dependency} under {target}/, outside its allowed roots ({roots})"
+                else:
+                    continue
+                findings.append((relative.as_posix(), 1, message))
+    return findings
+
+
+def _pattern_line(root: Path, pattern: str) -> int:
+    lines = (root / WORKSPACE).read_text().splitlines()
+    return next((number for number, line in enumerate(lines, 1) if f'"{pattern}"' in line), 1)
+
+
 def inspect_architecture(root: Path, *, cache: WorkspaceCache | None = None) -> list[tuple[str, int, str]]:
     """Return all graph violations; never execute inspected modules.
 
@@ -227,14 +352,31 @@ def inspect_architecture(root: Path, *, cache: WorkspaceCache | None = None) -> 
     except (KeyError, TypeError, ValueError, tomllib.TOMLDecodeError) as exc:
         return [(CONFIG, 1, f"invalid architecture declaration: {exc}")]
 
+    try:
+        workspace = _workspace(root)
+        patterns = workspace_members(root, workspace)
+    except (TypeError, ValueError, AttributeError) as exc:
+        findings.append((WORKSPACE, 1, f"invalid workspace declaration: {exc}"))
+        workspace, patterns = {}, {}
+    for pattern, matched in patterns.items():
+        if not matched:
+            findings.append(
+                (
+                    WORKSPACE,
+                    _pattern_line(root, pattern),
+                    f"workspace members pattern {pattern} matches no member directory (none holds a pyproject.toml)",
+                )
+            )
+    members = tuple(dict.fromkeys(member for matched in patterns.values() for member in matched))
+    findings.extend(inspect_requirement_roots(root, members, workspace))
+
     # Lexical part prefixes are what Path.is_relative_to compares, without its per-call path construction.
     declared_roots = [(root / package["root"]).parts for package in packages]
-    for area in ("packages", "tools"):
-        for source in (root / area).glob("*/src"):
-            for path in source.rglob("*.py"):
-                parts = path.parts
-                if "__pycache__" not in parts and not any(parts[: len(owner)] == owner for owner in declared_roots):
-                    findings.append((path.relative_to(root).as_posix(), 1, "source has no declared package owner"))
+    for member in members:
+        for path in (member / "src").rglob("*.py"):
+            parts = path.parts
+            if "__pycache__" not in parts and not any(parts[: len(owner)] == owner for owner in declared_roots):
+                findings.append((path.relative_to(root).as_posix(), 1, "source has no declared package owner"))
 
     for package in packages:
         source = root / package["root"]

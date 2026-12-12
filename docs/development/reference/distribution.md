@@ -117,7 +117,7 @@ existing shared host files are never edited by locked sync. See `CAP-HOST-lifecy
 directory instead of a workspace (`CAP-DIST-global-scope`). Install devkit once as a uv tool with the harness and the
 content packages: `uv tool install <devkit-dist requirement> --with <devkit-agt requirement> --with <content package
 requirement>`, each a wheel path or a full Git requirement as `ARCH-05-3-command-plugins` and the
-[devkit-dist README](../../../packages/devkit-dist/README.md#install) show, never a bare package name. The bundles
+[installation guide](../../../guides/INSTALL_GUIDE.md#user-global-installation) show, never a bare package name. The bundles
 available globally are those of the environment running `devkit`.
 
 - State: `~/.config/devkit/config.toml` (`schema`, `agents`, `[presets]`, `[bundles]`, `[subagents]`,
@@ -343,7 +343,7 @@ consumer-facing mirror of these documents; keep them in step.
 constitution with the rules-and-gates and snapshot-gate contracts and the guidance for the harness. Its default
 preset `core` adds nothing to `AGENTS.md`; the opt-in preset `run` (`uv run devkit add harness:run`) adds the
 guidance fragment `run-pointer`, one `AGENTS.md` line that sends agents to `devkit run` for tests, linters and type
-checks and to the `devkit-run` instruction. Its sources live in `packages/devkit/src/devkit_agt/bundles/harness/bundle/`.
+checks and to the `devkit-run` instruction. Its sources live in `packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/`.
 
 | Asset | Read before |
 | --- | --- |

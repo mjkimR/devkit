@@ -8,7 +8,7 @@ created_at: 2026-10-30
 usecases:
   - UC-research-an-idea-and-shape-a-roadmap
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md
 ---
 
 # [CAP-DLV-deep-research] Deep Research
@@ -45,9 +45,9 @@ citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
 ## 3. Business Rules and Policies
 
 1. **Explicit selection**: WHERE `deep-research:core` is selected, sync MUST deploy the entry and its four role documents inside the skill, without registering research subagents or seeding documents or context; no catalog bundle selects it automatically. Test:
-   `packages/devkit-catalog/tests/integration/bundles/test_deep_research.py`.
+   `bundles/devkit-catalog/tests/integration/bundles/test_deep_research.py`.
 2. **Independent installation**: The bundle MUST install with docs and catalog without a devkit-spec distribution,
-   under the default `sdd` approach. Test: `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
+   under the default `sdd` approach. Test: `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
 3. **Explicit invocation**: The bundle MUST declare `invocation = "user"` for the entry, and its skill body MUST open
    with the explicit-only guard; native projection follows `CAP-DIST-agent-projections`. Test:
    `test_entry_projects_explicit_invocation_for_each_host`.
@@ -93,7 +93,7 @@ citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
 18. **Research workspace**: WHEN scratch writes are needed, the coordinator MUST allocate separate run and task paths
     under `.devkit/transient/deep-research/`, verify Git ignore and untracked state where applicable, and grant only
     explicit task scratch writes; product source and the retained material stay read-only to members. Test:
-    `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
+    `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
 19. **Selective promotion**: WHEN retaining research outputs, the coordinator MUST select useful synthesis and
     evidence rather than copy the whole run, and resolve retained references without transient-only dependencies;
     allocation edits no ignore rule and deletes no scratch automatically.
@@ -108,7 +108,7 @@ citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
     the index ID in a code span and MUST NOT copy or move the material into its own directory.
 24. **Material preservation**: WHEN sync, removal or re-selection runs, sync MUST preserve retained materials. Tests:
     `test_reselection_preserves_retained_material` and
-    `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
+    `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
 
 25. **Deliverable framing**: WHEN framing a run, the coordinator SHOULD record its requested deliverable, intended use, known constraints and stop condition in the existing brief, with each assignment identifying its contribution.
 26. **Usefulness**: BEFORE retention, the coordinator SHOULD check the requested artifact, intended next action and unwanted prerequisites; an optional critic receives those criteria and the relevant user constraints.

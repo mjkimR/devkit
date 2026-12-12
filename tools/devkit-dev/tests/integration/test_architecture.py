@@ -4,7 +4,16 @@ import ast
 from pathlib import Path
 
 import pytest
-from devkit_dev.bundle.rules.architecture.rule import inspect_architecture
+from devkit_dev.bundle.rules.architecture.rule import inspect_architecture, workspace_members
+
+
+def member_sources(root: Path) -> list[Path]:
+    """The ``src/`` directories of every workspace member; a members pattern matching nothing fails the test."""
+    patterns = workspace_members(root)
+    assert patterns, "root pyproject.toml declares no [tool.uv.workspace] members"
+    empty = [pattern for pattern, members in patterns.items() if not members]
+    assert not empty, f"workspace members patterns match no directory: {empty}"
+    return [member / "src" for members in patterns.values() for member in members if (member / "src").is_dir()]
 
 
 def test_repository_architecture() -> None:
@@ -25,7 +34,7 @@ def test_repository_usecase_boundaries() -> None:
 def test_workspace_modules_use_shared_logger() -> None:
     root = Path(__file__).resolve().parents[4]
     violations: list[str] = []
-    for py_file in root.glob("packages/*/src/**/*.py"):
+    for py_file in (path for source in member_sources(root) for path in source.rglob("*.py")):
         if py_file.name == "logs.py" or "devkit_cli" in py_file.parts:
             continue
         tree = ast.parse(py_file.read_text(encoding="utf-8"))

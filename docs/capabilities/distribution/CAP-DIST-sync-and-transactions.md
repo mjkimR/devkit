@@ -481,7 +481,7 @@ depend on this checkout's Git hooks.
 The normative provider signature is `check(root: Path) -> list[AdvisoryError] | tuple[AdvisoryError, ...]`.
 Provider absence requires no installation. Checks are enforced by
 `packages/devkit-dist/tests/integration/features/distribution/test_status_checks.py` and
-`packages/devkit/tests/integration/features/gate/test_project_status.py`; `just test-dist` checks harness isolation.
+`packages/devkit-agt/tests/integration/features/gate/test_project_status.py`; `just test-dist` checks harness isolation.
 
 ### Projection Git diagnostics
 

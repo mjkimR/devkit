@@ -1,0 +1,47 @@
+schema = 1
+name = "authoring"
+version = "0.2.0"
+# Built in but opt-in (no auto_select): `devkit add authoring[:<preset>]` deploys it.
+default_preset = "all"
+
+# Creating and restructuring agent skills and playbooks.
+[[assets]]
+id = "skill-authoring"
+kind = "playbook"
+source = "playbooks/skill-authoring"
+
+# Sentence-level writing criteria for skills, playbooks and instructions an agent executes.
+[[assets]]
+id = "agent-asset-writing"
+kind = "instruction"
+source = "instructions/agent-asset-writing.md"
+
+# Hygiene warning when a skill or playbook Markdown file exceeds its byte budget.
+[[assets]]
+id = "skill-document-size"
+kind = "rule"
+source = "rules/skill_document_size"
+
+# Hygiene warning on hedges, emphatic capitals and time-relative words in agent assets.
+[[assets]]
+id = "agent-asset-wording"
+kind = "rule"
+source = "rules/agent_asset_wording"
+
+# Writing and curating always-loaded agent guides (AGENTS.md, CLAUDE.md).
+[[assets]]
+id = "agent-guide-authoring"
+kind = "playbook"
+source = "playbooks/agent-guide-authoring"
+
+# Hygiene warning when an agent guide exceeds its byte budget.
+[[assets]]
+id = "agent-guide-size"
+kind = "rule"
+source = "rules/agent_guide_size"
+
+[presets.skill-authoring]
+assets = ["skill-authoring", "agent-asset-writing", "agent-asset-wording", "skill-document-size"]
+
+[presets.agent-guide-authoring]
+assets = ["agent-guide-authoring", "agent-guide-size"]

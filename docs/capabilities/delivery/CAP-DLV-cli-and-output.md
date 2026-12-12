@@ -5,8 +5,8 @@ summary: "Workflow commands, exit codes, sentinels and JSON contracts, including
 area: delivery
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/workflow/cli/envelope.py
-  - packages/devkit/src/devkit_agt/features/workflow/usecases/commit_envelope.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/cli/envelope.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/usecases/commit_envelope.py
 created_at: 2026-10-17
 ---
 

@@ -6,7 +6,7 @@ area: harness
 status: active
 usecases: [UC-design-command-entrypoints]
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/command_design/bundle/instructions/command-design.md
+  - bundles/devkit-catalog/src/devkit_catalog/command_design/bundle/instructions/command-design.md
 ---
 
 # [CAP-HARN-command-design] Command Creation Guidance
@@ -20,7 +20,7 @@ CAP-GATE-commit-gates owns command execution; CAP-DLV-maintenance-sweep owns req
 ## 2. Behavior
 
 1. **Selection**: The bundle MUST remain opt-in with one `core` preset containing one instruction and no guidance,
-   skill projection, rule or automatic configuration (`packages/devkit-catalog/tests/integration/bundles/test_bundles.py`).
+   skill projection, rule or automatic configuration (`bundles/devkit-catalog/tests/integration/bundles/test_bundles.py`).
 2. **Conditional context**: The instruction description MUST identify creation, configuration and extension as its
    reading trigger; the body is loaded only when relevant through the existing context mechanism.
 3. **Purpose**: Before adding an entry point, the agent SHOULD identify its operation, caller and existing execution

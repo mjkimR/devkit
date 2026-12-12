@@ -45,7 +45,7 @@ def test_each_harness_name_is_a_coded_error(name: str) -> None:
     result = _devkit(name, "--help")
     assert (result.returncode, result.stdout) == (2, "")
     assert "(HARNESS_COMMAND_UNAVAILABLE)" in result.stderr
-    assert "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit" in result.stderr
+    assert "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt" in result.stderr
     as_json = _devkit(name, "--format", "json")
     assert as_json.returncode == 2 and as_json.stderr == ""
     assert json.loads(as_json.stdout)["error"]["code"] == "HARNESS_COMMAND_UNAVAILABLE"

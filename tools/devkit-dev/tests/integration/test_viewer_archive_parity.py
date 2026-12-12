@@ -14,7 +14,7 @@ from pathlib import Path
 from devkit_docs.features.documents.models.archive import archivable_directories
 
 ROOT = Path(__file__).resolve().parents[4]
-IDENTITY = ROOT / "packages/devkit-viewer/frontend/src/api/identity.ts"
+IDENTITY = ROOT / "extensions/devkit-viewer/frontend/src/api/identity.ts"
 ARCHIVED = re.compile(r"const ARCHIVED =\s*/\^docs\\/_archive\\/\(([^)]*)\)\\//;")
 
 

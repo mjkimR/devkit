@@ -14,9 +14,9 @@ supporting_actors:
   - GitHub (pull request route)
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/integration/cli.py
-  - packages/devkit/src/devkit_agt/features/integration/usecases/service.py
-  - packages/devkit/src/devkit_agt/features/workflow/cli/envelope.py
+  - packages/devkit-agt/src/devkit_agt/features/integration/cli.py
+  - packages/devkit-agt/src/devkit_agt/features/integration/usecases/service.py
+  - packages/devkit-agt/src/devkit_agt/features/workflow/cli/envelope.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/isolated-execution.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md

@@ -5,7 +5,7 @@ summary: "Deterministic regeneration and conflict resolution for machine-generat
 area: generated
 status: active
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/generated/
+  - packages/devkit-agt/src/devkit_agt/features/generated/
 created_at: 2026-10-17
 ---
 
@@ -23,7 +23,14 @@ An artifact is a set of paths owned by one command. A project declares its artif
 # .devkit/generated.toml
 [artifacts.uv-lock]
 paths = ["uv.lock"]
-inputs = ["pyproject.toml", "packages/*/pyproject.toml"]
+inputs = [
+    "pyproject.toml",
+    "libs/*/pyproject.toml",
+    "packages/*/pyproject.toml",
+    "bundles/*/pyproject.toml",
+    "extensions/*/pyproject.toml",
+    "tools/*/pyproject.toml",
+]
 command = "uv lock"
 ```
 
@@ -59,7 +66,14 @@ The receipt also records the installed packages, so a merge that changes the env
 # .devkit/generated.toml
 [artifacts.uv-lock]
 paths = ["uv.lock"]
-inputs = ["pyproject.toml", "packages/*/pyproject.toml"]
+inputs = [
+    "pyproject.toml",
+    "libs/*/pyproject.toml",
+    "packages/*/pyproject.toml",
+    "bundles/*/pyproject.toml",
+    "extensions/*/pyproject.toml",
+    "tools/*/pyproject.toml",
+]
 command = "uv lock && uv sync"
 
 [artifacts.devkit-receipt]

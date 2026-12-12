@@ -5,7 +5,7 @@ Pluggable Git commit gates (`devkit gate` CLI, shipped by `devkit-agt`): managed
 ## Usage
 
 ```bash
-uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit"
+uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 uv run devkit gate install      # prepares dispatchers and active 20-devkit entries (sync also installs them)
                                 # and a commented table per gate into <common-git-dir>/devkit.config
 uv run devkit gate status       # hooks, gates with effective state, configuration layers, problems that fail a commit
@@ -113,7 +113,7 @@ some_setting = 3
 ## Library
 
 ```text
-packages/devkit/src/devkit_agt/features/gate/
+packages/devkit-agt/src/devkit_agt/features/gate/
 ├── errors.py       # GateError and its subclasses, one class per code
 ├── engine/         # models (Stage, GateResult, GateContext), BaseGate, layered config, registry, runner
 ├── hooks/          # dispatchers, gate scripts, installation, local template and Git queries

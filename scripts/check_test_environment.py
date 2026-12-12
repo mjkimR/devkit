@@ -12,8 +12,8 @@ from devkit_dist.adapters.cli import boundary
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOPBACK_TESTS = (
-    "packages/devkit-viewer/tests/integration/features/browse/test_cli.py",
-    "packages/devkit-viewer/tests/integration/features/browse/test_server.py",
+    "extensions/devkit-viewer/tests/integration/features/browse/test_cli.py",
+    "extensions/devkit-viewer/tests/integration/features/browse/test_server.py",
 )
 
 

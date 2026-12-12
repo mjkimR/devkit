@@ -23,6 +23,7 @@ import devkit_docs.bundles
 import devkit_essential.bundles
 import devkit_spec.bundles
 import devkit_starter
+from devkit_dev.bundle.rules.architecture.rule import workspace_members
 from devkit_docs.features.documents.models.ids import ID_SOURCE
 from devkit_docs.features.documents.repositories.index import DocumentIndex
 
@@ -102,7 +103,15 @@ def test_shipped_bundles_cite_no_repository_document_id() -> None:  # AC-01
 
 
 def test_every_shipped_bundle_is_scanned() -> None:  # AC-03
-    expected = {manifest.parent for manifest in ROOT.glob("packages/*/src/**/bundle.toml")}
+    patterns = workspace_members(ROOT)
+    assert patterns and all(patterns.values()), f"a workspace members pattern matches no member directory: {patterns}"
+    expected = {
+        manifest.parent
+        for members in patterns.values()
+        for member in members
+        if member.relative_to(ROOT).parts[0] != "tools"  # released wheels only; tools/ is in-repo
+        for manifest in member.glob("src/**/bundle.toml")
+    }
     assert set(shipped_bundles()) == expected
 
 

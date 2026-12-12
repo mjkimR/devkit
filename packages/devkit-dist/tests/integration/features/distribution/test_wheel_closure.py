@@ -82,9 +82,9 @@ def test_unknown_member_directory_raises(workspace: Path, projects: list[str], e
 
 
 def test_real_workspace_closure_supplies_pinned_members() -> None:
-    catalog = workspace_closure(ROOT, ["packages/devkit-catalog"])
-    assert catalog == ["packages/devkit-catalog", "packages/devkit-essential"]
+    catalog = workspace_closure(ROOT, ["bundles/devkit-catalog"])
+    assert catalog == ["bundles/devkit-catalog", "bundles/devkit-essential"]
     docs = workspace_closure(ROOT, ["packages/devkit-docs"])
     assert docs[0] == "packages/devkit-docs"
-    assert {"packages/devkit-essential", "packages/devkit", "packages/devkit-dist", "packages/devkit-cli"} <= set(docs)
+    assert {"bundles/devkit-essential", "packages/devkit-agt", "packages/devkit-dist", "libs/devkit-cli"} <= set(docs)
     assert "packages/devkit-spec" not in docs

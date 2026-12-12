@@ -76,8 +76,8 @@ assert importlib.util.find_spec("devkit_agt") is None
 assert importlib.util.find_spec("devkit_dist") is None
 assert importlib.util.find_spec("click") is None
 '
-"$foundation/bin/python" -m pytest -c packages/devkit-core/pyproject.toml --rootdir packages/devkit-core \
-    -p no:cacheprovider packages/devkit-core/tests -q
+"$foundation/bin/python" -m pytest -c libs/devkit-core/pyproject.toml --rootdir libs/devkit-core \
+    -p no:cacheprovider libs/devkit-core/tests -q
 
 echo "==> toolkit-only consumer: a click tool on devkit-cli, without devkit-dist"
 toolkit="$work/toolkit"

@@ -9,7 +9,7 @@ status: active
 capabilities:
   - CAP-HARN-isolated-execution
 entrypoints:
-  - packages/devkit/src/devkit_agt/features/isolated_execution/cli.py
+  - packages/devkit-agt/src/devkit_agt/features/isolated_execution/cli.py
 ---
 
 # [UC-execute-an-isolated-command] Execute an Isolated Native Command

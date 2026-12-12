@@ -1,49 +1,52 @@
 # devkit-adaptive
 
+## Overview
+
 The adaptive development orchestration kernel: the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive`
-commands. Installing `devkit-adaptive` brings `devkit-docs`, the document system and harness, without devkit-spec.
-Select `uv run devkit add adaptive-dev` for the product iteration guidance; command use needs neither bundle selection
-nor a development approach.
+commands. Command use needs neither bundle selection nor a development approach; the delegating Host runs the
+commands, roles do not.
 
-## Modules
+- Layer: Platform and delivery (`packages/`, `ARCH-05-1-containers`). Imports live under `devkit_adaptive`.
+- Boundary: requires only `libs/` and `packages/` units (`devkit-core`, `devkit-advisory`, `devkit-dist`,
+  `devkit-docs`); it brings the document system and harness without devkit-spec and never imports `devkit_spec`.
 
-- `cli`: mounts the adaptive group through `devkit.commands`.
-- `features/extensions`: resolves and validates the adaptive extensions of the selected bundles, an unsynced bundle
-  source and the project's `[tool.devkit-adaptive]`; `usecases.resolve` is the public read interface.
-- `features/plan`: resolves the checks, roles and document targets of a verification tier for the changed paths,
-  using the entrypoint-owner use case of `devkit-docs`.
-- `features/boundary`: per-task boundary records under the common Git directory, scope overlap, the return audit,
-  listing and clearing; `usecases.changes` is public.
-- `features/context`: checks the headings and the `Source:` line of `.devkit/adaptive-dev.md`; `models.headings` is
-  public.
-- `base/errors`: stable adaptive advisories.
-- `bundles/adaptive_dev`: the kernel bundle with only the `core` preset: the `adaptive-dev` entry skill and its
-  references, the `planner`, `implementer`, `reviewer`, `documenter` and `clarifier` role overlays, the
-  current-context template and the pointer guidance. It ships no subagent.
+## Provides
 
-## Roles
+- Commands: `devkit adaptive extensions`, `plan`, `boundary` and `context`. `plan` lists checks and never runs
+  them; boundary records are untracked under the common Git directory, and the commands leave tracked files, the
+  index and every worktree's status unchanged.
+- Bundle `adaptive-dev` (preset `core` only): the `adaptive-dev` entry skill and references, the `planner`,
+  `implementer`, `reviewer`, `documenter` and `clarifier` role overlays, the current-context template and pointer
+  guidance; it ships no subagent. The Host names an overlay as the role file of an essential-bundle generic
+  subagent; a domain bundle adds roles, checks, gates and routes through `adaptive/extension.toml`.
+- Public read modules: `features.extensions.usecases.resolve`, `features.boundary.usecases.changes` and
+  `features.context.models.headings`.
 
-The Host names a kernel role overlay as the role file of an essential-bundle generic subagent and lists in the brief every
-extension overlay that extends it. Roles return only to the Host; the Host owns `.devkit/adaptive-dev.md` and final
-integration. A domain bundle adds roles, checks, gates and routes through its `adaptive/extension.toml`.
+## Install and Quick Start
 
-## Usage
+See the [installation guide](../../guides/INSTALL_GUIDE.md) (adaptive development section) for setting the
+`adaptive-dev` approach.
 
-```sh
+```bash
+uv add --dev "devkit-adaptive @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=packages/devkit-adaptive"
+uv run devkit add adaptive-dev           # product iteration guidance
 uv run devkit adaptive extensions show
-uv run devkit adaptive extensions check --resolve-commands
-uv run devkit adaptive boundary snapshot --task t1 --scope src/editor --commit
-uv run devkit adaptive boundary audit --task t1
-uv run devkit adaptive plan --tier task --task t1
-uv run devkit adaptive boundary clear --task t1
-uv run devkit adaptive plan --tier batch --base main
-uv run devkit adaptive context check
 ```
 
-The delegating Host runs these commands; a role does not run them for itself. Boundary records are untracked under
-the common Git directory, keep no history and are no ledger; the commands leave tracked files, the index and every
-worktree's status unchanged. `plan` lists checks and never runs them. The distribution is not a bundle snapshot
-source (`BUNDLE_SNAPSHOT_UNSUPPORTED`).
+## Structure and Verification
 
-See `CAP-DLV-adaptive-kernel`, `CAP-DLV-adaptive-development` and `UC-advance-an-idea` for the contracts and
-`DESIGN-adaptive-extension-schema` for the extension format.
+- `src/devkit_adaptive/features/`: `extensions` (merged adaptive extensions of selected bundles, an unsynced source
+  and `[tool.devkit-adaptive]`), `plan` (checks, roles and document targets per verification tier), `boundary`
+  (per-task records, overlap and return audit) and `context` (`.devkit/adaptive-dev.md` headings and `Source:` line).
+- `cli.py` mounts the group through `devkit.commands`; `base/errors` holds the stable advisories;
+  `bundles/adaptive_dev/` is the kernel bundle.
+- Tests: `tests/unit/`, `tests/integration/`, `tests/e2e/`; helpers and a fixture domain in `tests/support/`.
+- Run `just test adaptive`.
+
+## Documentation
+
+- Capabilities: `CAP-DLV-adaptive-kernel`, `CAP-DLV-adaptive-development`; use case: `UC-advance-an-idea`.
+- Design: `DESIGN-adaptive-extension-schema` (extension format).
+- Architecture: `ARCH-05-2-components`; decision: `ADR-adaptive-kernel-recast`.
+- Reference: [adaptive](../../docs/development/reference/adaptive.md) (command syntax, outputs and codes). The
+  distribution is not a bundle snapshot source (`BUNDLE_SNAPSHOT_UNSUPPORTED`, `CAP-DIST-in-repo-bundles`).

@@ -13,7 +13,7 @@ The root `AGENTS.md` gives test locations and commands. Put each test in the tie
 | `integration` | In-process layers, files under `tmp_path`, `CliRunner().invoke()`, the few Git commands a fixture repository needs | Spawning `devkit` or Python, Git hooks, full repository lifecycles |
 | `e2e` | `devkit` or `python -m` subprocesses, Git hooks, worktree lifecycles, spec workflows | |
 
-Example of the e2e boundary: `packages/devkit/tests/e2e/features/gate/test_hooks.py` runs a real `git commit` that
+Example of the e2e boundary: `packages/devkit-agt/tests/e2e/features/gate/test_hooks.py` runs a real `git commit` that
 triggers the commit-msg hook.
 
 `just test-affected` defaults to `--tier unit-integration`. Select `--tier e2e` for E2E only, or `--tier all` for

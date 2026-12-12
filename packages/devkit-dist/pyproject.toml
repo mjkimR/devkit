@@ -1,14 +1,14 @@
 [project]
 name = "devkit-dist"
-version = "0.1.6"
+version = "0.2.0"
 description = "Agent asset distribution: bundles, agent projections, sync, context loading, playbooks and native hooks in the devkit CLI"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "devkit-core==0.1.6",
-    "devkit-cli==0.1.6",  # the agent-first command-line boundary, pinned to its selected version
+    "devkit-core==0.2.0",
+    "devkit-cli==0.2.0",  # the agent-first command-line boundary, pinned to its selected version
     "click>=8.2",
-    "devkit-advisory==0.1.6",  # exact actual version selected by the release inventory
+    "devkit-advisory==0.2.0",  # exact actual version selected by the release inventory
     "jinja2>=3.1.6,<4",
     "pyyaml>=6.0.1",
     "tomlkit>=0.13",
@@ -58,7 +58,7 @@ packages = ["src/devkit_dist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests/support", "../devkit-core/tests/support"]
+pythonpath = ["tests/support", "../../libs/devkit-core/tests/support"]
 addopts = ["--import-mode=importlib", "--strict-markers", "-p", "distsupport.global_home"]
 # Declared here only: `just test-dist` runs without devkit-docs, whose devkit-contract plugin registers and validates
 # the marker in every workspace run (CAP-DOCS-contract-evidence).

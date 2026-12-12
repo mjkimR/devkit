@@ -2,6 +2,6 @@
 
 # The page devkit viewer serve ships, built from the frontend sources and lockfile (needs Node and npm).
 [artifacts.viewer-assets]
-paths = ["packages/devkit-viewer/src/devkit_viewer/static/**"]
-inputs = ["packages/devkit-viewer/frontend/**"]
-command = "npm ci --no-audit --no-fund --prefix packages/devkit-viewer/frontend && npm run --prefix packages/devkit-viewer/frontend build:app"
+paths = ["extensions/devkit-viewer/src/devkit_viewer/static/**"]
+inputs = ["extensions/devkit-viewer/frontend/**"]
+command = "npm ci --no-audit --no-fund --prefix extensions/devkit-viewer/frontend && npm run --prefix extensions/devkit-viewer/frontend build:app"

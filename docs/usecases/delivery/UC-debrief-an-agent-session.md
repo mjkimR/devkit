@@ -9,7 +9,7 @@ status: active
 capabilities:
   - CAP-DLV-pilot-debrief
 entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/SKILL.md
+  - bundles/devkit-catalog/src/devkit_catalog/pilot_debrief/bundle/skills/pilot-debrief/SKILL.md
 ---
 
 # [UC-debrief-an-agent-session] Debrief an agent session

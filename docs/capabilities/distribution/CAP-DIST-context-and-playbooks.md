@@ -31,7 +31,7 @@ it in stages:
 
 **Agent-facing invocation**: every devkit invocation that an output suggests to an agent (an advisory `fix`, a
 sentinel, a next-step field, the context `argv`) MUST take the form `uv run devkit ...`
-(`packages/devkit/tests/integration/package/test_agent_output_contract.py`). The user-global installation, which no
+(`packages/devkit-agt/tests/integration/package/test_agent_output_contract.py`). The user-global installation, which no
 project environment runs, is the one exception: its advisories name `devkit <verb> --global ...` in the bare form
 (`CAP-DIST-global-scope#global-advisory-commands`, `ADR-user-global-advisory-invocation`). Bundle prose MAY name a bare
 `devkit ...` command; the spec bundle's constitution directs agents to run it in the project's documented form. Hooks MAY keep their own direct forms,

@@ -1,0 +1,15 @@
+kind: answer
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T00:44:32.270910Z'
+status: completed
+summary: q-ac06-user-authority corrected; corrects answer-02.yaml
+findings: []
+checks: {}
+answers_to: worker-02.yaml
+answers:
+- question: q-ac06-user-authority
+  choice: approve
+  decision: The user approves, as committed, the AC-06 exclusion of the sealed v0.1.7 baseline record in scripts/releases/pending.json and the Non-Goal 6 admission of the four ADR ARCH-05-1-containers section-pointer repairs.
+  by: user

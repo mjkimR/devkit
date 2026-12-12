@@ -1,7 +1,7 @@
 ---
 id: ARCH-05-1-containers
 title: Building Block View - Containers
-summary: "Container topology of devkit: workspace packages, the devkit-dist, devkit-agt, devkit-docs, devkit-spec, devkit-advisory and devkit-cli wheels selected through release inventories, the devkit-essential content wheel, and external content packages."
+summary: "Container topology of devkit: the layer taxonomy of workspace roots with their checked dependency boundaries, each workspace unit's wheel, commands, contents and dependencies, the model and example sources outside the workspace, and how consumer repositories use the wheels."
 status: active
 created_at: 2026-10-17
 ---
@@ -15,25 +15,52 @@ created_at: 2026-10-17
 
 ## 1. Container Topology
 
-devkit is structured as a Python monorepo using `uv` workspaces:
+devkit is structured as a Python monorepo using `uv` workspaces. Each workspace unit lives at
+`<root>/<distribution-name>/` under the root its layer names (`ADR-workspace-root-taxonomy`):
+
+| Layer | Root | Units | Boundary |
+| --- | --- | --- | --- |
+| Foundation and runtime libraries | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Checked: no requirement on a member or source outside `libs/` |
+| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt`, `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Checked: no requirement outside `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and `packages/` |
+| Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | Checked: no requirement outside `bundles/`; shipped rule modules run inside the `devkit-agt` rule engine, imports not checked |
+| Optional CLI extensions | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Checked: no unit outside `extensions/` requires them; mounted through `devkit.commands` |
+| Repository tooling | `tools/` | `devkit-dev` | Published in the release inventory, not a consumer install target; checked only for no requirement on an `extensions/` member |
+| Model and examples | `models/`, `examples/` | `devkit-embed`, `examples/bundles/` | Not workspace members |
+
+`RULE-architecture` (devkit-dev) enforces the checked boundaries over each member's `[project]` `dependencies` and
+`optional-dependencies` (`ARCH-05-2-components`).
 
 ```mermaid
 graph TD
-    subgraph DevkitWorkspace ["devkit Monorepo (uv workspace)"]
-        PkgCore["packages/devkit-core<br>(devkit_core, shared foundation)"]
-        PkgCli["packages/devkit-cli<br>(devkit-cli wheel, agent-first CLI boundary)"]
-        PkgDist["packages/devkit-dist<br>(devkit-dist wheel, devkit executable)"]
-        PkgDevkit["packages/devkit<br>(devkit-agt wheel)"]
-        PkgDocs["packages/devkit-docs<br>(devkit-docs wheel, document system)"]
-        PkgSpec["packages/devkit-spec<br>(devkit-spec wheel)"]
-        PkgAdv["packages/devkit-advisory<br>(devkit-advisory wheel)"]
-        PkgAdaptive["packages/devkit-adaptive<br>(devkit-adaptive wheel)"]
-        PkgCat["packages/devkit-catalog<br>(devkit-catalog wheel)"]
-        PkgEss["packages/devkit-essential<br>(devkit-essential wheel, generic delegation content)"]
-        PkgStart["packages/devkit-starter<br>(devkit-starter wheel)"]
-        PkgViewer["packages/devkit-viewer<br>(devkit-viewer wheel, internal repository viewer)"]
-        PkgDispatch["packages/devkit-dispatch<br>(devkit-dispatch wheel, Codex dispatch plugin)"]
-        ModelEmbed["models/devkit-embed<br>(devkit-embed wheel, manual release)"]
+    subgraph DevkitWorkspace ["devkit Monorepo"]
+        subgraph Libs ["Foundation and runtime libraries (libs/)"]
+            PkgAdv["libs/devkit-advisory<br>(devkit-advisory wheel)"]
+            PkgCli["libs/devkit-cli<br>(devkit-cli wheel, agent-first CLI boundary)"]
+            PkgCore["libs/devkit-core<br>(devkit_core, shared foundation)"]
+        end
+        subgraph Platform ["Platform and delivery (packages/)"]
+            PkgDist["packages/devkit-dist<br>(devkit-dist wheel, devkit executable)"]
+            PkgDevkit["packages/devkit-agt<br>(devkit-agt wheel)"]
+            PkgDocs["packages/devkit-docs<br>(devkit-docs wheel, document system)"]
+            PkgSpec["packages/devkit-spec<br>(devkit-spec wheel)"]
+            PkgAdaptive["packages/devkit-adaptive<br>(devkit-adaptive wheel)"]
+        end
+        subgraph Bundles ["Content bundles (bundles/)"]
+            PkgEss["bundles/devkit-essential<br>(devkit-essential wheel, generic delegation content)"]
+            PkgCat["bundles/devkit-catalog<br>(devkit-catalog wheel)"]
+            PkgStart["bundles/devkit-starter<br>(devkit-starter wheel)"]
+        end
+        subgraph Extensions ["Optional CLI extensions (extensions/)"]
+            PkgDispatch["extensions/devkit-dispatch<br>(devkit-dispatch wheel, Codex dispatch plugin)"]
+            PkgViewer["extensions/devkit-viewer<br>(devkit-viewer wheel, internal repository viewer)"]
+        end
+        subgraph Tools ["Repository tooling (tools/)"]
+            ToolDev["tools/devkit-dev<br>(repository development bundle)"]
+        end
+        subgraph Models ["Model and examples (not workspace members)"]
+            ModelEmbed["models/devkit-embed<br>(devkit-embed wheel, manual release)"]
+            Examples["examples/bundles/<br>(example bundle sources)"]
+        end
     end
 
     subgraph ConsumerApp ["Consumer Repository (e.g. app-common)"]
@@ -72,18 +99,39 @@ graph TD
 
 ## 2. Package Breakdown
 
-`devkit-core` owns shared contracts in `devkit_core.base` and implementations in `devkit_core.core`.
-Base never imports core. The package depends only on PyYAML and
-`devkit-advisory`. Its version follows its shipped payload and exact-pin dependency changes. Generic primitives no longer live
-in the dist wheel; project configuration, receipts and CLI support remain there.
-
 Application wheels own independent regular packages: `devkit_dist`, `devkit_agt`, `devkit_docs`,
 `devkit_spec` and `devkit_viewer`. `devkit_core` owns the shared foundation and `devkit_cli` the command-line boundary. Only `devkit-advisory`
 continues to ship the PEP 420 `devkit.advisory` API; it never ships `devkit/__init__.py`.
-No installed file belongs to two wheels. Foundation and application distributions retain unchanged versions and pin workspace runtime dependencies to
-their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deployment`).
+No installed file belongs to two wheels. Foundation and application distributions retain unchanged versions, except in a
+coordinated baseline release (`ARCH-07-deployment` §1.1, `ADR-coordinated-0-2-0-baseline`), and pin workspace runtime
+dependencies to their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deployment`).
 
-### 2.1 `devkit-dist` (`packages/devkit-dist`)
+### Foundation and runtime libraries (`libs/`)
+
+#### `devkit-advisory` (`libs/devkit-advisory`)
+- **Distribution Wheel**: `devkit_advisory-<version>-py3-none-any.whl`
+- **Contents**: The Agent Advisory Protocol standard library types (`AdvisoryError`, `Advisory`, `ExitCode`, `Actor`, `Level`, `Retry`).
+- **Dependencies**: None (Python standard library only).
+- **Role**: Published on its own so consumer libraries can raise and handle advisories without importing the devkit CLI or orchestration engines.
+
+#### `devkit-cli` (`libs/devkit-cli`)
+- **Distribution Wheel**: `devkit_cli-<version>-py3-none-any.whl`
+- **Contents**: `devkit_cli`, the agent-first output contract of `ARCH-08-1-agent-output` for any click command:
+  `Boundary`, the output helpers, `LazyGroup` and the `devkit_cli.testing` helper (`CAP-CLI-agent-cli-toolkit`).
+- **Dependencies**: `click` and `devkit-advisory` (selected actual version); nothing else is imported.
+- **Role**: The runtime dependency of click tools in other repositories and the base of `devkit_dist.adapters.cli`.
+  A semver contract like `devkit-advisory`, advanced when its payload or exact internal pins change.
+
+#### `devkit-core` (`libs/devkit-core`)
+- **Contents**: Shared contracts in `devkit_core.base` and implementations in `devkit_core.core`. Base never imports
+  core. Generic primitives live here, not in the dist wheel; project configuration, receipts and CLI support stay in
+  `devkit-dist`.
+- **Dependencies**: PyYAML and `devkit-advisory` only.
+- **Version**: follows its shipped payload and exact-pin dependency changes.
+
+### Platform and delivery (`packages/`)
+
+#### `devkit-dist` (`packages/devkit-dist`)
 - **Distribution Wheel**: `devkit_dist-<version>-py3-none-any.whl`
 - **CLI**: `devkit`, the sole console script: the distribution commands and `devkit host`, plus whatever installed
   packages mount through `devkit.commands` (`ARCH-05-3-command-plugins`).
@@ -95,7 +143,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   extra `search` (numpy, tokenizers, `devkit-embed`). It never depends on `devkit-agt`, and its tests also
   run in an environment without it (`just test-dist`).
 
-### 2.2 `devkit-agt` (`packages/devkit`)
+#### `devkit-agt` (`packages/devkit-agt`)
 - **Distribution Wheel**: `devkit_agt-<version>-py3-none-any.whl`
 - **CLI**: no console script; `devkit exec`, `devkit rules`, `devkit workflow`, `devkit gate`, `devkit worktree`,
   `devkit generated`, `devkit integration` and `devkit run` mount under the `devkit` executable through `devkit.commands`
@@ -106,21 +154,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Dependencies**: `click`, `pyyaml`, `tomlkit`, `devkit-core`, `devkit-dist` and `devkit-advisory` (internal wheels pinned to their selected actual
   versions); its `search` extra requires `devkit-dist[search]`.
 
-### 2.3 `devkit-advisory` (`packages/devkit-advisory`)
-- **Distribution Wheel**: `devkit_advisory-<version>-py3-none-any.whl`
-- **Contents**: The Agent Advisory Protocol standard library types (`AdvisoryError`, `Advisory`, `ExitCode`, `Actor`, `Level`, `Retry`).
-- **Dependencies**: None (Python standard library only).
-- **Role**: Published on its own so consumer libraries can raise and handle advisories without importing the devkit CLI or orchestration engines.
-
-### 2.3.1 `devkit-cli` (`packages/devkit-cli`)
-- **Distribution Wheel**: `devkit_cli-<version>-py3-none-any.whl`
-- **Contents**: `devkit_cli`, the agent-first output contract of `ARCH-08-1-agent-output` for any click command:
-  `Boundary`, the output helpers, `LazyGroup` and the `devkit_cli.testing` helper (`CAP-CLI-agent-cli-toolkit`).
-- **Dependencies**: `click` and `devkit-advisory` (selected actual version); nothing else is imported.
-- **Role**: The runtime dependency of click tools in other repositories and the base of `devkit_dist.adapters.cli`.
-  A semver contract like `devkit-advisory`, advanced when its payload or exact internal pins change.
-
-### 2.4 `devkit-docs` (`packages/devkit-docs`)
+#### `devkit-docs` (`packages/devkit-docs`)
 - **Distribution Wheel**: `devkit_docs-<version>-py3-none-any.whl`
 - **CLI**: `devkit docs`, mounted through `devkit.commands`; its subcommands are cataloged in
   `CAP-HARN-command-mount` §4.2.
@@ -137,7 +171,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   versions); its `search` extra requires `devkit-agt[search]`. It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.
 
-### 2.5 `devkit-spec` (`packages/devkit-spec`)
+#### `devkit-spec` (`packages/devkit-spec`)
 - **Distribution Wheel**: `devkit_spec-<version>-py3-none-any.whl`
 - **CLI**: `devkit spec` (`new`, `proposal`, `policy`, `entrypoints`, `scope`, `worker`, `wave`), mounted through
   `devkit.commands`.
@@ -154,7 +188,49 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   `RULE-architecture` keeps the base packages from importing `devkit_spec`; the placement itself is review only.
 - **Contracts**: `CAP-HARN-command-mount`, `CAP-HARN-agent-guidance`.
 
-### 2.6 `devkit-viewer` (`packages/devkit-viewer`)
+#### `devkit-adaptive` (`packages/devkit-adaptive`)
+- **Contents**: The opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and
+  context commands.
+- **Dependencies**: `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned
+  to selected actual versions); it never imports `devkit_spec`.
+
+### Content bundles (`bundles/`)
+
+devkit-essential, devkit-catalog and devkit-starter test their bundles against the manifest reader of `devkit-dist`,
+a development dependency only.
+
+#### `devkit-essential` (`bundles/devkit-essential`)
+
+Content-only wheel with no runtime dependency. It owns the auto-selected `essential` bundle: the default `subagents`
+preset carries the generic `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the
+orchestration stance document, and the opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`,
+`code-sweep`, `review-triage` and `polish-skill` skills (`CAP-DIST-essential-bundle`,
+`ADR-essential-delegation-package`). devkit-docs and devkit-catalog require it at an exact pin; devkit-spec and
+devkit-adaptive get it through devkit-docs.
+
+#### `devkit-catalog` (`bundles/devkit-catalog`)
+
+Ships opt-in bundle assets that are installed in the environment but only deployed when explicitly selected
+(`devkit add <bundle>`). It requires `devkit-essential` at an exact pin and nothing else.
+
+#### `devkit-starter` (`bundles/devkit-starter`)
+
+Example external content package demonstrating bundle authoring.
+
+### Optional CLI extensions (`extensions/`)
+
+#### `devkit-dispatch` (`extensions/devkit-dispatch`)
+- **Distribution Wheel**: `devkit_dispatch-<version>-py3-none-any.whl`.
+- **CLI**: `devkit codex run|resume|status|fingerprint`, mounted through `devkit.commands`: a headless runner for the
+  Codex CLI, meant for use outside a project from the user's global devkit tool.
+- **Contents**: the `codex` feature (`devkit_dispatch.features.codex`) and the user-invoked `orchestrate-codex`
+  bundle, an Antigravity-only, globally eligible skill that calls `devkit codex` through the global tool's executable.
+- **Dependencies**: `devkit-core`, `devkit-cli`, `devkit-advisory`, `devkit-dist` and `click`, each direct and the
+  internal wheels at exact pins; it never imports `devkit_agt`. The `tool` release closure installs it with
+  `devkit-dist` (`ARCH-07-deployment`).
+- **Contracts**: `CAP-DLV-codex-dispatch`, `ADR-global-tool-dispatch-invocation`.
+
+#### `devkit-viewer` (`extensions/devkit-viewer`)
 - **Distribution Wheel**: `devkit_viewer-<version>-py3-none-any.whl`, carrying the committed page build.
 - **CLI**: `devkit viewer serve`, mounted through `devkit.commands`: a foreground, loopback-only, read-only server
   for several local repositories.
@@ -170,28 +246,23 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`, `ADR-viewer-without-harness-dependency`,
   `ADR-viewer-area-status-data-path`.
 
-### 2.7 `devkit-dispatch` (`packages/devkit-dispatch`)
-- **Distribution Wheel**: `devkit_dispatch-<version>-py3-none-any.whl`.
-- **CLI**: `devkit codex run|resume|status|fingerprint`, mounted through `devkit.commands`: a headless runner for the
-  Codex CLI, meant for use outside a project from the user's global devkit tool.
-- **Contents**: the `codex` feature (`devkit_dispatch.features.codex`) and the user-invoked `orchestrate-codex`
-  bundle, an Antigravity-only, globally eligible skill that calls `devkit codex` through the global tool's executable.
-- **Dependencies**: `devkit-core`, `devkit-cli`, `devkit-advisory`, `devkit-dist` and `click`, each direct and the
-  internal wheels at exact pins; it never imports `devkit_agt`. The `tool` release closure installs it with
-  `devkit-dist` (`ARCH-07-deployment`).
-- **Contracts**: `CAP-DLV-codex-dispatch`, `ADR-global-tool-dispatch-invocation`.
+### Repository tooling (`tools/`)
 
-### 2.8 Content, Opt-in and Example Packages
-- **`devkit-adaptive` (`packages/devkit-adaptive`)**: Owns the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and context commands. It requires `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual versions), and never imports `devkit_spec`.
-- **`devkit-essential` (`packages/devkit-essential`)**: Content-only wheel with no runtime dependency. It owns the auto-selected `essential` bundle: the default `subagents` preset carries the generic `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the orchestration stance document, and the opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and `polish-skill` skills (`CAP-DIST-essential-bundle`, `ADR-essential-delegation-package`). devkit-docs and devkit-catalog require it at an exact pin; devkit-spec and devkit-adaptive get it through devkit-docs.
-- **`devkit-catalog` (`packages/devkit-catalog`)**: Ships opt-in bundle assets that are installed in the environment but only deployed when explicitly selected (`devkit add <bundle>`). It requires `devkit-essential` at an exact pin and nothing else.
-- **`devkit-starter` (`packages/devkit-starter`)**: Example external content package demonstrating bundle authoring.
-- devkit-essential, devkit-catalog and devkit-starter test their bundles against the manifest reader of `devkit-dist`, a development dependency only.
-- **`devkit-embed` (`models/devkit-embed`)**: Hand-built data package containing the default dense embedding model for the `search` extra of `devkit-dist` (and `devkit-agt[search]`).
-
-### Repository development bundle
+#### `devkit-dev` (`tools/devkit-dev`)
 
 `tools/devkit-dev` owns repository-specific project structure and layering checks and the release handbook
 playbook (`handbook` preset; `CAP-DLV-release-handbook`), whose script lives in root `scripts/handbook.py`. It is a
 bundle-only development package; optional `base`, `utils` or feature layers may be added when it
 acquires Python behavior. Its rules and playbook are separate from the reusable assets shipped to consumers.
+
+### Model and examples (`models/`, `examples/`)
+
+Neither is a workspace member.
+
+#### `devkit-embed` (`models/devkit-embed`)
+
+Hand-built data package containing the default dense embedding model for the `search` extra of `devkit-dist` (and `devkit-agt[search]`).
+
+#### Example bundles (`examples/bundles/`)
+
+Example bundle sources outside every wheel, such as the `delivery-workflow` bundle that ships one workflow asset.

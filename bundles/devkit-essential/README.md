@@ -1,0 +1,56 @@
+# devkit-essential
+
+## Overview
+
+The `essential` content bundle for `devkit sync`: the generic development subagents, the orchestration stance
+document and opt-in user-invoked workflow skills, so a lightweight or catalog-only repository gets generic delegation
+without the document rules. Layer: Content bundles (`bundles/`) in `ARCH-05-1-containers`. Boundary: requires nothing
+outside `bundles/`; the wheel imports nothing and declares no runtime dependency, and devkit-docs and devkit-catalog
+require it with an exact pin.
+
+## Provides
+
+| Preset | Default | Contents |
+| --- | --- | --- |
+| `subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; the stance document `.devkit/managed/essential/orchestration.md` |
+| `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and `polish-skill` |
+
+The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Until the
+`SPEC-dispatch-package` cutover removes the same-name user-global skills, do not select `essential:skills`.
+
+## Install and Quick Start
+
+Usually installed through devkit-docs or devkit-catalog; see [INSTALL_GUIDE](../../guides/INSTALL_GUIDE.md) for the
+full dependency set. Direct form:
+
+```bash
+uv add --dev "devkit-essential @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=bundles/devkit-essential"
+uv run devkit sync                                   # deploys essential:subagents
+```
+
+To tune model levels or target agents, set `agents` and `[subagents]` in `.devkit/config.toml`; to customize a
+subagent's host settings or base prompt, run `uv run devkit override create essential:<subagent>`. Projects upgrading
+from a release that shipped the subagents in the `docs` bundle rename `docs:<subagent>` role keys and overrides to
+`essential:<subagent>` (no alias; see `CAP-DIST-essential-bundle`).
+
+## Structure and Verification
+
+- `src/devkit_essential/bundles/essential/bundle/`: the bundle manifest, `subagents/`, `orchestration.md` and
+  `skills/`.
+- `tests/integration/bundles/essential/`: bundle, preset, subagent, skill, global-eligibility and one-sync-upgrade
+  tests.
+
+```bash
+just test essential
+```
+
+## Documentation
+
+- `CAP-DIST-essential-bundle`: presets, subagent placement, the stance document, the skills and the upgrade from the
+  `docs` bundle.
+- `CAP-DIST-agent-projections`: subagent host status, native settings, role-file specialization, `moonshot` briefs
+  and built-in model-level mappings.
+- `CAP-DIST-sync-and-transactions`: `[subagents]` configuration keys and level precedence.
+- `CAP-DIST-content-packages`: the wheel's dependency position.
+- `ARCH-05-4-distribution-components`: distribution components.
+- Reference: [distribution](../../docs/development/reference/distribution.md).

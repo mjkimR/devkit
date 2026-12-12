@@ -12,7 +12,7 @@ usecases:
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/policy/services/config.py
   - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
-  - packages/devkit/src/devkit_agt/features/integration/cli.py
+  - packages/devkit-agt/src/devkit_agt/features/integration/cli.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/SKILL.md
 ---
 

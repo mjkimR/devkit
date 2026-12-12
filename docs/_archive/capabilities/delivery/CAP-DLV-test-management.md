@@ -33,7 +33,7 @@ structure and isolated deployment, not consumer behavior or performance.
 ## 3. Business Rules & Policies
 
 1. **Deployment**: WHEN testing or all is selected, the bundle MUST deploy the complete directory-form playbook
-   while existing individual presets retain their asset sets. Tests: `packages/devkit-catalog/tests/integration/bundles/test_bundles.py`.
+   while existing individual presets retain their asset sets. Tests: `bundles/devkit-catalog/tests/integration/bundles/test_bundles.py`.
 2. **Entry**: WHEN the user explicitly invokes or confirms the playbook, the agent MUST treat that authority as
    assessment only. Retrieval and selection start no assessment; proposed edits need the decision below.
 3. **Repository evidence**: WHEN establishing current facts, the agent MUST read actual code, tests, fixtures,
@@ -69,7 +69,7 @@ structure and isolated deployment, not consumer behavior or performance.
 13. **Worker ownership**: WHEN recommending delegated verification, the agent MUST keep required native checks
     synchronous in the worker's assigned worktree, including necessary selective E2E, and keep the Host's
     post-integration asynchronous lifecycle out of worker payloads. Directory location does not choose the role;
-    direct/session work keeps native verification. Test: `packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py`.
+    direct/session work keeps native verification. Test: `bundles/devkit-catalog/tests/integration/bundles/test_verification_ownership.py`.
 14. **Cloud example**: WHERE PR CI and nightly repair operate without an active Host, the recommendation SHOULD
     explain required PR CI including existing required E2E coverage, failed-CI rework, automatic merge under existing authority and accepted
     nightly detection of potentially broken combined main. The example adds no latest-base prospective testing,

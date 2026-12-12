@@ -57,6 +57,27 @@ graph TD
 
 ### 1.1 Package Layout
 
+`[tool.uv.workspace] members` in the root `pyproject.toml` declares the member roots: `libs/`, `packages/`,
+`bundles/`, `extensions/` and `tools/` (`ADR-workspace-root-taxonomy`). Each unit's sources live in
+`<root>/<unit>/src/` and its tests in `<root>/<unit>/tests/{unit,integration,e2e}/`; the repository's development
+tooling stays in `tools/devkit-dev`.
+
+`RULE-architecture` derives its orphan-source scan from those members patterns and reports a pattern that matches no
+member directory (none holds a `pyproject.toml`). It also enforces the declared-requirement root boundaries of
+`ADR-workspace-root-taxonomy` over each member's `[project]` `dependencies` and `optional-dependencies` (not
+`[dependency-groups]` or imports); the root taxonomy itself is owned by `ARCH-05-1-containers`:
+
+| Member root | Its requirements MAY reach |
+| --- | --- |
+| `libs/` | `libs/` |
+| `packages/` | `libs/`, `packages/`, `bundles/`, `models/` |
+| `bundles/` | `bundles/` |
+| `extensions/` | any root (unchecked) |
+| `tools/` | any root except `extensions/` |
+
+A member outside `extensions/` MUST NOT require an `extensions/` member. A requirement maps to the root of the member
+that provides it or, for a non-member, of its `[tool.uv.sources]` `path`; third-party names are not checked.
+
 Application behavior lives under `features/<feature>/`. A feature adds only the layers it needs:
 
 ```text
@@ -182,10 +203,11 @@ independent-wheel tests cover import isolation.
 
 ### 1.3 Test Layout
 
-Each package uses only the test tiers it needs, with source ownership mirrored below the tier:
+Each package uses only the test tiers it needs under `<root>/<unit>/tests/`, with source ownership mirrored below the
+tier:
 
 ```text
-tests/
+<root>/<unit>/tests/
 ├── unit/
 │   ├── base/
 │   └── features/<feature>/

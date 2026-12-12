@@ -1,9 +1,10 @@
 # Architecture violations
 
-The rule reads `.devkit/architecture.toml`, every Python file under
-`packages/*/src`, `tools/*/src` and the declared packages' sources and tests,
-their `pyproject.toml` and the location of every `bundle.toml`, and reports
-findings anywhere in the workspace. It declares these
+The rule reads `.devkit/architecture.toml`, the root `pyproject.toml`, every
+Python file under `<member>/src` of each `[tool.uv.workspace] members` match,
+each member's `pyproject.toml`, the declared packages' sources and tests and
+the location of every `bundle.toml`, and reports findings anywhere in the
+workspace. It declares these
 inputs (`**/*.py`, `**/pyproject.toml`, `**/bundle.toml`,
 `.devkit/architecture.toml`), so a run with explicit targets that match none of
 them, such as `lint-clean` on a documentation-only unit, skips it; full runs,
@@ -17,6 +18,28 @@ moving a contract down or coordinating the operation in a usecase. Every feature
 must declare permitted feature dependencies, using qualified feature names. The
 actual import graph must remain acyclic; declaring both directions or using a
 public facade does not make a cycle valid.
+
+If a members pattern matches no member directory (a directory holding a
+`pyproject.toml`), fix or remove the pattern; the rule reports it at its line
+instead of scanning nothing.
+
+A member's `[project]` `dependencies` and `optional-dependencies` may reach
+only these roots; `[dependency-groups]` and imports are not checked:
+
+| Member root | Allowed requirement roots |
+| --- | --- |
+| `libs/` | `libs/` |
+| `packages/` | `libs/`, `packages/`, `bundles/`, `models/` |
+| `bundles/` | `bundles/` |
+| `extensions/` | unchecked |
+| `tools/` | unchecked, except no `extensions/` member |
+
+No member outside `extensions/` may require an `extensions/` member. A
+requirement maps to the root of the member that provides it or, for a
+non-member, to the root of its `[tool.uv.sources]` `path` (the member's own
+sources first); a third-party name maps to nothing. If a requirement violates
+the table, move the shared code down into an allowed root or invert the
+dependency through an entry-point group; no declaration exempts a requirement.
 
 The check parses regular, relative, nested, constant dynamic imports and module
 path strings. It cannot infer computed dynamic paths or prove function behavior.

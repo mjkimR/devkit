@@ -12,16 +12,15 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[5]
 DIST = "packages/devkit-dist/pyproject.toml"
-CORE = "packages/devkit-core/pyproject.toml"
+CORE = "libs/devkit-core/pyproject.toml"
 DOCS = "packages/devkit-docs/pyproject.toml"
 
 
 def _pytest_sections() -> dict[str, dict[str, Any]]:
-    files = [
-        ROOT / "pyproject.toml",
-        *sorted(ROOT.glob("packages/*/pyproject.toml")),
-        *sorted(ROOT.glob("tools/*/pyproject.toml")),
-    ]
+    members = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["uv"]["workspace"]["members"]
+    matched = {pattern: sorted(ROOT.glob(f"{pattern}/pyproject.toml")) for pattern in members}
+    assert all(matched.values()), f"member patterns matching nothing: {[k for k, v in matched.items() if not v]}"
+    files = [ROOT / "pyproject.toml", *(path for paths in matched.values() for path in paths)]
     sections: dict[str, dict[str, Any]] = {}
     for path in files:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
