@@ -2,24 +2,40 @@
 id: PLAN-code-sweep-checklists
 spec: SPEC-code-sweep-checklists
 ---
-<!-- devkit:skeleton -->
 
 # Technical Plan: `SPEC-code-sweep-checklists` Expand code-sweep checklists for list-detail separation and sweep findings
 
-## 1. Architecture Overview & Impact
-- Target Area: capabilities/delivery/
+## 1. Constitution & Invariant Review
 
-## 2. Component Breakdown & Interface Contracts
+No conflict. At `58dbc3b`, the references and shared test match the Planning revision of
+`MAT-code-sweep-checklist-evidence`. Its byte trial supplies the baseline. The checklist approach of
+`ADR-maintenance-sweep` and caller control in `ADR-essential-delegation-package` remain intact.
 
-### Planned Boundaries:
-- `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/references/`
-- `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`
+## 2. Architecture Overview & Impact
 
-### Excluded Boundaries:
-- `docs/decisions/`
-- `packages/devkit-spec/`
-- `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/`
-- `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md`
+The existing references own the prompts. Keep them local because users can select just one area.
+Use a sequential task because all seven references share one test file.
 
-## 3. Verification & Test Plan
-- <commands and checks that verify the acceptance criteria>
+| Story and criteria | Change and evidence |
+| --- | --- |
+| US-1, AC-01–03 | Trace consumed fields through query and serializer in performance, distinguish forced and optional gets in MCP, and separate output rows from removal ratings in CLI. Apply existing migration and redesign deferrals. |
+| US-2, AC-04 | Require a counterexample for a weak guard, a binding trace for a patch, and setup measurements or concrete lost coverage for placement. |
+| US-3, AC-05–06 | Trace guidance to behavior in general drift checks. Inspect dependency matches before compressing transition prose or pointer sections and before moving a section. |
+| All, AC-07 | Add short decision cues to `test_code_sweep.py`. Review the contrasting cases separately because text checks cannot establish judgment. |
+
+The unchanged router owns finding fields, priorities and decision records. No design format, domain identity,
+lifecycle or operational recovery changes. Review the path diff against
+`CAP-DLV-maintenance-sweep` and `UC-run-a-maintenance-sweep` steps 3–5.
+The architecture search for sweep references found routing in `ARCH-04-delivery-strategy`, ownership in
+`ARCH-05-1-containers` and preset and stale direction handling in `ARCH-05-2-components`.
+None changes. Branch hygiene in `ARCH-04-2-delivery-policy` is unrelated.
+No runtime command output under `ARCH-08-1-agent-output`, dependency, deployment or migration changes.
+
+## 6. Verification & Test Plan
+
+- Run `uv run pytest bundles/devkit-essential/tests/integration/bundles/essential` for AC-01–07, including
+  explicit invocation and global eligibility. Compare byte counts and review each evidence case with its prompt.
+- Run `uv run devkit sync --check`, `uv run devkit rules check`, `just lint-check`, `just check`,
+  `just test-affected --base main` and `just test-affected --base main --tier e2e`.
+- Check the committed range with `uv run devkit rules check --ci --base main`.
+  Reuse scenario evidence only while the reviewed references remain identical.
