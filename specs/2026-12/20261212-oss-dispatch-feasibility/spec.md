@@ -1,32 +1,23 @@
 ---
-id: PROP-oss-dispatch-feasibility
+id: SPEC-oss-dispatch-feasibility
 title: Evaluate open-source runners for agent dispatch
-summary: "Test whether upstream tools can handle delegated development and parallel UI critique with less devkit maintenance. Recommend a path for each use case based on observed behavior and remaining risks."
-status: accepted
-created_at: 2026-12-12
-target_area: capabilities/delivery/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-milestone: MS-oss-agent-dispatch
-boundaries:
-  owns:
-    - docs/materials/
-  excludes:
-    - extensions/devkit-dispatch/
-    - packages/
-    - bundles/
-    - scripts/releases/
-    - docs/capabilities/
-    - docs/decisions/
-task_kind: feature
-workflow: sdd-proposal
+summary: Test whether upstream tools can handle delegated development and parallel UI critique with less devkit maintenance. Recommend a path for each use case based on observed behavior and remaining risks.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-oss-dispatch-feasibility] Evaluate open-source runners for agent dispatch
+# [SPEC-oss-dispatch-feasibility] Evaluate open-source runners for agent dispatch
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-oss-dispatch-feasibility on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-oss-dispatch-feasibility`
+
+### 1. Background & Hypothesis
 
 An Antigravity lead delegates development to one Codex session (`SPEC-dispatch-package`, lines 24–29,
 and `CAP-DLV-codex-dispatch`, lines 18–34). Subagent model levels select host settings during projection
@@ -37,7 +28,26 @@ An upstream runner could absorb provider CLI changes and collect independent cri
 role instructions, workspace ownership, approvals and verification. The maintenance benefit depends on how
 much local setup, recovery and compatibility work remains. Development and critique can have different answers.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Evaluate open-source runners for agent dispatch so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1.** Can a Neon lead delegate to Astra and resume the same Codex session after interruption while preserving
   the safeguards in `CAP-DLV-codex-dispatch` §3?
@@ -46,9 +56,9 @@ much local setup, recovery and compatibility work remains. Development and criti
 - **Q3.** Can a maintainer assign a model to an additional role or change only the UI reviewers through upstream
   configuration? What must the maintainer repeat after a provider upgrade?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 Development delivers one comparison report under `docs/materials/`. Use the MCO CLI first. Try upstream
 configuration, an official skill or MCP where it addresses a named gap. Test another runner from
@@ -62,7 +72,7 @@ transcripts out of the report. Use stable labels for sessions and sanitized invo
 trials only within the available permissions for setup, provider calls and costs. If permissions, isolation or
 an account are missing, record the blocked step and retest condition. Do not weaken controls to obtain a result.
 
-### Evidence required in the report
+#### Evidence required in the report
 
 For each route, pin runner and provider CLI versions, configuration, platform, fixture recipe, invocation,
 expected result, observed result and evidence source. Match the native development control to the same task,
@@ -89,7 +99,7 @@ to distinguish local checks from claims that require a live provider.
 a skill, requiring an external daemon, replacing native SDD roles or changing the dispatch package, release
 contents or supported contracts.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Finish the report when each trial has reproducible evidence or a specific blocker and retest condition. Mark
 a demonstrated violation or model substitution as failed. Mark a blocked trial or missing proof as inconclusive.
@@ -101,3 +111,4 @@ Compare passing routes by recurring local work per dispatch and provider upgrade
 Prefer upstream defaults where costs tie. Identify any brief optional guidance the Host would still need.
 Show what moves upstream and what stays with devkit for each use case. If only critique passes, retain native
 development dispatch. Adoption, reduction or retirement of `devkit-dispatch` requires a separate decision.
+
