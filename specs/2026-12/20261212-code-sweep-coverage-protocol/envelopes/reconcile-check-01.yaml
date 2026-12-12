@@ -1,0 +1,33 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:17:14.077027Z'
+status: completed
+summary: Independent reviewer confirmed all three targets and eight ADR traces. Two capability details incomplete.
+findings:
+- issue: The temporary plan rule omits the restriction on what private notes may contain.
+  evidence: CAP-DLV-maintenance-sweep:97–100,127–129 omits the sanitized evidence constraint in target-docs.md:36–38, SKILL.md:37 and run-protocol.md:16–18.
+  failure_condition: A reader could store source copies or raw output that survives cleanup failure.
+  suggested_action: Limit notes to the current plan and sanitized evidence, excluding source copies, secrets and raw logs.
+  resolution: open
+  severity: P2
+- issue: The cross-batch rule leaves the digest applicability and overflow conditions unclear.
+  evidence: CAP-DLV-maintenance-sweep:104–110 lacks the exceptions and overflow handling in run-protocol.md:53–73 and AC-04.
+  failure_condition: A reader cannot assess performance without a digest or a digest with unchecked overflow.
+  suggested_action: Qualify digest applicability, name the two comparison-only exceptions and require direct review or a gap for overflow.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex emulated with absolute paths and matching HEAD and tree 7ed74aff82e3. No outside read.
+unverified_areas:
+- No live sweep or cleanup.
+checks:
+  diff: PASS reviewer diff --check and HEAD
+  reflection: FAIL two P2 omissions
+  size: PASS all ten files within 12288 bytes
+  tests: SKIP worker verified 154 essential integration at 9ffce1942090eddd6a33d8d5f791a6eef8f5cfbf
+  rules: SKIP worker verified clean rules at 9ffce1942090eddd6a33d8d5f791a6eef8f5cfbf
+diff_scope:
+  base: e6adbd0a9995d3bb4b5908b9710ffe8812687f2c
+  head: 9ffce1942090eddd6a33d8d5f791a6eef8f5cfbf

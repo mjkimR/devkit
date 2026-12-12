@@ -97,16 +97,21 @@ review only unless they name a check.
 13. **Temporary plan**: WHEN safe temporary storage is available, the main agent MUST create a private
     directory outside the checkout and Git metadata once per run with `mktemp -d`, restrict access to itself
     and attempt cleanup of only its own verified notes and empty directory on exit or a handled stop.
+    Notes contain only this run's plan and sanitized evidence. They exclude source copies, credentials,
+    secrets and raw logs.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 14. **Inline fallback**: IF safe storage is unavailable, THEN the main agent MUST disclose the fallback,
     keep the same plan inline and mark any lost evidence as a gap.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 15. **Cross-batch evidence**: WHEN an area spans multiple batches, the agent MUST complete one read-only
     comparison before verification or report the missing comparison as a gap.
-    Shared probes and summaries of at most eight lines per batch supply leads alongside findings.
-    The reviewer reads both sources
-    before raising a cross-module candidate. If the role is unavailable, the main agent reports the fallback
-    and performs the comparison locally or records the gap.
+    Shared probes supply leads alongside findings. For cleanup, docs drift, docs compress, CLI and MCP
+    surfaces and tests, each batch supplies a digest of at most eight lines even with no local findings.
+    Performance and docs split still require comparison but need no digest. The reviewer reads both
+    sources before raising a cross-module candidate. Any omitted scope requires direct inspection or
+    a reported comparison gap.
+    If the role is unavailable, the main agent reports the fallback and performs the comparison locally
+    or records the gap.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 16. **Coverage reconciliation**: WHEN preparing the decision round, even on an unattended or empty run,
     the main agent MUST reconcile assignments, reads, batch results, checklist groups, shared checks, required
