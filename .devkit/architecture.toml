@@ -175,7 +175,7 @@ dependencies = ["devkit_dist", "devkit_cli", "devkit_core", "devkit.advisory"]
 namespace = "devkit_dev"
 root = "tools/devkit-dev/src/devkit_dev"
 kind = "content"
-root_modules = ["source_index"]
+root_modules = ["source_index", "testing"]
 data_roots = ["bundle"]
 
 [[packages]]

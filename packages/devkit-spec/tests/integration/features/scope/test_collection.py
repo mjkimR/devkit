@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from devkit_dev.testing import FakeClock
 from devkit_dist.cli import cli
 from spec_support.scope import git, write
 
@@ -262,19 +263,37 @@ def test_total_deadline_cannot_be_spent_inside_comparison(
     linked = tmp_path / "b"
     git(repo, "worktree", "add", "-qb", "dev-b", str(linked), "main")
     task(linked, "b")
-    original = Collector.read_sources
+    clock = FakeClock()
+    original_init = Collector.__init__
+    original_read = Collector.read_sources
     compared: list[object] = []
 
-    def expired(self):
-        original(self)
-        self.compute._end = 0
+    class ClockDeadline(Deadline):
+        def _now(self) -> float:
+            return clock.monotonic()
+
+    def init(self: Collector, root: Path, options: CollectionOptions) -> None:
+        # Restore real time before source deadlines start bounding Git pipe reads.
+        with monkeypatch.context() as patch:
+            patch.setattr(collection, "Deadline", ClockDeadline)
+            original_init(self, root, options)
+
+    def expire_computation(self: Collector) -> None:
+        assert isinstance(self.deadline, ClockDeadline)
+        assert isinstance(self.compute, ClockDeadline)
+        assert type(self.source_deadline()) is Deadline
+        original_read(self)
+        clock.advance(self.compute.remaining())
+        assert self.compute.expired()
+        assert self.deadline.remaining() > 0
 
     def spy(self, first, second):
         compared.append((first, second))
         return original_compare(self, first, second)
 
     original_compare = Collector.compare
-    monkeypatch.setattr(Collector, "read_sources", expired)
+    monkeypatch.setattr(Collector, "__init__", init)
+    monkeypatch.setattr(Collector, "read_sources", expire_computation)
     monkeypatch.setattr(Collector, "compare", spy)
     data = collect(repo, base="main")
     coverage = data["coverage"]
@@ -284,6 +303,7 @@ def test_total_deadline_cannot_be_spent_inside_comparison(
     assert data["pairs"] == []
     assert compared == []
     assert any(p["source_id"] == "comparisons" and p["reason"] == "source-timeout" for p in coverage["problems"])
+    assert all(p["source_id"] != "finalization" for p in coverage["problems"])
 
 
 def test_creation_failure_and_logging_failure_are_silent(

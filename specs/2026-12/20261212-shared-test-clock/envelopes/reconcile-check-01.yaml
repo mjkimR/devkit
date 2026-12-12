@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T07:23:35.136139Z'
+status: completed
+summary: PASS. ARCH-05-2-components and docs/development/ci-cd.md match the shared development clock, local package tests and real Git deadlines. ADR-shared-test-clock and the formal responsibility assessment agree with the implementation.
+findings: []
+assumptions:
+- Emulated read-only reviewer. HEAD stayed fixed and both caller snapshots were 60b473cf51718ed43298e0a742e592322b7d61cd. Handoff promoted the decision and materials.
+unverified_areas:
+- The reviewer did not rerun package tests, guide example or wheel builds.
+checks:
+  diff: PASS compared implementation, test configuration, both targets and formal ownership
+  references: PASS checked incoming references, test-only imports, real source deadlines and planned markers
+  tests: SKIP current caller evidence and envelopes/review-01.yaml for implementation at c9271e3740d31b2a09510453eb6b7142a93fb1c5
+diff_scope:
+  base: 09382ac15c9840a117acbc53dbf695c838293b52
+  head: 43cb32fed5b04bae8dca4a4f2146967c3026fc3a
+activity_effort: medium

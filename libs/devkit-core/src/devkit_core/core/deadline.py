@@ -32,11 +32,15 @@ class Deadline:
     def __init__(self, seconds: float, *, error: ErrorFactory | None = None) -> None:
         self.seconds = seconds
         self.error = error
-        self._end = time.monotonic() + seconds
+        self._end = self._now() + seconds
+
+    def _now(self) -> float:
+        """Read the monotonic clock used during construction and subsequent checks."""
+        return time.monotonic()
 
     def remaining(self) -> float:
         """Seconds until the deadline; zero or negative once it has passed."""
-        return self._end - time.monotonic()
+        return self._end - self._now()
 
     def expired(self) -> bool:
         return self.remaining() <= 0

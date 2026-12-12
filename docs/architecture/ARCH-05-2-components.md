@@ -226,12 +226,16 @@ CLI entry points. These distinctions depend on the exercised boundary, not wheth
 package is an application or a library. Foundation tests mirror `base/` and `core/` instead of
 features. Content-package tests use the same tiers around bundle loading and validation.
 
-Rule tests remain in `<rule>/tests/` so they deploy and run with the rule. Shared helpers belong
-in each package's `tests/support/`; keep fixtures at the narrowest useful `conftest.py` scope.
-Concrete test utilities reused across packages may live in `devkit_dev.testing`, declared
-as development-only code in the structure configuration. Product runtimes do not depend on it. Repository-owned
-consumer smoke scripts build and install wheels in fresh environments and cover cross-package
-e2e combinations; individual packages need no duplicate installation suites.
+Rule tests remain in `<rule>/tests/` so they deploy and run with the rule. Package helpers belong
+in the owning package's `tests/support/`. Keep fixtures at the narrowest useful `conftest.py` scope.
+
+Concrete test utilities reused across packages may live in `devkit_dev.testing`.
+The development tool declares `testing` in its `root_modules` in `.devkit/architecture.toml`.
+Only tests import `devkit_dev.testing.FakeClock`. Core deadline tests and scope collection tests
+share this clock under `ADR-shared-test-clock`. Product runtimes MUST NOT depend on the development tool.
+
+Repository-owned consumer smoke scripts build and install wheels in fresh environments and cover
+cross-package e2e combinations. Individual packages need no duplicate installation suites.
 
 ---
 
