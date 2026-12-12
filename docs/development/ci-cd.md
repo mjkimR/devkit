@@ -179,7 +179,8 @@ Tags matching `v*` trigger the release workflow. It requires a tag on `main` mat
 coordinated baseline release instead: every workspace distribution and bundle takes the release version, and the
 sealed plan records the mode, so the check, the build and the release workflow need no flag. Use it only for a
 release a decision record declares a coordinated baseline (0.2.0, `ADR-coordinated-0-2-0-baseline`); every other
-release is selective (`ARCH-07-deployment` §1.1). Release builds also require `uv lock --check`
+release is selective (`ARCH-07-deployment` §1.1). Only `just version-sync --baseline FILE` accepts `--coordinated`;
+with `--check`, a build, a publish or `--bootstrap` it exits with `RELEASE_OPTIONS_INVALID`. Release builds also require `uv lock --check`
 to pass. The workflow runs the reusable CI workflow on that commit, then calls
 `just release-build <tag> --baseline FILE` with the completed baseline `scripts/releases/pending.json` records to
 build only changed workspace distribution wheels and generate `SHA256SUMS` and installation notes. It publishes those artifacts in a GitHub Release.

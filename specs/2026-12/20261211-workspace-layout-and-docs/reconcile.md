@@ -196,6 +196,8 @@ targets:
     resolution: modified
   - file: tools/devkit-dev/README.md
     resolution: modified
+  - file: packages/devkit/README.md
+    resolution: modified
   - file: packages/devkit-advisory/README.md
     resolution: modified
   - file: packages/devkit-catalog/README.md
@@ -211,6 +213,10 @@ targets:
   - file: packages/devkit-starter/README.md
     resolution: modified
   - file: packages/devkit-viewer/README.md
+    resolution: modified
+  - file: packages/devkit-viewer/frontend/README.md
+    resolution: modified
+  - file: extensions/devkit-viewer/frontend/README.md
     resolution: modified
   - file: tools/devkit-dev/src/devkit_dev/bundle/instructions/testing.md
     resolution: modified
@@ -259,7 +265,8 @@ Source identity: the moves (`git log --follow` reaches pre-move history), root `
 - `ADR-document-system`, `ADR-steering-documents`, `ADR-viewer-area-status-data-path` and
   `ADR-viewer-without-harness-dependency`: reference repair only. Each pointed at an `ARCH-05-1-containers` section
   number (§2.4, §2.5, §2.6) that the layer regrouping removed; the pointer now names the package entry. No decision
-  text changes (Non-Goal 6 as amended; approved by the user in `envelopes/answer-02.yaml`).
+  text changes (Non-Goal 6 as amended; approved by the user in `envelopes/answer-02.yaml`, corrected record
+  `envelopes/answer-03.yaml`).
 - `ADR-workspace-root-taxonomy` section 6 (Confirmation) states the AC-06 searches as amended: the
   `docs/materials/**` and `handbook/**` exclusions and the `scripts/releases/pending.json` `baseline`-record
   exception. Run as written on the final tree they match only `guides/INSTALL_GUIDE.md:179-186` and the six
@@ -274,8 +281,8 @@ Source identity: the moves (`git log --follow` reaches pre-move history), root `
 - `CAP-DIST-content-packages` sections 2 and 4.1 name `#subdirectory=packages/devkit-agt`; the `devkit-dist` URL is
   unchanged (AC-07). Source: the missing-`devkit-agt` hint in `devkit-dist`.
 - `CAP-VIEW-repository-viewer` entrypoints and section 6 prose name `extensions/devkit-viewer/frontend/`.
-- `CAP-GEN-tracked-artifacts` example `inputs` lists every member root's `pyproject.toml`, matching
-  `.devkit/generated.toml`.
+- `CAP-GEN-tracked-artifacts`: its illustrative `uv-lock` example `inputs` lists every member root's
+  `pyproject.toml`, following root `pyproject.toml` `[tool.uv.workspace] members`.
 - `CAP-GOV-spec-rules`: entrypoint paths only; the `quick_references` product default is unchanged (Non-Goal 7). The
   repository's own `.devkit/config.toml` adds `<root>/*/README.md` per member root (AC-07).
 - `docs/capabilities/README.md`: an "Areas and owning packages" table grouped by the `ARCH-05-1-containers` layer
@@ -287,7 +294,8 @@ Source identity: the moves (`git log --follow` reaches pre-move history), root `
   every package with `devkit-adaptive` in its table and links the new `docs/development/reference/docs.md` and
   `docs/development/reference/spec.md` (the `devkit-docs` and `devkit-spec` surfaces moved out of their READMEs).
 - `docs/development/ci-cd.md`: documents `just version-sync --baseline FILE --coordinated` beside the selective flow
-  (AC-13); `setup.md` and the other `reference/*.md` pages: paths and install URLs only; `distribution.md` points its
+  (AC-13) and that `--coordinated` with `--check`, a build, a publish or `--bootstrap` exits with
+  `RELEASE_OPTIONS_INVALID` (AC-08, `scripts/releases/cli.py`); `setup.md` and the other `reference/*.md` pages: paths and install URLs only; `distribution.md` points its
   install-form sentence at `guides/INSTALL_GUIDE.md` instead of the thinned `devkit-dist` README.
 - Root `README.md`: layer-grouped package list linking `ARCH-05-1-containers` (AC-12). `AGENTS.md`: the Architecture
   section names the member roots. `guides/INSTALL_GUIDE.md`: new URLs and the 0.2.0 migration table;
@@ -296,7 +304,10 @@ Source identity: the moves (`git log --follow` reaches pre-move history), root `
   hardcoded release version and no copied `Development approach` paragraph; `devkit-catalog` ends with
   `## Adding a bundle` (AC-11). Each moved README's old path under `packages/` (`devkit-advisory`, `devkit-catalog`, `devkit-cli`,
   `devkit-core`, `devkit-dispatch`, `devkit-essential`, `devkit-starter`, `devkit-viewer`) is deleted with the move and
-  listed as a target; its replacement is the same unit's README under `libs/`, `bundles/` or `extensions/`.
+  listed as a target; its replacement is the same unit's README under `libs/`, `bundles/` or `extensions/`. The old
+  `packages/devkit/README.md` is likewise deleted and replaced by `packages/devkit-agt/README.md`.
+- `extensions/devkit-viewer/frontend/README.md`: moved unchanged (R100) from `packages/devkit-viewer/frontend/README.md`
+  with the viewer unit; both paths are targets.
 - `tools/devkit-dev` bundle: `instructions/testing.md` names the member-root test layout; the architecture rule's
   `guide.md` states the members-derived scan, the empty-pattern finding (a pattern matching no member directory) and
   the root boundary table.
@@ -305,8 +316,14 @@ Every ordinary Markdown link in the changed support files was opened: `devkit ru
 with the repository `quick_references`) passes and the README and guide links resolve to existing files.
 
 Not targets: the proposal directory moved into this unit at handoff (`docs/proposals/PROP-workspace-layout-and-docs`)
-and its moonshot material preserved under `docs/materials/` are lifecycle moves, not Living Spec changes; bundle
-agent assets moved without content change (pure renames) keep their text.
+and its moonshot material preserved under `docs/materials/` are lifecycle moves, not Living Spec changes. Bundle agent
+assets (skills, instructions, rule guides, playbooks) moved with their unit keep their text: `git diff -M --name-status
+4222c0bf1` reports every moved Markdown file outside `specs/` and `docs/` as `R100`, 90 files by root mapping
+`packages/devkit` -> `packages/devkit-agt` (19), `packages/devkit-catalog` -> `bundles/devkit-catalog` (41),
+`packages/devkit-essential` -> `bundles/devkit-essential` (25), `packages/devkit-starter` -> `bundles/devkit-starter`
+(2), `packages/devkit-dispatch` -> `extensions/devkit-dispatch` (2) and `packages/devkit-viewer` ->
+`extensions/devkit-viewer` (1, the frontend README listed above); only the nine member READMEs are deleted and
+rewritten. These pure renames are listed as a class, not per file, because no word of them changes.
 
 ## Design, domain and operations
 
