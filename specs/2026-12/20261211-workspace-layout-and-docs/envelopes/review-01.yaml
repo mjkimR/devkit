@@ -1,0 +1,117 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-11T15:37:23.339162Z'
+status: completed
+summary: 'round 1; whole range 4222c0bf1..7e5068be2 in three lenses: ACs 01-05, 07-11, 13 hold; AC-06 confirmation fails on baseline and fixture paths; 16 findings (1 P1, 6 P2, 9 P3)'
+findings:
+- issue: 'The AC-06 / ADR-workspace-root-taxonomy confirmation search matches more than the 0.2.0 migration table: the embedded v0.1.7 baseline of the sealed plan and the release-test fixture workspaces keep packages/devkit-<unit> paths; no record disposes of it'
+  evidence: 'scripts/releases/pending.json:47 (lens: contract, drift); packages/devkit-agt/tests/integration/package/test_selective_releases.py:46 (lens: contract, drift); packages/devkit-agt/tests/integration/package/test_release_cycles.py:99 (lens: contract); docs/decisions/2026-12/20261211-workspace-root-taxonomy.md:74 (lens: drift)'
+  failure_condition: Running the AC-06 confirmation on the final tree returns matches outside guides/INSTALL_GUIDE.md
+  suggested_action: Move the release fixture template to new-layout names and state the immutable embedded baseline record as an exclusion in AC-06 with its reason
+  resolution: open
+  severity: P1
+- issue: ARCH-05-1-containers repeats the devkit-advisory and devkit-cli sections under the Platform and delivery layer, one with a stale '### 2.3.1' heading
+  evidence: 'docs/architecture/ARCH-05-1-containers.md:156 (lens: contract, drift); docs/architecture/ARCH-05-1-containers.md:162 (lens: contract, drift)'
+  failure_condition: A reader of the taxonomy owner finds two libs/ units listed under packages/
+  suggested_action: Delete the second devkit-advisory and devkit-cli blocks (lines 156-168)
+  resolution: open
+  severity: P2
+- issue: 'T-12''s _Boundary grew from tools/devkit-dev/pyproject.toml to tools/devkit-dev/ without a (scope extension: <reason>) annotation'
+  evidence: 'specs/2026-12/20261211-workspace-layout-and-docs/tasks.md:86 (lens: contract)'
+  failure_condition: A boundary widened without annotation cannot be told apart from an unauthorized write
+  suggested_action: Annotate the entry with its reason (the coordinated prepare rewrites the devkit-dev bundle.toml version, AC-10)
+  resolution: open
+  severity: P2
+- issue: Python member discovery (affected_tests.member_dirs, RULE-architecture workspace_members) counts any directory a pattern matches, unlike uv and the shell module_table which require pyproject.toml; pre-move leftovers under packages/ then become phantom members
+  evidence: 'scripts/affected_tests.py:662 (lens: contract, edge); tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/rule.py:186 (lens: contract); scratch/review-01/contract/probe_stale.py (lens: contract); scratch/review-01/edge/probe_stale.py (lens: edge)'
+  failure_condition: A checkout that held the pre-move tree keeps ignored files under packages/<old unit>; tool-list test fails, the selector registers two owners of one import package
+  suggested_action: Count a member only when <dir>/pyproject.toml exists in both readers; add a fixture with a pyproject-less directory
+  resolution: open
+  severity: P2
+- issue: The affected-test classification regexes still hardcode (packages|tools), so every change under bundles/ and extensions/ falls back to the full suite; selector tests for moved units pass only because full mode includes everything
+  evidence: 'scripts/affected_tests.py:137 (lens: edge); scripts/affected_tests.py:1047 (lens: edge); packages/devkit-agt/tests/e2e/package/test_affected_tests.py:478 (lens: edge); scratch/review-01/edge/probe_select.py (lens: edge)'
+  failure_condition: Any change confined to a bundles/ or extensions/ unit runs the full suite; the selector tests cannot detect the regression
+  suggested_action: Build the src/tests/support/README patterns from the member roots and assert partial/none mode in the moved-unit selector tests
+  resolution: open
+  severity: P2
+- issue: The devkit-spec README and the new reference/spec.md say the spec bundle ships the document rules; they ship in the docs bundle of devkit-docs
+  evidence: 'packages/devkit-spec/README.md:14 (lens: drift); docs/development/reference/spec.md:107 (lens: drift)'
+  failure_condition: An agent looks for a document rule in the spec bundle or removes it expecting document rules to go
+  suggested_action: State that the spec bundle ships the lifecycle rules and the docs bundle the document rules, in both files
+  resolution: open
+  severity: P2
+- issue: Two anchor links point at README sections the thinning removed
+  evidence: 'guides/INSTALL_GUIDE.md:128 (lens: drift); docs/development/reference/distribution.md:120 (lens: drift)'
+  failure_condition: A reader following the migration-table or tool-install link lands on a page without the promised content
+  suggested_action: Point INSTALL_GUIDE:128 at CAP-DIST-essential-bundle and distribution.md:120 at the tool-installation form in guides/INSTALL_GUIDE.md or ARCH-05-3-command-plugins
+  resolution: open
+  severity: P2
+- issue: No test pins the devkit-viewer missing-docs hint's new subdirectory and README path (AC-07)
+  evidence: 'extensions/devkit-viewer/tests/integration/features/browse/test_area.py:230 (lens: contract, edge); extensions/devkit-viewer/src/devkit_viewer/features/browse/models/errors.py:101 (lens: contract, edge)'
+  failure_condition: A later edit reverts the hint path and every test still passes
+  suggested_action: Add subdirectory=extensions/devkit-viewer and extensions/devkit-viewer/README.md to the asserted needles
+  resolution: open
+  severity: P3
+- issue: ADR consequence pointers to ARCH-05-1-containers section numbers name sections that no longer exist; no disposing record
+  evidence: 'docs/decisions/2026-12/20261209-viewer-area-status-data-path.md:68 (lens: contract); docs/decisions/2026-11/20261102-document-system.md:333 (lens: contract)'
+  failure_condition: A reader following an ADR's §2.x pointer finds no such section
+  suggested_action: Repair the pointers as reference repairs, keep numbered headings, or record a follow-up feedback ID
+  resolution: open
+  severity: P3
+- issue: ARCH-05-1-containers says tools/ is not checked although RULE-architecture checks tools/ members for extension requirements, and its preamble says unchanged distributions keep versions without the coordinated exception
+  evidence: 'docs/architecture/ARCH-05-1-containers.md:27 (lens: drift); docs/architecture/ARCH-05-1-containers.md:105 (lens: drift)'
+  failure_condition: A reader concludes tools/ may require an extension, or that 0.2.0 keeps unchanged versions
+  suggested_action: 'Change the tools/ row to ''checked only: no extensions/ requirement'' and qualify the version sentence with ARCH-07-deployment 1.1'
+  resolution: open
+  severity: P3
+- issue: 'The persisted plan field mode lacks a complete owner statement: ARCH-07''s list of plan contents omits it and nothing states it is absent from a selective plan'
+  evidence: 'docs/architecture/ARCH-07-deployment.md:71 (lens: drift); scripts/releases/prepare.py:282 (lens: drift)'
+  failure_condition: A later change writes a default mode key into every plan and breaks digest compatibility with no Living Spec statement forbidding it
+  suggested_action: 'Add mode to the recorded plan contents in ARCH-07: optional, only value coordinated, absent from a selective plan'
+  resolution: open
+  severity: P3
+- issue: The root README Documentation hub still describes module tables the thin devkit-dist and devkit-agt READMEs no longer have, and 'bundles/<name>/bundle/' reads ambiguously next to the bundles/ root
+  evidence: 'README.md:242 (lens: drift); README.md:62 (lens: drift)'
+  failure_condition: A reader expects a module table, or takes the package-internal bundle path for the top-level root
+  suggested_action: Reword the hub entry and qualify the path as <package>/src/<import>/bundles/<name>/bundle/
+  resolution: open
+  severity: P3
+- issue: plan.md section 7 unaffected reasons for domain and operations name only some documents
+  evidence: 'specs/2026-12/20261211-workspace-layout-and-docs/plan.md:115 (lens: drift)'
+  failure_condition: The bounded reason does not cover DOMAIN and OPS documents it omits
+  suggested_action: Reword the reasons to cover every document in docs/domain and docs/operations
+  resolution: open
+  severity: P3
+- issue: The shell members parser extracts quoted strings before stripping comments and accepts only double quotes, so it can disagree with tomllib
+  evidence: 'scripts/_lib.sh:28 (lens: edge); scratch/review-01/edge/awk/c1 (lens: edge)'
+  failure_condition: A comment holding a quoted path inside the members array adds a phantom pattern
+  suggested_action: Strip comments outside quotes before extracting strings; add a commented-entry test case
+  resolution: open
+  severity: P3
+- issue: RULE-architecture looks up [tool.uv.sources] keys by the canonical requirement name but reads the keys as written
+  evidence: 'tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/rule.py:191 (lens: edge); scratch/review-01/edge/probe_rule.py (lens: edge)'
+  failure_condition: A non-canonical source key pointing at a forbidden root passes the boundary check
+  suggested_action: Canonicalize source keys before the lookup; add a parametrized case
+  resolution: open
+  severity: P3
+- issue: Two devkit-essential tests hardcode the five member roots although their comment says they follow the members
+  evidence: 'bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py:23 (lens: edge); bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:19 (lens: edge)'
+  failure_condition: A bundle under a newly added member root is silently skipped by those tests
+  suggested_action: Derive the manifest roots from the root pyproject members
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: contract = spec-review Steps 1-2; edge = Step 3; drift = Step 4'
+- 'route: emulated generic reviewer subagents carrying .devkit/managed/spec/roles/code-reviewer.md; one snapshot pair, unchanged'
+- check results of head 7e5068be2 accepted from the payload (lint, pyright, rules check, sync/generated/version check, test-affected full, test-dist, smoke)
+unverified_areas:
+- release build/publish end to end; real primary-checkout leftover directories
+checks:
+  tests: PASS just test-affected mode=full 8816 passed
+  lint: PASS just lint-check; devkit rules check 0 errors
+diff_scope:
+  base: 4222c0bf19603877471fb04c1069a1b90a3ad61f
+  head: 7e5068be280ddbc7b24e548c71b53356f23fd6ef
+activity_effort: high
