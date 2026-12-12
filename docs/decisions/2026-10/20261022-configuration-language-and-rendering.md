@@ -12,6 +12,8 @@ aliases:
 
 # [ADR-configuration-language-and-rendering] Configuration, language preference and execution-aware rendering
 
+Superseded in part by `ADR-orchestration-replies`: the response-style conversation behavior for `auto` and its opt-in and explicit override commitments in Presentation language preference, plus the response-style override, documentation and conversation alignment claims in Consequences.
+
 Superseded in part by `ADR-remove-execution-render-dimension`: "the independent explicit-root execution resolver in core"; the Execution-aware rendering clauses "Expose only `execution.environment` alongside `vars`", "The receipt stores the actual render environment" (including "There is no legacy reader, version dispatch or migration" for this field), the context clause "Context may read hash-validated canonical bytes without claiming a render mode" with "Personal evidence includes that render environment", the `--no-save` render-mode clause, "Cloud operational text provides only supported CLI paths" and "Installation guides distinguish cloud setup from optional local onboarding"; and the Confirmation item "tests cover both dimensions (execution environment and personal rendering)".
 
 Superseded in part by `ADR-local-and-pull-request-integration`: the confirmation-form rules requiring explanations when schema metadata is omitted, verbatim source and provider prose, and language sampled once per form; and native approval routes in the local-text clause. Its other clauses remain in force.

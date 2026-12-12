@@ -1,50 +1,24 @@
 ---
-id: PROP-orchestration-reply-style
+id: SPEC-orchestration-reply-style
 title: Move lightweight reply guidance into orchestration stance and retire response-style bundle
-summary: "Scope short reply guidance to user-facing orchestrators. Retire the response-style selection, root pointer and configured conversation default without automatic migration, preserving presentation language for approval text and opt-in templates."
-status: accepted
-created_at: 2026-12-12
-target_area: capabilities/distribution/
-priority: medium
-size: M
-planning_effort: medium
-dev_effort: high
-boundaries:
-  owns:
-    - capabilities/distribution/CAP-DIST-content-packages.md
-    - capabilities/distribution/CAP-DIST-essential-bundle.md
-    - capabilities/distribution/CAP-DIST-sync-and-transactions.md
-    - docs/decisions/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md
-    - bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py
-    - bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py
-    - bundles/devkit-catalog/src/devkit_catalog/response_style/
-    - bundles/devkit-catalog/pyproject.toml
-    - bundles/devkit-catalog/README.md
-    - bundles/devkit-catalog/tests/integration/bundles/test_bundles.py
-    - packages/devkit-spec/tests/integration/bundles/spec/test_maintained_inventory.py
-    - tests/e2e/smoke.sh
-    - guides/INSTALL_GUIDE.md
-    - guides/install/bundle-recommendations.md
-    - docs/development/reference/distribution.md
-    - docs/development/reference/host.md
-    - .devkit/architecture.toml
-    - .devkit/config.toml
-    - .devkit/installation.json
-    - AGENTS.md
-  excludes:
-    - packages/devkit-dist/src/
-    - packages/devkit-agt/src/
-    - extensions/devkit-dispatch/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
-task_kind: feature
-workflow: sdd-proposal
+summary: Scope short reply guidance to user-facing orchestrators. Retire the response-style selection, root pointer and configured conversation default without automatic migration, preserving presentation language for approval text and opt-in templates.
+status: planned
+created: 2026-12-12
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-orchestration-reply-style] Move lightweight reply guidance into orchestration stance and retire response-style bundle
+# [SPEC-orchestration-reply-style] Move lightweight reply guidance into orchestration stance and retire response-style bundle
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-orchestration-reply-style on 2026-12-12.
+- **Preserved Materials**: `docs/materials/2026-12/20261212-orchestration-reply-style`
+- Target Docs Blueprint: `PROP-orchestration-reply-style-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Projects selecting `response-style` load a pointer in root `AGENTS.md` that asks every reader to open a skill.
 It also reaches workers with fixed return formats. Global installations cannot select its guidance asset.
@@ -56,11 +30,30 @@ stance readers even where nobody opted into the old style. Ordinary sessions tha
 no replacement. Availability at global scope requires selecting the relevant essential assets and reading or
 invoking them. No reader-quality, prompt-token, host-retention or adherence improvement is assumed.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Move lightweight reply guidance into orchestration stance and retire response-style bundle so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 The placement, direct retirement without migration and preservation of `presentation.language` and
 `default_from` are settled. The user decided both presentation questions under `ADR-response-style`.
-The comparison and source checks are in [Planning evidence](materials/20261212-orchestration-reply-style-evidence.md).
+The comparison and source checks are in [Planning evidence](../../../docs/materials/2026-12/20261212-orchestration-reply-style/20261212-orchestration-reply-style-evidence.md).
 
 - **Q1. Ordinary replies.** Lead with the conclusion and keep essential facts. Leave the layout open.
   Avoid long blocks of prose. A short answer can use plain sentences. Prefer short bullets for several
@@ -75,9 +68,9 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
   declared variable. Use `[presentation]` in installation instructions. Keep the two independent test fixtures
   that happen to use the retired name. Replace live inventory and smoke expectations as described below.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 1. Append one section in `orchestration.md` and carry it verbatim before `## Roster` in `orchestrate/SKILL.md`.
    Preserve every existing anchor and nested assignment limit. Use the following text.
@@ -119,7 +112,7 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
    language disappear for external consumers. Flag this breaking change for the next minor release under
    `ARCH-07-deployment`. Leave release metadata, versioned handbooks and release execution outside this work.
 
-### Development acceptance checks
+#### Development acceptance checks
 
 - **AC-1.** Check the managed reply section against the agreed text. Verify the direct-user limit, conclusion
   first, essential facts, requested depth, brevity without reduced work or verification, and report content.
@@ -146,8 +139,9 @@ The comparison and source checks are in [Planning evidence](materials/20261212-o
   and catalog README. Search current install surfaces for stale promises. Historical records, explicit removal
   help, negative tests and synthetic fixtures may still name the bundle.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
-The user decisions on format and language are reflected in `PADR-orchestration-replies` and the rule drafts.
+The user decisions on format and language are reflected in `ADR-orchestration-replies` and the rule drafts.
 Acceptance and Development handoff remain separate Host decisions.
 On rejection the Host follows the proposal rejection procedure. No production file changes in Planning.
+

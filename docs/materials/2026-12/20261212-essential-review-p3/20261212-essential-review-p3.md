@@ -48,4 +48,4 @@ found package and deployment ownership in `ARCH-04-1-ecosystem-boundaries`, `ARC
 `ARCH-05-2-components`, `ARCH-05-4-distribution-components` and `ARCH-07-deployment`.
 `ARCH-04-2-delivery-policy` restricts stored modes. `ARCH-04-delivery-strategy` governs SDD review effort.
 No matching requirement prescribes this severity output. `ADR-essential-delegation-package` retains skill selection
-and fallback policy. `PROP-orchestration-reply-style` was draft with no matching Development branch.
+and fallback policy. `SPEC-orchestration-reply-style` was draft with no matching Development branch.

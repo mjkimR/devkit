@@ -13,6 +13,8 @@ aliases:
 
 # [ADR-response-style] Response style for adaptive agent replies
 
+Superseded in part by `ADR-orchestration-replies`: all decisions on reply format, guidance budget, measurement and source selection for the retired bundle.
+
 ## 1. Context & Problem Statement
 
 The previous style combined content obligations with recurring visual instructions. Block-count thresholds and fixed

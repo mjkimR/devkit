@@ -1,14 +1,14 @@
 ---
-id: PADR-orchestration-replies
+id: ADR-orchestration-replies
 title: Scope reply guidance to direct orchestration
 summary: "For user-facing replies, we move a short preference into the orchestration stance and retire the catalog bundle, to avoid a project-wide pointer and extra skill read, accepting explicit removal and the loss of a configured conversation default."
-proposal: PROP-orchestration-reply-style
+proposal: SPEC-orchestration-reply-style
 supersedes: [ADR-response-style, ADR-configuration-language-and-rendering]
-status: draft
+status: accepted
 created_at: 2026-12-12
 ---
 
-# [PADR-orchestration-replies] Scope reply guidance to direct orchestration
+# [ADR-orchestration-replies] Scope reply guidance to direct orchestration
 
 ## 1. Context & Problem Statement
 
