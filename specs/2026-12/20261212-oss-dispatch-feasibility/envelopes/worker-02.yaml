@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T10:17:53.967372Z'
+status: completed
+summary: User retained native development and selected acpx and Orca for UI research. Published MAT-oss-dispatch-results on the task branch with prior controls. Recommend testing parallel acpx exec with the agy acp override first. No adoption, integration or sync outputs.
+findings: []
+assumptions:
+- Emulated Codex boundaries with absolute paths, per-operation approvals, scoped commits and two matching reviewer snapshot pairs. No outside checkout reads reported.
+- Compared executable offline boundaries and prior direct evidence. Host integration remains separate.
+unverified_areas:
+- No live providers, actual agy ACP server, Orca service, visual comprehension, peer confinement or upgrade trial.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main 16 passed, --tier e2e none at 2d96af0c8bf867db190bf5a3e58e98a676269096
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base main and uv run devkit sync --check at 2d96af0c8bf867db190bf5a3e58e98a676269096
+  review: PASS independent P2 resolved and reverified, independent reconciliation clean
+  fixtures: PASS acpx 0.24.0 exec and flows, Orca 1.4.307 launch and memory DB, full, offline and model switch. Three launches like direct control.
+diff_scope:
+  base: 4764305c6f30683ed5be498be298f58d378b746a
+  head: 9feffb3af54d5ecc41c188fd64947dfe13923b57
+activity_effort: medium
