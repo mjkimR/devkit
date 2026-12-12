@@ -2,7 +2,7 @@
 id: PROP-essential-review-p3
 title: Include P3 findings in essential review and triage
 summary: "Align the essential orchestrate code-reviewer role and evaluate aligning review-triage with the P1-P3 severity scale used by spec-review, code-sweep, and external coding agents. Keeps P1=0 as the rework exit gate while letting callers receive and selectively act on non-blocking P3 improvements."
-status: draft
+status: reviewing
 created_at: 2026-12-12
 target_area: capabilities/distribution/
 priority: medium
