@@ -27,6 +27,19 @@ Volatile detail:
 - File lists, directory trees, counts and option enumerations the code already defines: propose a pointer to the
   source or the stable rule behind the list.
 
+Transition prose and navigation:
+
+- Check transition prose for a live compatibility promise, warning or unique fact to keep.
+- Check pointer-only sections for navigation value before treating them as filler.
+
+For every candidate:
+
+- Before proposing a cut, search tests and contract markers with `rg` or an available equivalent for the
+  affected wording, headings, counts and paths. Inspect each match in context.
+  - Name each affected check and its constraint in the proposal. Preserve the constraint or raise the conflict
+    in the decision round. A match authorizes no test edit.
+  - If evidence is unavailable, record the gap and withhold any preservation claim.
+
 ## 2. Dispositions
 
 - Removing filler, recaps and formatting noise, and collapsing duplication inside one document: change, behavior

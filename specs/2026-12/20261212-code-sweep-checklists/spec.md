@@ -2,7 +2,7 @@
 id: SPEC-code-sweep-checklists
 title: Expand code-sweep checklists for list-detail separation and sweep findings
 summary: "Extend seven code-sweep checklists to distinguish list and detail costs and catch test and documentation failures supported by prior sweeps."
-status: planned
+status: in-progress
 created: 2026-12-12
 related_capabilities: [CAP-DLV-maintenance-sweep]
 related_usecases: [UC-run-a-maintenance-sweep]

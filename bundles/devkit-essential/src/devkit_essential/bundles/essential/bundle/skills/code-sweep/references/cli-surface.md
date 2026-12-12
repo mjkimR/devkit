@@ -19,6 +19,12 @@ reachable.
 - Naming: do the same concepts use different flag names or ordering across commands?
 - Output volume: does a frequent command echo its inputs, repeat text or print what its files hold? Name the bytes
   each run adds.
+- If a list prints bodies by default, compare bytes per run with the fields callers use to select an item.
+  - Check existing concise modes and whether a stable selector and detail command or flag can fetch just the
+    chosen body. Avoid requiring a call per item to select it.
+  - Keep bulk exports when callers need every body. Preserve access controls, ordering, pagination and errors.
+  - Check scripts reading the default. Treat a changed default, schema or output as a contract change even with a
+    fallback flag. Name affected callers or unknown published use. Bytes alone prove no speedup.
 - Help: does help text match behavior and lead with common usage?
 
 ## 3. Usage evidence
@@ -42,8 +48,7 @@ a dropped candidate:
    flags, configuration keys or environment variables.
 7. Extension points: it serves plugin-registered or user-registered content.
 
-Drop a command the owner recorded as kept (an earlier sweep's Keep decision, a documented decision or the agent
-guide).
+Exclude a command from removal if the owner recorded it as kept in a prior sweep, decision or agent guide.
 
 ## 4. Rating
 
@@ -56,7 +61,11 @@ guide).
   cover it.
 - Propose defer for a change that needs known external consumers to migrate or a redesign of the command tree.
 
-Present the area's findings as a funnel, then one table, rows only for commands that need a change:
+Present the removal funnel, then one table for command changes and verified output findings:
+
+- For any retained command, give each verified output issue its own row with Rating `output`.
+  Keep the command rating unchanged and the issue outside the removal funnel.
+- Count High commands only, even when their output has a row.
 
 | Stage | Count | Dropped commands |
 | --- | --- | --- |

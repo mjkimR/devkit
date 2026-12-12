@@ -61,6 +61,15 @@ Read the code in the selected operations for these candidates; small test fixtur
 - Query minimization: full objects or `SELECT *` where a few fields are used; unbounded list queries; the same read
   repeated in one request or run; counting by loading rows; writes in loops the store can batch; independent I/O run
   sequentially; blocking work on an event loop; unbounded caches or queues; work redone when nothing changed.
+- List detail: trace bodies, blobs and nested trees from the query through the endpoint and serializer to the
+  fields the caller reads. If detail never reaches the caller, check whether projecting fewer fields internally
+  preserves every observable effect.
+  - If the caller selects by summary and opens one body, compare existing concise modes with detail by stable key.
+  - Count requests for the whole task, including any N+1 introduced by the split.
+  - Keep bulk access when all bodies are needed. Preserve access controls, ordering, pagination and errors.
+  - Treat a changed default, schema or output as a contract change even with a fallback flag.
+    Name affected callers or unknown published use.
+  - Report payload bytes separately from speedups measured under section 1.
 - Indexes: columns in `WHERE`, `JOIN` and `ORDER BY` of the queries found above that no schema or migration indexes;
   use `EXPLAIN` when a database is available.
 - Startup imports: heavy top-level imports or setup that only some commands need; measure with an import-time trace

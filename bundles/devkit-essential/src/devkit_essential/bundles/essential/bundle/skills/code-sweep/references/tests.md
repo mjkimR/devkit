@@ -74,6 +74,16 @@ a regression.
     below the system boundary;
   - target: pinning exact messages or private structure, exercising the framework instead of the project's code, or
     a test-only method or flag in production code.
+- For a patch, trace the binding the caller reads. A by-name import before the patch can keep the original
+  binding while lookup through the patched module sees the replacement.
+- For a weak assertion, show a wrong result it accepts. Check `all()` on an empty result when a match is required,
+  an unconditional fallback, an inverted guard or a match broad enough to accept unrelated text.
+- For automatic setup and repeated builds or subprocesses, cite invocation counts and timings across the selected
+  cases. Identify which cases need the setup, including fixtures that enforce isolation.
+- Trace inherited process settings to leaked state, such as a Git environment variable directing a test to
+  another repository.
+- Before proposing a move, check actual tier selection and the contract owner. Show skipped coverage, duplicate
+  work or measured excess cost. Keep distinct boundary tests even when they exercise the same operation.
 - Redundancy: with per-test coverage contexts already configured, flag a test whose covered lines and assertions are
   a subset of another's; otherwise flag copy-pasted cases by reading. Before proposing a deletion, describe a
   plausible bug only that test catches; if you can, it is not redundant.

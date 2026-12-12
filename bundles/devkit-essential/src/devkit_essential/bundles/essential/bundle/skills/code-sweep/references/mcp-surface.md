@@ -31,7 +31,8 @@ Tools:
 - Unused: no calls, no references and no remediation text.
 - Overlap: two tools whose descriptions or handlers do one job, or one always called right after another with its
   output; compare handler bodies and shared helpers called with the same arguments.
-- Fragmented: several thin tools an agent must chain for one task (list, then get, then filter).
+- Fragmented: several thin tools an agent must chain for one task. Flag a forced get per item just to filter
+  the list. Optional detail by key after selection is no fragmentation.
 - Naming: a name that does not say what the tool acts on, or related tools with no shared prefix.
 - Annotations: wrong or missing, such as a mutating tool without `destructiveHint`.
 
@@ -54,7 +55,12 @@ Responses:
 - Oversized: full records where an agent needs a few fields, raw dumps, internal IDs the agent cannot use; read the
   handler's return path and sample a real response when the server runs.
 - Unbounded lists with no pagination, limit or truncation note telling the agent how to narrow the query.
-- No concise option where responses are large and callers differ (a `response_format` parameter).
+- No concise option where responses are large and callers differ.
+- For a list returning full bodies, compare the fields callers use to select an item with an existing concise
+  `response_format`, filter or bulk path. If these leave unused bodies, check whether a summary and optional
+  detail by key avoid fetching them without forcing a chain.
+  - Keep bulk access when callers need every body. Preserve access controls, ordering, pagination and errors.
+  - Cite response size separately from any claim of faster execution, which needs timing evidence.
 - Errors that return stack traces or codes instead of an actionable message.
 - A declared `outputSchema` that no longer matches what the handler returns.
 
@@ -67,8 +73,8 @@ Rate each tool and parameter by necessity, a separate axis from priority:
 - Low (rarely used or replaced): a removal candidate.
 
 - Rate no description or response finding; it is improvable, not removable. Skip it for a tool proposed for removal.
-- Present a removal, rename, merge or schema change as a contract change with affected clients: callers found in the
-  repository plus known external consumers, or "unknown" for a published server.
+- Present a removal, rename, merge or changed default, schema or output as a contract change even with a fallback.
+  Name affected clients in the repository plus known external consumers, or "unknown" for a published server.
 - Propose a description or annotation change as a behavior change: it changes what agents do.
 - Propose defer for a change that needs known external clients to migrate or a redesign of the tool model.
 - A Low row with "no usage data" needs its own explicit confirmation by number; approving all Low rows does not cover

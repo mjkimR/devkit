@@ -18,6 +18,12 @@ but prove neither drift nor consistency; a failing check proves only its own con
   by hand. Otherwise check relative links and `devkit` citations by hand.
 - Every documented anchor, path, project command and option, environment variable and configuration key the rules do
   not check exists (search the literal; read `--help` or the argument parser).
+- Compare help, public docstrings and recovery hints with the parser and actual behavior. A valid command name
+  can hide a missing required argument.
+- Even when a link resolves, check that its visible label describes the destination.
+- Trace a documented status from producer through consumer filtering and display. Show the omitted or mislabeled
+  case against the current promise. Exclude intentional aliases that honor it.
+- Require a conflicting current claim and code evidence for these findings. Leave code-only mismatches out of drift.
 - Every public subcommand, flag and configuration key in the code is documented where a user would look.
 - Versions, defaults and ports agree across documents, manifests and code.
 - Code fences are balanced and labeled.
