@@ -62,11 +62,13 @@ explain the import and test selection paths. `PADR-shared-test-clock` compares t
   `time.monotonic()`. Use it for construction and `remaining()`. A test subclass overrides only
   that method to read its own clock. The inherited constructor still computes the end, and the
   inherited checks still select the original error factory. Keep the public signature unchanged.
-- **How does collection expire?** Subclass the scope `Deadline` in the test and use pytest's
-  `monkeypatch` to replace only the collection service's `Deadline` binding for that test. The
-  collector creates all budgets against one clock. After the original `read_sources` returns,
-  advance by `self.compute.remaining()`. Assert that computation has expired and the total deadline
-  still has time. The collector owns the budget calculation. Real Git commands retain subprocess timeouts.
+- **How does collection expire?** Use a test subclass of the scope `Deadline` only while the
+  original `Collector.__init__` builds the total and computation budgets. Wrap that initializer
+  in the test and bind `collection.Deadline` inside `monkeypatch.context()` for the call alone.
+  Exit the context before `execute()` to keep the existing use case and give every source a
+  real deadline. After the original `read_sources` returns, advance the clock by
+  `self.compute.remaining()`. Assert that computation has expired and the total deadline
+  still has time. The collector owns the budget calculation.
 
 ## 3. Proposed Design & Impact
 
@@ -104,7 +106,9 @@ independent of pytest, product classes, wall time and process-wide patches.
    reading passes `check()`. Verify the default and caller-supplied errors preserve the step and original budget.
 3. **Scope collection.** Replace the private field write with an advance to the computation cutoff. With
    at least one candidate pair, verify zero comparisons, incomplete coverage and a `comparisons` problem with
-   reason `source-timeout`. Keep the real Git worktree setup.
+   reason `source-timeout`. Keep the real Git worktree setup. Before reading sources, assert
+   that both collector budgets use the test subclass and that `source_deadline()` returns
+   the original scope deadline type. Check that no finalization timeout is reported.
 4. **Integration and packaging.** Run the two consumers together and separately from their package roots.
    Verify that a change limited to `testing.py` selects both tests, allowing the normal full fallback.
    Verify that production imports succeed without `devkit-dev`. Retain the real process timeout and lock
@@ -118,8 +122,7 @@ changes and simulation of external workers. This proposal sets no suite runtime 
 
 ## 4. Lifecycle & Retirement Criteria
 
-Hand off the helper,
-its two uses and the ownership guidance together so the first delivery demonstrates reuse. If either consumer
+Hand off the helper, its two uses and the ownership guidance together so the first delivery demonstrates reuse. If either consumer
 requires global time changes or a runtime dependency, revisit the design before handoff.
 
 To roll back, restore the two tests and their original time sources together, then remove the unused helper and

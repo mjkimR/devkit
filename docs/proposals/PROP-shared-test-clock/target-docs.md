@@ -12,7 +12,7 @@ targets:
 # [Blueprint] PROP-shared-test-clock: Shared test infrastructure for deterministic deadline tests
 
 The proposed documentation shows contributors where to share a concrete test utility and how to control
-one deadline without changing the process clock. Both consuming packages import `FakeClock` from `devkit_dev.testing`.
+deadline budgets without changing the process clock. Both consuming packages import `FakeClock` from `devkit_dev.testing`.
 
 ## 1. System Capabilities Plan
 
@@ -52,7 +52,7 @@ adding it to product dependencies.
 | Test | Existing mechanism | Proposed evidence |
 | --- | --- | --- |
 | Core deadline | Separate tests read a five-second deadline and check an expired zero-second deadline (`libs/devkit-core/tests/integration/core/test_deadline.py:21-42`). | Advance a fresh clock to just before, exactly at and past the same deadline. Check the boundary without sleeping or changing other clocks. |
-| Scope collection | The test assigns `self.compute._end = 0` after reading sources (`packages/devkit-spec/tests/integration/features/scope/test_collection.py:268-270`). | Advance the shared helper to the computation deadline while preserving the finalization reserve. Verify that the collector skips comparisons without writing private state. |
+| Scope collection | The test assigns `self.compute._end = 0` after reading sources (`packages/devkit-spec/tests/integration/features/scope/test_collection.py:268-270`). | Advance the shared helper to the computation deadline while preserving the finalization reserve. Keep source deadlines on real time and check that the collector skips comparisons without writing private state. |
 
 ## 6. Formal Responsibility Impact and Maintenance
 

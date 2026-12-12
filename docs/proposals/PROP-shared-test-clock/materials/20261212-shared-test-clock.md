@@ -13,7 +13,11 @@ Planning examined commit `92568f1fbbc570757ca95d783f0464a5fab75043`.
 - `packages/devkit-spec/src/devkit_spec/features/scope/models/deadline.py:18-26` supplies the
   scope error factory. The collector uses one module binding for total, computation and per-source
   budgets (`packages/devkit-spec/src/devkit_spec/features/scope/services/collection.py:63-86`).
-  Substituting the scope subclass at this binding leaves other users on real time.
+  Replace that binding only inside the original collector constructor. The two deadlines it creates
+  keep their test subclass. Once the binding is restored, `source_deadline()` uses the real class.
+  The distinction matters because `packages/devkit-spec/src/devkit_spec/features/scope/repositories/collection_git.py:45-61`
+  checks the source deadline between selector waits. A child holding a pipe open could otherwise
+  prevent the read from returning to the test. The later process wait cannot bound the earlier loop.
 - The workspace exposes the tool to pytest and Pyright (`pyproject.toml:55-66`, `pyproject.toml:108-119`).
   The local paths at `libs/devkit-core/pyproject.toml:19-22` and `packages/devkit-spec/pyproject.toml:97-108`
   already include core support. They omit the tool's source. Use `../../tools/devkit-dev/src` for local tests.

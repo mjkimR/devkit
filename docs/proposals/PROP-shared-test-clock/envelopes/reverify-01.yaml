@@ -1,0 +1,19 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T04:20:31.618253Z'
+status: completed
+review: challenger-01.yaml
+summary: The test now substitutes only construction of total and compute deadlines. A read-only Python probe confirmed the original source deadline class after restoration. Real source deadlines continue to bound Git pipe reads.
+findings:
+- issue: Freezing per-source deadlines can hang the scope integration test during real Git reads.
+  evidence: proposal.md:65-69 and materials/20261212-shared-test-clock.md:13-16 put all budgets on one frozen clock. packages/devkit-spec/src/devkit_spec/features/scope/services/collection.py:84-86,223-228 creates and passes source deadlines to Git. packages/devkit-spec/src/devkit_spec/features/scope/repositories/collection_git.py:45-61 checks that deadline before each selector wait.
+  failure_condition: If a child holds an output pipe open, the frozen deadline never expires and read_sources cannot return to advance the clock.
+  suggested_action: Limit substitution to collector construction, restore the real deadline before execute and verify source deadlines use the original clock.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- No production changes or stalled Git process simulation in Planning.
+checks:
+  binding: PASS original collector construction, two substituted budgets, restored source type and positive finalization reserve
