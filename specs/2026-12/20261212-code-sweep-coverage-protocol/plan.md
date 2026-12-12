@@ -47,3 +47,29 @@ run. If storage fails, reconstruct inline. On cleanup failure disclose residue w
   Compare the observed group accountability and router bytes with Planning. No live sweep or recall estimate.
 - Run `just lint-check`, `just check`, `just test-affected --base main`, its `--tier e2e` selection and
   `uv run devkit rules check --ci --base main`. Reuse only results for the same source and test inputs.
+
+## 7. Synthetic walkthrough results
+
+I followed the router and protocol with the inputs below. All decisions and finder returns are simulated.
+The paths are fictitious. No live sweep, temporary file deletion or recall measurement took place.
+A numbered group refers to the corresponding checklist heading. These are observed outcomes of following
+the instructions by hand, not evidence that every host or model follows them.
+
+Planning's 11,207-byte router required no group rows. At the implementation check it was 9,886 bytes
+and the required protocol was 9,752 bytes. Counting the selected references' headings with a Markdown
+heading scan gave 40 level-two headings. Substituting the four children of Cleanup 1 produced 43 expected
+rows for one batch in each of the eight areas. One missing child now prevents a complete result.
+
+| Case | Intake plan and sanitized return | Reconciliation and report compared with the expected result |
+| --- | --- | --- |
+| 1 | Docs split, single batch guide.md, groups 1–4. Read guide.md and its constraints. Groups 1–3 clean, 4 N/A because no split proposed. | All four accounted for. No digest or comparison. Complete, decided, zero pending. |
+| 2 | Cleanup, A/a.py, B/b.py and root CI config. Initial assignment missed CI and then duplicated it under A and B. A returned K1 with duplicate parsing cost, omitting one code check. B never returned. | Assigned CI once to a shared slice. Kept K1 on a Code gap. Marked B's eight rows and the unavailable comparisons as gaps. K1 appeared once after the gaps. |
+| 3 | Performance, hot.py and cold.py, six groups. Only hot.py read. A wrong-result example supported P1 K2. No safe timer. | Measurement gap and unsampled cold.py, no measured cost claim. Simulated fix decision for K2 gave decided, zero pending, incomplete coverage. |
+| 4 | Docs drift, two clean returns. Client docs guide.md:8 promised timeout 30, server config.py:9 defaulted to 5. Both repeated a required legal notice. A ninth signal in extra.md exceeded the cap. | Reviewer and main agent read both defaults. Misleading timeout guidance produced one finding. Dropped the intentional notice duplication for lack of cost. Unread extra.md left a comparison gap. |
+| 5 | Reused case 4 inputs with a temporary parent resolving into the checkout and no reviewer. One batch incomplete after returning its default. | Used a disclosed inline plan without creating files. Compared defaults locally and named the unfinished paths. No reply gave stopped at decision round with one pending. |
+| 6 | Dirty defaults.py:3 at A moved to line 4 at B. Rechecked the claim against B, recorded B's fingerprint and location for K3, and simulated Keep. | On return to A, B was stale. Preserved Keep, marked K3 for revalidation and coverage incomplete. The checkout matched intake apart from the report. |
+| 7 | Same presentation as case 6, with B unchanged at exit. | K3 remained current. The independent checkout comparison failed on A to B. Reported the unmet check and left B untouched. |
+| 8 | CLI, one batch. Groups 1–4 verified Low removal K4 for tool old. Group 5 required exit 2 and tool new doing the same job. | Attached both proofs to the contract change. Group 5 checked 1 (K4) for requirements, execution outside sweep because tool old still exists. No duplicate finding. |
+| 9 | Private directory verified outside the checkout, plan and b01 notes owned by this run. Decisions complete. Intake dirty set empty. | Removed only the simulated owned files and empty directory, without consulting prior state. Report alone in the status delta. No scratch path, secret or log in the report. |
+
+All nine outcomes matched the expected observations in `MAT-code-sweep-coverage-evidence`.

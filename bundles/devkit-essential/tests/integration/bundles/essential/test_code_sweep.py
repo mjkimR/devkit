@@ -30,8 +30,13 @@ def _files() -> list[Path]:
 
 @pytest.mark.contract(f"{CAP}#one-code-sweep-skill")
 def test_the_router_links_one_reference_per_area_with_its_read_condition() -> None:
-    assert {p.stem for p in (SKILL / "references").iterdir()} == set(AREAS)
+    assert {p.name for p in (SKILL / "references").iterdir()} == {f"{name}.md" for name in (*AREAS, "run-protocol")}
     text = _skill()
+    link = "(references/run-protocol.md)"
+    assert text.count(link) == 1
+    assert_rule(text[: text.index("## 1. Start")], "before start", "read and follow", link)
+    assert re.findall(r"\]\(references/([a-z-]+)\.md\)", text) == ["run-protocol", *AREAS]
+    assert_rule(text, "tests are selected", "inspect resources before baseline collection")
     for area in AREAS:
         # Each area's table row links its reference and states when to read it.
         assert_rule(text, f"(references/{area}.md)", "| before ")
@@ -68,7 +73,8 @@ def test_findings_are_verified_at_their_location_with_evidence_and_cost() -> Non
     text = _skill()
     assert_rule(
         text,
-        "check each candidate at its cited location",
+        "check each candidate at every cited location",
+        "both sides",
         "re-run any verification, reachability or measurement command",
         "drop a claim you cannot confirm",
     )
@@ -96,7 +102,7 @@ def test_one_decision_round_records_each_decision_and_leaves_unanswered_ones_pen
 @pytest.mark.contract(f"{CAP}#one-decision-round")
 def test_a_deferred_finding_proposes_its_follow_up_and_the_run_creates_none() -> None:
     text = _skill()
-    assert_rule(text, "the run report is the only file this skill writes")
+    assert_rule(text, "the run report is the only file this skill writes in the repository")
     assert_rule(text, "| defer |", "restart condition", "proposed new one that the run does not create")
     assert_rule(
         text,
@@ -115,12 +121,63 @@ def test_the_run_ends_with_a_local_report_and_prescribes_no_application() -> Non
     )
     assert_rule(text, "apply no change", "prescribe no way to apply one", "caller's choice")
     assert_rule(text, "local markdown file")
-    assert_rule(text, "`stopped at decision round`", "`decided`", "`partially decided`")
+    assert_rule(_reference("run-protocol"), "`stopped at decision round`", "`decided`", "`partially decided`")
     for path in _files():
         content = path.read_text()
         lowered = content.lower()
         assert "apply mode" not in lowered and "applier" not in lowered, path
         assert not re.search(r"[/$]spec\b|spec-orchestrate|spec-delegate", content), path
+
+
+@pytest.mark.contract(f"{CAP}#temporary-plan", f"{CAP}#inline-fallback")
+def test_only_the_main_agent_uses_a_verified_private_plan_or_an_inline_fallback() -> None:
+    assert_rule(_skill(), "only the main agent", "temporary notes outside the repository")
+    protocol = _reference("run-protocol")
+    assert_rule(protocol, "outside the repository", "git directory", "symlinks", "before creating anything")
+    assert_rule(protocol, "mktemp -d", "once", "absolute", "private directory", "under that physical parent")
+    assert_rule(protocol, "<scratch>/plan.md", "only the main agent", "summaries inline")
+    assert_rule(protocol, "disclose the fallback", "plan inline", "lost evidence", "gap", "never fall back")
+    assert_rule(protocol, "handled stop", "verified notes and empty directory", "unknown contents", "without its path")
+
+
+@pytest.mark.contract(f"{CAP}#cross-batch-evidence")
+def test_cross_batch_review_uses_bounded_leads_and_checks_sources_before_verify() -> None:
+    protocol = _reference("run-protocol")
+    assert_rule(_skill(), "cross-batch review", "gap before verify")
+    assert_rule(_skill(), "finders read-only", "tests and measurements serially")
+    assert_rule(protocol, "once per distinct scope and revision", "never substitute discovery")
+    assert_rule(protocol, "`scout`", "`reviewer`", "locally", "gap")
+    assert_rule(protocol, "read-only work", "run no tests or timed measurements")
+    assert_rule(protocol, "provisional group rows", "candidate keys", "every path read")
+    assert_rule(protocol, "no local findings", "eight short lines", "file:line", "omitted scope")
+    assert_rule(protocol, "after all returns or declared gaps", "one read-only `reviewer`", "coverage", "digests")
+    assert_rule(protocol, "read both locations", "comparison gap")
+    assert_rule(protocol, "independently verify both locations", "demonstrated cost")
+
+
+@pytest.mark.contract(f"{CAP}#coverage-reconciliation")
+def test_expected_groups_and_missing_work_are_accounted_for_before_the_decision_round() -> None:
+    protocol = _reference("run-protocol")
+    assert_rule(protocol, "each path once per area", "shared configuration", "root documents")
+    assert_rule(protocol, "`##`", "`###`", "parent's checks")
+    assert_rule(protocol, "inventory", "expected groups per batch", "before dispatch")
+    for result in ("checked N", "clean", "N/A (reason)", "gap (reason)"):
+        assert_rule(protocol, f"| `{result}`")
+    assert_rule(protocol, "post-change proof", "required evidence", "execution outside the sweep")
+    assert_rule(protocol, "zero findings", "actual reads", "unfinished batches", "unsampled paths")
+    assert_rule(_skill(), "reconcile once", "empty or unattended", "show coverage gaps first")
+
+
+@pytest.mark.contract(f"{CAP}#independent-coverage")
+def test_fresh_coverage_and_decision_outcomes_are_independent() -> None:
+    protocol = _reference("run-protocol")
+    assert_rule(protocol, "already dirty content", "recheck", "withhold", "gaps")
+    assert_rule(protocol, "presentation version", "revised locations", "content fingerprints")
+    assert_rule(protocol, "presentation versions", "revalidation", "preserve decisions")
+    assert_rule(protocol, "dirty content with intake", "unmet completion check", "never restore")
+    assert_rule(protocol, "`decided`", "none needed (zero pending)")
+    assert_rule(_skill(), "complete only", "all applicable checks covered", "current evidence", "no pending")
+    assert "no further sweep is needed" not in _skill().lower()
 
 
 @pytest.mark.contract(f"{CAP}#area-checklists")
