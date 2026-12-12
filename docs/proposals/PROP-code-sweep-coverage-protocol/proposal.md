@@ -29,7 +29,7 @@ workflow: sdd-proposal
 ## 1. Background & Hypothesis
 
 A sweep can produce a decision for every finding while leaving whole checklist groups unexamined.
-The existing report lists reviewed roots and paths, so it cannot distinguish those cases.
+Finders list paths and the report names reviewed roots. Neither record accounts for checklist groups.
 A comparison of planned work with actual evidence should expose omissions before the user decides.
 This is a testable reporting improvement. It promises no increase in recall.
 See `MAT-code-sweep-coverage-evidence` for the baseline, comparison and limitations.
@@ -71,9 +71,11 @@ checks. No heading registry or renumbering. A shared step such as a baseline may
 referenced by all applicable batches. Keep one compact row per group with read paths or a probe reference,
 and one of `checked N` (verified finding keys), `clean` (checked, none), `N/A (reason)` (inapplicable)
 or `gap (reason)` (incomplete, including a missing applicable check within the group).
-A gap retains any confirmed keys. A finder returns provisional candidate keys and evidence, dropped reasons
-and read paths. The main agent finalizes rows after verification, counts distinct keys once and keeps dropped
-and P3 totals separate. Compress identical rows across batches only when their coverage remains recoverable.
+A gap retains any confirmed keys. For a section requiring post-change proof, check that each applicable
+finding names the required evidence. Mark its execution outside the sweep with a reason. Use N/A if
+no change of that kind is proposed. A finder returns provisional group rows and candidate keys, evidence,
+dropped reasons and read paths. The main agent finalizes rows after verification, counts distinct keys once and keeps dropped
+and P3 totals separate. Keep P3 keys out of presented rows. Compress identical rows across batches only when their coverage remains recoverable.
 No per-bullet form. Sampled paths leave the unsampled remainder a gap unless the agreed scope was that sample.
 
 **Q4. Account for the intake before decisions.** Inventory in-scope files from the selected roots, operations,
@@ -90,8 +92,10 @@ review, and resolve duplicates and outstanding batches. Complete missing work wh
 record the affected scope and reason as a gap, including unfinished batches on a partial run.
 Compare HEAD, dirty paths and the content of already dirty files with intake (local fingerprints where safe).
 Recheck changed evidence or withhold affected candidates and mark gaps. If changes cannot be localized,
-invalidate the affected scope conservatively. Preserve the report-time freshness check after waiting for answers.
-Mark newly stale findings for revalidation, preserving decisions without claiming current coverage.
+invalidate the affected scope conservatively. Record the version supporting each presented finding and
+covered scope, including the revised location and content fingerprint for any rechecked evidence.
+At exit compare evidence against those presentation versions, retaining intake for the separate checkout
+comparison. Mark newly stale findings for revalidation, preserving decisions without claiming current coverage.
 Never restore concurrent edits. Report unexpected status changes as an unmet completion check.
 
 Show coverage gaps before asking for decisions. Keep the three decision outcomes and pending counts independent
@@ -141,7 +145,8 @@ Handle a concrete cross-area lead during the later selected area's verification.
 - Exercise the scenarios in `MAT-code-sweep-coverage-evidence` against the written instructions. Record the
   actual plan, sanitized returns, reconciliation and report outcomes. Text assertions alone cannot show agent behavior.
 - `PROP-code-sweep-checklists` independently owns checklist content. Preserve its additions in either landing
-  order and rerun the shared test file after combining changes. No new area, feature edge, runtime, permanent
+  order and rerun the shared test file after combining changes. Only the promoted decision needs trace repair under `docs/decisions/`.
+  No new area, feature edge, runtime, permanent
   index, workflow gate, subagent change, application step or cross-run recovery.
 
 ## 4. Lifecycle & Retirement Criteria

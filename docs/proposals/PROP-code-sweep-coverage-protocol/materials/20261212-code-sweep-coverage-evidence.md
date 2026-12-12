@@ -57,5 +57,7 @@ Use synthetic inputs. Collect expected versus observed rows in Development witho
 | All decisions made but only some paths read and performance inspected statically | Report zero pending, unsampled paths and a measurement gap. No area-wide assurance or measured cost claim. |
 | Two locally clean batches disagree on a common default | Reviewer checks both locations. Main agent confirms both and cost. Intentional boilerplate yields no finding. Overflow without further inspection leaves a gap. |
 | No safe temporary parent, missing reviewer, unanswered decisions | No temporary repository write. Inline plan, local comparison or explicit gap, pending findings and unattended outcome. |
-| Dirty content changes without a status change, then changes again during decisions | Withhold or recheck before presenting. At exit mark affected findings stale, preserve concurrent edits and limit completion claims. |
+| Dirty content A becomes B before presentation, then returns to A while deciding | Recheck B and record its version. At exit flag the finding as stale even though the checkout matches intake. |
+| The same rechecked B remains B at exit | The finding remains current. Report the checkout change from A independently and preserve the edit. |
+| A verified CLI removal candidate names a command still present | Check the attached requirements for a future usage error and working replacement. Mark execution outside the sweep because no change was applied. |
 | Private notes, complete decisions and no concurrent edits | Check only the report changes repository status. No secrets or scratch paths appear in it. No prior temporary state is reused. |

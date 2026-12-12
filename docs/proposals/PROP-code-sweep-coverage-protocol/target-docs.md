@@ -56,7 +56,9 @@ Extend Interfaces & Data Contracts with the per-area batch scope, reviewed paths
 `checked N` with finding keys, `clean`, reasoned `N/A` or reasoned `gap`, evidence references, review status
 and stale evidence. A gap can coexist with finding keys. Retain dropped and P3 counts and the three
 decision outcomes. Zero presentable findings gives `decided` with zero decisions needed.
-Keep the existing report location and omit private paths, secrets and raw logs. The report is the only
+For post-change proof, record whether the finding carries its evidence requirements and explain why
+execution belongs to the caller. Check freshness against the evidence presented for decision, even
+when rechecked after intake. Keep the existing report location and omit private paths, secrets and raw logs. The report is the only
 repository write. Check the intake dirty set again at exit.
 
 ## 2. Use Cases Plan
@@ -66,7 +68,7 @@ repository write. Check the intake dirty set again at exit.
 Expand steps 2–3 to plan selected scope and check across batches. At step 4 the developer sees gaps before
 deciding. At step 5 the report separates coverage from outcomes. Retain the step numbers and cite
 `CAP-DLV-maintenance-sweep`. Update 3a for a zero-finding run, 4b to finish with the report and 5a to
-mark stale evidence. Add extensions for unavailable scratch and unfinished work that resume with explicit
+mark changes since presentation as stale. Add extensions for unavailable scratch and unfinished work that resume with explicit
 coverage limitations. Update the success guarantee and add scenarios.
 
 - Given a decided sweep with only static performance inspection, when the developer reads the report,
