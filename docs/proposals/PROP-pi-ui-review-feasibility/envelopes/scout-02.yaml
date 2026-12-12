@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T12:04:02.692988Z'
+status: completed
+summary: Synthetic ACP input and dispatch do not establish native generation. Check Codex imagegen and Antigravity Nano Banana separately for each route.
+findings:
+- issue: Trace both tools on acpx and each Pi route.
+  evidence: PROP-pi-ui-review-feasibility proposal.md:37-49 and MAT-oss-dispatch-results:14-20,85-93
+  failure_condition: A native claim lacks discovery or invocation evidence.
+  suggested_action: Record version, adapter or API, advertised schema, invocation, artifact or error. Separate unavailable, unadvertised and authentication blocked.
+  resolution: open
+- issue: Distinguish protocol fixtures from native tools.
+  evidence: MAT-oss-dispatch-results:78-83,143-157 and MAT-oss-dispatch-trial-design:42-45
+  failure_condition: An advertised input capability or scripted output is treated as native tool execution.
+  suggested_action: Require actual tool, invocation, result and correlated provider evidence for live claims.
+  resolution: open
+- issue: Separate generation from review quality and serving model identity.
+  evidence: PROP-pi-ui-review-feasibility proposal.md:51-55 and MAT-oss-dispatch-results:215-224
+  failure_condition: A model label or artifact substitutes for reviewer receipt, visual recognition or serving identity.
+  suggested_action: Report invocation, receipt, marker accuracy, concurrency, isolation and serving identity independently.
+  resolution: open
+assumptions:
+- Codex emulated read-only scope via absolute paths, query-only instructions, unchanged HEAD and matching before/after worktree snapshots. Internal evidence only.
+- Native tool names come from the task. Internal evidence does not establish availability.
+unverified_areas:
+- Tool availability and invocation by account, model, version and host, provider records and artifacts.
+checks: {}
+diff_scope:
+  base: b9438f0c1db584f77fed39e56be8386088c32d95
+  head: 9ff0e7cf3accecad950de06dc7725fedd77d162f
