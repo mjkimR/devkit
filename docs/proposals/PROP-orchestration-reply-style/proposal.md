@@ -2,7 +2,7 @@
 id: PROP-orchestration-reply-style
 title: Move lightweight reply guidance into orchestration stance and retire response-style bundle
 summary: "Move lightweight user-facing reply guidance into the shared orchestration stance and retire the opt-in response-style catalog bundle without a migration path. Removes the AGENTS.md pointer overhead while keeping user-facing orchestrators concise and structured."
-status: draft
+status: reviewing
 created_at: 2026-12-12
 target_area: capabilities/distribution/
 priority: medium
