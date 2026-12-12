@@ -1,0 +1,24 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T12:07:31.271844Z'
+status: completed
+summary: The three experiments retain historical controls and distinguish native access, account type, cost and maintenance from live claims. One recovery criterion can credit corrupt output.
+findings:
+- issue: A readable but unusable saved file can count as a recovered image.
+  evidence: PROP-pi-ui-review-feasibility proposal.md:91-99 and MAT-pi-ui-review-evidence:67. The adapter can report savedPath separately from inline PNG bytes.
+  failure_condition: An empty, truncated or wrong file satisfies the fresh per-attempt path criterion and earns undeserved recovery credit.
+  suggested_action: Compare inline and file bytes with the expected PNG digest. Replay a truncated file and record the path with failed recovery.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex read-only operation was emulated with query-only commands, absolute paths and caller snapshots. HEAD and snapshots matched. No outside reads reported.
+unverified_areas:
+- External sources, supplied probe results, live execution, entitlement, prices and isolation.
+checks:
+  diff: PASS git diff --check on the proposal and HEAD matched
+  rules: SKIP caller reported passing checks without a source envelope
+diff_scope:
+  base: b9438f0c1db584f77fed39e56be8386088c32d95
+  head: 906a8010b0db0400a68d340595d078a953bdc6a4

@@ -1,0 +1,26 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T12:03:49.747018Z'
+status: completed
+summary: Reuse the synthetic PNG, disagreement and missing peer. Compare receipt, overlap, attribution, write denial, timeout handling and retained work at the observed boundary.
+findings:
+- issue: Compare all three routes with the same three fresh reviewer inputs and one unavailable reviewer.
+  evidence: PROP-pi-ui-review-feasibility proposal.md:47-55 and MAT-oss-dispatch-results:14-20,38-67,371-408
+  failure_condition: A route changes image bytes or instructions, serializes launches, loses attribution or remaining answers, or allows a write.
+  suggested_action: Use an ACP fixture and stub the SDK and pi-ai model transports. Track each role, requested model, hash, time interval, status, answer and write attempt. Name each owner.
+  resolution: open
+- issue: The recorded compare control serialized peers. Host-started exec calls overlapped.
+  evidence: MAT-oss-dispatch-results:22-36,95-121,371-408
+  failure_condition: Scripted text, matching hashes, local overlap or requested model IDs are credited as live success.
+  suggested_action: Report offline mechanics separately and leave live claims open.
+  resolution: open
+assumptions:
+- Codex emulated read-only scope via absolute paths, query-only instructions, unchanged HEAD and matching before/after worktree snapshots. Internal evidence only.
+unverified_areas:
+- Pi adapter version and API support, subscriptions and billing, releases, maintenance, live image understanding, model identity, execution overlap and isolation.
+checks: {}
+diff_scope:
+  base: b9438f0c1db584f77fed39e56be8386088c32d95
+  head: 9ff0e7cf3accecad950de06dc7725fedd77d162f

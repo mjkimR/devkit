@@ -1,0 +1,17 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T12:07:58.181395Z'
+status: completed
+review: challenger-01.yaml
+summary: Planning worker verified that both output forms require the known PNG digest. The truncated-file control must report a path and fail recovery.
+findings:
+- issue: A readable but unusable saved file can count as a recovered image.
+  evidence: PROP-pi-ui-review-feasibility proposal.md:91-99 and MAT-pi-ui-review-evidence:67. The adapter can report savedPath separately from inline PNG bytes.
+  failure_condition: An empty, truncated or wrong file satisfies the fresh per-attempt path criterion and earns undeserved recovery credit.
+  suggested_action: Compare inline and file bytes with the expected PNG digest. Replay a truncated file and record the path with failed recovery.
+  resolution: resolved
+  severity: P2
+checks:
+  rules: PASS proposal.md after the recovery correction
