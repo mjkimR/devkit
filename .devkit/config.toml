@@ -52,6 +52,11 @@ consolidated_max_bytes = 65536
 path = "docs/capabilities/**"
 max_bytes = 65536
 
+# Release handbook chapters can span multiple source documents.
+[[rules.settings.RULE-file-length.overrides]]
+path = "handbook/**"
+extensions = []
+
 ## [tool.docs.evidence]: the viewer's Vitest tests may name capability rules as tags (CAP-VIEW-repository-viewer 6.1);
 ## the source runs only for a selection holding its capabilities.
 [[tool.docs.evidence.sources]]
