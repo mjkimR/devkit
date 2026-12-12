@@ -15,7 +15,7 @@ paths and ties the end guidance to counts and decisions. `wc -c` gives 11,207 by
 the 12,288-byte limit. The integration file `test_code_sweep.py:14,31–37,99` fixes both the reference set
 and the single-write wording. The eight checklists have 40 level-two headings. Cleanup subdivides its
 first heading into four level-three groups. Reading those headings dynamically accommodates checklist edits.
-The base lists `SPEC-code-sweep-checklists` as draft. Its Planning branch exists without a Development branch.
+At this revision, the original proposal for `SPEC-code-sweep-checklists` was a draft. Only its Planning branch existed.
 
 The sibling `polish-skill/SKILL.md:28–29,50–51` demonstrates `mktemp -d`.
 `test_global_eligibility.py:21–37` and `test_explicit_skills.py:28–42,88–127` explain the global constraints.
