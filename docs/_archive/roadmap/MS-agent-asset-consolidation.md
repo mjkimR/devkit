@@ -2,7 +2,7 @@
 id: MS-agent-asset-consolidation
 title: Consolidate Personal Agent Assets, Global Scope Sync, and Cross-Agent Dispatch
 summary: "Unifies essential generic subagents and explicit skills, user-global host distribution, and cross-agent Codex CLI routing inside devkit so ../setup-scripts retires duplicate skill copies and agentkit."
-status: planned
+status: done
 created_at: 2026-12-11
 depends_on: []
 ---
@@ -29,5 +29,5 @@ Advances `ARCH-01-introduction-and-goals` §1 (Asset Distribution & Guidance Del
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed

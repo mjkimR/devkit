@@ -2,7 +2,7 @@
 id: MS-living-spec-status-simplification
 title: Simplify Living Spec status model and contract evidence
 summary: "Shifts Living Spec to a Doc-first model with unified planned/active/retired statuses and bare planned/partial rule markers, makes contract evidence opt-in and scope-aware, and replaces work-ID coupling with CLI active-work overlays; done when all six proposals land."
-status: planned
+status: done
 created_at: 2026-12-05
 depends_on: []
 ---
@@ -78,5 +78,5 @@ and periodic cleanup rather than migrating blocking coverage or drift gates into
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
