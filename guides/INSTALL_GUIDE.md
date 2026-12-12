@@ -246,16 +246,36 @@ Then report to the user:
 
 Ask whether to commit. Do not commit on your own.
 
+## Upgrading a project that used response-style
+
+The catalog no longer provides `response-style`. The orchestration stance gives direct user replies a short
+format preference. Host and project instructions govern the conversation language.
+
+- If `[presets]` selects the bundle, run `uv run devkit remove response-style` before upgrading when possible.
+  The same command works after upgrading.
+- If you deleted the preset but `.devkit/installation.json` still records the deployment, check the provider.
+  While it still loads, run `uv run devkit sync`. Removal would refuse an unselected bundle.
+  If the provider is gone, the receipt keeps the selection and sync fails with `SELECTION_INVALID`.
+  Run `uv run devkit remove response-style` to clear it.
+- If the bundle is explicitly deselected or neither selected nor deployed, skip removal.
+
+Keep the catalog package, other selections, `[presentation]` and user overrides. You can prune unused
+`[bundles.response-style.variables]` settings. After upgrading, run `uv run devkit sync` and
+`uv run devkit sync --check`. Inspect conflicts and any `ORPHAN_LEFT`, `OVERRIDE_RETAINED` or
+`OVERRIDE_ORPHANED` warnings before reporting cleanup. Confirm that unchanged managed and projected skills,
+the root pointer and the deployment record are gone.
+
 ## Personal checkout preferences
 
 Keep personal settings in ignored `.devkit/config.local.toml`, for example:
 
 ```toml
-[bundles.response-style.variables]
+[presentation]
 language = "ko"
 ```
 
-Run `uv run devkit sync`; the selected bundle must declare that input. Personal output must be ignored and
+This sets the approval text preference. Run `uv run devkit sync` to update any selected templates that
+inherit `presentation.language`. Explicit bundle variables take precedence. Personal output must be ignored and
 untracked, including affected native projections. Shared receipt and root guidance remain canonical. Inspect the
 result with `uv run devkit config show`. Governance and selection keys cannot be local.
 

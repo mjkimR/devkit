@@ -9,7 +9,6 @@ dependencies = ["devkit-essential==0.2.0"]
 
 # One entry point per bundle; the name is the bundle name. No catalog bundle declares auto_select.
 [project.entry-points."devkit.bundles"]
-response-style = "devkit_catalog.response_style"
 cli-tool = "devkit_catalog.cli_tool"
 command-design = "devkit_catalog.command_design"
 deep-research = "devkit_catalog.deep_research"

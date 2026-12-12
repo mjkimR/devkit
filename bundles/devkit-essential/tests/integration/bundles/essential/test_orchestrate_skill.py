@@ -36,8 +36,9 @@ def _section(text: str, heading: str) -> str:
 def test_the_skill_carries_the_stance_document_byte_identically() -> None:
     stance = STANCE.read_bytes()
     carried = stance[stance.index(b"## Who orchestrates") :]
-    assert carried.rstrip().endswith(b"instead of redoing it.")
-    assert carried in (SKILL / "SKILL.md").read_bytes()
+    skill = (SKILL / "SKILL.md").read_bytes()
+    assert b"## Replies to the user" in carried
+    assert skill[skill.index(b"## Who orchestrates") : skill.index(b"\n## Roster")] == carried
 
 
 @pytest.mark.contract(ROUTING)

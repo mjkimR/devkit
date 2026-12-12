@@ -2,7 +2,7 @@
 id: SPEC-orchestration-reply-style
 title: Move lightweight reply guidance into orchestration stance and retire response-style bundle
 summary: "Scope short reply guidance to user-facing orchestrators. Retire the response-style selection, root pointer and configured conversation default without automatic migration, preserving presentation language for approval text and opt-in templates."
-status: planned
+status: in-progress
 created: 2026-12-12
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-content-packages, CAP-DIST-sync-and-transactions]
 related_usecases: []

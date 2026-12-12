@@ -13,7 +13,7 @@ from devkit_dist.features.distribution.usecases.context import GetContext
 from devkit_dist.features.distribution.usecases.sync import sync_project
 from spec_support.bundle_text import flat
 
-MAINTAINED = {"advisory", "authoring", "devkit", "harness", "response-style", "spec"}
+MAINTAINED = {"advisory", "authoring", "devkit", "harness", "spec"}
 
 
 @pytest.mark.parametrize("agent", AGENT_NAMES)

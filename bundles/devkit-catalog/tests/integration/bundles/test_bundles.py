@@ -45,51 +45,9 @@ def test_the_maintenance_bundle_is_retired() -> None:  # SPEC-essential-package 
     assert not (SOURCE / "devkit_catalog/maintenance").exists()
 
 
-@pytest.mark.parametrize("language", ["auto", "ko"])
-def test_response_style_deploys_configured_language(tmp_path: Path, language: str) -> None:
-    from devkit_dist.features.distribution.services.installation.config import update_config
-    from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
-    from devkit_dist.features.distribution.usecases.sync import sync_project
-
-    bundle = load_bundle(_bundle_root(ENTRY_POINTS["response-style"]))
-    update_config(tmp_path, agents=["codex", "claude-code", "antigravity"], presets={"response-style": ["all"]})
-    path = tmp_path / ".devkit/config.toml"
-    path.write_text(path.read_text() + f'\n[bundles.response-style.variables]\nlanguage = "{language}"\n')
-    sync_project(tmp_path, [InstalledBundle("devkit-catalog", PROJECT["version"], bundle)])
-    target = tmp_path / ".devkit/managed/response-style/skills/response-style/SKILL.md"
-    text = target.read_text()
-    assert "{{" not in text and "{%" not in text
-    guidance = (tmp_path / "AGENTS.md").read_text()
-    assert_rule(guidance, "read and apply", "`response-style`")
-    assert ".devkit/managed/response-style/instructions/" not in guidance
-    assert ("Use ko as the default" if language == "ko" else "Use the language of the user's current request") in text
-    assert "default conversation language" not in guidance
-    assert "→ **Core sentence.** Explanation" in guidance
-    assert "# Reply style" in text
-    assert "→ **Core sentence.** Supporting explanation." in text
-    assert_rule(text, "workflow formats", "precedence")
-    assert_rule(text, "only", "artifact", "without framing")
-    assert_rule(text, "work report", "finished", "remains")
-    assert_rule(text, "repository and task language", "deliverables")
-    assert (
-        "unless the user explicitly requests another language" in text
-        if language == "ko"
-        else ("unless they explicitly request another language" in text)
-    )
-    for directory in (".agents/skills", ".claude/skills"):
-        projected = tmp_path / directory / "response-style/SKILL.md"
-        assert projected.is_file()
-        assert projected.read_text() == text
-    assert not (tmp_path / ".devkit/managed/response-style/instructions/response-style.md").exists()
-
-
-def test_response_style_has_one_bounded_guidance_pointer() -> None:
-    root = _bundle_root(ENTRY_POINTS["response-style"])
-    pointers = list((root / "guidance").glob("*.md"))
-    assert len(pointers) == 1
-    pointer = pointers[0].read_bytes()
-    assert pointer.endswith(b"\n")
-    assert len(pointer) <= 300
+def test_response_style_is_retired() -> None:
+    assert "response-style" not in ENTRY_POINTS
+    assert not (SOURCE / "devkit_catalog/response_style").exists()
 
 
 def _collapsed(text: str) -> str:

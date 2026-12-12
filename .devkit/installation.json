@@ -613,24 +613,6 @@
       ]
     },
     {
-      "bundle": "response-style",
-      "id": "response-style",
-      "kind": "skill",
-      "paths": [
-        ".agents/skills/response-style/SKILL.md",
-        ".claude/skills/response-style/SKILL.md",
-        ".devkit/managed/response-style/skills/response-style/SKILL.md"
-      ]
-    },
-    {
-      "bundle": "response-style",
-      "id": "response-pointer",
-      "kind": "guidance",
-      "paths": [
-        ".devkit/managed/response-style/guidance/response-pointer.md"
-      ]
-    },
-    {
       "bundle": "spec",
       "id": "spec-pointer",
       "kind": "guidance",
@@ -1336,10 +1318,6 @@
       "mode": 420,
       "sha256": "2d715d738432d92c3ac287291d57a63958ebdfd0b5e996aaaa647d5eff686406"
     },
-    ".agents/skills/response-style/SKILL.md": {
-      "mode": 420,
-      "sha256": "4591bb18c3e22a83514c483728ef5aaeca881f65a4a8d96495e1940117b5bc24"
-    },
     ".agents/skills/spec-delegate/SKILL.md": {
       "mode": 420,
       "sha256": "53aa8da41da7aa6e77e9e336f79bef1fc32d421512d3920c618328c142d72cfc"
@@ -1739,10 +1717,6 @@
     ".claude/skills/discovery/roles/idea-explorer.md": {
       "mode": 420,
       "sha256": "2d715d738432d92c3ac287291d57a63958ebdfd0b5e996aaaa647d5eff686406"
-    },
-    ".claude/skills/response-style/SKILL.md": {
-      "mode": 420,
-      "sha256": "4591bb18c3e22a83514c483728ef5aaeca881f65a4a8d96495e1940117b5bc24"
     },
     ".claude/skills/spec-delegate/SKILL.md": {
       "mode": 420,
@@ -2554,7 +2528,7 @@
     },
     ".devkit/managed/essential/orchestration.md": {
       "mode": 420,
-      "sha256": "6170e2e660e27136fd27dfc54dc2a6930c89faeb2b94945e5401ec961183f721"
+      "sha256": "982b57188a5e6c356c7d7cc716dc7b62fdbf9a61dd60ca655b3d0da0504987dd"
     },
     ".devkit/managed/essential/subagents/implementer.md": {
       "mode": 420,
@@ -2595,18 +2569,6 @@
     ".devkit/managed/harness/instructions/harness-consumption.md": {
       "mode": 420,
       "sha256": "243c87bfe16ae05a6591637d18ac9c04e9cfe01aec82a1cf8e9d14b89bdea5bd"
-    },
-    ".devkit/managed/response-style/bundle.toml": {
-      "mode": 420,
-      "sha256": "6c20b5f6a15cf0bbdbebdc8358944c2f22a6785c93d854cb224edeb5f628e229"
-    },
-    ".devkit/managed/response-style/guidance/response-pointer.md": {
-      "mode": 420,
-      "sha256": "b50698dfa98e8741ee407fa2720d4ee5c743176ffc103f8e45223d5be77609de"
-    },
-    ".devkit/managed/response-style/skills/response-style/SKILL.md": {
-      "mode": 420,
-      "sha256": "4591bb18c3e22a83514c483728ef5aaeca881f65a4a8d96495e1940117b5bc24"
     },
     ".devkit/managed/spec/AGENTS.md": {
       "mode": 420,
@@ -3025,7 +2987,7 @@
       "sha256": "3b47924cbe3743182d28b1c832f4011b839c2b0b5657381edd6c586a88f68e80"
     }
   },
-  "guidance_block": "2525b0c45f08d570a8ea262f450554f1aa7ef45436cbaa39f66532634a20322c",
+  "guidance_block": "6bac9f87e7393999b1f457a63484f8730f6904159322838dc08646daabfd7a27",
   "packages": [
     {
       "bundle": "advisory",
@@ -3079,12 +3041,6 @@
       "bundle": "harness",
       "bundle_version": "0.2.0",
       "package": "devkit-agt",
-      "package_version": "0.2.0"
-    },
-    {
-      "bundle": "response-style",
-      "bundle_version": "0.2.0",
-      "package": "devkit-catalog",
       "package_version": "0.2.0"
     },
     {
@@ -3228,9 +3184,6 @@
       ],
       "harness": [
         "core"
-      ],
-      "response-style": [
-        "all"
       ],
       "spec": [
         "core"
