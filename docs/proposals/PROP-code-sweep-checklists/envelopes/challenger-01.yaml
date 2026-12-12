@@ -1,0 +1,19 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-12T07:30:23.712643Z'
+status: completed
+summary: No material findings. The seven prompts distinguish optional detail from forced retrieval, separate CLI output cost from removal ratings and preserve verification, decision and application contracts. Historical counterexamples support the exclusions.
+findings: []
+assumptions:
+- High command necessity remains count-only. A verified output issue on a retained High command gets a separate output row.
+- Emulated read-only boundaries through scoped commands and caller comparison of HEAD and matching snapshots ffc1213c8aabf419ff330b04be438b01e4324f6d. Context commands included worktree configuration and steering metadata.
+unverified_areas:
+- Implementation, final file sizes, behavioral review cases and tests of the additions remain for Development.
+checks:
+  diff: PASS git diff --check on proposal range
+  sizes: PASS router and eight baselines matched, all seven trial additions reproduced
+diff_scope:
+  base: 567d14f8c395868c6a85494da845d0b52c942098
+  head: f9434ac51e8cfe0c5e88ff17650b2cce6113c2ca
