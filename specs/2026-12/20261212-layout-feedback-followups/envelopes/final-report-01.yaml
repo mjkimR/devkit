@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-12T01:09:57.760406Z'
+status: completed
+summary: 'Two source feedback records resolved: ProposalInPlanningError docstring lists new --with-target-docs; RULE-proposal-boundaries remediation, guide, CAP-GOV-spec-rules 3.12 and CAP-DLV-proposal-planning document the new top-level directory convention (no rule behavior change). No Host questions; no follow-up feedback.'
+findings: []
+assumptions:
+- 'FB-boundaries option: documented convention chosen over accepting missing top-level entries, which would change the form ADR-proposal-acceptance fixes and need proposal-body parsing'
+checks:
+  tests: PASS just test-affected full fallback 8830 passed 4 skipped at 58a58c412 (later commits change capability wording and unit records only)
+  build: PASS just check (pyright, 14 runs) and devkit sync --check and devkit generated check at d4e26604e7cfa412cc78ad61aa19add332413ff3
+  lint: PASS just lint-check and devkit rules check --ci --base 24631469c at d4e26604e7cfa412cc78ad61aa19add332413ff3
+diff_scope:
+  base: 24631469c4b1e42737a516a5409fcc8ca0ad8708
+  head: d4e26604e7cfa412cc78ad61aa19add332413ff3
