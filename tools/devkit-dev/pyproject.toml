@@ -1,6 +1,6 @@
 [project]
 name = "devkit-dev"
-version = "0.2.0"
+version = "0.2.1"
 description = "Repository development conventions and structure checks"
 readme = "README.md"
 requires-python = ">=3.12"

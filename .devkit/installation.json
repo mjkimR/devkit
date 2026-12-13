@@ -2524,7 +2524,7 @@
     },
     ".devkit/managed/essential/bundle.toml": {
       "mode": 420,
-      "sha256": "0bfb18e34a9b1c7d8e809e23dce4f8d87c8602bd411596db73240759a8d49233"
+      "sha256": "708d13350e454ab2295a4e263d98f1ca1cd1b289f43f3a463f2d510d31141d8b"
     },
     ".devkit/managed/essential/orchestration.md": {
       "mode": 420,
@@ -2576,7 +2576,7 @@
     },
     ".devkit/managed/spec/bundle.toml": {
       "mode": 420,
-      "sha256": "e2b906c90e98ff04cb7c2d34e36bdadb441b5e5ea240e7055febe7a66d237162"
+      "sha256": "390e2e112240ae47d6c07735c8d6339707c98c4d827e9f3018902955c95e8dc7"
     },
     ".devkit/managed/spec/guidance/spec-pointer.md": {
       "mode": 420,
@@ -2993,61 +2993,61 @@
       "bundle": "advisory",
       "bundle_version": "0.2.0",
       "package": "devkit-dist",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "app-uiux-improve",
       "bundle_version": "0.2.0",
       "package": "devkit-catalog",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "authoring",
       "bundle_version": "0.2.0",
       "package": "devkit-agt",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "deep-research",
       "bundle_version": "0.2.0",
       "package": "devkit-catalog",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "devkit",
       "bundle_version": "0.2.0",
       "package": "devkit-dist",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "devkit-dev",
       "bundle_version": "0.2.0",
       "package": "devkit-dev",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "docs",
       "bundle_version": "0.2.0",
       "package": "devkit-docs",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "essential",
-      "bundle_version": "0.2.0",
+      "bundle_version": "0.2.1",
       "package": "devkit-essential",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "harness",
       "bundle_version": "0.2.0",
       "package": "devkit-agt",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     },
     {
       "bundle": "spec",
-      "bundle_version": "0.2.0",
+      "bundle_version": "0.2.1",
       "package": "devkit-spec",
-      "package_version": "0.2.0"
+      "package_version": "0.2.1"
     }
   ],
   "schema": 1,
@@ -3192,6 +3192,6 @@
   },
   "tool": {
     "package": "devkit-dist",
-    "version": "0.2.0"
+    "version": "0.2.1"
   }
 }
