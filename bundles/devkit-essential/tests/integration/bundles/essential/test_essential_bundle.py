@@ -54,7 +54,8 @@ def test_the_wheel_registers_the_bundle_with_no_runtime_dependency() -> None:
     assert PROJECT["entry-points"]["devkit.bundles"] == {"essential": "devkit_essential.bundles.essential"}
     bundle = load_bundle(BUNDLE)
     assert bundle.name == "essential"
-    assert bundle.version == PROJECT["version"]
+    # A bundle advances only on its own change, so it may trail but never lead its wheel.
+    assert tuple(map(int, bundle.version.split("."))) <= tuple(map(int, PROJECT["version"].split(".")))
 
 
 @pytest.mark.contract(ESSENTIAL)

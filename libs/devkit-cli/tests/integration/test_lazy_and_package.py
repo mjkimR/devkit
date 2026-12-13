@@ -132,7 +132,9 @@ def test_the_distribution_depends_on_click_and_the_advisory_library_only() -> No
         "click",
         "devkit-advisory",
     ]
-    assert f"devkit-advisory=={project['version']}" in project["dependencies"]
+    # An internal exact pin names the dependency's own selected version, not the dependent's.
+    advisory = tomllib.loads((ROOT.parent / "devkit-advisory/pyproject.toml").read_text())["project"]
+    assert f"devkit-advisory=={advisory['version']}" in project["dependencies"]
     assert "entry-points" not in project and "scripts" not in project
 
 

@@ -42,10 +42,12 @@ RELATED = {
 PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
 
-def test_the_bundle_loads_with_the_package_version() -> None:
-    bundle = load_bundle(BUNDLE)
+def test_the_bundle_loads_with_a_version_never_exceeding_the_package_version() -> None:
+    """A bundle advances only on its own change, so it may trail but never lead its wheel."""
+    bundle = load_bundle(BUNDLE)  # load_bundle enforces X.Y.Z
     assert bundle.name == "spec" and bundle.auto_select and bundle.default_preset in bundle.presets
-    assert bundle.version == PYPROJECT["project"]["version"]
+    package_version = PYPROJECT["project"]["version"]
+    assert tuple(map(int, bundle.version.split("."))) <= tuple(map(int, package_version.split(".")))
 
 
 def test_the_entry_points_are_installed() -> None:
