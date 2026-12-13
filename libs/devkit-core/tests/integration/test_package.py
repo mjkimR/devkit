@@ -37,8 +37,10 @@ def test_package_owns_one_independent_root_and_no_entry_points() -> None:
     assert not (ROOT / "src/devkit").exists()
     assert not metadata["project"].get("scripts")
     assert not metadata["project"].get("entry-points")
+    # An internal exact pin names the dependency's own selected version, not the dependent's.
+    advisory = tomllib.loads((ROOT.parent / "devkit-advisory/pyproject.toml").read_text())
     assert metadata["project"]["dependencies"] == [
-        f"devkit-advisory=={metadata['project']['version']}",
+        f"devkit-advisory=={advisory['project']['version']}",
         "pyyaml>=6.0.1",
     ]
 

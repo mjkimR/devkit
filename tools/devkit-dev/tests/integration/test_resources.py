@@ -12,7 +12,8 @@ def test_bundle_loads_with_its_declared_default_preset() -> None:
     project = tomllib.loads((package / "pyproject.toml").read_text())["project"]
     bundle = load_bundle(package / "src/devkit_dev/bundle")
     assert bundle.name == "devkit-dev"
-    assert bundle.version == project["version"]
+    # A bundle advances only on its own change, so it may trail but never lead its wheel.
+    assert tuple(map(int, bundle.version.split("."))) <= tuple(map(int, project["version"].split(".")))
     assert bundle.default_preset == "structure"
     assert bundle.default_preset in bundle.presets
     assert {asset.id for asset in bundle.assets} == {

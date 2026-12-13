@@ -24,11 +24,14 @@ def test_guide_names_every_mode_and_defers_texts_to_the_runtime() -> None:
         assert f"`{mode.value}`" in guide, mode.value
 
 
-def test_bundle_version_matches_the_package_version() -> None:
+def test_bundle_version_never_exceeds_the_package_version() -> None:
+    """A bundle advances only on its own change, so it may trail but never lead its wheel."""
     import tomllib
 
     pyproject = tomllib.loads((Path(__file__).parents[4] / "pyproject.toml").read_text())
-    assert load_bundle(BUNDLE).version == pyproject["project"]["version"]
+    bundle_version = load_bundle(BUNDLE).version  # load_bundle enforces X.Y.Z
+    package_version = pyproject["project"]["version"]
+    assert tuple(map(int, bundle_version.split("."))) <= tuple(map(int, package_version.split(".")))
 
 
 def test_guides_are_english_only() -> None:
