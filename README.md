@@ -176,14 +176,20 @@ without a consumer project, point `-w` at an existing empty directory:
 
 ## Releasing
 
-Edit root `VERSION` (for example, `0.2.1`), download the last completed release's inventory as the baseline, then run:
+Edit root `VERSION` (for example, `0.2.1`), download the last completed release's inventory as the baseline, then
+prepare and check the metadata:
 
 ```bash
 gh release download v0.2.0 -p release-inventory.json --dir dist/baseline
 just version-sync --baseline dist/baseline/release-inventory.json
 just version-check --baseline dist/baseline/release-inventory.json
-just release-build v0.2.1 --baseline dist/baseline/release-inventory.json
 ```
+
+Run lint, type checks and `just test-affected`, commit the release metadata, then tag that commit `v0.2.1` and push
+the tag. The release workflow (`.github/workflows/release.yml`) builds and publishes. `just release-build` reads the
+plan committed in the tag and requires HEAD to be the tagged commit, so it fails before the tag exists; run
+`just release-build v0.2.1 --baseline dist/baseline/release-inventory.json` only to rebuild an existing tag locally,
+with that tag checked out.
 
 A release that a decision record declares a coordinated baseline adds `--coordinated` to `just version-sync` only;
 0.2.0 was prepared that way against the v0.1.7 inventory (`ADR-coordinated-0-2-0-baseline`). A repository without
