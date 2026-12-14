@@ -27,6 +27,6 @@ capabilities/
   ```
 
 ## 2. Authoring Principles
-1. **Durable Functional Specification**: Define permanent system capabilities and responsibilities, not transient tickets.
-2. **M:N Association with Use Cases**: Reference associated use cases using `UC-<slug>` identifiers in the frontmatter `usecases:` list.
-3. **Normative Force**: Express business rules explicitly using RFC 2119 keywords (`MUST`, `SHOULD`, `MAY`).
+1. Express supported guarantees with RFC 2119 keywords (`MUST`, `SHOULD`, `MAY`). Omit incidental behavior.
+2. List each `UC-<slug>` that depends on this capability in `usecases:` and link back through `capabilities:`.
+   If none depends on it, keep `usecases: []`.

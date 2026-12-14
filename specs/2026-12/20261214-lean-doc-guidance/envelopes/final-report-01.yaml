@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T05:36:05.101321Z'
+status: completed
+summary: Library authors can document one goal across APIs and group equivalent refusals. The follow-up trial grouped blank and malformed inputs, distinguished retry and made no unsupported rollback promise. Existing project-owned seeds remain unchanged.
+findings: []
+assumptions:
+- The docs bundle supplies authoring guidance only. Projects retain their local documents and validation behavior.
+checks:
+  tests: PASS just test-affected passed 4321 tests and the docs bundle integration run passed 56 on the verified sources.
+  build: PASS just check and uv run devkit sync --check
+  lint: PASS just lint-check, uv run devkit rules check --staged and git diff --check
+diff_scope:
+  base: a44007961ea0bcb04607c98c3994ff19042fbdfd
+  head: ac5a1f8e9c31463dcdf19b5b2ef5e462e68ef73c
+activity_effort: medium

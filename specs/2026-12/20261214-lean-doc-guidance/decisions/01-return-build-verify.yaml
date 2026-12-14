@@ -1,0 +1,9 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: AC-02 requires supported guarantees. In an authoring trial the failure guidance
+  led to unsupported no-change guarantees for BUSY and DENIED. Clarify minimal guarantees
+  and failure examples before reviewing again.
+at: '2026-12-14T05:31:31.625421Z'

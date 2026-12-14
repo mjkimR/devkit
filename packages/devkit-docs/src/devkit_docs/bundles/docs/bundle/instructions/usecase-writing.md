@@ -5,14 +5,14 @@ description: Read before writing or editing a use case (docs/usecases/). Defines
 
 # Use Case Writing
 
-A use case states how one primary actor reaches one goal through the system, every way it can branch or fail on the
-way, and how each outcome is accepted. The capabilities it links through `capabilities:` own the contracts its steps
-rely on. Start from the `usecase` template.
+Start from the `usecase` template for one independent goal of one primary actor. List the capabilities the
+steps rely on in `capabilities:`.
 
 ## Goal
 
-- One use case, one goal of one primary actor, at the level of a task the actor completes in one sitting ("integrate
-  a verified branch"). A step of that task stays a step; a journey of several such goals becomes several use cases.
+- Split use cases only when the actor would pursue the outcomes independently. Keep one task together even when
+  it spans several APIs, packages or capabilities. For example, parsing and validating a file can both be steps
+  in importing it.
 - `primary_actor` is the narrowest actor that fits (operator, AI coding agent, reviewer), not "user" when a narrower
   role exists. `supporting_actors` lists the actors the system calls on: subagents, a human approver, a remote host.
 - **Goal**: the outcome the actor seeks and the value it gives, not a UI step or an implementation.
@@ -40,8 +40,8 @@ rely on. Start from the `usecase` template.
 
 ## Optional sequence diagram
 
-- When handoffs are hard to follow, illustrate one success path after the numbered steps with a `sequenceDiagram`
-  in a fenced `mermaid` block.
+- Add a `sequenceDiagram` in a fenced `mermaid` block after the steps only if it clarifies a handoff on the
+  success path.
 - Use the scenario's actor names and step numbers so readers can trace each exchange.
 - Keep the numbered steps authoritative and update the diagram when the handoffs change.
 
@@ -58,20 +58,17 @@ For examples, see [devkit use cases](https://github.com/mjkimR/devkit/blob/main/
 ## Postconditions
 
 - **Success guarantee**: the state after the main success scenario and after every extension that reaches the goal.
-- **Minimal guarantee**: what the system keeps true when the use case fails: nothing is half-written, a refusal leaves
-  the repository unchanged, the actor receives a directive.
+- **Minimal guarantee**: state only verified effects of failure. A refusal or error code alone implies no rollback guarantee.
 
 ## Acceptance Criteria by Example Mapping
 
-1. List the rules the use case depends on, one line each, from the linked capabilities.
-2. For each rule, choose one example per distinct outcome: the main path, a boundary and a refusal.
-3. Write each example as one Given/When/Then scenario: one set of preconditions, one action, observable results
-   (an exit code, an output line, a file state).
-4. Name what the scenario covers on its `Covers` line: the main success scenario or an extension key. Every extension
-   that changes the outcome has at least one scenario.
-5. Title each scenario with the rule and the case: "Refuses an unknown bundle".
-6. Resolve each open question before its scenario enters the use case; until then keep it with the active work
-   that changes the use case.
+1. From the linked rules, choose one example for the main success scenario and each distinct extension outcome.
+2. Group inputs only when the observed result and the actor's next action match. Show a retry separately from
+   a final refusal.
+3. Write titled Given/When/Then scenarios. For repeated steps, a `Covers | Given | When | Then` table is optional.
+4. Name the main success scenario or all covered extension keys in `Covers`. Keep `Then` to the observable
+   result without repeating the extension or postconditions.
+5. Keep open questions with the active work until resolved.
 
 ## Current behavior
 

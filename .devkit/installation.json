@@ -2312,7 +2312,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "dc032781475a720f62ccdd9774ea2a6c36e97294559ec4d1b7d52adf1f4c6716"
+      "sha256": "4ff36ff4fd80a8e6b51f19e1ebc506afedc4c5c8379a7b8fe15770998563a146"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -2336,7 +2336,7 @@
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
-      "sha256": "a9841030eb3731bd1188fac729bf0766d9f3e7636e96f8ee5de3ee22fe3ae725"
+      "sha256": "e2bafdbe4cd8033e432dcc316f53ca703c3c334caf2d27809808ea7cee4aaa95"
     },
     ".devkit/managed/docs/instructions/operations-writing.md": {
       "mode": 420,
@@ -2344,7 +2344,7 @@
     },
     ".devkit/managed/docs/instructions/usecase-writing.md": {
       "mode": 420,
-      "sha256": "939cb9a7edbef7d27b7231391b6de49be1274354241f027853811edcd5d4adc8"
+      "sha256": "6d2eeea733c96ee82a9b049520796474f604571cf4b3886f315439595d9257bf"
     },
     ".devkit/managed/docs/instructions/ux-writing.md": {
       "mode": 420,
@@ -2488,7 +2488,7 @@
     },
     ".devkit/managed/docs/templates/capability.md": {
       "mode": 420,
-      "sha256": "5c151fd4fbf33e8936cd40c1b7c4d56898a6073f96f79faa6cbb002ef698fd44"
+      "sha256": "8f3ec0a24ed2d86beccc9668232e4d291648fe8d65fabc9869a0093870c63baf"
     },
     ".devkit/managed/docs/templates/decision.md": {
       "mode": 420,
@@ -2516,7 +2516,7 @@
     },
     ".devkit/managed/docs/templates/usecase.md": {
       "mode": 420,
-      "sha256": "fff762be5e438503db5142246dad352a149e8cad96957c31d430d7693891ae2f"
+      "sha256": "b1591d2d5d8c744b87a7e02e48f0fc127555513c8062dfd8a0bbc269317bdfaf"
     },
     ".devkit/managed/docs/templates/ux.md": {
       "mode": 420,
