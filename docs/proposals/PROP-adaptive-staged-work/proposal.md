@@ -13,6 +13,10 @@ boundaries:
   owns:
     - capabilities/delivery/
     - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/
+    - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/templates/
+    - packages/devkit-adaptive/tests/integration/bundles/
+    - usecases/delivery/
+    - steering/glossary.md
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
