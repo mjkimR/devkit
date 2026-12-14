@@ -2,7 +2,7 @@
 id: SPEC-adaptive-staged-work
 title: Staged large-work flow for adaptive development
 summary: Adds kernel guidance for running large adaptive-dev work as a batch sequence of green batches with a whole-sequence review, an in-place In flight sequence pointer and an ignored Host scratchpad no command reads, keeping delivery ledger-free.
-status: in-progress
+status: completed
 created: 2026-12-14
 related_capabilities:
   - CAP-DLV-adaptive-development
