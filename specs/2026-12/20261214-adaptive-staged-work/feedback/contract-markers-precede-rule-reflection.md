@@ -8,7 +8,7 @@ target: spec-sync skill and spec-tasks skill (rule drafts written at living-spec
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-14
 ---
 
@@ -44,3 +44,5 @@ ContractMarkerWarning: DOCS_RULE_UNRESOLVED ...::test_last_batch_reviewer_checks
 argument=CAP-DLV-adaptive-development#whole-sequence-review: CAP-DLV-adaptive-development has no rule whole-sequence-review
 64 passed, 6 warnings
 ```
+
+- **Disposition**: resolved by session changes to `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md` (a task whose tests carry contract markers for a drafted rule writes that rule in the same task) and `.../spec-sync/SKILL.md` (keeps and checks a rule already written); verified by review of the diff against the reproduction in this item and `just test-affected` (2047 passed).

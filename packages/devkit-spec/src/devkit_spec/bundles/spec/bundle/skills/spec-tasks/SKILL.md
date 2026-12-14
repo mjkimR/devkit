@@ -19,6 +19,10 @@ of `sdd-spec-bugfix`), keeping its frontmatter. A bugfix bundle has none yet: cr
   covers every `[AC-NN]`.
 - Tasks hold implementation and verification only. Review, Living Spec sync and a bugfix's envelopes are stage
   evidence; the reproduction test is a task.
+- Exception: if a task's tests carry `@pytest.mark.contract` markers naming a rule that exists only as a
+  `target-docs.md` draft, write that draft into its owner capability document in the same task and name that document
+  in its `_Boundary:`; otherwise each marker warns `DOCS_RULE_UNRESOLVED` until `spec-sync` and fails collection under
+  `contract_strict`.
 - Write no task counts; progress comes from the checkboxes.
 
 ```markdown

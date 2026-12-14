@@ -1452,7 +1452,7 @@
     },
     ".agents/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "4db255c9c9224678499c5a241abea2ef4262af0069e94a9d604ac1b51b10474b"
+      "sha256": "91ae16ccd1c3454c30056770c3b59dd4f7d050db3b7d32a36ffdf395fb11bc11"
     },
     ".agents/skills/spec-sync/references/formal-documents.md": {
       "mode": 420,
@@ -1464,7 +1464,7 @@
     },
     ".agents/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "349bbb54e1ec077a569d42cc4b4b0afa6c0cdf19d5c9a45c2b6c88fe9ead0a45"
+      "sha256": "08417dd816a61f6b55b17e7dda7f7a3e298e9dc01c371a8fe6574daffd8df569"
     },
     ".agents/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
@@ -1848,7 +1848,7 @@
     },
     ".claude/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "4db255c9c9224678499c5a241abea2ef4262af0069e94a9d604ac1b51b10474b"
+      "sha256": "91ae16ccd1c3454c30056770c3b59dd4f7d050db3b7d32a36ffdf395fb11bc11"
     },
     ".claude/skills/spec-sync/references/formal-documents.md": {
       "mode": 420,
@@ -1860,7 +1860,7 @@
     },
     ".claude/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "349bbb54e1ec077a569d42cc4b4b0afa6c0cdf19d5c9a45c2b6c88fe9ead0a45"
+      "sha256": "08417dd816a61f6b55b17e7dda7f7a3e298e9dc01c371a8fe6574daffd8df569"
     },
     ".claude/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
@@ -2828,7 +2828,7 @@
     },
     ".devkit/managed/spec/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "4db255c9c9224678499c5a241abea2ef4262af0069e94a9d604ac1b51b10474b"
+      "sha256": "91ae16ccd1c3454c30056770c3b59dd4f7d050db3b7d32a36ffdf395fb11bc11"
     },
     ".devkit/managed/spec/skills/spec-sync/references/formal-documents.md": {
       "mode": 420,
@@ -2840,7 +2840,7 @@
     },
     ".devkit/managed/spec/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "349bbb54e1ec077a569d42cc4b4b0afa6c0cdf19d5c9a45c2b6c88fe9ead0a45"
+      "sha256": "08417dd816a61f6b55b17e7dda7f7a3e298e9dc01c371a8fe6574daffd8df569"
     },
     ".devkit/managed/spec/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
