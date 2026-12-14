@@ -1,0 +1,50 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T02:42:22.803067Z'
+status: completed
+summary: AC-01 to AC-07 delivered and pinned by passing tests; CAP rules 40-45 match the drafts; six P3 findings on timing gaps, scratchpad check order, AC-02 block wording, trigger wording and an unrecorded plan deviation
+findings:
+- issue: The sequence pointer is dropped at the last batch's step-4 update but restored only after a failed landing; a step-5 failure or an interruption before landing leaves no pointer while the last batch is unlanded.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/batch-sequence.md:37
+  failure_condition: The last batch fails step 5 or is interrupted after its step-4 update and before landing; resume finds no pointer and skips the Git landing check.
+  suggested_action: Restore the pointer at any failure checkpoint or pause taken before the last batch lands.
+  resolution: open
+  severity: P3
+- issue: Open-issue carry-forward is tied to the landing, but the batch's only current-context write happens before landing.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/batch-sequence.md:24-26
+  failure_condition: Context is lost between batch N landing and batch N+1's update; an open issue found after landing is lost.
+  suggested_action: Write outliving open issues in the batch's own current-context update (tiers step 4); the post-landing step only revises the remaining plan.
+  resolution: open
+  severity: P3
+- issue: The scratchpad is created before the ignore check, contrary to AC-06 and the Host scratchpad rule; git ls-files on a fresh directory proves nothing.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/batch-sequence.md:44-48
+  failure_condition: In a project where .devkit/transient is not ignored, directories already exist when the check fails.
+  suggested_action: Check ignore and tracked files on the parent before mkdir/mktemp; pin the order in a test.
+  resolution: open
+  severity: P3
+- issue: AC-02's one-block statements are split across blocks in the reference and tests.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/batch-sequence.md:7-8,18-20
+  failure_condition: AC-02 read literally finds no single trigger block or per-batch block.
+  suggested_action: Merge each pair into one block and pin each with one assert_rule.
+  resolution: open
+  severity: P3
+- issue: The trigger wording reads as an unconditional directive on dependency and then says dependency alone does not force a sequence.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/batch-sequence.md:7-8
+  failure_condition: A Host reading line 7 alone sequences a dependent goal that fits one batch.
+  suggested_action: Phrase both as signals weighed by the Host.
+  resolution: open
+  severity: P3
+- issue: Rules 40-45 were written in the Development commit although plan.md places them at living-spec-draft; no reason recorded.
+  evidence: specs/2026-12/20261214-adaptive-staged-work/plan.md:52-54
+  failure_condition: A later reader finds the rules already written with no recorded reason.
+  suggested_action: Record the reason in plan.md.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS uv run pytest packages/devkit-adaptive/tests/integration/bundles -q (64 passed)
+  lint: PASS devkit rules check --ci --base 3fc38fedd (errors=0 warnings=0)
+diff_scope:
+  base: 3fc38fedd9ffb5c393ecbad55c19468fc3cd88ee
+  head: cf4061aedea8e1dba2c40fbf2cc78713643cff13
