@@ -1,0 +1,27 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T05:34:24.084205Z'
+status: completed
+summary: Independent reviewer confirmed the target but identified missing evidence requirements and inspection exit semantics.
+findings:
+- issue: Inspection outcome contract missing.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:172-174
+  failure_condition: A caller cannot infer the exit code for a defect and manual checks together.
+  suggested_action: Document exit precedence and incomplete coverage.
+  resolution: open
+  severity: P2
+- issue: Verification evidence underspecified.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:168-171
+  failure_condition: A listing change with no positive example could pass the capability while missing AC-03.
+  suggested_action: Name the required evidence by decision.
+  resolution: open
+  severity: P2
+assumptions:
+- Read-only emulated review with before/after snapshots
+checks: {}
+diff_scope:
+  base: 6df67b7bf1220e77e28ea14448ddccb867d1c2c8
+  head: 50df64e162c279dbc4455606a42ece4b675d5f65
+activity_effort: medium
