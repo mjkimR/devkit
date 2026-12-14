@@ -37,19 +37,24 @@ section under `CAP-DLV-adaptive-development#current-context-record`.
    as one batch.
 2. **Sequence handoff**: WHEN a batch of a batch sequence lands, the Host MUST carry the interfaces it settled and the
    open issues it left into the plan of the remaining batches and revise that plan where it no longer holds; an
-   interface that outlives its batch follows `CAP-DLV-adaptive-development#interface-identity`.
+   interface that outlives its batch follows `CAP-DLV-adaptive-development#interface-identity`, and an open issue that
+   outlives its batch goes to the current-context "Open questions and limitations" section.
 3. **Whole-sequence review**: WHEN the last batch of a batch sequence is complete, its batch-tier `reviewer` pass MUST
-   cover the combined diff from the sequence base and check each success outcome of the decomposition; an unmet
-   outcome follows `CAP-DLV-adaptive-development#green-batch-landing`, or `CAP-DLV-adaptive-development#changed-direction`
+   check each success outcome of the decomposition against the combined tree, using the diff from the sequence base
+   for orientation and leaving changes the sequence did not make out of scope; an unmet outcome follows `CAP-DLV-adaptive-development#green-batch-landing`, or `CAP-DLV-adaptive-development#changed-direction`
    when meeting it needs a goal change.
-4. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep in the current-context In flight
-   section the sequence goal, its base commit, the landed batches, the remaining batches and the next batch, rewrite
-   that entry in place at each current-context update and remove it when the sequence ends, so that resume needs only
-   the current-context record and Git.
+4. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep one entry in the current-context
+   In flight section with the sequence goal, its base commit, the batches completed through the record's `Source:`
+   commit, the remaining batches and the next batch, rewritten in place at each current-context update; the last
+   batch's update states that the sequence ends with that landing and drops the entry, and a failure checkpoint after
+   a failed landing restores it, so that resume needs only the current-context record and Git, which confirms
+   whether the recorded batch landed.
 5. **Host scratchpad**: WHERE the Host keeps working notes for a batch sequence, it MUST keep them in one directory
-   under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, MUST NOT commit them, and
-   MUST delete that directory when the sequence ends.
-   (Lifetime pending question q2: with option b the last clause becomes "and deletes no scratch automatically".)
+   under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, MUST NOT commit them and
+   deletes no scratch automatically; the user removes it.
+   (Lifetime pending question q2, drafted with the recommended option a; with option b the last clause becomes "and
+   SHOULD delete that directory when the sequence ends with its last landing, leaving an abandoned sequence's
+   directory to the user".)
 6. **Scratchpad non-authority**: The Host scratchpad MUST stay free-form and unread by any command; the Host MUST NOT
    pass it to a role as authority or rely on it for resume, and a scratchpad that disagrees with current context or
    Git yields to them.
@@ -78,17 +83,19 @@ command.
 
 - Extension **5d.** Goal too large for one batch: the Host decomposes it into dependency-ordered batches and success
   outcomes, records the sequence pointer in In flight, plans and lands each batch through the batch tier, carries
-  settled interfaces and open issues into the remaining plan, and has the last batch's reviewer cover the diff from
-  the sequence base against each outcome; working notes stay in an ignored scratchpad that no command reads; resumes
+  settled interfaces and open issues into the remaining plan, and has the last batch's reviewer check each outcome
+  against the combined tree; working notes stay in an ignored scratchpad that no command reads; resumes
   at step 6 per batch and at step 7 after the last.
-- Extension **3c.** In-progress batch sequence: the Host resumes from the In flight sequence pointer and Git, uses a
-  surviving scratchpad only as a hint and replans the remaining batches when either disagrees; resumes at step 4.
+- Extension **3c.** In-progress batch sequence: the Host resumes from the In flight sequence pointer and Git, confirms
+  from Git whether the batch the record describes landed, takes carried open issues from "Open questions and
+  limitations", uses a surviving scratchpad only as a hint and replans the remaining batches when either disagrees;
+  resumes at step 4.
 - §5 Rules line: add "batch sequences and the Host scratchpad".
 - Scenario 14 "Run a large goal as a batch sequence" (Covers 5d, 3c): Given a goal whose later work depends on an
   interface earlier work settles; When the Host runs it as a batch sequence and its context is lost after the first
-  batch lands; Then each batch landed green, current context names the sequence base, landed and remaining batches,
-  the resumed Host continues with the next batch without the scratchpad, and the last reviewer pass covers the diff
-  from the sequence base against each success outcome.
+  batch lands; Then each batch landed green, current context names the sequence base, the batches completed through its `Source:`
+  commit and the remaining batches, the resumed Host confirms the landing from Git and continues with the next batch
+  without the scratchpad, and the last reviewer pass checks each success outcome against the combined tree.
 
 ### Screens (docs/ux/)
 
@@ -117,7 +124,7 @@ Kernel skill under `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptiv
 
 - New `skills/adaptive-dev/references/batch-sequence.md` (name follows the chosen term): when to sequence;
   decompose into dependency-ordered batches with success outcomes; per batch plan, execute and the batch tier; carry
-  forward; the whole-sequence review in the last batch; the In flight pointer; the scratchpad (path
+  forward; the whole-sequence review in the last batch; the In flight pointer and where open issues go; the scratchpad (path
   `.devkit/transient/adaptive/run-XXXXXX/` by `mktemp -d`, ignore confirmed first, suggested free-form contents:
   decomposition, success outcomes, per-batch plan and handoff notes; lifetime per q2). Domain-neutral, no document
   IDs, under 12288 bytes.
@@ -147,8 +154,8 @@ No CLI, workflow, policy or `.devkit/` configuration change.
 | Large adaptive work | Host decides ad hoc how to split work across batches | Guidance: decompose into a dependency-ordered batch sequence with success outcomes; plan, execute and review per batch |
 | Landing | Each batch lands green | Unchanged; every batch of a sequence lands green through the full batch tier |
 | Carry-forward | Shared interfaces by `#interface-identity`; nothing else | Settled interfaces and open issues revise the remaining plan after each batch |
-| Whole-work review | None beyond each batch's reviewer | The last batch's reviewer covers the diff from the sequence base against each success outcome |
-| Resume | In flight: source identity, dirty results, ownership, recovery action | Plus one in-place sequence pointer entry (goal, base, landed, remaining, next) |
+| Whole-work review | None beyond each batch's reviewer | The last batch's reviewer checks each success outcome against the combined tree, oriented by the diff from the sequence base |
+| Resume | In flight: source identity, dirty results, ownership, recovery action | Plus one in-place sequence pointer entry (goal, base, batches completed through `Source:`, remaining, next); Git confirms landing |
 | Host notes | Unspecified | Ignored `.devkit/transient/adaptive/run-*/`, free-form, no command reads it, never authority |
 | Commands, records, tiers | Four command groups, task/batch/gate/landing tiers | Unchanged |
 

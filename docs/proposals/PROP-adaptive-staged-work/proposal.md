@@ -82,18 +82,24 @@ Evidence: `envelopes/scout-01.yaml` to `scout-03.yaml`; moonshot routing in
 - **D2 (Q3 trigger) Host judgment with stated signals**: later work depends on what earlier work settles, or the
   writers or diff exceed what one batch tier can integrate and review well. Dependency alone does not force a sequence:
   a batch already sequences dependent tasks. Work that fits one batch stays one batch, so small work gains no step.
-- **D3 (Q3 resume) Sequence pointer in In flight**: one entry with the goal, sequence base commit, landed batches,
-  remaining batches and next batch, rewritten in place at each current-context update and removed at the end. No new
+- **D3 (Q3 resume) Sequence pointer in In flight**: one entry with the goal, sequence base commit, batches completed
+  through the record's `Source:` commit, remaining batches and next batch, rewritten in place at each current-context
+  update. The update runs before landing (batch tier step 4), so resume confirms from Git whether that batch landed;
+  the last batch's update states that the sequence ends with its landing and drops the entry, and a failure checkpoint
+  after a failed landing restores it (challenger-01 finding 1). Open issues that outlive their batch go to "Open
+  questions and limitations" (finding 4). No new
   heading (the heading list is pinned by `devkit adaptive context check`, scout-03). Resume needs only current context
   and Git.
 - **D4 Whole-sequence review in the last batch**: the decomposition writes the goal's success outcomes; the last
-  batch's batch-tier `reviewer` pass covers the diff from the sequence base and checks each outcome, so no extra pass
+  batch's batch-tier `reviewer` pass checks each outcome against the combined tree, with the diff from the sequence
+  base as orientation and changes the sequence did not make out of scope (challenger-01 finding 2), so no extra pass
   or landing is added. Unmet outcomes are repaired under green landing or, when they need a goal change, go to the
   user.
 - **D5 (Q2 shape) Scratchpad**: one `mktemp -d .devkit/transient/adaptive/run-XXXXXX` directory per sequence, Git
   ignore confirmed before the first write (the deep-research and pilot-debrief convention, scout-02); free-form,
   suggested contents decomposition, success outcomes, per-batch plan and handoff notes; never committed, never read by
-  a command, never authority for a role or resume. Lifetime: question q2.
+  a command, never authority for a role or resume. Lifetime: question q2 (drafted with the recommended option, no
+  automatic deletion as in both precedents; challenger-01 finding 3).
 - **D6 (Q4) Placement**: a new kernel skill reference (the existing references each own one concern, and `tiers.md`
   and `delegation.md` stay within their pinned phrases), additive rules in `CAP-DLV-adaptive-development`, nothing in
   `CAP-DLV-adaptive-kernel`.

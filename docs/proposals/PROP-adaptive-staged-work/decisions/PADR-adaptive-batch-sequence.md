@@ -46,11 +46,13 @@ and a whole-sequence review while keeping every batch on the existing tiers and 
   draft (SHOULD).
 - What a landed batch settles and leaves open revises the plan of the remaining batches.
   → `CAP-DLV-adaptive-development` the **Sequence handoff** draft (MUST).
-- The last batch's reviewer pass covers the diff from the sequence base against the decomposition's success outcomes.
+- The last batch's reviewer pass checks the decomposition's success outcomes against the combined tree, oriented by
+  the diff from the sequence base.
   → `CAP-DLV-adaptive-development` the **Whole-sequence review** draft (MUST).
-- The current-context In flight section holds one in-place sequence pointer, removed when the sequence ends, so that
-  resume needs only current context and Git. → `CAP-DLV-adaptive-development` the **Sequence pointer** draft (MUST).
-- Host working notes live in an ignored directory under `.devkit/transient/adaptive/`, never committed.
+- The current-context In flight section holds one in-place sequence pointer relative to the record's `Source:`
+  commit, dropped by the last batch's update, so that resume needs only current context and Git. → `CAP-DLV-adaptive-development` the **Sequence pointer** draft (MUST).
+- Host working notes live in an ignored directory under `.devkit/transient/adaptive/`, never committed and never
+  deleted automatically.
   → `CAP-DLV-adaptive-development` the **Host scratchpad** draft (MUST).
 - No command reads the scratchpad and it is never authority or a resume source.
   → `CAP-DLV-adaptive-development` the **Scratchpad non-authority** draft (MUST).
@@ -58,6 +60,8 @@ and a whole-sequence review while keeping every batch on the existing tiers and 
 
 ## 5. Consequences
 
+- Negative: scratch directories accumulate under the ignored `.devkit/transient/adaptive/` until the user removes
+  them, as with the deep-research and pilot-debrief precedents.
 - Positive: large work gains an explicit decompose, plan, execute and review loop and a whole-work review with no new
   command, record or tier; each landing is a full green batch.
 - Negative: partial results of a sequence sit on the target between batches; each batch pays the full batch tier.
