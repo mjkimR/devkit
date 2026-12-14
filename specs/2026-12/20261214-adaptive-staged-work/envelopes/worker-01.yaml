@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T02:47:54.592642Z'
+status: completed
+summary: 'Development of SPEC-adaptive-staged-work to the final change report: spec/plan/tasks written; kernel reference batch-sequence.md plus pointer lines; CAP rules 40-45 and Living Spec reflection; review-01 (6 P3) fixed and reverified; reconcile-check clean; FB-contract-markers-precede-rule-reflection recorded. Outcome: guidance-only change, no runtime baseline in the spec; measured on head only (reference set 7->8 files, kernel guidance tests +7, features/ diff empty). No sync outputs: adaptive-dev is not selected in this repository. No scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 3fc38fedd (617 passed)
+  lint: PASS lint-check, pyright, rules check --ci
+  sync: PASS devkit sync --check exit 0
+diff_scope:
+  base: ''
+  head: ea4e11e7ae51b900a0ea75ca96653bd45b0d6a03
+activity_effort: medium
