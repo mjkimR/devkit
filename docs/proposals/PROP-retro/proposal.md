@@ -2,7 +2,7 @@
 id: PROP-retro
 title: Review tool and skill use with a global retro
 summary: Offer an explicit, context-first retrospective on the last task from any repository. Rank evidenced improvements by impact and recommend leaving things alone when changes would add little value.
-status: draft                         # draft | reviewing | accepted
+status: accepted                         # draft | reviewing | accepted
 created_at: 2026-12-14
 target_area: distribution/
 priority: high                        # critical | high | medium | low
