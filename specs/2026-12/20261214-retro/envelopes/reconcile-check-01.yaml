@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T06:02:16.808538Z'
+status: completed
+summary: Self-verified one content package. The essential capability and both architecture inventories match the manifest, invocation, priority and stopping rules. The README and guide match the preset. The only managed change is the manifest receipt.
+findings: []
+assumptions:
+- Medium effort, no other component changed. The existing manifest and skills entrypoints are narrower than the suggested package root and guide.
+checks:
+  reflection: PASS no planned rules affected, no changes to project pilot behavior
+diff_scope:
+  base: caf9dea63daed4210240f3aeb70fe4cecc88979c
+  head: ae8ffac60581ecb1030baea822bec45ef544591e
