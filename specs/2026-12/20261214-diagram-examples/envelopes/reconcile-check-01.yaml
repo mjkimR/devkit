@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T04:40:36.557031Z'
+status: completed
+summary: Independent reconciliation review confirmed eight targets, including four active documents. Both SVGs and three image references agree, and the sequences match the prose. No bundled image or contract drift.
+findings: []
+unverified_areas:
+- No live GitHub rendering check.
+checks:
+  scope: PASS emulated read-only snapshots matched b2090efdd005a8c23c29313532aad09e7403b3df before and after review
+  documents: PASS checked local references, receipt digests, sequence steps and public example link destinations
+diff_scope:
+  base: 278c41bf06f227b2b0028edee5493aaf26b8233c
+  head: d712ff186f15daf8aec17402d9ec51b32cdd666e

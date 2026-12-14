@@ -78,6 +78,27 @@ capabilities:
    its own transaction, in a later Host commit on `dev-<slug>` before a worker starts; after the plain handoff, in
    the commit of its writes. It then follows the spec workflow's next stage (`CAP-DLV-proposal-planning`).
 
+### From acceptance to handoff
+
+This example follows steps 5–9 with both `plan-accept` and `proposal-handoff` set to `ask`.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Host
+    participant devkit
+    Host->>User: 5. Present the review findings
+    User-->>Host: 6. Accept the direction
+    Host->>devkit: 6–7. Record acceptance and integrate Planning
+    devkit-->>Host: 7. Planning landed, checks pending
+    Host->>Host: 7. Verify the landed result
+    Host->>User: 8. Request a handoff to Development
+    User-->>Host: 8. Authorize the handoff
+    Host->>devkit: 8. Hand off the proposal
+    devkit-->>Host: 8. Spec and rewritten references
+    Host->>Host: 9. Check the references
+```
+
 ---
 
 ## 3. Extensions

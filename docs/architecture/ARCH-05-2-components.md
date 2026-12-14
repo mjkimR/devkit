@@ -22,38 +22,12 @@ their extensions.
 The public advisory API remains `devkit.advisory`. `ADR-package-ownership-and-release-version` records the ownership and
 layout decision; `ADR-document-system` places the document layer in `devkit_docs` below `devkit_spec`.
 
-```mermaid
-graph TD
-    CLI["devkit_dist root CLI"]
-    Agt["devkit_agt.features: harness engines"]
-    Docs["devkit_docs.features: documents, document rules, contract evidence and rule status, volatile remarks"]
-    Spec["devkit_spec.features: SDD"]
-    Viewer["devkit_viewer.features: local viewer"]
-    Dispatch["devkit_dispatch.features: Codex and foreground ACP dispatch"]
-    Dist["devkit_dist.features: distribution, project, search, host"]
-    Core["devkit_core: base contracts and core primitives"]
-    Advisory["devkit.advisory: protocol"]
-    Toolkit["devkit_cli: agent-first command boundary"]
-    CLI --> Dist
-    CLI --> Toolkit
-    CLI -.->|devkit.commands| Agt
-    CLI -.->|devkit.commands| Docs
-    CLI -.->|devkit.commands| Spec
-    CLI -.->|devkit.commands| Viewer
-    CLI -.->|devkit.commands| Dispatch
-    Spec --> Docs
-    Spec --> Agt
-    Docs --> Agt
-    Docs -.->|devkit.docs.status_overlay, devkit.docs.active_work, devkit.docs.blockers| Spec
-    Agt --> Dist
-    Viewer --> Dist
-    Dispatch --> Dist
-    Viewer -.->|optional docs extra: area status| Docs
-    Dist --> Core
-    Agt --> Core
-    Core --> Advisory
-    Toolkit --> Advisory
-```
+![The root CLI discovers six command providers. Spec and adaptive share the document system, which depends on the harness.](assets/devkit-components.svg)
+
+Arrows point from a consumer to the subsystem it uses. The map shows selected dependencies.
+The root CLI discovers installed providers through `devkit.commands`. The document system calls spec providers
+through `devkit.docs.status_overlay`, `devkit.docs.active_work` and `devkit.docs.blockers`.
+The viewer loads the optional `docs` extra for area status.
 
 ### 1.1 Package Layout
 

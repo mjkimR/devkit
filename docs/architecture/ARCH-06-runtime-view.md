@@ -70,6 +70,33 @@ sequenceDiagram
 
 ## 3. Scenario 3: Task Worktree Lifecycle (`devkit worktree start|finish`)
 
+On the local route, the Host runs development checks in the task worktree and requests integration from the
+base checkout. A successful integration includes cleanup.
+
+```mermaid
+sequenceDiagram
+    participant Host
+    participant Base as devkit in base checkout
+    participant Git
+    participant Task as Task worktree
+
+    Host->>Base: worktree start
+    Base->>Git: Create branch and linked worktree
+    Base-->>Host: Task worktree path
+    Host->>Task: Commit changes and run checks
+    Task-->>Host: Checks pass, no open workflow issues
+    Host->>Base: integration prepare
+    Base-->>Host: Revisions and cleanup scope
+    Note over Host,Base: Integration authorized
+    Host->>Base: integration integrate
+    Base->>Git: Merge task branch into base
+    Base->>Git: Remove clean worktree
+    opt Branch deletion enabled
+        Base->>Git: Delete merged task branch
+    end
+    Base-->>Host: Landed revision, verification pending
+```
+
 1. **Start**: `devkit worktree start <branch> [--existing-branch <ref> --unit <dir>]` checks that no uncommitted conflicts exist, checks that the branch does not already exist (with `--existing-branch`, that it matches its remote and holds the unit), and creates a linked Git worktree at the sibling path `<base>-wt-<branch>`.
 2. **Execute**: The agent runs development tasks isolated within the allocated worktree.
 3. **Integrate**: after the Host's `devkit workflow envelope check` reports no unresolved question or problem, `devkit integration prepare <branch> --route local` and `devkit integration integrate <branch> --route local` land the branch on the base branch and clean up its worktree and branch.

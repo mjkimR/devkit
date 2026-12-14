@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T04:41:13.520294Z'
+status: completed
+summary: The root and architecture indexes share the overview SVG. A component map and three Mermaid sequences give authors examples without copying sample graphics into new projects. Independent reviews passed.
+findings: []
+assumptions:
+- Use main branch README links for current examples. Local integration suits documentation with no platform review requirement.
+unverified_areas:
+- Live GitHub rendering remains unverified.
+checks:
+  tests: PASS just test-affected, 4329 passed on unchanged implementation 23e1e6a10
+  build: PASS just check and uv run devkit sync --check
+  lint: PASS just lint-check, uv run devkit rules check and git diff --check
+diff_scope:
+  base: 278c41bf06f227b2b0028edee5493aaf26b8233c
+  head: 536fad31f5413dc21afd164c35efc5d12ea2b590

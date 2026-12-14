@@ -30,6 +30,9 @@ usecases/
 3. **Acceptance Criteria**: Specify verifiable scenarios using `Given-When-Then` format, each naming the flow or extension it covers.
 4. **M:N Association with Capabilities**: Reference underpinning capabilities in the frontmatter `capabilities:` list using `CAP-<AREA>-<slug>` identifiers; capabilities list the use cases they serve in `usecases:`. Detailed contracts stay in the capability.
 
+When a scenario involves several handoffs, a Mermaid sequence diagram can illustrate the numbered steps.
+The steps remain authoritative. See [devkit use case examples](https://github.com/mjkimR/devkit/blob/main/docs/usecases/README.md).
+
 ---
 
 ## 3. Template & CLI Discovery

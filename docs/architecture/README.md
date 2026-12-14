@@ -1,6 +1,13 @@
 # Architecture Documentation
 
-The architecture of devkit in arc42 chapters, with C4 diagrams in Mermaid. Each chapter is an ID-bearing document; refer to it by its ID (`ARCH-<NN>-<slug>`).
+Developers and coding agents use one CLI. `devkit-dist` syncs bundles into the workspace.
+The optional `devkit-agt` harness adds repository checks, delivery workflows and Git integration.
+
+![The devkit CLI connects developers and coding agents to workspace skills, guidance, Git worktrees and commit gates.](assets/devkit-overview.svg)
+
+For a more detailed SVG, see the subsystem map in `ARCH-05-2-components`.
+For a Mermaid sequence, follow a worktree through its lifecycle in `ARCH-06-runtime-view`.
+Refer to each arc42 chapter by its full document ID.
 
 ## 1. Chapters
 

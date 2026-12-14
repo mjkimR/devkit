@@ -1,0 +1,18 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T04:38:24.384390Z'
+status: completed
+summary: Independent review passed all three criteria. Both indexes share the accessible overview, the component map reflects six providers, and sequences follow the prose. Offline guidance links to two indexes and ships no images.
+findings: []
+unverified_areas:
+- Live GitHub rendering was outside the local review.
+checks:
+  diff: PASS git diff --check and unchanged pre/post snapshot 9668ca077cb06434d6f2422e563b594f73d59ee6 on an emulated host
+  assets: PASS XML, local paths, four public references and receipt hashes
+  tests: SKIP reviewer relied on developer verification of 23e1e6a1074427ff0c96a77958576c946cfe5004 with 4329 affected tests passing
+  lint: SKIP developer ran lint-check, type checks, rules and sync checks on 23e1e6a1074427ff0c96a77958576c946cfe5004
+diff_scope:
+  base: 278c41bf06f227b2b0028edee5493aaf26b8233c
+  head: 23e1e6a1074427ff0c96a77958576c946cfe5004

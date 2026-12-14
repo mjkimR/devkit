@@ -38,6 +38,15 @@ rely on. Start from the `usecase` template.
   computed, a device paired in the background) is classified `off screen: <reason>`; one whose result the person
   sees cites the element that shows it.
 
+## Optional sequence diagram
+
+- When handoffs are hard to follow, illustrate one success path after the numbered steps with a `sequenceDiagram`
+  in a fenced `mermaid` block.
+- Use the scenario's actor names and step numbers so readers can trace each exchange.
+- Keep the numbered steps authoritative and update the diagram when the handoffs change.
+
+For examples, see [devkit use cases](https://github.com/mjkimR/devkit/blob/main/docs/usecases/README.md).
+
 ## Extensions
 
 - For each step, list the conditions under which it goes differently: a refusal, a failure, an alternative path.

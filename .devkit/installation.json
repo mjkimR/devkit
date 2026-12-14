@@ -2308,7 +2308,7 @@
     },
     ".devkit/managed/docs/instructions/architecture-writing.md": {
       "mode": 420,
-      "sha256": "6d2504a8bcc8cafdcabfaf4421d0811bce0d06ca7042fda54c8c3e0e9033591d"
+      "sha256": "f677ed69bf89b2816b8596378f418f4620e4feef49fc26f0d49a02cdcb7227e5"
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
@@ -2344,7 +2344,7 @@
     },
     ".devkit/managed/docs/instructions/usecase-writing.md": {
       "mode": 420,
-      "sha256": "fe419a55eaab9e0a8e0955e7ea7b2c6948c62723e29305a2b79b43ac569620d3"
+      "sha256": "939cb9a7edbef7d27b7231391b6de49be1274354241f027853811edcd5d4adc8"
     },
     ".devkit/managed/docs/instructions/ux-writing.md": {
       "mode": 420,
@@ -2516,7 +2516,7 @@
     },
     ".devkit/managed/docs/templates/usecase.md": {
       "mode": 420,
-      "sha256": "bc8c55b455ecf14ac22e501273de1cc02d1c486a7db02144c95ed87a65ca2bcf"
+      "sha256": "fff762be5e438503db5142246dad352a149e8cad96957c31d430d7693891ae2f"
     },
     ".devkit/managed/docs/templates/ux.md": {
       "mode": 420,

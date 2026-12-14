@@ -76,6 +76,26 @@ The main scenario follows a spec Unit at the default `activity-effort` `medium`,
 9. The Host synchronizes the landed runtime, commits generated changes, runs final required checks on the resulting
    target head and reports delivery completion with checked head and authority (`CAP-DLV-delivery-workflows`).
 
+### From a verified branch to a verified merge
+
+In steps 7–9, the user approves a specific merge and cleanup. The Host checks the resulting commit before
+reporting completion.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Host
+    participant devkit
+    Host->>devkit: 7. Prepare local integration
+    devkit-->>Host: 7. Target commit and exact effects
+    Host->>User: 7. Present results, scope and pending checks
+    User-->>Host: 7. Approve this merge and cleanup
+    Host->>devkit: 7. Integrate the approved scope
+    devkit-->>Host: 8. Base updated and cleanup complete
+    Host->>Host: 9. Sync and verify the landed commit
+    Host->>User: 9. Report the checked commit and authority
+```
+
 ---
 
 ## 3. Extensions
