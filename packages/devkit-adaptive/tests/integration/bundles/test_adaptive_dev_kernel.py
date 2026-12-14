@@ -297,14 +297,20 @@ def _sequence() -> str:
 def test_batch_sequence_runs_large_goals_as_dependency_ordered_green_batches() -> None:
     """SPEC-adaptive-staged-work AC-01, AC-02: the trigger signals, decomposition and per-batch plan and landing."""
     sequence = _sequence()
-    assert_rule(sequence, "later work depends on what earlier work settles", "writers or diff", "one batch tier")
-    assert_rule(sequence, "fits one batch runs as one batch", "dependency alone does not force a sequence")
+    assert_rule(
+        sequence,
+        "later work depends on what earlier work settles",
+        "writers or diff",
+        "one batch tier",
+        "fits one batch runs as one batch",
+        "dependency alone does not force a sequence",
+    )
     assert_rule(sequence, "success outcomes", "checkable against the combined tree")
     assert_rule(sequence, "dependency-ordered batches", "interfaces it must settle")
     assert_rule(sequence, "sequence base", "first batch starts from")
-    assert_rule(sequence, "plan the batch before dispatching its tasks")
     assert_rule(
         sequence,
+        "plan the batch before dispatching its tasks",
         "unchanged batch tier",
         "`uv run devkit adaptive plan --tier batch --base <batch base>`",
         "land the batch green before planning the next",
@@ -327,7 +333,9 @@ def test_batch_sequence_carries_settled_interfaces_and_open_issues_forward() -> 
         sequence, "after each landing", "interfaces the batch settled", "open issues", "remaining batches", "revise"
     )
     assert_rule(sequence, "interface that outlives its batch", "`documents.md`")
-    assert_rule(sequence, "open issue that outlives its batch", '"open questions and limitations"')
+    assert_rule(
+        sequence, "open issue that outlives its batch", '"open questions and limitations"', "own current-context update"
+    )
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#whole-sequence-review")
@@ -365,7 +373,11 @@ def test_sequence_pointer_is_one_in_place_in_flight_entry() -> None:
     )
     assert_rule(sequence, "rewrite the entry in place", "never append")
     assert_rule(
-        sequence, "last batch's update", "drops the entry", "failure checkpoint after a failed landing restores"
+        sequence,
+        "last batch's update",
+        "drops the entry",
+        "failure checkpoint or pause",
+        "before that landing succeeds restores",
     )
     assert_rule(sequence, "on resume", "confirm from git", "landed", "needs only current context and git")
     context = (REFERENCES / "current-context.md").read_text()
@@ -380,7 +392,9 @@ def test_scratchpad_is_an_ignored_run_directory_the_user_removes() -> None:
     sequence = _sequence()
     assert "mktemp -d .devkit/transient/adaptive/run-XXXXXX" in sequence
     assert_rule(sequence, "`git check-ignore`", "`git ls-files`", "write no scratchpad", "never edit ignore rules")
-    assert sequence.index("git check-ignore --no-index") < sequence.index("Keep the notes free-form")
+    assert sequence.index("git check-ignore --no-index") < sequence.index("mkdir -p .devkit/transient/adaptive")
+    assert sequence.index("git ls-files -- .devkit/transient/adaptive") < sequence.index("mktemp -d")
+    assert_rule(sequence, "prints nothing", "create no directory", "write no scratchpad")
     assert_rule(sequence, "never commit the scratchpad", "never delete it automatically", "user removes the directory")
 
 

@@ -106,7 +106,7 @@ sequence) and adds rules to `CAP-DLV-adaptive-development`.
 - **When** the kernel guidance tests read them
 - **Then** they state one In flight entry with the sequence goal, its base commit, the batches completed through the
   record's `Source:` commit, the remaining batches and the next batch, rewritten in place; the last batch's update
-  drops it and a failure checkpoint after a failed landing restores it; resume confirms from Git whether the recorded
+  drops it and any failure checkpoint or pause taken before that landing succeeds restores it; resume confirms from Git whether the recorded
   batch landed; the template's H2 headings still equal the kernel headings and the template contains no "ledger".
 
 ### [AC-06] The Host scratchpad is ignored, free-form and never authority
@@ -136,7 +136,8 @@ challenger evidence):
 - **D2** Trigger by Host judgment on two signals: dependency on what earlier work settles, or more writers or diff
   than one batch tier integrates and reviews well. Dependency alone does not force a sequence.
 - **D3** One In flight entry, rewritten in place at each current-context update; the last batch's update drops it, a
-  failure checkpoint after a failed landing restores it; carried open issues go to "Open questions and limitations";
+  failure checkpoint after a failed landing restores it (refined in Development: any failure checkpoint or pause before
+  that landing succeeds); carried open issues go to "Open questions and limitations";
   no new heading.
 - **D4** The last batch's batch-tier `reviewer` pass checks the decomposition's success outcomes; no extra pass or
   landing.

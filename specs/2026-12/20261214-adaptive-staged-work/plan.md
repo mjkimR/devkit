@@ -49,9 +49,16 @@ Tests in `packages/devkit-adaptive/tests/integration/bundles/`:
   `tiers.md` pointer (AC-04) and the current-context and template pointer lines (AC-05). Existing tests are not
   edited.
 
-Rule slugs (written at `living-spec-draft` from the `target-docs.md` drafts): `batch-sequence`, `sequence-handoff`,
-`whole-sequence-review`, `sequence-pointer`, `host-scratchpad`, `scratchpad-non-authority`. Tests may name them in
-contract markers before the rules land; the Living Spec reflection lands in the same integration unit.
+Rule slugs (from the `target-docs.md` drafts): `batch-sequence`, `sequence-handoff`, `whole-sequence-review`,
+`sequence-pointer`, `host-scratchpad`, `scratchpad-non-authority`. Deviation: the six rules are written in Task 1.1
+with the tests, not at `living-spec-draft`, so that the tests' `contract` markers resolve
+(`DOCS_RULE_UNRESOLVED` otherwise); the rest of the Living Spec reflection stays at `living-spec-draft`.
+
+Review-01 refinements inside the settled decisions: the pointer is restored by any failure checkpoint or pause taken
+before the last landing succeeds (the last batch's update runs before landing, at batch tier step 4, so a step 5
+failure or an interruption would otherwise leave no pointer); an outliving open issue is written in its batch's own
+pre-landing current-context update; the ignore check runs before any scratchpad directory is created; the trigger
+states both signals as weighed by the Host. Rules 40, 41 and 43 restate these refinements.
 
 ## 4. Storage & State Management
 
