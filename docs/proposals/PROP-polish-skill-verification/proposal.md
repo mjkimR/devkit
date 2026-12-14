@@ -2,7 +2,7 @@
 id: PROP-polish-skill-verification
 title: Verify skill behavior and delegation during polishing
 summary: Review execution order and delegation costs, compare changed instructions by meaning and exercise affected behavior with isolated checks. Automate repeatable structural checks without granting authority to redesign a target skill.
-status: draft                         # draft | reviewing | accepted
+status: accepted                         # draft | reviewing | accepted
 created_at: 2026-12-14
 target_area: distribution/
 priority: high                        # critical | high | medium | low
