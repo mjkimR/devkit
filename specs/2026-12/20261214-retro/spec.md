@@ -4,7 +4,7 @@ title: Review tool and skill use with a global retro
 summary: Offer an explicit, context-first retrospective on the last task from any repository. Rank evidenced improvements by impact and recommend leaving things alone when changes would add little value.
 status: planned
 created: 2026-12-14
-related_capabilities: []
+related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-global-scope]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
@@ -25,38 +25,35 @@ An everyday retrospective can often answer from the task already in view.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Review tool and skill use with a global retro so that system capabilities are extended.
+- **US-1**: As a developer, I want one global command to assess the tools I just used without preparing a prompt.
+- **US-2**: As a maintainer, I want to focus on one skill and skip changes whose cost exceeds their benefit.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: Automatic edits, feedback filing, transcript access, persistent observation, external
+   research, delegation, token benchmarks and changes to existing pilot installations.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Opt-in access
+- **Given** a user-global installation of the essential skills preset
+- **When** a developer opens a plain workspace
+- **Then** retro is available for explicit invocation without a project prerequisite or automatic trigger.
 
-## 5. Carried Proposal Notes
+### [AC-02] Scope and evidence
+- **Given** a conversation with multiple tasks
+- **When** the developer invokes retro with no argument or a named tool, skill or free-form focus
+- **Then** the response covers only the latest task or requested focus, citing observed use and separating inference.
+  Start with a focus keeps observations in conversation until the next review. Neither path writes files.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Proportionate recommendations
+- **Given** an observed wrong result and repeated avoidable work with a small fix
+- **When** the developer reviews the task
+- **Then** the response presents the defect as P1 before the improvement as P2 with evidence and a minimal action.
+  A speculative generalization produces no suggestion.
 
-### 2. Technical Spike Questions
-
-None. The user-invoked global preset in CAP-DIST-essential-bundle already distributes standalone skills
-(bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml:82-93).
-
-### 3. Proposed Design & Impact
-
-Ship retro in essential:skills. Review the latest task by default or accept a skill, tool or free-form focus.
-Keep optional advance observation in conversation. Preserve existing project pilot installations and logs.
-Show the smallest worthwhile change grounded in actual use. Rank defects P1, clear proportionate improvements
-P2 and minor opportunities P3. Prefer no change for P3 alone, discard unsupported ideas and stop without
-a decision prompt. Run inline without automatic changes, background work or a project dependency.
-
-### 4. Lifecycle & Retirement Criteria
-
-Deliver one independently installable global entry with usage guidance, contract checks and a smoke check
-of focused, P3-only and empty reports. No new runtime, scoring system or automatic follow-up.
-
+### [AC-04] Stop early
+- **Given** only a minor inconvenience, no worthwhile findings or missing evidence
+- **When** the developer invokes retro
+- **Then** the response respectively recommends no change with a P3 note, reports no change, or states the
+  evidence gap. It asks no follow-up question and performs no remediation.
