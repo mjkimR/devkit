@@ -175,20 +175,6 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
 
 ## 4. Interfaces and Data Contracts
 
-### Skill polish evidence
-
-For a listing change, compare a positive match and a near-miss. For an explicit-only skill, use supported
-and out-of-scope invocations. Exercise changed execution branches in fresh contexts for each version,
-including recovery when affected. Report uncovered decisions and distinguish dry runs from observations.
-Wording alone permits static comparison when no other behavior check applies.
-
-The bundled `scripts/inspect_skill.py` accepts a skill directory and emits stable Markdown sizes,
-trigger field lengths and local link findings for supported input. Exit `0` indicates a clean inspection,
-`1` indicates reported defects even alongside manual checks, and `2` indicates incomplete inspection
-without reported defects. Resolve every manual check regardless of exit status. Inspect complex syntax
-outside the helper's coverage by hand. These results cannot establish semantic equivalence.
-
-
 | Selection | Deploys |
 | --- | --- |
 | `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`; `.devkit/managed/essential/orchestration.md` |
@@ -211,3 +197,16 @@ path is an orphan until moved.
 
 Until the `SPEC-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
 `essential:skills`, because a same-name user-global skill can shadow the project copy.
+
+### Skill polish evidence
+
+For a listing change, compare a positive match and a near-miss. For an explicit-only skill, use supported
+and out-of-scope invocations. Exercise changed execution branches in fresh contexts for each version,
+including recovery when affected. Report uncovered decisions and distinguish dry runs from observations.
+Wording alone permits static comparison when no other behavior check applies.
+
+The bundled `scripts/inspect_skill.py` accepts a skill directory and emits stable Markdown sizes,
+trigger field lengths and local link findings for supported input. Exit `0` indicates a clean inspection,
+`1` indicates reported defects even alongside manual checks, and `2` indicates incomplete inspection
+without reported defects. Resolve every manual check regardless of exit status. Inspect complex syntax
+outside the helper's coverage by hand. These results cannot establish semantic equivalence.

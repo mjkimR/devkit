@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T05:34:46.953657Z'
+status: completed
+summary: Implementer rechecked the entire reflection and closes reconcile-check-01 findings 1 and 2. CAP-DIST-essential-bundle specifies exit precedence including mixed results, positive and near-miss cases and isolated branch checks. Mixed input emitted ERROR and MANUAL with exit 1.
+findings: []
+assumptions:
+- Emulated reviewer with read-only commands and pre/post snapshot checks.
+checks: {}
+diff_scope:
+  base: 6df67b7bf1220e77e28ea14448ddccb867d1c2c8
+  head: 2a4513e3ff4125085751958183e87511cc444b2e
+activity_effort: medium

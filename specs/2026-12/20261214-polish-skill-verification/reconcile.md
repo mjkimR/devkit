@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-polish-skill-verification
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-essential-bundle.md
     resolution: modified
