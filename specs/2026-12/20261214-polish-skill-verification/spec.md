@@ -4,11 +4,10 @@ title: Verify skill behavior and delegation during polishing
 summary: Review execution order and delegation costs, compare changed instructions by meaning and exercise affected behavior with isolated checks. Automate repeatable structural checks without granting authority to redesign a target skill.
 status: planned
 created: 2026-12-14
-related_capabilities: []
+related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-polish-skill-verification] Verify skill behavior and delegation during polishing
 
@@ -27,48 +26,37 @@ The delegation checklist covers handoff completeness but leaves repeated discove
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Verify skill behavior and delegation during polishing so that system capabilities are extended.
+As a skill author, I want to reduce confusing instructions without changing who may act, which checks run,
+or what a delegate receives. I want the review to show which decisions it exercised and where evidence ends.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded** — No automatic redesign, new agents, installed-copy edits, general YAML parser,
+external service or target script execution by the helper.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Review execution and delegation
+- **Given** a role that repeats a lookup and a recovery path that assigns a Host-only write
+- **When** the critic reviews the skill
+- **Then** the checklist requires both costs and conflicts to be assessed with evidence and leaves authority changes unapplied.
 
-## 5. Carried Proposal Notes
+### [AC-02] Preserve changed meaning
+- **Given** a moved default, unchanged callers and an edit turning automatic repair into a caller obligation
+- **When** the Host compares the diff to the baseline
+- **Then** the procedure checks both ends of the move and the affected callers, restores the changed default and requires no inventory of unchanged lines.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Select isolated evidence
+- **Given** listing, routing, failure-path and wording changes
+- **When** the Host chooses verification
+- **Then** listing checks cover a match and near-miss, execution probes exercise the changed branch in fresh contexts, and purely editorial edits allow static review. The report distinguishes gaps, reused checks and observed results.
 
-### 2. Technical Spike Questions
+### [AC-04] Inspect a standalone target
+- **Given** a skill outside a devkit workspace
+- **When** an author runs the bundled inspection script
+- **Then** stable output includes Markdown sizes, trigger fields and local link checks. A clean fixture exits 0, a missing link or invalid name exits 1, and unsupported syntax is flagged for manual review. No target file changes.
 
-None. The selected changes form one verification procedure for one skill. The helper supplies facts for the
-review and has no independent product interface.
+## 5. Assumptions
 
-### 3. Proposed Design & Impact
-
-1. Review actual delegation costs, reuse, duplicate searches, parallelism, intermediary value, handoff size
-   and independent judgment. Report redesigns separately and leave them unapplied.
-2. Trace prerequisites, exceptions, authority and completion through normal and recovery paths across files.
-3. Use the snapshot diff to skip unchanged text while tracing moved or changed obligations, their consumers
-   and cross-file effects. Compare actor, condition, obligation strength, defaults, order, output and exceptions.
-4. Select probes from the affected decisions. Check trigger changes from the listing, exercise routing and
-   recovery where changed, preserve fresh comparison contexts and report gaps. Allow static checks for wording alone.
-5. Run independent probes concurrently where possible. Reuse applicable check evidence and provide a
-   read-only standard-library helper for repeatable size, local link and frontmatter checks with a manual fallback.
-
-Keep the explicit trigger, managed-copy refusal, target write boundary, fresh critique and bounded rounds.
-Keep global use independent of a project installation. No new runtime framework, role or permissions.
-Align `CAP-DIST-essential-bundle` and test the shipped skill and helper, including negative cases.
-
-### 4. Lifecycle & Retirement Criteria
-
-Deliver together when the skill can distinguish a wording edit from a change in authority or automatic
-fallback, report remaining uncertainty and check a standalone target without modifying it during inspection.
-Verify the helper on fixtures and the guidance against the example above. Roll back the skill, tests and
-capability wording together if it changes a target's behavior or depends on the consuming project.
-
+Use the global skill without new dependencies. A manual inspection covers unavailable tools. The existing
+explicit invocation and managed-copy exclusions of `CAP-DIST-essential-bundle#polish-skill` remain binding.
