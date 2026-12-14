@@ -2,7 +2,7 @@
 id: SPEC-polish-skill-verification
 title: Verify skill behavior and delegation during polishing
 summary: Review execution order and delegation costs, compare changed instructions by meaning and exercise affected behavior with isolated checks. Automate repeatable structural checks without granting authority to redesign a target skill.
-status: planned
+status: in-progress
 created: 2026-12-14
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []

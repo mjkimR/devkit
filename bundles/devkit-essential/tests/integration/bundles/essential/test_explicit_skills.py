@@ -284,7 +284,7 @@ def test_polish_traces_authority_and_cost_before_proposing_changes() -> None:
 def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
     checks = (BUNDLE / "skills/polish-skill/references/behavior-check.md").read_text()
     assert_rule(checks, "positive match", "near-miss", "only the name, description")
-    assert_rule(checks, "explicit-only", "out-of-scope")
+    assert_rule(checks, "explicit-only", "in-scope invocation", "out-of-scope", "supported action")
     assert_rule(checks, "prerequisite order", "actual brief")
     assert_rule(checks, "failure", "who may repair")
     assert_rule(checks, "two fresh", "parallel", "isolated inputs")

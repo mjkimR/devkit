@@ -20,7 +20,11 @@ def trigger(lines: list[str], expected: str) -> list[str]:
             issues.append(f"ERROR SKILL.md expected one {key}")
             continue
         index = indices[0]
-        raw = header[index].partition(":")[2].strip()
+        field = header[index].partition(":")[2]
+        if field and not field[0].isspace():
+            issues.append(f"MANUAL SKILL.md missing separator after {key}")
+            continue
+        raw = field.strip()
         continuation: list[str] = []
         for line in header[index + 1 :]:
             if line and not line[0].isspace():
@@ -80,6 +84,11 @@ def links(path: Path, lines: list[str], root: Path) -> list[str]:
                 issues.append(f"MANUAL {location} complex link")
                 continue
             target = simple[1]
+            if target.startswith("<") and target.endswith(">") and len(target) > 2:
+                target = target[1:-1]
+            elif "<" in target or ">" in target:
+                issues.append(f"MANUAL {location} complex link")
+                continue
             if re.match(r"^[a-zA-Z][\w+.-]*:|^[/#?]", target):
                 continue
             local = unquote(re.split("[?#]", target, maxsplit=1)[0])

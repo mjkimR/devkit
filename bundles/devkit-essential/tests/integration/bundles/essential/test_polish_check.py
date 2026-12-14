@@ -50,6 +50,8 @@ def test_standalone_read_only_and_stable(target: Path) -> None:
 @pytest.mark.parametrize(
     ("change", "expected", "status"),
     [
+        ("[angle](<references/a.md>)", "SIZE SKILL.md", 0),
+        ("[external](<https://example.org/>)", "SIZE SKILL.md", 0),
         ("[lost](gone.md)", "missing link gone.md", 1),
         ("[complex](a(b).md)", "complex link", 2),
         ("[outside](../note.md)", "outside target", 2),
@@ -66,6 +68,8 @@ def test_local_links(target: Path, change: str, expected: str, status: int) -> N
 @pytest.mark.parametrize(
     ("header", "status"),
     [
+        ("name:demo\ndescription: test", 2),
+        ("name: demo\ndescription:test", 2),
         ("name: other\ndescription: test", 1),
         ("name: demo\ndescription: ''", 1),
         ("name: demo\ndescription: " + "a" * 1024, 0),

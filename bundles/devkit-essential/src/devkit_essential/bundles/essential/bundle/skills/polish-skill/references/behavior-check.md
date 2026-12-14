@@ -9,8 +9,9 @@
    - For a model-invoked listing change, test a positive match and a near-miss using only the
      name, description and prompt. Ask whether to load the skill and why. For a listing-only
      change these comparisons suffice unless another execution check is required.
-   - For an explicit-only trigger, check the invocation restriction and include an explicit
-     out-of-scope request. Keep its refusal or scope response.
+   - For an explicit-only listing change, test an in-scope invocation and an out-of-scope
+     invocation. Verify both the supported action and the refusal or scope response. For other
+     explicit-only checks, use an out-of-scope invocation as the near-miss.
    - For procedure or router edits, exercise the changed branch and check prerequisite order,
      which files open and when. For delegation, inspect the actual brief, boundaries and return.
    - For recovery or authority edits, include a failure or denied action. Check who may repair,
