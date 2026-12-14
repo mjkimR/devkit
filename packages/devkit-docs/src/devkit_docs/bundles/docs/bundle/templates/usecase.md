@@ -25,6 +25,8 @@ capabilities:
 1. <!-- Actor ... -->
 2. <!-- The system ... (`CAP-<AREA>-<slug>`) -->
 
+<!-- Optional: illustrate handoffs between actors with a Mermaid sequenceDiagram keyed to the numbered steps above. -->
+
 ## 3. Extensions
 <!-- Keyed to the step they branch from (`2a`, `2b`; `*a` for any step): the condition, the handling with its stable code, and where the use case resumes or ends -->
 

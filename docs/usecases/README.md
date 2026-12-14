@@ -3,6 +3,16 @@
 A directory managing how developers and agents reach their goals through devkit: the main success scenario, its
 extensions, postconditions and concrete acceptance criteria.
 
+## Sequence diagrams
+
+The numbered steps define each scenario. A diagram can show who acts at a handoff or which decision lets work
+continue. Match each message to its step so readers can find the corresponding extensions.
+
+Open the [delivery directory](delivery/) and choose a file by its ID.
+
+- `UC-plan-and-hand-off-a-proposal` shows why accepting a direction and starting Development need separate authority.
+- `UC-drive-development-to-integration` shows what the user approves and what the Host still checks after the merge.
+
 ---
 
 ## 1. Directory Structure & File Naming

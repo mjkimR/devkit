@@ -14,6 +14,16 @@ number the documents (`ARCH-<section>-<slug>`); C4 levels scope the diagrams.
   (section 12) is `docs/steering/glossary.md`.
 - Draw one diagram per C4 level the reader needs, showing only the elements its text discusses.
 
+## Diagrams
+
+- When grouping and placement clarify system boundaries or dependencies, prefer a local SVG.
+- Label the arrows with the relationships they represent.
+- Embed the SVG with a relative path and alt text that explains the main relationship.
+- Set a `viewBox` and use presentation attributes such as `fill` and `stroke` so viewers can strip CSS safely.
+- When the order of interactions matters, prefer a fenced `mermaid` block with a `sequenceDiagram`.
+
+For examples, see [devkit architecture](https://github.com/mjkimR/devkit/blob/main/docs/architecture/README.md).
+
 ## Responsibility boundary
 
 - Keep system structure, system interactions, deployment, architectural constraints, cross-cutting technical concepts,

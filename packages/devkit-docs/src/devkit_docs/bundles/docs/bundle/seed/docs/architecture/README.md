@@ -1,6 +1,10 @@
 # Architecture Documentation
 
-System blueprint directory rendering C4 Model diagrams via Mermaid on top of arc42 structure.
+Organize the architecture by arc42 chapter and use C4 diagrams to show each level of detail.
+
+When placement clarifies boundaries, embed a local SVG from `assets/` with a relative path and descriptive alt text.
+For runtime interactions, use a Mermaid sequence diagram to show who calls whom and in what order.
+See [devkit architecture examples](https://github.com/mjkimR/devkit/blob/main/docs/architecture/README.md).
 
 ## 1. File Naming & Numbering Conventions
 

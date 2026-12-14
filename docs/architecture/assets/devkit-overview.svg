@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 324" width="1120" height="324"
+     role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" fill="#132d46">
+  <title id="title">How developers and coding agents use devkit</title>
+  <desc id="description">Developers and coding agents run commands and read results through one CLI.
+    devkit-dist syncs skills and guidance into the project workspace.
+    The optional devkit-agt harness checks changes and manages Git worktrees and commit gates.</desc>
+  <rect width="1120" height="324" rx="16" fill="#f4f7fb"/>
+
+  <!-- Both callers use the same command interface. -->
+  <rect x="28" y="66" width="230" height="192" rx="14" fill="#fff" stroke="#c6d4e1" stroke-width="2"/>
+  <path d="M48 162H238" stroke="#d9e3ec" stroke-width="2"/>
+  <g fill="none" stroke="#295fb1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="66" cy="106" r="8"/>
+    <path d="M51 130a15 13 0 0 1 30 0"/>
+    <rect x="50" y="198" width="32" height="25" rx="7"/>
+    <path d="M66 198v-6m-6 17v3m12-3v3"/>
+  </g>
+  <g font-size="22" font-weight="bold">
+    <text x="96" y="122">Developer</text>
+    <text x="96" y="218">Coding agent</text>
+  </g>
+  <g font-size="18" fill="#35516e" text-anchor="middle">
+    <text x="331" y="109">Commands</text>
+    <text x="331" y="229">Results</text>
+  </g>
+  <path d="M258 124H398M404 201H264" stroke="#456482" stroke-width="3"/>
+  <path d="M404 124l-13-7v14zM258 201l13-7v14z" fill="#456482"/>
+
+  <!-- One executable with an optional harness. -->
+  <rect x="404" y="24" width="338" height="276" rx="16" fill="#132d46"/>
+  <path d="M430 53l10 9-10 9m15 0h12" stroke="#72e1ce" stroke-width="4" stroke-linecap="round"
+        stroke-linejoin="round" fill="none"/>
+  <text x="475" y="72" font-size="30" font-weight="bold" fill="#fff">devkit CLI</text>
+  <rect x="420" y="96" width="306" height="88" rx="9" fill="#dcf6f0"/>
+  <rect x="420" y="196" width="306" height="88" rx="9" fill="#e4edff"/>
+  <g font-size="23" font-weight="bold">
+    <text x="440" y="132" fill="#096859">devkit-dist</text>
+    <text x="440" y="232" fill="#244e9c">devkit-agt</text>
+  </g>
+  <text x="706" y="231" font-size="17" fill="#244e9c" text-anchor="end">Optional</text>
+  <g font-size="20">
+    <text x="440" y="162">Asset distribution</text>
+    <text x="440" y="262">Rules and workflows</text>
+  </g>
+
+  <!-- Project resources affected by each distribution. -->
+  <g fill="#096859">
+    <text x="803" y="127" text-anchor="middle" font-size="18">Syncs</text>
+    <path d="M742 140H858" stroke="#096859" stroke-width="3"/>
+    <path d="M865 140l-13-7v14z"/>
+  </g>
+  <g fill="#244e9c">
+    <text x="803" y="227" text-anchor="middle" font-size="18">Manages</text>
+    <path d="M742 240H858" stroke="#244e9c" stroke-width="3"/>
+    <path d="M865 240l-13-7v14z"/>
+  </g>
+  <rect x="865" y="96" width="227" height="88" rx="9" fill="#fff" stroke="#58a99b" stroke-width="2"/>
+  <rect x="865" y="196" width="227" height="88" rx="9" fill="#fff" stroke="#799ed9" stroke-width="2"/>
+  <g font-size="21" font-weight="bold">
+    <text x="881" y="132">Workspace</text>
+    <text x="881" y="232">Git repository</text>
+  </g>
+  <g font-size="19" fill="#35516e">
+    <text x="881" y="162">Skills and guidance</text>
+    <text x="881" y="262">Worktrees and gates</text>
+  </g>
+</svg>

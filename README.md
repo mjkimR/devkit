@@ -6,6 +6,10 @@ playbooks, native hooks and the `devkit` executable) and `devkit-agt` (the devel
 repository rules, delivery workflows, commit gates, task worktrees and compact command output), with
 `devkit-advisory` for agent advisories.
 
+![Developers and coding agents use the devkit CLI to sync project guidance and manage Git worktrees and gates.](docs/architecture/assets/devkit-overview.svg)
+
+See the [architecture overview](docs/architecture/README.md) for the package map and runtime sequences.
+
 ## Installing with an AI agent
 
 Give your coding agent the installation guide and let it take over:
