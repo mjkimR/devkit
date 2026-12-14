@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T05:35:14.389488Z'
+status: completed
+summary: Added semantic comparison, delegation and recovery review, change-based checks and read-only inspection. Review defects closed. Structural tests do not measure real agent outcomes.
+findings: []
+assumptions:
+- Standalone helper supports simple syntax. The Host inspects complex cases manually.
+unverified_areas:
+- No live agent benchmark or global installation change.
+checks:
+  tests: PASS 231 affected, 49 focused
+  build: PASS essential wheel contents match source
+  lint: PASS lint-check, Pyright, CI rules
+diff_scope:
+  base: 6df67b7bf1220e77e28ea14448ddccb867d1c2c8
+  head: c84a961b61fa0835b00c5a5a97a48505ff84c2a1
