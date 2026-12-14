@@ -32,11 +32,17 @@ Give every writing task one brief with:
 
 Give a read-only task (`planner`, `clarifier`, `reviewer`) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
 
-Before dispatch, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`, then run `uv run devkit adaptive boundary check`; on `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks.
+Before dispatch of a writing task, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`.
+Run `uv run devkit adaptive boundary check`. On `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks.
 Run `uv run devkit adaptive boundary clear --task <id>` when the task joins the batch or is dropped.
 Before you merge the base into a task worktree, run `uv run devkit adaptive boundary audit --task <id>`; merge only when it passes, then record the merged HEAD with `uv run devkit adaptive boundary snapshot --task <id> --replace`, which keeps the recorded scope, worktree and commit authority unless you restate them.
 
-Example brief: role `implementer` with role file `<project>/.devkit/managed/adaptive-dev/roles/implementer.md`, then the overlay files of its extensions in order; implement the parser fix in worktree `../app-wt-parser`, scope `src/parser/` and `tests/parser/`, commit granted; dependency `none`; checks `parser-lint`; governing documents `CAP-<AREA>-<slug>`; return status, base/final commit, actual changed paths, checks with outcomes and unverified areas; joins the batch after the task tier passes.
+Example brief for an `implementer`:
+- Read `<project>/.devkit/managed/adaptive-dev/roles/implementer.md`. Extension overlays: `none`.
+- Fix the parser in `<project-parent>/app-wt-parser` at `<base-commit>`. Edit only `src/parser/` and `tests/parser/`. Commit granted.
+- Dependency `none`. Governing document `CAP-<AREA>-<slug>`. Run `parser-lint`.
+- Stop after the fix and check, or report a blocker. Return status, base/final commit, actual changed paths, check outcomes and unverified areas.
+- The Host integrates the change after the task tier passes.
 
 ## Kernel roles
 
@@ -57,6 +63,7 @@ Example brief: role `implementer` with role file `<project>/.devkit/managed/adap
 1. Give each concurrent writer its own worktree, source/base identity and exclusive write scope. Create worktrees with `uv run devkit worktree start|status|finish` on a `dev-<slug>` branch where the harness is installed, else by the project's documented Git procedure; without either, or without permission, serialize writers.
 2. Write shared glue in a task's worktree only after that task returns.
 3. On an emulated host, compare actual source, index and HEAD before and after, report the substitute boundaries and claim no native isolation.
-4. Wait for each dispatched role and verify its actual changes and evidence with the task tier (`references/tiers.md`); reject out-of-scope writes or invented authority without resetting another actor's work.
+4. Wait for each dispatched role and check its evidence against the brief. For writing tasks, verify actual changes and evidence with the task tier.
+   Reject out-of-scope writes or invented authority without resetting another actor's work.
 
 Pass no model or effort override when you dispatch a role; the project's subagent model policy applies. The caller's lifecycle decides required records: adaptive iteration requires no SDD envelope or per-change record, and role selection grants no product decision, commit authority or current-context write.

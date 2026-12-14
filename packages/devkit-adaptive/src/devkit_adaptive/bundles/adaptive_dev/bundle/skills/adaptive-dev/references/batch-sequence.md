@@ -14,8 +14,10 @@ Weigh two signals: later work depends on what earlier work settles, and the writ
 
 ## Each batch
 
-1. Plan the batch before dispatching its tasks, then run the unchanged batch tier with `uv run devkit adaptive plan --tier batch --base <batch base>` and land the batch green before planning the next; the batch base is the commit this batch started from.
-2. Base the plan on the current tree, the remaining plan and what earlier batches carried forward; dispatch, run the task tier and integrate as for any batch.
+1. Plan the batch before dispatching its tasks. Use the current tree, remaining plan and earlier handoffs.
+   Dispatch the tasks, run the task tier and integrate their results.
+   Run the unchanged batch tier with `uv run devkit adaptive plan --tier batch --base <batch base>` using this batch's starting commit.
+   Land the batch green before planning the next.
 
 ## Carry forward
 

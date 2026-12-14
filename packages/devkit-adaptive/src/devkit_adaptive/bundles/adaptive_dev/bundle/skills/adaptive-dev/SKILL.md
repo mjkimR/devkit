@@ -1,29 +1,41 @@
 ---
 name: adaptive-dev
-description: Develop or resume an incomplete product idea as the Host of adaptive development, without SDD delivery records. Use only when the effective project approach is adaptive-dev.
+description: Guides the Host in developing or resuming a product without SDD delivery records. Use only when the effective approach is adaptive-dev, including for incomplete ideas, fixes and usage verification.
 ---
 
 # Adaptive development
 
 ## Constraints
 
-- Before product actions, check the effective `configuration.development.approach` from `uv run devkit config show`, not bundle selection or installed packages. If inspection fails, stop product work and report it. If it is not `adaptive-dev`, stop product work and explain the shared `.devkit/config.toml` setting `[development] approach = "adaptive-dev"`; change it only on the user's direction.
-- Only the Host writes `.devkit/adaptive-dev.md`, integrates results and lands a batch; roles return evidence, drafts or changes to the Host.
-- Every role returns only to the Host and never delegates; route an exchange between roles through yourself.
-- Take domain behavior from the resolved extensions and the documents they name, not from this skill.
+- Before product actions, check the effective `configuration.development.approach` with `uv run devkit config show`.
+  Installed packages and bundle selection do not determine the approach.
+  If inspection fails, stop product work and report the failure.
+  If it is not `adaptive-dev`, stop product work and explain the shared `.devkit/config.toml` setting
+  `[development] approach = "adaptive-dev"`. Change it only at the user's direction.
+- Keep decomposition, coordination, integration and final validation with the Host. Only the Host writes `.devkit/adaptive-dev.md` and lands a batch.
+- Every role returns only to the Host and never delegates. Collect evidence, drafts and changes and relay any required exchange yourself.
+- Follow the resolved extensions and their documents for domain behavior.
 
 ## Procedure
 
-1. Once per agent context, read `uv run devkit get-context adaptive-dev` (its rules apply throughout), existing `.devkit/adaptive-dev.md` and the repository's relevant run instructions. When resuming in another session, read `references/current-context.md` first.
-2. Read `references/extensions.md` before the first product action of an agent context: resolve the extensions with `uv run devkit adaptive extensions show`, read every `entry.read` document and follow the `entry.routes` entries the work meets.
-3. Reuse known facts and ask ordinary small questions inline. Read `references/discovery.md` when the next action needs product clarification or comparison.
-4. Choose the next action from the missing evidence; research or implementation may start before discovery finishes.
-5. Read `references/evidence-and-iteration.md` before research, an experiment, implementation or usage verification; run the action and verify its retained result.
-6. Delegate separable planning, research, implementation and verification; before dispatching a task, read the base stance `.devkit/managed/essential/orchestration.md` and `references/delegation.md`. Keep decomposition, coordination, integration and final validation with the Host.
-7. Read `references/tiers.md` when a task returns, when a batch is complete, before landing and when a gate is called; a batch lands only green.
-8. Read `references/batch-sequence.md` when the goal looks too large for one batch to integrate and review well, and when resuming a batch sequence.
-9. Write only documents that help the next decision or describe retained behavior; read `references/documents.md` before partitioning against project documents, settling a shared interface that outlives its task, running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
-10. Read `references/current-context.md` before writing current context, pausing, taking a failure checkpoint, resuming in another session or answering an explicit SDD adoption request.
+1. Read [`references/current-context.md`](references/current-context.md) first when resuming in another session.
+   Once per agent context, read and apply `uv run devkit get-context adaptive-dev`, read `.devkit/adaptive-dev.md` if present and check the repository's run instructions.
+2. Read [`references/extensions.md`](references/extensions.md) before the first product action in each agent context.
+   Run `uv run devkit adaptive extensions show`, read every `entry.read` document and follow matching `entry.routes`.
+3. Reuse known facts and ask small questions inline.
+   Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison.
+4. Choose the next action from the missing evidence. Research or implementation can start before discovery ends.
+5. Read [`references/batch-sequence.md`](references/batch-sequence.md) when the goal looks too large for one batch to integrate and review well or when resuming a sequence.
+6. Read [`references/documents.md`](references/documents.md) before partitioning a multi-writer build or other work governed by project documents, settling a shared interface that outlives its task,
+   running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
+   Write only documents that help the next decision or describe retained behavior.
+7. For separable planning, research, implementation and verification, read [`references/delegation.md`](references/delegation.md) before choosing the context.
+   As Host, delegate separable work under its rules. Read `.devkit/managed/essential/orchestration.md` before dispatching a task.
+8. Read [`references/evidence-and-iteration.md`](references/evidence-and-iteration.md) before research, experimentation, implementation, usage verification or repair.
+   Run the action and verify its retained result.
+9. Read [`references/tiers.md`](references/tiers.md) when a task returns, a batch is complete or a gate is called, and before landing.
+   A batch lands only green except for a user-authorized failure reproduced on the batch base.
+10. Read `references/current-context.md` before updating current context, pausing, taking a failure checkpoint or answering an explicit SDD adoption request.
 11. Fix failed retained behavior through bounded repair, rerun its affected checks and report remaining gaps.
 
 ## Completion of an action
