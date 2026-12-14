@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T02:47:42.262907Z'
+status: completed
+summary: 'Batch sequence guidance for large adaptive-dev work: new kernel reference batch-sequence.md with pointer lines in SKILL.md, tiers.md, current-context.md and the template; CAP-DLV-adaptive-development rules 40-45, UC-advance-an-idea 3c/5d/Scenario 14, glossary row, ADR citation repair; no command, heading or kernel state; review-01 six P3 fixed, reconcile-check clean'
+findings: []
+checks:
+  tests: PASS just test-affected --base 3fc38fedd (mode=partial, 617 passed) on 7f0b15b83
+  build: PASS just check devkit-adaptive (pyright 0 errors); devkit sync --check exit 0
+  lint: PASS just lint-check devkit-adaptive; devkit rules check --ci --base 3fc38fedd errors=0 warnings=0
+diff_scope:
+  base: 3fc38fedd9ffb5c393ecbad55c19468fc3cd88ee
+  head: 7f0b15b83682f9403e101b33d3c30f5b5718b528
