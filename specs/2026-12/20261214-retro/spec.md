@@ -8,7 +8,6 @@ related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-global-scope]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-retro] Review tool and skill use with a global retro
 

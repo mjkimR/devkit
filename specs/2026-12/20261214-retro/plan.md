@@ -2,7 +2,6 @@
 id: PLAN-retro
 spec: SPEC-retro
 ---
-<!-- devkit:skeleton -->
 
 # Technical Plan: `SPEC-retro` Review tool and skill use with a global retro
 
