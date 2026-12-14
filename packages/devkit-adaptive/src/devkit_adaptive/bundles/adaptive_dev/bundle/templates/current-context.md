@@ -27,6 +27,8 @@ Setup, run and check commands with required environment. Per observed result: so
 
 Source identity, dirty or unmerged results, active ownership by task ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`.
 
+During a batch sequence, one sequence pointer entry: the sequence goal, its base commit, the batches completed through `Source:`, the remaining batches and the next batch; rewrite it in place and drop it with the last batch's update.
+
 ## Open questions and limitations
 
 Unresolved product or technical decisions and missing evidence that still affect work. Link research notes' current evidence, surviving alternatives and reopening conditions; link a retained research material by its `MAT-<slug>` ID. Record a batch failure the user authorized landing with.

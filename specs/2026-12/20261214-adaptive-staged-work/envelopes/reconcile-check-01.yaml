@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T02:46:23.179197Z'
+status: completed
+summary: reconcile-reviewer verified all four targets (CAP-DLV-adaptive-development rules 40-45 and non-rule edits, UC-advance-an-idea 3c/5d/Scenario 14, glossary Batch sequence, ADR-adaptive-batch-sequence citation repair) against the diff; no findings; CAP-DLV-adaptive-kernel, architecture and design/domain/operations unaffected
+findings: []
+unverified_areas:
+- Reviewer did not rerun tests or sync --check; the implementer ran them on 7a6f414e3
+checks:
+  lint: PASS devkit rules check on the four targets and reconcile.md (errors=0 warnings=0)
+diff_scope:
+  base: 3fc38fedd9ffb5c393ecbad55c19468fc3cd88ee
+  head: 0ca70e8a0dd4e7f6f54392debfb12bcfd1c7efd5

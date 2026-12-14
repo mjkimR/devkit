@@ -287,3 +287,135 @@ def test_template_carries_the_kernel_headings_and_source_line() -> None:
     for section in sections:
         assert section.split("\n", 1)[1].strip(), section.split("\n", 1)[0]
     assert "ledger" not in TEMPLATE.read_text()
+
+
+def _sequence() -> str:
+    return (REFERENCES / "batch-sequence.md").read_text()
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#batch-sequence")
+def test_batch_sequence_runs_large_goals_as_dependency_ordered_green_batches() -> None:
+    """SPEC-adaptive-staged-work AC-01, AC-02: the trigger signals, decomposition and per-batch plan and landing."""
+    sequence = _sequence()
+    assert_rule(
+        sequence,
+        "later work depends on what earlier work settles",
+        "writers or diff",
+        "one batch tier",
+        "fits one batch runs as one batch",
+        "dependency alone does not force a sequence",
+    )
+    assert_rule(sequence, "success outcomes", "checkable against the combined tree")
+    assert_rule(sequence, "dependency-ordered batches", "interfaces it must settle")
+    assert_rule(sequence, "sequence base", "first batch starts from")
+    assert_rule(
+        sequence,
+        "plan the batch before dispatching its tasks",
+        "unchanged batch tier",
+        "`uv run devkit adaptive plan --tier batch --base <batch base>`",
+        "land the batch green before planning the next",
+    )
+    assert_rule(
+        (SKILL / "SKILL.md").read_text(),
+        "`references/batch-sequence.md`",
+        "when",
+        "too large for one batch",
+        "resuming",
+    )
+    assert_rule((REFERENCES / "tiers.md").read_text(), "`batch-sequence.md`", "tiers unchanged")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#sequence-handoff")
+def test_batch_sequence_carries_settled_interfaces_and_open_issues_forward() -> None:
+    """SPEC-adaptive-staged-work AC-03."""
+    sequence = _sequence()
+    assert_rule(
+        sequence, "after each landing", "interfaces the batch settled", "open issues", "remaining batches", "revise"
+    )
+    assert_rule(sequence, "interface that outlives its batch", "`documents.md`")
+    assert_rule(
+        sequence, "open issue that outlives its batch", '"open questions and limitations"', "own current-context update"
+    )
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#whole-sequence-review")
+def test_last_batch_reviewer_checks_each_success_outcome() -> None:
+    """SPEC-adaptive-staged-work AC-04: the whole-sequence review is the last batch's reviewer pass."""
+    sequence = _sequence()
+    assert_rule(
+        sequence,
+        "last batch",
+        "`reviewer` pass",
+        "each success outcome against the combined tree",
+        "diff from the sequence base for orientation",
+        "did not make out of scope",
+        "not an extra pass or landing",
+    )
+    assert_rule(sequence, "unmet outcome", "green landing", "goal change", "user's direction")
+    assert_rule(
+        (REFERENCES / "tiers.md").read_text(), "last batch's `reviewer` pass", "success outcomes", "sequence base"
+    )
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#sequence-pointer")
+def test_sequence_pointer_is_one_in_place_in_flight_entry() -> None:
+    """SPEC-adaptive-staged-work AC-05: resume needs only current context and Git."""
+    sequence = _sequence()
+    assert_rule(
+        sequence,
+        "one sequence pointer entry",
+        "`in flight`",
+        "sequence goal",
+        "base commit",
+        "batches completed through the record's `source:` commit",
+        "remaining batches",
+        "next batch",
+    )
+    assert_rule(sequence, "rewrite the entry in place", "never append")
+    assert_rule(
+        sequence,
+        "last batch's update",
+        "drops the entry",
+        "failure checkpoint or pause",
+        "before that landing succeeds restores",
+    )
+    assert_rule(sequence, "on resume", "confirm from git", "landed", "needs only current context and git")
+    context = (REFERENCES / "current-context.md").read_text()
+    assert_rule(context, "sequence pointer", "`in flight`", "in place", "adds no heading")
+    assert_rule(context, "sequence pointer", "confirm from git", "landed", "no resume source")
+    assert_rule(TEMPLATE.read_text(), "sequence pointer", "base commit", "`source:`", "in place", "last batch")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#host-scratchpad")
+def test_scratchpad_is_an_ignored_run_directory_the_user_removes() -> None:
+    """SPEC-adaptive-staged-work AC-06: path, ignore check first, never committed or deleted automatically."""
+    sequence = _sequence()
+    assert "mktemp -d .devkit/transient/adaptive/run-XXXXXX" in sequence
+    assert_rule(sequence, "`git check-ignore`", "`git ls-files`", "write no scratchpad", "never edit ignore rules")
+    assert sequence.index("git check-ignore --no-index") < sequence.index("mkdir -p .devkit/transient/adaptive")
+    assert sequence.index("git ls-files -- .devkit/transient/adaptive") < sequence.index("mktemp -d")
+    assert_rule(sequence, "prints nothing", "create no directory", "write no scratchpad")
+    assert_rule(sequence, "never commit the scratchpad", "never delete it automatically", "user removes the directory")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#scratchpad-non-authority")
+def test_scratchpad_is_never_authority_or_a_resume_source() -> None:
+    """SPEC-adaptive-staged-work AC-06."""
+    sequence = _sequence()
+    assert_rule(sequence, "free-form")
+    assert_rule(
+        sequence,
+        "no command reads the scratchpad",
+        "never pass it to a role as authority",
+        "rely on it for resume",
+        "current context and git win",
+    )
+
+
+def test_batch_sequence_adds_no_kernel_command_or_state() -> None:
+    """SPEC-adaptive-staged-work AC-07: the sequence is guidance; no command, heading or record names it."""
+    for path in (PACKAGE / "src/devkit_adaptive/features").rglob("*.py"):
+        text = path.read_text().lower()
+        for term in ("batch sequence", "batch-sequence", "sequence pointer", "transient/adaptive"):
+            assert term not in text, (path, term)
+    assert not any(line.startswith("## ") and "sequence" in line.lower() for line in TEMPLATE.read_text().splitlines())

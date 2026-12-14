@@ -21,9 +21,10 @@ description: Develop or resume an incomplete product idea as the Host of adaptiv
 5. Read `references/evidence-and-iteration.md` before research, an experiment, implementation or usage verification; run the action and verify its retained result.
 6. Delegate separable planning, research, implementation and verification; before dispatching a task, read the base stance `.devkit/managed/essential/orchestration.md` and `references/delegation.md`. Keep decomposition, coordination, integration and final validation with the Host.
 7. Read `references/tiers.md` when a task returns, when a batch is complete, before landing and when a gate is called; a batch lands only green.
-8. Write only documents that help the next decision or describe retained behavior; read `references/documents.md` before partitioning against project documents, settling a shared interface that outlives its task, running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
-9. Read `references/current-context.md` before writing current context, pausing, taking a failure checkpoint, resuming in another session or answering an explicit SDD adoption request.
-10. Fix failed retained behavior through bounded repair, rerun its affected checks and report remaining gaps.
+8. Read `references/batch-sequence.md` when the goal looks too large for one batch to integrate and review well, and when resuming a batch sequence.
+9. Write only documents that help the next decision or describe retained behavior; read `references/documents.md` before partitioning against project documents, settling a shared interface that outlives its task, running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
+10. Read `references/current-context.md` before writing current context, pausing, taking a failure checkpoint, resuming in another session or answering an explicit SDD adoption request.
+11. Fix failed retained behavior through bounded repair, rerun its affected checks and report remaining gaps.
 
 ## Completion of an action
 
