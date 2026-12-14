@@ -25,12 +25,14 @@ usecases/
 
 ## 2. Authoring Principles
 
-1. **One Actor, One Goal**: A use case follows one primary actor to one goal through a numbered main success scenario.
-2. **Extensions**: Every refusal, failure or alternative path branches from a step, names its stable code and states where the use case resumes or ends.
-3. **Acceptance Criteria**: Specify verifiable scenarios using `Given-When-Then` format, each naming the flow or extension it covers.
-4. **M:N Association with Capabilities**: Reference underpinning capabilities in the frontmatter `capabilities:` list using `CAP-<AREA>-<slug>` identifiers; capabilities list the use cases they serve in `usecases:`. Detailed contracts stay in the capability.
+1. Follow one primary actor to an independent goal in numbered steps, even across APIs or packages.
+2. Key each refusal, failure or alternative to its step. Name the applicable stable code and where the flow resumes or ends.
+3. Give each distinct outcome a Given/When/Then example naming the main scenario or extensions it covers.
+   Group inputs only when the result and the actor's next action match.
+4. List the capabilities the steps rely on in `capabilities:` and link back through `usecases:`.
+   Keep detailed contracts in the capability.
 
-When a scenario involves several handoffs, a Mermaid sequence diagram can illustrate the numbered steps.
+Add a Mermaid sequence diagram only when it clarifies a handoff.
 The steps remain authoritative. See [devkit use case examples](https://github.com/mjkimR/devkit/blob/main/docs/usecases/README.md).
 
 ---

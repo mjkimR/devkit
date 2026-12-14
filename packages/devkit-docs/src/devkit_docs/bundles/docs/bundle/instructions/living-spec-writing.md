@@ -70,6 +70,8 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 - Keep domain meaning, implementation design and operational composition distinct without a fixed authoring order.
 - If transferring a normative statement, replace its previous normative restatement in the same change and name
   the receiving owner; otherwise use a concise non-normative summary citing the owner.
+- Keep usage examples in the README or guide that teaches the task. Link to the capability for guarantees and
+  to the reference page for exact syntax.
 - Choose content by responsibility, never by length or numerical detail.
 
 For a design, domain or operations document, read `design-writing.md`, `domain-writing.md` or
@@ -96,8 +98,8 @@ For a design, domain or operations document, read `design-writing.md`, `domain-w
 
 ## Completed Specs and Traceability
 
-- Link use cases and capabilities both ways through YAML `usecases:` and `capabilities:`; never nest one inside the
-  other.
+- For each capability a use case relies on, link both ways by full ID in YAML `capabilities:` and `usecases:`.
+  Keep the documents separate.
 
 ## Summaries
 

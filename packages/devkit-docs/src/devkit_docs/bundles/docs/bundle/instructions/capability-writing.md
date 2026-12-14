@@ -5,11 +5,13 @@ description: Read before writing or editing a capability (docs/capabilities/). D
 
 # Capability Writing
 
-A capability is the contract of one feature area: what the system guarantees now, and on rules marked planned, what
-it will guarantee. Start from the `capability`
-template.
+Start from the `capability` template for the guarantees of one feature area. If no use case depends on the
+capability, keep `usecases: []`.
 
 ## Business Rules
+
+State only guarantees the project supports. If a cache happens to return entries in insertion order, omit that
+order from the rules unless the public contract promises it.
 
 Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the template by what triggers the rule:
 

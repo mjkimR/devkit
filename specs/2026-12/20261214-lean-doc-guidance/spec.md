@@ -2,7 +2,7 @@
 id: SPEC-lean-doc-guidance
 title: Keep library documentation focused on actor goals and guarantees
 summary: "Guide library authors to document independent actor goals, distinct outcomes and supported guarantees while preserving traceability."
-status: planned
+status: in-progress
 created: 2026-12-14
 related_capabilities:
   - CAP-DOCS-docs-bundle
