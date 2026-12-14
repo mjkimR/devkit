@@ -7,6 +7,15 @@
 3. Partition by independently checkable deliverables and dependency edges, not file count or activity labels; give tasks that run together disjoint write scopes, or sequence them.
 4. For a task that depends on a shared interface, name the interface owner, agreed version and source or artifact identity; if the task worktree lacks that version, pass the contract as explicit input or defer the task. If the interface changes, reassess dependents before accepting their results.
 
+## Choose the context
+
+- If a lookup takes less effort than briefing a role, do it directly.
+- If a search would fill the Host's context with irrelevant output, delegate a bounded question and request the finding and its source location.
+- If several tasks need the same fact, verify it once per source version and include the evidence in each dependent brief.
+- For a follow-up on the same question or a repair within the same scope, resume the original agent if its evidence is current and the host supports resumption.
+- If resumption is unavailable, give a fresh agent the relevant source locations, prior attempts and open question.
+- For independent review, unrelated work or stale context, start fresh and verify against the current source.
+
 ## Assignment brief
 
 Give every writing task one brief with:
