@@ -44,6 +44,7 @@ entrypoints:
 - **2b.** Unreadable policy: inspection reports its actual error, including `DEVELOPMENT_CONFIG_INVALID` for an invalid approach; the agent reports the configuration action and the use case ends.
 - **3a.** Missing or stale context: the Host reads current context, runs `uv run devkit adaptive context check` and `uv run devkit adaptive boundary list` (`CAP-DLV-adaptive-kernel`), treats a stale record as a hint and every recorded task boundary as interrupted work; the agent recovers current facts from source/run instructions and missing product answers without reconstructing discarded history; resumes at step 4.
 - **3b.** A retained research material exists: the agent reads it by the `MAT-<slug>` ID the user supplies or the current context links, never starting or suggesting a research entry; resumes at step 4.
+- **3c.** In-progress batch sequence: the Host resumes from the In flight sequence pointer and Git, confirms from Git whether the batch the record describes landed, takes carried open issues from "Open questions and limitations", uses a surviving scratchpad only as a hint and replans the remaining batches when either disagrees (`CAP-DLV-adaptive-development`); resumes at step 4.
 - **4a.** Missing product decision: the agent asks only the missing next-action question with its supported recommendation; awaits the product owner's decision, then resumes at step 4.
 - **5a.** Goal or constraint change: the agent obtains the product owner's direction before dependent work; resumes at step 4 with the settled direction or ends while that decision is pending.
 - **5b.** Delegated work: the agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records its boundary with `uv run devkit adaptive boundary snapshot` before dispatch, runs the task tier on the return, checks actual paths and evidence and folds it into current choices; resumes at step 6.
@@ -53,6 +54,7 @@ entrypoints:
 - **5b4.** Incompatible overlay or unavailable registered invocation: the Host reports the gap, rejects expanded permissions and selects compatible direct execution or explicitly labelled emulation; resumes at step 5.
 - **5b6.** Governing documents: before partitioning a multi-writer build, the coordinator finds the documents that govern the goal and names them in each assignment by ID or absolute path, or `none`. An assignee treats them as constraints and returns a conflict to the Host instead of resolving it; resumes at step 5.
 - **5c.** Failed or out-of-scope role result: `uv run devkit adaptive boundary audit` exits with `ADAPTIVE_BOUNDARY_VIOLATION` or a task-tier check fails; the agent reports actual partial state, rejects the return as completion evidence and returns the task for bounded repair under a new boundary snapshot; resumes at step 4 without discarding another actor's work.
+- **5d.** Goal too large for one batch: the Host decomposes it into dependency-ordered batches and success outcomes, records the sequence pointer in In flight, plans and lands each batch through the batch tier, carries settled interfaces and open issues into the remaining plan, and has the last batch's reviewer check each outcome against the combined tree; working notes stay in an ignored scratchpad that no command reads (`CAP-DLV-adaptive-development`); resumes at step 6 per batch and at step 7 after the last.
 - **6a.** Failed retained or combined behavior: the Host routes reproducing evidence to the responsible writer for bounded repair, repeats combined checks and reports an unresolved result at the stop condition; resumes at step 6.
 - **6a1.** Probe fails before valid product execution: the agent classifies a harness or environment cause only on evidence, otherwise keeps the cause unknown and product behavior unverified; resumes at step 6 after a valid probe is available.
 - **6a2.** Identical repair attempts produce no new diagnostic evidence: the agent changes strategy at the applicable bound, or reports an unresolved blocker when the needed next action is unavailable; resumes at step 6 or proceeds to step 7.
@@ -72,7 +74,8 @@ entrypoints:
 Rules: approach-gated entry; extension use; adaptive next action; bounded evidence; goal-bound iteration;
 coordinator-led delegation, hub-only collaboration, role boundaries and assignment brief; task and batch check tiers
 and green batch landing; truthful verification; the Host-owned current context record; useful alternatives; voluntary
-adoption; batch current-state documents; planned direction documents and upkeep.
+adoption; batch current-state documents; planned direction documents and upkeep; batch sequences and the Host
+scratchpad.
 
 ### Scenario 1: Advance a representative flow
 
@@ -164,6 +167,13 @@ adoption; batch current-state documents; planned direction documents and upkeep.
 - **Given**: a delegated implementer task that needs an interface another task owns.
 - **When**: the implementer reaches the dependency.
 - **Then**: it returns `needs_input` to the Host without contacting the other role, and the Host sequences or supplies the interface before re-dispatching it.
+
+### Scenario 14: Run a large goal as a batch sequence
+
+- **Covers**: 5d, 3c
+- **Given**: a goal whose later work depends on an interface earlier work settles.
+- **When**: the Host runs it as a batch sequence and its context is lost after the first batch lands.
+- **Then**: each batch landed green; current context names the sequence base, the batches completed through its `Source:` commit and the remaining batches; the resumed Host confirms the landing from Git and continues with the next batch without the scratchpad; and the last reviewer pass checks each success outcome against the combined tree.
 
 ### Resume from current context
 

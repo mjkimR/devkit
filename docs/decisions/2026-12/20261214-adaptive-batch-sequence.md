@@ -41,20 +41,19 @@ Chosen: a sequence of ordinary green batches, because it raises completeness thr
 and a whole-sequence review while keeping every batch on the existing tiers and adding no record or command.
 
 - The Host runs a goal too large for one batch as a dependency-ordered batch sequence, planning each batch before
-  dispatch and landing each green before planning the next. → `CAP-DLV-adaptive-development` the **Batch sequence**
-  draft (SHOULD).
+  dispatch and landing each green before planning the next. → `CAP-DLV-adaptive-development#batch-sequence` (SHOULD).
 - What a landed batch settles and leaves open revises the plan of the remaining batches.
-  → `CAP-DLV-adaptive-development` the **Sequence handoff** draft (MUST).
+  → `CAP-DLV-adaptive-development#sequence-handoff` (MUST).
 - The last batch's reviewer pass checks the decomposition's success outcomes against the combined tree, oriented by
   the diff from the sequence base.
-  → `CAP-DLV-adaptive-development` the **Whole-sequence review** draft (MUST).
+  → `CAP-DLV-adaptive-development#whole-sequence-review` (MUST).
 - The current-context In flight section holds one in-place sequence pointer relative to the record's `Source:`
-  commit, dropped by the last batch's update, so that resume needs only current context and Git. → `CAP-DLV-adaptive-development` the **Sequence pointer** draft (MUST).
+  commit, dropped by the last batch's update, so that resume needs only current context and Git. → `CAP-DLV-adaptive-development#sequence-pointer` (MUST).
 - Host working notes live in an ignored directory under `.devkit/transient/adaptive/`, never committed and never
   deleted automatically.
-  → `CAP-DLV-adaptive-development` the **Host scratchpad** draft (MUST).
+  → `CAP-DLV-adaptive-development#host-scratchpad` (MUST).
 - No command reads the scratchpad and it is never authority or a resume source.
-  → `CAP-DLV-adaptive-development` the **Scratchpad non-authority** draft (MUST).
+  → `CAP-DLV-adaptive-development#scratchpad-non-authority` (MUST).
 - Lighter intermediate tiers, a handoff journal, replay, attempt statuses and a sequence command are not adopted.
 
 ## 5. Consequences
@@ -70,6 +69,7 @@ and a whole-sequence review while keeping every batch on the existing tiers and 
 
 ## 6. Confirmation
 
-`CAP-DLV-adaptive-development` the **Batch sequence**, **Sequence handoff**, **Whole-sequence review**, **Sequence
-pointer**, **Host scratchpad** and **Scratchpad non-authority** drafts; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`
+`CAP-DLV-adaptive-development#batch-sequence`, `CAP-DLV-adaptive-development#sequence-handoff`,
+`CAP-DLV-adaptive-development#whole-sequence-review`, `CAP-DLV-adaptive-development#sequence-pointer`,
+`CAP-DLV-adaptive-development#host-scratchpad` and `CAP-DLV-adaptive-development#scratchpad-non-authority`; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`
 (reference set) and review of the kernel skill text.
