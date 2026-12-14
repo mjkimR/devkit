@@ -33,6 +33,8 @@ The `spec` skill's references own the record and verification rules this skill a
      [screens](references/screens.md).
    - Rule drafts: write each `target-docs.md` rule draft the change delivers into its owner capability document as a
      current rule, or as a `[planned]` rule for a part the spec defers.
+     - A draft a build task already wrote for its contract-marked tests stays: check it against the delivered
+       behavior instead of writing it again.
      - In each ADR whose `proposal:` names this spec (one its handoff promoted), rewrite every citation of a draft you
        wrote ("`CAP-<AREA>-<slug>` the **Archive placement** draft") to the written rule's ID
        (`CAP-<AREA>-<slug>#archive-placement`) and list the ADR as a `reconcile.md` target. Change nothing else in
