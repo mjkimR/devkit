@@ -51,7 +51,8 @@ directory. "Markdown files" means every `.md` file in the target skill.
 per run, before step 1, and reuse it for every target skill.
 
 1. Baseline.
-   - Snapshot the entire target at `<scratch>/<skill-name>/snapshot/<skill-name>/` before editing.
+   - Assign each target its own `<scratch>/<ordinal>/` in input order, even for identical basenames.
+     Before editing, copy the entire target to `<scratch>/<ordinal>/snapshot/<skill-name>/` with its original basename.
    - From this skill's directory, run `python3 scripts/inspect_skill.py <absolute-target-directory>`
      on the target before and after edits. It reports Markdown sizes, name and description lengths
      and local inline link issues. Use the repository size budget in step 5. For complex YAML or links outside simple inline Markdown, inspect manually.
@@ -59,7 +60,7 @@ per run, before step 1, and reuse it for every target skill.
      even alongside defects. If unavailable, count lines, words and bytes per Markdown file with
      `wc -l -w -c`, check frontmatter against Trigger and resolve links relative to their source files.
    - If the job does not fit in one sentence, stop and report `Outcome: needs redesign`, sizes and competing jobs.
-   - Identify the job, authority boundaries and completion contract in `<scratch>/<skill-name>/inventory.md`.
+   - Identify the job, authority boundaries and completion contract in `<scratch>/<ordinal>/inventory.md`.
      Keep the snapshot as the full baseline. Track affected obligations in step 6 without transcribing unchanged lines.
 2. Critique in fresh context. Delegate the critique to a fresh `reviewer`
    subagent every run. Pass the absolute paths of the target skill,
@@ -67,7 +68,8 @@ per run, before step 1, and reuse it for every target skill.
    [review-checklist.md](references/review-checklist.md), plus the absolute
    path of the `authoring` bundle's `agent-asset-writing.md` when the
    Constraints above apply it, and tell it to follow `roles/critic.md` as its
-   contract. Give it the files, not your own conclusions. If the host has no
+   contract. Pass absolute paths to other applicable repository guides and state which rules take precedence.
+   Give it the files, not your own conclusions. If the host has no
    `reviewer` subagent, stop and report the missing subagent; do not
    substitute another subagent type. Triage each finding: apply it in steps
    3-5, reject it with a one-line reason, or report it as a proposed behavior

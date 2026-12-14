@@ -30,9 +30,9 @@ When a batch is complete, run on the combined tree, before landing, in this orde
 
 - A batch lands only green. Record the exact checked commit, commands, outcomes and unreached scope; never infer a combined pass from task passes.
 - For a current-context defect, only the Host edits the record. Keep any read-only help limited to evidence or a draft, with no writer snapshot or task tier for that helper.
-- If a batch step fails, dispatch a bounded repair task scoped to the failure under a new `boundary snapshot` for the repair, respecting Host-only paths.
+- If a batch step fails, keep the bounded repair task scoped to the failure under a new `boundary snapshot`. Dispatch only the work a writer may perform. Keep Host-only repairs with the Host.
   Use the causing task's paths or the paths needed for repair. Run the task tier on the writer's return and apply the no-progress guidance.
-- After a repair that changes non-document paths, rerun the batch tier from step 1. After a repair confined to documents or the current-context record, rerun only the step 5 document checks and `context check`.
+- After a repair that changes non-document paths, rerun the batch tier from step 1. After a repair confined to documents or the current-context record, rerun only the step 5 document checks and `context check` among completed checks. Complete any outstanding batch steps in order before landing.
 - If the failure also reproduces on the batch base, stop and ask the user: either the user authorizes landing with the failure recorded under "Open questions and limitations" in current context, or you dispatch a base-repair task first.
 
 ## Gate tier

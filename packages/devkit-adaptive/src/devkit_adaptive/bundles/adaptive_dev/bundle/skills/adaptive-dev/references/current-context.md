@@ -21,7 +21,9 @@ Update it when a batch is complete (before it lands, as batch tier step 4 in `ti
 ## Resume
 
 1. Read `.devkit/adaptive-dev.md` if it exists and run `uv run devkit adaptive context check`. Treat an `ADAPTIVE_CONTEXT_STALE` warning as a hint that the record trails the code: check its facts against the current files and source identity, never act on it as current state.
-2. Run `uv run devkit adaptive boundary list`. In a new agent context every recorded task is interrupted; no earlier role still runs. For each task, inspect its worktree, HEAD and dirty state, then run the task tier on its retained result, dispatch it again or drop it, and run `boundary clear` when it joins the batch or is dropped.
+2. Run `uv run devkit adaptive boundary list`. In a new agent context every recorded task is interrupted; no earlier role still runs. For each task, inspect its worktree, HEAD and dirty state, then apply the usual product and task prerequisites before acting on it.
+   Resolve extensions and check the applicable governing documents and delegation rules first.
+   Run the task tier on its retained result, dispatch it again or drop it. Run `boundary clear` when it joins the batch or is dropped.
 3. A task named in `In flight` but absent from `boundary list` is stale context; a recorded task absent from `In flight` is a fact the record missed.
 4. If `In flight` holds a sequence pointer, confirm from Git whether the batch the record describes landed and continue by `batch-sequence.md`; a scratchpad is no resume source.
 5. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.

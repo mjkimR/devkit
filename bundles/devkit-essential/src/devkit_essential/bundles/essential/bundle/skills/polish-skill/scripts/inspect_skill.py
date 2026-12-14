@@ -36,7 +36,7 @@ def trigger(lines: list[str], expected: str) -> list[str]:
             and len({len(line) - len(line.lstrip()) for line in continuation}) <= 1
         ):
             separator = " " if raw.startswith(">") else "\n"
-            value = separator.join(line.strip() for line in continuation)
+            value = separator.join(line.lstrip(" ") for line in continuation)
             if value and not raw.endswith("-"):
                 value += "\n"
         elif (
@@ -52,6 +52,9 @@ def trigger(lines: list[str], expected: str) -> list[str]:
                 issues.append(f"MANUAL SKILL.md quoted {key}")
                 continue
             value = raw[1:-1]
+        elif re.search(r":(?:\s|$)", raw):
+            issues.append(f"MANUAL SKILL.md ambiguous plain {key}")
+            continue
         else:
             value = raw
         print(f"FIELD {key} length={len(value)}")

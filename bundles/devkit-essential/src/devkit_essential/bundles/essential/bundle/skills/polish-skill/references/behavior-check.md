@@ -24,9 +24,12 @@
 1. For each case use two fresh `role-worker` subagents, one per version. Run independent cases and
    versions in parallel when capacity and isolated inputs allow. Otherwise serialize with fresh contexts.
    If the required role is missing, stop that check, name it and report the gap without substitution.
-2. Give both the same prompt. For execution, pass only the corresponding skill path and prompt
-   plus the safety and log instructions below. Keep the comparison and expected answer private.
-   Give each run separate scratch copies of mutable inputs. Stop before real destructive actions,
+2. For execution, give each run its own scratch copies of mutable inputs. Substitute their absolute
+   paths in the otherwise identical prompt, including any embedded paths. Name the run's exclusive
+   scratch write boundary. If a live path cannot be isolated, use a read-only dry run and report the gap.
+   Match the directory layout and dependencies each version needs, or report the comparison limit.
+   Pass only the corresponding skill path, scoped prompt, safety instructions and log request.
+   Keep the comparison and expected answer private. Stop before real destructive actions,
    credentials, commits, publication or external calls and report the intended action instead.
    Request an ordered log of files opened and steps taken at the end of each return.
 3. Compare both logs and outputs to the affected obligations and the output contract. Check that

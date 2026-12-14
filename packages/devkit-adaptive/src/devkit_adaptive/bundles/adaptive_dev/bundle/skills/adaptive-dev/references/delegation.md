@@ -18,6 +18,8 @@
 
 ## Assignment brief
 
+For either brief, tell the assignee to treat governing documents as constraints and report conflicts to the Host.
+
 Give every writing task one brief with:
 
 - one owner role and its role file (below);
@@ -28,7 +30,7 @@ Give every writing task one brief with:
 - the governing documents by ID, by absolute path where a document has no ID, or `none`;
 - the source/base identity, permitted actions, stop condition, completion evidence and expected return fields;
 - the expected integration: how and when the result joins the batch;
-- an optional repair bound for equivalent repair attempts; without one, the no-progress guidance of `references/evidence-and-iteration.md` (Failure probes and repair) applies.
+- an optional repair bound for equivalent repair attempts; without one, the Host applies the no-progress guidance of `references/evidence-and-iteration.md` (Failure probes and repair).
 
 Give a read-only task (`planner`, `clarifier`, `reviewer`) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
 

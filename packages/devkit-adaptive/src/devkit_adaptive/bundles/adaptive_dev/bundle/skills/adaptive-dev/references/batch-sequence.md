@@ -32,7 +32,7 @@ Weigh two signals: later work depends on what earlier work settles, and the writ
 
 ## Sequence pointer
 
-- While a sequence is in progress, keep one sequence pointer entry in the `In flight` section of current context: the sequence goal, its base commit, the batches completed through the record's `Source:` commit, the remaining batches and the next batch.
+- While a sequence is in progress, keep one sequence pointer entry in the `In flight` section of current context: the sequence goal (including its checkable success outcomes), its base commit, the batches completed through the record's `Source:` commit, the remaining batches and the next batch.
 - Rewrite the entry in place at each current-context update; never append a history of batches.
 - The last batch's update states that the sequence ends with that landing and drops the entry; any failure checkpoint or pause taken before that landing succeeds restores it.
 - On resume, confirm from Git whether the batch the record describes landed, then continue with the next batch or replan the remaining batches when the pointer and Git disagree; resume needs only current context and Git.

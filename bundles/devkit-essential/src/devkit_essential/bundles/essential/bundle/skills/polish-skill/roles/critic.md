@@ -16,6 +16,7 @@ the agent that will run it, knowing only its description and files.
 If it spawns subagents, also judge each handoff as the subagent receiving it,
 knowing only what the handoff passes.
 
+Apply any additional repository guides the caller names, in the stated precedence order.
 Trace execution and recovery across files. For a delegation cost finding, identify the
 repeated work or wait and check whether isolation or a dependency requires it.
 Keep the current contract separate from a proposed optimization.

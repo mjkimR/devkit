@@ -1,11 +1,11 @@
 ---
 name: orchestrate
-description: "Switches the session into orchestrator mode for the given task: plan, route hands-on work to the generic subagents and integrate their conclusions. Use only when the user explicitly invokes /orchestrate <task>."
+description: Coordinates subagents for the current task or a supplied task. Use only when the user explicitly invokes /orchestrate with or without a task.
 ---
 
 # Orchestrate
 
-Text after the invocation is the task; without it, orchestrate the work already under discussion.
+Without a task argument, orchestrate the work already under discussion.
 
 ## Who orchestrates
 
@@ -49,8 +49,9 @@ decision the user needs to make.
 2. If the task is a non-trivial code change, split it into disjoint write scopes and give each to its own
    `implementer` with the local checks to run. Then give the combined change to an independent `reviewer` with the
    absolute path of [roles/code-reviewer.md](roles/code-reviewer.md), resolved against this file's directory, as
-   its role file.
+   its role file. Pass the intent, absolute worktree path, baseline, changed scope and review round.
    - If round one reports `P1`, send only `P1` findings to an `implementer` for rework.
+     Name its write scope and local checks again. Retain the reviewed state for comparison.
    - After rework, start round two. Give the reviewer earlier `P1` findings and changes since round one to check
      fixes and regressions without collecting new `P3`.
    - Stop at `P1=0` or after two rounds. If `P1` remains at the cap, report it with evidence for the
@@ -64,8 +65,13 @@ decision the user needs to make.
 ## Boundaries
 
 - Give each concurrent writer a disjoint write scope and name it in the prompt.
+- Ask each writer for actual changed paths, check results and any checks it could not run.
 - If the host's subagent status is not `native` (emulated or unverified), record `git status` and `git diff` before
-  and after every writer; treat an edit outside its write scope as a failure and report it to the user.
+  and after every writer. Account for pre-existing edits, staged changes (`git diff --cached`) and
+  untracked file contents within authorized read scope. Compare changes with each writer's reported
+  paths and assigned scope.
+  Treat an edit outside its write scope as a failure and report it to the user. Report uncertain attribution
+  separately when concurrent edits share a worktree.
 - Pass every role file to `role-worker` or `reviewer` as an absolute path.
 - If a generic subagent this skill routes to is not available on the host, stop that delegation and report the
   missing subagent to the user; never substitute another subagent type.
