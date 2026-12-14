@@ -12,17 +12,19 @@ Update it when a batch is complete (before it lands, as batch tier step 4 in `ti
 2. Keep the H1 title, then a `Source: <commit>` line naming the last work commit the record describes by its hexadecimal commit ID of at least 7 digits, never `HEAD` or a branch name; commit the record after that commit.
 3. Keep the kernel headings in this order: `Goal and intended usage`, `Retained decisions and current choices`, `Documents`, `Run and verify`, `In flight`, `Open questions and limitations`, `Next useful action`; then append the extension headings `uv run devkit adaptive extensions show` lists.
 4. In `In flight`, keep the source identity, dirty or unmerged results, active ownership by task ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`, which lists every recorded task with its scope, worktree, HEAD and dirty state.
-5. Fill `Documents` as the template states; use `documents.md` for maintenance.
-6. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
-7. While a failed approach affects the next action, keep its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; recheck them on resume.
-8. Run `uv run devkit adaptive context check` after writing; fix every `ADAPTIVE_CONTEXT_INVALID` finding until it passes.
+5. While a batch sequence is in progress, keep its one sequence pointer entry in `In flight` and rewrite it in place by `batch-sequence.md`; it adds no heading.
+6. Fill `Documents` as the template states; use `documents.md` for maintenance.
+7. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
+8. While a failed approach affects the next action, keep its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; recheck them on resume.
+9. Run `uv run devkit adaptive context check` after writing; fix every `ADAPTIVE_CONTEXT_INVALID` finding until it passes.
 
 ## Resume
 
 1. Read `.devkit/adaptive-dev.md` if it exists and run `uv run devkit adaptive context check`. Treat an `ADAPTIVE_CONTEXT_STALE` warning as a hint that the record trails the code: check its facts against the current files and source identity, never act on it as current state.
 2. Run `uv run devkit adaptive boundary list`. In a new agent context every recorded task is interrupted; no earlier role still runs. For each task, inspect its worktree, HEAD and dirty state, then run the task tier on its retained result, dispatch it again or drop it, and run `boundary clear` when it joins the batch or is dropped.
 3. A task named in `In flight` but absent from `boundary list` is stale context; a recorded task absent from `In flight` is a fact the record missed.
-4. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
+4. If `In flight` holds a sequence pointer, confirm from Git whether the batch the record describes landed and continue by `batch-sequence.md`; a scratchpad is no resume source.
+5. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
 
 ## Voluntary SDD adoption
 

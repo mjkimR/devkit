@@ -2,6 +2,8 @@
 
 Verification has four tiers: task, batch, gate and landing. A batch is the set of tasks that land together; its size is your judgment, and one batch per session is valid. No tier has a pre-declared red: the only red landing is the user-authorized base failure below.
 
+A batch may be one batch of a batch sequence (`batch-sequence.md`): it runs these tiers unchanged, and the last batch's `reviewer` pass also checks the sequence's success outcomes from the sequence base.
+
 ## Task tier
 
 When a writing task returns, before it joins the batch:

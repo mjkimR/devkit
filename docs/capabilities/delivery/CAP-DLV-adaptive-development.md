@@ -202,6 +202,34 @@ verification.
     or a `status: planned` document, it MUST remove the rule's marker or set the document `active` in that
     integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
     document, retiring it by the docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`). Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
+40. **Batch sequence**: WHERE the Host judges a goal too large for one batch to integrate and review well, or later
+    work depends on what earlier work settles, the Host SHOULD run the goal as a batch sequence: it decomposes the goal
+    into dependency-ordered batches and the goal's success outcomes, plans each batch before dispatching its tasks, and
+    lands each batch through `CAP-DLV-adaptive-development#batch-check-tier` and
+    `CAP-DLV-adaptive-development#green-batch-landing` before it plans the next; work that fits one batch runs as one
+    batch. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+41. **Sequence handoff**: WHEN a batch of a batch sequence lands, the Host MUST carry the interfaces it settled and the
+    open issues it left into the plan of the remaining batches and revise that plan where it no longer holds; an
+    interface that outlives its batch follows `CAP-DLV-adaptive-development#interface-identity`, and an open issue that
+    outlives its batch goes to the current-context "Open questions and limitations" section. Test:
+    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+42. **Whole-sequence review**: WHEN the last batch of a batch sequence is complete, its batch-tier `reviewer` pass MUST
+    check each success outcome of the decomposition against the combined tree, using the diff from the sequence base
+    for orientation and leaving changes the sequence did not make out of scope; an unmet outcome follows
+    `CAP-DLV-adaptive-development#green-batch-landing`, or `CAP-DLV-adaptive-development#changed-direction` when
+    meeting it needs a goal change. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+43. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep one entry in the current-context
+    In flight section with the sequence goal, its base commit, the batches completed through the record's `Source:`
+    commit, the remaining batches and the next batch, rewritten in place at each current-context update; the last
+    batch's update states that the sequence ends with that landing and drops the entry, and a failure checkpoint after
+    a failed landing restores it, so that resume needs only the current-context record and Git, which confirms
+    whether the recorded batch landed. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+44. **Host scratchpad**: WHERE the Host keeps working notes for a batch sequence, it MUST keep them in one directory
+    under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, and MUST NOT commit or
+    automatically delete them; the user removes the directory. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+45. **Scratchpad non-authority**: The Host scratchpad MUST stay free-form and unread by any command; the Host MUST NOT
+    pass it to a role as authority or rely on it for resume, and a scratchpad that disagrees with current context or
+    Git yields to them. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
