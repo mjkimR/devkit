@@ -58,21 +58,17 @@ For examples, see [devkit use cases](https://github.com/mjkimR/devkit/blob/main/
 ## Postconditions
 
 - **Success guarantee**: the state after the main success scenario and after every extension that reaches the goal.
-- **Minimal guarantee**: what the system keeps true when the use case fails: nothing is half-written, a refusal leaves
-  the repository unchanged, the actor receives a directive.
+- **Minimal guarantee**: state only verified effects of failure. A refusal or error code alone implies no rollback guarantee.
 
 ## Acceptance Criteria by Example Mapping
 
 1. From the linked rules, choose one example for the main success scenario and each distinct extension outcome.
-2. Group inputs only when the actor observes the same result and takes the same next action. For example, two
-   invalid inputs that end the import with `INVALID` and leave data unchanged can share an example. Show a
-   retry separately.
-3. Write each example as a titled Given/When/Then scenario. If steps repeat, a table with `Covers`, `Given`,
-   `When` and `Then` columns can replace the scenarios.
-4. In `Covers`, name the main success scenario or every extension key the example covers.
-5. In `Then`, state the observable result. For failures, include the applicable stable code, where the flow
-   resumes or ends and what the system guarantees.
-6. Keep open questions with the active work until resolved.
+2. Group inputs only when the observed result and the actor's next action match. Show a retry separately from
+   a final refusal.
+3. Write titled Given/When/Then scenarios. For repeated steps, a `Covers | Given | When | Then` table is optional.
+4. Name the main success scenario or all covered extension keys in `Covers`. Keep `Then` to the observable
+   result without repeating the extension or postconditions.
+5. Keep open questions with the active work until resolved.
 
 ## Current behavior
 

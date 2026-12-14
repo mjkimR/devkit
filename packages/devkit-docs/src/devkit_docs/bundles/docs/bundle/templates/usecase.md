@@ -35,7 +35,7 @@ capabilities:
 ## 4. Postconditions
 
 - **Success guarantee**: <!-- the state after the main success scenario or a successful extension -->
-- **Minimal guarantee**: <!-- what holds even when the use case ends in failure -->
+- **Minimal guarantee**: <!-- verified effects of failure only -->
 
 ## 5. Acceptance Criteria (Given / When / Then)
 <!-- Use Example Mapping (usecase-writing). Group inputs only when the result and the actor's next action match. For repeated steps, a Covers | Given | When | Then table can replace the scenarios below. -->
@@ -50,4 +50,4 @@ capabilities:
 - **Covers**: <!-- all covered extension keys, e.g., 2a, 2b -->
 - **Given**: <!-- Precondition -->
 - **When**: <!-- Action occurs -->
-- **Then**: <!-- Observable result, applicable code, resume or end point and guarantee -->
+- **Then**: <!-- Observable result -->

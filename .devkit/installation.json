@@ -2312,7 +2312,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "2ec4cec8f897c17998d87d6cc7ab7c4e649aeaa8b356d9a54e646e29fc4d573d"
+      "sha256": "4ff36ff4fd80a8e6b51f19e1ebc506afedc4c5c8379a7b8fe15770998563a146"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -2344,7 +2344,7 @@
     },
     ".devkit/managed/docs/instructions/usecase-writing.md": {
       "mode": 420,
-      "sha256": "6ca764ab2b8862d82b7673239e4402c7052c36d1bdc7a312401242f2e4f52882"
+      "sha256": "6d2eeea733c96ee82a9b049520796474f604571cf4b3886f315439595d9257bf"
     },
     ".devkit/managed/docs/instructions/ux-writing.md": {
       "mode": 420,
@@ -2516,7 +2516,7 @@
     },
     ".devkit/managed/docs/templates/usecase.md": {
       "mode": 420,
-      "sha256": "f609ea36b2dd3519f1346e7bc677dc6e07844f5c46a33e86790132b48732b783"
+      "sha256": "b1591d2d5d8c744b87a7e02e48f0fc127555513c8062dfd8a0bbc269317bdfaf"
     },
     ".devkit/managed/docs/templates/ux.md": {
       "mode": 420,

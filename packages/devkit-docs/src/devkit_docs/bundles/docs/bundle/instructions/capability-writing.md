@@ -5,13 +5,12 @@ description: Read before writing or editing a capability (docs/capabilities/). D
 
 # Capability Writing
 
-Start from the `capability` template for the guarantees of one feature area. If no use case depends on the
-capability, keep `usecases: []`.
+Add a helper's guarantees to the capability that owns its feature area. If none fits, start from the `capability`
+template. If no use case depends on the capability, keep `usecases: []`.
 
 ## Business Rules
 
-State only guarantees the project supports. If a cache happens to return entries in insertion order, omit that
-order from the rules unless the public contract promises it.
+State only supported guarantees. Omit cache insertion order unless the public contract promises it.
 
 Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the template by what triggers the rule:
 
