@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-diagram-examples
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/README.md
     resolution: modified

@@ -2,7 +2,7 @@
 id: SPEC-diagram-examples
 title: Show architecture and use case diagrams in devkit
 summary: Use local SVG and Mermaid examples in devkit and point authors to them from the docs bundle.
-status: in-progress
+status: completed
 created: 2026-12-14
 related_capabilities: []
 related_usecases:
