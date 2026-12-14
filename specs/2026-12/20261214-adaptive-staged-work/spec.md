@@ -1,31 +1,24 @@
 ---
-id: PROP-adaptive-staged-work
+id: SPEC-adaptive-staged-work
 title: Staged large-work flow for adaptive development
 summary: Adds a staged flow for large adaptive-dev work (decompose, plan, execute, review per stage) borrowing the spec wave concept without its procedure, with Host notes in an untracked .devkit/transient scratchpad no command reads, to raise overall result quality while keeping delivery ledger-free.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-14
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - capabilities/delivery/
-    - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/
-    - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/templates/
-    - packages/devkit-adaptive/tests/integration/bundles/
-    - usecases/delivery/
-    - steering/glossary.md
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-14
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-adaptive-staged-work] Staged large-work flow for adaptive development
+# [SPEC-adaptive-staged-work] Staged large-work flow for adaptive development
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-adaptive-staged-work on 2026-12-14.
+- **Preserved Materials**: `docs/materials/2026-12/20261214-adaptive-staged-work`
+- Target Docs Blueprint: `PROP-adaptive-staged-work-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Adaptive development already verifies one unit of combined work: task boundaries
 (`CAP-DLV-adaptive-kernel#boundary-snapshot`, `#scope-overlap`), the task tier and the batch tier with green batch
@@ -48,7 +41,26 @@ Borrowed from waves: dependency-ordered stages, per-stage combined checks, hando
 issues to the next stage. Not borrowed: the tasks.md handoff journal and its grammar, first-parent replay and recovery,
 the `wave check` command, attempt statuses and the declared red handoff.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Staged large-work flow for adaptive development so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1**: Does each stage land to the target as its own green batch (no rule change, guidance only), or do stages
   accumulate on a working branch with lighter intermediate checks and one final full batch tier (a change to
@@ -61,7 +73,7 @@ the `wave check` command, attempt statuses and the declared red handoff.
 - **Q4**: Where the guidance lives: a new `adaptive-dev` skill reference or an extension of `references/tiers.md` and
   `references/delegation.md`, and which `CAP-DLV-adaptive-development` rules state the behavior.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 - Guidance in the `adaptive-dev` kernel skill: a new reference describing the batch sequence (decompose, then plan,
   execute and review per batch, a whole-sequence review in the last batch, the In flight pointer and the scratchpad
@@ -71,12 +83,12 @@ the `wave check` command, attempt statuses and the declared red handoff.
   `UC-advance-an-idea` gains extensions 3c and 5d and one scenario; the glossary gains the term.
 - No new command, record format, heading, tier or kernel state; `CAP-DLV-adaptive-kernel` is unchanged.
 - Kernel text stays domain-neutral (`CAP-DLV-adaptive-development#kernel-text-boundary`).
-- Decision: `PADR-adaptive-batch-sequence`.
+- Decision: `ADR-adaptive-batch-sequence`.
 
-### Planning decisions
+#### Planning decisions
 
-Evidence: `envelopes/scout-01.yaml` to `scout-03.yaml`; moonshot routing in
-`materials/20261214-adaptive-staged-work-moonshot.md`.
+Evidence: historical Git `c721764a92dd03fa93724189dc3b8f6380334897:docs/proposals/PROP-adaptive-staged-work/envelopes/scout-01.yaml` to `scout-03.yaml`; moonshot routing in
+`docs/materials/2026-12/20261214-adaptive-staged-work/20261214-adaptive-staged-work-moonshot.md`.
 
 - **D1 (Q1) Each stage lands as its own green batch** (by: Planning, ranked by the user's settled decisions: Host
   judgment over new gates, ledger-free delivery). A stage is an ordinary batch through the unchanged batch tier and
@@ -110,14 +122,15 @@ Evidence: `envelopes/scout-01.yaml` to `scout-03.yaml`; moonshot routing in
 - **D7 Term**: "batch sequence" instead of "stage", which the glossary already defines as a workflow stage
   (scout-03); confirmed by the user (q1), with the reference `references/batch-sequence.md`.
 
-### Development notes
+#### Development notes
 
 - `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py` pins the exact reference set and a
   12288-byte cap per bundle file; the new reference updates the set. `test_adaptive_dev_kernel.py` pins phrases in
   `references/current-context.md` and the template headings: add lines, reword none.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning; handed off to a spec bundle on
   `dev-adaptive-staged-work`; the proposal is deleted there and its decisions become ADRs.
 - On Rejection: one base commit deletes the proposal with the user's decision and reason in its message.
+

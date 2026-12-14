@@ -1,14 +1,13 @@
 ---
-id: PADR-adaptive-batch-sequence
+id: ADR-adaptive-batch-sequence
 title: Run large adaptive work as a sequence of green batches
 summary: For adaptive work too large for one batch, we run a dependency-ordered sequence of ordinary green batches with an In flight pointer and a whole-sequence review, to raise completeness ledger-free, accepting partial results on the target between batches.
-proposal: PROP-adaptive-staged-work
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-adaptive-staged-work
+status: accepted
 created_at: 2026-12-14
 ---
 
-# [PADR-adaptive-batch-sequence] Run large adaptive work as a sequence of green batches
+# [ADR-adaptive-batch-sequence] Run large adaptive work as a sequence of green batches
 
 ## 1. Context & Problem Statement
 

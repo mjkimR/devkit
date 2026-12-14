@@ -2,7 +2,7 @@
 id: PROP-adaptive-staged-work-target
 title: Target Living Spec Structure for PROP-adaptive-staged-work
 status: draft
-proposal: PROP-adaptive-staged-work
+proposal: SPEC-adaptive-staged-work
 created_at: 2026-12-14
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -101,7 +101,7 @@ None: no screen changes.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-- PADR: `PADR-adaptive-batch-sequence` (becomes an ADR at handoff). It supersedes nothing:
+- PADR: `ADR-adaptive-batch-sequence` (becomes an ADR at handoff). It supersedes nothing:
   `ADR-adaptive-kernel-recast` forbids tracked per-change records and a shared ledger, which an ignored scratchpad
   and an in-place In flight entry are not; `ADR-adaptive-check-tiers` defines a batch as the tasks that land together
   at Host judgment and is unchanged.
