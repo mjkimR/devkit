@@ -86,8 +86,16 @@ invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
+[[assets]]
+id = "retro"
+kind = "skill"
+source = "skills/retro"
+invocation = "user"
+context_prerequisite = false
+global_eligible = true
+
 [presets.subagents]
 assets = ["role-worker", "scout", "reviewer", "implementer", "moonshot", "orchestration"]
 
 [presets.skills]
-assets = ["orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill"]
+assets = ["orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro"]

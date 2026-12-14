@@ -13,7 +13,7 @@ require it with an exact pin.
 | Preset | Default | Contents |
 | --- | --- | --- |
 | `subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; the stance document `.devkit/managed/essential/orchestration.md` |
-| `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage` and `polish-skill` |
+| `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill` and `retro` |
 
 The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Until the
 `SPEC-dispatch-package` cutover removes the same-name user-global skills, do not select `essential:skills`.
@@ -32,6 +32,16 @@ To tune model levels or target agents, set `agents` and `[subagents]` in `.devki
 subagent's host settings or base prompt, run `uv run devkit override create essential:<subagent>`. Projects upgrading
 from a release that shipped the subagents in the `docs` bundle rename `docs:<subagent>` role keys and overrides to
 `essential:<subagent>` (no alias; see `CAP-DIST-essential-bundle`).
+
+## Review the last task
+
+With the skills preset installed, invoke `$retro` after a task or narrow it with `$retro polish-skill`
+or `$retro repeated tool calls`. To focus on upcoming work, use `$retro start` and later `$retro` in the
+same conversation. No setup or observation log is required. The response ranks defects (P1), worthwhile
+improvements (P2) and minor friction (P3). A P3-only result recommends leaving things alone.
+
+For user-global installation, run `devkit add --global essential:skills`. If that preset is already selected,
+run `devkit sync --global` after updating the package.
 
 ## Structure and Verification
 
