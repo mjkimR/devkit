@@ -2,7 +2,7 @@
 id: PROP-adaptive-staged-work
 title: Staged large-work flow for adaptive development
 summary: Adds a staged flow for large adaptive-dev work (decompose, plan, execute, review per stage) borrowing the spec wave concept without its procedure, with Host notes in an untracked .devkit/transient scratchpad no command reads, to raise overall result quality while keeping delivery ledger-free.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-14
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
