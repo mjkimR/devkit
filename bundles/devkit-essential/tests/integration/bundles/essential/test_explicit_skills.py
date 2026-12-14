@@ -263,3 +263,29 @@ def test_triage_reports_open_items_separately_from_resolved_and_filtered_counts(
     assert_rule(output, "no findings survive", "right after the summary")
     assert_rule(output, "`Resolved prior findings`", "`file:line` fix evidence")
     assert_rule(output, "only `dropped` candidates", "not `resolved`")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#skill-polish-verification")
+def test_polish_traces_authority_and_cost_before_proposing_changes() -> None:
+    skill = BUNDLE / "skills/polish-skill"
+    checklist = (skill / "references/review-checklist.md").read_text()
+    assert_rule(checklist, "recovery", "actor", "scope", "exception")
+    assert_rule(checklist, "independent work", "same lookup", "shared writes")
+    assert_rule(checklist, "unapplied proposals", "routing", "authority")
+    assert_rule((skill / "roles/critic.md").read_text(), "repeated work", "isolation")
+    router = _skill("polish-skill")
+    assert_rule(router, "unchanged callers", "automatic defaults", "exceptions", "both ends of a move")
+    assert_rule(router, "restore", "automatically", "brief omits it")
+    assert_rule(router, "reuse successful evidence", "inputs", "scope")
+    assert_rule(router, "wording alone", "static comparison")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#skill-polish-verification")
+def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
+    checks = (BUNDLE / "skills/polish-skill/references/behavior-check.md").read_text()
+    assert_rule(checks, "positive match", "near-miss", "only the name, description")
+    assert_rule(checks, "explicit-only", "in-scope invocation", "out-of-scope", "supported action")
+    assert_rule(checks, "prerequisite order", "actual brief")
+    assert_rule(checks, "failure", "who may repair")
+    assert_rule(checks, "two fresh", "parallel", "isolated inputs")
+    assert_rule(checks, "restore any regression", "rerun affected cases")

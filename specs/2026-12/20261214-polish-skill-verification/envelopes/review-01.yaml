@@ -1,0 +1,33 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T05:32:23.976107Z'
+status: completed
+summary: Independent review found missing positive explicit invocation coverage, angle-delimited destinations and YAML key separation gaps.
+findings:
+- issue: Explicit-only listing checks allow only a refusal.
+  evidence: references/behavior-check.md:5-13
+  failure_condition: A changed explicit-only listing gets no supported invocation.
+  suggested_action: Require both positive and negative cases.
+  resolution: open
+  severity: P1
+- issue: Angle-delimited destinations cause false missing links.
+  evidence: scripts/inspect_skill.py:78-90
+  failure_condition: A valid destination enclosed in angle brackets is treated as a literal filename.
+  suggested_action: Unwrap angle delimiters and add a fixture.
+  resolution: open
+  severity: P1
+- issue: Unsupported frontmatter can pass inspection.
+  evidence: scripts/inspect_skill.py:18-23
+  failure_condition: A field with no space after the colon is parsed as a valid mapping.
+  suggested_action: Check separation and require manual review for ambiguous keys.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated read-only reviewer, verified pre/post tree and HEAD.
+checks: {}
+diff_scope:
+  base: 6df67b7bf1220e77e28ea14448ddccb867d1c2c8
+  head: d5e64b0fb0fd88cc38dfca5f05d33ee4d4c2722f
+activity_effort: medium

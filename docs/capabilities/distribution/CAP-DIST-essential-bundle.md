@@ -165,6 +165,14 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
     deliverables without setting or inferring a conversation language or prompting the user to choose one.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 
+28. **Skill polish verification**: WHEN polishing a skill, the Host MUST compare affected obligations and
+    callers with the snapshot, review execution and delegation costs, leave redesigns unapplied and select
+    isolated checks by changed decision, reporting static, reused and missing evidence separately.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+29. **Skill inspection**: The polish skill MUST provide a read-only standalone check of Markdown sizes,
+    trigger fields and local inline links with a manual path for unavailable or incomplete checks.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_polish_check.py`.
+
 ## 4. Interfaces and Data Contracts
 
 | Selection | Deploys |
@@ -189,3 +197,16 @@ path is an orphan until moved.
 
 Until the `SPEC-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
 `essential:skills`, because a same-name user-global skill can shadow the project copy.
+
+### Skill polish evidence
+
+For a listing change, compare a positive match and a near-miss. For an explicit-only skill, use supported
+and out-of-scope invocations. Exercise changed execution branches in fresh contexts for each version,
+including recovery when affected. Report uncovered decisions and distinguish dry runs from observations.
+Wording alone permits static comparison when no other behavior check applies.
+
+The bundled `scripts/inspect_skill.py` accepts a skill directory and emits stable Markdown sizes,
+trigger field lengths and local link findings for supported input. Exit `0` indicates a clean inspection,
+`1` indicates reported defects even alongside manual checks, and `2` indicates incomplete inspection
+without reported defects. Resolve every manual check regardless of exit status. Inspect complex syntax
+outside the helper's coverage by hand. These results cannot establish semantic equivalence.

@@ -51,15 +51,16 @@ directory. "Markdown files" means every `.md` file in the target skill.
 per run, before step 1, and reuse it for every target skill.
 
 1. Baseline.
-   - Copy the skill directory to `<scratch>/<skill-name>/snapshot/`.
-   - Record sizes with
-     `find <skill-dir> -type f -name '*.md' -exec wc -c -l -w {} +`.
-   - If the skill's job does not fit in one sentence, stop and report
-     `Outcome: needs redesign`, the sizes, and the competing jobs.
-   - Write `<scratch>/<skill-name>/inventory.md`: one line per directive,
-     boundary, completion criterion, output contract, and needed example, with
-     its file and section.
-   - Done when `snapshot/` and `inventory.md` exist and the sizes are recorded.
+   - Snapshot the entire target at `<scratch>/<skill-name>/snapshot/<skill-name>/` before editing.
+   - From this skill's directory, run `python3 scripts/inspect_skill.py <absolute-target-directory>`
+     on the target before and after edits. It reports Markdown sizes, name and description lengths
+     and local inline link issues. Use the repository size budget in step 5. For complex YAML or links outside simple inline Markdown, inspect manually.
+   - Exit 1 means a defect. Exit 2 means incomplete coverage. Resolve every reported manual check
+     even alongside defects. If unavailable, count lines, words and bytes per Markdown file with
+     `wc -l -w -c`, check frontmatter against Trigger and resolve links relative to their source files.
+   - If the job does not fit in one sentence, stop and report `Outcome: needs redesign`, sizes and competing jobs.
+   - Identify the job, authority boundaries and completion contract in `<scratch>/<skill-name>/inventory.md`.
+     Keep the snapshot as the full baseline. Track affected obligations in step 6 without transcribing unchanged lines.
 2. Critique in fresh context. Delegate the critique to a fresh `reviewer`
    subagent every run. Pass the absolute paths of the target skill,
    [roles/critic.md](roles/critic.md), and
@@ -89,30 +90,27 @@ per run, before step 1, and reuse it for every target skill.
    - If the first critique had `must` findings, run one re-critique as in
      step 2 on the edited skill and triage it the same way. Do not run a third
      round.
-   - Map every line of `<scratch>/<skill-name>/inventory.md` to its new
-     location; restore any item that has none.
-   - List relative links with
-     `grep -rnoE '\]\([^)#:]+' <skill-dir>`, strip the two leading
-     characters from each match, and confirm each target exists relative to
-     the linking file. Every reference is linked from `SKILL.md` with a read
-     condition.
-   - The frontmatter limits in the Trigger section hold.
-   - If the repository has checks for skills or Markdown, run them in the mode
-     that does not modify files (for example `./check.sh --check`). Fix
-     failures in files inside the skill directory; report other failures,
-     including ones that existed before, without fixing them.
-7. Behavior check. When the frontmatter `description` changed, a procedure
-   step was added, removed, reordered, or moved to a reference, the skill is
-   high-stakes (destructive, publishing, or credential-handling), a
-   line was kept as unsure under the cut test, or the user asks, read
-   [behavior-check.md](references/behavior-check.md) and run it against
-   `<scratch>/<skill-name>/snapshot/` and the inventory.
+   - Diff the entire snapshot against the target, including additions, deletions and moves.
+     For each affected decision, record old and new locations and meaning in the inventory.
+     Trace both ends of a move, unchanged callers, read conditions, handoffs and recovery paths.
+     Compare actor, authority, condition, required versus optional action, automatic defaults,
+     order, exceptions, completion evidence and output. Account for each removed example.
+   - Restore lost or changed behavior and report the redesign separately. For example, a fallback
+     that applied automatically must still work when the brief omits it. Matching line numbers or
+     a green structural check do not establish equivalence.
+   - Compare the final structural inspection with step 1. Verify all relative links, including forms the
+     helper skips, and each reference's read condition in `SKILL.md`. Confirm trigger limits.
+   - Run repository skill and Markdown checks in non-modifying mode. Reuse successful evidence only
+     for the same check, inputs, environment and scope. Identify the reused result. Distinguish
+     pre-existing failures from regressions. Fix only in-scope defects and report outside failures.
+7. Behavior check. Follow [behavior-check.md](references/behavior-check.md) for changes to the
+   listing, procedure, routing, authority, delegation, recovery or output, high-stakes actions
+   (destructive, publishing or credential-handling), uncertain cuts and user-requested checks.
+   For wording alone with none of these triggers, report static comparison and why it suffices.
+   After any fix, repeat affected comparisons and checks on the final files.
 8. Report:
    - `Outcome: polished / clean / needs redesign`
-   - Sizes before and after, from the step 1 command.
-   - Changes grouped by pass.
-   - `Critique: applied N, rejected M, proposed K` (totals across both
-     rounds), followed by each rejection's reason.
-   - Proposed behavior changes, not applied.
-   - Items left as-is, each with its reason, including lines kept as unsure.
-   - Checks and behavior check run, with results, or why they were skipped.
+   - Before/after sizes and changes by pass.
+   - `Critique: applied N, rejected M, proposed K` across both rounds. Account for each rejected
+     part, unapplied behavior proposal and uncertain line kept, with a reason.
+   - Decisions compared, checks run or reused, results, skipped checks and remaining gaps.
