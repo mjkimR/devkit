@@ -59,12 +59,52 @@ the `wave check` command, attempt statuses and the declared red handoff.
 
 ## 3. Proposed Design & Impact
 
-- Guidance in the `adaptive-dev` kernel skill: a staged-work reference describing decompose, plan, execute and review
-  per stage, a final whole-work review, and the scratchpad convention.
-- `CAP-DLV-adaptive-development`: rules for the staged flow and the scratchpad's non-authority (no command reads it;
-  recovery relies on the current-context record and Git).
-- No new command, record format or kernel state; `CAP-DLV-adaptive-kernel` is unchanged unless Q1 picks tier changes.
-- Kernel text stays domain-neutral (`#kernel-text-boundary`).
+- Guidance in the `adaptive-dev` kernel skill: a new reference describing the batch sequence (decompose, then plan,
+  execute and review per batch, a whole-sequence review in the last batch, the In flight pointer and the scratchpad
+  convention), with one pointer line each in `SKILL.md`, `references/tiers.md`, `references/current-context.md` and
+  the current-context template.
+- `CAP-DLV-adaptive-development`: six additive rule drafts in `target-docs.md`; no current rule changes.
+  `UC-advance-an-idea` gains extensions 3c and 5d and one scenario; the glossary gains the term.
+- No new command, record format, heading, tier or kernel state; `CAP-DLV-adaptive-kernel` is unchanged.
+- Kernel text stays domain-neutral (`CAP-DLV-adaptive-development#kernel-text-boundary`).
+- Decision: `PADR-adaptive-batch-sequence`.
+
+### Planning decisions
+
+Evidence: `envelopes/scout-01.yaml` to `scout-03.yaml`; moonshot routing in
+`materials/20261214-adaptive-staged-work-moonshot.md`.
+
+- **D1 (Q1) Each stage lands as its own green batch** (by: Planning, ranked by the user's settled decisions: Host
+  judgment over new gates, ledger-free delivery). A stage is an ordinary batch through the unchanged batch tier and
+  green landing. An accumulating branch with lighter intermediate checks would add a second tier and defer
+  cross-batch failures, and `ADR-adaptive-check-tiers` already rejects pre-declared red; no evidence shows partial
+  green landings harmful (scout-01). The project's authorized landing route still decides the target.
+- **D2 (Q3 trigger) Host judgment with stated signals**: later work depends on what earlier work settles, or the
+  writers or diff exceed what one batch tier can integrate and review well. Dependency alone does not force a sequence:
+  a batch already sequences dependent tasks. Work that fits one batch stays one batch, so small work gains no step.
+- **D3 (Q3 resume) Sequence pointer in In flight**: one entry with the goal, sequence base commit, landed batches,
+  remaining batches and next batch, rewritten in place at each current-context update and removed at the end. No new
+  heading (the heading list is pinned by `devkit adaptive context check`, scout-03). Resume needs only current context
+  and Git.
+- **D4 Whole-sequence review in the last batch**: the decomposition writes the goal's success outcomes; the last
+  batch's batch-tier `reviewer` pass covers the diff from the sequence base and checks each outcome, so no extra pass
+  or landing is added. Unmet outcomes are repaired under green landing or, when they need a goal change, go to the
+  user.
+- **D5 (Q2 shape) Scratchpad**: one `mktemp -d .devkit/transient/adaptive/run-XXXXXX` directory per sequence, Git
+  ignore confirmed before the first write (the deep-research and pilot-debrief convention, scout-02); free-form,
+  suggested contents decomposition, success outcomes, per-batch plan and handoff notes; never committed, never read by
+  a command, never authority for a role or resume. Lifetime: question q2.
+- **D6 (Q4) Placement**: a new kernel skill reference (the existing references each own one concern, and `tiers.md`
+  and `delegation.md` stay within their pinned phrases), additive rules in `CAP-DLV-adaptive-development`, nothing in
+  `CAP-DLV-adaptive-kernel`.
+- **D7 Term**: "batch sequence" instead of "stage", which the glossary already defines as a workflow stage
+  (scout-03); question q1 confirms it.
+
+### Development notes
+
+- `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py` pins the exact reference set and a
+  12288-byte cap per bundle file; the new reference updates the set. `test_adaptive_dev_kernel.py` pins phrases in
+  `references/current-context.md` and the template headings: add lines, reword none.
 
 ## 4. Lifecycle & Retirement Criteria
 
