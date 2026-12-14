@@ -1,0 +1,24 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-14T02:20:11.666868Z'
+status: completed
+summary: 'Wave concept and landing evidence: waves order by dependency, hand off verified state and run a lighter tier between waves; adaptive batches are ''the set of tasks that land together'' at Host judgment; no text forbids several batches for one goal or names a landing branch; no documented harm of partial landing.'
+findings:
+- issue: Wave concept elements are dependency ordering, a verified handoff before dependents are released, and a lighter inter-wave tier with a full final tier; the lighter tier exists only to cut fan-in time, at the cost of later cross-wave regressions.
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:290-306; docs/decisions/2026-12/20261208-wave-check-tiers.md:14-23,39-42,56-58
+  failure_condition: Borrowing the lighter inter-stage tier into adaptive-dev would need a second tier and accept late cross-stage regressions.
+  suggested_action: Borrow ordering and handoff only; keep the full batch tier per stage.
+  resolution: open
+- issue: An adaptive batch is the set of tasks that land together, sized by Host judgment; it lands only green; pre-declared red handoffs are rejected as an expected-failure ledger.
+  evidence: docs/decisions/2026-12/20261210-adaptive-check-tiers.md:25,33,46-53; docs/capabilities/delivery/CAP-DLV-adaptive-development.md:154-164
+  failure_condition: An accumulate-then-land flow with intermediate red or lighter checks conflicts with ADR-adaptive-check-tiers.
+  suggested_action: Model each stage as one ordinary batch; no tier change.
+  resolution: open
+- issue: No text limits one goal to one batch, and none names the landing target branch; 'final target' and the project's authorized route decide it.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:149; packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/tiers.md:3
+  failure_condition: None; a batch sequence needs no landing-rule change.
+  suggested_action: State the sequence as guidance plus additive rules.
+  resolution: open
+checks: {}

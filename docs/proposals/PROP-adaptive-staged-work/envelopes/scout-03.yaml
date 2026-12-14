@@ -1,0 +1,29 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-14T02:20:11.930509Z'
+status: completed
+summary: 'Adaptive ADRs, tests and terms: neither ADR-adaptive-kernel-recast nor ADR-adaptive-check-tiers needs superseding; test_adaptive_dev.py pins the exact reference set and a 12288-byte cap; the template H2 list is pinned; glossary ''Stage'' is a workflow stage; no adaptive feedback is open; no architecture/design/domain/operations line defines batches normatively.'
+findings:
+- issue: Adding references/<name>.md requires updating the exact reference set and needs a SKILL.md line with 'before' or 'when' naming it; each bundle .md stays under 12288 bytes and cites no document ID.
+  evidence: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py:272-289
+  failure_condition: Development adds the reference without updating the set, and the test fails.
+  suggested_action: Name the test update in target-docs and the dev scope.
+  resolution: open
+- issue: The current-context template's H2 list is pinned to KERNEL_HEADINGS and context check enforces it; lines inside existing sections are free. current-context.md pins existing phrases.
+  evidence: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py:254-289; packages/devkit-adaptive/src/devkit_adaptive/features/context/models/headings.py:11
+  failure_condition: A new heading for the sequence pointer would break every existing record.
+  suggested_action: Put the sequence pointer inside In flight; add no heading.
+  resolution: open
+- issue: Glossary 'Stage' is a workflow stage and 'Task wave' is SDD's; a new adaptive 'stage' term collides.
+  evidence: docs/steering/glossary.md:72,77
+  failure_condition: Readers confuse an adaptive stage with a workflow stage.
+  suggested_action: Name the concept without 'stage' or qualify it.
+  resolution: open
+- issue: ADR-adaptive-kernel-recast forbids tracked per-change records and a shared ledger, not an untracked Host scratchpad; ADR-adaptive-check-tiers keeps 'one batch per session is valid' and rejects pre-declared red.
+  evidence: docs/decisions/2026-12/20261210-adaptive-kernel-recast.md:27,54-59; docs/decisions/2026-12/20261210-adaptive-check-tiers.md:33,53
+  failure_condition: A sequence pointer that accumulates history in current context would edge toward a journal.
+  suggested_action: Rewrite the pointer in place; remove it when the sequence ends.
+  resolution: open
+checks: {}

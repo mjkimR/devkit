@@ -1,0 +1,42 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-14T02:25:20.402765Z'
+status: needs_input
+summary: 'Planning turn 1: status reviewing; three scouts, moonshot (native, routed in materials), one challenger round (P2 and two P3 folded, q2 finding open). Decided D1-D7: each stage is an ordinary green batch of a ''batch sequence'', In flight pointer, whole-sequence review in the last batch, ignored .devkit/transient/adaptive/run-* scratchpad, new kernel reference; six additive rule drafts, PADR-adaptive-batch-sequence. Two questions open.'
+findings: []
+checks:
+  rules: PASS proposal bundle
+diff_scope:
+  base: 0ce9a3c89b25c6d27ecb4fcaa6b2ff3ff35184ce
+  head: 33c0462af34d14b8199c182bb7986892acd227f7
+questions:
+- id: q1
+  title: Term for one step of large adaptive work
+  prompt: Which term should the guidance, rules and glossary use for the staged flow?
+  context: Decides the bold rule names, the new reference file name and the glossary row. The glossary already defines 'Stage' as a workflow stage and 'Task wave' as SDD's, so 'stage' would collide; each step is an ordinary adaptive batch under Planning decision D1. Drafts are written with option a.
+  options:
+  - id: a
+    description: '''Batch sequence'': each step is a batch of the sequence; no new step term (references/batch-sequence.md).'
+    recommended: true
+  - id: b
+    description: '''Stage'', defined as an adaptive-only term in the glossary beside the workflow ''Stage'' (references/staged-work.md); readers must disambiguate.'
+    recommended: false
+  - id: c
+    description: '''Phase'' or another word you name (note: a test fixture already uses ''phases'').'
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Lifetime of the Host scratchpad
+  prompt: Who removes the Host's .devkit/transient/adaptive/run-XXXXXX/ scratchpad directory?
+  context: Decides the last clause of the Host scratchpad rule draft. Both precedents (deep-research, pilot-debrief) never delete scratch automatically and leave it to the user; the directory is ignored and checkout-local, nothing reads it, and recursive deletion can be blocked by host permission rules. Challenger-01 finding 3 is open on this.
+  options:
+  - id: a
+    description: 'No automatic deletion: the user removes it, as in both precedents (drafted).'
+    recommended: true
+  - id: b
+    description: The Host SHOULD delete it when the sequence ends with its last landing; an abandoned sequence's directory is left to the user.
+    recommended: false
+  allow_note: true
+activity_effort: medium
