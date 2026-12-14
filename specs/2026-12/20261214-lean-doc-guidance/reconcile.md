@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-lean-doc-guidance
-status: pending
+status: resolved
 targets: []
 formal_docs:
   design: "none: The docs bundle prompts and examples leave rendering and stored formats unchanged."
