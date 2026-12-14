@@ -22,15 +22,15 @@ usecases:
 The content-only `devkit-essential` wheel registers one bundle, `essential`, that carries generic delegation assets
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
 deploys the five generic subagents and the orchestration stance as a managed document; its opt-in `skills` preset
-projects five user-invoked skills. devkit-docs and devkit-catalog depend on the wheel with an exact pin
+projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel with an exact pin
 (`CAP-DIST-content-packages`), so every docs, spec, adaptive or catalog installation also receives
 `essential:subagents`.
 
 ## 2. Scope and Boundary
 
 - **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the
-  orchestration stance document and the contents of the `orchestrate`, `decision-brief`, `review-triage` and
-  `polish-skill` skills.
+  orchestration stance document and the contents of the `orchestrate`, `decision-brief`, `review-triage`,
+  `polish-skill` and `retro` skills.
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
   `code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
@@ -48,7 +48,7 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
    and require no context load.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `orchestrate`,
-   `decision-brief`, `code-sweep`, `review-triage` and `polish-skill`, each with `invocation = "user"` and
+   `decision-brief`, `code-sweep`, `review-triage`, `polish-skill` and `retro`, each with `invocation = "user"` and
    `context_prerequisite = false`; the default selection MUST NOT include them.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
 4. **Orchestration stance wording**: The orchestration stance document MUST name no skill and use no spec term (Unit,
@@ -114,7 +114,7 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
     `docs:<subagent>`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_one_sync_upgrade.py`.
 16. **Global eligibility of the essential assets**: The `essential` bundle MUST declare `global_eligible = true` on the
-    five skills of `essential:skills` and the five generic subagents of `essential:subagents`, and no such key on the
+    skills of `essential:skills` and the five generic subagents of `essential:subagents`, and no such key on the
     orchestration stance document, and each marked body MUST work without `.devkit/` or a project document (a
     conditional mention is allowed), so a user-global selection of either preset installs them
     (`bundles/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`).
@@ -172,13 +172,19 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
 29. **Skill inspection**: The polish skill MUST provide a read-only standalone check of Markdown sizes,
     trigger fields and local inline links with a manual path for unavailable or incomplete checks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_polish_check.py`.
+30. **Task retrospective**: WHEN explicitly invoked, `retro` MUST review the latest task or supplied focus
+    inline, using visible evidence and keeping optional advance observations in conversation only. It MUST
+    distinguish defects (P1), proportionate improvements with a clear benefit (P2) and minor friction (P3),
+    recommend no change for P3 alone and stop without requesting a decision, writing files or starting work.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` checks the
+    instructions. Review only: evidence selection and grading.
 
 ## 4. Interfaces and Data Contracts
 
 | Selection | Deploys |
 | --- | --- |
 | `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`; `.devkit/managed/essential/orchestration.md` |
-| `essential:skills` (opt-in) | `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill` |
+| `essential:skills` (opt-in) | `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
 
 The bundle ships no root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.

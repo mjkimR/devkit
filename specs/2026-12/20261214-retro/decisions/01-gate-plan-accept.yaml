@@ -1,0 +1,10 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: 'PROP-retro: direct acceptance, Planning skipped: The scope, global delivery
+  and no-change threshold are settled. No spike or alternative design is needed.;
+  task_kind feature confirmed'
+by: user
+at: '2026-12-14T05:56:03.037218Z'

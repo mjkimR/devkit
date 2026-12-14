@@ -79,7 +79,7 @@ may retain their existing bundle-only layouts. The content-only `devkit_essentia
 bundle under `devkit_essential/bundles/essential/bundle/`: its default `subagents` preset carries the generic
 `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the bundle-root `orchestration.md`
 stance document, and its opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`, `code-sweep`,
-`review-triage` and `polish-skill` skills, with no runtime dependency or feature layer (`CAP-DIST-essential-bundle`).
+`review-triage`, `polish-skill` and `retro` skills, with no runtime dependency or feature layer (`CAP-DIST-essential-bundle`).
 The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve`, `design-explore` and `pilot-debrief` bundles below.
 `devkit_adaptive` owns the opt-in `adaptive-dev` kernel bundle under `devkit_adaptive/bundles/adaptive_dev/bundle/`,

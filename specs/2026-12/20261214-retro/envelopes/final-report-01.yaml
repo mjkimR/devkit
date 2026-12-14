@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T06:02:41.707238Z'
+status: completed
+summary: Delivered explicit global retro with optional focus and conversation-only start, evidence-based grades and no-change exits. Independent review passed. Existing pilot installations and logs are unchanged.
+findings: []
+assumptions:
+- The local integration route needs no platform CI. The existing global essential preset is selected.
+unverified_areas:
+- Host recognition in a fresh conversation is outside static checks. Verify installed files after landing.
+checks:
+  tests: PASS just test essential 179 and just test-affected 256
+  build: PASS devkit sync --check, projection tests and just check
+  lint: PASS just lint-check and devkit rules check --ci --base main
+  review: PASS independent code review and scenario walkthroughs
+diff_scope:
+  base: caf9dea63daed4210240f3aeb70fe4cecc88979c
+  head: 2a08f6e463758105d8373698557de1501e18237e

@@ -1,4 +1,4 @@
-"""The five skills of ``essential:skills`` are self-contained, and the explicit-only ones say so.
+"""The skills of ``essential:skills`` are self-contained, and the explicit-only ones say so.
 
 Each skill resolves its references and roles relative to its own ``SKILL.md``, runs in a repository without
 ``.devkit/`` (every devkit path or command it names is conditional) and names only subagents the bundle ships.
@@ -25,8 +25,8 @@ assert all(MEMBERS.values()), f"a members pattern matches no member: {MEMBERS}"
 MANIFESTS = sorted(m for members in MEMBERS.values() for member in members for m in member.glob("src/**/bundle.toml"))
 assert MANIFESTS, "no bundle.toml under the workspace members"
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill")
-EXPLICIT = ("decision-brief", "review-triage", "polish-skill")
+SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro")
+EXPLICIT = ("decision-brief", "review-triage", "polish-skill", "retro")
 SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot"}
 MAX_BYTES = 12288
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
@@ -45,6 +45,7 @@ SELF_CONTAINED = "CAP-DIST-essential-bundle#self-contained-skills"
 DECISION_BRIEF = "CAP-DIST-essential-bundle#decision-brief"
 REVIEW_TRIAGE = "CAP-DIST-essential-bundle#review-triage"
 POLISH_SKILL = "CAP-DIST-essential-bundle#polish-skill"
+RETRO = "CAP-DIST-essential-bundle#task-retrospective"
 
 
 def _files(skill: str) -> list[Path]:
@@ -144,7 +145,7 @@ def test_only_bundled_subagents_and_no_other_skill_are_named(skill: str) -> None
                 assert not re.search(form, text), (path, other, form)
 
 
-@pytest.mark.contract(DECISION_BRIEF, REVIEW_TRIAGE, POLISH_SKILL)
+@pytest.mark.contract(DECISION_BRIEF, REVIEW_TRIAGE, POLISH_SKILL, RETRO)
 @pytest.mark.parametrize("skill", EXPLICIT)
 def test_each_explicit_skill_runs_only_on_explicit_invocation(skill: str) -> None:
     text = _skill(skill)
@@ -152,6 +153,20 @@ def test_each_explicit_skill_runs_only_on_explicit_invocation(skill: str) -> Non
     description = " ".join(head.split())
     assert "Use only when the user explicitly invokes" in description, skill
     assert_rule(body, "run only when the user explicitly invokes this skill")
+
+
+@pytest.mark.contract(RETRO)
+def test_retro_limits_evidence_and_stops_without_creating_work() -> None:
+    text = _skill("retro")
+    assert_rule(text, "no argument", "latest task", "actually used")
+    assert_rule(text, "free-form focus", "limit the review")
+    assert_rule(text, "start [focus]", "in conversation only", "end observation")
+    assert_rule(text, "never read host transcripts")
+    assert_rule(text, "do not delegate, edit files, file feedback or start follow-up work")
+    assert_rule(text, "P1", "wrong result")
+    assert_rule(text, "P2", "small change", "demonstrated risk")
+    assert_rule(text, "P3", "minor inconvenience", "safe to skip")
+    assert_rule(text, "if only P3 remains, recommend no change", "end without asking for a decision")
 
 
 @pytest.mark.contract(DECISION_BRIEF)

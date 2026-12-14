@@ -1,4 +1,4 @@
-"""The ``essential`` bundle's opt-in ``skills`` preset: five user-only skills that need no context load.
+"""The ``essential`` bundle's opt-in ``skills`` preset: user-only skills that need no context load.
 
 Selecting ``subagents`` and ``skills`` projects the skills beside the generic subagents; selecting only ``skills``
 keeps the skills and deploys no subagent; the default selection projects no skill.
@@ -18,7 +18,7 @@ from devkit_dist.features.distribution.usecases.sync import sync_project
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill")
+SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro")
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
 HOSTS = ("claude-code", "codex", "antigravity")
 # Codex and Antigravity share `.agents/skills`; Codex reads the user-only setting from `agents/openai.yaml` there.
@@ -65,7 +65,7 @@ def _projected_subagents(target: Path, host: str) -> list[str]:
 
 
 @pytest.mark.contract(SKILLS_PRESET)
-def test_the_skills_preset_declares_five_user_only_skills_without_a_context_prerequisite() -> None:
+def test_the_skills_preset_declares_user_only_skills_without_a_context_prerequisite() -> None:
     bundle = load_bundle(BUNDLE)
     assert set(bundle.presets["skills"]) == set(SKILLS)
     assets = {asset.id: asset for asset in bundle.assets if asset.id in SKILLS}

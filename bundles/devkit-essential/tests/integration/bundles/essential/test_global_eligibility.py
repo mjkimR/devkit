@@ -1,6 +1,6 @@
 """The ``essential`` skills and generic subagents are eligible for global installation; its document is not marked.
 
-The five skills of ``essential:skills`` and the five subagents of ``essential:subagents`` declare
+The skills of ``essential:skills`` and the five subagents of ``essential:subagents`` declare
 ``global_eligible = true``, so ``devkit add --global`` admits both presets; the ``orchestration`` document takes no
 key. The skills' conditional devkit mentions are checked by ``test_explicit_skills``; the subagent bodies name no
 devkit path, command or project document at all.
@@ -18,7 +18,7 @@ from devkit_dist.features.distribution.services.installation.global_scope import
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill")
+SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro")
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
 DEVKIT_MENTION = re.compile(r"\.devkit/|`devkit |\bdevkit (sync|add|get-context|docs|rules)\b")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
