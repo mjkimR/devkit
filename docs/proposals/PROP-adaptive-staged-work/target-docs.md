@@ -16,8 +16,7 @@ targets:
 
 This document defines the target blueprint of the Living Spec changes proposal PROP-adaptive-staged-work makes if it is accepted, its capability rule drafts included. It represents a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
 
-The drafts use the term "batch sequence" (Planning decision D7, pending question q1 of this turn). If the user picks
-another term, Development renames the bold names and the glossary entry; the rule content stays.
+The drafts use the term "batch sequence" (Planning decision D7, confirmed by the user).
 
 ---
 
@@ -50,11 +49,8 @@ section under `CAP-DLV-adaptive-development#current-context-record`.
    a failed landing restores it, so that resume needs only the current-context record and Git, which confirms
    whether the recorded batch landed.
 5. **Host scratchpad**: WHERE the Host keeps working notes for a batch sequence, it MUST keep them in one directory
-   under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, MUST NOT commit them and
-   deletes no scratch automatically; the user removes it.
-   (Lifetime pending question q2, drafted with the recommended option a; with option b the last clause becomes "and
-   SHOULD delete that directory when the sequence ends with its last landing, leaving an abandoned sequence's
-   directory to the user".)
+   under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, and MUST NOT commit or
+   automatically delete them; the user removes the directory.
 6. **Scratchpad non-authority**: The Host scratchpad MUST stay free-form and unread by any command; the Host MUST NOT
    pass it to a role as authority or rely on it for resume, and a scratchpad that disagrees with current context or
    Git yields to them.
@@ -122,11 +118,11 @@ None: no screen changes.
 
 Kernel skill under `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/`:
 
-- New `skills/adaptive-dev/references/batch-sequence.md` (name follows the chosen term): when to sequence;
+- New `skills/adaptive-dev/references/batch-sequence.md`: when to sequence;
   decompose into dependency-ordered batches with success outcomes; per batch plan, execute and the batch tier; carry
   forward; the whole-sequence review in the last batch; the In flight pointer and where open issues go; the scratchpad (path
   `.devkit/transient/adaptive/run-XXXXXX/` by `mktemp -d`, ignore confirmed first, suggested free-form contents:
-  decomposition, success outcomes, per-batch plan and handoff notes; lifetime per q2). Domain-neutral, no document
+  decomposition, success outcomes, per-batch plan and handoff notes; no automatic deletion, the user removes it). Domain-neutral, no document
   IDs, under 12288 bytes.
 - `SKILL.md`: one procedure line with "when" that names the new reference (read it when the goal looks too large for
   one batch and when resuming a sequence).

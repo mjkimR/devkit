@@ -102,13 +102,13 @@ Evidence: `envelopes/scout-01.yaml` to `scout-03.yaml`; moonshot routing in
 - **D5 (Q2 shape) Scratchpad**: one `mktemp -d .devkit/transient/adaptive/run-XXXXXX` directory per sequence, Git
   ignore confirmed before the first write (the deep-research and pilot-debrief convention, scout-02); free-form,
   suggested contents decomposition, success outcomes, per-batch plan and handoff notes; never committed, never read by
-  a command, never authority for a role or resume. Lifetime: question q2 (drafted with the recommended option, no
-  automatic deletion as in both precedents; challenger-01 finding 3).
+  a command, never authority for a role or resume. Lifetime (by: user, q2): no automatic deletion; the
+  user removes the directory, as in both precedents (settles challenger-01 finding 3).
 - **D6 (Q4) Placement**: a new kernel skill reference (the existing references each own one concern, and `tiers.md`
   and `delegation.md` stay within their pinned phrases), additive rules in `CAP-DLV-adaptive-development`, nothing in
   `CAP-DLV-adaptive-kernel`.
 - **D7 Term**: "batch sequence" instead of "stage", which the glossary already defines as a workflow stage
-  (scout-03); question q1 confirms it.
+  (scout-03); confirmed by the user (q1), with the reference `references/batch-sequence.md`.
 
 ### Development notes
 
