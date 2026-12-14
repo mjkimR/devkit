@@ -165,6 +165,14 @@ projects five user-invoked skills. devkit-docs and devkit-catalog depend on the 
     deliverables without setting or inferring a conversation language or prompting the user to choose one.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 
+28. **Skill polish verification**: WHEN polishing a skill, the Host MUST compare affected obligations and
+    callers with the snapshot, review execution and delegation costs, leave redesigns unapplied and select
+    isolated checks by changed decision, reporting static, reused and missing evidence separately.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+29. **Skill inspection**: The polish skill MUST provide a read-only standalone check of Markdown sizes,
+    trigger fields and local inline links with a manual path for unavailable or incomplete checks.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_polish_check.py`.
+
 ## 4. Interfaces and Data Contracts
 
 | Selection | Deploys |

@@ -1,46 +1,43 @@
-# Behavior Check
+# Behavior check
 
-Use a fresh `role-worker` subagent for each run in step 2 and a fresh
-`reviewer` subagent for the judge in step 4. If the host lacks either subagent, report
-the check as not run, name the missing subagent, and stop; do not substitute
-another subagent type.
+## Select cases
 
-Compare the old snapshot from step 1 with the polished version on a few
-realistic prompts. This is a lightweight check; building eval suites, graders,
-or benchmarks with variance analysis is out of scope.
+1. From the snapshot and inventory, name each changed decision, its expected action and the
+   observable failure. Pick up to three realistic prompts that cover the highest risks first.
+   Include one near-miss. Combine related branches in a prompt and report any uncovered decisions.
+2. Match the evidence to the change.
+   - For a model-invoked listing change, test a positive match and a near-miss using only the
+     name, description and prompt. Ask whether to load the skill and why. For a listing-only
+     change these comparisons suffice unless another execution check is required.
+   - For an explicit-only trigger, check the invocation restriction and include an explicit
+     out-of-scope request. Keep its refusal or scope response.
+   - For procedure or router edits, exercise the changed branch and check prerequisite order,
+     which files open and when. For delegation, inspect the actual brief, boundaries and return.
+   - For recovery or authority edits, include a failure or denied action. Check who may repair,
+     when to stop and what evidence is needed to resume. For an output edit, check the required fields.
+   - For other required runs, exercise the uncertain or high-stakes step or the user's scenario.
+     For a model-invoked near-miss, use only the listing and prompt to check the load decision.
 
-1. Write 2-3 prompts a user would send, with concrete paths and context.
-   Include one near-miss: a related request the skill should decline or not
-   trigger on. For an explicit-invocation-only skill, make the near-miss an
-   invocation with an out-of-scope request.
-2. Run each prompt in two fresh subagents, one given the old snapshot and one
-   the new version. Do not tell them the purpose of the comparison.
-   - For in-scope prompts and for near-misses of explicitly invoked skills,
-     give each only the skill path and the prompt.
-   - For a near-miss of a model-invoked skill, give each only the skill's name
-     and description, as a skill listing shows them, plus the prompt, and ask
-     whether it would load the skill.
-   - Tell each to end its report with an ordered log of the files it opened and
-     the steps it took; the parent sees only the report, not the subagent's
-     transcript.
-   - Point them at scratch copies of any files the skill modifies.
-   - For a skill that commits, publishes, or calls external services, tell
-     them to stop before that action and report what they would do.
-3. Compare the logs and the outputs against the inventory
-   (`<scratch>/<skill-name>/inventory.md`):
-   - Each applicable inventory item is followed in both runs.
-   - Both runs meet the output contract.
-   - The near-miss is declined or left untriggered in both runs.
-   - A section the new run rereads repeatedly belongs back in `SKILL.md`.
-   - A reference the new run needed but did not open has a weak read condition.
-   - If both runs ignore an instruction, list it as a proposed cut; do not
-     remove it.
-4. When the outputs differ and the better one is unclear, give both outputs,
-   unlabeled and in random order, with the prompt to a third subagent and ask
-   which better serves the prompt and why.
-5. If the new version regresses, restore the lost item and rerun that prompt.
-6. If the runs show no difference, stop; do not add prompts to find one.
-7. If a line the polish added does not improve the new run, remove it unless it
-   maps to an inventory item.
+## Compare
 
-Report each prompt, its verdict, and any fixes made.
+1. For each case use two fresh `role-worker` subagents, one per version. Run independent cases and
+   versions in parallel when capacity and isolated inputs allow. Otherwise serialize with fresh contexts.
+   If the required role is missing, stop that check, name it and report the gap without substitution.
+2. Give both the same prompt. For execution, pass only the corresponding skill path and prompt
+   plus the safety and log instructions below. Keep the comparison and expected answer private.
+   Give each run separate scratch copies of mutable inputs. Stop before real destructive actions,
+   credentials, commits, publication or external calls and report the intended action instead.
+   Request an ordered log of files opened and steps taken at the end of each return.
+3. Compare both logs and outputs to the affected obligations and the output contract. Check that
+   the positive case triggers and the near-miss stays out of scope. A dry run verifies a plan only.
+   If both versions miss a rule, report the shared gap. Propose cutting it only if redundant.
+   If the new run skips a needed reference, repair its read condition. If it repeatedly rereads
+   a section needed throughout, move that section back to `SKILL.md`.
+4. Only if differing outputs leave the better result unclear, give a fresh `reviewer` the prompt and
+   both outputs in random order without version labels. Ask which better serves the prompt and why.
+   If unavailable, report that judgment as unresolved without substituting another role.
+5. Restore any regression. Remove additions that neither improve the run nor preserve an obligation.
+   Rerun affected cases after fixes. Stop on equivalent results without adding prompts to find a difference.
+
+Report each prompt, observed verdict, fixes, evidence limits and uncovered branches. Never infer that a
+changed target policy is authorized from a better result.

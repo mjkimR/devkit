@@ -1,5 +1,8 @@
 # Review Checklist
 
+Contents: [Trigger](#trigger) · [Cut](#cut) · [Wording](#wording) · [Form](#form) ·
+[Structure](#structure) · [Execution consistency](#execution-consistency) · [Delegation](#delegation)
+
 Each item names a defect and its fix. Apply the cut test to every line: would
 the agent get this wrong without it? If no, cut it. If unsure, keep it and list it
 in the report under items left as-is.
@@ -88,6 +91,16 @@ Match each instruction's form to the failure it prevents.
 - A reference over 100 lines starts with a table of contents; a very large one
   also gives search patterns for its sections.
 
+## Execution consistency
+
+- Trace an ordinary request from trigger to completion. At each step check that required inputs,
+  authority and references are available before use. Follow branches back to their callers.
+- Trace a failure through retry, recovery and stopping. Compare the actor, scope and required
+  checks with the normal path and any exception. For example, a repair instruction cannot give
+  a worker access to a file reserved for the coordinator.
+- If two rules conflict and neither states precedence, report both locations and the decision
+  needed. Leave the choice to the author.
+
 ## Delegation
 
 Apply this section only when the skill spawns subagents. Read each handoff as
@@ -107,3 +120,15 @@ conversation or the rest of `SKILL.md`.
   try to carry out.
 - Do not pass the parent's conclusions or hypotheses to a verifier or critic;
   it anchors on them. Pass the material to judge.
+
+### Cost and independence
+
+- Identify a concrete repeated search, handoff or wait before recommending a change. Compare the
+  cost of briefing a worker with doing a small lookup inline. Flag intermediaries that only relay results.
+- Check whether independent work waits unnecessarily and whether workers repeat the same lookup.
+  Check for real dependencies, shared writes or required independent verification first.
+- For follow-ups, look for reusable evidence tied to the same source revision. Flag needless restarts
+  and whole-history copies when a source pointer and prior attempts suffice. Keep fresh contexts for
+  independent judgments and recheck stale findings.
+- Report changes to role lifetime, routing, parallelism or authority as unapplied proposals.
+  Preserve the target's policy even when another design appears cheaper.
