@@ -9,4 +9,4 @@
 - Track alert fatigue, maintenance, configuration ownership and manual cleanup, including degraded operation.
 
 Simulate a handoff halfway through a failure.
-Can another operator find the correct item, see what already happened and confirm recovery with evidence?
+Check whether another operator can find the correct item, see what happened and confirm recovery with evidence.

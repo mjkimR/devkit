@@ -1,49 +1,51 @@
 ---
 name: product-review
-description: Review a product, service, workflow or proposed capability to decide what to keep, change, combine or stop. Use only when the user explicitly invokes /product-review.
+description: Reviews a product, service, workflow or proposed capability to decide what to keep, change, combine or stop. Use only when the user explicitly invokes /product-review or $product-review.
 ---
 
 # Product review
 
 Run only when the user explicitly invokes this skill.
-Keep doing nothing as an option.
+Keep the status quo as an option.
 Use authorized evidence and fictional examples without sensitive data.
 This skill grants no delegation or implementation authority.
 Leave product changes, live actions, publication and contacting people to separate requests.
 
-## 1. Frame the decision
+## Phase 1. Frame the decision
 
-- Describe who needs which outcome, where they start and how to recognize success, even if they named a solution.
+- Even for a named solution, identify the actor, starting point, desired outcome and proof of success.
 - Separate binding constraints from conventions and state what may change.
-- Choose a typical task and a consequential exception that could reverse the decision.
-- Use the same cases and success criteria throughout, including whoever absorbs downstream work.
+- Choose a typical task and an exception that could reverse the decision.
+- Use the same cases and success criteria throughout.
+- Include whoever takes on downstream work.
 - If only a concept exists, use the current workaround as the baseline and label assumptions.
 - Ask only when a missing fact would change direction and a conditional recommendation cannot cover it.
 
 ## Select a mode
 
-Honor the named mode or choose the smallest route that covers the request.
-For a broad request for improvements, start with `discover`.
+Use the named mode or the smallest route that covers the request.
+For raw ideas only, label them unfiltered and stop after phase 3.
+For a broad improvement question with no specific deliverable, start with `discover`.
 State material scope assumptions.
-After framing, read only the phases in the selected route.
 
 | Mode | Phases | Decision |
 | --- | --- | --- |
 | discover | 2 | Rank opportunities to investigate and name gaps in coverage. |
-| rethink | 2–6 | Choose between different structures and explain where displaced work goes. |
+| rethink | 2–6 | Choose between structures and explain where displaced work goes. |
 | expand | 3–6 | First sketch the current task and its cost. Identify a capability worth testing and what it adds or replaces. |
-| validate | 4 | Accept, revise or reject a supplied proposal. If it is missing from context, request it. |
-| simplify | 5–6 | Find the smallest coherent design with viable recovery. Fill inventory gaps with phase 2 first. |
+| validate | 4 | If the proposal is missing, request it. Otherwise give a verdict. |
+| simplify | 5–6 | First fill inventory gaps with phase 2. Find the smallest coherent design with viable recovery. |
 | full | 2–7 | Choose a direction and a reversible sequence of experiments and delivery decisions. |
 
 Before recommending several additions together, include phases 5–6 even in `validate` or a custom route.
-If the user requests raw ideas only, label them unfiltered and stop after generating them.
 
 ## Run the review
 
+If assigned part of a review, stay within the coordinator's scope and return only that part.
 If the user also invoked `orchestrate`, read [coordination](references/orchestration.md) before investigation.
 Otherwise work solo, separating evidence gathering from idea generation.
-If assigned part of a review, follow the coordinator's scope and return only that part.
+
+Read only the phases on the selected route.
 
 2. [Discovery](references/current-state.md) — Trace the work, who owns it and where it breaks down.
 3. [Divergence](references/divergence.md) — Explore different ways to reach the outcome, including removing work.
@@ -75,13 +77,16 @@ Read only the perspectives that could change the decision, usually one or two.
 ## Return the decision
 
 Lead with the recommendation or the most consequential unknown.
-Report the method used, limits of the evidence, strongest counterevidence and the next test that could reverse the decision.
+Report the method, evidence limits, strongest counterevidence and next test that could reverse the decision.
 For a change, show how the task and exception play out before and after, including costs shifted to others.
 Recommend trying a combined design only when the exception has a viable recovery path.
-Stop at the requested decision and reply in chat in the user's language unless asked for another format.
+Stop at the requested decision.
+Unless asked for another format, reply in chat in the user's language.
 
-For optional structure, use the [inventory](templates/inventory.md) to map work, [proposal](templates/proposal.md)
-to describe an option, [decision matrix](templates/decision-matrix.md) to compare alternatives or
-[final report](templates/final-report.md) to present a decision.
-For a worked example, read [booking changes](examples/booking.md) for a full review or
-[webhook retries](examples/webhook.md) for simplification.
+## Optional aids
+
+- To map work, use the [inventory](templates/inventory.md).
+- To describe an option, use the [proposal](templates/proposal.md).
+- To compare options, use the [decision matrix](templates/decision-matrix.md).
+- To present the decision, use the [final report](templates/final-report.md).
+- For a worked example, see [booking changes](examples/booking.md) for `full` or [webhook retries](examples/webhook.md) for `simplify`.

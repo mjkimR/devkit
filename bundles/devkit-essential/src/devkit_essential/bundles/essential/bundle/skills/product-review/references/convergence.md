@@ -19,8 +19,8 @@ Start with the combined design, conflicts, constraints and essential tasks.
    Include rare jobs, access differences, saved links, client contracts, history and partial migration where relevant.
 5. If a cut creates an unacceptable burden, restore a path and repeat the trace.
    Keep separate owners or lifetimes when the work requires them.
-6. Compare the minimum with the baseline and combined design. Account for new costs, retained responsibilities
-   and what remains hard.
+6. Compare the minimum with the baseline and combined design.
+   Account for new costs, retained responsibilities and what remains hard.
 
 Recommend a coherent design, including the baseline if it still wins.
 State the net change, unresolved trade-offs and a test that could reverse the choice.

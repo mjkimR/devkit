@@ -4,13 +4,15 @@ Recommendation — [preferred direction and why it beats the baseline, or the de
 
 Scope and evidence — [review method, observations, sources, inferences, tests and remaining gaps]
 
-Before and after — [same normal task and consequential exception through confirmation and recovery]
+For discovery — [current task, ranked opportunities, counterexamples, skipped coverage and tests for evidence gaps]
 
-Net change — [capabilities gained, work removed, responsibilities retained and costs shifted to others]
+For a change — [same task and exception before and after, through confirmation and recovery]
+
+Net change if proposed — [capabilities gained, work removed, responsibilities retained and costs shifted to others]
 
 Strongest counterevidence — [observation that most challenges the recommendation and its weight]
 
-Alternative — [strongest competing option and reason to decline or defer it]
+When comparing options — [strongest alternative and reason to decline or defer it]
 
 Reversal test — [smallest decisive check, result that changes the choice and what to do instead]
 

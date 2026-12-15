@@ -11,4 +11,4 @@
 
 Use two objects with the same display name, one shared dependency and one historical version.
 Simulate renaming or retiring the shared object.
-Can someone still explain the original decision from the facts available at the time?
+Check whether someone can still explain the original decision using the facts available at the time.

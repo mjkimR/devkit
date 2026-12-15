@@ -9,4 +9,4 @@
 - Identify who receives exceptions and how much manual cleanup remains.
 
 Simulate a duplicate trigger and a lost response.
-Can the operator tell whether the effect already occurred before repeating anything?
+Check whether the operator can verify the effect before retrying.
