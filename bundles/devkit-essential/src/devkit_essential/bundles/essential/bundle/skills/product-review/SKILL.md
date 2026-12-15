@@ -34,10 +34,14 @@ State material scope assumptions.
 | rethink | 2–6 | Choose between structures and explain where displaced work goes. |
 | expand | 3–6 | First sketch the current task and its cost. Identify a capability worth testing and what it adds or replaces. |
 | validate | 4 | If the proposal is missing, request it. Otherwise give a verdict. |
-| simplify | 5–6 | First fill inventory gaps with phase 2. Find the smallest coherent design with viable recovery. |
+| simplify | 5–6 | Find the smallest coherent design with viable recovery. |
 | full | 2–7 | Choose a direction and a reversible sequence of experiments and delivery decisions. |
 
 Before recommending several additions together, include phases 5–6 even in `validate` or a custom route.
+
+Before phase 5 on any route, reuse the current inventory and check coverage of the typical task and its exception.
+If missing evidence could change the comparison, use only the relevant steps of phase 2 to fill those gaps.
+If gaps remain, proceed to phase 5 with those facts marked unknown and the affected comparison provisional.
 
 ## Run the review
 

@@ -22,6 +22,15 @@ def test_solo_review_routes_the_decision_without_granting_authority() -> None:
         assert_rule(router, f"| {mode} | {phases} |")
 
 
+@pytest.mark.contract("CAP-DIST-essential-bundle#product-review")
+def test_integration_reuses_the_inventory_and_limits_discovery_to_missing_evidence() -> None:
+    routing = (SKILL / "SKILL.md").read_text().replace("\N{EN DASH}", "-")
+    assert_rule(routing, "several additions", "phases 5-6", "`validate`", "custom route")
+    assert_rule(routing, "before phase 5", "any route", "reuse", "inventory")
+    assert_rule(routing, "missing evidence", "change the comparison", "only the relevant steps", "phase 2")
+    assert_rule(routing, "gaps remain", "phase 5", "unknown", "provisional")
+
+
 @pytest.mark.contract("CAP-DIST-essential-bundle#coordinated-product-review")
 def test_coordinated_review_keeps_the_design_brief_independent() -> None:
     router = (SKILL / "SKILL.md").read_text()
