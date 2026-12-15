@@ -2,7 +2,7 @@
 id: SPEC-product-review
 title: Product review skill for essential
 summary: "Ship an explicitly invoked product review skill that compares alternatives against user tasks and evidence, independently or with orchestrate and moonshot."
-status: planned
+status: completed
 created: 2026-12-15
 related_capabilities:
   - CAP-DIST-essential-bundle

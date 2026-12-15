@@ -178,9 +178,16 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     recommend no change for P3 alone and stop without requesting a decision, writing files or starting work.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` checks the
     instructions. Review only: evidence selection and grading.
-31. **Product review**: WHEN explicitly invoked, `product-review` MUST support standalone review in
-    `discover`, `rethink`, `expand`, `validate`, `simplify` and `full` modes without granting authority to
-    delegate or implement changes.
+31. **Product review**: WHEN explicitly invoked, `product-review` MUST support standalone review in the
+    requested mode or the smallest mode that covers the request, without granting authority to delegate or
+    implement changes. For broad improvement questions, `discover` is the default.
+    - `discover` ranks opportunities and identifies gaps in the evidence.
+    - `rethink` compares alternative structures and identifies who takes on displaced work.
+    - `expand` identifies a capability worth testing and what it adds or replaces.
+    - `validate` recommends accepting, revising or rejecting a supplied proposal and asks for it if missing.
+    - `simplify` identifies the smallest coherent design that preserves a viable recovery path.
+    - `full` recommends a direction and a reversible sequence of experiments and delivery decisions.
+
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py`.
 32. **Coordinated product review**: WHILE `orchestrate` coordinates a product review, WHEN the user requests
     alternatives or the review reaches a major design fork, the coordinator MUST test the assumptions of
