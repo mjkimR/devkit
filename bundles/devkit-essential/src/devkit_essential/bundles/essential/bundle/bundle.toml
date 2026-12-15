@@ -94,8 +94,16 @@ invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
+[[assets]]
+id = "product-review"
+kind = "skill"
+source = "skills/product-review"
+invocation = "user"
+context_prerequisite = false
+global_eligible = true
+
 [presets.subagents]
 assets = ["role-worker", "scout", "reviewer", "implementer", "moonshot", "orchestration"]
 
 [presets.skills]
-assets = ["orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro"]
+assets = ["orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review"]

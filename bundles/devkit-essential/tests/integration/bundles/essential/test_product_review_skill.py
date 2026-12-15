@@ -1,0 +1,46 @@
+"""The product review method works alone and can use independently gathered evidence and alternatives."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from distsupport.guidance import assert_rule
+
+PACKAGE = Path(__file__).resolve().parents[4]
+SKILL = PACKAGE / "src/devkit_essential/bundles/essential/bundle/skills/product-review"
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#product-review")
+def test_solo_review_routes_the_decision_without_granting_authority() -> None:
+    router = (SKILL / "SKILL.md").read_text()
+    assert_rule(router, "no delegation or implementation authority")
+    assert_rule(router, "work solo", "evidence", "idea generation")
+    routes = {"discover": "2", "rethink": "2-6", "expand": "3-6", "validate": "4", "simplify": "5-6", "full": "2-7"}
+    router = router.replace("\N{EN DASH}", "-")
+    for mode, phases in routes.items():
+        assert_rule(router, f"| {mode} | {phases} |")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#coordinated-product-review")
+def test_coordinated_review_keeps_the_design_brief_independent() -> None:
+    router = (SKILL / "SKILL.md").read_text()
+    assert_rule(router, "orchestrate", "references/orchestration.md")
+    guidance = (SKILL / "references/orchestration.md").read_text()
+    assert_rule(guidance, "`scout`", "read-only", "evidence")
+    assert_rule(guidance, "alternatives", "major design fork", "`moonshot`")
+    assert_rule(guidance, "investigations", "design", "in parallel")
+    assert_rule(guidance, "fresh context", "without inherited conversation")
+    assert_rule(guidance, "cannot isolate", "report", "avoid claiming independence")
+    assert_rule(guidance, "`moonshot`", "only", "goal", "outcomes", "constraints")
+    assert_rule(guidance, "exclude", "repository paths", "code", "rules", "scout findings")
+    assert_rule(guidance, "assumptions", "evidence")
+    assert_rule(guidance, "report", "missing", "never substitute")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#product-review-decision")
+def test_recommendation_compares_recovery_and_names_a_reversing_test() -> None:
+    router = (SKILL / "SKILL.md").read_text()
+    assert_rule(router, "observations", "assumptions")
+    assert_rule(router, "baseline", "combined design", "minimum option", "failure", "recovery")
+    assert_rule(router, "strongest counterevidence", "test", "reverse")

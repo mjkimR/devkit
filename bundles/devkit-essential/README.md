@@ -13,7 +13,7 @@ require it with an exact pin.
 | Preset | Default | Contents |
 | --- | --- | --- |
 | `subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; the stance document `.devkit/managed/essential/orchestration.md` |
-| `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill` and `retro` |
+| `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review` |
 
 The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Until the
 `SPEC-dispatch-package` cutover removes the same-name user-global skills, do not select `essential:skills`.
@@ -42,6 +42,23 @@ improvements (P2) and minor friction (P3). A P3-only result recommends leaving t
 
 For user-global installation, run `devkit add --global essential:skills`. If that preset is already selected,
 run `devkit sync --global` after updating the package.
+
+## Review a product decision
+
+With the skills preset installed, use `$product-review` on its own to investigate a problem or assess a proposal.
+The review requires no subagents and grants no permission to implement changes.
+
+> $product-review validate — Should we let customers switch bookings without cancelling first?
+> Check what happens if someone else takes the last spot.
+
+For independent alternatives, invoke both skills on a host with the generic subagents available.
+
+> $orchestrate $product-review full — Rethink booking changes. Compare the current flow with alternatives,
+> including recovery when the last spot disappears. Suggest a reversible experiment.
+
+The coordinator gives `scout` the current product to inspect and `moonshot` only the goal, outcomes and constraints.
+It checks each alternative against the evidence and reports any missing role. The full review identifies the
+strongest evidence against its recommendation and the test that could change it.
 
 ## Structure and Verification
 

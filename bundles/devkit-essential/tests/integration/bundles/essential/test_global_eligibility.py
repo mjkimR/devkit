@@ -18,7 +18,7 @@ from devkit_dist.features.distribution.services.installation.global_scope import
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro")
+SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review")
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
 DEVKIT_MENTION = re.compile(r"\.devkit/|`devkit |\bdevkit (sync|add|get-context|docs|rules)\b")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
