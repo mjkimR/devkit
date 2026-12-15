@@ -18,7 +18,7 @@ from devkit_dist.features.distribution.usecases.sync import sync_project
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro")
+SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review")
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
 HOSTS = ("claude-code", "codex", "antigravity")
 # Codex and Antigravity share `.agents/skills`; Codex reads the user-only setting from `agents/openai.yaml` there.
@@ -58,6 +58,12 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
             assert projected == source, (host, name)
             policy = yaml.safe_load((root / name / "agents/openai.yaml").read_text())["policy"]
             assert policy["allow_implicit_invocation"] is False, (host, name)
+
+    review = BUNDLE / "skills/product-review"
+    for resource in review.rglob("*.md"):
+        if resource.name != "SKILL.md":
+            installed = root / "product-review" / resource.relative_to(review)
+            assert installed.read_bytes() == resource.read_bytes(), (host, resource)
 
 
 def _projected_subagents(target: Path, host: str) -> list[str]:

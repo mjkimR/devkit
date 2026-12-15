@@ -2524,7 +2524,7 @@
     },
     ".devkit/managed/essential/bundle.toml": {
       "mode": 420,
-      "sha256": "bcfbc8af268dc2aa3520479db8be92b2fe606d775a233dce8d8a4bcf264ad514"
+      "sha256": "ee33421e072a438de3daa3f91027c5e6573b8fde89e1860117b4ab5f3f077a4c"
     },
     ".devkit/managed/essential/orchestration.md": {
       "mode": 420,
