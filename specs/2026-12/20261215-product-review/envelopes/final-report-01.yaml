@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T23:30:52.671558Z'
+status: completed
+summary: Added explicit product review to essential skills with six modes and optional coordinated design. Tests verified opt-in projection and instructions. Scenario runs simulated missing agents. No global installation or release.
+findings: []
+assumptions:
+- Default subagents selection unchanged. Local integration by repository policy.
+checks:
+  tests: PASS 187 essential and 264 affected
+  build: PASS verified 22 skill files in the built wheel
+  lint: PASS just lint-check, just check, sync --check and rules
+diff_scope:
+  base: c7cd6ce27991a4ac5c04a5426c9b5ab5f14522e4
+  head: 7e8c0d80201ee9f27140d4ff31f0b2e314652b93
