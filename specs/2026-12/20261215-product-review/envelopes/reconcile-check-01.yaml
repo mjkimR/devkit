@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-14T23:28:58.050243Z'
+status: completed
+summary: Independent review verified the manifest, inventories and targets. The capability needs observable results for each standalone mode.
+findings:
+- issue: The capability lists six modes but specifies only the full review outcome.
+  evidence: CAP-DIST-essential-bundle lines 181-195 and product-review/SKILL.md lines 23-39
+  failure_condition: A reader cannot derive the broad-request default, the required proposal for validation or the recovery outcome of simplification.
+  suggested_action: Specify the observable outcome of each mode and the discovery default.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated read-only reviewer, matching snapshots including pending reconciliation.
+checks: {}
+diff_scope:
+  base: c7cd6ce27991a4ac5c04a5426c9b5ab5f14522e4
+  head: 83d373b80649e2122fe4d791d0c8d0fbb7d8bdb5
+activity_effort: medium
