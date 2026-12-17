@@ -56,7 +56,7 @@ Use this procedure with the router's Constraints, area order and finding format.
 
 | Area | Signal |
 | --- | --- |
-| Cleanup | Helper behavior, shared constants or environment keys |
+| Cleanup | Helper behavior, shared constants or environment keys. For decision paths, include the operation, outcome and source of the decision. |
 | Docs drift | Documented defaults and command or configuration claims |
 | Docs compress | Repeated prescriptions and their owners |
 | CLI and MCP surfaces | Qualified names, inputs, defaults and shared backend |
@@ -69,6 +69,8 @@ Use this procedure with the router's Constraints, area order and finding format.
    coverage, available digests and shared probe summaries inline. Include performance and docs split even
    without digests.
 2. Ask the reviewer to check duplicates, overlaps and contradictions across batches. Treat digests only as leads.
+   For cleanup, ask the reviewer to group paths that decide the same question for an operation, even when names differ.
+   Have the reviewer compare outcomes and the inputs, defaults or policies that determine them.
    Require the reviewer to read both locations before raising a candidate. Inspect omitted paths directly or
    record the remaining comparison gap. Record the comparison result and evidence.
 3. Return to the router's Verify and Classify. Independently verify both locations and reject deliberate

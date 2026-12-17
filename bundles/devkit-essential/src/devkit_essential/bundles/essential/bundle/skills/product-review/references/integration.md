@@ -22,7 +22,7 @@ Show the path from setup through routine use, failure and recovery.
 - Compare who decides and what takes effect when inputs agree, conflict or are missing, or when no rule matches.
   For example, if a policy selects a reviewer, check whether a caller can choose one when no policy matches.
 - Compare reusing or extending the existing capability with keeping separate paths.
-- Name the distinct responsibility, permission or lifetime each separation protects.
+- Identify the distinct responsibility, permission or lifetime each separation protects, if any.
 - Check which paths own the same state or compete for the primary action.
 - Trace effort shifted into configuration, hidden defaults, background calls or support.
 - Check whether a combined view reveals restricted counts or lets someone act under the wrong identity.

@@ -12,10 +12,10 @@ Read this when Planning weighs a design, routes a `moonshot` divergence or compa
 
 Before adding or changing a capability, setting or API, find existing paths to the same outcome, even under different names.
 
-1. Trace who controls the result through each path, including defaults and fallbacks.
+1. Trace who controls the result through the proposed path and each existing path, including defaults and fallbacks.
 2. Check which rule wins when inputs conflict and who decides when an input is missing or no rule matches.
 3. Distinguish a path that makes its own decision from one that forwards inputs or displays the result.
-4. If the evidence rule below supports an overlap, compare reuse or extension with keeping separate paths.
+4. If paths overlap and the evidence rule below puts structural coherence at stake, compare reuse or extension with keeping separate paths.
    For consolidation, name the surviving owner and the duplication removed.
    For separation, name the distinct authority, responsibility or lifetime it protects.
 
