@@ -6,7 +6,11 @@
 4. Separate observed evidence from inference; an unavailable check or inconclusive experiment stays a gap.
 5. Implement a representative flow end to end with commands to set up, run and verify it; add structure and tooling only as the implementation needs them.
 6. Inside the agreed goal, replace features, technologies, data models, tests and documents when the retained result warrants it.
+   Before keeping an experiment's result, compare its actual behavior with existing paths to the same outcome.
+   If it duplicates a decision, consolidate under one owner and retire the redundant path within the agreed scope.
+   If separate paths remain, explain what each controls and why the distinction matters.
 7. Run applicable build, lint and tests, then exercise actual usage against the expected flow; a unit test alone does not establish usable interaction.
+   If paths overlapped, verify who decides in the normal case and when inputs conflict, a default applies or no rule matches.
 8. Record the exact command or interaction, relevant environment, source/artifact identity, observed outcome and coverage limitation.
 9. When source or retained behavior changes, rerun the affected verification; keep unaffected evidence with its original identity and applicability.
 

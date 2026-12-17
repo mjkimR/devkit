@@ -8,6 +8,20 @@ Read this when Planning weighs a design, routes a `moonshot` divergence or compa
 2. **Reversibility and lock-in cost**: what a later change of direction costs, and whether it can be undone locally.
 3. **Recurring cost against immediate cost**: the cost every later change pays against the cost paid once now.
 
+## Check structural coherence
+
+Before adding or changing a capability, setting or API, find existing paths to the same outcome, even under different names.
+
+1. Trace who controls the result through each path, including defaults and fallbacks.
+2. Check which rule wins when inputs conflict and who decides when an input is missing or no rule matches.
+3. Distinguish a path that makes its own decision from one that forwards inputs or displays the result.
+4. If the evidence rule below supports an overlap, compare reuse or extension with keeping separate paths.
+   For consolidation, name the surviving owner and the duplication removed.
+   For separation, name the distinct authority, responsibility or lifetime it protects.
+
+For example, if a policy selects a reviewer, check whether a caller can choose one when no policy matches.
+A second form that only displays the selected reviewer adds no decision authority.
+
 ## Evidence rule
 
 - Count a structural or long-horizon argument only with evidence observable now that the cheaper option itself creates or keeps the later cost:

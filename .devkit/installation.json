@@ -1500,7 +1500,7 @@
     },
     ".agents/skills/spec/references/direction-axes.md": {
       "mode": 420,
-      "sha256": "d8a4604acd915257f4ac553a97328d84d6f2d7cb114b2f3a981f3245d5f15f07"
+      "sha256": "93db3dbc32c70c957d14a90b2f03d3225b7b5cf1a7c7cb983df0b608c6f37986"
     },
     ".agents/skills/spec/references/effort.md": {
       "mode": 420,
@@ -1896,7 +1896,7 @@
     },
     ".claude/skills/spec/references/direction-axes.md": {
       "mode": 420,
-      "sha256": "d8a4604acd915257f4ac553a97328d84d6f2d7cb114b2f3a981f3245d5f15f07"
+      "sha256": "93db3dbc32c70c957d14a90b2f03d3225b7b5cf1a7c7cb983df0b608c6f37986"
     },
     ".claude/skills/spec/references/effort.md": {
       "mode": 420,
@@ -2876,7 +2876,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/direction-axes.md": {
       "mode": 420,
-      "sha256": "d8a4604acd915257f4ac553a97328d84d6f2d7cb114b2f3a981f3245d5f15f07"
+      "sha256": "93db3dbc32c70c957d14a90b2f03d3225b7b5cf1a7c7cb983df0b608c6f37986"
     },
     ".devkit/managed/spec/skills/spec/references/effort.md": {
       "mode": 420,

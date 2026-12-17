@@ -15,6 +15,8 @@ Leave product changes, live actions, publication and contacting people to separa
 
 - Even for a named solution, identify the actor, starting point, desired outcome and proof of success.
 - Separate binding constraints from conventions and state what may change.
+- Find existing paths to the same outcome, even when their names or interfaces differ.
+- For each shared decision, identify who can change the result and which rule takes precedence.
 - Choose a typical task and an exception that could reverse the decision.
 - Use the same cases and success criteria throughout.
 - Include whoever takes on downstream work.
@@ -38,6 +40,8 @@ State material scope assumptions.
 | full | 2–7 | Choose a direction and a reversible sequence of experiments and delivery decisions. |
 
 Before recommending several additions together, include phases 5–6 even in `validate` or a custom route.
+If a single proposal duplicates an existing capability or splits control over a decision, run phases 5–6
+on that overlap before giving the `validate` verdict.
 
 Before phase 5 on any route, reuse the current inventory and check coverage of the typical task and its exception.
 If missing evidence could change the comparison, use only the relevant steps of phase 2 to fill those gaps.

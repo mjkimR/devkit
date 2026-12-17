@@ -23,7 +23,8 @@ description: Guides the Host in developing or resuming a product without SDD del
 2. Read [`references/extensions.md`](references/extensions.md) before the first product action in each agent context.
    Run `uv run devkit adaptive extensions show`, read every `entry.read` document and follow matching `entry.routes`.
 3. Reuse known facts and ask small questions inline.
-   Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison.
+   Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
+   or before adding a capability, setting or API even when the request is clear.
 4. Choose the next action from the missing evidence. Research or implementation can start before discovery ends.
 5. Read [`references/batch-sequence.md`](references/batch-sequence.md) when the goal looks too large for one batch to integrate and review well or when resuming a sequence.
 6. Read [`references/documents.md`](references/documents.md) before partitioning a multi-writer build or other work governed by project documents, settling a shared interface that outlives its task,

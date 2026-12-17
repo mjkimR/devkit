@@ -18,6 +18,13 @@ finding only with a location and a named cost.
 - Duplicated behavior: do two or more places implement the same behavior, so a change to one must be repeated? Count
   behavior, not similar lines; deliberate parallel structure (test arrangements, command boilerplate) is not
   duplication. Look for similar names (`rg -n 'def (get|load|parse)_'`), two clients for one API, two config loaders.
+- Competing decisions: can different inputs, settings or policies independently determine the same outcome?
+  Trace the same operation through each reachable path, even when names and implementations differ.
+  Cite both decision points and show which value wins on a conflict, missing input or unmatched rule.
+  For example, check whether a client default selects a reviewer when the server policy has no match.
+  Distinguish a second decision from a client relaying or displaying the server's result.
+  Report only a demonstrated cost or failure, such as two required policy edits or a caller gaining authority.
+  If consolidation requires choosing who decides, surface that choice in the decision round.
 - Repeated technical helpers: is one small operation (path handling, env parsing, formatting, retries) written in
   several modules, or does hand-rolled code duplicate an existing helper or the standard library?
 - Unnecessary abstraction: does a helper, base class, protocol, factory, wrapper or option have one caller or
@@ -79,8 +86,9 @@ Patterns AI-assisted edits leave behind; each needs the same location and named 
 
 ## 2. Guards
 
-- Drop a candidate confirmed to be reached dynamically (reflection, `getattr`, string dispatch, plugin registries,
-  framework hooks, templates, entry points); propose an uncertain one as a contract change.
+- For unused code, drop a candidate reached dynamically through reflection, `getattr`, string dispatch, plugin
+  registries, framework hooks, templates or entry points.
+  If reachability remains uncertain, propose removal as a contract change.
 - Before proposing a deletion, search the name as a string (`rg -n "'<name>'|\"<name>\""`) and in tests, scripts,
   docs and CI configuration.
 - Keep dependencies used without an import: runner and linter plugins, type stubs, peer dependencies, tools invoked
