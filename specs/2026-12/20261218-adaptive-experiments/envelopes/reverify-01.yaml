@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:29:43.177564Z'
+status: completed
+review: review-01.yaml
+summary: PASS. Implementer verified the P3 correction with the deployed reference. Only skipping required work fails the check. E1 again rejected pruning and retained the full match set while avoiding excluded reads.
+findings:
+- issue: Skipped work could include unnecessary operations.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/evidence-and-iteration.md:64 and specs/2026-12/20261218-adaptive-experiments/walkthrough.md:27–34
+  failure_condition: E1 avoids opening excluded files but preserves every required match. Rejecting all skipped work would reject the valid optimization.
+  suggested_action: Limit rejection to skipped required work.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS 68 bundle tests. Installed reference matches blob 0a3ceb3f7. Fixture rerun 40.5–101.2 ms base and 20.4–32.7 ms first, reserved case 24.2 ms.
+  lint: PASS asset hygiene and git diff --check
+diff_scope:
+  base: 78c6ecf0d182f03c8f23cbe29125f3023a030e23
+  head: 96439bc25e03e981adbcd01aae7d01c4088f67df
