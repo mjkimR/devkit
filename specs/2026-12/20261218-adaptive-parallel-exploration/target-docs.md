@@ -2,7 +2,7 @@
 id: PROP-adaptive-parallel-exploration-target
 title: Target Living Spec Structure for PROP-adaptive-parallel-exploration
 status: draft
-proposal: PROP-adaptive-parallel-exploration
+proposal: SPEC-adaptive-parallel-exploration
 created_at: 2026-12-18
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
@@ -45,7 +45,7 @@ Keep ordinary tasks on their existing path.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-Promote `PADR-adaptive-trial-selection` at handoff and replace its draft traces on delivery.
+Promote `ADR-adaptive-trial-selection` at handoff and replace its draft traces on delivery.
 Keep `ADR-adaptive-kernel-recast` and `CAP-DLV-adaptive-development#hub-only-collaboration`.
 An architecture search for adaptive, delegation, parallel writers, competing trials and leads found
 the relevant isolation policy in `ARCH-04-2-delivery-policy` and package and deployment boundaries

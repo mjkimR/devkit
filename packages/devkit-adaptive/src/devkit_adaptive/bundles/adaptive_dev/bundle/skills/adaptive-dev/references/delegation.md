@@ -7,6 +7,8 @@
 3. Partition by independently checkable deliverables and dependency edges, not file count or activity labels; give tasks that run together disjoint write scopes, or sequence them.
 4. For a task that depends on a shared interface, name the interface owner, agreed version and source or artifact identity; if the task worktree lacks that version, pass the contract as explicit input or defer the task. If the interface changes, reassess dependents before accepting their results.
 
+For competing trials, follow [competing trials](competing-trials.md) before dispatch and through selection.
+
 ## Choose the context
 
 - If a lookup takes less effort than briefing a role, do it directly.

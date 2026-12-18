@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:49:57.557140Z'
+status: completed
+summary: Direct trial briefs preserve ownership and every task check. A fresh reviewer reproduced all finalists and detected missing Y despite a passing exit. Reapplication matched the selected bytes. A separate combined check demonstrated the landing hold.
+findings: []
+assumptions:
+- Four guidance phrases for loser checks, actual test lists, reapplication and separate combined review matched with the change enabled and none with it disabled. This measures wording only. The comparison wraps existing single-trial checks.
+unverified_areas:
+- Costs and scheduling are synthetic. No live speedup, autonomous parallel writer session or production landing measured.
+checks:
+  tests: PASS just test-affected --base 5b468d3d0 (622), uv run pytest -q packages/devkit-adaptive/tests/e2e (4) on f99c89e2b, documentation delta just test-affected --base 20810c74b (18) at 9851de564
+  build: PASS adaptive wheel installed and exercised by the consumer E2E on f99c89e2b
+  lint: PASS just lint-check and just check on f99c89e2b, rules check --ci --base 5b468d3d0 and sync --check at 9851de564
+diff_scope:
+  base: f149368b8df314076dab4e8147d76f34c9346366
+  head: 3eaf643c5e3923cae2c906a05ddb0eb47c5bfbee

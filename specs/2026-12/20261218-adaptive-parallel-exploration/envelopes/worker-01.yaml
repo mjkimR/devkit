@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:50:20.756032Z'
+status: completed
+summary: Implemented bounded direct trials and independent selection under existing goal and experiment guidance. Both independent reviews passed. Unit, adaptive package, capability, use case and decision trace only. No sync outputs or scope extensions. Integration passed by policy for the Host to perform.
+findings: []
+assumptions:
+- Synthetic cost and scheduling. Emulated isolation used absolute paths, per-operation approvals, scoped commits and temporary-index comparisons. Neither reviewer reported outside reads.
+unverified_areas:
+- No autonomous parallel session, live speedup or production landing measured. Host retains integration and runner checks.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS f99c89e2b just test-affected --base 5b468d3d0 (622), uv run pytest -q packages/devkit-adaptive/tests/e2e (4), 9851de564 just test-affected --base 20810c74b (18)
+  lint: PASS just lint-check and just check on f99c89e2b, CI rules against 5b468d3d0 and sync --check at 9851de564
+  review: PASS independent candidate reproduction and documentation verification. Matching before and after review trees e093575c4011 and a49bf1a03bca.
+  outcome: PASS four explicit comparison phrases with the change enabled vs zero disabled at f149368b8. Reviewer rejected incomplete cost-1 build despite exit 0 and reproduced selected cost-2 result twice. Worker confirmed planned combined failure left fixture HEAD unchanged.
+diff_scope:
+  base: f149368b8df314076dab4e8147d76f34c9346366
+  head: 7f62a2a24cb6811fe00bb20e1b9374f027c410cd
+activity_effort: medium

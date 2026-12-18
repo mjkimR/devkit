@@ -270,6 +270,23 @@ When the method is uncertain, it tests local predictions and protects the strong
 60. **Retained result check**: WHEN the target is met or no affordable trial could change the choice, the Host MUST
     exercise the retained result through representative use or identify what prevented verification and which part
     of the goal remains unverified.
+61. **Competing trials**: WHEN distinct hypotheses could change the choice and independent verification
+    fits the available effort, the Host SHOULD start with the smallest trials that can distinguish them.
+62. **Common comparison**: WHEN starting competing trials, the Host MUST set one source state,
+    representative workload, environment, mandatory checks, selection and tie criteria, per-trial
+    effort limits and a reserve for independent evaluation, integration and batch verification.
+63. **Trial redirection**: WHEN redirecting trial effort, the Host MUST retain ownership until affected writers
+    have stopped or returned and the Host has checked and preserved their results.
+64. **Overlapping trials**: WHEN competing writers need the same scope, the Host MUST defer the next writer
+    until it has preserved the earlier result with its base, exact contents and task checks, dropped that
+    assignment, cleared its boundary and checked the fresh assignment from the same verified start for overlap.
+65. **Independent comparison**: WHEN selecting among competing trials, the Host MUST require a non-author
+    reviewer to reproduce the baseline and each exact finalist independently on common inputs, including
+    actual test coverage, compatibility and a relevant failure case, treating a combination as a distinct candidate.
+66. **Selection fallback**: IF no candidate has comparable independent evidence meeting the criteria,
+    THEN the Host MUST retain the last verified result and report the gap.
+67. **Reapplied winner**: WHEN a dropped assignment wins, the Host MUST verify a fresh application from the
+    same start through the task tier, a content match and renewed independent reproduction before integration.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
