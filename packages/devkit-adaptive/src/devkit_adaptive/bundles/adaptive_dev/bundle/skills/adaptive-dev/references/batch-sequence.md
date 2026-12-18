@@ -42,13 +42,16 @@ Weigh two signals: later work depends on what earlier work settles, and the writ
 1. If working notes help, create one run directory per sequence, only after Git confirms its parent is ignored and holds no tracked file:
 
    ```bash
-   git check-ignore --no-index -- .devkit/transient/adaptive/run-check   # prints the path
-   git ls-files -- .devkit/transient/adaptive                            # prints nothing
-   mkdir -p .devkit/transient/adaptive
-   run="$(mktemp -d .devkit/transient/adaptive/run-XXXXXX)"
+   run=''
+   if git check-ignore --no-index -- .devkit/transient/adaptive/ &&
+      tracked="$(git ls-files -- .devkit/transient/adaptive)" && [ -z "$tracked" ]; then
+     mkdir -p .devkit/transient/adaptive &&
+       run="$(mktemp -d .devkit/transient/adaptive/run-XXXXXX)"
+   fi
    ```
 
-   If `git check-ignore` prints nothing or `git ls-files` lists a file, create no directory, write no scratchpad and keep notes in your own context; never edit ignore rules to make room.
+   If `git check-ignore` prints nothing, `git ls-files` lists a file or either check fails, create no directory and write no scratchpad.
+   If `run` is empty, keep notes in your own context. Never edit ignore rules to make room.
 2. Keep the notes free-form, for example the decomposition, the success outcomes, each batch's plan and handoff notes.
 3. Never commit the scratchpad and never delete it automatically; the user removes the directory.
 4. No command reads the scratchpad; never pass it to a role as authority or rely on it for resume, and when it disagrees with current context or Git, current context and Git win.

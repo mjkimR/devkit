@@ -1,6 +1,6 @@
 # Worker results
 
-Read this when a worker returns. Record formats, questions, answers, problems, resolutions and permission failures: the `spec` skill's `references/worker-records.md`. Never write a worker's records for it.
+Read the last accepted head section before briefing a worker. On return, validate the range below. Record formats, questions, answers, problems, resolutions and permission failures: the `spec` skill's `references/worker-records.md`. Never write a worker's records for it.
 
 ## The last accepted head
 

@@ -1,16 +1,16 @@
 ---
 name: spec-next
-description: Recommend the next concrete engineering step from the repository, spec, proposal and feedback state. Use when the user asks what's next, where they left off or what to work on, or resumes after a break.
+description: Recommends one next engineering step from repository, spec, proposal and feedback state. Use when the user asks what's next, where they left off or what to work on, or resumes after a break.
 ---
 
 # spec-next: Engineering Workflow Navigator
 
-Recommend one concrete next step with its evidence. Run only the diagnosis commands below; start nothing else until
-the user approves.
+Run only the read-only diagnosis commands below and in the applicable references.
+Report the recommended action, including any workflow instructions, and wait for user approval.
 
-Orientation selects no approach. Before acting on a recommendation, follow the `spec` skill's task resolution.
-For live work recover the original evidence and verify the continuation, even when a Unit and branch match.
-For a separate new request use ordinary intake unless the user explicitly selects an approach.
+Orientation selects no approach. Before acting on an approved recommendation, follow the `spec` skill's task resolution.
+For live work, recover the original evidence and verify the continuation, even when a Unit and branch match.
+For a separate new request, use ordinary intake unless the user explicitly selects an approach.
 
 ## Diagnosis
 
@@ -24,7 +24,7 @@ For a separate new request use ordinary intake unless the user explicitly select
    ones still in the base.
 4. `devkit docs list feedback --status open --where severity=critical`, and the open count without `--where`.
 5. `devkit workflow next --unit <dir>` for each unit the user or steps 2–3 name: recommend its `[NEXT_SKILL]` with the
-   `[UNMET]` evidence and follow any `[FIX]` or `[ACTION]`. For other lines or advisories, read
+   `[UNMET]` evidence and report any `[FIX]` or `[ACTION]`. For other lines or advisories, read
    [workflow signals](references/workflow-signals.md).
 
 ## Recommendation
@@ -38,9 +38,8 @@ For a separate new request use ordinary intake unless the user explicitly select
 | Unit with a `[STAGE]` | Its `[NEXT_SKILL]`. In a multi-skill stage, `spec-specify`, `spec-plan` or `spec-tasks` for the first of `spec.md`, `plan.md`, `tasks.md` an unmet check names. `[NEXT_SKILL: -]`: implement the next unchecked task within its `_Boundary:` and run its tests |
 | Proposal `accepted`, `[STAGE: - complete=yes]` | After the landed checks, `devkit spec proposal handoff <slug> --effort low\|medium\|high` from the base checkout ([`spec-review-proposal`](../spec-review-proposal/SKILL.md) steps 5-6), then in the same change the [post-handoff link check](references/post-handoff.md) |
 | Proposal `reviewing` | Its `[STAGE]` row. Where its `[NEXT_SKILL]` leaves the Planning work open, review the hypothesis; for the gap the review names, add research to `materials/`, draft a PADR (`devkit spec proposal padr <slug> "<title>" --slug <decision-slug>`) or delegate a spike to `scout`/`challenger` (`spec-delegate`) |
-| Proposal `draft` (queued) | [next-work selection](references/next-work.md) |
 | Proposal `rejected` (legacy) | The [rejection procedure](../spec/references/proposal-rejection.md) the `SPEC_PROPOSAL_REJECTED_PENDING` `[FIX]` names; never back to `reviewing` |
-| Nothing in progress | [next-work selection](references/next-work.md) |
+| Nothing in progress, including when only queued drafts remain | [next-work selection](references/next-work.md) |
 
 ## Completion
 

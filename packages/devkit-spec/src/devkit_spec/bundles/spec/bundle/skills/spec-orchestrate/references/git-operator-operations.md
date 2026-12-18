@@ -1,6 +1,6 @@
 # Git-operator operating procedures
 
-Read only the operation requested by the current job. Existing CLI checks own Git identities, digests, routes and
+Read the shared rules below the table and only the row for the current job. Existing CLI checks own Git identities, digests, routes and
 cleanup identity; a role prompt cannot relax them. The Host retains business authority.
 
 | Operation | Guarded procedure |

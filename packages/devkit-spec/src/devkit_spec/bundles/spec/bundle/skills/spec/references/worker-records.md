@@ -33,7 +33,7 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
 
 Every worker and the `git-operator` follow this section; their contracts point here.
 
-- On Codex, `workspace-write` confines no path. Change no approval policy or host setting; a worker also inherits the session model and reasoning effort.
+- On Codex, `workspace-write` confines no path to the assigned scope. Respect the host filesystem limits. Change no approval policy or host setting; a worker also inherits the session model and reasoning effort.
 - On Codex, request a separate approval for each operation outside sandbox access (sibling-worktree writes, shared Git, network for verification), naming the operation, target and reason; use no broad persistent prefix, and take no earlier grant as later permission.
 - On any refused or unavailable approval, on every host, stop that operation and preserve the state; never reroute through another tool, path, process, broader request or setting.
 

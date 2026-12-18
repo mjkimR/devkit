@@ -1,6 +1,6 @@
 ---
 name: adaptive-dev
-description: Start an explicit /adaptive-dev request even under SDD, or continue an adaptive task. Use for adaptive product discovery, fixes, implementation and usage verification.
+description: Handles product discovery, fixes, implementation and usage verification for adaptive tasks. Use for explicit /adaptive-dev requests even under SDD, work routed to adaptive-dev, or an adaptive task resumed later.
 ---
 
 # Adaptive development
@@ -45,7 +45,7 @@ description: Start an explicit /adaptive-dev request even under SDD, or continue
 2. Read [`references/extensions.md`](references/extensions.md) before the first product action in each agent context.
    Run `uv run devkit adaptive extensions show`, read every `entry.read` document and follow matching `entry.routes`.
 3. Identify what the user asked you to finish. For a specific action such as correcting one example, finish with its usual checks, without a setup interview or extra record.
-   For a delegated outcome, use the representative check in `references/evidence-and-iteration.md` to choose the next action.
+   For a delegated outcome, read the [representative check](references/evidence-and-iteration.md#representative-check-for-a-delegated-outcome) before choosing the next action.
    Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
    or before adding a capability, setting or API even when the request is clear.
 4. Choose the next action from the missing evidence. Research or implementation can start before discovery ends.
@@ -55,7 +55,8 @@ description: Start an explicit /adaptive-dev request even under SDD, or continue
    Write only documents that help the next decision or describe retained behavior.
 7. For separable planning, research, implementation and verification, read [`references/delegation.md`](references/delegation.md) before choosing the context.
    Read [`references/competing-trials.md`](references/competing-trials.md) before comparing competing approaches.
-   As Host, delegate separable work under its rules. Read `.devkit/managed/essential/orchestration.md` before dispatching a task.
+   As Host, apply the delegation rules to separable work.
+   Before dispatching a task, read `.devkit/managed/essential/orchestration.md`.
 8. Read [`references/evidence-and-iteration.md`](references/evidence-and-iteration.md) before research, experimentation, implementation, usage verification or repair.
    Run the action and verify its retained result.
 9. Read [`references/tiers.md`](references/tiers.md) when a task returns, a batch is complete or a gate is called, and before landing.

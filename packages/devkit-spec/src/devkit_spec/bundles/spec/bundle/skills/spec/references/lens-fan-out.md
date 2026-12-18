@@ -15,11 +15,11 @@ This procedure applies at every effort, not only `high`. A `code-reviewer` pass 
 - Merge the returns: combine reports only when they describe the same violated contract, trigger and failure condition. Keep the highest severity a leaf assigned and every leaf's evidence, each item tagged `(lens: <name>)`.
 - Keep distinct failure conditions as separate findings, also at one location. A lens that reports nothing cancels no finding. Keep conflicting evidence on the finding for the contested-P1 handling of [review loop](review-loop.md) section 4.
 - Keep `recurs:` at the start of `issue` and `Decision needed:` at the start of `suggested_action`; put the lens tag only on `evidence`. A combined finding is in the round's scope when any of its evidence paths is in the round's diff.
-- Record one `review`, `reconcile-check` or `challenger` envelope for the pass. List in its `assumptions` every lens with the items it owned, a lens without findings included:
+- For a session, return the merged findings as a message. For a Unit, record one `review`, `reconcile-check` or `challenger` envelope for the pass. List in its `assumptions` every lens with the items it owned, a lens without findings included:
 
   ```text
   lenses: contract = spec-review Steps 1-2; edge = Step 3; drift = Step 4 (0 findings)
   ```
 
-- The split is one pass and one round: lens count never advances the `round <N>;` marker, a cap, recurrence or recovery. At `high`, a later round's fresh lens leaves together cover every fix of the batch and what it affects, as one fresh reviewer would. Close the pass as [review loop](review-loop.md) section 1 says: `reverify --from` for code and Planning, a new whole-reflection `reconcile-check` for reconcile.
+- The split is one pass and one round: lens count never advances the `round <N>;` marker, a cap, recurrence or recovery. At `high`, a later round's fresh lens leaves together cover every fix of the batch and what it affects, as one fresh reviewer would. For a Unit, close the pass as [review loop](review-loop.md) section 1 says: `reverify --from` for code and Planning, a new whole-reflection `reconcile-check` for reconcile.
 - A leaf that fails, times out, returns nothing or whose termination cannot be confirmed, a changed `diff_scope`, or a failed batch snapshot comparison leaves the pass incomplete: record no subset of lenses as the pass. Then rerun the missing lens on the identical verified input, rerun the whole pass on a newly pinned range, or run one whole-scope reviewer; run them sequentially when concurrency is unavailable. Where independent review is required and none can run, hold as the effort policy requires.

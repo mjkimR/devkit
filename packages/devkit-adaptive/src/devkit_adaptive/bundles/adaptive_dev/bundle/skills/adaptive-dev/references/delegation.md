@@ -25,7 +25,10 @@ Include the unchanged `task` (`task_id`, `approach`, `origin`), goal, project an
 Tell the role to return missing or inconsistent evidence to the Host before acting.
 Use a separate assignment ID for `boundary snapshot --task` and keep its link to the request.
 
-For either brief, tell the assignee to treat governing documents as constraints and report conflicts to the Host.
+Include these constraints in both briefs:
+- Follow governing documents and report conflicts to the Host.
+- Roles never delegate and never address one another. Each returns only to the Host.
+- If another task's required output is missing from the brief, return `needs_input`.
 
 Give every writing task one brief with:
 
@@ -42,7 +45,8 @@ Give every writing task one brief with:
 Give a read-only task (`planner`, `clarifier`, `reviewer`) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
 
 Before dispatch of a writing task, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`.
-Run `uv run devkit adaptive boundary check`. On `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks.
+Run `uv run devkit adaptive boundary check` before dispatch.
+On `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks, then repeat the check until it passes.
 Run `uv run devkit adaptive boundary clear --task <id>` when the task joins the batch or is dropped.
 Before you merge the base into a task worktree, run `uv run devkit adaptive boundary audit --task <id>`; merge only when it passes, then record the merged HEAD with `uv run devkit adaptive boundary snapshot --task <id> --replace`, which keeps the recorded scope, worktree and commit authority unless you restate them.
 
@@ -50,6 +54,8 @@ Example brief for an `implementer`:
 - Read `<project>/.devkit/managed/adaptive-dev/roles/implementer.md`. Extension overlays: `none`.
 - Project `<project>`, goal: preserve quoted fields in CSV imports. Assignment `parser-fix` for `{"task_id":"build-7","approach":"adaptive-dev","origin":"/adaptive-dev"}`.
 - Return missing or inconsistent evidence to the Host before acting.
+- Follow the governing document and report conflicts. Return only to the Host, without delegating or contacting peers.
+  If another task's required output is missing from the brief, return `needs_input`.
 - Fix the parser in `<project-parent>/app-wt-parser` at `<base-commit>`. Edit only `src/parser/` and `tests/parser/`. Commit granted.
 - Dependency `none`. Governing document `CAP-<AREA>-<slug>`. Run `parser-lint`.
 - Stop after the fix and check, or report a blocker. Return status, base/final commit, actual changed paths, check outcomes and unverified areas.
@@ -65,8 +71,8 @@ Example brief for an `implementer`:
 
 ## Hub-only collaboration
 
-- Roles never delegate and never address one another; each returns only to the Host.
-- A role that needs another task's output returns `needs_input`; dispatch the producing task first, then dispatch the waiting task again with that output in its brief.
+- On `needs_input` for another task's output, dispatch the producing task first.
+  Then dispatch the waiting task again with that output in its brief.
 - No role writes `.devkit/adaptive-dev.md` or integrates into the final target.
 
 ## Writer isolation

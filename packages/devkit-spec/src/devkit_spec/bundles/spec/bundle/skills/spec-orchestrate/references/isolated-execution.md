@@ -17,7 +17,8 @@ Do not require consumers to define E2E, manufacture empty E2E coverage or automa
 If commands overlap, resolve the coverage split from existing supported commands before deferring a group; adding a duplicate E2E invocation establishes no reduced blocking.
 
 1. Save the landed baseline B before the first merge; keep the earliest still-uncovered baseline for each required tier.
-2. After landing at A, synchronize the landed environment in fresh processes, restore bundles, repair stale generated artifacts and commit them before selecting tests.
+2. After landing, synchronize the landed environment in fresh processes, restore bundles, repair stale generated artifacts and commit them before selecting tests.
+   Use the resulting landed HEAD as A for both verification groups.
 3. Run the project's established synchronous verification group against A, including its required lint, types, rules and frontend checks; preserve its existing full fallback and explicit empty selections.
 4. Check that the native command uses disposable data and isolated services or ephemeral ports; supply project setup through the existing worktree configuration or `--setup`.
 5. Start the required selected E2E command with `devkit exec start --ref <A> -- <native argv>` and retain its run ID, tested SHA A, baseline B and selection.

@@ -27,11 +27,12 @@ Route by what you delegate:
 
 ## Procedure
 
-1. **Choose the route** from the stage's `isolation` (`[DELEGATE: ... isolation=none|preferred|required ...]`) and the host status; record it in the envelope's `assumptions`:
-   - `native`, `emulated` or `unverified`: spawn an isolated subagent per [hosts](references/hosts.md); if not `native`, say so in the call.
-   - `unsupported` with isolation `required`: stop with `needs_input`.
-   - `unsupported`, or `preferred` without a fresh context: substitute in the main session and follow the role file or contract body yourself, except `moonshot` (Constraints).
-2. **Build the payload** per [payload](references/payload.md); record the head SHA you passed. Give a projected role only the payload, with the actual change and intent. For a support role, also record this snapshot (it covers tracked edits and untracked files, so a write to an already-modified file shows too):
+1. **Choose the route** from the stage's `isolation` (`[DELEGATE: ... isolation=none|preferred|required ...]`) and the host status; when the workflow uses an envelope, record the route in its `assumptions`:
+   - For `required` isolation, if the host is `unsupported` or lacks a fresh context, stop with `needs_input`.
+   - Otherwise, for `unsupported` or for `preferred` without a fresh context, substitute in the main session and follow the role file or contract body yourself, except `moonshot` (Constraints).
+   - In all other cases (`native`, `emulated` or `unverified`), spawn an isolated subagent per [hosts](references/hosts.md) with a fresh context where supported. For emulated or unverified isolation, say so in the call.
+2. Before briefing a worker, identify the [last accepted head](references/worker.md#the-last-accepted-head) after any required branch refresh.
+   Build the payload per [payload](references/payload.md) and record the head SHA you passed. Give a projected role only the payload, with the actual change and intent. For a support role, also record this snapshot (it covers tracked edits and untracked files, so a write to an already-modified file shows too):
 
    ```bash
    index="$(git rev-parse --git-path devkit-delegate.index)"
@@ -46,12 +47,12 @@ Route by what you delegate:
    - For a lens batch, take one snapshot after every leaf stops and require an unchanged HEAD and an empty comparison of the two; a nonempty one fails the whole batch, since read-only leaves admit no writes to attribute. A leaf whose termination cannot be confirmed fails the batch too.
    - A rerun of a missing lens takes its own snapshot pair, and its first snapshot must equal the batch's first; otherwise rerun the whole pass ([lens fan-out](../spec/references/lens-fan-out.md)).
 5. **Fold back**:
-   - Record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/proposals/PROP-<slug>`.
+   - For a Unit, record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/proposals/PROP-<slug>`.
    - Scout or Challenger: put the comparison and recommendation into the proposal bundle; keep `unverified_areas` visible for `plan-accept`.
    - Code Reviewer: fix the findings and re-verify only the changed part.
    - Reconcile Reviewer: fix each finding (a contract mismatch in code, never by waiver), then complete `reconcile.md` per `spec-sync`.
    - Triage or Decomposer: verify the return and apply only what the user decides, per the `spec` skill's `references/backlog.md` (Backlog roles).
-   - Commit as the Developer, staging only the task's agreed paths.
+   - At the owning workflow's commit step, commit as the Developer, staging only the task's agreed paths.
 
 ## Completion
 

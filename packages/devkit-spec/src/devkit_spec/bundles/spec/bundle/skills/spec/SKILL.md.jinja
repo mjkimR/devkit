@@ -1,18 +1,20 @@
 ---
 name: spec
-description: Main entry skill for development intent in a spec-driven repository, acting as router and pair programmer. Use for `/spec <intent>`, any development task, feature request, bug fix, refactor, troubleshooting or engineering question, and when the user asks to queue, start Planning for or reject a proposal.
+description: Routes development requests and assists with spec-driven work. Use for `/spec <intent>` under either project default, development tasks, features, bug fixes, refactoring, troubleshooting, engineering questions and requests to queue, start Planning for or reject a proposal.
 ---
 
 # spec: Conversational Router and Pair Programmer
 
-Route each intent to its delivery workflow. The spec constitution (`devkit get-context spec`) defines the axes, workflows and approval boundaries.
-
 ## Development approach
 
 Run `uv run devkit config show` before routing. Leave `/discovery` and `/deep-research` to their own skills.
-If the user invokes `/adaptive-dev` for new work, follow its own skill. For any other new development request
-without an existing result, assign a globally unique nonsecret task ID and send
-one JSON object on stdin to `devkit config task-approach`. Use `entry` only for the user's explicit new selector `/spec`.
+
+### New request
+
+For a new `/adaptive-dev` request, follow that skill.
+Otherwise reuse the existing routing result for this request.
+If none exists, assign a globally unique nonsecret task ID and send one JSON object on stdin to `devkit config task-approach`.
+Use `entry` only for the user's explicit new selector `/spec`.
 Automatic routing, installed assets and existing Units supply no selector.
 
 ```json
@@ -24,7 +26,13 @@ per the constitution, even for a record-free session. Retry intake only if no re
 Follow `task.approach`. Under `adaptive-dev` use the project's guidance (the `/adaptive-dev` entry when selected)
 and leave this SDD procedure. An unreadable policy stops policy-dependent work.
 
-For a continuation, match the project, original request, task ID and active work against session or handoff
+### Continuation
+
+If a selector targets live work, stop. Never restart or switch that task.
+Only for work predating task selection, assign an ID once if needed and use `legacy-record` with consistent records
+or `legacy-confirmed` with user confirmation when records are insufficient. Resolve conflicts first.
+
+Match the project, original request, task ID and active work against session or handoff
 evidence before using `devkit spec policy --task-context JSON`. Supply all attributable task objects as `evidence`,
 including on follow-up, depth change, delegation, Planning, handoff and recovery. Keep the ID across the
 proposal-to-spec rename. Pass the same continuation to guarded commands as the constitution directs.
@@ -33,12 +41,12 @@ proposal-to-spec rename. Pass the same continuation to guarded commands as the c
 {"mode":"continue","task_id":"api7","state":"active","evidence":[{"task_id":"api7","approach":"sdd","origin":"/spec"}]}
 ```
 
-If a selector targets live work, stop. Never restart or switch that task. On missing, stale, ambiguous or
-conflicting evidence, recover the original references before proceeding. A Unit, branch or default alone
-cannot establish attribution. Only for work predating task selection, assign an ID once if needed and use
-`legacy-record` with consistent records or `legacy-confirmed` with user confirmation when records are insufficient.
-Resolve conflicts first. Resume the verified stage without repeating intake or classification.
+On missing, stale, ambiguous or conflicting evidence, recover the original references before proceeding. A Unit, branch or default alone
+cannot establish attribution.
+Resume the verified stage without repeating intake or classification.
 For an active session, continue its agreed work without creating a Unit.
+
+### SDD prerequisites
 
 Before SDD intake or a resumed operation, check `devkit status --bundles` for devkit-spec and selected spec and
 docs assets, then `devkit sync --check`. Before each operation check the required workflow, skills, roles,
@@ -101,6 +109,8 @@ A workflow's rules are in `.devkit/managed/spec/workflows/<workflow-id>.md`, its
 
 ## Situational references
 
+- Before folding Planning answers, read [folding answers](references/planning-folding.md).
+- When Planning returns `needs_decompose: true`, the Host reads [decomposition return](references/decomposition-return.md).
 - For Backlog work (queuing or splitting a draft, a direct acceptance, a session reclassification, milestone status changes or merges), read [backlog](references/backlog.md).
 - If a task's depth must change or Development must end without a merge, read [depth changes and close](references/depth-and-close.md).
 - If the work addresses named feedback (FB IDs), read [source feedback](references/source-feedback.md) at entry and again before reporting completion.
@@ -110,6 +120,7 @@ A workflow's rules are in `.devkit/managed/spec/workflows/<workflow-id>.md`, its
 ## Completion
 
 1. Approaching review or completion, read [completion](references/completion.md).
+   For a `session`, follow its workflow and report in chat or the PR body. Skip Unit records and steps 2–3.
 2. Before `dev-integration`, run the `collect-feedback` sweep the workflow names (`spec-feedback`), unless `[STAGE_POLICY: collect-feedback state=off]`.
 3. Present the final change report in the [envelope](references/envelope.md) format, then integrate with `spec-integrate`.
 

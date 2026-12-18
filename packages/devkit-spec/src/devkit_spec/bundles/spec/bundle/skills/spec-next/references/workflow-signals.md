@@ -3,7 +3,8 @@
 Read this when `next` prints a line beyond `[STAGE]`, `[UNMET]`, `[CHECK]`, `[NEXT_SKILL]` and `[RETURNS]`. The
 `devkit-workflow` skill covers the generic lines (`[DELEGATE]`, `[GATE_PASSED]`, `[STALE_APPROVAL]`, `[BLOCKED]`,
 `[PENDING_QUESTION]`, `answer=given`); error lines and advisories carry their own `[FIX]` or `[ACTION]`. This file
-adds the spec delivery rules.
+adds the spec delivery rules. During orientation, recommend the applicable step only. Execute it through the owning
+workflow after approval and task resolution.
 
 ## Human gates
 

@@ -2,7 +2,7 @@
 
 Read when rejecting a proposal or removing a legacy `rejected` one from the base.
 
-Rejection discards the Planning branch. Never merge a rejected proposal's `plan-<slug>`, and never write `status: rejected` on the base. The Host that received the rejection ends Planning without a worker: from the base checkout it writes one Backlog commit on the base whose message carries the user's decision and its reason, rewritten as one English decision sentence naming `user` as the decider and never as a conversation quote, as every record is; then it discards the branch with `devkit worktree finish plan-<slug> --discard`. Read branch files with `git show <ref>:<path>`, `<ref>` being `plan-<slug>` or, when only the fetched remote branch exists, `origin/plan-<slug>`. If a step cannot complete (a feedback collision, an unresolved live dependency, an edge the user has not disposed of), write no base commit: commit `status: rejected` with the decision sentence on the unmerged `plan-<slug>` only, report the blocker and finish once it is cleared.
+Rejection discards the Planning branch. Never merge a rejected proposal's `plan-<slug>`, and never write `status: rejected` on the base. The Host that received the rejection ends Planning without a worker: from the base checkout it writes one Backlog commit on the base whose message carries the user's decision and its reason, rewritten as one English decision sentence naming `user` as the decider and never as a conversation quote, as every record is; then it discards the branch with `devkit worktree finish plan-<slug> --discard`. Read branch files with `git show <ref>:<path>`, `<ref>` being `plan-<slug>` or, when only the fetched remote branch exists, `origin/plan-<slug>`. If a prerequisite for the base commit fails (a feedback collision, an unresolved live dependency, an edge the user has not disposed of), write no base commit. If an unmerged `plan-<slug>` exists, commit `status: rejected` with the decision sentence there only. Otherwise preserve the draft. Report the blocker and finish once it is cleared.
 
 Run these steps in this order. A draft without a Planning branch takes the same commit and skips steps 2-4.
 
@@ -16,7 +16,8 @@ Run these steps in this order. A draft without a Planning branch takes the same 
 2. Close the Planning pull request.
 3. Delete a pushed remote branch within existing network authorization, or report it left.
 4. When a local branch or worktree exists, run `devkit worktree finish plan-<slug> --discard` from the base checkout. A dirty Planning worktree is refused; never force it.
+   If cleanup fails, keep the base commit and report the remaining steps.
 5. Leave the last run's open questions unanswered: their records go with the branch.
-6. Report the commit, the ADR or why none was written, the preservation paths and the discarded branch tip as a recovery point.
+6. Report the commit, the ADR or why none was written, the preservation paths and, if a branch was discarded, its tip as a recovery point.
 
 A `rejected` proposal on the base is legacy: never resume, accept or start it, never answer its `plan-accept` or set it back to `reviewing`; `devkit rules check -p hygiene` lists it as `SPEC_PROPOSAL_REJECTED_PENDING` until the same procedure removes it, that commit also reverting what the merged Planning branch changed outside the proposal directory (the `feedback-hygiene` playbook).
