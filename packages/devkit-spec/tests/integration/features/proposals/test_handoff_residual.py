@@ -116,6 +116,7 @@ def test_reference_containers_and_multiline_labels_report_destination_lines(work
         f"- [listed]: {target}\n\n"
         f"[two\nlines]: {target}\n\n"
         f"> 1. [several\n>    words]:\n>    <{target}> 'Title'\n\n"
+        f"[two \\]\nlines]: {target}\n\n"
         f"[unfinished\n\ninvalid]: {target}\n"
         f"plain [inline]: {target}\n"
     )
@@ -124,6 +125,6 @@ def test_reference_containers_and_multiline_labels_report_destination_lines(work
     result = handoff_proposal(workspace, "link-probe", today=TODAY)
 
     assert [(entry.path, entry.line, entry.target) for entry in result.unresolved] == [
-        ("docs/refs.md", line, target) for line in (1, 3, 6, 10)
+        ("docs/refs.md", line, target) for line in (1, 3, 6, 10, 13)
     ]
     assert path.read_text() == text

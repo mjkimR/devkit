@@ -264,9 +264,11 @@ keeping reserved outputs outside leaf boundaries. Managed files are updated thro
 `(sync output)` entry only when `sync_start` is `0`, `devkit sync --check` exits `0` on the returned head and the path
 is under `seeded` or `files` in `.devkit/installation.json`, is the receipt itself or is `AGENTS.md`
 (`ADR-orchestration-workers`). For a wave the Host also matches handoff and summary to the actual tracked changes,
-checks derived scope against the payload and extension evidence, and verifies that every outside path is a proven
-sync output. It reruns worker inspection with each verified output as `--scope-add`, keeps those outputs out of
-leaf boundaries, and requires passing scope and extension checks. A before/after acceptance outcome names a baseline the worker can produce in its
+checks derived scope against the payload and extension evidence, and verifies every missing orchestrator path.
+Only a proven sync output or a manual registration explicitly authorized in the initial payload, consistent with
+the plan and outside all denied paths qualifies. Even after manual checks, the Host reruns inspection with one
+`--scope-add` per verified missing path. It requires `host-added` provenance and passing scope and extension checks.
+These paths stay outside leaf boundaries. A before/after acceptance outcome names a baseline the worker can produce in its
 worktree (the head with the change disabled, or a Planning measurement on the same machine), or the Host takes the
 base measurement, because the worker never checks out another commit (`SPEC-delegation-sandbox-guidance`).
 Planning resolves operational instructions and CLI execution in the assigned worktree. When a turn needs newer

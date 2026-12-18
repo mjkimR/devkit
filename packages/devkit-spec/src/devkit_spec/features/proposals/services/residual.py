@@ -24,7 +24,9 @@ from devkit_spec.features.proposals.services.rewrite import (
 
 REVIEW = "review"
 _CONTAINERS = re.compile(r"^[ \t]*(?:(?:>|(?:[-+*]|[0-9]{1,9}[.)])(?=[ \t]))[ \t]*)*")
-_LABEL = re.compile(r"^\s*\[(?:\\.|[^\[\]\\])+\]:[ \t]*")
+_LABEL_CHAR = r"(?:\\.|[^\[\]\\])"
+_LABEL = re.compile(rf"^\[{_LABEL_CHAR}+\]:[ \t]*")
+_PARTIAL_LABEL = re.compile(rf"\[{_LABEL_CHAR}*")
 
 
 def _targets(text: str) -> Iterator[tuple[int, str]]:
@@ -48,7 +50,7 @@ def _targets(text: str) -> Iterator[tuple[int, str]]:
         if label_start and content and not content.startswith("["):
             content = label_start + "\n" + content
         label_start = ""
-        if content.startswith("[") and "]" not in content and len(content) <= 1000:
+        if len(content) <= 1000 and _PARTIAL_LABEL.fullmatch(content):
             label_start = content
             pending = False
             continue
