@@ -66,3 +66,16 @@ Tasks T-01, T-02, T-03, T-04, T-05.
    T-01 showed identical trees before the new index check. T-03 reproduced seven missing-review failures before the fix.
 4. No remaining issues or deferred items.
 5. Final wave ready for independent review. No open questions.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD `77996fc1acae1e703c0a99bc3424cce64b812517`, observed base `a1d1de0430418df58cc7e4957d477d272b9b5b09`.
+Tasks T-01, T-02, T-03, T-04, T-05.
+
+1. T-03 changed `packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py` and
+   `packages/devkit-spec/tests/integration/features/proposals/test_handoff_residual.py`.
+2. Repaired the review finding in the original boundary. No new interfaces or changes to rewrite policy.
+3. One new regression failed on the previous scanner and passed with all four target lines after the repair.
+   Repeated the targeted exits, lint, types, affected tests including E2E, rules, asset hygiene and sync successfully.
+4. No outstanding work or deferred items.
+5. Return to review for verification of the correction.

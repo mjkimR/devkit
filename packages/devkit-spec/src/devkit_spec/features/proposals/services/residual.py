@@ -23,6 +23,7 @@ from devkit_spec.features.proposals.services.rewrite import (
 )
 
 REVIEW = "review"
+_CONTAINERS = re.compile(r"^[ \t]*(?:(?:>|(?:[-+*]|[0-9]{1,9}[.)])(?=[ \t]))[ \t]*)*")
 _LABEL = re.compile(r"^\s*\[(?:\\.|[^\[\]\\])+\]:[ \t]*")
 
 
@@ -31,15 +32,26 @@ def _targets(text: str) -> Iterator[tuple[int, str]]:
     if "]:" not in text and "](" not in text:
         return
     pending = False
+    label_start = ""
     for line in scan(text, frontmatter=True):
         if line.kind not in (LineKind.PROSE, LineKind.CODE):
             pending = False
+            label_start = ""
             continue
         content = line.text
         if line.kind == LineKind.CODE:
             content = line.line.removesuffix("\r")
             for link in extract_links(content):
                 yield line.number, link.target
+        content = _CONTAINERS.sub("", content)
+        # Join only consecutive label lines, bounded by Markdown's 999-character label limit.
+        if label_start and content and not content.startswith("["):
+            content = label_start + "\n" + content
+        label_start = ""
+        if content.startswith("[") and "]" not in content and len(content) <= 1000:
+            label_start = content
+            pending = False
+            continue
         label = _LABEL.match(content)
         if label:
             content = content[label.end() :]
