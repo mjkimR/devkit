@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T01:20:10.078693Z'
+status: completed
+summary: Explicit adaptive intake under either default retains one task through delegation, recovery and repair. Verified the installed wheel without spec and replayed concurrent SDD obligations in a dual fixture.
+findings: []
+assumptions:
+- Host choices, product trial review and landing simulated. Fresh CLI and Git observations and fixture timings are recorded in tasks.md. No repository performance claim.
+checks:
+  tests: PASS just test-affected --base 2ca29a6e9 619 at a77bfd574, just test-affected --base a77bfd574 21 at b02a6748a
+  build: PASS uv run pytest -q packages/devkit-adaptive/tests 551 at a77bfd574 including isolated wheels
+  lint: PASS just lint-check and just check at a77bfd574, uv run devkit rules check --ci --base 2ca29a6e9 and sync --check at c5f40fd5a
+diff_scope:
+  base: a6ae69cd6bff6f047bc6e790e4c3a5e6b7e597dd
+  head: c5f40fd5aaa2e3de977ccf9d544269f467308843
