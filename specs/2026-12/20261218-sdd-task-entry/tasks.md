@@ -88,3 +88,14 @@ Starting HEAD and observed base `293e8e2aba393d142a241f4ca1b9c3426d4ba2dd`. T-01
    rules, diff and spec E2E (93) passed. No E2E file changes.
 4. No outstanding expected failures. Reverify review-01 after Wave 2.
 5. Repeat final checks on the combined tree.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD and observed base `0b1e07f78b31804759dc5d31498d373aeecd129c`. T-04, T-05.
+
+1. T-04 and T-05 unchanged. Replayed both tasks on the repaired T-02 input.
+2. The lint and type checks covered the identical combined Python source in the preceding attempt.
+3. Passed all 890 focused integration tests, 93 E2E tests, just test-affected --base 452c6f7a5 (2171),
+   just lint-check, just check, sync --check, CI rules and diff checks.
+4. No outstanding failures. Review-01 fixes are ready for re-verification.
+5. Recheck the fixes and their effects in a fresh whole-batch review.
