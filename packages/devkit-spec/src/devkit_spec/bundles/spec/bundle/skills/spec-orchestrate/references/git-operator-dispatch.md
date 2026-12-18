@@ -16,6 +16,10 @@ Each dispatch supplies every field of the `git-operator` role contract's Input, 
 current authority. Repeat them for every job even when the same operator remembers the Unit. A read-only job has no
 mutation authority.
 
+For identified work, verify `devkit spec policy --task-context JSON` before each dispatch. Pass the original
+`task`, project, request, live work identity and `task_context` continuation per job, including on retry.
+After context loss recover those references separately from Git state. Stop on missing or conflicting evidence.
+
 A preparation list is the only multi-job dispatch: a finite, exact list of `prepare-worktree` items with distinct
 branches, worktree paths and Units, all naming the same retained base and base ref. Repeat every field per item; the
 list's authority covers only its listed items. Send every other operation as one job per dispatch.

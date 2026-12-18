@@ -13,6 +13,8 @@ its affected comparison evidence and recheck. Keep one normative owner and selec
 ## Policy
 
 The constitution defines the boundaries and their `ask|auto` values. Run `devkit spec policy` before deciding one.
+For identified work supply `--task-context JSON`, verify the returned task independently of the current project
+default and repeat that check before final verification. Stop on missing or inconsistent evidence.
 
 - An `ask` boundary needs authority for its exact effects; reuse an explicit decision already given instead of asking again.
 - `auto` delegates the boundary to the Host after branch checks; report the policy as the authority, never as human approval or review.

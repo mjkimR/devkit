@@ -1,12 +1,13 @@
 # Spec-Driven Delivery
 
-Run `uv run devkit config show` first: this lifecycle applies only when `configuration.development.approach` is `sdd`
-(the default). Under `adaptive-dev`, follow the project's adaptive-dev guidance with independent project and document
-checks and no implicit Unit, SDD stage, approval, envelope or immutable iteration history; explicitly bound SDD
-artifacts keep their lifecycle checks and stay inspectable. Installing or selecting spec assets never changes the
-approach.
+Run `uv run devkit config show` first. Use `configuration.development.approach` (default `sdd`) for ordinary
+new work. A user's new `/spec` selects SDD under either default. Resolve the task per the `spec` skill before
+intake. Apply this lifecycle to the resolved SDD task through completion, even after a project default change.
+Under `adaptive-dev` task selection, follow the project's adaptive-dev guidance with independent project and document
+checks and no implicit Unit, SDD stage, approval, envelope or immutable iteration history. Explicitly bound SDD
+artifacts keep their lifecycle checks and stay inspectable. Installing or selecting assets never chooses a task.
 
-Start development with the `spec` skill (`/spec <intent>`); `/spec-next` orients in work under way. Explicit user
+Start SDD development with the `spec` skill (`/spec <intent>`); `/spec-next` orients in work under way. Explicit user
 instructions take precedence. Never end the user's session on your own.
 
 ## 1. Context
@@ -16,6 +17,18 @@ instructions take precedence. Never end the user's session on your own.
   check, follow the check and report the conflict.
 - Add a rule or check only for an identifiable failure or a reusable practice, at proportionate cost.
 - Run a bare `devkit ...` command from bundle text or skills in the project's documented form (`uv run devkit ...`).
+
+### Task evidence
+
+- Keep the original `task` object, project, request, live work identity and assigned Unit and worktree in
+  conversation, resume notes and worker and Git operator payloads. A session needs the same evidence without files.
+- Before dispatch, retry, resumption, workflow writes, Git actions and final checks, match active work independently
+  and run `devkit spec policy --task-context JSON` in the participating checkout. Use the `spec` skill's continuation
+  request with every attributable reference. Require a matching SDD task. Stop on missing or conflicting evidence.
+- In all SDD command examples, supply that same `--task-context JSON` for identified work on either default to
+  `devkit spec policy`, `devkit spec new` and `devkit spec proposal` subcommands `new` (including extension),
+  `padr`, `accept` (including preview), `accept-plan` and `handoff`. Leave generic command arguments unchanged.
+- Follow existing approvals and scope. Task selection grants no authority. Retire the reference at task completion.
 
 ## 2. Living Spec and Scope
 

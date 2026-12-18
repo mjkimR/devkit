@@ -233,7 +233,15 @@ class AcceptProposalUseCase(BaseUseCase):
     """Application entrypoint for accept proposal."""
 
     def execute(
-        self, root: Path, slug: str, *, by: str, note: str = "", direct: bool = False, check: bool = False
+        self,
+        root: Path,
+        slug: str,
+        *,
+        by: str,
+        note: str = "",
+        direct: bool = False,
+        check: bool = False,
+        task_context: str | None = None,
     ) -> AcceptResult:
         """Accept proposal ``slug`` under the workspace ``root`` for the recorded authority (see the module docstring).
 
@@ -245,7 +253,7 @@ class AcceptProposalUseCase(BaseUseCase):
         failed direct condition in its details; with ``check`` those conditions are returned as ``pending`` instead). After writing the status: ``ProposalGateNotOpenError``, with the status
         restored.
         """
-        require_sdd(root)
+        require_sdd(root, task_context=task_context)
         if by not in {ACTOR, "policy"}:
             raise ArgumentError(
                 f"--by {by!r}: expected user or policy",
@@ -377,7 +385,15 @@ class DirectAcceptProposalUseCase(BaseUseCase):
     """Application entrypoint of ``devkit spec proposal accept``: only the ``direct`` and ``repair`` forms."""
 
     def execute(
-        self, root: Path, slug: str, *, by: str, note: str = "", direct: bool = False, check: bool = False
+        self,
+        root: Path,
+        slug: str,
+        *,
+        by: str,
+        note: str = "",
+        direct: bool = False,
+        check: bool = False,
+        task_context: str | None = None,
     ) -> AcceptResult:
         """Run ``AcceptProposalUseCase`` with ``direct``; without it refuse before reading further or writing.
 
@@ -385,7 +401,7 @@ class DirectAcceptProposalUseCase(BaseUseCase):
         ``accept-plan``, for a draft ``--direct`` with a note; everything else as ``AcceptProposalUseCase``.
         """
         if not direct:
-            require_sdd(root)
+            require_sdd(root, task_context=task_context)
             name = require_slug(slug.strip().removeprefix("PROP-"))
             status = _status(root.resolve(), name)
             raise ProposalAcceptRefusedError(
@@ -394,7 +410,9 @@ class DirectAcceptProposalUseCase(BaseUseCase):
                 target_files=["--direct"],
                 fix=_without_direct_fix(name, status, by),
             )
-        return AcceptProposalUseCase().execute(root, slug, by=by, note=note, direct=True, check=check)
+        return AcceptProposalUseCase().execute(
+            root, slug, by=by, note=note, direct=True, check=check, task_context=task_context
+        )
 
 
 def _status(root: Path, slug: str) -> str:

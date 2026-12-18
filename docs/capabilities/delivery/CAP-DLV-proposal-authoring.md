@@ -40,6 +40,12 @@ proposal may still change. Each command validates its arguments before its first
 
 ## 4. Interfaces & Data Contracts
 
+Proposal and PADR creation and proposal extension accept the optional library keyword
+`task_context: str | None = None`. The CLI takes the same continuation as `--task-context JSON`.
+See `CAP-DLV-delivery-workflows`, Adaptive development applicability, for validation and preflight
+refusals (`ARGUMENT_INVALID`, `TASK_APPROACH_UNRESOLVED`, `SPEC_LIFECYCLE_INACTIVE`, exit 2).
+Omission keeps project behavior. Task selection grants no approval.
+
 ### 4.1 Commands and Options
 
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
@@ -58,6 +64,7 @@ uv run devkit spec proposal check fast-engine                        # before an
 
 | Option | Command | Meaning |
 | --- | --- | --- |
+| `--task-context JSON` | `new`, `padr` | Optional SDD continuation, including extension of an existing bundle. |
 | `--title/-t` | `new` | Title (default: the slug). |
 | `--target-area/-a` | `new` | Capability area the proposal targets (default `capabilities/<area>/`); also the owned boundary. |
 | `--milestone/-m` | `new` | One existing MS ID at the global or a namespace roadmap root, or one of its aliases, written as the canonical ID; otherwise ARGUMENT_INVALID before writes, with a fix naming `devkit docs list milestone --all-namespaces`. Proposal membership only; not carried to `spec.md`. |
@@ -126,6 +133,7 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 | `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; `new --with-target-docs` reads an existing bundle's `proposal.md`. |
 | `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `new`: the proposal `--supersedes` names is not `accepted`; a supersede replaces an accepted proposal only. |
 | `SPEC_PROPOSAL_MILESTONE_INACTIVE` | `NOTICE` | `ProposalMilestoneInactiveNotice` | `new --milestone`: the canonical milestone is done or dropped; creation succeeds and the notice names its ID and state and advises membership review. Milestone status and completion assertions are unchanged; no approval gate is added and `--strict` still exits `0` for this notice. |
-| `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `new`: `sdd-proposal` is not available, `proposal.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
+| `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` | `ProposalWorkflowError` | With task context, `new` cannot bind the proposal workflow. Restore and validate it before retrying. |
+| `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `new` without context: `sdd-proposal` is not available, `proposal.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `new`: `--namespace` is neither `global` nor registered, `--task-kind` is not `feature` or `bugfix`, `--planning-effort` or `--dev-effort` is not `low`, `medium` or `high`, `--supersedes` names no other proposal. `new --with-target-docs` on an existing bundle: a creation option is given (`[TARGET]` lists each). `new`, `padr`: stripped `--summary` is empty, longer than 300 characters or not English. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace registry must be read: `new` without `--namespace global` (`CAP-DOCS-namespaces`). |

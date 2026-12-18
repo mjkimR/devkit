@@ -63,6 +63,12 @@ rewrites of sibling documents caused.
 
 ## 4. Interfaces & Data Contracts
 
+Direct and composed handoff accept the optional library keyword
+`task_context: str | None = None`. The CLI takes the same continuation as `--task-context JSON`.
+See `CAP-DLV-delivery-workflows`, Adaptive development applicability, for validation and preflight
+refusals (`ARGUMENT_INVALID`, `TASK_APPROACH_UNRESOLVED`, `SPEC_LIFECYCLE_INACTIVE`, exit 2).
+Omission keeps project behavior. Task selection grants no approval.
+
 ### 4.1 Handoff Steps
 
 For how milestone membership, Unit prerequisites and provenance differ across proposal/spec handoff, read
@@ -87,9 +93,9 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
    (`CAP-DLV-spec-bundles` §4.3; the owned boundary is `boundaries.owns`, else `target_area`). The carried planned
    boundaries omit the proposal's own path, which the handoff removes: its bundle directory, with or without a
    trailing `/`, or its single file, matched exactly so a sibling proposal sharing the prefix stays.
-2. **Workflow binding** of `spec.md` to `sdd-spec-<task_kind>`. For `task_kind: bugfix` the workflow MUST resolve
+2. **Workflow binding** of `spec.md` to `sdd-spec-<task_kind>`. With task context or for `task_kind: bugfix` the workflow MUST resolve
    and validate, or the handoff fails before writing (`SPEC_PROPOSAL_WORKFLOW_INVALID`, the devkit code in its
-   details). For `feature` (or no field), `sdd-spec-feature` is bound when the project has it; otherwise `spec.md`
+   details). Without task context for `feature` (or no field), `sdd-spec-feature` is bound when the project has it; otherwise `spec.md`
    stays unbound with a `SPEC_PROPOSAL_UNBOUND` notice. An `sdd-spec-bugfix` spec gets `spec.md` only; the target
    area and boundaries go into a `### Target Area & Boundaries` section of its carried notes.
 3. **Blueprint**: `target-docs.md` is copied into the spec bundle as written; `CAP-DLV-proposal-handoff#rewriting` then
@@ -287,6 +293,9 @@ extension is retried after inspecting current Git state and rerunning the approp
 
 ### 4.5 Commands and Options
 
+Both forms of `handoff`, with or without `--effort`, accept one optional `--task-context JSON`
+continuation. Pruning and conflict settlement retain their existing interfaces.
+
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
 
 ```bash
@@ -383,13 +392,13 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 | `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | `handoff`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning#approval-is-explicit-and-recorded`); nothing written. `[FIX]` names the slug's exact repair command. |
 | `SPEC_PROPOSAL_NEEDS_DECOMPOSE` | `ERROR` (`INTERACTION`) | `ProposalNeedsDecomposeError` | The proposal carries `needs_decompose: true`; Backlog splits it into new drafts. |
 | `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | `handoff` in a checkout, linked or base, on another branch than `dev-<slug>`, at either `[tool.spec] worktree` level (`CAP-DLV-proposal-planning#hand-off-on-the-slugs-development-branch`); `[TARGET]` is the branch to run on and `[FIX]` starts `dev-<slug>`, or continues an existing one with its committed unit directory. The composed `handoff --effort` off the retained base checkout, with the exact command in `[FIX]`. |
-| `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` (`MAINTENANCE`) | `ProposalWorkflowError` | `task_kind: bugfix` and `sdd-spec-bugfix` does not resolve or validate; `[DETAIL]` carries devkit's code. |
+| `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` (`MAINTENANCE`) | `ProposalWorkflowError` | With task context or for a bugfix, the Development workflow does not resolve or validate; `[DETAIL]` carries devkit's code. |
 | `SPEC_PROPOSAL_TARGET_EXISTS` | `ERROR` (`BLOCKED`; `INTERACTION` for a merge conflict) | `ProposalTargetExistsError` | The spec bundle or an ADR file exists, a proposal path conflicts with the existing materials directory it would merge into (`INTERACTION`: `different-content`, `file-directory`, `symbolic-link`, `non-regular`, or the dated path is not a real directory; the fix names the first conflict's source, destination and kind), two PADRs map to one ADR, another document declares a promoted ADR's ID, the spec ID or a translated alias as its ID or an alias, two graduating IDs or translated aliases coincide, a carried bundle file clashes with a file or symbolic link of `materials/` (or `materials/` is itself a symbolic link), or the directory of the spec bundle, an ADR, the materials directory or a carried file resolves outside the workspace. |
 | `SPEC_PROPOSAL_HANDOFF_FAILED` | `ERROR` (`MAINTENANCE`) | `ProposalHandoffError` | A write failed; what was written is removed, the materials and carried files moved back, the proposal kept. When the roll-back was incomplete, `[DETAIL]` lists what could not be moved back or removed (kept, never deleted). |
 | `SPEC_PROPOSAL_CLEANUP_FAILED` | `WARNING` | `ProposalCleanupWarning` | The handoff completed but the proposal could not be removed, or the post-finish prune of the slug's empty proposal directories failed (`CAP-COLL-work-scope-registry`). |
 | `SPEC_PROPOSAL_LINK_UNRESOLVED` | `WARNING` | `ProposalLinkUnresolvedWarning` | Links or references into the proposal were left as they were; the `[UNRESOLVED_LINK]` lines list them. |
 | `SPEC_PROPOSAL_REFS_REWRITTEN` | `NOTICE` | `ProposalReferencesRewrittenNotice` | ID references now name the spec, the ADRs or the current ID of a stale reference (4.3); reread each `[REWRITTEN ... kind=id]` sentence. |
-| `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `handoff`: `task_kind` is `feature` (or absent) and `sdd-spec-feature` is not available, `spec.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
+| `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `handoff` without context: `task_kind` is `feature` (or absent) and `sdd-spec-feature` is not available, `spec.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
 | `SPEC_MERGE_NOT_IN_PROGRESS` | `ERROR` (`INPUT_ERROR`) | `MergeNotInProgressError` | `settle-conflicts`: no merge is in progress in the worktree (`MERGE_HEAD` absent); nothing changed (exit `2`). |
 | `SPEC_CONFLICTS_REMAIN` | `NOTICE` | `ConflictsRemainNotice` | `settle-conflicts`: unmerged paths remain, listed by `[UNSETTLED]`; `[ACTION]` resolves and stages them by hand, then runs `devkit rules fix` (exit `1`). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace registry must be read: a proposal's `namespace` other than `global` at handoff, or a handoff in a linked worktree (`CAP-DOCS-namespaces`). |

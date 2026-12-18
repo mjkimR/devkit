@@ -83,11 +83,53 @@ this extension's `[tool.spec]` tables (`worktree`, `depth_escalation`, `scope` a
 `SPEC_CONFIG_INVALID` in `CAP-DLV-project-policy`) and devkit-docs' `[tool.docs]` namespaces. A project opts out of
 the bundle with `[presets] spec = false`.
 
-The development approach is shared project policy, `[development] approach` (`sdd`, the absent default, or explicit
-`adaptive-dev`; `CAP-DLV-project-policy`), inspected with `uv run devkit config show`; package or bundle selection
-does not change it. Its common reader belongs to devkit-dist and the SDD mutation and applicability consumers to
-devkit-spec; devkit-agt integration owns Git effects without content readiness (`ARCH-05-2-components`). Removing spec assets does not uninstall its command extensions or disable its
-runtime policies.
+## Run one SDD task
+
+Project policy `[development] approach` supplies the default (`CAP-DLV-project-policy`).
+Inspect the default with `uv run devkit config show`. An absent setting means SDD. A user can start
+one task with `/spec` under either default. Check devkit-spec installation and the synchronized spec and
+docs selection before entry. If the skill is missing, report which package, selection or sync needs repair.
+Check commands, workflows, roles and templates before use. Stop until the repair is authorized and verified.
+
+For example, the Host resolves a new explicit API change once and retains the returned task with its project,
+request and active work. Substitute a unique nonsecret ID for each new request. Omit `entry` for ordinary intake.
+Run the creation command on the task branch `dev-api-change` after classification.
+See [Task approach](distribution.md#task-approach) for the shared request format.
+
+```sh
+printf '%s\n' '{"mode":"new","task_id":"api7","entry":"/spec"}' | uv run devkit config task-approach
+context='{"mode":"continue","task_id":"api7","state":"active","evidence":[{"task_id":"api7","approach":"sdd","origin":"/spec"}]}'
+uv run devkit spec policy --task-context "$context"
+uv run devkit spec new api-change --task-context "$context"
+```
+
+Use the same option for proposal new, padr, accept (including --check), accept-plan and handoff.
+Revalidate live work with all matching references after fresh final checks before using the emitted handoff
+command. Keep the task ID across handoff. The selector grants no approvals.
+On an Adaptive default, `uv run devkit spec new api-change` without context returns
+`SPEC_LIFECYCLE_INACTIVE`. On either default, the stale continuation below returns
+`TASK_APPROACH_UNRESOLVED`. Recover the original evidence and match active work before retrying.
+A completed task needs a separate request with a fresh ID.
+
+```sh
+uv run devkit spec policy --task-context '{"mode":"continue","task_id":"api7","state":"finished","evidence":[{"task_id":"api7","approach":"sdd","origin":"/spec"}]}'
+```
+
+## Retire a retained proposal
+
+For an authorized exit under an Adaptive default, first verify eligibility, user authority, dependencies and
+feedback per `CAP-DLV-proposal-planning`. Stage the complete disposition. Use the same declaration for the
+pre-commit check and the decision trailer. Preserve the reason and trailer through squash. For example,
+when the Planning branch resolved an overlapping observation, carry its verified status on rejection.
+
+```sh
+git -c devkit.retirement='reject PROP-api7 FB-example=resolved' commit -m 'User rejected the API change because its consumer retired.' --trailer 'Devkit-Retirement: reject PROP-api7 FB-example=resolved'
+```
+
+Omit the feedback token when no exception applies. Repeat the setting and trailer per proposal.
+Use `delete`, `session` or `decompose` for other eligible draft exits, `supersede` or `abandon`
+for accepted exits. For normal handoff the rule checks the successor and carried approval.
+See `CAP-GOV-spec-rules`, Lifecycle applicability during adaptive development.
 
 ## Adopting SDD from adaptive development
 
@@ -95,8 +137,8 @@ Use the explicitly invoked or confirmed `sdd-baseline` playbook (`uv run devkit 
 verified retained-product baseline before SDD activation. Keep `[development] approach = "adaptive-dev"` while
 installing and selecting spec assets and preparing current documents and actual check and usage evidence. Package
 selection alone does not activate SDD; the ready source, scope and policy effects require matching user authority.
-Configuring a missing spec provider or a necessary project-to-spec integration provider change is an explicit effect,
-not an implicit settings profile. See the [adaptive-development adoption guide](../../../guides/install/adaptive-dev-sdd-adoption.md)
+Integration needs no provider selection (`ADR-post-merge-verification`).
+See the [adaptive-development adoption guide](../../../guides/install/adaptive-dev-sdd-adoption.md)
 and `CAP-DLV-sdd-baseline-adoption`. Legacy rule containment remains the separate `brownfield-adoption` path.
 
 ## Package structure

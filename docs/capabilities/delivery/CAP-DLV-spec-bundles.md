@@ -41,7 +41,7 @@ creates one without a proposal, writing the document IDs the spec rules expect (
   - **Scope Excluded**: filling a bundle's content. The skeletons carry placeholders; `spec-specify`, `spec-plan`
     and `spec-tasks` write the real content and remove the marker.
   - **Scope Excluded**: binding to a workflow that does not resolve. An explicit `--workflow` that does not resolve
-    or validate is refused; only the default may fall back to an unbound bundle.
+    or validate is refused; only a default workflow without task context can fall back to an unbound bundle.
 
 ## 3. Business Rules & Policies
 
@@ -65,7 +65,9 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    `ARGUMENT_INVALID` (`[TARGET] --task-kind`). The bound workflow is the only record of the work's `task-kind`: `spec.md` has no
    `kind` field. An explicit workflow that does not resolve or validate, or that names by path a
    definition other than the one discovered for its id (devkit's `WORKFLOW_NOT_BINDABLE`: the binding records only
-   the id, so later lookups would find another definition or none), is `SPEC_WORKFLOW_INVALID` before writing; a default that is not available leaves `spec.md` unbound with a `SPEC_UNBOUND` notice, whose
+   the id, so later lookups would find another definition or none), is `SPEC_WORKFLOW_INVALID` before writing.
+   With task context the default must also validate or return the same error.
+   Without task context an unavailable default leaves `spec.md` unbound with a `SPEC_UNBOUND` notice, whose
    `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`.
 6. **Bugfix bundles start with `spec.md` only**: a bundle bound to `sdd-spec-bugfix` gets no `plan.md` or
    `tasks.md`: the workflow writes them in
@@ -109,11 +111,12 @@ continues to create and bind only; delivery owns the composed operation.
 
 ```text
 devkit spec new <slug> [--title/-t TEXT] [--summary TEXT] [--task-kind feature|bugfix | --workflow <id>] [--namespace <name>]
-                       [--date YYYY-MM-DD] [-w/--workspace-root DIR] [--format text|json] [-q] [-v] [--strict]
+                       [--date YYYY-MM-DD] [--task-context JSON] [-w/--workspace-root DIR] [--format text|json] [-q] [-v] [--strict]
 ```
 
 | Option | Meaning |
 | --- | --- |
+| `--task-context JSON` | Optional continuation for identified SDD work. See Approach precondition. |
 | `--title/-t` | Spec title (default: the slug). |
 | `--summary` | Write `summary: <text>` into `spec.md`: one or two English sentences saying what the spec defines. After stripping surrounding whitespace, empty, longer than 300 characters, or containing a letter outside the Latin script: `ARGUMENT_INVALID` (`[TARGET] --summary`), nothing written. |
 | `--task-kind` | Task kind of the work: `feature` (default) or `bugfix`; `spec.md` is bound to `sdd-spec-<task-kind>` (`bugfix` writes `spec.md` only). Excludes `--workflow`. |
@@ -193,9 +196,9 @@ before anything is written; `DEFAULT_WORKFLOW` is `sdd-spec-feature`, `BUGFIX_WO
 | `SPEC_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `SpecSlugError` | The slug keeps no letter or digit after normalization. |
 | `SPEC_WRONG_BRANCH` | `ERROR` (`INPUT_ERROR`) | `SpecWrongBranchError` | In Git, the checkout is not on `dev-<slug>` (`CAP-DLV-spec-bundles#on-the-slugs-development-branch`); `[FIX]` starts or continues that branch. Nothing written. |
 | `SPEC_EXISTS` | `ERROR` (`INPUT_ERROR`) | `SpecExistsError` | A document declares `SPEC-<slug>` or `PROP-<slug>` as its ID or an alias, a proposal of the slug exists, or the bundle directory exists; `[TARGET]` lists them. |
-| `SPEC_WORKFLOW_INVALID` | `ERROR` (`INPUT_ERROR`) | `SpecWorkflowError` | `--workflow` names a workflow that does not resolve or validate, or a definition path other than the one discovered for its id; `[DETAIL]` carries devkit's code (`WORKFLOW_NOT_BINDABLE` for the latter). |
+| `SPEC_WORKFLOW_INVALID` | `ERROR` (`INPUT_ERROR`) | `SpecWorkflowError` | An identified task lacks its default workflow, or `--workflow` names a workflow that does not resolve or validate, or a definition path other than the one discovered for its id; `[DETAIL]` carries devkit's code (`WORKFLOW_NOT_BINDABLE` for the latter). |
 | `SPEC_WRITE_FAILED` | `ERROR` (`MAINTENANCE`) | `SpecWriteError` | A write failed; what was written is removed. When the roll-back was incomplete, `[DETAIL]` lists what could not be removed. |
-| `SPEC_UNBOUND` | `NOTICE` | `SpecUnboundNotice` | No `--workflow` (or `--task-kind feature`) and `sdd-spec-feature` is not available: `spec.md` is unbound. |
+| `SPEC_UNBOUND` | `NOTICE` | `SpecUnboundNotice` | Without task context, no `--workflow` (or `--task-kind feature`) and `sdd-spec-feature` is not available: `spec.md` is unbound. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `--namespace` is neither `global` nor registered, stripped `--summary` is empty, longer than 300 characters or not English, or `--task-kind` is given with `--workflow`, blank or outside `feature` and `bugfix` (`[TARGET] --task-kind`). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace is not `--namespace global` (it is validated or detected; `CAP-DOCS-namespaces`). |
 
@@ -313,6 +316,6 @@ corrective action to stderr. JSON mode writes one stdout object with the sole ke
 
 ## Approach precondition
 
-WHILE the common approach is `adaptive-dev`, `devkit spec new` and its public creation operation MUST refuse before
-writing with `SPEC_LIFECYCLE_INACTIVE`. The common configuration owner is `CAP-DIST-sync-and-transactions`;
-lifecycle applicability is `CAP-DLV-delivery-workflows`.
+See `CAP-DLV-delivery-workflows`, Adaptive development applicability, for the optional
+`--task-context JSON` and `create_spec` keyword `task_context`. The continuation and shared
+refusals (`ARGUMENT_INVALID`, `TASK_APPROACH_UNRESOLVED`, `SPEC_LIFECYCLE_INACTIVE`) apply before writing.

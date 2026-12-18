@@ -75,6 +75,7 @@ from devkit_dist.adapters.cli import (
 from devkit_docs.base.layout import EFFORTS
 
 from devkit_spec.base.errors import SpecError
+from devkit_spec.features.delivery.cli.task_context import TASK_CONTEXT, single_context
 from devkit_spec.features.delivery.usecases.handoff import HandoffProposalUseCase
 from devkit_spec.features.delivery.usecases.native_handoff import HandoffUseCase
 from devkit_spec.features.delivery.usecases.native_plan_accept import PlanAcceptUseCase
@@ -224,6 +225,7 @@ def proposal_group() -> None:
     help="Also scaffold target-docs.md, the Living Spec blueprint; to an existing bundle without it, add only that"
     " file (the other options of new are refused)",
 )
+@TASK_CONTEXT
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
@@ -241,6 +243,7 @@ def new_cmd(
     decomposed_from: str | None,
     needs_decompose: bool,
     with_target_docs: bool,
+    task_context: tuple[str, ...],
     workspace_root: str | None,
     output_format: str,
 ) -> None:
@@ -261,6 +264,7 @@ def new_cmd(
         needs_decompose=needs_decompose,
         with_target_docs=with_target_docs,
         cwd=Path.cwd(),
+        task_context=single_context(task_context),
     )
     if is_json(output_format):
         echo_json(created.to_dict())
@@ -298,6 +302,7 @@ def new_cmd(
     default=None,
     help="Slug of the PADR ID and file name; its first word needs a letter [default: the title's slug]",
 )
+@TASK_CONTEXT
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
@@ -306,12 +311,18 @@ def padr_cmd(
     title: str,
     summary: str | None,
     padr_slug: str | None,
+    task_context: tuple[str, ...],
     workspace_root: str | None,
     output_format: str,
 ) -> None:
     """Record a preliminary decision PADR-<slug> in proposal SLUG's decisions/ (the title's slug unless --slug)."""
     created = CreateProposalDecisionUseCase().execute(
-        resolve_root(workspace_root), slug, title, summary=summary, padr_slug=padr_slug
+        resolve_root(workspace_root),
+        slug,
+        title,
+        summary=summary,
+        padr_slug=padr_slug,
+        task_context=single_context(task_context),
     )
     if is_json(output_format):
         echo_json(created.to_dict())
@@ -340,6 +351,7 @@ def padr_cmd(
     "that has no gate:plan-accept record and no worker envelope (after Planning use accept-plan)",
 )
 @click.option("--check", "check_only", is_flag=True, help="Run every check and write nothing")
+@TASK_CONTEXT
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
@@ -349,6 +361,7 @@ def accept_cmd(
     note: str,
     direct: bool,
     check_only: bool,
+    task_context: tuple[str, ...],
     workspace_root: str | None,
     output_format: str,
 ) -> None:
@@ -358,7 +371,13 @@ def accept_cmd(
     Planning branch. Policy authority is available only when the owning plan-accept policy is auto.
     """
     result = DirectAcceptProposalUseCase().execute(
-        resolve_root(workspace_root), slug, by=actor, note=note, direct=direct, check=check_only
+        resolve_root(workspace_root),
+        slug,
+        by=actor,
+        note=note,
+        direct=direct,
+        check=check_only,
+        task_context=single_context(task_context),
     )
     if is_json(output_format):
         echo_json(result.to_dict())
@@ -412,11 +431,18 @@ def accept_cmd(
     default=None,
     help="The Development activity-effort; required by accept_and_handoff",
 )
+@TASK_CONTEXT
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
 def accept_plan_cmd(
-    slug: str, actor: str, mode: str, effort: str | None, workspace_root: str | None, output_format: str
+    slug: str,
+    actor: str,
+    mode: str,
+    effort: str | None,
+    task_context: tuple[str, ...],
+    workspace_root: str | None,
+    output_format: str,
 ) -> None:
     """Accept reviewed proposal SLUG and integrate and clean up plan-SLUG, from the retained base checkout.
 
@@ -425,7 +451,9 @@ def accept_plan_cmd(
     `devkit workflow envelope check --unit <proposal dir>`. Under ask policy it follows the user's approval; policy
     authority is available only when the retained base declares plan-accept=auto.
     """
-    result = PlanAcceptUseCase(resolve_root(workspace_root)).execute(slug, mode=mode, effort=effort, by=actor)
+    result = PlanAcceptUseCase(resolve_root(workspace_root)).execute(
+        slug, mode=mode, effort=effort, by=actor, task_context=single_context(task_context)
+    )
     merged = {
         key: result[name]
         for key, name in (
@@ -457,14 +485,17 @@ def accept_plan_cmd(
     help="Compose from the retained base: create dev-<slug>, run setup and hand off at this Development "
     "activity-effort [default: the plain handoff in the dev-<slug> checkout]",
 )
+@TASK_CONTEXT
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
-def handoff_cmd(slug: str, effort: str | None, workspace_root: str | None, output_format: str) -> None:
+def handoff_cmd(
+    slug: str, effort: str | None, task_context: tuple[str, ...], workspace_root: str | None, output_format: str
+) -> None:
     """Hand off SLUG; with --effort, compose Development worktree creation and handoff."""
     root = resolve_root(workspace_root)
     if effort is not None:
-        result = HandoffUseCase(root).execute(slug, effort)
+        result = HandoffUseCase(root).execute(slug, effort, task_context=single_context(task_context))
         handoff = result.get("handoff") or {}
         worktree = result.get("worktree") or {}
         _echo_composed(
@@ -480,7 +511,7 @@ def handoff_cmd(slug: str, effort: str | None, workspace_root: str | None, outpu
             commit=result.get("commit") or "-",
         )
         return
-    completed = HandoffProposalUseCase().execute(root, slug)
+    completed = HandoffProposalUseCase().execute(root, slug, task_context=single_context(task_context))
     result, registered = completed.handoff, completed.registered
     if is_json(output_format):
         scope = registered_dict(registered.location, registered.record, registered.token) if registered else None

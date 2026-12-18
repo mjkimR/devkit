@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T02:00:25.027206Z'
+status: completed
+review: review-01.yaml
+summary: Resolved review-01 findings 1 and 2. Both staged and CI reject invalid approval evidence and permit exempt material prose. The checks changed behavior beyond a minor text fix, requiring a fresh round.
+findings:
+- issue: Malformed or zero-sequence acceptance counts as an effective approval.
+  evidence: '(lens: contract) packages/devkit-spec/src/devkit_spec/features/governance/services/ownership.py:159–191,210–233 accepted value: bad although packages/devkit-agt/src/devkit_agt/features/workflow/repositories/unit/decisions.py:89–144 rejects that approval. (lens: edge) the same code accepted value: forgery and sequence 00 although workflow/models/decision_records.py:93–96 and proposals/usecases/handoff.py:971–987 exclude the latter. Both lenses reproduced these discrepancies in memory.'
+  failure_condition: A staged or CI transfer passes AC-04 ownership with only a malformed or zero-sequence gate on either side.
+  suggested_action: Validate the decision schema and positive sequence before matching both approvals. Test zero, forbidden value and unknown keys on both sides in staged and CI snapshots.
+  resolution: resolved
+  severity: P1
+- issue: Historical material prose can block authorized retirement.
+  evidence: '(lens: edge) packages/devkit-spec/src/devkit_spec/features/governance/services/retirement.py:65–86 refuses unchanged mentions under global and nested materials in an in-memory probe, contrary to CAP-GOV-spec-rules lines 83–85.'
+  failure_condition: The Host rejects a draft with matching evidence and no remaining live references but unrelated free-form research prose mentions its ID.
+  suggested_action: Honor the materials prose exemption, retain typed metadata and identity checks and cover staged and CI cases including live-reference negatives.
+  resolution: resolved
+  severity: P1
+checks:
+  regression: PASS 8 failed before repair, all 13 controls pass after
+  tests: PASS just test-affected --base 452c6f7a5 (2171), 890 focused integration and 93 E2E at 0b1e07f78. Only wave journal since.
+  lint: PASS just lint-check, just check, devkit sync --check and CI rules from 434f7f3aa
+diff_scope:
+  base: e87c775162dd6ee8b47f32dc701f3fda7f15ea62
+  head: 8d6031a1c0844860d5463e44574d7752ec385f2a

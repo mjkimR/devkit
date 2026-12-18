@@ -1,7 +1,9 @@
 # Post-handoff link check
 
 Run after `devkit spec proposal handoff <slug>`, after following each warning's `[FIX]`. After
-`accept-plan --mode accept_and_handoff`, the handoff is still `not_started`: run the `--effort` command it names first.
+`accept-plan --mode accept_and_handoff`, the handoff is still `not_started`: follow
+[acceptance and handoff](../../spec-review-proposal/SKILL.md) steps 5–6 for fresh checks, task evidence and the
+`--effort` command before this procedure.
 
 Review every unresolved link or rewritten reference the handoff reports (`SPEC_PROPOSAL_LINK_UNRESOLVED`,
 `SPEC_PROPOSAL_REFS_REWRITTEN`; JSON `handoff.unresolved`, `handoff.rewritten`), including those outside the new spec

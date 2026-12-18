@@ -36,6 +36,7 @@ class CreateSpecUseCase(BaseUseCase):
         summary: str | None = None,
         day: date | None = None,
         cwd: Path | None = None,
+        task_context: str | None = None,
     ) -> InitializedSpec:
         """Register after successful creation; a failed registration preserves the bundle.
 
@@ -46,7 +47,15 @@ class CreateSpecUseCase(BaseUseCase):
         if task_kind is not None:
             workflow = _task_kind_workflow(task_kind, workflow)
         spec = create_spec(
-            root, slug, title=title, workflow=workflow, namespace=namespace, summary=summary, day=day, cwd=cwd
+            root,
+            slug,
+            title=title,
+            workflow=workflow,
+            namespace=namespace,
+            summary=summary,
+            day=day,
+            cwd=cwd,
+            task_context=task_context,
         )
         registered = auto_register(root, spec.dir)
         return InitializedSpec(spec, registered, list(spec.notices))

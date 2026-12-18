@@ -130,7 +130,8 @@ def test_a_refused_commit_stops_with_the_dirty_paths_and_keeps_the_writes(
     returned: list[dict[str, Any]] = []
     execute = HandoffUseCase.execute
 
-    def spy(self: HandoffUseCase, slug: str, effort: str) -> dict[str, Any]:
+    def spy(self: HandoffUseCase, slug: str, effort: str, *, task_context: str | None) -> dict[str, Any]:
+        assert task_context is None
         returned.append(execute(self, slug, effort))  # the real handoff; only its result is kept for the checks
         return returned[-1]
 
@@ -227,3 +228,21 @@ def test_a_handoff_reports_its_git_effects_and_leaves_landed_verification_pendin
     step = json.loads(_cli(worktree, "workflow", "next", "--unit", unit, "--no-lint", "--format", "json"))
     assert step["stage"]["id"] not in {"final-change-report", "integration-approval", "integrate", "merge"}
     assert not {"final-change-report", "integrate"} & set(step["done"])
+
+
+def test_reused_checkout_policy_is_validated_before_setup(base: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from devkit.advisory import AdvisoryError
+
+    from devkit_spec.features.delivery.usecases import native_handoff
+
+    checkout = base.parent / "reusable"
+    (checkout / ".devkit").mkdir(parents=True)
+    (checkout / ".devkit/config.toml").write_text('[tool.spec]\nworktree="invalid"\n')
+    monkeypatch.setattr(native_handoff, "_existing", lambda *args: True)
+    monkeypatch.setattr(native_handoff, "path_for", lambda *args: checkout)
+    monkeypatch.setattr(native_handoff, "prepare_worktree", lambda *args: pytest.fail("setup started"))
+    evidence = {"task_id": "api7", "approach": "sdd", "origin": "/spec"}
+    context = json.dumps({"mode": "continue", "task_id": "api7", "state": "active", "evidence": [evidence]})
+    with pytest.raises(AdvisoryError) as error:
+        HandoffUseCase(base).execute("idea", "medium", task_context=context)
+    assert error.value.code == "SPEC_CONFIG_INVALID"

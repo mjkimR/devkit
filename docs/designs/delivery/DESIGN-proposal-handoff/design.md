@@ -38,7 +38,12 @@ composed form runs these phases in order.
 
 ### 1. Base preflight and worktree
 
-`prepare` reads only the base checkout and writes nothing. It refuses a linked worktree or a `dev-`/`plan-` branch
+After Planning verification the Host checks the original task and live work before executing the continuation
+from `native_plan_accept.py`. For identified work the outer command passes the validated continuation to
+`prepare` and through the handoff calls. The base guard resolves it before any worktree effects. For a reused checkout the guard also
+checks that checkout. For identified tasks, `handoff_binding` checks the Development workflow on the base
+before worktree creation and again at handoff.
+`prepare` writes nothing. It refuses a linked worktree or a `dev-`/`plan-` branch
 (`SPEC_PROPOSAL_WRONG_WORKTREE`), a dirty base (`SPEC_HANDOFF_BASE_DIRTY`), a `proposal.md` that is not committed
 with `status: accepted`, a `needs_decompose: true` proposal, and a proposal whose `sdd-proposal` Planning is not
 complete with its own `plan-accept` (`SPEC_HANDOFF_NOT_READY`). Invalid `task_kind`, effort, `title` or `summary`
@@ -53,6 +58,11 @@ place, and so does a new worktree whose HEAD moved or whose files setup changed.
 
 ### 2. Handoff preflight
 
+`HandoffProposalUseCase` forwards the same evidence to `handoff_proposal` for validation against the
+Development checkout before writing. The direct form starts here. The worktree can have a different project
+default from the original intake. The proposal-to-spec transition preserves task identity and the carried
+approval remains independent evidence for the staged and branch ownership checks.
+
 `handoff_proposal` runs inside `dev-<slug>`. Everything up to the first write is a check or a plan in memory, so a
 refusal here writes nothing:
 
@@ -61,8 +71,9 @@ refusal here writes nothing:
    `sdd-proposal`, a missing effective `gate:plan-accept` record are refused
    (`SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` for the last). `namespace`, `summary`, `task_kind` and the effort hints are
    validated, the docs index is loaded, a malformed `depends_on` is refused and a same-slug spec is a conflict.
-2. **Workflow binding.** `resolve_binding` picks `sdd-spec-<task_kind>`. A `bugfix` workflow that does not resolve is
-   `SPEC_PROPOSAL_WORKFLOW_INVALID`; a missing `sdd-spec-feature` only leaves the spec unbound with
+2. **Workflow binding.** `resolve_binding` picks `sdd-spec-<task_kind>`. For an identified task or a bugfix, a missing workflow
+   stops handoff with `SPEC_PROPOSAL_WORKFLOW_INVALID`. Only a legacy call without context can fall back
+   when `sdd-spec-feature` is missing and leave the spec unbound with
    `SPEC_PROPOSAL_UNBOUND` later (`CAP-DLV-proposal-handoff#workflow-binding`).
 3. **Plans.** For a bundle, the handoff plans the PADR promotions, lists the unit's workflow records, validates
    every feedback file and selects the open ones (`plan_open_feedback` in

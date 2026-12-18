@@ -31,7 +31,7 @@ from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import SKELETON_MARKER
 from devkit_docs.features.documents import DocumentIndex
 
-from devkit_spec.base.axes import BUGFIX_WORKFLOW, DEFAULT_WORKFLOW
+from devkit_spec.base.axes import BUGFIX_WORKFLOW, DEFAULT_TASK_KIND, DEFAULT_WORKFLOW, spec_workflow
 from devkit_spec.base.errors import (
     SpecExistsError,
     SpecSlugError,
@@ -214,6 +214,14 @@ plan: PLAN-{slug}
     }
 
 
+def handoff_binding(
+    root: Path, kind: str | None, proposal: str, *, required: bool
+) -> tuple[Binding | None, AdvisoryError | None]:
+    """Apply the same workflow prerequisites before creating a worktree and before transferring the proposal."""
+    explicit = spec_workflow(kind) if kind and kind != DEFAULT_TASK_KIND else None
+    return resolve_binding(root, explicit, proposal, field="task_kind", required=required)
+
+
 def spec_only(binding: Binding | None) -> bool:
     """Whether a bundle bound to ``binding`` starts with ``spec.md`` alone: ``sdd-spec-bugfix`` writes the plan and
     tasks in its ``plan-tasks`` stage, after the defect is characterized."""
@@ -366,12 +374,13 @@ def create_spec(
     summary: str | None = None,
     day: date | None = None,
     cwd: Path | None = None,
+    task_context: str | None = None,
 ) -> CreatedSpec:
     """Create ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`` under the workspace ``root`` and bind ``spec.md``.
 
-    ``workflow`` defaults to ``sdd-spec-feature`` (unbound, with a ``SPEC_UNBOUND`` notice, when the project does not
-    have it). An ``sdd-spec-bugfix`` bundle gets only ``spec.md`` (``spec_only``); its workflow writes the plan and
-    tasks.
+    ``workflow`` defaults to ``sdd-spec-feature``. Identified work requires a valid binding. Legacy callers
+    get an unbound bundle with a ``SPEC_UNBOUND`` notice if that default is unavailable. An ``sdd-spec-bugfix``
+    bundle gets only ``spec.md`` (``spec_only``). Its workflow writes the plan and tasks.
     ``summary`` is written to ``spec.md`` only when given; ``namespace`` when given, else the namespace ``cwd`` lies
     in (``bundle_namespace``, reported on the result). Raises before writing:
     ``SpecSlugError``, ``SpecWrongBranchError`` (in Git, a checkout not on ``dev-<slug>``), ``ArgumentError`` (a ``namespace`` that is neither ``global`` nor registered, a ``summary``
@@ -382,7 +391,7 @@ def create_spec(
     as a ``FrontmatterError`` binding ``spec.md``) and the roll-back was complete; what the roll-back could not remove is
     in the ``SpecWriteError`` details.
     """
-    require_sdd(root)
+    require_sdd(root, task_context=task_context)
     root = root.resolve()
     slug = new_slug(slug.strip().removeprefix("SPEC-"), error=SpecSlugError)
     require_development_branch(root, slug, "devkit spec new", SpecWrongBranchError)
@@ -406,7 +415,9 @@ def create_spec(
             fix="Choose an unused slug"
             + (f"; hand the proposal off with `{DEVKIT} spec proposal handoff {slug}` instead" if proposal else ""),
         )
-    binding, unbound = resolve_binding(root, workflow, "--workflow", field="--workflow", error=SpecWorkflowError)
+    binding, unbound = resolve_binding(
+        root, workflow, "--workflow", field="--workflow", required=task_context is not None, error=SpecWorkflowError
+    )
 
     title = (title or "").strip() or slug
     files = spec_files(

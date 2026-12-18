@@ -23,6 +23,7 @@ from devkit_dist.adapters.cli import (
     workspace_option,
 )
 
+from devkit_spec.features.delivery.cli.task_context import TASK_CONTEXT, single_context
 from devkit_spec.features.delivery.usecases.specs import CreateSpecUseCase
 from devkit_spec.features.scope.cli.output import echo_registered, registered_dict
 
@@ -57,6 +58,7 @@ from devkit_spec.features.scope.cli.output import echo_registered, registered_di
     default=None,
     help="Date of the bundle directory and created field, YYYY-MM-DD [default: today]",
 )
+@TASK_CONTEXT
 @workspace_option()
 @FORMAT_OPTION
 @boundary
@@ -68,6 +70,7 @@ def spec_new_cmd(
     namespace: str | None,
     summary: str | None,
     day: datetime | None,
+    task_context: tuple[str, ...],
     workspace_root: str | None,
     output_format: str,
 ) -> None:
@@ -82,6 +85,7 @@ def spec_new_cmd(
         summary=summary,
         day=day.date() if day else None,
         cwd=Path.cwd(),
+        task_context=single_context(task_context),
     )
     created, registered = initialized.spec, initialized.registered
     if is_json(output_format):

@@ -34,6 +34,7 @@ from devkit_spec.features.delivery.usecases.handoff import HandoffProposalUseCas
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.usecases.approvals import approval_policy
 from devkit_spec.features.proposals.models.handoff import HandoffPreview
+from devkit_spec.features.proposals.usecases.specs import handoff_binding
 
 
 def _existing(root: Path, slug: str, head: str) -> bool:
@@ -118,14 +119,14 @@ def _handoff_command(slug: str, effort: str | None) -> str:
     return f"`{devkit_command(f'spec proposal handoff {slug} --effort')}` with low, medium or high"
 
 
-def prepare(root: Path, slug: str, effort: str | None = None) -> HandoffPreview:
+def prepare(root: Path, slug: str, effort: str | None = None, *, task_context: str | None = None) -> HandoffPreview:
     """Check every prerequisite of the composed handoff of ``slug`` and return what it would do; writes nothing.
 
     ``effort`` only completes the command the refusals name. Raises ``ProposalWrongWorktreeError`` off the retained
     base checkout, ``HandoffBaseDirtyError``, ``HandoffNotReadyError`` (not accepted, decomposition, incomplete
     Planning), ``ProposalInvalidError`` (a field without a valid value) and ``HandoffWorktreeConflictError``.
     """
-    require_sdd(root)
+    require_sdd(root, task_context=task_context)
     position = locate(root)
     command = _handoff_command(slug, effort)
     if not is_retained_base(position.branch, position.linked):
@@ -200,6 +201,12 @@ def prepare(root: Path, slug: str, effort: str | None = None) -> HandoffPreview:
     for name in ("config.toml", "installation.json"):
         file = root / ".devkit" / name
         policy.update(file.read_bytes() if file.exists() else b"")
+    existing = _existing(root, slug, head)
+    if existing:
+        require_sdd(path_for(position, f"dev-{slug}"), task_context=task_context)
+    if task_context is not None:
+        # A missing Development workflow is knowable before creating the checkout.
+        handoff_binding(root, meta.get("task_kind"), rel, required=True)
     return HandoffPreview(
         root,
         slug,
@@ -212,7 +219,7 @@ def prepare(root: Path, slug: str, effort: str | None = None) -> HandoffPreview:
         str(meta.get("summary") or ""),
         text,
         effort_hint,
-        _existing(root, slug, head),
+        existing,
     )
 
 
@@ -220,12 +227,13 @@ class HandoffUseCase(BaseUseCase):
     def __init__(self, root: Path) -> None:
         self.root = root
 
-    def execute(self, slug: str, effort: str) -> dict[str, Any]:
+    def execute(self, slug: str, effort: str, *, task_context: str | None = None) -> dict[str, Any]:
         """Start Development after Host-carried approval, rechecking the base."""
         self.root = self.root.resolve()
         if effort not in EFFORTS:
             raise HandoffReplyError("choose low, medium or high Development effort")
-        preview = prepare(self.root, slug, effort)
+        context = {} if task_context is None else {"task_context": task_context}
+        preview = prepare(self.root, slug, effort, **context)
         authority = approval_policy(self.root, "proposal-handoff")
         if authority not in {"ask", "auto"}:
             raise SpecConfigError(f"proposal-handoff policy must be ask or auto, not {authority!r}")
@@ -235,11 +243,12 @@ class HandoffUseCase(BaseUseCase):
                 fix=f"Rerun {_handoff_command(slug, preview.effort)}: proposal-handoff=auto uses dev_effort "
                 f"{preview.effort}",
             )
-        result = self._execute(preview, effort)
+        result = self._execute(preview, effort, **context)
         return {**result, "authority": "policy" if authority == "auto" else "host-conversation"}
 
-    def _execute(self, preview: HandoffPreview, effort: str) -> dict:
-        if prepare(self.root, preview.slug) != preview:
+    def _execute(self, preview: HandoffPreview, effort: str, *, task_context: str | None = None) -> dict:
+        context = {} if task_context is None else {"task_context": task_context}
+        if prepare(self.root, preview.slug, **context) != preview:
             raise HandoffStaleError(
                 "the base, accepted plan or policy changed after review",
                 target_files=[f"{proposal_unit(preview.slug)}/{PROPOSAL_FILE}"],
@@ -299,7 +308,7 @@ class HandoffUseCase(BaseUseCase):
                 raise HandoffStaleError(
                     "setup changed tracked or untracked worktree files; inspect them before handoff"
                 )
-            completed = HandoffProposalUseCase().execute(root, preview.slug)
+            completed = HandoffProposalUseCase().execute(root, preview.slug, task_context=task_context)
             handed, registered = completed.handoff, completed.registered
             result["handoff"] = handed.to_dict()
             result["notices"] += [item.to_dict() for item in completed.notices]

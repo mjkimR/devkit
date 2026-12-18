@@ -350,6 +350,10 @@ In a spec bundle the `status` of `spec.md`, the checklist of `tasks.md` and the 
   outside a quoted value, so `status: "draft #2"` becomes `status: completed`); a `spec.md` without a `status:` line is fixed by
   hand.
 
+1. **Retained ownership transfer**: WHEN an Adaptive-default snapshot removes a targeted retained SDD
+   anchor or binding, `RULE-spec-lifecycle` MUST report loss of ownership unless that anchor has a validated
+   handoff or a matching verified SDD retirement.
+
 ### 3.9 `RULE-spec-progress`
 
 A spec's `status` says where its work is; nothing else moves it to `in-progress`. devkit gives each rule one severity,
@@ -653,8 +657,39 @@ SDD workflow-bound ownership, including prior snapshot anchors for changed/delet
 Unbound current adaptive-development documents acquire no SDD lifecycle obligation. A rule with no applicable retained Unit
 reports `SDD_LIFECYCLE_INACTIVE` omission evidence rather than a successful check.
 
-WHEN a targeted retained SDD anchor or its binding is removed in adaptive development, `RULE-spec-lifecycle` MUST report that
-its existing lifecycle ownership was not preserved. Root-level Units own their companions; valid quoted YAML binding
+Check each removed anchor independently. Stripping a binding in place or removing another Unit gains no
+exception. Handoff replaces an accepted proposal with exactly one newly added SDD spec of the same slug,
+namespace and task kind carrying the effective `plan-accept` decision
+(`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`). Both approval
+records must have positive sequence numbers and valid approval fields.
+
+For other exits, the Host verifies authority, eligibility, dependency disposition and open feedback,
+including branch-only facts, under `CAP-DLV-proposal-planning` before deleting the full proposal directory.
+The decision commit retains its reason and one `Devkit-Retirement` trailer per retiring proposal.
+Use the same value in command-scoped `devkit.retirement` for the staged comparison against the parent.
+Persistent settings have no effect. CI checks the actual deletion commit and its parent through the pinned
+HEAD tree, even when the range starts before acceptance. Preserve trailers through squash.
+Missing, ambiguous, stale or inconsistent evidence cannot authorize removal.
+
+A draft permits `delete`, `reject`, `session` or `decompose`. A session requires a draft without
+PADRs, `needs_decompose` or `supersedes`. Legacy rejected anchors permit `reject` during
+`SPEC_PROPOSAL_REJECTED_PENDING` cleanup. Accepted anchors permit `supersede` or `abandon`.
+
+Count only evidence added in the deletion commit. Children and successors must be draft
+`sdd-proposal` bundles naming the exact retiring proposal.
+
+- `decompose` requires at least two children with `decomposed_from` and no superseding draft.
+- `supersede` requires exactly one successor with `supersedes` and no decomposition children.
+- `abandon` requires exactly one accepted rejection ADR under `docs/decisions/` containing the
+  struck-through proposal ID, for example `~~PROP-api7~~`.
+- No other action permits children or superseding drafts, including `abandon`.
+
+Check live incoming references and open feedback moves by ID, date and status in that change.
+Free-form research notes retain the materials exemption. For rejection,
+append each Host-verified overlapping feedback ID and authoritative Planning status as `FB-<slug>=<status>`
+to both declarations. These declarations confer neither task identity nor approval.
+
+Root-level Units own their companions; valid quoted YAML binding
 keys have the same meaning as plain keys. Current rules use run-scoped cached ownership; committed snapshots read
 prior ownership through the generic rule repository, without requiring installed workflow definitions.
 `packages/devkit-spec/tests/integration/features/policy/test_adaptive_dev.py` and

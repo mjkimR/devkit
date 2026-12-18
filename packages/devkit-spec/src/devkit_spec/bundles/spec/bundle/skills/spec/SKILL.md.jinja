@@ -9,9 +9,43 @@ Route each intent to its delivery workflow. The spec constitution (`devkit get-c
 
 ## Development approach
 
-Before SDD routing, run `uv run devkit config show`; under `adaptive-dev`, route ordinary work as the constitution's
-opening paragraph says (the `/adaptive-dev` entry when selected). An unreadable policy stops policy-dependent work; never
-guess or switch it. The rest of this skill applies to SDD.
+Run `uv run devkit config show` before routing. Leave `/discovery` and `/deep-research` to their own skills.
+If the user invokes `/adaptive-dev` for new work, follow its own skill. For any other new development request
+without an existing result, assign a globally unique nonsecret task ID and send
+one JSON object on stdin to `devkit config task-approach`. Use `entry` only for the user's explicit new selector `/spec`.
+Automatic routing, installed assets and existing Units supply no selector.
+
+```json
+{"mode":"new","task_id":"api7","entry":"/spec"}
+```
+
+For ordinary intake omit `entry` to inherit the default. Retain the first returned `task` unchanged before dispatch
+per the constitution, even for a record-free session. Retry intake only if no result was kept or used.
+Follow `task.approach`. Under `adaptive-dev` use the project's guidance (the `/adaptive-dev` entry when selected)
+and leave this SDD procedure. An unreadable policy stops policy-dependent work.
+
+For a continuation, match the project, original request, task ID and active work against session or handoff
+evidence before using `devkit spec policy --task-context JSON`. Supply all attributable task objects as `evidence`,
+including on follow-up, depth change, delegation, Planning, handoff and recovery. Keep the ID across the
+proposal-to-spec rename. Pass the same continuation to guarded commands as the constitution directs.
+
+```json
+{"mode":"continue","task_id":"api7","state":"active","evidence":[{"task_id":"api7","approach":"sdd","origin":"/spec"}]}
+```
+
+If a selector targets live work, stop. Never restart or switch that task. On missing, stale, ambiguous or
+conflicting evidence, recover the original references before proceeding. A Unit, branch or default alone
+cannot establish attribution. Only for work predating task selection, assign an ID once if needed and use
+`legacy-record` with consistent records or `legacy-confirmed` with user confirmation when records are insufficient.
+Resolve conflicts first. Resume the verified stage without repeating intake or classification.
+For an active session, continue its agreed work without creating a Unit.
+
+Before SDD intake or a resumed operation, check `devkit status --bundles` for devkit-spec and selected spec and
+docs assets, then `devkit sync --check`. Before each operation check the required workflow, skills, roles,
+templates and commands in its checkout.
+If anything is unavailable, stop before the affected action. Name the missing prerequisite and the installation,
+selection, sync or repair needed. Retry only after authorized repair. Never auto-install, select, migrate,
+enter `sdd-baseline` or fall back to another approach.
 
 ## Constraints
 

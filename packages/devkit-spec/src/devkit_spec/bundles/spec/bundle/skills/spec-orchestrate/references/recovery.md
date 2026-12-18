@@ -2,6 +2,10 @@
 
 ## After context loss
 
+- Recover the original task objects from the conversation or handoff. Match each project, request and live work
+  identity independently before resuming. Verify `devkit spec policy --task-context JSON` with all attributable
+  evidence. If attribution is missing or ambiguous, stop and recover it before dispatch.
+
 - Rebuild state from `devkit worktree status`, `devkit spec scope collect` and per-unit `devkit workflow next --unit <dir>`.
 - Recover the batch start from the first parent of the earliest merge in this run; when unclear, use the selector's full fallback.
 

@@ -391,6 +391,18 @@ sequence.
     is neither cleared by a task nor disposed of by an `answer` entry, a `resolution` or a recorded follow-up
     feedback or draft proposal, the orchestrator MUST carry it in item 4 of every later handoff.
     Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+35. **SDD task lifecycle**: WHILE the resolved task is SDD, the Host MUST apply its classified workflow through
+    completion with every applicable check and approval under `CAP-DLV-delivery-workflows#one-definition-per-classification`.
+36. **Adaptive task isolation**: WHILE the resolved task is Adaptive, the Host MUST keep it free of implicit
+    SDD classification, Units, stages, approvals and envelopes.
+37. **Context validation**: WHEN a guarded operation receives task context, it MUST validate the continuation
+    through the shared resolver before mutation, including nested operations.
+38. **Invalid context refusal**: IF resolution fails, THEN guarded operations MUST refuse before mutation with
+    the same advisory as policy inspection.
+39. **Inactive mutation**: IF the task resolves to Adaptive or context is absent under an Adaptive default,
+    THEN guarded operations MUST refuse before mutation with `SPEC_LIFECYCLE_INACTIVE` (exit 2).
+40. **Legacy SDD callers**: WHEN context is absent under an SDD default, guarded operations MUST retain their
+    existing SDD checks and behavior.
 
 ## 4. Interfaces & Data Contracts
 
@@ -665,11 +677,18 @@ spec preservation. Installing devkit-spec auto-selects both core bundles. Explic
 
 ## Adaptive development applicability
 
-WHILE the common approach is `adaptive-dev`, SDD spec/proposal creation, proposal acceptance and handoff MUST refuse
-before mutation with `SPEC_LIFECYCLE_INACTIVE` (exit 2). The action points to shared policy inspection and an explicit
-SDD choice; it does not suggest bypassing checks. Both direct public operations and composed worktree/acceptance
-operations enforce the boundary. Generic workflows, read-only policy/scope/worker inspection and document lookup
-remain usable. `packages/devkit-spec/tests/integration/features/policy/test_adaptive_dev.py` covers these refusals.
+Spec creation, proposal creation or extension, PADR creation, direct acceptance (including eligibility),
+Planning acceptance and handoff accept a single optional `--task-context JSON` or public keyword
+`task_context: str | None = None`. This is a `mode=continue` request to
+`CAP-DIST-sync-and-transactions#task-continuity`. Check configuration before resolving a continuation. Preserve raw input through
+duplicate-key validation. Malformed input or `mode=new` yields `ARGUMENT_INVALID`. An unresolved
+continuation yields `TASK_APPROACH_UNRESOLVED`. Public operations raise the advisory. CLI refusals exit 2.
+
+For identified work always supply the continuation, even under SDD. Check each participating checkout
+before its first effect. Preserve files, index, refs, worktrees, scope records and approval history on
+preflight refusal. A continuation grants no authority. Recover the original evidence before retrying live work.
+Only a separate new request may select SDD afresh. Generic workflows, read-only inspection, document lookup
+and independent checks remain available.
 
 The installed attachment extension leaves generic non-SDD Units to generic validation in adaptive development and preserves
 its SDD checks for explicitly SDD-bound Units. Scoped cleanup retains its no-bundle default; adaptive development may retain

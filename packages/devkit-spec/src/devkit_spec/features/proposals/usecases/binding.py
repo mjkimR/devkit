@@ -2,7 +2,7 @@
 
 The workflow is resolved and validated with devkit's own ``Workspace`` (project definitions in
 ``.devkit/workflows/`` and synchronized ones), before anything is written. A workflow named explicitly must resolve
-and validate; a default that is not available leaves the anchor unbound, with a notice.
+and validate; only legacy callers may leave an unavailable default unbound with a notice.
 """
 
 from __future__ import annotations
@@ -48,6 +48,7 @@ def resolve_binding(
     *,
     field: str = "workflow",
     default: str = DEFAULT_WORKFLOW,
+    required: bool = False,
     error: type[SpecError] = ProposalWorkflowError,
 ) -> tuple[Binding | None, AdvisoryError | None]:
     """The binding for ``value`` (a workflow id, or ``None``/empty for ``default``), or ``None`` with the reason.
@@ -55,7 +56,7 @@ def resolve_binding(
     ``source`` names where ``value`` came from (a file, or a command option) and ``field`` its key, for messages. An
     explicit ``value`` that is not a string, does not resolve, does not validate or names a definition by a path that
     is not the one discovered for its id (devkit's ``Workspace.require_bindable``, ``WORKFLOW_NOT_BINDABLE``) raises
-    ``error``.
+    ``error``. Identified tasks set ``required`` so a missing default also refuses before any write.
     """
     if value is not None and not isinstance(value, str):
         raise error(f"{source}: {field} must be a workflow id", target_files=[source])
@@ -67,6 +68,14 @@ def resolve_binding(
         # A binding records only the id: a definition named by a path must be the one discovered for that id.
         workspace.require_bindable(doc, explicit or None)
     except AdvisoryError as exc:
+        if required:
+            raise error(
+                f"{workflow} cannot be bound for this SDD task: {exc.message}",
+                f"{exc.code}: {exc.message}",
+                *exc.details,
+                target_files=[source],
+                fix=f"Restore the selected {workflow} definition, then run {DEVKIT} sync and {DEVKIT} workflow validate before retrying",
+            ) from exc
         if explicit:
             raise error(
                 f"{field} {workflow} cannot be bound: {exc.message}",

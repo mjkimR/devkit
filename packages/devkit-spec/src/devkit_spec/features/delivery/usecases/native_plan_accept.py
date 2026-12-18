@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shlex
 from pathlib import Path
 from typing import Any
 
@@ -115,8 +116,9 @@ def _configuration(root: Path) -> str:
 class _Acceptance:
     approval_gate = "plan-accept"
 
-    def __init__(self, root: Path, slug: str, mode: str = "accept_and_handoff"):
+    def __init__(self, root: Path, slug: str, mode: str = "accept_and_handoff", *, task_context: str | None = None):
         self.root, self.slug = root, slug
+        self.task_context = task_context
         self.unit = proposal_unit(slug)
         self.requested_mode = mode
         self.mode, self.effort = mode, DEFAULT_EFFORT
@@ -129,6 +131,7 @@ class _Acceptance:
     def preview(self, context: IntegrationContext) -> Readiness:
         plan = context.finish
         self.source = Path(plan.path)
+        require_sdd(self.source, task_context=self.task_context)
         meta = parse((self.source / self.unit / "proposal.md").read_text()).data or {}
         workspace = Workspace(self.source)
         ref = workspace.resolve_unit(self.unit)
@@ -259,7 +262,9 @@ class _Acceptance:
             raise ProposalInvalidError(
                 f"{self.unit}/proposal.md has no status line to change", target_files=[f"{self.unit}/proposal.md"]
             ) from exc
-        accepted = AcceptProposalUseCase().execute(self.source, self.slug, by=self.actor)
+        accepted = AcceptProposalUseCase().execute(
+            self.source, self.slug, by=self.actor, task_context=self.task_context
+        )
         self.completed.append("acceptance_record")
         if accepted.decision is None:
             raise ProposalApprovalStaleError("acceptance did not produce an authority gate record")
@@ -307,10 +312,16 @@ class PlanAcceptUseCase(BaseUseCase):
         self.root = root
 
     def execute(
-        self, slug: str, *, mode: str = "accept_and_handoff", effort: str | None = None, by: str = "user"
+        self,
+        slug: str,
+        *,
+        mode: str = "accept_and_handoff",
+        effort: str | None = None,
+        by: str = "user",
+        task_context: str | None = None,
     ) -> dict[str, Any]:
         """Accept and integrate a reviewed proposal after Host-carried approval."""
-        require_sdd(self.root)
+        continuation_json = require_sdd(self.root, task_context=task_context)
         self.root = self.root.resolve()
         slug = require_slug(slug)
         if mode not in {"accept_only", "accept_and_handoff"}:
@@ -319,7 +330,7 @@ class PlanAcceptUseCase(BaseUseCase):
             raise ProposalApprovalReplyError("choose low, medium or high Development effort", target_files=["--effort"])
         _require_policy_authority(self.root, slug, by)
         _base_checkout(self.root, slug, _accept_command(slug, mode, effort, by))
-        lifecycle = _Acceptance(self.root, slug, mode)
+        lifecycle = _Acceptance(self.root, slug, mode, task_context=continuation_json)
         integration = IntegrationService(self.root)
         try:
             request = integration.prepare_request(
@@ -387,7 +398,14 @@ class PlanAcceptUseCase(BaseUseCase):
                 "Synchronize the landed environment in a fresh process and run required final checks"
             )
             if lifecycle.mode == "accept_and_handoff":
-                continuation["command"] = devkit_command(f"spec proposal handoff {slug} --effort {lifecycle.effort}")
+                command = devkit_command(f"spec proposal handoff {slug} --effort {lifecycle.effort}")
+                if continuation_json is not None:
+                    command += f" --task-context {shlex.quote(continuation_json)}"
+                    payload["next_action"] += (
+                        ". Recover the original task, verify active work and revalidate all matching evidence. "
+                        "Refresh --task-context for additional references and stop on conflict"
+                    )
+                continuation["command"] = command
                 payload["next_action"] += (
                     f"; after they pass, run `{continuation['command']}` with the retained handoff authority; "
                     "revalidate changed scope before any additional effects"

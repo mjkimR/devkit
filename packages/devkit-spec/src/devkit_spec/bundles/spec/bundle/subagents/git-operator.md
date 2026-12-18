@@ -35,6 +35,11 @@ Each job repeats `operation`, absolute `repository`, `base` and `worktree` paths
 separate `publication_authority` for remote effects. Read-only preparation carries no mutation authority.
 Missing identity or authority returns `needs_input`; a previous job grants no authority for another job.
 
+For each identified task, require the original `task`, project, request, live work identity and `task_context`
+continuation. Before acting, verify that job against live work and run `devkit spec policy --task-context JSON`
+in the participating checkout. Return `needs_input` on missing, conflicting or non-SDD evidence.
+Carry the same `--task-context` on handoff. Task evidence grants no authority.
+
 A dispatch MAY carry a finite, exact preparation list of `prepare-worktree` items instead of one job. Each item
 repeats every job field above and has its own branch, worktree path and Unit; all items name the same retained base
 and base ref. Every other operation stays one job per dispatch, because each integration or handoff changes the
