@@ -123,7 +123,7 @@ pre-commit check and the decision trailer. Preserve the reason and trailer throu
 when the Planning branch resolved an overlapping observation, carry its verified status on rejection.
 
 ```sh
-git -c devkit.retirement='reject PROP-api7 FB-example=resolved' commit -m 'Reject API change because its consumer retired' --trailer 'Devkit-Retirement: reject PROP-api7 FB-example=resolved'
+git -c devkit.retirement='reject PROP-api7 FB-example=resolved' commit -m 'User rejected the API change because its consumer retired.' --trailer 'Devkit-Retirement: reject PROP-api7 FB-example=resolved'
 ```
 
 Omit the feedback token when no exception applies. Repeat the setting and trailer per proposal.

@@ -671,9 +671,19 @@ Persistent settings have no effect. CI checks the actual deletion commit and its
 HEAD tree, even when the range starts before acceptance. Preserve trailers through squash.
 Missing, ambiguous, stale or inconsistent evidence cannot authorize removal.
 
-A draft permits `delete`, `session`, `reject` or `decompose` with children naming `decomposed_from`.
-Legacy rejected anchors permit `reject` during `SPEC_PROPOSAL_REJECTED_PENDING` cleanup.
-An accepted proposal requires a successor naming it for `supersede` or a rejection ADR for `abandon`.
+A draft permits `delete`, `reject`, `session` or `decompose`. A session requires a draft without
+PADRs, `needs_decompose` or `supersedes`. Legacy rejected anchors permit `reject` during
+`SPEC_PROPOSAL_REJECTED_PENDING` cleanup. Accepted anchors permit `supersede` or `abandon`.
+
+Count only evidence added in the deletion commit. Children and successors must be draft
+`sdd-proposal` bundles naming the exact retiring proposal.
+
+- `decompose` requires at least two children with `decomposed_from` and no superseding draft.
+- `supersede` requires exactly one successor with `supersedes` and no decomposition children.
+- `abandon` requires exactly one accepted rejection ADR under `docs/decisions/` containing the
+  struck-through proposal ID, for example `~~PROP-api7~~`.
+- No other action permits children or superseding drafts, including `abandon`.
+
 Check live incoming references and open feedback moves by ID, date and status in that change.
 Free-form research notes retain the materials exemption. For rejection,
 append each Host-verified overlapping feedback ID and authoritative Planning status as `FB-<slug>=<status>`
