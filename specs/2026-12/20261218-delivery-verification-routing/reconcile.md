@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-delivery-verification-routing
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-roles.md
     resolution: modified
@@ -24,7 +24,7 @@ formal_docs:
 
 # Reconciliation for `SPEC-delivery-verification-routing`
 
-Compared the implementation at `82417ad495525fa73e945fec06cd3e8fba92e3f2` with the contracts below.
+Compared the implementation at `0a3c10fc34f64b49f07098f62779b1f5f27d3d88` with the contracts below.
 
 - `CAP-DLV-delivery-roles` owns the comparison and inspection criteria in the delegation skill and worker
   reference. The support index and worker validation regressions exercise actual Git and inspection outcomes.
@@ -40,3 +40,8 @@ Compared the implementation at `82417ad495525fa73e945fec06cd3e8fba92e3f2` with t
 
 No planned direction in the targets is delivered separately. No source feedback, waivers or deferred work.
 The existing procedures keep approval and recovery authority. There is no new stored identity or ordering.
+
+The second comparison closes both findings of `reconcile-check-01.yaml`. The multiline definition regression
+now verifies a destination after an escaped closing bracket. The continued title and fenced link test also confirms
+that five destination lines are reported without modifying examples. The Host verifies the initial authority and
+plan for missing registration paths and reruns inspection for every verified wave addition.
