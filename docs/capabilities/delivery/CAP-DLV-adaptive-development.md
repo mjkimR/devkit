@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "The opt-in adaptive-dev kernel bundle supports coordinator-led adaptive product iteration through one /adaptive-dev entry, hub-only kernel roles, domain extensions, task and batch check tiers, batch sequences for large work and a current-context record, landing retained results in project documents."
+summary: "The opt-in /adaptive-dev entry handles bounded actions and pursues delegated outcomes. The Host coordinates roles and extensions, verifies results in batches and keeps the project context resumable."
 area: delivery
 status: active
 usecases:
@@ -47,11 +47,14 @@ and `ADR-adaptive-check-tiers` owns the task, batch, gate and landing tiers and 
 delegation without a fixed team; `ADR-worktree-isolated-parallel-workers` owns isolated writers and aggregate
 verification.
 
+The Host finishes a requested action with its usual checks. For a delegated outcome it assesses representative
+usage across attempts and reports what remains unmet (`ADR-adaptive-goal-completion`).
+
 `ADR-adaptive-dev-distribution` owns the bundle distribution.
 
 ## 2. Scope and Boundary
 
-- **In-Scope**: adaptive clarification, bounded research/experiments, representative implementation and actual
+- **In-Scope**: bounded actions, delegated outcomes, adaptive clarification, bounded research/experiments, representative implementation and actual
   usage, delegation to kernel and extension roles with hub-only returns, extension resolution and use at entry,
   tiered verification (task, batch, gate and landing), dependency-ordered batch sequences for work too large for one
   batch, with a Host scratchpad no command reads, mutable current facts and resume; linkage of delegated tasks
@@ -86,8 +89,8 @@ verification.
 6. **Extension use**: WHEN the entry starts product work, the coordinator MUST resolve the extensions with
    `devkit adaptive extensions show`, read every `entry.read` document and follow each `entry.routes` entry whose
    condition the work meets.
-7. **Adaptive clarification**: WHEN the next action needs a product decision, the coordinator SHOULD reuse known
-   answers and ask only the consequential missing decision.
+7. **Adaptive clarification**: WHEN an action needs clarification, the Host MUST limit questions to consequential
+   decisions only the user can make after checking known answers and available project evidence.
 8. **Bounded evidence**: WHEN research or an experiment informs work, the coordinator MUST distinguish observations,
    assumptions, limitations and the decision informed; an experiment names its write boundary and stop condition.
 9. **Representative implementation**: WHEN implementation is retained, the coordinator MUST provide executable run
@@ -232,6 +235,18 @@ verification.
 45. **Scratchpad non-authority**: The Host scratchpad MUST stay free-form and unread by any command; the Host MUST NOT
     pass it to a role as authority or rely on it for resume, and a scratchpad that disagrees with current context or
     Git yields to them. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+46. **Outcome evidence**: WHEN the user delegates an outcome, the Host MUST assess the original request and
+    constraints through representative usage, labelling inferred criteria provisional.
+47. **Comparable gains**: WHEN claiming improvement, the Host MUST show a gain beyond measurement variation
+    against a comparable baseline under the same workload and conditions with required behavior preserved.
+48. **Revised measure**: WHEN revising a success measure, the Host MUST explain the revision and its effect on
+    comparison with the original target.
+49. **Goal pursuit**: WHILE an outcome remains unmet and an authorized action within actual limits can close a gap
+    or resolve a blocking uncertainty, the Host MUST continue with such an action independent of any pending decision.
+50. **Outcome checkpoint**: WHEN updating current context for an unfinished outcome, the Host MUST preserve
+    the best verified result or lack of one, remaining limits and dependencies needed for the next action.
+51. **Outcome report**: WHEN reporting a delegated outcome, the Host MUST compare observed results with the
+    request, identifying remaining gaps, evidence for stopping and conditions for another attempt.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.

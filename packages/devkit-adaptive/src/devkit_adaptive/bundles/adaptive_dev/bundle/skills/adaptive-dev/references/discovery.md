@@ -1,12 +1,15 @@
 # Product clarification
 
-1. Identify what the next useful action lacks: intended users, problem, constraints, representative usage or signs that the first version helps.
+1. Recover the intended users, outcome, constraints, authority and actual resource limits relevant to the next action.
 2. Reuse known answers and check existing capabilities and policies for any unresolved decision.
    Before adding a capability, setting or API, check for overlap as described below.
 3. If the direction is open, compare a few candidates by the user's goal, trade-offs and assumptions worth testing.
-   Ask only for a decision that still needs the user, in plain language.
+   Make reversible technical choices within scope yourself.
+   If project evidence leaves a consequential decision only the user can make, ask the smallest question that distinguishes the options.
    Recommend an option when evidence supports one.
 4. Label user decisions, agent recommendations and unverified assumptions separately; a missing reply is no approval.
+   Hold only dependent work and continue independent authorized actions.
+   For example, while permission for remote indexing is pending, test local lookups without uploading code.
 5. Choose the narrowest first version that exercises a representative flow; no complete backlog or architecture comes first.
 6. If a concrete uncertainty blocks that version, start bounded research or implementation evidence instead of extending a fixed questionnaire.
 7. Reopen only the question a working result invalidates, without restarting a formal planning lifecycle.

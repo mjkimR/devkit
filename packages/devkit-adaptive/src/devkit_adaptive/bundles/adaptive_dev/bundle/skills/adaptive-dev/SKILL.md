@@ -22,9 +22,10 @@ description: Guides the Host in developing or resuming a product without SDD del
    Once per agent context, read and apply `uv run devkit get-context adaptive-dev`, read `.devkit/adaptive-dev.md` if present and check the repository's run instructions.
 2. Read [`references/extensions.md`](references/extensions.md) before the first product action in each agent context.
    Run `uv run devkit adaptive extensions show`, read every `entry.read` document and follow matching `entry.routes`.
-3. Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
+3. Identify what the user asked you to finish. For a specific action such as correcting one example, finish with its usual checks, without a setup interview or extra record.
+   For a delegated outcome, use the representative check in `references/evidence-and-iteration.md` to choose the next action.
+   Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
    or before adding a capability, setting or API even when the request is clear.
-   Ask brief questions inline only after checking what existing capabilities and policies already settle.
 4. Choose the next action from the missing evidence. Research or implementation can start before discovery ends.
 5. Read [`references/batch-sequence.md`](references/batch-sequence.md) when the goal looks too large for one batch to integrate and review well or when resuming a sequence.
 6. Read [`references/documents.md`](references/documents.md) before partitioning a multi-writer build or other work governed by project documents, settling a shared interface that outlives its task,
@@ -42,4 +43,6 @@ description: Guides the Host in developing or resuming a product without SDD del
 ## Completion of an action
 
 - State the observed result, source/artifact identity, checks actually run, limitations and next useful action.
-- Continue authorized work while a useful next action remains; adaptive development never requires SDD adoption.
+- For a delegated outcome, return to step 4 while an authorized action within actual limits can close a gap or resolve a blocking uncertainty.
+- Compare the verified result with the original request and constraints. For each remaining gap, explain why work stopped, the supporting evidence and what would allow another attempt.
+- Keep adaptive development independent of SDD adoption.
