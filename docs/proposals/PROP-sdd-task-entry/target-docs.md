@@ -131,10 +131,17 @@ required reason. No extra file, approval or task registry is involved.
   Reject missing, stale, ambiguous or inconsistent evidence. Carry the trailer through squash.
 - Match each full removed proposal directory and prior status to the declared action.
   A draft permits `reject`, `delete`, `session` or `decompose` under the existing eligibility
-  rules. Require the children with `decomposed_from` for decomposition. For accepted work
+  rules. Also allow `reject` for a legacy `rejected` base anchor under the existing
+  `SPEC_PROPOSAL_REJECTED_PENDING` procedure, including reversal of merged Planning changes
+  outside the proposal. Test both staged and CI cleanup with unrelated deletion as a negative
+  control. Require the children with `decomposed_from` for decomposition. For accepted work
   require a `supersede` successor naming it or an `abandon` rejection ADR. Check the open
   feedback moves by ID, date and status and the disposition of incoming references in that
   change per `CAP-DLV-proposal-planning`. The Host checks branch-only facts while available.
+  On rejection, carry each Host-verified exception for overlapping feedback IDs and its
+  authoritative Planning branch status in both the staged declaration and the decision
+  commit trailer. Test that an item open on the base and settled on the branch needs no
+  move after branch removal, and that an undeclared missing move still fails.
   A remaining anchor, stripped binding, unrelated removal or missing required move cannot
   qualify. Test real hook invocation and CI against the same authorized and invalid cases.
 
