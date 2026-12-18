@@ -2,7 +2,7 @@
 id: PROP-task-approach-policy
 title: Resolve one development approach per task
 summary: "Keep the shared development approach as the default and let a new task choose explicitly. Give agents and commands the same answer across delegation, concurrent work and resumption."
-status: draft
+status: reviewing
 created_at: 2026-12-18
 target_area: capabilities/distribution/
 priority: high
