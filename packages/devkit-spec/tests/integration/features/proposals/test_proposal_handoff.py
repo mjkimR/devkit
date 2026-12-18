@@ -217,7 +217,14 @@ def test_rewrites_links_into_the_bundle(workspace: Path, write: Write) -> None:
             "kind": "link",
             "target": "../PROP-linked/decisions/",
             "reason": "unmapped",
-        }
+        },
+        {
+            "path": "docs/proposals/PROP-other/proposal.md",
+            "line": 6,
+            "kind": "link",
+            "target": "../PROP-linked/proposal.md",
+            "reason": "review",
+        },
     ]
     assert "SPEC_PROPOSAL_LINK_UNRESOLVED" in _codes(result)
 

@@ -1,25 +1,28 @@
 # Post-handoff link check
 
-Run after `devkit spec proposal handoff <slug>`, after following each warning's `[FIX]`. After
+Run after `devkit spec proposal handoff <slug>`, before editing unresolved links. Follow each other warning's
+`[FIX]`. After
 `accept-plan --mode accept_and_handoff`, the handoff is still `not_started`: follow
 [acceptance and handoff](../../spec-review-proposal/SKILL.md) steps 5–6 for fresh checks, task evidence and the
 `--effort` command before this procedure.
 
 Review every unresolved link or rewritten reference the handoff reports (`SPEC_PROPOSAL_LINK_UNRESOLVED`,
-`SPEC_PROPOSAL_REFS_REWRITTEN`; JSON `handoff.unresolved`, `handoff.rewritten`), including those outside the new spec
-and promoted ADRs, by the steps below. Commit the fixes by handoff variant:
+`SPEC_PROPOSAL_REFS_REWRITTEN`), including those outside the new spec and promoted ADRs. In JSON, read
+`unresolved` and `rewritten` on the handoff result.
 
 - The plain handoff commits nothing: commit these fixes with its writes.
 - The composed handoff (`--effort`) already committed its transaction (`commit=`): commit the fixes on `dev-<slug>`
   as a later Host commit before a worker starts.
 
-1. Fix each `[UNRESOLVED_LINK]`: point it at the new spec or promoted ADR by full ID (`` `SPEC-<slug>` ``,
-   `` `ADR-<slug>` ``), or drop it.
-2. Fix by hand the links handoff does not rewrite (reference-style links, links in fenced code) until
-   `rg -n "\]\([^)]*(PROP-<slug>/|\.\./proposal\.md)" docs specs` returns nothing.
-3. Reread each `[REWRITTEN: ... kind=id]` line outside the new spec and promoted ADRs; where it meant the proposal as
+1. Review each `[UNRESOLVED_LINK: ...]` at the reported file and line. Resolve reference definitions from the
+   file's original directory, including files moved or merged into materials.
+2. Review fenced examples before editing. Keep intentional illustrations unchanged.
+3. Leave a sibling draft's own `../proposal.md` unchanged.
+4. For a stale live link, point it at the replacement material or cite the new spec or promoted ADR by full ID
+   (`` `SPEC-<slug>` ``, `` `ADR-<slug>` ``). Remove obsolete links.
+5. Reread each `[REWRITTEN: ... kind=id]` line outside the new spec and promoted ADRs. Where it meant the proposal as
    an origin, reword it to stay true ("split off from the original proposal of `SPEC-x`").
-4. `devkit rules check` passes.
+6. Run `devkit rules check` and fix reported issues until it passes.
 
 ## Sibling drafts
 

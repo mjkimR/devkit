@@ -1,29 +1,31 @@
-# Playbooks found at intake
+# Playbook offers and exact lookup
 
-Read this only on a match, after intake discovery (`spec` skill, routing step 1) selected a candidate; the trigger,
-skip cases, search and selection rule stay in the skill.
+## Offer at intake
 
-## 1. Offer and confirmation
+- Name the candidate as `<bundle>/<playbook>` with what it does, in one line next to the classification statement.
+  "Playbook `spec/adr-consolidation` consolidates ADRs. Confirm to use it, or decline to continue as ordinary work."
+- Treat confirmation as explicit invocation for this task only. Follow the playbook's one-line guard.
+  Confirming `spec/adr-consolidation` or `spec/feedback-consolidation` authorizes its deletions at `session` depth.
 
-- Name the candidate as `<bundle>/<playbook>` with what it does, in one line next to the classification statement:
-  "Playbook `spec/adr-consolidation` consolidates ADRs; confirm to use it, or decline to continue as ordinary work."
-- Run a playbook only when the user invoked it or confirmed its offer; each playbook keeps a one-line guard naming what
-  that invocation authorizes. The confirmation grants what an explicit invocation grants, no more: workflow gates, permissions and user
-  constraints still apply; confirming `spec/adr-consolidation` or `spec/feedback-consolidation` authorizes its deletions at
-  `session` depth.
+## Exact lookup
 
-## 2. Classification and records
+Retrieval grants no execution authority. For an ID question or rule remediation alone, stop after the requested
+information or prescribed lookup or search.
 
-- Classify with the confirmed playbook's stated depth and scope: a playbook that runs at `session` depth needs no
-  Unit, and a Unit or a proposal under review is never lowered for it.
-- When the task continues to a Unit or proposal, record the playbook ID in `spec.md` or the proposal's Planning decisions, so a worker that skips discovery still follows it. Records name the ID, never the conversation.
-
-## 3. Use the playbook
-
-1. Run `devkit get-context <bundle>` for the playbook's bundle unless already loaded in this agent context.
-2. Read the selected playbook body at the path the search returned, or with `devkit playbook get <bundle>/<playbook>`;
-   read linked resources only when a step needs them.
-3. Check its prerequisites: a failed one stops the playbook and is reported; the task continues as ordinary work only
-   on the user's decision.
-4. Follow the procedure through its completion conditions with fresh progress. A step inside it runs no nested
-   playbook search.
+1. For an invoked ID or alias, a run scheduled by the user with the exact ID or a confirmed offer,
+   run `devkit playbook get <bundle>/<playbook>` in the synchronized workspace.
+   Use the supplied selector, even for a previous asset ID like `spec/adr-compaction`.
+2. If lookup fails, stop and report the error. Never substitute a ranked result or retry with search.
+   On `PLAYBOOK_ALIAS_AMBIGUOUS`, request the exact asset ID.
+3. Use the returned `bundle` and canonical `id` for the playbook identity.
+   If `context.required` is true, run `context.argv` once per agent context and again after context loss.
+   If false, skip the load.
+4. Apply the bundle constitution and relevant instructions. Read the complete returned `body`.
+   Resolve needed relative resources from the parent of `source.path`.
+5. Check prerequisites. If context, source or a prerequisite is unavailable, stop and report the blocker.
+   Continue as ordinary work only on the user's decision.
+6. Before execution, classify at router step 2 using the playbook's stated depth and scope.
+   At `session` depth skip Unit creation. Never lower a Unit or a proposal under review.
+   For a Unit or proposal, record the canonical playbook ID in `spec.md` or the proposal's Planning decisions.
+7. Preserve workflow gates, permissions and user constraints. A schedule grants no future gated approval.
+   Follow the procedure through its completion conditions with fresh progress and no nested playbook search.

@@ -58,3 +58,11 @@ def test_statements_replace_pointer_clarification() -> None:
     assert "superseder's `Supersedes in part` statement" in consolidation
     assert "without the source citation" in consolidation
     assert "keep the statement and one reciprocal pointer equal" in consolidation
+
+
+def test_review_preserves_examples_and_unrelated_sibling_links() -> None:
+    text = raw(POST_HANDOFF)
+    assert_rule(text, "[UNRESOLVED_LINK", "reference definitions", "original directory")
+    assert_rule(text, "fenced examples", "keep", "intentional")
+    assert_rule(text, "sibling", "../proposal.md", "unchanged")
+    assert "rg -n" not in text

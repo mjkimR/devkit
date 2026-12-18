@@ -2,7 +2,7 @@
 id: SPEC-delivery-verification-routing
 title: Verify delegated work and route delivery requests consistently
 summary: Detect support-role staging and residual handoff links, make worker validation explicit, rank idle work at one base commit and route playbooks by invocation source.
-status: planned
+status: in-progress
 created: 2026-12-18
 related_capabilities: [CAP-DLV-delivery-roles, CAP-DLV-proposal-handoff, CAP-DLV-backlog-and-milestones, CAP-HARN-agent-guidance, CAP-DIST-context-and-playbooks]
 related_usecases: []

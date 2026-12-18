@@ -143,6 +143,10 @@ def test_no_guidance_routes_or_refuses_by_size(tmp_path: Path) -> None:
 
 def test_spec_next_eligibility_reads_no_size_but_keeps_its_order() -> None:
     work = raw("skills/spec-next/references/next-work.md")
+    assert_rule(work, "snapshot frontmatter", "membership", "ordering fields", "both kinds of `depends_on`")
+    assert_rule(
+        work, "complete milestone set", "`docs/packages/<name>/`", "`_archive/roadmap/`", "before filtering history"
+    )
     assert_rule(work, "eligible", "no true `needs_decompose`", "at any `size`")
     assert "`size` absent or" not in work
     assert_rule(work, "priority critical/high/medium/low", "size s/m/l/xl (default m)")

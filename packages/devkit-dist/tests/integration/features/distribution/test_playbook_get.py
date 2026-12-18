@@ -13,6 +13,7 @@ from devkit_dist.features.distribution.usecases.playbook_get import GetPlaybook
 from devkit_dist.features.distribution.usecases.sync import sync_project
 from devkit_dist.features.project.repositories.receipt import RECEIPT_PATH
 from distsupport.distribution import cli, make_bundle
+from distsupport.guidance import assert_rule
 
 
 def invoke(root: Path, selector: str):
@@ -266,19 +267,24 @@ def test_unrelated_stale_personal_evidence(tmp_path):
 def test_generated_exact_invocation_guidance():
     from devkit_dist.features.distribution.services.installation.playbook_skill import BODY
 
-    for phrase in [
-        "playbook get <bundle>/<playbook>",
-        "once per agent context",
-        "If context.required is true",
-        "proceed without a context load",
-        "source.path",
-        "unavailable approval UI is not approval",
-        "External systems own",
-        # ADR-spec-intake-playbook-discovery: a confirmed offer is explicit invocation; the scope stays the task.
-        "does not activate\nplaybook search for future tasks",
-        "that confirmation is\nthe explicit invocation",
-    ]:
-        assert phrase in BODY
+    assert_rule(BODY, "does not activate playbook search for future tasks", "confirmation", "explicit invocation")
+    assert_rule(BODY, "invoked id", "alias", "confirmed offer", "scheduled", "playbook get", "canonical id")
+    assert_rule(BODY, "lookup fails", "stop", "never substitute a ranked result", "PLAYBOOK_ALIAS_AMBIGUOUS")
+    assert_rule(BODY, "context.required is true", "context.argv", "once per agent context", "without a context load")
+    assert_rule(BODY, "complete returned body", "parent of source.path")
+    assert_rule(BODY, "prerequisites", "workflow gates", "unavailable approval UI is not approval")
+    assert_rule(BODY, "fresh progress", "external systems own")
+    assert_rule(BODY, "question about an id", "remediation", "no execution authority", "prescribed lookup or search")
+
+
+def test_exact_lookup_never_substitutes_a_ranked_header_name(deployed, monkeypatch):
+    from devkit_dist.features.distribution.usecases.playbook_search import SearchPlaybooks
+
+    root, _ = deployed
+    candidate = SearchPlaybooks().execute(root, "restore-replica").to_dict()["results"][0]
+    assert (candidate["id"], candidate["name"]) == ("recovery", "restore-replica")
+    monkeypatch.setattr(SearchPlaybooks, "execute", lambda *args, **kwargs: pytest.fail("ranked fallback"))
+    error(root, "team/restore-replica", "SELECTION_INVALID")
 
 
 def test_invalid_selector_precedes_invalid_workspace(tmp_path):
