@@ -34,11 +34,11 @@ have been dropped.
 - The Host coordinates bounded trials directly because local follow-ups fit the assigned scope.
   → `CAP-DLV-adaptive-development#hub-only-collaboration` (MUST).
 - The Host sets common inputs and protects the verification budget.
-  → `CAP-DLV-adaptive-development` the **Common comparison** draft (MUST).
+  → `CAP-DLV-adaptive-development#common-comparison` (MUST).
 - Independent reproduction precedes selection so an incomplete workload cannot win on speed.
-  → `CAP-DLV-adaptive-development` the **Independent comparison** draft (MUST).
+  → `CAP-DLV-adaptive-development#independent-comparison` (MUST).
 - If no candidate qualifies, the last verified result stands.
-  → `CAP-DLV-adaptive-development` the **Selection fallback** draft (MUST).
+  → `CAP-DLV-adaptive-development#selection-fallback` (MUST).
 
 ## 5. Consequences
 

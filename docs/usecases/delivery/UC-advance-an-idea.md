@@ -56,6 +56,9 @@ entrypoints:
 - **5c.** Failed or out-of-scope role result: `uv run devkit adaptive boundary audit` exits with `ADAPTIVE_BOUNDARY_VIOLATION` or a task-tier check fails; the agent reports actual partial state, rejects the return as completion evidence and returns the task for bounded repair under a new boundary snapshot; resumes at step 4 without discarding another actor's work.
 - **5d.** Goal too large for one batch: the Host decomposes it into dependency-ordered batches and success outcomes, records the sequence pointer in In flight, plans and lands each batch through the batch tier, carries settled interfaces and open issues into the remaining plan, and has the last batch's reviewer check each outcome against the combined tree; working notes stay in an ignored scratchpad that no command reads (`CAP-DLV-adaptive-development`); resumes at step 6 per batch and at step 7 after the last.
 - **5e.** When the method is uncertain, the Host seeks upstream evidence within authority. If observation cannot settle the choice, it tests a local prediction. At the trial bound it ends that test and keeps the strongest verified result. It returns to step 4 for a distinct useful investigation within limits or proceeds to step 6.
+- **5f.** When competing trials can change the choice within the available effort, the Host sets common inputs and reserves verification capacity. It checks and preserves every writing return, then has a fresh reviewer reproduce the baseline and finalists before choosing a result. Only the verified selection proceeds to step 6 (`CAP-DLV-adaptive-development#independent-comparison`).
+- **5f1.** For overlapping scopes or unavailable isolation, the Host runs writers in sequence from the same verified state. If the first candidate wins after release, the Host checks a fresh application against the artifact and renews independent verification before step 6 (`CAP-DLV-adaptive-development#reapplied-winner`).
+- **5f2.** If no candidate qualifies, the Host preserves the last verified result and identifies the missing evidence. It returns to step 4 for useful authorized work or reports the gap at step 7.
 - **6a.** Failed retained or combined behavior: the Host routes reproducing evidence to the responsible writer for bounded repair, repeats combined checks and reports an unresolved result at the stop condition; resumes at step 6.
 - **6a1.** Probe fails before valid product execution: the agent classifies a harness or environment cause only on evidence, otherwise keeps the cause unknown and product behavior unverified; resumes at step 6 after a valid probe is available.
 - **6a2.** Identical repair attempts produce no new diagnostic evidence: the agent changes strategy at the applicable bound, or reports an unresolved blocker when the needed next action is unavailable; resumes at step 6 or proceeds to step 7.
@@ -75,7 +78,7 @@ entrypoints:
 
 Rules: approach-gated entry; extension use; adaptive next action, outcome evidence, comparable gains, revised measure, goal pursuit, outcome checkpoint and outcome report; bounded evidence; goal-bound iteration;
 coordinator-led delegation, hub-only collaboration, role boundaries and assignment brief; task and batch check tiers
-and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection and retained result check; truthful verification; the Host-owned current context record; useful alternatives; voluntary
+and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection, competing trials, independent comparison, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives; voluntary
 adoption; batch current-state documents; planned direction documents and upkeep; batch sequences and the Host
 scratchpad.
 
@@ -230,3 +233,14 @@ scratchpad.
 | E4 · 3a, 5e | The nested exception still matters on resume | Source and environment are checked | Skip the disproved approach while conditions hold. Reopen it when a changed implementation addresses the counterexample and repeat the check. |
 | E5 · 6b, 6d, 7 | No useful trial fits remaining resources | Usage is blocked or the best result misses the goal | Identify the actual retained version if any, observed result, blocker or gap and evidence needed to continue. |
 | E6 · 4–6 | A clear label correction | The intended text and location are known | Apply and verify it directly without a trial or research detour. |
+
+### Scenario 21: Choose among competing build changes
+
+| Covers | Given | When | Then |
+| --- | --- | --- | --- |
+| PE1 · 5b3, 5f | Three independent writers in separate worktrees | A scheduling race corrupts a clean build | Stop before another probe, check and preserve the return, then redirect effort to a cold-cache challenge under a fresh assignment. |
+| PE2 · 5f, 6, 6a | A faster build passes scoped checks | Independent reproduction shows a required test missing | Exclude it. Check only the verified selection in the combined tree with a separate review. A combined regression holds landing. |
+| PE3 · 5f, 5f2 | The base changes or two candidates are combined | Earlier comparisons no longer apply | Repeat the affected comparison on common inputs. If evaluation is unavailable or all fail, preserve the verified result and report the gap. |
+| PE4 · 3a, 5f1, 7b | No isolation and an interrupted dirty edit | Ownership is uncertain | Preserve the work and boundary, reconcile current context against actual edits and reject stale evidence before resuming serially. Wait if the same start cannot be verified. |
+| PE4b · 5f1, 6 | Two eligible edits need one path | The first result wins after its checks, preservation and release allowed the second assignment to pass the overlap check | Reapply the first in a fresh task from the verified start. Repeat task checks, match the exact artifact and obtain fresh independent evidence before integration. |
+| PE5 · 5, 6 | One known fix | No comparison could change the decision | Apply the fix directly with ordinary task and batch checks. |
