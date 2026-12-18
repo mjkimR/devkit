@@ -2,7 +2,7 @@
 id: PROP-adaptive-goal-pursuit-target
 title: Target Living Spec Structure for PROP-adaptive-goal-pursuit
 status: draft
-proposal: PROP-adaptive-goal-pursuit
+proposal: SPEC-adaptive-goal-pursuit
 created_at: 2026-12-18
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
@@ -37,11 +37,11 @@ action from a delegated result. In steps 4–7, choose a representative check, a
 while useful work remains. Return the achieved result or a specific gap. Keep existing checks and
 sequence handling. Extend 3a to revalidate affected assumptions on resume, 4a to continue independent
 work and 5a to hold only the action requiring changed authority. Map the five cases in
-`PROP-adaptive-goal-pursuit` §4 to acceptance scenarios, including a stale input and a faster wrong hit.
+`SPEC-adaptive-goal-pursuit` §4 to acceptance scenarios, including a stale input and a faster wrong hit.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-`PADR-adaptive-goal-completion` explains the changed clarification rule and delegated endpoint.
+`ADR-adaptive-goal-completion` explains the changed clarification rule and delegated endpoint.
 It preserves the authority and mutable context of `ADR-adaptive-development-and-research`.
 No supersession is needed.
 

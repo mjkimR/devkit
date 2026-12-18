@@ -1,30 +1,24 @@
 ---
-id: PROP-adaptive-goal-pursuit
+id: SPEC-adaptive-goal-pursuit
 title: Pursue ambiguous goals through verified outcomes
-summary: "Turn an ambitious request into observable success criteria, pursue the outcome autonomously and report any shortfall against the original goal."
-status: accepted
-created_at: 2026-12-18
-target_area: capabilities/delivery/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-milestone: MS-adaptive-development-overhaul
-boundaries:
-  owns:
-    - packages/devkit-adaptive/
-    - docs/capabilities/delivery/CAP-DLV-adaptive-development.md
-    - docs/usecases/delivery/UC-advance-an-idea.md
-  excludes:
-    - packages/devkit-spec/
-    - packages/devkit-dist/
-task_kind: feature
-workflow: sdd-proposal
+summary: Turn an ambitious request into observable success criteria, pursue the outcome autonomously and report any shortfall against the original goal.
+status: planned
+created: 2026-12-18
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-adaptive-goal-pursuit] Pursue ambiguous goals through verified outcomes
+# [SPEC-adaptive-goal-pursuit] Pursue ambiguous goals through verified outcomes
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-adaptive-goal-pursuit on 2026-12-18.
+- **Preserved Materials**: `docs/materials/2026-12/20261218-adaptive-goal-pursuit`
+- Target Docs Blueprint: `PROP-adaptive-goal-pursuit-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A user asking for easier navigation needs to find the right code. A working prototype, fewer search hits
 or a green batch alone cannot establish that outcome. `UC-advance-an-idea` §1 describes one useful action
@@ -35,7 +29,26 @@ The missing decision is what constitutes success when a request leaves the measu
 the Host can pursue a delegated outcome across attempts by checking representative usage and preserving
 only the facts that still affect the next decision.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Pursue ambiguous goals through verified outcomes so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Which entry?** The same request can state an action or an outcome. The existing entry reaches both.
   A second skill still leaves the plain-language request needing a decision.
@@ -47,9 +60,9 @@ only the facts that still affect the next decision.
 `MAT-adaptive-goal-pursuit-evidence` gives the comparison, commands and limits.
 `MAT-adaptive-goal-pursuit-moonshot` records the independent alternative.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 1. Keep `/adaptive-dev` in `devkit-adaptive`. The requested endpoint controls effort. A specific action
    such as correcting an example ends after that action and its usual checks. A delegated result such
@@ -75,10 +88,10 @@ only the facts that still affect the next decision.
    promising alternatives explains a stop. None alone proves infeasibility. Report what remains unmet,
    why work stopped and what would permit another attempt.
 
-`PADR-adaptive-goal-completion` records the clarification and completion contract. This work excludes
+`ADR-adaptive-goal-completion` records the clarification and completion contract. This work excludes
 approach selection, experiment procedures, team structure, publication authority and a decision log.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Development checks the existing entry and references in bundle tests, then reviews observed behavior
 against these cases. Content checks alone cannot demonstrate agent behavior.
@@ -98,3 +111,4 @@ For a measured run compare the same workload on the same machine with the
 change disabled and enabled on the same head. Repeat to check variation and identify the tested artifact.
 Where no comparable pair is possible apply G5. Retire additional guidance if it adds routine setup without
 improving follow-through or lets a provisional check displace the request.
+

@@ -1,13 +1,13 @@
 ---
-id: PADR-adaptive-goal-completion
+id: ADR-adaptive-goal-completion
 title: Define completion from the delegated outcome
 summary: For open-ended requests, we let the existing adaptive Host judge progress against the delegated outcome, to pursue useful work without extra setup for small fixes, accepting judgment about provisional measures.
-proposal: PROP-adaptive-goal-pursuit
-status: draft
+proposal: SPEC-adaptive-goal-pursuit
+status: accepted
 created_at: 2026-12-18
 ---
 
-# [PADR-adaptive-goal-completion] Define completion from the delegated outcome
+# [ADR-adaptive-goal-completion] Define completion from the delegated outcome
 
 ## 1. Context & Problem Statement
 
@@ -43,4 +43,4 @@ Revisit a shortcut if users repeatedly need to override the inferred endpoint.
 ## 6. Confirmation
 
 Review the bounded fix, misleading lookup, interruption, partial gain and incomparable baseline
-scenarios in `PROP-adaptive-goal-pursuit` against actual Host behavior. Bundle tests check the guidance.
+scenarios in `SPEC-adaptive-goal-pursuit` against actual Host behavior. Bundle tests check the guidance.
