@@ -2,7 +2,7 @@
 id: PROP-sdd-task-entry
 title: Run an explicit SDD task in an Adaptive project
 summary: "Let /spec start one SDD task under an adaptive-dev project default. Apply its lifecycle checks and approvals without changing how unrelated work runs."
-status: reviewing
+status: accepted
 created_at: 2026-12-18
 target_area: capabilities/delivery/
 priority: high
