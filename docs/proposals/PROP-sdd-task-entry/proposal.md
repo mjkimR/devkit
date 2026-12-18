@@ -18,6 +18,13 @@ boundaries:
     - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
     - docs/usecases/delivery/UC-route-development-intent.md
     - docs/development/reference/spec.md
+    - docs/capabilities/delivery/CAP-DLV-spec-bundles.md
+    - docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
+    - docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md
+    - docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
+    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
+    - docs/capabilities/governance/CAP-GOV-spec-rules.md
+    - docs/designs/delivery/DESIGN-proposal-handoff/design.md
   excludes:
     - packages/devkit-adaptive/
     - packages/devkit-dist/
@@ -40,29 +47,81 @@ This should give the team SDD for the API change while keeping its next ordinary
 
 ## 2. Technical Spike Questions
 
-- How can the Host establish the task choice before the first Unit exists and recover it through
-  Planning, handoff, worker worktrees and resumption, including a session with no Unit?
-- Which spec assets, policies and integration providers does each operation actually need? How should
-  missing prerequisites be reported before that operation changes files or branches?
+**How does a Host resume without a Unit?** Keep the first task result in the conversation and
+handoff, including a session with no files. Recover that result before resuming. The proposal,
+worktree or project setting alone cannot recover the choice.
+
+**What must be ready?** The supported agent route needs devkit-spec and synchronized spec and docs
+assets. Check the selected workflow and relevant roles, templates and commands before use.
+Integration needs no provider selection under `ADR-post-merge-verification`.
+The [evidence and option comparison](materials/20261218-sdd-task-entry-evidence.md) trace these answers.
 
 ## 3. Proposed Design & Impact
 
-- Accept explicit `/spec` for new work under either default. Apply ordinary SDD classification,
-  project and document checks, workflow verification and the approvals required at that depth.
-  Selecting SDD grants no approval. Keep the choice through follow-ups and delegated work.
-- Have `devkit spec policy`, the router, resume guidance and direct and composed lifecycle commands
-  consume the same task selection. Refuse a conflicting or unbound mutation under an adaptive default
-  before side effects. Keep inspection and the checks on existing SDD records available.
-- Explain missing prerequisites and the action needed to supply them. Leave configuration, asset
-  selection and the project default untouched. Adaptive-only projects can continue without devkit-spec.
-- Reserve `sdd-baseline` for deliberate project adoption
-  (`docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md:39`).
-  Exclude switching an ongoing task, converting adaptive history or changing the shared resolver.
+### Planning decisions
+
+1. Resolve once per new request. Inspect configuration, distinguish a user entry from automatic
+   skill routing, assign a fresh nonsecret task ID and run `devkit config task-approach` with
+   `mode=new`. Only an explicit new `/spec` supplies that selector. Ordinary intake omits
+   `entry`. Honor the returned approach even when the project default differs. Keep
+   `devkit-adaptive` separate and leave the reverse entry to `PROP-adaptive-task-entry`.
+2. Before dispatch, retain the exact task object with the project, original request and live
+   work identity. Include it in Host resume notes and applicable worker and Git operator payloads.
+   Include the Unit and worktree when assigned. On follow-up, retry, depth raise, Planning,
+   handoff, resumption and final checks, match the intended task and work independently, then
+   continue with all attributable references and no selector. Preserve the ID across the
+   proposal-to-spec rename. A selector on live work cannot switch or restart it. Stop on
+   ambiguity and recover the original evidence. Use legacy origins only for pre-selection
+   work per `SPEC-task-approach-policy`. Retire the reference at completion.
+3. Pass a single optional `--task-context JSON` to `devkit spec policy` and the guarded commands
+   below. It carries the shared continuation request, for example
+   `{"mode":"continue","task_id":"api7","state":"active","evidence":[{"task_id":"api7","approach":"sdd","origin":"/spec"}]}`.
+   Offer a corresponding keyword input on public operations. Use the existing policy feature
+   and `ResolveTaskApproach`. Preserve raw JSON through duplicate-key validation. Reject intake
+   mode here. Keep the project result separate from the verified task. Carry the request through
+   nested calls and validate against each participating checkout before its first effect.
+   An omitted argument retains legacy project behavior. Hosts must supply context for identified
+   work even on an SDD default. The resolver cannot detect an omitted identity or a caller
+   misattributing an internally consistent reference.
+4. Apply this guard to spec creation, proposal scaffold and extension, PADR creation, direct
+   acceptance including eligibility preview, Planning acceptance and handoff with or without
+   worktree creation. Check outer and inner operations, including the acceptance callback and
+   chained handoff. Validate known prerequisites for the requested effects before starting.
+   Retain existing gate authority, stale checks, transaction ordering and partial-effect recovery
+   for later failures. At other SDD actions, including workflow records and Git operations,
+   the Host checks continuation before dispatch. Generic commands retain their own contracts.
+5. Preserve ownership checks on existing SDD records. In adaptive-default snapshots recognize a
+   validated handoff as continuity of ownership, including during a staged handoff commit and
+   later branch comparison. Require the accepted source, a unique newly added same-slug SDD
+   spec in the matching namespace, matching task kind and carried acceptance decision.
+   Check each removed anchor independently. Unrelated loss or a binding stripped in place
+   still fails. No selection alone excuses deletion.
+6. When SDD is unavailable, name the missing package, selection, sync or operation-specific
+   prerequisite and its corrective action. Stop before the affected operation. Retry only after
+   authorized repair. Never install, select, migrate or enter `sdd-baseline` automatically.
+   A missing spec skill cannot diagnose itself. Document the entry prerequisites for callers
+   and test a missing skill from the invoking Host.
+
+**Scope excluded.** No shared resolver or configuration changes, new feature edge, task ledger,
+environment override, history conversion, implicit approval, provider switch or Adaptive package
+change. Regenerate affected projections through sync in Development. Keep `dev_effort: high`
+because installed CLI and guidance contracts change.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Verify a session and a proposal through handoff and resumed Development under an adaptive default.
-Compare their checks and approval outcomes with equivalent SDD-default tasks. Exercise a concurrent
-adaptive task and the next ordinary request, neither of which should acquire SDD records. Verify that
-missing prerequisites, an unbound write and an attempt to switch a live task leave no partial effects.
-Retain the existing default and history throughout.
+- **Entry.** Compare explicit and ordinary intake under unset, SDD and Adaptive defaults.
+  Render the pointer and skill guidance. Check discovery and classification once per eligible
+  intake, no implicit entry from assets, existing records or orientation, and no SDD side
+  effects on concurrent Adaptive work or the next ordinary request.
+- **Continuity.** Run a record-free session, direct spec creation, and a proposal through
+  Planning, acceptance, handoff, resumed Development and completion in separate processes.
+  Compare stage, review, project and document checks, gate outcomes under `ask` and `auto`,
+  and final verification with SDD-default controls. Include a valid mid-task default change.
+- **Refusal.** Exercise every guarded library and CLI path with omitted context on Adaptive,
+  explicit Adaptive evidence on SDD, invalid policy, malformed, inactive, conflicting and
+  switched continuations. Simulate missing assets and stale work. Compare bytes, index, refs,
+  worktrees, scope records and gate history before and after preflight refusal.
+- **Retention.** Test handoff with real staged and branch snapshots. Remove or alter each
+  required successor fact and an unrelated anchor in turn. Check retained history validation,
+  generic inspection and independent checks. Confirm the task itself changes no project
+  settings, selections or Adaptive history.
