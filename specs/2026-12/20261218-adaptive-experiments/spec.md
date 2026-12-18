@@ -2,7 +2,7 @@
 id: SPEC-adaptive-experiments
 title: Use experiments to redirect adaptive development
 summary: "Use small trials and open-source evidence to change course during implementation, preserve the strongest working result and verify it in use."
-status: planned
+status: in-progress
 created: 2026-12-18
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: [UC-advance-an-idea]

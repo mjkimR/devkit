@@ -126,6 +126,19 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
             if path.is_file()
         }
         assert projected == {path.removeprefix("skills/adaptive-dev/") for path in _source_files("skills/adaptive-dev")}
+        entry = tmp_path / projection
+        reference = "references/evidence-and-iteration.md"
+        assert_rule((entry / "SKILL.md").read_text(), f"]({reference})", "before research", "implementation")
+        evidence = (entry / reference).read_text()
+        assert_rule(evidence, "open-source", "public search terms", "local prediction")
+        assert_rule(evidence, "licence obligations", "authorization", "exclude reuse")
+        assert_rule(evidence, "working result falls short", "revisit the method")
+        assert_rule(evidence, "strongest verified result", "recoverable revision", "stop condition")
+        assert_rule(evidence, "complete outputs", "displaced costs")
+        assert_rule(evidence, "stop condition", "eligible incumbent", "tie", "inconclusive comparison")
+        assert_rule(evidence, "retained version", "rerun instructions", "usage is blocked")
+        assert_rule(evidence, "counterexample", "retry condition", "user edits")
+        assert_rule(evidence, "clear change", "without research or a trial")
     # No subagent: no host agent projection exists, and role files are no skill-local overlays.
     for agents in (".codex/agents", ".claude/agents", ".agents/agents"):
         directory = tmp_path / agents
