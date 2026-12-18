@@ -2,7 +2,7 @@
 id: PROP-adaptive-parallel-exploration
 title: Compare competing approaches in adaptive development
 summary: "Run independent trials against the same baseline, redirect effort as evidence arrives and verify the selected result before integration."
-status: draft
+status: reviewing
 created_at: 2026-12-18
 target_area: capabilities/delivery/
 priority: medium
