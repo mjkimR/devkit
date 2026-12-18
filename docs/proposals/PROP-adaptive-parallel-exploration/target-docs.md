@@ -13,44 +13,58 @@ targets:
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
-Add to `CAP-DLV-adaptive-development` alongside `CAP-DLV-adaptive-development#coordinator-led-delegation`.
+### `CAP-DLV-adaptive-development`
 
-- **Competing trials**. WHEN the Host compares alternative solutions, it MUST establish a common baseline,
-  workload, constraints and selection criteria, bound each trial's effort and reserve capacity for verification.
-  It MAY stop or redirect a trial on new evidence while preserving ownership through recovery.
-- **Independent comparison**. BEFORE selecting a competing result, the Host MUST obtain independent evidence
-  on comparable inputs for the exact candidates under consideration. It MUST treat a combination as a new
-  candidate and retain the verified baseline if none qualifies.
+1. **Competing trials**: WHEN distinct approaches could change the choice and comparison fits the
+   available effort, the Host SHOULD start with the smallest trials that can distinguish them.
+2. **Common comparison**: WHEN starting competing trials, the Host MUST set one source state,
+   representative workload, environment, mandatory checks, selection and tie criteria, per-trial
+   effort limits and a reserve for independent evaluation and integration.
+3. **Trial redirection**: WHEN redirecting effort after a trial stops, the Host MUST confirm that its
+   writers have stopped or returned and preserve their results before reassigning ownership.
+4. **Independent comparison**: WHEN selecting among competing trials, the Host MUST require an evaluator
+   independent of the authors to reproduce the baseline and each finalist on the common inputs for
+   the exact versions considered, treating a combination as a distinct candidate.
+5. **Selection fallback**: IF no candidate has comparable independent evidence meeting the criteria,
+   THEN the Host MUST retain the last verified result and report the unresolved gap.
 
-Keep `CAP-DLV-adaptive-development#writer-isolation`, `CAP-DLV-adaptive-development#task-check-tier`,
-`CAP-DLV-adaptive-development#batch-check-tier` and `CAP-DLV-adaptive-development#batch-recovery` in force.
+Apply `CAP-DLV-adaptive-development#assignment-brief` and
+`CAP-DLV-adaptive-development#writer-isolation` to trial writers. Preserve
+`CAP-DLV-adaptive-development#task-check-tier`, `CAP-DLV-adaptive-development#batch-check-tier`
+and `CAP-DLV-adaptive-development#batch-recovery`. Existing role and command interfaces suffice.
 
 ## 2. Use Cases Plan (docs/usecases/)
 
-Extend `UC-advance-an-idea` step 5 with competing trials. Show early cancellation, incomparable results,
-independent reproduction, serial fallback and resumption with a dirty worktree. Verify only selected
-changes reach the combined batch and no failed candidate displaces the baseline.
+Extend `UC-advance-an-idea` step 5 and its examples with the PE1–PE5 scenarios. Follow the comparison
+through step 6. Show serial fallback, interruption with a dirty checkout and no qualifying candidate.
+Keep ordinary tasks on their existing path.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-Keep `CAP-DLV-adaptive-development#hub-only-collaboration` for direct coordination. `ADR-adaptive-kernel-recast`
-excludes leads (`docs/decisions/2026-12/20261210-adaptive-kernel-recast.md:50-51`). If the spike favors
-leads, draft a superseding decision in Planning and update the targets, rule and use case before acceptance.
-Limit any delegation to the assigned trial, retain Host control of integration and support direct fallback.
+Promote `PADR-adaptive-trial-selection` at handoff and replace its draft traces on delivery.
+Keep `ADR-adaptive-kernel-recast` and `CAP-DLV-adaptive-development#hub-only-collaboration`.
+An architecture search for adaptive, delegation, parallel writers, competing trials and leads found
+the relevant isolation policy in `ARCH-04-2-delivery-policy` and package and deployment boundaries
+in `ARCH-05-2-components`, `ARCH-05-1-containers` and `ARCH-07-deployment`. The same Host dispatches
+existing roles under `ARCH-04-1-ecosystem-boundaries`. No new authority, dependency, service or asset
+projection changes those documents.
 
 ## 4. Development Conventions & Governance (docs/development/ & .devkit/)
 
-Update adaptive development delegation guidance and its tests. No new CLI or shared scheduling service.
+Extend the adaptive skill's delegation reference and kernel guidance tests in `packages/devkit-adaptive/`.
+Keep the reviewer read-only with only the existing permitted probe outputs. No CLI or SDD dependency.
 
 ## 5. System Before & After Comparison (Before & After)
 
-Direct assignments return to the Host (`CAP-DLV-adaptive-development#hub-only-collaboration`, line 107).
-The Host would also compare alternatives, redirect resources and independently verify the selection.
+Direct assignments already return to the Host. Competing assignments would share comparison inputs
+and require independent reproduction before selection, separate from combined batch review.
 
 ## 6. Formal Responsibility Impact and Maintenance
 
-| Responsibility | Scope and source | Owner and verification |
+At `d5ab2e2b32fb1b3f83b084d2fc805a90e3f64515`, the following owners suffice.
+
+| Responsibility | Scope and owner | Maintenance and verification |
 | --- | --- | --- |
-| Domain | Trial selection adds no persisted domain entity. `CAP-DLV-adaptive-development` lines 91–97 govern evidence. | Keep evidence terms and check the comparison examples. |
-| Design | `CAP-DLV-adaptive-development` lines 102–116 govern delegation. | The capability owns selection rules. Replay both coordination options before choosing. |
-| Operations | `CAP-DLV-adaptive-development` lines 168–170 retain Host recovery duties. | Exercise interruption and preserved ownership without a new operational service. |
+| Domain | `CAP-DLV-adaptive-development#bounded-evidence` already covers trial evidence. Candidates remain ordinary task results. | Keep identity and lifecycle unchanged. Check source references in PE2–PE3. |
+| Design | `CAP-DLV-adaptive-development` owns selection behavior. Its delegation reference explains local choices. No new persistence or algorithm interface. | Align guidance and test PE1–PE5 against the drafts. |
+| Operations | `CAP-DLV-adaptive-development#current-context-record` retains ownership, work and next action. No new incident route. | Check PE4 against actual snapshots and preserved work on resume. |

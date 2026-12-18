@@ -1,0 +1,31 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-17T23:44:06.092402Z'
+status: completed
+summary: Task snapshots and audits, independent batch review and recovery support direct trials. Lead coordination is hypothetical under the kernel decision.
+findings:
+- issue: Task snapshots identify the base and scope but do not normalize comparison inputs.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/features/boundary/usecases/snapshot.py:45-52 and packages/devkit-adaptive/src/devkit_adaptive/features/boundary/usecases/changes.py:19-30
+  failure_condition: Results use different source states, workload, constraints or effort limits.
+  suggested_action: Supply common inputs and isolate writers or sequence them.
+  resolution: open
+- issue: The Host owns task checks, independent batch review and recovery of unmerged work.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:107-116,151-170 and packages/devkit-adaptive/tests/support/adaptive_behavior_scorer.py:1-9
+  failure_condition: Missing source, owner or recovery action impedes resumption. Synthetic fixtures cannot establish observed behavior.
+  suggested_action: Retain work references and recovery traces and distinguish simulation from execution.
+  resolution: open
+- issue: Existing roles have no delegation or peer authority.
+  evidence: docs/decisions/2026-12/20261210-adaptive-kernel-recast.md:50-51 and docs/capabilities/delivery/CAP-DLV-adaptive-development.md:107-112
+  failure_condition: An actual second level would exceed active permissions.
+  suggested_action: Model leads only and state the limit on conclusions.
+  resolution: open
+assumptions:
+- Emulated shell queries only in the assigned worktree. Absolute cwd and Git paths, unchanged HEAD and snapshot. No edits or delegation.
+unverified_areas:
+- Source inspection only. Replay, actual trial behavior, interruption and contender checks outside scout scope. No external research.
+checks: {}
+diff_scope:
+  base: d5ab2e2b32fb1b3f83b084d2fc805a90e3f64515
+  head: d5ab2e2b32fb1b3f83b084d2fc805a90e3f64515
