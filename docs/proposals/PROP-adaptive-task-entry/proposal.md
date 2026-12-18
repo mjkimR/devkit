@@ -2,7 +2,7 @@
 id: PROP-adaptive-task-entry
 title: Run an explicit adaptive task in an SDD project
 summary: "Let users start, resume and finish one adaptive task while the project continues to default to SDD. Keep project checks and existing SDD obligations intact."
-status: reviewing
+status: accepted
 created_at: 2026-12-18
 target_area: capabilities/delivery/
 priority: high
