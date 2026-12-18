@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:16:34.682998Z'
+status: completed
+summary: The adaptive entry finishes bounded requests with usual checks and pursues delegated outcomes within actual limits. Independent code and reconciliation reviews passed. G1–G5 exercise controlled cases, with simulated allowances and no measured speed claim.
+findings: []
+assumptions:
+- Only workflow records changed after native verification. Existing entrypoints cover the edited guidance. The broader package candidate includes unrelated features.
+checks:
+  tests: PASS just test-affected --base 64b8097ce (621) and --tier e2e (4) at ad7a305a72a40f531ebeef123f5956640b5d670e
+  build: PASS just check and installed adaptive wheel E2E at ad7a305a7
+  lint: PASS just lint-check, uv run devkit rules check --ci --base 64b8097ce and uv run devkit sync --check at ad7a305a7
+diff_scope:
+  base: 9e6306c5b6d20ceb4d64fa4e4e465368eb9df3ec
+  head: 23a5e0b6b03e4c9295f3f8ba4627e7e5670b05bb

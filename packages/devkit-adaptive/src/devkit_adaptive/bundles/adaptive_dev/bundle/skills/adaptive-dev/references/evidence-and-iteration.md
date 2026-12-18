@@ -18,6 +18,23 @@
 
 Example evidence: `python app.py --add milk` then `python app.py --list`, with the actual output and tested revision. A mocked transcript is scenario input, not an observed product run.
 
+## Representative check for a delegated outcome
+
+1. Choose a task the intended user performs, its expected answers and failures that would invalidate the result.
+   Use an existing check when it covers the request. Mark inferred criteria provisional.
+   Only the user can change the goal or constraints.
+2. Establish a baseline where possible. Preserve the best verified result, even if only the baseline qualifies.
+3. Before claiming a gain, check required behavior under the same workload and conditions with the change disabled and enabled.
+   Reject wrong answers and weaker checks. Repeat variable measurements and claim only gains distinguishable from noise.
+   For example, showing only the first search hit loses the heading definition when a guide mentions it first.
+   Check both that definition and a function outside its directory before crediting fewer hits.
+4. If a measure misrepresents the task, explain the revision against the original target and what remains comparable.
+   Without a comparable baseline, report observed behavior and what comparison needs, with no gain claim.
+5. When an assumption fails, change strategy and recheck the choices it affected. Apply the repair rules below to repeated failures.
+   Check actual usage against the allowance before spending more. An estimate alone sets no limit.
+   For example, after five paid runs, try a useful sixth run if six are authorized. At a cap of five, pursue useful free steps only.
+   If no useful authorized step remains, distinguish the observed blocker from proof of infeasibility.
+
 ## Failure probes and repair
 
 1. Select normal-path, failure and integration probes from the changed behavior and the consequence of failure; for stateful work, assess malformed input, duplicate execution, cancellation/resume, stale state and partial failure where relevant.

@@ -29,7 +29,7 @@ An optional skill could force the loop. No service or expansion of authority is 
 
 | Difference | Classification and disposition |
 | --- | --- |
-| Keep the baseline if nothing qualifies, reject changed workloads or noise, quantify a shortfall and retain remaining budget | Better. Adopt in the evidence and recovery decisions of `PROP-adaptive-goal-pursuit`. A changed workload can falsely suggest progress and a restarted allowance can overspend. |
+| Keep the baseline if nothing qualifies, reject changed workloads or noise, quantify a shortfall and retain remaining budget | Better. Adopt in the evidence and recovery decisions of `SPEC-adaptive-goal-pursuit`. A changed workload can falsely suggest progress and a restarted allowance can overspend. |
 | Require hypothesis, expected gain, disproof and isolation for every open request or first failure | No better. A lookup error can be diagnosed directly. Experiment mechanics are separate work. |
 | Infer a resource cutoff when none was supplied | No better. An arbitrary cutoff could end authorized work prematurely. Use actual limits and distinguish a planning estimate. |
 | Force the loop with an optional skill | No better. A request can state its endpoint at the same entry. An extra invocation buys no additional evidence for the two cases in `MAT-adaptive-goal-pursuit-evidence`. |

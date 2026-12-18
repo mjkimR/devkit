@@ -1,13 +1,13 @@
 ---
-id: PADR-adaptive-goal-completion
+id: ADR-adaptive-goal-completion
 title: Define completion from the delegated outcome
 summary: For open-ended requests, we let the existing adaptive Host judge progress against the delegated outcome, to pursue useful work without extra setup for small fixes, accepting judgment about provisional measures.
-proposal: PROP-adaptive-goal-pursuit
-status: draft
+proposal: SPEC-adaptive-goal-pursuit
+status: accepted
 created_at: 2026-12-18
 ---
 
-# [PADR-adaptive-goal-completion] Define completion from the delegated outcome
+# [ADR-adaptive-goal-completion] Define completion from the delegated outcome
 
 ## 1. Context & Problem Statement
 
@@ -29,9 +29,9 @@ A misleading reduction in search results illustrates the risk in `MAT-adaptive-g
 
 ## 4. Decision Outcome
 
-- The existing Host continues useful authorized work toward the delegated result. → `CAP-DLV-adaptive-development` the **Goal pursuit** draft (MUST).
-- Questions are limited to consequential decisions that only the user can settle after available facts are checked. → `CAP-DLV-adaptive-development` the **Goal clarification** draft (MUST).
-- Representative usage tests the original request and makes inferred criteria visible. → `CAP-DLV-adaptive-development` the **Outcome evidence** draft (MUST).
+- The existing Host continues useful authorized work toward the delegated result. → `CAP-DLV-adaptive-development#goal-pursuit` (MUST).
+- Questions are limited to consequential decisions that only the user can settle after available facts are checked. → `CAP-DLV-adaptive-development#adaptive-clarification` (MUST).
+- Representative usage tests the original request and makes inferred criteria visible. → `CAP-DLV-adaptive-development#outcome-evidence` (MUST).
 - One entry lets a precise action finish with its familiar check and keeps clarification in one place.
 
 ## 5. Consequences
@@ -43,4 +43,4 @@ Revisit a shortcut if users repeatedly need to override the inferred endpoint.
 ## 6. Confirmation
 
 Review the bounded fix, misleading lookup, interruption, partial gain and incomparable baseline
-scenarios in `PROP-adaptive-goal-pursuit` against actual Host behavior. Bundle tests check the guidance.
+scenarios in `SPEC-adaptive-goal-pursuit` against actual Host behavior. Bundle tests check the guidance.

@@ -419,3 +419,44 @@ def test_batch_sequence_adds_no_kernel_command_or_state() -> None:
         for term in ("batch sequence", "batch-sequence", "sequence pointer", "transient/adaptive"):
             assert term not in text, (path, term)
     assert not any(line.startswith("## ") and "sequence" in line.lower() for line in TEMPLATE.read_text().splitlines())
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#adaptive-clarification")
+def test_bounded_action_needs_no_interview_and_only_dependent_work_waits() -> None:
+    entry = (SKILL / "SKILL.md").read_text()
+    assert_rule(entry, "correcting one example", "usual checks", "without a setup interview or extra record")
+    discovery = (REFERENCES / "discovery.md").read_text()
+    assert_rule(discovery, "project evidence", "only the user", "smallest question")
+    assert_rule(discovery, "no approval", "only dependent work", "local lookups without uploading")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#outcome-evidence")
+@pytest.mark.contract("CAP-DLV-adaptive-development#comparable-gains")
+@pytest.mark.contract("CAP-DLV-adaptive-development#revised-measure")
+def test_lookup_success_requires_correct_results_and_a_comparable_measure() -> None:
+    assert_rule((SKILL / "SKILL.md").read_text(), "delegated outcome", "references/evidence-and-iteration.md")
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(evidence, "expected answers", "failures", "inferred criteria provisional", "only the user")
+    assert_rule(evidence, "same workload and conditions", "wrong answers", "weaker checks", "noise")
+    assert_rule(evidence, "first search hit", "function outside its directory", "fewer hits")
+    assert_rule(evidence, "original target", "without a comparable baseline", "no gain claim")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#outcome-checkpoint")
+def test_resume_distinguishes_verified_inputs_from_unfinished_work() -> None:
+    context = (REFERENCES / "current-context.md").read_text()
+    assert_rule(
+        context, "recoverable revision", "checked inputs", "none qualifies", "in flight", "remaining allowances"
+    )
+    assert_rule(context, "changed source, inputs", "matching commit", "three remain", "recheck a changed lookup")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#goal-pursuit")
+@pytest.mark.contract("CAP-DLV-adaptive-development#outcome-report")
+def test_outcome_work_continues_within_actual_limits_and_reports_the_gap() -> None:
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(evidence, "best verified result", "only the baseline")
+    assert_rule(evidence, "change strategy", "actual usage", "sixth run", "cap of five", "free steps")
+    entry = (SKILL / "SKILL.md").read_text()
+    assert_rule(entry, "return to step 4", "authorized action within actual limits", "blocking uncertainty")
+    assert_rule(entry, "original request", "remaining gap", "why work stopped", "another attempt")

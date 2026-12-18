@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:16:00.181409Z'
+status: completed
+summary: Independent verification of CAP-DLV-adaptive-development, UC-advance-an-idea and ADR-adaptive-goal-completion against G1–G5 and the existing entry passed. All targets and formal document impact reasons agree with the diff.
+findings: []
+assumptions:
+- Emulated read-only review, scoped commands and matching Git snapshots and HEAD. No outside project reads.
+unverified_areas:
+- Reviewer checked controlled observations without replaying probes.
+checks:
+  diff: PASS full range and head confirmed
+  references: PASS incoming references, blueprint, scenarios 15–19, rule links and planned markers
+  tests: SKIP caller runs native verification
+diff_scope:
+  base: 9e6306c5b6d20ceb4d64fa4e4e465368eb9df3ec
+  head: ad7a305a72a40f531ebeef123f5956640b5d670e
+activity_effort: medium

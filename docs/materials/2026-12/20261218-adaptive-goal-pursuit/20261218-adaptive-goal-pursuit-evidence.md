@@ -52,7 +52,7 @@ These observations establish correctness for these lookups only. They establish 
 
 ## Resume test for Development
 
-Run G3 in `PROP-adaptive-goal-pursuit` using the same lookups and a simulated paid-run counter.
+Run G3 in `SPEC-adaptive-goal-pursuit` using the same lookups and a simulated paid-run counter.
 Run one returns the wrong first hit. Run two verifies a local alternative on both tasks. Pause there.
 Write the following facts under existing headings. Use actual revision IDs for the test artifacts.
 

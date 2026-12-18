@@ -16,7 +16,11 @@ Update it when a batch is complete (before it lands, as batch tier step 4 in `ti
 6. Fill `Documents` as the template states; use `documents.md` for maintenance.
 7. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
 8. While a failed approach affects the next action, keep its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; recheck them on resume.
-9. Run `uv run devkit adaptive context check` after writing; fix every `ADAPTIVE_CONTEXT_INVALID` finding until it passes.
+9. For an unfinished outcome, keep the request and constraints in `Goal and intended usage`.
+   In `Run and verify`, identify the best verified result by recoverable revision or artifact and its checked inputs, or state that none qualifies. Keep unfinished work in `In flight`.
+   In `Open questions and limitations`, give remaining allowances and which actions depend on unanswered decisions.
+   In `Next useful action`, name the next authorized step or what would unblock it.
+10. Run `uv run devkit adaptive context check` after writing; fix every `ADAPTIVE_CONTEXT_INVALID` finding until it passes.
 
 ## Resume
 
@@ -27,6 +31,8 @@ Update it when a batch is complete (before it lands, as batch tier step 4 in `ti
 3. A task named in `In flight` but absent from `boundary list` is stale context; a recorded task absent from `In flight` is a fact the record missed.
 4. If `In flight` holds a sequence pointer, confirm from Git whether the batch the record describes landed and continue by `batch-sequence.md`; a scratchpad is no resume source.
 5. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
+6. Before relying on previous evidence, check actual limits and revalidate assumptions and results affected by changed source, inputs or constraints, even on a matching commit.
+   For example, after two of five paid runs, confirm three remain and recheck a changed lookup locally while remote permission is pending.
 
 ## Voluntary SDD adoption
 
