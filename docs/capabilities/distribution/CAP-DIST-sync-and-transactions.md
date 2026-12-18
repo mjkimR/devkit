@@ -1,13 +1,15 @@
 ---
 id: CAP-DIST-sync-and-transactions
 title: "Synchronization & Transactions"
-summary: "Transactional deployment, canonical receipts and effective shared/local configuration, including explicit shared development approach inspection and subagent model policy."
+summary: "Transactional deployment, canonical receipts and effective shared/local configuration, including project default and task approach inspection and subagent model policy."
 area: distribution
 status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/
   - packages/devkit-dist/src/devkit_dist/features/project/services/presentation.py
+  - packages/devkit-dist/src/devkit_dist/features/distribution/cli/configuration.py
+  - packages/devkit-dist/src/devkit_dist/features/project/usecases/task_approach.py
 created_at: 2026-10-17
 usecases:
   - UC-snapshot-bundle-sources
@@ -669,7 +671,7 @@ commented template or the template addition, and no `devkit.config_tables` entry
 ## Shared development approach
 
 `[development] approach = "sdd" | "adaptive-dev"` is shared project policy owned by devkit-dist's project feature.
-The absent table/key resolves to `sdd`. Selecting packages/assets or invoking skills does not change it.
+The project value is the default at ordinary task intake. The absent table/key resolves to `sdd`. Selecting packages/assets or invoking skills does not change it.
 `devkit config show` reports `configuration.development.approach` and `sources["development.approach"]`, whose source
 is `default` or `.devkit/config.toml`. No environment override exists; local configuration rejects the table with
 `CONFIG_LOCAL_KEY_FORBIDDEN`.
@@ -684,6 +686,48 @@ config template shows its default.
 Libraries import `DevelopmentApproach`, `read_development_approach(root)` and `development_approach(config)` from
 `devkit_dist.features.project`; the pure parsed-config form supports committed snapshots without another reader.
 Document namespaces and document operations retain their own configuration contracts.
+
+## Task approach resolution
+
+A task covers one request through completion, including follow-ups, delegates and retries.
+`ResolveTaskApproach().execute(root, request)` in `devkit_dist.features.project` reads the effective checkout
+policy and accepts a mapping or one UTF-8 JSON object. `devkit config task-approach` reads that object
+from stdin and emits one JSON result or advisory. See the [distribution reference](../../development/reference/distribution.md#task-approach)
+for the closed request format and recovery examples. The caller identifies active work independently,
+supplies all attributable references and keeps the original result. Resolution grants no workflow,
+installation or publication authority (`ADR-task-approach`).
+
+1. **New task default**: WHEN a new task has no entry, the resolver MUST copy the project approach and
+   its source at intake into the task approach and origin.
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+2. **Explicit task choice**: WHEN a new task names `/spec` or `/adaptive-dev`, the resolver MUST select
+   `sdd` or `adaptive-dev` respectively with the exact entry as origin even if it matches the project value.
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+3. **Task continuity**: WHEN an active continuation carries no entry and all references agree on the
+   expected task ID, approach and origin, the resolver MUST return that task unchanged across worktrees,
+   delegation, follow-ups and valid default changes.
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+4. **Unresolved continuation**: IF a well-formed continuation supplies an entry, lacks an ID, active state
+   or evidence, or has conflicting or mismatched evidence, THEN the resolver MUST refuse without a task
+   choice using `TASK_APPROACH_UNRESOLVED` (exit 2).
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+5. **Task inspection**: WHEN resolution succeeds, the resolver MUST report the current `project`
+   (`approach`, `source`) separately from the `task` (`task_id`, `approach`, `origin`).
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+6. **Read only resolution**: The resolver MUST leave workspace files and configuration unchanged.
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+7. **Project validation first**: IF effective checkout policy is invalid, THEN the resolver MUST report the
+   existing configuration error before interpreting task input.
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+8. **Legacy task evidence**: WHEN a valid continuation identifies work predating task selection, the
+   resolver MUST preserve its established approach with the supplied `legacy-record` or `legacy-confirmed` origin.
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+9. **Invalid task request**: IF the request violates the format, THEN the resolver MUST refuse with
+   `ARGUMENT_INVALID` (exit 2) before assessing continuity.
+   `packages/devkit-dist/tests/integration/features/distribution/test_task_approach.py`
+10. **Independent project policy**: Task resolution MUST leave existing project inspection,
+    committed policy and readiness inputs unchanged.
+    `packages/devkit-dist/tests/integration/features/project/test_development.py`
 
 ## Source snapshot boundary
 

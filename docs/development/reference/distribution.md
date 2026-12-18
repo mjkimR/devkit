@@ -60,6 +60,7 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 | `devkit status` | Read-only report of the installed state against the receipt; see [below](#devkit-status). |
 | `devkit status --bundles` | Prints the bundle listing instead of the status report: `installed` (content packages, bundle metadata, available and default presets, selection state `builtin`, `auto_select`, `opted_out`), `synchronized_assets`, `seeded`, `overrides` and `notices`. Unlike the status report, it does not check the recorded paths on disk, so a symlinked managed file never fails it (`devkit status` reports it). Exits `0`, or `1` under `--strict` for a warning under `notices`. |
 | `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`, `CONFIG_TABLE_DEPRECATED`). |
+| `devkit config task-approach` | Resolve or inspect one task alongside the current project default. See [Task approach](#task-approach). |
 | `devkit config template` | Writes the commented template into `.devkit/config.toml`: devkit's top-level keys, the tables installed engines register for the reserved names (`devkit.config_tables`: `gates`, `workflow` and `worktree` with `devkit-agt`), and the `[tool.<name>]` tables of the installed tools, at defaults or with marked examples when unset, only the parts the file lacks, keeping the bytes and line endings of existing lines (`CAP-DIST-sync-and-transactions`). Prints `path`, `state` (`created`, `updated`, or `unchanged` exactly when the file's bytes stay the same), `added` (every key and table name written, commented ones included) and `notices`; an invalid file is `CONFIG_INVALID` and is left alone. `--print` writes nothing and adds `text`, the whole file a write would produce. |
 | `devkit get-context <bundle>` | The bundle constitution, the header catalog of its instructions and the `documents` list of its declared context directory merged with the directories the installed `devkit.context_documents` providers list for the working directory (`--for <dir>`, else the cwd inside the project, else the root; a bad `--for` is `ARGUMENT_INVALID`); `documents_elsewhere` names the directories they only mention (`path`, `files`), and `notices` carries one `CONTEXT_DOCUMENTS_EXTENSION_FAILED` per failed provider (exit `1` under `--strict`). JSON-only (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook get <bundle>/<playbook>` | Exact receipt-backed retrieval by asset ID or declared alias (an exact ID wins; `alias` names the alias used; an alias several effective headers declare is `PLAYBOOK_ALIAS_AMBIGUOUS`): complete body, effective metadata, source path/hash and context requirements. JSON-only, no execution or discovery (`CAP-DIST-context-and-playbooks`). |
@@ -73,6 +74,61 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 | `devkit bundle plan <source> [--preset <name>] [--agent <name>]...` | Previews every destination a local bundle deploys (managed copies, native projections, generated entry skills, seeded files), computed by the same inventory as `sync`, without a consumer project. Defaults: the default preset (else `all`) and every supported agent. Prints `bundle`, `version`, `preset`, `agents`, `assets` (as in the sync result), `files` (`destination`, `sha256`, `mode` as an octal string such as `"0644"`) and `seeded` (`destination`, `asset`, `sha256`). An unknown `--preset` is `SELECTION_INVALID` targeting `--preset`, with the plan command without `--preset` as its fix and one `[DETAIL]` plan command per declared preset. |
 
 Override semantics are specified in `CAP-DIST-workspace-ownership`.
+
+### Task approach
+
+Send one UTF-8 JSON object on stdin to `devkit config task-approach [--workspace-root ROOT] [--format json]`.
+The Python equivalent is `ResolveTaskApproach().execute(root, request)` from `devkit_dist.features.project`.
+It takes a workspace path and JSON bytes, text or a mapping. It returns a `TaskApproachResult` containing
+`project` (`DevelopmentApproach`) and `task` (`TaskApproach`). The CLI prints these fields in one object
+and exits 0. It collects no notices. See `CAP-DIST-sync-and-transactions#task-inspection`.
+
+| Field | Values |
+| --- | --- |
+| `mode` | Required string, `new` or `continue`. |
+| `task_id` | Host-assigned, globally unique nonsecret string of 1–128 ASCII letters, digits, dots, underscores or hyphens. Required on intake. Missing on continuation leaves the request unresolved. |
+| `entry` | Optional on intake. Use `/spec` for `sdd` or `/adaptive-dev` for `adaptive-dev`. Either selector on continuation makes it unresolved. |
+| `state` | Continuation only. Use `active`, `finished` or `unknown`. Only `active` permits continuation. |
+| `evidence` | Continuation only. Supply every attributable task object in an array. At least one is needed. Identical copies agree. |
+
+Each task has exactly `task_id`, `approach` (`sdd` or `adaptive-dev`) and `origin`.
+An inherited origin is `default` (SDD only) or `.devkit/config.toml` (either).
+An explicit origin is the matching selector, including when the values coincide.
+Requests reject duplicate keys, unknown fields, unknown values and wrong types before assessing continuity.
+
+Use one intake authority per request. Keep the first successful task object before dispatch.
+Retry intake only if no result was retained or used. Pass the task unchanged to delegates and in resume instructions.
+Check the project, request and active status independently against the current session, handoff or work record.
+Completion retires the ID. The resolver stores nothing and cannot verify caller assertions or omitted evidence.
+
+For work predating selection, identify the live request and assign an ID once if needed.
+Use `legacy-record` for an approach established by matching records. When consistent records are insufficient,
+use `legacy-confirmed` with user confirmation of the historical approach. Resolve conflicting attribution first.
+Missing records establish neither approach. Recover a lost contemporary reference with its original origin.
+
+With no shared setting, send the following input.
+
+```json
+{"mode":"new","task_id":"a7","entry":"/adaptive-dev"}
+```
+
+The result keeps the project default separate.
+
+```json
+{"project":{"approach":"sdd","source":"default"},"task":{"task_id":"a7","approach":"adaptive-dev","origin":"/adaptive-dev"}}
+```
+
+Sending that task for `b8` fails with `TASK_APPROACH_UNRESOLVED`.
+
+```json
+{"mode":"continue","task_id":"b8","state":"active","evidence":[{"task_id":"a7","approach":"adaptive-dev","origin":"/adaptive-dev"}]}
+```
+
+If the live handoff independently identifies `a7`, retry with its ID. Its task stays the same across valid policy changes.
+
+```json
+{"mode":"continue","task_id":"a7","state":"active","evidence":[{"task_id":"a7","approach":"adaptive-dev","origin":"/adaptive-dev"}]}
+```
 
 ### Sync Options
 
