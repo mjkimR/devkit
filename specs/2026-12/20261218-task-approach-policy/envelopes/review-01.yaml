@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:14:44.687902Z'
+status: completed
+summary: round 1; REVISE. A library probe reproduced wrong-type acceptance under AC-06. The distribution reference lacks the new advisory.
+findings:
+- issue: Mapping input accepts non-string mode, state and approach, violating AC-06.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/usecases/task_approach.py:62,73,89. UserString for each field returned a task. The approach failed JSON serialization.
+  failure_condition: A library caller supplies a non-string value comparing equal to an allowed string.
+  suggested_action: Require str before membership for all three fields and add UserString regressions in packages/devkit-dist/tests/integration/features/project/test_development.py.
+  resolution: open
+  severity: P1
+- issue: The distribution reference omits TASK_APPROACH_UNRESOLVED.
+  evidence: docs/development/reference/distribution.md:295 lacks the advisory from packages/devkit-dist/src/devkit_dist/features/project/models/task_approach.py:12. test_every_code_is_documented failed.
+  failure_condition: An unresolved continuation lacks documented code, level, trigger and recovery.
+  suggested_action: Document TaskApproachUnresolvedError, code, ERROR, INPUT_ERROR and exit 2 with missing or conflicting active evidence, selector, original evidence recovery and fresh IDs for separate requests. Rerun test_every_code_is_documented.
+  resolution: open
+  severity: P1
+assumptions:
+- Codex emulation used read-only instructions, an in-memory probe and identical snapshots 2c9abd9bd. No outside reads.
+checks:
+  tests: SKIP reviewer used worker results at f386da651687f44c663f26669b33fa469b005c98, affected 9137 passed 4 skipped and documented codes failed, dist-only 1512 passed
+  lint: SKIP worker lint, types and CI rules passed at f386da651687f44c663f26669b33fa469b005c98
+  probe: FAIL UserString accepted for mode, state and approach
+diff_scope:
+  base: d7bd22e900fbd9cf512cd6acac2efa52450b6454
+  head: f386da651687f44c663f26669b33fa469b005c98

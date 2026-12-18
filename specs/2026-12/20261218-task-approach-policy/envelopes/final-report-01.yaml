@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:24:58.916663Z'
+status: completed
+summary: Added ResolveTaskApproach and config task-approach in dist only. For explicit adaptive intake a7, d7bd22e90 rejected the command (exit 2), while the new command returned adaptive-dev alongside the unchanged sdd default (exit 0). Both review findings resolved and the five documentation targets verified.
+findings: []
+assumptions:
+- Callers independently establish liveness and supply all task evidence. Existing workflow guards remain in place.
+checks:
+  tests: PASS 53c0f85eb just test-dist -q 1515 passed, just test-affected --base 64b8097ce 9141 passed 4 skipped, --tier e2e 454 passed 12 skipped. At c54ee8aed just test-affected --base 53c0f85eb 16 passed and no E2E selected. Later changes only Unit records.
+  build: PASS c54ee8aed uv build --wheel --package devkit-dist, verified task model, use case and configuration adapter in wheel
+  lint: PASS 53c0f85eb just lint-check and just check, c54ee8aed uv run devkit rules check --ci --base 64b8097ce and uv run devkit sync --check
+diff_scope:
+  base: d7bd22e900fbd9cf512cd6acac2efa52450b6454
+  head: 6a8f2c29c28a4a57128b67c949e75b5d74ad2a65

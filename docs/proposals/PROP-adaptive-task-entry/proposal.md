@@ -10,7 +10,7 @@ size: M
 planning_effort: medium
 dev_effort: medium
 milestone: MS-adaptive-development-overhaul
-depends_on: [PROP-task-approach-policy]
+depends_on: [SPEC-task-approach-policy]
 boundaries:
   owns:
     - packages/devkit-adaptive/
@@ -32,7 +32,7 @@ An SDD team wants to try `/adaptive-dev Cut test time in half without losing cov
 feature follows SDD. The adaptive entry currently stops and points to the shared setting when it sees SDD
 (`packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md:10-14`).
 
-If the entry uses the task choice from `PROP-task-approach-policy`, the team can deliver the improvement
+If the entry uses the task choice from `SPEC-task-approach-policy`, the team can deliver the improvement
 under adaptive development without changing how anyone starts or completes unrelated work.
 
 ## 2. Technical Spike Questions

@@ -16,8 +16,14 @@ from devkit_dist.features.project.models.settings import (
     SLUG,
     playbook_value,
 )
+from devkit_dist.features.project.models.task_approach import (
+    TaskApproach,
+    TaskApproachResult,
+    TaskApproachUnresolvedError,
+)
 from devkit_dist.features.project.repositories.development import read_development_approach
 from devkit_dist.features.project.services.deprecation import deprecated_table_notices
+from devkit_dist.features.project.usecases.task_approach import ResolveTaskApproach
 
 __all__ = [
     "DEPRECATED_TABLES",
@@ -31,6 +37,10 @@ __all__ = [
     "ConfigTableDeprecatedNotice",
     "DevelopmentApproach",
     "DevelopmentConfigError",
+    "ResolveTaskApproach",
+    "TaskApproach",
+    "TaskApproachResult",
+    "TaskApproachUnresolvedError",
     "deprecated_table_notices",
     "development_approach",
     "playbook_value",

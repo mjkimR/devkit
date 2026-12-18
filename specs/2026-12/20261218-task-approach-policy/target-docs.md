@@ -2,7 +2,7 @@
 id: PROP-task-approach-policy-target
 title: Target Living Spec Structure for PROP-task-approach-policy
 status: draft
-proposal: PROP-task-approach-policy
+proposal: SPEC-task-approach-policy
 created_at: 2026-12-18
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md
@@ -75,7 +75,7 @@ the entry scenarios, handoffs and prerequisite checks. Preserve the current life
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-`PADR-task-approach` partially supersedes `ADR-adaptive-development-and-research` §4. Retain the
+`ADR-task-approach` partially supersedes `ADR-adaptive-development-and-research` §4. Retain the
 earlier decision as accepted with only the matching supersession pointer. Check the promoted decision's rule
 traces against delivered names. Preserve every other partial supersession.
 

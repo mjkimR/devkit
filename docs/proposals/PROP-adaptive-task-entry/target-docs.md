@@ -35,7 +35,7 @@ refusing conversion. Verify the next unrelated request still follows the default
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-Consume the shared policy from `PROP-task-approach-policy`. Keep the adaptive entry usable without
+Consume the shared policy from `SPEC-task-approach-policy`. Keep the adaptive entry usable without
 `devkit-spec` as required by `CAP-DLV-adaptive-development#independent-installation`.
 
 ## 4. Development Conventions & Governance (docs/development/ & .devkit/)

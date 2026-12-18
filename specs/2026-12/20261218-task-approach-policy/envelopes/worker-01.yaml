@@ -1,0 +1,19 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:25:20.294293Z'
+status: completed
+summary: Implemented and verified read-only task approach inspection in devkit-dist, tests and assigned docs. Explicit adaptive intake a7 now exits 0 with unchanged project SDD instead of unknown-command exit 2. Both initial P1 findings resolved, fresh review and reconciliation passed. No extensions or sync outputs. Integration remains with Host under auto policy.
+findings: []
+assumptions:
+- Host supplies identity, liveness and attributable evidence. No workflow consumer changed. Emulated boundaries used absolute worktree paths, separate approvals, scoped commits and identical read-only reviewer snapshots. No reported outside reads.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 53c0f85eb just test-dist -q 1515 passed. just test-affected --base 64b8097ce 9141 passed 4 skipped. --tier e2e 454 passed 12 skipped. c54ee8aed documentation delta 16 passed.
+  build: PASS c54ee8aed uv build --wheel --package devkit-dist and archive inspection
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base 64b8097ce and uv run devkit sync --check
+diff_scope:
+  base: d7bd22e900fbd9cf512cd6acac2efa52450b6454
+  head: b70b23d5c27d7fe25488e39e04a02ceb40c656b7
+activity_effort: high

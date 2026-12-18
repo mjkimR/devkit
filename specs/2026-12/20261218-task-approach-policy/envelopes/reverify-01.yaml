@@ -1,0 +1,27 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:20:02.806507Z'
+status: completed
+review: review-01.yaml
+summary: Three mapping type regressions failed before the fix and passed after requiring strings. The advisory table restores code coverage. A fresh round will check all changes because the fix concerns API validation.
+findings:
+- issue: Mapping input accepts non-string mode, state and approach, violating AC-06.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/usecases/task_approach.py:62,73,89. UserString for each field returned a task. The approach failed JSON serialization.
+  failure_condition: A library caller supplies a non-string value comparing equal to an allowed string.
+  suggested_action: Require str before membership for all three fields and add UserString regressions in packages/devkit-dist/tests/integration/features/project/test_development.py.
+  resolution: resolved
+  severity: P1
+- issue: The distribution reference omits TASK_APPROACH_UNRESOLVED.
+  evidence: docs/development/reference/distribution.md:295 lacks the advisory from packages/devkit-dist/src/devkit_dist/features/project/models/task_approach.py:12. test_every_code_is_documented failed.
+  failure_condition: An unresolved continuation lacks documented code, level, trigger and recovery.
+  suggested_action: Document TaskApproachUnresolvedError, code, ERROR, INPUT_ERROR and exit 2 with missing or conflicting active evidence, selector, original evidence recovery and fresh IDs for separate requests. Rerun test_every_code_is_documented.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS just test-affected --base 64b8097ce 9141 passed, 4 skipped including documented-code check in passed set. just test-dist -q 1515 passed
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base 64b8097ce
+diff_scope:
+  base: f386da651687f44c663f26669b33fa469b005c98
+  head: 53c0f85eb30d278d2f474dfdcb76ed8a3e9af3c7

@@ -1,14 +1,14 @@
 ---
-id: PADR-task-approach
+id: ADR-task-approach
 title: Resolve the development approach once per task
 summary: "For concurrent tasks in one checkout, we carry each task’s original development approach separately from the project default, to preserve it across delegation and resumption, accepting that a caller must recover matching task evidence."
-proposal: PROP-task-approach-policy
+proposal: SPEC-task-approach-policy
 supersedes: [ADR-adaptive-development-and-research]
-status: draft
+status: accepted
 created_at: 2026-12-18
 ---
 
-# [PADR-task-approach] Resolve the development approach once per task
+# [ADR-task-approach] Resolve the development approach once per task
 
 ## 1. Context & Problem Statement
 
@@ -33,12 +33,12 @@ We choose explicit task evidence because it works before either workflow has rec
 
 Supersedes in part `ADR-adaptive-development-and-research`: the Approach policy clauses equating the effective development approach with the shared project value and limiting adaptive development to an explicit project choice, only for resolving an identified task.
 
-- The shared value remains the default for ordinary new tasks. → `CAP-DIST-sync-and-transactions` the **New task default** draft (MUST).
-- An explicit entry selects the approach for one new task. → `CAP-DIST-sync-and-transactions` the **Explicit task choice** draft (MUST).
-- Matching continuations retain the original choice and provenance. → `CAP-DIST-sync-and-transactions` the **Task continuity** draft (MUST).
-- Unresolved continuations produce no choice. → `CAP-DIST-sync-and-transactions` the **Unresolved continuation** draft (MUST).
-- Separate inspection exposes both values and their origins. → `CAP-DIST-sync-and-transactions` the **Task inspection** draft (MUST).
-- Task selection leaves configuration untouched. → `CAP-DIST-sync-and-transactions` the **Read only resolution** draft (MUST).
+- The shared value remains the default for ordinary new tasks. → `CAP-DIST-sync-and-transactions#new-task-default` (MUST).
+- An explicit entry selects the approach for one new task. → `CAP-DIST-sync-and-transactions#explicit-task-choice` (MUST).
+- Matching continuations retain the original choice and provenance. → `CAP-DIST-sync-and-transactions#task-continuity` (MUST).
+- Unresolved continuations produce no choice. → `CAP-DIST-sync-and-transactions#unresolved-continuation` (MUST).
+- Separate inspection exposes both values and their origins. → `CAP-DIST-sync-and-transactions#task-inspection` (MUST).
+- Task selection leaves configuration untouched. → `CAP-DIST-sync-and-transactions#read-only-resolution` (MUST).
 
 The project default remains `sdd` when unset. Existing configuration inspection, local and environment
 restrictions, explicit SDD adoption, package independence and retained-target readiness remain in force.

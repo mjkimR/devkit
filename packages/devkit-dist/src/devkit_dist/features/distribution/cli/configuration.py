@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import sys
+from dataclasses import asdict
+
 import click
 
 from devkit_dist.adapters.cli import echo_json, echo_notices, exit_on_warnings, resolve_root
@@ -10,6 +13,7 @@ from devkit_dist.features.distribution.usecases.commands import (
     RefreshConfigTemplate,
     ShowConfiguration,
 )
+from devkit_dist.features.project import ResolveTaskApproach
 
 from .output import WORKSPACE, _json_command
 
@@ -31,6 +35,20 @@ def config_show(workspace_root: str | None) -> None:
     echo_json(report.to_dict())
     echo_notices(report.notices)
     exit_on_warnings(report.notices)
+
+
+@config.command(name="task-approach")
+@WORKSPACE
+@_json_command
+def config_task_approach(workspace_root: str | None) -> dict[str, object]:
+    """Resolve a task and show its approach alongside the current project default.
+
+    Supply one UTF-8 JSON object on stdin. For mode new, include task_id and optionally
+    entry (/spec or /adaptive-dev). For mode continue, include task_id, state and
+    evidence (the array of original task objects). No task state is stored.
+    """
+    root = resolve_root(workspace_root)
+    return asdict(ResolveTaskApproach().execute(root, sys.stdin.buffer.read()))
 
 
 @config.command(name="template")
