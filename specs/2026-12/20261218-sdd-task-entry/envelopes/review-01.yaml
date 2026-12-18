@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T01:51:50.247036Z'
+status: completed
+summary: round 1; REVISE. Invalid transfer decisions could pass, and historical material prose could prevent retirement.
+findings:
+- issue: Malformed or zero-sequence acceptance counts as an effective approval.
+  evidence: '(lens: contract) packages/devkit-spec/src/devkit_spec/features/governance/services/ownership.py:159–191,210–233 accepted value: bad although packages/devkit-agt/src/devkit_agt/features/workflow/repositories/unit/decisions.py:89–144 rejects that approval. (lens: edge) the same code accepted value: forgery and sequence 00 although workflow/models/decision_records.py:93–96 and proposals/usecases/handoff.py:971–987 exclude the latter. Both lenses reproduced these discrepancies in memory.'
+  failure_condition: A staged or CI transfer passes AC-04 ownership with only a malformed or zero-sequence gate on either side.
+  suggested_action: Validate the decision schema and positive sequence before matching both approvals. Test zero, forbidden value and unknown keys on both sides in staged and CI snapshots.
+  resolution: open
+  severity: P1
+- issue: Historical material prose can block authorized retirement.
+  evidence: '(lens: edge) packages/devkit-spec/src/devkit_spec/features/governance/services/retirement.py:65–86 refuses unchanged mentions under global and nested materials in an in-memory probe, contrary to CAP-GOV-spec-rules lines 83–85.'
+  failure_condition: The Host rejects a draft with matching evidence and no remaining live references but unrelated free-form research prose mentions its ID.
+  suggested_action: Honor the materials prose exemption, retain typed metadata and identity checks and cover staged and CI cases including live-reference negatives.
+  resolution: open
+  severity: P1
+assumptions:
+- 'lenses: contract = spec-review Steps 1-2, edge = Steps 3-4. Emulated read-only scopes, unchanged HEAD and tree f45970eff. No outside reads reported.'
+unverified_areas:
+- Neither reviewer repeated the suites or Git fixtures.
+checks:
+  diff: PASS scoped diff and snapshot comparison
+  probes: FAIL in-memory approval and retirement controls reproduced two defects
+  tests: SKIP caller green-01.yaml at d12a2c2e69f78db3662ffa22cf79f4d40e31cbc6 covers 2158 affected, 93 E2E and 877 focused tests. Only that envelope added since.
+  lint: SKIP same green record covers lint, types, CI rules and sync
+diff_scope:
+  base: 434f7f3aa5641a72b5d99bd094bac252755c1ba2
+  head: e87c775162dd6ee8b47f32dc701f3fda7f15ea62
