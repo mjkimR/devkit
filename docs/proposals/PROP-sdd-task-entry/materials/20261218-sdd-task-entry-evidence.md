@@ -41,3 +41,17 @@ unless prefixed by `docs/`. These are source observations. Development runs the 
 
 The user settled task-local selection and the prerequisite already chose explicit evidence.
 No open direction or screen design remains. No separate architecture or decision revision follows.
+
+## Challenger follow-up
+
+`CAP-DLV-proposal-planning` retains exits without handoff. The pre-commit rules gate sees
+the index before message processing (`CAP-GATE-commit-gates`), so a commit trailer alone
+cannot distinguish authorized withdrawal from loss there. A command-scoped declaration
+covers that check. The trailer carries the same disposition for later CI. Check the correct
+parent because `packages/devkit-agt/src/devkit_agt/features/rules/repositories/workspace/snapshot.py:128-149`
+uses the HEAD tree for staged comparison and the merge base for CI. A generic deletion
+exception would also admit unrelated losses.
+
+`features/delivery/usecases/native_plan_accept.py:377-393` emits a separate handoff command.
+Forwarding evidence only within one process would strand this continuation on Adaptive.
+Check both the JSON command and text action against the recovered task after final checks.

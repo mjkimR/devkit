@@ -94,8 +94,13 @@ and library input in their interface contracts.
 Remove the duplicated common-approach precondition in `CAP-DLV-spec-bundles`. Point its
 Approach precondition at `CAP-DLV-delivery-workflows`. Add the optional continuation input and
 shared refusals to the interface lists there and in `CAP-DLV-proposal-authoring`,
-`CAP-DLV-proposal-acceptance` and `CAP-DLV-proposal-handoff`. Preserve existing output and
-authority for successful operations. The option takes only a shared `mode=continue` request.
+`CAP-DLV-proposal-acceptance` and `CAP-DLV-proposal-handoff`. Preserve existing output with no
+context and preserve authority in both forms. For identified work, render the handoff command
+in the JSON continuation and text next action with a shell-safe `--task-context` argument.
+Use the validated continuation, never raw user input. Direct the Host to recover current
+evidence after fresh final checks and revalidate the live work before executing. Refresh that
+argument if more matching references exist. Stop on conflicting evidence. Keep handoff
+unstarted and retain the existing authority, effect and recovery fields. The option takes only a shared `mode=continue` request.
 Reject `mode=new` with `ARGUMENT_INVALID` after checking configuration. Use the existing
 `TASK_APPROACH_UNRESOLVED` advisory for well-formed unresolved continuations. CLI failures
 exit 2 and public operations raise the corresponding advisory. Update recovery actions to
@@ -108,11 +113,34 @@ with the rule below. The validated transfer is an accepted proposal replaced in 
 snapshot by one newly added SDD spec matching slug, namespace and task kind, with the effective
 `plan-accept` decision carried per
 `CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`.
-No other removed binding qualifies. Preserve quoted-key, companion and omission behavior.
+Preserve quoted-key, companion and omission behavior.
+
+A retirement without handoff follows the existing SDD Backlog procedure. Before deletion,
+the Host verifies the user decision, eligibility, dependency disposition and open feedback,
+including branch-only feedback on rejection. Use the same decision commit and retain its
+required reason. No extra file, approval or task registry is involved.
+
+- Identify the precise action and proposal with a `Devkit-Retirement: reject PROP-api7` Git
+  trailer. For the staged check only, pass that value as a command-scoped Git setting
+  (`git -c devkit.retirement='reject PROP-api7' commit ...`). Read only command scope.
+  Ignore persistent settings. This declaration supplies no task choice or authorization.
+  Document the syntax in the spec reference and the corresponding Backlog procedures.
+- Compare the staged tree with its parent. In CI verify each actual deletion against its
+  parent and matching trailer within the checked history ending at the pinned HEAD tree.
+  Validate a handoff against its accepted parent even when the range begins on a draft.
+  Reject missing, stale, ambiguous or inconsistent evidence. Carry the trailer through squash.
+- Match each full removed proposal directory and prior status to the declared action.
+  A draft permits `reject`, `delete`, `session` or `decompose` under the existing eligibility
+  rules. Require the children with `decomposed_from` for decomposition. For accepted work
+  require a `supersede` successor naming it or an `abandon` rejection ADR. Check the open
+  feedback moves by ID, date and status and the disposition of incoming references in that
+  change per `CAP-DLV-proposal-planning`. The Host checks branch-only facts while available.
+  A remaining anchor, stripped binding, unrelated removal or missing required move cannot
+  qualify. Test real hook invocation and CI against the same authorized and invalid cases.
 
 - **Retained ownership transfer**. WHEN an Adaptive-default snapshot removes a targeted retained
   SDD anchor or binding, `RULE-spec-lifecycle` MUST report loss of ownership unless that anchor
-  has a validated handoff in the snapshot.
+  has a validated handoff or a matching verified SDD retirement.
 
 ## 2. Use Cases Plan
 

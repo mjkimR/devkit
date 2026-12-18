@@ -89,13 +89,19 @@ The [evidence and option comparison](materials/20261218-sdd-task-entry-evidence.
    chained handoff. Validate known prerequisites for the requested effects before starting.
    Retain existing gate authority, stale checks, transaction ordering and partial-effect recovery
    for later failures. At other SDD actions, including workflow records and Git operations,
-   the Host checks continuation before dispatch. Generic commands retain their own contracts.
+   the Host checks continuation before dispatch. After Planning acceptance, recover and
+   revalidate the same task evidence before using the emitted fresh-process handoff command. Generic commands retain their own contracts.
 5. Preserve ownership checks on existing SDD records. In adaptive-default snapshots recognize a
    validated handoff as continuity of ownership, including during a staged handoff commit and
    later branch comparison. Require the accepted source, a unique newly added same-slug SDD
    spec in the matching namespace, matching task kind and carried acceptance decision.
    Check each removed anchor independently. Unrelated loss or a binding stripped in place
    still fails. No selection alone excuses deletion.
+   For an authorized exit without handoff, use the existing Backlog decision commit.
+   Bind each disposition to the exact proposal and operation as described in the blueprint.
+   A staged check precedes the commit message, so supply the same declaration to that
+   invocation. Check the actual deletion commit in branch history, including when the range
+   begins before acceptance. The Host verifies authority before declaring any disposition.
 6. When SDD is unavailable, name the missing package, selection, sync or operation-specific
    prerequisite and its corrective action. Stop before the affected operation. Retry only after
    authorized repair. Never install, select, migrate or enter `sdd-baseline` automatically.
@@ -115,13 +121,16 @@ because installed CLI and guidance contracts change.
   effects on concurrent Adaptive work or the next ordinary request.
 - **Continuity.** Run a record-free session, direct spec creation, and a proposal through
   Planning, acceptance, handoff, resumed Development and completion in separate processes.
-  Compare stage, review, project and document checks, gate outcomes under `ask` and `auto`,
+  Execute the emitted handoff continuation after final checks, including after a default
+  change. Compare stage, review, project and document checks, gate outcomes under `ask` and `auto`,
   and final verification with SDD-default controls. Include a valid mid-task default change.
 - **Refusal.** Exercise every guarded library and CLI path with omitted context on Adaptive,
   explicit Adaptive evidence on SDD, invalid policy, malformed, inactive, conflicting and
   switched continuations. Simulate missing assets and stale work. Compare bytes, index, refs,
   worktrees, scope records and gate history before and after preflight refusal.
 - **Retention.** Test handoff with real staged and branch snapshots. Remove or alter each
-  required successor fact and an unrelated anchor in turn. Check retained history validation,
+  required successor fact and an unrelated anchor in turn. Exercise rejection, decomposition,
+  reclassification, authorized draft deletion, supersession and abandonment with and without
+  matching retirement evidence. Include a missing feedback move and unrelated deletion. Check retained history validation,
   generic inspection and independent checks. Confirm the task itself changes no project
   settings, selections or Adaptive history.
