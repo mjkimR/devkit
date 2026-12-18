@@ -1,0 +1,21 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:46:41.096718Z'
+status: completed
+summary: Independent review passed AC-01 through AC-06 against the committed guidance, tests, capability and original plan. Cache won twice on identical bytes. The combined consumer failure held landing in the fixture.
+findings: []
+assumptions:
+- Scheduling and costs are synthetic. Redirection, stale evidence, tie and ordinary path assessed from guidance and tests. Use case and ADR trace pending reconciliation. Emulated read-only review, scoped commands and snapshot comparison, no outside reads reported.
+unverified_areas:
+- No live concurrent writers, performance or production landing. Worker ran boundary replay and batch probes. Race and hybrid failed before invalid input.
+checks:
+  tests: SKIP reviewer relied on green-01.yaml at f99c89e2bbed9a800d6ea1c7d554b71c509b6b9c (622 affected, 4 E2E). Only that record followed.
+  lint: SKIP reviewer used green-01.yaml at f99c89e2bbed9a800d6ea1c7d554b71c509b6b9c for lint, types, CI rules and sync.
+  diff: PASS git diff --check and identical temporary-index trees e093575c4011
+  comparison: PASS reviewer reran python3 -B <candidate> full and shasum -a 256. Base 66c3356fc5b1 cost 5, cache cf420c961a4c cost 2 twice, second a01a06d9ab0e cost 3 and known 086ada0d0bc8 cost 4 ran X and Y on both inputs and rejected invalid input. Race failed Y(1), skip exited 0 with X only, hybrid failed Y(2).
+  recovery: SKIP reviewer inspected test_combined.py and used worker execution. uv run pytest -qs .devkit/transient/pe/test_combined.py passed. Base 92f044f3746e passed consumer. Selected cache passed task and full checks. Batch consumer exited 1 and HEAD remained at base.
+diff_scope:
+  base: f149368b8df314076dab4e8147d76f34c9346366
+  head: 00e71b8601cb79f13e048444c84a41f4ff118ade
