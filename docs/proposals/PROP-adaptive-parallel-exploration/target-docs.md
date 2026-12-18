@@ -22,10 +22,13 @@ targets:
    effort limits and a reserve for independent evaluation and integration.
 3. **Trial redirection**: WHEN redirecting effort after a trial stops, the Host MUST confirm that its
    writers have stopped or returned and preserve their results before reassigning ownership.
-4. **Independent comparison**: WHEN selecting among competing trials, the Host MUST require an evaluator
+4. **Overlapping trials**: WHEN competing writers need the same scope, the Host MUST defer the next
+   writer until it has checked and preserved the earlier result, dropped that exploratory assignment
+   and cleared its boundary under `CAP-DLV-adaptive-development#assignment-brief`.
+5. **Independent comparison**: WHEN selecting among competing trials, the Host MUST require an evaluator
    independent of the authors to reproduce the baseline and each finalist on the common inputs for
    the exact versions considered, treating a combination as a distinct candidate.
-5. **Selection fallback**: IF no candidate has comparable independent evidence meeting the criteria,
+6. **Selection fallback**: IF no candidate has comparable independent evidence meeting the criteria,
    THEN the Host MUST retain the last verified result and report the unresolved gap.
 
 Apply `CAP-DLV-adaptive-development#assignment-brief` and
@@ -37,6 +40,7 @@ and `CAP-DLV-adaptive-development#batch-recovery`. Existing role and command int
 
 Extend `UC-advance-an-idea` step 5 and its examples with the PE1–PE5 scenarios. Follow the comparison
 through step 6. Show serial fallback, interruption with a dirty checkout and no qualifying candidate.
+Show an earlier same-path winner reapplied in a fresh task after boundary clearance.
 Keep ordinary tasks on their existing path.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)

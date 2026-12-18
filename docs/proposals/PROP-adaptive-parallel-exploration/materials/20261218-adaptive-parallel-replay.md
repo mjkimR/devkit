@@ -38,10 +38,12 @@ order. In longer assignments, the writer applies the same preauthorized branch l
 model each lead makes that choice locally for its worker. Charge one extra concurrent tick per lead
 to relay its brief, with free returns to favor leads. Common setup is excluded.
 
-Assume at most seven active participants including the Host. Reserve five sequential units after trials
-for task validation, independent reproduction, the extra challenge, Host integration and batch verification
-(including separate independent review), one unit per phase. These aggregate weights are arbitrary and
-identical across options. Limit total effort to 20 units including recovery, with no wall-clock cutoff.
+Assume at most seven active participants including the Host. Reserve five units for task validation,
+independent reproduction, the extra challenge, Host integration and batch verification (including separate
+independent review), one unit per phase. Check every writing task on return, including A and B, while
+its boundary remains available. Charge all task validations together as one tick by pausing the trial
+clock during checks and adding their cost to the totals. The other four phases follow the trials.
+These aggregate weights are arbitrary and identical across options. Limit total effort to 20 units including recovery, with no wall-clock cutoff.
 Count a duplicate as repeating an unchanged exploratory probe without an independent check purpose.
 
 ## Event trace and arithmetic

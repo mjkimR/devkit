@@ -58,16 +58,23 @@ material benefit and recovery test in `MAT-adaptive-parallel-replay`.
    Complete several versions only if distinguishing them requires it. Parallelize independent work on
    disjoint scopes in separate worktrees. Sequence overlapping scopes even across worktrees.
    Without isolation, preserve each result and start the next from the same verified state or defer it.
-3. Use ordinary task briefs, snapshots and audits. At a blocker or stop condition, collect or confirm
-   stopped writers and preserve their work before releasing ownership. Clear dropped task boundaries.
-   Spend freed effort on a surviving hypothesis or a counterexample. Give changed assignments fresh
-   briefs and snapshots. If goals or constraints change, seek direction before dependent work.
+3. At every writing-task return, including a loser, audit paths and run the full task tier while its
+   boundary and checkout are available. Route failures through bounded repair. Confirm all writers
+   stopped or returned and preserve their work before releasing ownership. For overlapping scopes,
+   retain the checked candidate as a reproducible artifact with base, exact contents and check evidence.
+   Drop that exploratory assignment from the batch and clear its boundary. Register the next assignment
+   from the verified start and check for overlap before dispatch. Never clear active or uncertain ownership.
+   Redirect freed effort to a survivor or counterexample under a fresh brief and snapshot.
+   If goals or constraints change, seek direction before dependent work.
 4. Shortlisting only allocates effort. For selection, have a fresh non-author reviewer independently
    reproduce the baseline and each finalist, using authorized outputs only. Check the actual test list,
    compatibility and a relevant failure case. Identify source and artifacts, commands, outcomes and limits.
    Exclude missing or incomparable evidence. Re-evaluate a changed base, workload or combined candidate
    on common inputs. If none qualifies, preserve the last verified result and report the gap.
-5. The Host checks the exact selected work against task returns and integrates only eligible changes.
+5. Select the strongest qualifying result by the declared criteria. Keep the incumbent on an unresolved
+   tie. If a preserved artifact wins after its assignment was dropped, use a fresh bounded task to apply
+   it from the verified start. Repeat the task tier, match its contents to the reviewed artifact and
+   refresh independent evidence for the exact version before the Host integrates only the selected work.
    Run the full batch tier including independent combined review. A failed combined check follows
    `CAP-DLV-adaptive-development#green-batch-landing`. Recover interruptions from actual work and
    current context before redirecting or resuming any writer.
@@ -83,14 +90,18 @@ separately. A fixture pass alone cannot verify agent behavior.
 
 - **PE1** Given three disjoint approaches, when a scheduling race invalidates one, then stop it before
   its next probe, retain its result and redirect capacity to a cold-cache challenge.
-- **PE2** Given a faster build omitting a required test, when an independent reviewer repeats the
-  workload, then reject it and take only the qualifying candidate through task checks and combined
-  verification. A failing batch holds landing under the existing recovery rule.
+- **PE2** Given a faster build omitting a required test, when writers return, then check every task
+  before dropping any corresponding boundary. Show the independent reviewer detecting the missing
+  test even after passing scoped checks. Only the qualifying result enters combined verification.
+  A failing batch holds landing under the existing recovery rule.
 - **PE3** Given a changed base or a hybrid of two candidates, when prior evidence is offered, then
   rerun the affected comparison and check the exact result. If evaluation is unavailable or all fail,
   keep the verified baseline and name the missing evidence.
 - **PE4** Given overlapping scopes or unavailable isolation, when replaying PE1–PE2, then serialize
   writers and verify equal starts. Interrupt after an uncommitted edit. Preserve ownership and dirty
   work until reconciled, reject stale results and resume from the next supported action.
+  In a separate same-path case, have the first of two eligible candidates win. Verify the first
+  assignment's checks and artifact precede boundary clearance, the next boundary check reports no
+  overlap, and a fresh application reproduces the winning contents and passes both verification steps.
 - **PE5** Given one known fix, when no comparison could change the decision, then run the ordinary
   task and batch checks without a contest.
