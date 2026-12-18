@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "The opt-in /adaptive-dev entry handles bounded actions and pursues delegated outcomes. The Host coordinates roles and extensions, verifies results in batches and keeps the project context resumable."
+summary: "The opt-in /adaptive-dev entry handles bounded actions and pursues delegated outcomes. The Host coordinates roles and extensions, uses trials to select the strongest verified result, checks batches and keeps the project context resumable."
 area: delivery
 status: active
 usecases:
@@ -49,6 +49,8 @@ verification.
 
 The Host finishes a requested action with its usual checks. For a delegated outcome it assesses representative
 usage across attempts and reports what remains unmet (`ADR-adaptive-goal-completion`).
+When the method is uncertain, it tests local predictions and protects the strongest verified result
+(`ADR-adaptive-trial-evidence`).
 
 `ADR-adaptive-dev-distribution` owns the bundle distribution.
 
@@ -238,7 +240,8 @@ usage across attempts and reports what remains unmet (`ADR-adaptive-goal-complet
 46. **Outcome evidence**: WHEN the user delegates an outcome, the Host MUST assess the original request and
     constraints through representative usage, labelling inferred criteria provisional.
 47. **Comparable gains**: WHEN claiming improvement, the Host MUST show a gain beyond measurement variation
-    against a comparable baseline under the same workload and conditions with required behavior preserved.
+    against a comparable baseline under the same representative workload and conditions, preserving required
+    behavior and accounting for skipped required work and displaced costs.
 48. **Revised measure**: WHEN revising a success measure, the Host MUST explain the revision and its effect on
     comparison with the original target.
 49. **Goal pursuit**: WHILE an outcome remains unmet and an authorized action within actual limits can close a gap
@@ -247,6 +250,26 @@ usage across attempts and reports what remains unmet (`ADR-adaptive-goal-complet
     the best verified result or lack of one, remaining limits and dependencies needed for the next action.
 51. **Outcome report**: WHEN reporting a delegated outcome, the Host MUST compare observed results with the
     request, identifying remaining gaps, evidence for stopping and conditions for another attempt.
+52. **Upstream investigation**: WHEN uncertainty could change the implementation method, the Host SHOULD seek
+    relevant open-source implementations, tests or issues within its authority using public search terms.
+53. **Local prediction**: WHEN applying upstream evidence, the Host SHOULD derive a locally testable prediction
+    from the mechanism, its source revision and differences in operating conditions.
+54. **Reuse eligibility**: WHEN selecting third-party code or a dependency, the Host MUST exclude reuse until
+    it has checked provenance, applicable licence obligations, compatibility and maintenance costs and confirmed
+    authorization for the intended use.
+55. **Trial selection**: WHEN observation alone cannot settle a choice, the Host SHOULD choose the cheapest
+    authorized trial whose outcome could change the next action.
+56. **Recoverable result**: WHEN a trial could disturb a verified result, the Host MUST preserve a recoverable
+    version of the strongest verified result before starting the trial.
+57. **Trial limit**: WHEN a trial reaches its stop condition, the Host MUST end that trial.
+58. **Method revision**: WHEN evidence contradicts an assumption or a working result falls short, the Host SHOULD
+    revisit the method through a distinct investigation or trial that could change the choice within remaining
+    authority and resources.
+59. **Candidate selection**: WHEN choosing a result for use, the Host MUST retain the strongest verified candidate
+    under the agreed criteria, keeping the eligible incumbent on a tie or inconclusive comparison.
+60. **Retained result check**: WHEN the target is met or no affordable trial could change the choice, the Host MUST
+    exercise the retained result through representative use or identify what prevented verification and which part
+    of the goal remains unverified.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
