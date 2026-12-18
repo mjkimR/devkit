@@ -1,7 +1,7 @@
 # Shared policy evidence and Planning comparison
 
 Snapshot `ae57e36d1fd5e7a56c1ed45ac41176a9b7a2b15d`. The sole change since
-`e70ed145874c54c24132b2623e8e02bf220353a3` is the Planning status. See `envelopes/scout-01.yaml`.
+`e70ed145874c54c24132b2623e8e02bf220353a3` is the Planning status. See historical Git `64b8097cee7fcdb0b1a74f5572440c4fff78b9e2:docs/proposals/PROP-task-approach-policy/envelopes/scout-01.yaml`.
 
 ## Inbound review
 

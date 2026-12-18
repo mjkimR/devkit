@@ -1,33 +1,24 @@
 ---
-id: PROP-task-approach-policy
+id: SPEC-task-approach-policy
 title: Resolve one development approach per task
-summary: "Keep the shared development approach as the default and let a new task choose explicitly. Give agents and commands the same answer across delegation, concurrent work and resumption."
-status: accepted
-created_at: 2026-12-18
-target_area: capabilities/distribution/
-priority: high
-size: L
-planning_effort: high
-dev_effort: high
-milestone: MS-adaptive-development-overhaul
-boundaries:
-  owns:
-    - packages/devkit-dist/
-    - docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md
-    - docs/development/reference/distribution.md
-    - docs/steering/glossary.md
-    - docs/decisions/2026-11/20261102-adaptive-development-and-research.md
-  excludes:
-    - packages/devkit-spec/
-    - packages/devkit-adaptive/
-    - packages/devkit-agt/
-task_kind: feature
-workflow: sdd-proposal
+summary: Keep the shared development approach as the default and let a new task choose explicitly. Give agents and commands the same answer across delegation, concurrent work and resumption.
+status: planned
+created: 2026-12-18
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-task-approach-policy] Resolve one development approach per task
+# [SPEC-task-approach-policy] Resolve one development approach per task
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-task-approach-policy on 2026-12-18.
+- **Preserved Materials**: `docs/materials/2026-12/20261218-task-approach-policy`
+- Target Docs Blueprint: `PROP-task-approach-policy-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Two contributors share an SDD checkout. One wants an adaptive experiment while the other continues an SDD
 change. Editing the shared setting would change what unrelated work inherits. A separate task result lets
@@ -36,7 +27,26 @@ both contributors keep their original choices across handoffs, even if the proje
 A task here is one user request through completion. It includes follow-ups, retries, delegated work and
 transitions between Planning and Development. An individual checklist item or batch does not start a task.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Resolve one development approach per task so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 | Question | Planning conclusion |
 | --- | --- |
@@ -44,14 +54,14 @@ transitions between Planning and Development. An individual checklist item or ba
 | What survives an upgrade or interruption? | Recover a matching active task and its original choice. For pre-selection work, use conclusive historical evidence. If either fact is missing, report what must be recovered. |
 | How can inspection remain compatible? | Add a separate JSON command and typed use case. Existing config readers, snapshot parsing and `devkit config show` retain their contracts. |
 
-The worker comparison and inbound references are in `materials/20261218-task-approach-policy-evidence.md`.
-The brief-only alternatives are in `materials/20261218-task-approach-policy-moonshot.md`.
+The worker comparison and inbound references are in `docs/materials/2026-12/20261218-task-approach-policy/20261218-task-approach-policy-evidence.md`.
+The brief-only alternatives are in `docs/materials/2026-12/20261218-task-approach-policy/20261218-task-approach-policy-moonshot.md`.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
-Choose portable task evidence under `PADR-task-approach`. A flag alone would leave each consumer to decide
+Choose portable task evidence under `ADR-task-approach`. A flag alone would leave each consumer to decide
 what omission means. A registry tied to SDD creation misses session-only work. Explicit propagation meets the
 requirement for one answer before any workflow records exist. Use the project feature in devkit-dist and
 its existing distribution CLI adapter. Add no dependency edge.
@@ -86,7 +96,7 @@ availability checks, storage in their existing handoffs and lifecycle consumptio
 result, its current guards remain in force. No package activation, baseline adoption, policy migration,
 automatic routing, mixed lifecycle, approval, publication authority or new task history follows from resolution.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Verify the following with dist alone through the library and fresh CLI processes. Keep high Development
 effort because external callers will consume the request and result.
@@ -102,3 +112,4 @@ effort because external callers will consume the request and result.
 
 Review the diff against the retained-base, independent check and historical Unit consumers in the evidence
 inventory. They receive no new authority or implicit input. Retire through the proposal lifecycle.
+

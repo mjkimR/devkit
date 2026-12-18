@@ -1,14 +1,14 @@
 ---
-id: PADR-task-approach
+id: ADR-task-approach
 title: Resolve the development approach once per task
 summary: "For concurrent tasks in one checkout, we carry each task’s original development approach separately from the project default, to preserve it across delegation and resumption, accepting that a caller must recover matching task evidence."
-proposal: PROP-task-approach-policy
+proposal: SPEC-task-approach-policy
 supersedes: [ADR-adaptive-development-and-research]
-status: draft
+status: accepted
 created_at: 2026-12-18
 ---
 
-# [PADR-task-approach] Resolve the development approach once per task
+# [ADR-task-approach] Resolve the development approach once per task
 
 ## 1. Context & Problem Statement
 

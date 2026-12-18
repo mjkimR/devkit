@@ -10,7 +10,7 @@ size: L
 planning_effort: high
 dev_effort: high
 milestone: MS-adaptive-development-overhaul
-depends_on: [PROP-task-approach-policy]
+depends_on: [SPEC-task-approach-policy]
 boundaries:
   owns:
     - packages/devkit-spec/
@@ -35,7 +35,7 @@ The mutation guard reads the project approach from the root
 (`packages/devkit-spec/src/devkit_spec/features/policy/services/lifecycle.py:14`).
 Changing only the router would leave the first record creation blocked.
 
-Use the task choice from `PROP-task-approach-policy` consistently from intake through completion.
+Use the task choice from `SPEC-task-approach-policy` consistently from intake through completion.
 This should give the team SDD for the API change while keeping its next ordinary request adaptive.
 
 ## 2. Technical Spike Questions
