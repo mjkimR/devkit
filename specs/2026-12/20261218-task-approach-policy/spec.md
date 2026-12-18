@@ -2,7 +2,7 @@
 id: SPEC-task-approach-policy
 title: Resolve one development approach per task
 summary: Keep the shared development approach as the default and let a new task choose explicitly. Give agents and commands the same answer across delegation, concurrent work and resumption.
-status: planned
+status: in-progress
 created: 2026-12-18
 related_capabilities: [CAP-DIST-sync-and-transactions]
 related_usecases: []
