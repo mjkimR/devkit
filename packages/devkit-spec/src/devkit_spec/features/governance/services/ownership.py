@@ -164,6 +164,9 @@ def _approval(tree: Tree, bundle: str, workflow: str) -> dict[str, Any] | None:
         if not path.startswith(prefix) or not (match := _DECISION.fullmatch(path[len(prefix) :])):
             continue
         seq = int(match[1])
+        # Workflow Decisions.segment(workflow, 0) excludes sequence zero.
+        if seq == 0:
+            continue
         record = safe_load(tree.read(path), source=path)
         if not isinstance(record, dict) or seq in records:
             return None
@@ -178,12 +181,18 @@ def _approval(tree: Tree, bundle: str, workflow: str) -> dict[str, Any] | None:
         if workflow == PROPOSAL_WORKFLOW and request.startswith("return:"):
             return None
         if request == "gate:plan-accept":
+            # The workflow repository parser is private. Check the approval schema here
+            # against the pinned blobs, without reading decisions from the live checkout.
+            stage, at = record.get("stage"), record.get("at")
             if (
-                record.get("kind") == "approve"
+                record.keys() <= {"request", "kind", "action", "workflow", "at", "stage", "value", "note", "by"}
+                and record.get("value") is None
+                and record.get("kind") == "approve"
                 and record.get("action") == "accept"
                 and record.get("by") in ("user", "policy")
-                and record.get("stage")
-                and record.get("at")
+                and isinstance(stage, str)
+                and re.fullmatch("[a-z][a-z0-9-]*", stage)
+                and (isinstance(at, date) or (isinstance(at, str) and at.strip()))
                 and isinstance(record.get("note", ""), str)
             ):
                 return record

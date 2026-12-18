@@ -237,3 +237,42 @@ def test_completed_dependencies_and_struck_history_remain(repo):
     assert _check(repo, declaration="delete PROP-api") == []
     _commit(repo, "delete PROP-api")
     assert _check(repo, base) == []
+
+
+@pytest.mark.parametrize("side", ["proposal", "spec"])
+@pytest.mark.parametrize("fault", ["zero", "value", "unknown", "stage", "timestamp"])
+def test_invalid_approval_cannot_transfer_ownership(repo, side, fault):
+    def gate(bundle, workflow, note):
+        broken = bundle == (PROP if side == "proposal" else SPEC)
+        name = GATE.replace("01-", "00-") if broken and fault == "zero" else GATE
+        text = _decision(workflow, note)
+        if broken:
+            if fault in ("value", "unknown"):
+                text += f"{fault}: unexpected\n"
+            if fault == "stage":
+                text = text.replace("direction-handoff", "not a stage")
+            if fault == "timestamp":
+                text = text.replace("at: ", "at: []\n# ")
+        write(repo, bundle + name, text)
+
+    _proposal(repo, status="accepted")
+    gate(PROP, "sdd-proposal", "agreed")
+    base = _commit(repo)
+    git(repo, "rm", "-qr", PROP)
+    write(repo, SPEC + "/spec.md", "---\nid: SPEC-api\nworkflow: sdd-spec-feature\n---\n")
+    gate(SPEC, "sdd-spec-feature", "PROP-api: agreed")
+    staged = _check(repo)
+    _commit(repo)
+    assert (staged, _check(repo, base)) == ([ANCHOR], [ANCHOR])
+
+
+@pytest.mark.parametrize("folder", ["docs/materials", "docs/proposals/PROP-other/materials", "docs/guide"])
+def test_retirement_ignores_only_free_form_material_prose(repo, folder):
+    _proposal(repo)
+    write(repo, f"{folder}/evidence.md", "See `PROP-api`.\n")
+    base = _commit(repo)
+    git(repo, "rm", "-qr", PROP)
+    staged = _check(repo, declaration="reject PROP-api")
+    _commit(repo, "reject PROP-api")
+    expected = [ANCHOR] if folder == "docs/guide" else []
+    assert (staged, _check(repo, base)) == (expected, expected)

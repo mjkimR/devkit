@@ -75,7 +75,9 @@ def _disposition(before: Tree, after: Tree, proposal: str, action: str, retired:
     replacements = set()
     decisions = set()
     for path in after.matches(retired):
-        if _historical(after, path):
+        # Document rules retain identity and typed metadata checks on materials.
+        # Their free-form prose is not a live proposal dependency.
+        if "/materials/" in path or _historical(after, path):
             continue
         text = after.read(path)
         doc = parse_document(path, text)

@@ -75,3 +75,16 @@ Starting HEAD and observed base `2d55b72ff816a35565d57f6e96b301b23e4691c5`. T-04
    With the original /spec evidence it returned 0 at specify. The next ordinary task remained Adaptive.
 4. No outstanding issues or expected failures.
 5. Ready for independent whole-range review.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD and observed base `293e8e2aba393d142a241f4ca1b9c3426d4ba2dd`. T-01, T-02, T-03.
+
+1. T-02 ownership.py, retirement.py and test_ownership.py only. T-01 and T-03 unchanged.
+2. Approval schema checked against pinned blobs because the workflow parser is private.
+   Free-form material prose stays exempt under the existing document rules.
+3. Eight regression failures reproduced before repair. All 13 controls passed afterward.
+   Focused integration (890), affected unit and integration (2139 from 293e8e2ab), lint, types, sync,
+   rules, diff and spec E2E (93) passed. No E2E file changes.
+4. No outstanding expected failures. Reverify review-01 after Wave 2.
+5. Repeat final checks on the combined tree.
