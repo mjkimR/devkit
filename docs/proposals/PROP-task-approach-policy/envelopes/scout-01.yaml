@@ -1,0 +1,37 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-17T23:43:39.953777Z'
+status: completed
+summary: A separate task result can preserve project inspection, shared configuration and existing readiness consumers.
+findings:
+- issue: Project policy forbids local or environment overrides and config show exposes only the project value and source.
+  evidence: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:669-685, docs/decisions/2026-11/20261102-adaptive-development-and-research.md:222-230, packages/devkit-dist/src/devkit_dist/features/project/repositories/local_config.py:143-163
+  failure_condition: A task override changes the configuration result or the project source contract.
+  suggested_action: Keep a separate result for the task.
+  resolution: open
+- issue: SDD lifecycle, attach, governance and integration read the project policy directly.
+  evidence: packages/devkit-spec/src/devkit_spec/features/policy/services/lifecycle.py:6-15, packages/devkit-spec/src/devkit_spec/features/delivery/usecases/attach.py:27,59, packages/devkit-spec/src/devkit_spec/features/governance/services/applicability.py:37-59, packages/devkit-agt/src/devkit_agt/features/integration/services/providers.py:70
+  failure_condition: Changing existing readers alters callers outside the resolver scope.
+  suggested_action: Preserve the existing APIs and migrate workflow entry separately.
+  resolution: open
+- issue: A task choice cannot weaken retained-base readiness or checks for touched historical Units.
+  evidence: docs/decisions/2026-11/20261102-adaptive-development-and-research.md:231-240
+  failure_condition: Integration substitutes a caller label for the committed target.
+  suggested_action: Keep checks independent of the task decision.
+  resolution: open
+- issue: Concurrent tasks and legacy or stale evidence require distinct identity on resumption.
+  evidence: docs/proposals/PROP-task-approach-policy/proposal.md:30-69 at ae57e36d1
+  failure_condition: A caller infers identity from the checkout, present default or unrelated context.
+  suggested_action: Define continuation evidence and refuse unresolved selection before writes.
+  resolution: open
+assumptions:
+- Codex emulated read-only delegation. HEAD and temporary-index tree 5d46b8c927c809a146b29f04367b769519a997d3 matched before and after.
+- The project default remains authoritative for unrelated requests.
+unverified_areas:
+- Task identity and transport are Planning choices, outside the scout inventory.
+checks: {}
+diff_scope:
+  base: ae57e36d1fd5e7a56c1ed45ac41176a9b7a2b15d
+  head: ae57e36d1fd5e7a56c1ed45ac41176a9b7a2b15d

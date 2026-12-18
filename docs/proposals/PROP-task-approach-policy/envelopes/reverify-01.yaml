@@ -1,0 +1,16 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-17T23:48:39.696600Z'
+status: completed
+review: challenger-01.yaml
+summary: Self-verified the requested wording only in target-docs §1 and A3. Both return rules now require valid selector-free continuation. Replaying the example with its original entry therefore triggers only refusal, as already specified in the interface. No decision changed.
+findings:
+- issue: A continuation repeating its original selector triggers both continuity and refusal.
+  evidence: docs/proposals/PROP-task-approach-policy/target-docs.md:26-27,52,105-109
+  failure_condition: Adding entry=/adaptive-dev to the valid continuation leaves matching evidence while the selector independently requires TASK_APPROACH_UNRESOLVED.
+  suggested_action: In target-docs.md §1, qualify Task continuity and Legacy task evidence with the condition that the continuation is valid and carries no entry selector. Keep the refusal for an identical selector and cover it in A3.
+  resolution: resolved
+  severity: P2
+checks: {}
