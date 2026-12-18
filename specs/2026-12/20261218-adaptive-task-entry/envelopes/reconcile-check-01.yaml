@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T01:18:26.479761Z'
+status: completed
+summary: Both active targets match the task continuity changes. The refusal preservation guarantee needs completion.
+findings:
+- issue: The Living Spec omits Host preservation of configuration, index and refs on refusal.
+  evidence: AC-04, adaptive-dev/SKILL.md:11 and test_installed_consumer.py:157–181 compared with CAP-DLV-adaptive-development:89–92 and UC-advance-an-idea:43–44.
+  failure_condition: A Host refusing a mismatch, SDD result or invalid evidence could alter the index or refs while preserving product and context.
+  suggested_action: Extend the Host refusal guarantee in the capability and use case to all files, index and refs.
+  resolution: open
+  severity: P2
+assumptions:
+- Independent reviewer used scoped read-only commands. Emulated isolation with matching HEAD and snapshot a0a78539749a. No outside reads reported.
+unverified_areas:
+- No reviewer reruns of tests or simulated replay.
+checks:
+  tests: SKIP caller supplied green-01 at a77bfd57478bd29846f2e74b84f7169848e25846 and documentation delta 21
+  diff: PASS git diff --check and HEAD, documents and records only since green
+diff_scope:
+  base: a6ae69cd6bff6f047bc6e790e4c3a5e6b7e597dd
+  head: 9623b8d5cfd119465070de8d673e109e3018db51
