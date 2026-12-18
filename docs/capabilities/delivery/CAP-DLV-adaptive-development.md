@@ -255,8 +255,8 @@ When the method is uncertain, it tests local predictions and protects the strong
 53. **Local prediction**: WHEN applying upstream evidence, the Host SHOULD derive a locally testable prediction
     from the mechanism, its source revision and differences in operating conditions.
 54. **Reuse eligibility**: WHEN selecting third-party code or a dependency, the Host MUST exclude reuse until
-    it has checked provenance, applicable licence obligations, compatibility and maintenance costs and confirmed
-    authorization for the intended use.
+    it has checked provenance, applicable licence obligations, compatibility and maintenance costs, confirmed
+    authorization for the intended use and verified that the benefit justifies the cost.
 55. **Trial selection**: WHEN observation alone cannot settle a choice, the Host SHOULD choose the cheapest
     authorized trial whose outcome could change the next action.
 56. **Recoverable result**: WHEN a trial could disturb a verified result, the Host MUST preserve a recoverable
