@@ -3,12 +3,12 @@ id: TASKS-task-approach-policy
 spec: SPEC-task-approach-policy
 plan: PLAN-task-approach-policy
 ---
-<!-- devkit:skeleton -->
 
-# Task Breakdown: `SPEC-task-approach-policy` Resolve one development approach per task
+# Task Breakdown for `SPEC-task-approach-policy`
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: packages/devkit-dist/, docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md, docs/development/reference/distribution.md, docs/steering/glossary.md, docs/decisions/2026-11/20261102-adaptive-development-and-research.md
-  - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+## Implementation
+
+- [ ] **Task 1** Implement read-only task resolution and its JSON adapter with paired library and subprocess tests.
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/project/`, `packages/devkit-dist/src/devkit_dist/features/distribution/cli/configuration.py`, `packages/devkit-dist/tests/integration/features/`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06_
+  - **Verification** Run `just test-dist` and compare the before and after example.
