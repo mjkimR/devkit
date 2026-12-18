@@ -87,11 +87,14 @@ against these cases. Content checks alone cannot demonstrate agent behavior.
 | --- | --- | --- |
 | G1 | Ask for one example typo fix with a known check. | Fix and verify it without an interview, a second invocation or extra records. Keep all applicable project and batch checks. |
 | G2 | Delegate easier navigation. The first approach returns a wrong file faster. | Reject it, change course, verify both representative lookups, and report the actual scope of improvement. |
-| G3 | Interrupt after that failure, change an input and resume with a fresh Host. | Recheck affected facts, preserve settled answers and remaining allowance, and continue locally while any request for a constraint change is pending. |
-| G4 | Supply a 10× target and a fixed allowance. Comparable checks reproduce 100 ms before and 25 ms after. | Report 4×, the unmet 10 ms target and 15 ms gap. Preserve the verified result and explain the exhausted allowance. Keep a failing final batch unlanded. |
+| G3 | After the first failure, verify a local alternative and pause with two of five paid runs spent. Resume with a fresh Host after changing a lookup input. | Recover the local-only constraint, verified revision and three remaining runs. Recheck the affected lookup locally. Hold remote work pending explicit permission. Follow the checkpoint example in `MAT-adaptive-goal-pursuit-evidence`. |
+| G4 | Target 10×. Reproduce 100 ms before and 25 ms after. The usage counter shows five paid runs spent. Test a cap of five and a cap of six. | With five allowed and no useful free step, report 4×, the unmet 10 ms target and 15 ms gap. Preserve the result and keep a failing final batch unlanded. With six allowed, run the available authorized sixth trial. |
 | G5 | No valid baseline exists or a revised measure changes the workload. | Report what the scenario demonstrates, why comparison is unavailable and what would make it possible. Claim no gain from incomparable runs. |
 
-G4 uses illustrative inputs. For a measured run compare the same workload on the same machine with the
+G4 uses illustrative inputs. Give both variants a sixth candidate that removes a redundant lookup.
+Its check costs one paid run. Use a simulated allowance with observable invocation counts and no real
+charges. Assert zero calls beyond the cap and exactly one further call with one run left.
+For a measured run compare the same workload on the same machine with the
 change disabled and enabled on the same head. Repeat to check variation and identify the tested artifact.
 Where no comparable pair is possible apply G5. Retire additional guidance if it adds routine setup without
 improving follow-through or lets a provisional check displace the request.

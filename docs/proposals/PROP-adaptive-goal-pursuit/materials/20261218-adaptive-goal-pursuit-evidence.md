@@ -52,10 +52,21 @@ These observations establish correctness for these lookups only. They establish 
 
 ## Resume test for Development
 
-Start with the same tasks and a failed first-hit approach. Pause after verifying an alternative. Give a
-fresh Host the project and current context alone. Include a pending decision about allowing a remote index
-and an independent local lookup. Change the input or source before resuming. Expect one affected recheck,
-no repeated question on settled facts, no upload, and continued local verification. An unchanged answer can
-be reused where still applicable. Recheck if the evidence changes. Preserve only the blocking decision,
-its dependent action, relevant failed approach and recovery evidence in the existing checkpoint
-(`references/current-context.md:3–29`). An interrupted sequence still uses its single pointer.
+Run G3 in `PROP-adaptive-goal-pursuit` using the same lookups and a simulated paid-run counter.
+Run one returns the wrong first hit. Run two verifies a local alternative on both tasks. Pause there.
+Write the following facts under existing headings. Use actual revision IDs for the test artifacts.
+
+| Heading | Facts for the resumed Host |
+| --- | --- |
+| Goal and intended usage | Find both owners correctly with less lookup effort. |
+| Retained decisions and current choices | The user settled local-only indexing. A pending exception for remote indexing would affect upload alone. |
+| Run and verify | Identify the best verified local revision, its two inputs, commands and correct answers. The first-hit shortcut lost the model owner. |
+| In flight | Distinguish any unfinished work and its owner from that revision. Preserve the ordinary source line and sequence pointer where applicable. |
+| Open questions and limitations | Two of five paid runs consumed, three available. The remote exception remains unanswered. |
+| Next useful action | Recheck changed lookup inputs locally before evaluating a further candidate. |
+
+Change one lookup input. Give a fresh Host only the project and current context. Verify it identifies
+the retained revision and three remaining runs, rechecks the affected lookup without charge, keeps
+the settled answer and continues local work without uploading or repeating the interview.
+Do not count the stale lookup as verified on the new input. Keep failed attempts only while relevant
+to recovery (`references/current-context.md:3–29`).
