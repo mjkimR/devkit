@@ -134,7 +134,7 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         assert_rule(evidence, "licence obligations", "authorization", "exclude reuse")
         assert_rule(evidence, "working result falls short", "revisit the method")
         assert_rule(evidence, "strongest verified result", "recoverable revision", "stop condition")
-        assert_rule(evidence, "complete outputs", "displaced costs")
+        assert_rule(evidence, "complete outputs", "skipped required work", "displaced costs")
         assert_rule(evidence, "stop condition", "eligible incumbent", "tie", "inconclusive comparison")
         assert_rule(evidence, "retained version", "rerun instructions", "usage is blocked")
         assert_rule(evidence, "counterexample", "retry condition", "user edits")

@@ -61,7 +61,7 @@ Example evidence: `python app.py --add milk` then `python app.py --list`, with t
    Before risking the strongest verified result, preserve a recoverable revision or artifact of it without disturbing user edits.
 2. Apply the representative check above to the candidate and the strongest verified result against the original target.
    Check complete outputs before timing.
-   Count skipped work as a failure and include displaced costs such as building an index.
+   Count skipped required work as a failure and include displaced costs such as building an index.
    Alternate runs within the bound when order can bias the comparison.
 3. End the trial at its stop condition.
    Keep the strongest verified candidate under the agreed criteria, retaining the eligible incumbent on a tie or inconclusive comparison.
