@@ -2,7 +2,7 @@
 id: SPEC-adaptive-goal-pursuit
 title: Pursue ambiguous goals through verified outcomes
 summary: "Turn an ambitious request into observable success criteria, pursue the outcome autonomously and report any shortfall against the original goal."
-status: planned
+status: in-progress
 created: 2026-12-18
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: [UC-advance-an-idea]

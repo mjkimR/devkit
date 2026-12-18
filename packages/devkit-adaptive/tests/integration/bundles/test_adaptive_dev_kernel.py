@@ -445,7 +445,9 @@ def test_lookup_success_requires_correct_results_and_a_comparable_measure() -> N
 @pytest.mark.contract("CAP-DLV-adaptive-development#outcome-checkpoint")
 def test_resume_distinguishes_verified_inputs_from_unfinished_work() -> None:
     context = (REFERENCES / "current-context.md").read_text()
-    assert_rule(context, "recoverable revision", "checked inputs", "none qualifies", "in flight", "remaining allowances")
+    assert_rule(
+        context, "recoverable revision", "checked inputs", "none qualifies", "in flight", "remaining allowances"
+    )
     assert_rule(context, "changed source, inputs", "matching commit", "three remain", "recheck a changed lookup")
 
 
