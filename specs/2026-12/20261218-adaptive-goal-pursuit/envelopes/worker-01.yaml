@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:16:57.804075Z'
+status: completed
+summary: Implemented outcome pursuit and bounded action guidance, integration coverage and Living Spec updates. Independent code and reconciliation reviews passed. Both local lookup owners survived with 2 hits versus 5 unrestricted. No scope extensions or sync outputs.
+findings: []
+assumptions:
+- Emulated isolation through explicit worktree paths, per-operation approvals, scoped commits and matching reviewer snapshots. Resume probe also read its mandatory reviewer contract and Git metadata. Only workflow records changed after native checks.
+unverified_areas:
+- G1–G5 used controlled inputs and simulated costs. They establish no general agent reliability or elapsed-time gain.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 64b8097ce (621) and --tier e2e (4) at ad7a305a72a40f531ebeef123f5956640b5d670e
+  build: PASS just check and installed adaptive wheel E2E at ad7a305a7
+  lint: PASS just lint-check, uv run devkit rules check --ci --base 64b8097ce and uv run devkit sync --check at ad7a305a7
+  scenarios: PASS G1–G5 at 07aac58004eddc8826a678af52d82ace2db786c0, including a fresh resume probe and zero or one additional simulated call at caps five or six
+diff_scope:
+  base: 9e6306c5b6d20ceb4d64fa4e4e465368eb9df3ec
+  head: b57d5eb1e62da3b9c2a085c94fcc3b4f270543f9
+activity_effort: medium
