@@ -145,4 +145,3 @@ because installed CLI and guidance contracts change.
   matching retirement evidence. Include a missing feedback move and unrelated deletion. Check retained history validation,
   generic inspection and independent checks. Confirm the task itself changes no project
   settings, selections or Adaptive history.
-
