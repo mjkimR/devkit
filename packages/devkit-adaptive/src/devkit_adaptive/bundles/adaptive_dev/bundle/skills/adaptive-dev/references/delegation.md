@@ -48,6 +48,8 @@ Before you merge the base into a task worktree, run `uv run devkit adaptive boun
 
 Example brief for an `implementer`:
 - Read `<project>/.devkit/managed/adaptive-dev/roles/implementer.md`. Extension overlays: `none`.
+- Project `<project>`, goal: preserve quoted fields in CSV imports. Assignment `parser-fix` for `{"task_id":"build-7","approach":"adaptive-dev","origin":"/adaptive-dev"}`.
+- Return missing or inconsistent evidence to the Host before acting.
 - Fix the parser in `<project-parent>/app-wt-parser` at `<base-commit>`. Edit only `src/parser/` and `tests/parser/`. Commit granted.
 - Dependency `none`. Governing document `CAP-<AREA>-<slug>`. Run `parser-lint`.
 - Stop after the fix and check, or report a blocker. Return status, base/final commit, actual changed paths, check outcomes and unverified areas.

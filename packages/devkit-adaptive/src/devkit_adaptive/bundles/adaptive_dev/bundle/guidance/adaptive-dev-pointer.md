@@ -1,1 +1,1 @@
-- Use `/adaptive-dev` for an explicit adaptive request under either project default or when the resolved task is adaptive. On resume keep the original task choice.
+- Use `/adaptive-dev` under either project default on request or if the resolved task is adaptive. For ordinary new work without a routing result, if `uv run devkit config show` gives `configuration.development.approach=adaptive-dev`, use it without a selector. Resume with the original task choice.

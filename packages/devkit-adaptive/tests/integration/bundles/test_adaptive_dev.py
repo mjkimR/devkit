@@ -144,7 +144,28 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         directory = tmp_path / agents
         assert not directory.exists() or not any(directory.iterdir()), agents
     assert not (tmp_path / ".agents/skills/adaptive-dev/roles").exists()
-    assert "`/adaptive-dev`" in (tmp_path / "AGENTS.md").read_text()
+    pointer = (tmp_path / "AGENTS.md").read_text()
+    assert_rule(
+        pointer,
+        "`/adaptive-dev`",
+        "ordinary new work",
+        "without a routing result",
+        "uv run devkit config show",
+        "configuration.development.approach",
+        "without a selector",
+        "original task choice",
+    )
+    brief = (tmp_path / ".agents/skills/adaptive-dev/references/delegation.md").read_text().split("Example brief")[1]
+    assert_rule(
+        brief,
+        "<project>",
+        "goal",
+        "parser-fix",
+        '"task_id":"build-7"',
+        '"approach":"adaptive-dev"',
+        '"origin":"/adaptive-dev"',
+    )
+    assert_rule(brief, "return missing or inconsistent evidence", "before acting")
     assert not (tmp_path / ".devkit/adaptive-dev.md").exists()
     assert not (tmp_path / "docs").exists()
     assert not (tmp_path / "specs").exists()
