@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import os
 import re
+from bisect import bisect_right
 from collections.abc import Iterable, Iterator
+from itertools import accumulate
 from pathlib import Path
 
 from devkit_agt.features.rules import LineKind, extract_links, scan
@@ -29,13 +31,29 @@ _LABEL = re.compile(rf"^\[{_LABEL_CHAR}+\]:[ \t]*")
 _PARTIAL_LABEL = re.compile(rf"\[{_LABEL_CHAR}*")
 
 
+# A reference title may continue on later lines. Only the destination belongs to the report.
+_DESTINATION = re.compile(r"^(?:<((?:\\.|[^<>\\])*)>|((?!<)(?:\\.|[^\\ \t])+))(?=[ \t]|$)")
+
+
+def _examples(lines: list[str], first: int) -> Iterator[tuple[int, str]]:
+    """Join soft line breaks within one fenced paragraph, mapping offsets back to destination lines."""
+    ends = list(accumulate(len(line) + 1 for line in lines))
+    for link in extract_links(" ".join(lines)):
+        yield first + bisect_right(ends, link.target_start), link.target
+
+
 def _targets(text: str) -> Iterator[tuple[int, str]]:
     """Yield the destination line and spelling, including a definition continued after its colon."""
     if "]:" not in text and "](" not in text:
         return
     pending = False
     label_start = ""
+    examples: list[str] = []
+    first = 0
     for line in scan(text, frontmatter=True):
+        if examples and (line.kind != LineKind.CODE or not line.line.strip()):
+            yield from _examples(examples, first)
+            examples.clear()
         if line.kind not in (LineKind.PROSE, LineKind.CODE):
             pending = False
             label_start = ""
@@ -43,8 +61,10 @@ def _targets(text: str) -> Iterator[tuple[int, str]]:
         content = line.text
         if line.kind == LineKind.CODE:
             content = line.line.removesuffix("\r")
-            for link in extract_links(content):
-                yield line.number, link.target
+            if content.strip():
+                if not examples:
+                    first = line.number
+                examples.append(content.strip())
         content = _CONTAINERS.sub("", content)
         # Join only consecutive label lines, bounded by Markdown's 999-character label limit.
         if label_start and content and not content.startswith("["):
@@ -63,10 +83,10 @@ def _targets(text: str) -> Iterator[tuple[int, str]]:
         elif not pending:
             continue
         pending = False
-        # Definitions share the inline destination and optional title grammar.
-        links = extract_links(f"[ref]({content})")
-        if links and links[0].start == 0:
-            yield line.number, links[0].target
+        if destination := _DESTINATION.match(content):
+            yield line.number, destination[1] if destination[1] is not None else destination[2]
+    if examples:
+        yield from _examples(examples, first)
 
 
 def report_residual_links(root: Path, files: Iterable[str], plan: RelocationPlan, report: RewriteReport) -> None:

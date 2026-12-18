@@ -94,3 +94,17 @@ Tasks T-01, T-02, T-03, T-04, T-05.
    included E2E and documentation changes via `--tier all`.
 4. No unresolved implementation gaps or deferred work.
 5. Fresh review of the repaired range.
+
+### Wave 1 / attempt 4 — green
+
+Starting HEAD `e16764adae1be1996b6c9a3f50e7b43411594607`, observed base `a1d1de0430418df58cc7e4957d477d272b9b5b09`.
+Tasks T-01, T-02, T-03, T-04, T-05.
+
+1. T-03 changed `packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py` and
+   `packages/devkit-spec/tests/integration/features/proposals/test_handoff_residual.py`.
+2. Read definition destinations independently of titles and joined lines within each fenced paragraph
+   to retain the correct line for continued examples. The automatic rewrite policy is unchanged.
+3. Reproduced five missing lines, then passed the expanded regression, 120 definition combinations and
+   eight fenced variations. All declared exits passed, including the affected selection with E2E via `--tier all`.
+4. No unresolved implementation gaps or deferred work.
+5. Verify review corrections and finish reconciliation.

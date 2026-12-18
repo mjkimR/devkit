@@ -128,3 +128,26 @@ def test_reference_containers_and_multiline_labels_report_destination_lines(work
         ("docs/refs.md", line, target) for line in (1, 3, 6, 10, 13)
     ]
     assert path.read_text() == text
+
+
+@pytest.mark.contract("CAP-DLV-proposal-handoff#rewriting")
+def test_continued_titles_and_fenced_links_report_destination_lines(workspace: Path, write: Write) -> None:
+    _accepted(workspace)
+    target = "proposals/PROP-link-probe/proposal.md"
+    text = (
+        f'[bare]: {target} "first\nsecond"\n'
+        f"[angle]: <{target}> 'first\nsecond'\n"
+        "~~~md\n"
+        f"[split](\n  {target}\n)\n"
+        f"[two\nwords](<{target}>)\n"
+        f'![title]({target} "first\nsecond")\n'
+        "[outside](\n"
+        "~~~\n"
+        f"{target})\n"
+    )
+    path = write("docs/refs.md", text)
+    result = handoff_proposal(workspace, "link-probe", today=TODAY)
+    assert [(entry.path, entry.line, entry.target) for entry in result.unresolved] == [
+        ("docs/refs.md", line, target) for line in (1, 3, 7, 10, 11)
+    ]
+    assert path.read_text() == text
