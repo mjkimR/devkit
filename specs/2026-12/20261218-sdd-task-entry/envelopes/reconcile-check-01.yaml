@@ -1,0 +1,31 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T02:05:28.462043Z'
+status: completed
+summary: round 1; Verified all eleven targets, eight capabilities, the design, use case and spec reference. Two retirement documentation omissions remain.
+findings:
+- issue: Retirement evidence conditions are incomplete.
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:674–676 and packages/devkit-spec/src/devkit_spec/features/governance/services/retirement.py:88–115,130–140.
+  failure_condition: An existing or duplicate successor, one child or an ADR lacking the struck-through proposal ID can meet the abbreviated description and fail the rule.
+  suggested_action: Specify newly added draft children (at least two), a single new draft successor or a single new accepted ADR with the struck-through ID, incompatible evidence exclusions and session restrictions.
+  resolution: open
+  severity: P2
+- issue: The rejection example omits the user as decision maker.
+  evidence: docs/development/reference/spec.md:126 and docs/capabilities/delivery/CAP-DLV-proposal-planning.md:134–135.
+  failure_condition: Copying the example records the reason without naming who rejected the proposal.
+  suggested_action: Use the message User rejected the API change because its consumer retired. Preserve the declaration and trailer.
+  resolution: open
+  severity: P2
+assumptions:
+- Pending status intentional. Emulated read-only inspection, unchanged HEAD and snapshot pair. No outside reads reported.
+unverified_areas:
+- No independent suite or CI rerun.
+checks:
+  diff: PASS exact head, git diff --check and targets
+  tests: SKIP reverify-01.yaml at 0b1e07f78b31804759dc5d31498d373aeecd129c reports 2171 affected, 890 focused and 93 E2E, caller reports 21 docs tests at 6819e9607
+  lint: SKIP same record reports lint, types, CI rules and sync. Caller verified CI rules at 6819e9607
+diff_scope:
+  base: 434f7f3aa5641a72b5d99bd094bac252755c1ba2
+  head: 6819e960711d0f228498787d68dfc7b983263109
