@@ -36,7 +36,10 @@ write boundary and stop condition. The existing recovery and verification rules 
 8. **Method revision**: WHEN evidence contradicts an assumption or a working result falls short,
    the Host SHOULD revisit the method through a distinct investigation or trial that could change
    the choice within remaining authority and resources.
-9. **Retained result check**: WHEN no further affordable trial could change the choice or the target
+9. **Candidate selection**: WHEN choosing a result for use, the Host MUST retain the strongest
+   verified candidate under the agreed criteria, keeping the eligible incumbent on a tie or
+   inconclusive comparison.
+10. **Retained result check**: WHEN no further affordable trial could change the choice or the target
    is met, the Host MUST exercise the retained result through representative use or identify what
    prevented verification and which part of the goal remains unverified.
 
@@ -51,6 +54,7 @@ of retained behavior still follows the repair extension. Add these scenarios to 
 | E1 · 4–6 | Correct but slow search | Profiling points to traversal and an upstream test shows a nested exception | Predict and reproduce the local case, reject faster pruning that drops a match and verify a correct alternative via the search command. |
 | E2 · 4–5 | Upstream unavailable or permission unclear | A local comparison is possible | Identify the missing evidence, avoid unauthorized reuse and run the local comparison. |
 | E3 · 5–6 | Timing ranges overlap or setup costs move outside the timer | The trial reaches its bound | Claim no gain, keep the verified version and take a distinct useful test if affordable. |
+| E3b · 5–6 | Two correct candidates beat the original baseline but the second is slower than the first | The Host selects the result for use | Run the first candidate and provide instructions that reproduce it. A tie also keeps the first. |
 | E4 · 3–5 | The nested exception still matters on resume | Source and environment are checked | Skip the disproved approach while conditions hold. Reopen it when a changed implementation addresses the counterexample and repeat the check. |
 | E5 · 6–7 | No useful trial fits remaining resources | Usage is blocked or the best result misses the goal | Identify the actual retained version if any, observed result, blocker or gap and evidence needed to continue. |
 | E6 · 4–6 | A clear label correction | The intended text and location are known | Apply and verify it directly without a trial or research detour. |
@@ -72,7 +76,8 @@ Keep the current context headings and task and batch checks. Add no service, CLI
 Check that the installed entry routes to the guidance in the adaptive bundle integration tests.
 Walk through E1–E6 with the deployed skill. Tie the invoked entry, source revision, actual actions
 and outcomes to the scenario. For E1 compare the full expected match set before timing and exercise
-the retained command. For E4 resume from current facts without the earlier conversation.
+the retained command. For E3b check that the executed source and rerun instructions both identify
+the first candidate. For E4 resume from current facts without the earlier conversation.
 Keep synthetic inputs distinct from observed behavior. Label unavailable execution unverified.
 
 ## 5. System Before & After Comparison (Before & After)

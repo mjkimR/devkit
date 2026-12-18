@@ -41,6 +41,7 @@ costs or failures hidden by an upstream benchmark.
 - A gain requires comparable evidence under the original constraints. → `CAP-DLV-adaptive-development` the **Comparable gains** draft (MUST).
 - Each trial ends at its own bound. → `CAP-DLV-adaptive-development` the **Trial limit** draft (MUST).
 - A shortfall prompts a distinct useful investigation when affordable. → `CAP-DLV-adaptive-development` the **Method revision** draft (SHOULD).
+- Selection keeps the strongest verified result in use, preserving an eligible incumbent on uncertainty. → `CAP-DLV-adaptive-development` the **Candidate selection** draft (MUST).
 - Final selection leads to representative use or an explicit verification gap. → `CAP-DLV-adaptive-development` the **Retained result check** draft (MUST).
 
 ## 5. Consequences

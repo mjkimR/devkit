@@ -61,8 +61,8 @@ A successful run that misses the goal needs its own trigger for renewed investig
    If access fails, record the gap and continue with local evidence.
 3. Protect the strongest verified result before a trial can disturb it. Compare against that version
    and the original target. Count shifted costs such as index construction. Use a separate
-   representative case for confirmation where feasible. Preserve the incumbent on a tie or
-   inconclusive improvement. A trial bound ends one test. Continue with a distinct affordable
+   representative case for confirmation where feasible. Select the strongest verified result under the
+   agreed criteria for actual use. Keep the verified incumbent on a tie or inconclusive comparison. A trial bound ends one test. Continue with a distinct affordable
    test that could still change the choice. See `PADR-adaptive-trial-evidence`.
 4. At an existing checkpoint, tie the result and pending work to their sources in adaptive-dev
    current context. Recheck source, environment, user changes and retry conditions on resume.

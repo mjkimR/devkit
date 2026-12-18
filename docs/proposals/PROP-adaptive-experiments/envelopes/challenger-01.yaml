@@ -1,0 +1,22 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-17T23:47:18.657272Z'
+status: completed
+summary: The design supports renewed investigation, upstream learning and usage checks. Its selection rules leave room to deliver a weaker verified result.
+findings:
+- issue: Preserving a recoverable version does not require selecting the strongest verified result for delivery.
+  evidence: docs/proposals/PROP-adaptive-experiments/target-docs.md:30-41,51-55 and proposal.md:62-66. MS-adaptive-development-overhaul requires the best verified result to remain reproducible.
+  failure_condition: A later candidate faster than the baseline but slower than an earlier verified improvement can be delivered even while the earlier result remains recoverable. No scenario distinguishes these outcomes.
+  suggested_action: Require the strongest verified version under agreed criteria and keep the incumbent on ties or inconclusive comparisons. Extend E3 to verify an earlier improvement stays in use and reproducible.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated reviewer using scoped read-only commands and caller snapshot comparison. The required devkit context and configuration commands consulted project configuration outside the listed content paths.
+unverified_areas:
+- No deployed walkthroughs or tests were run. The review covers the Planning design.
+checks: {}
+diff_scope:
+  base: e70ed145874c54c24132b2623e8e02bf220353a3
+  head: 99a143cb37e5f9242d65f1d97c4d1cf9fbe08b22
