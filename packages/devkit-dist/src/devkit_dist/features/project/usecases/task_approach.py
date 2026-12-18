@@ -44,7 +44,7 @@ def _decode(request: object) -> Mapping[str, object]:
             request = json.loads(request, object_pairs_hook=_unique_object)
     except (ValueError, RecursionError):
         raise ArgumentError("Supply one UTF-8 JSON object for task resolution") from None
-    if not isinstance(request, Mapping):
+    if not isinstance(request, Mapping) or not all(isinstance(key, str) for key in request):
         raise ArgumentError("Task request must be an object")
     return request
 
@@ -56,10 +56,14 @@ def _task_id(value: object) -> str:
 
 
 def _reference(value: object) -> TaskApproach:
-    if not isinstance(value, Mapping) or set(value) != {"task_id", "approach", "origin"}:
+    if (
+        not isinstance(value, Mapping)
+        or not all(isinstance(key, str) for key in value)
+        or set(value) != {"task_id", "approach", "origin"}
+    ):
         raise ArgumentError("Each evidence object must contain only task_id, approach and origin")
     approach, origin = value["approach"], value["origin"]
-    if approach not in ("sdd", "adaptive-dev") or not isinstance(origin, str):
+    if not isinstance(approach, str) or approach not in ("sdd", "adaptive-dev") or not isinstance(origin, str):
         raise ArgumentError("Use sdd or adaptive-dev and a string origin")
     if origin not in (".devkit/config.toml", "legacy-record", "legacy-confirmed"):
         expected = "sdd" if origin == "default" else _ENTRIES.get(origin)
@@ -70,7 +74,11 @@ def _reference(value: object) -> TaskApproach:
 
 def _resolve(project: DevelopmentApproach, data: Mapping[str, object]) -> TaskApproach:
     mode = data.get("mode")
-    if mode not in ("new", "continue") or set(data) - {"mode", "task_id", "entry", "state", "evidence"}:
+    if (
+        not isinstance(mode, str)
+        or mode not in ("new", "continue")
+        or set(data) - {"mode", "task_id", "entry", "state", "evidence"}
+    ):
         raise ArgumentError("Use mode new or continue and only supported task request fields")
     entry = data.get("entry")
     if "entry" in data and (not isinstance(entry, str) or entry not in _ENTRIES):
@@ -86,7 +94,7 @@ def _resolve(project: DevelopmentApproach, data: Mapping[str, object]) -> TaskAp
     # Validate every supplied field before deciding whether the evidence is sufficient.
     task_id = _task_id(data["task_id"]) if "task_id" in data else None
     state = data.get("state")
-    if "state" in data and state not in ("active", "finished", "unknown"):
+    if "state" in data and (not isinstance(state, str) or state not in ("active", "finished", "unknown")):
         raise ArgumentError("Use active, finished or unknown for state")
     evidence = data.get("evidence", [])
     if not isinstance(evidence, list):

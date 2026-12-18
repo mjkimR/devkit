@@ -292,6 +292,18 @@ The optional harness registers `gate-hooks`, reusing `devkit gate status` hook d
 disabled gates, non-Git paths, and installations without a gate provider add no gate warning. Git hook notices are
 separate from native `host_hooks`. These warnings retain normal/strict exit behavior and the single JSON result.
 
+### Task approach errors
+
+`devkit config task-approach` returns one `error` advisory and exits 2 on failure. It checks effective
+checkout policy before task input. Existing file and schema errors retain their codes.
+
+| Code | Level | Condition | Fix |
+| --- | --- | --- | --- |
+| `DEVELOPMENT_CONFIG_INVALID` | ERROR | The shared development table has an invalid key, type or value. | Set only `approach = "sdd"` or `approach = "adaptive-dev"` under `[development]`. |
+| `CONFIG_LOCAL_KEY_FORBIDDEN` | ERROR | The local file sets development policy or another forbidden key. | Remove that local setting. |
+| `ARGUMENT_INVALID` | ERROR | The JSON or request schema is invalid, including conflicting origin and value within one reference. | Supply one well-formed request with unique fields. |
+| `TASK_APPROACH_UNRESOLVED` | ERROR | `TaskApproachUnresolvedError` (`INPUT_ERROR`) occurs when a continuation supplies a selector or lacks matching evidence of one active task. | Recover the live task ID and original evidence. Omit `entry`. Use a fresh ID only for a separate request. |
+
 ### Error codes
 
 Every error the library raises is an `AdvisoryError`; the CLI renders it as it is. Foundation and project errors pass
