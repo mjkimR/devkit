@@ -5,7 +5,7 @@ summary: Detect support-role staging and residual handoff links, make worker val
 status: in-progress
 created: 2026-12-18
 related_capabilities: [CAP-DLV-delivery-roles, CAP-DLV-proposal-handoff, CAP-DLV-backlog-and-milestones, CAP-HARN-agent-guidance, CAP-DIST-context-and-playbooks]
-related_usecases: []
+related_usecases: [UC-route-development-intent]
 workflow: sdd-spec-feature
 ---
 
@@ -19,7 +19,8 @@ unreported links. Mixed revisions and ambiguous playbook cues can direct an agen
 ## 2. User Stories
 
 - **US-1** As a Host, I need evidence of delegated changes and outstanding handoff repairs before accepting work.
-- **US-2** As a maintainer, I need reproducible recommendations and the exact procedure I invoked.
+- **US-2** As a maintainer, I need reproducible recommendations and the exact procedure I invoked
+  (`UC-route-development-intent`).
 
 ## 3. Non-Goals
 

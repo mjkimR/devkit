@@ -215,6 +215,11 @@ since feedback stays current.
   materials directory this holds per moved file and per subtree moved whole; a pre-existing file resolves its links
   from where it is, so only its links into the proposal change. A link to a dropped duplicate points at the kept
   destination file.
+- **Residual links**. Before removal, handoff checks reference definitions (including lists, blockquotes and
+  multiline labels) and Markdown links in fenced examples in the
+  same files without editing them. It resolves local destinations from each file's original location and compares
+  them with the intended relocated target. A destination into the proposal that still reaches its mapped target
+  needs no review. Unrelated links in sibling proposals stay outside the report.
 - **Document ID references** (frontmatter reference fields, `` `ID` `` and `[ID]` in prose, and the `proposal`
   provenance field) are rewritten from the IDs of the documents actually written: `PROP-<slug>` to `SPEC-<slug>`,
   each `PADR-<slug>` to its `ADR-<slug>`, and `PROP-<slug>-target` to itself (a `[ID]` becomes `` `ID` ``). A
@@ -249,6 +254,7 @@ since feedback stays current.
 | Unresolved reason | Meaning |
 | --- | --- |
 | `unmapped` | A link into the proposal with no new location (the `decisions/` directory, a path that does not exist). |
+| `review` | A reference definition or fenced example points into the removed proposal without reaching its mapped destination. Review the reported line and preserve intentional examples. |
 | `ambiguous` | Another document declares the same ID or alias, so it is not rewritten. |
 | `unreadable`, `unwritable` | The file could not be read, parsed or written (line `0`); the link rewrites of a file that could not be written are not reported as rewritten. |
 
