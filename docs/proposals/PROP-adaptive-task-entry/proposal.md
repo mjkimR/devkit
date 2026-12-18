@@ -67,8 +67,9 @@ See [entry evidence and options](materials/entry.md).
    Preserve the batch sequence pointer and unrelated facts. Before updating shared context, coordinate
    a single writer and recheck the current version. Stop on competing ownership or mismatched work.
    On return check `devkit adaptive context check`, `devkit adaptive boundary list`, actual worktrees,
-   dirty paths and Git landing state. Treat interrupted roles and stale facts as unverified. Recover a
-   missing contemporary reference with its original origin. For live work predating task selection
+   dirty paths and Git landing state. Match assignment IDs to the live request before treating roles
+   as interrupted. Leave foreign or unattributed boundaries and worktrees untouched. Treat interrupted
+   roles and stale facts as unverified. Recover a missing contemporary reference with its original origin. For live work predating task selection
    follow the [legacy evidence rules](../../development/reference/distribution.md#task-approach).
    Revalidate affected checks after source drift. Neither scratch notes nor a stale checkpoint establish
    liveness.
@@ -104,5 +105,6 @@ guidance are separate work. Reconcile overlapping adaptive sources against the D
   bound artifact checks still apply. The adaptive task creates no Unit, approval or envelope.
   Verify ordinary project and document failures still prevent a green result.
 - **Refusal**. Exercise SDD continuation, repeated selector, wrong project or worktree, conflicting
-  origins, unknown state, missing evidence, competing context writes and invalid policy. Compare
+  origins, unknown state, missing evidence, foreign assignment records,
+  competing context writes and invalid policy. Compare
   file bytes, index and refs before and after refusal. Check recovery of attributable legacy work.

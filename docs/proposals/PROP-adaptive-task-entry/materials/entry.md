@@ -40,3 +40,16 @@ context. Checked the matching component diagram and text, including the followin
   project reader and Host verification. The entry uses an existing CLI and adds no feature edge.
 - `ARCH-07-deployment` lines 217–240 retain opt-in selection, independent installation and
   project ownership of context. No new seeded file or selected preset is required.
+
+## Review and verification scope
+
+The [challenger](../envelopes/challenger-01.yaml) found no conflicting requirement or missing
+decision. On self-review, I clarified that the Host must match ownership before acting on records
+from the common boundary list. The adaptive skill's `references/current-context.md` lines 25–35
+describe interrupted assignments. The scope check prevents the Host from clearing another
+request's boundary. Include the skill and pointer assertions in
+`packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py:295-323` in Development.
+
+Both delegated checks ran with emulated isolation. The caller compared Git trees including
+untracked files before and after each pass. They matched at `169536dc6` for the scout and
+`b50914e71` for the challenger. Neither reported reading outside the worktree.
