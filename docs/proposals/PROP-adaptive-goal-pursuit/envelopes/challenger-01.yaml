@@ -1,0 +1,31 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-17T23:47:56.137408Z'
+status: completed
+summary: One entry fits both request sizes and preserves user authority. Two acceptance scenarios leave the evidence for stopping and resumption underspecified.
+findings:
+- issue: G3 omits checkpoint facts the fresh Host must recover.
+  evidence: proposal.md:72-76,90 and materials/20261218-adaptive-goal-pursuit-evidence.md:55-61 omit details required by target-docs.md:26.
+  failure_condition: An allowance and settled answers supplied only in conversation cannot be recovered from the listed facts or used to distinguish the verified alternative from unfinished work.
+  suggested_action: Align the interruption point and show the remaining allowance, settled answer and best verified identity in current context.
+  resolution: open
+  severity: P2
+- issue: G4 prescribes an exhausted allowance without establishing consumption.
+  evidence: proposal.md:68-76,91,94-96 supplies a fixed allowance and performance measurements.
+  failure_condition: A Host reaching 25 ms with useful work and allowance left could stop prematurely.
+  suggested_action: Compare the same verified result at measurable exhaustion and with allowance remaining.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated isolation with absolute worktree scope and unchanged pre/post snapshot 4a65aaa79913979a2330945f0bfc576a4770030c and HEAD. No outside reads.
+unverified_areas:
+- Actual Host behavior and performance measurements remain Development checks.
+checks:
+  lookup: PASS reproduced three heading hits, the model owner and the second non-model lookup
+  diff: PASS git diff --check and unchanged package and contracts since evidence source
+diff_scope:
+  base: e70ed145874c54c24132b2623e8e02bf220353a3
+  head: 203902faec7b8632278fe6c54c9da0e45893bc62
+activity_effort: medium
