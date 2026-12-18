@@ -2,7 +2,7 @@
 id: MS-adaptive-development-overhaul
 title: Adaptive development overhaul
 summary: "Let users entrust an ambitious goal to an agent that can investigate, experiment, change course and deliver a verified result. Make adaptive development and SDD available per task while preserving project defaults."
-status: planned
+status: done
 created_at: 2026-12-18
 depends_on: []
 ---
@@ -46,5 +46,5 @@ orchestration and safe parallel work in
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
