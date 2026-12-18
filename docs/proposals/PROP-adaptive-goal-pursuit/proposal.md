@@ -2,7 +2,7 @@
 id: PROP-adaptive-goal-pursuit
 title: Pursue ambiguous goals through verified outcomes
 summary: "Turn an ambitious request into observable success criteria, pursue the outcome autonomously and report any shortfall against the original goal."
-status: reviewing
+status: accepted
 created_at: 2026-12-18
 target_area: capabilities/delivery/
 priority: high
