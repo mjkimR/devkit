@@ -1,14 +1,13 @@
 ---
-id: PADR-adaptive-trial-evidence
+id: ADR-adaptive-trial-evidence
 title: Evidence for retaining an adaptive experiment
 summary: For uncertain implementation choices in adaptive development, we compare locally verified candidates against a recoverable result and revisit the method when evidence changes, to avoid misleading gains, accepting extra work for discriminating trials.
-proposal: PROP-adaptive-experiments
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-adaptive-experiments
+status: accepted
 created_at: 2026-12-18
 ---
 
-# [PADR-adaptive-trial-evidence] Evidence for retaining an adaptive experiment
+# [ADR-adaptive-trial-evidence] Evidence for retaining an adaptive experiment
 
 ## 1. Context & Problem Statement
 
@@ -33,16 +32,16 @@ if most time goes into a stage the agent has ignored. Repair guidance alone miss
 Use the existing evidence reference to guide each uncertain choice. A local comparison can expose
 costs or failures hidden by an upstream benchmark.
 
-- Uncertain choices invite open-source investigation. → `CAP-DLV-adaptive-development` the **Upstream investigation** draft (SHOULD).
-- The upstream mechanism informs a testable local prediction. → `CAP-DLV-adaptive-development` the **Local prediction** draft (SHOULD).
-- Code and dependency reuse depend on verified suitability and authorization. → `CAP-DLV-adaptive-development` the **Reuse eligibility** draft (MUST).
-- A trial targets the least costly evidence that can change a choice. → `CAP-DLV-adaptive-development` the **Trial selection** draft (SHOULD).
-- A trial protects the strongest verified version at risk. → `CAP-DLV-adaptive-development` the **Recoverable result** draft (MUST).
-- A gain requires comparable evidence under the original constraints. → `CAP-DLV-adaptive-development` the **Comparable gains** draft (MUST).
-- Each trial ends at its own bound. → `CAP-DLV-adaptive-development` the **Trial limit** draft (MUST).
-- A shortfall prompts a distinct useful investigation when affordable. → `CAP-DLV-adaptive-development` the **Method revision** draft (SHOULD).
-- Selection keeps the strongest verified result in use, preserving an eligible incumbent on uncertainty. → `CAP-DLV-adaptive-development` the **Candidate selection** draft (MUST).
-- Final selection leads to representative use or an explicit verification gap. → `CAP-DLV-adaptive-development` the **Retained result check** draft (MUST).
+- Uncertain choices invite open-source investigation. → `CAP-DLV-adaptive-development#upstream-investigation` (SHOULD).
+- The upstream mechanism informs a testable local prediction. → `CAP-DLV-adaptive-development#local-prediction` (SHOULD).
+- Code and dependency reuse depend on verified suitability and authorization. → `CAP-DLV-adaptive-development#reuse-eligibility` (MUST).
+- A trial targets the least costly evidence that can change a choice. → `CAP-DLV-adaptive-development#trial-selection` (SHOULD).
+- A trial protects the strongest verified version at risk. → `CAP-DLV-adaptive-development#recoverable-result` (MUST).
+- A gain requires comparable evidence under the original constraints. → `CAP-DLV-adaptive-development#comparable-gains` (MUST).
+- Each trial ends at its own bound. → `CAP-DLV-adaptive-development#trial-limit` (MUST).
+- A shortfall prompts a distinct useful investigation when affordable. → `CAP-DLV-adaptive-development#method-revision` (SHOULD).
+- Selection keeps the strongest verified result in use, preserving an eligible incumbent on uncertainty. → `CAP-DLV-adaptive-development#candidate-selection` (MUST).
+- Final selection leads to representative use or an explicit verification gap. → `CAP-DLV-adaptive-development#retained-result-check` (MUST).
 
 ## 5. Consequences
 

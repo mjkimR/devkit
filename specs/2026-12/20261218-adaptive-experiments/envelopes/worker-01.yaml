@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:34:06.503389Z'
+status: completed
+summary: Implemented adaptive trial guidance and projection checks, walked E1–E6 and reconciled the capability, use case and ten decision traces. Independent code and reconciliation reviews each found one issue, both fixed and reverified. No scope extensions or sync outputs.
+findings: []
+assumptions:
+- Extended the existing comparable gains rule. Emulated isolation used absolute worktree paths, separate approvals, scoped commits and matching temporary-index snapshots. Reviewers reported no outside reads.
+unverified_areas:
+- Synthetic walkthroughs and measured local fixtures do not evaluate autonomous model behavior or live upstream use. Host owns integration.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 8bd13b17b just test-affected --base bc95fe871 621 passed and --tier e2e 4 passed. Documentation delta at d3aea8e40 against 8bd13b17b 19 passed.
+  build: PASS installed adaptive wheel without spec at 8bd13b17b
+  lint: PASS just lint-check and just check at 8bd13b17b. CI rules against bc95fe871 and sync --check passed there and at d3aea8e40.
+  outcome: PASS E1 rerun disabled 40.5–101.2 ms, enabled 20.4–32.7 ms with both required matches. Incorrect pruning rejected before timing.
+diff_scope:
+  base: d2e3159091b0b02686a10d77df0eb0c0b10383ea
+  head: 246f7e75124b3bfe4cc97459f5c28777f803b3af
+activity_effort: medium

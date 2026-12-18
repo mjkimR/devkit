@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:33:47.279217Z'
+status: completed
+summary: The deployed adaptive skill now guides uncertain implementation choices through local predictions, bounded trials, recovery and representative use. The E1 fixture kept both matches while rejecting incorrect pruning. Both review findings are closed.
+findings: []
+assumptions:
+- The existing comparable gains rule absorbs displaced costs. The deployed walkthrough uses synthetic inputs and local probes.
+unverified_areas:
+- No autonomous model or live upstream comparison was evaluated.
+checks:
+  tests: PASS 8bd13b17b just test-affected --base bc95fe871 621 passed and --tier e2e 4 passed. d3aea8e40 just test-affected --base 8bd13b17b 19 passed after documentation correction.
+  build: PASS installed consumer E2E verified the built adaptive wheel without spec at 8bd13b17b.
+  lint: PASS just lint-check, just check, devkit rules check --ci --base bc95fe871 and sync --check. Rules and sync repeated for corrected documentation.
+diff_scope:
+  base: d2e3159091b0b02686a10d77df0eb0c0b10383ea
+  head: 2f53f33b7b3c04e8d23e47d5b59b4a757b7bcbbc

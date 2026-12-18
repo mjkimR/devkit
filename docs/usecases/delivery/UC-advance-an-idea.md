@@ -3,7 +3,7 @@ id: UC-advance-an-idea
 aliases:
   - UC-incubate-an-idea
 title: Advance an idea and leave resumable current context
-summary: "The adaptive Host verifies a requested action or pursues a delegated result across attempts, preserving the evidence and constraints needed to resume."
+summary: "The adaptive Host verifies a requested action or pursues a delegated result across attempts, using evidence to redirect implementation and keeping the strongest verified result resumable."
 area: delivery
 primary_actor: AI coding agent
 supporting_actors: [Product owner, Kernel and extension roles]
@@ -35,7 +35,7 @@ entrypoints:
 3. The agent recovers current goals, choices and execution evidence from available context and implementation, and resolves the extensions with `uv run devkit adaptive extensions show`, reads every `entry.read` document and follows each `entry.routes` entry whose condition the work meets (`CAP-DLV-adaptive-development`, `CAP-DLV-adaptive-kernel`).
 4. The agent chooses a check that represents the request and identifies the next action from missing evidence (`CAP-DLV-adaptive-development`).
 5. The agent acts within the agreed goal, authority and resource limits, delegating useful separable work (`CAP-DLV-adaptive-development`).
-6. The agent verifies the retained result against intended usage, constraints and applicable project checks (`CAP-DLV-adaptive-development`).
+6. The agent verifies the retained version through representative use against the constraints and applicable project checks (`CAP-DLV-adaptive-development`).
 7. The agent retains current facts at applicable checkpoints and reports how the verified result compares with the original request (`CAP-DLV-adaptive-development`).
 
 ## 3. Extensions
@@ -55,6 +55,7 @@ entrypoints:
 - **5b6.** Governing documents: before partitioning a multi-writer build, the coordinator finds the documents that govern the goal and names them in each assignment by ID or absolute path, or `none`. An assignee treats them as constraints and returns a conflict to the Host instead of resolving it; resumes at step 5.
 - **5c.** Failed or out-of-scope role result: `uv run devkit adaptive boundary audit` exits with `ADAPTIVE_BOUNDARY_VIOLATION` or a task-tier check fails; the agent reports actual partial state, rejects the return as completion evidence and returns the task for bounded repair under a new boundary snapshot; resumes at step 4 without discarding another actor's work.
 - **5d.** Goal too large for one batch: the Host decomposes it into dependency-ordered batches and success outcomes, records the sequence pointer in In flight, plans and lands each batch through the batch tier, carries settled interfaces and open issues into the remaining plan, and has the last batch's reviewer check each outcome against the combined tree; working notes stay in an ignored scratchpad that no command reads (`CAP-DLV-adaptive-development`); resumes at step 6 per batch and at step 7 after the last.
+- **5e.** When the method is uncertain, the Host seeks upstream evidence within authority. If observation cannot settle the choice, it tests a local prediction. At the trial bound it ends that test and keeps the strongest verified result. It returns to step 4 for a distinct useful investigation within limits or proceeds to step 6.
 - **6a.** Failed retained or combined behavior: the Host routes reproducing evidence to the responsible writer for bounded repair, repeats combined checks and reports an unresolved result at the stop condition; resumes at step 6.
 - **6a1.** Probe fails before valid product execution: the agent classifies a harness or environment cause only on evidence, otherwise keeps the cause unknown and product behavior unverified; resumes at step 6 after a valid probe is available.
 - **6a2.** Identical repair attempts produce no new diagnostic evidence: the agent changes strategy at the applicable bound, or reports an unresolved blocker when the needed next action is unavailable; resumes at step 6 or proceeds to step 7.
@@ -74,7 +75,7 @@ entrypoints:
 
 Rules: approach-gated entry; extension use; adaptive next action, outcome evidence, comparable gains, revised measure, goal pursuit, outcome checkpoint and outcome report; bounded evidence; goal-bound iteration;
 coordinator-led delegation, hub-only collaboration, role boundaries and assignment brief; task and batch check tiers
-and green batch landing; truthful verification; the Host-owned current context record; useful alternatives; voluntary
+and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection and retained result check; truthful verification; the Host-owned current context record; useful alternatives; voluntary
 adoption; batch current-state documents; planned direction documents and upkeep; batch sequences and the Host
 scratchpad.
 
@@ -217,3 +218,15 @@ scratchpad.
 - **Given** a measure that misses the original task
 - **When** a revised workload has no comparable baseline
 - **Then** the agent explains the change, reports the observed behavior and identifies what would allow a comparison without claiming a gain.
+
+### Scenario 20: Choose a method during implementation
+
+| Covers | Given | When | Then |
+| --- | --- | --- | --- |
+| E1 · 4, 5e, 6 | Correct but slow search | Profiling points to traversal and an upstream test shows a nested exception | Predict and reproduce the local case, reject faster pruning that drops a match and verify a correct alternative via the search command. |
+| E2 · 4, 5e | Upstream unavailable or permission unclear | A local comparison is possible | Identify the missing evidence, avoid unauthorized reuse and run the local comparison. |
+| E3 · 5e, 6 | Timing ranges overlap or setup costs move outside the timer | The trial reaches its bound | Claim no gain, keep the verified version and take a distinct useful test if affordable. |
+| E3b · 5e, 6 | Two correct candidates beat the original baseline but the second is slower than the first | The Host selects the result for use | Run the first candidate and provide instructions that reproduce it. A tie also keeps the first. |
+| E4 · 3a, 5e | The nested exception still matters on resume | Source and environment are checked | Skip the disproved approach while conditions hold. Reopen it when a changed implementation addresses the counterexample and repeat the check. |
+| E5 · 6b, 6d, 7 | No useful trial fits remaining resources | Usage is blocked or the best result misses the goal | Identify the actual retained version if any, observed result, blocker or gap and evidence needed to continue. |
+| E6 · 4–6 | A clear label correction | The intended text and location are known | Apply and verify it directly without a trial or research detour. |

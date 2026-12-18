@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:32:40.747561Z'
+status: completed
+summary: Independent reviewer confirmed three targets and ten decision traces but found one missing reuse exclusion.
+findings:
+- issue: Reuse eligibility omits the requirement that verified benefit justify cost.
+  evidence: evidence-and-iteration.md:51–52 excludes reuse on insufficient benefit. CAP-DLV-adaptive-development.md:257–259 only requires checking costs and authorization.
+  failure_condition: A compatible authorized dependency with too little benefit to justify maintenance could pass the capability alone.
+  suggested_action: Require that verified benefit justify cost before reuse.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated isolation, scoped read-only commands, identical snapshots 93aef6da1. No outside reads.
+unverified_areas:
+- Reviewer did not replay fixtures or test autonomous behavior.
+checks:
+  diff: PASS git diff --check and matching HEAD
+  tests: SKIP caller ran verification
+diff_scope:
+  base: d2e3159091b0b02686a10d77df0eb0c0b10383ea
+  head: 8bd13b17bb9b2a6048902225a0c632be16358847

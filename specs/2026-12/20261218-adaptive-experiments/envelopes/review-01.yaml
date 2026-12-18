@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:28:51.326544Z'
+status: completed
+summary: REVISE. Deployed guidance and walkthrough cover AC-01–07. Clarify that the rejection applies to required work.
+findings:
+- issue: Skipped work could include unnecessary operations.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/evidence-and-iteration.md:64 and specs/2026-12/20261218-adaptive-experiments/walkthrough.md:27–34
+  failure_condition: E1 avoids opening excluded files but preserves every required match. Rejecting all skipped work would reject the valid optimization.
+  suggested_action: Limit rejection to skipped required work.
+  resolution: open
+  severity: P3
+assumptions:
+- Independent reviewer used supplied checks and read-only commands under emulated isolation. Matching snapshots d7359c2e and unchanged HEAD. No outside reads. Living Spec and ADR traces follow in reconciliation.
+unverified_areas:
+- Reviewer did not replay the manual fixtures or assess autonomous model behavior.
+checks:
+  tests: PASS 616 affected with base bc95fe871 and 68 focused bundle tests
+  lint: PASS just lint-check, just check, CI rules against bc95fe871, sync --check and git diff --check
+diff_scope:
+  base: d2e3159091b0b02686a10d77df0eb0c0b10383ea
+  head: 78c6ecf0d182f03c8f23cbe29125f3023a030e23

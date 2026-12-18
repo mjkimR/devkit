@@ -2,7 +2,8 @@
 
 1. State the concrete decision or intended flow and its current source/artifact identity.
 2. For research, use evidence that addresses that decision; verify time-sensitive facts against current primary sources and record links, limits and the recommendation.
-3. When documentation cannot settle feasibility, bound an experiment by question, absolute write boundary, execution method and stop condition.
+3. For a clear change, implement and verify it directly without research or a trial.
+   When the method is uncertain, use the investigation below at the point of choice, even during implementation.
 4. Separate observed evidence from inference; an unavailable check or inconclusive experiment stays a gap.
 5. Implement a representative flow end to end with commands to set up, run and verify it; add structure and tooling only as the implementation needs them.
 6. Inside the agreed goal, replace features, technologies, data models, tests and documents when the retained result warrants it.
@@ -34,6 +35,48 @@ Example evidence: `python app.py --add milk` then `python app.py --list`, with t
    Check actual usage against the allowance before spending more. An estimate alone sets no limit.
    For example, after five paid runs, try a useful sixth run if six are authorized. At a cap of five, pursue useful free steps only.
    If no useful authorized step remains, distinguish the observed blocker from proof of infeasibility.
+
+## Investigate an uncertain method
+
+1. Name the assumption and the observation that would change the next action.
+   If evidence contradicts it or a working result falls short, revisit the method immediately, even before any repair fails.
+   Keep the goal and constraints fixed.
+2. Within authority, seek relevant open-source code and its tests or issues using public search terms.
+   Keep private inputs and project details local.
+   From the source link and revision, identify the mechanism, a failure case and how local conditions differ.
+   Turn that difference into a local prediction.
+   If progress stalls with competing explanations, first try to reproduce a relevant upstream regression on safe local inputs.
+   If access fails, identify the gap and continue with local evidence.
+3. Keep a useful lesson in a local test or design choice.
+   Before copying code or adding a dependency, check provenance, applicable licence obligations, compatibility, maintenance cost and authorization for that use.
+   Exclude reuse if any check is unresolved or the verified benefit fails to justify the cost.
+4. If observation settles the choice, act on it directly.
+   Otherwise choose the cheapest authorized trial that could change the next action.
+
+## Compare and select
+
+1. Before each trial, set its question, absolute write boundary, execution method and stop condition.
+   Fix the representative inputs, conditions and rejection criteria before measuring.
+   Where feasible, reserve a separate representative case for confirmation.
+   Before risking the strongest verified result, preserve a recoverable revision or artifact of it without disturbing user edits.
+2. Apply the representative check above to the candidate and the strongest verified result against the original target.
+   Check complete outputs before timing.
+   Count skipped required work as a failure and include displaced costs such as building an index.
+   Alternate runs within the bound when order can bias the comparison.
+3. End the trial at its stop condition.
+   Keep the strongest verified candidate under the agreed criteria, retaining the eligible incumbent on a tie or inconclusive comparison.
+   If none qualifies, report that gap.
+4. While the target remains unmet, return to investigation for a distinct affordable test that could change the choice.
+   Continue other useful authorized work even after the trial ends.
+5. When the target is met or no useful trial fits, run steps 7–9 of Evidence and iteration on the retained version if any, including the reserved case if available.
+   Point the rerun instructions at that same version.
+   If usage is blocked, identify the blocker, what remains unverified and what would enable verification.
+6. At the next current-context checkpoint, tie the retained result and pending work to their respective sources.
+   Keep a counterexample and retry condition only while they affect the next choice.
+   On resume, check source, environment, user edits and retry conditions before skipping or retrying a method.
+
+For example, if profiling puts search time in traversal, test whether a child rule restores an ignored match.
+Reject faster pruning that drops it. Reopen that approach when it accounts for child rules and replay the case.
 
 ## Failure probes and repair
 

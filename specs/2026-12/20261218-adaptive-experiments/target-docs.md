@@ -2,7 +2,7 @@
 id: PROP-adaptive-experiments-target
 title: Target Living Spec Structure for PROP-adaptive-experiments
 status: draft
-proposal: PROP-adaptive-experiments
+proposal: SPEC-adaptive-experiments
 created_at: 2026-12-18
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
@@ -61,7 +61,7 @@ of retained behavior still follows the repair extension. Add these scenarios to 
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-Promote `PADR-adaptive-trial-evidence` at handoff and update its draft traces when the rules land.
+Promote `ADR-adaptive-trial-evidence` at handoff and update its draft traces when the rules land.
 Keep the project-owned current context and explicit research entry in
 `ADR-adaptive-development-and-research`. The guidance changes no package or feature dependency
 (`ARCH-05-1-containers`, `ARCH-05-2-components`) or deployment output (`ARCH-07-deployment`).
