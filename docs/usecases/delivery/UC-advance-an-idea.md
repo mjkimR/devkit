@@ -3,7 +3,7 @@ id: UC-advance-an-idea
 aliases:
   - UC-incubate-an-idea
 title: Advance an idea and leave resumable current context
-summary: "The adaptive Host verifies a requested action or pursues a delegated result across attempts, using evidence to redirect implementation and keeping the strongest verified result resumable."
+summary: "The Host starts an adaptive task under either project default and keeps its choice through retries and handoffs. Representative checks guide the next attempt and identify the strongest verified result."
 area: delivery
 primary_actor: AI coding agent
 supporting_actors: [Product owner, Kernel and extension roles]
@@ -30,9 +30,9 @@ entrypoints:
 
 ## 2. Main Success Scenario
 
-1. The agent invokes adaptive-development guidance for the requested action or outcome (`CAP-DLV-adaptive-development`, `CAP-HARN-agent-guidance`).
-2. The agent verifies that the effective development approach permits adaptive-development work (`CAP-DLV-adaptive-development`).
-3. The agent recovers current goals, choices and execution evidence from available context and implementation, and resolves the extensions with `uv run devkit adaptive extensions show`, reads every `entry.read` document and follows each `entry.routes` entry whose condition the work meets (`CAP-DLV-adaptive-development`, `CAP-DLV-adaptive-kernel`).
+1. The agent identifies the request the product owner wants to start or continue (`CAP-DLV-adaptive-development`, `CAP-HARN-agent-guidance`).
+2. The Host obtains the adaptive task choice for that request and retains its origin (`CAP-DLV-adaptive-development`).
+3. The Host checks current facts against the working source and follows the applicable extension routes (`CAP-DLV-adaptive-development`, `CAP-DLV-adaptive-kernel`).
 4. The agent chooses a check that represents the request and identifies the next action from missing evidence (`CAP-DLV-adaptive-development`).
 5. The agent acts within the agreed goal, authority and resource limits, delegating useful separable work (`CAP-DLV-adaptive-development`).
 6. The agent verifies the retained version through representative use against the constraints and applicable project checks (`CAP-DLV-adaptive-development`).
@@ -40,14 +40,14 @@ entrypoints:
 
 ## 3. Extensions
 
-- **2a.** SDD approach: the agent stops product work and explains the shared configuration action; the use case ends without changing approach.
-- **2b.** Unreadable policy: inspection reports its actual error, including `DEVELOPMENT_CONFIG_INVALID` for an invalid approach; the agent reports the configuration action and the use case ends.
-- **3a.** On resume the Host checks current context and task boundaries (`CAP-DLV-adaptive-kernel`). It treats recorded tasks as interrupted, recovers missing or stale facts from source and run instructions, checks actual limits and revalidates evidence affected by changed inputs or assumptions before step 4. It asks only for missing product facts and leaves discarded history behind.
+- **2a.** If the request follows SDD, the Host stops adaptive work and points to SDD or a separate request. If attribution fails, the Host stops until it can recover the original evidence. Neither case changes product files or current context.
+- **2b.** If policy inspection fails, the Host reports the error and configuration action before task errors. An invalid approach produces `DEVELOPMENT_CONFIG_INVALID` and a forbidden local override produces `CONFIG_LOCAL_KEY_FORBIDDEN`. Work stops.
+- **3a.** On resume the Host checks context and boundaries (`CAP-DLV-adaptive-kernel`) against actual worktrees and landing state. It leaves unrelated or unattributed assignments untouched, verifies interrupted results and rechecks evidence affected by changes to source, inputs or limits. It recovers missing facts from implementation and run instructions before step 4.
 - **3b.** A retained research material exists: the agent reads it by the `MAT-<slug>` ID the user supplies or the current context links, never starting or suggesting a research entry; resumes at step 4.
 - **3c.** In-progress batch sequence: the Host resumes from the In flight sequence pointer and Git, confirms from Git whether the batch the record describes landed, takes carried open issues from "Open questions and limitations", uses a surviving scratchpad only as a hint and replans the remaining batches when either disagrees (`CAP-DLV-adaptive-development`); resumes at step 4.
 - **4a.** If a consequential decision still needs the product owner after checking project evidence, the Host asks the smallest distinguishing question with a recommendation when supported. It continues independent work at step 5 or reports the dependency at step 7 if no such work remains.
 - **5a.** If the goal, constraints or authority must change for an action, the Host holds that action for explicit direction. It returns to step 4 for independent work or proceeds to step 7 when blocked.
-- **5b.** Delegated work: the agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records its boundary with `uv run devkit adaptive boundary snapshot` before dispatch, runs the task tier on the return, checks actual paths and evidence and folds it into current choices; resumes at step 6.
+- **5b.** The Host validates continuation in the assignment checkout and passes the original task, project and goal. The agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records its boundary with `uv run devkit adaptive boundary snapshot` before dispatch, runs the task tier on the return, checks actual paths and evidence and folds it into current choices; resumes at step 6.
 - **5b5.** Shared interface: if delegated deliverables depend on an unsettled interface, the coordinator assigns its owner and resolves it before concurrent dependent writes or sequences them. It supplies the agreed identity to dependent assignments and reassesses them if it changes. An interface that outlives its assignment is first recorded as a planned capability rule or in a `status: planned` document; that rule or document ID and source identity then identify it; resumes at step 5.
 - **5b1.** A role needs another task's output: the role neither delegates nor addresses another role and returns `needs_input` to the Host, which dispatches or sequences the dependency and re-dispatches the role; no role leads another; resumes at step 5.
 - **5b3.** Concurrent writers: the Host creates each writer's separate worktree through `uv run devkit worktree start|status|finish`, or through the project's documented Git procedure where that lifecycle cannot be used, and assigns exclusive ownership; parents wait before writing in child-owned checkouts. If isolation is unavailable, writers run serially; resumes at step 6.
@@ -65,43 +65,48 @@ entrypoints:
 - **6b.** Missing verification evidence stays unverified. The agent returns to step 4 for available checks or reports the gap at step 7.
 - **6c.** Batch complete: before landing, the Host gives a `documenter` task the batch plan's document targets and uncovered paths, and it updates the current-state documents the subject warrants, describing current state and writing nothing for a discarded experiment; where the result delivers a planned capability rule or a `status: planned` document, it removes the marker or sets the document `active` in that integration, and dropped direction is removed or retired; the batch tier then runs `uv run devkit rules check` on changed documents, any project-defined document checks and `uv run devkit adaptive context check`; an unavailable document check is reported as unverified; resumes at step 6.
 - **6d.** If the verified result falls short, the Host revisits invalidated choices and returns to step 4 while useful authorized work remains within actual limits. Otherwise it reports the shortfall at step 7.
-- **7b.** Failure/interruption: the Host collects or stops children, preserves dirty/unmerged results and active ownership, and writes source identity, failed checks, active task boundaries and the next recovery action to the In flight section of current context before cleanup; the use case pauses.
+- **7b.** Failure/interruption: the Host collects or stops children, preserves dirty/unmerged results and active ownership, and records the unfinished task, goal, project, source identity, failed checks, active assignment boundaries and the next recovery action to the In flight section of current context before cleanup; the use case pauses.
+- **7d.** If another writer owns the update or current facts could be lost, the Host defers the write until ownership and content agree, then returns to step 7.
 - **7a.** Explicit SDD adoption request: the agent explains preparing SDD assets while adaptive development remains active and routes to the separately available baseline procedure; this use case ends without activating SDD.
 - **7c.** Retained behavior, structure or choice: from the document targets and uncovered paths `uv run devkit adaptive plan --tier batch --base <batch base>` lists, the Host maps each one in current context to its document ID, or its path where the document has no ID, or marks it `undocumented`, linking rather than copying content; a project that has no document yet records that fact and gets no seeded tree; resumes at step 7.
 
 ## 4. Postconditions
 
-- **Success guarantee**: the requested action has passed its applicable checks or representative evidence establishes the delegated outcome. The Host retains the facts and run instructions needed to resume.
+- **Success guarantee**: the requested action has passed its applicable checks or representative evidence establishes the delegated outcome. The Host retires the completed ID. The next ordinary request follows the project default.
 - **Minimal guarantee**: if the goal remains unmet, the Host preserves the best verified result and reports the gap, evidence for stopping and what would allow another attempt. User constraints, unrelated edits and existing SDD history remain intact. The Host neither switches approach implicitly nor counts an unrun check as passed.
 
 ## 5. Acceptance Criteria (Given / When / Then)
 
-Rules: approach-gated entry; extension use; adaptive next action, outcome evidence, comparable gains, revised measure, goal pursuit, outcome checkpoint and outcome report; bounded evidence; goal-bound iteration;
+Rules: approach inspection, inactive entry, unreadable policy, adaptive task continuity, unfinished task evidence and context ownership conflict, extension use; adaptive next action, outcome evidence, comparable gains, revised measure, goal pursuit, outcome checkpoint and outcome report; bounded evidence; goal-bound iteration;
 coordinator-led delegation, hub-only collaboration, role boundaries and assignment brief; task and batch check tiers
 and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection, competing trials, independent comparison, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives; voluntary
 adoption; batch current-state documents; planned direction documents and upkeep; batch sequences and the Host
 scratchpad.
 
-### Scenario 1: Advance a representative flow
+### Scenario 1: Start an adaptive task under SDD
 
 - **Covers**: main success scenario
-- **Given**: a partial product goal, known local-use constraints and effective adaptive development.
-- **When**: the agent advances a representative implementation action.
-- **Then**: the flow is actually exercised, current context records source-specific evidence and no per-change SDD Unit is created.
+- **Given**: an SDD project with a feature already in progress.
+- **When**: the owner requests `/adaptive-dev Cut test time in half without losing coverage`.
+- **Then**: the Host compares the same workload and coverage across attempts without creating an SDD Unit.
+  The feature keeps its checks and approvals. The next ordinary request follows SDD.
 
-### Scenario 2: Stop under SDD or invalid policy
+### Scenario 2: Preserve a live request
 
 - **Covers**: 2a, 2b
-- **Given**: effective SDD or an invalid shared approach.
-- **When**: the `/adaptive-dev` entry inspects policy.
-- **Then**: product files and current context remain unchanged, and the actual configuration action/error is reported.
+- **Given**: a live SDD request before a Unit exists.
+- **When**: the owner invokes the adaptive entry to continue it.
+- **Then**: the Host stops with guidance to continue in SDD or start separate work.
+  If policy is invalid the Host reports that error first. Product files and current context stay unchanged.
 
-### Scenario 3: Recover and clarify only missing facts
+### Scenario 3: Resume an interrupted experiment
 
-- **Covers**: 3a, 4a
-- **Given**: absent/stale context and a product fact needed for the next action.
-- **When**: the agent resumes.
-- **Then**: it reads current implementation, reuses known answers and asks the missing question without requiring a complete backlog or history.
+- **Covers**: 3a, 4a, 7d
+- **Given**: the Host paused a delegated batch and another commit changed the source and project default.
+- **When**: the Host resumes with the original active request.
+- **Then**: the Host preserves its task choice, checks actual assignments, repeats affected checks and asks
+  only for missing facts. A competing context update waits for agreement. A failed final check keeps
+  the same task available for repair even after the last sequence pointer drops.
 
 ### Scenario 4: Keep changes inside the settled goal
 

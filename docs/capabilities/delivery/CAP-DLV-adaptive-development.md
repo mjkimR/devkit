@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "The opt-in /adaptive-dev entry handles bounded actions and pursues delegated outcomes. The Host coordinates roles and extensions, uses trials to select the strongest verified result, checks batches and keeps the project context resumable."
+summary: "The opt-in /adaptive-dev entry carries one adaptive request through completion under either project default. The Host coordinates roles and extensions, uses trials to select the strongest verified result, checks batches and keeps the project context resumable."
 area: delivery
 status: active
 usecases:
@@ -36,7 +36,8 @@ document inputs, entry routes and current-context headings. The four `devkit ada
 tier, record and audit each delegated task's boundary and check the current-context record; their behavior is
 `CAP-DLV-adaptive-kernel`. The Host still dispatches every role, runs every check and decides every landing.
 
-`ADR-adaptive-development-and-research` owns the approach, its retained approach check, current-context ownership,
+`ADR-task-approach` governs the choice for one request, including an explicit adaptive task under SDD.
+`ADR-adaptive-development-and-research` retains current-context ownership,
 linking a research material by its ID, and the approach, bundle, entry and context-file names.
 `ADR-adaptive-kernel-recast` owns the kernel: the single entry, kernel role files on generic subagents, hub-only
 collaboration and the structured current-context record. `ADR-adaptive-extension-points` owns the extension model,
@@ -56,7 +57,7 @@ When the method is uncertain, it tests local predictions and protects the strong
 
 ## 2. Scope and Boundary
 
-- **In-Scope**: bounded actions, delegated outcomes, adaptive clarification, bounded research/experiments, representative implementation and actual
+- **In-Scope**: adaptive task intake and continuity, bounded actions, delegated outcomes, adaptive clarification, bounded research/experiments, representative implementation and actual
   usage, delegation to kernel and extension roles with hub-only returns, extension resolution and use at entry,
   tiered verification (task, batch, gate and landing), dependency-ordered batch sequences for work too large for one
   batch, with a Host scratchpad no command reads, mutable current facts and resume; linkage of delegated tasks
@@ -64,7 +65,7 @@ When the method is uncertain, it tests local predictions and protects the strong
   planned capability rules or `status: planned` documents.
 - **Out-of-Scope**: the `devkit adaptive` commands and the extension contract (`CAP-DLV-adaptive-kernel`), the generic
   subagents the kernel roles run on (`CAP-DIST-essential-bundle`), explicit research teams and their retained materials
-  (`CAP-DLV-deep-research`), shared approach policy (`CAP-DLV-project-policy`), generic projection and bundle role
+  (`CAP-DLV-deep-research`), shared policy and task resolution (`CAP-DLV-project-policy`, `CAP-DIST-sync-and-transactions`), generic projection and bundle role
   files (`CAP-DIST-agent-projections`), document formats (`CAP-DOCS-document-model`), project build/test tools and
   the separate baseline readiness/activation procedure (`CAP-DLV-sdd-baseline-adoption`); project-owned bundle
   packaging and installation (`CAP-DIST-in-repo-bundles`) and asset kinds and validation (`CAP-DIST-manifest-spec`).
@@ -82,10 +83,11 @@ When the method is uncertain, it tests local predictions and protects the strong
    Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
 2. **Independent installation**: The devkit-adaptive distribution MUST require devkit-docs and install without a devkit-spec distribution; its installation provides the document system and harness with their own auto-selected core bundles.
    Test: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
-3. **Approach inspection**: WHEN the entry starts product work, the coordinator MUST inspect the effective common
-   development approach rather than infer it from bundle selection.
-4. **Inactive entry**: IF the approach is not `adaptive-dev`, THEN the entry MUST stop product actions and report the
-   shared configuration action before any user-directed approach change.
+3. **Approach inspection**: WHEN starting a request, the Host MUST use the common task result before product actions,
+   supplying `/adaptive-dev` for explicit adaptive intake under either default and omitting the selector for ordinary intake.
+   Test: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
+4. **Inactive entry**: IF the task is SDD or cannot be attributed to live adaptive work, THEN the Host MUST stop
+   before product or context changes and direct the user to the matching workflow, original evidence or separate work.
 5. **Unreadable policy**: IF policy inspection fails, THEN the coordinator MUST report the actual error and next
    configuration action without performing product work.
 6. **Extension use**: WHEN the entry starts product work, the coordinator MUST resolve the extensions with
@@ -229,7 +231,7 @@ When the method is uncertain, it tests local predictions and protects the strong
     In flight section with the sequence goal, its base commit, the batches completed through the record's `Source:`
     commit, the remaining batches and the next batch, rewritten in place at each current-context update; the last
     batch's update states that the sequence ends with that landing and drops the entry, and any failure checkpoint or
-    pause taken before that landing succeeds restores it, so that resume needs only the current-context record and Git, which confirms
+    pause taken before that landing succeeds restores it, so that after task attribution sequence progress needs only the current-context record and Git, which confirms
     whether the recorded batch landed. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 44. **Host scratchpad**: WHERE the Host keeps working notes for a batch sequence, it MUST keep them in one directory
     under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, and MUST NOT commit or
@@ -287,6 +289,12 @@ When the method is uncertain, it tests local predictions and protects the strong
     THEN the Host MUST retain the last verified result and report the gap.
 67. **Reapplied winner**: WHEN a dropped assignment wins, the Host MUST verify a fresh application from the
     same start through the task tier, a content match and renewed independent reproduction before integration.
+68. **Adaptive task continuity**: WHEN delegating, following up, retrying or resuming, the Host MUST validate the
+    original task unchanged in the working checkout through `CAP-DIST-sync-and-transactions#task-continuity` before further work.
+69. **Unfinished task evidence**: WHEN checkpointing unfinished work, the Host MUST keep the original task object
+    with its project, goal, working source and assignment IDs in In flight through final verification and repair.
+70. **Context ownership conflict**: IF ownership conflicts or an update could overwrite another task's facts,
+    THEN the Host MUST defer the write until the owners agree on the current contents and intended update.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
@@ -301,11 +309,21 @@ files are bundle role files (`CAP-DIST-agent-projections#bundle-role-files`) dep
 `.devkit/managed/adaptive-dev/roles/<role>.md`. The distribution is not a bundle snapshot source
 (`BUNDLE_SNAPSHOT_UNSUPPORTED`).
 
-`uv run devkit config show` exposes `configuration.development.approach` and its source.
-The entry requires `adaptive-dev`; invalid policy propagates `DEVELOPMENT_CONFIG_INVALID`, exit 2.
-A valid SDD result produces a guidance-level stop with the shared `[development] approach = "adaptive-dev"` action,
-not a new error code. Selection/invocation changes no approach. Read `get-context adaptive-dev` once and the docs
-context/instructions before relevant document work.
+`uv run devkit config show` exposes the project default and its source. For one request the Host uses
+`uv run devkit config task-approach` and retains the first successful `task` before dispatch.
+See the [task approach reference](../../development/reference/distribution.md#task-approach) for inputs and origins.
+An explicit adaptive request leaves the next ordinary request's default intact.
+
+On continuation the Host checks the project, goal, active status, ID and checkout independently.
+It supplies all attributable task objects without a selector, even on explicit resume.
+Every brief and handoff carries the unchanged task, goal, project and working source.
+Assignment and boundary IDs stay separate. A role returns inconsistent or missing evidence before acting.
+
+Policy errors such as `DEVELOPMENT_CONFIG_INVALID` and `CONFIG_LOCAL_KEY_FORBIDDEN` take precedence
+over `ARGUMENT_INVALID` and `TASK_APPROACH_UNRESOLVED`. These errors exit 2. An SDD task resolves
+successfully and stops adaptive work even before a Unit exists. Recover the original evidence before
+continuing. Only work predating task selection qualifies for the reference's legacy recovery.
+Read `get-context adaptive-dev` once and the docs context and instructions before relevant document work.
 
 The entry skill reads its references conditionally. Under adaptive development, independent document and project
 checks and the protections of retained SDD artifacts remain applicable. Sync owns the pristine current-context
@@ -403,6 +421,13 @@ holds the failure-checkpoint facts of `CAP-DLV-adaptive-development#current-cont
 entry (`CAP-DLV-adaptive-development#sequence-pointer`), not a heading; the heading list is unchanged. A fresh context runs `devkit adaptive context check`,
 treats a stale record as a hint rather than current state and rechecks identities and applicability instead of
 replaying history.
+
+The Host coordinates one writer and rereads the current version immediately before updating it.
+In flight holds each unfinished task in prose separately from the sequence pointer.
+Match boundary records to live assignments and check actual worktrees, dirty paths and landing state.
+Leave foreign or unattributed work untouched. Treat interrupted returns as unverified and repeat checks
+affected by source drift. Completion retires the task ID even if an earlier checkpoint survives.
+Omit completed tasks at the next update.
 
 ## Integration and final verification
 
