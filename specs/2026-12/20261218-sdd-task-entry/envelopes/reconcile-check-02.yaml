@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T02:06:26.625244Z'
+status: completed
+summary: round 1; closes reconcile-check-01; Resolved both findings and verified all eleven targets against unchanged code. The governance rule now gives the exact successor, ADR and session conditions, and the example names the user.
+findings: []
+assumptions:
+- Minor-fix self-verification under review-loop section 2. Both edits follow the concrete suggestions in the named documents only, clarify existing obligations and change no contract meaning. The other nine reviewed documents and implementation are unchanged.
+checks:
+  diff: PASS eleven targets, git diff --check, compared retirement.py with the two corrected passages
+  tests: PASS just test-affected --base 02756f52a (21) at 020b2dcfc
+  lint: PASS devkit rules check --ci --base 434f7f3aa at 020b2dcfc
+diff_scope:
+  base: 434f7f3aa5641a72b5d99bd094bac252755c1ba2
+  head: 020b2dcfcf4c99c19a87656fdc0fb7c08cc74c3c
