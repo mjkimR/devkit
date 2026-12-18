@@ -26,12 +26,12 @@ plan: PLAN-sdd-task-entry
 
 ## Wave 2
 
-- [ ] [T-04] Forward evidence through all guarded operations and adapters
+- [x] [T-04] Forward evidence through all guarded operations and adapters
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/`, `packages/devkit-spec/src/devkit_spec/features/delivery/`, `packages/devkit-spec/tests/integration/features/proposals/`, `packages/devkit-spec/tests/integration/features/delivery/`
   - _Requirements: AC-02, AC-03_
   - _Depends-On: T-01_
   - _Exit-Check: just lint-check_
-- [ ] [T-05] Exercise lifecycle parity, refusal and fresh process recovery
+- [x] [T-05] Exercise lifecycle parity, refusal and fresh process recovery
   - **_Boundary**: `packages/devkit-spec/tests/e2e/features/`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05_
   - _Depends-On: T-01, T-02, T-03_
@@ -57,3 +57,21 @@ Starting HEAD and observed base `1137c9642c4b1bfb1574226c93895504c608802d`. T-01
    just test-affected --base 1137c9642 --tier unit-integration (2133).
 4. No outstanding findings or expected failures.
 5. T-04 and T-05 can use require_sdd with task_context and CLI-local duplicate option checks.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD and observed base `2d55b72ff816a35565d57f6e96b301b23e4691c5`. T-04, T-05.
+
+1. T-04 delivery cli proposals, specs, task_context, delivery usecases handoff, native_handoff, native_plan_accept,
+   specs, proposal usecases accept, binding, handoff, scaffold, specs and delivery tests test_composed_output,
+   test_handoff_commit, test_task_guards. T-05 test_task_lifecycle.py.
+2. Omitted input keeps the legacy handoff call shape after combined tests exposed strict call signatures.
+   The advisory check now proves a recovery action exists before inspecting it. The Host and reviewer decisions
+   in the consumer fixture are simulated. The installed interpreter executes the shell-parsed handoff arguments.
+   HEAD, index and path union verified. Emulated isolation cannot attribute sibling writes.
+3. All exits passed. Focused integration (877), devkit-spec E2E (93), just lint-check, just check,
+   just test-affected --base 452c6f7a5 (2158), sync --check, rules and diff checks.
+   On the same Adaptive checkout, omitted spec new returned 2 with no Unit or index/ref change.
+   With the original /spec evidence it returned 0 at specify. The next ordinary task remained Adaptive.
+4. No outstanding issues or expected failures.
+5. Ready for independent whole-range review.

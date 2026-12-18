@@ -77,7 +77,7 @@ from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.supersession import replacement_texts
 from devkit_docs.features.documents.services.dependencies import cycle_members, live_unit, target_problem
 
-from devkit_spec.base.axes import DEFAULT_TASK_KIND, DEFAULT_WORKFLOW, PROPOSAL_WORKFLOW, TASK_KINDS, spec_workflow
+from devkit_spec.base.axes import DEFAULT_WORKFLOW, PROPOSAL_WORKFLOW, TASK_KINDS
 from devkit_spec.base.errors import (
     ProposalAcceptanceUnrecordedError,
     ProposalCleanupWarning,
@@ -113,7 +113,7 @@ from devkit_spec.features.proposals.services.rewrite import (
     rewrite_links,
     rewrite_paths,
 )
-from devkit_spec.features.proposals.usecases.binding import resolve_binding, unbound_guidance
+from devkit_spec.features.proposals.usecases.binding import unbound_guidance
 from devkit_spec.features.proposals.usecases.feedback import plan_open_feedback
 from devkit_spec.features.proposals.usecases.scaffold import (
     DECISIONS,
@@ -131,6 +131,7 @@ from devkit_spec.features.proposals.usecases.scaffold import (
 )
 from devkit_spec.features.proposals.usecases.specs import (
     SPEC_FILE,
+    handoff_binding,
     make_dirs,
     move_path,
     remove_paths,
@@ -339,7 +340,9 @@ def _read(path: Path, root: Path) -> str:
         raise ProposalInvalidError(f"{rel} cannot be read: {exc}", target_files=[rel]) from exc
 
 
-def handoff_proposal(root: Path, slug: str, *, today: date | None = None) -> HandoffResult:
+def handoff_proposal(
+    root: Path, slug: str, *, today: date | None = None, task_context: str | None = None
+) -> HandoffResult:
     """Hand proposal ``slug`` off to a spec bundle under the workspace ``root`` (see the module docstring).
 
     Approval is ``status: accepted``, written once ``plan-accept`` was given; it is never inferred. The spec carries
@@ -355,7 +358,7 @@ def handoff_proposal(root: Path, slug: str, *, today: date | None = None) -> Han
     itself when the failure was one (such as a ``FrontmatterError`` binding ``spec.md``) and the roll-back was
     complete.
     """
-    require_sdd(root)
+    require_sdd(root, task_context=task_context)
     root = root.resolve()
     slug = require_slug(slug)
     _check_worktree(root, slug)
@@ -415,8 +418,7 @@ def handoff_proposal(root: Path, slug: str, *, today: date | None = None) -> Han
         )
     check_spec_conflict(index, slug)
     # The default task-kind binds like no field: a project without its workflow gets an unbound spec and a notice.
-    explicit = spec_workflow(kind) if kind and kind != DEFAULT_TASK_KIND else None
-    binding, unbound = resolve_binding(root, explicit, proposal_rel, field=TASK_KIND)
+    binding, unbound = handoff_binding(root, kind, proposal_rel, required=task_context is not None)
 
     month, stamp = day.strftime("%Y-%m"), day.strftime("%Y%m%d")
     target_dir = spec_dir(root, slug, day)

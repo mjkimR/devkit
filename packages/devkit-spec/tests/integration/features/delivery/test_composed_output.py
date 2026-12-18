@@ -31,7 +31,7 @@ def _stale() -> dict[str, Any]:
 
 
 def _handoff(monkeypatch: pytest.MonkeyPatch, result: dict[str, Any]) -> None:
-    monkeypatch.setattr(native_handoff.HandoffUseCase, "execute", lambda self, slug, effort: result)
+    monkeypatch.setattr(native_handoff.HandoffUseCase, "execute", lambda self, slug, effort, *, task_context: result)
 
 
 def _accept(monkeypatch: pytest.MonkeyPatch, result: dict[str, Any]) -> None:

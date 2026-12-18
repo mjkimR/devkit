@@ -611,6 +611,7 @@ class CreateProposalUseCase(BaseUseCase):
         with_target_docs: bool = False,
         today: date | None = None,
         cwd: Path | None = None,
+        task_context: str | None = None,
     ) -> CreatedProposal:
         """Scaffold ``docs/proposals/PROP-<slug>/`` under the workspace ``root`` and bind ``proposal.md``.
 
@@ -620,19 +621,19 @@ class CreateProposalUseCase(BaseUseCase):
         namespace ``cwd`` lies in (``bundle_namespace``, reported on the result). Handoff resolves
         ``sdd-spec-<task_kind>``, carries the namespace and summary, and returns ``dev_effort`` without writing the effort
         hints to ``spec.md``. ``proposal.md`` is bound to ``sdd-proposal`` when it resolves and validates, else left
-        unbound with a ``SPEC_PROPOSAL_UNBOUND`` notice. Raises ``ProposalSlugError`` for a slug without letters or
+        unbound with a ``SPEC_PROPOSAL_UNBOUND`` notice for legacy callers. Identified tasks require a valid binding. Raises ``ProposalSlugError`` for a slug without letters or
         digits, ``ArgumentError`` for a ``task_kind`` outside ``TASK_KINDS``, a ``planning_effort`` or ``dev_effort``
         outside ``EFFORTS``, a ``supersedes`` that is not a proposal ID, a ``namespace`` that is neither ``global`` nor
         registered or a ``summary`` that is empty, not English or longer than 300 stripped characters,
         ``ProposalNotFoundError`` for a ``supersedes`` naming no proposal and ``ProposalNotApprovedError`` for one that is not ``accepted``, ``ProposalExistsError`` when the
         bundle or a single-file proposal of the slug exists, ``ProposalSlugConflictError`` when ``SPEC-<slug>`` exists.
-        ``LifecycleInactiveError`` first, before any check or write, under the ``adaptive-dev`` development approach.
+        ``LifecycleInactiveError`` first, before any check or write, when the task resolves to ``adaptive-dev``.
 
         With ``with_target_docs`` and an existing ``docs/proposals/PROP-<slug>/proposal.md``, only ``target-docs.md``
         is added (``_add_target_docs``). Creation-only options raise ``ArgumentError``, and
         ``cwd`` is ignored. A bundle without ``proposal.md`` or a single-file proposal keeps the ``ProposalExistsError``.
         """
-        require_sdd(root)
+        require_sdd(root, task_context=task_context)
         root = root.resolve()
         slug = new_slug(slug)
         if with_target_docs and (bundle_dir(root, slug) / PROPOSAL_FILE).is_file():
@@ -678,7 +679,12 @@ class CreateProposalUseCase(BaseUseCase):
             )
         check_spec_conflict(index, slug)
         binding, unbound = resolve_binding(
-            root, None, PROPOSAL_FILE, default=PROPOSAL_WORKFLOW, error=ProposalWorkflowError
+            root,
+            None,
+            PROPOSAL_FILE,
+            default=PROPOSAL_WORKFLOW,
+            required=task_context is not None,
+            error=ProposalWorkflowError,
         )
 
         created = (today or date.today()).isoformat()
@@ -759,6 +765,7 @@ class CreateProposalDecisionUseCase(BaseUseCase):
         summary: str | None = None,
         padr_slug: str | None = None,
         today: date | None = None,
+        task_context: str | None = None,
     ) -> CreatedDecision:
         """Scaffold ``decisions/PADR-<padr slug>.md`` in the bundle of proposal ``slug``.
 
@@ -769,9 +776,9 @@ class CreateProposalDecisionUseCase(BaseUseCase):
         longer than 300 stripped characters, ``ProposalNotFoundError`` when the bundle does not exist, ``ProposalInPlanningError`` when ``plan-<slug>`` exists
         and the checkout is not on it (a proposal in Planning is changed on that branch only),
         ``ProposalDecisionExistsError`` when any document already declares the PADR ID. ``LifecycleInactiveError`` first,
-        before any check or write, under the ``adaptive-dev`` development approach.
+        before any check or write, when the task resolves to ``adaptive-dev``.
         """
-        require_sdd(root)
+        require_sdd(root, task_context=task_context)
         root = root.resolve()
         slug = require_slug(slug)
         summary = require_summary(summary)
