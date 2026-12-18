@@ -1,32 +1,26 @@
 ---
-id: PROP-adaptive-task-entry
+id: SPEC-adaptive-task-entry
 title: Run an explicit adaptive task in an SDD project
-summary: "Let users start, resume and finish one adaptive task while the project continues to default to SDD. Keep project checks and existing SDD obligations intact."
-status: accepted
-created_at: 2026-12-18
-target_area: capabilities/delivery/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-milestone: MS-adaptive-development-overhaul
-depends_on: [SPEC-task-approach-policy]
-boundaries:
-  owns:
-    - packages/devkit-adaptive/
-    - docs/capabilities/delivery/CAP-DLV-adaptive-development.md
-    - docs/usecases/delivery/UC-advance-an-idea.md
-    - guides/INSTALL_GUIDE.md
-  excludes:
-    - packages/devkit-spec/
-    - packages/devkit-dist/
-task_kind: feature
-workflow: sdd-proposal
+summary: Let users start, resume and finish one adaptive task while the project continues to default to SDD. Keep project checks and existing SDD obligations intact.
+status: planned
+created: 2026-12-18
+depends_on:
+  - SPEC-task-approach-policy
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-adaptive-task-entry] Run an explicit adaptive task in an SDD project
+# [SPEC-adaptive-task-entry] Run an explicit adaptive task in an SDD project
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-adaptive-task-entry on 2026-12-18.
+- **Preserved Materials**: `docs/materials/2026-12/20261218-adaptive-task-entry`
+- Target Docs Blueprint: `PROP-adaptive-task-entry-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 An SDD team wants to try `/adaptive-dev Cut test time in half without losing coverage` while a separate
 feature follows SDD. The adaptive entry currently stops and points to the shared setting when it sees SDD
@@ -35,7 +29,26 @@ feature follows SDD. The adaptive entry currently stops and points to the shared
 If the entry uses the task choice from `SPEC-task-approach-policy`, the team can deliver the improvement
 under adaptive development without changing how anyone starts or completes unrelated work.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Run an explicit adaptive task in an SDD project so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Which entry applies?** Establish whether the user starts a separate request or continues a live
   goal. A follow-up, retry, assignment or resumed batch belongs to its original task even before a
@@ -44,11 +57,11 @@ under adaptive development without changing how anyone starts or completes unrel
   against an attributable handoff or current work record. Compare Git, boundaries and current context
   before relying on a checkpoint. A file, branch, assignment ID or default alone proves no match.
 
-See [entry evidence and options](materials/entry.md).
+See [entry evidence and options](../../../docs/materials/2026-12/20261218-adaptive-task-entry/entry.md).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 1. **Select once.** With the adaptive entry available, the intake Host assigns one fresh nonsecret
    task ID. Run `uv run devkit config task-approach` before product actions. Supply `mode=new` and
@@ -70,7 +83,7 @@ See [entry evidence and options](materials/entry.md).
    dirty paths and Git landing state. Match assignment IDs to the live request before treating roles
    as interrupted. Leave foreign or unattributed boundaries and worktrees untouched. Treat interrupted
    roles and stale facts as unverified. Recover a missing contemporary reference with its original origin. For live work predating task selection
-   follow the [legacy evidence rules](../../development/reference/distribution.md#task-approach).
+   follow the [legacy evidence rules](../../../docs/development/reference/distribution.md#task-approach).
    Revalidate affected checks after source drift. Neither scratch notes nor a stale checkpoint establish
    liveness.
 4. **Stop before effects.** Report configuration errors first, including forbidden local overrides.
@@ -90,7 +103,7 @@ history conversion, registry, new feature edge or changes to the resolver, SDD r
 or trial policy. Keep `devkit-adaptive` independently installable. The SDD router and shared agent
 guidance are separate work. Reconcile overlapping adaptive sources against the Development head.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - **Entry**. Exercise projected guidance and the installed wheel without `devkit-spec`. Test unset,
   explicit SDD and adaptive defaults, both explicit and ordinary intake. Assert exact task origins,
@@ -108,3 +121,4 @@ guidance are separate work. Reconcile overlapping adaptive sources against the D
   origins, unknown state, missing evidence, foreign assignment records,
   competing context writes and invalid policy. Compare
   file bytes, index and refs before and after refusal. Check recovery of attributable legacy work.
+

@@ -13,7 +13,7 @@ for the challenger. Counts describe this snapshot only.
 | --- | --- |
 | `CAP-DIST-sync-and-transactions` § Shared development approach, lines 669–686. `ADR-adaptive-development-and-research` §4, lines 222–240 | Treating a task as config would change the reported project source and the committed-snapshot contract. The proposal partially supersedes only the equation of project and task approach. |
 | `CAP-DLV-project-policy` lines 307–317, `CAP-HARN-agent-guidance` lines 55–66, 210–212 and 294–301, `CAP-DLV-delivery-workflows` line 668 | The pointer, router and SDD mutation guards currently use project policy. Keep their behavior until `PROP-sdd-task-entry` updates them together, including the harness rules. |
-| `CAP-DLV-adaptive-development` lines 81–83, 129–135 | The current entry stops under SDD. Its own adoption of the result belongs to `PROP-adaptive-task-entry`. The mutable product context alone cannot identify a task. |
+| `CAP-DLV-adaptive-development` lines 81–83, 129–135 | The current entry stops under SDD. Its own adoption of the result belongs to `SPEC-adaptive-task-entry`. The mutable product context alone cannot identify a task. |
 | `CAP-DLV-sdd-baseline-adoption` lines 39–57 and 83–84, `CAP-DLV-deep-research` lines 57–60 | A task selection neither activates a project nor applies an approach gate to research. |
 | `ADR-adaptive-development-and-research` lines 19–23, `ARCH-07-deployment` lines 233–240 | Preserve existing partial supersessions, the devkit-adaptive wheel and separate installation. |
 
