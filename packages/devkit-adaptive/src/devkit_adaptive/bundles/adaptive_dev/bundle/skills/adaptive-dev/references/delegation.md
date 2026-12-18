@@ -20,6 +20,11 @@ For competing trials, follow [competing trials](competing-trials.md) before disp
 
 ## Assignment brief
 
+Before each dispatch or retry, run the entry's continuation check in the assignment checkout.
+Include the unchanged `task` (`task_id`, `approach`, `origin`), goal, project and working source in either brief.
+Tell the role to return missing or inconsistent evidence to the Host before acting.
+Use a separate assignment ID for `boundary snapshot --task` and keep its link to the request.
+
 For either brief, tell the assignee to treat governing documents as constraints and report conflicts to the Host.
 
 Give every writing task one brief with:

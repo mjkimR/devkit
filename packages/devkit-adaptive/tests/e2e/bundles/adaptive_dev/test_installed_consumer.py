@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import tomllib
 from collections.abc import Iterator
@@ -153,6 +154,30 @@ class Consumer:
     def cli(self, *args: str, expected: int = 0) -> str:
         return self.run(self.installation.python, "-m", "devkit_dist", *args, "-w", str(self.root), expected=expected)
 
+    def resolve(self, request: dict[str, Any], error: str | None = None) -> dict[str, Any]:
+        before = self.state(), self.git("show-ref")
+        protected = [
+            self.root / name
+            for name in (".devkit/config.toml", ".devkit/config.local.toml", ".devkit/adaptive-dev.md", "product.py")
+        ]
+        contents = {path: path.read_bytes() for path in protected if path.exists()}
+        result = subprocess.run(
+            [self.installation.python, "-m", "devkit_dist", "config", "task-approach"],
+            cwd=self.root,
+            env=self.installation.env,
+            text=True,
+            input=json.dumps(request),
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == (2 if error else 0), result.stdout + result.stderr
+        assert (self.state(), self.git("show-ref")) == before
+        assert {path: path.read_bytes() for path in protected if path.exists()} == contents
+        response: dict[str, Any] = json.loads(result.stdout)
+        if error:
+            assert response["error"]["code"] == error
+        return response
+
     def state(self) -> tuple[str, str, str, bytes]:
         """HEAD, the index entries, the status (untracked included) and the index bytes. Ignored files stay out: a
         batch plan refreshes the ignored document-index cache under `.devkit/transient/`."""
@@ -202,6 +227,63 @@ def _consumer(root: Path, installation: Installation) -> Consumer:
     consumer.git("config", "commit.gpgsign", "false")
     consumer.git("commit", "--allow-empty", "-qm", "base")
     return consumer
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#approach-inspection")
+@pytest.mark.parametrize("default", [None, "sdd", "adaptive-dev"])
+def test_projected_task_examples(tmp_path: Path, installation: Installation, default: str | None) -> None:
+    consumer = _consumer(tmp_path / "consumer", installation)
+    consumer.cli("add", "adaptive-dev")
+    config = consumer.root / ".devkit/config.toml"
+    if default:
+        config.write_text(config.read_text() + f'\n[development]\napproach = "{default}"\n')
+    source = ".devkit/config.toml" if default else "default"
+    project = {"approach": default or "sdd", "source": source}
+    skill = (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").read_text()
+    intake, resume = [json.loads(example) for example in re.findall(r"`([{].*?[}])`", skill)]
+    task = {"task_id": "build-7", "approach": "adaptive-dev", "origin": "/adaptive-dev"}
+    assert consumer.resolve(intake) == {"project": project, "task": task}
+    assert resume == {"mode": "continue", "task_id": "build-7", "state": "active", "evidence": [task]}
+    assert consumer.resolve(resume)["task"] == task
+    assert consumer.resolve({"mode": "new", "task_id": "next"}) == {
+        "project": project,
+        "task": {"task_id": "next", "approach": default or "sdd", "origin": source},
+    }
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#inactive-entry", "CAP-DLV-adaptive-development#unreadable-policy")
+def test_continuation_is_read_only_across_policy_changes(tmp_path: Path, installation: Installation) -> None:
+    consumer = _consumer(tmp_path / "consumer", installation)
+    consumer.cli("add", "adaptive-dev")
+    task = consumer.resolve({"mode": "new", "task_id": "speed", "entry": "/adaptive-dev"})["task"]
+    sdd = consumer.resolve({"mode": "new", "task_id": "feature"})["task"]
+    consumer.write(".devkit/adaptive-dev.md", "# Current facts\n## In flight\nSpeed up tests " + json.dumps(task))
+    consumer.write("product.py", "value = 1")
+    config = consumer.root / ".devkit/config.toml"
+    config.write_text(config.read_text() + '\n[development]\napproach = "adaptive-dev"\n')
+    consumer.git("add", ".devkit/config.toml", "product.py")
+    consumer.git("commit", "-qm", "other change")
+    resume = {"mode": "continue", "task_id": "speed", "state": "active", "evidence": [task]}
+    assert consumer.resolve(resume)["task"] == task
+    assert consumer.resolve(dict(resume, task_id="feature", evidence=[sdd]))["task"]["approach"] == "sdd"
+    for change in (
+        {"entry": "/adaptive-dev"},
+        {"state": "unknown"},
+        {"state": "finished"},
+        {"evidence": []},
+        {"evidence": [task, dict(task, origin=".devkit/config.toml")]},
+        {"task_id": "unrelated"},
+    ):
+        consumer.resolve(resume | change, "TASK_APPROACH_UNRESOLVED")
+    for origin in ("legacy-record", "legacy-confirmed"):
+        legacy = dict(task, task_id=origin, origin=origin)
+        assert consumer.resolve(dict(resume, task_id=origin, evidence=[legacy]))["task"] == legacy
+    consumer.resolve({"mode": "bad"}, "ARGUMENT_INVALID")
+    consumer.write(".devkit/config.local.toml", '[development]\napproach = "sdd"\n')
+    consumer.resolve({"mode": "bad"}, "CONFIG_LOCAL_KEY_FORBIDDEN")
+    consumer.write(".devkit/config.local.toml", "")
+    config.write_text(config.read_text().replace('approach = "adaptive-dev"', 'approach = "invalid"'))
+    consumer.resolve({"mode": "bad"}, "DEVELOPMENT_CONFIG_INVALID")
 
 
 def _codes(document: dict[str, Any], key: str = "errors") -> list[str]:

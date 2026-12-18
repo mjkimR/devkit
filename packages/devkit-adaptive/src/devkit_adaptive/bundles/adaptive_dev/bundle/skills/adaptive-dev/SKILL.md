@@ -1,20 +1,42 @@
 ---
 name: adaptive-dev
-description: Guides the Host in developing or resuming a product without SDD delivery records. Use only when the effective approach is adaptive-dev, including for incomplete ideas, fixes and usage verification.
+description: Start an explicit /adaptive-dev request even under SDD, or continue an adaptive task. Use for adaptive product discovery, fixes, implementation and usage verification.
 ---
 
 # Adaptive development
 
 ## Constraints
 
-- Before product actions, check the effective `configuration.development.approach` with `uv run devkit config show`.
-  Installed packages and bundle selection do not determine the approach.
-  If inspection fails, stop product work and report the failure.
-  If it is not `adaptive-dev`, stop product work and explain the shared `.devkit/config.toml` setting
-  `[development] approach = "adaptive-dev"`. Change it only at the user's direction.
+- Before product actions, resolve the request below. If adaptive assets are missing, stop for separate setup.
+- On refusal, preserve product files, context, configuration, index, branches and history.
+- Keep project and document checks and all existing SDD obligations. Task selection grants no landing authority.
 - Keep decomposition, coordination, integration and final validation with the Host. Only the Host writes `.devkit/adaptive-dev.md` and lands a batch.
 - Every role returns only to the Host and never delegates. Collect evidence, drafts and changes and relay any required exchange yourself.
 - Follow the resolved extensions and their documents for domain behavior.
+
+## Resolve the request
+
+1. Distinguish a separate request from a follow-up, retry, assignment, repair or resume, even before a Unit exists.
+   If unclear, ask which request the user means before acting.
+2. As Host, use `uv run devkit config task-approach` in the working checkout with one JSON object on stdin.
+   On new intake, reuse a routing result already obtained for this request. Otherwise assign a globally unique
+   nonsecret `task_id` (1–128 ASCII letters, digits, dots, underscores or hyphens).
+   For explicit intake send `{"mode":"new","task_id":"build-7","entry":"/adaptive-dev"}` with your ID.
+   For ordinary intake omit `entry`. Retain the first successful `task` before dispatch.
+3. For continuation, including a skill invocation to resume, omit `entry`.
+   Independently match the project, goal, active status, expected ID and worktree to the live session,
+   attributable handoff or current work record. A branch, assignment ID, file or default alone proves none of these.
+   On return, apply the read-only resume checks in [current context](references/current-context.md) before relying on evidence.
+   Supply every attributable task object and the actual state (`active`, `finished` or `unknown`).
+   Example for active work:
+   `{"mode":"continue","task_id":"build-7","state":"active","evidence":[{"task_id":"build-7","approach":"adaptive-dev","origin":"/adaptive-dev"}]}`
+4. On exit 2, stop and report the error and its fix. Address policy errors first, including forbidden local overrides.
+   For `ARGUMENT_INVALID` correct the input. For `TASK_APPROACH_UNRESOLVED` recover the original evidence.
+   On a mismatch or missing attribution, stop and follow recovery in `references/current-context.md`.
+   Never retry a continuation as new work.
+5. On exit 0, use `project` only for inspection. If `task.approach` is `sdd`, stop adaptive work and
+   direct the user to SDD or a separate request. Continue here only for `adaptive-dev`.
+   Pass the unchanged `task` (`task_id`, `approach`, `origin`), goal, project and working source in resume instructions.
 
 ## Procedure
 
@@ -46,4 +68,6 @@ description: Guides the Host in developing or resuming a product without SDD del
 - State the observed result, source/artifact identity, checks actually run, limitations and next useful action.
 - For a delegated outcome, return to step 4 while an authorized action within actual limits can close a gap or resolve a blocking uncertainty.
 - Compare the verified result with the original request and constraints. For each remaining gap, explain why work stopped, the supporting evidence and what would allow another attempt.
+- Retire the ID only on request completion. A pause, batch landing or failed final check leaves the task active.
+  A surviving checkpoint cannot reactivate a finished task.
 - Keep adaptive development independent of SDD adoption.

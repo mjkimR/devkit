@@ -25,7 +25,9 @@ Setup, run and check commands with required environment. Per observed result: so
 
 ## In flight
 
-Source identity, dirty or unmerged results, active ownership by task ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`.
+For each unfinished request, keep the original task ID, approach and origin with the project, goal, working source and assignment IDs through final verification and repair.
+
+Source identity, dirty or unmerged results, active ownership by assignment ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`.
 
 During a batch sequence, one sequence pointer entry: the sequence goal, its base commit, the batches completed through `Source:`, the remaining batches and the next batch; rewrite it in place and drop it with the last batch's update.
 

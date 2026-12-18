@@ -302,7 +302,7 @@ def test_guidance_is_self_contained_and_references_are_conditional() -> None:
         content = path.read_text()
         assert not re.search(r"\b(ADR|CAP|UC|US|ARCH|SPEC|MS|PROP|FB)-[a-z]", content), path
         assert len(path.read_bytes()) <= 12288, path
-    assert "configuration.development.approach" in text
+    assert "uv run devkit config task-approach" in text
     assert_rule((SKILL / "references/delegation.md").read_text(), "no SDD envelope")
 
 
@@ -310,16 +310,29 @@ def test_guidance_is_self_contained_and_references_are_conditional() -> None:
     "CAP-DLV-adaptive-development#approach-inspection",
     "CAP-DLV-adaptive-development#inactive-entry",
 )
-def test_entry_checks_the_effective_approach_before_product_work() -> None:
+def test_entry_checks_task_before_product_work() -> None:
     text = (SKILL / "SKILL.md").read_text()
+    assert (
+        text.index("Before product actions")
+        < text.index("uv run devkit config task-approach")
+        < text.index("## Procedure")
+    )
+    assert_rule(text, "explicit intake", '"/adaptive-dev"', "ordinary intake omit `entry`", "first successful")
+    assert_rule(text, "continuation", "omit `entry`", "worktree", "every attributable task object")
+    assert_rule(text, "exit 2", "policy errors first", "ARGUMENT_INVALID", "TASK_APPROACH_UNRESOLVED", "never retry")
+    assert_rule(text, "exit 0", "`task.approach`", "`sdd`", "stop adaptive work", "separate request")
+    assert_rule(text, "refusal", "product files", "context", "configuration", "index", "branches", "history")
+    assert_rule(text, "retire the ID", "failed final check", "cannot reactivate")
+    brief = (SKILL / "references/delegation.md").read_text()
     assert_rule(
-        text,
-        "before product actions",
-        "`configuration.development.approach`",
-        "`uv run devkit config show`",
-        "if inspection fails",
-        "if it is not `adaptive-dev`",
-        "stop product work",
+        brief,
+        "assignment checkout",
+        "unchanged",
+        "task_id",
+        "origin",
+        "working source",
+        "before acting",
+        "separate assignment ID",
     )
 
 
@@ -332,9 +345,9 @@ def test_bundle_names_only_adaptive_dev() -> None:  # SPEC-rename-incubation-to-
     skill = (SKILL / "SKILL.md").read_text()
     assert "name: adaptive-dev\n" in skill
     assert_rule(skill, "`uv run devkit get-context adaptive-dev`", "`.devkit/adaptive-dev.md`")
-    assert '`[development] approach = "adaptive-dev"`' in skill
+    assert '`[development] approach = "adaptive-dev"`' not in skill
     pointer = (BUNDLE / "guidance/adaptive-dev-pointer.md").read_text()
-    assert_rule(pointer, "`configuration.development.approach`", '`"adaptive-dev"`', "`/adaptive-dev`")
+    assert_rule(pointer, "`/adaptive-dev`", "either project default", "resolved task", "original task choice")
     assert "assignment" not in pointer
     entry_points = tomllib.loads((PACKAGE / "pyproject.toml").read_text())["project"]["entry-points"]["devkit.bundles"]
     assert entry_points["adaptive-dev"] == "devkit_adaptive.bundles.adaptive_dev"
