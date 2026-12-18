@@ -55,6 +55,9 @@ Example evidence: `python app.py --add milk` then `python app.py --list`, with t
 
 ## Compare and select
 
+For competing approaches, read [competing trials](competing-trials.md) before starting.
+Apply the checks below to each trial and defer selection in step 3 until independent comparison.
+
 1. Before each trial, set its question, absolute write boundary, execution method and stop condition.
    Fix the representative inputs, conditions and rejection criteria before measuring.
    Where feasible, reserve a separate representative case for confirmation.

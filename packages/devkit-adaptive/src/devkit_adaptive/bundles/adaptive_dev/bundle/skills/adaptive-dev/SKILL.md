@@ -32,6 +32,7 @@ description: Guides the Host in developing or resuming a product without SDD del
    running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
    Write only documents that help the next decision or describe retained behavior.
 7. For separable planning, research, implementation and verification, read [`references/delegation.md`](references/delegation.md) before choosing the context.
+   Read [`references/competing-trials.md`](references/competing-trials.md) before comparing competing approaches.
    As Host, delegate separable work under its rules. Read `.devkit/managed/essential/orchestration.md` before dispatching a task.
 8. Read [`references/evidence-and-iteration.md`](references/evidence-and-iteration.md) before research, experimentation, implementation, usage verification or repair.
    Run the action and verify its retained result.

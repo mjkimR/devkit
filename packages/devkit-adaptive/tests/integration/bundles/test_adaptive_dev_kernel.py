@@ -460,3 +460,98 @@ def test_outcome_work_continues_within_actual_limits_and_reports_the_gap() -> No
     entry = (SKILL / "SKILL.md").read_text()
     assert_rule(entry, "return to step 4", "authorized action within actual limits", "blocking uncertainty")
     assert_rule(entry, "original request", "remaining gap", "why work stopped", "another attempt")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#competing-trials", "CAP-DLV-adaptive-development#common-comparison")
+def test_competing_trials_are_conditional_and_bounded_before_dispatch() -> None:
+    for route in ("delegation", "evidence-and-iteration", "tiers"):
+        assert "(competing-trials.md)" in (REFERENCES / f"{route}.md").read_text()
+    trials = (REFERENCES / "competing-trials.md").read_text()
+    _assert_in_order(
+        trials,
+        (
+            "distinct hypotheses",
+            "independent verification fits",
+            "ordinary path",
+            "common source tree",
+            "workload",
+            "environment",
+            "required checks",
+            "ranking and tie rule",
+            "effort limit",
+            "reserve capacity",
+            "smallest probe",
+            "assign writers directly",
+            "local follow-up",
+            "return dependency, scope, budget and selection decisions to the Host",
+            "disjoint scopes",
+            "separate worktree",
+            "serialize overlapping scopes",
+            "serialize all writers",
+        ),
+    )
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#trial-redirection", "CAP-DLV-adaptive-development#overlapping-trials"
+)
+def test_trial_returns_are_checked_and_preserved_before_reassignment() -> None:
+    tiers = (REFERENCES / "tiers.md").read_text()
+    _assert_in_order(
+        tiers, ("every writing return", "losing trial", "before integrating or dropping", "boundary clear")
+    )
+    _assert_in_order(
+        (REFERENCES / "competing-trials.md").read_text(),
+        (
+            "before its next probe",
+            "reconcile actual edits",
+            "uncertain ownership intact",
+            "stopped or returned",
+            "task tier",
+            "including losers",
+            "bounded repair",
+            "base, exact contents and check evidence",
+            "drop the exploratory assignment",
+            "boundary clear",
+            "same starting tree",
+            "fresh brief",
+            "boundary snapshot",
+            "boundary check",
+            "before dispatch",
+            "counterexample",
+        ),
+    )
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#independent-comparison",
+    "CAP-DLV-adaptive-development#selection-fallback",
+    "CAP-DLV-adaptive-development#reapplied-winner",
+)
+def test_independent_comparison_precedes_integration_and_combined_review() -> None:
+    _assert_in_order(
+        (REFERENCES / "competing-trials.md").read_text(),
+        (
+            "fresh read-only `reviewer`",
+            "independent of all authors",
+            "exact baseline and each finalist",
+            "independent reproduction",
+            "actual test list",
+            "compatibility",
+            "failure case",
+            "authorized probe outputs",
+            "incomplete workloads",
+            "repeat the affected comparison",
+            "combination as a distinct candidate",
+            "eligible incumbent",
+            "last verified result",
+            "report the gap",
+            "fresh bounded writing task",
+            "repeat the task tier",
+            "match the contents",
+            "refresh independent reproduction",
+            "integrate only the verified selection",
+            "batch tier",
+            "separate independent combined review",
+        ),
+    )

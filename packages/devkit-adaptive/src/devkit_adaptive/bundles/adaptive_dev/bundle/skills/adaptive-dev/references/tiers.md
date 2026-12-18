@@ -13,7 +13,10 @@ When a writing task returns, before it joins the batch:
 3. Run `uv run devkit rules check <path>...` on the task's changed documents.
 4. If any step fails, return the task for bounded repair with the reproducing evidence and rerun the task tier on its return. A task that is not repaired never joins the batch.
 
-Then integrate the task into the batch and run `uv run devkit adaptive boundary clear --task <id>`.
+For competing trials, run this tier on every writing return, including a stopped or losing trial.
+Follow [competing trials](competing-trials.md) before integrating or dropping any result.
+Otherwise integrate the passing task into the batch.
+On integration or drop, run `uv run devkit adaptive boundary clear --task <id>`.
 
 ## Batch tier
 

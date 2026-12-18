@@ -290,6 +290,7 @@ def test_guidance_is_self_contained_and_references_are_conditional() -> None:
         "references/delegation.md",
         "references/tiers.md",
         "references/batch-sequence.md",
+        "references/competing-trials.md",
         "references/documents.md",
         "references/current-context.md",
         "references/discovery.md",

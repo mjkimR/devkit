@@ -2,7 +2,7 @@
 id: SPEC-adaptive-parallel-exploration
 title: Compare competing approaches in adaptive development
 summary: Run independent trials against the same baseline, redirect effort as evidence arrives and verify the selected result before integration.
-status: planned
+status: in-progress
 created: 2026-12-18
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: [UC-advance-an-idea]
