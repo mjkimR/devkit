@@ -8,6 +8,10 @@ description: Recommend the next concrete engineering step from the repository, s
 Recommend one concrete next step with its evidence. Run only the diagnosis commands below; start nothing else until
 the user approves.
 
+Orientation selects no approach. Before acting on a recommendation, follow the `spec` skill's task resolution.
+For live work recover the original evidence and verify the continuation, even when a Unit and branch match.
+For a separate new request use ordinary intake unless the user explicitly selects an approach.
+
 ## Diagnosis
 
 1. `git status -s`, `devkit worktree status` and `devkit worktree status --stale`: report uncommitted changes, the

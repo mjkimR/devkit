@@ -15,6 +15,9 @@ Backlog holds queued requests as draft proposals, follow-ups as feedback, and mi
 - When a draft, milestone exit item or decomposer child states a count or a claim about existing code or guidance, cite its source (`path:line` or the count method) or mark it unverified; carry the parent's evidence pointer to each child of a decomposition. Planning's first-turn recheck remains the verification.
 - Commit Backlog edits in the current checkout with only their agreed files, outside the worktree and PR policies. Commit a direct acceptance or a reclassification deletion only on the base checkout, once you know you can push to the base. Undo a stranded commit with `git revert`.
 
+Before any proposal deletion without handoff, follow [feedback retirement](feedback-retirement.md) for
+the moves, command-scoped declaration and decision commit trailer.
+
 ## Size estimates and the split screen
 
 `size` is an optional advisory estimate counted in dependent waves (waves whose predecessors need verification); ignore worker count, retries, review waits, capacity-driven serialization and, beyond `S`, leaf count. The orchestrator chooses the leaf count. No stage reads it: Planning, attach, every acceptance form, handoff and Development behave the same at every size, and the Host or a planning worker may revise it on its own judgment. `size` decides no split and no eligibility.

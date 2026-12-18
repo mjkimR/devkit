@@ -1,14 +1,9 @@
-"""``devkit spec policy``: the project policy that routing, gate and Git decisions follow, in one place.
-
-Text output lists plan-accept, proposal-handoff, dev-integration and task intent, followed by configured custom
-gates, disabled stages, Git, routing and feedback policies. A policy source is config or default. Main boundaries
-and task intent permit ask or auto, never off. A key naming no gate (exception) emits SPEC_APPROVAL_KEY_IGNORED.
-
-"""
+"""Inspect project policy and, when supplied, the active task's original approach."""
 
 from __future__ import annotations
 
 import click
+from devkit_core.base.errors import ArgumentError
 from devkit_dist.adapters.cli import (
     FORMAT_OPTION,
     boundary,
@@ -25,35 +20,35 @@ from devkit_dist.adapters.cli import (
 from devkit_spec.features.policy.usecases.inspect import InspectPolicyUseCase
 
 
+def _single_task_context(values: tuple[str, ...]) -> str | None:
+    """Reject repeated options rather than silently replacing an earlier reference."""
+    if len(values) > 1:
+        raise ArgumentError("Supply --task-context once with all matching references in evidence")
+    return values[0] if values else None
+
+
 @click.command(name="policy")
+@click.option("--task-context", multiple=True, metavar="JSON", help="One continuation with active task evidence")
 @workspace_option()
 @FORMAT_OPTION
 @boundary
-def policy_cmd(workspace_root: str | None, output_format: str) -> None:
+def policy_cmd(task_context: tuple[str, ...], workspace_root: str | None, output_format: str) -> None:
     """Print effective approval, stage, Git, routing and feedback policy; read it before routing or recording
     feedback."""
     root = resolve_root(workspace_root)
-    policy, notices = InspectPolicyUseCase().execute(root)
+    policy, notices = InspectPolicyUseCase().execute(root, task_context=_single_task_context(task_context))
     approvals = policy["approvals"]
     stages_off = policy["stages_off"]
     git = policy["git"]
     routing = policy["routing"]
     feedback = policy["feedback"]
     if is_json(output_format):
-        echo_json(
-            {
-                "development": policy["development"],
-                "approvals": approvals,
-                "stages_off": stages_off,
-                "git": git,
-                "routing": routing,
-                "feedback": feedback,
-                "notices": [notice.to_dict() for notice in notices],
-            }
-        )
+        echo_json({**policy, "notices": [notice.to_dict() for notice in notices]})
         exit_on_warnings(notices)
         return
     click.echo(fields_line("DEVELOPMENT_APPROACH", **policy["development"]))
+    if "task" in policy:
+        click.echo(fields_line("TASK_APPROACH", **policy["task"]))
     for gate, entry in approvals.items():
         click.echo(sentinel("GATE_POLICY", gate, **entry))
     for stage in stages_off:

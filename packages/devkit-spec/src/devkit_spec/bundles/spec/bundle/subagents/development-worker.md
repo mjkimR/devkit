@@ -30,6 +30,11 @@ Before you delegate, read `.devkit/managed/essential/orchestration.md` as your b
 
 ## Procedure
 
+After loading the spec context, match the assigned project, request, Unit and worktree to the original `task`
+and `task_context` continuation. Run `devkit spec policy --task-context JSON` there before acting.
+On missing evidence, a mismatch or a non-SDD result, return the blocker to the Host before writes.
+Carry that continuation on every guarded command per the constitution. Never start a new intake.
+
 1. Work only in the worktree: absolute paths under it, every command's cwd set to it (`cd <worktree> && <command>` when the tool has no cwd field; the default cwd may be the base checkout) and `git -C <worktree>` for Git.
 2. Run `uv run devkit get-context spec` once, then `devkit workflow next --unit <unit>`, and follow the stages and skills it names until the final change report holds. For a spec handed off from a proposal, first check the proposal's premises against the current base: a difference inside the agreed scope is an assumption, one that breaks the agreement is a problem.
    - Run `devkit spec wave check --unit <unit>` before dispatch. For a valid graph, orchestrate it in this checkout by `.devkit/managed/spec/skills/spec-orchestrate/references/waves.md`. Keep Unit records, shared tools, the index and wave commits under your control.

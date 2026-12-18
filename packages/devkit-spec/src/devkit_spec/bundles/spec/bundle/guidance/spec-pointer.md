@@ -1,1 +1,1 @@
-- Read `uv run devkit config show`: under sdd, run `uv run devkit get-context spec` and start work with `/spec <intent>`; each new task intake runs its intake step first. For adaptive-dev, use its guidance and independent checks without SDD records.
+- Default per `uv run devkit config show`. User's new `/spec <intent>` sets SDD. Missing? Check devkit-spec + spec/docs sync. Verify task on resume. SDD: `uv run devkit get-context spec`. Each new task intake runs its intake step first. For adaptive-dev run independent checks without SDD records.

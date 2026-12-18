@@ -30,6 +30,11 @@ Before you delegate, read `.devkit/managed/essential/orchestration.md` as your b
 
 ## Procedure
 
+After loading the spec context, match the assigned project, request, Unit and worktree to the original `task`
+and `task_context` continuation. Run `devkit spec policy --task-context JSON` there before acting.
+On missing evidence, a mismatch or a non-SDD result, return the blocker to the Host before writes.
+Carry that continuation on every guarded command per the constitution. Never start a new intake.
+
 1. Work only in the assigned worktree: absolute paths, every command's cwd set to it (the default cwd may be the base checkout) and `git -C <worktree>` for Git.
 2. Run `uv run devkit get-context spec` once. Follow `.devkit/managed/spec/skills/spec/references/planning.md` at the `activity-effort` you were given, through the single `worker` envelope committed with the turn's last changes.
 3. Start each `scout` or `challenger` as a nested subagent with absolute read scopes and contract paths in this worktree; pass on any read it reports outside it. Wait for every nested role before you end the turn.

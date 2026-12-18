@@ -8,6 +8,7 @@ from devkit_core.core import FrontmatterError
 from devkit_dist.features.project import read_development_approach
 
 from devkit_spec.base.axes import is_sdd_owned
+from devkit_spec.features.governance.services.ownership import removed_proposals, verified_removal
 
 
 def sdd_anchors(ctx: RuleContext) -> set[str]:
@@ -45,9 +46,18 @@ def _in_unit(anchor: str, path: str) -> bool:
     return directory == "." or path == anchor or path.startswith(directory + "/")
 
 
+def _removed(ctx: RuleContext) -> set[str]:
+    snapshot = ctx.snapshot
+    if snapshot is None:
+        return set()
+    return ctx.cache.get_or_compute("spec.removed-proposals", lambda: removed_proposals(snapshot))
+
+
 class LifecycleRule(BaseRule):
     def omission(self, ctx: RuleContext) -> RuleOmission | None:
         if read_development_approach(ctx.workspace_root).approach == "sdd":
+            return None
+        if self.id == "RULE-spec-lifecycle" and _removed(ctx):
             return None
         candidates = tuple(ctx.targets) + (ctx.snapshot.deleted if ctx.snapshot else ())
         if any(not candidates or any(_in_unit(anchor, path) for path in candidates) for anchor in sdd_anchors(ctx)):
@@ -61,14 +71,18 @@ def binding_violations(ctx: RuleContext, rule_id: str) -> list[Violation]:
     prior = committed_anchors(ctx.snapshot.root, ctx.snapshot.base)
     changed = ctx.snapshot.changed + ctx.snapshot.deleted
     found = []
-    for anchor, ids in prior.items():
-        if not is_sdd_owned(ids) or not any(_in_unit(anchor, p) for p in changed):
-            continue
+    removed = _removed(ctx)
+    anchors = {
+        anchor for anchor, ids in prior.items() if is_sdd_owned(ids) and any(_in_unit(anchor, p) for p in changed)
+    }
+    for anchor in sorted(anchors | removed):
         try:
             data = ctx.cache.get_frontmatter(anchor) or {}
         except (OSError, FrontmatterError):
             data = {}
-        if not is_sdd_owned(workflow_ids(data)):
+        if (
+            anchor in removed or anchor in ctx.snapshot.deleted or not is_sdd_owned(workflow_ids(data))
+        ) and not verified_removal(ctx.snapshot, anchor):
             found.append(
                 Violation(
                     rule_id,
