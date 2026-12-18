@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-sdd-task-entry
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-spec-bundles.md
     resolution: modified
