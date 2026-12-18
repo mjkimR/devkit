@@ -2,7 +2,7 @@
 id: PROP-adaptive-parallel-exploration
 title: Compare competing approaches in adaptive development
 summary: "Run independent trials against the same baseline, redirect effort as evidence arrives and verify the selected result before integration."
-status: draft
+status: accepted
 created_at: 2026-12-18
 target_area: capabilities/delivery/
 priority: medium
@@ -35,35 +35,73 @@ better result while reserving enough capacity to verify and deliver it.
 
 ## 2. Technical Spike Questions
 
-- When do independent follow-up decisions make a single Host the bottleneck? During Planning, replay the
-  same multi-round investigation with direct coordination and with a lead per approach. Simulate the
-  second arrangement within current permissions. Compare decision delays, duplicated work, total effort,
-  recovery after interruption and verified outcomes under the same limits. Include a one-round control.
-- Can the Host obtain the same benefit by assigning longer independent trials? Retain direct coordination
-  unless leads demonstrate a material gain and preserve ownership, evidence and recovery. What evidence
-  would justify revisiting the decision?
+Should each approach have its own lead? In `MAT-adaptive-parallel-replay`, the Host queues one local
+choice when two requests arrive together. Longer briefs remove the wait. Leads match that benefit but
+add a relay and another recovery step. In the one-round control there is no queue to remove.
+All options select the same result under the assumed inputs, including serial execution and recovery.
+These are conditional calculations. No live speedup or verification result was measured.
 
 ## 3. Proposed Design & Impact
 
-1. Start competing trials only when their results can change the choice. Give each a distinct hypothesis,
-   common base, representative workload, constraints, stopping condition and share of the available effort.
-   Reserve time for independent comparison and integration.
-2. Isolate writers in separate worktrees with exclusive scopes. Sequence overlapping writes or run trials
-   serially if isolation is unavailable. Keep the same comparison criteria in either case.
-3. Reallocate effort when a trial exposes a blocker or a promising new direction. Collect or stop its
-   workers before releasing ownership. Preserve unmerged work and the evidence behind each decision.
-4. Have an evaluator independent of the authors reproduce contenders against the same baseline. For
-   example, reject an apparent build speedup that omitted required tests. Recheck any combination as a
-   new candidate. If none qualifies, keep the verified baseline and explain the shortfall.
-5. The Host alone integrates the selected changes after task checks and verifies the combined batch before
-   landing. A lead, if justified, could direct only its own bounded trials within the Host's authority.
+### Planning decisions
 
-This work excludes a general scheduler, a fixed team size, changes to development approach selection
-and a redesign of individual experiments.
+Retain direct coordination under `ADR-adaptive-kernel-recast`. The deciding outcome is a verified result
+within the same effort limit. Give a writer enough authority to follow a bounded local branch within
+its original assignment. Return dependency, scope, budget and selection decisions to the Host.
+Revisit leads only on evidence of repeated delays that survive longer briefs and ordering, with the
+material benefit and recovery test in `MAT-adaptive-parallel-replay`.
+
+1. Compare only when distinct hypotheses can change the choice and independent verification fits.
+   Otherwise take the direct path. Freeze the starting tree, workload, environment, required checks,
+   selection and tie criteria, limits and verification reserve before dispatch.
+2. Start with the smallest test that could rule out each approach (`MAT-adaptive-parallel-exploration-moonshot`).
+   Complete several versions only if distinguishing them requires it. Parallelize independent work on
+   disjoint scopes in separate worktrees. Sequence overlapping scopes even across worktrees.
+   Without isolation, preserve each result and start the next from the same verified state or defer it.
+3. At every writing-task return, including a loser, audit paths and run the full task tier while its
+   boundary and checkout are available. Route failures through bounded repair. Confirm all writers
+   stopped or returned and preserve their work before releasing ownership. For overlapping scopes,
+   retain the checked candidate as a reproducible artifact with base, exact contents and check evidence.
+   Drop that exploratory assignment from the batch and clear its boundary. Register the next assignment
+   from the verified start and check for overlap before dispatch. Never clear active or uncertain ownership.
+   Redirect freed effort to a survivor or counterexample under a fresh brief and snapshot.
+   If goals or constraints change, seek direction before dependent work.
+4. Shortlisting only allocates effort. For selection, have a fresh non-author reviewer independently
+   reproduce the baseline and each finalist, using authorized outputs only. Check the actual test list,
+   compatibility and a relevant failure case. Identify source and artifacts, commands, outcomes and limits.
+   Exclude missing or incomparable evidence. Re-evaluate a changed base, workload or combined candidate
+   on common inputs. If none qualifies, preserve the last verified result and report the gap.
+5. Select the strongest qualifying result by the declared criteria. Keep the incumbent on an unresolved
+   tie. If a preserved artifact wins after its assignment was dropped, use a fresh bounded task to apply
+   it from the verified start. Repeat the task tier, match its contents to the reviewed artifact and
+   refresh independent evidence for the exact version before the Host integrates only the selected work.
+   Run the full batch tier including independent combined review. A failed combined check follows
+   `CAP-DLV-adaptive-development#green-batch-landing`. Recover interruptions from actual work and
+   current context before redirecting or resuming any writer.
+
+`PADR-adaptive-trial-selection` records this comparison decision. Keep the work inside
+`devkit-adaptive` guidance and tests. Scope excludes a scheduler, new role or ledger, fixed team size,
+approach selection, goal setting and redesign of the individual experiment.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Planning should resolve the coordination choice with the replay evidence. Demonstrate one losing trial
-stopped early, a misleading result rejected independently and the selected approach verified in the
-combined tree. Repeat without parallel writers and with an interruption. A simple task should proceed
-without a comparison. If the comparison adds no value, retain direct execution and record the finding.
+Exercise these cases in Development with actual source and check evidence. Label synthetic scenarios
+separately. A fixture pass alone cannot verify agent behavior.
+
+- **PE1** Given three disjoint approaches, when a scheduling race invalidates one, then stop it before
+  its next probe, retain its result and redirect capacity to a cold-cache challenge.
+- **PE2** Given a faster build omitting a required test, when writers return, then check every task
+  before dropping any corresponding boundary. Show the independent reviewer detecting the missing
+  test even after passing scoped checks. Only the qualifying result enters combined verification.
+  A failing batch holds landing under the existing recovery rule.
+- **PE3** Given a changed base or a hybrid of two candidates, when prior evidence is offered, then
+  rerun the affected comparison and check the exact result. If evaluation is unavailable or all fail,
+  keep the verified baseline and name the missing evidence.
+- **PE4** Given overlapping scopes or unavailable isolation, when replaying PE1–PE2, then serialize
+  writers and verify equal starts. Interrupt after an uncommitted edit. Preserve ownership and dirty
+  work until reconciled, reject stale results and resume from the next supported action.
+  In a separate same-path case, have the first of two eligible candidates win. Verify the first
+  assignment's checks and artifact precede boundary clearance, the next boundary check reports no
+  overlap, and a fresh application reproduces the winning contents and passes both verification steps.
+- **PE5** Given one known fix, when no comparison could change the decision, then run the ordinary
+  task and batch checks without a contest.

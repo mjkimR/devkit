@@ -1,0 +1,23 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-17T23:48:51.151979Z'
+status: completed
+review: challenger-01.yaml
+summary: Planning worker checked PE2 and the replay against the task tier for every writer. PE4 now drops a checked exploratory task after preserving its artifact, checks the next boundary and verifies a fresh application of the earlier winner.
+findings:
+- issue: PE2 limits task checks to the qualifying candidate, skipping checks required on other writing-task returns.
+  evidence: docs/proposals/PROP-adaptive-parallel-exploration/proposal.md:86–88, target-docs.md:31–34, docs/capabilities/delivery/CAP-DLV-adaptive-development.md:151–154, docs/usecases/delivery/UC-advance-an-idea.md:50,56
+  failure_condition: B omits Y. PE2 permits rejecting B without checking actual paths and task-tier results before dropping the boundary.
+  suggested_action: Check every return before releasing the checkout and scope. Only the selected result enters combined verification. Clarify PE2 and the replay reserve.
+  resolution: resolved
+  severity: P1
+- issue: Serializing writers alone does not release an overlapping boundary while the first candidate remains in contention.
+  evidence: docs/proposals/PROP-adaptive-parallel-exploration/proposal.md:58–64,92–94, docs/capabilities/delivery/CAP-DLV-adaptive-development.md:113–116, packages/devkit-adaptive/src/devkit_adaptive/features/boundary/usecases/check.py:19–35, packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/delegation.md:37–39
+  failure_condition: The first finalist still holds its recorded scope when a second writer requests it. ADAPTIVE_SCOPE_OVERLAP blocks dispatch even across worktrees.
+  suggested_action: Close the checked assignment after preserving its exact result. Exercise PE4 with the earlier candidate winning and verify its identity and task evidence before integration.
+  resolution: resolved
+  severity: P2
+checks:
+  rules: PASS proposal and bundle, 23 rules
