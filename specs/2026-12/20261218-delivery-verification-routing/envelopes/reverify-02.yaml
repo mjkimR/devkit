@@ -1,0 +1,27 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T03:19:28.874931Z'
+status: completed
+review: review-02.yaml
+summary: Implementer verified both review-02 findings. The new regression went from zero to all five reported destinations with byte-identical input, including multiline titles, labels, image links and a fence boundary. All 128 additional combinations passed.
+findings:
+- issue: Multiline optional titles suppress reference definitions.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py:66-69. Probe returned no entry when the optional title closed on the next line.
+  failure_condition: A reference has a continued title starting on its destination line.
+  suggested_action: Read the destination independently of its title.
+  resolution: resolved
+  severity: P1
+- issue: Multiline links in fenced examples are missed.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py:44-47. Probe returned no entry for a destination on line 3 of a fenced example.
+  failure_condition: The label, destination or title spans lines within a fence.
+  suggested_action: Read continuations within a fence and retain the destination line.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 50 focused and 4021 affected including E2E, 1 skipped
+  lint: PASS lint-check, types, rules, CI, hygiene and sync
+diff_scope:
+  base: c43c2b0a5c1c65d53dfe8da2bbfa547a6bbf5623
+  head: 0a3c10fc34f64b49f07098f62779b1f5f27d3d88
