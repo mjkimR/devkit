@@ -24,8 +24,9 @@ commands, roles do not.
 
 ## Install and Quick Start
 
-See the [installation guide](../../guides/INSTALL_GUIDE.md) (adaptive development section) for setting the
-`adaptive-dev` approach.
+After setup, try `/adaptive-dev Cut test time in half without losing coverage` even in an SDD project.
+The Host uses `uv run devkit config task-approach` to retain this task's choice through delegation and resume.
+See the [installation guide](../../guides/INSTALL_GUIDE.md#adaptive-development) to change the default for future work.
 
 ```bash
 uv add --dev "devkit-adaptive @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=packages/devkit-adaptive"

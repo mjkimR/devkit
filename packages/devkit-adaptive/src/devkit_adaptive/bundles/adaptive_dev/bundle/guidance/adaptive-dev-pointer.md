@@ -1,1 +1,1 @@
-- If `uv run devkit config show` reports `configuration.development.approach` as `"adaptive-dev"`, use `/adaptive-dev` for product work.
+- Use `/adaptive-dev` under either project default on request or if the resolved task is adaptive. For ordinary new work without a routing result, if `uv run devkit config show` gives `configuration.development.approach=adaptive-dev`, use it without a selector. Resume with the original task choice.

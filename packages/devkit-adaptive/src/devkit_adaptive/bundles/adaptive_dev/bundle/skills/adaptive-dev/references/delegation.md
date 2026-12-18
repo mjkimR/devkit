@@ -20,6 +20,11 @@ For competing trials, follow [competing trials](competing-trials.md) before disp
 
 ## Assignment brief
 
+Before each dispatch or retry, run the entry's continuation check in the assignment checkout.
+Include the unchanged `task` (`task_id`, `approach`, `origin`), goal, project and working source in either brief.
+Tell the role to return missing or inconsistent evidence to the Host before acting.
+Use a separate assignment ID for `boundary snapshot --task` and keep its link to the request.
+
 For either brief, tell the assignee to treat governing documents as constraints and report conflicts to the Host.
 
 Give every writing task one brief with:
@@ -43,6 +48,8 @@ Before you merge the base into a task worktree, run `uv run devkit adaptive boun
 
 Example brief for an `implementer`:
 - Read `<project>/.devkit/managed/adaptive-dev/roles/implementer.md`. Extension overlays: `none`.
+- Project `<project>`, goal: preserve quoted fields in CSV imports. Assignment `parser-fix` for `{"task_id":"build-7","approach":"adaptive-dev","origin":"/adaptive-dev"}`.
+- Return missing or inconsistent evidence to the Host before acting.
 - Fix the parser in `<project-parent>/app-wt-parser` at `<base-commit>`. Edit only `src/parser/` and `tests/parser/`. Commit granted.
 - Dependency `none`. Governing document `CAP-<AREA>-<slug>`. Run `parser-lint`.
 - Stop after the fix and check, or report a blocker. Return status, base/final commit, actual changed paths, check outcomes and unverified areas.

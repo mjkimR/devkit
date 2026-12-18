@@ -1,7 +1,7 @@
 # Entry evidence and alternatives
 
 Checked at `1d1a49c8cef1ce105b7747bc7b0c3f6a70384b0d`. The only change from the assigned
-base was the proposal status. See the [scout findings](../envelopes/scout-01.yaml) for lifecycle
+base was the proposal status. See the scout findings (historical Git `2ca29a6e99a1500b4fa2a817d765960ee908d309:docs/proposals/PROP-adaptive-task-entry/envelopes/scout-01.yaml`) for lifecycle
 sources, test gaps and the limits of the inspection.
 
 ## Observed task resolution
@@ -43,7 +43,7 @@ context. Checked the matching component diagram and text, including the followin
 
 ## Review and verification scope
 
-The [challenger](../envelopes/challenger-01.yaml) found no conflicting requirement or missing
+The challenger (historical Git `2ca29a6e99a1500b4fa2a817d765960ee908d309:docs/proposals/PROP-adaptive-task-entry/envelopes/challenger-01.yaml`) found no conflicting requirement or missing
 decision. On self-review, I clarified that the Host must match ownership before acting on records
 from the common boundary list. The adaptive skill's `references/current-context.md` lines 25–35
 describe interrupted assignments. The scope check prevents the Host from clearing another

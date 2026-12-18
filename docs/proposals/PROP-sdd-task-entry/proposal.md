@@ -64,7 +64,7 @@ The [evidence and option comparison](materials/20261218-sdd-task-entry-evidence.
    skill routing, assign a fresh nonsecret task ID and run `devkit config task-approach` with
    `mode=new`. Only an explicit new `/spec` supplies that selector. Ordinary intake omits
    `entry`. Honor the returned approach even when the project default differs. Keep
-   `devkit-adaptive` separate and leave the reverse entry to `PROP-adaptive-task-entry`.
+   `devkit-adaptive` separate and leave the reverse entry to `SPEC-adaptive-task-entry`.
 2. Before dispatch, retain the exact task object with the project, original request and live
    work identity. Include it in Host resume notes and applicable worker and Git operator payloads.
    Include the Unit and worktree when assigned. On follow-up, retry, depth raise, Planning,

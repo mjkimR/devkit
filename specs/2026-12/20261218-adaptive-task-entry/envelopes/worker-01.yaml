@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T01:20:32.132685Z'
+status: completed
+summary: Implemented explicit adaptive tasks under SDD with retained identity through assignment, pause and repair. Reconciled capability and use case, resolved both code findings and one documentation finding. No scope extensions or sync outputs.
+findings: []
+assumptions:
+- Emulated host used explicit worktree paths, operation approvals and matching temporary-index snapshots. Neither reviewer reported outside reads. Existing skill and reference entrypoints retained over package root and install guide.
+unverified_areas:
+- Host judgment, product trial review and landing simulated in the fixture. No repository speedup measured. Integration and runner verification remain with the Host.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 2ca29a6e9 619 and uv run pytest -q packages/devkit-adaptive/tests 551 including isolated wheel at a77bfd574. Documentation delta 21 passed at b02a6748a.
+  lint: PASS just lint-check and just check at a77bfd574. CI rules, diff and sync checks at c5f40fd5a.
+  review: PASS independent code and reconcile review with implementer verification of fixes
+  replay: PASS dual fixture, median 57.85 ms disabled versus 1.68 ms enabled for identical 35 cases across seven inputs at fixture f0173c5
+diff_scope:
+  base: a6ae69cd6bff6f047bc6e790e4c3a5e6b7e597dd
+  head: 4e25754e24c8133bfb52d6dd2d6e04bd82cab206
+activity_effort: medium

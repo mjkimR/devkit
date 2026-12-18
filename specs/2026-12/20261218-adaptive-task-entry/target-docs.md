@@ -2,7 +2,7 @@
 id: PROP-adaptive-task-entry-target
 title: Target Living Spec Structure for PROP-adaptive-task-entry
 status: draft
-proposal: PROP-adaptive-task-entry
+proposal: SPEC-adaptive-task-entry
 created_at: 2026-12-18
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
@@ -45,7 +45,7 @@ Keep separate case coverage for independent SDD adoption.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-Apply `ADR-task-approach` within its existing scope. The [architecture inventory](materials/entry.md)
+Apply `ADR-task-approach` within its existing scope. The [architecture inventory](../../../docs/materials/2026-12/20261218-adaptive-task-entry/entry.md)
 shows unchanged deployment, package dependencies, project inspection and integration ownership.
 No further decision or structural change is needed.
 

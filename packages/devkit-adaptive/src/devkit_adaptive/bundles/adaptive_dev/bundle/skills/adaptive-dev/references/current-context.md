@@ -6,12 +6,20 @@ Project-owned `.devkit/adaptive-dev.md` is the current context. Only the Host wr
 
 Update it when a batch is complete (before it lands, as batch tier step 4 in `tiers.md`), before pausing or handing off, and at a failure checkpoint, even when checks fail.
 
+Coordinate a single Host writer before updating shared context.
+Reread the current version immediately before writing and preserve unrelated facts.
+If ownership competes, contents changed or another task's facts would be overwritten, defer the write
+until the owners agree on the current contents and intended update.
+
 ## Form
 
 1. Create or update it from `.devkit/managed/adaptive-dev/templates/current-context.md` (read it, never execute it); never overwrite existing project content wholesale, and record references instead of secrets or PII.
 2. Keep the H1 title, then a `Source: <commit>` line naming the last work commit the record describes by its hexadecimal commit ID of at least 7 digits, never `HEAD` or a branch name; commit the record after that commit.
 3. Keep the kernel headings in this order: `Goal and intended usage`, `Retained decisions and current choices`, `Documents`, `Run and verify`, `In flight`, `Open questions and limitations`, `Next useful action`; then append the extension headings `uv run devkit adaptive extensions show` lists.
-4. In `In flight`, keep the source identity, dirty or unmerged results, active ownership by task ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`, which lists every recorded task with its scope, worktree, HEAD and dirty state.
+4. In `In flight`, keep the source identity, dirty or unmerged results, active ownership by assignment ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`, which lists every recorded task with its scope, worktree, HEAD and dirty state.
+   For each unfinished request, keep its unchanged `task` (including the original origin), goal, project,
+   working source and matching assignment IDs here in prose. Keep it through final verification and repair,
+   even when the sequence pointer drops. At the next update omit completed tasks.
 5. While a batch sequence is in progress, keep its one sequence pointer entry in `In flight` and rewrite it in place by `batch-sequence.md`; it adds no heading.
 6. Fill `Documents` as the template states; use `documents.md` for maintenance.
 7. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
@@ -25,14 +33,24 @@ Update it when a batch is complete (before it lands, as batch tier step 4 in `ti
 ## Resume
 
 1. Read `.devkit/adaptive-dev.md` if it exists and run `uv run devkit adaptive context check`. Treat an `ADAPTIVE_CONTEXT_STALE` warning as a hint that the record trails the code: check its facts against the current files and source identity, never act on it as current state.
-2. Run `uv run devkit adaptive boundary list`. In a new agent context every recorded task is interrupted; no earlier role still runs. For each task, inspect its worktree, HEAD and dirty state, then apply the usual product and task prerequisites before acting on it.
-   Resolve extensions and check the applicable governing documents and delegation rules first.
+2. Run `uv run devkit adaptive boundary list`. Match each assignment to the live request and compare actual
+   worktrees, HEADs, dirty paths and landing state in Git. Leave foreign or unattributed boundaries and worktrees untouched.
+   Investigate missing or extra assignments. A request can be active without a boundary.
+3. Before acting, complete the entry's continuation check and resolve extensions, governing documents and delegation rules.
+   Confirm the matched role stopped before treating its assignment as interrupted. Treat its result as unverified.
    Run the task tier on its retained result, dispatch it again or drop it. Run `boundary clear` when it joins the batch or is dropped.
-3. A task named in `In flight` but absent from `boundary list` is stale context; a recorded task absent from `In flight` is a fact the record missed.
 4. If `In flight` holds a sequence pointer, confirm from Git whether the batch the record describes landed and continue by `batch-sequence.md`; a scratchpad is no resume source.
 5. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
 6. Before relying on previous evidence, check actual limits and revalidate assumptions and results affected by changed source, inputs or constraints, even on a matching commit.
    For example, after two of five paid runs, confirm three remain and recheck a changed lookup locally while remote permission is pending.
+
+## Recovery
+
+Recover a lost contemporary task with its original ID and origin.
+Only for live work predating task selection, resolve any conflicting attribution first and assign an ID once if absent.
+Use `legacy-record` for the approach established by matching records.
+If consistent records are insufficient, use `legacy-confirmed` only with user confirmation of the historical approach.
+Missing evidence establishes neither approach. Recheck continuation before acting.
 
 ## Voluntary SDD adoption
 

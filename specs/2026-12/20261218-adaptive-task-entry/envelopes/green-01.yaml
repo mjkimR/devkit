@@ -1,0 +1,15 @@
+kind: green
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T01:15:38.380569Z'
+status: completed
+summary: Verified final adaptive source after review fixes. Explicit intake examples executed in the installed wheel. Task 1 describes the separate local replay and limits.
+findings: []
+checks:
+  tests: PASS just test-affected --base 2ca29a6e9 619 passed
+  build: PASS uv run pytest -q packages/devkit-adaptive/tests 551 passed including built wheels
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base 2ca29a6e9, uv run devkit sync --check, git diff --check
+diff_scope:
+  base: a6ae69cd6bff6f047bc6e790e4c3a5e6b7e597dd
+  head: a77bfd57478bd29846f2e74b84f7169848e25846

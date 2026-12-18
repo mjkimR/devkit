@@ -1,0 +1,26 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T01:15:38.523865Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified the projected ordinary route without a selector and the original task, goal, project and refusal in the example assignment. Both findings resolved.
+findings:
+- issue: Ordinary adaptive work lacks a discovery route.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/guidance/adaptive-dev-pointer.md:1 and AGENTS.md:6 require a resolved result. Only SKILL.md:21–25 explains intake.
+  failure_condition: A fresh Host in an adaptive-only project receives ordinary work with no routing result.
+  suggested_action: Inspect the project default for ordinary intake without a prior result and test the projected route.
+  resolution: resolved
+  severity: P2
+- issue: The example implementer brief omits task evidence and the return instruction.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/delegation.md:49–54 contradicts lines 23–26.
+  failure_condition: A role must return an assignment copied from this example.
+  suggested_action: Include the original task, goal, project and return instruction in the brief.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS 27 projected bundle tests, complete package and affected suites in green-01
+diff_scope:
+  base: 191c1d0038faeac1648ce424afb1540dd5b120b3
+  head: a77bfd57478bd29846f2e74b84f7169848e25846

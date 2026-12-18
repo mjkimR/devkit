@@ -44,7 +44,7 @@ Run a named gate only when a route or your judgment calls for it, never per task
 
 ## Landing tier
 
-After landing, run the project's existing post-landing verification on the landed target and record its outcome.
+After authorized landing, synchronize dependencies and run the project's existing post-landing verification on the landed target in a fresh process. Record the checked source and outcome.
 
 ## Failure and interruption
 

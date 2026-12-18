@@ -188,16 +188,21 @@ names stay the same. `devkit-dist`, `devkit-docs`, `devkit-spec` and `devkit-ada
 ### Adaptive development
 
 For a user-approved adaptive development path, declare devkit-adaptive, which brings devkit-docs and the harness using the package commands above;
-no devkit-spec requirement is needed. Set shared `.devkit/config.toml` policy explicitly:
+no devkit-spec requirement is needed. Select `uv run devkit add adaptive-dev` and inspect
+`uv run devkit get-context adaptive-dev`.
+
+Try `/adaptive-dev Cut test time in half without losing coverage` even under SDD.
+The Host uses `uv run devkit config task-approach` to select this request once and validate its
+original choice on follow-up and resume. The next ordinary request inherits the shared default.
+Inspect it with `uv run devkit config show`. Only to make adaptive development the project default,
+set the following in shared `.devkit/config.toml`.
 
 ```toml
 [development]
 approach = "adaptive-dev"
-
 ```
 
-Select `uv run devkit add adaptive-dev`, then inspect `uv run devkit config show` and
-`uv run devkit get-context adaptive-dev`. `/adaptive-dev` handles adaptive discovery, research, implementation and
+`/adaptive-dev` handles adaptive discovery, research, implementation and
 actual-usage verification. Kernel roles are delegated where useful and are not mandatory phases. The coordinator keeps
 `.devkit/adaptive-dev.md` current with the template's headings and a `Source:` line, which
 `uv run devkit adaptive context check` checks. Leave that project-owned file available to normal version control and preserve
@@ -205,8 +210,7 @@ its bytes during installation. No complete backlog or SDD Unit is needed before 
 
 The absent approach defaults to `sdd` and has no local or environment override; selecting the adaptive-dev bundle
 never changes that value. Adaptive development requires no eventual graduation or reconstructed delivery history. Do
-not implicitly remove existing SDD assets or reopen its history. Installed spec extensions reject new SDD lifecycle
-records in adaptive development while retaining existing SDD artifact checks. The Host independently verifies the
+not implicitly remove existing SDD assets or reopen its history. An adaptive task creates no SDD lifecycle records. Independent SDD work keeps its approvals and bound artifact checks. The Host independently verifies the
 branch, integrates its explicit name under ordinary approval, route and cleanup safeguards, then verifies the
 synchronized landed runtime before completion. Retain project checks and use a separately requested verified
 [baseline procedure](install/adaptive-dev-sdd-adoption.md) for voluntary SDD adoption; installing assets or changing

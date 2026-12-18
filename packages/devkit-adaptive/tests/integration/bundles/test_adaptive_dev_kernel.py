@@ -269,7 +269,11 @@ def test_current_context_is_host_written_with_headings_source_and_in_flight_fact
     )
     assert_rule(context, "`uv run devkit adaptive context check`", "`ADAPTIVE_CONTEXT_INVALID`")
     assert_rule(context, "`ADAPTIVE_CONTEXT_STALE`", "hint", "never act on it as current state")
-    assert_rule(context, "`uv run devkit adaptive boundary list`", "every recorded task is interrupted")
+    assert_rule(context, "`uv run devkit adaptive boundary list`", "match each assignment", "foreign", "untouched")
+    assert_rule(context, "matched role stopped", "interrupted", "unverified")
+    assert_rule(context, "single Host writer", "reread", "unrelated facts", "defer the write")
+    assert_rule(context, "unchanged `task`", "working source", "final verification", "sequence pointer drops")
+    assert_rule(context, "original ID and origin", "legacy-record", "legacy-confirmed", "user confirmation")
     assert_rule(context, "sdd adoption", "`sdd-baseline`", "effective approach stays adaptive-dev")
     assert_rule(context, "never activate sdd")
 
@@ -359,7 +363,7 @@ def test_last_batch_reviewer_checks_each_success_outcome() -> None:
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#sequence-pointer")
 def test_sequence_pointer_is_one_in_place_in_flight_entry() -> None:
-    """SPEC-adaptive-staged-work AC-05: resume needs only current context and Git."""
+    """SPEC-adaptive-staged-work AC-05: sequence progress needs only current context and Git."""
     sequence = _sequence()
     assert_rule(
         sequence,
