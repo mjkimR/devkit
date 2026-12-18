@@ -6,11 +6,10 @@ status: planned
 created: 2026-12-18
 depends_on:
   - SPEC-task-approach-policy
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-project-policy, CAP-GOV-spec-rules]
+related_usecases: [UC-route-development-intent]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-sdd-task-entry] Run an explicit SDD task in an Adaptive project
 
@@ -33,35 +32,42 @@ This should give the team SDD for the API change while keeping its next ordinary
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Run an explicit SDD task in an Adaptive project so that system capabilities are extended.
+- **US-1** As the developer in `UC-route-development-intent`, I want one API change to use SDD while other tasks keep their default.
+- **US-2** As the Host I need to recover that same task and its checks through handoff, retirement and completion.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded**. No reverse entry, shared resolver changes, new dependencies, task ledger,
+environment override, migration, automatic installation or grant of approval.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Choose once
+- **Given** an unset, SDD or Adaptive default
+- **When** a user starts /spec or ordinary work
+- **Then** only explicit new /spec selects SDD against an Adaptive default. Resolve once, discover and classify SDD once, retain matching evidence even for a session and leave other work and settings unchanged. Stop with recovery instructions before unavailable operations.
 
-## 5. Carried Proposal Notes
+### [AC-02] Inspect and guard
+- **Given** legacy input or one optional --task-context JSON continuation
+- **When** policy or a guarded CLI or library operation resolves it
+- **Then** report project and task separately in policy, preserving omitted output. Reject invalid policy, malformed or new input, conflicting, inactive or switched evidence with the shared advisory (CLI exit 2). Refuse Adaptive mutations with SPEC_LIFECYCLE_INACTIVE before files, index, refs, worktrees, scope or gate history change.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Carry evidence
+- **Given** verified active SDD evidence
+- **When** creating specs, scaffolding or extending proposals, adding PADRs, previewing eligibility, accepting directly or through Planning and handing off with or without a new worktree
+- **Then** validate before effects at each participating checkout. Preserve all checks and ask/auto authority, forward a shell-safe continuation for fresh-process handoff and resume the same work through final verification even after a default change.
 
-### 2. Technical Spike Questions
+### [AC-04] Transfer ownership
+- **Given** a removed retained anchor under Adaptive
+- **When** checking staged changes or the actual deletion in branch history
+- **Then** accept transfer only from an accepted proposal to one new same-slug and namespace SDD spec of matching kind carrying its acceptance. Reject each unrelated deletion and stripped binding independently.
 
-**How does a Host resume without a Unit?** Keep the first task result in the conversation and
-handoff, including a session with no files. Recover that result before resuming. The proposal,
-worktree or project setting alone cannot recover the choice.
+### [AC-05] Retire by decision
+- **Given** an authorized Backlog decision without handoff
+- **When** staged and committed evidence names the exact proposal and disposition
+- **Then** require matching status, references, feedback moves and successors per `PROP-sdd-task-entry-target`. Cover rejection including legacy cleanup and branch-settled exceptions, deletion, session, decomposition, supersession and abandonment. Reject absent or ambiguous proof.
 
-**What must be ready?** The supported agent route needs devkit-spec and synchronized spec and docs
-assets. Check the selected workflow and relevant roles, templates and commands before use.
-Integration needs no provider selection under `ADR-post-merge-verification`.
-The [evidence and option comparison](../../../docs/materials/2026-12/20261218-sdd-task-entry/20261218-sdd-task-entry-evidence.md) trace these answers.
-
-### 3. Proposed Design & Impact
+## 5. Accepted design
 
 #### Planning decisions
 
@@ -118,7 +124,7 @@ environment override, history conversion, implicit approval, provider switch or 
 change. Regenerate affected projections through sync in Development. Keep `dev_effort: high`
 because installed CLI and guidance contracts change.
 
-### 4. Lifecycle & Retirement Criteria
+## 6. Lifecycle & Retirement Criteria
 
 - **Entry.** Compare explicit and ordinary intake under unset, SDD and Adaptive defaults.
   Render the pointer and skill guidance. Check discovery and classification once per eligible
