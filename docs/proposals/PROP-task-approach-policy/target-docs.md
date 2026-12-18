@@ -23,12 +23,12 @@ resolution subsection, its interfaces and the implementing project use case and 
 
 1. **New task default**: WHEN a new task has no explicit entry, the resolver MUST capture the validated project approach and its source at intake.
 2. **Explicit task choice**: WHEN a new task names `/spec` or `/adaptive-dev`, the resolver MUST capture respectively `sdd` or `adaptive-dev` with that entry as origin.
-3. **Task continuity**: WHEN live evidence agrees on task identity, approach and origin, the resolver MUST return that task unchanged across delegation, follow-ups, worktrees and valid default changes.
+3. **Task continuity**: WHEN a valid continuation carries no entry selector and live evidence agrees on task identity, approach and origin, the resolver MUST return that task unchanged across delegation, follow-ups, worktrees and valid default changes.
 4. **Unresolved continuation**: IF a continuation lacks a unique live task, carries an entry selector or has missing, ambiguous or conflicting evidence, THEN the resolver MUST refuse with `TASK_APPROACH_UNRESOLVED` (exit 2) before any dependent action.
 5. **Task inspection**: WHEN resolution succeeds, the resolver MUST report the task ID, approach and original source separately from the current project default and its source.
 6. **Read only resolution**: The resolver MUST leave workspace files and configuration unchanged.
 7. **Project validation first**: IF checkout policy is invalid, THEN task resolution MUST return the existing configuration error before interpreting task data.
-8. **Legacy task evidence**: WHEN an identified active task predates task selection and its original approach is established, the resolver MUST preserve that approach with the supplied historical origin.
+8. **Legacy task evidence**: WHEN a valid continuation carries no entry selector and establishes the original approach of an active task that predates task selection, the resolver MUST preserve that approach with the supplied historical origin.
 9. **Invalid task request**: IF input violates the request format, THEN the resolver MUST refuse with `ARGUMENT_INVALID` (exit 2).
 10. **Independent project policy**: Task resolution MUST leave existing project inspection, committed policy and readiness inputs unchanged.
 
