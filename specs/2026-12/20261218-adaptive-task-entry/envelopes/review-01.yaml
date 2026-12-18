@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T01:12:50.961032Z'
+status: completed
+summary: The installed examples cover intake and continuation. Ordinary adaptive discovery and the assignment example need repair.
+findings:
+- issue: Ordinary adaptive work lacks a discovery route.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/guidance/adaptive-dev-pointer.md:1 and AGENTS.md:6 require a resolved result. Only SKILL.md:21–25 explains intake.
+  failure_condition: A fresh Host in an adaptive-only project receives ordinary work with no routing result.
+  suggested_action: Inspect the project default for ordinary intake without a prior result and test the projected route.
+  resolution: open
+  severity: P2
+- issue: The example implementer brief omits task evidence and the return instruction.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/delegation.md:49–54 contradicts lines 23–26.
+  failure_condition: A role must return an assignment copied from this example.
+  suggested_action: Include the original task, goal, project and return instruction in the brief.
+  resolution: open
+  severity: P3
+assumptions:
+- Independent read-only reviewer compared pre-implementation a75e27845. Emulated isolation, matching HEAD and tree 1d69ca15721a before and after. No reported outside reads.
+unverified_areas:
+- Reviewer did not rerun the replay or checks. Host choices and fixture landing simulated.
+checks:
+  diff: PASS git diff --check and HEAD
+  tests: SKIP caller supplied 551 adaptive and 619 affected passes at 191c1d0038faeac1648ce424afb1540dd5b120b3
+  lint: SKIP caller supplied lint, types, sync and rules at 191c1d0038faeac1648ce424afb1540dd5b120b3
+diff_scope:
+  base: a6ae69cd6bff6f047bc6e790e4c3a5e6b7e597dd
+  head: 191c1d0038faeac1648ce424afb1540dd5b120b3
+activity_effort: medium
