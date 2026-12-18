@@ -1,0 +1,20 @@
+kind: green
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:44:09.985473Z'
+status: completed
+summary: Seven same-path assignments exercised Git and adaptive snapshot, check, list, audit, task plan and clear on synthetic builds. No fixture documents changed.
+findings: []
+assumptions:
+- Synthetic scheduling and costs. Actual subprocess outputs for dependencies 1 and 2, tests X and Y and invalid input. Lower cost wins only with both tests and correct results.
+unverified_areas:
+- No live multi-writer performance or production landing measured.
+checks:
+  tests: PASS just test-affected --base 5b468d3d0 (622), uv run pytest -q packages/devkit-adaptive/tests/e2e (4)
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base f149368b8, uv run devkit sync --check
+  comparison: PASS Original guidance from f149368b8 lacked explicit loser verification, actual test list, reapplication content match and separate combined review after selection. All four instructions present with change enabled.
+  replay: PASS uv run pytest -s -q .devkit/transient/pe/test_pe.py. Seven equal clean starts at fixture commit 67afdb97b840, zero overlaps, dirty=1 before audit and smoke passed each time. SHA256 prefixes for race 84bcbf631078, skip 93f67f1abab6, cache cf420c961a4c, second a01a06d9ab0e, reapplication cf420c961a4c, hybrid be13c87b5574, known 086ada0d0bc8.
+diff_scope:
+  base: f149368b8df314076dab4e8147d76f34c9346366
+  head: f99c89e2bbed9a800d6ea1c7d554b71c509b6b9c
