@@ -1,31 +1,24 @@
 ---
-id: PROP-adaptive-parallel-exploration
+id: SPEC-adaptive-parallel-exploration
 title: Compare competing approaches in adaptive development
-summary: "Run independent trials against the same baseline, redirect effort as evidence arrives and verify the selected result before integration."
-status: accepted
-created_at: 2026-12-18
-target_area: capabilities/delivery/
-priority: medium
-size: M
-planning_effort: medium
-dev_effort: medium
-milestone: MS-adaptive-development-overhaul
-boundaries:
-  owns:
-    - packages/devkit-adaptive/
-    - docs/capabilities/delivery/CAP-DLV-adaptive-development.md
-    - docs/usecases/delivery/UC-advance-an-idea.md
-    - docs/decisions/
-  excludes:
-    - packages/devkit-spec/
-    - packages/devkit-dist/
-task_kind: feature
-workflow: sdd-proposal
+summary: Run independent trials against the same baseline, redirect effort as evidence arrives and verify the selected result before integration.
+status: planned
+created: 2026-12-18
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-adaptive-parallel-exploration] Compare competing approaches in adaptive development
+# [SPEC-adaptive-parallel-exploration] Compare competing approaches in adaptive development
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-adaptive-parallel-exploration on 2026-12-18.
+- **Preserved Materials**: `docs/materials/2026-12/20261218-adaptive-parallel-exploration`
+- Target Docs Blueprint: `PROP-adaptive-parallel-exploration-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 The Host coordinates work and validates the result. Roles return directly to it and cannot delegate
 (`packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md:15-16`).
@@ -33,7 +26,26 @@ When several solutions could meet one goal, completing every assignment may wast
 that evidence has already ruled out. Comparing small trials early could give the Host time to pursue a
 better result while reserving enough capacity to verify and deliver it.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Compare competing approaches in adaptive development so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 Should each approach have its own lead? In `MAT-adaptive-parallel-replay`, the Host queues one local
 choice when two requests arrive together. Longer briefs remove the wait. Leads match that benefit but
@@ -41,9 +53,9 @@ add a relay and another recovery step. In the one-round control there is no queu
 All options select the same result under the assumed inputs, including serial execution and recovery.
 These are conditional calculations. No live speedup or verification result was measured.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 Retain direct coordination under `ADR-adaptive-kernel-recast`. The deciding outcome is a verified result
 within the same effort limit. Give a writer enough authority to follow a bounded local branch within
@@ -79,11 +91,11 @@ material benefit and recovery test in `MAT-adaptive-parallel-replay`.
    `CAP-DLV-adaptive-development#green-batch-landing`. Recover interruptions from actual work and
    current context before redirecting or resuming any writer.
 
-`PADR-adaptive-trial-selection` records this comparison decision. Keep the work inside
+`ADR-adaptive-trial-selection` records this comparison decision. Keep the work inside
 `devkit-adaptive` guidance and tests. Scope excludes a scheduler, new role or ledger, fixed team size,
 approach selection, goal setting and redesign of the individual experiment.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Exercise these cases in Development with actual source and check evidence. Label synthetic scenarios
 separately. A fixture pass alone cannot verify agent behavior.
@@ -105,3 +117,4 @@ separately. A fixture pass alone cannot verify agent behavior.
   overlap, and a fresh application reproduces the winning contents and passes both verification steps.
 - **PE5** Given one known fix, when no comparison could change the decision, then run the ordinary
   task and batch checks without a contest.
+

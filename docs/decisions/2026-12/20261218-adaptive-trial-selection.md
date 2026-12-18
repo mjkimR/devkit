@@ -1,13 +1,13 @@
 ---
-id: PADR-adaptive-trial-selection
+id: ADR-adaptive-trial-selection
 title: Compare adaptive trials before integration
 summary: "For competing adaptive trials, we use bounded direct assignments and independent comparison before integration to prevent incomparable results from entering the batch, accepting a separate verification cost."
-proposal: PROP-adaptive-parallel-exploration
-status: draft
+proposal: SPEC-adaptive-parallel-exploration
+status: accepted
 created_at: 2026-12-18
 ---
 
-# [PADR-adaptive-trial-selection] Compare adaptive trials before integration
+# [ADR-adaptive-trial-selection] Compare adaptive trials before integration
 
 ## 1. Context & Problem Statement
 
