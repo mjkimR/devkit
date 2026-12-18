@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T03:05:58.668545Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified the correction to AC-03 with a failing-then-passing handoff test covering quotes, lists, multiline labels and a nested continued destination. No expansion of automatic rewrites.
+findings:
+- issue: AC-03 misses definitions in blockquotes, lists and multiline labels.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py:26-54. In-memory probe returned one review for a bare label and zero with quote, list or split label.
+  failure_condition: A valid reference definition in these forms points into the removed proposal without a report.
+  suggested_action: Handle container prefixes and multiline labels and test the destination line without changing rewrites.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 49 focused, 3913 affected with one skipped, 96 E2E, 1517 standalone distribution
+  lint: PASS lint-check, check, hygiene, sync and working and CI rules
+diff_scope:
+  base: 63e008812620393ca53f2abb57ee9f7ff74e9fa2
+  head: 82417ad495525fa73e945fec06cd3e8fba92e3f2
