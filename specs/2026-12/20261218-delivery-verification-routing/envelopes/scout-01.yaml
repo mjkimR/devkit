@@ -1,0 +1,41 @@
+kind: scout
+stage: specify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T02:49:44.440826Z'
+status: completed
+summary: Guidance and integration test owners located. Support comparisons belong in the delegation skill under the assigned scope.
+findings:
+- issue: Support comparisons
+  evidence: packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py:160
+  failure_condition: External role prompts need other evidence.
+  suggested_action: Add focused regression coverage.
+  resolution: open
+- issue: Worker validation
+  evidence: packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py:171
+  failure_condition: Wave fixtures cover only part of inspection.
+  suggested_action: Add focused regression coverage.
+  resolution: open
+- issue: Residual links
+  evidence: packages/devkit-spec/tests/integration/bundles/spec/test_post_handoff_guidance.py:15
+  failure_condition: Guidance tests do not exercise parsing.
+  suggested_action: Add focused regression coverage.
+  resolution: open
+- issue: Idle ranking
+  evidence: packages/devkit-spec/tests/integration/bundles/spec/test_unit_dependency_guidance.py:11
+  failure_condition: Guidance does not directly exercise runtime ranking.
+  suggested_action: Add focused regression coverage.
+  resolution: open
+- issue: Playbook routing
+  evidence: packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py:32
+  failure_condition: Guidance does not directly exercise search.
+  suggested_action: Add focused regression coverage.
+  resolution: open
+assumptions:
+- Emulated read-only, HEAD, index and tree unchanged.
+unverified_areas:
+- No runtime tests or scope unit tests by Scout.
+checks: {}
+diff_scope:
+  base: dc8d8dda2264346f4e83de22e00269697c14e052
+  head: dc8d8dda2264346f4e83de22e00269697c14e052

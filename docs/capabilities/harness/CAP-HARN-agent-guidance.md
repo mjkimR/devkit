@@ -93,9 +93,10 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    scope; scores never decide. Nothing of it runs before the user invokes it. WHEN the candidate's description does
    not state that it is read-only, the intake reply MUST end with the offer and wait for the answer before a Unit,
    branch or edit is created; a read-only candidate is named with the classification statement and the task
-   continues. No match and search errors stay silent. The post-selection procedure is the `spec` reference
-   `references/playbooks.md`, read only on a match; no `spec-playbook` skill exists. Explicit invocation through
-   `devkit-playbook` and failing-rule remediation stay available.
+   continues. No match and search errors stay silent. Read the `spec` reference `references/playbooks.md` on a match or
+   exact invocation. Invoked IDs and aliases, explicit exact schedules and confirmed offers use exact retrieval
+   before classification under `CAP-DIST-context-and-playbooks`. An ID question or a rule's prescribed lookup
+   or search grants no execution authority. Explicit discovery stays with `devkit-playbook`.
 8. **Templates by path**: shared documents start from `.devkit/managed/docs/templates/<kind>.md`; the proposal template stays under spec; seeded files are
    written once where absent and are project-owned afterwards.
 9. **Skill names**: every skill of the bundle is named `spec` or `spec-<procedure>`. Rationale:
@@ -234,7 +235,7 @@ its own guidance and independent checks without implicit SDD records.
 | `spec-ux-review` | Run by the `ux-reviewer`: walk each linked use case through drafted screens and score each screen on six rubric items with evidence, before code, without severity, at most two rounds (`ADR-ux-screens`). | |
 | `spec-sync` | Reconcile the change into the Living Spec and resolve `reconcile.md`. | `docs list`, `docs refs`, `docs search`, `proposal new` |
 | `spec-integrate` | Prepare integration: conflicts, re-verification, reconcile confirmation and cumulative check; obtain Host conversational approval, then run `devkit integration integrate` and recover from observed Git or PR state; clean up. | `policy`, `scope sweep`, `proposal prune` |
-| `spec-delegate` | Delegate to a role contract as the `activity-effort` asks, compare working-tree snapshots taken before and after a support role, record its envelope (none for a Backlog role), validate a worker's committed range and handle its questions and problems. | |
+| `spec-delegate` | Delegate to a role contract as the `activity-effort` asks, compare HEAD, index and working-tree snapshots before and after a support role, record its envelope (none for a Backlog role), validate a worker's committed range and handle its questions and problems. | |
 | `spec-review-proposal` | Review a committed proposal and all PADRs; preserve exclusive Planning ownership during refinement, commit/review changes, present findings for approval and run the acceptance, landing and handoff sequence. | `proposal report`, `proposal accept-plan`, `proposal handoff` |
 | `spec-orchestrate` | User-invoked `orchestrated` mode per activity: one-shot Planning and Development workers in their own worktrees, the Host keeping preparation, validation, questions, problems and integration; a plain instruction returns to `direct`. | `new`, `proposal accept-plan`, `scope collect` |
 | `spec-rule` | Author or tune a project rule for `devkit rules` in the project's own bundle. | |

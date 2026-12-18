@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T03:20:57.296112Z'
+status: completed
+summary: Verified all five changes, including real-index detection, worker validation, residual link review, immutable idle ranking and exact playbook retrieval. Approval and automatic rewrite policies are unchanged.
+findings: []
+assumptions:
+- Logical stage records cannot attribute concurrent changes or see edits restored before sampling.
+checks:
+  tests: PASS just test-affected --base a1d1de043 --tier all, 4021 passed, 1 skipped. 50 focused and 1517 standalone distribution tests passed.
+  build: PASS just check, generated check and sync --check
+  lint: PASS just lint-check, asset hygiene, working tree and CI rules
+diff_scope:
+  base: dc8d8dda2264346f4e83de22e00269697c14e052
+  head: c788396fda9a6734cdbf8546ec188bf1f5d61f1c

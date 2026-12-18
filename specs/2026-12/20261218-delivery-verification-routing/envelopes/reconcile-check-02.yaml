@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T03:20:00.840588Z'
+status: completed
+summary: Implementer rechecked all seven targets against 0a3c10fc34f64b49f07098f62779b1f5f27d3d88. Closes reconcile-check-01 findings on escaped multiline labels and verified manual registration reruns.
+findings: []
+assumptions:
+- Medium effort follow-up after independent verification. The correction stayed in scope.
+checks:
+  tests: PASS all five destination lines in the corrected nested and multiline label regression
+  docs: PASS checked targets, provenance, workflow and original authority against delivered sources
+diff_scope:
+  base: dc8d8dda2264346f4e83de22e00269697c14e052
+  head: 59250f251ada931389197a909c2aab100b5c694a

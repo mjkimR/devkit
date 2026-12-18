@@ -74,8 +74,10 @@ either location and retain aliases; the theme status selects its location. Check
 ### 3.3 Direct unit prerequisites and lifecycle decisions
 
 Backlog/spec-next and explicit proposal pickup or direct-spec intake inspect optional depends_on without a new
-CLI or gate. Select one local base ref and resolve its commit once; report both and read all candidates and direct
-target anchors from that snapshot across namespaces, including history. Never substitute active branch completion,
+CLI or gate. Resolve the local base once before listing candidates and report both ref and commit.
+Read namespace registrations, candidates, direct target anchors, milestone membership, prerequisites and all
+ordering fields from that commit across namespaces, including archived milestones. Live checkout diagnostics
+determine whether to offer idle work and supply no ranking inputs. Never substitute active branch completion,
 fetch implicitly or claim remote freshness. Only one uniquely resolved SPEC anchor with status completed satisfies
 an edge for scheduling; do not recursively reopen that SPEC's prerequisites. This is a status signal, not task,
 reconcile, approval or coverage certification. No dependencies means unit-ready. Report each blocked draft's exact

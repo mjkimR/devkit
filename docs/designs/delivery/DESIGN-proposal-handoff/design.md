@@ -14,6 +14,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/proposals/services/body.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/services/history.py
+  - packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py
 ---
 
 # [DESIGN-proposal-handoff] Proposal handoff mechanism
@@ -137,6 +138,8 @@ old path to its new one, the docs index is reloaded, and the scan set is every M
    handed-off sibling's `PROP-<slug>` becomes its `SPEC-<slug>` and another document's alias its ID, the
    resolution `RULE-document-reference` fixes, so the composed commit passes the gate.
 
+Before removal, a read-only check uses the same relocation plan and scan set to report reference definitions and
+fenced examples that need review (`CAP-DLV-proposal-handoff#rewriting`).
 The bundle is then deleted; a failure is `SPEC_PROPOSAL_CLEANUP_FAILED`. The gate carry writes the proposal's
 `gate:plan-accept` into the spec's `decisions/` under the same name, with the spec's workflow, the original `by`
 and the note `PROP-<slug>` (followed by the original note when there was one); a failure is

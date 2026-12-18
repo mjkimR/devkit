@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from importlib import resources
 from pathlib import Path
 
 import pytest
@@ -131,6 +132,16 @@ def test_generated_skill_is_spec_neutral(agent: str | None) -> None:
     assert_rule(raw, "entry skill", "offers a playbook", "confirms", "confirmation", "explicit invocation")
     assert_rule(raw, "only in", "explicitly requested discovery", "no suitable playbook", "ask")
     assert_rule(raw, "retrieval", "no execution authority")
+    assert_rule(raw, "requested only discovery", "report the results and stop", "exact lookup and use")
+
+
+def test_consumption_prescribes_remediation_without_execution() -> None:
+    bundle = resources.files("devkit_dist.bundles.devkit")
+    guidance = bundle.joinpath("bundle/instructions/consumption.md").read_text("utf-8")
+    assert_rule(guidance, "remediation", "prescribed exact lookup or search", "neither", "question about an id")
+    assert_rule(guidance, "explicit discovery", "devkit-playbook", "bounded intake search")
+    assert_rule(guidance, "invoked id or alias", "confirmed offer", "scheduled", "exact id")
+    assert_rule(guidance, "playbook get", "canonical", "lookup fails", "stop", "never substitute a ranked result")
 
 
 def test_cli_help_is_spec_neutral() -> None:

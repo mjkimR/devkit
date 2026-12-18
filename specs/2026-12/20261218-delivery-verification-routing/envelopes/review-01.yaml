@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T03:02:12.159992Z'
+status: completed
+summary: Independent whole-spec review confirmed AC-01/02/04/05. AC-03 requires wider reference definition coverage.
+findings:
+- issue: AC-03 misses definitions in blockquotes, lists and multiline labels.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py:26-54. In-memory probe returned one review for a bare label and zero with quote, list or split label.
+  failure_condition: A valid reference definition in these forms points into the removed proposal without a report.
+  suggested_action: Handle container prefixes and multiline labels and test the destination line without changing rewrites.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated independent role. HEAD, real index and worktree unchanged. Host authorized E2E and receipt. Reconciliation follows.
+unverified_areas:
+- Reviewer did not rerun broad checks.
+checks:
+  probe: PASS reproduced missing container and multiline labels
+  diff: PASS git diff --check and head match
+  tests: SKIP caller supplied verified wave results at 63e008812620393ca53f2abb57ee9f7ff74e9fa2
+diff_scope:
+  base: dc8d8dda2264346f4e83de22e00269697c14e052
+  head: 63e008812620393ca53f2abb57ee9f7ff74e9fa2

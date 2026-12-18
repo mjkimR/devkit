@@ -69,26 +69,24 @@ uv run devkit override remove <bundle>:<asset>   # use upstream again
 
 ## Playbooks
 
-If a failing rule's remediation names a playbook, run the `uv run devkit playbook search`
-it names, retrieve the selected playbook by exact ID, then apply its context
-requirement and returned procedure as below.
+- For a failing rule's remediation, follow its prescribed exact lookup or search.
+  If it prescribes search, retrieve the selected ID with `uv run devkit playbook get <bundle>/<playbook>`.
+  Neither remediation nor a question about an ID authorizes execution.
+- For explicit discovery, follow `devkit-playbook`. Leave bounded intake search to the installed entry skill.
 
-If the user names an exact playbook for this task, or configures an external
-schedule with its ID:
+For an invoked ID or alias, a confirmed offer or a run explicitly scheduled by the user with the exact ID:
 
-1. Run `uv run devkit playbook get <bundle>/<playbook>`. `<playbook>` is the
-   manifest asset ID or a declared alias (a previous asset ID in its header);
-   the result reports the canonical `id` and the `alias` used. On
-   `PLAYBOOK_ALIAS_AMBIGUOUS`, name the playbook by its exact asset ID.
-2. If `context.required` is true and context is not already loaded in this agent
-   context, run the returned context argv; reload after context loss. If false,
-   proceed without a load. Do not call `get-context` to discover this requirement.
-3. Apply the constitution, then the body; read relative resources from the
-   parent of `source.path`.
-
-Check prerequisites, workflow gates, permissions and user constraints on every
-execution. A schedule grants no future gated approval, and unavailable approval
-UI is not approval.
+1. Run `uv run devkit playbook get <bundle>/<playbook>` with the manifest asset ID
+   or declared alias. Use the returned `bundle` and canonical `id`.
+   If lookup fails, stop and report the error. Never substitute a ranked result.
+   On `PLAYBOOK_ALIAS_AMBIGUOUS`, request the exact asset ID.
+2. If `context.required` is true, run `context.argv` once per agent context and
+   again after context loss. If false, skip the load. Never probe with `get-context`.
+3. Apply the constitution and relevant instructions. Read the returned `body`
+   and resolve relative resources from the parent of `source.path`.
+4. Before execution, check prerequisites and apply the project's classification,
+   workflow gates, permissions and user constraints. Stop on a failed prerequisite.
+   A schedule grants no future gated approval. Unavailable approval UI is not approval.
 
 ## Completion
 

@@ -62,32 +62,34 @@ enter `sdd-baseline` or fall back to another approach.
 
 ## Route the intent
 
-1. **Playbook discovery at intake**, before classification and before any Unit, so a selected playbook's depth and scope inform the classification. Task kind and planning depth never exempt a task.
+1. **Playbook discovery at intake**, before classification and before any Unit. Task kind and planning depth never exempt a task.
    - Intake is a `/spec <intent>` or a user's own message requesting a change or operation outside the agreed scope of the current task; no message from another agent (Host payload, worker turn, nested role), no hook and no stage `devkit workflow next` names is intake.
    - An explicit `/deep-research` or `/discovery` invocation is not intake: follow its own skill without playbook discovery, classification or a Unit; work it later informs starts as ordinary intake.
-   - Skip discovery for:
+   - Skip intake search for these cases:
 
      | Skip case |
      | :--- |
      | Continuation of an existing proposal or Unit: `/spec-next`, a worker turn, a Host resuming a handoff, the stage `devkit workflow next` names |
      | A follow-up within the same task: answers, clarifications, review fixes, retries, corrections of the delivered change ("use option b", "rerun the tests") |
-     | The entry is already explicit: the user names a playbook ID, or a failing rule's remediation names one |
+     | Invoked playbook ID or alias, run of an explicitly configured exact-ID schedule, or confirmed offer → follow [exact lookup](references/playbooks.md) before step 2, even on a follow-up |
+     | Rule remediation → follow its prescribed lookup or search without execution or intake search |
+     | Explicit `devkit-playbook` discovery → follow that skill. Classify before execution. |
      | Execution inside a selected playbook: a step that asks for a change gets no nested search |
-     | An information-only question that requests no change and no operation ("what does `devkit sync` write?") |
+     | An information-only question that requests no change and no operation. For questions about an ID, answer only. Never infer invocation. |
 
    - Also skip every later intake once the user said not to use playbooks in this conversation.
    - Never offer a candidate the user declined again in the same conversation, even for a reworded request.
-   - Not skipped: a new request after earlier work finished, even inside a Planning or Development conversation ("now clean up open feedback"), and a question asking how to perform an operation ("how do I adopt devkit here?").
-   - Run one `devkit playbook search "<English query>" --limit 3 --max-bytes 4096` per intake (deliberately overriding the project's `[playbooks]` settings); no automatic refinement follows.
+   - Not skipped: a new request after earlier work finished, even inside a Planning or Development conversation ("now clean up open feedback"), and a question asking how to perform an operation without naming a playbook ("how do I adopt devkit here?").
+   - For ordinary intake, run one `devkit playbook search "<English query>" --limit 3 --max-bytes 4096` per intake (deliberately overriding the project's `[playbooks]` settings); no automatic refinement follows.
    - Write the query in English as the requested operation on its artifact, with the canonical artifact nouns (ADR, feedback, Living Spec, proposal, playbook, rule, release) in place of the user's paraphrase and without qualifiers that only name the subject ("write a playbook for changelog checks", not "write a release playbook for changelog checks").
    - Scores never decide. Offer a candidate only when all hold:
      - **operation, not topic**: its `description` names the operation the request asks you to perform on the artifact; building, fixing or changing the tool, code or documents about that artifact is a topic match and is never offered ("Feedback Quick Fixes" never offers `feedback-hygiene`);
      - **primary operation**: it covers the request's main operation, not one step of a larger change;
      - **scope fits**: its scope does not exceed the requested scope ("refactor the sync module" never offers a repository-wide review playbook);
      - **one line**: at most one offer line per intake.
-   - Name a passing candidate in that line with step 2's classification statement, provisional until the user answers (after a confirmation, classify by [playbooks](references/playbooks.md) §2); nothing of it runs before the user invokes it, and a confirmation is its explicit invocation.
+   - On a match read [playbooks](references/playbooks.md). Name a passing candidate with step 2's classification statement, provisional until the user answers. Run nothing from the offer before confirmation.
    - If the candidate's `description` states that it is read-only, continue the task after that line. Otherwise end the intake reply with the offer and wait for the answer before creating a Unit, a branch or an edit.
-   - On a match read [playbooks](references/playbooks.md); only on a match. No match continues the ordinary path silently, with no question and no draft offer.
+   - On no match continue silently, with no question and no draft offer.
    - A search error (`NOT_SYNCHRONIZED`, `CONFIG_LOCAL_RENDER_STALE`, `ARGUMENT_INVALID`, `SEARCH_EXTRA_MISSING`, a lock timeout) counts as no match: never run its remediation for discovery's sake; report it in one line only when it also blocks the task.
    - Done when discovery was skipped, found no match, or the reply carries at most one offer line.
 2. Classify per the constitution and [classification](references/classification.md); state the classification and activity effort ([effort](references/effort.md)). Ask only when goal, scope or constraints are unresolved.

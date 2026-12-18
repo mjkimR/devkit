@@ -1,0 +1,31 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T03:10:06.714240Z'
+status: completed
+summary: Independent check of all seven targets found an escaped multiline label gap in AC-03 and a registration omission in AC-02.
+findings:
+- issue: Escaped closing bracket in a multiline label suppresses the destination.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py:47-55 checks for any closing bracket. Probe returned zero entries.
+  failure_condition: A reference definition has an escaped closing bracket before its first newline.
+  suggested_action: Check the incomplete label with the same escape grammar and test its destination line.
+  resolution: open
+  severity: P1
+- issue: Wave rerun described only for sync outputs.
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-roles.md:251-269 omits the registration case in the worker reference.
+  failure_condition: Authorized manual registration missing from derived scope.
+  suggested_action: Cover verified registrations and their additive rerun.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated read-only. HEAD, logical index and temporary tree unchanged.
+unverified_areas:
+- No broad tests or staged rules rerun.
+checks:
+  probe: FAIL escaped closing bracket
+  diff: PASS seven targets and code identity
+  tests: SKIP reverify-01.yaml at 82417ad495525fa73e945fec06cd3e8fba92e3f2
+diff_scope:
+  base: dc8d8dda2264346f4e83de22e00269697c14e052
+  head: fbe3c32f9b48a8bbb709980096092b056dbbe1e3

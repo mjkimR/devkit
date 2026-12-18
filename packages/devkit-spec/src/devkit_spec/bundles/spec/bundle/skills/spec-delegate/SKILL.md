@@ -32,20 +32,37 @@ Route by what you delegate:
    - Otherwise, for `unsupported` or for `preferred` without a fresh context, substitute in the main session and follow the role file or contract body yourself, except `moonshot` (Constraints).
    - In all other cases (`native`, `emulated` or `unverified`), spawn an isolated subagent per [hosts](references/hosts.md) with a fresh context where supported. For emulated or unverified isolation, say so in the call.
 2. Before briefing a worker, identify the [last accepted head](references/worker.md#the-last-accepted-head) after any required branch refresh.
-   Build the payload per [payload](references/payload.md) and record the head SHA you passed. Give a projected role only the payload, with the actual change and intent. For a support role, also record this snapshot (it covers tracked edits and untracked files, so a write to an already-modified file shows too):
+   Build the payload per [payload](references/payload.md) and record the head SHA you passed. Give a projected role only the payload, with the actual change and intent. For a support role, run both blocks at the worktree root before dispatch and after the run. Stop if either fails.
+
+   Record the working tree ID using a temporary index so the snapshot includes tracked edits and untracked files.
 
    ```bash
-   index="$(git rev-parse --git-path devkit-delegate.index)"
+   index="$(git rev-parse --git-path devkit-delegate.index)" &&
    GIT_INDEX_FILE="$index" git read-tree HEAD && GIT_INDEX_FILE="$index" git add -A && GIT_INDEX_FILE="$index" git write-tree
    ```
 
-   The temporary index lives in the Git directory; the real index and `git status` stay unchanged. For concurrent
-   lens leaves of one pass, take this snapshot once before the first dispatch, then write nothing in the activity
-   worktree until every leaf has returned or its termination is confirmed.
+   Record HEAD and a digest of the real index's stage records, including any existing staged edits.
+
+   ```bash
+   (
+     set -eo pipefail
+     unset GIT_INDEX_FILE
+     git rev-parse --verify HEAD
+     git ls-files --stage -z | git hash-object --stdin
+   )
+   ```
+
+   For concurrent lens leaves of one pass, take this three-part snapshot once before the first dispatch, then write
+   nothing in the activity worktree until every leaf has returned or its termination is confirmed.
 3. **Validate the return**: `status` is `completed | needs_input | failed`, and each finding has `evidence` and `failure_condition`. A `failed` result or a stale `diff_scope` is not evidence; re-invoke only after the input or cause changed.
-4. **Check the diff**: a support role leaves HEAD unchanged, and `git diff --name-only <before> <after>` between the snapshots taken before and after the run lists nothing, except a Scout's agreed `materials/` path. For a worker, validate the committed range per [worker](references/worker.md). On a path outside the admitted scope (including validated Development extensions), report and revert it (block a worker's range instead) and discard earlier check results.
-   - For a lens batch, take one snapshot after every leaf stops and require an unchanged HEAD and an empty comparison of the two; a nonempty one fails the whole batch, since read-only leaves admit no writes to attribute. A leaf whose termination cannot be confirmed fails the batch too.
-   - A rerun of a missing lens takes its own snapshot pair, and its first snapshot must equal the batch's first; otherwise rerun the whole pass ([lens fan-out](../spec/references/lens-fan-out.md)).
+4. **Check the diff** before using the result.
+   - For a support role, require unchanged HEAD and an identical real index digest, even for Scout.
+   - Run `git diff --name-only <before> <after>` on the working tree IDs from the snapshots before and after the run.
+     Require an empty list except for a Scout's agreed `materials/` path.
+   - On any support snapshot mismatch outside that allowance, reject the result, report the differences and discard earlier check results. Preserve all staged and working changes, including concurrent edits.
+   - For a lens batch, take one snapshot after every leaf stops. Require unchanged HEAD, an identical real index digest and an empty comparison of working trees. Any difference fails the whole batch. A leaf whose termination cannot be confirmed fails the batch too.
+   - A rerun of a missing lens takes its own snapshot pair. Require its first snapshot to equal the batch's first across HEAD, real index digest and working tree ID, and both snapshots to match. Otherwise rerun the whole pass ([lens fan-out](../spec/references/lens-fan-out.md)).
+   - For a worker, validate the committed range per [worker](references/worker.md). Report and block a range outside the admitted scope (including validated Development extensions) and discard earlier check results.
 5. **Fold back**:
    - For a Unit, record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/proposals/PROP-<slug>`.
    - Scout or Challenger: put the comparison and recommendation into the proposal bundle; keep `unverified_areas` visible for `plan-accept`.

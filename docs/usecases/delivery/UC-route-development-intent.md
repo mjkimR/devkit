@@ -7,10 +7,13 @@ primary_actor: AI coding agent (Host)
 supporting_actors:
   - User (instructs the task and confirms unresolved classification)
 status: active
+entrypoints:
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja
 created_at: 2026-10-13
 capabilities:
   - CAP-DLV-delivery-roles
   - CAP-HARN-agent-guidance
+  - CAP-DIST-context-and-playbooks
   - CAP-DLV-delivery-workflows
   - CAP-DLV-spec-bundles
   - CAP-DLV-project-policy
@@ -61,15 +64,18 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   priority and size, recommends one with Planning, a direct acceptance or a session reclassification, and reports
   decomposition (a `needs_decompose` draft, through the `decomposer`) and milestone cleanup as Backlog actions (`CAP-DLV-backlog-and-milestones`); explicit task instructions and milestone
   transitions stay with the user; the use case ends.
-- **1b.** The message is not a new task intake (a continuation, a same-task follow-up, an explicit ID or rule
-  remediation, a step inside a running playbook, an information-only question, a message from another agent, or the
-  user said not to use playbooks in this conversation): the agent runs no search (`CAP-HARN-agent-guidance`); resumes
-  at step 2.
+- **1b.** The agent skips intake search on continuations, same-task follow-ups, steps in a running playbook,
+  messages from other agents, information-only questions and after the user declines playbooks for the conversation.
+  A question about an ID grants no execution authority. A rule remediation follows only its prescribed lookup or
+  search. On exact invocation, including a declared alias or user-configured exact schedule, the agent retrieves
+  the canonical playbook, loads required context, resolves resources from its effective source and checks
+  prerequisites before policy verification and classification at steps 2–3. Lookup failure stops this route (`CAP-DIST-context-and-playbooks`).
 - **1c.** A candidate's description names the requested operation and its scope fits: the agent names it in one line
-  with the classification statement and waits; on the user's confirmation, which is the explicit invocation, it
-  follows the playbook (`feedback-hygiene` delegates its grouping to the read-only `triage` role above 5 open items on
-  a host that runs it natively) and the use case ends; on a decline it never offers that candidate again in the conversation
-  (`CAP-HARN-agent-guidance`, `CAP-DIST-context-and-playbooks`); resumes at step 2.
+  with the provisional classification. Unless the description states that the procedure is read-only, the agent
+  waits before creating a Unit, branch or edit. Confirmation invokes the exact procedure through 1b. After
+  classification and applicable gates, the agent follows the playbook and the use case ends. On a decline it
+  resumes at step 2 and never offers that candidate again in the conversation
+  (`CAP-HARN-agent-guidance`, `CAP-DIST-context-and-playbooks`).
 - **1d.** An ordinary request inherits `adaptive-dev`: the agent uses the project's adaptive-development guidance and independent document/project checks without creating an implicit SDD Unit or classifying this change into SDD depths. Existing bound history retains its checks; this routing use case ends.
 - **1e.** The user explicitly invokes the approach-neutral research entry (`/deep-research`): the invocation is not
   development intake, so the agent runs no playbook search, classifies nothing and creates no Unit; the research

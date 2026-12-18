@@ -12,11 +12,18 @@ A worker's range starts at the unit's last accepted head:
 
 ## Validate
 
-Run `devkit spec worker inspect --format json` in the worktree. Override a derived input that differs from your record with `--base`, `--head`, `--scope`/`--scope-file`, `--unit` or `--base-checkout`; an override replaces the input, never unions with it. `--scope-add <path>` is the one additive input: it appends a verified path to the derived scope with source `host-added` and is refused together with `--scope`/`--scope-file`. The accepted-turn `base`, ancestry and `changed_paths` remain the write audit.
+For a committed return, default to `devkit spec worker inspect --format json` in the worker worktree.
+For ordinary returns you may use equivalent manual checks of the range, records, worktree, rules and workflow.
+The Host decides acceptance against the criteria below.
 
-- If a Planning turn creates a follow-up draft, verify that it is permitted by the payload and role contract before including it in the complete inspection scope: `devkit spec worker inspect --format json --scope <proposal dir> --scope <follow-up proposal dir>`. Repeat the unit directory because the override replaces derived scope.
+- Require `pass` for every status in `checks`. Even at exit 0, hold the range on `not-run`.
+- If the worker worktree is dirty or the return failed, hold the range. For a problem return, audit paths only.
+- Correct derived inputs with `--base`, `--head`, `--unit` or `--base-checkout` against your record.
+- `--scope`/`--scope-file` replace derived scope, never union with it, and exclude `--scope-add`.
+- If a Planning turn adds a follow-up draft, verify payload and role authority before including both directories.
+  Run `devkit spec worker inspect --format json --scope <proposal dir> --scope <follow-up proposal dir>`.
 - Cumulative rules use the independent `rules_base`, derived from the recorded base-branch merge base; `--rules-base` overrides only that input. Inspect its value and source (a manual `audit-base-fallback` when no base branch is recorded).
-- Absent optional reconcile adds no scope; malformed present records remain not-run. A not-run check is not a pass.
+- Absent optional reconcile adds no scope. Malformed reconcile leaves scope `not-run`.
 - Pass `base`, `head` and `changed_paths` to read-only reviewers, and retain `rules_base` with the rules evidence.
 
 The range from `<accepted>` to the returned final HEAD `<returned>` (the commit that holds the `worker` envelope) passes when:
@@ -34,12 +41,11 @@ The range from `<accepted>` to the returned final HEAD `<returned>` (the commit 
     explicit denies, protected classes and test strength.
   - Treat missing evidence as P2; denied/non-adjacent/out-of-goal writes are P1 and block the range. Re-verify
     metadata changed after review. Check new unannotated boundaries against the payload/task diff.
-- `checks.scope_extensions` passes with the additive top-level list. It checks structural annotation/record/task/AC
-  agreement and recognizable protected trees, not semantic adjacency or custom protected paths. Inspect remains
-  optional. Validate evidence before an explicit scope override, then include
-  admitted extensions in the complete scope.
+- Require structural agreement of annotations, records, tasks and ACs (`checks.scope_extensions`).
+  Check semantic adjacency and custom protected paths yourself.
+  Before a scope override, verify the evidence and include admitted extensions in the complete scope.
 - The worktree is clean.
-- The unit's checks pass on `<returned>`, confirmed by CI or a rerun; for a run that stopped on a problem, validate its paths only.
+- The unit's checks pass on `<returned>`, confirmed by CI or a rerun.
 - Each `(sync output)` entry the sequential boundaries or wave handoffs in `tasks.md` gained between `<accepted>` and `<returned>` passes only when you confirm all of these (`devkit spec worker inspect` derives its scope from `_Boundary:` at `<returned>`, so its scope pass is no evidence for that entry):
   - the worker's `sync_start` check is `PASS exit=0`;
   - `devkit sync --check` exits `0` on `<returned>`;
@@ -47,9 +53,11 @@ The range from `<accepted>` to the returned final HEAD `<returned>` (the commit 
 
 - For a wave graph, check derived paths against the payload and extension evidence. Match handoff item 1 and the worker summary to the diff before using `--scope-add` for verified orchestrator changes missing from the derived scope.
   - For a manual registration, verify that the initial payload expressly authorized the exact edit, no deny applies and the diff matches `plan.md`. For example, use `--scope-add .devkit/architecture.toml` only for that declared registration.
-  - For every path outside declared scope and admitted extensions, require a tracked sync output verified by all three provenance checks above.
+  - For other paths outside declared scope and admitted extensions, require a tracked sync output verified by all three provenance checks above.
   - Reject unexplained paths. Keep leaf `_Boundary:` declarations unchanged.
-  - Rerun `devkit spec worker inspect --format json --scope-add <path>` with one flag per verified path and require passing scope and extension checks.
+  - If verified wave paths are missing from derived scope, a rerun is required even after manual checks.
+    Run `devkit spec worker inspect --format json --scope-add <path>` with one flag per verified path.
+    Require `host-added` entries and passing `checks.scope` and `checks.scope_extensions`.
 
 Base advances (yours, another session's or an unknown author's) never block the range, and validation needs no base merge first; inspection's `base_checkout` is information you compare with nothing. A dirty base checkout still stops handoff and integration. Accepted residual: a worker commit made on the base branch through a wrong cwd, with the rest of its turn on its branch, passes every condition.
 

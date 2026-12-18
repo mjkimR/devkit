@@ -100,6 +100,7 @@ from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import require_development_branch
 from devkit_spec.features.proposals.services.body import CarriedProposal, carry_proposal_body
 from devkit_spec.features.proposals.services.history import rewrite_history
+from devkit_spec.features.proposals.services.residual import REVIEW, report_residual_links
 from devkit_spec.features.proposals.services.rewrite import (
     ID,
     RelocationPlan,
@@ -229,7 +230,7 @@ class HandoffResult:
     ``workflow`` is the workflow ``spec.md`` is bound to (``None``: unbound), ``dev_effort`` the proposal's
     non-authoritative Development effort hint (``None`` when the proposal omitted it; never written to ``spec.md``),
     ``rewritten_files`` the files whose links or references changed, ``unresolved`` what pointed into the proposal and
-    could not be mapped. ``materials_merged`` says whether the materials went into a ``materials`` directory that
+    could not be mapped or still needs review. ``materials_merged`` says whether the materials went into a ``materials`` directory that
     already existed, ``dropped_duplicates`` the files kept there whose byte-identical proposal copy was dropped.
     ``dropped_records`` are the proposal unit's workflow records removed with it, ``carried_gates`` the proposal's own
     approvals recorded in the spec under their names, ``pointers`` the partial-supersession lines written into the
@@ -579,6 +580,7 @@ def handoff_proposal(
         f for f in sources if f.startswith(str(target_dir) + os.sep) or f in {str(d.target) for d in decisions}
     ]
     rewrite_aliases(root, carried_files, index, report)
+    report_residual_links(root, sources, plan, report)
 
     notices: list[AdvisoryError] = []
     try:
@@ -1340,10 +1342,18 @@ def _result(
         )
     if result.unresolved:
         files = list(dict.fromkeys(item.path for item in result.unresolved))
+        review = any(item.reason == REVIEW for item in result.unresolved)
+        issue = "need review" if review else "have no new target"
         notices.append(
             ProposalLinkUnresolvedWarning(
-                f"{len(result.unresolved)} link(s) or reference(s) into PROP-{slug} have no new target",
+                f"{len(result.unresolved)} link(s) or reference(s) into PROP-{slug} {issue}",
                 target_files=files,
+                fix=(
+                    "Review each [UNRESOLVED_LINK] at its file and line. Keep intentional examples unchanged. "
+                    "Update stale links to the replacement spec, ADR or material, or remove obsolete links."
+                    if review
+                    else ProposalLinkUnresolvedWarning.fix
+                ),
             )
         )
     id_rewrites = [item for item in result.rewritten if item.kind == ID]

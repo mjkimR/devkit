@@ -14,6 +14,9 @@ For a separate new request, use ordinary intake unless the user explicitly selec
 
 ## Diagnosis
 
+Use live checkout results for diagnosis only. If idle, start [next-work selection](references/next-work.md)
+with a fresh snapshot of the local base before listing candidates.
+
 1. `git status -s`, `devkit worktree status` and `devkit worktree status --stale`: report uncommitted changes, the
    checkout kind (feature branch, task worktree, base), leftovers (`devkit worktree finish <branch>`) and stale
    branches with their resume or discard path (`spec` skill's `references/branches.md` §4). Never remove or resume

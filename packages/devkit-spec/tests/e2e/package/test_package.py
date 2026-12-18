@@ -152,5 +152,7 @@ def test_roadmap_template_and_guidance_are_packaged() -> None:
     backlog = bundle_text.text("skills/spec/references/backlog.md")
     selection = bundle_text.text("skills/spec-next/references/next-work.md")
     assert "--decomposed-from" in backlog and "[milestone completion](milestone-completion.md)" in backlog
-    assert "devkit docs list milestone --all-namespaces -n 0" in selection
+    assert "all namespaces and history" in selection
+    assert "complete milestone set" in selection and "_archive/roadmap/" in selection
+    assert "ls-tree -r --name-only <sha>" in selection and "show <sha>:<path>" in selection
     assert not (bundle_text.DOCS / "skills/spec/references/roadmap-catalog.md").exists()

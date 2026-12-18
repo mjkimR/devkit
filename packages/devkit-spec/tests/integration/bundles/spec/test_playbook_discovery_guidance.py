@@ -53,7 +53,7 @@ def test_skip_table_conversation_stops_and_not_skipped_cases() -> None:
     for row in (
         ("| continuation", "existing proposal or unit"),
         ("| a follow-up", "same task"),
-        ("| the entry is already explicit", "names a playbook id"),
+        ("| invoked playbook id or alias", "configured exact-id schedule", "confirmed offer", "exact lookup"),
         ("| execution inside a selected playbook", "no nested search"),
         ("| an information-only question", "no change and no operation"),
     ):
@@ -80,16 +80,15 @@ def test_selection_rule_offers_operations_never_topics() -> None:
 def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
     step = _intake_step()
     reference = raw(REFERENCE)
-    assert_rule(step, "nothing of it runs", "before the user invokes it", "confirmation is its explicit invocation")
+    assert_rule(step, "run nothing from the offer before confirmation")
     assert_rule(step, "otherwise end the intake reply with the offer", "wait for the answer",
                 "before creating a unit, a branch or an edit")  # fmt: skip
     assert_rule(step, "no match", "silently", "no question", "no draft offer")
     for code in ("NOT_SYNCHRONIZED", "CONFIG_LOCAL_RENDER_STALE", "ARGUMENT_INVALID", "SEARCH_EXTRA_MISSING"):
         assert code in step, code
     assert_rule(step, "lock timeout", "counts as no match", "never run its remediation")
-    assert_rule(reference, "record the playbook id", "`spec.md` or the proposal's Planning decisions")
-    assert_rule(reference, "confirmation grants what an explicit invocation grants", "no more")
-    assert_rule(reference, "run a playbook only when the user invoked it or confirmed its offer", "one-line guard")
+    assert_rule(reference, "record the canonical playbook id", "`spec.md` or the proposal's Planning decisions")
+    assert_rule(reference, "confirmation as explicit invocation", "this task only", "one-line guard")
 
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-writing-ones-wait")
@@ -105,22 +104,33 @@ def test_a_read_only_candidate_is_named_and_the_task_continues() -> None:
 
 
 # AC-05
-def test_post_selection_procedure_is_a_reference_read_only_on_a_match() -> None:
+def test_exact_invocation_bypasses_intake_search_and_uses_the_effective_procedure() -> None:
     step = _intake_step()
-    assert_rule(step, "on a match read [playbooks](references/playbooks.md)", "only on a match")
+    assert_rule(step, "on a match read [playbooks](references/playbooks.md)")
+    assert_rule(step, "[exact lookup](references/playbooks.md)", "before step 2", "even on a follow-up")
+    assert step.count("devkit playbook search") == 1
     reference = raw(REFERENCE)
-    assert reference.startswith("# Playbooks found at intake\n")
-    assert_rule(reference, "read this only on a match")
-    for action in (
-        ("run `devkit get-context <bundle>`",),
-        ("read the selected playbook body",),
-        ("check its prerequisites", "stops the playbook"),
-        ("follow the procedure", "completion conditions"),
-        ("no nested", "playbook search"),
-    ):
-        assert_rule(reference, *action)
+    assert_rule(reference, "invoked id or alias", "scheduled", "confirmed offer", "devkit playbook get")
+    assert_rule(reference, "lookup fails", "stop", "never substitute a ranked result", "PLAYBOOK_ALIAS_AMBIGUOUS")
+    assert_rule(reference, "bundle", "canonical `id`", "context.required", "context.argv", "if false", "skip")
+    assert_rule(reference, "returned `body`", "parent of `source.path`")
+    assert_rule(reference, "prerequisites", "unavailable", "stop", "user's decision")
+    assert_rule(reference, "before execution", "classify", "depth and scope", "never lower")
+    assert_rule(reference, "workflow gates", "permissions", "constraints", "no future gated approval")
+    assert_rule(reference, "follow the procedure", "completion conditions", "no nested playbook search")
+    assert "path the search returned" not in reference
+    assert reference.index("playbook get") < reference.index("Check prerequisites") < reference.index("classify")
     assert not (BUNDLE / "skills/spec-playbook").exists()
     assert "spec-playbook" not in raw("bundle.toml")
+
+
+def test_questions_remediation_and_explicit_discovery_do_not_trigger_intake_search() -> None:
+    step = _intake_step()
+    skipped = step[step.index("Skip intake search") : step.index("Not skipped")]
+    assert_rule(skipped, "rule remediation", "prescribed lookup or search", "without execution")
+    assert_rule(skipped, "questions about an id", "never", "invocation")
+    assert_rule(skipped, "explicit `devkit-playbook` discovery", "follow that skill")
+    assert_rule(raw(REFERENCE), "retrieval grants no execution authority", "id question", "remediation")
 
 
 # AC-07

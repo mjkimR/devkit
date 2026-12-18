@@ -3,12 +3,27 @@
 Use this when no Unit is in progress (a fetched plan-/dev- branch for the slug also counts). Never resume a task only
 because its branch exists. Recommend; do not start, accept or activate anything.
 
-1. Run `devkit docs list proposal --all-namespaces -n 0` and `devkit docs list milestone --all-namespaces -n 0`; read
-   frontmatter for ordering fields the output omits. Keep each draft's namespace in the recommendation.
+## Base snapshot
+
+1. Before enumerating candidates, resolve the local base once from the repository root with
+   `git --no-lazy-fetch rev-parse --verify '<base>^{commit}'`. Report the base ref and full commit SHA.
+2. Enumerate paths with `git --no-lazy-fetch ls-tree -r --name-only <sha> -- .devkit/config.toml docs specs`.
+   Read each input with `git --no-lazy-fetch show <sha>:<path>` using that same SHA even if the ref moves.
+3. If resolution, enumeration or a required read fails, report the failure and stop selection.
+   Never fetch or substitute live `devkit docs list` results, working files or activity branch completion.
+
+## Idle selection
+
+1. Use only the [base snapshot](#base-snapshot) for all namespaces and history.
+   - Read namespace registrations from `[[tool.docs.namespaces]]` in the snapshot's `.devkit/config.toml` if present.
+   - Collect all proposal anchors under `docs/proposals/` and spec anchors under `specs/`, including rejected
+     proposals and completed specs. Keep each draft's `namespace` (default global) in the recommendation.
+   - In `docs/` and every registered `docs/packages/<name>/`, resolve the complete milestone set from `roadmap/`,
+     `_archive/roadmap/` and legacy `roadmap/_archive/` before filtering history.
+   - Read status, membership, `needs_decompose`, ordering fields and both kinds of `depends_on` from snapshot
+     frontmatter. A milestone is ready only when every prerequisite ID resolves to a done or dropped milestone.
 2. Apply the [direct unit prerequisite procedure](#direct-unit-prerequisite-procedure) to every candidate, including
-   critical drafts. Eligible: unit-ready, displayed status `draft` and no true `needs_decompose`, at any `size`. A milestone is ready when every `depends_on` ID is done or dropped; resolve hidden ones
-   with `--history` from `roadmap/` or the docs root's `_archive/roadmap/`, never assume them. Resolve the complete
-   milestone set before filtering history.
+   critical drafts. Eligible drafts are unit-ready with status `draft` and no true `needs_decompose`, at any `size`.
 3. Rank eligible drafts by enum, not text:
    1. Critical drafts first, whatever their milestone, by milestone state: active, ready planned, none, unready
       planned, done, dropped.
@@ -31,9 +46,8 @@ because its branch exists. Recommend; do not start, accept or activate anything.
 
 Also used for explicit proposal pickup and direct-spec intake. The result schedules work; it is no gate or refusal.
 
-1. Resolve the local base once (`git rev-parse <base>`) and report the base ref and commit. Read candidates and
-   anchors from that commit only (`git ls-tree -r --name-only <commit> -- docs specs`, `git show <commit>:<path>`).
-   Do not fetch implicitly. Never substitute completion found only on an activity branch.
+1. For idle selection, reuse the pinned SHA for every candidate. For explicit proposal pickup or direct-spec
+   intake, take the [base snapshot](#base-snapshot) first.
 2. A direct `depends_on` edge is satisfied only by an exact ID resolving to one SPEC with `status: completed` in that
    snapshot. No dependencies means unit-ready. Do not recursively reopen a completed SPEC's prerequisites.
 3. Report each blocked candidate with the prerequisite ID and reason (unfinished proposal, rejected proposal,

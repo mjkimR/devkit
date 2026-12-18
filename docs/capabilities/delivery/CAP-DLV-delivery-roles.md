@@ -51,7 +51,7 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
    it alongside verification of the combined changes. Otherwise it records that aggregate evidence cannot identify
    which leaf edited a sibling's admitted file.
 7. **Read-only lens batch**: WHEN dispatching concurrent read-only lens leaves for one pass
-   (`CAP-DLV-delivery-workflows`), the orchestrator MUST take the support-role working-tree snapshot once before
+   (`CAP-DLV-delivery-workflows`), the orchestrator MUST take the support-role snapshot (HEAD, logical index entries and working tree) once before
    the first dispatch, write nothing in the activity worktree until every leaf has returned or its termination is
    confirmed, then take one snapshot and require an unchanged HEAD and an empty comparison of the two. A leaf whose
    termination cannot be confirmed fails the batch. A nonempty comparison fails the whole batch, since read-only
@@ -135,8 +135,12 @@ session also runs (`feedback-hygiene`, the Backlog reference). Planning runs in 
 live in the `spec` skill's `references/planning.md`, which the `planning-worker` contract cites; the contract keeps
 only the worker's own obligations (worktree, nested roles, return, write boundaries, problems)
 (`ADR-orchestration-workers`). Caller guidance (per-role payload, host guarantees, the
-post-run comparison of two snapshots of the working tree, each a tree written from a temporary index, so a write
-to an already-modified file shows too, envelope recording, range validation) lives in `spec-delegate` (`SPEC-subagent-procedure-in-contract`).
+support snapshots, envelope recording and range validation) lives in `spec-delegate` (`SPEC-subagent-procedure-in-contract`).
+
+Before and after each support call, compare HEAD, the real index's stage records and the working tree built with
+a temporary index. This includes existing staged and unstaged edits. An agreed Scout material may change only
+in the working tree. If any comparison fails outside that allowance, discard the evidence and preserve all edits
+until their origin is established. These observations cannot attribute changes or detect edits undone between samples.
 
 ### 4.1.1 Reusable lifecycle execution
 
@@ -244,7 +248,9 @@ strength. Missing annotation/record evidence is P2 and repairable before final r
 writes are P1 and block the range. The Host MUST compare final records with reviewed annotations; changed metadata
 requires re-verification. New unannotated boundary additions are checked against initial payload/task diff; derived
 scope alone proves no authority. No sealed original-boundary journal is required.
-Optional inspect promises no automatic semantic ownership enforcement. Git, sandbox,
+The Host normally runs inspection on committed returns and may perform equivalent checks manually on ordinary
+returns. The additive wave rerun below remains required. Neither route delegates semantic ownership decisions.
+A `not-run` status leaves evidence missing even at exit zero. Git, sandbox,
 publication, approval and rejected-range recovery rules remain unchanged.
 
 Sync-output admission is an independent path class, not Tier B. A delegated change to a bundle source the project selects admits, as a class in the worker's write scope, every
@@ -258,9 +264,11 @@ keeping reserved outputs outside leaf boundaries. Managed files are updated thro
 `(sync output)` entry only when `sync_start` is `0`, `devkit sync --check` exits `0` on the returned head and the path
 is under `seeded` or `files` in `.devkit/installation.json`, is the receipt itself or is `AGENTS.md`
 (`ADR-orchestration-workers`). For a wave the Host also matches handoff and summary to the actual tracked changes,
-checks derived scope against the payload and extension evidence, and verifies that every outside path is a proven
-sync output. It reruns worker inspection with each verified output as `--scope-add`, keeps those outputs out of
-leaf boundaries, and requires passing scope and extension checks. A before/after acceptance outcome names a baseline the worker can produce in its
+checks derived scope against the payload and extension evidence, and verifies every missing orchestrator path.
+Only a proven sync output or a manual registration explicitly authorized in the initial payload, consistent with
+the plan and outside all denied paths qualifies. Even after manual checks, the Host reruns inspection with one
+`--scope-add` per verified missing path. It requires `host-added` provenance and passing scope and extension checks.
+These paths stay outside leaf boundaries. A before/after acceptance outcome names a baseline the worker can produce in its
 worktree (the head with the change disabled, or a Planning measurement on the same machine), or the Host takes the
 base measurement, because the worker never checks out another commit (`SPEC-delegation-sandbox-guidance`).
 Planning resolves operational instructions and CLI execution in the assigned worktree. When a turn needs newer

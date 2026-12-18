@@ -12,6 +12,8 @@ entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/context_documents.py
   - packages/devkit-dist/src/devkit_dist/features/distribution/cli/context.py
 created_at: 2026-10-17
+usecases:
+  - UC-route-development-intent
 ---
 
 # [CAP-DIST-context-and-playbooks] Context Loading and Playbook Discovery
@@ -135,9 +137,11 @@ explicitly, for the current task only: Codex via `policy.allow_implicit_invocati
 (`$devkit-playbook <task>`), Claude Code via `disable-model-invocation: true` (`/devkit-playbook <task>`), other
 agents through the instructions in the skill body.
 
-The skill runs the search, retrieves the selected playbook by exact ID and follows its returned body and
-`context.required` metadata. When nothing matches, it completes the task and asks whether to save a reusable draft into an authoring
-source; drafts need explicit approval and never touch installed or generated files. The draft offer belongs to this
+For discovery the skill searches, then retrieves the selection by exact ID. Exact invocations (§5) go directly
+to `get`. A failed exact lookup stops without a ranked substitute. Use the canonical ID, honor `context.required`
+and resolve relative resources from the parent of `source.path`. For a discovery-only request, report the results and stop.
+When a task search finds no match, complete the task and offer to save a reusable draft in an authoring
+source. Drafts need explicit approval and never touch installed or generated files. The draft offer belongs to this
 explicitly requested discovery only. The skill names no other bundle's asset: it states generically that a user's
 confirmation of a playbook another installed entry skill offered is the explicit invocation of that playbook.
 
@@ -281,8 +285,8 @@ schedule naming that exact ID, authorizes retrieval and interpretation within th
 schedule naming a declared alias is explicit invocation of the canonical playbook `get` reports.
 Retrieval cannot verify authorization and grants none. Ordinary task wording alone never selects or
 runs a playbook: an entry skill may run one bounded search at its intake and offer a candidate, and the user's
-confirmation of that offer is the explicit invocation (`ADR-decision-ledger`). Explicit discovery and
-rule remediation remain supported.
+confirmation of that offer is the explicit invocation (`ADR-decision-ledger`). Explicit discovery remains available. A failing rule follows its prescribed search
+or exact lookup. Neither remediation nor an information request about an ID invokes the procedure.
 Each run starts fresh procedure progress, checks prerequisites and obeys project workflow gates,
 permissions and user constraints. Schedules do not provide future gated approvals, and unavailable
 approval UI is not approval. External systems own cadence, launch, retries, overlap control and
