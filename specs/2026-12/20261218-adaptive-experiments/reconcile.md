@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-adaptive-experiments
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
     resolution: modified
@@ -18,7 +18,7 @@ formal_docs:
 
 The deployed evidence reference at 96439bc25 implements the ten decisions in
 `ADR-adaptive-trial-evidence`. Only its draft citations changed.
-`CAP-DLV-adaptive-development#comparable-gains` now accounts for skipped work and displaced costs.
+`CAP-DLV-adaptive-development#comparable-gains` now accounts for skipped required work and displaced costs.
 The nine other rules in `PROP-adaptive-experiments-target` follow the existing goal pursuit rules.
 `UC-advance-an-idea` keeps step 4 for next actions, adds 5e for an uncertain method and checks the
 retained version at step 6. A failing retained result still follows 6a.
