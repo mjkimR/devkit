@@ -52,7 +52,7 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
 
 ## 3. Business Rules & Policies
 
-1. **Context first**: WHILE the shared development approach is SDD, an agent MUST read the constitution (`devkit get-context spec`) once per agent context before
+1. **Context first**: WHILE the resolved task is SDD, an agent MUST read the constitution (`devkit get-context spec`) once per agent context before
    development work, including work started without a skill, and read each relevant instruction body before the
    action it governs. An instruction never overrides a mandatory check; a conflict is reported, not resolved by
    picking one. Every spec role file and spec subagent contract runs `devkit get-context spec` itself, so nested roles load
@@ -63,7 +63,7 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    `spec-pointer` fragment); everything else is reached through `devkit get-context spec` and the skills.
 3. **Managed files are read-only**: files under `.devkit/managed/` and projected agent files are never edited;
    project changes go through `devkit override` or the project's own bundle.
-4. **Classification**: WHILE the approach is SDD, the `spec` skill MUST classify work on `task-kind`, then `planning-depth`, then per activity
+4. **Classification**: WHILE the resolved task is SDD, the `spec` skill MUST classify work on `task-kind`, then `planning-depth`, then per activity
    the mode and `activity-effort`, after reading `devkit spec policy`, propose the classification for the user to
    state at intake (for `proposal` depth, scaffolding `planning_effort` and provisional `dev_effort` hints on
    `proposal.md`, refining `dev_effort` before `plan-accept`, and using `dev_effort` from `handoff` as the default
@@ -130,6 +130,15 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
     before ending the turn, the sequential order of an unmarked or `[WAVE_CHECK: sequential]` checklist, leaf
     no-delegation lines and independence checks on actual ranges. Test:
     `packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py`.
+15. **Explicit SDD intake**: WHEN a user starts a new task with `/spec`, the Host MUST resolve it under
+    `CAP-DIST-sync-and-transactions#explicit-task-choice` before SDD intake under either project default.
+16. **No implicit selection**: WHEN a new request has no explicit selector, the Host MUST follow
+    `CAP-DIST-sync-and-transactions#new-task-default` even after automatic skill routing, installation or prior SDD work.
+17. **SDD continuation**: WHEN delegating, retrying or resuming identified work, the Host MUST match active work
+    and verify its original evidence under `CAP-DIST-sync-and-transactions#task-continuity` before proceeding.
+18. **Unavailable prerequisites**: IF required SDD tooling, assets or operation prerequisites are missing,
+    THEN the Host MUST stop before the operation and explain how to supply them without automatic installation,
+    selection, adoption or fallback.
 
 ## 4. Interfaces & Data Contracts
 
@@ -207,10 +216,10 @@ Authors SHOULD specify fresh context without parent conversation inheritance whe
 limitation otherwise. Unavailable delegation or permissions leave explicit missing coverage. Review checks these
 semantic criteria; authoring bundle tests check distribution, self-containment and size.
 
-The `spec-pointer` line in the root `AGENTS.md` block: read `uv run devkit config show`; under `sdd`, run
-`uv run devkit get-context spec` and start work with `/spec <intent>`, each new task intake running its intake step
-first (so the rule survives a lost skill body); under `adaptive-dev`, use that approach's guidance and independent
-checks without SDD records.
+The single `spec-pointer` line directs the Host to inspect `uv run devkit config show`, distinguish explicit
+new entries from ordinary work and verify the original choice on continuation. It preserves SDD context and
+intake discovery even if the skill body is missing, with a stop for missing prerequisites. Adaptive work uses
+its own guidance and independent checks without implicit SDD records.
 
 ### 4.4 Skills
 
@@ -293,12 +302,17 @@ Repository Backlog, milestones, next work and direct unit prerequisites: `CAP-DL
 
 ## Approach-aware SDD entry
 
-The installed spec pointer, constitution and router inspect `devkit config show` before selecting SDD routing.
-For `sdd`, existing intake/classification/stage/Git/approval rules apply. For `adaptive-dev`, they direct ordinary work
-to the project's adaptive-development guidance and independent checks without implicit SDD Units, per-change envelopes or
-immutable iteration history. Existing explicitly bound SDD artifacts keep their checks. Installing or selecting spec
-assets never switches the approach. The `adaptive-dev` bundle's entry, roles and context are separately delivered; this policy supplies no
-product discovery coordinator.
+Resolve each new request once through `devkit config task-approach`. Keep the returned task object with
+the project, original request and active work before dispatch. Include the Unit and worktree when assigned.
+Apply SDD discovery and classification at new SDD intake. Orientation, a skill match and an existing
+proposal establish no choice. Explicitly bound history retains its checks under either default.
+
+Carry that identity through Host resume notes, worker and Git operator assignments, depth changes and the
+proposal-to-spec rename. Before further actions, including workflow records, Git effects and final checks,
+match the live request independently and continue with all attributable evidence and no selector.
+Stop on ambiguity. Recover lost evidence, including for a record-free session. Reserve legacy origins for
+work predating selection. Retire the task at completion. The Host checks readiness of devkit-spec, selected
+and synchronized spec and docs assets, workflow, roles, templates and commands before their use.
 
 An explicit `/discovery` invocation is not development intake: the spec router runs no playbook discovery,
 classification or Unit creation. It follows `CAP-DLV-idea-discovery`; later implementation starts as ordinary intake.

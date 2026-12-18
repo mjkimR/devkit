@@ -46,8 +46,8 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
 
 ## 3. Business Rules & Policies
 
-1. **Read through the command**: agents MUST read policy through `devkit spec policy`, never by parsing
-   `.devkit/config.toml`; a policy command error stops policy-dependent work.
+1. **Read through the command**: Agents MUST read policy through `devkit spec policy` with the continuation
+   request for identified work. Never parse `.devkit/config.toml` directly. A policy error stops dependent work.
 2. **devkit tables first**: a policy devkit models (approvals, stage switches, pull requests, branch cleanup, merge method, worktree
    setup) MUST live in devkit's table; `[tool.spec]` holds only keys devkit has no table for.
 3. **Defaults**: a gate the project does not set is `ask` with `source=default` (devkit's default for every gate);
@@ -59,7 +59,7 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
    declared by no workflow stage: `devkit spec proposal accept-plan --mode accept_and_handoff` and
    `devkit spec proposal handoff --effort` read it (`CAP-DLV-proposal-acceptance`, `CAP-DLV-proposal-handoff`). The plain
    `devkit spec proposal handoff <slug>` in a `dev-<slug>` checkout is the Host-run step after the `proposal-handoff`
-   decision and reads no policy itself.
+   decision. It validates task context when supplied and makes no handoff authority decision itself.
    An explicit task instruction MUST authorize only its stated scope; no intent approval record is created. An uninstructed Backlog item does
    not become authorized merely because an agent discovers it. Main boundaries are independent: direction acceptance
    may wait in Backlog before Development starts. The Host may carry one conversational decision across acceptance and handoff when the exact effects are presented together.
@@ -112,16 +112,26 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
     authority is missing, an explicit stop rule applies, or the problem cannot be resolved within the agreement; they
     MUST preserve and report actual partial state. In orchestrated mode a worker escalates to the Host, which brings
     only necessary decisions to the user.
+11. **Project inspection compatibility**: WHEN no task context is supplied, `devkit spec policy` MUST preserve
+    its project-only text and JSON interfaces.
+12. **Task policy inspection**: WHEN given a valid continuation, `devkit spec policy` MUST report the shared task
+    result separately from the current project approach and source.
+13. **Invalid task policy**: IF project or task resolution fails, THEN policy inspection MUST exit 2 with the
+    applicable advisory and no policy output.
 
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Command
 
 ```bash
-uv run devkit spec policy [-w/--workspace-root DIR] [--format text|json] [-q] [-v] [--strict]
+uv run devkit spec policy [--task-context JSON] [-w/--workspace-root DIR] [--format text|json] [-q] [-v] [--strict]
 ```
 
+For an explicit SDD task in an Adaptive project, the output begins with the two distinct approaches.
+
 ```text
+[DEVELOPMENT_APPROACH: approach=adaptive-dev source=.devkit/config.toml]
+[TASK_APPROACH: task_id=api7 approach=sdd origin=/spec]
 [GATE_POLICY: plan-accept policy=ask source=default]
 [GATE_POLICY: proposal-handoff policy=ask source=default]
 [GATE_POLICY: dev-integration policy=auto source=config]
@@ -142,7 +152,9 @@ uv run devkit spec policy [-w/--workspace-root DIR] [--format text|json] [-q] [-
   confirms each raise; a worker never raises it).
 - `FEEDBACK_POLICY`: one line with effective `capture`, `coverage`, `detail` and `reminder`, including defaults.
 
-JSON: `{"approvals": {<gate>: {"policy", "source"}}, "stages_off": [...], "git": {"worktree", "pull_request",
+JSON includes `development` and, for a verified continuation, `task` as described under
+Development approach inspection. The remaining fields include `notices` and
+`{"approvals": {<gate>: {"policy", "source"}}, "stages_off": [...], "git": {"worktree", "pull_request",
 "delete_branch", "setup"}, "routing": {"depth_escalation"}, "feedback": {"capture", "coverage", "detail",
 "reminder"}}` (`worktree` and `pull_request`
 are the level strings, `setup` is `null` when unset).
@@ -308,9 +320,13 @@ even under requested-only capture or a disabled collect-feedback stage, without 
 
 `devkit spec policy` consumes the common `CAP-DIST-sync-and-transactions` development approach; it owns no second
 setting. Text begins with `[DEVELOPMENT_APPROACH: approach=sdd source=default]` (or explicit `adaptive-dev`/shared source).
-JSON adds `development: {approach, source}`.
+JSON includes `development: {approach, source}`. With one optional `--task-context JSON` continuation
+(library keyword `task_context`), the next text line reports the task, for example
+`[TASK_APPROACH: task_id=api7 approach=sdd origin=/spec]`. JSON adds a separate
+`task: {task_id, approach, origin}` object. Other fields are unchanged. Both approaches can be inspected.
+The input and resolution errors follow `CAP-DLV-delivery-workflows`, Adaptive development applicability.
 
-WHILE the effective approach is `adaptive-dev`, ordinary work MUST NOT acquire implicit SDD Units, stages, approvals
+WHILE the resolved task is `adaptive-dev`, ordinary work MUST NOT acquire implicit SDD Units, stages, approvals
 or envelopes. Document-format and independent project checks remain active. The spec router and pointer inspect
 `devkit config show` before applying SDD routing. Existing deliberately bound SDD artifacts keep their applicable
 checks, and inspecting older artifacts remains available.

@@ -44,6 +44,12 @@ decision boundaries say what `ask` and `auto` authorize.
 
 ## 4. Interfaces & Data Contracts
 
+Direct eligibility, acceptance and composed Planning acceptance accept the optional library keyword
+`task_context: str | None = None`. The CLI takes the same continuation as `--task-context JSON`.
+See `CAP-DLV-delivery-workflows`, Adaptive development applicability, for validation and preflight
+refusals (`ARGUMENT_INVALID`, `TASK_APPROACH_UNRESOLVED`, `SPEC_LIFECYCLE_INACTIVE`, exit 2).
+Omission keeps project behavior. Task selection grants no approval.
+
 ### 4.1 Commands and Options
 
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
@@ -56,6 +62,7 @@ uv run devkit spec proposal accept small-fix --by user --direct --note "<reason>
 
 | Option | Command | Meaning |
 | --- | --- | --- |
+| `--task-context JSON` | `accept`, `accept-plan` | Optional SDD continuation, including eligibility preview. |
 | `--by` | `accept`, `accept-plan` | Required: `user` for explicit acceptance or `policy` under owning `plan-accept=auto`; other values are usage errors (exit `2`). |
 | `--note` | `accept` | The decision note; with `--direct` the eligibility reason, required (blank: `ARGUMENT_INVALID`, `[TARGET] --note`, before the proposal is read). |
 | `--direct` | `accept` | Required for `accept`: accept an eligible draft on the base checkout, or repair an accepted proposal without its record and without a `worker` envelope (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
@@ -128,6 +135,9 @@ and executes approved local Planning integration. Both modes return acceptance a
 `verification=pending`; `accept_and_handoff` MUST leave handoff not started. Its continuation retains requested and
 selected mode, activity effort, authorized handoff scope, authority and landed SHA. The Host synchronizes dependencies
 and runs final checks in fresh processes, then invokes the existing handoff command under unchanged authority.
+For identified work, both the JSON continuation command and text next action carry a shell-quoted
+`--task-context` from the validated request. After fresh checks, recover the original task, verify live
+ownership again and refresh the argument with any additional matching references. Stop on conflict.
 Changed scope/effects require revalidation. `accept_only` completes only after its accepted landing passes final checks.
 WHEN a moved target changed the reviewed proposal directory, preparation MUST refuse before the acceptance commit
 with `SPEC_PROPOSAL_APPROVAL_NOT_READY`. Git conflicts refuse with `WORKTREE_MERGE_CONFLICT`. No old-runtime merged

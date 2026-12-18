@@ -28,7 +28,7 @@ capabilities:
 - **Scope**: the `spec` skill's routing, `devkit spec policy`, `devkit spec new` and the delivery workflow
   definitions of `devkit-spec`.
 - **Trigger**: The user states a development intent (`/spec <intent>` or any development request).
-- **Preconditions**: The repository has `devkit-spec` installed and its `spec` bundle synchronized; the main scenario uses the effective SDD approach.
+- **Preconditions**: The Host can identify the project and distinguish a new request from ongoing work.
 
 ---
 
@@ -36,10 +36,11 @@ capabilities:
 
 The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
-1. The agent inspects `devkit config show`, confirms the effective approach is SDD, loads the spec constitution once in its agent context and enters the `spec` skill with the user's
-   intent. At this new task intake it runs one bounded `devkit playbook search`; no candidate names the requested
+1. The Host checks the project default and resolves the user's explicit SDD request for one task
+   (`CAP-HARN-agent-guidance#explicit-sdd-intake`). It keeps the task with the active request, checks readiness and
+   loads the spec constitution once in its agent context. At this new task intake it runs one bounded `devkit playbook search`; no candidate names the requested
    operation, so it continues without a question (`CAP-HARN-agent-guidance`, `ADR-decision-ledger`).
-2. The agent reads the effective project policy (`CAP-DLV-project-policy`).
+2. The agent verifies the task alongside the project policy (`CAP-DLV-project-policy`).
 3. The agent classifies the request on `task-kind`, then `planning-depth` by what must be settled before
    implementation, then the mode and `activity-effort`, and states the classification to the user; a
    behavior-preserving change across several areas takes the same criteria (`CAP-HARN-agent-guidance`).
@@ -69,11 +70,17 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   follows the playbook (`feedback-hygiene` delegates its grouping to the read-only `triage` role above 5 open items on
   a host that runs it natively) and the use case ends; on a decline it never offers that candidate again in the conversation
   (`CAP-HARN-agent-guidance`, `CAP-DIST-context-and-playbooks`); resumes at step 2.
-- **1d.** The effective approach is `adaptive-dev`: the agent uses the project's adaptive-development guidance and independent document/project checks without creating an implicit SDD Unit or classifying this change into SDD depths. Existing bound history retains its checks; this routing use case ends.
+- **1d.** An ordinary request inherits `adaptive-dev`: the agent uses the project's adaptive-development guidance and independent document/project checks without creating an implicit SDD Unit or classifying this change into SDD depths. Existing bound history retains its checks; this routing use case ends.
 - **1e.** The user explicitly invokes the approach-neutral research entry (`/deep-research`): the invocation is not
   development intake, so the agent runs no playbook search, classifies nothing and creates no Unit; the research
   entry's own skill takes over and work the research later informs starts as ordinary intake
   (`CAP-HARN-agent-guidance`); this routing use case ends.
+- **1f.** The Host cannot find devkit-spec, the synchronized spec and docs assets or a required command,
+  workflow, role or template. It identifies the missing prerequisite and how to restore it, then stops before
+  the operation. Resume after authorized repair without changing the project default.
+- **1g.** On continuation, the Host matches active work and all original task evidence, even for a session
+  without a Unit. It resumes the same work without repeating intake. A selector on live work or conflicting
+  evidence stops the action until the original choice is recovered.
 - **2a.** The effective policy is invalid (a `[tool.spec]` key outside the table, or a main
   boundary policy other than `ask` or `auto`): the system refuses with `SPEC_CONFIG_INVALID`
   (`CAP-DLV-project-policy`); the agent stops policy-dependent work; the use case ends.
@@ -249,3 +256,10 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   starting that branch with `devkit worktree start dev-<slug> --no-worktree`, which carries the uncommitted changes,
   when it does not exist yet), records the agreed intent and the work so far, and continues from the workflow's
   next stage, keeping the changes made so far
+
+### Scenario 15: An explicit API change alongside ordinary work
+- **Covers**: 1, 1d, 1g
+- **Given** a project with an Adaptive default and ready SDD assets
+- **When** the user starts an API change with `/spec`, resumes it and starts a separate ordinary request
+- **Then** the API change retains its SDD checks and approvals, and the separate request uses Adaptive checks
+  without an SDD Unit
