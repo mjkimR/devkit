@@ -13,45 +13,59 @@ targets:
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
-Amend `CAP-DLV-adaptive-development#approach-inspection` and `CAP-DLV-adaptive-development#inactive-entry`
-(`docs/capabilities/delivery/CAP-DLV-adaptive-development.md:80-85`).
+### `CAP-DLV-adaptive-development`
 
-1. **Adaptive task selection**: Replaces **Approach inspection**. WHEN a user explicitly invokes
-   `/adaptive-dev` for new work, the Host MUST request adaptive development through the common task policy
-   before product actions, regardless of the project default. Follow-ups, delegated work and resume MUST
-   use the original task choice. Selection MUST leave shared configuration unchanged.
-2. **Conflicting task choice**: Replaces **Inactive entry**. IF the task already follows SDD or its
-   identity cannot be resolved safely, THEN the Host MUST stop product actions, preserve existing work
-   and explain how to resume the intended task or start separate work.
+1. **Adaptive task selection**: Replaces **Approach inspection**. WHEN starting new work, the Host
+   MUST use the common task result before product actions, requesting `/adaptive-dev` for an explicit
+   adaptive task under either project default and omitting the selector for ordinary intake.
+2. **Conflicting task choice**: Replaces **Inactive entry**. IF the task is SDD or cannot be safely
+   attributed to live adaptive work, THEN the adaptive entry MUST stop before product or context
+   changes with guidance to recover the original task or start separate work.
+3. **Adaptive task continuity**: WHEN delegating, following up, retrying or resuming an adaptive
+   request, the Host MUST carry the unchanged task object through the common continuation check
+   before further work.
+4. **Unfinished task evidence**: WHEN checkpointing unfinished work, the Host MUST retain the
+   original task reference with the matching goal and working source in In flight.
+5. **Context ownership conflict**: IF the intended update would overwrite another task's current
+   facts, THEN the Host MUST defer the write until ownership and the current contents agree.
 
-Preserve the unreadable-policy rule and the current-context, verification and landing obligations.
+Keep the existing rule IDs for both replacements. Revise the summary's decision ownership, scope,
+Distribution and entry, and current-context explanation. Cite `ADR-task-approach` and
+`CAP-DIST-sync-and-transactions#task-continuity`. Replace the configuration-change instruction
+with task inspection and recovery. Preserve unreadable-policy handling, context structure, sequence
+pointer lifetime and the existing verification tiers. Distinguish ending a sequence from completing
+the request. Preserve the Host's goal pursuit and outcome checkpoint.
 
 ## 2. Use Cases Plan (docs/usecases/)
 
-Revise `UC-advance-an-idea` step 2, alternative 2a and the SDD entry example
-(`docs/usecases/delivery/UC-advance-an-idea.md:34,43-44,90-91`). Show a new explicit adaptive task
-succeeding under the SDD default, a resumed batch recovering its own facts, and an existing SDD task
-refusing conversion. Verify the next unrelated request still follows the default.
+Revise `UC-advance-an-idea` steps 1–3, alternatives 2a–3a, postconditions, rule mapping and scenarios
+1–3. Show explicit adaptive success under SDD, an interrupted batch with a changed source, refusal
+to switch live work, policy errors and the next ordinary request following the project default.
+Keep separate case coverage for independent SDD adoption.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-Consume the shared policy from `SPEC-task-approach-policy`. Keep the adaptive entry usable without
-`devkit-spec` as required by `CAP-DLV-adaptive-development#independent-installation`.
+Apply `ADR-task-approach` within its existing scope. The [architecture inventory](materials/entry.md)
+shows unchanged deployment, package dependencies, project inspection and integration ownership.
+No further decision or structural change is needed.
 
 ## 4. Development Conventions & Governance (docs/development/ & .devkit/)
 
-Align the adaptive skill, pointer, package README and adaptive setup in `guides/INSTALL_GUIDE.md`.
-Test projected guidance and installed consumers with both defaults and an invalid policy.
+Update the adaptive bundle's skill description, entry, pointer, constitution, delegation and resume
+references in source. Align its package README and the adaptive setup in `guides/INSTALL_GUIDE.md`.
+Show explicit task use without setting a project default. Keep optional shared setup distinct from
+asset selection and voluntary adoption. Exercise projected instructions and installed consumers
+under the proposal's four verification cases.
 
 ## 5. System Before & After Comparison (Before & After)
 
-The shared setting currently blocks the example at entry. An explicit new request would reach verified
-adaptive delivery while other tasks retain their own obligations.
+The shared setting blocks the example at entry. Task resolution would let it reach verified adaptive
+delivery while independent SDD work retained its original obligations.
 
 ## 6. Formal Responsibility Impact and Maintenance
 
-| Responsibility | Scope and statement owner | Verification |
+| Responsibility | Statement owner and maintenance | Verification |
 | --- | --- | --- |
-| Domain | The shared policy owns task selection. No separate domain model is introduced by the entry rules above. | Check both defaults against the common policy. |
-| Design | The adaptive skill consumes the choice at entry (`SKILL.md:10-14` cited in the proposal). It adds no storage mechanism. | Exercise projected instructions and worker resume. |
-| Operations | `UC-advance-an-idea` alternatives 2a and 2b own recovery guidance. No new service requires a runbook. | Check conflict and invalid-policy messages before any writes. |
+| Domain | `ADR-task-approach` and the glossary already distinguish the request from a batch or Unit. Reuse that identity unchanged. | Compare the first task with every assignment and resume. |
+| Design | The adaptive skill consumes the distribution reference's existing task object. Record it in the existing free-form recovery notes. No parsed format, derived identity or kernel change. | Inspect projected entry and checkpoint guidance and run context checks. |
+| Operations | The skill owns recovery steps for failed attribution and policy errors. Update the alternatives in `UC-advance-an-idea`. No separate service or incident routing. | Check error guidance and unchanged work on refusal. |
