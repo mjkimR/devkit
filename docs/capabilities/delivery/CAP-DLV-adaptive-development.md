@@ -295,6 +295,8 @@ When the method is uncertain, it tests local predictions and protects the strong
     with its project, goal, working source and assignment IDs in In flight through final verification and repair.
 70. **Context ownership conflict**: IF ownership conflicts or an update could overwrite another task's facts,
     THEN the Host MUST defer the write until the owners agree on the current contents and intended update.
+71. **Refusal preservation**: WHEN refusing adaptive work or a conflicting context update, the Host MUST leave
+    file contents (including configuration and current context), the Git index, refs and history unchanged.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.

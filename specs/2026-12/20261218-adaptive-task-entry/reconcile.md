@@ -21,15 +21,15 @@ Compared the adaptive bundle and installed-consumer tests at a77bfd574 with
   the meaning of a request. The skill and pointer use one explicit or inherited choice without changing
   configuration. Wheel tests execute the entry examples and inspect the next ordinary choice.
 - **Design**. `CAP-DLV-adaptive-development` keeps the approach inspection and inactive entry IDs.
-  Its three additional rules reflect the skill, delegation and current-context references and template.
+  Its additional rules reflect the skill, delegation and current-context references and template.
   The Host checks each checkout and preserves the original task separately from assignment IDs and
   the sequence pointer. The projection tests check the pointer and example brief. The dual fixture
   checked context and Git across changed source and repair. Task 1 records its limits.
 - **Operations**. `UC-advance-an-idea` steps 1–3, recovery and scenarios 1–3 follow the entry and
   current-context guidance. Configuration errors, an SDD result, missing evidence and competing writes
-  have distinct responses. The wheel tests check error codes and preservation. The README and
+  have distinct responses. Refusal covers file bytes, configuration, context, index and refs. The wheel tests check error codes and preservation. The README and
   installation guide separate explicit use from changing the default or adopting SDD.
 
 The skill and reference entrypoints already identify both contracts. A package-wide root would include
-unrelated kernel implementation and tests. No dependency edge, architecture change, new glossary term,
+unrelated kernel implementation and tests. The installation guide teaches setup and is not a code entrypoint. No dependency edge, architecture change, new glossary term,
 support artifact, deferred delivery item or source feedback arose.
