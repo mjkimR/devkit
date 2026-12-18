@@ -1,0 +1,31 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T03:15:53.047556Z'
+status: completed
+summary: Fresh independent review verified AC-01/02/04/05 and escaped labels. Two multiline AC-03 cases still lacked destination evidence.
+findings:
+- issue: Multiline optional titles suppress reference definitions.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py:66-69. Probe returned no entry when the optional title closed on the next line.
+  failure_condition: A reference has a continued title starting on its destination line.
+  suggested_action: Read the destination independently of its title.
+  resolution: open
+  severity: P1
+- issue: Multiline links in fenced examples are missed.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py:44-47. Probe returned no entry for a destination on line 3 of a fenced example.
+  failure_condition: The label, destination or title spans lines within a fence.
+  suggested_action: Read continuations within a fence and retain the destination line.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated read-only. HEAD, real index and tree unchanged.
+unverified_areas:
+- Broad checks not rerun.
+checks:
+  diff: PASS git diff --check and HEAD match
+  probe: FAIL multiline titles and fenced links
+  tests: SKIP caller results at c43c2b0a5c1c65d53dfe8da2bbfa547a6bbf5623
+diff_scope:
+  base: dc8d8dda2264346f4e83de22e00269697c14e052
+  head: c43c2b0a5c1c65d53dfe8da2bbfa547a6bbf5623
