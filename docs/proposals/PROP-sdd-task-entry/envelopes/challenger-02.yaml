@@ -1,0 +1,29 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-18T00:42:15.777159Z'
+status: completed
+summary: round 2; The handoff continuation covers fresh processes and changed defaults. Specify legacy rejection cleanup and overlapping branch feedback in the retirement matrix.
+findings:
+- issue: The prior-status matrix omits cleanup of a legacy rejected proposal.
+  evidence: docs/proposals/PROP-sdd-task-entry/target-docs.md:128-143, docs/capabilities/delivery/CAP-DLV-proposal-planning.md:148-153, docs/capabilities/delivery/CAP-DLV-proposal-authoring.md:124
+  failure_condition: SPEC_PROPOSAL_REJECTED_PENDING requires removal of a rejected anchor. Neither draft nor accepted status matches.
+  suggested_action: Allow reject for legacy rejected base anchors under existing cleanup with reversal of merged Planning changes. Test staged and CI cases with unrelated removal.
+  resolution: open
+  severity: P1
+- issue: Retirement evidence cannot distinguish branch-settled feedback from a missing move.
+  evidence: docs/proposals/PROP-sdd-task-entry/target-docs.md:118-139, docs/capabilities/delivery/CAP-DLV-proposal-planning.md:129-130,138-142,373-375
+  failure_condition: A branch settles an ID open on the base. After branch discard CI cannot explain the missing move from the action alone.
+  suggested_action: Carry Host-verified overlapping feedback ID exceptions and authoritative statuses in the staged declaration and decision commit. Test after branch removal and reject an undeclared missing move.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated read-only role with absolute worktree paths, caller checked HEAD and Git tree snapshots.
+unverified_areas:
+- Planning only. No implementation or hook tests.
+checks:
+  diff: PASS verified HEAD and git diff --check across the assigned range
+diff_scope:
+  base: d68c4890a3500f5a520d69b0754f242eb28b7917
+  head: b0ecad6e30d4605c24b5b6788e642bc159fe106c

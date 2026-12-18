@@ -1,0 +1,22 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-18T00:42:39.787128Z'
+status: completed
+review: challenger-02.yaml
+summary: Self-verified both concrete suggestions as written in the named governance section only. The diff covers legacy cleanup with reversal and authoritative overlapping feedback after branch removal, including negative controls. Existing retirement decisions and evidence channels are unchanged. Proposal rules passed.
+findings:
+- issue: The prior-status matrix omits cleanup of a legacy rejected proposal.
+  evidence: docs/proposals/PROP-sdd-task-entry/target-docs.md:128-143, docs/capabilities/delivery/CAP-DLV-proposal-planning.md:148-153, docs/capabilities/delivery/CAP-DLV-proposal-authoring.md:124
+  failure_condition: SPEC_PROPOSAL_REJECTED_PENDING requires removal of a rejected anchor. Neither draft nor accepted status matches.
+  suggested_action: Allow reject for legacy rejected base anchors under existing cleanup with reversal of merged Planning changes. Test staged and CI cases with unrelated removal.
+  resolution: resolved
+  severity: P1
+- issue: Retirement evidence cannot distinguish branch-settled feedback from a missing move.
+  evidence: docs/proposals/PROP-sdd-task-entry/target-docs.md:118-139, docs/capabilities/delivery/CAP-DLV-proposal-planning.md:129-130,138-142,373-375
+  failure_condition: A branch settles an ID open on the base. After branch discard CI cannot explain the missing move from the action alone.
+  suggested_action: Carry Host-verified overlapping feedback ID exceptions and authoritative statuses in the staged declaration and decision commit. Test after branch removal and reject an undeclared missing move.
+  resolution: resolved
+  severity: P2
+checks: {}

@@ -1,0 +1,22 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-18T00:40:08.906695Z'
+status: completed
+review: challenger-01.yaml
+summary: The blueprint ties non-handoff exits to exact retirement evidence and carries context in the fresh-process handoff command. Rules and diff checks passed. The additional evidence mechanism requires a fresh review.
+findings:
+- issue: A handoff-only exception blocks authorized proposal retirement.
+  evidence: docs/proposals/PROP-sdd-task-entry/target-docs.md:106-115, docs/capabilities/delivery/CAP-DLV-proposal-planning.md:118-145,179-182,369-378, packages/devkit-spec/src/devkit_spec/features/governance/services/applicability.py:58-80
+  failure_condition: Rejection and other authorized closures delete the proposal without a successor spec, failing staged and branch checks.
+  suggested_action: Distinguish authorized retirement from loss in decision 5 and governance. Bind staged and branch evidence to the retiring proposal, preserve feedback and test each exit with unrelated deletion.
+  resolution: resolved
+  severity: P1
+- issue: Acceptance directs callers to handoff without context.
+  evidence: docs/proposals/PROP-sdd-task-entry/target-docs.md:86-102, docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md:124-144, packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py:377-393
+  failure_condition: Following accept_and_handoff continuation under Adaptive in a fresh process returns SPEC_LIFECYCLE_INACTIVE.
+  suggested_action: Preserve legacy output without context. Use recovered, revalidated context in the returned handoff command and next action. Test after final checks across changed defaults.
+  resolution: resolved
+  severity: P2
+checks: {}

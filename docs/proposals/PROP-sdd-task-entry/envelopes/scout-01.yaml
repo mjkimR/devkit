@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-18T00:33:40.632732Z'
+status: completed
+summary: The router and pointer follow project policy. Confirm SDD assets and distinguish adoption from task entry.
+findings:
+- issue: Coordinate router, pointer and adaptive extension.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/guidance/spec-pointer.md:1
+  failure_condition: A project-only route would lose explicit SDD intake.
+  resolution: open
+- issue: Lifecycle and attachment have distinct boundaries.
+  evidence: packages/devkit-spec/src/devkit_spec/features/delivery/usecases/attach.py:57-65
+  failure_condition: Treating installation as task choice would change generic attachment.
+  resolution: open
+- issue: Supported SDD selection needs spec and docs. Check provider wording against current policy.
+  evidence: docs/development/reference/spec.md:94-100,125-126
+  failure_condition: Missing assets prevent full routing. The provider example may be outdated.
+  resolution: open
+- issue: Retain shared resolution and gate authority.
+  evidence: docs/decisions/2026-12/20261218-task-approach.md:32-50
+  failure_condition: Replacing approval with choice would violate the referenced decisions.
+  resolution: open
+assumptions:
+- Emulated read-only role with absolute worktree paths, caller checked HEAD and Git tree snapshots.
+unverified_areas:
+- Harness inbound references paginated. Adaptive package details outside scope.
+checks: {}
+diff_scope:
+  base: cf167b95497da6f799158c7f80a466092c9617f1
+  head: cf167b95497da6f799158c7f80a466092c9617f1

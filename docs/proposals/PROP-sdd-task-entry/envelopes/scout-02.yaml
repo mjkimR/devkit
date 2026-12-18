@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-18T00:33:50.910172Z'
+status: completed
+summary: Task evidence must cross both routing and direct or composed lifecycle boundaries. Approval remains independent.
+findings:
+- issue: Route and resume need the task selection.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja:10-14
+  failure_condition: Changing creation alone leaves the adaptive route in place.
+  resolution: open
+- issue: The guard has no task input.
+  evidence: packages/devkit-spec/src/devkit_spec/features/policy/services/lifecycle.py:9-19
+  failure_condition: Changing the router alone leaves creation blocked.
+  resolution: open
+- issue: Carry caller evidence before any Unit exists.
+  evidence: docs/decisions/2026-12/20261218-task-approach.md:13-50
+  failure_condition: A record-only lookup loses a session or pre-Unit choice.
+  resolution: open
+- issue: Keep task scope, record-free sessions and approval gates separate.
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:79-90,138-146
+  failure_condition: Inferring approval from selection breaks the gate contract.
+  resolution: open
+assumptions:
+- Emulated read-only role with absolute worktree paths, caller checked HEAD and Git tree snapshots.
+unverified_areas:
+- Representative direct and composed guards only. No exhaustive worker or resume trace.
+checks: {}
+diff_scope:
+  base: cf167b95497da6f799158c7f80a466092c9617f1
+  head: cf167b95497da6f799158c7f80a466092c9617f1
