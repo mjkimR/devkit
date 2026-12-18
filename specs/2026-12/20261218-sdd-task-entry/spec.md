@@ -1,40 +1,26 @@
 ---
-id: PROP-sdd-task-entry
+id: SPEC-sdd-task-entry
 title: Run an explicit SDD task in an Adaptive project
-summary: "Let /spec start one SDD task under an adaptive-dev project default. Apply its lifecycle checks and approvals without changing how unrelated work runs."
-status: accepted
-created_at: 2026-12-18
-target_area: capabilities/delivery/
-priority: high
-size: L
-planning_effort: high
-dev_effort: high
-milestone: MS-adaptive-development-overhaul
-depends_on: [SPEC-task-approach-policy]
-boundaries:
-  owns:
-    - packages/devkit-spec/
-    - docs/capabilities/delivery/CAP-DLV-project-policy.md
-    - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
-    - docs/usecases/delivery/UC-route-development-intent.md
-    - docs/development/reference/spec.md
-    - docs/capabilities/delivery/CAP-DLV-spec-bundles.md
-    - docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
-    - docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md
-    - docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
-    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
-    - docs/capabilities/governance/CAP-GOV-spec-rules.md
-    - docs/designs/delivery/DESIGN-proposal-handoff/design.md
-  excludes:
-    - packages/devkit-adaptive/
-    - packages/devkit-dist/
-task_kind: feature
-workflow: sdd-proposal
+summary: Let /spec start one SDD task under an adaptive-dev project default. Apply its lifecycle checks and approvals without changing how unrelated work runs.
+status: planned
+created: 2026-12-18
+depends_on:
+  - SPEC-task-approach-policy
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-sdd-task-entry] Run an explicit SDD task in an Adaptive project
+# [SPEC-sdd-task-entry] Run an explicit SDD task in an Adaptive project
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-sdd-task-entry on 2026-12-18.
+- **Preserved Materials**: `docs/materials/2026-12/20261218-sdd-task-entry`
+- Target Docs Blueprint: `PROP-sdd-task-entry-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A team exploring ideas with adaptive development may want SDD for one public API change. The SDD
 router checks project policy before entry (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja:12`).
@@ -45,7 +31,26 @@ Changing only the router would leave the first record creation blocked.
 Use the task choice from `SPEC-task-approach-policy` consistently from intake through completion.
 This should give the team SDD for the API change while keeping its next ordinary request adaptive.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Run an explicit SDD task in an Adaptive project so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 **How does a Host resume without a Unit?** Keep the first task result in the conversation and
 handoff, including a session with no files. Recover that result before resuming. The proposal,
@@ -54,11 +59,11 @@ worktree or project setting alone cannot recover the choice.
 **What must be ready?** The supported agent route needs devkit-spec and synchronized spec and docs
 assets. Check the selected workflow and relevant roles, templates and commands before use.
 Integration needs no provider selection under `ADR-post-merge-verification`.
-The [evidence and option comparison](materials/20261218-sdd-task-entry-evidence.md) trace these answers.
+The [evidence and option comparison](../../../docs/materials/2026-12/20261218-sdd-task-entry/20261218-sdd-task-entry-evidence.md) trace these answers.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 1. Resolve once per new request. Inspect configuration, distinguish a user entry from automatic
    skill routing, assign a fresh nonsecret task ID and run `devkit config task-approach` with
@@ -113,7 +118,7 @@ environment override, history conversion, implicit approval, provider switch or 
 change. Regenerate affected projections through sync in Development. Keep `dev_effort: high`
 because installed CLI and guidance contracts change.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - **Entry.** Compare explicit and ordinary intake under unset, SDD and Adaptive defaults.
   Render the pointer and skill guidance. Check discovery and classification once per eligible
@@ -134,3 +139,4 @@ because installed CLI and guidance contracts change.
   matching retirement evidence. Include a missing feedback move and unrelated deletion. Check retained history validation,
   generic inspection and independent checks. Confirm the task itself changes no project
   settings, selections or Adaptive history.
+

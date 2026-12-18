@@ -2,7 +2,7 @@
 id: PROP-sdd-task-entry-target
 title: Target Living Spec Structure for PROP-sdd-task-entry
 status: draft
-proposal: PROP-sdd-task-entry
+proposal: SPEC-sdd-task-entry
 created_at: 2026-12-18
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-spec-bundles.md
