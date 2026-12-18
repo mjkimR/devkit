@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:49:24.484725Z'
+status: completed
+summary: Independent verification covered CAP-DLV-adaptive-development rules 61–67, UC-advance-an-idea extensions 5f–5f2 and scenario 21, and ADR-adaptive-trial-selection against AC-01–06 and guidance. Every changed Living Spec file is a reconciliation target.
+findings: []
+assumptions:
+- Emulated read-only review used scoped commands and matching snapshots a49bf1a03bca. No outside reads reported.
+unverified_areas:
+- No live concurrent trials, probes or test reruns in the documentation review.
+checks:
+  diff: PASS git diff --check, HEAD verification and unchanged package since review-01 at 00e71b8601cb79f13e048444c84a41f4ff118ade
+  rules: PASS devkit docs show identified one counted test per rule and no planned marker
+  tests: SKIP independent semantic and link verification only
+diff_scope:
+  base: f149368b8df314076dab4e8147d76f34c9346366
+  head: 9851de564abc3b7f201e8270d12727ef2512167c
