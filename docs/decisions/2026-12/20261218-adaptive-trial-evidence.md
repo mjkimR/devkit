@@ -1,14 +1,13 @@
 ---
-id: PADR-adaptive-trial-evidence
+id: ADR-adaptive-trial-evidence
 title: Evidence for retaining an adaptive experiment
 summary: For uncertain implementation choices in adaptive development, we compare locally verified candidates against a recoverable result and revisit the method when evidence changes, to avoid misleading gains, accepting extra work for discriminating trials.
-proposal: PROP-adaptive-experiments
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-adaptive-experiments
+status: accepted
 created_at: 2026-12-18
 ---
 
-# [PADR-adaptive-trial-evidence] Evidence for retaining an adaptive experiment
+# [ADR-adaptive-trial-evidence] Evidence for retaining an adaptive experiment
 
 ## 1. Context & Problem Statement
 
