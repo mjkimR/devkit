@@ -2,7 +2,7 @@
 id: PROP-adaptive-experiments
 title: Use experiments to redirect adaptive development
 summary: "Use small trials and open-source evidence to change course during implementation, preserve the strongest working result and verify it in use."
-status: draft
+status: reviewing
 created_at: 2026-12-18
 target_area: capabilities/delivery/
 priority: high
