@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-18T00:24:00.969582Z'
+status: completed
+summary: round 1; Verified ten task rules, distribution reference, glossary, ADR-task-approach traces and the partial supersession in ADR-adaptive-development-and-research from handoff. All five targets are recorded. No delivered rule remains planned.
+findings: []
+assumptions:
+- Emulated read-only with scoped commands and identical snapshots 0196817a8. No outside source reads or probes.
+checks:
+  examples: PASS intake and matching continuation exit 0, mismatched ID returns TASK_APPROACH_UNRESOLVED exit 2 with recovery
+  diff: PASS git diff --check and reviewed HEAD
+  tests: SKIP reviewer used reverify-01.yaml at 53c0f85eb30d278d2f474dfdcb76ed8a3e9af3c7, 1515 standalone and 9141 affected passed, 4 skipped. Only docs and records changed.
+diff_scope:
+  base: d7bd22e900fbd9cf512cd6acac2efa52450b6454
+  head: c54ee8aed9921934a4351f16b6591166a01beb22
