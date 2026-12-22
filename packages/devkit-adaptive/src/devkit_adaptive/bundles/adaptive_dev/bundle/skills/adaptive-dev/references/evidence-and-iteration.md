@@ -36,6 +36,19 @@ Example evidence: `python app.py --add milk` then `python app.py --list`, with t
    For example, after five paid runs, try a useful sixth run if six are authorized. At a cap of five, pursue useful free steps only.
    If no useful authorized step remains, distinguish the observed blocker from proof of infeasibility.
 
+## Prune investigations
+
+Before opening or extending a branch of research or experimentation, check the active mode.
+During convergence follow `steering.md` instead of entering or repeating a trial.
+In ordinary work, name the unmet outcome, the observation that would change the next action and when to stop.
+If every plausible answer leads to the same action, the goal is met or the benefit belongs to another goal,
+skip the branch. Continue other useful work toward unmet requirements.
+Reopen a discarded approach only when changed inputs, constraints or evidence affect the decision.
+
+Compare the best plausible contribution to the remaining gap with the cost of the next direct action.
+Reserve effort for required verification. For example, with a 15-second gap, address a measured 20-second
+bottleneck before exploring a cache that can save at most one second.
+
 ## Investigate an uncertain method
 
 1. Name the assumption and the observation that would change the next action.
@@ -69,7 +82,7 @@ Apply the checks below to each trial and defer selection in step 3 until indepen
 3. End the trial at its stop condition.
    Keep the strongest verified candidate under the agreed criteria, retaining the eligible incumbent on a tie or inconclusive comparison.
    If none qualifies, report that gap.
-4. While the target remains unmet, return to investigation for a distinct affordable test that could change the choice.
+4. While ordinary work remains authorized and the target remains unmet, return to investigation for a distinct affordable test that could change the choice.
    Continue other useful authorized work even after the trial ends.
 5. When the target is met or no useful trial fits, run steps 7–9 of Evidence and iteration on the retained version if any, including the reserved case if available.
    Point the rerun instructions at that same version.

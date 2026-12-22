@@ -1,5 +1,8 @@
 # Competing trials
 
+If convergence is active, follow `steering.md` and go directly to collection for existing trials.
+Skip new probes, combinations and reassignments for further exploration.
+
 ## Choose the comparison
 
 1. Compare only when distinct hypotheses could change the choice and independent verification fits.

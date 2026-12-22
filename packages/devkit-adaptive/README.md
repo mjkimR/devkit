@@ -15,7 +15,7 @@ commands, roles do not.
 - Commands: `devkit adaptive extensions`, `plan`, `boundary` and `context`. `plan` lists checks and never runs
   them; boundary records are untracked under the common Git directory, and the commands leave tracked files, the
   index and every worktree's status unchanged.
-- Bundle `adaptive-dev` (preset `core` only): the `adaptive-dev` entry skill and references, the `planner`,
+- Bundle `adaptive-dev` (preset `core` only): the `adaptive-dev` entry skill, its references and the `steer` skill, the `planner`,
   `implementer`, `reviewer`, `documenter` and `clarifier` role overlays, the current-context template and pointer
   guidance; it ships no subagent. The Host names an overlay as the role file of an essential-bundle generic
   subagent; a domain bundle adds roles, checks, gates and routes through `adaptive/extension.toml`.
@@ -33,6 +33,16 @@ uv add --dev "devkit-adaptive @ git+https://github.com/mjkimR/devkit.git@<tag>#s
 uv run devkit add adaptive-dev           # product iteration guidance
 uv run devkit adaptive extensions show
 ```
+
+## Steering an active task
+
+Informal suggestions leave the current plan intact. Use `/steer note <idea>` for a reminder or
+`/steer consider <idea>` for a decision by wrap-up. Use `/steer require <constraint>` for a binding
+condition and `/steer redirect <direction>` to change priorities.
+
+Use `/steer converge` to finish and verify existing results, leaving new ideas as notes.
+Restoring the session preserves convergence. Only `/steer resume` lifts it while the task is active.
+Use `/steer stop` to interrupt product work and preserve recovery information.
 
 ## Structure and Verification
 

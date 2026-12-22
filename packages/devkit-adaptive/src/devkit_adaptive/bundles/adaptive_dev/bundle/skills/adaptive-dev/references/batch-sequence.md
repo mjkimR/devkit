@@ -12,6 +12,12 @@ Weigh two signals: later work depends on what earlier work settles, and the writ
 2. Decompose the goal into dependency-ordered batches; give each batch the interfaces it must settle and the outcomes it advances.
 3. Record the sequence base: the commit the first batch starts from.
 
+## Convergence during a sequence
+
+When converging, follow `steering.md` before planning or resuming a batch.
+Freeze unstarted batches. Verify the retained scope together and report unattempted outcomes separately.
+Keep an interrupted sequence recoverable. Never report the original sequence complete on partial delivery.
+
 ## Each batch
 
 1. Plan the batch before dispatching its tasks. Use the current tree, remaining plan and earlier handoffs.
