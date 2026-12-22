@@ -199,9 +199,9 @@ hazards, and `Evidence:` for maintainability and optional improvements.
 
 If no findings survive, state that right after the summary line.
 
-If any findings were verified `resolved` in either round, add a compact
-`Resolved prior findings` section listing one line per resolved item with its
-`file:line` fix evidence.
+Use the latest verified status for each identity. List reopened findings only
+as unresolved. If any findings remain resolved, add a compact
+`Resolved prior findings` section with one line per item and `file:line` fix evidence.
 
 If triage dropped any candidates, end with one compact line grouping excluded
 counts by reason (counting only `dropped` candidates, not `resolved` prior

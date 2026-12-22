@@ -304,6 +304,7 @@ def test_triage_reports_open_items_separately_from_resolved_and_filtered_counts(
     assert_rule(output, "`P1` is greater than `0`", "Unresolved P1")
     assert_rule(output, "`P1 (Must-fix)`, `P2 (Should-fix)` then `P3 (Optional)`", "omit empty", "`unresolved`")
     assert_rule(output, "no findings survive", "right after the summary")
+    assert_rule(output, "latest verified status", "reopened findings only as unresolved")
     assert_rule(output, "`Resolved prior findings`", "`file:line` fix evidence")
     assert_rule(output, "only `dropped` candidates", "not `resolved`")
 
