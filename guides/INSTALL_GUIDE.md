@@ -285,10 +285,10 @@ if that bundle was selected.
   (migration table in `CAP-DIST-essential-bundle`). `doc-writer` stays in
   the `docs` bundle.
 - The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
-  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select
-  `essential:skills` only after the `SPEC-dispatch-package` cutover removes same-name user-global skills, because a
-  same-name user-global skill can shadow the project copy
-  ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it).
+  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`
+  ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it). A user-global skill of the
+  same name can shadow the project copy, so first make the check in
+  [`CAP-DIST-essential-bundle`](../docs/capabilities/distribution/CAP-DIST-essential-bundle.md).
 - Upgrading across 0.2.0: the moved packages' Git URLs change their `subdirectory=` path
   ([0.2.0 path migration](#020-path-migration)). Re-declare each requirement whose path changed with the new path.
 - For a project with the retired MCP server, include these manual cleanup steps in the upgrade plan.

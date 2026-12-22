@@ -79,8 +79,7 @@ from devkit_docs.features.documents import (
     by_prefix,
     definitions,
     field_node,
-    in_source_directory,
-    is_document_file,
+    is_document_path,
     living_status,
 )
 from devkit_docs.features.documents.models.namespace import GLOBAL, Namespace
@@ -362,9 +361,8 @@ def _scope(ctx: RuleContext, registered: tuple[Namespace, ...]) -> list[str]:
         for path in ctx.cache.find_files(root / directory, extensions=(".md",)):
             relative = ctx.cache.relative_name(path)
             if (
-                is_document_file(path.name)
+                is_document_path(relative)
                 and support_of(relative, registered) is None
-                and in_source_directory(relative)
                 and "/materials/" not in relative
                 and ctx.is_file_targeted(relative)
                 and (relative not in historical or explicitly_targeted(ctx, relative))

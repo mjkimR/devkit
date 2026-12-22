@@ -59,17 +59,14 @@ describe('buildRoadmap members', () => {
 
 	it('ignores SPEC metadata and leaves direct PROP members and rejected filtering intact', () => {
 		const b = buildRoadmap(base, { history: false }).find((m) => m.id === 'MS-b')!;
-		expect(b.members.map((m) => [m.id, m.settled])).toEqual([
-			['PROP-h', false],
-			['PROP-p', false]
-		]);
+		expect(b.members.map((m) => m.id)).toEqual(['PROP-h', 'PROP-p']);
 	});
 
 	it('does not replace PROP membership with a same-slug completed SPEC', () => {
 		const documents = [...base, spec('p', 'completed', 'MS-c')];
 		const b = buildRoadmap(documents, { history: true }).find((m) => m.id === 'MS-b')!;
 		expect(b.members.map((m) => m.id)).toEqual(['PROP-h', 'PROP-p']);
-		expect(b.members.every((m) => m.kind === 'proposal' && !m.settled)).toBe(true);
+		expect(b.members.every((m) => m.kind === 'proposal')).toBe(true);
 	});
 
 	it('retains proposal members when showing milestone history', () => {

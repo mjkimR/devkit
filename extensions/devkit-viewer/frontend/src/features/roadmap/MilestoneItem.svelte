@@ -49,9 +49,7 @@
 		<ul class="members">
 			{#each milestone.members as member (member.id)}
 				<li>
-					<span class="settled" class:done={member.settled}>
-						{member.settled ? 'Settled' : 'In progress'}
-					</span>
+					<span class="progress">In progress</span>
 					<button class="title" onclick={() => onOpen(member.path)}>{member.title}</button>
 					<span class="meta">{member.id} · {member.status}</span>
 				</li>
@@ -106,8 +104,7 @@
 		font-weight: 500;
 	}
 	.readiness.ready,
-	.status-done,
-	.settled.done {
+	.status-done {
 		color: var(--success);
 	}
 	.readiness.waiting,
@@ -115,13 +112,13 @@
 		color: var(--attention);
 	}
 	.readiness.ready,
-	.settled {
+	.progress {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
 	}
 	.readiness.ready::before,
-	.settled::before {
+	.progress::before {
 		content: '';
 		width: 6px;
 		height: 6px;
@@ -167,7 +164,7 @@
 	.members li:last-child {
 		padding-bottom: 0;
 	}
-	.settled {
+	.progress {
 		grid-column: 2;
 		grid-row: 1 / span 2;
 	}

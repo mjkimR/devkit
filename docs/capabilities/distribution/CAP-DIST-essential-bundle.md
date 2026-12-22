@@ -226,8 +226,16 @@ Role keys and host-setting overrides of the generic subagents moved with them, w
 A project that keeps the old role key fails `devkit sync` until it renames the key; an override left under the old
 path is an orphan until moved.
 
-Until the `SPEC-dispatch-package` cutover removes same-name user-global skills, projects are told not to select
-`essential:skills`, because a same-name user-global skill can shadow the project copy.
+A project can select `essential:skills` when the user wants those skills. A user-global skill of the same name can shadow
+the project copy, so check for one before selecting the preset:
+
+1. For each host the project uses, look for a directory named after a skill of the preset in the host's user-global
+   skill directory: `~/.claude/skills/` for Claude Code, `~/.agents/skills/` for Codex and
+   `~/.gemini/config/skills/` for Antigravity (`CAP-DIST-global-scope`).
+2. If one exists, name its path to the user, who removes it, renames it or accepts the shadowing.
+
+The `GLOBAL_SKILL_OVERLAP` notice of `devkit sync` and `devkit status` covers only skills that the global receipt
+records, so it does not replace this check.
 
 ### Skill polish evidence
 

@@ -114,17 +114,22 @@ some_setting = 3
 
 ```text
 packages/devkit-agt/src/devkit_agt/features/gate/
-├── errors.py       # GateError and its subclasses, one class per code
-├── engine/         # models (Stage, GateResult, GateContext), BaseGate, layered config, registry, runner
-├── hooks/          # dispatchers, gate scripts, installation, local template and Git queries
-├── gates/          # built-in gates (rules-check, verify-commands, message-nonempty)
-├── cli/            # devkit gate (a thin layer over the library)
-└── __main__.py     # python -m devkit_agt.features.gate: the gate CLI alone, which the wrappers run
+├── __init__.py       # the public library names
+├── __main__.py       # python -m devkit_agt.features.gate: the gate CLI alone, which the wrappers run
+├── cli/              # devkit gate (a thin layer over the use cases)
+├── models/           # BaseGate, contracts (Stage, GateResult, GateContext), GateError and its subclasses
+├── repositories/     # layered [gates] configuration with its settings check, Git queries
+└── usecases/
+    ├── registry.py   # the built-in gates plus the gate packages the receipt records
+    ├── runner.py     # load_gate_project, validate_gates, run_stage, RunHookUseCase
+    ├── status.py     # GateStatusUseCase: the project, its installed hooks and their notices
+    ├── gates/        # built-in gates (rules-check, verify-commands, message-nonempty)
+    └── hooks/        # dispatchers, 20-devkit entries, install and uninstall, devkit.config template, post-sync refresh
 ```
 
 The opt-in `git-commits` bundle is not part of this module: it lives in the data-only `devkit_dist.bundles.git_commits` ([Built-in git-commits bundle](#built-in-git-commits-bundle)).
 
-`devkit gate` is a thin command line over `load_gate_project(root)` (gates, layered configuration, every problem `gate status` reports) and `RunHookUseCase().execute(root, stage, args=())` (one stage, as the hook wrapper runs it; `report.ok`, `report.problems`, `report.exit_code`). See `CAP-GATE-commit-gates`.
+`devkit gate status` and `devkit gate run` are thin command lines over `load_gate_project(root)` (gates, layered configuration and, in `validation.errors`, every problem that `gate status` reports as an error) and `RunHookUseCase().execute(root, stage, args=())` (one stage, as the hook wrapper runs it; `report.ok`, `report.problems`, `report.exit_code`). See `CAP-GATE-commit-gates`.
 
 ## Writing a gate
 
@@ -159,4 +164,4 @@ class StagedFileLimitGate(BaseGate):  # BaseGate is abstract: implement run()
         return GateResult.passed()
 ```
 
-Declare the file as a `kind = "gate"` asset in `bundle.toml` and add it to a preset (Distribution, `CAP-GATE-commit-gates` section 5); the Gate Contract (`CAP-GATE-commit-gates` section 4) defines results, refusals, context and ordering.
+Put the module in a plugin package directory, declare that directory as a `kind = "gate"` asset in `bundle.toml` and add it to a preset (Distribution, `CAP-GATE-commit-gates` section 5); the Gate Contract (`CAP-GATE-commit-gates` section 4) defines results, refusals, context and ordering.

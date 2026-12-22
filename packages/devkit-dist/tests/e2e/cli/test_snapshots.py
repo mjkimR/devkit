@@ -11,8 +11,13 @@ from zipfile import ZipFile
 from click.testing import CliRunner
 from distsupport.distribution import cli
 from distsupport.snapshots import content_source
+from distsupport.wheels import wheel_cache, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[5]
+# The runtime under test and the harness installed after it; workspace_wheels adds their runtime closure.
+PACKAGES = ("packages/devkit-dist", "packages/devkit-agt")
+
+__all__ = ["wheel_cache"]  # The session wheel cache fixture, shared by every xdist worker of the run.
 
 
 def test_json_snapshot_and_refresh_errors_use_stable_codes(tmp_path: Path) -> None:
@@ -42,7 +47,7 @@ def test_json_snapshot_and_refresh_errors_use_stable_codes(tmp_path: Path) -> No
     assert "--check" not in runner.invoke(cli, ["bundle", "refresh", "--help"]).output
 
 
-def test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution(tmp_path: Path) -> None:
+def test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution(tmp_path: Path, wheel_cache: Path) -> None:
     env = {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))
     }
@@ -52,10 +57,9 @@ def test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution(tmp_path
         assert result.returncode == code, result.stdout + result.stderr
         return result.stdout
 
-    wheels = tmp_path / "wheels"
-    for package in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-agt"):
-        run("uv", "build", "--package", package, "--wheel", "--out-dir", str(wheels), cwd=ROOT)
-    runtime = [path for path in wheels.glob("*.whl") if not path.name.startswith("devkit_agt-")]
+    wheels = workspace_wheels(ROOT, PACKAGES, tmp_path / "wheels", cache=wheel_cache, env=env)
+    (harness,) = [path for path in wheels if path.name.startswith("devkit_agt-")]
+    runtime = [path for path in wheels if path != harness]
     venv = tmp_path / "venv"
     run("uv", "venv", str(venv))
     python = str(venv / "bin/python")
@@ -188,7 +192,6 @@ def test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution(tmp_path
     run("uv", "pip", "uninstall", "--python", python, "private-content")
 
     # Harness is installed separately; the wrapper retains its own relative helper and public API imports.
-    harness = next(wheels.glob("devkit_agt-*.whl"))
     run("uv", "pip", "install", "--python", python, str(harness))
     installed("add", "alpha:all")
     checked = json.loads(installed("rules", "check", "--format", "json"))

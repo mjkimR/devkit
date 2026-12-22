@@ -21,8 +21,7 @@ from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
     DocumentIndex,
     in_remark_store,
-    in_source_directory,
-    is_document_file,
+    is_document_path,
 )
 
 _CONFIG = ".devkit/config.toml"
@@ -46,13 +45,6 @@ def load(root: Path, snapshot: Snapshot) -> tuple[DocumentIndex, tuple[Namespace
         read=lambda path: snapshot.files[path.relative_to(root).as_posix()],
     )
     return index, tuple(namespaces)
-
-
-def _eligible(path: str) -> bool:
-    name = path.rsplit("/", 1)[-1]
-    return (
-        not name.startswith(".") and is_document_file(name) and in_source_directory(path) and not in_remark_store(path)
-    )
 
 
 def _snapshot(source: str, contents: dict[str, bytes]) -> Snapshot:
@@ -105,7 +97,7 @@ def _entries(listing: bytes, *, staged: bool) -> dict[str, bytes]:
         if mode not in (b"100644", b"100755"):
             continue
         path = os.fsdecode(raw_path)
-        if path == _CONFIG or _eligible(path):
+        if path == _CONFIG or is_document_path(path):
             entries[path] = oid
     return entries
 
@@ -172,7 +164,7 @@ def _working(root: Path) -> Snapshot:
                 mode = child.stat(follow_symlinks=False).st_mode
                 if stat.S_ISDIR(mode) and not in_remark_store(relative + "/"):
                     pending.append(relative)
-                elif stat.S_ISREG(mode) and _eligible(relative):
+                elif stat.S_ISREG(mode) and is_document_path(relative):
                     contents[relative] = Path(child.path).read_bytes()
     return _snapshot("working", contents)
 

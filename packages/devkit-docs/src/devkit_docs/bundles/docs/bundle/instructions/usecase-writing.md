@@ -45,8 +45,6 @@ steps rely on in `capabilities:`.
 - Use the scenario's actor names and step numbers so readers can trace each exchange.
 - Keep the numbered steps authoritative and update the diagram when the handoffs change.
 
-For examples, see [devkit use cases](https://github.com/mjkimR/devkit/blob/main/docs/usecases/README.md).
-
 ## Extensions
 
 - For each step, list the conditions under which it goes differently: a refusal, a failure, an alternative path.

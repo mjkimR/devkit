@@ -44,6 +44,14 @@ def test_every_instruction_header_names_its_trigger_within_the_budget() -> None:
         assert len(description) <= 300, (name, len(description))
 
 
+def test_no_bundle_file_links_to_the_devkit_repository() -> None:
+    """A consumer project must not depend on the authoring repository's documents."""
+    link = re.compile(rb"github\.com[/:]mjkimR/devkit", re.IGNORECASE)
+    files = [path for path in BUNDLE.rglob("*") if path.is_file()]
+    assert files
+    assert [str(path.relative_to(BUNDLE)) for path in files if link.search(path.read_bytes())] == []
+
+
 def test_the_decision_template_and_guide_carry_the_y_statement_and_confirmation() -> None:
     template = text("templates/decision.md")
     assert "## 6. Confirmation" in template and "accepting <downside>" in template

@@ -2,7 +2,7 @@
 id: SPEC-apply-code-sweep-findings
 title: Apply the remaining agreed code sweep findings
 summary: Fix three defects and correct the code, guidance, tests and documents that the code sweep of 2026-12-22 found, as the user decided for each finding.
-status: planned
+status: in-progress
 created: 2026-12-22
 depends_on:
   - SPEC-compact-document-graph-cli

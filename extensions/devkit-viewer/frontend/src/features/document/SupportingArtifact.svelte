@@ -1,13 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { FileSource } from '../../api/repository';
-	import {
-		readSupportingFile,
-		fileUrl,
-		repositoryImages,
-		type SupportingFile
-	} from '../../api/artifacts';
+	import { readSupportingFile, fileUrl, type SupportingFile } from '../../api/artifacts';
 	import { parseBlob, renderDocument, type RepositoryDocument } from '../../api/documents';
+	import ErrorBanner from './ErrorBanner.svelte';
+	import { articleAssets } from './images';
+	import { plainLink } from './links';
 	import RawViewer from './RawViewer.svelte';
 	import MarkdownArticle from './MarkdownArticle.svelte';
 	let {
@@ -18,6 +16,7 @@
 		sourceLabel = '',
 		documents = [],
 		fragment = '',
+		viewerError = null,
 		onBack = () => {},
 		onOpen = () => {},
 		diagrams = () => ({ destroy() {} })
@@ -29,6 +28,8 @@
 		sourceLabel?: string;
 		documents?: RepositoryDocument[];
 		fragment?: string;
+		/** An error of the surrounding view, such as a failed folder read; the file's own read reports separately. */
+		viewerError?: string | null;
 		onBack?: () => void;
 		onOpen?: (path: string, fragment?: string) => void;
 		diagrams?: (node: HTMLElement) => { destroy: () => void };
@@ -115,16 +116,7 @@
 		};
 	});
 
-	function assets(node: HTMLElement) {
-		const a = repositoryImages(node, { source, branch }),
-			d = diagrams(node);
-		return {
-			destroy() {
-				a.destroy();
-				d.destroy();
-			}
-		};
-	}
+	const assets = (node: HTMLElement) => articleAssets(node, { source, branch }, diagrams);
 	function links(node: HTMLElement) {
 		node.addEventListener('click', follow);
 		return {
@@ -134,16 +126,15 @@
 		};
 	}
 	function follow(event: MouseEvent) {
-		const link = (event.target as Element).closest<HTMLAnchorElement>(
-			'a[data-doc-path],a[data-repo-path]'
-		);
-		if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		const link = plainLink(event);
+		if (!link) return;
 		event.preventDefault();
 		onOpen(link.dataset.docPath ?? link.dataset.repoPath!, link.dataset.fragment ?? '');
 	}
 </script>
 
 <section class="supporting-artifact" bind:this={root}>
+	{#if viewerError}<ErrorBanner message={viewerError} />{/if}
 	<header>
 		<button onclick={onBack}>Back{parent ? ' to ' + parent : ''}</button>
 		<h2>{path}</h2>

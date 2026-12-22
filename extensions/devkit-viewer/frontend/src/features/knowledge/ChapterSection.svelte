@@ -4,7 +4,8 @@
 	import MarkdownArticle from '../document/MarkdownArticle.svelte';
 	import RawViewer from '../document/RawViewer.svelte';
 	import FormalReferences from '../document/FormalReferences.svelte';
-	import { repositoryImages } from '../../api/artifacts';
+	import { fileLabel } from '../document/bundle-files';
+	import { articleAssets } from '../document/images';
 	import type { FileSource, TreeItem } from '../../api/repository';
 	import { isDecision, isLivingSpec, formalArea, normalizedStatus } from '../../api/identity';
 
@@ -45,25 +46,7 @@
 	} = $props();
 
 	let raw = $state(false);
-	function assets(node: HTMLElement) {
-		const images = repositoryImages(node, { source, branch }),
-			diagrams = lazyDiagrams(node);
-		return {
-			destroy() {
-				images.destroy();
-				diagrams.destroy();
-			}
-		};
-	}
-	const fileLabel = (path: string) =>
-		({
-			'proposal.md': 'Proposal',
-			'spec.md': 'Spec',
-			'plan.md': 'Plan',
-			'tasks.md': 'Tasks',
-			'reconcile.md': 'Reconcile',
-			'target-docs.md': 'Target Docs'
-		})[path.split('/').at(-1)!] ?? path.split('/').slice(-2).join('/');
+	const assets = (node: HTMLElement) => articleAssets(node, { source, branch }, lazyDiagrams);
 </script>
 
 <section class="chapter" id={documentAnchor(doc.path)} use:trackHeading>

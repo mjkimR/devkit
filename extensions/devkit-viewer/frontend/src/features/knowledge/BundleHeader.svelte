@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { RepositoryDocument, RenderedDocument } from '../../api/documents';
+	import { fileLabel } from '../document/bundle-files';
 
 	let {
 		selected,
@@ -26,15 +27,6 @@
 	} = $props();
 
 	const first = $derived(rendered.get(selected.path)?.headings[0]);
-	const fileLabel = (path: string) =>
-		({
-			'proposal.md': 'Proposal',
-			'spec.md': 'Spec',
-			'plan.md': 'Plan',
-			'tasks.md': 'Tasks',
-			'reconcile.md': 'Reconcile',
-			'target-docs.md': 'Target Docs'
-		})[path.split('/').at(-1)!] ?? path.split('/').slice(-2).join('/');
 </script>
 
 <div class="bundle-header" class:compact={detail === selected}>

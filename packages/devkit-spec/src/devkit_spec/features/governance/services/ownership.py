@@ -72,12 +72,9 @@ def _head(snapshot: Snapshot) -> str:
     return head
 
 
-def removed_proposals(snapshot: Snapshot) -> set[str]:
-    """Include proposals created and removed between endpoints, invisible to a tree diff."""
-    if snapshot.mode != "ci":
-        return set()
-    result = set()
-    commits = (
+def _deletions(snapshot: Snapshot, head: str, pathspec: str) -> list[str]:
+    """``<commit> <parents>`` of each commit between the snapshot's base and ``head`` that deletes ``pathspec``."""
+    return (
         run_git(
             snapshot.root,
             "log",
@@ -85,14 +82,21 @@ def removed_proposals(snapshot: Snapshot) -> set[str]:
             "--no-renames",
             "--diff-filter=D",
             "--format=%H %P",
-            f"{snapshot.base}..{_head(snapshot)}",
+            f"{snapshot.base}..{head}",
             "--",
-            "docs/proposals/*/proposal.md",
+            pathspec,
         )
         .decode()
         .splitlines()
     )
-    for entry in commits:
+
+
+def removed_proposals(snapshot: Snapshot) -> set[str]:
+    """Include proposals created and removed between endpoints, invisible to a tree diff."""
+    if snapshot.mode != "ci":
+        return set()
+    result = set()
+    for entry in _deletions(snapshot, _head(snapshot), "docs/proposals/*/proposal.md"):
         commit, *parents = entry.split()
         for parent in parents:
             paths = (
@@ -131,22 +135,7 @@ def _deletion(snapshot: Snapshot, anchor: str) -> tuple[Tree, Tree, list[str]]:
     # A CI snapshot pins the HEAD tree and the merge-base commit. Pin HEAD once and
     # fail closed if it moved before history inspection. A later trailer cannot repair a deletion.
     head = _head(snapshot)
-    history = (
-        run_git(
-            root,
-            "log",
-            "--full-history",
-            "--no-renames",
-            "--diff-filter=D",
-            "--format=%H %P",
-            f"{snapshot.base}..{head}",
-            "--",
-            anchor,
-        )
-        .decode()
-        .splitlines()
-    )
-    [deletion] = history
+    [deletion] = _deletions(snapshot, head, anchor)
     commit, parent = deletion.split()
     trailers = (
         run_git(root, "show", "-s", "--format=%(trailers:key=Devkit-Retirement,valueonly)", commit)

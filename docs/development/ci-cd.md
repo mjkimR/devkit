@@ -160,7 +160,10 @@ types and governance remain required:
 - **Result**: stdout's first line is
   `[TEST_SELECTION: mode=<full|partial|none> base=<ref> changed=<n> paths=<n> reason=<text>]` (`reason=frontend`
   for a frontend-only change, also when it selects readers; `reads` names a path selected only by read
-  discovery). When a frontend path changed, the next line is
+  discovery). Without `--tier`, the default tier `unit-integration` leaves out the selected E2E test files. When it
+  leaves out at least one, the next line is
+  `[TEST_DEFERRED: tier=e2e count=<n> command="just test-affected --base <ref> --tier e2e"]`, also for `mode=none`:
+  `count` is the number of those files and `command` runs them. When a frontend path changed, the line after these is
   `[FRONTEND_CHECK: just viewer install && just viewer lint && just viewer check && just viewer test && just viewer
   build]`, the checks of the CI viewer job: the agent runs that command (Node and npm) and
   commits the rebuilt page with the sources. `--list` adds one `[TEST_PATH: <path>]` per path and runs nothing.

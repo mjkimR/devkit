@@ -204,8 +204,14 @@ def _plan(root: Path, tmp_path: Path, context: tuple[str, str]) -> Path:
     return plan
 
 
-@pytest.mark.parametrize("policy", ["ask", "auto"])
-@pytest.mark.parametrize("default", ["adaptive-dev", "sdd"])
+@pytest.mark.parametrize(
+    ("default", "policy"),
+    [
+        pytest.param("adaptive-dev", "ask", id="adaptive-dev-ask"),
+        pytest.param("sdd", "ask", id="sdd-ask"),
+        pytest.param("sdd", "auto", id="sdd-auto"),
+    ],
+)
 def test_identified_proposal_through_verified_landing(
     tmp_path: Path, committed_synced_template: Path, default: str, policy: str
 ):

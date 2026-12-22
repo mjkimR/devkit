@@ -74,8 +74,8 @@ from devkit_dist.adapters.cli import (
 )
 from devkit_docs.base.layout import EFFORTS
 
+from devkit_spec.adapters.cli import TASK_CONTEXT, single_context
 from devkit_spec.base.errors import SpecError
-from devkit_spec.features.delivery.cli.task_context import TASK_CONTEXT, single_context
 from devkit_spec.features.delivery.usecases.handoff import HandoffProposalUseCase
 from devkit_spec.features.delivery.usecases.native_handoff import HandoffUseCase
 from devkit_spec.features.delivery.usecases.native_plan_accept import PlanAcceptUseCase

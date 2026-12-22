@@ -385,6 +385,7 @@ dependencies = [
     { name = "devkit-core" },
     { name = "devkit-dist" },
     { name = "devkit-essential" },
+    { name = "pyyaml" },
 ]
 
 [package.optional-dependencies]
@@ -413,6 +414,7 @@ requires-dist = [
     { name = "devkit-dist", editable = "packages/devkit-dist" },
     { name = "devkit-essential", editable = "bundles/devkit-essential" },
     { name = "graphqlite", marker = "extra == 'graph'", specifier = "==1.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.1" },
 ]
 provides-extras = ["graph", "search"]
 
@@ -462,6 +464,7 @@ dependencies = [
     { name = "devkit-core" },
     { name = "devkit-dist" },
     { name = "devkit-docs" },
+    { name = "pyyaml" },
 ]
 
 [package.optional-dependencies]
@@ -486,6 +489,7 @@ requires-dist = [
     { name = "devkit-dist", editable = "packages/devkit-dist" },
     { name = "devkit-docs", editable = "packages/devkit-docs" },
     { name = "devkit-docs", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit-docs" },
+    { name = "pyyaml", specifier = ">=6.0.1" },
 ]
 provides-extras = ["search"]
 

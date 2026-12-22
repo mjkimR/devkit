@@ -105,6 +105,29 @@ def test_symlinked_source_directory_is_skipped(workspace: Path, write: Write) ->
     assert [document.path for document in index.documents] == ["specs/2026-10/20261001-b/spec.md"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#index-exclusions")
+def test_a_supplied_list_has_the_members_of_the_walk(workspace: Path, write: Write) -> None:
+    supplied = {
+        "docs/a.md": "CAP-A-a",
+        "docs/.x.md": "CAP-A-hidden-file",
+        "docs/.hidden/b.md": "CAP-A-hidden-directory",
+        "docs/nested/.deep/c/d.md": "CAP-A-hidden-ancestor",
+        "docs/README.md": "CAP-A-readme",
+        "docs/remarks/r.md": "CAP-A-remark",
+        "other/e.md": "CAP-A-outside",
+        "specs/2026-10/20261001-b/spec.md": "SPEC-b",
+    }
+    for path, document_id in supplied.items():
+        write(path, _doc(document_id))
+    walked = DocumentIndex.load(workspace)
+    listed = DocumentIndex.load(workspace, files=[workspace / path for path in supplied])
+    assert [document.path for document in walked.documents] == ["docs/a.md", "specs/2026-10/20261001-b/spec.md"]
+    assert listed.documents == walked.documents
+    for document_id in ("CAP-A-hidden-file", "CAP-A-hidden-directory", "CAP-A-hidden-ancestor"):
+        with pytest.raises(UnresolvedIdError):
+            listed.resolve(document_id)
+
+
 def test_walk_traversal_deterministic_order(workspace: Path, write: Write) -> None:
     write("docs/z_dir/b.md", _doc("CAP-B"))
     write("docs/z_dir/a.md", _doc("CAP-A"))

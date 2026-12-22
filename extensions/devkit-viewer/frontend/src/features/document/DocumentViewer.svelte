@@ -1,6 +1,8 @@
 <script lang="ts">
+	import ErrorBanner from './ErrorBanner.svelte';
 	import FormalReferences from './FormalReferences.svelte';
-	import { repositoryImages } from '../../api/artifacts';
+	import { articleAssets } from './images';
+	import { plainLink } from './links';
 	import type { RepositoryDataSource, TreeItem } from '../../api/repository';
 	import FrontmatterHeader from './FrontmatterHeader.svelte';
 	import type { RepositoryDocument } from '../../api/documents';
@@ -52,22 +54,11 @@
 		onRelationOpen?: (path: string, fragment?: string) => void;
 		onReloadRelations?: () => void;
 	} = $props();
-	function assets(node: HTMLElement) {
-		const a = repositoryImages(node, { source, branch }),
-			d = diagramAction?.(node);
-		return {
-			destroy() {
-				a.destroy();
-				d?.destroy();
-			}
-		};
-	}
+	const assets = (node: HTMLElement) => articleAssets(node, { source, branch }, diagramAction);
 	function links(node: HTMLElement) {
 		const follow = (event: MouseEvent) => {
-			const a = (event.target as Element).closest<HTMLAnchorElement>(
-				'a[data-doc-path],a[data-repo-path]'
-			);
-			if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			const a = plainLink(event);
+			if (!a) return;
 			event.preventDefault();
 			if (a.dataset.docPath) onRelationOpen(a.dataset.docPath, a.dataset.fragment ?? '');
 			else if (
@@ -87,11 +78,7 @@
 </script>
 
 <main class="content-viewport" use:links>
-	{#if error}
-		<div class="error-banner" role="alert">
-			<span>{error}</span>
-		</div>
-	{/if}
+	{#if error}<ErrorBanner message={error} />{/if}
 
 	{#if loading && !currentBlob}
 		<div class="loading-placeholder" role="status">
@@ -141,15 +128,6 @@
 		background: var(--bg-panel);
 		padding: 24px clamp(16px, 3vw, 48px) 80px;
 		position: relative;
-	}
-	.error-banner {
-		padding: 12px 16px;
-		border: 1px solid var(--danger);
-		border-radius: 6px;
-		color: var(--danger);
-		font-size: 14px;
-		margin-bottom: 20px;
-		overflow-wrap: anywhere;
 	}
 	.loading-placeholder {
 		display: grid;

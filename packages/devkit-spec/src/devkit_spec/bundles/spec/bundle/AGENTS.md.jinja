@@ -1,8 +1,9 @@
 # Spec-Driven Delivery
 
-Run `uv run devkit config show` first. Use `configuration.development.approach` (default `sdd`) for ordinary
-new work. A user's new `/spec` selects SDD under either default. Resolve the task per the `spec` skill before
-intake. Apply this lifecycle to the resolved SDD task through completion, even after a project default change.
+Before intake, resolve a new request once with `uv run devkit config task-approach` per the `spec` skill. Ordinary
+new work inherits `configuration.development.approach` (default `sdd`). A user's new `/spec` selects SDD under
+either default. To inspect the default without starting a task, run `uv run devkit config show`. Apply this lifecycle
+to the resolved SDD task through completion, even after a project default change.
 Under `adaptive-dev` task selection, follow the project's adaptive-dev guidance with independent project and document
 checks and no implicit Unit, SDD stage, approval, envelope or immutable iteration history. Explicitly bound SDD
 artifacts keep their lifecycle checks and stay inspectable. Installing or selecting assets never chooses a task.

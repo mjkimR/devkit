@@ -157,11 +157,12 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         "`/adaptive-dev`",
         "ordinary new work",
         "without a routing result",
-        "uv run devkit config show",
-        "configuration.development.approach",
+        "uv run devkit config task-approach",
         "without a selector",
+        "use the skill if `task.approach=adaptive-dev`",
         "original task choice",
     )
+    assert "config show" not in (BUNDLE / "guidance/adaptive-dev-pointer.md").read_text()
     brief = (tmp_path / ".agents/skills/adaptive-dev/references/delegation.md").read_text().split("Example brief")[1]
     assert_rule(
         brief,

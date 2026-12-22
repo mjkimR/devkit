@@ -77,6 +77,7 @@ def test_only_document_files_in_scope_are_checked(tmp_path: Path) -> None:
         "docs/capabilities/README.md",
         "docs/capabilities/CAP-template.md",
         "docs/capabilities/.drafts/CAP-x.md",
+        "docs/capabilities/.CAP-x.md",
         "docs/proposals/x/materials/notes.md",
         "specs/2026-10/20261001-x/reconcile.md",
         "template/agents/skills/spec/SKILL.md",

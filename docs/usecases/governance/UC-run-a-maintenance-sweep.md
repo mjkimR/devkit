@@ -24,8 +24,8 @@ created_at: 2026-12-10
   repository's own tools; applying agreed findings stays with the developer
 - **Trigger**: before a release, after substantial growth, on request or after an agent offers it, the developer
   invokes `/code-sweep`
-- **Preconditions**: the project selects `essential:skills`, so the `code-sweep` skill is projected; projects are not
-  told to select it before the `SPEC-dispatch-package` cutover (`CAP-DIST-essential-bundle`)
+- **Preconditions**: the project selects `essential:skills`, so the `code-sweep` skill is projected, and no
+  user-global `code-sweep` skill shadows it unless the user accepts that (`CAP-DIST-essential-bundle`)
 
 ## 2. Main Success Scenario
 

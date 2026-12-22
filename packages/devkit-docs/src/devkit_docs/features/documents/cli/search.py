@@ -2,7 +2,7 @@
 
 Text output: ``[SEARCH: query= mode= count=]``, then one ``[HIT: <id> score= pinned= kind= status= path= title=]``
 line per document, best first; a pinned exact match comes first with ``score=-``. ``mode`` is the ranking that ran
-(``auto`` resolves to ``hybrid`` with ``devkit[search]`` installed, else ``lexical``).
+(``auto`` resolves to ``hybrid`` with ``devkit-docs[search]`` installed, else ``lexical``).
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ from devkit_docs.features.documents.usecases.search import (
     type=click.Choice([str(mode) for mode in SearchMode]),
     default=str(SearchMode.AUTO),
     show_default=True,
-    help="Ranking: auto (hybrid when devkit[search] is installed, else lexical), lexical, dense, hybrid",
+    help="Ranking: auto (hybrid when devkit-docs[search] is installed, else lexical), lexical, dense, hybrid",
 )
 @click.option("--limit", "-n", type=int, default=DEFAULT_LIMIT, show_default=True, help="Hits to return; 0 for all")
 @click.option(

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MarkdownArticle from '../document/MarkdownArticle.svelte';
+	import { plainLink } from '../document/links';
 	import { tick } from 'svelte';
 	import type { RepositoryDataSource } from '../../api/repository';
 	import type { RenderedDocument, RepositoryDocument } from '../../api/documents';
@@ -132,8 +133,8 @@
 		return { destroy: () => node.removeEventListener('click', followLink) };
 	}
 	function followLink(event: MouseEvent) {
-		const link = (event.target as Element).closest<HTMLAnchorElement>('a');
-		if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		const link = plainLink(event, 'a');
+		if (!link) return;
 		if (link.classList.contains('unavailable')) {
 			event.preventDefault();
 			return;

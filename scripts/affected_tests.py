@@ -14,6 +14,7 @@ import fnmatch
 import logging
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tomllib
@@ -25,7 +26,7 @@ from typing import Literal
 
 import click
 from devkit.advisory import Actor, AdvisoryError, Retry
-from devkit_dist.adapters.cli import boundary
+from devkit_dist.adapters.cli import boundary, fields_line
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVKIT = "packages/devkit-agt"
@@ -144,6 +145,7 @@ class Selection:
     paths: tuple[str, ...]  # repository-relative and sorted; empty unless partial
     reason: str  # full: the triggering path; partial: what changed; none: "frontend" or "untested"
     frontend: bool = False  # a frontend path changed: the frontend checks are due
+    deferred: int = 0  # selected E2E test files the default tier leaves out; 0 for an explicit tier
 
 
 @dataclass(frozen=True)
@@ -1084,6 +1086,10 @@ def _source_node(workspace: Workspace, layout: Layout, path: str) -> str | None:
 Tier = Literal["unit-integration", "e2e", "all"]
 
 
+def _test_files(root: Path, directory: Path) -> list[str]:
+    return sorted(p.relative_to(root).as_posix() for p in directory.rglob("test_*.py") if "__pycache__" not in p.parts)
+
+
 def _tier_paths(root: Path, paths: Iterable[str], tier: Tier) -> tuple[str, ...]:
     """Expand mixed-tier directories so neither explicit maps nor full fallback escape the tier."""
 
@@ -1098,15 +1104,19 @@ def _tier_paths(root: Path, paths: Iterable[str], tier: Tier) -> tuple[str, ...]
             if allowed(name):
                 kept.add(name)
         elif target.is_dir():
-            files = sorted(
-                p.relative_to(root).as_posix() for p in target.rglob("test_*.py") if "__pycache__" not in p.parts
-            )
+            files = _test_files(root, target)
             selected = [p for p in files if allowed(p)]
             if selected and len(selected) == len(files):
                 kept.add(name)
             else:
                 kept.update(selected)
     return tuple(sorted(p for p in kept if not any(p.startswith(f"{other}/") for other in kept)))
+
+
+def _deferred_files(root: Path, paths: Iterable[str]) -> int:
+    """The number of E2E test files among the selected paths."""
+    targets = [root / name for name in _tier_paths(root, paths, "e2e")]
+    return sum(len(_test_files(root, target)) if target.is_dir() else 1 for target in targets)
 
 
 def select(root: Path, changed: Iterable[str], *, tier: Tier | None = None) -> Selection:
@@ -1125,7 +1135,8 @@ def select(root: Path, changed: Iterable[str], *, tier: Tier | None = None) -> S
             if "tests" in p.parts and "__pycache__" not in p.parts
         )
     kept = _tier_paths(root, paths, chosen)
-    return Selection(selection.mode if kept else "none", kept, selection.reason, selection.frontend)
+    deferred = _deferred_files(root, paths) if tier is None else 0
+    return Selection(selection.mode if kept else "none", kept, selection.reason, selection.frontend, deferred)
 
 
 def _select(root: Path, changed: Iterable[str]) -> Selection:
@@ -1270,6 +1281,9 @@ def main(base: str, list_only: bool, tier: Tier | None, pytest_args: tuple[str, 
         f"[TEST_SELECTION: mode={selection.mode} base={base} changed={len(changed)} "
         f"paths={len(selection.paths)} reason={selection.reason}]"
     )
+    if selection.deferred:
+        command = f"just test-affected --base {shlex.quote(base)} --tier e2e"
+        click.echo(fields_line("TEST_DEFERRED", tier="e2e", count=selection.deferred, command=command))
     if selection.frontend:
         click.echo(f"[FRONTEND_CHECK: {FRONTEND_CHECK}]")
     if list_only:

@@ -389,7 +389,7 @@ def create_spec(
     ``SpecWorkflowError`` (an explicit workflow that does not resolve or validate). A failure while writing removes
     what was written, then raises ``SpecWriteError``, or the ``AdvisoryError`` itself when the failure was one (such
     as a ``FrontmatterError`` binding ``spec.md``) and the roll-back was complete; what the roll-back could not remove is
-    in the ``SpecWriteError`` details.
+    in the ``SpecWriteError`` details. An interrupt also removes what was written and propagates unchanged.
     """
     require_sdd(root, task_context=task_context)
     root = root.resolve()
@@ -436,9 +436,10 @@ def create_spec(
     written: list[Path] = []
     try:
         write_spec_bundle(directory, files, binding, written)
-    except Exception as exc:
+    except BaseException as exc:
+        # A partial bundle would refuse the rerun with SpecExistsError.
         problems = roll_back(written)
-        if isinstance(exc, AdvisoryError) and not problems:
+        if not isinstance(exc, Exception) or (isinstance(exc, AdvisoryError) and not problems):
             raise
         what = (
             "the files it wrote were removed"

@@ -230,6 +230,93 @@ describe('Files index trigger', () => {
 	);
 });
 
+describe('Files folder list after a failed read', () => {
+	const folders: Record<string, { path: string; type: 'tree' | 'blob' }[]> = {
+		docs: [
+			{ path: 'docs/sub', type: 'tree' },
+			{ path: 'docs/sub/data.csv', type: 'blob' },
+			{ path: 'docs/sub/page.md', type: 'blob' },
+			{ path: 'docs/sub/gone.md', type: 'blob' },
+			{ path: 'docs/plain.md', type: 'blob' },
+			{ path: 'docs/missing.md', type: 'blob' }
+		]
+	};
+	const files: Record<string, string> = {
+		'docs/sub/data.csv': 'a,b',
+		'docs/sub/page.md': '# Page body',
+		'docs/plain.md': '# Ordinary body'
+	};
+	function folderSource(tree?: (path: string) => Promise<{ items: any[] }>) {
+		return testSource({
+			tree: vi.fn(async (path: string) => {
+				if (folders[path])
+					return {
+						items: folders[path].map((item) => ({ ...item, name: item.path.split('/').at(-1)! }))
+					};
+				if (tree) return tree(path);
+				throw new Error('HTTP 500: Internal Server Error');
+			}),
+			blob: vi.fn(async (path: string) => {
+				if (!(path in files)) throw new Error('HTTP 404: Not Found');
+				return { path, content: files[path], encoding: 'utf-8' };
+			})
+		});
+	}
+	const listed = () =>
+		[...document.querySelectorAll('.tree-node .node-name')].map((node) => node.textContent);
+	const all = ['sub', 'data.csv', 'gone.md', 'missing.md', 'page.md', 'plain.md'];
+	const openDocs = () => fireEvent.click(screen.getByRole('button', { name: 'docs' }));
+
+	it('shows the error beside a supporting file and clears it after a later read', async () => {
+		const source = folderSource();
+		render(SddViewer, { dataSource: source });
+		await openFile('docs/sub/data.csv');
+		await screen.findByText('a,b');
+		await settle(source);
+		expect(screen.getByRole('alert').textContent).toBe(
+			'Failed to load tree (docs/sub/): HTTP 500: Internal Server Error'
+		);
+		expect(listed()).toEqual([]);
+		await openDocs();
+		await waitFor(() => expect(listed()).toEqual(all));
+		expect(screen.queryByRole('alert')).toBeNull();
+	});
+
+	it.each([
+		['sub', 'Failed to load tree (docs/sub/): HTTP 500: Internal Server Error'],
+		['page.md', 'Failed to load file (docs/sub/page.md): HTTP 500: Internal Server Error'],
+		['gone.md', 'Failed to load file (docs/sub/gone.md): HTTP 404: Not Found']
+	])('drops the previous list when the read for %s fails', async (name, message) => {
+		const source = folderSource();
+		render(SddViewer, { dataSource: source });
+		await openFile(`docs/${name}`);
+		await waitFor(() => expect(screen.getByRole('alert').textContent?.trim()).toBe(message));
+		expect(listed()).toEqual([]);
+	});
+
+	it('keeps the list of the same folder when only the file read fails', async () => {
+		const source = folderSource();
+		render(SddViewer, { dataSource: source });
+		await openFile('docs/missing.md');
+		await screen.findByRole('alert');
+		expect(listed()).toEqual(all);
+	});
+
+	it('ignores the failure of a read that a newer one replaced', async () => {
+		let fail!: (reason: Error) => void;
+		const source = folderSource(() => new Promise((_resolve, reject) => (fail = reject)));
+		render(SddViewer, { dataSource: source });
+		await openFile('docs/sub/data.csv');
+		await waitFor(() => expect(source.tree).toHaveBeenCalledWith('docs/sub', expect.anything()));
+		await openDocs();
+		await waitFor(() => expect(source.tree).toHaveBeenCalledTimes(3));
+		fail(new Error('HTTP 500: Internal Server Error'));
+		await settle(source);
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(listed()).toEqual(all);
+	});
+});
+
 describe(
 	'SddViewer area navigation',
 	{ tags: ['CAP-VIEW-repository-viewer#area-navigation'] },

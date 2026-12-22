@@ -23,7 +23,7 @@ from devkit_dist.adapters.cli import (
     workspace_option,
 )
 
-from devkit_spec.features.delivery.cli.task_context import TASK_CONTEXT, single_context
+from devkit_spec.adapters.cli import TASK_CONTEXT, single_context
 from devkit_spec.features.delivery.usecases.specs import CreateSpecUseCase
 from devkit_spec.features.scope.cli.output import echo_registered, registered_dict
 

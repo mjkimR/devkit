@@ -231,7 +231,9 @@ def test_batch_lands_green_except_a_user_authorized_base_failure() -> None:
         tiers, "reproduces on the batch base", "the user authorizes landing", '"open questions and limitations"'
     )
     assert_rule(tiers, "reproduces on the batch base", "base-repair task")
-    assert_rule((SKILL / "SKILL.md").read_text(), "lands only green")
+    exception = "except for a user-authorized failure reproduced on the batch base"
+    assert_rule((SKILL / "SKILL.md").read_text(), "lands only green", exception)
+    assert_rule(_text("AGENTS.md"), "lands only after its batch tier passes", exception)
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#truthful-verification")
@@ -369,7 +371,7 @@ def test_sequence_pointer_is_one_in_place_in_flight_entry() -> None:
         sequence,
         "one sequence pointer entry",
         "`in flight`",
-        "sequence goal",
+        "sequence goal (including its checkable success outcomes)",
         "base commit",
         "batches completed through the record's `source:` commit",
         "remaining batches",
@@ -387,7 +389,15 @@ def test_sequence_pointer_is_one_in_place_in_flight_entry() -> None:
     context = (REFERENCES / "current-context.md").read_text()
     assert_rule(context, "sequence pointer", "`in flight`", "in place", "adds no heading")
     assert_rule(context, "sequence pointer", "confirm from git", "landed", "no resume source")
-    assert_rule(TEMPLATE.read_text(), "sequence pointer", "base commit", "`source:`", "in place", "last batch")
+    assert_rule(
+        TEMPLATE.read_text(),
+        "sequence pointer",
+        "sequence goal (including its checkable success outcomes)",
+        "base commit",
+        "`source:`",
+        "in place",
+        "last batch",
+    )
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#host-scratchpad")

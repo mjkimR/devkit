@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { ID_PATTERN, identityResolver, isArtifactPath, isProposalPath } from '../../api/identity';
 	import SupportingArtifact from '../document/SupportingArtifact.svelte';
+	import { fileRank } from '../document/bundle-files';
+	import { plainLink } from '../document/links';
 	import { tick, untrack } from 'svelte';
 	import { clearRepositoryCache } from '../../api/cache';
 	import type { FileSource, RepositoryDataSource, TreeItem } from '../../api/repository';
@@ -198,21 +200,7 @@
 					.filter((d) =>
 						d.path.startsWith(selected.path.slice(0, selected.path.lastIndexOf('/') + 1))
 					)
-					.sort((a, b) => {
-						const order = [
-							'proposal.md',
-							'spec.md',
-							'target-docs.md',
-							'plan.md',
-							'tasks.md',
-							'reconcile.md'
-						];
-						const rank = (d: RepositoryDocument) => {
-							const i = order.indexOf(d.path.split('/').at(-1)!);
-							return i < 0 ? 99 : i;
-						};
-						return rank(a) - rank(b) || a.path.localeCompare(b.path);
-					})
+					.sort((a, b) => fileRank(a.path) - fileRank(b.path) || a.path.localeCompare(b.path))
 			: []
 	);
 	const detail = $derived(bundle.find((d) => d.path === detailPath) ?? selected);
@@ -385,10 +373,8 @@
 	}
 	function followLink(event: MouseEvent) {
 		if (event.defaultPrevented) return;
-		const link = (event.target as Element).closest<HTMLAnchorElement>(
-			'a[data-doc-path],a[data-repo-path]'
-		);
-		if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		const link = plainLink(event);
+		if (!link) return;
 		event.preventDefault();
 		if (link.dataset.repoPath)
 			openArtifact(

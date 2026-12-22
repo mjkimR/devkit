@@ -1,10 +1,10 @@
 """The document index of a workspace: every ID-bearing Markdown file under ``docs/`` and ``specs/``.
 
 Every load walks and reads the files; they are the only source of truth.
-Symbolic links, directories starting with ``.``, ``README.md`` files,
-templates (``*-template.md``, ``*_template.md``) and the remark stores
+Files and directories starting with ``.``, ``README.md`` files, templates
+(``*-template.md``, ``*_template.md``) and the remark stores
 (``docs/remarks/``, ``docs/packages/<name>/remarks/``, ``in_remark_store``) are
-not documents. A file
+not documents (``is_document_path``), and the walk skips symbolic links. A file
 that cannot be read or whose frontmatter is malformed is left out and reported
 as a ``DOCS_DOCUMENT_INVALID`` warning, so one broken file never hides the
 others. IDs and references are repository-wide.
@@ -99,6 +99,18 @@ def in_remark_store(relative: str) -> bool:
     return len(parts) > 4 and parts[0] == "docs" and parts[1] == "packages" and parts[3] == "remarks"
 
 
+def is_document_path(relative: str) -> bool:
+    """Whether a workspace-relative POSIX path can hold an indexed document: a document file under ``docs/`` or
+    ``specs/``, with no path component starting with ``.``, outside the remark stores."""
+    name = relative.rsplit("/", 1)[-1]
+    return (
+        is_document_file(name)
+        and not name.startswith(".")
+        and in_source_directory(relative)
+        and not in_remark_store(relative)
+    )
+
+
 def _parse(relative: str, text: str, memo: ParseMemo | None) -> Parsed:
     """The parse result of ``text`` at ``relative``: the in-process one, else the memo's, else a fresh parse."""
     key = (relative, text)
@@ -149,7 +161,7 @@ def _read(path: Path) -> str:
 def _files(root: Path) -> Iterable[tuple[Path, str]]:
     """Yield ``(path, relative)`` for every document candidate under ``SOURCE_DIRECTORIES``.
 
-    Walks with ``os.scandir``, skipping symbolic links, directories starting with ``.`` and remark stores.
+    Walks with ``os.scandir``, skipping symbolic links and pruning directories starting with ``.`` and remark stores.
     Directories and files within each directory are traversed in alphabetical order.
     """
     root_str = str(root)
@@ -168,12 +180,12 @@ def _files(root: Path) -> Iterable[tuple[Path, str]]:
                         name = entry.name
                         if name.startswith(".") or entry.is_symlink():
                             continue
+                        relative = f"{current_rel}/{name}"
                         if entry.is_dir(follow_symlinks=False):
-                            relative = f"{current_rel}/{name}"
                             if not in_remark_store(f"{relative}/"):
                                 dirs.append((entry.path, relative))
-                        elif entry.is_file(follow_symlinks=False) and is_document_file(name):
-                            files.append((Path(entry.path), f"{current_rel}/{name}"))
+                        elif entry.is_file(follow_symlinks=False) and is_document_path(relative):
+                            files.append((Path(entry.path), relative))
             except OSError:
                 continue
             stack.extend(sorted(dirs, key=lambda d: d[1], reverse=True))
@@ -216,9 +228,9 @@ class DocumentIndex:
     ) -> DocumentIndex:
         """Index the documents under ``root``.
 
-        ``files`` replaces the directory walk (absolute paths; anything that is not a document file under a source
-        directory, or that lies in a remark store, is skipped) and ``read`` the file reader (strict UTF-8; ``UnicodeDecodeError`` and ``OSError``
-        become problems), so a rule run reads through its workspace cache.
+        ``files`` replaces the directory walk (absolute paths; anything that ``is_document_path`` rejects is skipped)
+        and ``read`` the file reader (strict UTF-8; ``UnicodeDecodeError`` and ``OSError`` become problems), so a rule
+        run reads through its workspace cache.
 
         The load reuses the parse memo of ``root`` when there is one; only a load with neither ``files`` nor
         ``read`` writes it, and only when an entry changed.
@@ -230,9 +242,7 @@ class DocumentIndex:
             _files(index.root) if files is None else ((path, path.relative_to(index.root).as_posix()) for path in files)
         )
         for path, relative in items:
-            if files is not None and (
-                not (is_document_file(path.name) and in_source_directory(relative)) or in_remark_store(relative)
-            ):
+            if files is not None and not is_document_path(relative):
                 continue
             try:
                 text = read(path)
