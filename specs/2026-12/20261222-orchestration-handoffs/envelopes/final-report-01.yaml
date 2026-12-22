@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T10:39:27.677949Z'
+status: completed
+summary: Updated all six skills, added tests for the handoffs and documented recovery. Small roadmap drafts can stay inline.
+findings: []
+assumptions:
+- Local integration under the project auto policy. No platform review or remote publication requested.
+unverified_areas:
+- External Impeccable sessions were simulated without invoking third-party services.
+checks:
+  tests: PASS 2549 affected tests and 96 selected E2E including installed research after reverify
+  build: PASS three wheels with matching skill assets and sync --check
+  lint: PASS just lint-check, just check, hygiene and staged rules
+diff_scope:
+  base: 6b42633aa92f751de986f3c9879f87f3fd1f83bc
+  head: baa005fb8ba483af9b18b31573b70a73a907b4ec
