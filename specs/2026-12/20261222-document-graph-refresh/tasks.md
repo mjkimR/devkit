@@ -30,7 +30,7 @@ plan: PLAN-document-graph-refresh
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/unit/features/documents/test_graph_changes.py_
 
 ## Wave 2
-- [ ] [T-05] Expose comparisons and independent checks through the graph CLI
+- [x] [T-05] Expose comparisons and independent checks through the graph CLI
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_changes.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/tests/e2e/features/documents/test_graph_changes.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05_
   - _Depends-On: T-01, T-02, T-03, T-04_
@@ -53,3 +53,13 @@ Starting HEAD 6afc38df0b594004368cf2f1f6b910f647f43600, observed base 8da919a309
 3. All four pytest exits passed (51). `just lint-check`, `just check` and `just test-affected --base 6afc38df0b594004368cf2f1f6b910f647f43600` passed (4548). No E2E files changed.
 4. No outstanding problems or expected failures.
 5. Release projection and grouping interfaces to T-05.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD 797c4eba05ac89f5177b385179bade66553ba746, observed base 8da919a309e3249d650b1131b827b5ed23cc13c8, tasks T-05.
+
+1. T-05 changed its three files. The orchestrator recorded changed-input and mismatch recovery in `docs/development/reference/docs.md` to satisfy the documented-code test.
+2. A distinct `DOCS_GRAPH_CHANGED` makes a retryable input race distinguishable from a persistent read failure. One emulated implementer wrote the three assigned files, checked against the Git paths and index.
+3. All five pytest exits passed (66). `just lint-check`, `just check`, `uv run devkit sync --check`, `uv run devkit rules check` (23), `just test-affected --base 8da919a309e3249d650b1131b827b5ed23cc13c8` (4548) and the same with `--tier e2e` (144) passed.
+4. No outstanding problems or expected failures.
+5. Ready for independent verification.
