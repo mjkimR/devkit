@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:51:55.230380Z'
+status: completed
+summary: Completed SPEC-document-graph-query through final report in two green waves. Added optional GraphQLite 1.0.0, graph schema, paths, citation detail and read-only Cypher. Reconciled ten targets. Walkthrough fidelity 5/5 and clarity 4/5. Review findings resolved. Integration left to Host.
+findings: []
+assumptions:
+- Codex emulation used absolute paths, scoped edits and commits, tree/index snapshots and union comparison without independent writer attribution.
+- Queries are limited to three aggregate hops and 10 seconds. High fan-out can time out despite LIMIT. Use a narrower seed or paths. NUL is refused to avoid silent shortening.
+unverified_areas:
+- Hosted CI not run. Host separately verified Linux arm64 and amd64 wheel loading, bound parameters and read-only refusal.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 7e2f6ea20, 127 graph tests, just test-affected --base 7c0a004bd3778ba02e9ef5a41ffdbdac5f81b02f 9373 passed 4 skipped, --tier e2e 486 passed 12 skipped
+  build: PASS just check, fresh isolated no-extra install and macOS GraphQLite execution
+  lint: PASS just lint-check, sync --check, staged and committed rules 23
+  review: PASS reverify-01 and reconcile-check-02, waves green
+diff_scope:
+  base: 909067eb86455fb5cce59ae820979525eeac53fc
+  head: e5b134d4a7f05d519a399610044e9d783921d4b6
+activity_effort: medium
