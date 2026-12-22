@@ -1,28 +1,25 @@
 ---
-id: PROP-adaptive-decision-tracking
+id: SPEC-adaptive-decision-tracking
 title: Trace Adaptive choices affected by a changed assumption
-summary: "Use optional links to explain which retained choices need review and disclose missing coverage without reopening work."
-status: accepted
-created_at: 2026-12-22
-target_area: delivery/
-priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-unified-development
-boundaries:
-  owns:
-    - delivery/
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Use optional links to explain which retained choices need review and disclose missing coverage without reopening work.
+status: planned
+created: 2026-12-22
 decomposed_from: PROP-shared-development-backlog
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-adaptive-decision-tracking] Trace Adaptive choices affected by a changed assumption
+# [SPEC-adaptive-decision-tracking] Trace Adaptive choices affected by a changed assumption
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-adaptive-decision-tracking on 2026-12-22.
+- **Preserved Materials**: `docs/materials/2026-12/20261222-adaptive-decision-tracking`
+- Target Docs Blueprint: `PROP-adaptive-decision-tracking-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 `CAP-DLV-adaptive-development#useful-alternatives` and the “Product notes and resume” contract preserve useful
 alternatives and reopening conditions. A later change to one assumption can affect several choices.
@@ -33,15 +30,34 @@ That assumption also informs the choice to omit progress reporting. If new measu
 show minute-long imports, surface both choices for review. Keep an unrelated file-format
 choice intact. Reconsideration alone changes neither an accepted decision nor the backlog.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Trace Adaptive choices affected by a changed assumption so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - How can a choice reference a shared assumption in existing free-form notes or project decisions?
 - How should a reviewer distinguish recorded dependents from possible matches in prose?
 - Which missing sources, ambiguous identities or broken links limit a review?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 - Keep optional links beside choices in existing notes or project decisions. A direct link says
   which assumption or earlier decision the choice depends on and points to that exact source.
@@ -67,7 +83,7 @@ Keep one procedure in the Adaptive skill's references and make it reachable duri
 work and resume. The proposed four-field workspace header and free-form body are a compatibility
 constraint only. This change introduces no workspace, parser, registry, command or feature edge.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Exercise the guidance against fixed notes and compare the actual report with these expectations.
 Record the inputs, report and before/after state in Development. Text checks alone cannot show
@@ -81,3 +97,4 @@ that the Host interpreted a link correctly.
    fresh context without relying on that conversation. Report any unavailable evidence.
 4. Verify that review alone left the records, decisions, work status and queue unchanged and started
    no work. Removing the guidance leaves existing notes readable without migration.
+
