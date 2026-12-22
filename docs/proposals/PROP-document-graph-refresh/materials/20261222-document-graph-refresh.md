@@ -13,7 +13,7 @@ Evidence at `f36baa50c`. Paths under the documents feature are relative to
 | --- | --- | --- |
 | Q1 | `repositories/index.py:214–266` reads supplied paths and text, sorts documents and derives bundle history. `services/namespaces.py:93–108` consults the anchor. | Compare full manifests including membership and derived node state. Git status or timestamps alone miss changes. |
 | Q2 | `repositories/index.py:303–318` gives declared IDs precedence. `repositories/graph.py:51–85,97–144` also resolves statement IDs and reverse replacement metadata. | Scan baseline edges by written name including unresolved names. Recompute decision replacements conservatively. A second persistent reverse index would duplicate the edge set. |
-| Q3 | `usecases/graph.py:89–104` loads config from disk. `repositories/graph.py:58` reopens the decision. | Pass captured text and settings to the shared projector. Merely supplying an index reader leaks working bytes. |
+| Q3 | `usecases/graph.py:89–104` loads config from disk. `repositories/graph.py:59` reopens the decision. | Pass captured text and settings to the shared projector. Merely supplying an index reader leaks working bytes. |
 
 ### Staged alternatives
 
@@ -40,3 +40,14 @@ gave body positions 69:31, 72:5 and 75:5. The staged deletion comparison in
 Use a full projection of each same captured input as the oracle. Include moved citations,
 partial staging, filtered endpoints and aliases that start or stop resolving. Compare exact
 evidence before truncation. No timing comparison is needed.
+
+### Independent challenge
+
+- `repositories/index.py:156–178` silently skips directory errors and hidden names.
+  The supplied file-list filter at lines 229–236 permits hidden basenames. Strict comparison
+  capture needs a common membership test on all sides. A clean projection of an incomplete
+  manifest cannot detect the omission.
+- `repositories/graph.py:88–112` derives the relation using the resolved document.
+  In `packages/devkit-docs/tests/integration/features/documents/test_graph_projection.py:98–107`
+  a prerequisite spelling points at an auxiliary file. Its deletion changes both relation and
+  resolution. Matching by the original span first preserves this loss as one review item.

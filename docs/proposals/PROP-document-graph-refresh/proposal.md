@@ -54,8 +54,8 @@ revisiting unchanged sources that cite changed IDs or aliases.
 
 ### What a reviewer sees
 
-Lead with additions, removals and changes to resolution. Group repeated citations only when the source
-document, relation, written target and before-and-after resolution agree. Include the source rule and
+Lead with additions, removals and changes to resolution. Group repeated citations only when the physical source
+and both sides' relation, written target and resolution agree. Include the source rule and
 target fragment in the grouping key when present. Show changes in alias spelling even if the canonical
 ID stays the same. Keep location-only moves separate.
 
@@ -82,8 +82,11 @@ no change to these citations. Check each result against a clean build of its own
    `.devkit/config.toml`. Honor the commit index via `devkit_agt.features.rules.commit_index`.
    Use a read-only listing of stage-zero entries and their object IDs. Reject conflicts or entries
    without committable content. Never run `write-tree` on a user's index, which can update its cache.
-   For the worktree use the normal document walk, including eligible untracked files. Capture exact
-   contents once for indexing and projection, including replacement statements. Verify the manifest
+   Apply the ordinary walk's membership rules to HEAD, index and worktree before supplying paths.
+   Skip hidden files and directories, symlinks, remark stores and excluded document filenames.
+   Include eligible untracked working files. During capture and revalidation, fail on enumeration,
+   metadata or content read errors, even if both passes fail identically. Keep ordinary walks unchanged.
+   Use the same captured text for indexing and projection, including replacements. Verify each manifest
    again before returning or publishing. On a concurrent change, refuse with a retry action.
    Distinguish a missing input from a failed Git read. Neither Git failure nor malformed settings
    permit substituting local files.
@@ -100,11 +103,15 @@ no change to these citations. Check each result against a clean build of its own
    sources by their written names, including unresolved ones. Recompute supersession sources on any
    change because statement matching and whole replacement can depend on a third name. If configuration,
    derived history or namespace changes, rebuild the complete target. Use the same fallback whenever
-   this set is uncertain. Apply view filters last on each side.
+   this set is uncertain. Apply view filters last on each side. A filtered target drops the edge
+   and never produces a missing-target error. Require a named namespace to exist on both sides.
+   Use the default all-namespace comparison across changes to the registry.
 5. **Explain changes without guessing identity.** Compare multisets per physical source (path and ID),
-   source rule, relation and fragment. Cancel identical evidence first, then pair equal semantic
-   records in source order. A different field or locator alone is a move. Include target path and ID,
-   document and rule errors, proposal flag, scope and replacement text in semantic comparison.
+   source rule and fragment. For unchanged sources match authored occurrences by field, span and
+   spelling before considering derived relations. Keep both relations in the transition. For edited
+   sources cancel identical evidence first, then pair equal semantic records in source order.
+   A different field or locator alone is a move. Include target path and ID,
+   relation, document and rule errors, proposal flag, scope and replacement text in semantic comparison.
    Pair remaining same-spelling occurrences in order to expose resolution changes. For a unique
    remaining before/after pair show both spellings. Otherwise report removals and additions.
    Group only equal transitions and retain all unmatched occurrences. Order changes that lose
@@ -131,4 +138,9 @@ duplicate names, alias transfer, rule removal, scope moves and historical bundle
 sources were reprojected in a focused edit fixture to prove an unaffected source was reused.
 Test interruption before replace, competing readers, corrupt or unsafe storage, extractor changes
 and stale detail handles. Confirm the index bytes, memo and working files remain unchanged by checks.
+Test capture independently of clean projection. Deny access to a directory throughout both walks
+and require exit 2 with no report or publication. Track a hidden Markdown target and verify that
+neither comparison shows a change on a clean checkout. Delete the auxiliary target from the
+existing prerequisite fixture. Expect one resolved-to-missing transition from `REFERENCES` to
+`DEPENDS_ON` for its unchanged citation, ahead of ordinary additions and removals.
 The graph remains disposable when its cache is unavailable. No timing threshold applies.
