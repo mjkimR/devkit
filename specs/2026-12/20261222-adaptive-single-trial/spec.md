@@ -2,7 +2,7 @@
 id: SPEC-adaptive-single-trial
 title: Compare one adaptive trial directly against the verified baseline
 summary: Let the Host evaluate a single candidate without a separate reviewer. Keep independent reproduction for competing trials and independent review for the combined batch.
-status: planned
+status: in-progress
 created: 2026-12-22
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: [UC-advance-an-idea]

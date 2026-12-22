@@ -466,6 +466,21 @@ def test_outcome_work_continues_within_actual_limits_and_reports_the_gap() -> No
     assert_rule(entry, "original request", "remaining gap", "why work stopped", "another attempt")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#candidate-selection", "CAP-DLV-adaptive-development#independent-comparison"
+)
+def test_trial_review_depends_on_the_decision_even_during_convergence() -> None:
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(evidence, "single trial", "Host compares", "verified baseline", "no separate trial reviewer")
+    assert_rule(evidence, "same decision", "independent reproduction", "serially", "only one finalist")
+    assert_rule(evidence, "pending selection", "competing trials")
+    assert_rule(evidence, "both paths", "task and project checks", "representative usage", "independent batch review")
+    assert_rule(evidence, "skipped required work", "failure")
+    assert_rule(evidence, "eligible incumbent", "tie", "inconclusive comparison")
+    steering = (REFERENCES / "steering.md").read_text()
+    assert_rule(steering, "single trial", "Host comparison", "competing trials", "independently", "only one")
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-development#competing-trials", "CAP-DLV-adaptive-development#common-comparison")
 def test_competing_trials_are_conditional_and_bounded_before_dispatch() -> None:
     for route in ("delegation", "evidence-and-iteration", "tiers"):
