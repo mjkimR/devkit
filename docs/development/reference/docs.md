@@ -40,42 +40,44 @@ Outcome traces name them and the related operations guides) with the opt-in opti
 
 ## Follow a citation
 
-Start with the graph schema. Trace a rule inward, then use one handle from the summary to see
-where each citation appears in Markdown.
+To see which documents cite one, run `docs refs`. Use `docs graph paths` for further hops, citation counts,
+the cited rules and a handle that opens each citation in Markdown.
 
 ```bash
-uv run devkit docs graph schema
+uv run devkit docs refs CAP-DOCS-document-model --direction in
 uv run devkit docs graph paths CAP-DOCS-document-model#outcome-traces --direction in --depth 2
-uv run devkit docs graph detail "$handle" --offset 0 --format json
+uv run devkit docs graph detail "$handle"
 ```
 
 - `paths ID` accepts a document ID, alias or rule ID. Direction defaults to `out` and depth to 1
-  (maximum 3). Arrows retain the direction of the citation. A rule seed constrains the first hop.
+  (maximum 3). Hops retain the direction of the citation. A rule seed constrains the first hop.
   Later hops join by document. A document that cites the lookup capability need not cite its individual rules.
-- JSON `hops` describes each grouped relationship once. `paths` lists sequences of handles. A handle
-  identifies the directed group, view and ordered evidence. Reuse the same filters for `detail HANDLE`.
-  Read `occurrences` in order, passing `next` as the next `--offset` until it is null. Lines and columns
-  start at 1. Slice the Markdown at the zero-based character offsets `[start, end)` to recover omitted text.
-- Graph data commands default to current documents across every namespace. `--history` adds
+- One hop holds every citation from one source passage owner to one target document. JSON lists the cited rules in
+  `fragments` with a count and any error each. An entry without `fragment` cites the whole document. Text lists the
+  resolved rules in `rules`, with `-` for the whole document, and prints a `[RULE_ERROR]` line for each failed rule.
+- `total` counts every path. Follow `[NEXT_CMD]`, or pass JSON `next` as the next `--offset`, until it is null. A page
+  holds each hop that its paths use, so an earlier hop can appear again.
+- `detail HANDLE` opens a hop, a matrix route or a change without any other view option. The handle stays valid until its
+  own citations change. Lines and columns start at 1. Slice the Markdown at the zero-based character offsets
+  `[start, end)` to recover omitted text.
+- `paths`, `changes` and `query` default to current documents across every namespace. `--history` adds
   historical documents. `--namespace NAME` selects the named package plus global documents.
-  For parity with `refs`, include history and omit the namespace filter.
-- `--limit N` accepts 1–500 records, default 50. Results also have a 65,536-byte data budget.
-  A successful response exits 0, including when `truncated` is true. Narrow the view or follow the detail cursor.
+  At depth 1 `hidden` counts the historical documents that `[HISTORY_CMD]` adds. If the view omits the seed, the error
+  names the filter and gives a command that shows it. For parity with `refs`, include history and omit the namespace filter.
+- `--limit N` accepts 1–500 records, default 50. Results also have a 65,536-byte data budget, so a page can end before
+  its limit. A successful response exits 0, including when `truncated` is true.
 
-Text schema uses `[LABEL]`, `[RELATIONSHIPS]`, `[MATRICES]`, `[FILTERS]`, `[DIRECTIONS]`, `[LIMITS]`,
-`[CYPHER]` and `[EXAMPLE_CMD]`. The JSON keys are `labels`, `relationships`, `matrices`, `properties`, `filters`,
-`directions`, `limits`, `grammar` and `examples`. Text `[PATH]` rows use the local numbers on `[HOP]` rows.
-A repeated endpoint path appears only once unless its ID has multiple paths on the page.
-Copy the full `handle` from a hop for `detail`. JSON paths always contain full handles.
-Detail emits `[OCCURRENCE]`, `[PAGE]` and, for more records, `[NEXT_CMD]`. Its JSON also reports
-`total`. Query emits `[COLUMNS]` and `[ROW]`. All three include `[SUMMARY]` in text and `notices` in JSON.
-For invalid requests (`ARGUMENT_INVALID`, error), check the bounds and syntax or renew a stale handle.
-Seed errors use the same ID and rule errors as `refs`. Index warnings and configuration errors follow
+Text prints the facts that all records of a page share once in `[SHARED]`. `[PATH]` rows appear above depth 1 and use
+the local numbers on `[HOP]` rows. A repeated endpoint path appears only once unless its ID has multiple paths on the page.
+JSON paths always contain full handles. Detail emits `[OCCURRENCE]`. Query emits `[COLUMNS]` and `[ROW]`. Every result
+includes `[SUMMARY]` in text and `notices` in JSON.
+For invalid requests (`ARGUMENT_INVALID`, error), check the bounds and syntax or renew a stale handle with the command
+in the fix. Seed errors use the same ID and rule errors as `refs`. Index warnings and configuration errors follow
 `CAP-DOCS-document-lookup` §4.5.
 
-If a hop and its path alone exceed the budget, `truncated` is true. The reduced hop has `omitted: true`,
-`handle`, `count`, `relation`, `reason`, `rule_error` and `proposed`. It omits endpoint IDs, paths and
-rule fragments. Open `detail` with its handle. An oversized occurrence there carries `omitted: true`
+If the hops of one path exceed the budget, `truncated` is true and the largest are reduced. A reduced hop has
+`omitted: true`, `handle`, `count`, `relation`, `proposed` and any `reason` and `rule_errors`. It omits endpoint IDs, paths
+and rule fragments. Open `detail` with its handle. An oversized occurrence there carries `omitted: true`
 and the locator fields `path`, `field`, `line`, `column`, `start` and `end`. Recover the original text from
 that span even when the page has no continuation.
 
@@ -91,8 +93,8 @@ uv run devkit docs graph detail "$handle"
 
 The two sources share “Open supporting file” and `UC-read-formal-document` step 5. Read `[SHARED]`
 once. Copy a `[ROUTE]` handle into `handle` to compare the feedback at the source line.
-For more routes use `--offset` with the next offset. After an edit, rerun the listing to replace
-a stale handle. To inspect one element's own actions, omit `--direction in`. Both matrices select
+For more routes follow `[NEXT_CMD]`. After an edit to a listed row, rerun the listing to replace
+its stale handle. To inspect one element's own actions, omit `--direction in`. Both matrices select
 direct interactions, so omit `--depth`.
 
 An absent item means the trigger has no selector. To associate a specific item, end its Content
@@ -119,9 +121,7 @@ Use `--staged` to compare with the commit index instead. An unborn branch has an
 ```bash
 uv run devkit docs graph changes
 uv run devkit docs graph changes --staged --format json
-uv run devkit docs graph changes --staged --detail "$handle" --offset 0
-uv run devkit docs graph changes --refresh
-uv run devkit docs graph changes --staged --check
+uv run devkit docs graph detail "$handle"
 ```
 
 Suppose `ADR-bare-planned-markers` cites `CAP-DOCS-document-model` three times in its body.
@@ -129,14 +129,12 @@ Stage deletion of the capability in a fixture and restore just the working copy.
 shows one loss with `count=3` for those citations. The working comparison shows none. Open the staged
 group's `handle` to inspect the three locations on both sides.
 
-- Use at most one of `--refresh`, `--check` and `--detail HANDLE`. Refresh can save a disposable HEAD
-  graph in ignored transient storage. Unsafe or unavailable storage leaves comparison usable in memory.
-  Check bypasses the graph cache and compares complete projections before applying the page limit.
-- Use the same index selection, `--history` and `--namespace NAME` for detail. A named namespace must exist
-  in both snapshots. Omit the namespace to compare registry edits. If a handle expires, repeat the summary.
+- Every run compares two complete projections, writes no file and needs no saved state.
+- The handle names its side, history and namespace, so `detail` takes none of them. It stays valid after an edit to
+  other citations. A named namespace must exist in both snapshots. Omit the namespace to compare registry edits.
 - Read `before_id` and `after_id` as snapshot digests. JSON `groups` pair `before` and `after` sides,
   with null for the absent side of an addition or removal. `kind` is `lost`, `changed`, `added`, `removed` or
-  `moved`. Detail replaces groups with `occurrences`. For exact fields see `CAP-DOCS-document-lookup` §4.
+  `moved`. `detail` returns `occurrences` with both sides. For exact fields see `CAP-DOCS-document-lookup` §4.
 - Follow `next` with `--offset` until null. Both lists use the graph limits above. For `omitted` rows,
   open the group handle or recover the passage from the locator in the corresponding snapshot.
 
@@ -152,7 +150,8 @@ uv run devkit docs graph query \
   --params '{"id":"ADR-document-graph-projection"}' --format json
 ```
 
-Use `schema` for node and relationship properties and syntax. Use named scalar parameters without embedded NUL for values
+Before writing a statement, run `uv run devkit docs graph schema` for the node labels, relationships, properties, syntax,
+limits and runnable examples. Use named scalar parameters without embedded NUL for values
 and alias projected properties with `AS`. The combined maximum depth across fixed and variable-length
 matches is 3. The statement and the parameter object each support up to 8,192 UTF-8 bytes.
 JSON `columns` follows projection order and `rows` retains repeated matches unless you ask for `DISTINCT`.
@@ -202,7 +201,6 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
 | `DOCS_GRAPH_SNAPSHOT` | error | A Git or document input could not be captured, including unmerged or intent-to-add entries anywhere in the selected index | Restore access, resolve conflicts, then stage the intended content or remove the intent-to-add entry before retrying |
 | `DOCS_GRAPH_CHANGED` | error | An input changed during comparison | Let edits and Git operations finish and retry the comparison |
-| `DOCS_GRAPH_MISMATCH` | error | The indicated incremental projection or grouped result disagrees with a clean build | Preserve the inputs and report the affected side before relying on the comparison |
 | `DOCS_GRAPH_ENGINE` | error | The optional engine could not load or execute the read | Install `devkit-docs[graph]`, check SQLite, remove any embedded NUL and compare the statement with `docs graph schema` |
 | `DOCS_GRAPH_TIMEOUT` | error | The reader exceeded the execution budget or was interrupted | Reduce the number of hops or narrow the selected view |
 | `DOCS_ADR_TRACE_PLANNED_STALE` | hygiene note | `devkit rules check -p hygiene` (extension `docs-adr-traces`): a Decision Outcome item of an accepted decision has a `(planned)` or drafted-rule trace naming what has landed | Update the trace (`CAP-DOCS-document-model`) |

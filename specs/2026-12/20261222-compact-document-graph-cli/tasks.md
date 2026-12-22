@@ -18,7 +18,7 @@ plan: PLAN-compact-document-graph-cli
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py`, `packages/devkit-docs/tests/`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-06, AC-07, AC-09_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents packages/devkit-docs/tests/integration/features/documents` and the AC-09 byte comparison
-- [ ] **Task 4**: Lead the references with `refs` and `paths` and remove the baseline and check from them
+- [x] **Task 4**: Lead the references with `refs` and `paths` and remove the baseline and check from them
   - **_Boundary**: `docs/development/reference/docs.md`, `docs/development/reference/gate.md`, `guides/INSTALL_GUIDE.md`, `packages/devkit-docs/README.md`
   - _Requirements: AC-05, AC-08_
   - **Verification**: `just lint-check`, `just check`, `uv run devkit rules check`, `just test-affected`, `just test-affected --tier e2e`

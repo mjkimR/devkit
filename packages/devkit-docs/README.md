@@ -28,13 +28,13 @@ uv run devkit add docs:docs-skeleton   # optional absent document scaffolds
 uv run devkit docs list                # the current Living Spec documents
 ```
 
-Run `uv run devkit docs graph schema` for path tracing and query examples. Use `graph paths` to
-find citations and `graph detail` to open their evidence. Run `uv run devkit docs graph changes --staged`
-to review the commit index against HEAD. Omit `--staged` for working changes. Use a group's
-`--detail HANDLE` with the same selection for the source lines or `--check` to verify the projection.
-See [the docs reference](../../docs/development/reference/docs.md#review-citation-changes) for recovery.
-Only `graph query` requires the optional
-`graph` extra and extension-enabled SQLite 3.45 or newer.
+Run `uv run devkit docs refs ID --direction in` to see which documents cite one. Use
+`uv run devkit docs graph paths ID --direction in` for further hops, citation counts and the cited rules. Run
+`uv run devkit docs graph changes --staged` to review the commit index against HEAD. Omit `--staged` for working changes.
+`uv run devkit docs graph detail HANDLE` opens the source lines of any listed hop, route or change. See
+[the docs reference](../../docs/development/reference/docs.md#follow-a-citation).
+Only `graph query` requires the optional `graph` extra and extension-enabled SQLite 3.45 or newer. Read
+`uv run devkit docs graph schema` before writing a statement.
 
 Both UX matrices work without item keys. To trace actions to one Content item, end its list entry with
 `{#item:files}` and each matching Trigger with `{item:files}` in the same UX document.

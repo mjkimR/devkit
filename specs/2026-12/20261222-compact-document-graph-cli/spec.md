@@ -2,7 +2,7 @@
 id: SPEC-compact-document-graph-cli
 title: Compact the document graph commands before their first release
 summary: Let agents page every direct citation, open any graph evidence with one detail command and read less output. Drop the saved baseline and self-check that give no measured benefit.
-status: planned
+status: in-progress
 created: 2026-12-22
 depends_on:
   - SPEC-document-graph-refresh
