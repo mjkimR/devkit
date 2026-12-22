@@ -1,0 +1,24 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T03:13:26.122048Z'
+status: completed
+review: challenger-01.yaml
+summary: Planner checked the corrected documents. Each indexed capability fragment and rule error remains with its endpoint, distinguishes routes and has a two-rule fixture. Development may repair only the four traces on the promoted decision. All three rule IDs resolve and all 23 rules pass on the anchor and bundle.
+findings:
+- issue: The Capability cell has no rule-fragment resolution or grouping contract.
+  evidence: PROP-document-content-graph proposal.md:73–83,93–96 and target-docs.md:26,43. CAP-DOCS-document-model §3.3 rules 3 and 10. packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph.py:44–52,113–149.
+  failure_condition: Two otherwise identical rows cite different rules of one capability, or one fragment becomes invalid. Grouping by the capability document alone merges distinct reasons. Resolving the entire citation as a document ID loses a valid endpoint.
+  suggested_action: Reuse indexed references within the Capability cell. Preserve the written fragment and rule error beside the physical document endpoint, include both in route identity, and vary the existing fixture with two fragments and one missing rule.
+  resolution: resolved
+  severity: P2
+- issue: The Development boundary excludes the decision whose four draft traces must be updated.
+  evidence: PROP-document-content-graph proposal.md:14–23, target-docs.md:65–66 and PADR-ux-interaction-occurrences:34–37. .devkit/managed/spec/skills/spec/references/proposals-catalog.md:11 and .devkit/managed/docs/instructions/decision-writing.md:52–54.
+  failure_condition: Handoff promotes the PADR into docs/decisions/. When the capability rules land, replacing its draft traces falls under the explicit exclusion.
+  suggested_action: Narrow the exclusion to existing decisions and include the promoted decision trace updates in Development scope. Name the existing parent directory and limit edits to the new ADR.
+  resolution: resolved
+  severity: P2
+checks:
+  rules: PASS 23 on proposal and bundle
+  resolution: PASS two fixture fragments and graph-target-resolution
