@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:44:48.899171Z'
+status: completed
+summary: Verified CAP-DLV-adaptive-development, UC-advance-an-idea and ADR-adaptive-single-trial against both references and AC-01 through AC-04. All three targets are covered. The single trial, surviving competitors, convergence, resume and shared checks agree.
+findings: []
+assumptions:
+- Emulated read-only inspection with Host verification of HEAD, tree and index.
+unverified_areas:
+- Reconciliation used document inspection without a live model run.
+checks:
+  diff: PASS HEAD and diff checked. Source and tests matched the prior review revision.
+  tests: SKIP Host verified the checks recorded in review-01.
+diff_scope:
+  base: c46602a5d839c7a589c9a7bdd07727da107f8322
+  head: b0833cfa831e0de231a26ad00a3588e8491b84da
+activity_effort: medium

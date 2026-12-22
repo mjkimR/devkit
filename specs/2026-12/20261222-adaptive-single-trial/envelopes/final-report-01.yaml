@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:45:02.110453Z'
+status: completed
+summary: The Host now compares a single trial directly. Competing trials retain independent reproduction across elimination, convergence and resume. The combined batch still requires independent review.
+findings: []
+assumptions:
+- Selection follows the original decision even if only one competing finalist remains.
+unverified_areas:
+- Review covered decisions by scenario. The automated tests do not execute a live model.
+checks:
+  tests: PASS just test adaptive (553) and just test-affected --base main (621 at implementation review)
+  build: PASS installed wheel lifecycle and byte comparison of both projected references in a temporary consumer
+  lint: PASS just lint-check adaptive, just check adaptive and document rules
+diff_scope:
+  base: c46602a5d839c7a589c9a7bdd07727da107f8322
+  head: b0833cfa831e0de231a26ad00a3588e8491b84da

@@ -72,8 +72,15 @@ bottleneck before exploring a cache that can save at most one second.
 
 ## Compare and select
 
-For competing approaches, read [competing trials](competing-trials.md) before starting.
-Apply the checks below to each trial and defer selection in step 3 until independent comparison.
+Apply the checks below to every trial. Choose who compares the results before starting.
+
+- For a single trial, the Host compares the candidate directly with the verified baseline under the same workload
+  and conditions. No separate trial reviewer is needed.
+- When approaches compete for the same decision, follow [competing trials](competing-trials.md).
+  Defer selection in step 3 until independent reproduction of the baseline and each finalist,
+  even if trials run serially or only one finalist remains.
+
+Both paths require applicable task and project checks, representative usage and independent batch review.
 
 1. Before each trial, set its question, absolute write boundary, execution method and stop condition.
    Fix the representative inputs, conditions and rejection criteria before measuring.
@@ -92,6 +99,7 @@ Apply the checks below to each trial and defer selection in step 3 until indepen
    Point the rerun instructions at that same version.
    If usage is blocked, identify the blocker, what remains unverified and what would enable verification.
 6. At the next current-context checkpoint, tie the retained result and pending work to their respective sources.
+   For a pending selection, record whether the candidates came from competing trials.
    Keep a counterexample and retry condition only while they affect the next choice.
    On resume, check source, environment, user edits and retry conditions before skipping or retrying a method.
 

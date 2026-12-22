@@ -271,6 +271,9 @@ When the method is uncertain, it tests local predictions and protects the strong
     authority and resources.
 59. **Candidate selection**: WHEN choosing a result for use, the Host MUST retain the strongest verified candidate
     under the agreed criteria, keeping the eligible incumbent on a tie or inconclusive comparison.
+    For a single trial, the Host compares the candidate directly with the verified baseline under the same
+    workload and conditions without a separate trial reviewer. Task checks, representative usage and independent
+    batch review still apply.
 60. **Retained result check**: WHEN the target is met or no affordable trial could change the choice, the Host MUST
     exercise the retained result through representative use or identify what prevented verification and which part
     of the goal remains unverified.
@@ -287,7 +290,8 @@ When the method is uncertain, it tests local predictions and protects the strong
 65. **Independent comparison**: WHEN selecting among competing trials, the Host MUST require a non-author
     reviewer to reproduce the baseline and each exact finalist independently on common inputs, including
     actual test coverage, compatibility and a relevant failure case, treating a combination as a distinct candidate.
-66. **Selection fallback**: IF no candidate has comparable independent evidence meeting the criteria,
+    This applies even when trials run in sequence, only one finalist survives or the task enters convergence.
+66. **Selection fallback**: IF no competing candidate has comparable independent evidence meeting the criteria,
     THEN the Host MUST retain the last verified result and report the gap.
 67. **Reapplied winner**: WHEN a dropped assignment wins, the Host MUST verify a fresh application from the
     same start through the task tier, a content match and renewed independent reproduction before integration.
@@ -381,8 +385,8 @@ Steering never selects a task, changes the project default or grants permissions
 
 Questions, direct instructions and corrections retain their usual meaning. Only dependent evidence needs
 rechecking after a correction. Restoring a session preserves convergence. During convergence, retain writer
-ownership through collection and verification. Keep independent selection, required checks, bounded repair
-and landing authority intact. Report any shortfall against the original goal, including unattempted batches.
+ownership through collection and verification. Keep the same selection rules for single and competing trials,
+required checks, bounded repair and landing authority. Report any shortfall against the original goal, including unattempted batches.
 If a binding constraint requires broader work, defer only the expansion. Block selection, integration
 and completion of incompatible results until the user resolves the conflict. Keep independent work moving.
 
@@ -479,7 +483,8 @@ replaying history.
 The Host coordinates one writer and rereads the current version immediately before updating it.
 In flight holds each unfinished task in prose separately from the sequence pointer.
 Beside each matching task, keep binding constraints, pending requested comparisons, active convergence
-and the results in scope for finishing. Carry these facts through handoffs. On return, restore them
+and the results in scope for finishing. For pending selections, keep whether the candidates came from
+competing trials. Carry these facts through handoffs. On return, restore them
 before redispatch or batch planning. If evidence about the mode conflicts, hold expansion until resolved.
 Match boundary records to live assignments and check actual worktrees, dirty paths and landing state.
 Leave foreign or unattributed work untouched. Treat interrupted returns as unverified and repeat checks

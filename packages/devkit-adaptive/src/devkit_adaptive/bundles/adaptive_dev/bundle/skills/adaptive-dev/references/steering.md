@@ -32,8 +32,9 @@ of a result already in hand? If not, defer it.
 1. Freeze new investigations, candidates and unstarted batches. Identify existing results and outstanding checks.
    Stop or collect exploratory writers. Keep ownership until each return is secured and checked under
    `competing-trials.md` and `tiers.md`, including losing trials.
-2. Compare existing finalists independently under the agreed criteria. Keep the last verified result on a tie
-   or when no challenger qualifies. If none is verified, report that gap.
+2. For a single trial, use the Host comparison in [Compare and select](evidence-and-iteration.md#compare-and-select).
+   For competing trials, reproduce the baseline and existing finalists independently, even if only one remains.
+   Keep the last verified result on a tie or when no challenger qualifies. If none is verified, report that gap.
 3. Finish the retained scope under the usual authority and checks, including representative usage and batch review.
    Allow bounded repair of failures that prevent finishing. If repair would need a fresh experiment, preserve a
    verified fallback if available. Report the blocker and keep failed work recoverable under green landing.
