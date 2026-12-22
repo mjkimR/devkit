@@ -105,20 +105,25 @@ The handles and hidden count are illustrative. `[PATH]` lines appear only for a 
 
 1. **Page paths, not hops.** Order paths as `CAP-DOCS-document-lookup#directed-paths` states, count all of them and
    apply `--offset` and `--limit` to that order. A page prints each hop its paths use, so it reads alone.
-   The byte budget can end a page early. `next` then names the first path not returned.
+   The byte budget can end a page early. `next` then names the first path not returned. A page below the total
+   returns at least one path. If the hops of that path do not fit together, reduce them to omitted records until it fits.
 2. **Group a hop by document pair.** Its key is the source document, source rule, relation, target document and
-   unresolved reason. The cited target rules become a list with a count and any rule error each. JSON carries
-   `fragments` as objects with `fragment`, `count` and `rule_error`. JSON omits null fields, as `docs list` does.
+   unresolved reason. JSON carries `fragments` as objects with `fragment`, `count` and any `rule_error`, and omits null
+   fields as `docs list` does. Text lists the resolved rules in `rules` and the total `count`. Each failed rule gets its own
+   `[RULE_ERROR]` line with the hop number, the written fragment, the error and its count. An omitted hop keeps the
+   distinct rule errors without fragments.
 3. **Keep a rule seed exact.** When the seed names a rule, a first hop holds only the citations that the rule selects.
-   Its count, handle and detail cover those citations and no others of the same pair.
+   Its count, handle and detail cover those citations and no others of the same pair. `detail` therefore compares a handle
+   with each pair group and with each single-fragment part of that group.
 4. **Make handles sufficient.** Use one prefix per kind and 16 hexadecimal characters of a SHA-256 digest:
    `h-<digest>` for a hop, `m-<matrix><direction>-<tag>-<digest>` for a matrix route and
    `c-<w|s><c|h>-<digest>[-<namespace>]` for a change. The change prefix names the working or staged side and the current
    or historical view. A namespace name holds only lowercase letters, digits and hyphens, so it can close the handle.
-   `detail` reads the kind from the prefix, rebuilds the evidence and compares the complete handle.
+   `detail` reads the kind from the prefix, rebuilds the evidence and compares the complete handle. A change digest covers
+   its side, view and paired occurrences, not the two snapshot IDs. An unrelated edit or commit then leaves it valid.
 5. **Report what the view hides.** `hidden` counts historical documents that cite the seed directly, or that it cites
    directly for `out`, within the selected namespace. It appears in `[PAGE]` and JSON as in `docs list`, with the same
-   `[HISTORY_CMD]`. Matrices keep their output.
+   `[HISTORY_CMD]`. It covers one hop, so paths above depth 1 omit it. Matrices keep their output.
 6. **Name the filter.** When a filter omits the seed, the error states the document's status or namespace and its
    `[FIX]` gives the command without that filter. The code stays `ARGUMENT_INVALID`.
 7. **Project once per snapshot.** `changes` projects both captures in full. Delete the cache repository, incremental
@@ -147,12 +152,20 @@ seeds and updates every document. Tests move with the first wave.
 
 - Paging every direct citation of `CAP-DOCS-document-model` with `--history` yields the source set of
   `docs refs CAP-DOCS-document-model --direction in --limit 0`.
+- Concatenated pages at depth 2 equal the unpaged list and its total. Three hops that fit the byte budget only
+  separately still yield one path per page.
+- `hidden` equals the difference in direct partner documents with and without `--history`.
+- A seed omitted by the history filter and one omitted by the namespace filter each fail with a message that names the
+  filter and a `[FIX]` command that succeeds.
 - `graph changes` keeps its groups and evidence on clean, edited, staged and unborn inputs. The expectations of the
   existing fixtures stay, except for handles and removed options.
 - A handle from `paths`, each matrix, `changes` and `changes --staged` opens with `graph detail HANDLE` alone, also when the
   listing used `--history` or `--namespace`. A fixture with two registered namespaces covers this.
+- A handle from an incoming rule seed opens only the citations of that rule, also if the source cites other rules of the
+  same capability.
+- A change handle stays valid after an edit to an unrelated document.
 - An edited citation makes its handle fail with exit 2. The `[FIX]` names the command of that handle's kind.
-- All incoming citations of `CAP-DOCS-document-lookup` need at most 60% of the text that the same citations need before
-  the change. The Host measures the base, because a worker checks out no other commit.
+- All incoming citations of `CAP-DOCS-document-lookup` need at most 60% of their text before the change. The Host runs both
+  versions with `--limit 500` against one checkout, because a worker checks out no other commit.
 - `--refresh`, `--check` and `changes --detail` exit 2 as unknown options.
 - `just test-affected --list` names the graph CLI tests after a change to `cli/graph.py`.

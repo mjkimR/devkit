@@ -1,0 +1,60 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T05:03:06.923652Z'
+status: completed
+summary: Hop evidence is identical in the current and full views, routes share visibility and exact totals are affordable. Contract statements, page progress, failed rules in text, rule-seeded handles and acceptance checks were incomplete.
+findings:
+- issue: The planned edits leave contract clauses and a design citation that contradict view-free handles and the removed baseline.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-lookup.md:491-492,503,514,516 and docs/designs/documents/DESIGN-document-interactions/design.md:57 against docs/proposals/PROP-compact-document-graph-cli/target-docs.md:42-47,99
+  failure_condition: Development applies the blueprint as written. The capability still says detail takes the view options and a matrix handle binds the view, and a design cites a renamed rule.
+  suggested_action: Add the four statements of the matrix subsection, the citation in DESIGN-document-interactions and the closing sections of DESIGN-document-graph-refresh to the blueprint.
+  resolution: open
+  severity: P1
+- issue: A page can return zero paths with next equal to its own offset.
+  evidence: docs/proposals/PROP-compact-document-graph-cli/proposal.md:106-108, docs/capabilities/documents/CAP-DOCS-document-lookup.md:367-370 and a probe of packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py with three chained hops of 26,278 bytes that need 78,834 bytes against a 65,512-byte budget
+  failure_condition: The first path of a page at depth 2 or 3 uses hops that fit one by one but not together. The caller follows the next command forever.
+  suggested_action: Require at least one path per page below the total. Reduce its hops to omitted records until it fits and test three hops that fit only separately.
+  resolution: open
+  severity: P2
+- issue: The text format cannot list each cited rule with its own count and error, and the shape of an omitted hop is undefined.
+  evidence: docs/proposals/PROP-compact-document-graph-cli/target-docs.md:30 against docs/proposals/PROP-compact-document-graph-cli/proposal.md:92. A probe found 13 pair hops with a rule error, 11 of them mixed with valid rules, and one written fragment that contains commas
+  failure_condition: One cited rule of a pair is missing and the others resolve. The default output does not show which one is broken.
+  suggested_action: Define the text form of failed rules, state where per-rule counts appear and keep the distinct rule errors on an omitted hop.
+  resolution: open
+  severity: P2
+- issue: The proposal does not say how detail finds a rule-seeded hop again.
+  evidence: docs/proposals/PROP-compact-document-graph-cli/proposal.md:112-118 and packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py:151-160
+  failure_condition: An incoming rule seed lists a source that also cites other rules of the capability. Its handle is refused although nothing changed.
+  suggested_action: Compare the handle with each pair group and with each single-fragment subset. Add a success criterion for such a handle.
+  resolution: open
+  severity: P2
+- issue: Several settled behaviors have no acceptance check and the size criterion does not fix its input.
+  evidence: docs/proposals/PROP-compact-document-graph-cli/proposal.md:146-158 against findings 1 and 8 of MAT-graph-cli-code-sweep
+  failure_condition: Development passes every criterion while depth-2 paging repeats paths or a seed error does not name its filter. The size ratio compares two document sets.
+  suggested_action: Add criteria for concatenated pages, each filter and the hidden count. Measure both versions on one checkout with the same limit.
+  resolution: open
+  severity: P2
+- issue: A change handle expires on any document edit or commit although its own evidence is unchanged.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py _snapshot hashes every eligible file into the input IDs, and packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py:185-189 starts the digest with them
+  failure_condition: A reader fixes the first of several lost citations and opens the second. The handle is refused and the comparison repeats once per fix.
+  suggested_action: Digest the side, view and paired occurrences only.
+  resolution: open
+  severity: P3
+- issue: hidden counts direct documents only but appears beside a total of paths at any depth.
+  evidence: docs/proposals/PROP-compact-document-graph-cli/proposal.md:119-121. A probe found 13 of 367 cited documents with hidden sources only at the second hop
+  failure_condition: A reader at depth 2 sees hidden=0 and concludes that no historical document is involved.
+  suggested_action: State that hidden covers direct documents, or omit it above depth 1.
+  resolution: open
+  severity: P3
+assumptions:
+- Isolated reviewer subagent with matching tree, index and HEAD snapshots before and after
+unverified_areas:
+- Namespace-filtered views and matrix route visibility were checked by reading only
+- Cost of exact totals on much larger repositories
+checks: {}
+diff_scope:
+  base: ff776e200a57b98b20af17fa148ef44fa6495e6c
+  head: 80ce5b99bfdd6d8bb4205f5a4e7f6e260680c000
+activity_effort: medium

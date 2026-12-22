@@ -25,15 +25,16 @@ targets:
 ### `CAP-DOCS-document-lookup` §3.10: rule drafts
 
 1. **Path continuation**: WHEN paths remain after a page of ordinary paths, the graph MUST report the exact total and the next offset.
-2. **Hidden history**: WHEN the view omits historical documents joined to the seed by one hop in the selected direction, ordinary paths MUST report their count with the command that includes them.
-3. **Filtered seed**: IF the selected view omits the seed, THEN the command MUST exit 2 with `ARGUMENT_INVALID` naming the filter that omits it and the command without that filter.
-4. **Pair summary**: Replaces **Review summary**. Each hop MUST appear once in authored direction with its count grouped by physical source, source rule, relation, target and any unresolved reason, listing each cited target rule with its own count and error.
-5. **Rule-seeded evidence**: WHEN the seed names a rule, the count and detail of a first hop MUST cover only the citations that the rule selects.
-6. **Single evidence command**: WHEN given a handle from paths, a matrix or a change report, detail MUST page its contributing occurrences without the options of the listing.
-7. **Stale evidence**: Replaces **Changed evidence**. IF the evidence of a hop changes, THEN detail MUST refuse the handle with exit 2 and direct the caller to repeat the traversal.
-8. **Stale route**: Replaces **Matrix evidence change**. IF any contributing evidence of a route changes, THEN detail MUST reject the handle with exit 2 and `ARGUMENT_INVALID`.
-9. **Stale transition**: Replaces **Change evidence**. IF either input or the evidence of a change group changes, THEN detail MUST reject the handle with exit 2.
-10. **Read-only comparison**: Replaces **Read isolation**. The command MUST leave files and Git state unchanged.
+2. **Page progress**: WHEN the offset is below the total, a page of ordinary paths MUST contain at least one path, reducing its hops to omitted records if they exceed the data budget together.
+3. **Hidden history**: WHEN paths have depth 1 and the view omits historical documents joined to the seed by one hop in the selected direction, ordinary paths MUST report their count with the command that includes them.
+4. **Filtered seed**: IF the selected view omits the seed, THEN the command MUST exit 2 with `ARGUMENT_INVALID` naming the filter that omits it and the command without that filter.
+5. **Pair summary**: Replaces **Review summary**. Each hop MUST appear once in authored direction with its count grouped by physical source, source rule, relation, target and any unresolved reason, naming each cited target rule and any error of that rule.
+6. **Rule-seeded evidence**: WHEN the seed names a rule, the count and detail of a first hop MUST cover only the citations that the rule selects.
+7. **Single evidence command**: WHEN given a handle from paths, a matrix or a change report, detail MUST page its contributing occurrences without the options of the listing.
+8. **Stale evidence**: Replaces **Changed evidence**. IF the evidence of a hop changes, THEN detail MUST refuse the handle with exit 2 and direct the caller to repeat the traversal.
+9. **Stale route**: Replaces **Matrix evidence change**. IF any contributing evidence of a route changes, THEN detail MUST reject the handle with exit 2 and `ARGUMENT_INVALID`.
+10. **Stale transition**: Replaces **Change evidence**. IF the evidence of a change group changes, THEN detail MUST reject the handle with exit 2.
+11. **Read-only comparison**: Replaces **Read isolation**. The command MUST leave files and Git state unchanged.
 
 ### `CAP-DOCS-document-lookup`: other changes
 
@@ -44,7 +45,13 @@ targets:
 - §4.1: replace the `--staged --check` example and add a paged `paths` and a `detail` example.
 - §4.3: give `graph paths` the keys `total`, `offset`, `limit`, `next` and `hidden`, and each hop `fragments`. State that JSON
   omits null fields of hops. List the options of `changes` without the three removed ones and move its occurrence fields
-  to `detail`. State the text fields `rules`, `[SHARED]`, `[PAGE]`, `[NEXT_CMD]` and `[HISTORY_CMD]`.
+  to `detail`. State the text fields `rules`, `[RULE_ERROR]`, `[SHARED]`, `[PAGE]`, `[NEXT_CMD]` and `[HISTORY_CMD]`. Per-rule counts of
+  resolved rules appear in JSON only. An omitted hop keeps its distinct rule errors.
+- §4.3 "UX route matrices": limit the namespace and history options to the listing, drop "in the same view" from the
+  detail step, bind the handle to matrix, seed, direction, coordinate and evidence without the view, and drop the
+  sentence on the citation baseline.
+- The replaced rules take the names of the rules they replace, so `#changed-evidence`, `#matrix-evidence-change`,
+  `#change-evidence`, `#read-isolation` and `#review-summary` keep their IDs and citations.
 
 ### `CAP-DOCS-document-model` §3.4
 
@@ -96,7 +103,7 @@ targets:
 | Responsibility | IDs / destination or unaffected reason | Source identity and statement owner | Action / evidence |
 | --- | --- | --- | --- |
 | Domain | Unaffected. Identity, alias precedence and rule resolution stay in `CAP-DOCS-document-model` | `D/models/ids.py`, `D/repositories/index.py` | Existing alias and rule fixtures |
-| Design | Update `DESIGN-document-graph-refresh`: keep capture and pairing, remove reuse and the baseline datasheet, describe the change handle. Update the handle datasheet of `DESIGN-document-interactions` | `D/usecases/graph_changes.py`, `D/services/matrix.py` | Replay both worked examples. Drop the deleted repository from `entrypoints` |
+| Design | Update `DESIGN-document-graph-refresh`: keep capture and pairing, remove reuse and the baseline datasheet, describe the change handle. Update the handle datasheet of `DESIGN-document-interactions` | `D/usecases/graph_changes.py`, `D/services/matrix.py` | Replay both worked examples. Drop the deleted repository from `entrypoints`. Rewrite the authority boundary and update triggers of the first design, which cite removed rules and tests |
 | Operations | Unaffected. The only recovery text concerns a cache that disappears | `docs/development/reference/docs.md` | Remove the cache paragraph |
 
 `D/` is `packages/devkit-docs/src/devkit_docs/features/documents/`. `DESIGN-document-graph-refresh` keeps its ID, because
