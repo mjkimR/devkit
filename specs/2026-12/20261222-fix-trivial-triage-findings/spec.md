@@ -2,7 +2,7 @@
 id: SPEC-fix-trivial-triage-findings
 title: Fix trivial findings during review triage
 summary: review-triage fixes a trivial P3 finding in the same pass when the edit is small and changes no behavior, contract, documented rule or test expectation.
-status: in-progress
+status: completed
 created: 2026-12-22
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
