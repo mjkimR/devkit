@@ -1,0 +1,55 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T07:31:54.242927Z'
+status: completed
+summary: The five targets match the implementation and the named recovery works in a worktree that the command created. Three P2 and three P3 findings concern coverage, one unsafe sentence, four documented names and wording.
+findings:
+- issue: The record covers no design role although DESIGN-proposal-handoff changes.
+  evidence: specs/2026-12/20261222-close-sweep-follow-ups/reconcile.md:15-17 against CAP-GOV-spec-rules Formal-document coverage
+  failure_condition: The resolved record is refused.
+  suggested_action: Add related_designs to reconcile.md.
+  resolution: open
+  severity: P2
+- issue: The recovery sentence tells the reader to discard all uncommitted changes, which is unsafe for the plain handoff.
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:105-106 with a probe that lost an unrelated file
+  failure_condition: A plain handoff is interrupted in a checkout with other work.
+  suggested_action: Limit it to the changes of the handoff.
+  resolution: open
+  severity: P2
+- issue: Section 4.4 of CAP-DOCS-document-model names four library names that the package no longer exports.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:669-678 and a hasattr check
+  failure_condition: A caller imports one of them from the package.
+  suggested_action: Restore the four exports.
+  resolution: open
+  severity: P2
+- issue: DESIGN-proposal-handoff says that nothing raises after the write block.
+  evidence: docs/designs/delivery/DESIGN-proposal-handoff/design.md:121
+  failure_condition: A reader looks up what a late interrupt leaves.
+  suggested_action: Name the interrupt and refer to the capability rule.
+  resolution: open
+  severity: P3
+- issue: Two feedback dispositions describe the tests before the review fixes.
+  evidence: ownership-repeats-plan-accept-record-check.md:34 and adaptive-research-suggestion-substring.md:32
+  failure_condition: A reader takes the disposition as evidence.
+  suggested_action: State the current tests.
+  resolution: open
+  severity: P3
+- issue: The record gives no reason for the changed guidance and the removed re-exports.
+  evidence: specs/2026-12/20261222-close-sweep-follow-ups/reconcile.md:22-36
+  failure_condition: A later reader checks whether they were assessed.
+  suggested_action: Add one line.
+  resolution: open
+  severity: P3
+assumptions:
+- Isolated reviewer subagent
+unverified_areas:
+- A real signal and a real move across file systems
+checks:
+  rules: PASS devkit rules check --ci with 0 errors
+  recovery: PASS 7 of 7 probes
+diff_scope:
+  base: 2565c8ed6c62629bf034a2c08cf443b4fa1066db
+  head: 0bb1eacc52ba178b0fba5a18984600a2f2bdf287
+activity_effort: medium

@@ -29,5 +29,5 @@ substring `suggest` in `suggestions`. The same test passed after the wording cha
 
 ## Disposition
 
-Resolved by `SPEC-close-sweep-follow-ups`. The test forbids a sentence that suggests, recommends or offers research and proves
-with a neutral example that other uses of the word pass.
+Resolved by `SPEC-close-sweep-follow-ups`. The test forbids a paragraph or list item that proposes a
+research run and proves with two neutral examples that other uses of the words pass.

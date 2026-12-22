@@ -118,7 +118,8 @@ After the block, copied cross-file-system sources are removed.
 
 ### 4. Rewriting, removal and record carry
 
-From here nothing raises; problems become notices on a handoff that already happened. A `RelocationPlan` maps every
+From here only an interrupt raises, and it is not rolled back (`CAP-DLV-proposal-planning#roll-back-a-failed-write`).
+Problems become notices on a handoff that already happened. A `RelocationPlan` maps every
 old path to its new one, the docs index is reloaded, and the scan set is every Markdown file under `docs/` and
 `specs/` except the proposal and completed spec bundles (their `feedback/` stays in). Five passes run in order
 (`CAP-DLV-proposal-handoff` §4.3):

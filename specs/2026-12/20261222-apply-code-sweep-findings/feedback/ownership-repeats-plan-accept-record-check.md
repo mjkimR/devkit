@@ -31,4 +31,4 @@ created_at: 2026-12-22
 ## Disposition
 
 Resolved by `SPEC-close-sweep-follow-ups`. `_approval` reads the record fields with `parse_record` of `devkit-agt` and keeps only
-its stricter author and note checks. Tests refuse eight malformed records on both sides of the transfer.
+its stricter author and note checks. Tests refuse ten malformed records on both sides of the transfer.
