@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-close-sweep-follow-ups
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
     resolution: modified

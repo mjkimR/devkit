@@ -2,7 +2,7 @@
 id: SPEC-close-sweep-follow-ups
 title: Close the small code sweep findings and open feedback
 summary: Applies the inexpensive P3 findings of the code sweep since v0.2.0 and settles the four open feedback items, among them the rollback of an interrupted proposal handoff.
-status: in-progress
+status: completed
 created: 2026-12-22
 depends_on:
   - SPEC-apply-code-sweep-findings
