@@ -2,7 +2,7 @@
 id: PROP-shared-workspace-backlog
 title: Keep a shared backlog and lightweight Adaptive workspaces
 summary: Queue requests independently of approach and preserve their identity, rationale and outcome through pickup, return and completion.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-22
 target_area: delivery/
 priority: high                        # critical | high | medium | low
