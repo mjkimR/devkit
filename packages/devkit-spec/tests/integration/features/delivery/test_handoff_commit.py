@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 from click.testing import CliRunner
+from devkit.advisory import AdvisoryError
 from devkit_core.core import StatusRecord, dirty_paths, status_records
 from spec_support.delivery import _cli, _complete_proposal, _copy_repo, _start_worktree
 from spec_support.scope import git
@@ -64,6 +65,22 @@ def _hook(repo: Path, tmp_path: Path, name: str, body: str) -> None:
 
 def _worktree(repo: Path) -> Path:
     return repo.parent / "repo-wt-dev-idea"
+
+
+def test_excluded_projection_cannot_start_a_worktree(base: Path) -> None:
+    text = (base / ".devkit/managed/spec/workflows/sdd-spec-feature.md").read_text()
+    definition = base / ".devkit/workflows/sdd-spec-feature.md"
+    definition.parent.mkdir(parents=True, exist_ok=True)
+    definition.write_text(text.replace("status: [queued, returned]", "status: [queued, returned, planned]"))
+    git(base, "add", "-f", ".devkit/workflows/sdd-spec-feature.md")
+    git(base, "commit", "-qm", "exclude planned")
+    evidence = {"task_id": "idea", "approach": "sdd", "origin": "/spec"}
+    context = json.dumps({"mode": "continue", "task_id": "idea", "state": "active", "evidence": [evidence]})
+    with pytest.raises(AdvisoryError) as error:
+        HandoffUseCase(base).execute("idea", "low", task_context=context)
+    assert error.value.code == "WORKFLOW_NOT_BINDABLE"
+    assert not _worktree(base).exists()
+    assert not git(base, "branch", "--list", "dev-idea")
 
 
 # AC-01

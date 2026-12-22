@@ -25,7 +25,7 @@ def require_formal(root: Path, anchor: Path) -> None:
     owner = classify_workspace(root, path)
     if owner.kind != "formal":
         raise ProposalInvalidError(
-            f"{path}: {owner.problem or 'queued request requires explicit adoption'}",
+            f"{path}: expected a formal proposal, {owner.problem or 'queued request requires explicit adoption'}",
             target_files=[path],
             fix="Check ownership against the published request. Use proposal new --from-queue only for a neutral source",
         )
@@ -148,8 +148,6 @@ def prepare_adoption(root: Path, anchor: Path, index: DocumentIndex, task: dict[
         raise ProposalInvalidError(f"{path}: cannot verify the committed queue source", target_files=[path]) from exc
     data = parsed.data
     assert data is not None
-    if any(key in data for key in ("task", "task_id", "task_context")):
-        raise ProposalInvalidError(f"{path}: queued request already carries a task identity", target_files=[path])
     for field in ("supersedes", "decomposed_from"):
         if field in data and not isinstance(data[field], str):
             raise ProposalInvalidError(f"{path}: {field} must be a proposal ID", target_files=[path])
@@ -162,8 +160,6 @@ def prepare_adoption(root: Path, anchor: Path, index: DocumentIndex, task: dict[
         if ref.rsplit("/", 1)[-1] in branches:
             raise ProposalInPlanningError(f"{path} has a competing activity branch {ref}", target_files=[path])
     links = data.get("links", [])
-    if not isinstance(links, list) or not all(isinstance(link, str) and link.strip() for link in links):
-        raise ProposalInvalidError(f"{path}: links must be a list of references", target_files=[path])
     sections = neutral_sections(text)
     record = {
         "proposal": data["id"],

@@ -44,7 +44,7 @@ from devkit_spec.base.errors import (
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import require_development_branch
 from devkit_spec.features.proposals.services.body import CarriedProposal, ensure_ac_ids
-from devkit_spec.features.proposals.usecases.binding import resolve_binding, unbound_guidance
+from devkit_spec.features.proposals.usecases.binding import check_generated_binding, resolve_binding, unbound_guidance
 from devkit_spec.features.proposals.usecases.scaffold import (
     bundle_dir,
     bundle_namespace,
@@ -229,8 +229,11 @@ def spec_only(binding: Binding | None) -> bool:
     return binding is not None and binding.workflow == BUGFIX_WORKFLOW
 
 
-def write_spec_bundle(directory: Path, files: dict[str, str], binding: Binding | None, written: list[Path]) -> None:
+def write_spec_bundle(
+    root: Path, directory: Path, files: dict[str, str], binding: Binding | None, written: list[Path]
+) -> None:
     """Create ``directory`` (recorded in ``written``), write ``files`` and bind ``spec.md``."""
+    check_generated_binding(root, directory / SPEC_FILE, files[SPEC_FILE], binding)
     make_dirs(directory, written)
     for name, content in files.items():
         (directory / name).write_text(content, encoding="utf-8")
@@ -452,7 +455,7 @@ def create_spec(
         files = {SPEC_FILE: files[SPEC_FILE]}
     written: list[Path] = []
     try:
-        write_spec_bundle(directory, files, binding, written)
+        write_spec_bundle(root, directory, files, binding, written)
     except BaseException as exc:
         # A partial bundle would refuse the rerun with SpecExistsError.
         problems = roll_back(written)

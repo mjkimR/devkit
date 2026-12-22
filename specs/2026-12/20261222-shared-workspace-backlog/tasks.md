@@ -119,3 +119,15 @@ Starting HEAD `36f0b2c60bcda4be2caad05601cfde69c883d8f6`, observed base `69ba760
 3. Five new failures reproduced before the fix. Focused checks passed (25), as did lint, types, 23 rules, sync check, declared exits (549, 591, 81, 726) and just test-affected --base 36f0b2c60 (4,830). No changed E2E files.
 4. Review 01 findings 1 and 3 remain for T-07, T-08 and T-09. Reflect finding 7 in the graph design at reconciliation.
 5. Revalidate wave 2 on the repaired reader and definitions. No user decision.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `1633c14baf76334d00459dd2618f8d95b4cba1f7`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-07, T-08, T-09.
+
+1. T-07 — `packages/devkit-spec/src/devkit_spec/features/proposals/services/adoption.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/binding.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py`, `packages/devkit-spec/tests/integration/features/proposals/test_adoption.py`.
+   T-08 — `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py`.
+   T-09 — `packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py`.
+2. Review 01 command checks include the composed handoff before checkout creation. Revalidated unchanged tasks T-05, T-06 and T-10 against both repaired prerequisites.
+3. Five new command failures reproduced. Focused tests passed (38), as did all exits (549, 591, 81, 726, 434, 130, 28, 10, 159, 7), lint, types, 23 rules, 9 deployed suites and sync check. Full just test-affected passed (9,738 with 4 skips) and E2E passed (484 with 12 skips). A first run supplied cache_dir via the environment, which nested pytest rejected. Passing that argument only on the outer command fixed both harness failures. The comparison fixture again measured 2, 0, 3 diagnostics.
+4. No open failures or deferred deliverables.
+5. All review 01 code findings addressed. Require another independent review of the batch and graph impact. No user decision.

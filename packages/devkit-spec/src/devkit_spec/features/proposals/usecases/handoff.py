@@ -77,7 +77,6 @@ from devkit_docs.features.documents.models.model import Document
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.supersession import replacement_texts
 from devkit_docs.features.documents.services.dependencies import cycle_members, live_unit, target_problem
-from devkit_docs.features.documents.services.workspace import workspace_of
 
 from devkit_spec.base.axes import DEFAULT_WORKFLOW, PROPOSAL_WORKFLOW, TASK_KINDS
 from devkit_spec.base.errors import (
@@ -100,6 +99,7 @@ from devkit_spec.base.errors import (
 from devkit_spec.base.units import proposal_anchor
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import require_development_branch
+from devkit_spec.features.proposals.services.adoption import require_formal
 from devkit_spec.features.proposals.services.body import CarriedProposal, carry_proposal_body
 from devkit_spec.features.proposals.services.history import rewrite_history
 from devkit_spec.features.proposals.services.residual import REVIEW, report_residual_links
@@ -116,7 +116,7 @@ from devkit_spec.features.proposals.services.rewrite import (
     rewrite_links,
     rewrite_paths,
 )
-from devkit_spec.features.proposals.usecases.binding import unbound_guidance
+from devkit_spec.features.proposals.usecases.binding import check_generated_binding, unbound_guidance
 from devkit_spec.features.proposals.usecases.feedback import plan_open_feedback
 from devkit_spec.features.proposals.usecases.scaffold import (
     DECISIONS,
@@ -349,6 +349,24 @@ def _spec_aliases(source: Document) -> tuple[str, ...]:
     return tuple(f"SPEC-{alias.removeprefix('PROP-')}" for alias in source.aliases)
 
 
+def check_handoff_binding(root: Path, slug: str, source: Document, *, required: bool) -> None:
+    """Project the Development header before a composed handoff creates its checkout."""
+    meta = source.frontmatter
+    binding, _ = handoff_binding(root, meta.get("task_kind"), source.path, required=required)
+    day = date.today()
+    files = spec_files(
+        slug,
+        text_value(meta.get("title")) or slug,
+        day.isoformat(),
+        origin="",
+        meta=meta,
+        namespace=_namespace(root, meta, source.path),
+        summary=_summary(meta, source.path),
+        aliases=_spec_aliases(source),
+    )
+    check_generated_binding(root, spec_dir(root, slug, day) / SPEC_FILE, files[SPEC_FILE], binding)
+
+
 def check_handoff_source(index: DocumentIndex, slug: str, proposal_rel: str) -> Document:
     """Check ownership and translated spec names before starting a worktree or writing the handoff."""
     source = next((d for d in index.documents if d.path == proposal_rel), None)
@@ -358,13 +376,7 @@ def check_handoff_source(index: DocumentIndex, slug: str, proposal_rel: str) -> 
             target_files=[proposal_rel],
             fix=f"Set id: PROP-{slug} in the frontmatter of {proposal_rel}, then rerun the handoff",
         )
-    workspace = workspace_of(index, source)
-    if workspace.kind != "formal":
-        raise ProposalInvalidError(
-            f"handoff requires a formal proposal: {workspace.problem or workspace.kind}",
-            target_files=[proposal_rel],
-            fix="Repair conflicting ownership or adopt the queued request before Planning",
-        )
+    require_formal(index.root, index.root / proposal_rel)
     if not index.unique_identity(source) or source.alias_issues:
         raise ProposalInvalidError(
             f"handoff source {source.id} has an ambiguous or invalid identity",
@@ -538,7 +550,7 @@ def handoff_proposal(
     leftovers: list[Path] = []  # sources copied across file systems, removed once every write succeeded
     promoted: dict[str, str] = {}
     try:
-        write_spec_bundle(target_dir, files, binding, written)
+        write_spec_bundle(root, target_dir, files, binding, written)
         if target_docs_text is not None:
             (target_dir / TARGET_DOCS).write_text(target_docs_text, encoding="utf-8")
         for decision in decisions:

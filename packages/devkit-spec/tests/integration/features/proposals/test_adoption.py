@@ -19,6 +19,7 @@ from devkit_spec.features.proposals import AcceptProposalUseCase, CreateProposal
 from devkit_spec.features.proposals.services import adoption
 from devkit_spec.features.proposals.usecases.backlog import CheckBacklogUseCase
 from devkit_spec.features.proposals.usecases.scaffold import CreateProposalDecisionUseCase
+from devkit_spec.features.proposals.usecases.specs import create_spec
 
 TASK = {"task_id": "task-7", "approach": "sdd", "origin": "/spec"}
 REQUEST = {"mode": "continue", "task_id": "task-7", "state": "active", "evidence": [TASK]}
@@ -43,6 +44,9 @@ depends_on: [SPEC-import]
 ## Request
 
 Cancel [large imports](materials/import.md).
+
+### Keep
+Preserve completed rows.
 
 ## Rationale
 
@@ -118,7 +122,7 @@ def test_cli_adopts_the_same_bundle_with_recoverable_evidence(queued: Path) -> N
         "source": source,
         "namespace": "api",
         "task": TASK,
-        "goal": "Cancel [large imports](materials/import.md).",
+        "goal": "Cancel [large imports](materials/import.md).\n\n### Keep\nPreserve completed rows.",
         "rationale": "Free the worker sooner.",
         "links": ["materials/import.md"],
         "priority": "critical",
@@ -141,6 +145,45 @@ def test_cli_adopts_the_same_bundle_with_recoverable_evidence(queued: Path) -> N
     assert CheckBacklogUseCase().execute(queued, "cancel").status == "draft"
     with pytest.raises(ProposalInvalidError):
         _adopt(queued)
+
+
+def test_new_proposal_checks_generated_header(workspace: Path) -> None:
+    text = PROPOSAL_WORKFLOW.replace("stages:", "binding_exclusions: {status: [draft]}\nstages:")
+    write_workflow(workspace, "sdd-proposal", text)
+    with pytest.raises(AdvisoryError) as error:
+        CreateProposalUseCase().execute(workspace, "cancel", task_context=CONTEXT)
+    assert error.value.code == "WORKFLOW_NOT_BINDABLE"
+    assert not (workspace / BUNDLE).exists()
+
+
+def _exclude_planned(root: Path) -> None:
+    definition = write_workflow(root, "sdd-spec-feature")
+    definition.write_text(definition.read_text().replace("stages:", "binding_exclusions: {status: [planned]}\nstages:"))
+
+
+def test_new_spec_checks_generated_header(workspace: Path) -> None:
+    _exclude_planned(workspace)
+    with pytest.raises(AdvisoryError) as error:
+        create_spec(workspace, "cancel", day=TODAY, task_context=CONTEXT)
+    assert error.value.code == "WORKFLOW_NOT_BINDABLE"
+    assert not (workspace / f"specs/{MONTH}/{STAMP}-cancel").exists()
+
+
+def test_handoff_checks_generated_header_before_moving_anything(queued: Path) -> None:
+    write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
+    _exclude_planned(queued)
+    _adopt(queued)
+    anchor = queued / BUNDLE / "proposal.md"
+    accept(anchor)
+    record_acceptance(anchor)
+    _commit(queued)
+    git(queued, "switch", "-qc", "dev-cancel")
+    before = _files(queued)
+    with pytest.raises(AdvisoryError) as error:
+        handoff_proposal(queued, "cancel", today=TODAY, task_context=CONTEXT)
+    assert error.value.code == "WORKFLOW_NOT_BINDABLE"
+    assert _files(queued) == before
+    assert not (queued / f"specs/{MONTH}/{STAMP}-cancel").exists()
 
 
 def test_handoff_carries_the_original_claim_and_open_feedback(queued: Path) -> None:
@@ -256,6 +299,18 @@ def test_physical_package_source_never_creates_a_duplicate(queued: Path) -> None
     with pytest.raises(ProposalExistsError):
         CreateProposalUseCase().execute(queued, "cancel", task_context=CONTEXT)
     assert not (queued / BUNDLE).exists() and (package / "proposal.md").read_text() == QUEUED
+
+
+def test_manual_acceptance_cannot_retire_a_committed_neutral_request(queued: Path) -> None:
+    write_workflow(queued, "sdd-spec-feature")
+    git(queued, "switch", "-qc", "dev-cancel")
+    anchor = queued / BUNDLE / "proposal.md"
+    anchor.write_text(QUEUED.replace("queued\napproach: unassigned", "accepted"))
+    before = _files(queued)
+    with pytest.raises(ProposalInvalidError, match="committed source"):
+        handoff_proposal(queued, "cancel", today=TODAY, task_context=CONTEXT)
+    assert _files(queued) == before
+    assert not (queued / f"specs/{MONTH}/{STAMP}-cancel").exists()
 
 
 def test_unpublished_manual_conversion_does_not_authorize_a_formal_edit(queued: Path) -> None:

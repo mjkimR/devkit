@@ -11,6 +11,7 @@ from pathlib import Path
 
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.workflow import Binding, Workspace
+from devkit_core.core.frontmatter import parse
 from devkit_core.core.logs import get_logger
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
@@ -39,6 +40,16 @@ def unbound_guidance(root: Path, unit: str, default: str) -> tuple[str, tuple[st
         "Bind it to the workflow that fits the unit: run the matching command in [DETAIL]",
         tuple(f"{DEVKIT} workflow bind --unit {unit} --workflow {workflow}" for workflow in ids),
     )
+
+
+def check_generated_binding(root: Path, anchor: Path, text: str, binding: Binding | None) -> None:
+    """Check the exact generated status, metadata and binding before creating any directory."""
+    if binding is None:
+        return
+    workspace = Workspace(root, lint=None, ancestor=None)
+    doc = workspace.definition(binding.workflow)
+    projected = {**(parse(text).data or {}), "workflow": binding.workflow}
+    workspace.require_bindable_anchor(doc, projected, anchor.relative_to(root).as_posix())
 
 
 def resolve_binding(

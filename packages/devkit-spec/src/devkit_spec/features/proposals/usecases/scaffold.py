@@ -57,7 +57,7 @@ from devkit_spec.base.units import proposal_anchor, proposal_unit
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import SLUG_LIMIT, planning_branch_elsewhere
 from devkit_spec.features.proposals.services.adoption import prepare_adoption, require_formal
-from devkit_spec.features.proposals.usecases.binding import resolve_binding, unbound_guidance
+from devkit_spec.features.proposals.usecases.binding import check_generated_binding, resolve_binding, unbound_guidance
 
 DECISIONS = "decisions"
 MATERIALS = "materials"
@@ -764,6 +764,7 @@ class CreateProposalUseCase(BaseUseCase):
                 decomposed_from=decomposed_from,
                 needs_decompose=needs_decompose,
             )
+            check_generated_binding(root, proposal, text, binding)
             try:
                 make_dirs(bundle, written)
                 proposal.write_text(text, encoding="utf-8")
