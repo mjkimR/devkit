@@ -2,7 +2,7 @@
 id: PROP-document-graph-refresh
 title: Refresh document relationships from Git changes
 summary: "Show reviewers which citations changed meaning, even when the referring file stayed untouched. Refresh the local graph from Git changes and verify the staged snapshot without altering the commit."
-status: draft
+status: reviewing
 created_at: 2026-12-22
 target_area: capabilities/documents/
 priority: high
@@ -48,7 +48,7 @@ refresh revisits unchanged sources that cite changed IDs or aliases.
 - **Q2.** Can a reverse index of written IDs find all affected sources when an alias changes owners?
   Check both old and new names against a clean build, including ambiguous and newly resolvable names.
 - **Q3.** How can the final gate verify the staged graph without reading unstaged bytes? The command runner
-  uses the working directory (`packages/devkit-agt/src/devkit_agt/features/gate/usecases/gates/commands.py:16`).
+  uses the working directory (`packages/devkit-agt/src/devkit_agt/features/gate/usecases/gates/commands.py:120`).
   Compare staged rule execution with an explicit snapshot reader.
 
 ## 3. Proposed Design & Impact
@@ -61,7 +61,7 @@ target fragment in the grouping key when present. Show changes in alias spelling
 ID stays the same. Keep location-only moves separate.
 
 In a fixture, stage deletion of `CAP-DOCS-document-model` and restore it only in the working tree.
-For the three body citations in `ADR-bare-planned-markers` (lines 69, 72 and 75 at `4f301b480`),
+For the three body citations in `ADR-bare-planned-markers` (lines 69, 72 and 75 at `f36baa50c`),
 one illustrative row compares HEAD with the index.
 
 | Source | Written target | Resolution | Citations |
