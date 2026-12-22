@@ -90,7 +90,8 @@ evidence by expected path or check. Merge identical rows only if the batch mappi
 For post-change proof, check that each applicable finding carries the required evidence instructions.
 Mark execution outside the sweep because no change was applied. Use `N/A` if no such change is proposed.
 For example, a CLI removal needs a future usage error and a working named replacement.
-Keep `P3` keys internal. Count distinct keys once across groups and count dropped candidates and `P3` separately.
+Keep `P3` findings out of the decision round. Count distinct keys once across groups and count dropped candidates
+and `P3` separately.
 
 ## 5. Reconcile once immediately before decisions
 
@@ -117,9 +118,11 @@ Keep `P3` keys internal. Count distinct keys once across groups and count droppe
    - Open with verified counts by priority. Infer no coverage from a zero count.
    - Give the intake, baseline, fallbacks, cleanup issues and checkout check.
    - For each area list assigned and read paths by batch, exclusions with reasons, group rows with evidence,
-     shared checks, comparison status, gaps, stale evidence, dropped and `P3` counts. Hide `P3` keys.
+     shared checks, comparison status, gaps, stale evidence, dropped and `P3` counts.
    - Give findings with priority, evidence versions, decisions, provenance and required proof, follow-ups,
      totals per disposition and pending count.
+   - List each distinct `P3` once in one line with area, `file:line`, observation and smallest fix. State that
+     these lines carry no decision and may be stale once the code changes.
    - Derive outcome from decisions alone. Use `stopped at decision round` for no answer to presented findings,
      `partially decided` for some answers and `decided` for all answered or none needed (zero pending).
 4. Compare HEAD, `git status --short` and dirty content with intake separately. Report unexpected changes as

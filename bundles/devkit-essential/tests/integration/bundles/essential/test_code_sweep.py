@@ -102,11 +102,16 @@ def test_findings_are_verified_at_their_location_with_evidence_and_cost() -> Non
 
 
 @pytest.mark.contract(f"{CAP}#priorities")
-def test_findings_carry_priorities_and_p3_is_counted_not_presented() -> None:
+def test_findings_carry_priorities_and_p3_is_listed_in_the_report_only() -> None:
     text = _skill()
     assert_rule(text, "`P1`:", "real bug", "measured performance cost", "test that proves nothing", "misleads")
     assert_rule(text, "`P2`:", "maintenance cost with a clear payoff")
-    assert_rule(text, "`P3`:", "nitpick", "count it in the coverage", "do not present it")
+    assert_rule(text, "`P3`:", "nitpick", "count it in the coverage", "list it in the report", "do not present it")
+    assert_rule(text, "decision round gives only the count", "the report lists them")
+    protocol = _reference("run-protocol")
+    assert_rule(
+        protocol, "each distinct `P3` once", "area", "`file:line`", "observation", "smallest fix", "no decision"
+    )
 
 
 @pytest.mark.contract(f"{CAP}#one-decision-round")

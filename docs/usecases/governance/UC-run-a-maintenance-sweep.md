@@ -36,8 +36,8 @@ created_at: 2026-12-10
    candidates at every cited location and prioritizes findings (`CAP-DLV-maintenance-sweep`).
 4. The developer sees the reconciled coverage gaps before deciding verified findings in one round,
    `P1` first (`CAP-DLV-maintenance-sweep`).
-5. The agent checks evidence freshness and reports coverage separately from decisions, leaving all
-   application to the developer (`CAP-DLV-maintenance-sweep`).
+5. The agent checks evidence freshness, reports coverage separately from decisions and lists the minor
+   findings that needed no decision, leaving all application to the developer (`CAP-DLV-maintenance-sweep`).
 
 ## 3. Extensions
 
