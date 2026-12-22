@@ -2,7 +2,7 @@
 id: MS-document-graph
 title: Trace document and content relationships from Markdown
 summary: "Agents can follow references across documents and then into structured content. Each result points back to its source and can be reproduced from the same repository state."
-status: planned
+status: done
 created_at: 2026-12-22
 depends_on: []
 ---
@@ -36,5 +36,5 @@ interaction. This advances bounded context and deterministic execution under `AR
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
