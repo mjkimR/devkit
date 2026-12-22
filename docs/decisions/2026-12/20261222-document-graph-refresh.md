@@ -1,13 +1,13 @@
 ---
-id: PADR-document-graph-refresh
+id: ADR-document-graph-refresh
 title: Reuse citation edges across verified Git snapshots
 summary: For reviewing document changes, we reuse projection records against fresh Markdown indexes to expose changes in untouched sources, accepting a full input read on both sides.
-proposal: PROP-document-graph-refresh
-status: draft
+proposal: SPEC-document-graph-refresh
+status: accepted
 created_at: 2026-12-22
 ---
 
-# [PADR-document-graph-refresh] Reuse citation edges across verified Git snapshots
+# [ADR-document-graph-refresh] Reuse citation edges across verified Git snapshots
 
 ## 1. Context & Problem Statement
 

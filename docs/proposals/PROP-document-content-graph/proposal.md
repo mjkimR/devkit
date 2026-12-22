@@ -10,7 +10,7 @@ size: L
 planning_effort: medium
 dev_effort: medium
 milestone: MS-document-graph
-depends_on: [SPEC-document-graph-query, PROP-document-graph-refresh]
+depends_on: [SPEC-document-graph-query, SPEC-document-graph-refresh]
 boundaries:
   owns:
     - docs/capabilities/documents/
@@ -73,6 +73,6 @@ viewer redesign, graph editor or runtime UI changes.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Use the two rows above as a fixture for `PROP-document-graph-refresh`. Remove one row and verify the
+Use the two rows above as a fixture for `SPEC-document-graph-refresh`. Remove one row and verify the
 other route remains visible in both matrices. Compare the refreshed result with a clean build.
 Disabling content traversal must preserve document lookup and existing UX checks.

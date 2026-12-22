@@ -2,7 +2,7 @@
 id: PROP-document-graph-refresh-target
 title: Living Spec targets for document-graph-refresh
 status: draft
-proposal: PROP-document-graph-refresh
+proposal: SPEC-document-graph-refresh
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -55,7 +55,7 @@ valid. Put the staged deletion walkthrough in the command reference for reviewer
 
 ## 3. Architecture & Decision Impact
 
-Promote `PADR-document-graph-refresh` at handoff and replace draft traces in Development.
+Promote `ADR-document-graph-refresh` at handoff and replace draft traces in Development.
 `ADR-document-graph-projection` and `ADR-document-system` still govern projection and indexing.
 `ARCH-05-1-containers` and `ARCH-05-2-components` already assign graph projection to documents.
 The existing rules dependency exposes the commit-index selector. `ARCH-03-context` includes local

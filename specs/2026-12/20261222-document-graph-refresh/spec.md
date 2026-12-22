@@ -1,36 +1,26 @@
 ---
-id: PROP-document-graph-refresh
+id: SPEC-document-graph-refresh
 title: Refresh document relationships from Git changes
-summary: "Show reviewers which citations changed meaning, even when the referring file stayed untouched. Refresh the local graph from Git changes and verify the staged snapshot without altering the commit."
-status: accepted
-created_at: 2026-12-22
-target_area: capabilities/documents/
-priority: high
-size: L
-planning_effort: medium
-dev_effort: medium
-milestone: MS-document-graph
-depends_on: [SPEC-document-graph-query]
-boundaries:
-  owns:
-    - docs/capabilities/documents/
-    - docs/development/reference/docs.md
-    - packages/devkit-docs/
-    - docs/designs/
-    - docs/decisions/2026-12/
-    - docs/capabilities/harness/CAP-HARN-command-mount.md
-    - docs/development/reference/gate.md
-  excludes:
-    - scripts/affected_tests.py
-    - extensions/devkit-viewer/
-    - docs/ux/
-task_kind: feature
-workflow: sdd-proposal
+summary: Show reviewers which citations changed meaning, even when the referring file stayed untouched. Refresh the local graph from Git changes and verify the staged snapshot without altering the commit.
+status: planned
+created: 2026-12-22
+depends_on:
+  - SPEC-document-graph-query
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-document-graph-refresh] Refresh document relationships from Git changes
+# [SPEC-document-graph-refresh] Refresh document relationships from Git changes
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-document-graph-refresh on 2026-12-22.
+- **Preserved Materials**: `docs/materials/2026-12/20261222-document-graph-refresh`
+- Target Docs Blueprint: `PROP-document-graph-refresh-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Deleting a target can break citations in untouched documents. Moving a paragraph can shift every
 citation below it without changing a single destination. A reviewer needs to see the broken links first
@@ -40,7 +30,26 @@ and inspect the original passages on demand.
 `SPEC-document-graph-query` supplies the clean-build comparison. The refresh reuses records only after
 revisiting unchanged sources that cite changed IDs or aliases.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Refresh document relationships from Git changes so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1.** How can the reader validate a baseline across worktrees, branch switches, partially staged edits
   and untracked files? Check snapshot identity and changes to the extractor, schema and resolution settings.
@@ -50,9 +59,9 @@ revisiting unchanged sources that cite changed IDs or aliases.
   uses the working directory (`packages/devkit-agt/src/devkit_agt/features/gate/usecases/gates/commands.py:120`).
   Compare staged rule execution with an explicit snapshot reader.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### What a reviewer sees
+#### What a reviewer sees
 
 Lead with additions, removals and changes to resolution. Group repeated citations only when the physical source
 and both sides' relation, written target and resolution agree. Include the source rule and
@@ -70,7 +79,7 @@ one illustrative row compares HEAD with the index.
 Expanding the row reveals each source field and location. Comparing HEAD with the working tree shows
 no change to these citations. Check each result against a clean build of its own inputs.
 
-### Planning decisions
+#### Planning decisions
 
 1. **Compare one pair at a time.** Extend the existing command group with
    `devkit docs graph changes [--staged] [--detail HANDLE]`, plus `--refresh` or `--check` as
@@ -95,7 +104,7 @@ no change to these citations. Check each result against a clean build of its own
    memory. Explicit refresh stores only this baseline so uncommitted passages stay out of the cache.
    Compute the target from the baseline in memory on every comparison. This repeats projection of
    edits since HEAD but avoids managing generations for every combination of partially staged changes.
-   See `PADR-document-graph-refresh` and `MAT-document-graph-refresh`.
+   See `ADR-document-graph-refresh` and `MAT-document-graph-refresh`.
 4. **Find affected sources.** Compare HEAD's Git entries with the selected manifest, reconciling
    changed paths with actual contents, file membership and computed nodes in both indexes. Treat a
    move as removal plus addition. Reproject added or changed sources and drop removed ones. Include
@@ -128,7 +137,7 @@ no change to these citations. Check each result against a clean build of its own
 content traversal, GraphQL endpoint, background service, new feature dependency or change to
 ordinary document commands, graph reads or the parse memo contract.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Use the same revision with edge reuse disabled as the clean oracle. Run small Git fixtures in the
 existing package tests and CI. Compare cold, warm and missing-cache results, including complete
@@ -144,3 +153,4 @@ neither comparison shows a change on a clean checkout. Delete the auxiliary targ
 existing prerequisite fixture. Expect one resolved-to-missing transition from `REFERENCES` to
 `DEPENDS_ON` for its unchanged citation, ahead of ordinary additions and removals.
 The graph remains disposable when its cache is unavailable. No timing threshold applies.
+

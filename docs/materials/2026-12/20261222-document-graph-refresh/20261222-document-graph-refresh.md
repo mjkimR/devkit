@@ -36,7 +36,7 @@ Concurrent writers can waste work without merging generations.
 `devkit docs graph paths ADR-bare-planned-markers --history --format json` reported one group
 of three references to `CAP-DOCS-document-model`. Expanding its handle with `graph detail`
 gave body positions 69:31, 72:5 and 75:5. The staged deletion comparison in
-`PROP-document-graph-refresh` remains a Development fixture.
+`SPEC-document-graph-refresh` remains a Development fixture.
 Use a full projection of each same captured input as the oracle. Include moved citations,
 partial staging, filtered endpoints and aliases that start or stop resolving. Compare exact
 evidence before truncation. No timing comparison is needed.
