@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import yaml
 from devkit_core.core.frontmatter import locate
@@ -13,6 +14,11 @@ from devkit_docs.features.documents.models.model import BODY, Document, Referenc
 from devkit_docs.features.documents.models.parse import field_node
 from devkit_docs.features.documents.models.supersession import ReplacementText, replacement_texts, supersedes_ids
 from devkit_docs.features.documents.repositories.index import DocumentIndex
+
+
+def read_index(root: Path) -> DocumentIndex:
+    """Reuse existing cached parses without creating or replacing the workspace memo."""
+    return DocumentIndex.load(root, read=lambda path: path.read_text(encoding="utf-8"))
 
 
 def project_edges(index: DocumentIndex, view: View, nodes: dict[str, Node]) -> Graph:

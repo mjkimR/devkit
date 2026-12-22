@@ -28,6 +28,7 @@ from devkit_docs.features.documents.models.graph import (
     View,
 )
 from devkit_docs.features.documents.models.ids import split_citation
+from devkit_docs.features.documents.repositories.graph import read_index
 
 type GraphResult = tuple[dict[str, Any], Sequence[AdvisoryError]]
 
@@ -125,14 +126,17 @@ class GraphPathsUseCase(BaseUseCase):
                 target_files=["--direction", "--depth"],
                 fix=f"Pass --direction out or in and --depth between 1 and {MAX_HOPS}",
             )
-        index = DocumentIndex.load(root)
+        index = read_index(root)
         with index.problems_on_refusal():
             if split_citation(seed) is None:
-                canonical = index.resolve(seed).id
+                document = index.resolve(seed)
+                canonical = document.id
             else:
                 document, rule, _ = index.lookup_rule(seed)
                 canonical = index.rule_id(document, rule)
-            return paths(project(index, view), canonical, direction, depth, limit), index.problems
+            return paths(
+                project(index, view), canonical, direction, depth, limit, seed_path=document.path
+            ), index.problems
 
 
 class GraphDetailUseCase(BaseUseCase):
@@ -146,7 +150,7 @@ class GraphDetailUseCase(BaseUseCase):
             raise ArgumentError(
                 f"--offset {offset} is negative", target_files=["--offset"], fix="Pass --offset 0 or more"
             )
-        index = DocumentIndex.load(root)
+        index = read_index(root)
         with index.problems_on_refusal():
             return detail(project(index, view), handle, offset, limit), index.problems
 
@@ -159,6 +163,6 @@ class GraphQueryUseCase(BaseUseCase):
         from devkit_docs.features.documents.services.cypher import parse
 
         query = parse(statement, params, limit)
-        index = DocumentIndex.load(root)
+        index = read_index(root)
         with index.problems_on_refusal():
             return execute(project(index, view), query), index.problems

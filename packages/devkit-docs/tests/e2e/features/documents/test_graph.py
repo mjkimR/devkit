@@ -81,7 +81,10 @@ def test_trace_alias_incoming_and_reopen_each_occurrence(project: Path) -> None:
     assert (first["source_rule"], first["fragment"]) == ("related-decisions", "outcome-traces")
     summary = _run(project, *args)
     assert f"source=CAP-DOCS-document-lookup#related-decisions relation=REFERENCES target={SEED}" in summary
-    assert f"[PATH: {handle},{second['handle']}]" in summary
+    assert f"[HOP: 1 handle={handle} " in summary
+    assert f"[HOP: 2 handle={second['handle']} " in summary
+    assert summary.count(handle) == summary.count(second["handle"]) == 1
+    assert "[PATH: 1]" in summary and "[PATH: 1,2]" in summary
     assert _data(project, *args, "--limit", "1")["truncated"]
 
     page = ("detail", handle, "--history", "--limit", "1")
@@ -182,3 +185,36 @@ def test_query_both_published_examples_and_bound_rows(project: Path) -> None:
         "[ROW: source=CAP-DOCS-document-lookup]",
         "[SUMMARY: rows=1 truncated=yes]",
     ]
+
+
+@pytest.mark.parametrize("suffix", ["", "#entry"])
+def test_alias_keeps_original_document_across_view_filters(project: Path, suffix: str) -> None:
+    config = project / ".devkit/config.toml"
+    with config.open("a", encoding="utf-8") as stream:
+        stream.write(
+            '\n[[tool.docs.namespaces]]\nname="api"\npath="api"\n[[tool.docs.namespaces]]\nname="web"\npath="web"\n'
+        )
+    for name in ("api", "web"):
+        alias = "aliases: [CAP-X-unique]\n" if name == "web" else ""
+        write_file(
+            project, f"docs/packages/{name}/dup.md", f"---\nid: CAP-X-dup\n{alias}---\n1. **Entry**: see `UC-{name}`.\n"
+        )
+    args = ("paths", "CAP-X-unique" + suffix)
+    filtered = _data(project, *args, "--namespace", "api", code=2)
+    assert filtered["error"]["code"] == "ARGUMENT_INVALID"
+    for flags in ([], ["--namespace", "web"]):
+        (hop,) = _data(project, *args, *flags)["hops"]
+        assert (hop["source_path"], hop["target"]) == ("docs/packages/web/dup.md", "UC-web")
+
+
+def test_graph_leaves_missing_and_stale_workspace_memos_untouched(project: Path) -> None:
+    memo = project / ".devkit/transient/docs/document-index.json"
+    memo.parent.mkdir(parents=True, exist_ok=True)
+    (hop,) = _data(project, "paths", SEED, "--direction", "in")["hops"]
+    assert not memo.exists()
+    memo.write_bytes(b"stale")
+    _data(project, "detail", hop["handle"])
+    assert memo.read_bytes() == b"stale"
+    if sqlite3.sqlite_version_info >= (3, 45):
+        _data(project, "query", "MATCH (d:Document) RETURN d.id AS doc LIMIT 1")
+        assert memo.read_bytes() == b"stale"

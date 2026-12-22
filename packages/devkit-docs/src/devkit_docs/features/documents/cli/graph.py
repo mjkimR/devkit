@@ -93,15 +93,19 @@ def _endpoint(document: str, fragment: str | None) -> str:
 
 
 def _echo_paths(data: dict[str, Any]) -> None:
+    # Keep long, copyable handles on the hop only. Ordinals are local to this text response.
+    numbers = {hop["handle"]: str(i) for i, hop in enumerate(data["hops"], 1)}
     for hop in data["hops"]:
+        ordinal = numbers[hop["handle"]]
         if hop.get("omitted"):
-            click.echo(fields_line("HOP", **hop))
+            click.echo(sentinel("HOP", ordinal, **hop))
             continue
         errors = {key: hop[key] for key in ("reason", "rule_error", "proposed") if hop[key]}
         click.echo(
             sentinel(
                 "HOP",
-                hop["handle"],
+                ordinal,
+                handle=hop["handle"],
                 source=_endpoint(hop["source"], hop["source_rule"]),
                 relation=hop["relation"],
                 target=_endpoint(hop["target"], hop["fragment"]),
@@ -112,7 +116,7 @@ def _echo_paths(data: dict[str, Any]) -> None:
             )
         )
     for path in data["paths"]:
-        click.echo(sentinel("PATH", ",".join(path)))
+        click.echo(sentinel("PATH", ",".join(numbers[key] for key in path)))
     click.echo(fields_line("SUMMARY", paths=len(data["paths"]), hops=len(data["hops"]), truncated=data["truncated"]))
 
 

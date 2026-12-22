@@ -70,3 +70,13 @@ Starting HEAD `01f504300eb81b329c608fea543e7f98df2ca7da`, observed base `7c0a004
 3. Tree be6790e93660 passed all 124 task tests, staged rules, lint and types. Both affected tiers ran in full (9373 passed, 4 skipped and 483 E2E passed, 12 skipped). Both schema examples returned repository rows. No-extra installation retained list, resolve, refs, schema, paths and detail and refused query with the install remedy. Three in-memory viewer cases from formal.test.ts:74–101 matched typed and prose references and excluded provenance.
 4. No expected failures or deferred work. Budget refusals are intentional even on low-output queries.
 5. Release for independent review, including the single walkthrough. No questions.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `92e0580b6ebe7bce10eaf81b26ae5611cd0afa39`, observed base `7c0a004bd3778ba02e9ef5a41ffdbdac5f81b02f`, tasks T-03, T-04, T-05, T-06, T-07.
+
+1. T-03 supplies a read-only index reader in repositories/graph.py. T-04 keeps the physical seed in services/graph.py. T-07 passes the path in usecases/graph.py, numbers hops in cli/graph.py and covers both findings in the E2E graph test. T-05 and T-06 unchanged.
+2. Text paths now reference response-local hop numbers to reduce repetition. The grouped hop carries its full handle and JSON still uses full handles throughout.
+3. Three failing E2E regressions passed after repair. Tree 8727fae0dfa7 passed all 127 task tests, lint, types, staged rules, isolated no-extra checks and both full affected tiers (9373 unit/integration passed, 4 skipped and 486 E2E passed, 12 skipped).
+4. No remaining issue or expected failure.
+5. Reverify both review findings. The walkthrough remains a single evaluation.

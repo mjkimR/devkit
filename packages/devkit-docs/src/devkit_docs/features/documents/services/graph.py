@@ -80,9 +80,11 @@ def _groups(graph: Graph) -> Iterator[_Hop]:
         yield _Hop(graph.view, edges)
 
 
-def _walk(graph: Graph, seed: str, direction: str, depth: int) -> Iterator[tuple[tuple[str, ...], _Hop]]:
+def _walk(
+    graph: Graph, seed: str, direction: str, depth: int, seed_path: str | None
+) -> Iterator[tuple[tuple[str, ...], _Hop]]:
     document, rule = split_citation(seed) or (seed, None)
-    roots = [node.path for node in graph.nodes if node.id == document]
+    roots = [node.path for node in graph.nodes if node.id == document and (seed_path is None or node.path == seed_path)]
     if len(roots) != 1:
         raise ArgumentError(
             "The seed must identify one document in the selected graph.",
@@ -113,14 +115,16 @@ def _walk(graph: Graph, seed: str, direction: str, depth: int) -> Iterator[tuple
                 queue.append((route, (*visited, end.path)))
 
 
-def paths(graph: Graph, seed: str, direction: str, depth: int, limit: int) -> dict[str, Any]:
+def paths(
+    graph: Graph, seed: str, direction: str, depth: int, limit: int, *, seed_path: str | None = None
+) -> dict[str, Any]:
     """Trace a canonical seed breadth first. Every path prefix precedes its extensions."""
     hops: dict[str, dict[str, Any]] = {}
     routes: list[list[str]] = []
     truncated = False
     budget = _DATA_BYTES - len(_encode({"hops": [], "paths": [], "truncated": False}))
     remaining = budget
-    for route, hop in _walk(graph, seed, direction, depth):
+    for route, hop in _walk(graph, seed, direction, depth, seed_path):
         if len(routes) == limit:
             truncated = True
             break
