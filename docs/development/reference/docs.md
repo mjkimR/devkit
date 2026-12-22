@@ -25,6 +25,7 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 | --- | --- |
 | `devkit docs resolve <ID>...` | Path of each document ID; a capability rule ID `<CAP ID>#<slug>` also prints its line |
 | `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<CAP ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
+| `devkit docs graph` | Discover the schema, trace paths, expand evidence and run bounded read-only Cypher |
 | `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
 | `devkit docs search <QUERY>...` | Ranked documents; the `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
 | `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
@@ -36,6 +37,67 @@ The area rollup has no command: the library use cases `AreaRollupUseCase` and `A
 capabilities with rule-status counts, its other documents, the accepted decisions whose references or Decision
 Outcome traces name them and the related operations guides) with the opt-in options `with_evidence`, `active_work`,
 `blockers` and `with_remarks`.
+
+## Follow a citation
+
+Start with the graph schema. Trace a rule inward, then use one handle from the summary to see
+where each citation appears in Markdown.
+
+```bash
+uv run devkit docs graph schema
+uv run devkit docs graph paths CAP-DOCS-document-model#outcome-traces --direction in --depth 2
+uv run devkit docs graph detail "$handle" --offset 0 --format json
+```
+
+- `paths ID` accepts a document ID, alias or rule ID. Direction defaults to `out` and depth to 1
+  (maximum 3). Arrows retain the direction of the citation. A rule seed constrains the first hop.
+  Later hops join by document. A document that cites the lookup capability need not cite its individual rules.
+- JSON `hops` describes each grouped relationship once. `paths` lists sequences of handles. A handle
+  identifies the directed group, view and ordered evidence. Reuse the same filters for `detail HANDLE`.
+  Read `occurrences` in order, passing `next` as the next `--offset` until it is null. Lines and columns
+  start at 1. Slice the Markdown at the zero-based character offsets `[start, end)` to recover omitted text.
+- All three data commands default to current documents across every namespace. `--history` adds
+  historical documents. `--namespace NAME` selects the named package plus global documents.
+  For parity with `refs`, include history and omit the namespace filter.
+- `--limit N` accepts 1–500 records, default 50. Results also have a 65,536-byte data budget.
+  A successful response exits 0, including when `truncated` is true. Narrow the view or follow the detail cursor.
+
+Text schema uses `[LABEL]`, `[RELATIONSHIPS]`, `[FILTERS]`, `[DIRECTIONS]`, `[LIMITS]`,
+`[CYPHER]` and `[EXAMPLE_CMD]`. The JSON keys are `labels`, `relationships`, `properties`, `filters`,
+`directions`, `limits`, `grammar` and `examples`. Text `[PATH]` rows use the local numbers on `[HOP]` rows.
+Copy the full `handle` from a hop for `detail`. JSON paths always contain full handles.
+Detail emits `[OCCURRENCE]`, `[PAGE]` and, for more records, `[NEXT_CMD]`. Its JSON also reports
+`total`. Query emits `[COLUMNS]` and `[ROW]`. All three include `[SUMMARY]` in text and `notices` in JSON.
+For invalid requests (`ARGUMENT_INVALID`, error), check the bounds and syntax or renew a stale handle.
+Seed errors use the same ID and rule errors as `refs`. Index warnings and configuration errors follow
+`CAP-DOCS-document-lookup` §4.5.
+
+If a hop and its path alone exceed the budget, `truncated` is true. The reduced hop has `omitted: true`,
+`handle`, `count`, `relation`, `reason`, `rule_error` and `proposed`. It omits endpoint IDs, paths and
+rule fragments. Open `detail` with its handle. An oversized occurrence there carries `omitted: true`
+and the locator fields `path`, `field`, `line`, `column`, `start` and `end`. Recover the original text from
+that span even when the page has no continuation.
+
+### Ask a Cypher question
+
+Only `query` needs `devkit-docs[graph]` and Python with extension-enabled SQLite 3.45 or newer.
+Pass one statement and its JSON object separately. The following query lists source documents up to
+two reference hops from the graph decision.
+
+```bash
+uv run devkit docs graph query \
+  'MATCH (:Document {id: $id})<-[:REFERENCES*1..2]-(d:Document) RETURN DISTINCT d.id AS source ORDER BY source LIMIT 50' \
+  --params '{"id":"ADR-document-graph-projection"}' --format json
+```
+
+Use `schema` for node and relationship properties and syntax. Use named scalar parameters without embedded NUL for values
+and alias projected properties with `AS`. The combined maximum depth across fixed and variable-length
+matches is 3. The statement and the parameter object each support up to 8,192 UTF-8 bytes.
+JSON `columns` follows projection order and `rows` retains repeated matches unless you ask for `DISTINCT`.
+A stale handle or refused input exits 2. Repeat `paths` for fresh evidence or check `schema` for the
+accepted grammar. Engine errors and the 10-second execution deadline also exit 2 without partial rows.
+For a widely cited document, reduce the upper bound, choose a narrower seed or use `graph paths`.
+A small LIMIT may still require many intermediate matches.
 
 ## Contract marker plugin
 
@@ -76,6 +138,8 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
 | `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
+| `DOCS_GRAPH_ENGINE` | error | The optional engine could not load or execute the read | Install `devkit-docs[graph]`, check SQLite, remove any embedded NUL and compare the statement with `docs graph schema` |
+| `DOCS_GRAPH_TIMEOUT` | error | The reader exceeded the execution budget or was interrupted | Reduce the number of hops or narrow the selected view |
 | `DOCS_ADR_TRACE_PLANNED_STALE` | hygiene note | `devkit rules check -p hygiene` (extension `docs-adr-traces`): a Decision Outcome item of an accepted decision has a `(planned)` or drafted-rule trace naming what has landed | Update the trace (`CAP-DOCS-document-model`) |
 | `REMARK_SIGNAL` | hygiene note | `devkit rules check -p hygiene` (extension `docs-remarks`): a signal of a remark | Renew, update or remove the remark |
 | `REMARK_INVALID` | hygiene warning | A remark file is invalid | Correct or remove the remark file |
@@ -155,7 +219,7 @@ Paths are relative to `packages/devkit-docs/src/devkit_docs/`.
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
   references and dependencies (`services/`), the active-work and blockers overlays (`services/active_work.py`,
   `services/blockers.py`), the Decision Outcome trace parser and trace state (`models/traces.py`,
-  `services/traces.py`), browsing and search (`usecases/`) and the commands (`cli/`).
+  `services/traces.py`), browsing, graph queries and search (`usecases/`) and the commands (`cli/`).
 - `features/governance/`: the document rules' implementations, the services they share and the stale-trace hygiene
   extension (`usecases/adr_traces.py`).
 - `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources

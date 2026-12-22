@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:49:40.762870Z'
+status: completed
+summary: Independent reviewer verified ten reconciliation targets and identified the omitted oversized-hop summary variant.
+findings:
+- issue: Oversized hop summaries omit endpoint fields without a documented record variant.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-lookup.md:342-354,425-428 and docs/development/reference/docs.md:54-69 against packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py:135-140
+  failure_condition: A 70000-character fragment returns an omitted hop without source or target fields.
+  suggested_action: Document retained fields, truncation and detail locator recovery.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex isolation emulated with read-only commands and identical tree, index and HEAD snapshots. No outside reads.
+unverified_areas:
+- No repeated walkthrough or test rerun by verifier.
+checks:
+  scope: PASS all ten targets recorded
+  tests: SKIP reverify-01 at 7e2f6ea20040990ec39fd0fdaa500c63f99027f3, only documentation and records since.
+diff_scope:
+  base: 909067eb86455fb5cce59ae820979525eeac53fc
+  head: 02e166a0109e928354d24b943934fd10aa5e412c

@@ -2,7 +2,7 @@
 id: PROP-document-graph-query-target
 title: Living Spec targets for document-graph-query
 status: draft
-proposal: PROP-document-graph-query
+proposal: SPEC-document-graph-query
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -54,7 +54,7 @@ source passage. Keep the human flow in `UC-read-formal-document` and its screens
 
 Add the optional graph extra to `ARCH-05-1-containers` and the documents feature entry in
 `ARCH-05-2-components`. Keep the CLI behind the documents use case. The repository manages the
-private database. Existing feature edges suffice. `PADR-document-graph-projection` records the decision.
+private database. Existing feature edges suffice. `ADR-document-graph-projection` records the decision.
 
 ## 4. Development Conventions & Governance
 

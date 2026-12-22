@@ -9,7 +9,7 @@ may require the foundation libraries, devkit-dist, devkit-agt and the content bu
 
 ## Provides
 
-- The `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence`, `show` and
+- The `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `graph`, `list`, `search`, `evidence`, `show` and
   `remarks`.
 - The pytest plugin `devkit-contract` (`pytest11`), which validates `contract` markers at collection.
 - The auto-selected `docs` bundle: writing instructions, templates, the `doc-writer` role file and the document rules.
@@ -28,13 +28,17 @@ uv run devkit add docs:docs-skeleton   # optional absent document scaffolds
 uv run devkit docs list                # the current Living Spec documents
 ```
 
+Run `uv run devkit docs graph schema` for path tracing and query examples. Use `graph paths` to
+find citations and `graph detail` to open their evidence. Only `graph query` requires the optional
+`graph` extra and extension-enabled SQLite 3.45 or newer.
+
 The `search` extra enables dense and hybrid `devkit docs search`. Release wheels and other install forms:
 [install guide](../../guides/INSTALL_GUIDE.md).
 
 ## Structure and Verification
 
 - `src/devkit_docs/features/documents/`: the model, index, namespaces, references, overlays, trace parser, browsing,
-  search and the commands.
+  search, graph projection and the commands.
 - `features/governance/`: document rule implementations and the stale-trace hygiene extension.
 - `features/evidence/`: contract markers, the evidence index and sources, rule status, `evidence`, `show` and the area
   rollup use cases; `adapters/pytest_plugin.py` is its pytest transport.

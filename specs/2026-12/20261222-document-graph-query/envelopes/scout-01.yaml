@@ -1,0 +1,36 @@
+kind: scout
+stage: specify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:10:30.157492Z'
+status: completed
+summary: Project the index once and preserve asymmetric rule and decision lookup semantics.
+findings:
+- issue: Index already exposes physical documents and canonical alias resolution.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:213-315
+  failure_condition: Changes to index identity semantics.
+  suggested_action: Resolve globally before filtering history.
+  resolution: open
+- issue: References retain written fields and fragments separately from rule resolution.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/model.py:33-57
+  failure_condition: Parser field changes.
+  suggested_action: Keep failed rule evidence even when the document resolves.
+  resolution: open
+- issue: Outgoing supersession includes PADRs but incoming admits ADRs once.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/supersession.py:37-81
+  failure_condition: Changes to source eligibility.
+  suggested_action: Compare outgoing entries and incoming ADR sources separately.
+  resolution: open
+- issue: Browsing history includes terminal statuses.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:294-301
+  failure_condition: History classifications diverge.
+  suggested_action: Filter the globally resolved graph with browsing history.
+  resolution: open
+assumptions:
+- Codex isolation emulated via unchanged tree, index and HEAD snapshots.
+unverified_areas:
+- Viewer implementation, graph ADR and runtime tests outside scout scope.
+checks: {}
+diff_scope:
+  base: 909067eb86455fb5cce59ae820979525eeac53fc
+  head: 909067eb86455fb5cce59ae820979525eeac53fc

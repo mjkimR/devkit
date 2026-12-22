@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, ADR outcome traces and docs-root archive placement."
+summary: "Markdown identity, the shared Living Spec status, references and graph projection, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, ADR outcome traces and docs-root archive placement."
 area: documents
 status: active
 usecases:
@@ -401,6 +401,23 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
    character offsets of the document ID in the file (quotes included for a quoted frontmatter value), so a fix
    rewrites exactly what was read and nothing else. A rule citation also keeps its fragment as written and the offset
    where the fragment ends; any other reference has no fragment.
+
+8. **Graph projection**: The document graph MUST resolve document and alias identities through the index built
+   from Markdown on each invocation (`ADR-document-graph-projection`).
+9. **Graph citation identity**: Each edge MUST preserve the physical source path and ID, field, position, written
+   target and any source rule from the citation's extent and target fragment as written.
+10. **Graph target resolution**: IF a target cannot be uniquely resolved, THEN the graph MUST record the failure
+    at the document or rule level where it occurs, retaining a uniquely resolved document for a failed fragment.
+11. **Declared dependency**: The graph MUST represent each explicit prerequisite of a milestone or Unit anchor
+    once as `DEPENDS_ON` and each other indexed reference once as `REFERENCES`.
+12. **Graph supersession**: The graph MUST represent each ADR or PADR supersession entry separately as
+    `SUPERSEDES` with the pair scope and optional statement of `CAP-DOCS-document-lookup` §3.3a, marking
+    PADR sources as proposed in either direction.
+
+A `Document` carries its ID, physical path, status, history flag and namespace. An `Unresolved` endpoint
+identifies a missing or ambiguous document by spelling and reason. An alias gives another spelling for a
+document. It adds no edge. Ordinary `refs` totals include both references and dependencies. For incoming
+`refs --supersedes` parity, count only distinct ADR sources. For outgoing parity, count every entry.
 
 ### 3.4 Index
 

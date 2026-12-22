@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines devkit docs resolve, refs and list and the area rollup use case: map IDs to paths, follow references and decision supersession both ways, browse documents by kind, status, area, field, history, namespace, owned code or active work, roll up one area, and the active-work and blockers overlays."
+summary: "Defines ID lookup, citation paths and read-only Cypher, decision supersession, document browsing, area rollups and active-work and blockers overlays."
 area: documents
 status: active
 usecases:
@@ -12,6 +12,8 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/services/blockers.py
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py
   - packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py
 created_at: 2026-10-13
 ---
 
@@ -19,10 +21,11 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-Three commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
+Four commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
 resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
 document or rule in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
-replaced scope, and `devkit docs list` browses documents with filters. They are the exact-match counterpart of
+replaced scope. `devkit docs graph` traces paths, expands citations and runs bounded Cypher (3.10).
+`devkit docs list` browses documents with filters. They are the exact-match counterpart of
 `devkit docs search` (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The area rollup
 (3.8, `ADR-area-rollup`) is a library use case, `AreaRollupUseCase` with `AreaListUseCase`, that the repository
 viewer calls (`CAP-VIEW-repository-viewer`); no command prints it (`ADR-cli-leaf-pruning`). The active-work overlay
@@ -36,7 +39,7 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: `resolve`, `refs` (`--supersedes` included) and `list`: arguments, options, filters, ordering, paging, text sentinels, JSON
+- **In-Scope**: `resolve`, `refs` (`--supersedes` included), `graph` and `list`: arguments, options, filters, ordering, paging, text sentinels, JSON
   keys, exit codes and error codes; the active-work overlay's extension point `devkit.docs.active_work`, its document
   matching and `list --active-work`; the blockers overlay's extension point `devkit.docs.blockers` and its document
   matching; the area rollup use cases (`AreaRollupUseCase`, `AreaListUseCase`) with their evidence, active-work,
@@ -68,8 +71,8 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
    `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice and an unmatched `list --area` text a
    `DOCS_LIST_AREA_NO_MATCH` notice (3.4); all go to stderr (under `notices` in JSON).
    They MUST NOT change the exit code, except a warning under `--strict`.
-3. **Namespaces ignored for identity**: `resolve` and `refs` (`--supersedes` included) MUST resolve IDs repository-wide whatever namespace is
-   selected; only `list` (and `search`) narrows by namespace.
+3. **Namespaces ignored for identity**: `resolve`, `refs` (including `--supersedes`) and `graph` MUST resolve
+   IDs repository-wide regardless of namespace. Only `graph`, `list` and `search` narrow the resulting view.
 
 ### 3.2 `devkit docs resolve ID...`
 
@@ -318,11 +321,59 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 `{"items": [{"id", "kind", "summary", "source", "paths": [<path>, ...]}], "skipped": [{"source", "reason"}]}`; `id`,
 `summary` and `source` are nonempty text.
 
+### 3.10 Document graph
+
+1. **Graph discovery**: `docs graph schema` MUST show node labels, relationships, scalar properties, directions,
+   selection, syntax, limits and a runnable parameterized example.
+2. **Read-only query**: The graph MUST accept only one parsed read-only Cypher statement from the published
+   subset, excluding mutation, procedures, extension loading and access to external files or networks.
+3. **Bound parameters**: The engine MUST receive named parameter values separately from the statement.
+4. **Execution budget**: IF execution exceeds 10 seconds or is interrupted, THEN the command MUST stop the reader
+   and exit 2 without partial results.
+5. **Bounded traversal**: WHEN paths, detail or query results exceed the record limit (default 50, maximum 500)
+   or the 65,536-byte data budget, the command MUST mark the returned sequence of complete records as truncated.
+6. **Optional engine**: Ordinary document commands, rules, schema, paths and detail MUST work without GraphQLite.
+7. **Graph selection**: The graph MUST apply namespace and history selection after repository-wide resolution,
+   omitting filtered endpoints and their edges and defaulting to current documents across all namespaces.
+8. **Directed paths**: The graph MUST show distinct paths up to the selected depth (1 to 3) in order of length
+   then directed hop keys, ending a branch after a return to a document already on that path.
+9. **Rule seed**: WHEN the seed names a rule, the first hop MUST follow `CAP-DOCS-document-lookup#rule-refs`
+   with subsequent hops joined by document.
+10. **Review summary**: Each hop MUST appear once in authored direction with its count grouped by physical
+    source, relation and target, including both rule fragments and any unresolved reason.
+11. **Citation detail**: WHEN expanding a grouped hop, the graph MUST page every contributing occurrence in
+    source order with its written target, field, workspace-relative path, line, column and character span.
+12. **Changed evidence**: IF the selected view or the evidence for a hop changes, THEN detail MUST refuse the
+    handle with exit 2 and direct the caller to repeat the traversal.
+13. **Cypher rows**: The graph MUST preserve the requested columns, row multiplicity, nulls and explicit ordering
+    within the result limit, applying DISTINCT only when requested.
+14. **Cypher depth**: The parser MUST require positive literal ordered bounds for directed ranges and reject
+    statements whose maximum total hops across all patterns exceed 3.
+15. **Engine availability**: IF the optional engine cannot load, THEN query MUST exit 2 with an installation remedy.
+16. **Oversized citation**: IF one occurrence exceeds the detail budget, THEN detail MUST mark omitted text,
+    retain the source locator and count the item as returned for paging.
+17. **Query input**: The parser MUST refuse a statement or JSON parameter object over 8,192 UTF-8 bytes each.
+18. **String fidelity**: IF an input string contains an embedded NUL, THEN query MUST reject that parameter or
+    indexed graph property before the engine can silently shorten it.
+19. **Oversized hop**: IF a single hop and its route exceed the full data budget, THEN paths MUST mark
+    the result truncated and the hop omitted, keeping its handle, count, relation, document and rule errors
+    and proposal flag so the caller can still open detail.
+
+A directed hop key orders the source ID, path and source rule before the relation, target ID or written name,
+target path, unresolved reason and target fragment. A handle is an opaque digest of that key, the selected
+view and its occurrences ordered by character span and occurrence ID. An occurrence ID combines its physical
+source path, starting offset and ordinal in that document. Rebuild the view from Markdown to expand a handle.
+A unique alias selects its owner's physical path even if other files share that owner's canonical ID.
+A limit outside 1–500 or a filtered seed fails with `ARGUMENT_INVALID`. Graph reads may reuse the index memo without writing it.
+No database or handle registry persists across invocations.
+
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Usage
 
 ```bash
+devkit docs graph schema
+devkit docs graph paths CAP-DOCS-document-model#outcome-traces --direction in --depth 2
 devkit docs refs ADR-example --supersedes            # the decisions it supersedes, with replaced scope
 devkit docs refs ADR-example --supersedes --direction in  # the ADRs superseding it
 devkit docs resolve CAP-CORE-search UC-find-docs     # the path of each ID
@@ -374,23 +425,30 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 | `AreaRollupUseCase` (`AreaRollup.to_dict()`, no command) | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `linked` and `unlinked` are `null` without `with_evidence`, `active_work` is `null` without `active_work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `with_remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
+Text `[PATH]` lines name the local ordinals of `[HOP]` lines that carry full handles. JSON paths carry full handles.
+Graph schema lists labels, relationship types, scalar properties, grammar, examples and limits.
+Paths carry grouped `hops` and `paths` of handles. Detail returns `occurrences` with a `next` offset or null.
+Query returns `columns` and `rows`. All three data commands report `truncated`.
+
 ### 4.4 Exit Codes
 
-`0` success; `2` an unresolved or duplicated ID or rule ID, or an argument error. Warnings exit `0` (`1` under `--strict`);
+`0` success; `2` an unresolved or duplicated ID or rule ID, an argument error, an unavailable graph engine or a failed graph query. Warnings exit `0` (`1` under `--strict`);
 notices always exit `0`.
 
 ### 4.5 Error Codes
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
+| `DOCS_GRAPH_ENGINE` | `ERROR` | `AdvisoryError` | The engine could not load or execute the query. |
+| `DOCS_GRAPH_TIMEOUT` | `ERROR` | `AdvisoryError` | Query execution exceeded its deadline or was interrupted. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID; `[TARGET]` lists them. |
-| `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
-| `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`: several rules of the capability share the slug; `[TARGET]` lists their lines. |
+| `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`, `graph paths`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
+| `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the capability share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
-| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list`: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | An invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
+| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
 | `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `show` and the area rollup's `active_work` option: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); the area rollup's `blockers` option: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). A command's exit code is that of any other warning (4.4); the rollup returns it under `notices`. |
 | `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work`, `show` and the area rollup's `active_work` option: a provider skipped sources (`CAP-DOCS-document-lookup#skipped-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. A command's exit code is unchanged, also under `--strict`. |

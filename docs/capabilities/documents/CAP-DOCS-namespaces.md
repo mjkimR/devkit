@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-namespaces
 title: Document Namespaces
-summary: "Defines monorepo namespaces, packages registered in [[tool.docs.namespaces]] that keep their own Living Spec under docs/packages/<name>/, how each document's namespace is determined, and how list and search select namespaces while IDs and references stay repository-wide."
+summary: "Defines monorepo namespaces, packages registered in [[tool.docs.namespaces]] that keep their own Living Spec under docs/packages/<name>/, how each document's namespace is determined, and how list, search and graph select namespaces while IDs and references stay repository-wide."
 area: documents
 status: active
 usecases:
@@ -74,7 +74,7 @@ Every document belongs to exactly one namespace:
    documents. An unknown name MUST fail with `ARGUMENT_INVALID` listing the valid names, also in a workspace
    without registered namespaces (where only `global` is valid).
 2. `--all-namespaces` selects every namespace. Combining it with `--namespace` MUST fail with `ARGUMENT_INVALID`.
-3. Default: the namespace of the current directory: the one whose docs root contains it, else the one whose source
+3. Graph views default to every namespace. List and search default to the namespace of the current directory: the one whose docs root contains it, else the one whose source
    `path` contains it (the deepest), else every namespace.
 4. In a workspace without registered namespaces, a valid selection is always every namespace and output carries no
    `namespace` field in text.
@@ -122,7 +122,7 @@ path = "services/api"   # the package's source directory
 
 | Option | Commands | Effect |
 | --- | --- | --- |
-| `--namespace NAME` | `devkit docs list`, `devkit docs search` | `NAME` plus global documents; `global` for the global documents only. |
+| `--namespace NAME` | `devkit docs list`, `devkit docs search`, `devkit docs graph` data commands | `NAME` plus global documents; `global` for the global documents only. |
 | `--all-namespaces` | `devkit docs list`, `devkit docs search` | Every namespace. |
 | `--namespace NAME` | `devkit spec new`, `devkit spec proposal new` | Writes the bundle's `namespace` field (`CAP-DLV-spec-bundles`, `CAP-DLV-proposal-planning`). Omitted, the field is the namespace the current directory selects (`CAP-DOCS-namespaces`, the rule on the default selection), and none outside every package. |
 

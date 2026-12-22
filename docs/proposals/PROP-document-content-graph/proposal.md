@@ -10,7 +10,7 @@ size: L
 planning_effort: medium
 dev_effort: medium
 milestone: MS-document-graph
-depends_on: [PROP-document-graph-query, PROP-document-graph-refresh]
+depends_on: [SPEC-document-graph-query, PROP-document-graph-refresh]
 boundaries:
   owns:
     - docs/capabilities/documents/
@@ -51,7 +51,7 @@ in the initial answer. Neither row identifies an individual file.
 
 ## 3. Proposed Design & Impact
 
-Apply the compact answers and inspectable evidence of `PROP-document-graph-query` to the existing
+Apply the compact answers and inspectable evidence of `SPEC-document-graph-query` to the existing
 Content, States and Interactions sections.
 
 - **Identity.** Reuse document IDs and step keys. Give a content item its own node only when a query

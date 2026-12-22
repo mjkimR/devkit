@@ -1,0 +1,31 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:40:25.762248Z'
+status: completed
+summary: 'REVISE for seed path selection and parse memo writes. Single incoming walkthrough: fidelity 5/5, clarity 4/5. Enough context to start at the lookup related-decisions rule and ADR-area-rollup. Long handles impede scanning.'
+findings:
+- issue: Unique alias seeds can traverse another physical document after filtering.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py:128-135 and services/graph.py:83-90
+  failure_condition: A unique alias on one of two colliding canonical IDs selects the other document in a narrower namespace, or fails when both are visible.
+  suggested_action: Preserve the resolved document path with optional rule slug and test both document and rule aliases.
+  resolution: open
+  severity: P1
+- issue: Graph lookups can create or replace a workspace parse memo.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py:128,149,162 and repositories/index.py:223-249
+  failure_condition: A missing or stale memo under the transient directory can be written even when the engine later refuses a query.
+  suggested_action: Supply an explicit UTF-8 reader to DocumentIndex.load and check missing and stale memos.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex read-only isolation emulated with identical HEAD, real index and tree before and after. No outside read reported.
+unverified_areas:
+- No-extra and Linux trials not repeated. ADR-area-rollup location checked via detail.
+checks:
+  walkthrough: PASS 50 paths and hops with marked truncation, lookup citation line 272 column 6 and decision evidence checked.
+  tests: SKIP reviewer relied on worker checks on 05583104a44f63530283319156cc695be16fcedb, 124 focused, 9373 unit/integration, 483 E2E.
+  lint: SKIP caller lint, types and rules current
+diff_scope:
+  base: 909067eb86455fb5cce59ae820979525eeac53fc
+  head: 05583104a44f63530283319156cc695be16fcedb

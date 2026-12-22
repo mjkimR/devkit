@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:50:19.824570Z'
+status: completed
+summary: Closes reconcile-check-01 finding 1. Implementer checked all ten targets against the unchanged source. Lookup and reference now specify the reduced hop fields, truncation, detail and recovery from Markdown.
+findings: []
+assumptions:
+- Medium effort author verification of the documented variant using unchanged behavior.
+checks:
+  scope: PASS ten declared targets, narrowed diff since independent check and resolved rule links
+  tests: PASS oversized hop and following normal citation E2E
+  lint: PASS staged rules
+diff_scope:
+  base: 909067eb86455fb5cce59ae820979525eeac53fc
+  head: 336ee7031d239cf475a6d2a49cec4bc74bdfacbb
