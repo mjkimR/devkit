@@ -2,7 +2,7 @@
 id: PROP-unify-development-installation
 title: Ship SDD and Adaptive in one optional development package and bundle
 summary: Offer both development approaches together or neither. Preserve project defaults, explicit task selection and active work across the upgrade.
-status: reviewing                         # draft | reviewing | accepted
+status: accepted                         # draft | reviewing | accepted
 created_at: 2026-12-22
 target_area: delivery/
 priority: high                        # critical | high | medium | low
