@@ -2,7 +2,7 @@
 id: PROP-adaptive-steering
 title: Steer adaptive work and finish with the best verified result
 summary: Keep adaptive work focused when the user shares ideas. Let the user steer the active task explicitly and finish with the best available result without starting more experiments.
-status: draft
+status: accepted
 created_at: 2026-12-22
 target_area: capabilities/delivery/
 priority: medium
