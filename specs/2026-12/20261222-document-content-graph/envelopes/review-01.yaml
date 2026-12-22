@@ -1,0 +1,36 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T03:38:14.184943Z'
+status: completed
+summary: REVISE for three edge cases. Single walkthrough fidelity 5/5, clarity 4/5, information density and concision 4/5. Shared facts make both routes easy to compare. Handles and filenames occupy most of each line. Detail repeats useful bindings. Open the relations route with graph detail to check selected-source retention. A detail hint could help discovery.
+findings:
+- issue: A malformed key prefix fabricates a SERVES link and resolved coordinate
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/ux.py:55,333-340 and services/content.py:139-142 resolve a prefix
+  failure_condition: Step UC-read 1.2 binds to step 1 plus a malformed binding
+  suggested_action: Require a complete pair boundary for graph links while preserving independent pairs and governance diagnostics
+  resolution: open
+  severity: P1
+- issue: Valid item keys can render as failure reasons
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/matrix.py:78-81 and cli/graph.py:167-177 conflate item labels
+  failure_condition: A selector named absent and no selector produce identical summaries
+  suggested_action: Disambiguate success and failure in text and JSON
+  resolution: open
+  severity: P1
+- issue: Step and destination labels lose physical identity
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/matrix.py:53-87,132-139 suppresses the distinguishing physical paths
+  failure_condition: Unique aliases for duplicate canonical step or target IDs produce indistinguishable coordinates and routes
+  suggested_action: Include ambiguous physical paths before paging, including a row with two aliased steps
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh emulated reviewer. HEAD, index and full working tree snapshots matched. Tier A includes both documents and governance. Derivation design admitted for reconciliation.
+unverified_areas:
+- Findings from source inspection. No repeated scoring or reruns by the reviewer.
+checks:
+  tests: SKIP reviewer read worker logs at a3f4b271a975b6cbb416f8573234ef1f4299043e for 217 focused, 4670 affected unit/integration and 159 e2e
+  lint: SKIP worker lint, type, sync and rules evidence at a3f4b271a975b6cbb416f8573234ef1f4299043e
+diff_scope:
+  base: f8e054f8dfa8bc9668b7fa88d78e4e95ca3c11c0
+  head: a3f4b271a975b6cbb416f8573234ef1f4299043e
