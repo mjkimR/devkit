@@ -58,7 +58,7 @@ extraPaths = [
 [dependency-groups]
 dev = [
     "devkit-agt[search]",  # optional runtimes exercised by tests and consumer smoke
-    "devkit-docs[search]",
+    "devkit-docs[graph,search]",
     "devkit-spec[search]",
     "devkit-viewer",
     "devkit-dispatch",

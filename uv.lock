@@ -31,7 +31,7 @@ dev = [
     { name = "devkit-agt", extras = ["search"], editable = "packages/devkit-agt" },
     { name = "devkit-dev", editable = "tools/devkit-dev" },
     { name = "devkit-dispatch", editable = "extensions/devkit-dispatch" },
-    { name = "devkit-docs", extras = ["search"], editable = "packages/devkit-docs" },
+    { name = "devkit-docs", extras = ["graph", "search"], editable = "packages/devkit-docs" },
     { name = "devkit-spec", extras = ["search"], editable = "packages/devkit-spec" },
     { name = "devkit-viewer", editable = "extensions/devkit-viewer" },
     { name = "pyright", specifier = ">=1.1.390" },
@@ -388,6 +388,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+graph = [
+    { name = "graphqlite" },
+]
 search = [
     { name = "devkit-agt", extra = ["search"] },
 ]
@@ -409,8 +412,9 @@ requires-dist = [
     { name = "devkit-core", editable = "libs/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
     { name = "devkit-essential", editable = "bundles/devkit-essential" },
+    { name = "graphqlite", marker = "extra == 'graph'", specifier = "==1.0.0" },
 ]
-provides-extras = ["search"]
+provides-extras = ["graph", "search"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -575,6 +579,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/77/cd/9be253869fc42e764de7f3dedd6969af7d44ff9c3375214a3442a6f3fc08/fsspec-2026.9.0.tar.gz", hash = "sha256:0f08147951c8cb31d844c3547d631053b127863b60be04cf06e121333ee0e2fe", size = 333545, upload-time = "2026-09-18T17:50:42.825Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl", hash = "sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f", size = 221738, upload-time = "2026-09-18T17:50:41.341Z" },
+]
+
+[[package]]
+name = "graphqlite"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e4/e2/8e8eb97b337a0063c838fb711e76b89890bb21aa3fd3207d6b053d1a6bbf/graphqlite-1.0.0.tar.gz", hash = "sha256:7725e8275a105a834b107812c6f419eedd8d24b16de431260129d0b3dec29db6", size = 332551, upload-time = "2026-11-10T02:00:37.034Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fd/7d/a1aba91d29eb498a55fb487bb25ede7f6cd6f237f4db65ca1bba5efe40a4/graphqlite-1.0.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:2d0a468a02cd2d1a2b9b5625d7ef73e83a5fa0894d6edbfd215c663152f0c7b9", size = 431883, upload-time = "2026-11-10T02:00:31.814Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/63/ec03141d3659159fddbe1a3b538b71072bc03224e5713f65e6e886e1b86b/graphqlite-1.0.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b81a0626ef0bc426411ca069d17008e668050d4f363a9e3f55df3df8ba2be671", size = 528534, upload-time = "2026-11-10T02:00:33.275Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/c9/38d52d3dfaf22d4c46350edb021cba7ed58dac590ba22463990045873c60/graphqlite-1.0.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:9184aa23e402b7259f3b05555e27f938ff651dcf44b3ae417d5d4578bdb6087a", size = 522569, upload-time = "2026-11-10T02:00:34.473Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/56/2ec8d68a67cc9cc7fec3fec830bb6c6d87375f828cd27bebf317a54bf472/graphqlite-1.0.0-py3-none-win_amd64.whl", hash = "sha256:20a0f2abf1cb3f59d3f3588b1b7558a060a016b35cdd15732e6e5bc3eb204ef3", size = 1392470, upload-time = "2026-11-10T02:00:35.837Z" },
 ]
 
 [[package]]

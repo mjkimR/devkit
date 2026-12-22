@@ -7,12 +7,12 @@ plan: PLAN-document-graph-query
 # Tasks for `SPEC-document-graph-query`
 
 ## Wave 1
-- [ ] [T-01] Define typed graph records, published properties and shared limits with model tests
+- [x] [T-01] Define typed graph records, published properties and shared limits with model tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py`, `packages/devkit-docs/tests/unit/features/documents/test_graph.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/unit/features/documents/test_graph.py_
-- [ ] [T-02] Declare the optional engine and enable it for workspace tests with load coverage
+- [x] [T-02] Declare the optional engine and enable it for workspace tests with load coverage
   - **_Boundary**: `packages/devkit-docs/pyproject.toml`, `pyproject.toml`, `packages/devkit-docs/tests/integration/features/documents/test_graph_extra.py`
   - _Requirements: AC-06_
   - _Depends-On: none_
@@ -50,3 +50,13 @@ plan: PLAN-document-graph-query
   - _Exit-Check: uv run devkit rules check --staged_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `3c8b6788b14c5e0d35272c50231b404674890240`, observed base `7c0a004bd3778ba02e9ef5a41ffdbdac5f81b02f`, tasks T-01, T-02.
+
+1. T-01 and T-02 match their file lists. The orchestrator generated `uv.lock` for T-02.
+2. No deviations. Codex emulation allowed checking the union against HEAD and index, without per-writer attribution.
+3. Both exits passed (3 model and 2 extra tests), as did lint, type checks, rules and affected unit/integration (full fallback, 9267 passed and 4 skipped). No E2E file changed.
+4. No open issues or expected failures.
+5. Release Wave 2 using models.graph and the installed extra. No questions.

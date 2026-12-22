@@ -14,6 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+graph = ["graphqlite==1.0.0"]
 # Dense and hybrid `devkit docs search`: devkit's search extra (numpy, tokenizers, the embedding model).
 search = ["devkit-agt[search]"]
 
