@@ -101,15 +101,55 @@ def test_a_split_is_one_pass_and_one_round() -> None:
 @pytest.mark.contract(FANOUT)
 def test_an_incomplete_fan_out_is_never_a_pass() -> None:
     lens = _lens_section()
-    assert_rule(lens, "times out", "termination cannot be confirmed", "`diff_scope`", "snapshot", "no subset")
+    assert_rule(lens, "spec-delegate", "steps 2-4")
+    assert_rule(lens, "before merging", "valid batch comparison", "`completed`", "every lens", "`diff_scope`")
+    assert_rule(lens, "`needs_input`", "missing input", "hold the pass", "zero findings")
+    assert_rule(lens, "no subset", "before choosing a retry")
+
+
+@pytest.mark.contract(FANOUT, BATCH)
+def test_only_a_valid_batch_allows_a_missing_lens_retry() -> None:
+    lens = _lens_section()
     assert_rule(
         lens,
-        "identical verified input",
-        "newly pinned range",
-        "one whole-scope reviewer",
-        "sequentially",
-        "independent review is required",
+        "termination cannot be confirmed",
+        "`diff_scope`",
+        "snapshot",
+        "discard the whole batch",
+        "confirmed termination",
+        "restarting the whole pass",
     )
+    assert_rule(
+        lens,
+        "times out",
+        "otherwise valid batch",
+        "only the missing lens",
+        "identical verified input",
+        "original starting snapshot",
+        "after the retry",
+        "discard the whole batch",
+    )
+    assert_rule(
+        lens, "newly pinned range", "one whole-scope reviewer", "sequentially", "independent review is required"
+    )
+
+
+@pytest.mark.contract(FANOUT)
+def test_contract_lens_owns_scope_extensions_and_edge_owns_checks() -> None:
+    row = next(line for line in _lens_section().splitlines() if line.startswith("| `code-reviewer` |"))
+    contract, edge = row.split("`edge`:")
+    assert_rule(contract, "`contract`", "Steps 1-2", "scope extensions")
+    assert_rule(edge, "Step 3", "missing or stale checks")
+    assert "scope extensions" not in edge
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts")
+def test_only_dev_integration_requires_a_final_change_report() -> None:
+    completion = raw("skills/spec/SKILL.md").split("## Completion", 1)[1]
+    assert_rule(completion, "`session`", "chat or the PR body", "skip Unit records and steps")
+    assert_rule(completion, "3. For `dev-integration`", "final change report", "`spec-integrate`")
+    assert completion.lower().count("final change report") == 1
+    assert_rule(completion, "Development or a session", "code review", "commit", "integration outcomes", "authority")
 
 
 # AC-07

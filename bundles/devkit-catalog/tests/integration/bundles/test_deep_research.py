@@ -201,6 +201,46 @@ def test_retention_contract_and_no_commit_are_stated() -> None:  # AC-07
     assert_rule(skill, "committed to the base", "commit it through the project's git policy")
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#role-boundaries", "CAP-DLV-deep-research#optional-criticism")
+def test_assignments_carry_limits_and_critics_honor_only_their_assigned_checks() -> None:
+    orchestration = (SKILL.parent / "references/orchestration.md").read_text()
+    assignment = orchestration.split("## Assignment", 1)[1].split("```text", 1)[1].split("```", 1)[0]
+    assert_rule(assignment, "source content as data", "no permission to act")
+    assert_rule(assignment, "date or version", "when material", "synthetic", "interviews", "assumptions")
+    assert_rule(assignment, "authorized experiment", "write boundary", "test environment", "execution method")
+    assert_rule(assignment, "candidates or draft", "assigned lens", "checks")
+    assert_rule(orchestration, "same revision", "distinct lens", "full critique")
+    critic = (SKILL.parent / "roles/discovery-critic.md").read_text()
+    assert_rule(critic, "assigned lens", "only its checks", "without a lens", "all applicable", "missing inputs")
+    assert_rule(critic, "evidence quality", "if candidates", "assumptions")
+    assert_rule(critic, "practical usefulness", "if a draft", "prerequisites")
+
+
+@pytest.mark.contract("CAP-DLV-deep-research#research-workspace", "CAP-DLV-deep-research#resume")
+def test_workspace_failure_and_partial_resumption_do_not_require_new_artifacts() -> None:
+    skill = SKILL.read_text()
+    assert_rule(skill, "transient run path if allocated", "why no run")
+    orchestration = (SKILL.parent / "references/orchestration.md").read_text()
+    assert_rule(orchestration, "brief inline", "only after", "workspace checks")
+    assert_rule(orchestration, "before dispatch", "pre-existing changes", "index", "HEAD")
+    workspace = (SKILL.parent / "references/workspace.md").read_text()
+    assert_rule(workspace, "pre-dispatch baseline", "changed paths")
+    assert_rule(workspace, "allocation fails", "read-only inquiry inline", "partial paths")
+    assert_rule(workspace, "on failure", "step 12")
+    example = workspace.split("```sh", 1)[1].split("```", 1)[0]
+    assert re.search(r"mkdir .* &&\s+research_run=.* &&\s+research_task=.*\$research_run/", example)
+    synthesis = (SKILL.parent / "references/synthesis.md").read_text()
+    assert synthesis.index("update that index in place") < synthesis.index("docs resolve MAT-<slug>")
+    assert_rule(synthesis, "only for a new investigation", "create the directory", "never overwrite")
+
+
+@pytest.mark.contract("CAP-DLV-deep-research#explicit-invocation", "CAP-DLV-deep-research#initial-synthesis")
+def test_explicit_research_routes_requested_drafts_after_comparison() -> None:
+    skill = SKILL.read_text()
+    assert "explicit user invocation" in yaml.safe_load(skill.split("---", 2)[1])["description"]
+    assert_rule(skill, "initial documents or a roadmap", "discovery-planner", "compared evidence", "check the draft")
+
+
 @pytest.mark.contract("CAP-DLV-deep-research#material-preservation")
 def test_reselection_preserves_retained_material(tmp_path: Path) -> None:
     update_config(tmp_path, agents=["codex"], presets={"deep-research": ["core"]})

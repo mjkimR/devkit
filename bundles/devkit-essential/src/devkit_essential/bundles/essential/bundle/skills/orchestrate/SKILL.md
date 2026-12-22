@@ -20,11 +20,17 @@ description: Coordinates subagents for the current task or a supplied task. Use 
 
 ## Pattern selection
 
-- For simple or sequential work, follow the assignment without loading a pattern.
-- If the workflow names a pattern, read that file directly. Otherwise use the table at the point of decision.
-- Resolve links from the directory containing this file. Read only the selected pattern.
-- Keep the workflow's roles, permissions and stop conditions. A pattern never authorizes extra work or review.
-- Give each leaf worker only its assignment, relevant sources, boundaries and required return.
+1. If the workflow names a pattern, read that file directly, even for simple or sequential work.
+2. Otherwise, skip pattern files for simple or sequential work that needs no collaboration method.
+3. For an open choice, use the table at the point of decision. Resolve links from this file's directory
+   and read only the selected pattern.
+
+Keep the workflow's roles, permissions and stop conditions. A pattern never authorizes extra work or review.
+
+- For independent work, use a fresh context without parent conversation inheritance where supported.
+  If unavailable, disclose the limitation and do not claim isolation.
+- Give each leaf only its goal, relevant inputs, read and write boundaries, permitted actions, stop condition
+  and required return. Use absolute paths for file inputs and keep brief-only assignments free of repository details.
 
 | Decision | When to read | Pattern |
 | --- | --- | --- |
@@ -53,10 +59,14 @@ decision the user needs to make.
 - `scout`: answers one read-only question with evidence from the repository or official sources.
 - `implementer`: makes one change within an assigned write scope and runs the verification command you give it.
 - `reviewer`: reviews named material against stated criteria without editing it.
-- `role-worker`: carries out one multi-step assignment, following the role file whose absolute path you pass.
+- `role-worker`: carries out a bounded assignment, following the supplied role file when present.
 - `moonshot`: designs ambitious alternatives from a repository-free brief alone.
 
 ## Routing
+
+For a single local check or small edit fully specified in the current context, work inline if briefing
+would duplicate the work and the workflow requires neither delegation nor independent verification.
+Otherwise route by task, preserving any roles the workflow specifies.
 
 1. For investigation or analysis, launch parallel read-only `scout` calls for independent questions.
    Sequence dependent questions and synthesize the conclusions yourself.
@@ -64,21 +74,33 @@ decision the user needs to make.
    `implementer` with the local checks to run. Collect the changes and check results.
    Do not start code review or rework just because implementation finished.
    If the task or another invoked skill requests review, coordinate it under its rules.
-3. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
+3. For a small edit or non-code change, assign each independent change to an `implementer` with its verification command.
+4. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
+   Request results and any unrun checks. Authorize no source edits.
+5. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
    the outcomes and the constraints only; leave out repository paths, code and rules.
-4. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
+6. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
+7. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
 
 ## Boundaries
 
 - Name each writer's assigned paths in its prompt. Keep concurrent write scopes disjoint.
 - Ask each writer for actual changed paths, check results and any checks it could not run.
-- If the host's subagent status is not `native` (emulated or unverified), record `git status` and `git diff` before
-  and after every writer. Account for pre-existing edits, staged changes (`git diff --cached`) and
-  untracked file contents within authorized read scope. Compare changes with each writer's reported
-  paths and assigned scope.
-  Treat an edit outside its write scope as a failure and report it to the user. Report uncertain attribution
-  separately when concurrent edits share a worktree.
-- Pass every role file to `role-worker` or `reviewer` as an absolute path.
+- If the host's subagent status is not `native` (emulated or unverified), record `git rev-parse HEAD`,
+  `git status` and `git diff` before and after every writer. If HEAD moves, inspect the revision changes
+  with `git diff <before> <after>` even when the worktree is clean.
+  Compare committed changes, pre-existing edits, staged changes (`git diff --cached`) and untracked file contents
+  within authorized read scope with each writer's reported paths and assigned scope.
+- On every host, compare the worktree, index and HEAD before and after a `reviewer` or `scout` assignment.
+  Include pre-existing edits and authorized untracked contents as for writers.
+  If comparison is unavailable, report the unverified boundary.
+- For readers and writers sharing a worktree, account for authorized concurrent edits.
+  Report uncertain attribution separately. Preserve all edits and report a confirmed change by a worker
+  outside its write scope as a failure.
+- Resolve a skill-local role file from the directory containing the invoked `SKILL.md`.
+  If its location is unknown, locate and verify the invoked skill first.
+  Verify the role file exists and include its absolute path in the read boundary.
+  Tell the `role-worker` or `reviewer` to read it first.
 - If a generic subagent this skill routes to is not available on the host, stop that delegation and report the
   missing subagent to the user; never substitute another subagent type.
 - Report unfinished work and each decision left to the user in your final reply.

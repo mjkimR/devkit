@@ -105,8 +105,9 @@ def test_installed_text_is_self_contained_and_links_only_conditional_references(
         assert any(name in line and ("when" in line.lower() or "before" in line.lower()) for line in text.splitlines())
     orchestration = (SKILL / "references/orchestration.md").read_text()
     assert set(re.findall(r"`roles/([a-z-]+)\.md`", orchestration)) == ROLES
-    # The Impeccable session moved to its own reference; orchestration keeps one conditional pointer.
-    assert_rule(orchestration, "uses an impeccable session", "`references/impeccable-session.md`")
+    # The entry selects the Impeccable reference directly, even when no local role runs.
+    assert_rule(text, "read `references/impeccable-session.md` before delegating to Impeccable")
+    assert "impeccable-session.md" not in orchestration
     assert "## Impeccable session" not in orchestration
     for path in SKILL.rglob("*.md"):
         content = path.read_text()
@@ -147,6 +148,9 @@ def test_entry_preserves_improvement_scope_and_consumer_authority() -> None:  # 
     )
     assert "general subagent with" not in orchestration
     assert_rule(orchestration, "failed or missing role", "no findings")
+    assert_rule(orchestration, "role file in allowed reads", "absolute path, URL or attachment ID", "baseline build")
+    example = orchestration.split("Example assignment:", 1)[1]
+    assert_rule(example, "attachments calendar-empty and calendar-conflict", "build a1b2c3d", "only the role")
     critic = (SKILL / "roles/critic.md").read_text()
     assert_rule(critic, "zero findings", "none are supported")
     assert_rule(critic, "requested improvement", "unwanted work or prerequisites")
@@ -525,6 +529,7 @@ def test_context_link_setup_and_check_keep_consumer_authority() -> None:
     assert_rule(context_links, "default source", "docs/materials/impeccable", "neither creates content nor")
     assert_rule(context_links, "stop other writers", "noncooperating concurrent writers")
     assert_rule(context_links, "preserve both versions", "never overwrite or repair automatically")
+    assert_rule(context_links.split("Completion:", 1)[1], "LINK_ABSENT", "both source and root entry are missing")
     for line in ("/PRODUCT.md", "/DESIGN.md", "/.impeccable"):
         assert line in context_links
     guide = GUIDE.read_text()
@@ -532,3 +537,62 @@ def test_context_link_setup_and_check_keep_consumer_authority() -> None:
     assert_rule(guide, "check mode changes no files", "locks or temporary files")
     assert_rule(guide, "mutating setup requires quiescent entries", "noncooperating concurrent writers")
     assert_rule(guide, "preserve both versions", "only on your request")
+
+
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#task-route-choice",
+    "CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup",
+    "CAP-DLV-uiux-improvement#narrower-request",
+)
+def test_setup_and_read_only_audit_do_not_require_product_implementation() -> None:
+    entry = (SKILL / "SKILL.md").read_text()
+    intake, rest = entry.split("2. Inspect the current interface")
+    assert_rule(intake, "before product edits", "any delegation, including read-only roles")
+    assert_rule(intake, "skip the track question for setup or cleanup alone")
+    assert_rule(intake, "setup or cleanup alone never selects", "selected route and host approvals")
+    assert_rule(intake, "before dependent work", "verify and report", "stop")
+    assert_rule(intake, "cleanup at the requested point", "after the last use and before reporting")
+    before_review, review = rest.split("For review-only work")
+    assert_rule(before_review, "before delegating to Impeccable")
+    assert_rule(before_review, "when preparing an Impeccable brief")
+    assert "return findings" not in before_review.lower()
+    audit = review.split("For design-only work", 1)[0]
+    assert_rule(audit, "user selected Impeccable", "prevent all writes", "including audit persistence")
+    assert_rule(audit, "unavailable or unverified", "review inline", "report the coverage gap", "no product edits")
+    assert_rule(audit, "separately authorized cleanup before reporting", "stop before implementation")
+    design = review.split("6. If the selected workflow", 1)[0]
+    assert_rule(design, "design-only work", "keep delegation read-only")
+    assert_rule(
+        design,
+        "design-only work",
+        "separately authorized cleanup",
+        "deliver the requested design artifact",
+        "stop before implementation or product edits",
+    )
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    assert_rule(session, "for requested setup or cleanup", "only the applicable installation and project-file steps")
+    assert_rule(session, "review-only audit", "skip implementation approval", "no-write execution path")
+
+
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#session-brief-and-routing",
+    "CAP-DLV-uiux-improvement#capability-brief",
+    "CAP-DLV-uiux-improvement#coordinator-acceptance",
+)
+def test_child_receives_phase_permissions_and_dirty_files_are_compared() -> None:
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    brief = session.split("## Brief", 1)[1].split("## Route the command", 1)[0]
+    assert_rule(brief, "current phase", "every dispatch")
+    assert_rule(brief, "empty edit and context-write lists", "forbid all writes", "audit persistence")
+    assert_rule(brief, "interactive phase 1", "no writes, even to listed paths", "complete question packet")
+    assert_rule(brief, "confirmation of every user answer", "same child", "affected questions before dependent writes")
+    assert_rule(brief, "unavailable required probe", "partial effects", "missing coverage")
+    assert_rule(
+        brief, "audit in a writing phase", "explicit write scope", "support verified in the installed interface"
+    )
+    assert_rule(brief, "return findings and coverage in the response", "guessed replacements", "fallback files")
+    assert_rule(brief, "content hashes of existing modified and untracked files", "authorized read scope")
+    acceptance = session.split("## Accept the return", 1)[1]
+    assert_rule(
+        acceptance, "hashes of pre-existing changes", "outside the edit list", "even when Git status is unchanged"
+    )

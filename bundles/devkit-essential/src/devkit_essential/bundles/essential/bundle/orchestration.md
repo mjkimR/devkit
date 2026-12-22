@@ -15,11 +15,17 @@
 
 ## Pattern selection
 
-- For simple or sequential work, follow the assignment without loading a pattern.
-- If the workflow names a pattern, read that file directly. Otherwise use the table at the point of decision.
-- Resolve links from the directory containing this file. Read only the selected pattern.
-- Keep the workflow's roles, permissions and stop conditions. A pattern never authorizes extra work or review.
-- Give each leaf worker only its assignment, relevant sources, boundaries and required return.
+1. If the workflow names a pattern, read that file directly, even for simple or sequential work.
+2. Otherwise, skip pattern files for simple or sequential work that needs no collaboration method.
+3. For an open choice, use the table at the point of decision. Resolve links from this file's directory
+   and read only the selected pattern.
+
+Keep the workflow's roles, permissions and stop conditions. A pattern never authorizes extra work or review.
+
+- For independent work, use a fresh context without parent conversation inheritance where supported.
+  If unavailable, disclose the limitation and do not claim isolation.
+- Give each leaf only its goal, relevant inputs, read and write boundaries, permitted actions, stop condition
+  and required return. Use absolute paths for file inputs and keep brief-only assignments free of repository details.
 
 | Decision | When to read | Pattern |
 | --- | --- | --- |

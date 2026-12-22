@@ -124,11 +124,12 @@ A workflow's rules are in `.devkit/managed/spec/workflows/<workflow-id>.md`, its
 1. Approaching review or completion, read [completion](references/completion.md).
    For a `session`, follow its workflow and report in chat or the PR body. Skip Unit records and steps 2–3.
 2. Before `dev-integration`, run the `collect-feedback` sweep the workflow names (`spec-feedback`), unless `[STAGE_POLICY: collect-feedback state=off]`.
-3. Present the final change report in the [envelope](references/envelope.md) format, then integrate with `spec-integrate`.
+3. For `dev-integration`, present the final change report in the [envelope](references/envelope.md) format,
+   then integrate with `spec-integrate`.
 
 - Before a Planning run returns, follow [per-run feedback](../spec-feedback/references/sweep.md#planning-run-coverage).
 - Before deleting a proposal without handoff, follow [feedback retirement](references/feedback-retirement.md).
 - When rejecting a proposal or removing a legacy `rejected` one, follow
   [proposal rejection](references/proposal-rejection.md).
 
-Done when the final change report is presented and code review, commit and integration are each reported with its authority.
+At the end of Development or a session, report code review, commit and integration outcomes and the authority for each.

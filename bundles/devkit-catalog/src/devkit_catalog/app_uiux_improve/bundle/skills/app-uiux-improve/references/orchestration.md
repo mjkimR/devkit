@@ -37,7 +37,8 @@ questions or premises; require no role count or debate.
 
 1. Give the child the user goal, relevant artifacts, hard constraints, open preferences, one concrete assignment,
    allowed reads/actions, an observable stop condition, its expected return and the absolute local role path; pass
-   task-relevant facts, not the coordinator's full conversation.
+   task-relevant facts, not the coordinator's full conversation. Include the role file in allowed reads.
+   Identify inputs by absolute path, URL or attachment ID and name the baseline build or revision.
 2. Where supported, use a fresh context without parent conversation inheritance. If fresh children are unavailable,
    perform useful passes inline and disclose that they were not independent contexts. Preserve host restrictions;
    a role prompt supplies no enforcement guarantee or access permission.
@@ -56,8 +57,7 @@ Example assignment:
 ```text
 Read <absolute-skill-directory>/roles/unconventional-designer.md first.
 Goal: resolve mobile calendar conflicts; preserve supplied attendees and event details.
-Assignment: explore a decision-inbox flow. Read supplied states; return suggestions only, no edits.
+Inputs: attachments calendar-empty and calendar-conflict from build a1b2c3d.
+Assignment: read only the role and these states. Explore a decision-inbox flow. Return suggestions only, no edits.
 Stop: one task sequence, states, benefit, tradeoff and weakest assumption.
 ```
-
-When the run uses an Impeccable session, read `references/impeccable-session.md`.

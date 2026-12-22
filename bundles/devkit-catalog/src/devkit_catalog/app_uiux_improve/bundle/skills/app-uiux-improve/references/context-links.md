@@ -29,5 +29,6 @@ Read for requested context-link setup or read-only link inspection. Run this ski
    tracked source before restoring the root link. Never overwrite or repair automatically. Check again afterward.
    Use the existing absolute read-only context path fallback when links are not used.
 
-Completion: each managed entry is linked to the current worktree source or reported unresolved with its stable
-code/action; source content, source-side ignores and exact Git authority stay with the consumer.
+Completion: each managed entry is linked to the current worktree source, cleanly absent (`LINK_ABSENT` when
+both source and root entry are missing), or reported unresolved with its stable code/action.
+Source content, source-side ignores and exact Git authority stay with the consumer.
