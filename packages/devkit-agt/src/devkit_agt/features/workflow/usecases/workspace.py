@@ -12,7 +12,7 @@ error such as ``RECEIPT_INVALID``.
 from __future__ import annotations
 
 import shlex
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -20,7 +20,7 @@ from typing import Any
 from devkit_dist.features.project.repositories.project import find_project_root
 from devkit_dist.features.project.repositories.receipt import Receipt, load_receipt
 
-from devkit_agt.features.workflow.models.binding import Binding
+from devkit_agt.features.workflow.models.binding import Binding, BindingExclusions, require_allowed
 from devkit_agt.features.workflow.models.checks import DECLARABLE, Registry
 from devkit_agt.features.workflow.models.definition import WorkflowDocument
 from devkit_agt.features.workflow.models.errors import (
@@ -377,8 +377,30 @@ class Workspace:
             )
         return present[0]
 
-    def _binding(self, unit_dir: Path, anchor: str) -> Binding:
-        return read_anchor(unit_dir / anchor, self.rel(unit_dir / anchor)).binding
+    def binding_exclusions(self, anchor: str, doc: WorkflowDocument | None = None) -> BindingExclusions:
+        """An exclusion protects the anchor even when another workflow targets the same file."""
+        declared = tuple(
+            rule
+            for candidate in self.definitions()
+            if self.anchor_for(candidate) == anchor
+            for rule in candidate.binding_exclusions
+        )
+        return tuple(dict.fromkeys(declared if doc is None else (*declared, *doc.binding_exclusions)))
+
+    def require_bindable_anchor(self, doc: WorkflowDocument, data: Mapping[str, Any], target: str) -> None:
+        """Validate projected frontmatter before creating an anchor or adopting it in place."""
+        require_allowed(data, target, self.binding_exclusions(self.anchor_for(doc), doc))
+
+    def _binding(self, unit_dir: Path, anchor: str, doc: WorkflowDocument | None = None) -> Binding:
+        path = unit_dir / anchor
+        binding = read_anchor(path, self.rel(path), exclusions=self.binding_exclusions(anchor, doc)).binding
+        # A default given as a path can declare exclusions outside discovery.
+        selected = self.config.default
+        if doc is None and not binding.workflow and selected and definition_path(selected, self.root) is not None:
+            default = self.load_definition(selected)
+            if default.binding_exclusions and self.anchor_for(default) == anchor:
+                read_anchor(path, self.rel(path), exclusions=default.binding_exclusions)
+        return binding
 
     def resolve_unit(self, unit: str | Path, workflow: str | None = None, *, anchor: str | None = None) -> UnitRef:
         """The unit directory, its anchor file, its binding and the workflow to evaluate against.
@@ -400,7 +422,7 @@ class Workspace:
                 )
             if not (unit_dir / expected).is_file():
                 raise UnitNotFoundError(f"{expected} not found in {self.rel(unit_dir)}")
-            return UnitRef(unit_dir, expected, self._binding(unit_dir, expected), doc, self.rel(unit_dir))
+            return UnitRef(unit_dir, expected, self._binding(unit_dir, expected, doc), doc, self.rel(unit_dir))
         found = self.locate_anchor(unit_dir, anchor)
         binding = self._binding(unit_dir, found)
         self._require_selection(unit_dir, binding)
@@ -514,6 +536,7 @@ class Workspace:
             skip_lint=not lint,
             ancestor=self.ancestor,
             roles=dict(self.roles() or {}),
+            binding_exclusions=self.binding_exclusions(unit.anchor),
         )
 
     def evaluate_unit(

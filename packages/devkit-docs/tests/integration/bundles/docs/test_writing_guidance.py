@@ -10,6 +10,7 @@ from distsupport.guidance import assert_rule
 from docs_support.bundle_text import BUNDLE, raw, text
 
 INSTRUCTIONS = {
+    "shared-backlog",
     "contract-authoring",
     "living-spec-writing",
     "document-writing",

@@ -13,7 +13,13 @@ from devkit_core.base.errors import FrontmatterError
 from devkit_core.core.frontmatter import scalar
 
 import devkit_agt.features.workflow.repositories.unit.frontmatter as frontmatter
-from devkit_agt.features.workflow.models.binding import AnchorState, Binding, HistoryEntry
+from devkit_agt.features.workflow.models.binding import (
+    AnchorState,
+    Binding,
+    BindingExclusions,
+    HistoryEntry,
+    require_allowed,
+)
 from devkit_agt.features.workflow.models.errors import AnchorInvalidError
 from devkit_agt.features.workflow.repositories.unit.records import temporary_path
 
@@ -46,7 +52,7 @@ def binding_from(data: Mapping[str, Any]) -> Binding:
     )
 
 
-def read_anchor(anchor_path: Path, display: str | None = None) -> AnchorState:
+def read_anchor(anchor_path: Path, display: str | None = None, *, exclusions: BindingExclusions = ()) -> AnchorState:
     """The status and binding recorded in the anchor's frontmatter.
 
     Raises ``AnchorInvalidError`` (``ANCHOR_INVALID``, targeting ``display``,
@@ -57,6 +63,7 @@ def read_anchor(anchor_path: Path, display: str | None = None) -> AnchorState:
         data = frontmatter.read(anchor_path)
     except (FrontmatterError, OSError, UnicodeError) as exc:
         raise AnchorInvalidError(f"{anchor_path.name}: {exc}", target_files=[target]) from exc
+    require_allowed(data, target, exclusions)
     return AnchorState(frontmatter.field(data, "status"), binding_from(data))
 
 

@@ -1,5 +1,6 @@
 # Spec-Driven Delivery
 
+For deferral or backlog lookup, follow `shared-backlog` from `devkit get-context docs` without selecting a delivery task.
 Before intake, resolve a new request once with `uv run devkit config task-approach` per the `spec` skill. Ordinary
 new work inherits `configuration.development.approach` (default `sdd`). A user's new `/spec` selects SDD under
 either default. To inspect the default without starting a task, run `uv run devkit config show`. Apply this lifecycle
@@ -27,16 +28,18 @@ instructions take precedence. Never end the user's session on your own.
   and run `devkit spec policy --task-context JSON` in the participating checkout. Use the `spec` skill's continuation
   request with every attributable reference. Require a matching SDD task. Stop on missing or conflicting evidence.
 - In all SDD command examples, supply that same `--task-context JSON` for identified work on either default to
-  `devkit spec policy`, `devkit spec new` and `devkit spec proposal` subcommands `new` (including extension),
+  `devkit spec policy`, `devkit spec new` and `devkit spec proposal` subcommands `new` (including extension and adoption),
   `padr`, `accept` (including preview), `accept-plan` and `handoff`. Leave generic command arguments unchanged.
 - Follow existing approvals and scope. Task selection grants no authority. Retire the reference at task completion.
 
 ## 2. Living Spec and Scope
 
 - `docs/` is the Living Spec: the current capabilities, use cases, architecture and decisions, and the accepted
-  direction on capability rules marked `[planned]` and documents with `status: planned`. A feature spec is
+  direction on capability rules marked `[planned]` and documents with `status: planned`. An SDD feature spec is
   `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` (`spec.md`, `plan.md`, `tasks.md`). A spec with `status: completed` stays in
-  place as history; start a later behavior change in a new spec.
+  place as history. Start a later behavior change in a new spec.
+- In the same dated directories, leave Adaptive workspaces to their original tasks. Keep `returned` attempts as
+  history. For contradictory ownership evidence, report the conflict before any workflow operation.
 - A `[planned]` rule names no work item. Treat it, and a `status: planned` document, as intended direction new work
   stays compatible with where practical, never as live runtime behavior; implement it only when the current task's
   scope or acceptance criteria name it. A `[partial]` rule is current behavior within its stated limit, and the body

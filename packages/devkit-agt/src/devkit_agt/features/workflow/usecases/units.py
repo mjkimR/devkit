@@ -83,9 +83,10 @@ class CreateUnitUseCase(BaseUseCase):
                     "and run the command again"
                 ),
             )
-        unit_dir.mkdir(parents=True, exist_ok=True)
         binding = Binding(doc.id)
         data = {"id": slug, "status": status, "created": day, "workflow": binding.workflow}
+        ws.require_bindable_anchor(doc, data, f"{rel.as_posix()}/{anchor}")
+        unit_dir.mkdir(parents=True, exist_ok=True)
         # Exclusive and whole: of two concurrent `new` calls for one slug, exactly one creates the anchor.
         if not write_new_file(unit_dir / anchor, frontmatter.render(data, f"# {slug}\n")):
             raise exists

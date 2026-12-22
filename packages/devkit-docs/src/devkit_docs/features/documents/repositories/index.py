@@ -45,12 +45,15 @@ from devkit_docs.base.errors import (
     UnresolvedIdError,
     UnresolvedRuleError,
 )
-from devkit_docs.base.layout import anchor_of, is_spec_anchor
+from devkit_docs.base.layout import anchor_of, is_proposal_anchor, is_spec_anchor, unnamespaced
 from devkit_docs.features.documents.models.ids import is_rule_slug, rule_id, split_citation
 from devkit_docs.features.documents.models.kinds import Kind, definition, definitions
 from devkit_docs.features.documents.models.milestones import MILESTONE_ARCHIVED_STATUSES
 from devkit_docs.features.documents.models.model import BODY, Document, Reference, Rule
+from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.parse import parse_document
+from devkit_docs.features.documents.models.workspace import Workspace, classify, workflow_record_path
+from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.features.documents.repositories.memo import (
     UNSTORABLE_RESULT,
     Entry,
@@ -158,7 +161,7 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def _files(root: Path) -> Iterable[tuple[Path, str]]:
+def _files(root: Path, *, records: bool = False) -> Iterable[tuple[Path, str]]:
     """Yield ``(path, relative)`` for every document candidate under ``SOURCE_DIRECTORIES``.
 
     Walks with ``os.scandir``, skipping symbolic links and pruning directories starting with ``.`` and remark stores.
@@ -184,7 +187,9 @@ def _files(root: Path) -> Iterable[tuple[Path, str]]:
                         if entry.is_dir(follow_symlinks=False):
                             if not in_remark_store(f"{relative}/"):
                                 dirs.append((entry.path, relative))
-                        elif entry.is_file(follow_symlinks=False) and is_document_path(relative):
+                        elif entry.is_file(follow_symlinks=False) and (
+                            is_document_path(relative) or (records and workflow_record_path(relative))
+                        ):
                             files.append((Path(entry.path), relative))
             except OSError:
                 continue
@@ -211,7 +216,7 @@ def in_feedback(path: str) -> bool:
 @dataclass
 class DocumentIndex:
     """``documents`` in path order, ``by_id`` every document declaring an ID, ``by_alias`` every document declaring
-    an alias, ``problems`` the files left out, ``historical`` the paths of the files of completed spec bundles (work
+    an alias, ``problems`` invalid files, ``historical`` the paths of the files of completed or returned spec bundles (work
     history, no longer current), feedback aside: a feedback file stays current until a hygiene session settles it,
     whatever its bundle's status."""
 
@@ -221,16 +226,22 @@ class DocumentIndex:
     by_alias: dict[str, list[Document]] = field(default_factory=dict)
     problems: list[DocumentInvalidWarning] = field(default_factory=list)
     historical: set[str] = field(default_factory=set)
+    workspaces: dict[str, Workspace] = field(default_factory=dict)
 
     @classmethod
     def load(
-        cls, root: Path, *, files: Iterable[Path] | None = None, read: Callable[[Path], str] = _read
+        cls,
+        root: Path,
+        *,
+        files: Iterable[Path] | None = None,
+        read: Callable[[Path], str] = _read,
+        namespace_names: set[str] | None = None,
     ) -> DocumentIndex:
         """Index the documents under ``root``.
 
-        ``files`` replaces the directory walk (absolute paths; anything that ``is_document_path`` rejects is skipped)
+        ``files`` replaces the directory walk (absolute paths, including workflow records for ownership checks)
         and ``read`` the file reader (strict UTF-8; ``UnicodeDecodeError`` and ``OSError`` become problems), so a rule
-        run reads through its workspace cache.
+        run reads through its workspace cache. A snapshot can supply its own registered ``namespace_names``.
 
         The load reuses the parse memo of ``root`` when there is one; only a load with neither ``files`` nor
         ``read`` writes it, and only when an entry changed.
@@ -239,11 +250,21 @@ class DocumentIndex:
         index = cls(root=root.resolve())
         memo = ParseMemo.open(index.root, writes=files is None and read is _read)
         items: Iterable[tuple[Path, str]] = (
-            _files(index.root) if files is None else ((path, path.relative_to(index.root).as_posix()) for path in files)
+            _files(index.root, records=True)
+            if files is None
+            else ((path, path.relative_to(index.root).as_posix()) for path in files)
         )
+        anchors: list[tuple[Document, str]] = []
+        companions: dict[str, set[str]] = {}
         for path, relative in items:
-            if files is not None and not is_document_path(relative):
+            if workflow_record_path(relative):
+                bundle, directory, name = relative.rsplit("/", 2)
+                companions.setdefault(bundle, set()).add(f"{directory}/{name}")
+            if not is_document_path(relative):
                 continue
+            parent, _, name = relative.rpartition("/")
+            if parent.startswith("specs/") or unnamespaced(parent).startswith("docs/proposals/"):
+                companions.setdefault(parent, set()).add(name)
             try:
                 text = read(path)
             except (OSError, UnicodeDecodeError) as exc:
@@ -255,17 +276,38 @@ class DocumentIndex:
                 index.problems.append(DocumentInvalidWarning(message, target_files=[relative]))
             elif document is not None:
                 index.add(document)
+                if is_spec_anchor(relative) or is_proposal_anchor(unnamespaced(relative)):
+                    anchors.append((document, text if document.status == "queued" else ""))
         if memo is not None:
             memo.save()
         index.documents.sort(key=lambda document: document.path)
-        specs = {d.path: d for d in index.documents if is_spec_anchor(d.path)}
+        history = set()
+        for document, text in anchors:
+            bundle = document.path.rpartition("/")[0]
+            workspace = classify(document, text, companions.get(bundle, ()))
+            if workspace.kind in ("adaptive", "neutral"):
+                if not index.unique_identity(document):
+                    workspace = Workspace("invalid", "workspace ID or alias collision")
+                namespace = document.frontmatter.get("namespace", GLOBAL)
+                if namespace != GLOBAL:
+                    if namespace_names is None:
+                        namespace_names = {entry.name for entry in read_docs_config(index.root).namespaces}
+                    if namespace not in namespace_names:
+                        workspace = Workspace("invalid", "workspace namespace is not registered")
+            index.workspaces[document.path] = workspace
+            if workspace.problem:
+                index.problems.append(
+                    DocumentInvalidWarning(f"{document.path}: {workspace.problem}", target_files=[document.path])
+                )
+            elif is_spec_anchor(document.path) and (
+                document.status.lower() == COMPLETED or (workspace.kind == "adaptive" and document.status == "returned")
+            ):
+                history.add(document.path)
         for document in index.documents:
             if document.kind is Kind.MILESTONE and document.status.lower() in MILESTONE_ARCHIVED_STATUSES:
                 index.historical.add(document.path)
             anchor = anchor_of(document.path)
-            spec = specs.get(anchor) if anchor else None
-            # Statuses compare case-insensitively, as the spec rules compare them (``RULE-spec-lifecycle``).
-            if spec is not None and spec.status.lower() == COMPLETED and not in_feedback(document.path):
+            if anchor in history and not in_feedback(document.path):
                 index.historical.add(document.path)
         return index
 
@@ -276,15 +318,19 @@ class DocumentIndex:
         for alias in document.aliases:
             self.by_alias.setdefault(alias, []).append(document)
 
+    def unique_identity(self, document: Document) -> bool:
+        """Whether the ID and each alias belong to this document alone."""
+        return all(len(self.declares(name)) == 1 for name in (document.id, *document.aliases))
+
     def is_historical(self, document: Document) -> bool:
-        """Work history: a file of a completed spec bundle outside its ``feedback/``, or a done or dropped
+        """Work history: a file of a completed or returned spec bundle outside its ``feedback/``, or a done or dropped
         milestone. The rules check these only when they are named as explicit targets."""
         return document.path in self.historical
 
     def is_historical_path(self, path: str) -> bool:
         """Whether the workspace-relative ``path`` is work history, whether or not it holds a document: a historical
-        document's path, or any file outside ``feedback/`` that shares the first three path segments of a completed
-        spec bundle file (``specs/<month>/<bundle>``), so an ID-less file of a completed bundle is history too. A done
+        document's path, or any file outside ``feedback/`` that shares the first three path segments of a historical
+        spec bundle file (``specs/<month>/<bundle>``), so an ID-less file of that bundle is history too. A done
         or dropped milestone marks only its own path, so its neighbours and its docs root stay current."""
         if path in self.historical:
             return True

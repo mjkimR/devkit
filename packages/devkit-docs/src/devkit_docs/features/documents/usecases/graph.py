@@ -12,6 +12,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_dist.base.invocation import devkit_command
 
+from devkit_docs.base.layout import anchor_of
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.models.graph import (
     ALL_RELATIONS,
@@ -144,7 +145,11 @@ def _check_seed(index: DocumentIndex, view: View, document: Document, command: l
     reasons = []
     shown = View(view.namespace, view.history or node.history)
     if shown != view:
-        origin = f"status {node.status}" if node.status else "part of a completed bundle"
+        origin = f"status {node.status}"
+        if not node.status:
+            anchor = anchor_of(node.path)
+            returned = any(item.path == anchor and item.status == "returned" for item in index.documents)
+            origin = "part of a returned bundle" if returned else "part of a completed bundle"
         reasons.append(f"it is historical ({origin}) and --history is off")
     if not shown.shows(node):
         reasons.append(f"it belongs to namespace {node.namespace}, not --namespace {view.namespace}")

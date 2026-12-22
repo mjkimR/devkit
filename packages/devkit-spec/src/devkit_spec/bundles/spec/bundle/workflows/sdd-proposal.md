@@ -3,6 +3,9 @@ id: sdd-proposal
 title: "Proposal (planning-depth proposal: eligibility, review, plan-accept, handoff)"
 status: active
 schema_version: 1
+binding_exclusions:
+  approach: [adaptive-dev, unassigned]
+  status: [queued]
 gates:
   plan-accept: { policies: [ask, auto] }  # direction decision, user or owning policy
 # Shared stages must match across workflows (`devkit workflow validate`); returns are this workflow's own.

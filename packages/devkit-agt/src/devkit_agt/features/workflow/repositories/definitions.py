@@ -8,6 +8,7 @@ loaded documents, never raised.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 
 from devkit_dist.features.project.repositories.receipt import Receipt
@@ -89,7 +90,17 @@ def discover_definitions(
     managed_paths, missing = managed_definition_paths(workspace_root, receipt)
     managed, managed_errors = _load_paths(managed_paths)
     local_ids = {d.id for d in local}
-    docs = local + [d for d in managed if d.id not in local_ids]
+    # Overriding the process does not relinquish the methodology's anchor exclusions.
+    inherited = [d for d in managed if d.id in local_ids and d.binding_exclusions]
+    docs = []
+    for doc in local:
+        exclusions = dict(doc.binding_exclusions)
+        for base in inherited:
+            if base.id == doc.id:
+                for key, values in base.binding_exclusions:
+                    exclusions[key] = tuple(dict.fromkeys((*exclusions.get(key, ()), *values)))
+        docs.append(replace(doc, binding_exclusions=tuple(exclusions.items())))
+    docs.extend(d for d in managed if d.id not in local_ids)
     return docs, errors + missing + managed_errors
 
 

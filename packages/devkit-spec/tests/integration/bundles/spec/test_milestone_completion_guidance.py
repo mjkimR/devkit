@@ -31,6 +31,15 @@ SCENARIOS = [
         (("empty membership", "proves nothing"), ("unfinished handed-off work", "blocks the close")),
     ),
     (
+        "mixed membership and returned scope",
+        PROCEDURE,
+        (
+            ("only direct proposals", "neutral requests", "no workspace as a member"),
+            ("former IDs", "return links", "shared-backlog", "completed outcome", "reachable verification file"),
+            ("returned attempt's successor", "authorized disposition", "age or milestone closure"),
+        ),
+    ),
+    (
         "rejected/cancelled/reassigned work",
         PROCEDURE,
         (

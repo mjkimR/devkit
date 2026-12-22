@@ -4,6 +4,7 @@ Document formats impose no delivery lifecycle: the project's development approac
 records, decision revision and artifact retention.
 
 - Read this context once before document work, and each relevant instruction before its action.
+- Before handling deferred requests, listing mixed work or changing Adaptive workspace ownership, read `shared-backlog`.
 - `docs/` describes current behavior, structure and choices; keep it aligned with the implementation being
   retained. Behavior not yet built is stated only in a capability rule marked `[planned]`
   (`capability-writing`) or in a Living Spec document with `status: planned` (`living-spec-writing`).
@@ -14,3 +15,4 @@ records, decision revision and artifact retention.
 - Read the glossary before naming a domain concept; find existing documents with `devkit docs list` and `devkit docs search` before writing another.
 - Run `devkit rules check` for document identity, frontmatter, structure and reference checks.
 - Templates: `.devkit/managed/docs/templates/{capability,usecase,ux,decision,milestone,design,domain,operations,reference}.md`.
+- For backlog work use `.devkit/managed/docs/templates/{queued-proposal,adaptive-spec}.md`.

@@ -73,7 +73,7 @@ LIMIT = click.option(
 OFFSET = click.option("--offset", type=int, default=0, show_default=True, help="Items to skip")
 # What ``DocumentIndex.is_browsing_historical`` hides from ``list``, ``search`` and the graph.
 HISTORY_HELP = (
-    "Include historical documents: completed spec bundles (their open feedback is always included), done or "
+    "Include historical documents: completed or returned spec bundles (open feedback stays visible), done or "
     "dropped milestones, and terminal statuses (feedback resolved, promoted, dismissed, forwarded; decision "
     "superseded; proposal rejected; retired Living Spec documents)"
 )

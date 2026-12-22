@@ -16,6 +16,7 @@ from devkit_agt.features.workflow.models.errors import (
     workflow_command,
 )
 from devkit_agt.features.workflow.models.requests import Request
+from devkit_agt.features.workflow.repositories.unit.binding import read_anchor
 from devkit_agt.features.workflow.repositories.unit.decisions import (
     FEEDBACK_PREFIX,
     RETURN_PREFIX,
@@ -120,6 +121,10 @@ class RecordAnswerUseCase(BaseUseCase):
             )
         stage = ""
         if request_id.startswith(FEEDBACK_PREFIX):
+            # Feedback skips evaluation, but an earlier UnitRef cannot authorize a changed anchor.
+            exclusions = ws.binding_exclusions(unit.anchor, unit.doc)
+            if exclusions:
+                read_anchor(unit.anchor_path, ws.rel(unit.anchor_path), exclusions=exclusions)
             _check_action(action, values)
             if action == "accept" and (len(values) != 1 or not values[0].strip()):
                 raise DecisionInvalidError(

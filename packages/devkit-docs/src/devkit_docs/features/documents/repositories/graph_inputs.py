@@ -16,6 +16,7 @@ from devkit_core.core.git import run_git_result
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
 from devkit_docs.features.documents.models.namespace import Namespace
+from devkit_docs.features.documents.models.workspace import workflow_record_path
 from devkit_docs.features.documents.repositories.config import captured_docs_config
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
@@ -43,6 +44,7 @@ def load(root: Path, snapshot: Snapshot) -> tuple[DocumentIndex, tuple[Namespace
         # The capture preserves walk order for diagnostics and duplicate declarations.
         files=(root / path for path in snapshot.files),
         read=lambda path: snapshot.files[path.relative_to(root).as_posix()],
+        namespace_names={entry.name for entry in namespaces},
     )
     return index, tuple(namespaces)
 
@@ -97,7 +99,7 @@ def _entries(listing: bytes, *, staged: bool) -> dict[str, bytes]:
         if mode not in (b"100644", b"100755"):
             continue
         path = os.fsdecode(raw_path)
-        if path == _CONFIG or is_document_path(path):
+        if path == _CONFIG or is_document_path(path) or workflow_record_path(path):
             entries[path] = oid
     return entries
 
@@ -164,7 +166,7 @@ def _working(root: Path) -> Snapshot:
                 mode = child.stat(follow_symlinks=False).st_mode
                 if stat.S_ISDIR(mode) and not in_remark_store(relative + "/"):
                     pending.append(relative)
-                elif stat.S_ISREG(mode) and is_document_path(relative):
+                elif stat.S_ISREG(mode) and (is_document_path(relative) or workflow_record_path(relative)):
                     contents[relative] = Path(child.path).read_bytes()
     return _snapshot("working", contents)
 

@@ -98,6 +98,34 @@ def test_task_evidence_reaches_guards_workers_and_fresh_handoff(synced_template:
     assert_rule(raw("skills/spec-review-proposal/SKILL.md"), "after these checks", "recover", "--task-context", "stop")
 
 
+def test_deferral_and_adoption_preserve_the_delivery_boundary() -> None:
+    entry = raw("skills/spec/SKILL.md")
+    assert entry.index("references/backlog.md") < entry.index("config task-approach")
+    assert_rule(entry, "SDD pickup", "proposals-catalog.md#sdd-adoption", "in place of")
+    backlog = raw("skills/spec/references/backlog.md")
+    assert_rule(backlog, "shared-backlog", "lookup or deferral", "stop before delivery intake", "explicit decision")
+    assert_rule(backlog, "published unclaimed request", "New request once", "retries", "original task")
+    assert_rule(backlog, "request and rationale", "status: queued", "approach: unassigned", "until pickup")
+    assert_rule(backlog, "published source", "unclaimed", "conflicting branch", "shared publication")
+    adoption = raw("skills/spec/references/proposals-catalog.md")
+    assert_rule(adoption, "matching SDD continuation", "sdd-proposal")
+    assert_rule(
+        adoption,
+        "isolated candidate",
+        "devkit spec proposal new --help",
+        "--from-queue",
+        "stop before editing",
+        "devkit spec proposal new <slug>",
+        "--task-kind feature",
+        "--task-context JSON",
+        "preserve the source",
+        "never fall back",
+    )
+    assert_rule(adoption, "same ID", "supporting files", "materials/pickup.yaml", "published source")
+    assert_rule(adoption, "publish", "before planning", "original proposal ID", "source revision", "task identity")
+    assert_rule(raw("skills/spec/references/completion.md"), "explicitly deferred", "queue a neutral request")
+
+
 def test_retirement_example_carries_the_same_rejection_evidence() -> None:
     retirement = raw("skills/spec/references/feedback-retirement.md")
     assert_rule(retirement, "decision commit", "preserve trailers through squash")

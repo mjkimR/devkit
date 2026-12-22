@@ -3,7 +3,7 @@
 The policy on top of the generic ranking:
 
 - **Candidates** are the indexed documents (``documents.DocumentIndex``), without the historical ones
-  (``DocumentIndex.is_browsing_historical``: completed bundles, done or dropped milestones, terminal statuses) unless
+  (``DocumentIndex.is_browsing_historical``: completed or returned bundles, closed milestones, terminal statuses) unless
   ``history``, optionally narrowed to some kinds.
 - **Fields**: a document's ID and its English ``summary`` are its metadata, ranked lexically and densely (the ID
   alone when it has no summary); the title, the area and the body after the frontmatter are ranked lexically only,

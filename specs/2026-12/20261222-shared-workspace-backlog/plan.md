@@ -14,7 +14,9 @@ recovery. The comparison in the preserved pickup material holds. No new approval
 
 Keep document classification in devkit-docs, separate from formal consumers and from the generic
 workflow constraint in devkit-agt. In wave 1 the orchestrator registers the public document reader in
-`.devkit/architecture.toml` and any required existing-feature edges in wave 2. No Adaptive import of SDD.
+`.devkit/architecture.toml` and shared-backlog in
+`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml` for T-03.
+The orchestrator registers any required existing-feature edges in wave 2. No Adaptive import of SDD.
 Use the owners and maintenance matrix in `PROP-shared-workspace-backlog-target`, including the pickup
 datasheet in `DESIGN-proposal-handoff` and request, attempt and feedback semantics in
 `DOMAIN-delivery-relationships` and `DOMAIN-feedback-lifecycle`. The checkpoint reader checks

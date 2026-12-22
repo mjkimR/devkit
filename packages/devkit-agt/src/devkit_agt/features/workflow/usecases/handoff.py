@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
-from devkit_agt.features.workflow.models.binding import Binding, HistoryEntry
+from devkit_agt.features.workflow.models.binding import Binding, BindingExclusions, HistoryEntry, require_allowed
 from devkit_agt.features.workflow.models.checks import CheckResult
 from devkit_agt.features.workflow.models.decision_records import HANDOFF_REQUEST, Decision
 from devkit_agt.features.workflow.models.definition import HANDOFF_GATE, WorkflowDocument
@@ -28,6 +28,7 @@ from devkit_agt.features.workflow.models.handoff import CandidateResult, Handoff
 from devkit_agt.features.workflow.models.requests import candidate_summary
 from devkit_agt.features.workflow.repositories.unit.binding import render_binding, replace_text
 from devkit_agt.features.workflow.repositories.unit.decisions import load_decisions, new_decision, write_decision
+from devkit_agt.features.workflow.repositories.unit.frontmatter import parse
 
 if TYPE_CHECKING:
     from devkit_agt.features.workflow.models.results import UnitEvaluation
@@ -99,6 +100,7 @@ class HandoffPlan:
     policy: str
     decision: Decision | None  # the recorded choice used, if any
     explicit: bool  # the caller named the target
+    binding_exclusions: BindingExclusions = ()
 
 
 @dataclass(frozen=True)
@@ -214,7 +216,7 @@ def plan_handoff(ws: Workspace, unit: UnitRef, result: UnitEvaluation, choice: s
             fix=f"Relocate the unit into the layout of {target.id} (anchor {target_anchor}), then bind the unit at its new"
             f" directory to {target.id} with the bind command's --workflow",
         )
-    return HandoffPlan(unit, doc, target, policy, decision, explicit)
+    return HandoffPlan(unit, doc, target, policy, decision, explicit, ws.binding_exclusions(unit.anchor, doc))
 
 
 def apply_handoff(plan: HandoffPlan, *, when: date | None = None, by: str = "") -> HandoffOutcome:
@@ -232,6 +234,9 @@ def apply_handoff(plan: HandoffPlan, *, when: date | None = None, by: str = "") 
     unit = plan.unit
     decision = plan.decision
     text = unit.anchor_path.read_text("utf-8")
+    exclusions = (*plan.binding_exclusions, *plan.target.binding_exclusions)
+    if exclusions:
+        require_allowed(parse(text), f"{unit.rel}/{unit.anchor}", exclusions)
     written: Decision | None = None
     try:
         if plan.explicit:

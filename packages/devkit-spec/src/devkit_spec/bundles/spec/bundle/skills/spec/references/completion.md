@@ -47,7 +47,7 @@ A `session` task follows its workflow's completion conditions; never abandon rem
 
 Before deleting a source proposal or reporting completion, find concrete work the roadmap or final scope explicitly defers.
 
-1. Track each item as feedback (`/spec-feedback`) by default, or as a draft proposal when concrete: update a matching open `PROP-...` (`devkit docs search "<topic>" --kind proposal`), else run `devkit spec proposal new <slug>`.
+1. Track incidental items as feedback (`/spec-feedback`) by default. For work explicitly deferred, search for a matching request (`devkit docs search "<topic>" --kind proposal --all-namespaces`) and follow [Backlog](backlog.md) to update its owner or queue a neutral request.
 2. Record the source, remaining scope, reason, restart conditions and expected acceptance checks.
 3. Cite the destination `FB-...` or `PROP-...` by full ID in `reconcile.md` (a session: its final report), confirmed with `devkit docs resolve <ID>`. A future-work paragraph in a capability document is no handoff.
 

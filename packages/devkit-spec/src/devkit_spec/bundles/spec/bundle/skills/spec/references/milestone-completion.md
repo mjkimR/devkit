@@ -6,9 +6,13 @@ Read for a requested Backlog close review, or to propose one after the milestone
 
 1. Read the goal, exit condition and non-goals; judge whether the intended scope is fully decomposed into proposals. Empty membership proves nothing.
 2. List the direct members: `devkit docs refs MS-<slug> --direction in -n 0` (frontmatter membership, not prose references), with `devkit docs list proposal --history --all-namespaces -n 0` (rejected members included).
+   Count only direct proposals, including neutral requests. Treat historical placement as evidence and count no workspace as a member.
 3. Inspect the local base and known `plan-`/`dev-` activity without switching another task's checkout, and report the base commit used. Use focused Git inspection for a proposal that left through handoff; persist no descendant graph.
+   Follow former IDs and return links with `shared-backlog` from `devkit get-context docs`.
+   For transferred Adaptive work, verify the completed outcome and reachable verification file against the agreed scope.
 4. Prepare one candidate: each member delivered, explicitly excluded or moved, and the exit condition met for the agreed scope. Update the goal or exit condition when the scope shrank.
-   - An unresolved in-scope proposal (draft, reviewing or accepted) or unfinished handed-off work blocks the close.
+   - An unresolved in-scope proposal (queued, draft, reviewing or accepted) or unfinished handed-off work blocks the close.
+   - Check remaining scope on a returned attempt's successor. Keep deferred requests until authorized disposition, regardless of age or milestone closure.
    - A retained rejected member needs an explicit scope disposition.
    - Handoff, deletion, rejection or reassignment alone proves no delivery.
 5. Review planned direction for rot: run `devkit rules check -p hygiene` and read its `SPEC_PLANNED_INVENTORY` notice for planned rules and `status: planned` documents that delivered or dropped work left behind. If the `code-sweep` skill is projected, offer the user to invoke it for its docs drift area with the candidate.

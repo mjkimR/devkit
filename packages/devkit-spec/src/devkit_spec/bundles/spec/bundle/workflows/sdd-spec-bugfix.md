@@ -3,6 +3,9 @@ id: sdd-spec-bugfix
 title: "Spec bugfix (planning-depth spec, task-kind bugfix: characterize, reproduce, fix, verify)"
 status: active
 schema_version: 1
+binding_exclusions:
+  approach: [adaptive-dev, unassigned]
+  status: [queued]
 # dev-integration is asked after the change is final: its approval is passed as `--given dev-integration`, never
 # recorded.
 gates:

@@ -1,0 +1,130 @@
+"""Methodology exclusions apply to the anchor before workflow selection or mutation."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from devkit_agt.features.workflow import (
+    DefinitionError,
+    WorkflowNotBindableError,
+    Workspace,
+    apply_handoff,
+    parse_definition,
+    plan_handoff,
+    record_answer,
+)
+from testsupport.workflow import SIMPLE, run_cli, write_config, write_receipt, write_unit
+
+WORKFLOWS = Path(__file__).resolve().parents[6] / "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows"
+
+
+def _workflow(root: Path, name: str, anchor: str) -> Path:
+    path = root / ".devkit/workflows" / f"{name}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = SIMPLE.format(id=name, check="anchor-exists")
+    path.write_text(text.replace("stages:", f"layout: {{anchor: {anchor}}}\nstages:"))
+    return path
+
+
+@pytest.mark.parametrize("raw", ["null", "[bad]", "{key: value}", "{key: []}", "{key: [null]}", "{'': [x]}"])
+def test_invalid_exclusion_is_a_definition_error(raw: str) -> None:
+    text = SIMPLE.format(id="test", check="anchor-exists")
+    with pytest.raises(DefinitionError, match="binding_exclusions"):
+        parse_definition(text.replace("stages:", f"binding_exclusions: {raw}\nstages:"))
+
+
+@pytest.mark.parametrize(
+    ("workflow", "anchor", "status", "extra"),
+    [
+        ("sdd-proposal", "proposal.md", "queued", "approach: unassigned\n"),
+        ("sdd-proposal", "proposal.md", "draft", "approach: unassigned\nworkflow: sdd-proposal\n"),
+        ("sdd-proposal", "proposal.md", "queued", "workflow: null\n"),
+        ("sdd-spec-feature", "spec.md", "active", "approach: adaptive-dev\n"),
+        ("sdd-spec-bugfix", "spec.md", "completed", "approach: adaptive-dev\nworkflow: sdd-spec-bugfix\n"),
+    ],
+)
+def test_sdd_excludes_anchors_before_any_write(
+    tmp_path: Path, workflow: str, anchor: str, status: str, extra: str
+) -> None:
+    path = _workflow(tmp_path, workflow, anchor)
+    path.write_bytes((WORKFLOWS / path.name).read_bytes())
+    write_config(tmp_path, f'[workflow]\ndefault = "{workflow}"\n')
+    unit = write_unit(tmp_path, "existing", anchor, status, extra)
+    before = (unit / anchor).read_bytes()
+    for command in (
+        ("bind", "--workflow", workflow),
+        ("bind",),
+        ("show",),
+        ("next", "--no-lint"),
+        ("answer", "--request", "feedback:x", "--action", "accept", "--value", "note"),
+        ("return", "--to", "intent"),
+        ("handoff", "--workflow", workflow),
+        ("envelope", "review"),
+    ):
+        result = run_cli(*command, "-w", str(tmp_path), "--unit", "existing")
+        assert result.exit_code == 2 and "(WORKFLOW_NOT_BINDABLE)" in result.stderr, (command, result.output)
+        assert f"existing/{anchor}" in result.stderr and "owning methodology" in result.stderr
+        assert list(unit.iterdir()) == [unit / anchor]
+        assert (unit / anchor).read_bytes() == before
+
+
+def test_shadowed_workflow_retains_exclusions_and_other_anchor_stays_independent(tmp_path: Path) -> None:
+    managed = ".devkit/managed/spec/workflows/sdd-proposal.md"
+    (tmp_path / managed).parent.mkdir(parents=True)
+    (tmp_path / managed).write_bytes((WORKFLOWS / "sdd-proposal.md").read_bytes())
+    write_receipt(tmp_path, [{"kind": "workflow", "id": "sdd-proposal", "entrypoints": [managed]}])
+    override = _workflow(tmp_path, "sdd-proposal", "proposal.md")
+    _workflow(tmp_path, "another", "proposal.md")
+    _workflow(tmp_path, "custom", "ticket.md")
+    write_config(tmp_path, '[workflow]\ndefault = "sdd-proposal"\n')
+    unit = write_unit(tmp_path, "existing", "proposal.md", "queued", "approach: unassigned\n")
+    ws = Workspace(tmp_path)
+    doc = ws.definition("sdd-proposal")
+    assert doc.path == override
+    assert doc.to_dict()["binding_exclusions"]["status"] == ["queued"]
+    for workflow in (None, doc.id, str(override), "another"):
+        with pytest.raises(WorkflowNotBindableError):
+            ws.bind_unit(unit, workflow)
+    rejected = run_cli("next", "-w", str(tmp_path), "--unit", "existing", "--format", "json")
+    error = json.loads(rejected.stdout)["error"]
+    assert rejected.exit_code == 2 and error["code"] == "WORKFLOW_NOT_BINDABLE"
+    assert error["advisory"]["target_files"] == ["existing/proposal.md"]
+    ws.require_bindable_anchor(doc, {"status": "draft", "workflow": doc.id}, "existing/proposal.md")
+    with pytest.raises(WorkflowNotBindableError):
+        ws.require_bindable_anchor(doc, {"status": "draft", "approach": "unassigned"}, "existing/proposal.md")
+    write_unit(tmp_path, "existing", "ticket.md", "queued", "approach: unassigned\n")
+    assert ws.bind_unit(unit, "custom").binding.workflow == "custom"
+    assert ws.resolve_unit(unit, anchor="ticket.md").doc.id == "custom"
+    legacy = write_unit(tmp_path, "legacy", "proposal.md", "draft")
+    assert ws.bind_unit(legacy).binding.workflow == doc.id
+
+
+def test_excluded_new_status_refused_before_creating_directory(tmp_path: Path) -> None:
+    path = _workflow(tmp_path, "project", "ticket.md")
+    path.write_text(path.read_text().replace("stages:", "binding_exclusions: {status: [deferred]}\nstages:"))
+    result = run_cli("new", "-w", str(tmp_path), "idea", "--workflow", "project", "--status", "deferred")
+    assert result.exit_code == 2 and "(WORKFLOW_NOT_BINDABLE)" in result.stderr
+    assert not (tmp_path / ".devkit/transient/work").exists()
+
+
+def test_recheck_anchor_before_using_saved_reference_or_handoff_plan(tmp_path: Path) -> None:
+    source = _workflow(tmp_path, "source", "ticket.md")
+    source.write_text(source.read_text().replace("stages:", "next: [{workflow: target}]\nstages:"))
+    target = _workflow(tmp_path, "target", "ticket.md")
+    target.write_text(target.read_text().replace("stages:", "binding_exclusions: {owner: [external]}\nstages:"))
+    unit = write_unit(tmp_path, "existing", "ticket.md", extra="workflow: source\n")
+    ws = Workspace(tmp_path)
+    ref = ws.resolve_unit(unit)
+    plan = plan_handoff(ws, ref, ws.evaluate_unit(ref), "target")
+    write_unit(tmp_path, "existing", "ticket.md", extra="workflow: source\nowner: external\n")
+    before = ref.anchor_path.read_bytes()
+    with pytest.raises(WorkflowNotBindableError):
+        ws.evaluate_unit(ref)
+    with pytest.raises(WorkflowNotBindableError):
+        record_answer(ws, ref, "feedback:x", "accept", ["note"])
+    with pytest.raises(WorkflowNotBindableError):
+        apply_handoff(plan)
+    assert list(unit.iterdir()) == [ref.anchor_path]
+    assert ref.anchor_path.read_bytes() == before

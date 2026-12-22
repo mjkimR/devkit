@@ -12,8 +12,8 @@ directory (`--all-namespaces` shows every root, `--history` adds done/dropped).
   unauthored; prefer a broader theme over a milestone that only sequences one proposal.
 - Only direct PROP anchors declare membership, through `milestone`; milestone bodies list no work. Unit `depends_on`
   holds PROP/SPEC prerequisites; milestone `depends_on` is MS-only.
-- Handoff does not carry milestone metadata to SPEC and historical SPEC metadata is ignored; no delivery lineage is
-  stored, so inspect downstream code/Git on demand.
+- Handoff does not carry milestone metadata to SPEC. Check historical placement in `pickup.yaml` and Git
+  for delivery evidence only. Count the queued successor of a returned attempt only through its own `milestone`.
 
 ## Exit condition
 
