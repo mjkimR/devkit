@@ -44,7 +44,8 @@ No target has a planned rule or planned document that the change delivers. No so
 
 - `CAP-DOCS-document-lookup` §3.10 gains six rules on paging, page progress, hidden history, filtered seeds, rule seeds and
   the single evidence command. Six rules keep their names with new text: **Review summary**, **Changed evidence**,
-  **Oversized hop**, **Read isolation**, **Change evidence** and **Matrix evidence change**. **Projection check**,
+  **Oversized hop**, **Read isolation**, **Change evidence** and **Matrix evidence change**. **Snapshot refusal**
+  and **Committable index** only drop publication and keep their conditions, codes and exits. **Projection check**,
   **Projection disagreement** and `DOCS_GRAPH_MISMATCH` are gone with `--check`. Section 4 states the new keys, text fields
   and handle forms. `usecases/graph_detail.py` joins the entrypoints.
 - `CAP-DOCS-document-model` §3.4 loses the four rules on the saved baseline. **Incoming citations** stays and

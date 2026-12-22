@@ -58,8 +58,9 @@ uv run devkit docs graph detail "$handle"
   With a `reason` the target itself is unresolved, and `rules` holds the rules as written.
 - `total` counts every path. Follow `[NEXT_CMD]`, or pass JSON `next` as the next `--offset`, until it is null. A page
   holds each hop that its paths use, so an earlier hop can appear again.
-- `detail HANDLE` opens a hop, a matrix route or a change without any other view option. A change to the text or
-  position of its citations expires it. Edits to other documents do not. Lines and columns start at 1. Slice the Markdown at the zero-based character offsets
+- `detail HANDLE` opens a hop, a matrix route or a change without any other view option. It expires when
+  its citations change in text or position or resolve differently, for example after a cited rule is renamed. Edits to
+  unrelated documents keep it valid. Lines and columns start at 1. Slice the Markdown at the zero-based character offsets
   `[start, end)` to recover omitted text.
 - `paths`, `changes` and `query` default to current documents across every namespace. `--history` adds
   historical documents. `--namespace NAME` selects the named package plus global documents.
@@ -94,7 +95,7 @@ uv run devkit docs graph detail "$handle"
 
 The two sources share “Open supporting file” and `UC-read-formal-document` step 5. Read `[SHARED]`
 once. Copy a `[ROUTE]` handle into `handle` to compare the feedback at the source line.
-For more routes follow `[NEXT_CMD]`. After an edit to a listed row, rerun the listing to replace
+For more routes follow `[NEXT_CMD]`. After an edit to a listed row or to a step or item it names, rerun the listing to replace
 its stale handle. To inspect one element's own actions, omit `--direction in`. Both matrices select
 direct interactions, so omit `--depth`.
 
@@ -132,7 +133,7 @@ group's `handle` to inspect the three locations on both sides.
 
 - Every run compares two complete projections, writes no file and needs no saved state.
 - The handle names its side, history and namespace, so `detail` takes none of them. It stays valid after edits to
-  other documents. A named namespace must exist in both snapshots. Omit the namespace to compare registry edits.
+  unrelated documents. A named namespace must exist in both snapshots. Omit the namespace to compare registry edits.
 - Read `before_id` and `after_id` as snapshot digests. JSON `groups` pair `before` and `after` sides,
   with null for the absent side of an addition or removal. `kind` is `lost`, `changed`, `added`, `removed` or
   `moved`. `detail` returns `occurrences` with both sides. For exact fields see `CAP-DOCS-document-lookup` §4.

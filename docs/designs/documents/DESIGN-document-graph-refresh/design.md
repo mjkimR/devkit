@@ -65,7 +65,8 @@ The form is `c-<side><view>-<digest>`, with `-<namespace>` appended for a select
   `statement`, then `occurrence`, `field`, `line`, `column`, `start`, `end` and `statement_line` in order. Missing values are
   JSON null.
 
-Both snapshot identities stay out of the digest, so an edit to another document or a new commit keeps the handle valid.
+Both snapshot identities stay out of the digest, so an edit to an unrelated document or a commit that leaves the
+evidence of the group unchanged keeps the handle valid.
 Detail parses the prefix, repeats the comparison for that side and view and compares the complete handle. A handle of the
 staged history view of namespace `api` looks like `c-sh-0123456789abcdef-api`.
 

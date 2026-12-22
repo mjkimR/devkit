@@ -400,7 +400,8 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
     and the next offset.
 44. **Page progress**: WHEN the offset is below the total, a page of ordinary paths MUST contain at least one path.
 45. **Hidden history**: WHEN paths have depth 1 and the view omits historical documents joined to the seed by one hop
-    in the selected direction, ordinary paths MUST report their count with the command that includes them.
+    in the selected direction, ordinary paths MUST report their count, and text output MUST print the command that
+    includes them.
 46. **Filtered seed**: IF the selected view omits the seed, THEN the command MUST exit 2 with `ARGUMENT_INVALID` naming
     each filter that omits it and a command without that filter.
 47. **Rule-seeded evidence**: WHEN the seed names a rule, the count and detail of a first hop MUST cover only the
@@ -422,7 +423,9 @@ key, the rule of an incoming rule seed and the occurrences ordered by character 
 combines its physical source path, starting offset and ordinal in that document. Matrix handles start with `m-` and
 change handles with `c-`. The view is no part of a hop or route handle, because a view shows all citations of a document
 pair, or all rows of a route, or none. Detail rebuilds the evidence from Markdown and compares the complete handle.
-A change to the text or position of its citations expires a handle. An edit to another document does not.
+A handle expires when its citations change in text or position, or when they resolve differently: another target path, rule
+error or supersession scope, or another text or line of a matrix step or item. An edit to an unrelated document or an
+unrelated commit keeps it valid.
 A unique alias selects its owner's physical path even if other files share that owner's canonical ID.
 A limit outside 1–500 fails with `ARGUMENT_INVALID`. Graph reads may reuse the index memo without writing it.
 No database or handle registry persists across invocations.
