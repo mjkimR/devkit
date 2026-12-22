@@ -102,10 +102,24 @@ Update kernel interfaces in `CAP-DLV-adaptive-kernel` for paired availability an
 `adaptive/roles/<id>.md`. Keep the command group approach-independent and preserve
 `[tool.devkit-adaptive]`, extension discovery and existing Git state paths.
 
+### `CAP-DIST-agent-projections`
+
+1. **Kernel overlay location**: Replaces **Bundle role files**. WHERE a bundle specializes
+   a generic subagent, it MUST keep each managed role at `roles/<role>.md` relative to
+   the bundle root except for the five Adaptive kernel overlays in
+   `development`, which use `adaptive/roles/<role>.md`.
+
+The exception isolates the Adaptive kernel from the workflow engine's role vocabulary.
+Use `.devkit/managed/development/adaptive/roles/<role>.md` and the corresponding
+`.devkit/overrides/development/adaptive/roles/<role>.md` override. Retain the document
+kind, required role and generic subagent fields, optional skill, fixed generic limits,
+skill-local placement and the ordinary workflow role lookup of `CAP-DLV-workflow-orchestration`.
+
 ### `CAP-DIST-sync-and-transactions`
 
 1. **Development removal**: WHEN a project deselects development, sync MUST withdraw
-   both approaches' managed entries together while preserving user-owned work.
+   receipt ownership of both approaches together, removing only unchanged owned files
+   and preserving user-owned work under `CAP-DIST-workspace-ownership`.
 2. **Legacy selection conflicts**: IF adoption encounters an opt-out, ambiguous override,
    mixed release or conflicting path, THEN the upgrade procedure MUST show the conflict
    and recovery options before any live project write.
@@ -114,6 +128,12 @@ Update kernel interfaces in `CAP-DLV-adaptive-kernel` for paired availability an
    project, with a verified restoration path.
 4. **Explicit pairing**: The `development` bundle MUST require explicit selection and expose
    no single-approach preset.
+5. **Workflow binding preservation**: IF adoption changes or loses a project's effective
+   stage contract, THEN the upgrade procedure MUST stop before live changes until a
+   verified explicit mapping preserves its behavior.
+6. **Edited projection recovery**: IF `ORPHAN_LEFT` identifies a surviving host entry,
+   THEN the removal procedure MUST report its location and manual recovery before
+   declaring the host clear.
 
 Keep the task choice rules intact. Document the distinction between installed extensions
 and selected assets in `CAP-DIST-content-packages`, `CAP-DIST-context-and-playbooks` and

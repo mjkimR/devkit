@@ -1,0 +1,28 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T13:39:54.394978Z'
+status: completed
+review: challenger-01.yaml
+summary: The blueprint and PADR isolate kernel overlays while retaining role limits. The rehearsal now stops for stage rebinding and tests both Adaptive roles. Removal accounts for edited orphans. A new round checks the contract amendments.
+findings:
+- issue: The Adaptive role directory violates the retained bundle role placement contract.
+  evidence: docs/proposals/PROP-unify-development-installation/proposal.md:111-115, target-docs.md:101-103, decisions/PADR-paired-development-installation.md:6. docs/capabilities/distribution/CAP-DIST-agent-projections.md:165-174 and docs/decisions/2026-12/20261207-generic-subagents-in-docs-bundle.md:13-15,52-54 require roles/<role>.md.
+  failure_condition: Every paired deployment places five bundle-owned overlays under adaptive/roles/. Neither the relevant rule nor the still-effective ADR clause is superseded.
+  suggested_action: Declare a narrow exception for Adaptive kernel roles in a Replaces draft for Bundle role files and partially supersede ADR-generic-subagents-in-docs-bundle. Specify the matching override paths and preserve generic subagent limits.
+  resolution: resolved
+  severity: P1
+- issue: An existing project workflow can silently switch from the Adaptive implementer to the SDD implementer on adoption.
+  evidence: 'docs/proposals/PROP-unify-development-installation/proposal.md:130-145. docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md:128 and packages/devkit-agt/src/devkit_agt/features/workflow/repositories/project/roles.py:90-113,148-151. Both packages'' bundle/roles/implementer.md files declare role: implementer.'
+  failure_condition: An Adaptive-only checkout has a project workflow using implementer or planner. After migration the engine sees only direct children of development/roles/. Implementer now resolves to the SDD wave contract and planner disappears, even if the Adaptive CLI resolves both correctly.
+  suggested_action: Compare the effective role and contract for existing project workflow stages during rehearsal. Stop on lost or changed bindings until explicitly mapped, using existing project role overrides or revised stage names. Test an Adaptive-only workflow containing both names.
+  resolution: resolved
+  severity: P1
+- issue: Removal promises both entries disappear even when one edited projection survives.
+  evidence: docs/proposals/PROP-unify-development-installation/target-docs.md:107-108,120-121 and docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:78-90.
+  failure_condition: Deselecting after a local edit to one projected entry leaves that file discoverable by the host under ORPHAN_LEFT while the other entry is deleted.
+  suggested_action: Bound withdrawal to receipt ownership and unchanged files. Require reporting any surviving edited projection and its manual recovery before claiming both host entries are gone. Exercise this case during removal.
+  resolution: resolved
+  severity: P2
+checks: {}

@@ -3,7 +3,7 @@ id: PADR-paired-development-installation
 title: Ship both development approaches in one optional wheel and bundle
 summary: For teams choosing a workflow per task, we ship both approaches in one optional wheel and bundle to remove partial setups, accepting a coordinated upgrade and a larger install for single-approach consumers.
 proposal: PROP-unify-development-installation
-supersedes: [ADR-adaptive-dev-distribution, ADR-adaptive-requires-document-system, ADR-adaptive-development-and-research, ADR-adaptive-kernel-recast, ADR-document-system, ADR-task-approach, ADR-package-ownership-and-release-version, ADR-active-work-overlay, ADR-blockers-overlay, ADR-rule-markers, ADR-opt-in-contract-links, ADR-orchestration-workers, ADR-proposal-acceptance, ADR-local-and-pull-request-integration, ADR-retire-native-approval-and-moved-ownership-clauses]
+supersedes: [ADR-adaptive-dev-distribution, ADR-adaptive-requires-document-system, ADR-adaptive-development-and-research, ADR-adaptive-kernel-recast, ADR-document-system, ADR-task-approach, ADR-package-ownership-and-release-version, ADR-active-work-overlay, ADR-blockers-overlay, ADR-rule-markers, ADR-opt-in-contract-links, ADR-orchestration-workers, ADR-proposal-acceptance, ADR-local-and-pull-request-integration, ADR-retire-native-approval-and-moved-ownership-clauses, ADR-generic-subagents-in-docs-bundle]
 status: draft
 created_at: 2026-12-22
 ---
@@ -48,6 +48,11 @@ project with a legacy opt-out.
 - The bundle name is independent of task and checkpoint names. → `CAP-DLV-adaptive-development` the **Development bundle name** draft (MUST).
 - The shared pointer routes to the existing task resolver. → `CAP-HARN-agent-guidance` the **Common routing pointer** draft (MUST).
 - Adoption stops before any ambiguous live change. → `CAP-DIST-sync-and-transactions` the **Legacy selection conflicts** draft (MUST).
+
+- The five Adaptive overlays resolve outside the workflow role directory so that both
+  implementer contracts can coexist. → `CAP-DIST-agent-projections` the **Kernel overlay location** draft (MUST).
+
+Supersedes in part `ADR-generic-subagents-in-docs-bundle`: the direct bundle role directory requirement for the five Adaptive kernel overlays only. Generic limits, role fields and skill-local placement remain.
 
 Supersedes in part `ADR-adaptive-dev-distribution`: the dedicated wheel, registration, bundle name, asset location, independent installation, unchanged-version assumption for this move and fresh-install-only transition. Catalog independence and runtime exclusions remain.
 

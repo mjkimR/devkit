@@ -85,8 +85,8 @@ can evolve independently of the package change.
 | Explicit opt-outs, conflicting overrides or mixed releases | Show the affected choices and recovery steps before writing. Never silently undo an opt-out. |
 
 Preview dependency, selection and managed path changes. Preserve defaults, task evidence,
-active Units, user documents and local overrides. Removing development withdraws both entries
-together. Leave project-owned workspaces under `specs/` and the `.devkit/adaptive-dev.md`
+active Units, user documents and local overrides. Deselecting development withdraws receipt ownership of both entries together.
+Sync removes unchanged files. An edited projection can survive as an orphan. Leave project-owned workspaces under `specs/` and the `.devkit/adaptive-dev.md`
 checkpoint intact through upgrade, removal and rollback whenever present. Document how to
 restore the previous dependency lock, selection and managed assets if verification fails.
 
@@ -135,6 +135,16 @@ diff before replay. Stop and re-preview if anything changed.
    managed files, unsafe paths, pending transactions and unresolved drift. Keep both disabled
    if opted out unless the project explicitly resolves the conflict in favor of both. Rehearse
    no changes for absence. An installed but unselected workflow stays unselected until adoption.
+   Before replay, compare every project workflow stage's effective role, generic subagent,
+   contract and skill before and after the rehearsal, including local shadows. The workflow
+   engine discovers only direct children of the bundle's `roles/` directory. An Adaptive-only
+   project stage named `implementer` could switch to the SDD contract and `planner` could
+   disappear. Stop on missing, changed or shadowed bindings. Require an explicit mapping
+   verified by workflow validation and stage evidence. For example, assign a distinct
+   project-local role in `[workflow] roles_dir` and update that project's stage to refer
+   to it. Preserve the Adaptive contract and generic limits without shadowing SDD stages.
+   Include these project edits in both the preview and rollback snapshot. If active work
+   cannot retain its contract, keep the old setup until the mapping is resolved.
 2. For an adopting project use the old runtime to remove each deployed legacy bundle, keeping
    original overrides and baselines. Replace requirements and re-lock as one dependency change.
    Retire obsolete selection keys after reconciling opt-outs. Re-key any bundle-qualified
@@ -155,7 +165,11 @@ diff before replay. Stop and re-preview if anything changed.
 
 Before release, exercise the upgrade cases in isolated consumers and repeat sync to confirm
 stability. Run the routing table and resume one task of each kind across a default change.
-Verify that removal leaves unrelated capabilities working and that reinstallation recovers
+Test an Adaptive-only project workflow that binds both `implementer` and `planner`.
+Verify the stop before a changed binding and the explicit mapping on retry. Test deselection
+with one locally edited host projection. Report `ORPHAN_LEFT` and the surviving path,
+preserve the edit for manual reconciliation, and verify host discovery after recovery before
+claiming both entries are gone. Verify that removal leaves unrelated capabilities working and that reinstallation recovers
 the retained work. Include a failed migration and restoration of the prior state.
 
 Replace standalone installation examples and tests with paired installation, absence and
