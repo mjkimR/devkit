@@ -29,7 +29,11 @@ uv run devkit docs list                # the current Living Spec documents
 ```
 
 Run `uv run devkit docs graph schema` for path tracing and query examples. Use `graph paths` to
-find citations and `graph detail` to open their evidence. Only `graph query` requires the optional
+find citations and `graph detail` to open their evidence. Run `uv run devkit docs graph changes --staged`
+to review the commit index against HEAD. Omit `--staged` for working changes. Use a group's
+`--detail HANDLE` with the same selection for the source lines or `--check` to verify the projection.
+See [the docs reference](../../docs/development/reference/docs.md#review-citation-changes) for recovery.
+Only `graph query` requires the optional
 `graph` extra and extension-enabled SQLite 3.45 or newer.
 
 The `search` extra enables dense and hybrid `devkit docs search`. Release wheels and other install forms:

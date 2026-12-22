@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T02:56:40.329652Z'
+status: completed
+summary: Compare HEAD with working or staged citations and verify a complete clean build before paging. A rule edit reprojected three of four sources. Removing the model in memory from the 2216-node HEAD graph yielded one loss for three citations on lines 69, 72 and 75, identical to a clean build.
+findings: []
+assumptions:
+- Only explicit refresh may publish the disposable HEAD generation. Comparisons read and validate both complete manifests. Existing rules retain link policy. No integration performed.
+checks:
+  tests: PASS 69 focused, 4551 affected and 144 E2E on 3e67c825c586ee5cad688a83b3fda4c783e38a5b
+  build: PASS just check
+  lint: PASS just lint-check, sync --check and 23 rules
+diff_scope:
+  base: b591c2016fba2c43df20380458a1f25756027118
+  head: bf6c31579417c0082907e73ac0605633483f8380

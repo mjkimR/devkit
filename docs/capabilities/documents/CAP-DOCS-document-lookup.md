@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines ID lookup, citation paths and read-only Cypher, decision supersession, document browsing, area rollups and active-work and blockers overlays."
+summary: "Defines ID lookup, citation paths, Git comparisons and read-only Cypher, decision supersession, document browsing, area rollups and active-work and blockers overlays."
 area: documents
 status: active
 usecases:
@@ -14,6 +14,7 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_changes.py
 created_at: 2026-10-13
 ---
 
@@ -24,7 +25,7 @@ created_at: 2026-10-13
 Four commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
 resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
 document or rule in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
-replaced scope. `devkit docs graph` traces paths, expands citations and runs bounded Cypher (3.10).
+replaced scope. `devkit docs graph` traces paths, expands citations, compares snapshots and runs bounded Cypher (3.10).
 `devkit docs list` browses documents with filters. They are the exact-match counterpart of
 `devkit docs search` (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The area rollup
 (3.8, `ADR-area-rollup`) is a library use case, `AreaRollupUseCase` with `AreaListUseCase`, that the repository
@@ -358,6 +359,45 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 19. **Oversized hop**: IF a single hop and its route exceed the full data budget, THEN paths MUST mark
     the result truncated and the hop omitted, keeping its handle, count, relation, document and rule errors
     and proposal flag so the caller can still open detail.
+20. **Change inputs**: The change report MUST compare HEAD with the working tree including eligible untracked
+    documents by default or with the selected commit index under `--staged`.
+21. **Snapshot isolation**: Each projection MUST read every document, replacement statement and document setting from
+    its own captured input.
+22. **Snapshot refusal**: IF capture or revalidation cannot list or read an input or detects a changed snapshot, THEN
+    the command MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` for read errors or `DOCS_GRAPH_CHANGED` for a changed input
+    without a report or publication.
+23. **Read isolation**: The command MUST leave files and Git state unchanged except for explicit `--refresh`
+    publication of the optional HEAD baseline.
+24. **Relationship changes**: The report MUST order losses of resolution before other semantic changes and list
+    location-only moves last.
+25. **Repeated citations**: The report MUST count each distinct transition by physical source, source rule, fragment
+    and both sides' relation, spelling, endpoint, resolution and supersession semantics.
+26. **Snapshot citation detail**: WHEN expanding a transition, the report MUST page each contributing occurrence in
+    source order with the field and locator on each applicable side.
+27. **Change evidence**: IF either input, view or group evidence changes, THEN the report MUST reject the detail
+    handle with exit 2.
+28. **Projection check**: WHEN `--check` runs, the command MUST verify the complete incremental result against clean
+    projections of the same inputs before filtering or paging.
+29. **Projection disagreement**: IF verification finds a difference, THEN the command MUST exit 2 with
+    `DOCS_GRAPH_MISMATCH` identifying the affected side.
+30. **Change report budget**: The report MUST page changes and detail within the existing graph limits, retaining a
+    usable handle or source locator for an oversized record.
+31. **Comparison membership**: The reader MUST apply the ordinary document walk's eligibility rules to every compared
+    input, including exclusion of hidden Markdown files.
+32. **Change pairing**: WHEN an unchanged citation changes its derived relation, the report MUST show both relations
+    in a single transition.
+33. **Comparison namespace**: IF the selected namespace is unknown on either side, THEN the report MUST reject the
+    request with `ARGUMENT_INVALID`.
+34. **Committable index**: IF the selected index contains any unmerged or intent-to-add entry, even outside
+    the document roots, THEN staged comparison MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` without reporting or publishing.
+
+A loss means a resolved document becomes unresolved or a resolved rule acquires a rule error.
+Resolving a formerly missing or ambiguous document without its cited rule is a change.
+Tie breaks use source ID, path, the earlier relation (or later on addition), then compact JSON bytes of
+`[source_rule, fragment, before, after]` with each present side encoded as an array in §4.3 field order.
+A filtered endpoint removes the occurrence from that view.
+An unresolved target alone does not make a comparison fail. Changes run without the optional query engine.
+For the baseline and handle derivation see `DESIGN-document-graph-refresh`.
 
 A directed hop key orders the source ID, path and source rule before the relation, target ID or written name,
 target path, unresolved reason and target fragment. A handle is an opaque digest of that key, the selected
@@ -373,6 +413,7 @@ No database or handle registry persists across invocations.
 
 ```bash
 devkit docs graph schema
+devkit docs graph changes --staged --check --history --namespace global --offset 0 --limit 50 --format json
 devkit docs graph paths CAP-DOCS-document-model#outcome-traces --direction in --depth 2
 devkit docs refs ADR-example --supersedes            # the decisions it supersedes, with replaced scope
 devkit docs refs ADR-example --supersedes --direction in  # the ADRs superseding it
@@ -422,23 +463,42 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 | --- | --- |
 | `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
 | `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares; with `--supersedes`, also `supersedes: true` and `items` (`id`, `path`, `status`, `scope`, `line`, `text`) |
+| `graph changes` | `before_id`, `after_id`, `staged`, `namespace`, `history`, `total`, `offset`, `limit`, `next`, `truncated`, `notices` and either `groups` or `handle` and `occurrences` |
 | `AreaRollupUseCase` (`AreaRollup.to_dict()`, no command) | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `linked` and `unlinked` are `null` without `with_evidence`, `active_work` is `null` without `active_work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `with_remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
 Text `[PATH]` lines name the local ordinals of `[HOP]` lines that carry full handles. JSON paths carry full handles.
 Graph schema lists labels, relationship types, scalar properties, grammar, examples and limits.
 Paths carry grouped `hops` and `paths` of handles. Detail returns `occurrences` with a `next` offset or null.
-Query returns `columns` and `rows`. All three data commands report `truncated`.
+Query returns `columns` and `rows`. All graph data commands report `truncated`.
+
+`graph changes` accepts `--staged`, `--history`, `--namespace NAME`, `--offset N`, `--limit N` and
+at most one of `--refresh`, `--check` and `--detail HANDLE`.
+Text rows use `[CHANGE]` or `[OCCURRENCE]` with `before_` and `after_` prefixes, then `[SUMMARY]`,
+`[PAGE]` and an optional `[NEXT_CMD]`. The summary identifies both snapshots, the view, truncation and any detail handle.
+
+Each ordinary JSON group carries `kind`, `count`, `handle`, `source`, `source_path`, `source_rule`, `fragment`, `before` and `after`.
+Each side is null when absent or gives `relation`, `written`, `target`, `target_path`, `reason`, `rule_error`, `scope`,
+`proposed` and `statement`. Each occurrence gives `source`, `source_rule`, `fragment`, `source_path` and sides with the additional `occurrence`,
+`field`, `line`, `column`, `start`, `end` and `statement_line`. An oversized row has `omitted: true` and retains
+`kind`, `handle` and `count` for groups or `source_path` and the field, line, column and span per available side for occurrences.
+Omissions set `truncated` and count toward the next offset. A view or locator that cannot fit even after
+omission raises `ARGUMENT_INVALID`. The byte limit covers graph data, excluding index diagnostics.
+`--check` bypasses graph storage. `--refresh` rebuilds the HEAD baseline even if an older one is available.
 
 ### 4.4 Exit Codes
 
-`0` success; `2` an unresolved or duplicated ID or rule ID, an argument error, an unavailable graph engine or a failed graph query. Warnings exit `0` (`1` under `--strict`);
-notices always exit `0`.
+`0` success; `2` an unresolved or duplicated ID or rule ID, an argument error, an unavailable graph engine, a failed graph query or an unverifiable comparison.
+Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 
 ### 4.5 Error Codes
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
+| `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access, resolve conflicts and stage or remove any intent-to-add entries before retrying. |
+| `DOCS_GRAPH_CHANGED` | `ERROR` | `AdvisoryError` | Inputs changed during comparison. Retry once they are stable. |
+| `CONFIG_INVALID` | `ERROR` | `ConfigError` | A captured project configuration is malformed TOML. Repair the indicated snapshot. |
+| `DOCS_GRAPH_MISMATCH` | `ERROR` | `AdvisoryError` | Verification disagreed on the indicated side or grouping. Report the reproducible comparison. |
 | `DOCS_GRAPH_ENGINE` | `ERROR` | `AdvisoryError` | The engine could not load or execute the query. |
 | `DOCS_GRAPH_TIMEOUT` | `ERROR` | `AdvisoryError` | Query execution exceeded its deadline or was interrupted. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |

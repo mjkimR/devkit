@@ -25,7 +25,7 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 | --- | --- |
 | `devkit docs resolve <ID>...` | Path of each document ID; a capability rule ID `<CAP ID>#<slug>` also prints its line |
 | `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<CAP ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
-| `devkit docs graph` | Discover the schema, trace paths, expand evidence and run bounded read-only Cypher |
+| `devkit docs graph` | Discover the schema, trace paths, expand evidence, compare Git snapshots and run bounded read-only Cypher |
 | `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
 | `devkit docs search <QUERY>...` | Ranked documents; the `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
 | `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
@@ -56,7 +56,7 @@ uv run devkit docs graph detail "$handle" --offset 0 --format json
   identifies the directed group, view and ordered evidence. Reuse the same filters for `detail HANDLE`.
   Read `occurrences` in order, passing `next` as the next `--offset` until it is null. Lines and columns
   start at 1. Slice the Markdown at the zero-based character offsets `[start, end)` to recover omitted text.
-- All three data commands default to current documents across every namespace. `--history` adds
+- Graph data commands default to current documents across every namespace. `--history` adds
   historical documents. `--namespace NAME` selects the named package plus global documents.
   For parity with `refs`, include history and omit the namespace filter.
 - `--limit N` accepts 1–500 records, default 50. Results also have a 65,536-byte data budget.
@@ -77,6 +77,35 @@ If a hop and its path alone exceed the budget, `truncated` is true. The reduced 
 rule fragments. Open `detail` with its handle. An oversized occurrence there carries `omitted: true`
 and the locator fields `path`, `field`, `line`, `column`, `start` and `end`. Recover the original text from
 that span even when the page has no continuation.
+
+### Review citation changes
+
+From the Git root, compare HEAD with working documents, including eligible untracked files.
+Use `--staged` to compare with the commit index instead. An unborn branch has an empty starting graph.
+
+```bash
+uv run devkit docs graph changes
+uv run devkit docs graph changes --staged --format json
+uv run devkit docs graph changes --staged --detail "$handle" --offset 0
+uv run devkit docs graph changes --refresh
+uv run devkit docs graph changes --staged --check
+```
+
+Suppose `ADR-bare-planned-markers` cites `CAP-DOCS-document-model` three times in its body.
+Stage deletion of the capability in a fixture and restore just the working copy. The staged comparison
+shows one loss with `count=3` for those citations. The working comparison shows none. Open the staged
+group's `handle` to inspect the three locations on both sides.
+
+- Use at most one of `--refresh`, `--check` and `--detail HANDLE`. Refresh can save a disposable HEAD
+  graph in ignored transient storage. Unsafe or unavailable storage leaves comparison usable in memory.
+  Check bypasses the graph cache and compares complete projections before applying the page limit.
+- Use the same index selection, `--history` and `--namespace NAME` for detail. A named namespace must exist
+  in both snapshots. Omit the namespace to compare registry edits. If a handle expires, repeat the summary.
+- Read `before_id` and `after_id` as snapshot digests. JSON `groups` pair `before` and `after` sides,
+  with null for the absent side of an addition or removal. `kind` is `lost`, `changed`, `added`, `removed` or
+  `moved`. Detail replaces groups with `occurrences`. For exact fields see `CAP-DOCS-document-lookup` §4.
+- Follow `next` with `--offset` until null. Both lists use the graph limits above. For `omitted` rows,
+  open the group handle or recover the passage from the locator in the corresponding snapshot.
 
 ### Ask a Cypher question
 
@@ -138,6 +167,9 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
 | `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
+| `DOCS_GRAPH_SNAPSHOT` | error | A Git or document input could not be captured, including unmerged or intent-to-add entries anywhere in the selected index | Restore access, resolve conflicts, then stage the intended content or remove the intent-to-add entry before retrying |
+| `DOCS_GRAPH_CHANGED` | error | An input changed during comparison | Let edits and Git operations finish and retry the comparison |
+| `DOCS_GRAPH_MISMATCH` | error | The indicated incremental projection or grouped result disagrees with a clean build | Preserve the inputs and report the affected side before relying on the comparison |
 | `DOCS_GRAPH_ENGINE` | error | The optional engine could not load or execute the read | Install `devkit-docs[graph]`, check SQLite, remove any embedded NUL and compare the statement with `docs graph schema` |
 | `DOCS_GRAPH_TIMEOUT` | error | The reader exceeded the execution budget or was interrupted | Reduce the number of hops or narrow the selected view |
 | `DOCS_ADR_TRACE_PLANNED_STALE` | hygiene note | `devkit rules check -p hygiene` (extension `docs-adr-traces`): a Decision Outcome item of an accepted decision has a `(planned)` or drafted-rule trace naming what has landed | Update the trace (`CAP-DOCS-document-model`) |

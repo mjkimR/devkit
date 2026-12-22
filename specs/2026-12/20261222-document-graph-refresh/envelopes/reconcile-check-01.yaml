@@ -1,0 +1,29 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T02:55:01.597155Z'
+status: completed
+summary: Independent reviewer verified all eight targets. Stored edge order and the intent-to-add refusal require clarification.
+findings:
+- issue: The baseline datasheet leaves within-document edge order ambiguous.
+  evidence: docs/designs/documents/DESIGN-document-graph-refresh/design.md:56-57,86-88 and packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_cache.py:73-78, graph.py:32-41,63-71,85-100,113-114,140
+  failure_condition: A decision with body citations and frontmatter supersedes has a different stored order from the span order used for pairing. This affects occurrence ordinals, checksum and handles.
+  suggested_action: Document source path order, then indexed references in index order, then supersedes entries in declaration order.
+  resolution: open
+  severity: P2
+- issue: The staged contract and diagnostic reference omit the intent-to-add refusal and remedy.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-lookup.md:365-367,496 and docs/development/reference/docs.md:170 compared to repositories/graph_inputs.py:124-133,174-181 and test_graph_inputs.py:122-128,206-213
+  failure_condition: A readable and conflict-free index containing an intent-to-add entry even outside document roots exits 2 without a report.
+  suggested_action: Document refusal for an unmerged or intent-to-add entry anywhere in the index and the remedy of staging content or removing the entry.
+  resolution: open
+  severity: P2
+assumptions:
+- Independent reviewer in emulated isolation with unchanged tree, HEAD and index across the review.
+checks:
+  tests: SKIP used reverify-01 at 3e67c825c586ee5cad688a83b3fda4c783e38a5b, unchanged product source
+  scope: PASS eight targets recorded, role coverage and planned markers verified
+  lint: SKIP caller results at 3e67c825c586ee5cad688a83b3fda4c783e38a5b, docs subsequently changed
+diff_scope:
+  base: b591c2016fba2c43df20380458a1f25756027118
+  head: 7cf1e535647e6b14101d90beac51ff55b9a6b8d2

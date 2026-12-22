@@ -1,58 +1,42 @@
 ---
-id: PROP-document-graph-refresh
-title: Refresh document relationships from Git changes
-summary: "Show reviewers which citations changed meaning, even when the referring file stayed untouched. Refresh the local graph from Git changes and verify the staged snapshot without altering the commit."
-status: accepted
-created_at: 2026-12-22
-target_area: capabilities/documents/
-priority: high
-size: L
-planning_effort: medium
-dev_effort: medium
-milestone: MS-document-graph
-depends_on: [SPEC-document-graph-query]
-boundaries:
-  owns:
-    - docs/capabilities/documents/
-    - docs/development/reference/docs.md
-    - packages/devkit-docs/
-    - docs/designs/
-    - docs/decisions/2026-12/
-    - docs/capabilities/harness/CAP-HARN-command-mount.md
-    - docs/development/reference/gate.md
-  excludes:
-    - scripts/affected_tests.py
-    - extensions/devkit-viewer/
-    - docs/ux/
-task_kind: feature
-workflow: sdd-proposal
+id: PLAN-document-graph-refresh
+spec: SPEC-document-graph-refresh
 ---
 
-# [PROP-document-graph-refresh] Refresh document relationships from Git changes
 
-## 1. Background & Hypothesis
+# Technical Plan: `SPEC-document-graph-refresh` Refresh document relationships from Git changes
 
-Deleting a target can break citations in untouched documents. Moving a paragraph can shift every
-citation below it without changing a single destination. A reviewer needs to see the broken links first
-and inspect the original passages on demand.
+## 1. Constitution & Invariant Review
 
-`CAP-DOCS-document-model` §3.4 defines the full index load and the per-file parse memo. The graph from
-`SPEC-document-graph-query` supplies the clean-build comparison. The refresh reuses records only after
-revisiting unchanged sources that cite changed IDs or aliases.
+No conflict. `ADR-document-graph-refresh` extends `ADR-document-graph-projection`.
+The existing documents feature owns projection in `ARCH-05-2-components`. Searches for graph, snapshot and commit
+index found no additional structural constraint on local graph reads. The existing rules edge supplies index selection.
 
-## 2. Technical Spike Questions
+## 2. Architecture Overview & Impact
 
-- **Q1.** How can the reader validate a baseline across worktrees, branch switches, partially staged edits
-  and untracked files? Check snapshot identity and changes to the extractor, schema and resolution settings.
-- **Q2.** Can a reverse index of written IDs find all affected sources when an alias changes owners?
-  Check both old and new names against a clean build, including ambiguous and newly resolvable names.
-- **Q3.** How can the final gate verify the staged graph without reading unstaged bytes? The command runner
-  uses the working directory (`packages/devkit-agt/src/devkit_agt/features/gate/usecases/gates/commands.py:120`).
-  Compare staged rule execution with an explicit snapshot reader.
+US-1 uses the documents CLI and services. US-2 uses repositories and the same use case.
+`CAP-DOCS-document-model` owns reuse and publication, `CAP-DOCS-document-lookup` owns comparison order,
+failure and paging guarantees and `CAP-HARN-command-mount` lists the command. Reconcile the blueprint targets
+and package README. Existing ID and alias semantics remain unchanged in DocumentIndex. Operations remain local
+to the command with retry guidance in the docs and gate references. No new service or gate setting.
 
-## 3. Proposed Design & Impact
+## 3. Component & Interface Design
 
-### What a reviewer sees
+```text
+graph changes [--staged] [--refresh | --check | --detail HANDLE]
+              [--history] [--namespace NAME] [--offset N] [--limit N] [--format text|json]
+CLI -> GraphChangesUseCase -> capture pair -> index each -> project -> group -> validate -> page
+```
+
+Use existing Graph, View and GraphResult types and the output boundary from `ARCH-08-1-agent-output`.
+Return both identities, the selected view, groups or occurrences and paging metadata.
+AC-01 captures UTF-8 files and settings in memory. AC-02 keys a full HEAD projection by capture identity.
+AC-03 uses new and old written names and reprojects replacements on changes. AC-04 matches multisets per
+physical source, rule and fragment, first by occurrence for untouched sources. AC-05 repeats the complete build
+without reuse before paging and compares both projections, notices and changes.
+
+
+#### What a reviewer sees
 
 Lead with additions, removals and changes to resolution. Group repeated citations only when the physical source
 and both sides' relation, written target and resolution agree. Include the source rule and
@@ -70,7 +54,7 @@ one illustrative row compares HEAD with the index.
 Expanding the row reveals each source field and location. Comparing HEAD with the working tree shows
 no change to these citations. Check each result against a clean build of its own inputs.
 
-### Planning decisions
+#### Component contracts
 
 1. **Compare one pair at a time.** Extend the existing command group with
    `devkit docs graph changes [--staged] [--detail HANDLE]`, plus `--refresh` or `--check` as
@@ -95,7 +79,7 @@ no change to these citations. Check each result against a clean build of its own
    memory. Explicit refresh stores only this baseline so uncommitted passages stay out of the cache.
    Compute the target from the baseline in memory on every comparison. This repeats projection of
    edits since HEAD but avoids managing generations for every combination of partially staged changes.
-   See `PADR-document-graph-refresh` and `MAT-document-graph-refresh`.
+   See `ADR-document-graph-refresh` and `MAT-document-graph-refresh`.
 4. **Find affected sources.** Compare HEAD's Git entries with the selected manifest, reconciling
    changed paths with actual contents, file membership and computed nodes in both indexes. Treat a
    move as removal plus addition. Reproject added or changed sources and drop removed ones. Include
@@ -124,11 +108,22 @@ no change to these citations. Check each result against a clean build of its own
    diagnostic identifying the side and remedy. A missing link alone is report data. Keep the existing
    rules responsible for link policy. Leave default gate settings and harness code unchanged.
 
-**Scope excluded.** No tracked database, Cypher persistence, automatic staging, code or structured
-content traversal, GraphQL endpoint, background service, new feature dependency or change to
-ordinary document commands, graph reads or the parse memo contract.
 
-## 4. Lifecycle & Retirement Criteria
+## 4. Storage & State Management
+
+DESIGN-document-graph-refresh owns the encoding, validation, manifest, hashes and handle derivation.
+Use one replaceable JSON file in transient storage. No migration. Keep the existing parse memo read-only.
+
+## 5. Error Handling & Edge Cases
+
+Use existing argument and settings errors, plus explicit capture and disagreement advisories with retry or
+repair actions. Revalidate before output and replacement. Unsafe storage disables reuse. Reject detail with
+check or refresh to keep evidence reads free of side effects.
+
+## 6. Verification & Test Plan
+
+Run the tasks' focused pytest fixtures and the full native lint, type, sync, rules and affected checks including
+E2E. Repeat CI rules on committed HEAD. Use a clean projection from this revision as the paired baseline.
 
 Use the same revision with edge reuse disabled as the clean oracle. Run small Git fixtures in the
 existing package tests and CI. Compare cold, warm and missing-cache results, including complete

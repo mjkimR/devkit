@@ -21,11 +21,23 @@ def read_index(root: Path) -> DocumentIndex:
     return DocumentIndex.load(root, read=lambda path: path.read_text(encoding="utf-8"))
 
 
-def project_edges(index: DocumentIndex, view: View, nodes: dict[str, Node]) -> Graph:
+def project_edges(
+    index: DocumentIndex,
+    view: View,
+    nodes: dict[str, Node],
+    *,
+    files: dict[str, str] | None = None,
+    reuse: dict[str, list[Edge]] | None = None,
+) -> Graph:
+    """Emit in index order, reusing all occurrences of each unaffected source together."""
     edges = []
     for doc in index.documents:
-        if doc.path in nodes:
-            edges.extend(_edges(index, nodes, doc))
+        if doc.path not in nodes:
+            continue
+        if reuse is not None and doc.path in reuse:
+            edges.extend(reuse[doc.path])
+        else:
+            edges.extend(_edges(index, nodes, doc, files[doc.path] if files is not None else None))
     return Graph(view, tuple(nodes.values()), tuple(edges))
 
 
@@ -48,7 +60,9 @@ def _source_rule(document: Document, ref: Reference) -> str | None:
     return None
 
 
-def _occurrences(index: DocumentIndex, doc: Document) -> Iterator[tuple[Reference, ReplacementText | None]]:
+def _occurrences(
+    index: DocumentIndex, doc: Document, text: str | None
+) -> Iterator[tuple[Reference, ReplacementText | None]]:
     for ref in doc.references:
         yield ref, None
 
@@ -56,7 +70,8 @@ def _occurrences(index: DocumentIndex, doc: Document) -> Iterator[tuple[Referenc
     value = doc.frontmatter.get("supersedes")
     if not doc.id.startswith(("ADR-", "PADR-")) or not supersedes_ids(value):
         return
-    text = (index.root / doc.path).read_text(encoding="utf-8")
+    if text is None:
+        text = (index.root / doc.path).read_text(encoding="utf-8")
     block = locate(text)
     if block is None or (field := field_node(block.header, "supersedes")) is None:
         return
@@ -95,8 +110,8 @@ def _is_dependency(doc: Document, ref: Reference, resolved: Document | None) -> 
     return is_unit_anchor(doc) and kind in (Kind.PROPOSAL, Kind.SPEC) and (resolved is None or is_unit_anchor(resolved))
 
 
-def _edges(index: DocumentIndex, nodes: dict[str, Node], doc: Document) -> Iterator[Edge]:
-    for position, (ref, statement) in enumerate(_occurrences(index, doc)):
+def _edges(index: DocumentIndex, nodes: dict[str, Node], doc: Document, text: str | None) -> Iterator[Edge]:
+    for position, (ref, statement) in enumerate(_occurrences(index, doc, text)):
         found = index.canonical(ref.target)
         resolved = found[0] if found else None
         target: Node | Unresolved

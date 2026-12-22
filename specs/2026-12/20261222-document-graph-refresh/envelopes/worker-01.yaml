@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T02:57:02.217700Z'
+status: completed
+summary: Completed SPEC-document-graph-refresh through final report with both waves green. Added working and staged citation comparisons, detail, optional HEAD reuse and clean verification. Reconciled eight targets. A narrow rule edit reprojected 3 of 4 sources and a repository fixture grouped 3 losses. Integration left to Host.
+findings: []
+assumptions:
+- Codex isolation was emulated through scoped worktree commands and commits, union inspection without sibling attribution, and matching reviewer tree, HEAD and index snapshots.
+- Both inputs are read in full. Only explicit refresh can save HEAD. The staged check verifies projection parity and leaves link policy to existing rules.
+unverified_areas:
+- Hosted CI and post-integration verification remain with the Host.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 3e67c825c586ee5cad688a83b3fda4c783e38a5b 69 focused, just test-affected --base 8da919a309e3249d650b1131b827b5ed23cc13c8 4551 passed, same --tier e2e 144 passed. 16 documentation checks on 11a88dac3.
+  build: PASS just check at 3e67c825c586ee5cad688a83b3fda4c783e38a5b
+  lint: PASS just lint-check, uv run devkit sync --check, uv run devkit rules check --ci --base 8da919a309e3249d650b1131b827b5ed23cc13c8 (23)
+  review: PASS reverify-01 and reconcile-check-02. All three regression cases failed before repair.
+diff_scope:
+  base: b591c2016fba2c43df20380458a1f25756027118
+  head: 0a74ce3acc201c97528e8b9272e8eafbc62bd4af
+activity_effort: medium

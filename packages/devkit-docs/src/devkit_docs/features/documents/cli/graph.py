@@ -213,3 +213,74 @@ def query_cmd(
         click.echo(fields_line("SUMMARY", rows=len(data["rows"]), truncated=data["truncated"]))
 
     _run(lambda: GraphQueryUseCase().execute(root, view, statement, params, limit), output_format, render)
+
+
+def _echo_change(name: str, item: dict[str, Any]) -> None:
+    fields = {}
+    for key, value in item.items():
+        if value is None:
+            continue
+        if key in ("before", "after"):
+            fields.update({f"{key}_{k}": v for k, v in value.items() if v is not None})
+        else:
+            fields[key] = value
+    click.echo(fields_line(name, **fields))
+
+
+@graph_cmd.command(name="changes")
+@click.option("--staged", is_flag=True, help="Compare HEAD to the commit index instead of the working tree")
+@click.option("--refresh", is_flag=True, help="Rebuild and save the full HEAD baseline when storage is safe")
+@click.option("--check", is_flag=True, help="Verify both projections and all groups against clean builds")
+@click.option("--detail", metavar="HANDLE", help="Page the paired citations of one change in the same view")
+@OFFSET
+@NAMESPACE
+@HISTORY
+@LIMIT
+@WORKSPACE
+@FORMAT_OPTION
+@boundary
+def changes_cmd(
+    staged: bool,
+    refresh: bool,
+    check: bool,
+    detail: str | None,
+    offset: int,
+    namespace: str | None,
+    history: bool,
+    limit: int,
+    workspace_root: str | None,
+    output_format: str,
+) -> None:
+    """Review citation changes since HEAD. Choose at most one of --refresh, --check and --detail."""
+    from devkit_docs.features.documents.usecases.graph_changes import GraphChangesUseCase
+
+    root = resolve_root(workspace_root)
+
+    def execute() -> GraphResult:
+        return GraphChangesUseCase().execute(
+            root,
+            View(namespace, history),
+            staged=staged,
+            refresh=refresh,
+            check=check,
+            detail=detail,
+            offset=offset,
+            limit=limit,
+        )
+
+    def render(data: dict[str, Any]) -> None:
+        key, name = ("groups", "CHANGE") if detail is None else ("occurrences", "OCCURRENCE")
+        for item in data[key]:
+            _echo_change(name, item)
+        keys = ("before_id", "after_id", "staged", "namespace", "history", "handle", "truncated")
+        click.echo(fields_line("SUMMARY", **{key: data[key] for key in keys if key in data}))
+        args = ["graph", "changes", "--limit", str(limit)]
+        for flag, enabled in (("--staged", staged), ("--refresh", refresh), ("--check", check), ("--history", history)):
+            if enabled:
+                args.append(flag)
+        for option, value in (("--detail", detail), ("--namespace", namespace), ("-w", workspace_root)):
+            if value is not None:
+                args.extend([option, value])
+        echo_page(COMMAND, data["total"], offset, limit, len(data[key]), args)
+
+    _run(execute, output_format, render)

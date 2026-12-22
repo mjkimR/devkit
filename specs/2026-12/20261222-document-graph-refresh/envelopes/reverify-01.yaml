@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T02:50:40.150266Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified missing and ambiguous targets resolving without their fragment now rank after an actual loss. A tracked intent-to-add fixture also failed before the Git status comparison fix and now passes. Both repairs are in the original scope.
+findings:
+- issue: A partially repaired rule citation ranks as a new loss of resolution.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph.py:45-53 and services/graph_changes.py:69-72,139-149. The reviewer reproduced lost UC-ref ahead of an actual loss for UC-source.
+  failure_condition: The missing target becomes resolvable without its cited rule. The first page can hide a genuine loss.
+  suggested_action: Require prior document resolution before counting a new fragment error as a loss. Test both ambiguous and missing documents against a real loss.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 69 focused, 4551 affected, 144 E2E, three regressions failed before repair
+  lint: PASS lint, types, sync and 23 working rules
+diff_scope:
+  base: b00175725cec4dde539a494bdd2b5aee455044e6
+  head: 3e67c825c586ee5cad688a83b3fda4c783e38a5b
