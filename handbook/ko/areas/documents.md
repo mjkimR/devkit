@@ -9,13 +9,13 @@ sources:
   CAP-DOCS-namespaces: null
   CAP-DOCS-volatile-remarks: null
 title: 문서
-translated_from: en/areas/documents.md@caf9e9d718b88097
+translated_from: en/areas/documents.md@fd1c0ea1e66a1e64
 ---
 
 # 문서
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -38,6 +38,10 @@ translated_from: en/areas/documents.md@caf9e9d718b88097
 독립적으로 관리할 세부 문서에는 별도 ID를 부여합니다. 지원 파일은 상위 문서와 함께 둡니다.
 `docs/steering/glossary.md` 같은 스티어링 문서(Steering document)는 ID 없이 배경 정보를 담습니다.
 요약을 보고 지금 내릴 결정과 관련된 파일을 읽습니다.
+
+UX 문서에서 특정 항목과 동작을 연결하려면 Content 목록 항목 끝에 ` {#item:files}`를,
+Interactions 표의 Trigger 셀 끝에 ` {item:files}`를 붙입니다.
+문서 안에서 이 키를 가진 항목이 하나일 때만 그래프가 동작을 해당 항목에 연결합니다.
 
 ## 문서를 변경해도 ID 유지하기
 
@@ -85,11 +89,11 @@ uv run devkit docs evidence CAP-DOCS-document-model --status unlinked
 
 ## 출처
 
-- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-docs-bundle.md) (영어 원문)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
-- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md) (영어 원문)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
-- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md) (영어 원문)
+- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-docs-bundle.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md) (영어 원문)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
+- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md) (영어 원문)

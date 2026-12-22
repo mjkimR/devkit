@@ -8,7 +8,7 @@ title: Host
 # Host
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -37,5 +37,5 @@ Launch Codex with the project's `.venv/bin` on `PATH` so the generated command c
 
 ## Sources
 
-- [CAP-HOST-lifecycle-observation](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/host/CAP-HOST-lifecycle-observation.md)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md)
+- [CAP-HOST-lifecycle-observation](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/host/CAP-HOST-lifecycle-observation.md)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md)

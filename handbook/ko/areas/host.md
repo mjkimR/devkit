@@ -3,13 +3,13 @@ sources:
   CAP-HOST-lifecycle-observation: null
   CAP-INT-mcp-services: null
 title: 호스트
-translated_from: en/areas/host.md@c835894baa993b29
+translated_from: en/areas/host.md@ce74165279ebdd95
 ---
 
 # 호스트
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -38,5 +38,5 @@ handler = "observe"
 
 ## 출처
 
-- [CAP-HOST-lifecycle-observation](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/host/CAP-HOST-lifecycle-observation.md) (영어 원문)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)
+- [CAP-HOST-lifecycle-observation](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/host/CAP-HOST-lifecycle-observation.md) (영어 원문)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)

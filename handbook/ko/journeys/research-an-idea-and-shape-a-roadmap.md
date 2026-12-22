@@ -4,13 +4,13 @@ sources:
   CAP-HARN-agent-guidance: null
   UC-research-an-idea-and-shape-a-roadmap: null
 title: 아이디어 조사와 로드맵 구체화하기
-translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@12d79cea94e34237
+translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@20486b6e56ad7417
 ---
 
 # 아이디어 조사와 로드맵 구체화하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -24,6 +24,8 @@ translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@12d79cea94e
 1. 요청한 산출물, 용도, 제약과 유용한 조사 한도를 제공합니다.
 2. 조정자가 제공된 사실을 정리하고 결정을 구조화한 뒤 유용한 독립 질문을 고릅니다.
    작은 질문은 직접 처리할 수 있습니다. 선택적 역할은 출처 조사, 방향 탐색, 근거 비평이나 종합 초안을 맡습니다.
+   비평자는 지정된 기준만 확인합니다. 기준을 따로 지정하지 않으면 해당하는 기준을 모두 확인합니다.
+   승인된 실험의 작업 지시에는 실행 환경과 방법, 변경을 허용한 경로를 명시합니다.
 3. 조정자는 실제 반환 결과를 확인하고 중요한 누락·모순에 대해 출처를 다시 엽니다.
    대안의 전제를 구분하고 관찰·추론·가정·미확인 사항을 나눕니다.
 4. 유용한 종합과 안정적인 근거를 `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` 아래 하나의 자료(material)로 보존합니다.
@@ -37,8 +39,10 @@ translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@12d79cea94e
 
 ## 재개와 한계
 
-자료 ID나 위치가 충돌하면 다른 slug를 고릅니다. 같은 조사의 명시된 `partial` 자료는 갱신할 수 있습니다.
-완료 자료는 유지하고 후속 조사는 새 자료에서 이를 인용합니다. 이전 실행은 사용자가 입력으로 지목할 때만 읽습니다.
+같은 조사를 재개할 때 `partial` 자료를 지정하면 기존 인덱스를 그 자리에서 갱신합니다.
+`complete` 자료는 유지하고 후속 조사는 새 자료에서 이를 인용합니다.
+새 자료를 만들 때 ID나 위치가 충돌하면 다른 slug를 고릅니다.
+이전 실행은 사용자가 입력으로 지목할 때만 읽습니다.
 
 일반적인 공개 출처 조회 실패는 한정된 재시도나 접근 가능한 다른 1차 출처로 복구하고 실제 확인한 대체 출처를 기록합니다.
 접근 거부가 있으면 해당 자원 접근을 멈춥니다. 부족한 근거는 미검증으로 남깁니다.
@@ -51,6 +55,6 @@ translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@12d79cea94e
 
 ## 출처
 
-- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md) (영어 원문)
-- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-deep-research.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md) (영어 원문)
+- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-deep-research.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)

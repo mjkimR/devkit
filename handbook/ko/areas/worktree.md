@@ -4,13 +4,13 @@ sources:
   CAP-INT-mcp-services: null
   CAP-WT-task-worktrees: null
 title: 워크트리
-translated_from: en/areas/worktree.md@d2a8edc6a6c49e39
+translated_from: en/areas/worktree.md@cebf509ba0fe36e3
 ---
 
 # 워크트리
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -26,7 +26,8 @@ uv run devkit worktree start dev-login
 
 ## 베이스 체크아웃에서 시작하기
 
-SDD에서는 `uv run devkit spec policy`로 정책을 확인하십시오. 직접 실행 모드에서 `worktree=required`이면
+기존 SDD 작업의 경우 검증한 작업 재개용 JSON을 `context`에 담아 `uv run devkit spec policy --task-context "$context"`를 실행하십시오.
+작업의 개발 방식(Development approach)은 `[TASK_APPROACH]`에서, 프로젝트 기본값은 `[DEVELOPMENT_APPROACH]`에서 확인합니다. 직접 실행 모드에서 `worktree=required`이면
 각 스펙과 제안 활동에 별도 워크트리를 사용합니다. 세션은 현재 체크아웃을 쓸 수 있습니다.
 오케스트레이션 모드의 작업자는 별도 워크트리에서 실행합니다.
 
@@ -57,6 +58,6 @@ Git 상태는 그대로 유지됩니다.
 
 ## 출처
 
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)

@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-DIST-context-and-playbooks: 9fd60fd845102f2782e64a837f6b3e385536edd6
+  CAP-DIST-context-and-playbooks: 5aa9ba6ca64419d64a48e5fadec7ef58473a1aca
   CAP-DOCS-document-search: 5684638c0cdbdd852933ff99c94bd4f4f738613e
   CAP-SRCH-document-search: 6a356b840a073d18fed0259b95ca8610971bf14b
 title: Search
@@ -9,7 +9,7 @@ title: Search
 # Search
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -25,6 +25,9 @@ Document search ranks the ID and English summary. The title, area and body also 
 in any language. For a specific document, start with [its ID or path](../journeys/find-the-right-documents.md).
 Playbook search ranks only the synchronized name and description. Use an English query in Latin script
 of at most 512 UTF-8 bytes. A search result never runs a playbook.
+
+If you know the playbook ID, use `uv run devkit playbook get <bundle>/<id>` directly.
+If lookup fails, check the ID and selected bundles. A similar search result may describe a different procedure.
 
 ## Interpret the ranking
 
@@ -50,6 +53,6 @@ find an English summary. Files in unselected namespaces have no effect.
 
 ## Sources
 
-- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/search/CAP-SRCH-document-search.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)
+- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/search/CAP-SRCH-document-search.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)

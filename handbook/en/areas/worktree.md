@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-DLV-project-policy: 033ce0656085cdb1553fe12e58a342150a8936e3
+  CAP-DLV-project-policy: e0b778c37877dfb38c658fcb38676995fb698db2
   CAP-INT-mcp-services: 4495a216b4144fc961d4ea878ca0d7c3808dd314
   CAP-WT-task-worktrees: 5a9c5159d231ce6feadbb6e1ce00c7687a1e1367
 title: Worktree
@@ -9,7 +9,7 @@ title: Worktree
 # Worktree
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -24,7 +24,9 @@ uv run devkit worktree start dev-login
 
 ## Start from the base checkout
 
-Check `uv run devkit spec policy` for SDD. In direct mode, `worktree=required` isolates each spec and proposal
+For an identified SDD task, run `uv run devkit spec policy --task-context "$context"` with its verified
+continuation JSON in `context`. Read `[TASK_APPROACH]` for the task and `[DEVELOPMENT_APPROACH]` for the
+project default. In direct mode, `worktree=required` isolates each spec and proposal
 activity. A session can still use the current checkout. Orchestrated workers run in separate worktrees.
 
 A fresh worktree receives a copy of the base's optional `.devkit/config.local.toml` before the configured
@@ -53,6 +55,6 @@ Use its execution ID for cleanup. It has no activity branch to finish.
 
 ## Sources
 
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md)

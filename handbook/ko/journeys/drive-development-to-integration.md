@@ -6,13 +6,13 @@ sources:
   CAP-INT-mcp-services: null
   UC-drive-development-to-integration: null
 title: 개발에서 통합까지 진행하기
-translated_from: en/journeys/drive-development-to-integration.md@36192580f513c414
+translated_from: en/journeys/drive-development-to-integration.md@2f7876ea8600057c
 ---
 
 # 개발에서 통합까지 진행하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -40,6 +40,9 @@ translated_from: en/journeys/drive-development-to-integration.md@36192580f513c41
 `high`에서는 정해진 횟수 안에서 독립 리뷰를 반복합니다. `low`에서는 대체로 자체 리뷰로 충분하지만
 호스트의 통제를 에뮬레이션한 환경에서 동시에 편집했다면 독립 코드 리뷰가 필요합니다.
 
+리뷰를 관점별로 나눴다면 모든 리뷰어가 같은 리비전 범위를 검토해야 한 차례의 리뷰가 끝납니다.
+`needs_input`이 나오면 리뷰를 보류합니다. 범위가 바뀌면 모든 리뷰어가 작업을 종료한 뒤 새 범위에서 전체 리뷰를 다시 시작합니다.
+
 피드백 수집이 켜져 있으면 수행하고 변경 보고서를 작성합니다. Host는 브랜치의 실행 환경에서 커밋된 소스의 테스트,
 린트, 타입, 규칙과 워크플로 보류 상태를 확인합니다. 통합 전에 [미해결 질문과 문제](handle-delivery-problems-and-exceptions.md)를 처리하십시오.
 세션 작업은 유닛(Unit) 기록 대신 대화나 PR 본문에 보고합니다.
@@ -65,8 +68,8 @@ Host는 선택한 병합과 수정을 마친 뒤 전체 결과를 한 번에 검
 
 ## 출처
 
-- [UC-drive-development-to-integration](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-drive-development-to-integration.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)
+- [UC-drive-development-to-integration](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-drive-development-to-integration.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)

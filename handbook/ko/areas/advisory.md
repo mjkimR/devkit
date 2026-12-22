@@ -3,13 +3,13 @@ sources:
   ARCH-08-1-agent-output: null
   CAP-ADV-agent-advisory-protocol: null
 title: 어드바이저리
-translated_from: en/areas/advisory.md@61b512c607905230
+translated_from: en/areas/advisory.md@b145c08c82950c6f
 ---
 
 # 어드바이저리
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -48,6 +48,6 @@ Python에서는 `devkit.advisory`의 오류를 발생시키고 경고와 알림�
 
 ## 출처
 
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md) (영어 원문)
-- [Advisory reference](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/development/reference/advisory.md) (영어 원문)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md) (영어 원문)
+- [Advisory reference](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/development/reference/advisory.md) (영어 원문)

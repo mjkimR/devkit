@@ -1,7 +1,7 @@
 ---
 sources:
-  CAP-DLV-adaptive-development: c81fc2fb2004d06f5dc49a01d19160711973f49a
-  CAP-DLV-adaptive-kernel: e83e87b0e570268a1c6007fb02e8b15c98e1dfe1
+  CAP-DLV-adaptive-development: 679286604a1da860ca389dfc544d262609c0e042
+  CAP-DLV-adaptive-kernel: 0628f0493714132bebb3a1721d72546c41275a33
   UC-extend-adaptive-development: 8ac199b8f00c82fd21e22f95d6f440bc522543c5
 title: Extend adaptive development with a domain bundle
 ---
@@ -9,7 +9,7 @@ title: Extend adaptive development with a domain bundle
 # Extend adaptive development with a domain bundle
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -28,7 +28,8 @@ extension so projects can reuse it by selecting your domain bundle alongside `ad
 3. Run `devkit adaptive extensions check --bundle <dir> --resolve-commands` against the bundle source.
    Pin the expected plans in the bundle's tests. For the game example, try
    `devkit adaptive plan --bundle <dir> --tier gate:playtest --paths src/engine/`. Repeat with `task` and `batch`.
-   A plan lists the work. The coordinator runs the checks and assigns the roles.
+   You can inspect these plans under either project default.
+   The coordinator runs the listed checks and assigns the roles during adaptive work.
 
 ## Check the consuming project
 
@@ -44,6 +45,6 @@ work commit's hexadecimal ID on the `Source:` line.
 
 ## Sources
 
-- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-extend-adaptive-development.md)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-extend-adaptive-development.md)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)

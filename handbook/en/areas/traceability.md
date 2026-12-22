@@ -1,8 +1,8 @@
 ---
 sources:
   CAP-DOCS-contract-evidence: 5a954f19cead709e569a7a2ff65ecdfa63152529
-  CAP-DOCS-document-lookup: 5372f3ba542eace4ab82a470c207fa4baa2486c1
-  CAP-DOCS-document-model: b0efc1008d8494cd84cafad183ca6c4797681667
+  CAP-DOCS-document-lookup: a225942c79a78f10b5c92c96cd78646cf468aca4
+  CAP-DOCS-document-model: 26f84c139faeae72801e291a57b2cda4c56ad91a
   CAP-TRACE-code-entrypoints: 10a504f754b6e1c134460d9283487d6fcf8d250f
 title: Traceability
 ---
@@ -10,7 +10,7 @@ title: Traceability
 # Traceability
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -37,6 +37,12 @@ This finds matching frontmatter paths, parent directories and entries below a qu
 The path can already be deleted. A rule's inline `Entrypoints:` names files only. Inspect those with
 `uv run devkit docs show 'CAP-DOCS-document-model#logical-path'`.
 
+## Check staged citations
+
+After staging a document move or a rule rename, run `uv run devkit docs graph changes --staged`.
+The report compares HEAD with the Git index. Check the first rows for citations that lost their target
+or rule. Location-only changes appear last. A successful comparison can still report broken references.
+
 ## Repair a dead path
 
 `RULE-code-entrypoints` checks the declared format and whether each target exists inside the workspace.
@@ -57,7 +63,7 @@ If an update fails, check which files were already written before retrying.
 
 ## Sources
 
-- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md)

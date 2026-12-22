@@ -8,7 +8,7 @@ title: Commit gates
 # Commit gates
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -138,6 +138,6 @@ at `900` so it sees the final message.
 
 ## Sources
 
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
-- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)
-- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/development/reference/gate.md)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/gate/CAP-GATE-commit-gates.md)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)
+- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/development/reference/gate.md)

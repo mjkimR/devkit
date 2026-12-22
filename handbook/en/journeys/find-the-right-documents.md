@@ -1,18 +1,18 @@
 ---
 sources:
-  ADR-repository-viewer: e4f57b5f552ca6e924f7e90386494512b91e222a
-  CAP-DOCS-document-lookup: 5372f3ba542eace4ab82a470c207fa4baa2486c1
-  CAP-DOCS-document-model: b0efc1008d8494cd84cafad183ca6c4797681667
+  ADR-repository-viewer: 03ec044583fc80329b9ceb0009e92bf68436a59a
+  CAP-DOCS-document-lookup: a225942c79a78f10b5c92c96cd78646cf468aca4
+  CAP-DOCS-document-model: 26f84c139faeae72801e291a57b2cda4c56ad91a
   CAP-DOCS-document-search: 5684638c0cdbdd852933ff99c94bd4f4f738613e
-  CAP-DOCS-namespaces: c47122e36df29009aeb7231720ba5e831b4b27ba
-  UC-find-the-right-documents: 2e86a30a9a185e3efb9bd6f6a95acd2f131439e4
+  CAP-DOCS-namespaces: 70df69e04ebc6f2893cb8beb5eff4bf89388d7d0
+  UC-find-the-right-documents: e509c3bcb7ccafef74d3749d11803be4415dab84
 title: Find the right documents
 ---
 
 # Find the right documents
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -42,6 +42,23 @@ The first command lists outgoing references. The second shows who cites the docu
 For a decision, the third shows what replaced it and which clauses changed if the replacement was partial.
 Follow `[NEXT_CMD: ...]` for more results. Read the relevant sections and cite the full ID.
 
+## Trace indirect impact
+
+To find documents that cite a capability directly or through one other document, run
+`uv run devkit docs graph paths CAP-DOCS-document-model --direction in --depth 2 --limit 10`.
+The graph includes current documents across all namespaces by default.
+
+Each `[PATH]` lists the numbers of the `[HOP]` records it uses. To read the original citations,
+replace `HANDLE` in `uv run devkit docs graph detail HANDLE` with a hop's `handle` value.
+If the citations changed, rerun the listing to get a fresh handle.
+
+For a UX document, use `uv run devkit docs graph paths UX-ID --matrix step-element` with its ID to
+map use case steps to interface elements. Use `--matrix element-action` to check available actions.
+Omit `--depth` in both views.
+
+Only custom read-only Cypher queries need the optional graph engine.
+Run `uv run devkit docs graph schema` for the supported relationships and a query example.
+
 ## Widen the search if needed
 
 - Inside a registered package, `list` and `search` include its namespace and global documents.
@@ -54,9 +71,9 @@ Follow `[NEXT_CMD: ...]` for more results. Read the relevant sections and cite t
 
 ## Sources
 
-- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/documents/UC-find-the-right-documents.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-namespaces.md)
-- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/decisions/2026-11/20261102-repository-viewer.md)
+- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/documents/UC-find-the-right-documents.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md)
+- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/decisions/2026-11/20261102-repository-viewer.md)

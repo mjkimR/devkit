@@ -4,13 +4,13 @@ sources:
   CAP-DOCS-document-search: null
   CAP-SRCH-document-search: null
 title: 검색
-translated_from: en/areas/search.md@afae6ff8c8912401
+translated_from: en/areas/search.md@b7cc2993b6f85885
 ---
 
 # 검색
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -26,6 +26,9 @@ uv run devkit playbook search "review open feedback" --limit 3
 특정 문서를 찾을 때는 [ID나 경로](../journeys/find-the-right-documents.md)로 시작합니다.
 플레이북 검색에는 동기화된 이름과 설명만 반영합니다. 검색어는 라틴 문자로 쓴 영어로 입력하며 UTF-8 기준 512바이트까지 허용합니다.
 검색만으로 플레이북을 실행하지는 않습니다.
+
+플레이북 ID를 알면 `uv run devkit playbook get <bundle>/<id>`로 바로 조회합니다.
+조회에 실패하면 ID와 선택한 번들을 확인합니다. 검색 결과에서 이름이 비슷한 플레이북은 절차가 다를 수 있습니다.
 
 ## 검색 순위 해석하기
 
@@ -51,6 +54,6 @@ uv run devkit playbook search "review open feedback" --limit 3
 
 ## 출처
 
-- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/search/CAP-SRCH-document-search.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
+- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/search/CAP-SRCH-document-search.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)

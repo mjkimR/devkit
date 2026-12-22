@@ -7,13 +7,13 @@ sources:
   CAP-TRACE-code-entrypoints: null
   UC-keep-the-living-spec-consistent: null
 title: Living Spec 일관성 유지하기
-translated_from: en/journeys/keep-the-living-spec-consistent.md@105d1f490a2459b0
+translated_from: en/journeys/keep-the-living-spec-consistent.md@c6aa004b6e590b9d
 ---
 
 # Living Spec 일관성 유지하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -38,15 +38,18 @@ translated_from: en/journeys/keep-the-living-spec-consistent.md@105d1f490a2459b0
 
 `DOCS_CONFIG_INVALID`가 발생하면 검사가 중단됩니다. 먼저 `[tool.docs]`와 등록한 네임스페이스를 확인하십시오. 적응형 개발(Adaptive development)에서도 문서 규칙은 적용됩니다. 생명주기 검사는 SDD 워크플로(Workflow)에 연결된 기존 유닛(Unit)을 다룹니다. 대상이 없으면 `SDD_LIFECYCLE_INACTIVE`로 생략 사실을 기록합니다.
 
+워크플로 연결을 지운 뒤에도 생명주기 검사에서 해당 파일을 보고하면 이전 스냅숏을 확인합니다.
+검사는 이전 스냅숏도 참조해 파일이 속했던 유닛을 찾습니다. 연결만 지워도 유닛은 검사 대상으로 남습니다.
+
 ## 실제 동작 확인하기
 
 `[planned]`가 붙은 계획된 규칙(Planned rule)은 앞으로 구현할 동작을 나타냅니다. 마일스톤을 마무리할 때 `uv run devkit rules check -p hygiene`로 `SPEC_PLANNED_INVENTORY`를 살펴보고 이미 구현된 항목을 찾으십시오. 정리가 필요한 표시는 후속 작업으로 기록합니다. 이 알림이 있어도 마일스톤을 닫을지는 검토자가 결정합니다.
 
 ## 출처
 
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
-- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md) (영어 원문)
-- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
+- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md) (영어 원문)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/governance/UC-keep-the-living-spec-consistent.md) (영어 원문)

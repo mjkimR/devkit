@@ -1,19 +1,23 @@
 ---
 sources:
-  CAP-DLV-uiux-improvement: bd1ed59d90b0ba2e7fd70c7faaeb7b0f1695fa25
-  UC-improve-an-interface-and-user-flow: 5fd9689d57f3f49ca88297da628c76b12e50f3d0
+  CAP-DLV-uiux-improvement: 6fb0c6e1f2511001248bb8178075fbbb60f44116
+  UC-improve-an-interface-and-user-flow: da715f31ce5c1d09dd1aeeaa57ebfb01575406f0
 title: Improve an interface and user flow
 ---
 
 # Improve an interface and user flow
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
 
-Explicitly invoke `/app-uiux-improve <goal>` with the interface, representative task and constraints. Review-only work returns findings without edits. Before implementation, choose the announced outside-workflow procedure or the consumer workflow; the latter keeps its required steps and reviews. Product constraints, host permissions and applicable checks remain effective on either route. Route choice supplies no separate Git authority.
+Explicitly invoke `/app-uiux-improve <goal>` with the interface, representative task and constraints. A design-only request ends when you receive the design.
+
+For review alone, a selected Impeccable audit runs only if both the host and the command prevent all writes, including saving the audit. Otherwise the coordinator reviews the interface directly and tells you which checks it could not perform.
+
+Before implementation, choose the announced outside-workflow procedure or the consumer workflow; the latter keeps its required steps and reviews. Product constraints, host permissions and applicable checks remain effective on either route. Route choice supplies no separate Git authority.
 
 1. Inspect the actual target and executable local branch before edits. For structure or flow changes, identify the objects, relationships and actions using the project’s glossary, object register and UX documents if available. Otherwise, describe them in conversation. A negative visual detector result does not prove the interface is absent.
 2. Choose useful design perspectives and synthesize a direction. A focus orders work; only explicit constraints or deferrals become non-goals.
@@ -34,5 +38,5 @@ On requested setup, `sh <installed-skill>/scripts/link-impeccable-context.sh` li
 
 ## Sources
 
-- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md)
-- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md)
+- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md)
+- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md)

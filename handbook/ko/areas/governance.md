@@ -8,13 +8,13 @@ sources:
   UC-keep-the-living-spec-consistent: null
   UC-resolve-stale-activity-branches: null
 title: 거버넌스 규칙
-translated_from: en/areas/governance.md@585a96809590dc73
+translated_from: en/areas/governance.md@2a773270c4db13b6
 ---
 
 # 거버넌스 규칙
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -41,6 +41,8 @@ translated_from: en/areas/governance.md@585a96809590dc73
 
 `docs`와 `spec`의 `core` 프리셋(Preset)은 각각 문서 규칙 11개와 생명주기 규칙 5개를 제공합니다. `RULE-capability-rule-ids`는 한 기능 문서에서 잘못되거나 중복된 규칙 ID를 찾습니다. `RULE-document-reference`는 인용한 규칙 ID가 실제로 있는지 검사합니다. 예시는 [Living Spec 일관성 유지하기](../journeys/keep-the-living-spec-consistent.md)를 참고하십시오.
 
+프로젝트 기본값이 `adaptive-dev`여도 기존 SDD 유닛(Unit)에는 생명주기 규칙이 계속 적용됩니다. `RULE-spec-lifecycle`이 삭제한 제안을 지적하면 해당 제안을 명세로 인계한 기록이나 삭제 커밋의 폐기 근거를 확인합니다. 커밋을 하나로 합칠 때는 `Devkit-Retirement` 트레일러를 모두 유지합니다.
+
 ## 정책 조정과 규칙 작성
 
 `.devkit/config.toml`에서 규칙 페이즈(Rule phase)를 선택합니다. [커밋 게이트](gate.md)(Commit gate)와 CI 스냅샷 검사는 기본값인 `linter`를 실행합니다. [기존 저장소에 점진적으로 도입](../journeys/adopt-in-an-existing-repository.md)할 때는 기존 위반이 많은 규칙을 `[rules.phase_overrides]`에서 `hygiene`으로 옮기고, 위반을 모두 해결하면 해당 설정을 지웁니다.
@@ -51,11 +53,11 @@ translated_from: en/areas/governance.md@585a96809590dc73
 
 ## 출처
 
-- [CAP-GOV-evaluation-lifecycle](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md) (영어 원문)
-- [CAP-GOV-rule-authoring](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-rule-authoring.md) (영어 원문)
-- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-rules-engine.md) (영어 원문)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
-- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/harness/UC-adopt-in-an-existing-repository.md) (영어 원문)
-- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md) (영어 원문)
-- [UC-resolve-stale-activity-branches](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-resolve-stale-activity-branches.md) (영어 원문)
-- [Rules reference](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/development/reference/rules.md) (영어 원문)
+- [CAP-GOV-evaluation-lifecycle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md) (영어 원문)
+- [CAP-GOV-rule-authoring](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-rule-authoring.md) (영어 원문)
+- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-rules-engine.md) (영어 원문)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
+- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/harness/UC-adopt-in-an-existing-repository.md) (영어 원문)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/governance/UC-keep-the-living-spec-consistent.md) (영어 원문)
+- [UC-resolve-stale-activity-branches](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-resolve-stale-activity-branches.md) (영어 원문)
+- [Rules reference](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/development/reference/rules.md) (영어 원문)

@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-VIEW-repository-viewer: 53e626b6c199b89ea527fc932c545d612c45b3b3
+  CAP-VIEW-repository-viewer: ba33da469ab16d030212914764daff922f278076
   UC-read-formal-document: 40fe92598138f7bc3e7ee2232d292fdbd95e8ec3
 title: Read a formal document
 ---
@@ -8,7 +8,7 @@ title: Read a formal document
 # Read a formal document
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -22,10 +22,11 @@ title: Read a formal document
    Use **Back** to return to where you were reading.
 
 If the reference index is incomplete, you can still read the body and the available rows. Reload to retry.
+If **Files** cannot open a folder, it shows the error and clears the previous folder’s listing. A supporting file that fails to open shows an error beside its entry.
 For a missing or unsupported file, check its path and source. Use raw view or download when available.
 Changing repositories cancels pending reads.
 
 ## Sources
 
-- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/viewer/UC-read-formal-document.md)
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)
+- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/viewer/UC-read-formal-document.md)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)

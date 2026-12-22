@@ -4,13 +4,13 @@ sources:
   CAP-GATE-commit-gates: null
   CAP-GEN-tracked-artifacts: null
 title: 생성 파일
-translated_from: en/areas/generated.md@e2e68409b111cd1e
+translated_from: en/areas/generated.md@cc541cd1b06d0424
 ---
 
 # 생성 파일
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -114,6 +114,6 @@ uv run devkit generated resolve             # 기준 파일 초기화(seed), 재
 
 ## 출처
 
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
-- [CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/generated/CAP-GEN-tracked-artifacts.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
+- [CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/generated/CAP-GEN-tracked-artifacts.md) (영어 원문)

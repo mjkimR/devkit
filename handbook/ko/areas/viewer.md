@@ -2,13 +2,13 @@
 sources:
   CAP-VIEW-repository-viewer: null
 title: 뷰어
-translated_from: en/areas/viewer.md@139371ad48b44744
+translated_from: en/areas/viewer.md@6f09a9179e7f2f24
 ---
 
 # 뷰어
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -51,4 +51,4 @@ Dashboard는 열 때마다 표시 대상 카드를 모두 읽습니다. 일부 �
 
 ## 출처
 
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md) (영어 원문)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md) (영어 원문)

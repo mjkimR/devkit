@@ -7,13 +7,13 @@ sources:
   CAP-DOCS-namespaces: null
   UC-find-the-right-documents: null
 title: 필요한 문서 찾기
-translated_from: en/journeys/find-the-right-documents.md@a2840fb57bac7bf5
+translated_from: en/journeys/find-the-right-documents.md@8083eb4110202c52
 ---
 
 # 필요한 문서 찾기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -43,6 +43,23 @@ uv run devkit docs refs ADR-repository-viewer --supersedes --direction in
 세 번째 명령은 어떤 결정이 기존 결정을 대체했는지, 일부만 대체했다면 어느 조항이 바뀌었는지 보여 줍니다.
 결과가 더 있으면 `[NEXT_CMD: ...]`를 따라갑니다. 관련 부분을 읽고 전체 ID를 인용합니다.
 
+## 간접적인 영향 추적하기
+
+기능 문서를 직접 인용하거나 다른 문서 하나를 거쳐 인용하는 문서를 찾으려면
+`uv run devkit docs graph paths CAP-DOCS-document-model --direction in --depth 2 --limit 10`을 실행합니다.
+기본적으로 그래프는 모든 네임스페이스에서 현재 문서를 대상으로 합니다.
+
+각 `[PATH]`에는 경로를 구성하는 `[HOP]`의 번호가 나옵니다. 인용 원문을 확인하려면
+`uv run devkit docs graph detail HANDLE`의 `HANDLE`을 해당 구간의 `handle` 값으로 바꿔 실행합니다.
+인용이 바뀌었다면 경로를 다시 조회해 새 값을 받습니다.
+
+유스케이스 단계와 화면 요소의 대응 관계를 보려면 `uv run devkit docs graph paths UX-ID --matrix step-element`의
+`UX-ID`에 UX 문서(UX document)의 ID를 넣습니다. 가능한 동작을 확인하려면 `--matrix element-action`을 사용합니다.
+두 경우 모두 `--depth`는 생략합니다.
+
+선택 사항인 그래프 엔진은 읽기 전용 Cypher 쿼리를 직접 작성해 실행할 때만 필요합니다.
+`uv run devkit docs graph schema`에서 지원하는 관계와 쿼리 예시를 확인합니다.
+
 ## 필요한 경우 검색 범위 넓히기
 
 - 등록된 패키지 안에서 `list`와 `search`는 해당 네임스페이스와 전역 문서를 포함합니다.
@@ -54,9 +71,9 @@ uv run devkit docs refs ADR-repository-viewer --supersedes --direction in
 
 ## 출처
 
-- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/documents/UC-find-the-right-documents.md) (영어 원문)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
-- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/decisions/2026-11/20261102-repository-viewer.md) (영어 원문)
+- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/documents/UC-find-the-right-documents.md) (영어 원문)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
+- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/decisions/2026-11/20261102-repository-viewer.md) (영어 원문)

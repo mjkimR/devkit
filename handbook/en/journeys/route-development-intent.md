@@ -1,27 +1,32 @@
 ---
 sources:
-  CAP-DIST-sync-and-transactions: 0f26deb3c972f9bddc14010a57802de609cabecd
-  CAP-DLV-backlog-and-milestones: 9dd2e32e6ad9daf1dedabc814436cfdfa9b6001e
-  CAP-DLV-delivery-workflows: 763e2f85ee52e8d5183811d72c72b795b4a08122
-  CAP-DLV-project-policy: 033ce0656085cdb1553fe12e58a342150a8936e3
-  CAP-DLV-spec-bundles: 9be490362fa5fbd97ba1519a8fa42cc0b01b4c1f
-  CAP-HARN-agent-guidance: a691bcf13b2ce7cfaa4c12d6632ecc28cd566ce5
+  CAP-DIST-sync-and-transactions: 35839dbb52be9ee0c4bf288b46c7669f2cfbd5cd
+  CAP-DLV-backlog-and-milestones: b018d37c63963777403607c3036018b50bd87876
+  CAP-DLV-delivery-workflows: add4b30e63c2da9de4df0668b2708e8b7dd952ca
+  CAP-DLV-project-policy: e0b778c37877dfb38c658fcb38676995fb698db2
+  CAP-DLV-spec-bundles: 4c1c025599e83c98c13b67c5260b6fbdf3298df6
+  CAP-HARN-agent-guidance: 8d921bfabf5bbce0c87e5cc36ea1204d47b43c3b
   CAP-WT-task-worktrees: 5a9c5159d231ce6feadbb6e1ce00c7687a1e1367
-  UC-route-development-intent: 660fe25aca2037442e0d29bcb5608de91d410bc2
+  UC-route-development-intent: b7603897312ba3f9ccbe90686a361d35f862e8e2
 title: Route a development request
 ---
 
 # Route a development request
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
 
-Describe the outcome you want or use `/spec <intent>`. With `devkit-spec` installed and the `spec` bundle
-synchronized, the Host first checks `uv run devkit config show`. The shared development approach defaults to
-`sdd`. Under `adaptive-dev`, follow [Advance an idea](advance-an-idea.md). Existing SDD records keep their checks.
+Describe the outcome to use the project default. Check it with `uv run devkit config show`.
+The default development approach is `sdd`. To choose for one new task, use `/spec <intent>` for SDD
+or `/adaptive-dev <intent>` to [advance an idea](advance-an-idea.md). Neither changes the project default.
+
+The Host resolves the choice once with `uv run devkit config task-approach` and keeps the task ID,
+approach and origin together. Follow-ups keep that choice even if the default changes.
+If the Host cannot identify the original task, it recovers the evidence before resuming.
+For SDD it checks that `devkit-spec` is installed and the `spec` and `docs` assets are synchronized.
 
 ## Choose a workflow
 
@@ -29,7 +34,10 @@ At a new SDD intake, the Host looks for a playbook that covers the requested ope
 you can confirm or decline it. Unless the playbook says it is read-only, the Host waits for your answer before creating a branch or Unit or editing files.
 The agent skips the search on follow-ups to the same task.
 
-The Host reads `uv run devkit spec policy`, identifies a defect against an agreed contract as `bugfix` and other work
+The examples use `context` for the verified continuation JSON. It contains `mode=continue`, the original `task_id`,
+`state=active` and the task records in `evidence`. Pass it even when the project default is SDD.
+
+The Host reads `uv run devkit spec policy --task-context "$context"`, identifies a defect against an agreed contract as `bugfix` and other work
 as `feature`, then explains the planning depth, execution mode and effort.
 
 | What needs deciding? | Route |
@@ -43,9 +51,9 @@ Approvals for acceptance, handoff and integration follow their own policies.
 
 ## Follow a spec
 
-For a feature, the Host starts `dev-<slug>` and runs `uv run devkit spec new <slug>` there.
+For a feature, the Host starts `dev-<slug>` and runs `uv run devkit spec new <slug> --task-context "$context"` there.
 The bundle under `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` contains `spec.md`, `plan.md` and `tasks.md`.
-For a defect, `uv run devkit spec new <slug> --task-kind bugfix` creates only `spec.md`.
+For a defect, `uv run devkit spec new <slug> --task-kind bugfix --task-context "$context"` creates only `spec.md`.
 Record a reproduction before closing the `reproduce` stage.
 Use `uv run devkit workflow next --unit <dir>` to see the current stage and outstanding checks.
 
@@ -64,11 +72,11 @@ One migration with a single rollback boundary can stay together across several t
 
 ## Sources
 
-- [UC-route-development-intent](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-route-development-intent.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md)
-- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [UC-route-development-intent](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-route-development-intent.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-spec-bundles.md)
+- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)

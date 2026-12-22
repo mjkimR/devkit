@@ -1,12 +1,12 @@
 ---
 sources:
   CAP-DOCS-contract-evidence: 5a954f19cead709e569a7a2ff65ecdfa63152529
-  CAP-DOCS-docs-bundle: 3c6ef6b293f1acf32fe9bd64418eaed5b66abdce
-  CAP-DOCS-document-lookup: 5372f3ba542eace4ab82a470c207fa4baa2486c1
-  CAP-DOCS-document-model: b0efc1008d8494cd84cafad183ca6c4797681667
+  CAP-DOCS-docs-bundle: 2852a0796849b24a1a1dda4227c6a949a659be33
+  CAP-DOCS-document-lookup: a225942c79a78f10b5c92c96cd78646cf468aca4
+  CAP-DOCS-document-model: 26f84c139faeae72801e291a57b2cda4c56ad91a
   CAP-DOCS-document-search: 5684638c0cdbdd852933ff99c94bd4f4f738613e
   CAP-DOCS-documentation-ownership: 4e6031f70257741e74b66ba43a6e8b5cbb57ef33
-  CAP-DOCS-namespaces: c47122e36df29009aeb7231720ba5e831b4b27ba
+  CAP-DOCS-namespaces: 70df69e04ebc6f2893cb8beb5eff4bf89388d7d0
   CAP-DOCS-volatile-remarks: c5d0bc35bda9b15909fa954e8c6a06983508caed
 title: Documents
 ---
@@ -14,7 +14,7 @@ title: Documents
 # Documents
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -37,6 +37,10 @@ The optional `docs:docs-skeleton` preset seeds only missing files. Your project 
 Give independently maintained detail its own ID. Keep a supporting file with its parent.
 A steering document such as `docs/steering/glossary.md` carries background without an ID.
 Read the steering files whose summaries apply to your decision.
+
+To connect an action to a specific item in a UX document, end the list item under Content with
+` {#item:files}` and the Trigger cell under Interactions with ` {item:files}`.
+The graph links the action when exactly one item in that document has the key.
 
 ## Keep identity through changes
 
@@ -84,11 +88,11 @@ To resolve it, remove its file under `remarks/<area>/` in an authored change. Si
 
 ## Sources
 
-- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-docs-bundle.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
-- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-namespaces.md)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
-- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md)
+- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-docs-bundle.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
+- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md)

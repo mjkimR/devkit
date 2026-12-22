@@ -1,17 +1,17 @@
 ---
 sources:
-  CAP-DLV-delivery-workflows: 763e2f85ee52e8d5183811d72c72b795b4a08122
-  CAP-DLV-project-policy: 033ce0656085cdb1553fe12e58a342150a8936e3
+  CAP-DLV-delivery-workflows: add4b30e63c2da9de4df0668b2708e8b7dd952ca
+  CAP-DLV-project-policy: e0b778c37877dfb38c658fcb38676995fb698db2
   CAP-DLV-workflow-envelopes: 02b74f19afef4c57f968db5301b55d3fecbe6ea2
   CAP-INT-mcp-services: 4495a216b4144fc961d4ea878ca0d7c3808dd314
-  UC-drive-development-to-integration: d9c5e3b7ec24ab48a226e857cc1659a8d22f4706
+  UC-drive-development-to-integration: 2c259d0af89df462022bb26dfaf2d81c20135a28
 title: Drive development to integration
 ---
 
 # Drive development to integration
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -36,6 +36,10 @@ and resolve `reconcile.md`. A documented self-check can replace the initial reco
 all affected contracts agree with the diff and no cross-component impact or interpretation remains open.
 At `high`, use bounded independent review rounds. At `low`, self-review is usually enough,
 but concurrent edits under emulated host controls still require independent code review.
+
+If reviewers divide the work by lens, every lens must finish on the same revision range for the review to count.
+A `needs_input` result puts the review on hold. If the range changes, wait for all reviewers to stop and
+restart the full review on the new range.
 
 Sweep feedback when enabled and record the change report. The Host verifies the committed source with the branch
 runtime, including tests, lint, types, rules and workflow holds. Resolve [open questions and problems](handle-delivery-problems-and-exceptions.md)
@@ -63,8 +67,8 @@ selection for that group. An earlier pass covers only its tested revision.
 
 ## Sources
 
-- [UC-drive-development-to-integration](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-drive-development-to-integration.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md)
+- [UC-drive-development-to-integration](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-drive-development-to-integration.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md)

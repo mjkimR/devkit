@@ -9,25 +9,25 @@ sources:
   CAP-HARN-command-mount: null
   CAP-HARN-isolated-execution: null
 title: 하네스
-translated_from: en/areas/harness.md@b2e6932476b63dfd
+translated_from: en/areas/harness.md@2b7479463e7967b0
 ---
 
 # 하네스
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
 
-하네스는 에이전트에 프로젝트 규칙과 검사 도구, 작업 조율 방법을 제공합니다. 먼저 `uv run devkit config show`를 확인합니다. 공유 설정의 `development.approach`가 적용할 지침을 결정합니다. 패키지를 설치해도 개발 방식(Development approach)은 유지됩니다.
+하네스는 에이전트에 프로젝트 규칙과 검사 도구, 작업 조율 방법을 제공합니다. 먼저 `uv run devkit config show`를 확인합니다. 공유 설정의 `development.approach`는 새 작업에 적용할 기본 개발 방식(Development approach)을 정합니다. 해당 스킬을 사용할 수 있다면 기본값과 관계없이 새 요청에 `/spec`이나 `/adaptive-dev`를 지정할 수 있습니다. 작업을 이어 갈 때는 처음 선택한 개발 방식을 유지합니다.
 
 ## 시작점 선택하기
 
 | 목표 | 시작점 |
 | --- | --- |
 | `sdd`로 작업하기 | `uv run devkit get-context spec`으로 지침을 불러오고 `/spec`에 요청을 전달합니다. 변경에 필요한 계획의 범위는 [개발 요청 분류하기](../journeys/route-development-intent.md)를 참고하세요. |
-| 진행 중인 SDD 작업 이어가기 | `/spec-next`로 진행 중인 작업과 다음 단계(Stage)를 찾습니다. 승인 설정은 `uv run devkit spec policy`로 확인합니다. |
+| 진행 중인 SDD 작업 이어가기 | `/spec-next`로 진행 중인 작업과 다음 단계(Stage)를 찾습니다. 검증한 작업 재개 JSON을 `context`에 담고 `uv run devkit spec policy --task-context "$context"`로 승인 설정을 확인합니다. |
 | `adaptive-dev`로 반복 개발하기 | [`/adaptive-dev`](../journeys/advance-an-idea.md)로 작업을 조율하고 현재 제품의 검증 근거를 유지합니다. 기존 SDD 기록에는 해당 검사가 계속 적용됩니다. |
 | 저장소에 SDD 도입하기 | [점진적으로 이전하기](../journeys/adopt-in-an-existing-repository.md) 또는 [적응형 개발(Adaptive development) 결과물 먼저 검증하기](../journeys/adopt-sdd-from-adaptive-development.md)를 선택합니다. |
 
@@ -45,11 +45,11 @@ translated_from: en/areas/harness.md@b2e6932476b63dfd
 
 ## 출처
 
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
-- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
-- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
-- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
+- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
+- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)

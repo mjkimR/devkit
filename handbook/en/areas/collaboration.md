@@ -8,7 +8,7 @@ title: Collaboration
 # Collaboration
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -51,5 +51,5 @@ from its worktree. If a record outlives its worktree, inspect `uv run devkit spe
 
 ## Sources
 
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
-- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/collaboration/UC-run-parallel-work-safely.md)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
+- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/collaboration/UC-run-parallel-work-safely.md)

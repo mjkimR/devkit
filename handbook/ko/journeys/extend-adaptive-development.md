@@ -4,13 +4,13 @@ sources:
   CAP-DLV-adaptive-kernel: null
   UC-extend-adaptive-development: null
 title: 도메인 번들로 적응형 개발 확장하기
-translated_from: en/journeys/extend-adaptive-development.md@992f2a259ca4be9e
+translated_from: en/journeys/extend-adaptive-development.md@59e773533bf45dfe
 ---
 
 # 도메인 번들로 적응형 개발 확장하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -29,7 +29,8 @@ translated_from: en/journeys/extend-adaptive-development.md@992f2a259ca4be9e
 3. 번들 소스에서 `devkit adaptive extensions check --bundle <dir> --resolve-commands`를 실행합니다.
    번들 테스트에 예상 계획을 고정합니다. 게임 예시에서는
    `devkit adaptive plan --bundle <dir> --tier gate:playtest --paths src/engine/`을 실행해 봅니다.
-   `task`와 `batch`로도 반복합니다. 계획에는 할 일이 표시됩니다. 조정자가 직접 검사를 실행하고 역할을 배정합니다.
+   `task`와 `batch`로도 반복합니다. 프로젝트의 기본 개발 방식과 관계없이 계획을 확인할 수 있습니다.
+   적응형 작업을 진행할 때 조정자가 계획에 나온 검사를 실행하고 역할을 배정합니다.
 
 ## 번들을 사용하는 프로젝트 확인하기
 
@@ -45,6 +46,6 @@ translated_from: en/journeys/extend-adaptive-development.md@992f2a259ca4be9e
 
 ## 출처
 
-- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-extend-adaptive-development.md) (영어 원문)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-extend-adaptive-development.md) (영어 원문)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)

@@ -10,7 +10,7 @@ title: Agent-first CLI toolkit
 # Agent-first CLI toolkit
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -57,7 +57,7 @@ For your own tool, select `uv run devkit add cli-tool` from `devkit-catalog`. Th
 
 ## Sources
 
-- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-05-3-command-plugins.md)
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-08-1-agent-output.md)
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
-- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md)
+- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-05-3-command-plugins.md)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
+- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md)

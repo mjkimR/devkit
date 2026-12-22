@@ -10,13 +10,13 @@ sources:
   CAP-DIST-sync-and-transactions: null
   CAP-DIST-workspace-ownership: null
 title: 배포
-translated_from: en/areas/distribution.md@dacc4f56472b6281
+translated_from: en/areas/distribution.md@a6b53131abc7b738
 ---
 
 # 배포
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -40,6 +40,10 @@ uv run devkit add advisory:python
 
 `agents` 설정으로 호스트별 프로젝션(Projections)을 지정합니다. 예를 들어 Codex는 프로젝트 스킬을 `.agents/skills/`에서, 서브에이전트를 `.codex/agents/`에서 읽습니다. docs, spec, adaptive 또는 catalog를 설치하면 `essential:subagents` 프리셋이 따라옵니다. 이 프리셋은 `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`과 프로젝트의 작업 조율 지침을 제공합니다. 기존에 이 역할을 `docs`에서 설정했다면 `docs:scout` 같은 키를 `essential:scout`으로 바꾸고 해당 오버라이드를 `.devkit/overrides/docs/subagents/`에서 `.devkit/overrides/essential/subagents/`로 옮깁니다.
 
+협업 패턴을 고르려면 `.devkit/managed/essential/orchestration.md`를 엽니다. 작업에 패턴이 지정되어 있다면 순차 작업이라도 해당 파일만 읽습니다. 예를 들어 독립 검증에는 `.devkit/managed/essential/orchestration/builder-verifier.md`를 사용합니다. 각 작업자에게는 담당할 일만 전달합니다. 패턴이 필요 없는 단순 작업에서는 이 파일들을 건너뛰어도 됩니다.
+
+기본 프리셋에 이 지침이 포함됩니다. 프로젝트에서 서브에이전트와 선택형 스킬을 함께 사용하려면 `essential:all`을 선택합니다.
+
 개인용으로 쓰려면 전역 `devkit`을 실행하는 환경에 `devkit-essential`을 설치합니다. 선택 결과를 미리 확인한 뒤 적용합니다.
 
 ```sh
@@ -48,7 +52,9 @@ devkit add --global essential:skills
 devkit status --global
 ```
 
-이렇게 하면 `orchestrate`와 [`code-sweep`](../journeys/run-a-maintenance-sweep.md)을 포함해 사용자가 직접 호출하는 스킬 다섯 개를 선택합니다. 프로젝트에서 자동 선택되는 번들도 전역에서는 명시적으로 선택해야 합니다. 독립 실행이 가능한 전역 설치 대상 스킬과 서브에이전트, 초기 파일로 배포하지 않는 문서를 설치할 수 있습니다. 상태는 `~/.config/devkit/`에 저장합니다. 호스트 신뢰 설정, 권한, 프로젝트 지침은 그대로 유지됩니다. 전역 사본이 우선 적용될 수 있으므로 프로젝트에서 같은 스킬을 중복 선택하지 마세요. 프로젝트에 `GLOBAL_SKILL_OVERLAP` 알림이 표시되면 두 설치 기록에 공통으로 있는 스킬 이름을 확인할 수 있습니다.
+이렇게 하면 사용자가 직접 호출하는 스킬 일곱 개를 선택합니다. 작업 조율에는 `orchestrate`, 대안 비교에는 `decision-brief`, 유지보수 항목을 찾을 때는 [`code-sweep`](../journeys/run-a-maintenance-sweep.md)을 사용합니다. 코드 리뷰 결과를 분류할 때는 `review-triage`, 스킬 개선에는 `polish-skill`, 작업 회고에는 `retro`, 제품 평가에는 `product-review`를 사용합니다.
+
+프로젝트에서 자동 선택되는 번들도 전역에서는 명시적으로 선택해야 합니다. 독립 실행이 가능한 전역 설치 대상 스킬과 서브에이전트, 초기 파일로 배포하지 않는 문서를 설치할 수 있습니다. 상태는 `~/.config/devkit/`에 저장합니다. 호스트 신뢰 설정, 권한, 프로젝트 지침은 그대로 유지됩니다. 전역 사본이 우선 적용될 수 있으므로 프로젝트에서 같은 스킬을 중복 선택하지 마세요. 프로젝트에 `GLOBAL_SKILL_OVERLAP` 알림이 표시되면 두 설치 기록에 공통으로 있는 스킬 이름을 확인할 수 있습니다.
 
 ## 설치 상태 공유하기
 
@@ -72,12 +78,12 @@ devkit status --global
 
 ## 출처
 
-- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-agent-projections.md) (영어 원문)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
-- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-essential-bundle.md) (영어 원문)
-- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-global-scope.md) (영어 원문)
-- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md) (영어 원문)
-- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-manifest-spec.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
-- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)
+- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-agent-projections.md) (영어 원문)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
+- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-essential-bundle.md) (영어 원문)
+- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-global-scope.md) (영어 원문)
+- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md) (영어 원문)
+- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-manifest-spec.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)

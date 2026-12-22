@@ -3,18 +3,22 @@ sources:
   CAP-DLV-uiux-improvement: null
   UC-improve-an-interface-and-user-flow: null
 title: 인터페이스와 사용 흐름 개선하기
-translated_from: en/journeys/improve-an-interface-and-user-flow.md@63be1342efebb24e
+translated_from: en/journeys/improve-an-interface-and-user-flow.md@2c0b53c2fc82c27e
 ---
 
 # 인터페이스와 사용 흐름 개선하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
 
-인터페이스, 대표 작업과 제약을 제시하고 `/app-uiux-improve <goal>`을 명시적으로 호출합니다. 리뷰 전용 요청은 편집 없이 지적을 반환합니다. 구현 전, 안내된 워크플로 외 절차와 소비자 워크플로 중 하나를 선택합니다. 소비자 워크플로의 필수 단계와 리뷰는 유지되며 양쪽 경로 모두 제품 제약, 호스트 권한과 관련 검사를 따릅니다. 경로 선택만으로 별도 Git 권한이 생기지는 않습니다.
+인터페이스, 대표 작업과 제약을 제시하고 `/app-uiux-improve <goal>`을 명시적으로 호출합니다. 디자인만 요청하면 디자인을 전달하는 것으로 작업이 끝납니다.
+
+리뷰만 요청했다면 호스트와 명령이 감사 결과 저장을 포함한 모든 쓰기를 차단할 때만 선택한 Impeccable 감사(audit)를 실행합니다. 그 외에는 조정자가 인터페이스를 직접 검토하고 수행하지 못한 검사를 알립니다.
+
+구현 전, 안내된 워크플로 외 절차와 소비자 워크플로 중 하나를 선택합니다. 소비자 워크플로의 필수 단계와 리뷰는 유지되며 양쪽 경로 모두 제품 제약, 호스트 권한과 관련 검사를 따릅니다. 경로 선택만으로 별도 Git 권한이 생기지는 않습니다.
 
 1. 편집 전 실제 대상과 실행 가능한 로컬 브랜치를 확인합니다. 구조나 흐름이 바뀌면 프로젝트의 용어집, 객체 목록과 UX 문서(UX document)에서 관련 객체, 관계와 동작을 파악합니다. 문서가 없으면 대화에서 정리합니다. 시각 감지기의 부정 결과만으로 UI가 없다고 판단하지 않습니다.
 2. 유용한 디자인 관점을 선택하고 방향을 종합합니다. 지정한 초점(focus)은 작업 순서를 정할 뿐이며 명시적 제약이나 연기만 비목표가 됩니다.
@@ -35,5 +39,5 @@ Impeccable 사용 여부를 정하지 않았다면 에이전트는 처음 질문
 
 ## 출처
 
-- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md) (영어 원문)
-- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)
+- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md) (영어 원문)
+- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)

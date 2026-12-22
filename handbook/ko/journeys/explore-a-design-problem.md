@@ -3,13 +3,13 @@ sources:
   CAP-DLV-design-exploration: null
   UC-explore-a-design-problem: null
 title: 설계 문제 탐색하기
-translated_from: en/journeys/explore-a-design-problem.md@bf2e9ba436383e3c
+translated_from: en/journeys/explore-a-design-problem.md@c91feacb91255723
 ---
 
 # 설계 문제 탐색하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -35,9 +35,9 @@ translated_from: en/journeys/explore-a-design-problem.md@bf2e9ba436383e3c
 
 ## 중요한 반론 확인하기
 
-조정자는 실제 후보와 반론을 탐색자에게 돌려보내 한 번의 응답을 받을 수 있습니다. 반론별 근거를 판단하고 불일치와 불확실성을 보존하며 합의나 역할 이름을 증거로 삼지 않습니다. 작성자 응답이 없으면 명시합니다. 추가 검토에는 결정을 바꿀 구체적 질문과 유한한 범위가 필요하며 자동 반박이나 구현으로 이어지지 않습니다.
+비평자는 중립적인 이름이 붙은 제안을 검토합니다. 제안과 출처, 제약이 그대로일 때만 조정자가 원래 탐색자에게 반론에 대한 답변을 한 번 요청할 수 있습니다. 반론이 해소되면 요청한 결과를 제공합니다. 반론별 근거를 판단하고 불일치와 불확실성을 보존하며 합의나 역할 이름을 증거로 삼지 않습니다. 작성자 응답이 없으면 명시합니다. 추가 검토에는 결정을 바꿀 구체적 질문과 유한한 범위가 필요하며 자동 반박이나 구현으로 이어지지 않습니다.
 
 ## 출처
 
-- [UC-explore-a-design-problem](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-explore-a-design-problem.md) (영어 원문)
-- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-design-exploration.md) (영어 원문)
+- [UC-explore-a-design-problem](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-explore-a-design-problem.md) (영어 원문)
+- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-design-exploration.md) (영어 원문)

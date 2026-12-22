@@ -10,13 +10,13 @@ sources:
   CAP-DLV-release-handbook: null
   CAP-DLV-sdd-baseline-adoption: null
 title: devkit 핸드북
-translated_from: en/README.md@9164c5fec2964c85
+translated_from: en/README.md@be9a8432f95c855f
 ---
 
 # devkit 핸드북
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 devkit을 쓰면 Codex, Claude Code, Antigravity 같은 코딩 에이전트가 같은 지침과 검사 기준에 따라 작업합니다.
@@ -27,7 +27,7 @@ devkit을 쓰면 Codex, Claude Code, Antigravity 같은 코딩 에이전트가 �
 
 - **저장소를 설정할 때**는 [기존 저장소에 devkit 도입하기](journeys/adopt-in-an-existing-repository.md)부터 읽으세요.
   패키지와 번들(bundle) 선택 기준은 [배포 가이드](areas/distribution.md)에 있습니다.
-- **프로젝트에 합류했다면** `uv run devkit config show`로 개발 방식(development approach)과 그 설정의 출처를 확인하세요.
+- **프로젝트에 합류했다면** `uv run devkit config show`로 기본 개발 방식(development approach)과 그 설정의 출처를 확인하세요.
   [개념](concepts.md)에서 에이전트가 보고할 때 쓰는 용어를 살펴볼 수 있습니다.
 - **릴리스를 검토할 때**는 [변경 사항](changes.md), [결정](decisions.md), [용어집](glossary.md)을 참고하세요.
   각 페이지의 출처 링크에서 근거가 되는 명세를 확인할 수 있습니다.
@@ -39,8 +39,9 @@ devkit을 쓰면 Codex, Claude Code, Antigravity 같은 코딩 에이전트가 �
 `devkit-agt`의 하네스는 검사, 워크플로(workflow), Git 훅과 워크트리를 제공합니다.
 `devkit-docs`가 있으면 에이전트가 `docs/` 아래의 Living Spec을 조회할 수 있습니다.
 
-개발 방식은 `.devkit/config.toml`의 공유 설정 `[development]`에서 정합니다.
-패키지를 설치하거나 번들을 동기화해도 이 선택은 유지됩니다.
+새 작업의 기본 개발 방식은 `.devkit/config.toml`의 공유 설정 `[development]`에서 정합니다.
+패키지를 설치하거나 번들을 동기화해도 기본값은 유지됩니다.
+[한 작업에만](concepts.md#작업에-적용되는-개발-방식) 다른 방식을 적용하려면 요청을 `/spec`이나 `/adaptive-dev`로 시작하세요.
 
 - **스펙 주도 개발**(spec-driven development, 기본값 `sdd`)에는 `devkit-spec`을 씁니다.
   에이전트는 요청에 맞는 워크플로를 따릅니다. [개발 요청에 맞는 워크플로 선택하기](journeys/route-development-intent.md)부터 읽으세요.
@@ -116,12 +117,12 @@ devkit을 쓰면 Codex, Claude Code, Antigravity 같은 코딩 에이전트가 �
 
 ## 출처
 
-- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-01-introduction-and-goals.md) (영어 원문)
-- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-03-context.md) (영어 원문)
-- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-05-1-containers.md) (영어 원문)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-release-handbook.md) (영어 원문)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
+- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-01-introduction-and-goals.md) (영어 원문)
+- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-03-context.md) (영어 원문)
+- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-05-1-containers.md) (영어 원문)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-release-handbook.md) (영어 원문)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)

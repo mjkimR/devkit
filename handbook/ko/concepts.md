@@ -26,13 +26,13 @@ sources:
   CAP-INT-mcp-services: null
   CAP-WT-task-worktrees: null
 title: 개념
-translated_from: en/concepts.md@e6ca2045c34334c6
+translated_from: en/concepts.md@078ee1086d48c447
 ---
 
 # 개념
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 에이전트가 처음 지침을 읽을 때부터 통합 후 마지막 검사까지 변경 한 건의 흐름을 따라갑니다.
@@ -43,7 +43,7 @@ translated_from: en/concepts.md@e6ca2045c34334c6
 **devkit 번들**(devkit bundle)은 지침, 스킬, 규칙 같은 자산을 `bundle.toml`에 묶어 정의합니다.
 **프리셋**(preset)은 그중 배포할 자산을 고릅니다. 여러 프로젝트에서 휠로 같은 번들을 받아 쓸 수 있고,
 저장소가 자체 번들을 정의할 수도 있습니다. `uv run devkit status --bundles`로 사용 가능한 번들과 프로젝트가
-선택한 프리셋을 확인하세요. 예를 들어 기본 프리셋 `essential:subagents`는 범용 역할 다섯 가지를 제공합니다.
+선택한 프리셋을 확인하세요. 예를 들어 기본 프리셋 `essential:subagents`는 범용 역할 다섯 가지와 협업 패턴 선택 지침을 제공합니다.
 선택형 프리셋 `essential:skills`는 사용자가 직접 호출하는 `code-sweep` 같은 스킬을 제공합니다.
 둘 다 쓰려면 `essential:all`을 선택하세요.
 
@@ -84,10 +84,13 @@ translated_from: en/concepts.md@e6ca2045c34334c6
 
 문서 조회, 검증 근거와 보관 문서는 [문서](areas/documents.md)에서 다룹니다.
 
-## 프로젝트에 적용되는 개발 방식
+## 작업에 적용되는 개발 방식
 
-`uv run devkit config show`로 공유 설정인 `development.approach` 값을 확인하세요.
-두 개발 방식(development approach) 모두 프로젝트 검사와 문서 검사를 수행합니다. 작업을 이어 가는 방식에 차이가 있습니다.
+`uv run devkit config show`로 프로젝트의 기본 개발 방식(development approach)인 `development.approach` 값을 확인하세요.
+새 요청에는 기본값이 적용됩니다. 요청을 `/spec`으로 시작하면 SDD를, `/adaptive-dev`로 시작하면 적응형 개발을 선택합니다.
+예를 들어 적응형 개발 프로젝트에서 `/spec add CSV export`를 입력하면 CSV 내보내기 작업에만 SDD를 적용합니다.
+프로젝트 기본값이 바뀌어도 해당 작업을 이어 갈 때는 처음 선택한 방식을 유지합니다.
+두 방식 모두 프로젝트 검사와 문서 검사를 수행합니다.
 
 ### 적응형 개발
 
@@ -99,6 +102,9 @@ translated_from: en/concepts.md@e6ca2045c34334c6
 **작업 단위 검사**(task tier)에서는 Host가 개별 작업 결과를 받을 때마다 범위를 지켰는지 확인하고 해당 검사를 실행합니다.
 **일괄 검사**(batch tier)에서는 Host가 통합 전에 작업을 합친 결과를 검증하고 검토합니다.
 `uv run devkit adaptive plan --tier batch --paths src/app.py` 명령은 `src/app.py` 변경에 적용되는 일괄 검사 목록을 보여 줍니다. 실제 검사는 Host가 실행합니다.
+
+목표 하나를 달성하는 데 여러 배치가 필요하면 Host는 **배치 시퀀스**(batch sequence)를 구성할 수 있습니다.
+각 배치가 검사를 통과하고 통합된 뒤에 다음 배치를 시작합니다. 마지막 검토에서는 시퀀스 전체를 살펴봅니다.
 
 ### 스펙 주도 개발
 
@@ -141,28 +147,28 @@ Host는 [통합](areas/integration.md) 전에 브랜치를 검사합니다. 통�
 
 ## 출처
 
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문)
-- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-agent-projections.md) (영어 원문)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
-- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-essential-bundle.md) (영어 원문)
-- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-global-scope.md) (영어 원문)
-- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-manifest-spec.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
-- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
-- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
-- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-proposal-planning.md) (영어 원문)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
-- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md) (영어 원문)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
-- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/governance/CAP-GOV-rules-engine.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문)
+- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-agent-projections.md) (영어 원문)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
+- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-essential-bundle.md) (영어 원문)
+- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-global-scope.md) (영어 원문)
+- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-manifest-spec.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
+- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
+- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-planning.md) (영어 원문)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
+- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md) (영어 원문)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
+- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-rules-engine.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md) (영어 원문)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)

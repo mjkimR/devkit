@@ -8,7 +8,7 @@ title: Debrief an agent session
 # Debrief an agent session
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -38,5 +38,5 @@ in place until you remove it.
 
 ## Sources
 
-- [UC-debrief-an-agent-session](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-debrief-an-agent-session.md)
-- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md)
+- [UC-debrief-an-agent-session](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-debrief-an-agent-session.md)
+- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md)

@@ -5,13 +5,13 @@ sources:
   CAP-DOCS-document-model: null
   CAP-TRACE-code-entrypoints: null
 title: 추적성
-translated_from: en/areas/traceability.md@50ea6f0e0dbf4710
+translated_from: en/areas/traceability.md@22d8c00712750f58
 ---
 
 # 추적성
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -38,6 +38,12 @@ uv run devkit docs list --file src/example/engine.py --all-namespaces
 이미 삭제한 경로도 조회할 수 있습니다. 개별 규칙 본문의 `Entrypoints:`에는 파일만 지정합니다.
 이 목록은 `uv run devkit docs show 'CAP-DOCS-document-model#logical-path'`로 확인합니다.
 
+## 스테이지에 올린 인용 변경 확인하기
+
+문서를 옮기거나 규칙 이름을 바꾼 뒤 변경 사항을 스테이지에 올리고 `uv run devkit docs graph changes --staged`를 실행합니다.
+이 명령은 HEAD와 Git 인덱스를 비교합니다. 결과 첫 부분에서 대상 문서나 규칙을 더 이상 찾을 수 없는 인용을 확인합니다.
+위치만 바뀐 인용은 마지막에 나옵니다. 비교가 성공해도 끊어진 참조가 있을 수 있습니다.
+
 ## 끊어진 경로 고치기
 
 `RULE-code-entrypoints`는 선언 형식과 대상이 워크스페이스 안에 존재하는지 검사합니다.
@@ -59,7 +65,7 @@ uv run devkit spec entrypoints derive --spec specs/2026-12/20261208-test-sweep
 
 ## 출처
 
-- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md) (영어 원문)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md) (영어 원문)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)

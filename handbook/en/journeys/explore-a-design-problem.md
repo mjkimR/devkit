@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-DLV-design-exploration: 661a99cefd64ea0f54055d681df0cc39e0913674
+  CAP-DLV-design-exploration: 1fc1acf3a11236a76debe35b627609b8473abd9e
   UC-explore-a-design-problem: e22052dc5f3e0e951bc990a4579999ff30d2f157
 title: Explore a design problem
 ---
@@ -8,7 +8,7 @@ title: Explore a design problem
 # Explore a design problem
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -34,9 +34,9 @@ A refused destination stays blocked while the useful conversation result remains
 
 ## Test a consequential objection
 
-The coordinator may send the actual candidate and objection back to its explorer for one response. It judges support per objection and retains disagreement or uncertainty; agreement and role labels prove nothing. A missing author response is disclosed. Another pass needs a concrete decision-changing question and finite bound, with no automatic critic reply or implementation.
+A critic sees the proposal under a neutral label. For one response to an objection, the coordinator can return to the original explorer only if the proposal, sources and constraints still match. Once the objection is resolved, the coordinator delivers the requested output. It judges support per objection and retains disagreement or uncertainty; agreement and role labels prove nothing. A missing author response is disclosed. Another pass needs a concrete decision-changing question and finite bound, with no automatic critic reply or implementation.
 
 ## Sources
 
-- [UC-explore-a-design-problem](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-explore-a-design-problem.md)
-- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-design-exploration.md)
+- [UC-explore-a-design-problem](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-explore-a-design-problem.md)
+- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-design-exploration.md)

@@ -4,7 +4,7 @@ generated: true
 # 용어집
 
 <!-- handbook:provenance -->
-> 소스 커밋 `a1fea1ae8816` 기준 devkit `v0.2.0` 스냅숏이며 2026-12-12에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 <!-- handbook:generated page -->
@@ -51,11 +51,12 @@ devkit 문서가 쓰는 용어이며 Living Spec 용어집에서 생성됩니다
 
 | 용어 | 번역어 | 정의 | 출처 |
 | :--- | :--- | :--- | :--- |
-| **Development approach** | 개발 방식 | Shared project choice of `sdd` or `adaptive-dev`, independent of installed packages and selected assets; excludes publication authority. | `CAP-DIST-sync-and-transactions` |
+| **Development approach** | 개발 방식 | A choice of `sdd` or `adaptive-dev`. The shared project value supplies the default. A task inherits it or takes an explicit choice for one request through completion, including retries, batches and delegation across checkouts. A Unit or batch does not identify the request. The choice grants no publication authority. | `CAP-DIST-sync-and-transactions` |
 | **Adaptive development** | 적응형 개발 | The development approach (`adaptive-dev`) that iterates a product through clarification, research, implementation and usage verification without per-change SDD records, and may remain a project's approach; SDD adoption is the explicit `sdd-baseline` procedure. Excludes SDD Units, envelopes and immutable experiment history. | `CAP-DLV-adaptive-development` |
 | **Adaptive-dev current context** | 적응형 개발 현재 컨텍스트 | Mutable current product facts the Host writes to resume adaptive development, under a `Source:` line naming the last work commit described and the fixed headings Goal and intended usage, Retained decisions and current choices, Documents, Run and verify, In flight, Open questions and limitations and Next useful action, followed by extension headings; excludes SDD Units/envelopes, transcripts and immutable experiment history. | `CAP-DLV-adaptive-development` |
 | **Adaptive extension** | 적응형 확장 | What a selected domain bundle's extension file and the project's `[tool.devkit-adaptive]` table add to the adaptive-dev kernel: domain roles, kernel role overlays, tier checks, named gates, Host-only paths, ignored document paths, entry routes and current-context headings; excludes edits to kernel assets. | `CAP-DLV-adaptive-kernel` |
 | **Task tier** | 작업 단위 검사 | The adaptive-dev checks the Host runs on each returned writing task before it joins the batch: the boundary audit, the task-tier checks listed for its changed paths and the rules check on its changed documents; excludes the complete verification and review, which belong to the batch tier. | `CAP-DLV-adaptive-development` |
+| **Batch sequence** | 배치 시퀀스 | A dependency-ordered series of adaptive-dev batches for one goal too large for one batch, each landing green through the batch tier, with one in-place In flight pointer and a whole-sequence review in the last batch's reviewer pass; excludes SDD task waves, their handoff journal and `wave check`. | `CAP-DLV-adaptive-development` |
 | **Batch tier** | 일괄 검사 | The adaptive-dev checks the Host runs once on the combined tree of tasks that land together, before landing: complete verification and batch-tier checks, one reviewer pass, the document step, the current-context update and the document and context checks; excludes per-task checks, on-demand gates and post-landing verification. | `CAP-DLV-adaptive-development` |
 | **Idea discovery** | 아이디어 발굴 | An explicitly invoked conversation (`/discovery`) that refines a half-formed idea through minimum interviewing, bounded exploration and pressure-testing into concrete proposals and a next decision; excludes automatic delivery, mandatory research reports and implementation. | `CAP-DLV-idea-discovery` |
 | **Deep research** | 심층 조사 | An explicitly invoked, approach-neutral team investigation (`/deep-research`) retained as one indexed material under `docs/materials/` and cited by its `MAT-<slug>` ID; excludes product iteration, approach policy, delivery records and committing the result. | `CAP-DLV-deep-research` |

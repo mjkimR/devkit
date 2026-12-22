@@ -1,17 +1,17 @@
 ---
 sources:
-  CAP-DIST-sync-and-transactions: 0f26deb3c972f9bddc14010a57802de609cabecd
-  CAP-DLV-adaptive-development: c81fc2fb2004d06f5dc49a01d19160711973f49a
-  CAP-DLV-adaptive-kernel: e83e87b0e570268a1c6007fb02e8b15c98e1dfe1
-  CAP-HARN-agent-guidance: a691bcf13b2ce7cfaa4c12d6632ecc28cd566ce5
-  UC-advance-an-idea: c3ddab653ddafcb2c742ba2eda4b85438dead4af
+  CAP-DIST-sync-and-transactions: 35839dbb52be9ee0c4bf288b46c7669f2cfbd5cd
+  CAP-DLV-adaptive-development: 679286604a1da860ca389dfc544d262609c0e042
+  CAP-DLV-adaptive-kernel: 0628f0493714132bebb3a1721d72546c41275a33
+  CAP-HARN-agent-guidance: 8d921bfabf5bbce0c87e5cc36ea1204d47b43c3b
+  UC-advance-an-idea: de8f18715540914daca309420156c3761f7eabce
 title: Advance an idea
 ---
 
 # Advance an idea
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.0` at source commit `a1fea1ae8816`, generated 2026-12-12. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `334f10096f62`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -23,17 +23,19 @@ Adaptive development can remain the project's development approach for the life 
 ## Before you start
 
 Install `devkit-adaptive` and select the bundle with `uv run devkit add adaptive-dev`.
-Set the project's choice in `.devkit/config.toml`.
+Use `/adaptive-dev` for one new request even if the project defaults to `sdd`.
+To make adaptive development the default for ordinary requests, set this in `.devkit/config.toml`.
 
 ```toml
 [development]
 approach = "adaptive-dev"
 ```
 
-Check `configuration.development.approach` in `uv run devkit config show`. Selecting the bundle leaves the default
-`sdd` in place. If the setting is invalid or still says `sdd`, the agent stops before product work.
+Check `configuration.development.approach` in `uv run devkit config show`. Selecting the bundle alone leaves
+the default unchanged. If the setting is invalid, the Host stops before product work.
+An existing [SDD task](route-development-intent.md) continues under SDD.
 
-## Choose one action
+## Set the goal and limits
 
 1. Tell the Host what you want to learn or resume. It checks the implementation, run instructions and
    `.devkit/adaptive-dev.md`. It resolves project extensions with `uv run devkit adaptive extensions show`,
@@ -43,6 +45,17 @@ Check `configuration.development.approach` in `uv run devkit config show`. Selec
    The Host checks current files before relying on a recorded result.
 3. The Host asks for a product decision only when it changes the next action. It then runs the agreed experiment,
    implements the change or checks the representative flow. Missing evidence stays unverified.
+
+## Compare trials
+
+For a specific action, the Host performs it and runs the usual checks. For an outcome such as making drafts
+easier to find, agree on the success criteria, permitted changes and effort limit. If observation leaves
+a choice open, the Host preserves the verified version and tries the least costly test that could settle it.
+
+For one trial, the Host compares the result directly with the baseline under the same conditions.
+For competing trials, an independent reviewer reproduces the baseline and each finalist on the same inputs,
+even when the trials ran in sequence. A tie or inconclusive evidence favors the eligible existing version.
+The Host checks the retained version through representative use and reports any gaps.
 
 ## Check the work
 
@@ -56,6 +69,10 @@ document checks. `uv run devkit adaptive plan --tier batch --base <commit>` list
 and uncovered paths. The Host runs the checks separately. See [Extend adaptive development](extend-adaptive-development.md)
 for project-specific checks and roles.
 
+For a goal too large to review in one batch, the Host uses a batch sequence. Each batch passes its checks
+and lands before the Host plans the next one. The final review checks the combined result against the
+original goal. On resume, the Host compares the sequence pointer in `In flight` with Git to see what landed.
+
 ## Resume later
 
 Only the Host updates the adaptive-dev current context in `.devkit/adaptive-dev.md`.
@@ -67,8 +84,8 @@ active assignments and recovery action. The file also records the goal, decision
 
 ## Sources
 
-- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/usecases/delivery/UC-advance-an-idea.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-advance-an-idea.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
