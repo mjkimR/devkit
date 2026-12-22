@@ -19,21 +19,30 @@ and the [already-installed route](existing-repository.md#already-installed) befo
 Inspect the existing direct requirements and their actual dependency group, source and ref. When the project declares
 only devkit-adaptive, present adding devkit-spec in that group while retaining devkit-adaptive. When a direct
 devkit-docs, devkit-agt or devkit-dist requirement exists, present replacing that direct base with devkit-spec in the
-same group instead of adding a second direct base. Preserve the supported source/ref and keep devkit-adaptive.
+same group. Keep devkit-adaptive and preserve extras at the same source and ref. In particular,
+retain `devkit-docs[graph]` if the project uses Cypher. The `graph` extra belongs to devkit-docs.
+Plain document paths and UX matrices come with devkit-spec through devkit-docs.
 Apply only the approved dependency change through the canonical procedure, including `--no-build-package pyyaml`.
-Use the project's real group rather than assuming every existing installation uses the development group.
+Carry the [project's dependency group](../INSTALL_GUIDE.md#keep-the-projects-dependency-group)
+through the installation and every command below.
 
 After dependency replacement, verify the runtime binding and then prepare assets:
 
 ```bash
 uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
 uv run devkit sync
-uv run devkit add spec
+uv run devkit status --bundles
+```
+
+Check for both `docs:core` and `spec:core`. If either is missing, include restoration in the approved
+plan and run `uv run devkit add docs:core spec:core`. This keeps other selected presets such as
+`docs:docs-skeleton`. Recheck `uv run devkit status --bundles` before retrieving the playbook.
+
+```bash
 uv run devkit config show
 uv run devkit playbook get spec/sdd-baseline
 ```
 
-The document package brings its existing dependencies; docs and spec core assets are selected for SDD preparation.
 Verify `configuration.development.approach` remains `adaptive-dev`. Retrieval alone authorizes no playbook execution;
 run the procedure only on explicit invocation or confirmation. Existing live product context is optional semantic input.
 

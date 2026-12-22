@@ -12,10 +12,10 @@ Ask these in one message, with the defaults stated so the user can answer "defau
 2. **Project kind**: what will the repository hold (language, a library or a service, documentation only)? This
    decides whether the root `pyproject.toml` is only devkit's tooling manifest or the project's own. Default: a
    tooling manifest only (`uv init --bare`); the project's own files come later.
-3. **Practices**: should commits follow Conventional Commits? Will the repository author agent skills or a large
-   `AGENTS.md`? Will work follow spec-driven delivery (`devkit-spec`)? The answers feed
-   [Bundle Recommendations](bundle-recommendations.md). Default: no opt-in bundles and no `devkit-spec`; the
-   automatically deployed bundles only.
+3. **Workflow and documents** — Offer the harness by default. Ask whether they need document
+   navigation, Cypher queries, adaptive development, SDD or both workflows. Include the selected
+   runtime, extras and [bundle recommendations](bundle-recommendations.md) in one plan.
+   Ask about Conventional Commits, skill authoring and optional checks only where relevant.
 
 Then present the plan (the steps below with the chosen values) and wait for approval.
 
@@ -39,43 +39,44 @@ __pycache__/
 
 ## 3. Install devkit
 
+Run [step 3](../INSTALL_GUIDE.md#step-3-package-sources) for the approved packages and verify
+the runtime. Preview sync with the approved agents, then apply the same selection. This example targets Codex alone.
+
 ```bash
-uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
-uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
-uv run devkit --version
-uv run devkit sync --agent <agent> [--agent <agent> ...]
+uv run devkit sync --dry-run --agent codex
+uv run devkit sync --agent codex
 ```
 
-- For a distribution-only installation, add `devkit-dist` instead, never both
-  ([Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources)).
-- Omit `--agent` to project into every supported agent; the choice is recorded as `agents` in
-  `.devkit/config.toml`.
-- The first sync creates `.devkit/config.toml`, `.devkit/installation.json`, `.devkit/.gitignore`, the root
-  `AGENTS.md` with its managed block and, with `devkit-agt` in a Git repository, the commit hook dispatchers.
-- Claude Code reads `CLAUDE.md`, which devkit never writes: when it is among the agents, offer to create a
-  `CLAUDE.md` containing the single line `@AGENTS.md`.
+- Repeat `--agent` per target. On first sync, omit it for all supported agents.
+- Review `agents` in `.devkit/config.toml`, `.devkit/installation.json`, `.devkit/.gitignore`
+  and the managed block in `AGENTS.md`. With the harness, check the hook dispatchers in step 5.
+- For Claude Code, offer to add `@AGENTS.md` to `CLAUDE.md` if the import is missing.
+  Sync leaves that file to the project.
 
 ## 4. Ignore the native projections
 
-`devkit sync` prints a `[CHANGE: create <path>]` line per file. Paths under `.agents/`, `.claude/` and `.codex/` are
-native projections that `devkit sync --locked` rebuilds in every clone; keep them out of Git by adding each
-projected directory to the root `.gitignore`, for example:
+Check the warnings on first sync and again after bundle or agent changes. A successful sync can still
+leave native skills and subagents visible to Git. Keep the project-owned files beside them visible.
 
-```gitignore
-# devkit native projections (rebuilt by `uv run devkit sync --locked`)
-.agents/skills/devkit-playbook/
-.claude/skills/devkit-playbook/
-```
+- For `PROJECTION_NOT_IGNORED`, include the proposed root `.gitignore` changes in the plan.
+  With approval, use the exact root-anchored patterns from the warning. A Codex example follows.
 
-List the directories that actually appeared in the sync output; do not ignore whole `.claude/` or `.codex/`
-directories, which also hold project settings. The base installation projects the generated `devkit-playbook`
-skill, because the auto-selected `devkit` bundle ships a playbook; bundles with skills or playbooks add more, so do
-this after selecting bundles too.
+  ```gitignore
+  /.agents/skills/devkit-playbook/SKILL.md
+  /.agents/skills/devkit-playbook/agents/openai.yaml
+  ```
+
+  Inspect `git check-ignore -v -- <path>` for overriding rules. The warning lists at most ten
+  paths at a time. Run `uv run devkit sync --check` again to see any remaining paths.
+- For `PROJECTION_TRACKED`, report the indexed paths and leave the index alone. Adding ignore
+  patterns cannot untrack them.
+- For `PROJECTION_GIT_CHECK_FAILED`, report that Git coverage is unverified and inspect the
+  diagnostic before claiming the projections are ignored.
 
 ## 5. Continue
 
-1. Select bundles with [Bundle Recommendations](bundle-recommendations.md), using the user's answers to question 3.
-2. Optional: the `rules-check` commit gate (on by default) already runs `devkit-agt`'s built-in rules on every
+1. Select bundles with [Bundle Recommendations](bundle-recommendations.md), using the approved plan.
+2. With the harness, the `rules-check` commit gate (on by default) already runs `devkit-agt`'s built-in rules on every
    commit (Markdown links, secrets, committed binaries and logs, `devkit` command citations); rules from selected bundles
    join it. When the project has fast verification commands, offer to run them before every commit too:
 
@@ -87,7 +88,7 @@ this after selecting bundles too.
 
    Call tools through `uv run` or a recipe runner; Git hooks do not have `.venv/bin` on `PATH`.
 3. Verify and report as in [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report). Suggest adding
-   the fresh-clone setup (`uv sync`, then `uv run devkit sync --locked`) to the project's README or setup recipe.
+   the [group-aware restore commands](../INSTALL_GUIDE.md#keep-the-projects-dependency-group) to the project's README or setup recipe.
 
 ### Adaptive development entry
 
@@ -96,6 +97,7 @@ For an approved adaptive development installation, follow
 
 ## 6. Optional task recipes
 
+The example below assumes the harness. Omit its rules command for distribution only.
 Keep an existing task interface. When the project needs a justfile, add only recipes for real commands.
 For a Node project that already defines `test`, `format` and `lint` scripts, this is one possible composition;
 verify those scripts and their prerequisites first:

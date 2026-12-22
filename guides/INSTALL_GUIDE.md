@@ -3,12 +3,9 @@
 You are an AI coding agent asked to install devkit into the repository you are working in. Follow this guide and
 the documents it links in order, run the commands yourself and stop only where a step says to ask the user.
 
-devkit distributes agent assets (instructions, skills, playbooks, rules, commit gates) from installed Python
-packages into a repository, records every file it writes in `.devkit/installation.json`, and keeps a managed block
-in the root `AGENTS.md`. It runs from the project's own `uv` environment as `uv run devkit ...`. Two packages provide
-it: `devkit-dist` (asset distribution: sync, context, playbooks, native hooks, the `devkit` executable) and
-`devkit-agt` (the developer harness on top: repository rules, commit gates, delivery workflows, task worktrees and
-`devkit run`), which depends on `devkit-dist`.
+Run devkit from the repository root with `uv run devkit ...`. The Python packages provide commands.
+The selected bundles supply agent instructions, skills, rules and workflows. Sync records its managed
+files in `.devkit/installation.json` and maintains a marked block in the root `AGENTS.md`.
 
 ## Reading these guides
 
@@ -19,17 +16,19 @@ https://raw.githubusercontent.com/mjkimR/devkit/main/guides/INSTALL_GUIDE.md
 https://raw.githubusercontent.com/mjkimR/devkit/main/guides/install/<document>.md
 ```
 
-Resolve relative links against the same base, and read a linked document only when its step comes up.
+Resolve relative links against the same revision. For a pinned installation, read the guide at that
+tag or commit. Follow only the route and optional sections that apply to this repository.
 
 ## Ground rules
 
 1. **Ask before changing the repository.** Present the plan (route, packages, agents, bundles) and wait for the
    user's approval before the first write. Read-only analysis needs no approval.
 2. **Never commit or push.** When the installation is verified, list the files to commit and stop.
-3. **Preserve what exists.** Never overwrite or delete files devkit did not create. devkit edits only the block
+3. **Preserve what exists.** Merge approved changes into existing settings. Keep unrelated files and edits. devkit edits only the block
    between `<!-- DEVKIT:START -->` and `<!-- DEVKIT:END -->` in `AGENTS.md`; leave everything outside it alone.
-4. **Act on codes, not prose.** devkit reports problems on stderr as blocks such as `[ERROR]  (SYNC_CONFLICT) ...` with
-   `[ACTION]` and `[FIX]` lines. Follow those directives; when a directive says to ask the user, ask.
+4. **Follow advisory codes.** devkit reports problems on stderr as blocks such as `[ERROR]  (SYNC_CONFLICT) ...` with
+   `[ACTION]` and `[FIX]` lines. Follow `[ACTION]`. For `CONTINUE`, report the warning and keep going.
+   Run a suggested repair only within the approved scope.
 5. **Do not install tools silently.** If `git` or `uv` is missing, tell the user and ask before installing it.
 
 ## Step 1: Preflight
@@ -39,6 +38,7 @@ Run from the directory you were asked to install into:
 ```bash
 git rev-parse --show-toplevel   # the repository root; work from there
 uv --version                    # uv must be available
+git --version                   # check compatibility before proposing worktree integration
 git status --porcelain          # uncommitted changes, if any
 ```
 
@@ -50,145 +50,119 @@ git status --porcelain          # uncommitted changes, if any
   monorepo): devkit still installs at the top level. Follow
   [Monorepo or nested project](install/existing-repository.md#monorepo-or-nested-project) when you reach the install
   step.
-- `.devkit/` already exists: devkit is already installed. Follow the maintenance section of the
-  [existing-repository route](install/existing-repository.md#already-installed) instead of installing again.
+- If `.devkit/` exists, [inspect the installation state](install/existing-repository.md#already-installed).
+  A configuration alone can precede the first sync. Choose first sync, restoration or upgrade from the evidence.
 
 ## Step 2: Choose the route
 
 | Situation | Route |
 | --- | --- |
-| No commits, or only a README, LICENSE, `.gitignore` or other boilerplate, and no source or build files | [New repository](install/new-repository.md) |
+| Empty directory or only boilerplate such as a README, LICENSE or `.gitignore` | [New repository](install/new-repository.md) |
 | Source code, build files, CI or agent configuration already present | [Existing repository](install/existing-repository.md) |
 
-When unsure, take the existing-repository route: its analysis is read-only and costs nothing. A monorepo, or a
+Read the route before installing. Use step 3 to choose the packages for its plan. Run the package
+commands once, at the route's install step, after approval. If unsure, use the existing-repository route. A monorepo, or a
 request to install into a subdirectory, always takes the existing-repository route and its
 [Monorepo or nested project](install/existing-repository.md#monorepo-or-nested-project) section.
 
 ## Step 3: Package sources
 
-Install from Git. uv resolves `devkit-dist`, `devkit-core`, `devkit-cli` and `devkit-advisory` from the same commit
-automatically, and `uv.lock`
-pins the commit. Declare exactly one devkit requirement:
+### Keep the project's dependency group
+
+The examples assume the `dev` group is enabled by default. Check `[dependency-groups]` and
+`default-groups` under `[tool.uv]` in `pyproject.toml`. Keep the actual group for installation and upgrades.
+If devkit lives in a non-default group such as `tooling`, replace `--dev` with `--group tooling`
+on `uv add`. Carry that group through **every** sync and run, including runtime checks, gate
+commands and the fresh-clone recipe. This example restores a clone using the `tooling` group.
 
 ```bash
-# the full harness (the default): distribution plus rules, commit gates, workflows, worktrees and devkit run
-uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
-# or document formats, rules and guidance without the SDD lifecycle
-uv add --no-build-package pyyaml --dev "devkit-docs @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-docs"
-# or the harness plus spec-driven delivery (brings devkit-docs and devkit-agt from the same commit; declare it instead of devkit-agt)
-uv add --no-build-package pyyaml --dev "devkit-spec @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-spec"
-# or distribution only, when the user wants agent assets without rules, gates or workflows
-uv add --no-build-package pyyaml --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
-
-uv add --dev "devkit-catalog @ git+https://github.com/mjkimR/devkit.git#subdirectory=bundles/devkit-catalog"
-uv add --dev "devkit-adaptive @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-adaptive"
-uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
+uv sync --locked --group tooling
+uv run --group tooling devkit sync --locked
+uv run --group tooling devkit sync --check
 ```
 
-- `devkit-agt` (the default) brings `devkit-dist`, the CLI and every built-in bundle (`devkit`, `advisory` and the
-  auto-selected `harness`); never declare `devkit-dist` next to it. Take `devkit-dist` alone only when the user asks
-  for distribution without the harness: it deploys the `devkit` and `advisory` bundles and has no `devkit rules`,
-  `devkit gate`, `devkit workflow` or `devkit run` (they fail with `HARNESS_COMMAND_UNAVAILABLE`). Adding the harness
-  later replaces the `devkit-dist` requirement with the `devkit-agt` one in the same dependency group.
-- `devkit-docs` brings the harness and the auto-selected `docs` bundle (`docs:core`) without the SDD lifecycle. It
-  also brings `devkit-essential`, whose auto-selected `essential` bundle (`essential:subagents`) deploys the generic
-  `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the orchestration stance document.
-  `uv run devkit remove spec` removes lifecycle assets and routing guidance, but installed devkit-spec extensions
-  remain active: a document-only runtime omits devkit-spec. Restore docs after an explicit opt-out with
-  `uv run devkit add docs`.
-- `devkit-spec` brings `devkit-docs` (the `devkit docs` commands and the document model), `devkit-agt` and the
-  auto-selected `docs` and `spec` bundles: the `/spec` entry skill, the spec-driven delivery workflows (with the generated
-  `devkit-workflow` skill) and the `devkit spec` commands. Declare it only when
-  the user wants spec-driven delivery ([Bundle Recommendations](install/bundle-recommendations.md) lists the
-  evidence); never declare `devkit-agt` next to it.
-- `devkit-adaptive` (optional) owns the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and context commands, and brings the document system and harness without devkit-spec; install it for adaptive development or for a domain bundle built on the kernel.
-- `devkit-catalog` (optional) adds opt-in bundles that deploy nothing until selected; add it only when a
-  [recommended bundle](install/bundle-recommendations.md) comes from it. It requires `devkit-essential` too, so the
-  `essential` bundle deploys even with devkit-dist alone.
-- Both packages require Python 3.12 or newer; the project's `requires-python` must allow 3.12 (the route documents
-  cover a project that does not).
-- `--no-build-package pyyaml` prevents a new source build; after installation, check the runtime binding because uv
-  can reuse a cached wheel. Compatible binary wheels do not require local LibYAML headers.
-- A local integration or composed proposal acceptance whose target moved since the branch was cut (`devkit-agt`)
-  builds its merge with `git merge-tree --write-tree` at preparation and again at integration, which needs Git 2.38
-  or newer; older Git refuses only that case (`WORKTREE_GIT_UNSUPPORTED`).
-- Release wheels are an alternative only when `gh release view --repo mjkimR/devkit` lists `devkit_dist-*.whl` and
-  `devkit_agt-*.whl` (and `devkit_catalog-*.whl` when needed); a `devkit-agt` wheel installation also names the
-  `devkit-dist`, `devkit-core`, `devkit-cli` and `devkit-advisory` wheels of that release. Never mix Git and wheel sources for these packages.
-- Upgrading later, when the requirement names no ref (the commands above): `uv lock --upgrade-package devkit-agt
-  --upgrade-package devkit-dist --upgrade-package devkit-core --upgrade-package devkit-cli --upgrade-package
-  devkit-advisory` (plus `--upgrade-package devkit-spec --upgrade-package devkit-docs` when `devkit-spec` is declared, and
-  `--upgrade-package devkit-catalog` when declared, and `--upgrade-package devkit-adaptive --upgrade-package devkit-docs` when devkit-adaptive is declared,
-  and `--upgrade-package devkit-essential` with any of devkit-docs, devkit-spec, devkit-adaptive or devkit-catalog), then
-  `uv sync` and `uv run devkit sync`.
-- Upgrading from a release whose `docs` bundle carried the generic subagents: one `uv run devkit sync` deploys them
-  from the `essential` bundle. Rename each `[subagents.roles."docs:<subagent>"]` entry to `"essential:<subagent>"`,
-  because a remaining `docs:<subagent>` key fails `devkit sync`, and move each override under
-  `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/`
-  (migration table in `CAP-DIST-essential-bundle`). `doc-writer` stays in
-  the `docs` bundle.
-- The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
-  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select
-  `essential:skills` only after the `SPEC-dispatch-package` cutover removes same-name user-global skills, because a
-  same-name user-global skill can shadow the project copy
-  ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it).
-- Upgrading a pinned requirement: when `pyproject.toml` pins a ref (`rev = ...` under `[tool.uv.sources]`, or
-  `@<ref>` in the Git URL), `uv lock --upgrade-package` keeps the pinned commit and changes nothing. Re-declare each
-  pinned devkit requirement with the new ref instead, for example
-  `uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<new-ref>#subdirectory=packages/devkit-agt"`,
-  then `uv sync` and `uv run devkit sync`.
-- Upgrading across 0.2.0: the moved packages' Git URLs change their `subdirectory=` path
-  ([0.2.0 path migration](#020-path-migration)). Re-declare each requirement whose path changed with the new path.
-- devkit has no MCP server. A project that set up devkit's MCP server with an earlier version removes it by hand when
-  upgrading, because no devkit command does:
-  - before relocking, drop a `devkit-mcp` requirement and the `mcp` extra of `devkit-agt` (`devkit-agt[mcp]` becomes
-    `devkit-agt`) from `pyproject.toml`;
-  - delete an `[mcp]` table from `.devkit/config.toml` and `.devkit/config.local.toml`: devkit now rejects it as an
-    unknown key (`CONFIG_INVALID`, or `CONFIG_LOCAL_KEY_FORBIDDEN` in the local file);
-  - delete the `devkit` server entry from `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` and keep every
-    other entry.
-- When upgrading, list bundles with `devkit status --bundles`, read host hook reports in `devkit status` and roll back
-  an interrupted sync with `devkit sync --recover`; the shared store and maintenance run record commands are gone.
-  A leftover `[shared]` or `[maintenance]` table in `.devkit/config.toml` is ignored with a
-  `CONFIG_TABLE_DEPRECATED` notice; delete it.
-- `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
-  every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
-  IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
-  `contract_strict = true`) restores the collection error, and under `filterwarnings = error` an invalid marker fails
-  its module's collection. A test carrying the project's own `contract` marker warns too: add `-p no:devkit-contract`
-  to the project's pytest `addopts` and keep `contract` in its own `markers`. Managed rule tests that
-  `devkit rules test` runs carry devkit's own rule IDs, so in a consumer project they warn as unresolved and need no
-  action. After upgrading, run `uv sync` before testing.
-- Evidence sources are optional: `devkit docs evidence` reads the pytest collection alone until the project declares
-  a suite pytest does not collect in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` (`name`, `command`,
-  optional `cwd`, `setup` and `capabilities`). A source with `capabilities` runs only when the report or lookup
-  selects one of them, and a key it writes outside them never counts. A source that exits `69`, or whose bare
-  command is not on `PATH`, is unavailable: the report continues with the warning `EVIDENCE_SOURCE_UNAVAILABLE` and
-  its `setup` as the fix. An invalid, unresolved or out-of-scope key warns `EVIDENCE_MARKER_INVALID` and is dropped;
-  every other failure of a source stops the report with `EVIDENCE_SOURCE_FAILED`.
+Check the command prefix used by existing recipes, CI and agent guidance. If they assume plain
+`uv run devkit`, agree on a working default group or invocation before changing project settings.
 
-### 0.2.0 path migration
+### Choose the runtime
 
-Release 0.2.0 moved these packages in the repository, so a Git URL or `[tool.uv.sources]` entry written for an
-earlier release names a `subdirectory` that no longer exists. Replace the old path with the new one; the distribution
-names stay the same. `devkit-dist`, `devkit-docs`, `devkit-spec` and `devkit-adaptive` keep their paths.
+Use Python 3.12 or newer. Check the whole `requires-python` range, including its lower bound.
+Use Git 2.38 or newer for local integration or composed acceptance against a moved target
+(`git merge-tree --write-tree`). Older Git refuses that case with `WORKTREE_GIT_UNSUPPORTED`.
 
-| Distribution | Old `subdirectory=` | New `subdirectory=` |
+Pick the row that covers the requested work. uv resolves its devkit dependencies from the same
+Git commit. The default for a new installation is the harness.
+
+| Need | Direct Git package | What to expect after sync |
 | --- | --- | --- |
-| `devkit-agt` | `packages/devkit` | `packages/devkit-agt` |
-| `devkit-advisory` | `packages/devkit-advisory` | `libs/devkit-advisory` |
-| `devkit-cli` | `packages/devkit-cli` | `libs/devkit-cli` |
-| `devkit-core` | `packages/devkit-core` | `libs/devkit-core` |
-| `devkit-essential` | `packages/devkit-essential` | `bundles/devkit-essential` |
-| `devkit-catalog` | `packages/devkit-catalog` | `bundles/devkit-catalog` |
-| `devkit-starter` | `packages/devkit-starter` | `bundles/devkit-starter` |
-| `devkit-dispatch` | `packages/devkit-dispatch` | `extensions/devkit-dispatch` |
-| `devkit-viewer` | `packages/devkit-viewer` | `extensions/devkit-viewer` |
+| Distribute assets only | `devkit-dist` | The executable, sync, context, playbooks, `devkit` and `advisory`. No harness commands or commit gates. |
+| Rules, gates, workflows, worktrees and bounded command output | `devkit-agt` | Distribution plus the `harness` bundle and `devkit run`. |
+| Document lookup, graph navigation and document rules | `devkit-docs` | Harness plus `docs:core` and `essential:subagents`. No SDD lifecycle. |
+| Spec-driven delivery (SDD) | `devkit-spec` | Documents plus `spec:core`, `/spec`, workflow skills and `devkit spec`. |
+| Adaptive development | `devkit-adaptive` | Documents and `devkit adaptive`. Select [adaptive-dev](#adaptive-development) explicitly. |
+
+For a new Git installation set `package` to the chosen row. This example installs the harness.
+
+```bash
+package=devkit-agt
+uv add --no-build-package pyyaml --dev "$package @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/$package"
+```
+
+- Use one Git repository and ref across all devkit packages. To pin a revision, insert `@<ref>` after
+  `.git` and before `#subdirectory=` in every Git URL. Review the resolved commit in `uv.lock`.
+- Keep existing dependency groups. Replace a redundant base when moving up the table. For example,
+  replace `devkit-agt` with `devkit-spec` in the same group. Keep required extras. Declare both
+  `devkit-spec` and `devkit-adaptive` when the user wants both workflows. Selecting or removing
+  assets leaves installed command extensions in place.
+- Add `devkit-catalog` only for an approved [catalog bundle](install/bundle-recommendations.md).
+  It brings `essential:subagents`. Its own bundles need explicit selection.
+  For `uv run devkit add deep-research`, include a runtime that provides `devkit-docs`.
+- For an approved project installation of `orchestrate-codex`, the package is `devkit-dispatch`
+  and the Git subdirectory is `extensions/devkit-dispatch`. For personal use, follow
+  [user-global installation](#user-global-installation).
+- For release wheels, use the chosen release's `release-inventory.json` and its generated install
+  command. Include each required devkit wheel with its inventory URL. An unchanged wheel can belong
+  to an earlier tag. Keep Git and release installs separate.
+  See [wheel examples](../README.md#using-devkit-in-another-project).
+
+```bash
+# Only for approved catalog bundles, using the same ref as the runtime
+uv add --no-build-package pyyaml --dev "devkit-catalog @ git+https://github.com/mjkimR/devkit.git#subdirectory=bundles/devkit-catalog"
+```
+
+### Document graphs and optional extras
+
+With `devkit-docs`, `devkit-spec` or `devkit-adaptive`, document paths, citation detail, Git comparisons
+and both UX matrices work out of the box. Markdown remains authoritative. There is no database service
+to start or database file to commit.
+
+Only read-only Cypher queries require the `graph` extra on **devkit-docs** and Python with
+extension-enabled SQLite 3.45 or newer. If approved, use the following Git requirement in place of
+plain `devkit-docs`. With spec or adaptive, keep that runtime and add this requirement at the same ref.
+For release wheels put `[graph]` on the inventory's `devkit-docs` requirement.
+
+```bash
+uv add --no-build-package pyyaml --dev "devkit-docs[graph] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-docs"
+```
+
+Dense and hybrid search use the separate `search` extra. Preserve it as `devkit-docs[graph,search]`
+when the same requirement supplies both. The search extra alone does not enable Cypher.
+
+### Verify the runtime
+
+After installing the approved packages, check the binding even when uv reused a cached wheel.
+`--no-build-package pyyaml` prevents a fresh source build.
+
+```bash
+uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
+uv run devkit --version
+```
+
+Return to the route for first sync. For an [upgrade](#upgrade-an-existing-installation), resume at configuration review.
 
 ### Adaptive development
 
-For a user-approved adaptive development path, declare devkit-adaptive, which brings devkit-docs and the harness using the package commands above;
-no devkit-spec requirement is needed. Select `uv run devkit add adaptive-dev` and inspect
+After installing `devkit-adaptive` and completing the first sync, select `uv run devkit add adaptive-dev` and inspect
 `uv run devkit get-context adaptive-dev`.
 
 Try `/adaptive-dev Cut test time in half without losing coverage` even under SDD.
@@ -226,7 +200,7 @@ Recommend selecting discovery and research with `uv run devkit add deep-research
 
 ## Step 4: Recommend bundles
 
-After the base installation, follow [Bundle Recommendations](install/bundle-recommendations.md): match the repository
+After syncing the approved runtime, follow [Bundle Recommendations](install/bundle-recommendations.md): match the repository
 against each opt-in bundle, present the recommendations with their evidence, and select the approved ones.
 Strongly recommend selecting `uv run devkit add deep-research` as an optional addition, even before the user asks
 for research or idea discovery. Explain that it requires devkit-catalog and devkit-docs, which brings the harness.
@@ -244,16 +218,125 @@ git status --short           # what the installation changed
 If `sync --check` fails, run `uv run devkit status` to diagnose: it lists every problem in the installed state at
 once. It is a report, not a second readiness check.
 
-Then report to the user:
+Before reporting success, recheck [native projection coverage](install/new-repository.md#4-ignore-the-native-projections).
+Check `uv run devkit config show` and `uv run devkit status --bundles` against the approved plan.
 
-- the route taken and anything you skipped or that needs their decision;
-- installed packages and selected bundles with presets;
-- every warning devkit printed (`[WARN]   (<CODE>) ...`) and what it means for them;
-- the files to commit: `pyproject.toml`, `uv.lock`, `.devkit/config.toml`, `.devkit/installation.json`,
-  `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` changes and any seeded files;
-- how a fresh clone restores the generated files: `uv sync`, then `uv run devkit sync --locked`.
+### Verify document graphs
 
-Ask whether to commit. Do not commit on your own.
+Only run these checks with a document runtime that includes the graph commands. Use
+`uv run devkit docs graph --help` and `uv run devkit docs graph schema` to check the installed
+revision. If a pinned version predates graph support, report the gap before proposing an upgrade.
+
+In a Git project, `uv run devkit docs graph changes --staged --check` compares the staged
+projection with a clean build. It leaves the index unchanged. An empty change list is valid.
+If the user wants this on each commit, append the command to the existing
+`[gates.settings.verify-commands]` commands after checking its cost. Existing rules still decide link
+validity. See [graph checks](../docs/development/reference/gate.md) and
+[UX matrix examples](../docs/development/reference/docs.md#trace-an-action-to-its-source).
+
+When Cypher was requested, test the engine itself. An empty repository can return zero rows.
+
+```bash
+uv run devkit docs graph query 'MATCH (d:Document) RETURN d.id AS id LIMIT 1'
+```
+
+### Report the installation
+
+- Name the route, skipped steps and remaining decisions.
+- List installed packages, extras, selected bundles, presets, agent targets and the effective development approach.
+- Explain each warning and its impact.
+- Identify the changed project files to commit. Check `pyproject.toml`, `uv.lock`, `.devkit/config.toml`,
+  `.devkit/installation.json`, `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` and any seeded files.
+- Give the fresh-clone commands `uv sync --locked` and then `uv run devkit sync --locked`,
+  including the [project's dependency group](#keep-the-projects-dependency-group) where needed.
+
+Stop with the reviewed file list. Leave staging, commits and pushes to the user.
+
+## Upgrade an existing installation
+
+Inspect `pyproject.toml`, `uv.lock`, `.devkit/config.toml` and the applicable migration notes below
+before changing dependencies. Preserve extras, package groups, agent targets, selected presets and
+local overrides. Check the [response-style migration](#upgrading-a-project-that-used-response-style)
+if that bundle was selected.
+
+- For unpinned Git sources, upgrade the installed devkit packages together. For example, for a
+  docs-only runtime use the following command. Add `--upgrade-package devkit-spec`,
+  `--upgrade-package devkit-adaptive` or `--upgrade-package devkit-catalog` for installed providers.
+  Adjust the list to the devkit packages in the lockfile.
+  ```bash
+  uv lock --upgrade-package devkit-docs --upgrade-package devkit-essential \
+    --upgrade-package devkit-agt --upgrade-package devkit-dist \
+    --upgrade-package devkit-core --upgrade-package devkit-cli --upgrade-package devkit-advisory
+  ```
+- For pinned Git sources, update each direct requirement to the chosen ref before relocking.
+  For wheels, replace the inventory-selected requirements together.
+- After the approved dependency update, run `uv sync --locked` and [verify the runtime](#verify-the-runtime).
+  Preview new configuration keys with `uv run devkit config template --print`. If the user wants the
+  commented defaults added to the shared file, run `uv run devkit config template`. It preserves existing
+  lines. Review the effective settings with `uv run devkit config show`.
+- Preview `uv run devkit sync --dry-run`, then run `uv run devkit sync`. Review the receipt, managed
+  block, seeds and [native projections](install/new-repository.md#4-ignore-the-native-projections).
+  Finish with [step 5](#step-5-verify-and-report). A fresh clone uses the locked restore instead.
+
+### Migration notes
+
+- Upgrading from a release whose `docs` bundle carried the generic subagents: one `uv run devkit sync` deploys them
+  from the `essential` bundle. Rename each `[subagents.roles."docs:<subagent>"]` entry to `"essential:<subagent>"`,
+  because a remaining `docs:<subagent>` key fails `devkit sync`, and move each override under
+  `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/`
+  (migration table in `CAP-DIST-essential-bundle`). `doc-writer` stays in
+  the `docs` bundle.
+- The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
+  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`; select
+  `essential:skills` only after the `SPEC-dispatch-package` cutover removes same-name user-global skills, because a
+  same-name user-global skill can shadow the project copy
+  ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it).
+- Upgrading across 0.2.0: the moved packages' Git URLs change their `subdirectory=` path
+  ([0.2.0 path migration](#020-path-migration)). Re-declare each requirement whose path changed with the new path.
+- For a project with the retired MCP server, include these manual cleanup steps in the upgrade plan.
+  - Before relocking, drop a `devkit-mcp` requirement and the `mcp` extra of `devkit-agt` (`devkit-agt[mcp]` becomes
+    `devkit-agt`) from `pyproject.toml`.
+  - Delete an `[mcp]` table from `.devkit/config.toml` and `.devkit/config.local.toml`: devkit now rejects it as an
+    unknown key (`CONFIG_INVALID`, or `CONFIG_LOCAL_KEY_FORBIDDEN` in the local file).
+  - Delete the `devkit` server entry from `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` and keep every
+    other entry.
+- When upgrading, list bundles with `devkit status --bundles`, read host hook reports in `devkit status` and roll back
+  an interrupted sync with `devkit sync --recover`; the shared store and maintenance run record commands are gone.
+  A leftover `[shared]` or `[maintenance]` table in `.devkit/config.toml` is ignored with a
+  `CONFIG_TABLE_DEPRECATED` notice; delete it.
+- `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
+  every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
+  IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
+  `contract_strict = true`) restores the collection error, and under `filterwarnings = error` an invalid marker fails
+  its module's collection. A test carrying the project's own `contract` marker warns too: add `-p no:devkit-contract`
+  to the project's pytest `addopts` and keep `contract` in its own `markers`. Managed rule tests that
+  `devkit rules test` runs carry devkit's own rule IDs, so in a consumer project they warn as unresolved and need no
+  action. After upgrading, run `uv sync` before testing.
+- Evidence sources are optional: `devkit docs evidence` reads the pytest collection alone until the project declares
+  a suite pytest does not collect in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` (`name`, `command`,
+  optional `cwd`, `setup` and `capabilities`). A source with `capabilities` runs only when the report or lookup
+  selects one of them, and a key it writes outside them never counts. A source that exits `69`, or whose bare
+  command is not on `PATH`, is unavailable: the report continues with the warning `EVIDENCE_SOURCE_UNAVAILABLE` and
+  its `setup` as the fix. An invalid, unresolved or out-of-scope key warns `EVIDENCE_MARKER_INVALID` and is dropped.
+  Every other failure of a source stops the report with `EVIDENCE_SOURCE_FAILED`.
+
+### 0.2.0 path migration
+
+Release 0.2.0 moved these packages in the repository, so a Git URL or `[tool.uv.sources]` entry written for an
+earlier release names a `subdirectory` that no longer exists. Replace the old path with the new one; the distribution
+names stay the same. `devkit-dist`, `devkit-docs`, `devkit-spec` and `devkit-adaptive` keep their paths.
+
+| Distribution | Old `subdirectory=` | New `subdirectory=` |
+| --- | --- | --- |
+| `devkit-agt` | `packages/devkit` | `packages/devkit-agt` |
+| `devkit-advisory` | `packages/devkit-advisory` | `libs/devkit-advisory` |
+| `devkit-cli` | `packages/devkit-cli` | `libs/devkit-cli` |
+| `devkit-core` | `packages/devkit-core` | `libs/devkit-core` |
+| `devkit-essential` | `packages/devkit-essential` | `bundles/devkit-essential` |
+| `devkit-catalog` | `packages/devkit-catalog` | `bundles/devkit-catalog` |
+| `devkit-starter` | `packages/devkit-starter` | `bundles/devkit-starter` |
+| `devkit-dispatch` | `packages/devkit-dispatch` | `extensions/devkit-dispatch` |
+| `devkit-viewer` | `packages/devkit-viewer` | `extensions/devkit-viewer` |
 
 ## Upgrading a project that used response-style
 
@@ -309,6 +392,8 @@ has the details. Never move or delete an existing link or file under those direc
 
 | Code or symptom | Meaning | What to do |
 | --- | --- | --- |
+| `DOCS_GRAPH_ENGINE` on the smoke query | The optional engine could not run | Follow `[ACTION]` before changing anything. Report the installed `devkit-docs[graph]` dependency and Python SQLite version and extension support. Ordinary navigation remains available. |
+| `PROJECTION_NOT_IGNORED`, `PROJECTION_TRACKED` | Managed agent files lack ignore coverage or are indexed | Follow [projection checks](install/new-repository.md#4-ignore-the-native-projections). Report tracked files without changing the index. |
 | `SYNC_CONFLICT` | A file devkit must write already exists with other content | List the named paths to the user; never delete them yourself. |
 | `GUIDANCE_BLOCK_INVALID` | `AGENTS.md` has broken or duplicate `DEVKIT` markers | Show the markers to the user and fix them together. |
 | `WORKSPACE_UNSAFE` | `AGENTS.md` is a symlink | Ask the user: make `AGENTS.md` the real file, or set `guidance_block = false`. |
@@ -317,7 +402,7 @@ has the details. Never move or delete an existing link or file under those direc
 | `GLOBAL_SKILL_OVERLAP` | A skill is installed both in this workspace and globally, so a host sees two copies | Tell the user; removing one installation is their decision. |
 | `SELECTION_INVALID` | A selected bundle's package is not installed, or a selected preset does not exist | Run `uv sync`, or remove the bundle with `uv run devkit remove <bundle>`. |
 | `HARNESS_COMMAND_UNAVAILABLE`, `HARNESS_ENGINE_MISSING` | A harness command, or deployed rule, gate or workflow assets, with `devkit-dist` only | Tell the user; apply the `[FIX]` (switch to `devkit-agt`) only once they agree. |
-| `RECEIPT_STALE` from `devkit sync --locked` | The committed receipt does not match the installed packages | Run a plain `uv run devkit sync` and include its changes in the commit. |
+| `RECEIPT_STALE` from `devkit sync --locked` | The committed receipt does not match the installed packages | Verify the pinned environment first. Follow the [restore procedure](install/existing-repository.md#already-installed) before refreshing the receipt. |
 | uv reports `requires-python` incompatible | The project allows Python below 3.12 | Stop and ask the user (see the route document). |
 
 ## Verification ownership

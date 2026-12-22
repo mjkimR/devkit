@@ -5,7 +5,9 @@ install with a dry run first. Entry point: [Installation Guide](../INSTALL_GUIDE
 
 ## 1. Analyze (read-only)
 
-Keep the evidence (file paths, command output) for the plan.
+Keep the evidence (file paths, command output) for the plan. Check existing devkit requirements,
+extras, sources and pins even if the first sync has never run. If the directory still needs Git,
+defer hook and history checks until after approved initialization.
 
 ### Python environment
 
@@ -59,7 +61,9 @@ ls "$(git rev-parse --git-common-dir)/hooks"
 Summarize for the user, then wait for approval:
 
 - where devkit is added (`pyproject.toml` dev group, workspace root, or a new minimal manifest at the Git top level);
-- target agents for `--agent`;
+- the [runtime](../INSTALL_GUIDE.md#choose-the-runtime), optional extras and target agents for `--agent`.
+- for document projects, whether to enable Cypher or check the staged graph on commit.
+  Both are optional and independent. Existing UX tables work without adding item keys.
 - what changes in `AGENTS.md` (a managed block appended at the end) and in Git hooks;
 - conflicts or decisions found (other Python managers, `requires-python`, `core.hooksPath`, name clashes);
 - recommended bundles from [Bundle Recommendations](bundle-recommendations.md), with evidence.
@@ -74,8 +78,8 @@ Ask; do not choose for them:
   the floor to `>=3.12` (a project decision), or stop. Do not create a second project or virtual environment inside
   the repository as a workaround.
 - **Commit gate commands**: the `verify-commands` gate runs its commands on every commit. Propose only fast commands
-  that `.pre-commit-config.yaml` does not already run, and let the user choose. Put the approved ones in the tracked
-  `.devkit/config.toml`:
+  that `.pre-commit-config.yaml` does not already run, and let the user choose. After first sync, merge approved commands into the tracked
+  `.devkit/config.toml`. Preserve existing commands in one table.
 
   ```toml
   [gates.settings.verify-commands]
@@ -114,30 +118,29 @@ No `pyproject.toml` yet (non-Python repository):
 uv init --bare --python 3.12 --no-workspace --name <repository-name>
 ```
 
-Then, for every route (the harness by default; `devkit-dist` instead only for a distribution-only installation, see
-[Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources)):
+Install and verify the approved packages once with [step 3](../INSTALL_GUIDE.md#step-3-package-sources).
+Preview sync with the approved targets. This example targets Codex alone.
 
 ```bash
-uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
-uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
-uv run devkit --version
-uv run devkit sync --dry-run --agent <agent>     # plan only: check for SYNC_CONFLICT before any write
-uv run devkit sync --agent <agent>
+uv run devkit sync --dry-run --agent codex
 ```
 
-- Repeat `--agent` per agent, or omit it for all supported agents.
+- Repeat `--agent` per target. Omit it on first sync for all supported agents.
+- On `SYNC_CONFLICT`, show the named paths and stop before applying sync. The earlier package
+  and lockfile changes remain.
+- Once the preview matches the plan, apply the same command without `--dry-run`, for example
+  `uv run devkit sync --agent codex`. Review the managed block, receipt and settings.
 - Add `.venv/` to the root `.gitignore` when it is not ignored yet.
-- On `SYNC_CONFLICT`, nothing was written; show the named paths and ask how to proceed.
 - `CLAUDE.md`: when Claude Code is a target and `CLAUDE.md` has no `@AGENTS.md` line, offer to add that line. A
   Markdown link such as `[AGENTS.md](AGENTS.md)` does not import the file into Claude Code, so it does not count. Do
   not rewrite its other content.
-- Ignore the native projections in the root `.gitignore` per projected directory, exactly as described in
+- Check Git coverage for generated native files as described in
   [New Repository, section 4](new-repository.md#4-ignore-the-native-projections).
 
 ## 5. First rules check
 
-With `devkit-agt` installed (a distribution-only installation has no rules to check; skip to the bundle
-recommendations):
+Select the approved [bundles](bundle-recommendations.md) before checking their rules.
+With distribution alone, skip rules and gates. With the harness, run the following command.
 
 ```bash
 uv run devkit rules check
@@ -155,8 +158,7 @@ Report the counts by rule and phase to the user; do not fix them in bulk as part
 fix the findings, park a rule in the `hygiene` phase or lower its severity in `[rules]`, or set `enabled = false` in
 `[gates.settings.rules-check]` until they are resolved.
 
-Then continue with [Bundle Recommendations](bundle-recommendations.md) and
-[Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report).
+Then continue with [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report).
 
 ## Monorepo or nested project
 
@@ -191,7 +193,7 @@ Repository-wide effects to present in the plan:
 
 - Commit gates apply to the whole repository. `verify-commands` runs every configured command from the top level on
   every commit, whichever package the commit touches.
-- With `devkit-spec`, give each package its own Living Spec under `docs/packages/<name>/` by registering it as a
+- With a document runtime, a package can have its own Living Spec under `docs/packages/<name>/`. Register it as a
   namespace in the tracked `.devkit/config.toml`, one table per package:
 
   ```toml
@@ -205,21 +207,38 @@ Repository-wide effects to present in the plan:
 
 ## Already installed
 
-When `.devkit/` exists, do not reinstall. Diagnose and repair instead:
+Inspect `pyproject.toml`, the lockfile, `.devkit/config.toml` and `.devkit/installation.json`.
+Check `git status --short` before restoring anything. A directory alone does not establish that
+a previous installation completed. If a required tracked file is missing, establish whether it
+was removed locally, never committed or intentionally retired. Preserve existing changes.
 
-```bash
-uv sync                                   # install the locked packages
-uv run devkit sync --locked               # restore ignored managed copies without changing committed files
-uv run devkit sync --check                # readiness: exit 0 means the checkout is synchronized
-uv run devkit status                      # report: lists every installed-state problem when the check fails
-uv run devkit status --bundles            # bundles, their selection state and presets
-```
+- **First sync never completed.** Preserve the existing settings. For an interrupted sync, follow
+  its journal diagnostic and the approved `uv run devkit sync --recover` procedure before retrying.
+  Otherwise resume [analysis](#1-analyze-read-only) and [first sync](#4-install) with the existing
+  manifest and approved agents. Skip dependency additions already satisfied. Do not request
+  locked receipt restoration until a receipt exists.
+- **Fresh clone with a tracked lockfile and receipt.** After approval, restore the pinned runtime
+  and the ignored files recorded by the project.
 
-- When the user asked for an upgrade, follow the upgrade commands in
-  [Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources), including its note on removing the
-  MCP requirement, `[mcp]` table and `devkit` server entry an earlier version set up.
-- Bundle recommendations still apply: compare `devkit status --bundles` against
-  [Bundle Recommendations](bundle-recommendations.md) and offer the missing ones.
+  ```bash
+  uv sync --locked
+  uv run devkit sync --locked
+  uv run devkit sync --check
+  ```
+
+  Include the [project's group](../INSTALL_GUIDE.md#keep-the-projects-dependency-group)
+  on all three commands if needed. A lockfile failure needs dependency review. On `RECEIPT_STALE`, check that the checkout,
+  dependency sources and installed versions agree. Return a proposed repair to the user before
+  refreshing tracked files with plain sync.
+- **Check an existing environment.** If the environment exists, run `uv run --no-sync devkit status`,
+  `uv run --no-sync devkit status --bundles` and `uv run --no-sync devkit config show`.
+  If it is missing, use the approved restore procedure first. Preview approved selection changes
+  and review the receipt and new projections afterwards.
+- **Upgrade.** Follow [the upgrade procedure](../INSTALL_GUIDE.md#upgrade-an-existing-installation)
+  including applicable migrations. Review [bundle recommendations](bundle-recommendations.md)
+  against the installed providers. Keep optional extras and the chosen development approach.
+
+Finish with [verification and reporting](../INSTALL_GUIDE.md#step-5-verify-and-report).
 
 ### Adaptive development entry
 
@@ -240,8 +259,9 @@ dependency group (--dev only for the dev group); skip removal when absent and re
 separately. Install the wrapper as an editable dev dependency and run normal selection/sync. Keep required devkit,
 harness and build dependencies separately installed. Unsupported source closure or a mixed runtime provider refuses.
 
-Commit copied sources, provenance and deliberate bootstrap changes. The wrapper stays 0.0.0; original versions,
-digest and adoption commit identify its sources. Keep adaptations in project overrides, not edited generated sources.
+Include copied sources, provenance and deliberate bootstrap changes in the proposed commit list.
+Leave staging and commits to the user. The wrapper stays at 0.0.0. Original versions, digest and
+adoption commit identify its sources. Keep adaptations in project overrides.
 
 Verify a fresh consumer can install/sync without the private content origin given runtime/build prerequisites;
 copying content does not promise an all-network-free bootstrap. For a later update from the source, run
