@@ -68,6 +68,10 @@ records and workflow checks scoped to SDD work. Retain Adaptive context and veri
 without creating SDD records. Preserve independent project checks and checks on explicitly
 bound SDD artifacts.
 
+Limit this change to packaging, routing guidance and asset ownership. Installation must work
+with the project's existing records. Backlog pickup, workspace formats and resume semantics
+can evolve independently of the package change.
+
 ### Upgrade and removal
 
 | Starting state | Expected result |
@@ -79,8 +83,9 @@ bound SDD artifacts.
 
 Preview dependency, selection and managed path changes. Preserve defaults, task evidence,
 active Units, user documents and local overrides. Removing development withdraws both entries
-together and retains user-owned work. Document how to restore the previous dependency lock,
-selection and managed assets if verification fails.
+together. Leave project-owned workspaces under `specs/` and the `.devkit/adaptive-dev.md`
+checkpoint intact through upgrade, removal and rollback whenever present. Document how to
+restore the previous dependency lock, selection and managed assets if verification fails.
 
 ## 4. Lifecycle & Retirement Criteria
 

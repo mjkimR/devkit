@@ -43,8 +43,10 @@ In `CAP-DIST-sync-and-transactions`:
 - **Legacy selection conflicts**. IF migration cannot preserve a selection or local override
   unambiguously, the upgrade MUST report the conflict before changing project files.
 
-Exercise these rules with clean, upgraded and removed installations. Keep the existing task
-choice contract. Update provider ownership and evidence paths in `CAP-DLV-project-policy`,
+Exercise these rules with clean, upgraded and removed installations. Verify that migration,
+removal and rollback preserve existing `specs/` contents and `.devkit/adaptive-dev.md` without
+requiring either to exist. Keep the existing task choice contract.
+Update provider ownership and evidence paths in `CAP-DLV-project-policy`,
 `CAP-DLV-proposal-planning` and `CAP-DLV-spec-bundles`. Preserve policy, active-work and blocker
 semantics. Inventory remaining package references during Planning.
 

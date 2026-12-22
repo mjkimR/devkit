@@ -1,7 +1,7 @@
 ---
 id: MS-unified-development
 title: Choose a development approach per task
-summary: "Teams adopt SDD and Adaptive together, share a durable backlog and choose an approach when starting work."
+summary: "Teams adopt SDD and Adaptive together, choose an approach at pickup and share a backlog and work history."
 status: planned
 created_at: 2026-12-22
 depends_on: []
@@ -15,14 +15,18 @@ Make delivery workflow orchestration in the agent-first harness of `ARCH-01-intr
 a single optional capability. A team should decide once whether to use development workflows and
 then choose how to carry out each task without changing its installation.
 
-Teams should also be able to defer a request before deciding how to deliver it. A later session
-should find the request and its rationale even if the team has changed its default.
+Teams can defer a request before deciding how to deliver it. A later session should be able
+to follow it from the backlog into a shared workspace and recover the reasoning behind the result.
 
 ## Exit condition
 
 - A team using only Adaptive can capture, prioritize, revisit and finish deferred requests across
   sessions without entering SDD. Both approaches can find the same outstanding work by milestone.
 - Picking up a request under either approach preserves its context and leaves no duplicate open item.
+- A team can find active, paused and completed work recorded under `specs/` across both approaches.
+  A later session can identify the approach, resume unfinished work or inspect a completed result.
+- Adaptive work can start with one free-form record. Small immediate tasks can skip the workspace.
+  Shared storage keeps SDD approvals and lifecycle checks scoped to SDD work.
 - After a proposal leaves the queue and Adaptive context changes, a later session can still
   explain the outcome, find outstanding feedback and tell which decisions to revisit and why.
 - A project can enable both approaches together or use the rest of devkit without either.

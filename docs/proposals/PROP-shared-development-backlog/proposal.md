@@ -1,7 +1,7 @@
 ---
 id: PROP-shared-development-backlog
 title: Keep a shared backlog for Adaptive and SDD
-summary: Keep deferred requests across Adaptive sessions and let teams pick them up under either approach without committing to SDD at capture time.
+summary: Queue future work in shared proposals. Hand each request to a lightweight Adaptive workspace or the existing SDD lifecycle and retain its outcome under specs/.
 status: draft                         # draft | reviewing | accepted
 created_at: 2026-12-22
 target_area: delivery/
@@ -14,6 +14,7 @@ boundaries:
   owns:
     - delivery/
     - documents/
+    - governance/
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -35,81 +36,85 @@ Neither purpose fits an undecided request. The repository backlog queues draft p
 (`CAP-DLV-backlog-and-milestones` §3.1), but proposal creation binds an SDD workflow
 (`CAP-DLV-proposal-authoring` §1). Installing both approaches alone leaves this gap.
 
-A shared repository backlog should let a team defer work without choosing a delivery method.
-The first success criterion is a complete Adaptive journey, including closure.
+Use one queue for deferred requests and one place to find ongoing and completed work.
+An Adaptive team should be able to follow a request from capture to a verified outcome in
+`specs/` without ever starting an SDD workflow. The handoff has succeeded when the workspace
+can replace the queued draft even after the project checkpoint changes.
 
 ## 2. Technical Spike Questions
 
-- Can a lightweight draft reuse proposal IDs, milestone membership and lookup while deferring
-  SDD binding? Compare that with a separate item kind feeding the same list. Check compatibility
-  with existing drafts, reference resolution, namespaces and rules that infer SDD from a path.
-- How can two sessions avoid starting the same request? Demonstrate recovery after a failed
-  pickup without losing the request or leaving two active owners.
-- What evidence lets a milestone reviewer distinguish completed Adaptive work from a dropped
-  item or a transfer to SDD after the current context has been replaced?
-- At what event can the source draft disappear? Compare retaining a compact disposition with
-  following existing successor records. Check old links, open feedback and milestone review
-  after the source has gone. Decide when to surface stale items for review.
-- Can a fresh session reconstruct a decision tree from linked choices and evidence alone?
-  Test a changed parent assumption with two dependent choices and an unaffected sibling.
-- Compare keeping the project context file with deriving a resume view from task records.
-  Account for concurrent tasks, unqueued experiments, extension headings and interrupted work.
+- What distinguishes a neutral proposal from a bound SDD proposal? Check legacy drafts,
+  missing workflow metadata, namespace lookup and older clients. A damaged SDD binding
+  must never make a proposal eligible for Adaptive pickup.
+- What is the smallest amount of metadata needed for lookup, resumption and safe transfer?
+  Check competing claims across checkouts and slug collisions against
+  `CAP-DLV-spec-bundles` §3, “One slug, one unit”. Define the shared authority for pickup
+  and when a local claim can be published or retried.
+- How do document lookup, active-work providers and rule selection recognize the two
+  workspace kinds? Test mixed anchors, orphaned files and interrupted moves.
+- Which recovery facts can move out of the project checkpoint without breaking existing
+  context checks, extensions, parallel work or experiments without a directory?
 
 ## 3. Proposed Design & Impact
 
-### Capture once
+### Capture and discover
 
-Prefer a lightweight draft in the existing repository backlog if it can remain independent
-of SDD. Accept a short request and its rationale. Supply a stable ID and an open state.
-Allow optional priority, milestone, source links and a condition for reconsideration.
-A request to save work for later should require no plan, approval, effort estimate or task
-assignment. Do not automatically file every observation during an iteration.
+Prefer a lightweight proposal under `docs/proposals/` with an explicit neutral state.
+Capture a request and its rationale under a stable ID. Allow priority, milestone, links and
+a condition for reconsideration. Deferral requires no plan, approval or effort estimate.
+Keep existing bound proposals on their original SDD path. Preserve legacy identities and
+report ambiguous records for repair before pickup.
 
-| Information | Authoritative home |
+Both approaches should offer one read-only view of queued, active and paused work. Include
+unassigned items, allow filtering by milestone and state, and show priority and approach
+where known. Support editing, deferring and dropping queued requests. Keep closed work
+searchable in history. A suggestion about what to do next leaves ownership unchanged.
+
+### Share the workspace layout
+
+Use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` for both approaches. At pickup of a neutral draft,
+resolve a new task using the current default or explicit entry. On resume, verify the
+original task evidence. Neither the folder nor the current default can reselect live work.
+
+| Record | What it owns |
 | --- | --- |
-| Work to resume now | Active task evidence and the approach's current work records |
-| Possible future work | Shared backlog item |
-| Theme and desired outcome | Milestone linked by the item |
-| Agreed product direction | Planned Living Spec document or rule |
-| Formal SDD planning and decisions | SDD proposal and its decision records |
+| Neutral proposal | Future request, rationale, priority and optional milestone |
+| Adaptive `work.md` | Current goal, progress, recovery links and eventual outcome |
+| SDD `spec.md` | The existing formal Unit and its workflow binding |
+| Milestone | Theme and exit condition |
+| Living Spec | Retained product behavior, agreed direction and project decisions |
 
-Link related material by ID. Avoid copying a queue into session context or a milestone body.
+Start an Adaptive workspace with one `work.md`. Keep its body free-form. A team can put
+a checklist in it and add `decisions.md`, `notes.md`, `experiments/` or `materials/` as needed.
+An immediate small task may skip both queue and workspace. Preserve the SDD layout and
+approval rules. Keep independent project and document checks for both approaches.
+Reserve SDD anchor and checklist names for formal work because `CAP-GOV-spec-rules`
+applies lifecycle and coverage checks to `spec.md` and `tasks.md` under `specs/`.
+Report a conflicting pair of anchors before changing either record.
 
-### Find and act
+### Transfer and retirement
 
-Offer one list and lookup path from both approaches. Show open items without milestones too.
-Support filtering by milestone and state, ordering by priority, editing, deferring and dropping
-with a reason. Include existing SDD drafts with their binding visible. Reading the list or
-asking what to do next must leave the queue unchanged.
-
-For an unbound item, resolve a new task at pickup using the current default or explicit entry.
-The approach active at capture has no effect. An existing bound task keeps its approach.
-
-- **Adaptive** — link the active task to the item. Keep it discoverable while paused. On
-  verified completion, retain a concise outcome and evidence reference outside transient
-  context. If work stops unfinished, allow an explicit return to the queue.
-- **SDD** — carry the rationale, references and milestone into formal intake. Reuse the item
-  or record its successor so only one request remains actionable. Keep existing approval gates.
-- **Dropped** — retain the disposition separately from delivery. A transfer, drop or empty
-  queue cannot by itself satisfy a milestone exit condition.
-
-### When a proposal can leave the backlog
-
-Separate removal from the open list from deletion of the source. Prefer event-based cleanup.
-Review stale candidates during backlog or milestone review. Age alone never authorizes deletion.
+A request has at most one actionable owner. Transfer the rationale, source identity,
+links, milestone evidence and supporting material to the successor. Resolve incoming
+references and preserve open feedback at a valid destination. Verify that the successor
+can be found and resumed before retiring the source. An interrupted transfer must leave
+the last valid owner recoverable. Retry by the same request identity to avoid duplicates.
 
 | Event | Proposed handling |
 | --- | --- |
-| Deferred, paused or returned | Keep the item and its links. Release a claim only on an explicit return. |
-| Adaptive pickup | Keep an in-progress reference through pauses and retries. Starting work is insufficient evidence of delivery. |
-| Adaptive completion | Verify the result, record the outcome and evidence, then remove it from the open list. |
-| SDD pickup | Keep a single route to the bound proposal. Retire the proposal directory at successful SDD handoff under `CAP-DLV-proposal-handoff` §4. |
-| Drop, rejection, split or replacement | Record the authorized disposition and any successors. Preserve the reason for a drop and keep it distinct from completion. |
+| Deferred or stale | Review during backlog or milestone review. Age alone never authorizes deletion. |
+| Adaptive pickup | Retire the neutral proposal at successful transfer to `work.md`. The workspace now owns active work. |
+| Pause or resume | Keep the same workspace and task identity. Leave the queue unchanged. |
+| Explicit return | End the active claim, retain its workspace as history and link one queued successor for the unfinished scope. |
+| Adaptive completion | Keep the workspace with a verified outcome and evidence. Remove it from the active view. |
+| SDD pickup | Bind the proposal through formal intake. Retire its directory at successful SDD handoff under `CAP-DLV-proposal-handoff` §4. |
+| Drop, rejection, split or replacement | Preserve the authorized disposition, rationale and successor links under the applicable retirement rules. |
 
-Before deleting a source, account for incoming links, decisions, supporting materials and
-feedback. Preserve open feedback at a valid destination. Keep existing SDD retirement checks
-and approval boundaries. If a destination is missing or a transfer fails, keep the source
-recoverable and make retry safe. A milestone closing does not authorize a bulk purge.
+A return creates a new request for later pickup. It cannot switch a live task's approach.
+Keep milestone membership on direct proposals. After transfer, evidence links let a reviewer
+trace the outcome without counting a workspace as a second member. Handoff, dropping work
+and an empty queue each fall short of verified delivery. Closing a milestone never triggers
+bulk deletion.
 
 ### Adaptive decision tree
 
@@ -124,29 +129,28 @@ That assumption also informs the choice to omit progress reporting. If new measu
 show minute-long imports, surface both choices for review. Keep an unrelated file-format
 choice intact. Reconsideration alone changes neither an accepted decision nor the backlog.
 
-Keep enduring rationale in the project's decision documents and supporting evidence in linked
-materials, following `CAP-DLV-adaptive-development` §4, “Product notes and resume”.
-Link these from the item before retirement. Preserve the reason for a revised decision and
-the route to its replacement. Avoid a decision document for every trial or a second copy of
-the tree inside each proposal.
+Keep task-local reasoning in `work.md` or an optional `decisions.md`. Link experiments where
+they support a choice. Promote durable project decisions to the existing decision documents
+and link them from the workspace (`CAP-DLV-adaptive-development` §4, “Product notes and resume”).
+Record why a choice changed and which one replaced it. Avoid an ADR for every trial.
 
 ### Resume after the queue changes
 
-Prefer retaining `.devkit/adaptive-dev.md` as the Host's mutable project checkpoint.
-Preserve its source commit, existing headings, extension content, verification gaps and
-in-flight recovery details (`CAP-DLV-adaptive-development`, “Current context record”).
-For each queued task in flight, point to its item and relevant decisions. Immediate work
-can continue without an item. Keep other active tasks visible when one finishes.
+Keep `.devkit/adaptive-dev.md` as a Host-maintained project checkpoint. Aim to reduce it to
+pointers for tasks with workspaces. Preserve its source commit, existing headings, extension
+content, verification gaps and in-flight recovery facts under `CAP-DLV-adaptive-development`,
+“Current context record”. Keep details inline for untracked immediate work and wherever
+existing readers still require them. Move details only after proving a fresh session can
+recover the same facts from a link. Preserve existing checkpoints through upgrades.
 
-At a checkpoint, move lasting rationale to its durable home before trimming transient notes.
-Replace retired item links with their outcomes or successors where still useful. If a link
-cannot be resolved, report the gap and retain the recovery facts. A stale checkpoint cannot
-reopen a closed item, erase a decision or change task ownership.
+Keep each active task visible when another finishes. A broken link should surface a recovery
+gap. Retain the last usable facts until resolved. A stale checkpoint cannot reopen completed
+work, erase a decision or change task ownership.
 
 ### Non-goals
 
 No external tracker, mandatory backlog record for immediate work, automatic mode switching,
-retroactive unbinding of SDD proposals or permanent Adaptive iteration log.
+retroactive unbinding of SDD proposals or mandatory log of each Adaptive iteration.
 
 ## 4. Lifecycle & Retirement Criteria
 
@@ -164,3 +168,10 @@ one owner and every unresolved follow-up. Review an old deferred item without de
 From a fresh checkout after checkpoint rotation, trace a retired request to its outcome and
 reconsider only the choices affected by changed evidence. Resume a second paused task with
 its original source and extension information intact.
+
+Test a mixed `specs/` tree in a fresh checkout. Locate an active Adaptive workspace by the
+former proposal identity and find its verified outcome in history after completion. Confirm
+that a free-form `work.md` needs no SDD artifacts, a broken SDD Unit still fails its checks
+and conflicting anchors cannot silently reclassify either. Upgrade a legacy checkpoint with
+an extension and an immediate task that has no workspace. Restore the previous checkpoint
+if any recovery fact becomes unreachable.
