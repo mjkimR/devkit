@@ -355,6 +355,9 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 17. **Query input**: The parser MUST refuse a statement or JSON parameter object over 8,192 UTF-8 bytes each.
 18. **String fidelity**: IF an input string contains an embedded NUL, THEN query MUST reject that parameter or
     indexed graph property before the engine can silently shorten it.
+19. **Oversized hop**: IF a single hop and its route exceed the full data budget, THEN paths MUST mark
+    the result truncated and the hop omitted, keeping its handle, count, relation, document and rule errors
+    and proposal flag so the caller can still open detail.
 
 A directed hop key orders the source ID, path and source rule before the relation, target ID or written name,
 target path, unresolved reason and target fragment. A handle is an opaque digest of that key, the selected

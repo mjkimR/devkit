@@ -72,6 +72,12 @@ For invalid requests (`ARGUMENT_INVALID`, error), check the bounds and syntax or
 Seed errors use the same ID and rule errors as `refs`. Index warnings and configuration errors follow
 `CAP-DOCS-document-lookup` §4.5.
 
+If a hop and its path alone exceed the budget, `truncated` is true. The reduced hop has `omitted: true`,
+`handle`, `count`, `relation`, `reason`, `rule_error` and `proposed`. It omits endpoint IDs, paths and
+rule fragments. Open `detail` with its handle. An oversized occurrence there carries `omitted: true`
+and the locator fields `path`, `field`, `line`, `column`, `start` and `end`. Recover the original text from
+that span even when the page has no continuation.
+
 ### Ask a Cypher question
 
 Only `query` needs `devkit-docs[graph]` and Python with extension-enabled SQLite 3.45 or newer.
