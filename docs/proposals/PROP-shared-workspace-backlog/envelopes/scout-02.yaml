@@ -1,0 +1,36 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T13:31:04.048052Z'
+status: completed
+summary: Mixed discovery requires explicit Adaptive identity, context recovery and consistent governance dispatch.
+findings:
+- issue: Retain existing SDD intake and approval rules.
+  evidence: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:43-45
+  failure_condition: Existing rules already distinguish neutral transfer.
+  suggested_action: Reconcile the separate intake path.
+  resolution: open
+- issue: Shared identity changes recovery and lookup.
+  evidence: docs/proposals/PROP-shared-workspace-backlog/target-docs.md:43-54,67-83
+  failure_condition: Existing consumers already support mixed workspaces.
+  suggested_action: Trace identity across providers and checkpoints.
+  resolution: open
+- issue: Distinguish damaged SDD from valid Adaptive at each check and fix.
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:53-61,330-367
+  failure_condition: Current dispatch already distinguishes conflict from absence.
+  suggested_action: Keep reference checks for both.
+  resolution: open
+- issue: Review milestone membership and prerequisite assumptions.
+  evidence: docs/proposals/PROP-shared-workspace-backlog/target-docs.md:101-106
+  failure_condition: No clause relies on proposal-only membership or transition.
+  suggested_action: Supersede only affected ledger decisions.
+  resolution: open
+assumptions:
+- Fresh Codex scout with emulated read scope. Git tree, index and HEAD compared before and after.
+unverified_areas:
+- Document discovery only. Paginated inbound references sampled, implementation and tests unverified by scout.
+checks: {}
+diff_scope:
+  base: 9c72b02b7cc93c7587facf97e09b6f0334560b8f
+  head: 9c72b02b7cc93c7587facf97e09b6f0334560b8f

@@ -1,0 +1,60 @@
+---
+id: PADR-shared-request-ownership
+title: Separate queued requests from their delivery workspaces
+summary: For deferred requests under either approach, we keep a neutral proposal until one verified transfer and preserve its origin in the workspace, to resume after checkpoint rotation, accepting extra validation at retirement.
+proposal: PROP-shared-workspace-backlog
+supersedes: [ADR-roadmap-and-milestones-ledger]
+status: draft
+created_at: 2026-12-22
+---
+
+# [PADR-shared-request-ownership] Separate queued requests from their delivery workspaces
+
+## 1. Context & Problem Statement
+
+A deferred request may outlive its checkpoint. Binding it to SDD on capture would prevent
+an Adaptive-only team from taking it up directly. Losing the original request after the
+move would leave a milestone reviewer unable to distinguish a transfer from delivery.
+
+## 2. Decision Drivers
+
+- Keep one owner visible from repository evidence, including after interruption.
+- Preserve offline lookup, direct proposal membership and existing SDD approvals.
+- Allow an empty Adaptive body and avoid a second queue or delivery ledger.
+
+## 3. Considered Options
+
+- **Checkpoint and formal drafts** retain the current readers but cannot recover an
+  undecided request after checkpoint rotation without a formal binding.
+- **Explicit neutral proposals and verified transfer (selected)** share identities
+  and retain the request at the cost of mixed-tree checks.
+- **Independent claim registry** supports direct queries but duplicates ownership and
+  requires another publication and recovery protocol.
+
+## 4. Decision Outcome
+
+Keep a neutral request until a verified transition selects its owner. This makes recovery
+possible from repository evidence without a second queue.
+
+Supersedes in part `ADR-roadmap-and-milestones-ledger`: the draft-only representation of unstarted requests, the prohibition on carrying historical milestone identity to a workspace, and the completed-status-only readiness test for transferred Adaptive work.
+
+- A deferred request may be a neutral proposal under either approach. → `CAP-DLV-backlog-and-milestones` the **Deferred request** draft (MUST).
+- A single validated publication transfers ownership. → `CAP-DLV-backlog-and-milestones` the **Single pickup** draft (MUST).
+- Adaptive work uses the shared spec layout with a minimal header. → `CAP-DLV-adaptive-development` the **Lightweight workspace** draft (MUST).
+- A workspace retains historical placement as evidence while direct proposal membership alone counts. → `CAP-DLV-backlog-and-milestones` the **Milestone evidence** draft (MUST).
+- Direct prerequisites move under explicit authority on transfer and return. → `CAP-DLV-proposal-handoff` the **Live prerequisites** draft (MUST).
+- A returned attempt cannot satisfy a prerequisite. A transferred Adaptive completion needs evidence. → `CAP-DLV-backlog-and-milestones` the **Scheduling proof** draft (MUST).
+
+## 5. Consequences
+
+An Adaptive-only checkout can find the outcome after checkpoint replacement. Clients must
+understand the mixed tree before editing. Independent clones cannot publish conflicting
+claims offline. Formal SDD work retains its existing approval and handoff sequence.
+The milestone keeps its two closure confirmations and stores no delivery ledger.
+
+## 6. Confirmation
+
+Check the joined report and direct dependencies in a fresh checkout after a competing
+pickup, return, retry and completion. Compare milestone membership before and after
+transfer. Run `devkit rules check` and verify the earlier decision's reciprocal pointer
+at promotion.
