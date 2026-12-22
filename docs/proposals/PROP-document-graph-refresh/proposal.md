@@ -10,7 +10,7 @@ size: L
 planning_effort: medium
 dev_effort: medium
 milestone: MS-document-graph
-depends_on: [PROP-document-graph-query]
+depends_on: [SPEC-document-graph-query]
 boundaries:
   owns:
     - docs/capabilities/documents/
@@ -38,7 +38,7 @@ citation below it without changing a single destination. A reviewer needs to see
 and inspect the original passages on demand.
 
 `CAP-DOCS-document-model` §3.4 defines the full index load and the per-file parse memo. The graph from
-`PROP-document-graph-query` supplies the clean-build comparison. A local cache can reuse records if the
+`SPEC-document-graph-query` supplies the clean-build comparison. A local cache can reuse records if the
 refresh revisits unchanged sources that cite changed IDs or aliases.
 
 ## 2. Technical Spike Questions

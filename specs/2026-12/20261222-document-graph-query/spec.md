@@ -1,35 +1,24 @@
 ---
-id: PROP-document-graph-query
+id: SPEC-document-graph-query
 title: Query document relationships with read-only Cypher
-summary: "Let agents trace bounded paths between documents and inspect the Markdown citations behind each result."
-status: accepted
-created_at: 2026-12-22
-target_area: capabilities/documents/
-priority: high
-size: L
-planning_effort: medium
-dev_effort: medium
-milestone: MS-document-graph
-boundaries:
-  owns:
-    - docs/capabilities/documents/
-    - docs/capabilities/harness/CAP-HARN-command-mount.md
-    - docs/development/reference/docs.md
-    - packages/devkit-docs/
-    - uv.lock
-    - docs/architecture/
-    - docs/decisions/
-  excludes:
-    - scripts/affected_tests.py
-    - extensions/devkit-viewer/
-    - packages/devkit-agt/
-task_kind: feature
-workflow: sdd-proposal
+summary: Let agents trace bounded paths between documents and inspect the Markdown citations behind each result.
+status: planned
+created: 2026-12-22
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-document-graph-query] Query document relationships with read-only Cypher
+# [SPEC-document-graph-query] Query document relationships with read-only Cypher
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-document-graph-query on 2026-12-22.
+- **Preserved Materials**: `docs/materials/2026-12/20261222-document-graph-query`
+- Target Docs Blueprint: `PROP-document-graph-query-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 If the meaning of `CAP-DOCS-document-model#outcome-traces` changes, which documents should an agent open
 first? `CAP-DOCS-document-lookup` §3.3 groups a single hop by partner.
@@ -39,7 +28,26 @@ The viewer resolves incoming links separately (`extensions/devkit-viewer/fronten
 A discoverable schema and bounded read-only Cypher should give the agent enough context to choose what
 to read next and explain why. Reuse the engine findings in `MAT-document-graph-engines`.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Query document relationships with read-only Cypher so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1.** Can an agent discover the schema, follow two hops and explain which passages merit review?
 - **Q2.** Can GraphQLite run as an optional dependency on Linux and macOS with Python 3.12?
@@ -47,9 +55,9 @@ to read next and explain why. Reuse the engine findings in `MAT-document-graph-e
 - **Q3.** Which shared representation preserves grouped counts, ambiguous aliases and dangling references
   across CLI and viewer fixtures?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### What earns a relationship type?
+#### What earns a relationship type?
 
 Use a separate type when the source declares a distinction that changes how an agent follows a link.
 For example, `REFERENCES` locates a citation and `SUPERSEDES` identifies a replacement decision.
@@ -57,7 +65,7 @@ Only an explicit prerequisite declaration establishes a dependency. Keep each ci
 location and any source and target rule IDs. Resolve aliases through `CAP-DOCS-document-model` and preserve the reason
 for any unresolved target. Allow explicit history and namespace filters.
 
-### What should the agent see first?
+#### What should the agent see first?
 
 Show each directed relationship with document IDs and any rule fragments at both ends. Count repeated
 mentions together only when the source, relation and target match, including both rule fragments.
@@ -76,7 +84,7 @@ The viewer's direct citations of the model do not name the rule in question.
 Inspect the two source passages at `ff8233f60` (body lines 272 and 226, respectively).
 Recheck document totals with `devkit docs refs` on each target using `--direction in`.
 
-### How does Cypher expose the same facts?
+#### How does Cypher expose the same facts?
 
 Build from Markdown on demand in the existing documents feature. A use case exposes schema
 discovery and parameterized read-only Cypher.
@@ -102,7 +110,7 @@ ORDER BY source
 LIMIT 50
 ```
 
-### Planning decisions
+#### Planning decisions
 
 **Q1. Follow citations in either direction.** Start with `devkit docs graph schema`. Show a copyable
 query with its parameter object, the Cypher subset, labels, properties, directions, filters and limits.
@@ -146,7 +154,7 @@ with a small result and large intermediate work. A budget failure yields an erro
 Detect output overflow with an extra row or a byte check and mark truncation at a complete record.
 
 **Q3. Preserve occurrence identity.** Project the index once per invocation as
-`PADR-document-graph-projection` describes. `Document` nodes carry ID, path, status, history and
+`ADR-document-graph-projection` describes. `Document` nodes carry ID, path, status, history and
 namespace. Resolve repository-wide before filtering. Start with current documents in all namespaces.
 Allow explicit namespace selection and `--history`. A filtered document is absent from the selected
 graph, never a missing target. For parity with `docs refs`, include history and all namespaces.
@@ -172,7 +180,7 @@ owner and serves both summaries and direct queries. Recovering every citation de
 **Scope excluded.** No GraphQL, service, viewer rewrite, Git refresh, or source analysis. Code links end at
 declared paths and evidence from `CAP-DOCS-contract-evidence`. Reuse existing feature dependencies only.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Walk through the opening question once. Ask the agent what it would read next and why. In the existing
 review, check the cited passages and give two informal scores from 1 (misleading) to 5 (clear and useful).
@@ -189,3 +197,4 @@ without a separate report, repeated runs or performance measurements.
 Keep correctness checks separate. Use fixtures to verify citation locations, compatibility with existing
 lookups and rejection of writes on both platforms. Disabling the optional query interface must leave all
 Markdown and ordinary lookup commands usable.
+

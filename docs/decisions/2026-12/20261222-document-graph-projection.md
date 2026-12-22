@@ -1,14 +1,13 @@
 ---
-id: PADR-document-graph-projection
+id: ADR-document-graph-projection
 title: Project indexed citations into a disposable graph
 summary: For multi-hop document review, we project indexed occurrences into a disposable embedded graph to keep Cypher results traceable to Markdown, accepting a rebuild for each invocation.
-proposal: PROP-document-graph-query
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-document-graph-query
+status: accepted
 created_at: 2026-12-22
 ---
 
-# [PADR-document-graph-projection] Project indexed citations into a disposable graph
+# [ADR-document-graph-projection] Project indexed citations into a disposable graph
 
 ## 1. Context & Problem Statement
 
