@@ -1,6 +1,6 @@
 [project]
 name = "devkit-dist"
-version = "0.2.1"
+version = "0.2.2"
 description = "Agent asset distribution: bundles, agent projections, sync, context loading, playbooks and native hooks in the devkit CLI"
 readme = "README.md"
 requires-python = ">=3.12"

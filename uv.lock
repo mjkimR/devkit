@@ -173,7 +173,7 @@ wheels = [
 
 [[package]]
 name = "devkit-adaptive"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "packages/devkit-adaptive" }
 dependencies = [
     { name = "click" },
@@ -199,7 +199,7 @@ source = { editable = "libs/devkit-advisory" }
 
 [[package]]
 name = "devkit-agt"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "packages/devkit-agt" }
 dependencies = [
     { name = "click" },
@@ -237,7 +237,7 @@ dev = [{ name = "pytest", specifier = ">=8.0.0" }]
 
 [[package]]
 name = "devkit-catalog"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "bundles/devkit-catalog" }
 dependencies = [
     { name = "devkit-essential" },
@@ -307,7 +307,7 @@ dev = [{ name = "devkit-agt", editable = "packages/devkit-agt" }]
 
 [[package]]
 name = "devkit-dispatch"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "extensions/devkit-dispatch" }
 dependencies = [
     { name = "click" },
@@ -328,7 +328,7 @@ requires-dist = [
 
 [[package]]
 name = "devkit-dist"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "packages/devkit-dist" }
 dependencies = [
     { name = "click" },
@@ -376,7 +376,7 @@ dist-test = [
 
 [[package]]
 name = "devkit-docs"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "packages/devkit-docs" }
 dependencies = [
     { name = "click" },
@@ -436,7 +436,7 @@ wheels = [
 
 [[package]]
 name = "devkit-essential"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "bundles/devkit-essential" }
 
 [package.dev-dependencies]
@@ -455,7 +455,7 @@ dev = [
 
 [[package]]
 name = "devkit-spec"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "packages/devkit-spec" }
 dependencies = [
     { name = "click" },
@@ -518,7 +518,7 @@ dev = [{ name = "devkit-dist", editable = "packages/devkit-dist" }]
 
 [[package]]
 name = "devkit-viewer"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "extensions/devkit-viewer" }
 dependencies = [
     { name = "click" },

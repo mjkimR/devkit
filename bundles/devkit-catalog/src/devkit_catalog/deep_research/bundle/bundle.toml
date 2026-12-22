@@ -1,6 +1,6 @@
 schema = 1
 name = "deep-research"
-version = "0.2.0"
+version = "0.2.2"
 default_preset = "core"
 
 [[assets]]
