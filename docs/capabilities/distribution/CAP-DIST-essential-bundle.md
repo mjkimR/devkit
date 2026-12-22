@@ -43,8 +43,9 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
    and `default_preset = "subagents"`, and MUST declare no runtime dependency.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 2. **Subagents preset**: WHEN a project syncs `essential:subagents`, devkit MUST deploy the generic subagents
-   `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` and the orchestration stance document at
-   `.devkit/managed/essential/orchestration.md`, project no skill, add no line to the root `AGENTS.md` guidance block
+   `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` with the stance at
+   `.devkit/managed/essential/orchestration.md` and the five pattern files under
+   `.devkit/managed/essential/orchestration/`, project no skill, add no line to the root `AGENTS.md` guidance block
    and require no context load.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `orchestrate`,
@@ -114,7 +115,7 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_one_sync_upgrade.py`.
 16. **Global eligibility of the essential assets**: The `essential` bundle MUST declare `global_eligible = true` on the
     skills of `essential:skills` (including `product-review`) and the five generic subagents of `essential:subagents`,
-    and no such key on the orchestration stance document. Each marked body MUST work without `.devkit/` or a
+    and no such key on the stance or pattern documents. Each marked body MUST work without `.devkit/` or a
     project document (a conditional mention is allowed), so a user-global selection of either preset installs them
     (`bundles/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`).
 17. **Optional review evidence**: WHEN neither higher grade applies, `review-triage` and its reviewers
@@ -203,12 +204,23 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 36. **Triage stop**: WHEN a pass finds no `P1`, `review-triage` MUST stop after any `P2` repairs and checks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+37. **Selective pattern loading**: WHEN a coordinator needs a collaboration method, the stance and standalone
+    skill MUST support a direct read of one named pattern or selection by decision, without requiring sibling
+    patterns or passing the routing instructions to leaf workers.
+    Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py` and
+    `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py` check deployed files,
+    links and matching copies. Review covers selection and delegation.
 
 ## 4. Interfaces and Data Contracts
 
+Resolve `orchestration/<name>.md` relative to the stance or standalone skill. Simple and sequential assignments
+need no pattern. Use `parallel-lanes` for independent work, `builder-verifier` for independent verification,
+`best-of-n` for measurable competition, `council` for proposals requiring judgment and `review-lenses` for
+distinct review concerns. The active workflow retains its permissions, roles and stopping conditions.
+
 | Selection | Deploys |
 | --- | --- |
-| `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`; `.devkit/managed/essential/orchestration.md` |
+| `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`; `.devkit/managed/essential/orchestration.md` and the adjacent `orchestration/` directory |
 | `essential:skills` (opt-in) | `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro`, `product-review` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
 

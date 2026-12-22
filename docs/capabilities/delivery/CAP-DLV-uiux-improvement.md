@@ -229,6 +229,10 @@ constitution.
 
 ## 4. Interfaces and Data Contracts
 
+The coordinator uses `builder-verifier.md` for an independent critique of a proposed flow
+under `.devkit/managed/essential/orchestration/`. For an open choice it consults the stance in
+`CAP-DIST-essential-bundle`. Local role and effort limits apply to either route.
+
 Select `uv run devkit add app-uiux-improve` or app-uiux-improve:core, then explicitly invoke `/app-uiux-improve <goal>`.
 Registration is `app-uiux-improve = "devkit_catalog.app_uiux_improve"`. The helper is skill content; no devkit command or Python runtime feature is added.
 Local roles run on the `essential` bundle's `role-worker` subagent, which devkit-catalog brings through its exact

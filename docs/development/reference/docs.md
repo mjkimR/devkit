@@ -260,7 +260,8 @@ The auto-selected `docs` bundle ships the shared writing instructions, the forma
 
 devkit-docs requires devkit-essential with an exact pin, so every installation also receives the auto-selected
 `essential` bundle: its default `subagents` preset deploys the generic subagents `role-worker`, `scout`, `reviewer`,
-`implementer` and `moonshot` and the orchestration stance (`.devkit/managed/essential/orchestration.md`). `devkit sync`
+`implementer` and `moonshot` with the orchestration stance (`.devkit/managed/essential/orchestration.md`)
+and its five optional reads in `.devkit/managed/essential/orchestration/`. `devkit sync`
 with `docs:core` deploys `.devkit/managed/docs/roles/doc-writer.md` for the `essential` bundle's `implementer`: pass
 its absolute path in the `implementer` prompt to delegate a document draft. Role files narrow boundaries and set return
 fields; they never widen the host tool block or fixed limits. Role keys and overrides name the `essential` bundle:

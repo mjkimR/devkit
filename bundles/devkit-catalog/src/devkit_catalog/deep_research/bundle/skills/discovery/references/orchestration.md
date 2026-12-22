@@ -1,5 +1,11 @@
 # Bounded discovery work
 
+- If the collaboration method is undecided, read `.devkit/managed/essential/orchestration.md`.
+- To compare independently developed premises, read only
+  `.devkit/managed/essential/orchestration/council.md`.
+- Keep this skill's roles, permissions and stop conditions in force.
+- Give each worker only its assignment and role instructions. Keep pattern selection with the coordinator.
+
 ## Delegate a useful question
 
 1. Select `idea-explorer` for one distinct premise, `evidence-researcher` for one decision-changing factual question,

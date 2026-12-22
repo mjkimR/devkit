@@ -1,7 +1,7 @@
-"""The ``essential`` skills and generic subagents are eligible for global installation; its document is not marked.
+"""The ``essential`` skills and generic subagents are eligible for global installation; their documents are unmarked.
 
 The skills of ``essential:skills`` and the five subagents of ``essential:subagents`` declare
-``global_eligible = true``, so ``devkit add --global`` admits both presets; the ``orchestration`` document takes no
+``global_eligible = true``, so ``devkit add --global`` admits both presets; the orchestration documents take no
 key. The skills' conditional devkit mentions are checked by ``test_explicit_skills``; the subagent bodies name no
 devkit path, command or project document at all.
 """
@@ -35,10 +35,9 @@ def test_exactly_the_skills_and_subagents_are_marked_global_eligible() -> None:
     bundle = _installed().bundle
     marked = {asset.id for asset in bundle.assets if asset.global_eligible}
     assert marked == {*SKILLS, *SUBAGENTS}
-    orchestration = next(asset for asset in bundle.assets if asset.id == "orchestration")
-    assert orchestration.kind == "document"
-    assert not orchestration.global_eligible
-    assert "global_eligible" not in _manifest_entry("orchestration")
+    for asset in bundle.assets:
+        if asset.kind == "document":
+            assert "global_eligible" not in _manifest_entry(asset.id)
 
 
 @pytest.mark.contract(GLOBAL_ELIGIBILITY)

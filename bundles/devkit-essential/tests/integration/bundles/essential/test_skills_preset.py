@@ -59,6 +59,10 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
             policy = yaml.safe_load((root / name / "agents/openai.yaml").read_text())["policy"]
             assert policy["allow_implicit_invocation"] is False, (host, name)
 
+    for pattern in (BUNDLE / "orchestration").glob("*.md"):
+        installed = root / "orchestrate/orchestration" / pattern.name
+        assert installed.read_bytes() == pattern.read_bytes(), (host, pattern.name)
+
     review = BUNDLE / "skills/product-review"
     for resource in review.rglob("*.md"):
         if resource.name != "SKILL.md":
@@ -113,6 +117,7 @@ def test_both_presets_then_skills_alone_keep_the_skills_and_drop_the_subagents(t
     _assert_user_only_skills(target, host)
     assert _projected_subagents(target, host) == [], host
     assert not (target / ".devkit/managed/essential/subagents").exists()
+    assert not (target / ".devkit/managed/essential/orchestration").exists()
     receipt = read_receipt(target)
     assert receipt is not None
     assert not [a for a in receipt.assets("subagent") if a.bundle == "essential"]

@@ -88,6 +88,10 @@ independence and routing are semantic agent contracts verified through behaviora
 
 ## 4. Interfaces and Data Contracts
 
+The coordinator uses `council.md` to compare independent premises
+under `.devkit/managed/essential/orchestration/`. For an open choice it consults the stance in
+`CAP-DIST-essential-bundle`. Local role and effort limits apply to either route.
+
 Select with `uv run devkit add deep-research`, then explicitly invoke `/discovery <idea, request or decision>`.
 Both entries declare user-only invocation; Codex and Claude Code use native settings, while Antigravity follows the
 explicit skill-body guard. An invocation starts no SDD intake; subsequent implementation uses ordinary intake.

@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T08:06:32.280858Z'
+status: completed
+summary: Shipped five independently addressable methods in both installations. Four catalog skills and spec split review select relevant methods without forwarding the library.
+findings: []
+assumptions:
+- Local integration under project auto policy. No platform review or publication requested.
+- Standalone skill carries parity-tested copies to keep global installs self-contained.
+checks:
+  tests: PASS 2530 affected and 96 E2E tests
+  build: PASS essential wheel contains five files in each distribution path and sync --check passes
+  lint: PASS just lint-check, just check and staged rules
+diff_scope:
+  base: 7d2e46d418424d36693421a17ee69514fbf52e58
+  head: 5057b5db5ff0002cb6893874a4bf9a19504634cb

@@ -67,11 +67,12 @@ def test_the_bundle_is_auto_selected_with_the_subagents_default() -> None:
 
 
 @pytest.mark.contract(PRESET)
-def test_the_subagents_preset_holds_the_subagents_and_the_stance_document() -> None:
+def test_the_subagents_preset_holds_the_subagents_and_orchestration_documents() -> None:
     bundle = load_bundle(BUNDLE)
-    assert set(bundle.presets["subagents"]) == {*SUBAGENTS, "orchestration"}
+    documents = {"orchestration", "orchestration-patterns"}
+    assert set(bundle.presets["subagents"]) == {*SUBAGENTS, *documents}
     kinds = {asset.id: asset.kind for asset in bundle.assets if asset.id in bundle.presets["subagents"]}
-    assert kinds == {**dict.fromkeys(SUBAGENTS, "subagent"), "orchestration": "document"}
+    assert kinds == {**dict.fromkeys(SUBAGENTS, "subagent"), **dict.fromkeys(documents, "document")}
 
 
 @pytest.fixture(scope="module")
@@ -108,6 +109,19 @@ def test_the_stance_document_is_deployed_and_no_essential_skill_is_projected(syn
     assert not (synced / ".devkit/managed/essential/skills").exists()
     for root in SKILL_ROOTS:
         assert not (synced / root / "orchestration").exists(), root
+
+
+@pytest.mark.contract(PRESET)
+def test_each_stance_route_deploys_a_standalone_pattern(synced: Path) -> None:
+    root = synced / ".devkit/managed/essential"
+    names = {"parallel-lanes", "builder-verifier", "best-of-n", "council", "review-lenses"}
+    routes = set(re.findall(r"\]\((orchestration/[^)]+)\)", (root / "orchestration.md").read_text()))
+    assert routes == {f"orchestration/{name}.md" for name in names}
+    for route in routes:
+        deployed = root / route
+        assert deployed.read_bytes() == (BUNDLE / route).read_bytes()
+        text = deployed.read_text()
+        assert not any(Path(other).name in text for other in routes - {route}), route
 
 
 @pytest.mark.contract(PRESET)

@@ -3,6 +3,8 @@
 This procedure applies at every effort, not only `high`. A `code-reviewer` pass at `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike` may run as concurrent read-only leaves of the same role, each assigned one lens. Apply the stage and effort policy first; a split changes only how one pass runs.
 
 - Split on your own judgment, including how many leaves run at once: no size or scope threshold requires or forbids a split, and one whole-scope reviewer is always a valid pass. Keep one reviewer for a localized change; a split helps for a range crossing packages or capability areas, many reconcile target kinds, or a proposal spanning several architectural boundaries.
+- If you split the pass, read `.devkit/managed/essential/orchestration/review-lenses.md` directly as the coordinator.
+  This procedure takes precedence. Send each leaf its assigned brief without the pattern document.
 - Name for each lens the procedure items it owns; the lenses together own every item of the role's procedure. Choose lenses from the work under review, not from a size label. Start from these sets:
 
 | Role | Lens: items it owns |

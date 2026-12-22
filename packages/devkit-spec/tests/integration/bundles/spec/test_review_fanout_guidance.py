@@ -32,6 +32,18 @@ def test_the_lens_section_applies_at_every_effort_and_leaves_the_split_to_the_or
     assert_rule(lens, "procedure items it owns", "together own every item")
 
 
+@pytest.mark.contract(FANOUT)
+def test_only_the_coordinator_loads_the_review_pattern_for_a_split() -> None:
+    assert_rule(
+        _lens_section(),
+        "If you split the pass",
+        ".devkit/managed/essential/orchestration/review-lenses.md",
+        "directly as the coordinator",
+        "This procedure takes precedence",
+        "without the pattern document",
+    )
+
+
 # AC-03
 @pytest.mark.parametrize(
     ("role", "tokens"),
