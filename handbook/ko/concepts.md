@@ -32,7 +32,7 @@ translated_from: en/concepts.md@078ee1086d48c447
 # 개념
 
 <!-- handbook:provenance -->
-> 소스 커밋 `334f10096f62` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `6e07a1b3a50a` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 에이전트가 처음 지침을 읽을 때부터 통합 후 마지막 검사까지 변경 한 건의 흐름을 따라갑니다.
