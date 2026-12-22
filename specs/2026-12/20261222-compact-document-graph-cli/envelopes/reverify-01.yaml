@@ -1,0 +1,52 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T05:38:45.240598Z'
+status: completed
+review: review-01.yaml
+summary: Each finding has a fix and the three behavior findings have a regression test that covers their failure condition. The selected rule is part of the hop digest, an unregistered namespace refuses the handle, and the references state when a handle expires.
+findings:
+- issue: A hop handle listed for a whole document still opens after its evidence changes, because a pair that cites one rule shares its handle with the rule-seeded part.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py:57-61,194-202 at fe64627a6. A listed h-0577f0466d3a36bd still opened with the old 2 of now 3 citations
+  failure_condition: All citations of the pair name one rule, and a citation of another rule or of the whole document joins later in the same source passage.
+  suggested_action: Add the selected rule to the digest so that a part never equals its pair. Test that a second rule expires the pair handle.
+  resolution: resolved
+  severity: P1
+- issue: A change handle that names an unregistered namespace is refused with the --namespace advice, which detail does not accept.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py:197-203 and services/namespaces.py require at fe64627a6
+  failure_condition: The namespace suffix is mistyped, or the namespace left the settings after the listing.
+  suggested_action: Refuse it as a stale handle with a fix that names docs graph changes. Correct section 5 of plan.md.
+  resolution: resolved
+  severity: P2
+- issue: The reference overstates how long a handle stays valid.
+  evidence: docs/development/reference/docs.md, Follow a citation and Review citation changes at fe64627a6
+  failure_condition: A reader edits text above a listed citation in the same file and expects the handle to open.
+  suggested_action: Say that the text and position of its citations expire a handle and that edits to other documents do not.
+  resolution: resolved
+  severity: P3
+- issue: The filtered-seed message gives status unset for an auxiliary file of a completed bundle.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py:147 at fe64627a6
+  failure_condition: The seed is a plan or tasks file of a completed spec bundle.
+  suggested_action: Name the completed bundle when the document has no status.
+  resolution: resolved
+  severity: P3
+- issue: Text lists the cited rules of an unresolved target in rules, which the reference defines as resolved rules.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py:117 at fe64627a6
+  failure_condition: A source cites a rule of a missing or ambiguous document.
+  suggested_action: Document that rules holds the rules as written when reason is present.
+  resolution: resolved
+  severity: P3
+- issue: The blueprint names no entrypoint for the new use case, and no test covers the unresolved reason or several rule errors of an omitted hop.
+  evidence: specs/2026-12/20261222-compact-document-graph-cli/target-docs.md section 1 and test_graph_paths.py:214,277-285 at fe64627a6
+  failure_condition: A lookup by code path does not find the owner of usecases/graph_detail.py, or a later edit drops reason from an omitted hop unnoticed.
+  suggested_action: Add the entrypoint and extend the oversized-hop test.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS 946 passed on the documents feature
+  lint: PASS ruff and pyright on devkit-docs
+diff_scope:
+  base: fe64627a6bf53465208a61f1343252790caffff3
+  head: fd941fef8ae3ecd20897bb5990839dfd41ca88cf
+activity_effort: medium
