@@ -2,7 +2,7 @@
 id: SPEC-adaptive-decision-tracking
 title: Trace Adaptive choices affected by a changed assumption
 summary: Use optional links to explain which retained choices need review and disclose missing coverage without reopening work.
-status: planned
+status: in-progress
 created: 2026-12-22
 decomposed_from: PROP-shared-development-backlog
 related_capabilities: [CAP-DLV-adaptive-development]

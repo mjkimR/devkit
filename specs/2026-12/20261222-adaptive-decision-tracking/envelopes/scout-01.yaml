@@ -1,0 +1,16 @@
+kind: scout
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T13:41:11.257383Z'
+status: completed
+summary: Fresh reader recovered A and B with distinct consequences, excluded C and D, separated E and disclosed missing mobile notes. No reported outside reads.
+findings: []
+assumptions:
+- Codex emulated read-only scope, no inherited conversation. Tree, HEAD and index snapshots matched.
+unverified_areas:
+- Simulated resume, no live project state or mobile note.
+checks: {}
+diff_scope:
+  base: ae250900cdf0c2ed4c6d21d3402f4c1dfc50fe03
+  head: ae250900cdf0c2ed4c6d21d3402f4c1dfc50fe03
