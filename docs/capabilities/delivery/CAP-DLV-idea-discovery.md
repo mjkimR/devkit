@@ -59,6 +59,7 @@ supports the choice when needed. The result stays in conversation unless retenti
     Entrypoints: `bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md`
 11. **Critique timing**: AFTER developing candidates, the coordinator MAY assign a challenger to consequential
     premises, evidence and output usefulness; zero supported findings is valid and consensus is not required.
+    The challenger receives the actual proposals, evidence and criteria without a preferred verdict.
 12. **Uncertainty routing**: WHEN selecting a next step, the coordinator SHOULD route user-only choices to focused
     questions, factual gaps to bounded research, experiential gaps to examples or proposed experiments, failed
     premises to reframing/hold/rejection, and sufficient clarity to a concise brief.
@@ -82,6 +83,11 @@ supports the choice when needed. The result stays in conversation unless retenti
 20. **Upgrade compatibility**: WHEN the core preset is upgraded, removed or reselected, sync MUST preserve existing
     research overrides and retained materials. Tests: the integration upgrade case and
     `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
+
+Inline inquiry and delegated roles share the source and access rules. Every brief carries those rules,
+including the distinction between source content and action authority. Compare all returns, including
+read-only work without scratch, against the pre-dispatch baseline. Preserve existing changes and report
+boundary violations and uncertain attribution.
 
 Distribution checks enforce deployment and upgrade boundaries. Interview quality, proposal usefulness, role
 independence and routing are semantic agent contracts verified through behavioral exercise and review.

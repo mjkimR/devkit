@@ -44,6 +44,8 @@ entrypoints:
   product edits and write-capable delegation wait; resumes at step 1 when the user chooses a route.
 - **1c.** The user chooses the consumer workflow: the agent follows its pre-implementation, required review and
   delivery steps; resumes at step 2. An exact prior route instruction is reused without another identical prompt.
+- **1d.** For setup or cleanup alone, the agent follows the approved route, verifies only the requested
+  effects and reports them. The request ends without choosing a design track.
 - **2a.** The running interface cannot be inspected: the agent uses available screenshot, code or text evidence and
   names its coverage; continues at step 3 without claiming actual interaction verification.
 - **2b.** A live backend is costly or shared: a repeatable mock drives the local branch build, and the report labels
@@ -67,7 +69,11 @@ entrypoints:
 - **4b.** A craft default conflicts with authorized brief/specification content: the agent follows the authorized
   source; conflicting authorized sources wait for a decision, then resume at step 4. A focus orders work and
   supplies no invented prohibition.
-- **5a.** Review-only request: the agent returns findings without product edits; the use case ends with the requested review.
+- **4c.** For a design alone, the agent returns the requested artifact after any separately authorized
+  cleanup. The use case ends before implementation.
+- **5a.** For a review alone, the agent runs a selected audit only with verified no-write support.
+  If the tool requires persistence, the agent reviews inline and explains the coverage gap.
+  The use case ends with findings and no product edits.
 - **5b.** A workflow approval or tool is missing: the agent preserves useful partial work and names the blocker;
   the use case ends pending that requirement.
 - **5c.** Impeccable is selected: the agent completes pre-implementation steps required by the selected route,

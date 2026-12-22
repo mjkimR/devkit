@@ -77,7 +77,14 @@ def test_implementation_does_not_trigger_review_or_rework() -> None:
 def test_a_non_native_host_checks_the_working_tree_around_every_writer() -> None:
     boundaries = _section(_skill(), "Boundaries")
     assert_rule(boundaries, "not `native`", "`git status`", "`git diff`", "before and after every writer")
+    assert_rule(boundaries, "every writer", "git rev-parse HEAD", "git diff <before> <after>", "worktree is clean")
     assert_rule(boundaries, "outside its write scope", "failure")
+
+
+@pytest.mark.contract(ROUTING)
+def test_shared_checkout_changes_require_attribution_before_reporting_a_violation() -> None:
+    boundaries = _section(_skill(), "Boundaries")
+    assert_rule(boundaries, "readers and writers", "authorized concurrent edits", "uncertain attribution", "confirmed")
 
 
 @pytest.mark.contract(MISSING)
@@ -89,3 +96,32 @@ def test_a_missing_generic_subagent_stops_the_delegation_without_substitution() 
         "report the missing subagent",
         "never substitute another subagent type",
     )
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#selective-pattern-loading")
+def test_named_pattern_precedes_the_sequential_shortcut() -> None:
+    selection = _section(STANCE.read_text(), "Pattern selection")
+    assert_rule(selection, "workflow names a pattern", "directly", "even for simple or sequential work")
+    assert_rule(selection, "otherwise", "skip pattern files", "needs no collaboration method")
+    assert selection.index("workflow names a pattern") < selection.index("skip pattern files")
+
+
+@pytest.mark.contract(ROUTING)
+def test_independent_and_file_based_assignments_keep_their_boundaries() -> None:
+    skill = _skill()
+    selection = _section(skill, "Pattern selection")
+    assert_rule(selection, "fresh context", "without parent conversation", "disclose the limitation")
+    assert_rule(selection, "read and write boundaries", "permitted actions", "stop condition", "absolute paths")
+    assert_rule(_section(skill, "Routing"), "`moonshot`", "fresh-context", "independent reviewers", "preferred verdict")
+    boundaries = _section(skill, "Boundaries")
+    assert_rule(boundaries, "role file", "invoked `SKILL.md`", "locate and verify", "absolute path")
+    assert_rule(boundaries, "role file", "absolute path", "read boundary", "read it first")
+    assert_rule(boundaries, "every host", "before and after", "`reviewer`", "`scout`", "index", "HEAD")
+
+
+@pytest.mark.contract(ROUTING)
+def test_small_tasks_have_a_bounded_route_without_bypassing_required_delegation() -> None:
+    routing = _section(_skill(), "Routing")
+    assert_rule(routing, "inline", "duplicate", "neither delegation nor independent verification")
+    assert_rule(routing, "small edit", "non-code change", "`implementer`", "verification command")
+    assert_rule(routing, "standalone tests", "`role-worker`", "command", "no source edits")

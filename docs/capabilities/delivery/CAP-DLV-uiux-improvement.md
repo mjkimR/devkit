@@ -66,12 +66,16 @@ Alternatives, research and criticism are optional means, not a required final re
    deferrals. Tests: `test_framing_is_proportionate_and_reads_ooux_documents_only_where_present` and
    `test_brief_focus_precedence_and_acceptance_preserve_the_approved_goal`.
 5. **Narrower request**: WHERE the request is review-only, the coordinator MUST finish with findings and no product edits.
+   A selected review-only audit runs only when the host and command prevent every write, including persistence.
+   Otherwise the coordinator reviews inline and discloses missing audit coverage. A request for a design alone
+   ends with the artifact before product implementation.
    Test: `test_entry_preserves_improvement_scope_and_consumer_authority`.
 6. **Optional perspectives**: WHEN selecting work, the coordinator MAY keep a small request inline or select useful
    local roles without a fixed cast, alternative count, numeric score or proof-of-benefit experiment.
    Review: `test_entry_preserves_improvement_scope_and_consumer_authority`.
 7. **Role packet**: WHEN delegating to a local role, the coordinator MUST pass the resolved absolute local role path,
-   goal, relevant facts/artifacts, hard constraints, permitted actions, stop condition and expected return to a
+   goal, relevant facts and identified inputs (absolute paths, URLs or attachments and the applicable build),
+   hard constraints, permitted actions, stop condition and expected return to a
    `role-worker` subagent, or to the host's general subagent (`general-purpose` on Claude Code) for an assignment
    that interacts with a running UI. IF `role-worker` is unavailable, THEN the coordinator MUST stop that delegation
    and report the missing subagent and its cause (`ADR-role-worker-subagent`, `ADR-essential-delegation-package`).
@@ -132,6 +136,9 @@ Alternatives, research and criticism are optional means, not a required final re
     specification content controls craft defaults, returning conflicts between authorized sources for a decision.
     WHEN local-only `PRODUCT.md` or `DESIGN.md` is untracked or excluded and the session runs elsewhere, the brief
     MUST pass absolute read-only paths, without inferring copy, commit, ignore or removal authority.
+    Each dispatch states the current phase, permitted writes, confirmation requirements and blockers.
+    The baseline includes observable pre-existing modified and untracked file hashes within authorized scope.
+    Report attribution limits if comparison is unavailable, even when status appears unchanged.
     Answer-free refinement uses a fresh child loading Impeccable through the host's skill mechanism. Interactive
     question relay MUST use native loading and same-child continuation observed for the actual host/project;
     documentation, inherited skill names and cache reads do not establish them. `shape` and `critique` additionally
@@ -180,6 +187,9 @@ Alternatives, research and criticism are optional means, not a required final re
     announce the outside-workflow procedure and obtain explicit task approval or follow the consumer workflow the
     user chooses, before product edits or write-capable delegation. An exact prior route instruction is reused;
     without an answer or approval channel dependent edits wait. Review-only work needs no route choice.
+    Select the track for UI work, including small requests and reviews. Setup or cleanup alone invokes
+    no UI track. Perform requested setup before dependent work and separately authorized cleanup before
+    the final report by default. Apply the selected workflow's prerequisites before delegating.
     Test: `test_task_route_approval_is_explicit_reused_and_bounded`.
 21. **Scope growth**: WHEN work adds a surface or behavior beyond the approved goal or changes a user constraint,
     the coordinator MUST obtain a new user decision before the dependent edit. An in-goal file addition or

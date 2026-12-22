@@ -39,7 +39,8 @@ from a release that shipped the subagents in the `docs` bundle rename `docs:<sub
 For an open choice, start at `.devkit/managed/essential/orchestration.md`. For a known method, read the
 corresponding file in `.devkit/managed/essential/orchestration/` directly. A coordinator can split a review
 with `review-lenses.md` and give each reviewer just its checks and evidence requirements.
-Simple or sequential work needs no pattern file.
+Follow a named pattern even for sequential work. Simple or sequential work without a specified or necessary
+method can skip the pattern files.
 
 | Decision | File |
 | --- | --- |

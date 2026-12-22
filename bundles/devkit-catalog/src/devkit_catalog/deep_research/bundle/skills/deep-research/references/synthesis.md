@@ -1,16 +1,20 @@
 # Retain the investigation as one indexed material
 
 1. Review the requested deliverable, compared directions and evidence before drafting; keep user decisions separate from recommendations and assumptions.
-2. For a new investigation, choose a slug for which `uv run devkit docs resolve MAT-<slug>` finds no document and `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` is absent; otherwise choose another. Never overwrite an existing material.
-3. Create that directory with the index `<YYYYMMDD>-<slug>.md`: frontmatter `id: MAT-<slug>` and `created_at`, H1 `# [MAT-<slug>] <title>`. Put other retained notes beside it, linked from the index by relative path; a note carries its own `MAT-` ID only when a consumer cites it alone.
-4. When the deliverable includes initial documents or a roadmap, ask discovery-planner for drafts with the requested artifact, intended use and constraints; validate its claims against actual sources, role returns and user decisions.
+2. When the user names a `partial` material to resume the same investigation, update that index in place.
+   Never rewrite a `complete` material. Start a new investigation citing it for later research.
+3. Only for a new investigation, choose a slug for which `uv run devkit docs resolve MAT-<slug>` finds no document
+   and `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` is absent. Otherwise choose another slug.
+   Create the directory and index `<YYYYMMDD>-<slug>.md` with frontmatter `id: MAT-<slug>` and `created_at`,
+   and H1 `# [MAT-<slug>] <title>`. Never overwrite an existing material.
+4. Put other retained notes beside the index and link them from it by relative path.
+   Give a note its own `MAT-` ID only when a consumer cites it alone.
 5. Cover the logical contents below that the deliverable needs, in the index or linked notes; label proposed behavior and conditional work as planned, not current capability or an accepted delivery commitment.
 6. End the index with a `Status:` line (`complete` or `partial`), its open questions and the next investigation.
    For pending cloud work, keep the exact safe prompt, request label/revision, selected attachments, truthful disposition, remaining question and next action in this same partial material, with any report evidence used and its inspection limits, and no transient-only required reference.
-7. When the user names a `partial` material to resume the same investigation, update that index in place. Never rewrite a `complete` material; later research creates a new material that cites it.
-8. Retain selected supporting evidence and important rejected alternatives.
+7. Retain selected supporting evidence and important rejected alternatives.
    Inspect the written files, report actual paths, evidence coverage and unverified decisions, and verify that the next action grants no authority absent from the user's request.
-9. Leave the files uncommitted and tell the user to commit them through the project's Git policy.
+8. Leave the files uncommitted and tell the user to commit them through the project's Git policy.
 
 ## Logical contents
 

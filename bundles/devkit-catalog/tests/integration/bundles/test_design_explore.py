@@ -157,6 +157,20 @@ def test_optional_local_assignments_and_evidence_boundaries() -> None:  # AC-03,
         assert_rule(content, "no native sandbox or permission boundary")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-design-exploration#local-assignments",
+    "CAP-DLV-design-exploration#independent-first-passes",
+)
+def test_independent_critique_receives_candidate_and_example_permits_its_role() -> None:
+    text = (SKILL / "references/orchestration.md").read_text()
+    brief, example = text.split("Example assignment", 1)
+    assert_rule(brief, "each initial assignment and each critique", "fresh context")
+    assert_rule(brief, "give the critic the actual candidate", "neutral label", "withhold peer assessments")
+    assert_rule(brief, "include the role file and assigned sources in the read boundary")
+    assert_rule(example, "Read only that role file", "`/project/schema.sql`", "`/project/consumer.py`", "Write nothing")
+    assert_rule(example, "Read `/project/.agents/skills/design-explore/roles/solution-explorer.md` first")
+
+
 # SPEC-design-explore-counterarguments AC-01..05
 @pytest.mark.contract(
     "CAP-DLV-design-exploration#optional-response-exchange",
@@ -202,6 +216,10 @@ def test_optional_author_response_has_evidence_disposition_and_stop_contracts() 
         "finite pass/time bound",
         "stop without starting implementation",
     )
+    response = orchestration.split("## Optional critique response", 1)[1]
+    assert_rule(response, "resume only the original explorer", "still match its first pass", "context is stale")
+    assert_rule(response, "choice is resolved", "return the recommendation", "report the remaining uncertainty")
+    assert_rule(response, "end the exchange", "steps 6 and 7 of `SKILL.md`", "handle any requested destination")
     explorer = (SKILL / "roles/solution-explorer.md").read_text()
     assert_rule(explorer, "response after initial exploration", "otherwise use initial exploration")
     assert_rule(explorer, "without reading peer conclusions", "first pass")

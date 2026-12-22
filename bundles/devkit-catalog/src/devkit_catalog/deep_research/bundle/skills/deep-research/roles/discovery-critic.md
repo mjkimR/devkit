@@ -21,12 +21,16 @@ requested deliverable and intended use, expected contribution and a stop conditi
 
 ## Procedure
 
-1. Restate the decision and identify the supplied source/artifact identity and compared candidates.
-2. Inspect whether candidates share an unsupported premise, omit a useful alternative, misrepresent evidence or combine incompatible assumptions.
-3. Check whether the supplied draft includes the requested artifact, supports its intended use or imposes unwanted prerequisites; name the gap or burden, the relevant user constraint and a concrete repair.
-4. Challenge consequential claims against the user's actual constraints and sources; name the failure condition and smallest discriminating check.
+1. Identify the decision and supplied material. With an assigned lens, perform only its checks.
+   Without a lens, run all applicable checks. Report missing inputs for any assigned check.
+2. For evidence quality, challenge consequential claims against sources and user constraints.
+   If candidates are supplied, check shared assumptions, omitted alternatives and incompatible premises.
+3. For practical usefulness, check the draft or proposed direction against the intended use and cost constraints.
+   If a draft is supplied, check the requested artifact and unwanted prerequisites.
+   Name the affected constraint and a concrete repair for each gap.
+4. For each supported objection, name the failure condition and smallest discriminating check.
 5. Return zero findings when no supported issue is found; disagreement, consensus or a numeric score alone does not establish correctness.
-6. Return findings and unresolved decisions to the coordinator without choosing the product direction, demanding an endless debate or editing files.
+6. Return findings and unresolved decisions to the coordinator without choosing the product direction, demanding an endless debate or editing the reviewed material.
 
 ## Return
 

@@ -36,17 +36,27 @@ request. A review-only request ends with findings and no product edits.
      missing information that changes the work.
    - For a broad request, choose a bounded initial focus and explain how it serves the goal. A focus such as color
      first orders work; only user-stated constraints or explicit deferrals become non-goals.
-   - If the request does not say whether to use Impeccable, ask in this first question round whether to use it for
-     this request, and say whether it appears installed; ask for review-only and small requests too. Skip the
-     question when the request or an exact prior instruction already decides.
+   - For UI work, if the request does not say whether to use Impeccable, ask in this first question round
+     whether to use it and say whether it appears installed. Include review-only and small requests.
+     Skip the track question for setup or cleanup alone, or when the request or an exact prior instruction already decides.
    - For implementation or requested setup/cleanup, announce: this procedure runs outside the repository's
      development workflow and its process guidelines. Obtain explicit approval for this task or follow the consumer
      workflow the user chooses, before product edits or write-capable delegation. Silence selects no route and no
      Impeccable track. A review-only request needs no route approval.
    - Reuse an exact route instruction already given; do not ask twice. Without an answer or approval channel,
      preserve useful read-only inspection and wait before dependent edits.
+   - If the user chose the consumer workflow, complete its steps that precede implementation before product edits,
+     requested setup or cleanup, or any delegation, including read-only roles. Use the resulting branch, worktree
+     and required records. On the approved outside-workflow route, proceed without creating workflow-specific records.
+   - If the user asks you to install Impeccable, add ignore entries, remove Impeccable output or add the
+     `PRODUCT.md` reference section, read `references/impeccable-session.md` before acting. Follow its project-file
+     rules under the selected route and host approvals. Setup or cleanup alone never selects the Impeccable track.
+   - Read `references/context-links.md` before requested tracked-context linking or when inspecting context links.
+   - Complete requested setup before dependent work. Schedule requested cleanup at the requested point, by default
+     after the last use and before reporting. For setup or cleanup alone, perform only the requested actions,
+     verify and report their effects and stop.
 
-   Done when the route is approved or chosen, or the request is review-only; until then, only read-only work runs.
+   Done when the route and prerequisites are settled for changes. Pure review stays read-only.
 
 2. Inspect the current interface and representative task path in the local branch build when executable; retain
    the baseline task, data and capture method before edits. A deployed environment supplies at most a baseline.
@@ -57,22 +67,28 @@ request. A review-only request ends with findings and no product edits.
    - If the request is a local change (one component, one state, copy or spacing), proceed without an ORCA pass.
    - If the request adds, merges or reorders views or flows, first name the affected objects, their relationships,
      the CTAs on each object and the attributes each view shows, with empty, loading, error and populated states.
-   - If the request is review-only, use the framing as a lens and return findings with no product edits.
    - Frame the objects the request touches, not the whole product.
-4. Choose the track from the step 1 answer. Inline is the default: you implement, optionally with local roles; the
-   Impeccable track runs after the user selects it. Read `references/orchestration.md` before delegating to a local
-   role, and `references/impeccable-session.md` before delegating to Impeccable.
-   On either track, assign designer, unconventional-designer, reference-researcher or critic work when a role
-   assignment can change the direction, and preserve independent first passes until their returns arrive.
-   Read `references/impeccable-limits.md` when preparing an Impeccable brief or handling detector, autonomy-probe
-   or audit-persistence limits.
+4. Choose the track from the step 1 answer. Work inline by default.
+   - Read `references/impeccable-session.md` before delegating to Impeccable.
+   - Read `references/impeccable-limits.md` when preparing an Impeccable brief or handling detector, autonomy-probe
+     or audit-persistence limits.
+   - For review-only work, use the framing as a lens. If the user selected Impeccable, run its read-only audit
+     only when the host and command can prevent all writes, including audit persistence. Check the return
+     against the recorded base. If unavailable or unverified, review inline and report the coverage gap.
+     Complete separately authorized cleanup before reporting. Return findings and limits with no product edits.
+     Stop before implementation.
+   - For design-only work, keep delegation read-only. If the selected Impeccable command requires writes,
+     report the limitation and use only the authorized design inputs.
+   - On either track, read `references/orchestration.md` before delegating to a local role.
+     Assign designer, unconventional-designer, reference-researcher or critic work when it can change the
+     direction. Preserve independent first passes until their returns arrive.
 5. Synthesize a coherent direction from the inspected artifacts and actual returns, with alternatives when the
    choice matters. Preserve a useful unusual mechanism and its tradeoff instead of averaging suggestions into a
    feature list. Resolve routine design choices within scope; raise product or scope choices to the user.
-6. If the user chose the consumer workflow, complete its steps that precede implementation before product edits
-   or delegation (a branch, worktree or required record). If that workflow drafts new screens before code, draft the
-   screen there first; implementation follows that draft. On the approved outside-workflow route, use this
-   improvement loop without creating workflow-specific records or another delivery procedure.
+   - For design-only work, finish separately authorized cleanup and deliver the requested design artifact to
+     its authorized destination or in conversation. Stop before implementation or product edits.
+6. If the selected workflow requires a screen draft, draft it there before coding. Update the draft first if the
+   direction changed.
 7. Apply requested changes through the selected route, on the selected track.
    - Inline: implement the changes yourself.
    - Impeccable: write the brief, route the command and make no product edits until the session returns; then accept
@@ -91,9 +107,10 @@ request. A review-only request ends with findings and no product edits.
    The bundle adds no mandatory independent UX or code review; keep every review required by the selected consumer
    workflow. Otherwise recommend a useful optional check when structure or implementation warrants it and report
    whether it ran.
-9. Report the selected route, applied improvement, why it serves the user goal, before/after interface verification,
-   applicable project checks, what was actually checked and material limits, including missing or declined optional
-   checks. Name each stale consumer OOUX or UX document, its affected statement and a concrete separate follow-up
+9. Finish any scheduled cleanup. Report the selected route, applied improvement, why it serves the user goal,
+   before/after interface verification, applicable project checks, what was actually checked and material limits,
+   including missing or declined optional checks.
+   Name each stale consumer OOUX or UX document, its affected statement and a concrete separate follow-up
    through the documentation process where present, or a separate documentation task otherwise; edit none and
    create no follow-up record without a separate request.
    On the Impeccable track, also make the reports that `references/impeccable-session.md` "Accept the return" and
@@ -102,11 +119,6 @@ request. A review-only request ends with findings and no product edits.
    verified result and ask once for the named remaining commit, integration or publication effects before acting;
    route approval alone grants none. Honor a requested output destination; otherwise report in conversation.
    Product artifacts follow project ownership.
-10. If the user asks you to install Impeccable, add ignore entries, remove Impeccable output or add the `PRODUCT.md`
-    reference section, read `references/impeccable-session.md` before acting and follow its project-file rules; carry
-    the change through the selected route and host approvals like any product change.
-
-Read `references/context-links.md` before requested tracked-context linking or when inspecting context links.
 
 ## Completion
 

@@ -1,6 +1,6 @@
 ---
 name: design-explore
-description: "Explores distinct solution directions and their tradeoffs for an architecture, data model, module boundary or processing or development workflow. Use only when the user explicitly invokes design-explore."
+description: "Explores distinct solution directions and their tradeoffs for an architecture, data model, module boundary, processing workflow or development workflow. Use only when the user explicitly invokes design-explore."
 ---
 
 # General solution exploration

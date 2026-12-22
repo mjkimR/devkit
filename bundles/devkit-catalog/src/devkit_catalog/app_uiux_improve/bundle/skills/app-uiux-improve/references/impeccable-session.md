@@ -2,9 +2,9 @@
 
 Sections: Select and set up; Brief; Route the command; Accept the return; Project files and user requests.
 
-Use this reference only after the user selects Impeccable. Impeccable is separately installed; this bundle ships none
-of it. Its session may edit brief-listed product files, unlike a local role. Accept its changes before continuing
-through the selected route.
+For requested setup or cleanup, follow only the applicable installation and project-file steps.
+For a user-selected Impeccable session, apply the brief, command and acceptance rules below.
+Impeccable is separately installed. This bundle ships none of it.
 
 ## Select and set up
 
@@ -18,8 +18,10 @@ through the selected route.
    installer with non-interactive options whose values (scope, hook) the user stated, where upstream documents such
    options. Otherwise hand the user the exact command; the user runs interactive installers and the `/plugin` route
    and answers their prompts. The user can continue inline instead.
-3. If the user selected the consumer workflow, complete its steps that precede implementation before delegating.
-   Otherwise use the outside-workflow route already explicitly approved for this task; retain host permissions,
+3. For a review-only audit, skip implementation approval and require a no-write execution path. If it cannot
+   be verified or becomes unavailable, stop the audit, report the gap and review inline.
+4. For changes, if the user selected the consumer workflow, complete its steps that precede implementation before delegating.
+   Otherwise use the outside-workflow route already explicitly approved for this task. Retain host permissions,
    product constraints and the same brief and acceptance boundaries.
 
 ## Brief
@@ -34,7 +36,9 @@ Write a self-contained brief with these fields:
   sources for a decision.
 - Absolute working directory and the recorded base: HEAD, working-tree status and content hashes of the listed files
   under Git; the listed files' content hashes otherwise.
-- Edit list: the product files the session may edit.
+  Include content hashes of existing modified and untracked files within authorized read scope where observable.
+  Identify gaps without exposing file contents.
+- Edit list: the product files the session may edit during an authorized writing phase.
 - Unchanged files and concerns: data schema, business logic, dependencies, the OOUX documents, and files with
   uncommitted user edits unless the user includes them. The session leaves index, HEAD and commits unchanged.
 - Context-file permission: list `.impeccable/design.json`, `.impeccable/config.json` or `.impeccable/surfaces/` when
@@ -44,9 +48,30 @@ Write a self-contained brief with these fields:
 - Commands to run, the stop condition and the expected return: changed files, commands run, detector or audit
   results, session output, degraded coverage and blockers, including any upstream question.
 
+Include the current phase and its exact permissions in every dispatch, including continuation:
+
+- Review-only audit: send empty edit and context-write lists. Forbid all writes, including audit persistence,
+  session output files, index and HEAD. Return findings in the response only.
+- Interactive phase 1: inspect only. No writes, even to listed paths. Return the complete question packet with
+  identifiers, suggested answers and source passages for pre-fills. Never answer for the user.
+- Interactive continuation: wait for the coordinator's confirmation of every user answer in this same child.
+  Recheck sources, file state and scope against the brief and base. Return new or affected questions before
+  dependent writes. Apply only confirmed answers and authorized edits.
+- Answer-free refinement: allow only listed changes. Stop dependent edits at any upstream question.
+
+For an audit in a writing phase, tell the child to persist results only with explicit write scope and support
+verified in the installed interface. If unavailable, return findings and coverage in the response and mark
+persistence unavailable. Forbid retries of unsupported commands, guessed replacements and fallback files.
+
+Pass the observed capabilities and limits with the brief. Require the child to stop dependent work on a denied
+operation, conflict or unavailable required probe or capability. Return the blocker, partial effects and missing
+coverage without bypass or a claim of success.
+
 ## Route the command
 
-1. A fresh child can refine existing surfaces without user answers (`polish`, `audit` and narrow refinements),
+1. Use a fresh child with native loading for a read-only audit. On a required write or question, stop the audit,
+   report the gap and review inline. Skip the writing and relay steps.
+   For changes, a fresh child can refine existing surfaces without user answers (`polish`, `audit` and narrow refinements),
    loading Impeccable through the host's skill mechanism and reading `PRODUCT.md` and the brief.
 2. For new work, `init`, `shape` or `critique`, relay questions only after native loading and same-child continuation
    are observed for the actual host/project. Documentation, inherited skill names and cache reads prove neither.
@@ -72,7 +97,9 @@ Write a self-contained brief with these fields:
 
 ## Accept the return
 
-1. Compare the working directory with the recorded base.
+1. Compare the working directory with the recorded base, including the hashes of pre-existing changes.
+   If a dirty file outside the edit list has no comparable hashes, report attribution as limited even when
+   Git status is unchanged.
 2. Accept only changes matching both the edit list and approved goal scope, then take listed product files into verification through the selected route.
    Report an in-list but out-of-scope change, such as an unrelated dependency bump; exclude it from accepted work
    without reverting or deleting it.
@@ -101,7 +128,8 @@ Write a self-contained brief with these fields:
 Example brief:
 
 ```text
-Goal: recover invoices.
+Goal: recover invoices. Phase: answer-free refinement. Only listed edits, no context-file writes.
+Capabilities: native loading verified, no user relay. Stop on a question or missing required probe.
 Framing: Customer/Invoice per docs/steering/glossary.md (read-only).
 Drafts: none. Working directory: /abs/project. Base: HEAD a1b2c3d, clean status, listed-file hashes.
 Edit list: src/views/CustomerDetail.tsx, src/components/InvoiceRow.tsx.

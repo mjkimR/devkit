@@ -120,7 +120,11 @@ Local role files are solution-explorer, reference-researcher and design-critic; 
 Explorers return a premise, concrete mechanism/example, benefit, tradeoff, evidence/inference and unknowns.
 Researchers return supported findings with sources, transfer limits and gaps. Critics return supported findings
 with evidence, failure conditions and the smallest useful refinement; zero findings is valid.
-After initial exploration, the same explorer can receive a bounded response assignment. Its return is an actual
+A critic receives the actual candidate under a neutral label. The read boundary includes the role file.
+After independent first passes, only the original explorer with matching candidate, sources and constraints
+can continue a bounded author response. Recheck changed evidence and disclose missing coverage.
+A resolved exchange returns to the requested output without inventing an unresolved question.
+The explorer returns an actual
 acceptance/revision, evidence-qualified rebuttal or bounded unknown for each selected objection. The coordinator
 judges each response against preserved constraints and discloses absent returns or inline fallback.
 Only actual returns inform synthesis. No result schema, fixed option count or retained document kind is required.
