@@ -23,7 +23,7 @@ created_at: 2026-10-13
   agent, and follow their references, without reading the whole `docs/` tree, so that the agent changes code against
   the current contract, cites documents by their exact IDs and spends its context budget only on documents that
   matter
-- **Scope**: `devkit docs resolve`, `refs` (with `--supersedes` for decisions), `list` and `search` over the document index
+- **Scope**: `devkit docs resolve`, `refs` (with `--supersedes` for decisions), `graph`, `list` and `search` over the document index
 - **Trigger**: the agent starts or continues development work holding one handle: an ID quoted in a task or a review,
   a code path it is about to change, a free-text description of the intent, or a document it already has open
 - **Preconditions**: the project has devkit-docs installed and the `docs` bundle selected; the Living Spec documents may be
@@ -74,6 +74,10 @@ created_at: 2026-10-13
 - **2d.** Several rules of the capability share the slug: the system fails with `DOCS_RULE_DUPLICATE` and lists their
   lines; the use case ends, because a duplicate rule name is fixed by hand (`RULE-capability-rule-ids`).
 
+- **3c.** A single hop leaves the review scope unclear. The agent traces paths to or from the seed, expands
+  a relationship to verify the passages and resumes at step 5. If the evidence changed, it repeats the
+  traversal. If a custom query cannot load the engine, it can still trace and inspect paths
+  (`CAP-DOCS-document-lookup`).
 - **3b.** A role document links a needed source or parent-owned artifact: the agent follows only that ordinary
   destination or selected related full ID, then resumes at step 5 (`CAP-DOCS-document-model`).
 - **3a.** The document is a decision and the agent needs its replacements: it requests its supersession pairs; the system lists

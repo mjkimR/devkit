@@ -36,15 +36,15 @@ Use an on-demand projection of the document index. Group its edges for review an
 edges to read-only Cypher. This keeps joins possible without losing source evidence.
 
 - Markdown remains authoritative and a clean projection uses the document index for identity.
-  → `CAP-DOCS-document-model` the **Graph projection** draft (MUST).
+  → `CAP-DOCS-document-model#graph-projection` (MUST).
 - Every grouped hop can be expanded to its source citations.
-  → `CAP-DOCS-document-lookup` the **Citation detail** draft (MUST).
+  → `CAP-DOCS-document-lookup#citation-detail` (MUST).
 - The query interface admits a bounded read-only subset of Cypher.
-  → `CAP-DOCS-document-lookup` the **Read-only query** draft (MUST).
+  → `CAP-DOCS-document-lookup#read-only-query` (MUST).
 - Ordinary lookups work independently of the graph dependency.
-  → `CAP-DOCS-document-lookup` the **Optional engine** draft (MUST).
+  → `CAP-DOCS-document-lookup#optional-engine` (MUST).
 - Graph namespace filters select a view after repository-wide resolution.
-  → `CAP-DOCS-document-lookup` the **Namespace filtering after resolution** draft (MUST).
+  → `CAP-DOCS-document-lookup#namespaces-ignored-for-identity` (MUST).
 
 ## 5. Consequences
 

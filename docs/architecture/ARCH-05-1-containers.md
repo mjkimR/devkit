@@ -168,7 +168,8 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   way per document and `devkit.docs.blockers` what holds an area's documents up (the `blockers` option of the area
   rollup use case `AreaRollupUseCase`).
 - **Dependencies**: `devkit-agt`, `devkit-essential`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual
-  versions); its `search` extra requires `devkit-agt[search]`. It never imports `devkit_spec` (`ADR-document-system`).
+  versions); its `search` extra requires `devkit-agt[search]`. Its optional `graph` extra supplies GraphQLite 1.0.0 for
+  disposable read-only Cypher queries (`ADR-document-graph-projection`). It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.
 
 #### `devkit-spec` (`packages/devkit-spec`)

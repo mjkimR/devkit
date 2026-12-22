@@ -62,6 +62,16 @@ uv run devkit docs graph detail "$handle" --offset 0 --format json
 - `--limit N` accepts 1–500 records, default 50. Results also have a 65,536-byte data budget.
   A successful response exits 0, including when `truncated` is true. Narrow the view or follow the detail cursor.
 
+Text schema uses `[LABEL]`, `[RELATIONSHIPS]`, `[FILTERS]`, `[DIRECTIONS]`, `[LIMITS]`,
+`[CYPHER]` and `[EXAMPLE_CMD]`. The JSON keys are `labels`, `relationships`, `properties`, `filters`,
+`directions`, `limits`, `grammar` and `examples`. Text `[PATH]` rows use the local numbers on `[HOP]` rows.
+Copy the full `handle` from a hop for `detail`. JSON paths always contain full handles.
+Detail emits `[OCCURRENCE]`, `[PAGE]` and, for more records, `[NEXT_CMD]`. Its JSON also reports
+`total`. Query emits `[COLUMNS]` and `[ROW]`. All three include `[SUMMARY]` in text and `notices` in JSON.
+For invalid requests (`ARGUMENT_INVALID`, error), check the bounds and syntax or renew a stale handle.
+Seed errors use the same ID and rule errors as `refs`. Index warnings and configuration errors follow
+`CAP-DOCS-document-lookup` §4.5.
+
 ### Ask a Cypher question
 
 Only `query` needs `devkit-docs[graph]` and Python with extension-enabled SQLite 3.45 or newer.
