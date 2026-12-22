@@ -2,7 +2,7 @@
 id: PROP-compact-document-graph-cli-target
 title: Living Spec targets for compact-document-graph-cli
 status: draft
-proposal: PROP-compact-document-graph-cli
+proposal: SPEC-compact-document-graph-cli
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
@@ -70,7 +70,7 @@ targets:
 
 ## 3. Architecture & Decision Impact
 
-- Promote `PADR-recompute-document-graph-comparisons` at handoff. Set `ADR-document-graph-refresh` to superseded and remove
+- Promote `ADR-recompute-document-graph-comparisons` at handoff. Set `ADR-document-graph-refresh` to superseded and remove
   its traces to rules that no longer exist.
 - `ADR-ux-interaction-occurrences` line 43 names the citation baseline in its consequences. Correct that reference.
 - `ADR-document-graph-projection` stays in force. Its consequence that a retained index needs a freshness contract agrees

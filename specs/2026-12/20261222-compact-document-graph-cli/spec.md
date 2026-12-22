@@ -1,36 +1,24 @@
 ---
-id: PROP-compact-document-graph-cli
+id: SPEC-compact-document-graph-cli
 title: Compact the document graph commands before their first release
-summary: "Let agents page every direct citation, open any graph evidence with one detail command and read less output. Drop the saved baseline and self-check that give no measured benefit."
-status: accepted
-created_at: 2026-12-22
-target_area: capabilities/documents/
-priority: high
-size: L
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - docs/capabilities/documents/
-    - docs/capabilities/harness/CAP-HARN-command-mount.md
-    - docs/designs/documents/
-    - docs/decisions/2026-12/
-    - docs/development/reference/docs.md
-    - docs/development/reference/gate.md
-    - guides/INSTALL_GUIDE.md
-    - packages/devkit-docs/
-  excludes:
-    - extensions/devkit-viewer/
-    - extensions/devkit-dispatch/
-    - docs/ux/
-    - scripts/
-task_kind: feature
-workflow: sdd-proposal
+summary: Let agents page every direct citation, open any graph evidence with one detail command and read less output. Drop the saved baseline and self-check that give no measured benefit.
+status: planned
+created: 2026-12-22
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-compact-document-graph-cli] Compact the document graph commands before their first release
+# [SPEC-compact-document-graph-cli] Compact the document graph commands before their first release
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-compact-document-graph-cli on 2026-12-22.
+- **Preserved Materials**: `docs/materials/2026-12/20261222-compact-document-graph-cli`
+- Target Docs Blueprint: `PROP-compact-document-graph-cli-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 An agent asks which documents cite a capability before changing it. For a widely cited capability
 `devkit docs graph paths` stops partway and offers no next page. The same command spends over a quarter
@@ -51,7 +39,26 @@ Settled by the user:
 - Consolidate the repeated paging, encoding and visibility code after the removal (finding 11).
 - Give the graph CLI integration tests so that `just test-affected` selects them (finding 25).
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Compact the document graph commands before their first release so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 `MAT-compact-document-graph-cli` holds the evidence for each answer.
 
@@ -64,9 +71,9 @@ Settled by the user:
 - **Q4.** Which behavior of the removed tests must stay? Captured inputs, both refusal codes, no writes and citations
   affected from untouched sources.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Commands
+#### Commands
 
 ```text
 docs graph paths ID      [--direction in|out] [--depth 1..3 | --matrix NAME] [--offset N] [--namespace] [--history]
@@ -85,7 +92,7 @@ All data commands keep `--limit`, `--workspace-root` and `--format`.
 | `changes --detail HANDLE` | `detail HANDLE` |
 | `detail --namespace`, `detail --history` | None. The handle is sufficient |
 
-### What a reader sees
+#### What a reader sees
 
 The incoming citations of `CAP-DOCS-document-lookup` in this repository, shortened to three hops:
 
@@ -101,7 +108,7 @@ The incoming citations of `CAP-DOCS-document-lookup` in this repository, shorten
 
 The handles and hidden count are illustrative. `[PATH]` lines appear only for a depth above 1.
 
-### Planning decisions
+#### Planning decisions
 
 1. **Page paths, not hops.** Order paths as `CAP-DOCS-document-lookup#directed-paths` states, count all of them and
    apply `--offset` and `--limit` to that order. A page prints each hop its paths use, so it reads alone.
@@ -128,7 +135,7 @@ The handles and hidden count are illustrative. `[PATH]` lines appear only for a 
    `[FIX]` gives the command without that filter. The code stays `ARGUMENT_INVALID`.
 7. **Project once per snapshot.** `changes` projects both captures in full. Delete the cache repository, incremental
    projection, `DOCS_GRAPH_MISMATCH` and the gate recipe for `--check`. See
-   `PADR-recompute-document-graph-comparisons`.
+   `ADR-recompute-document-graph-comparisons`.
 8. **Consolidate after the removal.** Put one page builder for record and byte limits in the documents services and use
    it for paths, matrices, changes and detail. Give the view one visibility method. Keep one JSON encoder and one
    endpoint description beside the graph model. No package or feature edge changes.
@@ -142,13 +149,13 @@ The handles and hidden count are illustrative. `[PATH]` lines appear only for a 
 `docs show`, the parse memo or link policy. No persistent graph store and no change to the default namespace of a graph
 view.
 
-### Development order
+#### Development order
 
 Three dependent waves. The first removes the baseline, reuse and check. The second consolidates paging, visibility and
 handles and adds the single detail command. The third pages and regroups paths, reports hidden documents and filtered
 seeds and updates every document. Tests move with the first wave.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Paging every direct citation of `CAP-DOCS-document-model` with `--history` yields the source set of
   `docs refs CAP-DOCS-document-model --direction in --limit 0`.
@@ -169,3 +176,4 @@ seeds and updates every document. Tests move with the first wave.
   versions with `--limit 500` against one checkout, because a worker checks out no other commit.
 - `--refresh`, `--check` and `changes --detail` exit 2 as unknown options.
 - `just test-affected --list` names the graph CLI tests after a change to `cli/graph.py`.
+

@@ -9,6 +9,8 @@ created_at: 2026-12-22
 
 # [ADR-document-graph-refresh] Reuse citation edges across verified Git snapshots
 
+Superseded in part by `ADR-recompute-document-graph-comparisons`: every decision it holds, namely the reused HEAD baseline, its publication by explicit refresh, the incremental verification, the fresh index per comparison and the effect of a changed target on untouched files.
+
 ## 1. Context & Problem Statement
 
 A citation can break when another file changes. A stored graph alone cannot tell whether a target

@@ -1,14 +1,14 @@
 ---
-id: PADR-recompute-document-graph-comparisons
+id: ADR-recompute-document-graph-comparisons
 title: Recompute document graph comparisons
 summary: For citation review between Git snapshots, we project both captured inputs on every run, to keep one code path and no stored state, accepting repeated edge extraction.
-proposal: PROP-compact-document-graph-cli
+proposal: SPEC-compact-document-graph-cli
 supersedes: [ADR-document-graph-refresh]
-status: draft
+status: accepted
 created_at: 2026-12-22
 ---
 
-# [PADR-recompute-document-graph-comparisons] Recompute document graph comparisons
+# [ADR-recompute-document-graph-comparisons] Recompute document graph comparisons
 
 ## 1. Context & Problem Statement
 
