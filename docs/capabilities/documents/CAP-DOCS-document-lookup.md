@@ -388,6 +388,8 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
     in a single transition.
 33. **Comparison namespace**: IF the selected namespace is unknown on either side, THEN the report MUST reject the
     request with `ARGUMENT_INVALID`.
+34. **Committable index**: IF the selected index contains any unmerged or intent-to-add entry, even outside
+    the document roots, THEN staged comparison MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` without reporting or publishing.
 
 A loss means a resolved document becomes unresolved or a resolved rule acquires a rule error.
 Resolving a formerly missing or ambiguous document without its cited rule is a change.
@@ -493,7 +495,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access or conflicts and retry on stable inputs. |
+| `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access, resolve conflicts and stage or remove any intent-to-add entries before retrying. |
 | `DOCS_GRAPH_CHANGED` | `ERROR` | `AdvisoryError` | Inputs changed during comparison. Retry once they are stable. |
 | `CONFIG_INVALID` | `ERROR` | `ConfigError` | A captured project configuration is malformed TOML. Repair the indicated snapshot. |
 | `DOCS_GRAPH_MISMATCH` | `ERROR` | `AdvisoryError` | Verification disagreed on the indicated side or grouping. Report the reproducible comparison. |

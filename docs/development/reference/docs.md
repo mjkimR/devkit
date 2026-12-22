@@ -167,7 +167,7 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
 | `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
-| `DOCS_GRAPH_SNAPSHOT` | error | A Git or document input could not be captured | Resolve conflicts, restore access to files and Git objects, then retry with stable inputs |
+| `DOCS_GRAPH_SNAPSHOT` | error | A Git or document input could not be captured, including unmerged or intent-to-add entries anywhere in the selected index | Restore access, resolve conflicts, then stage the intended content or remove the intent-to-add entry before retrying |
 | `DOCS_GRAPH_CHANGED` | error | An input changed during comparison | Let edits and Git operations finish and retry the comparison |
 | `DOCS_GRAPH_MISMATCH` | error | The indicated incremental projection or grouped result disagrees with a clean build | Preserve the inputs and report the affected side before relying on the comparison |
 | `DOCS_GRAPH_ENGINE` | error | The optional engine could not load or execute the read | Install `devkit-docs[graph]`, check SQLite, remove any embedded NUL and compare the statement with `docs graph schema` |

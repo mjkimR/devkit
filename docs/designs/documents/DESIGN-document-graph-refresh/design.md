@@ -83,7 +83,10 @@ hex over that encoding of `payload`. The payload contains the following fields.
   manifest identity. The reader recomputes the key from its own checkout.
 - `nodes` lists full graph nodes in path order with `id`, `path`, `history`, `namespace` and `status`.
   The caller checks them against its newly derived HEAD nodes.
-- `edges` lists occurrences in source order. Each stores source path, target path or unresolved
+- `edges` lists occurrences by source path. Within a source, take indexed references in the order
+  supplied by the index, then ADR and PADR `supersedes` entries in declaration order.
+  This determines the zero-based occurrence ordinal before pairing sorts by span.
+  Each edge stores source path, target path or unresolved
   object (`written`, `reason`), relation and every relationship property from `docs graph schema`.
   The reader validates types, endpoints and uniqueness before reuse.
 
