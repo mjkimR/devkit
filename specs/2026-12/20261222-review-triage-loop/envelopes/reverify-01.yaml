@@ -1,0 +1,20 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-21T23:10:09.424531Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified the final status rule and regression assertion. A reopened P1 now stays exclusively in open findings until a later verified repair.
+findings:
+- issue: A refuted resolution can appear in both open and resolved sections.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/review-triage/SKILL.md:202-204
+  failure_condition: The follow-up reopens a finding verified in round one and the second repair is blocked.
+  suggested_action: Report only the latest verified status per identity and cover reopened findings.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 185 essential bundle tests
+diff_scope:
+  base: fdf26485bbc89c407a8ecb9b50eb0027db14fceb
+  head: 1d5e866748b194e3871e8cd60e49515246d42188
