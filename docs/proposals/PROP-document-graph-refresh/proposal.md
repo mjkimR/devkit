@@ -1,7 +1,7 @@
 ---
 id: PROP-document-graph-refresh
 title: Refresh document relationships from Git changes
-summary: "Refresh document relationships from changed inputs. Verify the staged result against a clean build of the same snapshot without altering the commit."
+summary: "Show reviewers which citations changed meaning, even when the referring file stayed untouched. Refresh the local graph from Git changes and verify the staged snapshot without altering the commit."
 status: draft
 created_at: 2026-12-22
 target_area: capabilities/documents/
@@ -33,49 +33,59 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-An agent needs to know which relationships changed in a commit even when a referring document did not
-change. Removing a target leaves each written citation in place. Its resolution changes.
+Deleting a target can break citations in untouched documents. Moving a paragraph can shift every
+citation below it without changing a single destination. A reviewer needs to see the broken links first
+and inspect the original passages on demand.
 
 `CAP-DOCS-document-model` §3.4 defines the full index load and the per-file parse memo. The graph from
-`PROP-document-graph-query` supplies the clean-build comparison. A separate local graph cache could reuse
-unchanged records between commands. Git can narrow the inputs if the refresh also revisits references to
-changed identities.
+`PROP-document-graph-query` supplies the clean-build comparison. A local cache can reuse records if the
+refresh revisits unchanged sources that cite changed IDs or aliases.
 
 ## 2. Technical Spike Questions
 
-- **Q1.** Which worktree, tree or index identity proves that a cached baseline matches the requested input?
-  Test partially staged edits, new untracked files, branch switches and independent worktrees.
-- **Q2.** In the deletion example below, can the reader reuse unchanged records and still find every
-  citation whose destination disappeared? Inspect the affected records once against a clean build.
+- **Q1.** How can the reader validate a baseline across worktrees, branch switches, partially staged edits
+  and untracked files? Check snapshot identity and changes to the extractor, schema and resolution settings.
+- **Q2.** Can a reverse index of written IDs find all affected sources when an alias changes owners?
+  Check both old and new names against a clean build, including ambiguous and newly resolvable names.
 - **Q3.** How can the final gate verify the staged graph without reading unstaged bytes? The command runner
   uses the working directory (`packages/devkit-agt/src/devkit_agt/features/gate/usecases/gates/commands.py:16`).
   Compare staged rule execution with an explicit snapshot reader.
 
 ## 3. Proposed Design & Impact
 
-Keep Markdown authoritative. Cache the inputs and relationships per snapshot and worktree under local
-transient storage. Preserve the full-load contract of `DocumentIndex`. For the graph, use Git changes only
-against a known baseline. Include additions outside Git when querying the working tree. Rebuild when the
-baseline, extractor, schema or resolution settings cannot be validated.
+### What a reviewer sees
 
-Replace the changed files' occurrences. Use a reverse index of written IDs to re-resolve both old and new
-names, including aliases, ambiguous names and targets that become available. Re-evaluate scope after a move.
-Publish a complete generation atomically. Compare two selected snapshots by added, removed and retargeted
-relationships with source evidence. Expose location-only moves separately.
+Lead with additions, removals and changes to resolution. Group repeated citations only when the source
+document, relation, written target and before-and-after resolution agree. Include the source rule and
+target fragment in the grouping key when present. Show changes in alias spelling even if the canonical
+ID stays the same. Keep location-only moves separate.
 
-For example, stage a target deletion but restore the file only in the working tree. The staged graph
-should report the unchanged inbound citations as unresolved. The working graph should resolve them.
-Compare each to a clean build of its own inputs. Verify that the Git index and working files remain intact.
+In a fixture, stage deletion of `CAP-DOCS-document-model` and restore it only in the working tree.
+For the three body citations in `ADR-bare-planned-markers` (lines 69, 72 and 75 at `4f301b480`),
+one illustrative row compares HEAD with the index.
 
-Use the existing staged verification boundary under `CAP-GATE-commit-gates` for a reproducible check.
-Keep the full rebuild comparison in CI. Test an interrupted update and a viewer reading during refresh.
-Avoid a dependency from the harness to the document package. Introduce no new feature dependency.
+| Source | Written target | Resolution | Citations |
+| --- | --- | --- | ---: |
+| `ADR-bare-planned-markers` | `CAP-DOCS-document-model` | Resolved → missing | 3 |
+
+Expanding the row reveals each source field and location. Comparing HEAD with the working tree shows
+no change to these citations. Check each result against a clean build of its own inputs.
+
+### Refresh boundary
+
+Keep Markdown authoritative and the graph cache local to each worktree. Use Git changes against a verified
+baseline. Include untracked documents in working-tree queries and recheck scope after moves. Fall back to
+a clean build when the affected records are uncertain. Publish complete generations atomically.
+
+Keep the full-load contract of `DocumentIndex`. Verify the staged snapshot under `CAP-GATE-commit-gates`
+without changing the index or working files. Keep the clean-build comparison in CI. Introduce no new
+feature dependency or import from the harness to the document package.
 
 **Scope excluded.** No tracked database, automatic staging, code dependency cache, background service or
 change to the ordinary parse memo. The gate checks graph consistency without adding a second link policy.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Require identical normalized relationships, occurrence locations and unresolved reasons for incremental
-and clean builds across the mutation cases. Verify that deleting the cache restores the same result.
-Fall back to a full build whenever the reader cannot establish which records need refreshing.
+Use small fixtures to check that incremental and clean builds agree on relationships, citation counts,
+locations and unresolved reasons. Verify that a reader sees a complete snapshot during interrupted refresh
+and that rebuilding after cache deletion restores the same result.

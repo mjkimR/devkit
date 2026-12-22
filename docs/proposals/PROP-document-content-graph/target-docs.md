@@ -20,11 +20,13 @@ Draft additions to `CAP-DOCS-document-model`:
 1. **Content identity**: WHEN projecting a local content key, the graph MUST scope it to its owning document.
 2. **Interaction provenance**: WHEN projecting a UX interaction, the graph MUST preserve the source row and its declared step, trigger, states, target, capability and feedback.
 3. **Unresolved content item**: IF the source item cannot be identified uniquely, THEN the graph MUST leave the association unresolved.
-4. **Terminal interaction**: WHEN a row names a terminal action, the graph MUST classify it separately from a document destination.
+4. **Interaction destination**: WHEN reading a target cell, the graph MUST distinguish an empty cell, a terminal action, an unresolved ID and a resolved destination.
+5. **Global action**: WHEN an interaction declares a global action, the graph MUST retain its reason without assigning a use case step.
 
 Draft addition to `CAP-DOCS-document-lookup`:
 
-1. **Matrix traceability**: WHEN returning a populated matrix cell, the query MUST identify the interactions that contributed to it.
+1. **Route distinction**: WHEN summarizing interactions with the same trigger and destination, the graph MUST keep each source element visible.
+2. **Matrix traceability**: WHEN returning a populated matrix cell, the query MUST provide access to every contributing source row.
 
 Draft addition to `CAP-DOCS-docs-bundle`:
 
@@ -32,14 +34,13 @@ Draft addition to `CAP-DOCS-docs-bundle`:
 
 ## 2. Use Cases Plan
 
-Trace `UC-read-formal-document` step 5 through `UX-formal-document-relations` and
-`UX-browse-formal-documents`. Verify the two sources remain distinct on arrival at
-`UX-read-supporting-artifact`. The pilot uses existing screens and changes no human interaction.
+Use the two routes in `PROP-document-content-graph` §1 as fixtures for `UC-read-formal-document` step 5.
+The use case, UX documents and object register remain unchanged.
 
 ## 3. Architecture & Decision Impact
 
-Reuse the UX parser under the current direction in `ARCH-05-2-components`. Keep the storage representation
-private. Check authoring compatibility before proposing any new required syntax.
+Reuse the UX parser under the current direction in `ARCH-05-2-components`. Keep descriptive fields on
+the occurrence. Reserve independent nodes for content with a stable key and a traversal use.
 
 ## 4. Development Conventions & Governance
 
@@ -49,8 +50,8 @@ Retain the existing treatment of global actions and missing steps.
 
 ## 5. System Before & After Comparison
 
-Document lookup locates the referring element. A content query would also locate the originating row,
-its state change and its use case step. Verify an edit from one cell back to its Markdown source.
+Document lookup locates the referring element. A content summary adds the step and transition.
+Following a source row reveals its feedback and the exact authored cells.
 
 ## 6. Formal Responsibility Impact and Maintenance
 

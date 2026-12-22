@@ -30,8 +30,8 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-An agent reviewing a change to `CAP-DOCS-document-model` needs to identify its direct and indirect readers
-and explain why each belongs in the review. `CAP-DOCS-document-lookup` §3.3 groups a single hop by partner.
+If the meaning of `CAP-DOCS-document-model#outcome-traces` changes, which documents should an agent open
+first? `CAP-DOCS-document-lookup` §3.3 groups a single hop by partner.
 The index retains the individual citations (`packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:402`).
 The viewer resolves incoming links separately (`extensions/devkit-viewer/frontend/src/features/document/references.ts:127`).
 
@@ -40,8 +40,7 @@ to read next and explain why. Reuse the engine findings in `MAT-document-graph-e
 
 ## 2. Technical Spike Questions
 
-- **Q1.** Can an agent discover the schema and follow a direct and an indirect reference without knowing
-  the storage layout? Which source passages explain why the documents merit review?
+- **Q1.** Can an agent discover the schema, follow two hops and explain which passages merit review?
 - **Q2.** Can GraphQLite run as an optional dependency on Linux and macOS with Python 3.12?
   Check runtime SQLite compatibility, read-only enforcement, cancellation and result limits with small fixtures.
 - **Q3.** Which shared representation preserves grouped counts, ambiguous aliases and dangling references
@@ -49,20 +48,46 @@ to read next and explain why. Reuse the engine findings in `MAT-document-graph-e
 
 ## 3. Proposed Design & Impact
 
-Use the document model in `CAP-DOCS-document-model` as the authority for identity and references.
-Store each occurrence with its written target, field, location and optional rule fragment. Resolve a unique
-canonical target separately. Keep repeated citations distinct and preserve unresolved reasons. Treat alias
-resolution as identity lookup. Keep supersession distinct from citation and support explicit history and
-namespace filtering. A mention alone does not establish a dependency.
+### What earns a relationship type?
+
+Use a separate type when the source declares a distinction that changes how an agent follows a link.
+For example, `REFERENCES` locates a citation and `SUPERSEDES` identifies a replacement decision.
+Only an explicit prerequisite declaration establishes a dependency. Keep each citation's field, spelling,
+location and any source and target rule IDs. Resolve aliases through `CAP-DOCS-document-model` and preserve the reason
+for any unresolved target. Allow explicit history and namespace filters.
+
+### What should the agent see first?
+
+Show each directed relationship with document IDs and any rule fragments at both ends. Count repeated
+mentions together only when the source, relation and target match, including both rule fragments.
+Preserve distinct paths. Show the reason for an unresolved destination. Let the agent expand a hop to
+inspect every written ID, field and source location.
+
+These two rows from the proposed summary show how the viewer connects to the rule.
+
+| Source | Relation | Target | Mentions |
+| --- | --- | --- | ---: |
+| `CAP-DOCS-document-lookup#related-decisions` | `REFERENCES` | `CAP-DOCS-document-model#outcome-traces` | 1 |
+| `CAP-VIEW-repository-viewer#area-rollup-endpoint` | `REFERENCES` | `CAP-DOCS-document-lookup` | 1 |
+
+The lookup counts decision traces in an area rollup. The viewer exposes that rollup.
+The viewer's direct citations of the model do not name the rule in question.
+Inspect the two source passages at `4f301b480` (body lines 272 and 226, respectively).
+Recheck document totals with `devkit docs refs` on each target using `--direction in`.
+
+### How does Cypher expose the same facts?
 
 Start with GraphQLite 1.0.0 behind a repository in the existing documents feature. Build from Markdown on
 demand. Let agents inspect the schema and run parameterized read-only Cypher through a use case.
-This example binds `$id` to the document under review and finds its readers up to three hops away.
+Raw queries return the requested columns and preserve row multiplicity unless the query groups them.
+This example binds `$id` to `CAP-DOCS-document-model` and `$rule` to `outcome-traces`.
 
 ```cypher
-MATCH p = (d:Document)-[:REFERENCES*1..3]->(:Document {id: $id})
-RETURN DISTINCT d.id, length(p) AS hops
-ORDER BY hops, d.id
+MATCH (d:Document)-[r:REFERENCES]->(:Document {id: $id})
+WHERE r.fragment = $rule
+OPTIONAL MATCH (other:Document)-[:REFERENCES]->(d)
+RETURN DISTINCT d.id AS direct, other.id AS indirect
+ORDER BY direct, indirect
 LIMIT 50
 ```
 
@@ -76,12 +101,17 @@ declared paths and evidence from `CAP-DOCS-contract-evidence`. Reuse existing fe
 
 ## 4. Lifecycle & Retirement Criteria
 
-Use one change to `CAP-DOCS-document-model` for a short walkthrough. Have the agent name the documents
-it would open first, show a direct and an indirect path, and point to the citations behind its choices.
-The reviewer checks those passages and judges whether the result gives enough context to start the review
-without mistaking a mention for a dependency. A brief verdict and any concrete gap in the existing review
-are sufficient. Stop there if the starting context is adequate. No repeated agent runs, timing targets or
-token accounting are required.
+Walk through the opening question once. Ask the agent what it would read next and why. In the existing
+review, check the cited passages and give two informal scores from 1 (misleading) to 5 (clear and useful).
+
+- **Fidelity.** Can the reviewer recover each citation and distinguish a rule reference, a document mention
+  and an explicit dependency?
+- **Clarity.** Can the reviewer choose the next document from the summary without sifting through duplicate
+  rows or opening every detail?
+
+Give one verdict on whether the agent has enough context to start. If a detail is missing or distracting,
+cite one example and suggest a correction. The scores carry no threshold. Stop after this walkthrough
+without a separate report, repeated runs or performance measurements.
 
 Keep correctness checks separate. Use fixtures to verify citation locations, compatibility with existing
 lookups and rejection of writes on both platforms. Disabling the optional query interface must leave all

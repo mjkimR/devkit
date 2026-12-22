@@ -16,9 +16,6 @@ boundaries:
     - docs/capabilities/documents/
     - docs/development/reference/docs.md
     - packages/devkit-docs/
-    - docs/capabilities/governance/
-    - docs/ux/viewer/
-    - docs/steering/ux-objects.md
   excludes:
     - scripts/affected_tests.py
     - extensions/devkit-viewer/
@@ -32,46 +29,50 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-Extend document traversal and incremental refresh to structured content. An incoming link
-to `UX-read-supporting-artifact` identifies a source document. It cannot by itself tell an agent which
-control the user activated, in which state, or which use case step the action serves.
+Which actions lead to `UX-read-supporting-artifact`? Phase two extends the document graph with the
+Interactions rows that explain each route. For “Open supporting file”, both rows cite
+`UC-read-formal-document` step 5. A compact result can show the shared facts once and retain each source.
 
-In `UX-browse-formal-documents` and `UX-formal-document-relations` §4, “Open supporting file” serves
-`UC-read-formal-document` step 5 and moves from `populated` to `loading`. Both actions share a destination.
-Their source context differs. The interaction parser retains step and target information
-(`packages/devkit-docs/src/devkit_docs/features/governance/services/ux.py:143`, lines 395–405).
+| Source element | State transition | Source row (§4) |
+| --- | --- | --- |
+| `UX-browse-formal-documents` | `populated` → `loading` | Line 57 |
+| `UX-formal-document-relations` | `populated` → `loading` | Line 49 |
 
-If each interaction has one authored source, an agent can traverse both paths and derive a matrix without
-asking authors to edit every row in a separate register.
+The first row gives “Path/source context” as feedback. The second specifies a parent-relative path
+and selected source. Inspecting a row should recover that distinction without expanding every field
+in the initial answer. Neither row identifies an individual file.
 
 ## 2. Technical Spike Questions
 
-- **Q1.** Which content items already have a stable key? Compare the existing table with an explicit local
-  anchor for ambiguous items. Move a paragraph and rename a visible label to test identity stability.
-- **Q2.** How should a query distinguish a local update, a terminal action such as `back`, an unresolved
-  destination and a cross-screen transition? Check the cases in `CAP-GOV-spec-rules` for UX links and coverage.
-- **Q3.** Can the same facts generate both an element-by-action matrix and a step-by-element matrix?
-  Change one interaction and compare both projections with a clean rebuild.
+- **Q1.** Which content items have a key that survives a label change or a paragraph move?
+  Where would an explicit local key resolve a real ambiguity?
+- **Q2.** Which details must stay visible for an agent to distinguish the routes above?
+  Can the agent retrieve every contributing row from a grouped matrix cell?
 
 ## 3. Proposed Design & Impact
 
-Use the existing Content, States and Interactions sections first. Qualify local identifiers with their owning
-document. Connect an interaction to its trigger, source and resulting states, step, capability and destination
-when present. Keep feedback and source coordinates on the occurrence. Link shared elements by their existing
-document IDs. Preserve separate occurrences for the two entry routes above.
+Apply the compact answers and inspectable evidence of `PROP-document-graph-query` to the existing
+Content, States and Interactions sections.
 
-When prose cannot identify a content item uniquely, surface that gap. Pilot an explicit local key only where
-it disambiguates a real link. Keep the object register's role guidance in prose. Derive matrix cells from the
-same facts that power Cypher and expose the source row behind each cell. A matrix is a query result.
+- **Identity.** Reuse document IDs and step keys. Give a content item its own node only when a query
+  needs to follow it independently and an authored key identifies it within its document.
+- **Occurrence.** Keep each interaction row distinct. Link its declared step, capability and destination.
+  Keep trigger, state labels and feedback as fields. Line numbers locate the source in the selected
+  snapshot and can change after an edit.
+- **Unknowns.** Preserve an ambiguous source item as unresolved. Distinguish an empty target,
+  an exit such as `back` and an unresolved target ID. Preserve a global action's reason in place of a step.
 
-Reuse the governance parser through the existing governance-to-documents dependency direction
-(`.devkit/architecture.toml:93`–94). Keep documents independent of governance. Introduce no new feature edge.
+Derive element-by-action and step-by-element matrices from the same occurrences as Cypher. Leave the UX
+object register's role guidance in prose. Extend the parser that reads the step and target
+(`packages/devkit-docs/src/devkit_docs/features/governance/services/ux.py:395`–405).
+Keep the existing governance-to-documents dependency direction (`.devkit/architecture.toml:93`–94).
+Introduce no new feature edge.
 
-**Scope excluded.** No wholesale document conversion, inferred prose semantics, mandatory ID per paragraph,
-viewer redesign, graph editor, or changes to runtime UI behavior.
+**Scope excluded.** No bulk conversion, inferred links from prose, IDs for every paragraph, code graph,
+viewer redesign, graph editor or runtime UI changes.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Show both routes to the supporting file with distinct sources and the same step. Verify empty, terminal,
-global and missing targets without inventing links. Remove one action and check that only its relationships
-and matrix cells disappear. Preserve document-level results and existing UX checks when the projection is off.
+Use the two rows above as a fixture for `PROP-document-graph-refresh`. Remove one row and verify the
+other route remains visible in both matrices. Compare the refreshed result with a clean build.
+Disabling content traversal must preserve document lookup and existing UX checks.

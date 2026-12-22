@@ -11,15 +11,18 @@ depends_on: []
 
 ## Goal
 
-Let an agent find which documents a change affects and explain each connection from the authored Markdown.
+Help agents and reviewers choose which documents to open first for a change and explain why each matters.
 Start with document references, then extend the same traversal to content such as a use case step or a UX
 interaction. This advances bounded context and deterministic execution under `ARCH-01-introduction-and-goals`
 §§2–3 while keeping local use free of a database service.
 
 ## Exit condition
 
-- **Document relationships.** An agent can follow a bounded path in either direction and inspect the source of
-  each citation. It can distinguish current references, historical context, supersession and unresolved targets.
+- **Document relationships.** An agent can follow a bounded path in either direction and distinguish a
+  mention from a declared dependency. Current references, historical context, supersession and unresolved
+  targets remain distinct.
+- **Review context.** A reviewer sees each repeated relationship once and can trace every citation to its
+  location in Markdown. Different reasons to review the same document remain visible.
 - **Reproducibility.** After an edit, move or deletion, the agent sees the same relationships and source locations
   as a clean rebuild of the selected snapshot. A missing local index costs time without losing authored facts.
 - **Content relationships.** An agent can trace a user action from its content item through the relevant use case
