@@ -7,7 +7,7 @@ title: Viewer
 # Viewer
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `6e07a1b3a50a`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
