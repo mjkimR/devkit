@@ -44,6 +44,8 @@ edges to read-only Cypher. This keeps joins possible without losing source evide
   → `CAP-DOCS-document-lookup` the **Read-only query** draft (MUST).
 - Ordinary lookups work independently of the graph dependency.
   → `CAP-DOCS-document-lookup` the **Optional engine** draft (MUST).
+- Graph namespace filters select a view after repository-wide resolution.
+  → `CAP-DOCS-document-lookup` the **Namespace filtering after resolution** draft (MUST).
 
 ## 5. Consequences
 

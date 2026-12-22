@@ -78,8 +78,8 @@ Recheck document totals with `devkit docs refs` on each target using `--directio
 
 ### How does Cypher expose the same facts?
 
-Start with GraphQLite 1.0.0 behind a repository in the existing documents feature. Build from Markdown on
-demand. Let agents inspect the schema and run parameterized read-only Cypher through a use case.
+Build from Markdown on demand in the existing documents feature. A use case exposes schema
+discovery and parameterized read-only Cypher.
 Raw queries return the requested columns and preserve row multiplicity unless the query groups them.
 This example binds `$id` to `CAP-DOCS-document-model` and `$rule` to `outcome-traces`.
 
@@ -89,6 +89,16 @@ WHERE r.fragment = $rule
 OPTIONAL MATCH (other:Document)-[:REFERENCES]->(d)
 RETURN DISTINCT d.id AS direct, other.id AS indirect
 ORDER BY direct, indirect
+LIMIT 50
+```
+
+For document-level exploration, ask which documents cite a given document within three hops.
+The upper bound limits depth. It does not cap the number of matches.
+
+```cypher
+MATCH (d:Document)-[:REFERENCES*1..3]->(:Document {id: $id})
+RETURN DISTINCT d.id AS source
+ORDER BY source
 LIMIT 50
 ```
 
@@ -105,7 +115,10 @@ Keep arrows in authored direction. Order paths by hop count then by the sequence
 Emit each grouped hop once with a handle. Show paths as handle sequences. End a path after showing a
 return to an already visited document. Keep other paths to that document. Page
 `devkit docs graph detail HANDLE` by location until every occurrence can be inspected.
-Bind the handle to the selected view, grouping key and ordered evidence. Refuse changed evidence
+Use a fixed-size handle bound to the selected view, grouping key and ordered evidence.
+If one citation cannot fit, mark omitted text and give its workspace-relative path, field,
+line, column and character span. Reserve space for one such locator. Advance by that occurrence.
+Test an oversized fragment followed by a normal one and reconstruct both from Markdown. Refuse changed evidence
 and suggest repeating the traversal. Never reuse engine row numbers.
 
 **Q2. Keep the engine replaceable.** Evaluate GraphQLite 1.0.0 as a lazy `devkit-docs[graph]`
@@ -118,8 +131,12 @@ stop adoption and report the failing fixture. Do not silently switch languages o
 
 Expose `devkit docs graph query` with the Cypher statement and a bound JSON parameter object.
 Accept one parsed statement from the published read subset. Include fixed-length MATCH chains,
+bounded directed patterns such as `[:REFERENCES*1..3]`,
 OPTIONAL MATCH, WHERE equality, named parameters, scalar property projections, DISTINCT, ORDER BY
-and LIMIT for the example above. Reject unknown syntax, procedures, extension loading,
+and LIMIT for the example above. Require positive literal bounds and reject open-ended,
+reversed or excessive ranges before execution. Check the sum of maximum hops across all patterns
+against the published ceiling. Test the three-hop fixture in `MAT-document-graph-engines` and
+a chain with a fourth hop that must stay out of the result. Reject unknown syntax, procedures, extension loading,
 file or network access, mutation and multiple statements before execution. Never interpolate parameters.
 Build privately, close the writer and query through read-only storage. Bound pattern length, input,
 elapsed execution and output independently. Publish finite defaults and hard maxima in the schema.
@@ -142,7 +159,9 @@ rule error. Never infer a resolved rule from that edge.
 
 Map a valid `depends_on` entry on a milestone or Unit anchor to `DEPENDS_ON` once. Other indexed
 mentions use `REFERENCES`. Keep decision `SUPERSEDES` separate with whole or partial scope and the
-optional source statement from `docs refs --supersedes`. Exclude Unit provenance. An alias names
+optional source statement from `docs refs --supersedes`. Distinguish proposed replacements
+by PADR source in both directions. For parity, compare each outgoing entry but only ADR sources
+once each on incoming lookup. Exclude Unit provenance. An alias names
 a document and adds no edge. Compare with existing viewer examples only where reference semantics
 coincide. The viewer keeps its current resolver and screens.
 
