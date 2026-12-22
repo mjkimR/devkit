@@ -35,18 +35,17 @@ and explain why each belongs in the review. `CAP-DOCS-document-lookup` §3.3 gro
 The index retains the individual citations (`packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:402`).
 The viewer resolves incoming links separately (`extensions/devkit-viewer/frontend/src/features/document/references.ts:127`).
 
-A discoverable graph schema and bounded read-only Cypher should let an agent answer that question in one
-query while retaining the authored evidence. Compare the answer with repeated reference lookups on the same
-snapshot. Use the embedded engine trial in `MAT-document-graph-engines` as the starting point.
+A discoverable schema and bounded read-only Cypher should give the agent enough context to choose what
+to read next and explain why. Reuse the engine findings in `MAT-document-graph-engines`.
 
 ## 2. Technical Spike Questions
 
-- **Q1.** Which labels, relationship types and parameters let an agent discover the schema and ask for a
-  three-hop path without knowing the storage layout? Measure calls, output size and missed citations.
+- **Q1.** Can an agent discover the schema and follow a direct and an indirect reference without knowing
+  the storage layout? Which source passages explain why the documents merit review?
 - **Q2.** Can GraphQLite run as an optional dependency on Linux and macOS with Python 3.12?
-  Check runtime SQLite compatibility, read-only enforcement, cancellation and result limits on the full corpus.
+  Check runtime SQLite compatibility, read-only enforcement, cancellation and result limits with small fixtures.
 - **Q3.** Which shared representation preserves grouped counts, ambiguous aliases and dangling references
-  across CLI and viewer fixtures? Verify cold rebuild cost before optimizing refresh.
+  across CLI and viewer fixtures?
 
 ## 3. Proposed Design & Impact
 
@@ -77,6 +76,13 @@ declared paths and evidence from `CAP-DOCS-contract-evidence`. Reuse existing fe
 
 ## 4. Lifecycle & Retirement Criteria
 
-Proceed when the sample and repository-wide comparisons preserve citation locations and existing lookup
-results, and rejected writes leave the graph unchanged on both platforms. Revisit the engine if those checks
-fail. Disabling the optional query interface must leave all Markdown and ordinary lookup commands usable.
+Use one change to `CAP-DOCS-document-model` for a short walkthrough. Have the agent name the documents
+it would open first, show a direct and an indirect path, and point to the citations behind its choices.
+The reviewer checks those passages and judges whether the result gives enough context to start the review
+without mistaking a mention for a dependency. A brief verdict and any concrete gap in the existing review
+are sufficient. Stop there if the starting context is adequate. No repeated agent runs, timing targets or
+token accounting are required.
+
+Keep correctness checks separate. Use fixtures to verify citation locations, compatibility with existing
+lookups and rejection of writes on both platforms. Disabling the optional query interface must leave all
+Markdown and ordinary lookup commands usable.

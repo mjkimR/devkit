@@ -48,7 +48,7 @@ Describe the check trigger and failure remedy in `docs/development/reference/gat
 ## 5. System Before & After Comparison
 
 A fresh projection is the reference result. Compare it with an incremental refresh after a rename,
-alias collision, deletion, target restoration and staged-only edit. Compare warm and cold latency separately.
+alias collision, deletion, target restoration and staged-only edit. Use small fixtures for these checks.
 
 ## 6. Formal Responsibility Impact and Maintenance
 

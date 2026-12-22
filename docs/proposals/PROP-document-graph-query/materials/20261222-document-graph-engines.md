@@ -57,9 +57,8 @@ GraphQLite also rejected a write with `PRAGMA query_only=ON` tested separately. 
 old count even with a fresh connection on the same database object. This sequence exceeds its documented
 concurrency guarantees. Do not rely on the observed writer success.
 
-## Remaining checks
+## Limits of the trial
 
-Repeat on Linux and on the full repository. Compare graph answers against direct document lookup.
-Exercise interrupted refresh, multiple worktrees, a held read transaction, simultaneous writers and costly
-paths. The write rejection above covers one statement. Test the allowed query surface for external I/O,
-resource limits and mutation before exposing it to an agent.
+The trial did not cover Linux, repository-scale queries, interrupted refresh, multiple worktrees, held
+read transactions or simultaneous writers. The write rejection covers one statement. Use focused tests
+for external I/O, resource limits and mutation before exposing queries to an agent.

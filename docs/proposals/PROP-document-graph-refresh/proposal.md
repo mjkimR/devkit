@@ -45,8 +45,8 @@ changed identities.
 
 - **Q1.** Which worktree, tree or index identity proves that a cached baseline matches the requested input?
   Test partially staged edits, new untracked files, branch switches and independent worktrees.
-- **Q2.** How much work does a one-file edit save after accounting for change detection and re-resolution?
-  Measure full build, warm no-op, edit, rename and deletion with the same query and input set.
+- **Q2.** In the deletion example below, can the reader reuse unchanged records and still find every
+  citation whose destination disappeared? Inspect the affected records once against a clean build.
 - **Q3.** How can the final gate verify the staged graph without reading unstaged bytes? The command runner
   uses the working directory (`packages/devkit-agt/src/devkit_agt/features/gate/usecases/gates/commands.py:16`).
   Compare staged rule execution with an explicit snapshot reader.
@@ -78,4 +78,4 @@ change to the ordinary parse memo. The gate checks graph consistency without add
 
 Require identical normalized relationships, occurrence locations and unresolved reasons for incremental
 and clean builds across the mutation cases. Verify that deleting the cache restores the same result.
-Retain the full-build path if the measured savings do not justify incremental maintenance.
+Fall back to a full build whenever the reader cannot establish which records need refreshing.
