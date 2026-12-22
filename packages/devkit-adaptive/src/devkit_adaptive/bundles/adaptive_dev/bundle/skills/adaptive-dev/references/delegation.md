@@ -25,6 +25,9 @@ Include the unchanged `task` (`task_id`, `approach`, `origin`), goal, project an
 Tell the role to return missing or inconsistent evidence to the Host before acting.
 Use a separate assignment ID for `boundary snapshot --task` and keep its link to the request.
 
+In both briefs, pass the applicable user constraints and active mode.
+During convergence, identify the results in scope for finishing and limit the assignment to that work.
+
 Include these constraints in both briefs:
 - Follow governing documents and report conflicts to the Host.
 - Roles never delegate and never address one another. Each returns only to the Host.
@@ -57,6 +60,7 @@ Example brief for an `implementer`:
 - Follow the governing document and report conflicts. Return only to the Host, without delegating or contacting peers.
   If another task's required output is missing from the brief, return `needs_input`.
 - Fix the parser in `<project-parent>/app-wt-parser` at `<base-commit>`. Edit only `src/parser/` and `tests/parser/`. Commit granted.
+- Converging. Finish only the quoted-field fix in the existing parser. Preserve the CSV format.
 - Dependency `none`. Governing document `CAP-<AREA>-<slug>`. Run `parser-lint`.
 - Stop after the fix and check, or report a blocker. Return status, base/final commit, actual changed paths, check outcomes and unverified areas.
 - The Host integrates the change after the task tier passes.

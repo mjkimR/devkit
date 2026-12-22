@@ -7,7 +7,8 @@ description: Handles product discovery, fixes, implementation and usage verifica
 
 ## Constraints
 
-- Before product actions, resolve the request below. If adaptive assets are missing, stop for separate setup.
+- Before product actions, resolve the request below.
+- If adaptive assets are missing, stop for separate setup.
 - On refusal, preserve product files, context, configuration, index, branches and history.
 - Keep project and document checks and all existing SDD obligations. Task selection grants no landing authority.
 - Keep decomposition, coordination, integration and final validation with the Host. Only the Host writes `.devkit/adaptive-dev.md` and lands a batch.
@@ -19,8 +20,10 @@ description: Handles product discovery, fixes, implementation and usage verifica
 1. Distinguish a separate request from a follow-up, retry, assignment, repair or resume, even before a Unit exists.
    If unclear, ask which request the user means before acting.
 2. As Host, use `uv run devkit config task-approach` in the working checkout with one JSON object on stdin.
-   On new intake, reuse a routing result already obtained for this request. Otherwise assign a globally unique
-   nonsecret `task_id` (1–128 ASCII letters, digits, dots, underscores or hyphens).
+   For a continuation, go to step 3.
+   For new intake only, reuse the request's routing result if available.
+   If the new request has no result, assign a globally unique nonsecret `task_id`
+   (1–128 ASCII letters, digits, dots, underscores or hyphens).
    For explicit intake send `{"mode":"new","task_id":"build-7","entry":"/adaptive-dev"}` with your ID.
    For ordinary intake omit `entry`. Retain the first successful `task` before dispatch.
 3. For continuation, including a skill invocation to resume, omit `entry`.
@@ -40,11 +43,11 @@ description: Handles product discovery, fixes, implementation and usage verifica
 
 ## During work
 
-- Treat informal ideas as notes. Keep the current plan and independent writers running.
+- Treat informal ideas as notes and keep the current plan and independent writers running.
 - Answer questions and honor direct instructions. Recheck only work affected by a factual correction.
 - For explicit `/steer`, follow the [steer skill](../steer/SKILL.md) before further work.
-- Read [`references/steering.md`](references/steering.md) when restoring convergence or applying a control.
-  Apply the active mode before every step below, including retries. Only `/steer resume` lifts convergence.
+- Read [`references/steering.md`](references/steering.md) when applying a control or restoring convergence.
+- Apply the active mode at every step, including retries. Only `/steer resume` lifts convergence.
 
 ## Procedure
 
@@ -52,7 +55,8 @@ description: Handles product discovery, fixes, implementation and usage verifica
    Once per agent context, read and apply `uv run devkit get-context adaptive-dev`, read `.devkit/adaptive-dev.md` if present and check the repository's run instructions.
 2. Read [`references/extensions.md`](references/extensions.md) before the first product action in each agent context.
    Run `uv run devkit adaptive extensions show`, read every `entry.read` document and follow matching `entry.routes`.
-3. Identify what the user asked you to finish. For a specific action such as correcting one example, finish with its usual checks, without a setup interview or extra record.
+3. Identify what the user asked you to finish.
+   For a specific action such as correcting one example, finish with its usual checks, without a setup interview or extra record.
    For a delegated outcome, read the [representative check](references/evidence-and-iteration.md#representative-check-for-a-delegated-outcome) before choosing the next action.
    Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
    or before adding a capability, setting or API even when the request is clear.
@@ -61,13 +65,14 @@ description: Handles product discovery, fixes, implementation and usage verifica
 6. Read [`references/documents.md`](references/documents.md) before partitioning a multi-writer build or other work governed by project documents, settling a shared interface that outlives its task,
    running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
    Write only documents that help the next decision or describe retained behavior.
-7. For separable planning, research, implementation and verification, read [`references/delegation.md`](references/delegation.md) before choosing the context.
+7. For separable planning, research, implementation or verification, read [`references/delegation.md`](references/delegation.md) before choosing the context.
    Read [`references/competing-trials.md`](references/competing-trials.md) before comparing competing approaches.
-   As Host, apply the delegation rules to separable work.
+   As Host, apply the delegation rules to that work.
    Before dispatching a task, read `.devkit/managed/essential/orchestration.md`.
 8. Read [`references/evidence-and-iteration.md`](references/evidence-and-iteration.md) before research, experimentation, implementation, usage verification or repair.
    Run the action and verify its retained result.
 9. Read [`references/tiers.md`](references/tiers.md) when a task returns, a batch is complete or a gate is called, and before landing.
+   For a competing trial return, use `references/competing-trials.md` to collect the result and `references/tiers.md` for its checks.
    A batch lands only green except for a user-authorized failure reproduced on the batch base.
 10. Read `references/current-context.md` before updating current context, pausing, taking a failure checkpoint or answering an explicit SDD adoption request.
 11. Fix failed retained behavior through bounded repair, rerun its affected checks and report remaining gaps.

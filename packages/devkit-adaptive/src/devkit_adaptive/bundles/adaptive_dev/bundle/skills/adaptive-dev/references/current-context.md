@@ -43,7 +43,10 @@ until the owners agree on the current contents and intended update.
    Returning to a session preserves convergence. Follow `steering.md` until an explicit `/steer resume`.
    If the mode evidence conflicts, hold expansion while resolving it.
    Confirm the matched role stopped before treating its assignment as interrupted. Treat its result as unverified.
-   Run the task tier on its retained result, dispatch it again or drop it. Run `boundary clear` when it joins the batch or is dropped.
+   For an interrupted trial, follow [Collect and redirect](competing-trials.md#collect-and-redirect)
+   before dropping or reassigning it. Check and preserve every writing return before releasing ownership.
+   For other assignments, run the task tier on a retained result, dispatch again or drop the assignment.
+   Run `boundary clear` when the task joins the batch or is dropped.
 4. If `In flight` holds a sequence pointer, confirm from Git whether the batch the record describes landed and continue by `batch-sequence.md`; a scratchpad is no resume source.
 5. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
 6. Before relying on previous evidence, check actual limits and revalidate assumptions and results affected by changed source, inputs or constraints, even on a matching commit.

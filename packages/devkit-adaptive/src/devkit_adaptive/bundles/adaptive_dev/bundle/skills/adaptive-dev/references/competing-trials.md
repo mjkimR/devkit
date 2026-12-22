@@ -9,7 +9,7 @@ Skip new probes, combinations and reassignments for further exploration.
    Otherwise use the ordinary path in [evidence and iteration](evidence-and-iteration.md).
 2. Fix the common source tree including local edits, workload, environment, required checks, ranking and tie rule.
    Set each trial's effort limit and reserve capacity for independent evaluation, integration and batch verification.
-3. Start each trial with the smallest probe that could rule it out.
+3. Choose the smallest probe that could rule out each trial as its first step.
    Complete multiple versions only if distinguishing them requires it.
 4. Assign writers directly under [delegation](delegation.md).
    Name the observation that authorizes a local follow-up within the same scope, limit and stop condition.
@@ -18,6 +18,7 @@ Skip new probes, combinations and reassignments for further exploration.
 5. Run only independent writers with disjoint scopes in parallel, each in a separate worktree.
    Serialize overlapping scopes even across worktrees.
    Without isolation, serialize all writers.
+   Start each writer's first probe only after its brief, boundary checks and isolation arrangements are in place.
 
 ## Collect and redirect
 

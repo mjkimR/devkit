@@ -1,12 +1,12 @@
 ---
 name: steer
-description: Apply an explicit /steer control to one active adaptive development task. Use only when the user invokes /steer.
+description: Applies a control to one active adaptive development task. Use only when the user invokes /steer.
 ---
 
 # Steer the active task
 
-1. Accept one of these forms. Require nonempty text where shown and no argument otherwise.
-   On missing or unknown input, show the valid forms and leave the task unchanged.
+1. Require one of these forms, with nonempty text where shown and no argument otherwise.
+   If the verb or argument is invalid, show the forms and leave the task unchanged.
 
    ```text
    /steer note <idea>
@@ -18,10 +18,10 @@ description: Apply an explicit /steer control to one active adaptive development
    /steer stop
    ```
 
-2. Read [Resolve the request](../adaptive-dev/SKILL.md#resolve-the-request) and use only its continuation path.
-   For `stop`, suspend new product actions immediately while checking attribution.
+2. For `stop`, suspend new product actions immediately while checking attribution.
+   Follow only the continuation path in [Resolve the request](../adaptive-dev/SKILL.md#resolve-the-request).
    If no single active adaptive task matches, explain what is missing or incompatible and leave all work untouched.
 3. As the Host, apply the user's verb once through [steering](../adaptive-dev/references/steering.md).
    Keep the existing task, authority and project default.
-4. Briefly state the effect and continue the adaptive procedure within the resulting limits.
-   After `stop`, report the interruption and end the turn.
+4. After `stop`, briefly report the interruption and end the turn.
+   Otherwise state the effect briefly and continue the [adaptive procedure](../adaptive-dev/SKILL.md#procedure) within the resulting limits.

@@ -6,7 +6,7 @@ For a sequence (`batch-sequence.md`), run these tiers unchanged. Include the seq
 
 ## Task tier
 
-When a writing task returns, before it joins the batch:
+When a writing task returns, check its result in the writer's checkout before it joins the batch:
 
 1. Run `uv run devkit adaptive boundary audit --task <id>`.
 2. Run every check `uv run devkit adaptive plan --tier task --task <id>` lists, with the environment it prints.
@@ -14,7 +14,7 @@ When a writing task returns, before it joins the batch:
 4. If any step fails, return the task for bounded repair with the reproducing evidence and rerun the task tier on its return. A task that is not repaired never joins the batch.
 
 For competing trials, run this tier on every writing return, including a stopped or losing trial.
-Follow [competing trials](competing-trials.md) before integrating or dropping any result.
+After checks and any repair, return to collection in [competing trials](competing-trials.md) before integrating or dropping any result.
 Otherwise integrate the passing task into the batch.
 On integration or drop, run `uv run devkit adaptive boundary clear --task <id>`.
 
@@ -22,7 +22,9 @@ On integration or drop, run `uv run devkit adaptive boundary clear --task <id>`.
 
 When a batch is complete, run on the combined tree, before landing, in this order:
 
-1. The project's complete verification and every batch check `uv run devkit adaptive plan --tier batch --base <batch base>` lists. If it warns `ADAPTIVE_PROJECT_CHECK_MISSING`, run the project's complete verification yourself and report that no batch check names it.
+1. Run the project's complete verification and every check listed by `uv run devkit adaptive plan --tier batch --base <batch base>`.
+   Count a listed check toward project verification only for the work it covers.
+   If the plan warns `ADAPTIVE_PROJECT_CHECK_MISSING`, run the project's complete verification yourself and report that no batch check names it.
 2. One independent `reviewer` pass over the combined diff from the batch base, with the overlays the batch plan lists.
 3. Dispatch the document step as a `documenter` task under its own `boundary snapshot` with the batch plan's document targets and uncovered paths.
 4. Perform the current-context update as the Host.

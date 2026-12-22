@@ -1,7 +1,11 @@
 # Evidence and iteration
 
+[Representative check](#representative-check-for-a-delegated-outcome) · [Pruning](#prune-investigations) ·
+[Investigation](#investigate-an-uncertain-method) · [Selection](#compare-and-select) · [Repair](#failure-probes-and-repair)
+
 1. State the concrete decision or intended flow and its current source/artifact identity.
-2. For research, use evidence that addresses that decision; verify time-sensitive facts against current primary sources and record links, limits and the recommendation.
+2. For research, use evidence that addresses that decision.
+   Verify time-sensitive facts against current primary sources and record links, limits and the recommendation.
 3. For a clear change, implement and verify it directly without research or a trial.
    When the method is uncertain, use the investigation below at the point of choice, even during implementation.
 4. Separate observed evidence from inference; an unavailable check or inconclusive experiment stays a gap.
@@ -38,11 +42,11 @@ Example evidence: `python app.py --add milk` then `python app.py --list`, with t
 
 ## Prune investigations
 
-Before opening or extending a branch of research or experimentation, check the active mode.
+Before starting or extending an investigation or trial, check the active mode.
 During convergence follow `steering.md` instead of entering or repeating a trial.
 In ordinary work, name the unmet outcome, the observation that would change the next action and when to stop.
-If every plausible answer leads to the same action, the goal is met or the benefit belongs to another goal,
-skip the branch. Continue other useful work toward unmet requirements.
+If the goal is met, the benefit belongs to another goal or every plausible answer leads to the same action, skip the branch.
+Continue other useful work toward unmet requirements.
 Reopen a discarded approach only when changed inputs, constraints or evidence affect the decision.
 
 Compare the best plausible contribution to the remaining gap with the cost of the next direct action.
