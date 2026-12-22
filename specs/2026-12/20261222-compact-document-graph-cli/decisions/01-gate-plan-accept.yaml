@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-compact-document-graph-cli
+by: user
+at: '2026-12-22T05:06:39.947760Z'

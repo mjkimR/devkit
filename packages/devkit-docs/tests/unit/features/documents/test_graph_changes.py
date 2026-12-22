@@ -8,7 +8,7 @@ import pytest
 from devkit_core.base.errors import ArgumentError
 
 from devkit_docs.features.documents.models.graph import MAX_BYTES, Edge, Graph, Node, Unresolved, View
-from devkit_docs.features.documents.services.graph_changes import Change, groups, page
+from devkit_docs.features.documents.services.graph_changes import Change, detail, groups, page, selection
 
 SOURCE = Node("CAP-A", "docs/a.md", "active", False, "global")
 TARGET = Node("CAP-B", "docs/b.md", "active", False, "global")
@@ -37,8 +37,9 @@ def _compare(before: list[Edge], after: list[Edge], *, untouched: bool = False) 
     return groups(left, right, {SOURCE.path} if untouched else set())
 
 
-def _page(changes: tuple[Change, ...], detail: str | None = None, offset: int = 0, limit: int = 50) -> dict[str, Any]:
-    data = page(changes, "head", "index", True, View(), detail, offset, limit)
+def _page(changes: tuple[Change, ...], handle: str | None = None, offset: int = 0, limit: int = 50) -> dict[str, Any]:
+    inputs = (changes, "head", "index", True, View())
+    data = page(*inputs, offset, limit) if handle is None else detail(*inputs, handle, offset, limit)
     encoded = json.dumps({**data, "notices": []}, ensure_ascii=False, separators=(",", ":")).encode()
     assert len(encoded) + 1 <= MAX_BYTES
     return data
@@ -156,20 +157,30 @@ def test_repeated_citations_open_in_source_order_and_page_through_the_last_occur
     assert _page(changes, handle, 3)["occurrences"] == []
 
 
-def test_input_selection_and_all_paired_evidence_bind_the_detail_handle() -> None:
+def test_handle_names_its_side_and_view_and_binds_all_paired_evidence() -> None:
     before, after = [_edge(1), _edge(10)], [_edge(2), _edge(11)]
     changes = _compare(before, after)
-    handle = _page(changes)["groups"][0]["handle"]
-    for left, right, staged, view in (
-        ("new", "index", True, View()),
-        ("head", "new", True, View()),
-        ("head", "index", False, View()),
-        ("head", "index", True, View(history=True)),
-        ("head", "index", True, View(namespace="pkg")),
+    handles = set()
+    for staged, view in (
+        (True, View()),
+        (False, View()),
+        (True, View(history=True)),
+        (False, View("api-v2", history=True)),
     ):
+        (group,) = page(changes, "head", "index", staged, view, 0, 1)["groups"]
+        handle = group["handle"]
+        assert selection(handle) == (staged, view)
+        assert detail(changes, "new", "newer", staged, view, handle, 0, 1)["total"] == 2
+        handles.add(handle)
         with pytest.raises(ArgumentError) as error:
-            page(changes, left, right, staged, view, handle, 0, 1)
-        assert error.value.fix and "devkit docs graph changes" in error.value.fix
+            detail((), "head", "index", staged, view, handle, 0, 1)
+        assert ("--staged" in str(error.value.fix)) is staged
+        assert ("--namespace api-v2" in str(error.value.fix)) is (view.namespace is not None)
+    assert len(handles) == 4
+    for unknown in ("c-", "c-xx-0123456789abcdef", "c-wc-0123"):
+        with pytest.raises(ArgumentError):
+            selection(unknown)
+    handle = _page(changes)["groups"][0]["handle"]
     for changed in (
         _compare([before[0], _edge(12)], after),
         _compare(before, [after[0], _edge(12)]),
@@ -220,7 +231,7 @@ def test_byte_limit_defers_whole_groups_and_occurrences_without_losing_replaceme
 def test_unpageable_view_or_locator_cannot_return_a_nonadvancing_offset() -> None:
     huge = "x" * MAX_BYTES
     with pytest.raises(ArgumentError, match="view"):
-        page((), "head", "index", True, View(huge), None, 0, 1)
+        page((), "head", "index", True, View(huge), 0, 1)
     changes = _compare([], [replace(_edge(0), source=replace(SOURCE, path=huge))])
     (group,) = _page(changes)["groups"]
     with pytest.raises(ArgumentError, match="locator"):

@@ -494,16 +494,8 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
    `CAP-DOCS-document-model#resolution`, then return the one rule of that capability with that slug, else raise
    `DOCS_RULE_UNRESOLVED` (the fragment is not a valid slug, or no rule of the capability has it) or
    `DOCS_RULE_DUPLICATE` (several rules share it; `[TARGET]` lists their lines) (`ADR-rule-references`).
-10. **Graph snapshot equivalence**: WHEN refreshing a projection, the reader MUST produce the same ordered nodes,
-    relationships, citation evidence and unresolved reasons as a clean projection of the selected inputs.
-11. **Incoming citations**: WHEN a document, rule or alias changes, the reader MUST revisit affected references in
+10. **Incoming citations**: WHEN a document, rule or alias changes, the reader MUST revisit affected references in
     unchanged sources, including previously unresolved names.
-12. **Invalid graph baseline**: IF the graph baseline fails validation against its input manifest, settings, schema or
-    extractor, THEN the reader MUST rebuild from the captured inputs.
-13. **Graph publication**: WHEN an explicit refresh saves projection data, the writer MUST publish a complete
-    generation atomically in the worktree's ignored transient storage.
-14. **Graph cache independence**: IF safe cache access is unavailable, THEN the reader MUST compute the comparison in
-    memory.
 
 ### 3.5 Aliases
 

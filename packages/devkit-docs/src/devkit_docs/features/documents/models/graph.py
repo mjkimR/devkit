@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, fields
+
+from devkit_docs.features.documents.models.namespace import GLOBAL
 
 MAX_HOPS = 3
 MAX_BYTES = 65_536
@@ -12,7 +15,6 @@ MAX_INPUT_BYTES = 8_192
 TIMEOUT_SECONDS = 10
 
 LABELS = ("Document", "Unresolved", "Interaction", "ContentItem", "Step")
-# Only citation relations are valid in the saved baseline.
 RELATIONS = ("REFERENCES", "DEPENDS_ON", "SUPERSEDES")
 ALL_RELATIONS = (
     *RELATIONS,
@@ -54,12 +56,22 @@ CONTENT_PROPERTIES = {
 }
 
 
+def encode(value: object) -> bytes:
+    """The compact UTF-8 JSON of a result, for output budgets and evidence digests."""
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "backslashreplace")
+
+
 @dataclass(frozen=True, slots=True)
 class View:
     """Select current documents across all namespaces by default, after resolving references."""
 
     namespace: str | None = None
     history: bool = False
+
+    def shows(self, node: Node) -> bool:
+        return (self.history or not node.history) and (
+            self.namespace is None or node.namespace in (self.namespace, GLOBAL)
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +119,13 @@ class Edge:
     statement_line: int | None = None
     proposed: bool = False
 
+    @property
+    def endpoint(self) -> tuple[str, str | None, str | None]:
+        """The target's ID or written name, its path and the reason it has none."""
+        if isinstance(self.target, Node):
+            return self.target.id, self.target.path, None
+        return self.target.written, None, self.target.reason
+
 
 DOCUMENT_PROPERTIES = tuple(field.name for field in fields(Node))
 UNRESOLVED_PROPERTIES = tuple(field.name for field in fields(Unresolved))
@@ -120,6 +139,17 @@ class Graph:
     view: View
     nodes: tuple[Node, ...]
     edges: tuple[Edge, ...]
+
+    def select(self, view: View) -> Graph:
+        """Narrow the view. A hidden endpoint drops its edge and never becomes unresolved."""
+        nodes = tuple(node for node in self.nodes if view.shows(node))
+        paths = {node.path for node in nodes}
+        edges = tuple(
+            edge
+            for edge in self.edges
+            if edge.source.path in paths and (isinstance(edge.target, Unresolved) or edge.target.path in paths)
+        )
+        return Graph(view, nodes, edges)
 
 
 type Scalar = str | int | float | bool | None

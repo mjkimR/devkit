@@ -2,7 +2,7 @@
 id: PROP-compact-document-graph-cli-target
 title: Living Spec targets for compact-document-graph-cli
 status: draft
-proposal: PROP-compact-document-graph-cli
+proposal: SPEC-compact-document-graph-cli
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
@@ -39,6 +39,7 @@ targets:
 ### `CAP-DOCS-document-lookup`: other changes
 
 - Remove the rules **Projection check** and **Projection disagreement**, and the `DOCS_GRAPH_MISMATCH` row of §4.5.
+- Add `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_detail.py` to `entrypoints`.
 - Drop publication from the wording of **Snapshot refusal** and **Committable index**. Their conditions, codes and exits stay.
 - §3.10 prose: describe the pair key, the handle kinds and the evidence each digest covers. Drop the view from the hop
   and route handles.
@@ -46,7 +47,7 @@ targets:
 - §4.3: give `graph paths` the keys `total`, `offset`, `limit`, `next` and `hidden`, and each hop `fragments`. State that JSON
   omits null fields of hops. List the options of `changes` without the three removed ones and move its occurrence fields
   to `detail`. State the text fields `rules`, `[RULE_ERROR]`, `[SHARED]`, `[PAGE]`, `[NEXT_CMD]` and `[HISTORY_CMD]`. Per-rule counts of
-  resolved rules appear in JSON only. An omitted hop keeps its distinct rule errors.
+  resolved rules appear in JSON only. With a `reason`, `rules` holds the rules as written. An omitted hop keeps its distinct rule errors.
 - §4.3 "UX route matrices": limit the namespace and history options to the listing, drop "in the same view" from the
   detail step, bind the handle to matrix, seed, direction, coordinate and evidence without the view, and drop the
   sentence on the citation baseline.
@@ -70,7 +71,7 @@ targets:
 
 ## 3. Architecture & Decision Impact
 
-- Promote `PADR-recompute-document-graph-comparisons` at handoff. Set `ADR-document-graph-refresh` to superseded and remove
+- Promote `ADR-recompute-document-graph-comparisons` at handoff. Set `ADR-document-graph-refresh` to superseded and remove
   its traces to rules that no longer exist.
 - `ADR-ux-interaction-occurrences` line 43 names the citation baseline in its consequences. Correct that reference.
 - `ADR-document-graph-projection` stays in force. Its consequence that a retained index needs a freshness contract agrees

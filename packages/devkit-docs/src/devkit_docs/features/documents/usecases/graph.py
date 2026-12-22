@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import shlex
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
 from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.models.graph import (
@@ -29,6 +31,8 @@ from devkit_docs.features.documents.models.graph import (
     View,
 )
 from devkit_docs.features.documents.models.ids import Kind, split_citation
+from devkit_docs.features.documents.models.model import Document
+from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.graph import read_index
 
 type GraphResult = tuple[dict[str, Any], Sequence[AdvisoryError]]
@@ -99,25 +103,67 @@ class GraphSchemaUseCase(BaseUseCase):
         }
 
 
-def project(index: DocumentIndex, view: View, *, files: dict[str, str] | None = None) -> Graph:
-    """Resolve against the full index. A hidden target drops its edge and never becomes unresolved."""
-    from devkit_docs.features.documents.repositories.config import read_docs_config
-    from devkit_docs.features.documents.repositories.graph import project_edges
-    from devkit_docs.features.documents.services.namespaces import namespace_resolver, select
+def project(
+    index: DocumentIndex,
+    view: View,
+    *,
+    files: dict[str, str] | None = None,
+    namespaces: Sequence[Namespace] | None = None,
+) -> Graph:
+    """Resolve against the full index. A hidden target drops its edge and never becomes unresolved.
 
-    namespaces = read_docs_config(index.root).namespaces
-    selection = select(namespaces, index.root, index.root, view.namespace, every=view.namespace is None)
-    namespace_of = namespace_resolver(index, namespaces)
-    nodes: dict[str, Node] = {}
-    for doc in index.documents:
-        namespace = namespace_of(doc)
-        history = index.is_browsing_historical(doc)
-        if selection.matches(namespace) and (view.history or not history):
-            nodes[doc.path] = Node(doc.id, doc.path, doc.status, history, namespace)
+    A captured side passes its own ``files`` and ``namespaces``. Otherwise both come from the workspace.
+    """
+    from devkit_docs.features.documents.repositories.graph import project_edges
+
+    nodes = {node.path: node for node in _nodes(index, view, index.documents, namespaces) if view.shows(node)}
     return project_edges(index, view, nodes, files=files)
 
 
-def _capture(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
+def _nodes(
+    index: DocumentIndex, view: View, documents: Iterable[Document], namespaces: Sequence[Namespace] | None = None
+) -> Iterator[Node]:
+    """Describe documents whether or not the view shows them. The view's namespace must be registered."""
+    from devkit_docs.features.documents.repositories.config import read_docs_config
+    from devkit_docs.features.documents.services.namespaces import namespace_resolver, require
+
+    if namespaces is None:
+        namespaces = read_docs_config(index.root).namespaces
+    if view.namespace is not None:
+        require(namespaces, view.namespace)
+    namespace_of = namespace_resolver(index, namespaces)
+    for doc in documents:
+        yield Node(doc.id, doc.path, doc.status, index.is_browsing_historical(doc), namespace_of(doc))
+
+
+def _check_seed(index: DocumentIndex, view: View, document: Document, command: list[str]) -> None:
+    """Name each filter that omits the seed. ``command`` is the request without its view options."""
+    (node,) = _nodes(index, view, [document])
+    if view.shows(node):
+        return
+    reasons = []
+    shown = View(view.namespace, view.history or node.history)
+    if shown != view:
+        origin = f"status {node.status}" if node.status else "part of a completed bundle"
+        reasons.append(f"it is historical ({origin}) and --history is off")
+    if not shown.shows(node):
+        reasons.append(f"it belongs to namespace {node.namespace}, not --namespace {view.namespace}")
+        shown = View(None, shown.history)
+    args = [*command]
+    if shown.namespace is not None:
+        args.extend(["--namespace", shown.namespace])
+    if shown.history:
+        args.append("--history")
+    if index.root != Path.cwd():
+        args.extend(["-w", str(index.root)])
+    raise ArgumentError(
+        f"The selected graph omits {node.id}: {' and '.join(reasons)}.",
+        target_files=[node.path],
+        fix=f"Run `{devkit_command(f'docs graph {shlex.join(args)}')}`",
+    )
+
+
+def capture_index(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
     """Keep the index's exact inputs for interaction and citation projection in this read."""
     root = root.resolve()
     files: dict[str, str] = {}
@@ -139,7 +185,7 @@ def _check_limit(limit: int) -> None:
         )
 
 
-def _check_page(limit: int, offset: int) -> None:
+def check_page(limit: int, offset: int) -> None:
     _check_limit(limit)
     if offset < 0:
         raise ArgumentError(f"--offset {offset} is negative", target_files=["--offset"], fix="Pass --offset 0 or more")
@@ -149,18 +195,14 @@ def _matrix_paths(root: Path, view: View, seed: str, direction: str, name: str, 
     from devkit_docs.features.documents.services.content import interactions
     from devkit_docs.features.documents.services.matrix import matrix
 
-    index, files = _capture(root)
+    index, files = capture_index(root)
     with index.problems_on_refusal():
         document = index.resolve((split_citation(seed) or (seed, None))[0])
-        graph = project(index, view, files=files)
-        if document.kind is not Kind.UX or not any(node.path == document.path for node in graph.nodes):
-            raise ArgumentError(
-                "A matrix requires a UX seed in the selected graph.",
-                target_files=[seed],
-                fix="Choose a UX document ID, remove --namespace or include --history.",
-            )
-        rows = interactions(index, graph, files)
-        return matrix(view, rows, document.id, document.path, direction, name, offset, limit), index.problems
+        if document.kind is not Kind.UX:
+            raise ArgumentError("A matrix requires a UX seed.", target_files=[seed], fix="Choose a UX document ID.")
+        _check_seed(index, view, document, ["paths", seed, "--direction", direction, "--matrix", name])
+        rows = interactions(index, project(index, view, files=files), files)
+        return matrix(rows, document.id, document.path, direction, name, offset, limit), index.problems
 
 
 class GraphPathsUseCase(BaseUseCase):
@@ -178,9 +220,9 @@ class GraphPathsUseCase(BaseUseCase):
         matrix: str | None = None,
         offset: int = 0,
     ) -> GraphResult:
-        from devkit_docs.features.documents.services.graph import paths
+        from devkit_docs.features.documents.services.graph import partners, paths
 
-        _check_page(limit, offset)
+        check_page(limit, offset)
         if matrix is not None and (matrix not in MATRICES or depth is not None):
             raise ArgumentError(
                 "Invalid matrix or explicit depth for a matrix.",
@@ -196,10 +238,6 @@ class GraphPathsUseCase(BaseUseCase):
             )
         if matrix is not None:
             return _matrix_paths(root, view, seed, direction, matrix, offset, limit)
-        if offset:
-            raise ArgumentError(
-                "Only matrix routes can be paged.", target_files=["--offset"], fix="Remove --offset or pass --matrix."
-            )
         index = read_index(root)
         with index.problems_on_refusal():
             if split_citation(seed) is None:
@@ -208,29 +246,18 @@ class GraphPathsUseCase(BaseUseCase):
             else:
                 document, rule, _ = index.lookup_rule(seed)
                 canonical = index.rule_id(document, rule)
-            return paths(
-                project(index, view), canonical, direction, depth, limit, seed_path=document.path
-            ), index.problems
-
-
-class GraphDetailUseCase(BaseUseCase):
-    """Check a handle against the rebuilt graph and page its occurrences."""
-
-    def execute(self, root: Path, view: View, handle: str, offset: int, limit: int) -> GraphResult:
-        from devkit_docs.features.documents.services.graph import detail
-
-        _check_page(limit, offset)
-        if handle.startswith("m-"):
-            from devkit_docs.features.documents.services.content import interactions
-            from devkit_docs.features.documents.services.matrix import detail as matrix_detail
-
-            index, files = _capture(root)
-            with index.problems_on_refusal():
-                rows = interactions(index, project(index, view, files=files), files)
-                return matrix_detail(view, rows, handle, offset, limit), index.problems
-        index = read_index(root)
-        with index.problems_on_refusal():
-            return detail(project(index, view), handle, offset, limit), index.problems
+            hops = ["--depth", str(depth)] if depth > 1 else []
+            _check_seed(index, view, document, ["paths", seed, "--direction", direction, *hops])
+            if depth > 1:
+                graph = project(index, view)
+                data = paths(graph, canonical, direction, depth, offset, limit, seed_path=document.path)
+                return data, index.problems
+            # One projection serves the page and the count of the partners that --history adds.
+            full = project(index, View(view.namespace, history=True))
+            graph = full.select(view)
+            data = paths(graph, canonical, direction, depth, offset, limit, seed_path=document.path)
+            every, shown = (partners(g, canonical, direction, seed_path=document.path) for g in (full, graph))
+            return {**data, "hidden": len(every - shown)}, index.problems
 
 
 class GraphQueryUseCase(BaseUseCase):
@@ -244,7 +271,7 @@ class GraphQueryUseCase(BaseUseCase):
         if query.content:
             from devkit_docs.features.documents.services.content import interactions
 
-            index, files = _capture(root)
+            index, files = capture_index(root)
             with index.problems_on_refusal():
                 graph = project(index, view, files=files)
                 return execute(graph, query, interactions(index, graph, files)), index.problems

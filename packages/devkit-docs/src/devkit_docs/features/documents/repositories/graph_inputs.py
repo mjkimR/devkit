@@ -15,8 +15,11 @@ from devkit_core.core import GitError, run_git
 from devkit_core.core.git import run_git_result
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
+from devkit_docs.features.documents.models.namespace import Namespace
+from devkit_docs.features.documents.repositories.config import captured_docs_config
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
+    DocumentIndex,
     in_remark_store,
     in_source_directory,
     is_document_file,
@@ -30,6 +33,19 @@ class Snapshot:
     identity: str
     files: dict[str, str]
     config: str | None
+
+
+def load(root: Path, snapshot: Snapshot) -> tuple[DocumentIndex, tuple[Namespace, ...]]:
+    """Index one captured side with its own settings, never the files on disk."""
+    root = root.resolve()
+    namespaces = captured_docs_config(snapshot.config).namespaces
+    index = DocumentIndex.load(
+        root,
+        # The capture preserves walk order for diagnostics and duplicate declarations.
+        files=(root / path for path in snapshot.files),
+        read=lambda path: snapshot.files[path.relative_to(root).as_posix()],
+    )
+    return index, tuple(namespaces)
 
 
 def _eligible(path: str) -> bool:

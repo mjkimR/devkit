@@ -1,0 +1,38 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T05:45:14.193722Z'
+status: completed
+summary: All 14 targets match the documentation diff, both waivers and the unaffected roles hold, and both handle datasheets reproduce real handles. The stated lifetime of a handle contradicts the implementation, and two statements are imprecise.
+findings:
+- issue: Three documents say that an edit to another document never expires a handle, but an edit to the cited document or to the use case behind a matrix step does.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-lookup.md:425, docs/designs/documents/DESIGN-document-graph-refresh/design.md:68 and docs/development/reference/docs.md:61-62,97-98,134-135 at ca5f838a6 against the resolved facts in each digest
+  failure_condition: A cited rule is renamed or restored, a cited document moves, or a use case changes a referenced step while the citing source stays untouched.
+  suggested_action: Name what the citations resolve to as part of the evidence and limit the promise to unrelated documents.
+  resolution: open
+  severity: P1
+- issue: The rule Hidden history requires the command in every output, but JSON returns the count only.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-lookup.md:402-403 against sections 4.3 and AC-06
+  failure_condition: A reader or test of the rule expects the command in a JSON response.
+  suggested_action: Require the count in every output and the command in text.
+  resolution: open
+  severity: P2
+- issue: The reconcile record omits two reworded rules.
+  evidence: specs/2026-12/20261222-compact-document-graph-cli/reconcile.md:46-48 against Snapshot refusal and Committable index
+  failure_condition: A reader uses the record as the list of changed rules.
+  suggested_action: Add both rules with their unchanged conditions.
+  resolution: open
+  severity: P3
+assumptions:
+- Isolated reviewer subagent with matching tree, index and HEAD snapshots
+unverified_areas:
+- Omitted records and the namespace branch of a filtered seed were read in code, not run
+checks:
+  rules: PASS devkit rules check --ci with 0 errors
+  handles: PASS recomputed one change handle and two matrix handles
+  tests: SKIP not rerun; caller reports PASS in envelopes/reverify-01.yaml at fd941fef8
+diff_scope:
+  base: dc7e2d84414ba5b3e819d9fbd06733acb43cf11c
+  head: ca5f838a6cd8b08b17606cf39e5d4fd90e27f4a2
+activity_effort: medium

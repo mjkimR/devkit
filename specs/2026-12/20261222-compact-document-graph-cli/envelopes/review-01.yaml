@@ -1,0 +1,57 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T05:38:05.664280Z'
+status: completed
+summary: AC-01 to AC-04 and AC-06 to AC-09 hold by tests and reviewer probes. AC-05 fails on one stale hop handle and one fix text. Four further findings cover wording, the blueprint and a test gap.
+findings:
+- issue: A hop handle listed for a whole document still opens after its evidence changes, because a pair that cites one rule shares its handle with the rule-seeded part.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py:57-61,194-202 at fe64627a6. A listed h-0577f0466d3a36bd still opened with the old 2 of now 3 citations
+  failure_condition: All citations of the pair name one rule, and a citation of another rule or of the whole document joins later in the same source passage.
+  suggested_action: Add the selected rule to the digest so that a part never equals its pair. Test that a second rule expires the pair handle.
+  resolution: open
+  severity: P1
+- issue: A change handle that names an unregistered namespace is refused with the --namespace advice, which detail does not accept.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py:197-203 and services/namespaces.py require at fe64627a6
+  failure_condition: The namespace suffix is mistyped, or the namespace left the settings after the listing.
+  suggested_action: Refuse it as a stale handle with a fix that names docs graph changes. Correct section 5 of plan.md.
+  resolution: open
+  severity: P2
+- issue: The reference overstates how long a handle stays valid.
+  evidence: docs/development/reference/docs.md, Follow a citation and Review citation changes at fe64627a6
+  failure_condition: A reader edits text above a listed citation in the same file and expects the handle to open.
+  suggested_action: Say that the text and position of its citations expire a handle and that edits to other documents do not.
+  resolution: open
+  severity: P3
+- issue: The filtered-seed message gives status unset for an auxiliary file of a completed bundle.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py:147 at fe64627a6
+  failure_condition: The seed is a plan or tasks file of a completed spec bundle.
+  suggested_action: Name the completed bundle when the document has no status.
+  resolution: open
+  severity: P3
+- issue: Text lists the cited rules of an unresolved target in rules, which the reference defines as resolved rules.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py:117 at fe64627a6
+  failure_condition: A source cites a rule of a missing or ambiguous document.
+  suggested_action: Document that rules holds the rules as written when reason is present.
+  resolution: open
+  severity: P3
+- issue: The blueprint names no entrypoint for the new use case, and no test covers the unresolved reason or several rule errors of an omitted hop.
+  evidence: specs/2026-12/20261222-compact-document-graph-cli/target-docs.md section 1 and test_graph_paths.py:214,277-285 at fe64627a6
+  failure_condition: A lookup by code path does not find the owner of usecases/graph_detail.py, or a later edit drops reason from an omitted hop unnoticed.
+  suggested_action: Add the entrypoint and extend the oversized-hop test.
+  resolution: open
+  severity: P3
+assumptions:
+- Isolated reviewer subagent with matching tree, index and HEAD snapshots
+unverified_areas:
+- AC-10 rests on the caller's selection output
+- Paired evidence of change groups was not compared with the base
+checks:
+  tests: PASS 941 passed on the documents feature
+  lint: SKIP not rerun; caller reports PASS at fe64627a6bf53465208a61f1343252790caffff3
+  affected: SKIP not rerun; caller reports PASS at fe64627a6bf53465208a61f1343252790caffff3
+diff_scope:
+  base: dc7e2d84414ba5b3e819d9fbd06733acb43cf11c
+  head: fe64627a6bf53465208a61f1343252790caffff3
+activity_effort: medium

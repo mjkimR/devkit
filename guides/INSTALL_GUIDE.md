@@ -224,14 +224,12 @@ Check `uv run devkit config show` and `uv run devkit status --bundles` against t
 ### Verify document graphs
 
 Only run these checks with a document runtime that includes the graph commands. Use
-`uv run devkit docs graph --help` and `uv run devkit docs graph schema` to check the installed
-revision. If a pinned version predates graph support, report the gap before proposing an upgrade.
+`uv run devkit docs graph --help` to check the installed revision. If a pinned version predates graph support, report the gap before proposing an upgrade.
 
-In a Git project, `uv run devkit docs graph changes --staged --check` compares the staged
-projection with a clean build. It leaves the index unchanged. An empty change list is valid.
-If the user wants this on each commit, append the command to the existing
-`[gates.settings.verify-commands]` commands after checking its cost. Existing rules still decide link
-validity. See [graph checks](../docs/development/reference/gate.md) and
+Run `uv run devkit docs graph paths ID --direction in` with the ID of an existing document. In a Git project,
+`uv run devkit docs graph changes --staged` lists the staged citation changes. It writes no file, and an empty change
+list is valid. The rules decide link validity. See
+[following a citation](../docs/development/reference/docs.md#follow-a-citation) and
 [UX matrix examples](../docs/development/reference/docs.md#trace-an-action-to-its-source).
 
 When Cypher was requested, test the engine itself. An empty repository can return zero rows.

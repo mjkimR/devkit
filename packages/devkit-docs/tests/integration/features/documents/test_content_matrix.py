@@ -161,11 +161,10 @@ def _compare_query(root: Path, *, keyed: bool = False) -> list[dict[str, Any]]:
 
 
 @_ENGINE
-def test_query_and_matrices_lose_only_the_deleted_row_after_refresh(project: Path) -> None:
+def test_query_and_matrices_lose_only_the_deleted_row(project: Path) -> None:
     first, second = _compare_query(project)
     assert first["source"] == _FIRST and second["source"] == _SECOND
     _screen(project, _FIRST, "", _BULLET)
-    _data(project, "changes", "--refresh")
     assert _compare_query(project) == [second]
 
 

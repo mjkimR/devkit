@@ -3,11 +3,15 @@ id: ADR-document-graph-refresh
 title: Reuse citation edges across verified Git snapshots
 summary: For reviewing document changes, we reuse projection records against fresh Markdown indexes to expose changes in untouched sources, accepting a full input read on both sides.
 proposal: SPEC-document-graph-refresh
-status: accepted
+status: superseded
+superseded_by: ADR-recompute-document-graph-comparisons
 created_at: 2026-12-22
 ---
 
 # [ADR-document-graph-refresh] Reuse citation edges across verified Git snapshots
+
+Superseded by `ADR-recompute-document-graph-comparisons`: every decision it holds. The fresh index and the effect of a changed
+target on untouched files continue there.
 
 ## 1. Context & Problem Statement
 
@@ -34,8 +38,8 @@ Use a HEAD baseline for explicit comparisons. A fresh index keeps the resolver a
 
 - Each comparison resolves identity through a fresh Markdown index. → `CAP-DOCS-document-model#graph-projection` (MUST).
 - A changed target also affects incoming citations in untouched files. → `CAP-DOCS-document-model#incoming-citations` (MUST).
-- Only explicit refresh can publish a baseline. → `CAP-DOCS-document-lookup#read-isolation` (MUST).
-- Verification compares the incremental result with clean builds. → `CAP-DOCS-document-lookup#projection-check` (MUST).
+- Only explicit refresh can publish a baseline.
+- Verification compares the incremental result with clean builds.
 
 ## 5. Consequences
 
