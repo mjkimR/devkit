@@ -8,12 +8,17 @@ targets:
   - file: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
+  - file: docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md
+  - file: docs/capabilities/delivery/CAP-DLV-workflow-definitions.md
+  - file: docs/capabilities/delivery/CAP-DLV-cli-and-output.md
+  - file: docs/development/reference/workflow.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
   - file: docs/capabilities/delivery/CAP-DLV-spec-bundles.md
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
+  - file: docs/capabilities/documents/CAP-DOCS-document-search.md
   - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
   - file: docs/usecases/delivery/UC-advance-an-idea.md
   - file: docs/usecases/delivery/UC-route-development-intent.md
@@ -59,6 +64,10 @@ authorized ordering exceptions in pickup evidence when the body is empty.
    check the retained outcome and verification destination. Preserve the existing SDD
    status test and explicit ordering exception. Never infer readiness from provenance.
 
+8. **Mixed next work**: WHEN recommending work, the Host MUST present active or paused
+   Adaptive work for continuation via original evidence without invoking an SDD stage, exclude returned attempts,
+   and include eligible neutral requests beside formal drafts in the existing ordering.
+
 ### `CAP-DLV-adaptive-development`
 
 1. **Lightweight workspace**: WHEN Adaptive takes ownership, the Host MUST use the shared
@@ -89,6 +98,24 @@ heading checks and the no-record path for immediate experiments.
 Keep the existing guarded command and task isolation rules. Clarify that valid Adaptive
 workspaces and neutral proposals are outside SDD Unit attachment and cleanup.
 
+### `CAP-DLV-workflow-orchestration`
+
+1. **Anchor eligibility**: WHEN a methodology excludes an anchor, the workflow engine
+   MUST refuse binding and workflow mutations before writing, including explicit,
+   default and handoff selection. Preserve unrelated workflows and the existing
+   missing-anchor and ambiguous-anchor checks.
+
+### `CAP-DLV-workflow-definitions`
+
+1. **Binding exclusions**: WHERE the SDD workflow would bind a proposal or spec, the
+   integration MUST exclude explicitly neutral and Adaptive anchors, including conflicting
+   markers, before generic selection can grant workflow access. Keep the check independent
+   of installed docs code and apply it to project overrides of the same SDD workflow.
+
+Document the generic constraint in the binding interface. In `CAP-DLV-cli-and-output`
+and the workflow reference extend `WORKFLOW_NOT_BINDABLE` (exit 2) with the affected
+anchor as target and recovery through the owning entry. Keep other refusals unchanged.
+
 ### `CAP-DLV-proposal-authoring`
 
 1. **Formal adoption**: WHEN `new --from-queue` is requested, the command MUST require
@@ -112,6 +139,12 @@ options, evidence, output and refusal cases. Preserve ordinary `new` and extensi
 4. **Retry identity**: WHEN resuming an interrupted transfer, the Host MUST reuse a
    matching published successor and stop on a competing claim or unknown ownership.
 
+5. **Outgoing prerequisites**: WHEN moving a request to an Adaptive workspace or
+   returning it, the Host MUST preserve the source namespace and outgoing prerequisites
+   on the successor anchor and compare resolved targets before publication.
+6. **Retained attempts**: WHEN rewriting references or settling conflicts, SDD handoff
+   MUST exclude returned history on each relevant snapshot and preserve the feedback
+   exception. Extend §§4.1, 4.3 and 4.10, including alias scans.
 Describe the Adaptive path separately from §4.1 SDD moves. Verify open feedback IDs,
 repaired links and material paths. Keep the formal handoff mechanism and carry
 `pickup.yaml` as existing materials for adopted proposals.
@@ -168,6 +201,15 @@ slug and alias collision checks to both paths, except the source being replaced.
 2. **Former request lookup**: WHEN looking up a retired request in the common view, the
    Host MUST follow unique recorded origin and return links or surface an unresolved
    chain. Keep exact `resolve`, `refs`, alias and overlay semantics.
+
+### `CAP-DOCS-document-search`
+
+1. **Mixed candidates**: Replaces **Candidates**. WHEN searching the selected kinds and
+   namespaces, search MUST hide returned attempts under the same history filter as
+   completed bundles and retain the current feedback exception.
+2. **Optional workspace summary**: Replaces **Fields**. WHEN a valid Adaptive workspace
+   omits its summary, search MUST use the existing ID-only metadata fallback and keep
+   title, area and body in lexical ranking. Keep the ranking of all other documents.
 
 ### `CAP-GOV-spec-rules`
 

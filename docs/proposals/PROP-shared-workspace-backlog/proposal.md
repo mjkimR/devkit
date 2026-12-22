@@ -139,7 +139,10 @@ bulk deletion.
 
 ### Incoming prerequisites
 
-Use the shared `SPEC-` identity to preserve direct dependencies. At Adaptive handoff, resolve
+Use the shared `SPEC-` identity to preserve direct dependencies. At Adaptive handoff, copy
+all outgoing `depends_on` IDs and the original namespace onto the successor anchor when
+present. Compare the resolved targets before and after the move. Keep an authorized
+ordering exception separate from its edges, including on return. Resolve
 live incoming `depends_on` edges to the successor in the same change under the existing
 authorization rules. If an edge cannot move safely, retain the proposal and report the blocker.
 On return, redirect live edges to the queued successor before retiring the active claim.
@@ -246,7 +249,9 @@ Resolve a former proposal ID for the report by matching the unique recorded orig
 including translated aliases and SDD handoff provenance. Follow explicit return links to
 the current request, showing attempts separately. Refuse loops, missing links or competing
 matches. This historical lookup creates no aliases across kinds and cannot resolve a
-current reference or satisfy a prerequisite. Keep the original slug for pickup. A return
+current reference or satisfy a prerequisite. Keep the original slug for pickup. Carry
+optional namespace, aliases translated to spec IDs, and prerequisites on the anchor
+only when present. Preserve the original proposal names in transfer evidence. A return
 uses a fresh unused slug and records the reciprocal IDs, the remaining scope and the old
 attempt's evidence. Preserve outgoing prerequisites, namespace and still-valid milestone
 placement on the successor. Move live edges with explicit disposition and carry open
@@ -262,6 +267,15 @@ the candidate's own occupancy. Preserve the ID, request and supporting files, re
 neutral metadata with the formal draft binding and publish before Planning. No implicit
 unbound fallback. Refuse ordinary formal mutations of neutral records. Existing SDD
 acceptance, feedback moves, handoff, cleanup and direct intake stay in place.
+Exclude valid returned history on each relevant snapshot from SDD handoff rewriting,
+alias conflict scans and automatic conflict settlement, except for live feedback.
+
+**Generic workflow access.** A matching filename alone cannot enroll a neutral or
+Adaptive anchor. Enforce the exclusion before writes at the generic workflow boundary,
+including explicit binding, default selection and rebinding. Reject incompatible records
+before creating decisions or envelopes. Keep policy with SDD and avoid imports of docs
+or spec from the workflow engine. Use a generic constraint supplied by the owning
+methodology, leaving unrelated workflow layouts unaffected.
 
 **Checkpoint.** Keep all required recovery facts inline for this release. Link detailed
 notes and decisions only after checking their destinations. Preserve backups in Git and
@@ -299,3 +313,11 @@ Unit. Exercise a dependent through interrupted transfer, retry, pause, return an
 completion. Verify that only verified completion unblocks it. Upgrade a legacy checkpoint with
 an extension and an immediate task that has no workspace. Restore the previous checkpoint
 if any recovery fact becomes unreachable.
+
+With a returned attempt and only its queued successor left, recommend the successor.
+Repeat an authorized out-of-order pickup through return and assert identical outgoing
+targets, namespace and continuing blocker. Hand off another proposal under SDD and
+compare the returned anchor and notes byte for byte while its open feedback reference
+changes. Attempt generic binding to both neutral and Adaptive anchors, including a default
+workflow, and verify refusal leaves both files and records unchanged. Verify a matching
+unrelated custom workflow still operates on its own anchor.

@@ -36,13 +36,14 @@ move would leave a milestone reviewer unable to distinguish a transfer from deli
 Keep a neutral request until a verified transition selects its owner. This makes recovery
 possible from repository evidence without a second queue.
 
-Supersedes in part `ADR-roadmap-and-milestones-ledger`: the draft-only representation of unstarted requests, the prohibition on carrying historical milestone identity to a workspace, and the completed-status-only readiness test for transferred Adaptive work.
+Supersedes in part `ADR-roadmap-and-milestones-ledger`: the draft-only representation of unstarted requests, the prohibition on carrying historical milestone identity to a workspace, the completed-status-only readiness test for transferred Adaptive work, and the Next work clauses limiting candidates to drafts and treating every incomplete spec as in progress.
 
 - A deferred request may be a neutral proposal under either approach. → `CAP-DLV-backlog-and-milestones` the **Deferred request** draft (MUST).
 - A single validated publication transfers ownership. → `CAP-DLV-backlog-and-milestones` the **Single pickup** draft (MUST).
 - Adaptive work uses the shared spec layout with a minimal header. → `CAP-DLV-adaptive-development` the **Lightweight workspace** draft (MUST).
 - A workspace retains historical placement as evidence while direct proposal membership alone counts. → `CAP-DLV-backlog-and-milestones` the **Milestone evidence** draft (MUST).
 - Direct prerequisites move under explicit authority on transfer and return. → `CAP-DLV-proposal-handoff` the **Live prerequisites** draft (MUST).
+- Recommendations include neutral requests and exclude returned attempts. → `CAP-DLV-backlog-and-milestones` the **Mixed next work** draft (MUST).
 - A returned attempt cannot satisfy a prerequisite. A transferred Adaptive completion needs evidence. → `CAP-DLV-backlog-and-milestones` the **Scheduling proof** draft (MUST).
 
 ## 5. Consequences
