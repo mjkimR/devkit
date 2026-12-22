@@ -225,3 +225,16 @@ def test_unpageable_view_or_locator_cannot_return_a_nonadvancing_offset() -> Non
     (group,) = _page(changes)["groups"]
     with pytest.raises(ArgumentError, match="locator"):
         _page(changes, group["handle"])
+
+
+@pytest.mark.parametrize("reason", ["missing", "ambiguous"])
+def test_partial_repair_cannot_displace_a_genuine_loss(reason: str) -> None:
+    old = replace(_edge(0), target=Unresolved(TARGET.id, reason), fragment="absent")
+    repaired = replace(old, target=TARGET, rule_error="missing")
+    other = replace(
+        _edge(20, "UC-other"), target=replace(TARGET, id="UC-other", path="docs/other.md"), fragment="valid"
+    )
+    broken = replace(other, rule_error="missing")
+    changes = _compare([old, other], [repaired, broken], untouched=True)
+    assert _page(changes, limit=1)["groups"][0]["fragment"] == "valid"
+    assert [change.kind for change in changes] == ["lost", "changed"]

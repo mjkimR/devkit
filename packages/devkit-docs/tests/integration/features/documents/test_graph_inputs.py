@@ -201,3 +201,13 @@ def test_newline_normalization_preserves_byte_identity(repo: Path) -> None:
     _, changed = capture(repo, False)
     assert changed.files == working.files
     assert changed.identity != working.identity
+
+
+def test_intent_to_add_can_replace_a_tracked_file(repo: Path) -> None:
+    path = "docs/again.md"
+    (repo / path).write_text("committed")
+    _commit(repo)
+    run_git(repo, "rm", "--cached", path)
+    run_git(repo, "add", "-N", path)
+    with pytest.raises(AdvisoryError, match="intent-to-add"):
+        capture(repo, True)

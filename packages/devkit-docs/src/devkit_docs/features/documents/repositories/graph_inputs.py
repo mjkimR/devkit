@@ -123,8 +123,9 @@ def _staged(root: Path, commit: str | None) -> Snapshot:
         (root / selected).stat()
     entries = _entries(run_git(root, "ls-files", "--stage", "-z", index=index), staged=True)
     # Intent-to-add has the same stage and object ID as a real empty file. Compare Git's two
-    # interpretations of those entries without inspecting unstable ls-files --debug output.
-    diff = ("--no-optional-locks", "diff", "--cached", "--name-only", "-z", "--no-renames")
+    # interpretations including status: a tracked file removed and added back with -N
+    # appears as a modification in one and a deletion in the other.
+    diff = ("--no-optional-locks", "diff", "--cached", "--name-status", "-z", "--no-renames")
     base = () if commit is None else (commit,)
     visible = run_git(root, *diff, "--ita-visible-in-index", *base, index=index)
     if visible != run_git(root, *diff, "--ita-invisible-in-index", *base, index=index):

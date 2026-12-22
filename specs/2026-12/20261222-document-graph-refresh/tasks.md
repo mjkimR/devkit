@@ -63,3 +63,13 @@ Starting HEAD 797c4eba05ac89f5177b385179bade66553ba746, observed base 8da919a309
 3. All five pytest exits passed (66). `just lint-check`, `just check`, `uv run devkit sync --check`, `uv run devkit rules check` (23), `just test-affected --base 8da919a309e3249d650b1131b827b5ed23cc13c8` (4548) and the same with `--tier e2e` (144) passed.
 4. No outstanding problems or expected failures.
 5. Ready for independent verification.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD bca644582886f3a36d3653aa940d3e6db0c2e283, observed base 8da919a309e3249d650b1131b827b5ed23cc13c8, tasks T-01, T-02, T-03, T-04.
+
+1. T-01 graph_inputs.py and test_graph_inputs.py compare Git statuses for intent-to-add. T-04 graph_changes.py and test_graph_changes.py rank a partial repair below a true loss. T-02 and T-03 unchanged.
+2. The review probe exposed a missing-document to missing-rule transition. The Git fixture also confirmed path-only comparison hid intent-to-add on a previously tracked file. The implementer repaired both within their original tasks.
+3. Three added regressions failed before repair. All four focused exits now pass (54), plus lint, types and 4543 affected tests since the starting HEAD. No E2E file changed.
+4. No outstanding problems or expected failures.
+5. Release projection and grouping interfaces to T-05.

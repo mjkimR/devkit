@@ -68,7 +68,7 @@ class Change:
             return "moved"
         if self.before.reason is None and self.after.reason is not None:
             return "lost"
-        if self.before.rule_error is None and self.after.rule_error is not None:
+        if self.before.reason is None and self.before.rule_error is None and self.after.rule_error is not None:
             return "lost"
         return "changed"
 
