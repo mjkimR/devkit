@@ -138,6 +138,7 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
 | `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
+| `DOCS_GRAPH_SNAPSHOT` | error | A Git or document input could not be captured or changed during comparison | Resolve conflicts, restore access to files and Git objects, then retry with stable inputs |
 | `DOCS_GRAPH_ENGINE` | error | The optional engine could not load or execute the read | Install `devkit-docs[graph]`, check SQLite, remove any embedded NUL and compare the statement with `docs graph schema` |
 | `DOCS_GRAPH_TIMEOUT` | error | The reader exceeded the execution budget or was interrupted | Reduce the number of hops or narrow the selected view |
 | `DOCS_ADR_TRACE_PLANNED_STALE` | hygiene note | `devkit rules check -p hygiene` (extension `docs-adr-traces`): a Decision Outcome item of an accepted decision has a `(planned)` or drafted-rule trace naming what has landed | Update the trace (`CAP-DOCS-document-model`) |

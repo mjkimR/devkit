@@ -8,22 +8,22 @@ plan: PLAN-document-graph-refresh
 # Task Breakdown: `SPEC-document-graph-refresh` Refresh document relationships from Git changes
 
 ## Wave 1
-- [ ] [T-01] Capture Git and working inputs without writes
+- [x] [T-01] Capture Git and working inputs without writes
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_inputs.py`
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/integration/features/documents/test_graph_inputs.py_
-- [ ] [T-02] Publish and validate the disposable baseline
+- [x] [T-02] Publish and validate the disposable baseline
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_cache.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_cache.py`
   - _Requirements: AC-02_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/integration/features/documents/test_graph_cache.py_
-- [ ] [T-03] Reproject affected sources from captured text
+- [x] [T-03] Reproject affected sources from captured text
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/config.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_projection.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_reuse.py`
   - _Requirements: AC-03_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/integration/features/documents/test_graph_reuse.py_
-- [ ] [T-04] Pair and page transitions and occurrence evidence
+- [x] [T-04] Pair and page transitions and occurrence evidence
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py`, `packages/devkit-docs/tests/unit/features/documents/test_graph_changes.py`
   - _Requirements: AC-04_
   - _Depends-On: none_
@@ -41,3 +41,15 @@ plan: PLAN-document-graph-refresh
   - _Exit-Check: uv run devkit rules check_
   - _Exit-Check: just test-affected --base 8da919a309e3249d650b1131b827b5ed23cc13c8_
   - _Exit-Check: just test-affected --base 8da919a309e3249d650b1131b827b5ed23cc13c8 --tier e2e_
+
+## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD 6afc38df0b594004368cf2f1f6b910f647f43600, observed base 8da919a309e3249d650b1131b827b5ed23cc13c8, tasks T-01, T-02, T-03, T-04.
+
+1. T-01 through T-04 changed their listed files. The orchestrator added the capture diagnostic to `docs/development/reference/docs.md` with T-01 so the documented-code check covers it.
+2. The architecture test rejected a repository import of namespace services. T-03 now accepts the existing resolver and validator from the caller. The four emulated implementers had disjoint assignments. Union inspection cannot attribute sibling edits. Two automatic T-02 patch backups matched the source and test, and were preserved in ignored scratch.
+3. All four pytest exits passed (51). `just lint-check`, `just check` and `just test-affected --base 6afc38df0b594004368cf2f1f6b910f647f43600` passed (4548). No E2E files changed.
+4. No outstanding problems or expected failures.
+5. Release projection and grouping interfaces to T-05.

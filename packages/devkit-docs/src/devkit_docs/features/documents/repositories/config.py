@@ -23,10 +23,12 @@ typo never fails another reader.
 
 from __future__ import annotations
 
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from devkit_core.core import is_safe_relpath
+from devkit_dist.base.errors import ConfigError
 from devkit_dist.features.project.models.templates import TemplateKey, TemplateTable
 from devkit_dist.features.project.repositories.project import read_project_config
 
@@ -106,7 +108,19 @@ def template() -> list[TemplateTable]:
 
 def read_docs_config(root: Path) -> DocsConfig:
     """The ``[tool.docs]`` table of the project at ``root``; defaults when absent."""
-    tool = read_project_config(root).get("tool", {})
+    return _docs_config(read_project_config(root).get("tool", {}))
+
+
+def captured_docs_config(text: str | None) -> DocsConfig:
+    """Validate the captured configuration without consulting the working tree."""
+    try:
+        config = tomllib.loads(text) if text is not None else {}
+    except tomllib.TOMLDecodeError as exc:
+        raise ConfigError(f"invalid config .devkit/config.toml: {exc}", target_files=[".devkit/config.toml"]) from exc
+    return _docs_config(config.get("tool", {}))
+
+
+def _docs_config(tool: object) -> DocsConfig:
     table = tool.get(TABLE, {}) if isinstance(tool, dict) else None
     if not isinstance(table, dict):
         raise DocsConfigError("config tool.docs: expected a table")
