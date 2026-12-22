@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T03:46:37.555799Z'
+status: completed
+summary: Incoming routes now show their shared step, action and transition once. Both detail rows agree with Cypher on the original feedback. The repeated lookup path appears once instead of three times in the depth-two text sample. No Host-answered questions.
+findings: []
+assumptions:
+- Handles remain opaque. The design records derivation because detail reads a token from an earlier invocation. No engine is needed for matrices.
+checks:
+  tests: PASS 221 focused, just test-affected --base 6f63c4c0bb37602a5668beaf6f6254da8089396a 4670 passed and --tier e2e 163 passed on c9b1eac2d0ad26913817b117150df17a929789d5. Subsequent changes limited to docs and records.
+  build: PASS just check and uv run devkit sync --check
+  lint: PASS just lint-check and uv run devkit rules check --ci --base 6f63c4c0bb37602a5668beaf6f6254da8089396a
+diff_scope:
+  base: f8e054f8dfa8bc9668b7fa88d78e4e95ca3c11c0
+  head: f715948cb2babacc5ac42127625020d2a9cc8762
