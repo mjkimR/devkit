@@ -1248,7 +1248,7 @@
     },
     ".agents/skills/deep-research/SKILL.md": {
       "mode": 420,
-      "sha256": "d1c9d80d674e1b2c07c878a197a7f4a9c45c9fad6fdf508f67610bc3e45bbbca"
+      "sha256": "06bf644aac8629fc1b5897919dc46d84efd784ecad1fe8925e8a4bbf01d906b3"
     },
     ".agents/skills/deep-research/agents/openai.yaml": {
       "mode": 420,
@@ -1664,7 +1664,7 @@
     },
     ".claude/skills/deep-research/SKILL.md": {
       "mode": 420,
-      "sha256": "eb9a3157d9351655011ebeebd318576b14841e8db6c9063bbc7ae36bcff58184"
+      "sha256": "0e8b2b904f01198a6e9fbe2e523bb6b6051df7d10ad909767cf0748c61f442f1"
     },
     ".claude/skills/deep-research/references/cloud-handoff.md": {
       "mode": 420,
@@ -2180,7 +2180,7 @@
     },
     ".devkit/managed/deep-research/skills/deep-research/SKILL.md": {
       "mode": 420,
-      "sha256": "d1c9d80d674e1b2c07c878a197a7f4a9c45c9fad6fdf508f67610bc3e45bbbca"
+      "sha256": "06bf644aac8629fc1b5897919dc46d84efd784ecad1fe8925e8a4bbf01d906b3"
     },
     ".devkit/managed/deep-research/skills/deep-research/references/cloud-handoff.md": {
       "mode": 420,

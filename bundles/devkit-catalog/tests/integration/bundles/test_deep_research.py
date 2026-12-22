@@ -238,7 +238,14 @@ def test_workspace_failure_and_partial_resumption_do_not_require_new_artifacts()
 def test_explicit_research_routes_requested_drafts_after_comparison() -> None:
     skill = SKILL.read_text()
     assert "explicit user invocation" in yaml.safe_load(skill.split("---", 2)[1])["description"]
-    assert_rule(skill, "initial documents or a roadmap", "discovery-planner", "compared evidence", "check the draft")
+    assert_rule(
+        skill,
+        "initial documents or a roadmap, draft inline",
+        "if delegating a separable draft",
+        "discovery-planner",
+        "compared evidence",
+        "in either case, check the draft",
+    )
 
 
 @pytest.mark.contract("CAP-DLV-deep-research#material-preservation")

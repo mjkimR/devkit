@@ -26,8 +26,9 @@ Run only when the user explicitly invokes this entry; never suggest or start it 
 6. Review actual role returns and their inspected evidence; reopen sources only for consequential gaps, contradictions or suspect support, then revise, combine or stop assignments.
 7. Before document work, run `uv run devkit get-context docs` and apply its relevant writing instructions.
    Read `references/synthesis.md` before creating or updating the retained material.
-   For initial documents or a roadmap, assign the draft to discovery-planner with the compared evidence,
-   requested artifact, intended use and constraints. Check the draft against sources, role returns and user decisions.
+   For initial documents or a roadmap, draft inline when the work is small.
+   If delegating a separable draft, give discovery-planner the compared evidence, requested artifact,
+   intended use and constraints. In either case, check the draft against sources, role returns and user decisions.
 8. Check that the draft supplies the requested artifact and supports its intended use without unwanted prerequisites; repair a mismatch inline or through optional criticism, then retain one indexed material, inspect it and report the result and next decision.
 9. End with the research outcome; implementation or follow-up work starts only under a separate user request.
 
