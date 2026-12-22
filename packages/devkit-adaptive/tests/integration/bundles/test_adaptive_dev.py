@@ -134,6 +134,14 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         for router in (entry / "SKILL.md", control):
             for link in re.findall(r"\]\(([^)#]+)", router.read_text()):
                 assert (router.parent / link).is_file(), link
+        impact = "references/choice-impact.md"
+        assert_rule((entry / "SKILL.md").read_text(), f"]({impact})", "when asked", "evidence challenges")
+        resume = (entry / "references/current-context.md").read_text().split("## Resume")[1].split("## Recovery")[0]
+        assert_rule(resume, "challenged premise", "](choice-impact.md)", "after these checks")
+        procedure = (entry / impact).read_text()
+        assert_rule(procedure, "current choice", "explicitly depends", "cite the choice and premise")
+        assert_rule(procedure, "sources examined", "coverage gaps", "zero confirmed")
+        assert_rule(procedure, "decisions, records, work status and queues unchanged")
         reference = "references/evidence-and-iteration.md"
         assert_rule((entry / "SKILL.md").read_text(), f"]({reference})", "before research", "implementation")
         evidence = (entry / reference).read_text()
@@ -330,6 +338,7 @@ def test_guidance_is_self_contained_and_references_are_conditional() -> None:
     }
     assert references == {
         "references/steering.md",
+        "references/choice-impact.md",
         "references/extensions.md",
         "references/delegation.md",
         "references/tiers.md",

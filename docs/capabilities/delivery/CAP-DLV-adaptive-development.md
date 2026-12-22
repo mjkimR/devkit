@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "The opt-in /adaptive-dev entry carries one adaptive request through completion under either project default. The Host coordinates roles and extensions, uses trials to select the strongest verified result, checks batches and keeps the project context resumable."
+summary: "The opt-in /adaptive-dev entry carries one adaptive request through completion under either project default. The Host coordinates roles and extensions, uses trials to select the strongest verified result, checks batches and keeps resumable context with optional links to the premises of choices."
 area: delivery
 status: active
 usecases:
@@ -330,6 +330,17 @@ When the method is uncertain, it tests local predictions and protects the strong
 84. **Investigation priority**: WHEN several investigations could change the next choice,
     the Host SHOULD weigh their evidenced contribution to the remaining gap against the cost
     of distinguishing them while reserving capacity for required verification.
+85. **Optional choice links**: The Host MAY link a choice to a specific assumption or earlier decision
+    in existing free-form notes or project decisions.
+86. **Dependent choices**: WHEN asked for impact or when evidence challenges a premise, the Host MUST
+    report every current choice explicitly linked to that premise in the examined sources, citing
+    the choice and premise and explaining why to revisit it.
+87. **Possible matches**: WHEN reporting impact, the Host MUST distinguish possible prose matches
+    and indirect relationships from confirmed direct links.
+88. **Review limits**: WHEN reporting impact, even with zero confirmed links, the Host MUST identify
+    the sources examined, unresolved references and coverage limits.
+89. **Read-only impact review**: The review itself MUST leave decisions, records, work status and
+    queues unchanged without starting or reopening work.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
@@ -442,6 +453,16 @@ caller retains its own required records.
 without invoking a model; its module docstring holds the evidence schema, verdicts and limits.
 
 ### Product notes and resume
+
+A direct link explicitly identifies what the choice depends on. A unique label suffices within
+one note or the live conversation. Across sources, use the full document ID or an ID-free
+note's path, plus a heading or quoted passage when necessary. No workspace or new record is required.
+
+The Host checks the supplied evidence and relevant notes and decisions identified by the
+conversation or validated current context. On resume it verifies the source and current applicability
+of each link. Missing, ambiguous, stale or conflicting references remain unresolved until verified.
+A choice linked only through another choice falls outside the direct count. Independent work
+continues under its existing instructions.
 
 Product notes reuse existing destinations and are written only when they help the next decision or describe
 retained behavior. Native capability/use-case/decision/milestone semantics apply only when their subject warrants

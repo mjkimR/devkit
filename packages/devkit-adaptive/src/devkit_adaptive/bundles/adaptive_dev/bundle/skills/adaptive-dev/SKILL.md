@@ -45,6 +45,8 @@ description: Handles product discovery, fixes, implementation and usage verifica
 
 - Treat informal ideas as notes and keep the current plan and independent writers running.
 - Answer questions and honor direct instructions. Recheck only work affected by a factual correction.
+- Read [`references/choice-impact.md`](references/choice-impact.md) when asked which choices depend on a premise,
+  when evidence challenges an assumption or earlier decision, or before linking a choice to one.
 - For explicit `/steer`, follow the [steer skill](../steer/SKILL.md) before further work.
 - Read [`references/steering.md`](references/steering.md) when applying a control or restoring convergence.
 - Apply the active mode at every step, including retries. Only `/steer resume` lifts convergence.

@@ -2,7 +2,7 @@
 id: PROP-adaptive-decision-tracking-target
 title: Target Living Spec Structure for PROP-adaptive-decision-tracking
 status: draft
-proposal: PROP-adaptive-decision-tracking
+proposal: SPEC-adaptive-decision-tracking
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md

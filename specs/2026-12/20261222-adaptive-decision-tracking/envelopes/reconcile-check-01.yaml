@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T13:47:27.447269Z'
+status: completed
+summary: Independent reviewer confirmed CAP-DLV-adaptive-development rules 85–89 and Product notes and resume, UC-advance-an-idea steps 3a and 4c and scenario 23, and the Adaptive reference agree with choice-impact.md. Direct links only, explicit coverage limits and no change of authority.
+findings: []
+assumptions:
+- Codex emulated read-only role, scoped commands, no outside reads or probes. Tree, HEAD and index comparison passed.
+unverified_areas:
+- MAT-adaptive-choice-evidence uses simulated resume checks.
+checks:
+  diff: PASS git diff --check and matching HEAD
+  coverage: PASS All targets changed and recorded, no delivered planned markers, format changes, codes, waivers or unsupported exclusions.
+  evidence: PASS MAT-adaptive-choice-evidence lines 32–74 cover all AC. Both routes reach the same procedure.
+  tests: SKIP review-01.yaml records caller tests at 5e74652747f2b6d051af8bfaa3fa6f8efb17ae30 and unchanged Adaptive package at ae250900cdf0c2ed4c6d21d3402f4c1dfc50fe03.
+  rules: SKIP caller passed CI rules at 96b08727ed9b47da0d33ba9deb121261298dbe75
+diff_scope:
+  base: 61971c12578cd98d42c698d101629e470eb8dfc3
+  head: 96b08727ed9b47da0d33ba9deb121261298dbe75
