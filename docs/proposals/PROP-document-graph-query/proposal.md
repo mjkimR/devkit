@@ -2,7 +2,7 @@
 id: PROP-document-graph-query
 title: Query document relationships with read-only Cypher
 summary: "Let agents trace bounded paths between documents and inspect the Markdown citations behind each result."
-status: draft
+status: reviewing
 created_at: 2026-12-22
 target_area: capabilities/documents/
 priority: high
