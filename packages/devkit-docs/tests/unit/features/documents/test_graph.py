@@ -2,15 +2,28 @@ from __future__ import annotations
 
 import pickle
 from dataclasses import FrozenInstanceError, replace
+from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
 from devkit_docs.features.documents.models import graph
+from devkit_docs.features.documents.repositories import cypher
+from devkit_docs.features.documents.usecases import graph as usecases
 
 
 def test_public_schema_lists_scalar_properties_and_budgets() -> None:
-    assert graph.LABELS == ("Document", "Unresolved")
+    assert graph.LABELS == ("Document", "Unresolved", "Interaction", "ContentItem", "Step")
     assert graph.RELATIONS == ("REFERENCES", "DEPENDS_ON", "SUPERSEDES")
+    assert (
+        *graph.RELATIONS,
+        "HAS_INTERACTION",
+        "ON_ITEM",
+        "SERVES",
+        "TARGETS",
+        "USES_CAPABILITY",
+    ) == graph.ALL_RELATIONS
+    assert set(graph.CONTENT_PROPERTIES) == set(graph.LABELS[2:] + graph.ALL_RELATIONS[3:])
     assert graph.DOCUMENT_PROPERTIES == ("id", "path", "status", "history", "namespace")
     assert graph.UNRESOLVED_PROPERTIES == ("written", "reason")
     assert graph.EDGE_PROPERTIES == (
@@ -77,3 +90,21 @@ def test_query_preserves_scalar_bindings_across_processes_and_caller_mutation() 
     assert restored.params["history"] is False
     with pytest.raises(FrozenInstanceError):
         delattr(query, "statement")
+
+
+def test_document_query_does_not_capture_content(monkeypatch: pytest.MonkeyPatch) -> None:
+    root = Path("project")
+    view = graph.View()
+    index = usecases.DocumentIndex(root)
+    projected = graph.Graph(view, (), ())
+    capture = Mock(side_effect=AssertionError("unexpected interaction read"))
+    execute = Mock(return_value={"rows": []})
+    monkeypatch.setattr(usecases, "_capture", capture)
+    monkeypatch.setattr(usecases, "read_index", lambda root: index)
+    monkeypatch.setattr(usecases, "project", lambda index, view: projected)
+    monkeypatch.setattr(cypher, "execute", execute)
+    result, notices = usecases.GraphQueryUseCase().execute(root, view, "MATCH (d:Document) RETURN d.id AS doc", "{}", 5)
+    assert result == {"rows": []} and not notices
+    assert execute.call_args.args[0] is projected
+    assert not execute.call_args.args[1].content
+    capture.assert_not_called()

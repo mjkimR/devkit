@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines ID lookup, citation paths, Git comparisons and read-only Cypher, decision supersession, document browsing, area rollups and active-work and blockers overlays."
+summary: "Defines ID lookup, citation paths, UX matrices, Git comparisons and read-only Cypher, decision supersession, document browsing, area rollups and active-work and blockers overlays."
 area: documents
 status: active
 usecases:
@@ -25,7 +25,7 @@ created_at: 2026-10-13
 Four commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
 resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
 document or rule in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
-replaced scope. `devkit docs graph` traces paths, expands citations, compares snapshots and runs bounded Cypher (3.10).
+replaced scope. `devkit docs graph` traces paths, lists UX routes, expands evidence, compares snapshots and runs bounded Cypher (3.10).
 `devkit docs list` browses documents with filters. They are the exact-match counterpart of
 `devkit docs search` (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The area rollup
 (3.8, `ADR-area-rollup`) is a library use case, `AreaRollupUseCase` with `AreaListUseCase`, that the repository
@@ -391,6 +391,17 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 34. **Committable index**: IF the selected index contains any unmerged or intent-to-add entry, even outside
     the document roots, THEN staged comparison MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` without reporting or publishing.
 
+35. **Interaction views**: The graph MUST derive element-by-action and step-by-element matrices and read-only Cypher interaction links from the same occurrences for the selected view.
+36. **Interaction selection**: IF the source or a resolved endpoint falls outside the view, THEN the graph MUST exclude that interaction from both presentations.
+37. **Matrix direction**: WHEN a matrix is requested for a UX element, the graph MUST select its authored rows for outgoing traversal or rows targeting it for incoming traversal.
+38. **Matrix input**: IF a matrix request names a resolved non-UX seed or an explicit depth, THEN the command MUST exit 2 with `ARGUMENT_INVALID`.
+39. **Route distinction**: WHEN summarizing a matrix cell, the graph MUST distinguish routes by physical source, item association, action, step bindings, state transition, destination and capability citations including their fragments and rule errors.
+40. **Route count**: WHEN counting a route in a cell, the graph MUST count each contributing row once before paging.
+41. **Matrix traceability**: WHEN expanding a route handle, detail MUST page all contributing occurrences in source order with their exact cells and source locations.
+42. **Matrix evidence change**: IF the selection or any contributing evidence changes, THEN detail MUST reject the handle with exit 2 and `ARGUMENT_INVALID`.
+43. **Matrix budget**: WHEN paging matrices or their detail, the graph MUST apply the graph limits with a usable next offset and a handle or source locator for each oversized record.
+44. **Engine independence**: Matrix listing and expansion MUST work without the optional Cypher engine.
+
 A loss means a resolved document becomes unresolved or a resolved rule acquires a rule error.
 Resolving a formerly missing or ambiguous document without its cited rule is a change.
 Tie breaks use source ID, path, the earlier relation (or later on addition), then compact JSON bytes of
@@ -468,9 +479,53 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
 Text `[PATH]` lines name the local ordinals of `[HOP]` lines that carry full handles. JSON paths carry full handles.
+On ordinary paths, text prints a repeated physical path once unless the same ID has multiple paths on the page.
 Graph schema lists labels, relationship types, scalar properties, grammar, examples and limits.
 Paths carry grouped `hops` and `paths` of handles. Detail returns `occurrences` with a `next` offset or null.
 Query returns `columns` and `rows`. All graph data commands report `truncated`.
+
+#### UX route matrices
+
+Use `graph paths ID --matrix element-action|step-element` on one visible UX document.
+The default `--direction out` selects its own interactions. Use `in` for interactions targeting it.
+Omit `--depth`. The defaults are `--offset 0` and `--limit 50` (1–500). Both commands use the
+graph byte limit and accept the usual namespace and history selection.
+
+- Element/action orders by source ID, path and display trigger.
+- Step/element orders first by use case ID, step key and path, then by source and trigger. Show physical paths on ambiguous step or endpoint labels before paging. Each distinct
+  step gets one entry per route. The other coordinates are `global`, `absent` and `unresolved`.
+  A partially resolved row can appear under both a step and the unresolved coordinate.
+- Within a coordinate, compare item, step bindings, global classification and reason, From, To, destination
+  and ordered capability citations. Distinct feedback contributes to the same count when these facts agree.
+- Successful item keys named `absent` or `invalid` use the full selector spelling, such as `{item:absent}`.
+- Text gives the seed and direction in `[MATRIX]`, common fields in `[SHARED]` and one `[ROUTE]` per
+  group. The seed implies the outgoing source or incoming target. A coordinate equal to the step list
+  represents both. Follow a full handle with `graph detail HANDLE` in the same view.
+- Detail prints `[OCCURRENCE]` with source and cells, then applicable `[ITEM]`, `[STEP]`, `[TARGET_BINDING]`
+  and `[CAPABILITY]` facts. Both commands emit `[SUMMARY]`, `[PAGE]` and, for another page, `[NEXT_CMD]`.
+- JSON includes `matrix`, `seed`, `direction`, `total`, `offset`, `limit`, `next` (offset or null),
+  `truncated` and `notices`. Each entry of `routes` has `handle`, `count`, `source`, `path`, `trigger`,
+  `item`, `steps`, `from`, `to`, `target`, `capabilities` and, for step/element, `coordinate`.
+  Detail returns `handle` and `occurrences` instead. Each occurrence has `source`, `path`, `line`, `start`,
+  `end`, `occurrence`, `cells`, `trigger`, `global_reason` and bindings in `item`, `steps`, `target` and
+  `capabilities`. Bindings preserve `written` with nullable `id`, `path`, `key`, `reason`, `line`, `text`,
+  `fragment` and `rule_error`. An oversized entry sets `omitted` and keeps only the handle and count or
+  the path, line and span. Advance using `next`.
+- A handle binds view, matrix, physical seed, direction, coordinate and all contributing evidence,
+  including resolved item and step text. For `ARGUMENT_INVALID` after edits, repeat the listing.
+  Content comes from the same texts as the index on each read. The Git baseline stays citation-only.
+  See `DESIGN-document-interactions` for identity and token derivation.
+
+#### Interaction query vocabulary
+
+Schema exposes `matrices` (`[MATRICES]` in text) and scalar properties per label and relationship.
+A content query adds `Document-[:HAS_INTERACTION]->Interaction`. The interaction carries `source`, `path`,
+`line`, `start`, `end`, `occurrence`, display `trigger`, seven cells (`trigger_cell`, `step`, `from`, `to`,
+`target`, `capability`, `feedback`) and `item_reason`, `step_reason`, `global_reason`, `target_reason`,
+`capability_reason`. Follow `ON_ITEM` to a ContentItem or `SERVES` to a Step. Both expose owner `id`,
+`path`, `key`, `line` and `text`. Follow `TARGETS` and `USES_CAPABILITY` to UX and capability documents.
+All five relationships expose `occurrence` and `written`. Capability links add `fragment` and `rule_error`.
+Unresolved bindings have no outgoing link. Use `OPTIONAL MATCH` to retain those rows.
 
 `graph changes` accepts `--staged`, `--history`, `--namespace NAME`, `--offset N`, `--limit N` and
 at most one of `--refresh`, `--check` and `--detail HANDLE`.

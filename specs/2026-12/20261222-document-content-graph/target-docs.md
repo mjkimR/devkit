@@ -2,7 +2,7 @@
 id: PROP-document-content-graph-target
 title: Living Spec targets for document-content-graph
 status: draft
-proposal: PROP-document-content-graph
+proposal: SPEC-document-content-graph
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -19,7 +19,7 @@ targets:
 ### `CAP-DOCS-document-model`
 
 Add the interaction projection beside the graph rules. Document the optional Content and Trigger
-suffixes from `PROP-document-content-graph` §3 in the UX interface.
+suffixes from `SPEC-document-content-graph` §3 in the UX interface.
 
 1. **Content identity**: WHEN projecting a Trigger selector, the graph MUST link only the unique matching item declared in the same physical UX document.
 2. **Unresolved content item**: IF the selector is absent, invalid, unmatched or ambiguous, THEN the graph MUST retain the row with the association failure reason.
@@ -34,7 +34,7 @@ suffixes from `PROP-document-content-graph` §3 in the UX interface.
 ### `CAP-DOCS-document-lookup`
 
 Extend §3.10 and the interfaces with the matrix mode of `graph paths`, its `graph detail` handles
-and the schema vocabulary in `PROP-document-content-graph` §3. State flags, defaults, order,
+and the schema vocabulary in `SPEC-document-content-graph` §3. State flags, defaults, order,
 scalar properties, text sentinels, JSON keys, paging and error remedies. Existing citation paths
 and `graph changes` keep their contracts.
 
@@ -64,7 +64,7 @@ The user task, viewer, screens and object register remain unchanged.
 
 ## 3. Architecture & Decision Impact
 
-`PADR-ux-interaction-occurrences` records the shared occurrence choice. Repair only its four draft traces
+`ADR-ux-interaction-occurrences` records the shared occurrence choice. Repair only its four draft traces
 when their rules land. Use the actual promotion path if handoff occurs on a different day. No change to existing ADRs. The architecture search for
 graph projection, Cypher, UX, interaction and matrix found the documents feature in
 `ARCH-05-2-components` and the optional engine in `ARCH-05-1-containers`. Neither responsibility

@@ -1,0 +1,33 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T03:42:56.054697Z'
+status: completed
+review: review-01.yaml
+summary: Author verified all three findings against four new CLI regressions that failed before repair and passed after. Malformed suffixes no longer bind a valid prefix, valid item names distinguish missing selectors, and physical step and destination paths survive paging.
+findings:
+- issue: A malformed key prefix fabricates a SERVES link and resolved coordinate
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/ux.py:55,333-340 and services/content.py:139-142 resolve a prefix
+  failure_condition: Step UC-read 1.2 binds to step 1 plus a malformed binding
+  suggested_action: Require a complete pair boundary for graph links while preserving independent pairs and governance diagnostics
+  resolution: resolved
+  severity: P1
+- issue: Valid item keys can render as failure reasons
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/matrix.py:78-81 and cli/graph.py:167-177 conflate item labels
+  failure_condition: A selector named absent and no selector produce identical summaries
+  suggested_action: Disambiguate success and failure in text and JSON
+  resolution: resolved
+  severity: P1
+- issue: Step and destination labels lose physical identity
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/matrix.py:53-87,132-139 suppresses the distinguishing physical paths
+  failure_condition: Unique aliases for duplicate canonical step or target IDs produce indistinguishable coordinates and routes
+  suggested_action: Include ambiguous physical paths before paging, including a row with two aliased steps
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 221 focused, 4670 affected unit/integration, 163 affected e2e
+  lint: PASS lint, types, sync and working-tree rules
+diff_scope:
+  base: 0fd14d3e9a59fd66a016594701e9ac26c5240ec6
+  head: c9b1eac2d0ad26913817b117150df17a929789d5

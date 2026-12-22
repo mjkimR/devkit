@@ -1,33 +1,27 @@
 ---
-id: PROP-document-content-graph
+id: SPEC-document-content-graph
 title: Trace structured content through UX interactions
-summary: "Connect content items, use case steps and state transitions to the document graph so authors can derive UX matrices from a single declaration."
-status: accepted
-created_at: 2026-12-22
-target_area: capabilities/documents/
-priority: medium
-size: L
-planning_effort: medium
-dev_effort: medium
-milestone: MS-document-graph
-depends_on: [SPEC-document-graph-query, SPEC-document-graph-refresh]
-boundaries:
-  owns:
-    - docs/capabilities/documents/
-    - docs/development/reference/docs.md
-    - packages/devkit-docs/
-    - docs/decisions/2026-12/
-  excludes:
-    - scripts/affected_tests.py
-    - extensions/devkit-viewer/
-    - packages/devkit-agt/
-task_kind: feature
-workflow: sdd-proposal
+summary: Connect content items, use case steps and state transitions to the document graph so authors can derive UX matrices from a single declaration.
+status: completed
+created: 2026-12-22
+depends_on:
+  - SPEC-document-graph-query
+  - SPEC-document-graph-refresh
+related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-DOCS-docs-bundle, CAP-GOV-spec-rules]
+related_usecases: []
+workflow: sdd-spec-feature
 ---
 
-# [PROP-document-content-graph] Trace structured content through UX interactions
 
-## 1. Background & Hypothesis
+# [SPEC-document-content-graph] Trace structured content through UX interactions
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-document-content-graph on 2026-12-22.
+- **Preserved Materials**: `docs/materials/2026-12/20261222-document-content-graph`
+- Target Docs Blueprint: `PROP-document-content-graph-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Which actions lead to `UX-read-supporting-artifact`? Phase two extends the document graph with the
 Interactions rows that explain each route. For “Open supporting file”, both rows cite
@@ -42,25 +36,57 @@ The first row gives “Path/source context” as feedback. The second specifies 
 and selected source. Inspecting a row should recover that distinction without expanding every field
 in the initial answer. Neither row identifies an individual file.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-**Q1. What survives a move?** A use case owns its step keys. Neither example assigns an item key.
-A source path and row span locate an occurrence in one snapshot. Neither establishes which control
-triggered it. Only an explicit local key can preserve that link through rewording or reordering.
+- **US-1** As a UX author I want to declare an item once and see which actions and steps it serves.
+- **US-2** As a reader I want to compare incoming routes, then recover exact evidence without rereading repeated paths.
+- **US-3** As a query author I want the same occurrences and selection in both interfaces.
 
-**Q2. What distinguishes the routes?** Keep the source element, action, step, transition and destination
-visible. Expand the contributing rows for exact feedback. The current graph finds the two citations.
-`MAT-document-content-graph` compares the options and shows the expected result.
+## 3. Non-Goals
 
-## 3. Proposed Design & Impact
+**Scope Excluded** includes UI changes, bulk conversion, inferred links, a new cache or dependency, changes to governance policy, ordinary JSON or citation semantics, and new traversal or query budgets.
 
-### Planning decisions
+## 4. Acceptance Criteria & Behavioral Contracts
 
-Use the shared occurrence model in `PADR-ux-interaction-occurrences`. Extend the read-only graph
+### [AC-01] Read once
+- **Given** optional item keys, escaped bars, aliases and multiple step pairs
+- **When** indexing UX rows and use cases
+- **Then** preserve exact cells, spans and all pairs, associate only one explicit local match and retain current governance diagnostics.
+
+### [AC-02] Preserve evidence
+- **Given** valid, absent, global, malformed or ambiguous bindings
+- **When** projecting rows
+- **Then** preserve each occurrence with endpoints and reasons per §5, including capability fragment errors. Drop a row with any filtered resolved endpoint.
+
+### [AC-03] Query
+- **Given** the optional engine
+- **When** discovering and querying the graph
+- **Then** expose the typed links in §5 with matching row identity and scalar evidence under existing limits. Keep ordinary queries independent of content parsing.
+
+### [AC-04] Compare routes
+- **Given** an incoming or outgoing UX seed without an engine
+- **When** listing either matrix or following its handles
+- **Then** group, order, count and page per §5. Reject explicit depth, a resolved non-UX seed and stale handles with exit 2 and ARGUMENT_INVALID.
+
+### [AC-05] Keep text compact
+- **Given** repeated paths and rows
+- **When** reading default text
+- **Then** retain full handles, IDs, direction, distinct route facts and access to evidence. Print a repeated unambiguous physical path once per ordinary paths response. Retain disambiguating paths and existing JSON.
+
+### [AC-06] Rebuild
+- **Given** a deletion, move or cited-step edit
+- **When** refreshing citations and rereading
+- **Then** match clean projection, matrices and detail on captured inputs without changing the persisted format.
+
+## 5. Agreed behavior
+
+#### Planning decisions
+
+Use the shared occurrence model in `ADR-ux-interaction-occurrences`. Extend the read-only graph
 from `SPEC-document-graph-query` in memory. Keep the three-hop limit and the optional engine.
 Prefer inspectable routes over a faster answer that discards distinguishing fields.
 The decisions directory is in scope only to replace the four draft references in the decision
-promoted from `PADR-ux-interaction-occurrences`. Exclude all pre-existing decisions.
+promoted from `ADR-ux-interaction-occurrences`. Exclude all pre-existing decisions.
 
 - **Author once.** Keep the seven columns. An optional suffix `{#item:files}` on a Content list item
   declares a key. A Trigger ending in `{item:files}` selects it within that UX document.
@@ -117,7 +143,7 @@ promoted from `PADR-ux-interaction-occurrences`. Exclude all pre-existing decisi
 new dependency, GraphQL API, database service, graph editor, viewer or UI change. Code traversal
 remains limited to declared entrypoints and collected evidence. Existing decisions stay in force.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Use the single fixture in `MAT-document-content-graph`. Verify both matrices and the bounded query
 agree on occurrence identity and every expanded row. Cover optional key resolution, repeats,
@@ -129,5 +155,6 @@ for that destination. Compare the full occurrence set, both matrices and detail 
 of the same inputs. Repeat the parity check for a move and an edit to the cited step in an
 otherwise untouched route. Run the existing citation and UX rule regressions.
 
-Have one independent reviewer inspect the worked result once. Record informal fidelity and clarity
-scores from 1 to 5 with a brief critique. Use no score threshold, repeated trials or timing target.
+Have one independent reviewer inspect the worked result once. Record informal fidelity, clarity and information density
+scores from 1 to 5 with a brief critique of repetition and the next useful read, including the ordinary path sample. Use no score threshold, repeated trials or timing target.
+

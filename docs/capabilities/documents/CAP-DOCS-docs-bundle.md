@@ -12,6 +12,7 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/roles/doc-writer.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/docs/
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/ux-writing.md
 ---
 
 # [CAP-DOCS-docs-bundle] Docs Bundle
@@ -88,6 +89,8 @@ the spec constitution.
 - **One owner per writing rule**: a writing rule MUST be stated in only one writing instruction of the docs bundle;
   the per-kind instructions add to `document-writing` instead of restating it. Rationale:
   `ADR-writing-and-terminology-guidance`.
+
+1. **Content authoring example**: The UX writing instruction SHOULD show how to associate a repeated action with its source content item using an optional local key.
 
 ## 4. Interfaces & Data Contracts
 

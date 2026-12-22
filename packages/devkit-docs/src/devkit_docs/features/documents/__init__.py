@@ -65,6 +65,7 @@ from devkit_docs.features.documents.services.traces import (
     targets_into,
     trace_state,
 )
+from devkit_docs.features.documents.services.ux import Step, UseCase, UxDocument, use_case, ux_document
 
 __all__ = [
     "ACTIVE_WORK_GROUP",
@@ -97,8 +98,11 @@ __all__ = [
     "OutcomeTrace",
     "Reference",
     "Rule",
+    "Step",
     "Summary",
     "TraceTarget",
+    "UseCase",
+    "UxDocument",
     "VisibleLine",
     "WorkItem",
     "archivable_directories",
@@ -128,5 +132,7 @@ __all__ = [
     "rewrite",
     "targets_into",
     "trace_state",
+    "use_case",
+    "ux_document",
     "visible_lines",
 ]

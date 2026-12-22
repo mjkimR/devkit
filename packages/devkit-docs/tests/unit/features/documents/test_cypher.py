@@ -7,7 +7,13 @@ import json
 import pytest
 from devkit_core.base.errors import ArgumentError
 
-from devkit_docs.features.documents.models.graph import MAX_INPUT_BYTES, MAX_LIMIT, Query
+from devkit_docs.features.documents.models.graph import (
+    ALL_RELATIONS,
+    CONTENT_PROPERTIES,
+    MAX_INPUT_BYTES,
+    MAX_LIMIT,
+    Query,
+)
 from devkit_docs.features.documents.services.cypher import parse
 
 _DIRECT = """MATCH (d:Document)-[r:REFERENCES]->(:Document {id: $id})
@@ -166,3 +172,37 @@ def test_per_input_utf8_limits_apply_before_execution() -> None:
 def test_rejects_invalid_cli_limits(limit: int) -> None:
     with pytest.raises(ArgumentError, match="--limit"):
         parse(_SIMPLE, "{}", limit)
+
+
+def test_content_load_depends_only_on_labels_and_relationship_types() -> None:
+    statement = "MATCH (Step:Document {id: $TARGETS}) RETURN Step.id AS Interaction"
+    assert not parse(statement, '{"TARGETS":"ContentItem"}', 1).content
+    assert parse("MATCH (i:Interaction) RETURN i.feedback AS result", "{}", 1).content
+    assert parse("MATCH (d:Document)-[:TARGETS]->(d) RETURN d.id AS result", "{}", 1).content
+
+
+@pytest.mark.parametrize(("kind", "properties"), CONTENT_PROPERTIES.items())
+def test_content_vocabulary_matches_schema(kind: str, properties: tuple[str, ...]) -> None:
+    pattern = f"(x:{kind})"
+    if kind in ALL_RELATIONS:
+        pattern = f"(:Document)-[x:{kind}]->(:Interaction)"
+    columns = ", ".join(f"x.{prop} AS a{i}" for i, prop in enumerate(properties))
+    assert parse(f"MATCH {pattern} RETURN {columns}", "{}", 1).content
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "MATCH (s:Step)-[:SERVES]->(s:ContentItem) RETURN s.id AS result",
+        "MATCH (i:Interaction)-[s:SERVES]->(s) RETURN i.source AS result",
+        "MATCH (i:Interaction)-[s:SERVES]->(:Step) RETURN s.fragment AS result",
+        "MATCH (i:Interaction)-[s:USES_CAPABILITY]->(:Document) RETURN s.statement AS result",
+        "MATCH (i:Interaction {key: $k}) RETURN i.source AS result",
+        "MATCH (i:Interaction)-[:TARGETS]->(:Document) OPTIONAL MATCH (i)-[:SERVES]->(:Step) "
+        "OPTIONAL MATCH (i)-[:ON_ITEM]->(:ContentItem) OPTIONAL MATCH (i)-[:USES_CAPABILITY]->(:Document) "
+        "RETURN i.source AS result",
+    ],
+)
+def test_content_validation_enforces_variable_types_properties_and_hops(statement: str) -> None:
+    with pytest.raises(ArgumentError):
+        parse(statement, '{"k":"value"}' if "$k" in statement else "{}", 1)

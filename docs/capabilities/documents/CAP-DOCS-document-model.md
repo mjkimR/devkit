@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, the shared Living Spec status, references, graph projection and verified reuse, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, ADR outcome traces and docs-root archive placement."
+summary: "Markdown identity, the shared Living Spec status, references, citation and UX interaction projection and verified reuse, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, ADR outcome traces and docs-root archive placement."
 area: documents
 status: active
 usecases:
@@ -418,6 +418,35 @@ A `Document` carries its ID, physical path, status, history flag and namespace. 
 identifies a missing or ambiguous document by spelling and reason. An alias gives another spelling for a
 document. It adds no edge. Ordinary `refs` totals include both references and dependencies. For incoming
 `refs --supersedes` parity, count only distinct ADR sources. For outgoing parity, count every entry.
+
+#### UX interactions
+
+1. **Content identity**: WHEN projecting a Trigger selector, the graph MUST link only the unique matching item declared in the same physical UX document.
+2. **Unresolved content item**: IF the selector is absent, invalid, unmatched or ambiguous, THEN the graph MUST retain the row with the association failure reason.
+3. **Interaction provenance**: WHEN reading a UX interaction, the graph MUST preserve one distinct occurrence with its source ID, path, line, span and authored cells.
+4. **Interaction links**: WHEN resolving step, destination and capability declarations, the graph MUST retain each written reference with its resolved endpoint or failure reason.
+5. **Step identity**: WHEN linking a step, the graph MUST use its resolved use case and unique main or extension key.
+6. **Interaction destination**: WHEN reading a Target, the graph MUST distinguish empty cells, terminal actions, unresolved targets and resolved UX documents.
+7. **Global action**: WHEN an interaction declares a global action, the graph MUST preserve its reason without assigning a step.
+8. **Interaction rule citations**: WHEN projecting a Capability cell, the graph MUST retain each indexed capability reference with its written fragment and any rule error alongside the resolved document.
+9. **Content isolation**: The graph MUST keep derived interaction links separate from indexed citations and their counts.
+
+For `ADR-ux-interaction-occurrences`, the graph reads the same seven-column Interactions table
+and main and extension step keys as `RULE-ux-links`. A row retains its trimmed cells, including
+escaped bars and suffixes. The line is one-based. Its zero-based, half-open character span covers
+the physical row through the last character before the newline. The opaque occurrence ID derives
+from the source ID, path and span. It identifies a row within one snapshot, even with identical feedback.
+
+A Content list item can end with ` {#item:files}`. An interaction selects that item by ending its
+Trigger with ` {item:files}`. Use one final marker separated by whitespace, outside code and examples.
+Start the key with a lowercase ASCII letter. Continue with lowercase ASCII letters or digits,
+optionally separating groups with single hyphens. Only a valid selector is removed from the display
+trigger. A missing selector is `absent`, bad syntax is `invalid`, and zero or multiple declarations
+give `missing` or `ambiguous`. Labels, position and the UX object register never bind a trigger.
+
+Keep From and To as authored. A global Step requires a reason. Separate unresolved pairs and malformed
+text from an absent Step. A terminal Target names `back`, `close` or `end`. A blank Capability has no
+binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#graph-target-resolution`.
 
 ### 3.4 Index
 

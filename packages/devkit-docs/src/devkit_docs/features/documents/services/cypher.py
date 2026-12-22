@@ -10,8 +10,11 @@ from collections import deque
 from devkit_core.base.errors import ArgumentError
 
 from devkit_docs.features.documents.models.graph import (
+    ALL_RELATIONS,
+    CONTENT_PROPERTIES,
     DOCUMENT_PROPERTIES,
     EDGE_PROPERTIES,
+    LABELS,
     MAX_HOPS,
     MAX_INPUT_BYTES,
     MAX_LIMIT,
@@ -36,7 +39,12 @@ GRAMMAR = (
 # The final alternative captures every other non-space character, including unsupported syntax.
 _TOKEN = re.compile(r"\$?[A-Za-z_][A-Za-z_0-9]*|[0-9]+|<-|->|\.\.|[^ \t\r\n]")
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
-_NODE_PROPERTIES = {"Document": DOCUMENT_PROPERTIES, "Unresolved": UNRESOLVED_PROPERTIES}
+_PROPERTIES = {
+    "Document": DOCUMENT_PROPERTIES,
+    "Unresolved": UNRESOLVED_PROPERTIES,
+    **dict.fromkeys(RELATIONS, EDGE_PROPERTIES),
+    **CONTENT_PROPERTIES,
+}
 _RESERVED = frozenset(
     [
         "MATCH",
@@ -122,15 +130,16 @@ def parse(statement: str, params: str, limit: int) -> Query:
             raise _invalid("Unexpected syntax after LIMIT")
     else:
         statement = statement.rstrip() + " "
-    return Query(f"{statement}LIMIT {fetch}", bindings, columns, limit)
+    return Query(f"{statement}LIMIT {fetch}", bindings, columns, limit, content=parser.content)
 
 
 class _Parser:
     def __init__(self, statement: str) -> None:
         self.tokens = deque(_TOKEN.finditer(statement))
-        self.variables: dict[str, tuple[str, ...]] = {}
+        self.variables: dict[str, str] = {}
         self.parameters: set[str] = set()
         self.hops = 0
+        self.content = False
 
     def take(self) -> str:
         if not self.tokens:
@@ -169,7 +178,7 @@ class _Parser:
     def _property(self) -> None:
         variable = self._name()
         self.expect(".")
-        if self.take() not in self.variables.get(variable, ()):
+        if variable not in self.variables or self.take() not in _PROPERTIES[self.variables[variable]]:
             raise _invalid("Unknown graph variable or property")
 
     def _node(self) -> str:
@@ -178,20 +187,21 @@ class _Parser:
         if not self.accept(":"):
             name = self._name()
             if self.accept(")"):
-                if name not in self.variables or self.variables[name] == EDGE_PROPERTIES:
+                if self.variables.get(name) not in LABELS:
                     raise _invalid("Expected a previously bound node or an explicit label")
                 return name
             self.expect(":")
-        properties = _NODE_PROPERTIES.get(self.take())
-        if properties is None:
+        label = self.take()
+        if label not in LABELS:
             raise _invalid("Unknown node label")
-        if name and self.variables.setdefault(name, properties) != properties:
+        self.content |= label in CONTENT_PROPERTIES
+        if name and self.variables.setdefault(name, label) != label:
             raise _invalid("Conflicting graph variable types")
         if self.accept("{"):
             seen: set[str] = set()
             while True:
                 key = self.take()
-                if key not in properties or key in seen:
+                if key not in _PROPERTIES[label] or key in seen:
                     raise _invalid("Unknown or duplicate node property")
                 seen.add(key)
                 self.expect(":")
@@ -210,9 +220,12 @@ class _Parser:
             self.expect(":")
             if name in self.variables:
                 raise _invalid("Expected a new edge variable")
-            self.variables[name] = EDGE_PROPERTIES
-        if self.take() not in RELATIONS:
+        relation = self.take()
+        if relation not in ALL_RELATIONS:
             raise _invalid("Unknown relationship type")
+        self.content |= relation in CONTENT_PROPERTIES
+        if name:
+            self.variables[name] = relation
         length = 1
         if self.accept("*"):
             if name:

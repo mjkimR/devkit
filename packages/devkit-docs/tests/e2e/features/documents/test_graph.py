@@ -54,16 +54,31 @@ def _data(root: Path, *args: str, code: int = 0) -> dict[str, Any]:
 
 def test_schema_exposes_labels_filters_and_runnable_queries(project: Path) -> None:
     schema = _data(project, "schema")
-    assert schema["labels"] == ["Document", "Unresolved"]
-    assert schema["relationships"] == ["REFERENCES", "DEPENDS_ON", "SUPERSEDES"]
+    assert schema["labels"] == ["Document", "Unresolved", "Interaction", "ContentItem", "Step"]
+    assert schema["relationships"] == [
+        "REFERENCES",
+        "DEPENDS_ON",
+        "SUPERSEDES",
+        "HAS_INTERACTION",
+        "ON_ITEM",
+        "SERVES",
+        "TARGETS",
+        "USES_CAPABILITY",
+    ]
+    assert schema["matrices"] == ["element-action", "step-element"]
+    assert "feedback" in schema["properties"]["Interaction"]
+    assert "rule_error" in schema["properties"]["USES_CAPABILITY"]
     assert "fragment" in schema["properties"]["relationships"]
     assert set(schema["filters"]) == {"history", "namespace"}
     assert set(schema["directions"]) == {"in", "out"}
     assert "OPTIONAL MATCH" in schema["grammar"]
     assert schema["limits"]["max_hops"] == 3
     assert schema["limits"]["timeout_seconds"] == 10
-    commands = [line for line in _run(project, "schema").splitlines() if line.startswith("[EXAMPLE_CMD: ")]
-    assert len(commands) == len(schema["examples"]) == 2
+    text = _run(project, "schema")
+    assert "[MATRICES: element-action,step-element " in text
+    assert "[RELATIONSHIPS: USES_CAPABILITY properties=occurrence,written,fragment,rule_error]" in text
+    commands = [line for line in text.splitlines() if line.startswith("[EXAMPLE_CMD: ")]
+    assert len(commands) == len(schema["examples"]) == 3
     for command, example in zip(commands, schema["examples"], strict=True):
         statement, option, params = shlex.split(command[:-1])[-3:]
         assert option == "--params"
@@ -84,6 +99,8 @@ def test_trace_alias_incoming_and_reopen_each_occurrence(project: Path) -> None:
     assert f"[HOP: 1 handle={handle} " in summary
     assert f"[HOP: 2 handle={second['handle']} " in summary
     assert summary.count(handle) == summary.count(second["handle"]) == 1
+    assert first["source_path"] == second["target_path"] == SOURCE
+    assert summary.count(SOURCE) == 1 and "direction=in" in summary
     assert "[PATH: 1]" in summary and "[PATH: 1,2]" in summary
     assert _data(project, *args, "--limit", "1")["truncated"]
 
@@ -106,6 +123,44 @@ def test_trace_alias_incoming_and_reopen_each_occurrence(project: Path) -> None:
     write_file(project, SOURCE, BODY.replace("see", "see also"))
     stale = _data(project, *page, code=2)
     assert "graph paths" in stale["error"]["advisory"]["fix"]
+
+
+def test_retain_each_disambiguating_path_in_text(project: Path) -> None:
+    for filename in ("first", "second"):
+        write_file(project, f"docs/{filename}.md", f"---\nid: UC-shared\n---\n`{SEED}` `{SEED.split('#')[0]}`\n")
+    text = _run(project, "paths", SEED.split("#")[0], "--direction", "in")
+    assert text.count("source=UC-shared") == 4
+    assert text.count("docs/first.md") == text.count("docs/second.md") == 2
+    assert text.count("docs/model.md") == 1
+
+
+def test_matrix_text_keeps_shared_facts_handles_detail_and_next_command(project: Path) -> None:
+    write_file(
+        project,
+        "docs/view.md",
+        "---\nid: UX-view\naliases: [UX-alias]\n---\n## Interactions\n"
+        "| Trigger | Step | From | To | Target | Capability | Feedback |\n"
+        "| --- | --- | --- | --- | --- | --- | --- |\n"
+        "| Open | global: menu | ready | busy | close | | Show progress |\n"
+        "| Save | global: menu | ready | done | close | | Show result |\n",
+    )
+    args = ("paths", "UX-alias", "--matrix", "step-element", "--history", "--namespace", "global")
+    first, second = _data(project, *args)["routes"]
+    text = _run(project, *args)
+    assert "[MATRIX: step-element seed=UX-view direction=out]" in text
+    assert text.count("global: menu") == text.count("docs/view.md") == 1
+    for route in (first, second):
+        assert text.count(route["handle"]) == 1 and f"trigger={route['trigger']}" in text
+    assert "Show progress" not in text
+    detail = _run(project, "detail", first["handle"], "--history", "--namespace", "global")
+    assert 'feedback="Show progress"' in detail and "reason=terminal" in detail
+    page = _run(project, *args, "--limit", "1", "--format", "text")
+    assert "[PAGE: total=2 offset=0 limit=1 count=1 next=1]" in page
+    command = shlex.split(page.split("[NEXT_CMD: ")[1].splitlines()[0][:-1])
+    assert command[command.index("-w") + 1] == str(project)
+    assert command[command.index("--format") + 1] == "text"
+    assert command[-2:] == ["--offset", "1"]
+    assert second["handle"] in _run(project, *args, "--limit", "1", "--offset", "1")
 
 
 def test_recover_oversized_fragment_and_following_citation(project: Path) -> None:
@@ -156,6 +211,13 @@ def test_warnings_survive_strict_output_and_refusal(project: Path) -> None:
         ("paths", SEED, "--direction", "both"),
         ("paths", SEED, "--namespace", "unknown"),
         ("paths", SEED, "--limit", "0"),
+        ("paths", SEED, "--offset", "1"),
+        ("paths", SEED, "--matrix", "step-element"),
+        ("paths", "UC-viewer", "--matrix", "element-action"),
+        ("paths", "UX-view", "--matrix", "unknown"),
+        ("paths", "UX-view", "--matrix", "element-action", "--depth", "1"),
+        ("paths", "UX-view", "--matrix", "step-element", "--offset", "-1"),
+        ("detail", "m-unknown"),
         ("detail", "unknown", "--offset", "-1"),
         ("query", "MATCH (d:Document) DELETE d"),
         ("query", "MATCH (d:Document) RETURN d.id AS doc", "--params", '{"extra":1}'),
@@ -169,10 +231,11 @@ def test_refusals_are_single_json_errors(project: Path, args: tuple[str, ...]) -
 
 
 @pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 45), reason="GraphQLite requires SQLite 3.45+")
-def test_query_both_published_examples_and_bound_rows(project: Path) -> None:
+def test_query_published_examples_and_bound_rows(project: Path) -> None:
     write_file(project, "docs/decision.md", "---\nid: ADR-document-graph-projection\n---\n")
     write_file(project, SOURCE, BODY + "\nSee `ADR-document-graph-projection`.\n")
-    rule, bounded = _data(project, "schema")["examples"]
+    rule, bounded, incoming = _data(project, "schema")["examples"]
+    assert _data(project, "query", incoming["statement"], "--params", json.dumps(incoming["params"]))["rows"] == []
     result = _data(project, "query", rule["statement"], "--params", json.dumps(rule["params"]))
     assert result["columns"] == ["direct", "indirect"]
     assert result["rows"] == [{"direct": "CAP-DOCS-document-lookup", "indirect": "UC-viewer"}]
