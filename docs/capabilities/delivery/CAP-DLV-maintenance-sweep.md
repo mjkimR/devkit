@@ -56,8 +56,10 @@ review only unless they name a check.
    command, record evidence and named cost and drop and count any claim it cannot confirm.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 4. **Priorities**: Each finding MUST carry `P1` (bug, safety or data-loss risk, measured cost, a test that proves
-   nothing, misleading drift), `P2` (maintenance cost with a clear payoff) or `P3` (nitpick); `P3` findings MUST be
-   counted and MUST NOT be presented.
+   nothing, misleading drift), `P2` (maintenance cost with a clear payoff) or `P3` (nitpick). The report MUST count the
+   `P3` findings and list each one once with its area, location, observation and smallest fix. The decision round MUST
+   give only their count and MUST NOT ask for a decision on them; the outcome and the pending count ignore them.
+   Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 5. **One decision round**: The agent MUST present every finding of the run in one decision round, `P1` first, and
    record each decision as change with behavior preserved, behavior change or fix (with its regression evidence,
    naming no work item), contract change, defer (restart condition and a matching open item or a proposed destination the run does not

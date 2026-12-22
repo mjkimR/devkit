@@ -109,7 +109,8 @@ Priority follows consequence, not wording:
 - `P1`: a real bug, security or data-loss risk, a measured performance cost, a test that proves nothing, drift that
   misleads a person or agent acting on it, or tool or command overlap that misleads a caller choosing between them.
 - `P2`: maintenance cost with a clear payoff (duplicated or dead code, slow tests, derivable guidance, bloated docs).
-- `P3`: a nitpick (renames for taste, rewording, reordering). Count it in the coverage; do not present it.
+- `P3`: a nitpick (renames for taste, rewording, reordering). Count it in the coverage and list it in the report. It
+  needs no decision, so do not present it. The decision round gives only the count and says that the report lists them.
 
 Drop a candidate without named evidence and cost, and count it; AI origin and line count are never findings, while a
 cleanup pattern with a location and a named cost is. Leave out what the configured formatter or linter enforces.
