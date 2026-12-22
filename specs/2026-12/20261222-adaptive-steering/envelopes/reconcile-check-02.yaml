@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:05:52.552717Z'
+status: completed
+summary: Rechecked CAP-DLV-adaptive-development, UC-advance-an-idea, ARCH-07-deployment and ADR-adaptive-steering. Closes reconcile-check-01 finding 1. Pending comparisons and finishing scope now survive handoffs. Conflicting mode evidence holds expansion.
+findings: []
+assumptions:
+- Emulated read-only reviewer and Host snapshots.
+checks:
+  diff: PASS git diff --check and HEAD verified
+diff_scope:
+  base: 6a19aefffcc0452a57e5f05cd5f9f0f1b1499a95
+  head: fa1cf55d7457b636a9fa44e774b5e34f3a940b09
+activity_effort: medium
