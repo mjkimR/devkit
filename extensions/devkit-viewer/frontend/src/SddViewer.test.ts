@@ -267,20 +267,24 @@ describe('Files folder list after a failed read', () => {
 	const all = ['sub', 'data.csv', 'gone.md', 'missing.md', 'page.md', 'plain.md'];
 	const openDocs = () => fireEvent.click(screen.getByRole('button', { name: 'docs' }));
 
-	it('shows the error beside a supporting file and clears it after a later read', async () => {
-		const source = folderSource();
-		render(SddViewer, { dataSource: source });
-		await openFile('docs/sub/data.csv');
-		await screen.findByText('a,b');
-		await settle(source);
-		expect(screen.getByRole('alert').textContent).toBe(
-			'Failed to load tree (docs/sub/): HTTP 500: Internal Server Error'
-		);
-		expect(listed()).toEqual([]);
-		await openDocs();
-		await waitFor(() => expect(listed()).toEqual(all));
-		expect(screen.queryByRole('alert')).toBeNull();
-	});
+	it(
+		'shows the error beside a supporting file and clears it after a later read',
+		{ tags: ['CAP-VIEW-repository-viewer#failed-folder-read'] },
+		async () => {
+			const source = folderSource();
+			render(SddViewer, { dataSource: source });
+			await openFile('docs/sub/data.csv');
+			await screen.findByText('a,b');
+			await settle(source);
+			expect(screen.getByRole('alert').textContent).toBe(
+				'Failed to load tree (docs/sub/): HTTP 500: Internal Server Error'
+			);
+			expect(listed()).toEqual([]);
+			await openDocs();
+			await waitFor(() => expect(listed()).toEqual(all));
+			expect(screen.queryByRole('alert')).toBeNull();
+		}
+	);
 
 	it.each([
 		['sub', 'Failed to load tree (docs/sub/): HTTP 500: Internal Server Error'],

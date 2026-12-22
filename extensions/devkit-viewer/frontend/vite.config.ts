@@ -30,6 +30,7 @@ export const CONTRACT_RULES = [
 	'CAP-VIEW-repository-viewer#area-navigation',
 	'CAP-VIEW-repository-viewer#area-freshness',
 	'CAP-VIEW-repository-viewer#area-disposal',
+	'CAP-VIEW-repository-viewer#failed-folder-read',
 	'CAP-VIEW-repository-viewer#frontend-contract-tags',
 	'CAP-VIEW-repository-viewer#declared-contract-tags',
 	'CAP-VIEW-repository-viewer#frontend-evidence-source',
