@@ -106,6 +106,10 @@ superiority. Fresh context and Markdown role boundaries provide no native filesy
 
 ## 4. Interfaces and Data Contracts
 
+The coordinator uses `council.md` to compare independent proposals
+under `.devkit/managed/essential/orchestration/`. For an open choice it consults the stance in
+`CAP-DIST-essential-bundle`. Local role and effort limits apply to either route.
+
 Select `uv run devkit add design-explore` or design-explore:core, then explicitly invoke `/design-explore <problem>`.
 Registration is `design-explore = "devkit_catalog.design_explore"`. Dist and catalog suffice without agt, docs or
 spec packages: local assignments need the `essential` bundle's `role-worker` subagent, and devkit-catalog brings

@@ -9,7 +9,7 @@ plan: PLAN-orchestration-patterns
 ## Phase 1: Implementation
 
 - [x] **Task 1.1**: Ship five independently usable patterns and route both installation forms.
-  - **_Boundary**: bundles/devkit-essential/, .devkit/installation.json (sync output), docs/capabilities/distribution/CAP-DIST-essential-bundle.md, docs/development/reference/docs.md (scope extension: keep the default selection reference current)
+  - **_Boundary**: bundles/devkit-essential/, .devkit/installation.json (sync output), docs/capabilities/distribution/CAP-DIST-essential-bundle.md, docs/development/reference/docs.md (scope extension: keep the essential:subagents reference current)
   - _Requirements: AC-01_
   - **Verification**: Run essential bundle integration tests.
 - [x] **Task 1.2**: Select patterns in domain coordinators and retain local rules.

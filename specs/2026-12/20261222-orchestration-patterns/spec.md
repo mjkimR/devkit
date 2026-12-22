@@ -2,7 +2,7 @@
 id: SPEC-orchestration-patterns
 title: Select shared orchestration patterns on demand
 summary: Route five standalone collaboration patterns from the essential stance and support direct selection by domain workflows.
-status: planned
+status: completed
 created: 2026-12-22
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DLV-deep-research]
 related_usecases: []

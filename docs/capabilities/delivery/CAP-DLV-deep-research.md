@@ -133,6 +133,10 @@ of suggestion beyond the text checks are semantic agent contracts checked by rev
 
 ## 4. Interfaces and Data Contracts
 
+The coordinator uses `parallel-lanes.md` for independent source questions and `review-lenses.md` for split criticism
+under `.devkit/managed/essential/orchestration/`. For an open choice it consults the stance in
+`CAP-DIST-essential-bundle`. Local role and effort limits apply to either route.
+
 ### Distribution and entry
 
 Install devkit-docs and devkit-catalog, then select `uv run devkit add deep-research` (`deep-research:core`, entry

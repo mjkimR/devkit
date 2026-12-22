@@ -1,0 +1,16 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T08:04:01.226070Z'
+status: completed
+summary: Both installations route to five independent files. Domain coordinators retain roles, permissions and stop conditions. No findings.
+findings: []
+assumptions:
+- Fresh read-only reviewer with emulated isolation and unchanged tree, index and HEAD.
+checks:
+  diff: PASS git diff --check
+  tests: SKIP host ran affected tests at 5754d85e81cd8a1ca8739f0736afcac2cdf346df
+diff_scope:
+  base: 7d2e46d418424d36693421a17ee69514fbf52e58
+  head: 5754d85e81cd8a1ca8739f0736afcac2cdf346df

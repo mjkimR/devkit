@@ -344,6 +344,8 @@ sequence.
     orchestrator reruns missing or stale checks before dispatch and leaves read them. The orchestrator MUST merge the
     returns into the single `review`, `reconcile-check` or `challenger` envelope of that pass and record in its
     `assumptions` every lens, a lens without findings included, with the items it owned.
+    - For a split, the coordinator reads `.devkit/managed/essential/orchestration/review-lenses.md` directly
+      and gives each leaf only its assigned brief. The rules of this pass take precedence.
     - The split is one pass and one round: it never advances the `round <N>;` marker, a cap, recurrence or recovery,
       and `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`'s fresh-reviewer, whole-change
       and whole-batch conditions apply to the leaves together. No size or scope threshold requires or forbids a split;
