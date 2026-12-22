@@ -14,7 +14,8 @@ BindingExclusions = tuple[tuple[str, tuple[str, ...]], ...]
 def require_allowed(data: Mapping[str, Any], target: str, exclusions: BindingExclusions) -> None:
     """Check the actual or projected anchor before selecting a workflow or writing records."""
     for key, values in exclusions:
-        if data.get(key) in values:
+        value = data.get(key)
+        if isinstance(value, str) and any(value.strip().casefold() == item.strip().casefold() for item in values):
             raise WorkflowNotBindableError(
                 f"{target} is excluded from workflow binding by its {key} field",
                 target_files=[target],

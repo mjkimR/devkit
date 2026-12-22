@@ -131,3 +131,13 @@ Starting HEAD `1633c14baf76334d00459dd2618f8d95b4cba1f7`, observed base `69ba760
 3. Five new command failures reproduced. Focused tests passed (38), as did all exits (549, 591, 81, 726, 434, 130, 28, 10, 159, 7), lint, types, 23 rules, 9 deployed suites and sync check. Full just test-affected passed (9,738 with 4 skips) and E2E passed (484 with 12 skips). A first run supplied cache_dir via the environment, which nested pytest rejected. Passing that argument only on the outer command fixed both harness failures. The comparison fixture again measured 2, 0, 3 diagnostics.
 4. No open failures or deferred deliverables.
 5. All review 01 code findings addressed. Require another independent review of the batch and graph impact. No user decision.
+
+### Wave 1 / attempt 3 — green
+
+Starting HEAD `9f9bade3f26fffaa299549fef2d0b549eaef97eb`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-02.
+
+1. T-02 — `packages/devkit-agt/src/devkit_agt/features/workflow/models/binding.py`, `packages/devkit-agt/tests/integration/features/workflow/test_binding_exclusions.py`.
+2. Normalize comparison of exclusion values to prevent whitespace or capitalization from bypassing a declared constraint, independent of methodology.
+3. Four malformed marker regressions failed before the fix. Passed all four exits (549, 595, 81, 726), lint, types, 23 rules, sync check and 3,061 affected tests against 9f9bade3f. No changed E2E files.
+4. Review 02 findings 1 and 2 remain for T-07, T-08 and T-09.
+5. Revalidate the generated anchors and dependency checks on this comparison. No user decision.
