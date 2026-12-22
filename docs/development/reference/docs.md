@@ -55,10 +55,11 @@ uv run devkit docs graph detail "$handle"
 - One hop holds every citation from one source passage owner to one target document. JSON lists the cited rules in
   `fragments` with a count and any error each. An entry without `fragment` cites the whole document. Text lists the
   resolved rules in `rules`, with `-` for the whole document, and prints a `[RULE_ERROR]` line for each failed rule.
+  With a `reason` the target itself is unresolved, and `rules` holds the rules as written.
 - `total` counts every path. Follow `[NEXT_CMD]`, or pass JSON `next` as the next `--offset`, until it is null. A page
   holds each hop that its paths use, so an earlier hop can appear again.
-- `detail HANDLE` opens a hop, a matrix route or a change without any other view option. The handle stays valid until its
-  own citations change. Lines and columns start at 1. Slice the Markdown at the zero-based character offsets
+- `detail HANDLE` opens a hop, a matrix route or a change without any other view option. A change to the text or
+  position of its citations expires it. Edits to other documents do not. Lines and columns start at 1. Slice the Markdown at the zero-based character offsets
   `[start, end)` to recover omitted text.
 - `paths`, `changes` and `query` default to current documents across every namespace. `--history` adds
   historical documents. `--namespace NAME` selects the named package plus global documents.
@@ -130,8 +131,8 @@ shows one loss with `count=3` for those citations. The working comparison shows 
 group's `handle` to inspect the three locations on both sides.
 
 - Every run compares two complete projections, writes no file and needs no saved state.
-- The handle names its side, history and namespace, so `detail` takes none of them. It stays valid after an edit to
-  other citations. A named namespace must exist in both snapshots. Omit the namespace to compare registry edits.
+- The handle names its side, history and namespace, so `detail` takes none of them. It stays valid after edits to
+  other documents. A named namespace must exist in both snapshots. Omit the namespace to compare registry edits.
 - Read `before_id` and `after_id` as snapshot digests. JSON `groups` pair `before` and `after` sides,
   with null for the absent side of an addition or removal. `kind` is `lost`, `changed`, `added`, `removed` or
   `moved`. `detail` returns `occurrences` with both sides. For exact fields see `CAP-DOCS-document-lookup` §4.

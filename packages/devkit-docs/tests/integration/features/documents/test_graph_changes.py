@@ -231,3 +231,6 @@ def test_every_handle_opens_alone_across_two_namespaces(project: Path) -> None:
     assert staged and all(handle.startswith("c-sc-") and handle.endswith("-web") for handle in staged)
     for handle in staged:
         assert _detail(project, handle)["staged"]
+        error = _detail(project, handle.replace("-web", "-nope"), code=2)["error"]
+        assert error["advisory"]["target_files"] == ["HANDLE"] and "namespace" not in error["advisory"]["fix"]
+        assert "docs graph changes --staged and" in error["advisory"]["fix"]

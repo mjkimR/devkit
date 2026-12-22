@@ -33,14 +33,16 @@ def _key(edge: Edge) -> tuple[str, ...]:
 
 @dataclass
 class _Hop:
-    """The citations from one source passage owner to one target document."""
+    """The citations from one source passage owner to one target document, or only those of one target rule."""
 
     edges: list[Edge]
+    rule: str | None = None
 
     @cached_property
     def handle(self) -> str:
         # The view stays out: it shows all citations of a document pair or none.
-        digest = sha256(encode(_key(self.edges[0])))
+        # The rule stays in: a new citation of another rule changes the pair, not the part.
+        digest = sha256(encode((*_key(self.edges[0]), self.rule)))
         for edge in self.edges:
             digest.update(encode([getattr(edge, name) for name in EDGE_PROPERTIES]))
         return f"h-{digest.hexdigest()[:16]}"
@@ -56,9 +58,7 @@ class _Hop:
 
     def part(self, rule: str) -> _Hop | None:
         """The citations of one target rule, or ``None`` without any."""
-        if rule not in self.rules:
-            return None
-        return self if len(self.rules) == 1 else _Hop(self.rules[rule])
+        return _Hop(self.rules[rule], rule) if rule in self.rules else None
 
     def summary(self) -> Record:
         edge = self.edges[0]

@@ -144,7 +144,8 @@ def _check_seed(index: DocumentIndex, view: View, document: Document, command: l
     reasons = []
     shown = View(view.namespace, view.history or node.history)
     if shown != view:
-        reasons.append(f"it is historical (status {node.status or 'unset'}) and --history is off")
+        origin = f"status {node.status}" if node.status else "part of a completed bundle"
+        reasons.append(f"it is historical ({origin}) and --history is off")
     if not shown.shows(node):
         reasons.append(f"it belongs to namespace {node.namespace}, not --namespace {view.namespace}")
         shown = View(None, shown.history)

@@ -198,16 +198,19 @@ def selection(handle: str) -> tuple[bool, View]:
     """The side and view that a change handle names."""
     match = _HANDLE.fullmatch(handle)
     if match is None:
-        raise _stale("docs graph changes")
+        raise stale(False, View())
     side, history, namespace = match.groups()
     return side == "s", View(namespace, history == "h")
 
 
-def _stale(command: str) -> ArgumentError:
+def stale(staged: bool, view: View) -> ArgumentError:
+    options = " --staged" * staged + " --history" * view.history
+    if view.namespace is not None:
+        options += f" --namespace {view.namespace}"
     return ArgumentError(
         "The change handle is unknown or its evidence has changed.",
         target_files=["HANDLE"],
-        fix=f"Rerun {devkit_command(command)} and use a fresh handle.",
+        fix=f"Rerun {devkit_command(f'docs graph changes{options}')} and use a fresh handle.",
     )
 
 
@@ -270,8 +273,7 @@ def detail(
     """Page the paired citations of one group and refuse changed evidence."""
     match = next((change for change in changes if _handle(change, staged, view) == handle), None)
     if match is None:
-        options = " --staged" * staged + " --history" * view.history
-        raise _stale(f"docs graph changes{options}" + (f" --namespace {view.namespace}" if view.namespace else ""))
+        raise stale(staged, view)
     return fill(
         "occurrences",
         (_occurrence(match.source, pair) for pair in match.pairs[offset : offset + limit]),

@@ -38,18 +38,26 @@ class GraphDetailUseCase(BaseUseCase):
                 return matrix_detail(rows, handle, offset, limit), index.problems
         if kind == "c":
             from devkit_docs.features.documents.services.graph_changes import detail as change_detail
-            from devkit_docs.features.documents.services.graph_changes import selection
+            from devkit_docs.features.documents.services.graph_changes import selection, stale
             from devkit_docs.features.documents.usecases.graph_changes import compare
 
             staged, view = selection(handle)
-            return compare(
-                root,
-                view,
-                staged,
-                lambda changes, before, after: change_detail(
-                    changes, before, after, staged, view, handle, offset, limit
-                ),
-            )
+            try:
+                return compare(
+                    root,
+                    view,
+                    staged,
+                    lambda changes, before, after: change_detail(
+                        changes, before, after, staged, view, handle, offset, limit
+                    ),
+                )
+            except ArgumentError as exc:
+                if list(exc.target_files) != ["--namespace"]:
+                    raise
+                # The handle names a namespace that is not registered. This command has no option to correct.
+                refusal = stale(staged, View(history=view.history))
+                vars(refusal)["notices"] = getattr(exc, "notices", ())
+                raise refusal from exc
         raise ArgumentError(
             "The graph handle is unknown.",
             target_files=["HANDLE"],

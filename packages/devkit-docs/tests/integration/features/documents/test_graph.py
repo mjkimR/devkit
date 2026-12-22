@@ -324,6 +324,15 @@ def test_filtered_seed_names_each_filter_and_a_command_that_succeeds(project: Pa
     assert "--history is off" in failure["error"]["message"] and _fixed(project, failure)["routes"] == []
 
 
+def test_filtered_auxiliary_file_names_its_completed_bundle(project: Path) -> None:
+    bundle = "specs/2026-11/20261101-done"
+    write_file(project, f"{bundle}/spec.md", "---\nid: SPEC-done\nstatus: completed\n---\n")
+    write_file(project, f"{bundle}/plan.md", "---\nid: PLAN-done\n---\n")
+    failure = _data(project, "paths", "PLAN-done", code=2)
+    assert "historical (part of a completed bundle)" in failure["error"]["message"]
+    assert _fixed(project, failure)["total"] == 0
+
+
 def test_hidden_counts_the_partners_that_history_adds(project: Path) -> None:
     seed = SEED.split("#")[0]
     for name in ("one", "two"):

@@ -43,7 +43,7 @@ docs graph schema
 
 | Handle | Digest input (SHA-256, 16 hexadecimal characters) |
 | --- | --- |
-| `h-<digest>` | Pair key and every occurrence property in source order |
+| `h-<digest>` | Pair key, the rule of an incoming rule seed or null and every occurrence property in source order |
 | `m-<matrix><direction>-<tag>-<digest>` | Matrix, direction, seed, coordinate and complete rows |
 | `c-<w|s><c|h>-<digest>[-<namespace>]` | Side, history flag, namespace and paired occurrences |
 
@@ -66,7 +66,8 @@ None. An existing `.devkit/transient/docs/document-graph.json` is ignored and ma
 - Reduce the largest hop first when the first path of a page does not fit. An omitted record has a bounded size, so a page
   below the total always holds a path.
 - When both filters omit a seed, name both and drop both from the fix command.
-- A change handle that names an unregistered namespace fails as `--namespace` does today.
+- A change handle that names an unregistered namespace is refused as an unknown handle, because detail has no
+  `--namespace` to correct.
 
 ## 6. Verification & Test Plan
 

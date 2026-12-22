@@ -95,7 +95,7 @@ def test_incoming_matches_exact_target_rule_and_joins_by_document_after_hop_one(
     assert _routes(result) == [["CAP-B->CAP-A"], ["CAP-B->CAP-A", "CAP-C->CAP-B"]]
     first = result["hops"][0]
     assert first["source_rule"] == "other" and first["fragments"] == [{"fragment": "start", "count": 1}]
-    assert first["handle"] == paths(graph, "CAP-B#other", "out", 1, 0, 1)["hops"][0]["handle"]
+    assert result["hops"][1]["handle"] == paths(graph, C.id, "out", 1, 0, 50)["hops"][1]["handle"]
 
 
 def test_grouping_joins_target_rules_and_distinguishes_relations_and_physical_sources() -> None:
@@ -140,8 +140,35 @@ def test_rule_seed_counts_and_opens_only_its_part_of_a_pair() -> None:
     assert part["fragments"] == [{"fragment": "one", "count": 2}]
     assert [row["start"] for row in detail(graph, part["handle"], 0, 50)["occurrences"]] == [0, 20]
     assert detail(graph, whole["handle"], 0, 50)["total"] == 4
+    # Another rule's citation expires the pair's handle, never the part's.
     assert detail(_graph(*cited), part["handle"], 0, 50)["total"] == 2
+    with pytest.raises(ArgumentError):
+        detail(_graph(*cited), whole["handle"], 0, 50)
     assert paths(graph, "CAP-A#none", "in", 1, 0, 50)["total"] == 0
+
+
+@pytest.mark.parametrize("added", [{"fragment": "two"}, {}, {"fragment": "gone", "rule_error": "missing"}])
+def test_second_target_rule_expires_the_handle_of_a_one_rule_pair(added: dict[str, str]) -> None:
+    cited = [replace(_edge(B, A, start), fragment="one") for start in (0, 10)]
+    (whole,) = paths(_graph(*cited), A.id, "in", 1, 0, 50)["hops"]
+    (part,) = paths(_graph(*cited), "CAP-A#one", "in", 1, 0, 50)["hops"]
+    changed = _graph(*cited, replace(_edge(B, A, 20), **added))
+    with pytest.raises(ArgumentError):
+        detail(changed, whole["handle"], 0, 50)
+    assert detail(changed, part["handle"], 0, 50)["total"] == 2
+
+
+def test_omitted_hop_keeps_the_reason_and_each_distinct_rule_error() -> None:
+    huge = "가" * 24_000
+    gone = replace(_edge(A, B), target=Unresolved(B.id, "ambiguous"), fragment=huge)
+    (hop,) = paths(_graph(gone), A.id, "out", 1, 0, 50)["hops"]
+    assert hop["omitted"] and hop["reason"] == "ambiguous" and "rule_errors" not in hop
+    failed = [
+        replace(_edge(A, B, start), fragment=rule, rule_error=error)
+        for start, rule, error in ((0, huge, "missing"), (10, "x", "invalid"), (20, "y", "missing"), (30, "ok", None))
+    ]
+    (hop,) = paths(_graph(*failed), A.id, "out", 1, 0, 50)["hops"]
+    assert hop["omitted"] and hop["rule_errors"] == ["invalid", "missing"] and "reason" not in hop
 
 
 def test_partners_are_the_documents_one_hop_away() -> None:
