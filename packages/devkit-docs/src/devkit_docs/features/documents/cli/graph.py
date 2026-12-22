@@ -323,8 +323,6 @@ def _echo_change(name: str, item: dict[str, Any]) -> None:
 
 @graph_cmd.command(name="changes")
 @click.option("--staged", is_flag=True, help="Compare HEAD to the commit index instead of the working tree")
-@click.option("--refresh", is_flag=True, help="Rebuild and save the full HEAD baseline when storage is safe")
-@click.option("--check", is_flag=True, help="Verify both projections and all groups against clean builds")
 @click.option("--detail", metavar="HANDLE", help="Page the paired citations of one change in the same view")
 @OFFSET
 @NAMESPACE
@@ -335,8 +333,6 @@ def _echo_change(name: str, item: dict[str, Any]) -> None:
 @boundary
 def changes_cmd(
     staged: bool,
-    refresh: bool,
-    check: bool,
     detail: str | None,
     offset: int,
     namespace: str | None,
@@ -345,7 +341,7 @@ def changes_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Review citation changes since HEAD. Choose at most one of --refresh, --check and --detail."""
+    """Review citation changes since HEAD."""
     from devkit_docs.features.documents.usecases.graph_changes import GraphChangesUseCase
 
     root = resolve_root(workspace_root)
@@ -355,8 +351,6 @@ def changes_cmd(
             root,
             View(namespace, history),
             staged=staged,
-            refresh=refresh,
-            check=check,
             detail=detail,
             offset=offset,
             limit=limit,
@@ -369,7 +363,7 @@ def changes_cmd(
         keys = ("before_id", "after_id", "staged", "namespace", "history", "handle", "truncated")
         click.echo(fields_line("SUMMARY", **{key: data[key] for key in keys if key in data}))
         args = ["graph", "changes", "--limit", str(limit)]
-        for flag, enabled in (("--staged", staged), ("--refresh", refresh), ("--check", check), ("--history", history)):
+        for flag, enabled in (("--staged", staged), ("--history", history)):
             if enabled:
                 args.append(flag)
         for option, value in (("--detail", detail), ("--namespace", namespace), ("-w", workspace_root)):

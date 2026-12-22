@@ -27,16 +27,11 @@ def project_edges(
     nodes: dict[str, Node],
     *,
     files: dict[str, str] | None = None,
-    reuse: dict[str, list[Edge]] | None = None,
 ) -> Graph:
-    """Emit in index order, reusing all occurrences of each unaffected source together."""
-    edges = []
+    """Emit in index order."""
+    edges: list[Edge] = []
     for doc in index.documents:
-        if doc.path not in nodes:
-            continue
-        if reuse is not None and doc.path in reuse:
-            edges.extend(reuse[doc.path])
-        else:
+        if doc.path in nodes:
             edges.extend(_edges(index, nodes, doc, files[doc.path] if files is not None else None))
     return Graph(view, tuple(nodes.values()), tuple(edges))
 

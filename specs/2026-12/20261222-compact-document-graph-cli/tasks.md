@@ -6,8 +6,8 @@ plan: PLAN-compact-document-graph-cli
 
 # Task Breakdown: `SPEC-compact-document-graph-cli` Compact the document graph commands before their first release
 
-- [ ] **Task 1**: Compare two full projections, delete the baseline, reuse and check, and move the graph CLI tests to integration
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/`, `packages/devkit-docs/tests/`
+- [x] **Task 1**: Compare two full projections, delete the baseline, reuse and check, and move the graph CLI tests to integration
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/`, `packages/devkit-docs/tests/`, `docs/designs/documents/DESIGN-document-graph-refresh/design.md` (scope extension: the entrypoint check refuses the deleted modules)
   - _Requirements: AC-08, AC-10_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/features/documents`
 - [ ] **Task 2**: Share one page builder and open every handle kind with `graph detail`

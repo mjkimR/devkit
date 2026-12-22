@@ -6,9 +6,7 @@ summary: "How graph changes captures two inputs, reprojects affected citations a
 area: documents
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup]
 entrypoints:
-  - packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_cache.py
   - packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py
-  - packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_projection.py
   - packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py
 ---
 

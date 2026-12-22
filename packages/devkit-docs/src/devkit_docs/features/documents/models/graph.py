@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 
+from devkit_docs.features.documents.models.namespace import GLOBAL
+
 MAX_HOPS = 3
 MAX_BYTES = 65_536
 DEFAULT_LIMIT = 50
@@ -12,7 +14,6 @@ MAX_INPUT_BYTES = 8_192
 TIMEOUT_SECONDS = 10
 
 LABELS = ("Document", "Unresolved", "Interaction", "ContentItem", "Step")
-# Only citation relations are valid in the saved baseline.
 RELATIONS = ("REFERENCES", "DEPENDS_ON", "SUPERSEDES")
 ALL_RELATIONS = (
     *RELATIONS,
@@ -60,6 +61,11 @@ class View:
 
     namespace: str | None = None
     history: bool = False
+
+    def shows(self, node: Node) -> bool:
+        return (self.history or not node.history) and (
+            self.namespace is None or node.namespace in (self.namespace, GLOBAL)
+        )
 
 
 @dataclass(frozen=True, slots=True)

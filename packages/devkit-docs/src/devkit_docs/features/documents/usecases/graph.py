@@ -29,6 +29,7 @@ from devkit_docs.features.documents.models.graph import (
     View,
 )
 from devkit_docs.features.documents.models.ids import Kind, split_citation
+from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.graph import read_index
 
 type GraphResult = tuple[dict[str, Any], Sequence[AdvisoryError]]
@@ -99,22 +100,31 @@ class GraphSchemaUseCase(BaseUseCase):
         }
 
 
-def project(index: DocumentIndex, view: View, *, files: dict[str, str] | None = None) -> Graph:
-    """Resolve against the full index. A hidden target drops its edge and never becomes unresolved."""
+def project(
+    index: DocumentIndex,
+    view: View,
+    *,
+    files: dict[str, str] | None = None,
+    namespaces: Sequence[Namespace] | None = None,
+) -> Graph:
+    """Resolve against the full index. A hidden target drops its edge and never becomes unresolved.
+
+    A captured side passes its own ``files`` and ``namespaces``. Otherwise both come from the workspace.
+    """
     from devkit_docs.features.documents.repositories.config import read_docs_config
     from devkit_docs.features.documents.repositories.graph import project_edges
-    from devkit_docs.features.documents.services.namespaces import namespace_resolver, select
+    from devkit_docs.features.documents.services.namespaces import namespace_resolver, require
 
-    namespaces = read_docs_config(index.root).namespaces
-    selection = select(namespaces, index.root, index.root, view.namespace, every=view.namespace is None)
+    if namespaces is None:
+        namespaces = read_docs_config(index.root).namespaces
+    if view.namespace is not None:
+        require(namespaces, view.namespace)
     namespace_of = namespace_resolver(index, namespaces)
-    nodes: dict[str, Node] = {}
-    for doc in index.documents:
-        namespace = namespace_of(doc)
-        history = index.is_browsing_historical(doc)
-        if selection.matches(namespace) and (view.history or not history):
-            nodes[doc.path] = Node(doc.id, doc.path, doc.status, history, namespace)
-    return project_edges(index, view, nodes, files=files)
+    nodes = {
+        doc.path: Node(doc.id, doc.path, doc.status, index.is_browsing_historical(doc), namespace_of(doc))
+        for doc in index.documents
+    }
+    return project_edges(index, view, {path: node for path, node in nodes.items() if view.shows(node)}, files=files)
 
 
 def _capture(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
