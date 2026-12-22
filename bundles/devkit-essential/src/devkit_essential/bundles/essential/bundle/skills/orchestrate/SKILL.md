@@ -45,19 +45,11 @@ decision the user needs to make.
 ## Routing
 
 1. If the task is investigation or analysis, launch parallel read-only `scout` calls, one question each, and
-   synthesize their conclusions yourself; run no code-review loop.
-2. If the task is a non-trivial code change, split it into disjoint write scopes and give each to its own
-   `implementer` with the local checks to run. Then give the combined change to an independent `reviewer` with the
-   absolute path of [roles/code-reviewer.md](roles/code-reviewer.md), resolved against this file's directory, as
-   its role file. Pass the intent, absolute worktree path, baseline, changed scope and review round.
-   - If round one reports `P1`, send only `P1` findings to an `implementer` for rework.
-     Name its write scope and local checks again. Retain the reviewed state for comparison.
-   - After rework, start round two. Give the reviewer earlier `P1` findings and changes since round one to check
-     fixes and regressions without collecting new `P3`.
-   - Stop at `P1=0` or after two rounds. If `P1` remains at the cap, report it with evidence for the
-     caller to decide and leave review unconverged.
-   - When review ends, show the caller each still-applicable `P2` then optional `P3` once for choice.
-     Combine suggestions across rounds, removing duplicates and those invalidated by fixes.
+   synthesize their conclusions yourself.
+2. For a non-trivial code change, split it into disjoint write scopes and give each to an
+   `implementer` with the local checks to run. Collect the changes and check results.
+   Do not start code review or rework on implementation completion.
+   If the task or another invoked skill calls for review, coordinate its assignments under its rules.
 3. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
    the outcomes and the constraints only; leave out repository paths, code and rules.
 4. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.

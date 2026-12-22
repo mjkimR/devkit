@@ -9,6 +9,8 @@ created_at: 2026-12-12
 
 # [ADR-essential-review-p3] Optional findings in essential review and triage
 
+Superseded in part by `ADR-review-triage-loop`: Review ownership and delivery of suggestions move from the orchestrator to explicit triage.
+
 ## 1. Context & Problem Statement
 
 A small local ambiguity can have an obvious fix but no maintenance payoff large enough for P2.

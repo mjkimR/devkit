@@ -33,6 +33,20 @@ subagent's host settings or base prompt, run `uv run devkit override create esse
 from a release that shipped the subagents in the `docs` bundle rename `docs:<subagent>` role keys and overrides to
 `essential:<subagent>` (no alias; see `CAP-DIST-essential-bundle`).
 
+## Review and fix code
+
+With the skills preset installed, `$orchestrate` coordinates work and collects checks.
+It starts no code review on its own. Invoke `$review-triage` when the change is ready.
+
+> $review-triage Review the working-tree diff.
+
+The skill fixes verified P1 and P2 findings and leaves P3 as suggestions. A P2-only pass ends after
+the fixes and checks. A P1 in the first pass triggers one follow-up on the repairs.
+
+> $orchestrate $review-triage Review and fix the parser changes using independent reviewers.
+>
+> $review-triage Review the parser changes and report only.
+
 ## Review the last task
 
 With the skills preset installed, invoke `$retro` after a task or narrow it with `$retro polish-skill`

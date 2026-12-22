@@ -70,14 +70,13 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 7. **Orchestrate routing**: The `orchestrate` skill MUST add to the stance a roster of the five generic subagents,
    routing by task type (parallel read-only `scout` calls for investigation; `implementer` instances on disjoint
-   write scopes followed by an independent `reviewer` with the skill-local `roles/code-reviewer.md` for a non-trivial
-   change; `moonshot` with a repository-free brief on request or at a major design fork), and a before/after
-   working-tree check of every writer on a host whose subagent status is not `native`.
+   write scopes with local checks for a non-trivial change, and `moonshot` with a repository-free brief on
+   request or at a major design fork), and a before/after working-tree check of every writer on a host whose
+   subagent status is not `native`.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-8. **Code-reviewer role**: The `orchestrate` reviewer MUST grade reachable defects, regressions and violations of
-   stated intent `P1`, maintainability issues with a named clear payoff `P2` and qualifying optional improvements
-   `P3`, dropping all other candidates.
-   Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+8. **Code-reviewer role**: WHEN `review-triage` delegates review, it MUST assign read-only reviewers independent
+   of the author and keep fixes separate from evidence collection.
+   Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 9. **Missing generic subagent in orchestrate**: IF a generic subagent the `orchestrate` skill routes to is not
    available on the host, THEN the skill MUST direct the agent to stop that delegation and report the missing
    subagent, and MUST NOT substitute another subagent type.
@@ -97,7 +96,7 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 13. **Review triage**: Only on explicit user invocation, `review-triage` MUST deduplicate and independently grade
     supplied, directly reviewed or delegated findings from evidence regardless of incoming labels, reporting
     reachable defects and broken contracts as `P1`, correctness hazards or maintenance issues with a clear
-    payoff and a low-complexity fix as `P2` and qualifying suggestions as optional `P3` without authorizing edits.
+    payoff and a low-complexity fix as `P2` and qualifying suggestions as optional `P3`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 14. **Polish skill**: The `polish-skill` skill MUST run only on explicit user invocation, create its scratch directory
     with `mktemp -d`, apply the repository's `authoring` rules when that bundle is installed, and, WHERE the target
@@ -118,31 +117,27 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     and no such key on the orchestration stance document. Each marked body MUST work without `.devkit/` or a
     project document (a conditional mention is allowed), so a user-global selection of either preset installs them
     (`bundles/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`).
-17. **Optional review evidence**: WHEN neither higher grade applies, the `orchestrate` reviewer and `review-triage`
+17. **Optional review evidence**: WHEN neither higher grade applies, `review-triage` and its reviewers
     MUST admit `P3` only for a reachable use at `file:line` with code evidence of a local ambiguity or unnecessary
     step and a low-risk, behavior-preserving local fix, excluding speculative guards, unreachable cases, style,
     taste, formatter or linter checks and padding.
-    Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py` and
-    `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-18. **Reviewer return**: The `orchestrate` reviewer MUST report findings in `P1`, `P2`, optional `P3` order
-    with location, trigger or evidence and suggested fix, ending each round with `P1=<n> P2=<n> P3=<n>`
-    including zeros.
-    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-19. **Bounded review rework**: The `orchestrate` skill and reviewer MUST limit automatic rework to `P1`,
-    stopping at `P1=0` or after two rounds, checking earlier `P1` fixes and subsequent changes for regressions
-    without fresh `P3` in round two and leaving any open `P1` at the cap to the caller with evidence.
-    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-20. **Remaining suggestions**: WHEN review ends, `orchestrate` MUST show the caller each still-applicable
-    `P2` then optional `P3` from all rounds once for choice, independent of the last round's counts.
-    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+18. **Reviewer return**: A delegated `review-triage` reviewer MUST return each candidate with grade,
+    `file:line`, trigger or evidence and a minimal fix, or report no findings.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+19. **Bounded review rework**: WHEN an initial `review-triage` pass finds a verified `P1` and applies edits,
+    it MUST run one follow-up on the fixes, stopping after at most two rounds.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+20. **Remaining suggestions**: WHEN review ends, `review-triage` MUST present each surviving `P3` once
+    across rounds without applying it.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 21. **Triage follow-up**: WHEN re-reviewing fixes, `review-triage` MUST account for each prior finding as
     resolved or unresolved with location evidence and, after independent grading, retain as open only unresolved
     prior findings and fix-introduced `P1` regressions, excluding new `P2`, new `P3` and unrelated findings.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 22. **Triage summary**: The `review-triage` skill MUST open with
-    `Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>` counting only open findings including zeros, requiring
-    further review only for `P1`, followed by nonempty sections in severity order and resolved findings
-    separate from filtered counts.
+    `Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>` counting only open findings including zeros, with nonempty
+    sections in severity order, evidence for unresolved `P1` and verified fixes separate from filtered counts.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 23. **Triage verification**: WHEN checking a local improvement, a direct or delegated verifier MUST return
     evidence confirming or refuting the reachable ambiguity or unnecessary step without receiving or assigning
@@ -200,6 +195,14 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     and a test that could reverse the decision.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py` checks the
     instructions. Review only: the comparison and judgment.
+34. **Review timing**: WHEN implementation finishes, `orchestrate` MUST collect changes and check results
+    without initiating code review or rework unless the task or another invoked skill calls for it.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+35. **Triage fixes**: WHEN invoked without a report-only restriction, `review-triage` MUST apply and verify scoped
+    fixes for confirmed `P1` then `P2` in each pass, keeping blocked and unverified fixes open.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+36. **Triage stop**: WHEN a pass finds no `P1`, `review-triage` MUST stop after any `P2` repairs and checks.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
 ## 4. Interfaces and Data Contracts
 

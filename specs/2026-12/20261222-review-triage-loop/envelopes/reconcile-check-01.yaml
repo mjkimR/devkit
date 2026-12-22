@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-21T23:10:58.654405Z'
+status: completed
+summary: Self-verified the single essential capability and both decisions against the orchestration route and triage steps 2–6. The README and selection guide describe the same write boundary. P2-only stops after checks and P3 remains optional.
+findings: []
+assumptions:
+- Medium, one content bundle with unambiguous local rules and no runtime or tooling changes. Existing skills directory covers both entrypoints. README, test and guide candidates excluded.
+checks:
+  lint: PASS devkit rules check --staged
+diff_scope:
+  base: 97219ef2c6aeaf14951491bec0a1423d9f528501
+  head: 73f08a0a6d98b6537edd005002ceb780843a9e92

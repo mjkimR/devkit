@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-21T23:09:31.528801Z'
+status: completed
+summary: Independent review confirmed routing and bounded fixes. A reopened finding could also appear resolved.
+findings:
+- issue: A refuted resolution can appear in both open and resolved sections.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/review-triage/SKILL.md:202-204
+  failure_condition: The follow-up reopens a finding verified in round one and the second repair is blocked.
+  suggested_action: Report only the latest verified status per identity and cover reopened findings.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh reviewer with emulated read-only isolation. HEAD, index and worktree snapshots matched.
+unverified_areas:
+- Live agent execution
+checks:
+  tests: SKIP host ran 249 affected tests and 185 bundle tests at fdf26485b
+  lint: SKIP host ran lint, types and CI rules at fdf26485b
+diff_scope:
+  base: 97219ef2c6aeaf14951491bec0a1423d9f528501
+  head: fdf26485bbc89c407a8ecb9b50eb0027db14fceb
+activity_effort: medium

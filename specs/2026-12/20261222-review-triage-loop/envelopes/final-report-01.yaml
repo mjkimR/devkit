@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-21T23:11:48.977342Z'
+status: completed
+summary: Orchestration no longer initiates review. Explicit triage fixes P1 and P2 and suggests P3. Only a verified P1 with edits triggers a second pass. Independent review finding closed by final status regression coverage.
+findings: []
+assumptions:
+- Retain the two-round cap. Use local integration under project policy because no remote review is required.
+unverified_areas:
+- Contract tests cover the instructions without running a live repair agent.
+checks:
+  tests: PASS 262 affected tests and 185 bundle tests
+  build: PASS devkit-essential wheel contents verified
+  lint: PASS just lint-check, just check, hygiene and staged rules
+diff_scope:
+  base: 97219ef2c6aeaf14951491bec0a1423d9f528501
+  head: 494fc660b98d51bcf653b0d33f254e54077ac46a
+activity_effort: medium
