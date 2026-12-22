@@ -2,7 +2,7 @@
 id: SPEC-review-triage-loop
 title: Move code review and fixes to review-triage
 summary: Keep orchestration independent of code review. On explicit review-triage invocation fix P1 and P2, suggest P3 and repeat only for P1 within two rounds.
-status: planned
+status: in-progress
 created: 2026-12-22
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
