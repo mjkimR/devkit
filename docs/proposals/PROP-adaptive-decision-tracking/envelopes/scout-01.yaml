@@ -1,0 +1,26 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T13:30:37.343868Z'
+status: completed
+summary: Existing Adaptive notes and resume checks support a bounded impact report. The four-field header belongs to a proposed optional workspace.
+findings:
+- issue: Existing context and iteration guidance already rechecks choices against affected evidence.
+  evidence: CAP-DLV-adaptive-development lines 146–148, 444–480. Adaptive skill references/current-context.md:27–53 and references/evidence-and-iteration.md:38–50.
+  failure_condition: Treating prose as a dependency, claiming complete coverage or using review as authority to change work overstates the evidence.
+  suggested_action: Add optional links, direct report and coverage limits to existing Adaptive guidance.
+  resolution: open
+- issue: The proposed four fields apply to optional workspace discovery, separate from the checkpoint and task evidence.
+  evidence: PROP-shared-workspace-backlog lines 88–114. CAP-DLV-adaptive-development lines 460–480. Adaptive skill SKILL.md:29–42.
+  failure_condition: Requiring that workspace or treating its header as attribution would break immediate work or resume.
+  suggested_action: Keep the current-context template and original task evidence intact.
+  resolution: open
+assumptions:
+- Fresh scout with emulated isolation, absolute checkout reads and matching tree, HEAD and real index snapshots. No external sources.
+unverified_areas:
+- Proposed behavior has not been implemented or exercised. Search limited to the identified Adaptive assets and related records.
+checks: {}
+diff_scope:
+  base: 376deadd463f2de501126e95ba09f519368f72b5
+  head: 376deadd463f2de501126e95ba09f519368f72b5
