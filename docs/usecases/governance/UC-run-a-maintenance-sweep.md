@@ -127,3 +127,16 @@ created_at: 2026-12-10
 - **Given**: the agent rechecked an edit before presentation
 - **When**: the edit remains at exit
 - **Then**: the checkout check fails independently of the current finding and the edit is preserved
+
+### Scenario 11: Nobody selects the areas
+- **Covers**: 2b
+- **Given**: an unattended run whose invocation names no area
+- **When**: nobody answers the intake
+- **Then**: the run ends, its final message names the areas as missing and no report exists
+
+### Scenario 12: Nobody names the test command
+- **Covers**: 2b
+- **Given**: an unattended run with the tests area, a scope and a report path, in a repository without a documented test
+  command
+- **When**: nobody answers the intake
+- **Then**: the sweep continues, and the report records the test runs as `not_run` with a coverage gap

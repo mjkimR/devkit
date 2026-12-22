@@ -290,13 +290,17 @@ describe('Files folder list after a failed read', () => {
 		['sub', 'Failed to load tree (docs/sub/): HTTP 500: Internal Server Error'],
 		['page.md', 'Failed to load file (docs/sub/page.md): HTTP 500: Internal Server Error'],
 		['gone.md', 'Failed to load file (docs/sub/gone.md): HTTP 404: Not Found']
-	])('drops the previous list when the read for %s fails', async (name, message) => {
-		const source = folderSource();
-		render(SddViewer, { dataSource: source });
-		await openFile(`docs/${name}`);
-		await waitFor(() => expect(screen.getByRole('alert').textContent?.trim()).toBe(message));
-		expect(listed()).toEqual([]);
-	});
+	])(
+		'drops the previous list when the read for %s fails',
+		{ tags: ['CAP-VIEW-repository-viewer#failed-folder-read'] },
+		async (name, message) => {
+			const source = folderSource();
+			render(SddViewer, { dataSource: source });
+			await openFile(`docs/${name}`);
+			await waitFor(() => expect(screen.getByRole('alert').textContent?.trim()).toBe(message));
+			expect(listed()).toEqual([]);
+		}
+	);
 
 	it('keeps the list of the same folder when only the file read fails', async () => {
 		const source = folderSource();

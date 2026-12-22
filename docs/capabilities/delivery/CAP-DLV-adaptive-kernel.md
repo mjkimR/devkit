@@ -85,8 +85,8 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
    warn `ADAPTIVE_PROJECT_CHECK_MISSING`.
 9. **Uncovered paths**: WHEN the batch plan is computed, the command MUST list each changed path that no current
    document of the selected namespace covers through `entrypoints` and no `docs.ignore` prefix covers, excluding
-   documents (an indexed document, or a document file deleted from a document source directory such as `docs/` or `specs/`, which is never a
-   document target either) and `.devkit/adaptive-dev.md`.
+   documents (an indexed document, or a deleted file that the index would have read,
+   `CAP-DOCS-document-model#index-exclusions`, which is never a document target either) and `.devkit/adaptive-dev.md`.
 10. **Boundary snapshot**: `devkit adaptive boundary snapshot` MUST record the task worktree, HEAD, scope, commit
     authority and the digests of paths dirty at assignment under the common Git directory by atomic replace, refuse a
     recorded task ID with `ADAPTIVE_BOUNDARY_EXISTS` unless `--replace` is given, and write no tracked file.

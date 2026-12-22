@@ -1,0 +1,62 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T06:37:34.072329Z'
+status: completed
+summary: The 17 targets match the diff and the no-impact reasons hold. One capability with the former scope of two rules is missing, and six statements are incomplete.
+findings:
+- issue: CAP-GOV-spec-rules is a missing target. It and the spec-format guide still state the former scope for hidden files.
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:230-232,260-262 and rules/spec_format/guide.md:21 at a9f98c1ad, with a probe of both rules at base and head
+  failure_condition: A reader expects a hidden Markdown file to be checked.
+  suggested_action: Except files and directories whose name starts with a dot in both sections and the guide, and list the capability.
+  resolution: open
+  severity: P1
+- issue: The rule Failed folder read covers only the list beside a file.
+  evidence: docs/capabilities/viewer/CAP-VIEW-repository-viewer.md:213-214 against loadTree in SddViewer.svelte and AC-03
+  failure_condition: A change restores the stale list on folder navigation and no rule reports it.
+  suggested_action: Cover opening a folder and a failed file read, and tag the parameterized test.
+  resolution: open
+  severity: P2
+- issue: Extension 2b of UC-run-a-maintenance-sweep has no acceptance scenario.
+  evidence: docs/usecases/governance/UC-run-a-maintenance-sweep.md:46-47 and section 5
+  failure_condition: A reader finds no expected result for unanswered intake.
+  suggested_action: Add one scenario per outcome.
+  resolution: open
+  severity: P2
+- issue: The batch plan now lists a deleted hidden Markdown file as uncovered, and the record names neither the change nor its owner.
+  evidence: features/plan/repositories/documents.py and CAP-DLV-adaptive-kernel rule Uncovered paths
+  failure_condition: A Host treats the reported file as a defect of the command.
+  suggested_action: Tie the document file to the index exclusions and list the capability.
+  resolution: open
+  severity: P2
+- issue: The record does not account for finding 21.
+  evidence: specs/2026-12/20261222-apply-code-sweep-findings/reconcile.md:46-61
+  failure_condition: A reader cannot tell whether it was assessed.
+  suggested_action: Add it with its reason.
+  resolution: open
+  severity: P2
+- issue: Step 1 of UC-route-development-intent reads as a separate look at the project default.
+  evidence: docs/usecases/delivery/UC-route-development-intent.md:42
+  failure_condition: A Host runs config show before config task-approach.
+  suggested_action: Describe one resolution and list the use case.
+  resolution: open
+  severity: P3
+- issue: ARCH-05-2-components describes the devkit-spec adapter as sentinel output only.
+  evidence: docs/architecture/ARCH-05-2-components.md:76
+  failure_condition: A contributor adds another copy of the shared option.
+  suggested_action: Name the shared option and list the document.
+  resolution: open
+  severity: P3
+assumptions:
+- Isolated reviewer subagent with matching tree, index and HEAD snapshots
+unverified_areas:
+- Viewer tests and the E2E tier were not rerun by the reviewer
+checks:
+  rules: PASS devkit rules check with 0 errors
+  tests: PASS 48 tests on the rollback, the sweep skill and bundle citations
+  sync: PASS devkit sync --check
+diff_scope:
+  base: 015b8be0c375d382cc1e5ad8dcf0ec9995d69c93
+  head: a9f98c1adc98267d68b8bd98fdbb90528f0fb7cb
+activity_effort: medium

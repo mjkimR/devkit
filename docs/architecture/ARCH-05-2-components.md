@@ -73,7 +73,7 @@ package-level `core/`, or a layer solely to forward a call. `base/` and
 `utils/` are optional. The foundation package is the explicit exception: `devkit_core.base` holds
 shared contracts and errors, and `devkit_core.core` holds generic implementations.
 A package may explicitly declare shared transport adapters: dist owns `adapters/cli.py` for
-its common CLI boundary, and docs and spec each own `adapters/cli.py` for the sentinel output their commands share. docs also owns `adapters/pytest_plugin.py`, the pytest transport of its `evidence` feature, beside `adapters/cli.py`. These adapters remain above application layers and call use cases. Application-owned bundles live under
+its common CLI boundary, and docs and spec each own `adapters/cli.py` for the sentinel output their commands share, with the `--task-context` option in spec. docs also owns `adapters/pytest_plugin.py`, the pytest transport of its `evidence` feature, beside `adapters/cli.py`. These adapters remain above application layers and call use cases. Application-owned bundles live under
 `bundles/<name>/bundle/`, including a package with only one bundle. Content-only packages
 may retain their existing bundle-only layouts. The content-only `devkit_essential` owns the auto-selected `essential`
 bundle under `devkit_essential/bundles/essential/bundle/`: its default `subagents` preset carries the generic

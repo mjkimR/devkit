@@ -18,8 +18,8 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
   `roadmap/_archive/`) also need
   `created_at` and a lifecycle `status`; `done` and `dropped` milestones are history, checked only when named as
   explicit targets.
-- **What is not**: `README.md`, templates (`*-template.md`, `*_template.md`), directories starting with `.` and
-  `materials/` directories.
+- **What is not**: `README.md`, templates (`*-template.md`, `*_template.md`), files and directories starting with
+  `.` and `materials/` directories.
 - **The `namespace` field**: checked in the bundle anchors, a proposal's `proposal.md` under `docs/proposals/` and a
   spec's `spec.md` under `specs/`, when they set it. Current anchors are checked when targeted, a completed spec only
   when named as an explicit target; a run that targets `.devkit/config.toml` checks every current anchor not matched

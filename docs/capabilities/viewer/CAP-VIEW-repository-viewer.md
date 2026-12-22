@@ -210,7 +210,7 @@ The document index serves Files, the Proposals and Specs tabs and the references
 17. **Archived formal documents**: WHEN a formal document or its supporting file lies under an archive, the viewer
     MUST classify its area, namespace, artifact status and support ownership by its logical path
     (`CAP-DOCS-document-model#logical-path`), and read each file at its physical path.
-18. **Failed folder read**: IF the read of the folder list beside a file fails, THEN the viewer MUST show the error, also
+18. **Failed folder read**: IF the read of a folder or file in Files fails, THEN the viewer MUST show the error, also
     beside a supporting file, and MUST NOT keep the list of another folder. Check: `frontend/src/SddViewer.test.ts`.
 
 The viewer does not repair stale source anchors, orphan artifacts or repository governance errors. Canonical aliases
