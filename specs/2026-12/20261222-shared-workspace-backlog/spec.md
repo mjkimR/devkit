@@ -5,11 +5,10 @@ summary: Queue requests independently of approach and preserve their identity, r
 status: planned
 created: 2026-12-22
 decomposed_from: PROP-shared-development-backlog
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DLV-backlog-and-milestones, CAP-DLV-adaptive-development, CAP-DLV-proposal-authoring, CAP-DLV-proposal-handoff, CAP-DOCS-document-model, CAP-GOV-spec-rules]
+related_usecases: [UC-advance-an-idea, UC-route-development-intent, UC-plan-and-hand-off-a-proposal]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-shared-workspace-backlog] Keep a shared backlog and lightweight Adaptive workspaces
 
@@ -39,18 +38,55 @@ can replace the queued draft even after the project checkpoint changes.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Keep a shared backlog and lightweight Adaptive workspaces so that system capabilities are extended.
+- **US-1**: As a maintainer following `UC-advance-an-idea`, I can defer a request and find it after changing approaches.
+- **US-2**: As a Host following `UC-route-development-intent`, I can publish one claim and recover decisions from an empty-body workspace.
+- **US-3**: As a planner following `UC-plan-and-hand-off-a-proposal`, I can adopt a queued request while preserving formal checks and dependencies.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: External tracking, compulsory immediate records, automatic switching, package consolidation, retroactive unbinding and iteration logs.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Recognize explicit ownership
+- **Given** mixed dated specs, queued proposals and legacy formal anchors
+- **When** reading, checking or fixing the tree
+- **Then** accept four Adaptive fields with an empty body, require no formal companions, retain shared validation and report invalid or conflicting records without changing ownership.
+
+### [AC-02] Protect workflow boundaries
+- **Given** neutral or Adaptive metadata, including contradictions
+- **When** invoking generic workflow selection or mutations
+- **Then** refuse binding with WORKFLOW_NOT_BINDABLE and exit 2 before writes while allowing a custom workflow on its own anchor.
+
+### [AC-03] Discover and recommend
+- **Given** a deferred request, active and paused tasks and returned and completed history
+- **When** listing, searching and recommending across namespaces
+- **Then** hide valid history by default except feedback, filter joined anchors by state and milestone, show ownership and preserve formal overlays and prerequisite order without selecting a task.
+
+### [AC-04] Adopt under SDD
+- **Given** a published neutral request and a matching SDD continuation
+- **When** invoking `devkit spec proposal new --from-queue` or another formal mutation
+- **Then** only explicit, validated adoption binds the same source in place, retaining supporting files and pickup evidence. Reject a missing workflow or conflicting source without edits.
+
+### [AC-05] Transfer across clones
+- **Given** two candidates on the same published revision
+- **When** publishing, retrying or returning a request under the shared procedure
+- **Then** keep one owner, recover the winner by original identity, preserve decisions, placement, materials, feedback, namespace and outgoing targets, and retarget authorized live dependencies or retain the source.
+
+### [AC-06] Establish readiness
+- **Given** a prerequisite on an attempt
+- **When** checking the selected base
+- **Then** only a unique valid completed spec qualifies, requiring retained outcome and reachable evidence for transferred Adaptive work. An ordering exception leaves blockers intact.
+
+### [AC-07] Preserve history on handoff
+- **Given** a returned attempt and another accepted proposal
+- **When** rewriting references, settling conflicts and checking collisions
+- **Then** keep the attempt byte-identical except live feedback, and refuse translated ID or alias collisions before any write.
+
+### [AC-08] Resume from a fresh checkout
+- **Given** a rotated checkpoint with concurrent tasks and changed defaults
+- **When** resuming or completing a transferred request
+- **Then** recover original task and linked choices, preserve extensions and immediate inline facts, keep previous facts on broken links and distinguish verified delivery from milestone removal.
 
 ## 5. Carried Proposal Notes
 
