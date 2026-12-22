@@ -1,0 +1,26 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T03:07:29.613011Z'
+status: completed
+summary: Existing UX IDs distinguish the two routes. Step keys identify declared steps. An individual content association needs an authored key, and row locators apply only to one snapshot.
+findings:
+- issue: Stable content identity needs an authored local key. The parser already reads steps and targets.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/services/ux.py:395-405 and docs/ux/viewer/UX-read-supporting-artifact.md:30-49
+  failure_condition: A row moves or unkeyed content has multiple possible associations.
+  suggested_action: Scope keys to the source element. Leave ambiguity unresolved. Preserve transitions and feedback per occurrence.
+  resolution: open
+- issue: Trigger, step, transition and destination are identical for the two Open supporting file routes.
+  evidence: docs/ux/viewer/UX-browse-formal-documents.md:55-58 and docs/ux/viewer/UX-formal-document-relations.md:47-50
+  failure_condition: Grouping loses source identity or feedback.
+  suggested_action: Show the element for each route and make exact rows including feedback available from each group.
+  resolution: open
+assumptions:
+- Codex isolation emulated through explicit read scope, identical HEAD, index and tree snapshots. No new required UX field or feature edge.
+unverified_areas:
+- Scout did not inspect query and refresh implementation. Caller examined both and compared the pre/post snapshots.
+checks: {}
+diff_scope:
+  base: 4f20ad026e5751df06742b56b254a0ccfa7c2aad
+  head: 4f20ad026e5751df06742b56b254a0ccfa7c2aad
