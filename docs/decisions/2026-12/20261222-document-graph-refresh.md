@@ -33,9 +33,9 @@ still exists. `ADR-document-graph-projection` requires identity from the index o
 Use a HEAD baseline for explicit comparisons. A fresh index keeps the resolver authoritative.
 
 - Each comparison resolves identity through a fresh Markdown index. → `CAP-DOCS-document-model#graph-projection` (MUST).
-- A changed target also affects incoming citations in untouched files. → `CAP-DOCS-document-model` the **Incoming citations** draft (MUST).
-- Only explicit refresh can publish a baseline. → `CAP-DOCS-document-lookup` the **Read isolation** draft (MUST).
-- Verification compares the incremental result with clean builds. → `CAP-DOCS-document-lookup` the **Projection check** draft (MUST).
+- A changed target also affects incoming citations in untouched files. → `CAP-DOCS-document-model#incoming-citations` (MUST).
+- Only explicit refresh can publish a baseline. → `CAP-DOCS-document-lookup#read-isolation` (MUST).
+- Verification compares the incremental result with clean builds. → `CAP-DOCS-document-lookup#projection-check` (MUST).
 
 ## 5. Consequences
 

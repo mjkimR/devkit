@@ -94,6 +94,14 @@ Commit message policy is a bundle, not a gate: `devkit-dist` ships the opt-in bu
 
 It ships no gate: messages are not validated. Adapt the conventions (scope names, message language, issue references) with an override of the instruction.
 
+## Optional staged document check
+
+Append `uv run devkit docs graph changes --staged --check` to the existing
+`[gates.settings.verify-commands]` list of `commands` to check projection equivalence in the commit
+index. It reads the index selected for the commit, including a temporary index. A capture failure or
+mismatch exits 2 and fails the gate. Unresolved citations appear in the report and link policy remains
+with the rules. See `CAP-DOCS-document-lookup` §4 for diagnostics.
+
 ## Configuration
 
 `.devkit/config.toml` (tracked) is overridden by `<common-git-dir>/devkit.config` (untracked, per clone); see `CAP-GATE-commit-gates`. A key in `devkit.config` replaces the project's value as a whole (an array too): in its commented template, uncomment a table's header and only the keys you change (`CAP-GATE-commit-gates`).
