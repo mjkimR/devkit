@@ -66,8 +66,8 @@ def test_captured_content_ignores_the_disk_and_rejects_old_evidence(repo: Path, 
         write_file(repo, _STEP, step.replace("Select", "Choose"))
 
     report, _ = GraphChangesUseCase().execute(repo, _VIEW)
-    if change == "step":
-        assert report["groups"] == []  # The citation facts did not change.
+    changed = {"delete": {("removed", _FIRST)}, "move": {("removed", _FIRST), ("added", _MOVED)}, "step": set()}
+    assert {(group["kind"], group["source_path"]) for group in report["groups"]} == changed[change]
     head, candidate = capture(repo, staged=False)
     # A stray filesystem read during projection must not affect either captured snapshot.
     write_file(repo, _STEP, "")

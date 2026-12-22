@@ -11,6 +11,7 @@ from distsupport.wheels import wheel_cache, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
 DOCS_RULES = ROOT / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules"
+DOCS_INSTRUCTIONS = DOCS_RULES.with_name("instructions")
 # devkit-docs pins the CLI, devkit-agt and devkit-essential; workspace_wheels adds that runtime closure.
 PACKAGES = ("packages/devkit-docs",)
 
@@ -44,7 +45,9 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
 
     cli("sync")
     context = json.loads(cli("get-context", "docs"))
-    assert len(context["instructions"]) == 11
+    shipped = {path.name for path in DOCS_INSTRUCTIONS.glob("*.md")}
+    assert "living-spec-writing.md" in shipped
+    assert {Path(item["path"]).name for item in context["instructions"]} == shipped
     assert not (consumer / ".devkit/managed/spec").exists()
     assert not (consumer / ".agents/skills/spec").exists()
     assert not (consumer / ".devkit/managed/docs/workflows").exists()

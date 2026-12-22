@@ -71,6 +71,12 @@ LIMIT = click.option(
     "--limit", "-n", type=int, default=DEFAULT_LIMIT, show_default=True, help="Items per page; 0 for all"
 )
 OFFSET = click.option("--offset", type=int, default=0, show_default=True, help="Items to skip")
+# What ``DocumentIndex.is_browsing_historical`` hides from ``list``, ``search`` and the graph.
+HISTORY_HELP = (
+    "Include historical documents: completed spec bundles (their open feedback is always included), done or "
+    "dropped milestones, and terminal statuses (feedback resolved, promoted, dismissed, forwarded; decision "
+    "superseded; proposal rejected; retired Living Spec documents)"
+)
 
 NAMESPACE = click.option(
     "--namespace", default=None, help="Show this namespace and the global documents; global shows only those"
@@ -267,9 +273,7 @@ def _present(entry: dict[str, object]) -> dict[str, object]:
 @click.option(
     "--history",
     is_flag=True,
-    help="Include historical documents: completed spec bundles (their open feedback is always included), done or "
-    "dropped milestones, and terminal statuses (feedback resolved, promoted, dismissed, forwarded; decision "
-    "superseded; proposal rejected; retired Living Spec documents). --status shows the statuses it names without it",
+    help=f"{HISTORY_HELP}. --status shows the statuses it names without it",
 )
 @click.option(
     "--where",

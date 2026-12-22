@@ -19,9 +19,9 @@ from __future__ import annotations
 from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_agt.features.rules.services.builtins import BaseRule
 
-from devkit_docs.features.documents import Document
+from devkit_docs.features.documents import Document, Step
 from devkit_docs.features.governance import document_index, reportable
-from devkit_docs.features.governance.services.ux import Step, agrees, model
+from devkit_docs.features.governance.services.ux import agrees, model
 
 RULE_ID = "RULE-ux-coverage"
 

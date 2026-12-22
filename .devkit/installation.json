@@ -1328,7 +1328,7 @@
     },
     ".agents/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "53fa007baca6c11c47b84c838e564af58d644ebf224a084a8d7e07163cdb4607"
+      "sha256": "bdd5bbbdb0f0147381d4262b5d29787799e4b0b55afadd0fae27fc90f70cc135"
     },
     ".agents/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -1728,7 +1728,7 @@
     },
     ".claude/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "53fa007baca6c11c47b84c838e564af58d644ebf224a084a8d7e07163cdb4607"
+      "sha256": "bdd5bbbdb0f0147381d4262b5d29787799e4b0b55afadd0fae27fc90f70cc135"
     },
     ".claude/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -2344,7 +2344,7 @@
     },
     ".devkit/managed/docs/instructions/usecase-writing.md": {
       "mode": 420,
-      "sha256": "c3e5237cea2c7f868dc1faa3d183d73dd5cc6a3420cc32b4cb59c9e6a228a32d"
+      "sha256": "2d3a6a41100433bea86298358c03f898a30e702add3f59c0c73baae383649357"
     },
     ".devkit/managed/docs/instructions/ux-writing.md": {
       "mode": 420,
@@ -2484,7 +2484,7 @@
     },
     ".devkit/managed/docs/rules/ux_links/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "f186dd9f9799a2be45387ae193916e17ecdd9c08894b593c9cb4a17a18f1ba61"
+      "sha256": "449b3fbe6acf03b7c6ca2092c0b1f66914b4ad7466491b6801baa84db5b9b3c0"
     },
     ".devkit/managed/docs/templates/capability.md": {
       "mode": 420,
@@ -2624,7 +2624,7 @@
     },
     ".devkit/managed/spec/roles/implementer.md": {
       "mode": 420,
-      "sha256": "06fbbb70bcfad78321cd2ed3c281d8d55693c539ee11db392f31f121442f41d7"
+      "sha256": "ca333dfe1789095c6fc7a731f4c5b74468f9c4b3e29763b2af486346a81c3610"
     },
     ".devkit/managed/spec/roles/reconcile-reviewer.md": {
       "mode": 420,
@@ -2708,7 +2708,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "53fa007baca6c11c47b84c838e564af58d644ebf224a084a8d7e07163cdb4607"
+      "sha256": "bdd5bbbdb0f0147381d4262b5d29787799e4b0b55afadd0fae27fc90f70cc135"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/worker.md": {
       "mode": 420,

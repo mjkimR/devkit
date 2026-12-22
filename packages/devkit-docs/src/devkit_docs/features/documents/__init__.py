@@ -18,14 +18,13 @@ from devkit_docs.features.documents.models.archive import (
     logical_path,
 )
 from devkit_docs.features.documents.models.blockers import Blocker
-from devkit_docs.features.documents.models.ids import PREFIXES, Kind, is_id, kind_of
+from devkit_docs.features.documents.models.ids import Kind, is_id, kind_of
 from devkit_docs.features.documents.models.kinds import (
     LIVING_SPEC_STATUSES,
     RETIRED,
     FormatScope,
     KindDefinition,
     KindTableError,
-    Layout,
     Summary,
     by_prefix,
     definition,
@@ -43,12 +42,11 @@ from devkit_docs.features.documents.models.milestones import (
 from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
 from devkit_docs.features.documents.models.parse import body_references, field_node, parse_document
 from devkit_docs.features.documents.models.rules import PARTIAL, PLANNED
-from devkit_docs.features.documents.models.traces import OutcomeTrace, TraceTarget, outcome_traces
+from devkit_docs.features.documents.models.traces import TraceTarget, outcome_traces
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
     TERMINAL_STATUSES,
     DocumentIndex,
-    in_feedback,
     in_remark_store,
     in_source_directory,
     is_document_file,
@@ -57,11 +55,8 @@ from devkit_docs.features.documents.repositories.index import (
 from devkit_docs.features.documents.repositories.traces import decision_traces
 from devkit_docs.features.documents.services.active_work import ACTIVE_WORK_GROUP, ActiveWork, collect_active_work
 from devkit_docs.features.documents.services.blockers import BLOCKERS_GROUP, Blockers, collect_blockers
-from devkit_docs.features.documents.services.rewrite import rewrite
 from devkit_docs.features.documents.services.traces import (
-    RESTATED,
     STALE,
-    TRACE_STATES,
     replacement,
     targets_into,
     trace_state,
@@ -78,13 +73,10 @@ __all__ = [
     "MILESTONE_STATUSES",
     "PARTIAL",
     "PLANNED",
-    "PREFIXES",
-    "RESTATED",
     "RETIRED",
     "SOURCE_DIRECTORIES",
     "STALE",
     "TERMINAL_STATUSES",
-    "TRACE_STATES",
     "ActiveWork",
     "Blocker",
     "Blockers",
@@ -95,8 +87,6 @@ __all__ = [
     "Kind",
     "KindDefinition",
     "KindTableError",
-    "Layout",
-    "OutcomeTrace",
     "Reference",
     "Rule",
     "Step",
@@ -117,7 +107,6 @@ __all__ = [
     "definition",
     "definitions",
     "field_node",
-    "in_feedback",
     "in_remark_store",
     "in_source_directory",
     "is_document_file",
@@ -131,7 +120,6 @@ __all__ = [
     "parse_document",
     "relation_prefixes",
     "replacement",
-    "rewrite",
     "targets_into",
     "trace_state",
     "use_case",

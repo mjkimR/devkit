@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 from dataclasses import replace
 
 import pytest
 from devkit.advisory import AdvisoryError
+from docs_support.graph_engine import needs_engine
 
 from devkit_docs.features.documents.models.content import Binding, Occurrence
 from devkit_docs.features.documents.models.graph import Graph, Node, View
 from devkit_docs.features.documents.repositories.cypher import execute
 from devkit_docs.features.documents.services.cypher import parse
 
-pytestmark = pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 45), reason="GraphQLite requires SQLite 3.45+")
+pytestmark = needs_engine
 
 
 def _node(name: str) -> Node:

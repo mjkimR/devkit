@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HandbookView from './HandbookView.svelte';
 import SddViewer from '../../SddViewer.svelte';
@@ -138,7 +139,7 @@ describe('reading tab: handbook first', () => {
 		expect(document.querySelector('.handbook-absent code')?.textContent).toBe(
 			'handbook/manifest.json'
 		);
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await tick();
 		expect(screen.queryByRole('button', { name: 'Living Spec book' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Handbook' })).toBeNull();
 		expect(blobs(source)).toEqual(['handbook/manifest.json']);

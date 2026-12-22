@@ -529,9 +529,9 @@ def handoff_proposal(
             _require_inside(root, destination)  # the moved materials/ may hold a symbolic link
             make_dirs(destination.parent, written)
             move_path(source, destination, written, moved, leftovers)
-    except Exception as exc:
+    except BaseException as exc:
         problems = _restore(edited) + roll_back(written, moved)
-        if isinstance(exc, AdvisoryError) and not problems:
+        if not isinstance(exc, Exception) or (isinstance(exc, AdvisoryError) and not problems):
             raise
         what = (
             "the files it wrote were removed and the proposal is kept"

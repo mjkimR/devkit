@@ -22,10 +22,7 @@
 	import DocumentViewer from './features/document/DocumentViewer.svelte';
 	import FullscreenDiagramModal from './features/diagrams/FullscreenDiagramModal.svelte';
 	import { createDiagramRenderer } from './features/diagrams/mermaid';
-	import {
-		parseFrontmatterAndMarkdown,
-		type Frontmatter
-	} from './features/document/document-parser';
+	import { parseFrontmatter, type Frontmatter } from './api/frontmatter';
 	import { ThemeState } from './state/theme.svelte';
 	import {
 		decodeBlobText,
@@ -268,8 +265,7 @@
 			await listFolder(folder, repository, id, signal);
 			if (id !== generation || signal.aborted) return;
 			const rawContent = decodeBlobText(data.content, data.encoding);
-			const { frontmatter } = parseFrontmatterAndMarkdown(rawContent);
-			currentBlob = { path, content: rawContent, frontmatter };
+			currentBlob = { path, content: rawContent, frontmatter: parseFrontmatter(rawContent).meta };
 		} catch (err: unknown) {
 			if (id !== generation || signal.aborted) return;
 			if (listedFolder !== folder) clearList();

@@ -8,7 +8,7 @@ target: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-22
 ---
 
@@ -26,3 +26,8 @@ Scope the check to recommending a research entry and include a neutral input exa
 
 `just test adaptive` failed in `test_no_file_names_or_suggests_the_research_entry` on the
 substring `suggest` in `suggestions`. The same test passed after the wording change.
+
+## Disposition
+
+Resolved by `SPEC-close-sweep-follow-ups`. The test forbids a sentence that suggests, recommends or offers research and proves
+with a neutral example that other uses of the word pass.

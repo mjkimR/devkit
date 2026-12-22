@@ -7,10 +7,10 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-import pytest
+from docs_support.graph_engine import needs_engine
 
 
-@pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 45), reason="GraphQLite requires SQLite 3.45+")
+@needs_engine
 def test_graph_extra_loads_in_sqlite() -> None:
     import graphqlite
 

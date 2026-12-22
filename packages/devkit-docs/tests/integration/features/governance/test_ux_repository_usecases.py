@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from devkit_docs.features.documents import DocumentIndex, Kind
-from devkit_docs.features.governance.services.ux import use_case
+from devkit_docs.features.documents import DocumentIndex, Kind, use_case
 
 ROOT = next(parent for parent in Path(__file__).resolve().parents if (parent / "docs/usecases").is_dir())
 

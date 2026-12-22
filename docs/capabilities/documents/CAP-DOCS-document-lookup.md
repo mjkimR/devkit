@@ -359,7 +359,7 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 18. **String fidelity**: IF an input string contains an embedded NUL, THEN query MUST reject that parameter or
     indexed graph property before the engine can silently shorten it.
 19. **Oversized hop**: IF the hops of one path exceed the full data budget, THEN paths MUST mark the result
-    truncated and omit the largest hops, keeping their handle, count, relation, document and rule errors and
+    truncated and omit the largest hops, keeping their handle, count, relation, target and rule errors and
     proposal flag so the caller can still open detail.
 20. **Change inputs**: The change report MUST compare HEAD with the working tree including eligible untracked
     documents by default or with the selected commit index under `--staged`.

@@ -302,8 +302,12 @@ def test_no_file_names_or_suggests_the_research_entry() -> None:  # SPEC-deep-re
             content = path.read_text()
             assert "incubate-research" not in content, path
             assert "deep-research" not in content, path
+    # A sentence may use the word for something else, for example for notes a user gives.
+    recommends = re.compile(r"\b(?:suggest|recommend|offer)\w*\b[^.]*\bresearch\b", re.IGNORECASE)
+    assert recommends.search("Suggest a separate\nresearch run.")
+    assert not recommends.search("Treat informal suggestions as notes. Keep research material.")
     for path in (SKILL / "SKILL.md", SKILL / "references/discovery.md"):
-        assert "suggest" not in path.read_text().lower(), path
+        assert not recommends.search(path.read_text()), path
     assert_rule((SKILL / "references/current-context.md").read_text(), "research material", "`MAT-<slug>`")
 
 

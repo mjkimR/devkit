@@ -24,7 +24,7 @@ from devkit_dist.adapters.cli import (
 from devkit_dist.features.search import SearchMode
 
 from devkit_docs.features.documents import Kind
-from devkit_docs.features.documents.cli.commands import ALL_NAMESPACES, NAMESPACE
+from devkit_docs.features.documents.cli.commands import ALL_NAMESPACES, HISTORY_HELP, NAMESPACE
 from devkit_docs.features.documents.usecases.search import (
     DEFAULT_LIMIT,
     DEFAULT_MIN_SIMILARITY,
@@ -41,13 +41,7 @@ from devkit_docs.features.documents.usecases.search import (
     type=click.Choice([str(kind) for kind in Kind]),
     help="Only this kind (repeatable)",
 )
-@click.option(
-    "--history",
-    is_flag=True,
-    help="Include historical documents: completed spec bundles (their open feedback is always included), done or "
-    "dropped milestones, and terminal statuses (feedback resolved, promoted, dismissed, forwarded; decision "
-    "superseded; proposal rejected)",
-)
+@click.option("--history", is_flag=True, help=HISTORY_HELP)
 @NAMESPACE
 @ALL_NAMESPACES
 @click.option(

@@ -104,13 +104,14 @@ One `try` block performs every write, recording what it wrote (`written`), moved
    "Superseded in part by" pointer is written into its target ADR, keeping the original text for restoration.
 3. `materials/` moves (whole, or per absent subtree and leaf in a merge), then open feedback into the spec's
    `feedback/` and the carried extras into the materials directory, through `move_path`. Across file systems
-   `move_path` copies and leaves the source for later removal.
+   `move_path` copies and leaves the source for later removal. It records a rename before running it, and `roll_back`
+   skips a recorded move whose source never left.
 
-Any exception there restores the edited ADRs from their original text and runs `roll_back` in
+Any exception or interrupt there restores the edited ADRs from their original text and runs `roll_back` in
 [specs.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py) on the rest: moves
 go back newest first, then written paths are removed newest first. A directory created inside a moved `materials/`
 travels with that move back, so `roll_back` follows it to where it went and removes it there only when it holds no
-file. A directory still holding something that could not be moved back is kept. A complete rollback re-raises an advisory error unchanged; anything else, or an incomplete rollback,
+file. A directory still holding something that could not be moved back is kept. An interrupt is re-raised unchanged after the rollback, and a complete rollback re-raises an advisory error unchanged; anything else, or an incomplete rollback,
 becomes `SPEC_PROPOSAL_HANDOFF_FAILED` with the leftovers in its details. `proposal.md` is kept in both cases; after an incomplete rollback, the paths listed in the details may still sit
 at their destinations.
 After the block, copied cross-file-system sources are removed.

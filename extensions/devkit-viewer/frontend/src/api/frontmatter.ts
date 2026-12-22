@@ -1,8 +1,10 @@
 import { parseDocument } from 'yaml';
 
+export type Frontmatter = Record<string, any>;
+
 /** The delimiter grammar of devkit_core.core.frontmatter, shared by blobs and previews. */
 export function parseFrontmatter(text: string): {
-	meta: Record<string, any> | null;
+	meta: Frontmatter | null;
 	body: string;
 } {
 	const source = text.startsWith('\uFEFF') ? text.slice(1) : text;

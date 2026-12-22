@@ -96,7 +96,12 @@ from devkit_agt.features.workflow.repositories.git import is_ancestor
 from devkit_agt.features.workflow.repositories.project.config import WorkflowConfig, load_workflow_config
 from devkit_agt.features.workflow.repositories.project.roles import discover_roles
 from devkit_agt.features.workflow.repositories.unit.binding import read_anchor, write_binding
-from devkit_agt.features.workflow.repositories.unit.decisions import load_decisions, new_decision, write_decision
+from devkit_agt.features.workflow.repositories.unit.decisions import (
+    load_decisions,
+    new_decision,
+    parse_record,
+    write_decision,
+)
 from devkit_agt.features.workflow.services.definition.validation import (
     DefinitionReport,
     ValidationReport,
@@ -244,6 +249,7 @@ __all__ = [
     "parse_check",
     "parse_definition",
     "parse_layout_spec",
+    "parse_record",
     "plan_handoff",
     "read_anchor",
     "record_answer",

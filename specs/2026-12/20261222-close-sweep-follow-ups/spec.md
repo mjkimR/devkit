@@ -30,7 +30,7 @@ fact, an unused name, a wrong statement or a test that checks less than it claim
 
 **Scope Excluded** P3 findings that change a CLI contract (option names, JSON paging shapes, `docs show` entrypoint lines),
 that need a design choice (viewer discovery, status letter case), that only move code (private helpers between proposal
-services, the viewer area tables) or that `SPEC-compact-document-graph-cli` already settled. `extensions/devkit-dispatch`.
+services, the viewer area tables), that contract tests hold in two instructions on purpose or that `SPEC-compact-document-graph-cli` already settled. `extensions/devkit-dispatch`.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
@@ -52,17 +52,17 @@ services, the viewer area tables) or that `SPEC-compact-document-graph-cli` alre
 ### [AC-04] State the whole effect of `--history`
 - **Given** `devkit docs list`, `docs search` and `docs graph paths|changes|query`
 - **When** reading their help
-- **Then** all name the same historical documents, including retired Living Spec documents.
+- **Then** `list` and `search` name the same historical documents, including retired Living Spec documents, and the graph commands refer to that set in one short line.
 
 ### [AC-05] Correct the viewer page
 - **Given** the viewer page with its English interface
 - **When** it loads and shows a document without a status
-- **Then** the page declares `lang="en"` and every view says `unknown`. The one-caller frontmatter forwarder and the dashboard fields that only tests read are gone.
+- **Then** the page declares `lang="en"` and every view says `unknown`. The one-caller frontmatter forwarder is gone.
 
 ### [AC-06] Correct guidance and documents
 - **Given** the writing instructions, the adaptive-dev constitution, the implementer payload guide, the bundle recommendations and `ARCH-05-1-containers`
 - **When** a reader follows them
-- **Then** the off-screen example renders, a rule has one owner, a leaf knows how to edit files in a sibling worktree, all eight sweep areas are listed and `devkit_adaptive` is among the application packages.
+- **Then** the off-screen example renders, the constitution leaves task routing to the pointer beside it, a leaf knows how to edit files in a sibling worktree, all eight sweep areas are listed and `devkit_adaptive` is among the application packages.
 
 ### [AC-07] Make tests prove their claim
 - **Given** the tests that wait a fixed time, carry a wrong name, skip a report, count instructions, pin prose or forbid an unrelated word

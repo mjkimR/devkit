@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { documentAnchor, indexDocuments, parseBlob, renderDocument } from './documents';
 import { testSource } from '../testing/source';
-import { parseFrontmatterAndMarkdown } from '../features/document/document-parser';
+import { parseFrontmatter } from './frontmatter';
 
 const base64 = (text: string) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
 
@@ -30,13 +30,7 @@ describe.each([
 			return { meta: doc.meta, body: doc.body };
 		}
 	],
-	[
-		'document preview',
-		(text: string) => {
-			const doc = parseFrontmatterAndMarkdown(text);
-			return { meta: doc.frontmatter, body: doc.content };
-		}
-	]
+	['document preview', parseFrontmatter]
 ])('frontmatter delimiters in %s', (_name, parse) => {
 	it.each([
 		['---\n', '...\n'],

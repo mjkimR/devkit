@@ -7,19 +7,16 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from devkit_dist.cli import cli as devkit_cli
-from spec_support.delivery import _cli, _make_synced_repo, _start_worktree
+from spec_support.delivery import _cli, _copy_repo, _start_worktree
 from spec_support.scope import git
 
 from devkit_spec.features.delivery.cli.proposals import proposal_group
 
 
 @pytest.fixture(scope="module")
-def proposal_seed_template(synced_template: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+def proposal_seed_template(committed_synced_template: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
     seed_root = tmp_path_factory.mktemp("proposal-seed-template")
-    repo = _make_synced_repo(seed_root, synced_template)
-    _cli(repo, "sync")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-m", "Record complete consumer installation")
+    repo = _copy_repo(committed_synced_template, seed_root)
     wt = _start_worktree(repo, "plan-idea", seed_root / "seed-planning")
     unit = "docs/proposals/PROP-idea"
     _cli(wt, "spec", "proposal", "new", "idea", "--title", "Idea", "--summary", "Review this idea.")
@@ -272,7 +269,7 @@ def test_accept_cli_refuses_a_target_change_to_the_proposal_before_the_acceptanc
     assert "status: reviewing" in (planning / "docs/proposals/PROP-idea/proposal.md").read_text()
 
 
-def test_accept_cli_refuses_reference_drift_on_the_prospective_result(pending):
+def test_accept_cli_leaves_reference_drift_to_landed_verification(pending):
     repo, planning = pending
     cited = "docs/capabilities/delivery/CAP-DLV-cited.md"
     _advance(
