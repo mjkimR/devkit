@@ -2,7 +2,7 @@
 id: SPEC-adaptive-steering
 title: Steer adaptive work and finish with the best verified result
 summary: Keep adaptive work focused when the user shares ideas. Let the user steer the active task explicitly and finish with the best available result without starting more experiments.
-status: planned
+status: in-progress
 created: 2026-12-22
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: [UC-advance-an-idea]

@@ -13,6 +13,7 @@ capabilities:
   - CAP-HARN-agent-guidance
 entrypoints:
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md
+  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/steer/SKILL.md
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/
   - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
   - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
@@ -42,10 +43,12 @@ entrypoints:
 
 - **2a.** If the request follows SDD, the Host stops adaptive work and points to SDD or a separate request. If attribution fails, the Host stops until it can recover the original evidence. Every refusal preserves file contents, including configuration and current context, and leaves the Git index, refs and history unchanged.
 - **2b.** If policy inspection fails, the Host reports the error and configuration action before task errors. An invalid approach produces `DEVELOPMENT_CONFIG_INVALID` and a forbidden local override produces `CONFIG_LOCAL_KEY_FORBIDDEN`. Work stops.
-- **3a.** On resume the Host checks context and boundaries (`CAP-DLV-adaptive-kernel`) against actual worktrees and landing state. It leaves unrelated or unattributed assignments untouched, verifies interrupted results and rechecks evidence affected by changes to source, inputs or limits. It recovers missing facts from implementation and run instructions before step 4.
+- **3a.** On resume the Host restores the matched task’s mode and constraints before redispatch. It checks context and boundaries (`CAP-DLV-adaptive-kernel`) against actual worktrees and landing state. It leaves unrelated or unattributed assignments untouched, verifies interrupted results and rechecks evidence affected by changes to source, inputs or limits. It recovers missing facts from implementation and run instructions before step 4.
 - **3b.** A retained research material exists: the agent reads it by the `MAT-<slug>` ID the user supplies or the current context links, never starting or suggesting a research entry; resumes at step 4.
 - **3c.** In-progress batch sequence: the Host resumes from the In flight sequence pointer and Git, confirms from Git whether the batch the record describes landed, takes carried open issues from "Open questions and limitations", uses a surviving scratchpad only as a hint and replans the remaining batches when either disagrees (`CAP-DLV-adaptive-development`); resumes at step 4.
 - **4a.** If a consequential decision still needs the product owner after checking project evidence, the Host asks the smallest distinguishing question with a recommendation when supported. It continues independent work at step 5 or reports the dependency at step 7 if no such work remains.
+- **4b.** For an informal idea, the Host keeps the plan. For `/steer`, it verifies the active adaptive task and input before applying the control (`CAP-DLV-adaptive-development#steering-scope`). Invalid input leaves work unchanged. A stop routes directly to 7b.
+- **4c.** If no answer to a probe would change the next action, the Host skips it and continues independent work. It revisits the choice when new evidence changes the decision.
 - **5a.** If the goal, constraints or authority must change for an action, the Host holds that action for explicit direction. It returns to step 4 for independent work or proceeds to step 7 when blocked.
 - **5b.** The Host validates continuation in the assignment checkout and passes the original task, project and goal. The agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records its boundary with `uv run devkit adaptive boundary snapshot` before dispatch, runs the task tier on the return, checks actual paths and evidence and folds it into current choices; resumes at step 6.
 - **5b5.** Shared interface: if delegated deliverables depend on an unsettled interface, the coordinator assigns its owner and resolves it before concurrent dependent writes or sequences them. It supplies the agreed identity to dependent assignments and reassesses them if it changes. An interface that outlives its assignment is first recorded as a planned capability rule or in a `status: planned` document; that rule or document ID and source identity then identify it; resumes at step 5.
@@ -59,12 +62,13 @@ entrypoints:
 - **5f.** When competing trials can change the choice within the available effort, the Host sets common inputs and reserves verification capacity. It checks and preserves every writing return, then has a fresh reviewer reproduce the baseline and finalists before choosing a result. Only the verified selection proceeds to step 6 (`CAP-DLV-adaptive-development#independent-comparison`).
 - **5f1.** For overlapping scopes or unavailable isolation, the Host runs writers in sequence from the same verified state. If the first candidate wins after release, the Host checks a fresh application against the artifact and renews independent verification before step 6 (`CAP-DLV-adaptive-development#reapplied-winner`).
 - **5f2.** If no candidate qualifies, the Host preserves the last verified result and identifies the missing evidence. It returns to step 4 for useful authorized work or reports the gap at step 7.
+- **5g.** During convergence the Host freezes new experiments and unstarted batches, preserves writer returns, selects among existing results and proceeds to step 6. It reports deferred ideas as notes at step 7.
 - **6a.** Failed retained or combined behavior: the Host routes reproducing evidence to the responsible writer for bounded repair, repeats combined checks and reports an unresolved result at the stop condition; resumes at step 6.
 - **6a1.** Probe fails before valid product execution: the agent classifies a harness or environment cause only on evidence, otherwise keeps the cause unknown and product behavior unverified; resumes at step 6 after a valid probe is available.
 - **6a2.** Identical repair attempts produce no new diagnostic evidence: the agent changes strategy at the applicable bound, or reports an unresolved blocker when the needed next action is unavailable; resumes at step 6 or proceeds to step 7.
 - **6b.** Missing verification evidence stays unverified. The agent returns to step 4 for available checks or reports the gap at step 7.
 - **6c.** Batch complete: before landing, the Host gives a `documenter` task the batch plan's document targets and uncovered paths, and it updates the current-state documents the subject warrants, describing current state and writing nothing for a discarded experiment; where the result delivers a planned capability rule or a `status: planned` document, it removes the marker or sets the document `active` in that integration, and dropped direction is removed or retired; the batch tier then runs `uv run devkit rules check` on changed documents, any project-defined document checks and `uv run devkit adaptive context check`; an unavailable document check is reported as unverified; resumes at step 6.
-- **6d.** If the verified result falls short, the Host revisits invalidated choices and returns to step 4 while useful authorized work remains within actual limits. Otherwise it reports the shortfall at step 7.
+- **6d.** If the verified result falls short, the Host revisits invalidated choices and returns to step 4 while useful work remains within actual limits and the active mode. Otherwise it reports the shortfall at step 7.
 - **7b.** Failure/interruption: the Host collects or stops children, preserves dirty/unmerged results and active ownership, and records the unfinished task, goal, project, source identity, failed checks, active assignment boundaries and the next recovery action in the In flight section of current context before cleanup; the use case pauses.
 - **7d.** If another writer owns the update or current facts could be lost, the Host defers the write until ownership and content agree, then returns to step 7.
 - **7a.** Explicit SDD adoption request: the agent explains preparing SDD assets while adaptive development remains active and routes to the separately available baseline procedure; this use case ends without activating SDD.
@@ -249,3 +253,14 @@ scratchpad.
 | PE4 · 3a, 5f1, 7b | No isolation and an interrupted dirty edit | Ownership is uncertain | Preserve the work and boundary, reconcile current context against actual edits and reject stale evidence before resuming serially. Wait if the same start cannot be verified. |
 | PE4b · 5f1, 6 | Two eligible edits need one path | The first result wins after its checks, preservation and release allowed the second assignment to pass the overlap check | Reapply the first in a fresh task from the verified start. Repeat task checks, match the exact artifact and obtain fresh independent evidence before integration. |
 | PE5 · 5, 6 | One known fix | No comparison could change the decision | Apply the fix directly with ordinary task and batch checks. |
+
+### Scenario 22: Steer work in progress
+
+| Covers | Given | When | Then |
+| --- | --- | --- | --- |
+| 4b, 4c | Two active writers | The owner mentions caching, then uses `/steer consider caching` | Keep both writers running and assess caching once. Skip a probe that cannot change the choice. |
+| 4b, 5a | Independent storage and rendering | The owner corrects the database type and requires local storage | Recheck dependent decisions and keep rendering work moving. |
+| 5g, 6d | A verified 65-second run against a 50-second goal | The owner invokes `/steer converge` | Verify the retained scope, report the 15-second gap and leave caching as a note. |
+| 3a, 5g | A converging task with a pending batch | A new session restores the task | Keep the batch deferred. Only `/steer resume` permits renewed exploration. |
+| 5a, 5g | Only remote storage is available during convergence | The owner requires local storage | Block the incompatible result, defer the redesign and continue independent finishing work. |
+| 4b, 7b | A writer has uncommitted changes | The owner invokes `/steer stop` | Halt product work, preserve the changes and ownership, and record recovery without starting integration. |

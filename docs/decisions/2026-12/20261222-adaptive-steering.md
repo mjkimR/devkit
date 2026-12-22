@@ -28,8 +28,8 @@ a partial result needs a way to end exploration while preserving checks and unfi
 
 ## 4. Decision Outcome
 
-- Only the active adaptive Host applies steering. → `CAP-DLV-adaptive-development` the **Steering scope** draft (MUST).
-- The user can narrow remaining work to finishing. → `CAP-DLV-adaptive-development` the **Convergence** draft (MUST).
+- Only the active adaptive Host applies steering. → `CAP-DLV-adaptive-development#steering-scope` (MUST).
+- The user can narrow remaining work to finishing. → `CAP-DLV-adaptive-development#convergence` (MUST).
 - Independent comparison stays in force. → `CAP-DLV-adaptive-development#independent-comparison` (MUST).
 
 ## 5. Consequences

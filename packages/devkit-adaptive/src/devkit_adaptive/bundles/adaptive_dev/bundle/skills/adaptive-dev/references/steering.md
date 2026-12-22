@@ -19,7 +19,9 @@ Start ordinary work without convergence. Never infer a mode switch from conversa
 For a correction, constraint or redirect, hold affected actions before they rely on invalid assumptions.
 Notify affected writers and preserve their work before reassignment. Recheck dependent evidence.
 Keep independent work moving within the mode. If requirements conflict, ask only about the conflict.
-If a change requires expansion during convergence, defer it and identify what needs `/steer resume`.
+During convergence defer only the expansion needed to satisfy a binding constraint.
+Block selection, integration and completion of incompatible results until the user resolves the conflict.
+Continue independent finishing work. Only `/steer resume` permits expansion, and the constraint still applies.
 
 ## Convergence
 

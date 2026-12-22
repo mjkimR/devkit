@@ -577,6 +577,9 @@ def test_steering_routes_only_active_work_and_keeps_convergence_across_resume() 
     assert re.findall(r"^- `(\w+)`:", guide, re.MULTILINE) == [form.split()[0] for form in forms]
     assert_rule(control, "continuation path", "active adaptive task", "untouched")
     assert_rule(guide, "stop", "halt product work", "preserve dirty work", "skip integration")
+    assert_rule(
+        guide, "defer only the expansion", "block selection, integration and completion", "constraint still applies"
+    )
     assert_rule(guide, "unstarted batches", "ownership", "losing trials")
     assert_rule(guide, "existing finalists", "independently", "last verified result")
     assert_rule(guide, "bounded repair", "verified fallback", "green landing")
