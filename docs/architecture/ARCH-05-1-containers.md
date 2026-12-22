@@ -167,7 +167,7 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   package change how `devkit docs list` shows a document's status, `devkit.docs.active_work` supplies the work under
   way per document and `devkit.docs.blockers` what holds an area's documents up (the `blockers` option of the area
   rollup use case `AreaRollupUseCase`).
-- **Dependencies**: `devkit-agt`, `devkit-essential`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual
+- **Dependencies**: `devkit-agt`, `devkit-essential`, `devkit-dist`, `devkit-advisory`, `devkit-core`, `click` and `pyyaml` (internal wheels pinned to selected actual
   versions); its `search` extra requires `devkit-agt[search]`. Its optional `graph` extra supplies GraphQLite 1.0.0 for
   disposable read-only Cypher queries (`ADR-document-graph-projection`). It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.
@@ -181,7 +181,7 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   rules, templates and opt-in docs skeleton. The `spec` bundle ships lifecycle rule assets; the `docs` bundle
   ships document rule assets whose wrappers import `devkit_docs`. `devkit-spec` registers the `spec` status overlay
   that shows a draft proposal under Planning as `reviewing`.
-- **Dependencies**: `devkit-docs`, `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected
+- **Dependencies**: `devkit-docs`, `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core`, `click` and `pyyaml` (internal wheels pinned to selected
   actual versions); its `search` extra requires `devkit-docs[search]`. Its proposal acceptance and handoff run through the `devkit spec proposal` CLI,
   and the base harness remains SDD-agnostic (`ADR-document-system`).
 - **Generic first**: a generic capability that devkit-spec needs MUST be added to the base packages

@@ -46,7 +46,10 @@ review only unless they name a check.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 2. **Entry**: The skill MUST run only when the user invoked it, also after an agent's offer, and selection, an offer,
    invocation or a clean check MUST NOT authorize a change; WHEN no user answers presented findings, the run MUST stop
-   at the decision round with nothing applied.
+   at the decision round with nothing applied. WHEN no user answers intake, the run MUST choose nothing for the user: it
+   MUST end before planning, name the missing items and write nothing if the areas, scope or a needed report path is
+   unanswered, and otherwise MUST leave out an area whose fit is unanswered as a coverage gap, record an unanswered test
+   command as `not_run` with a coverage gap and record each unanswered test aim as an assumption.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 3. **Verified findings**: WHEN preparing a finding for decision, the main agent MUST verify every cited location
    including both sides of a cross-module claim, rerun any finder-reported verification, reachability or measurement
@@ -124,9 +127,9 @@ review only unless they name a check.
 ## 4. Interfaces & Data Contracts
 
 - Select with `essential = ["subagents", "skills"]` and run by explicit `/code-sweep` invocation; the default
-  selection does not project it, and projects are not told to select it before the `SPEC-dispatch-package` cutover
-  (`CAP-DIST-essential-bundle`). User-global installation is left to an explicit
-  global `devkit add` call of `SPEC-dist-global-scope`, never a default.
+  selection does not project it. `CAP-DIST-essential-bundle` states the check for a same-name user-global skill to make
+  before selecting it. User-global installation is left to an explicit global `devkit add` call of
+  `SPEC-dist-global-scope`, never a default.
 - Areas: MCP surface, CLI surface, cleanup, performance, tests, docs drift, docs compress and docs split, run in that
   order.
 - The only repository write is a local Markdown report under the materials location or at the path the

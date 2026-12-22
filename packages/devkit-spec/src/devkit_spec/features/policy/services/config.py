@@ -10,9 +10,6 @@ approvals and stage switches in ``[workflow.approvals]`` and
 worktree = "auto"           # direct mode only: "auto" a separate worktree when the activity needs one; "required" always
 depth_escalation = "auto"   # "auto": the Host raises planning-depth on its own; "ask": the user confirms each raise
 
-[tool.spec.proposal_review]
-auto_write = false         # default: explicit publication; true lets the agent write/publish before plan-accept
-
 [tool.spec.feedback]
 capture = "observed"       # concrete observations recorded autonomously; or requested-only
 coverage = "repo"          # repository-owned tools and assets; or repo-and-upstream

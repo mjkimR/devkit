@@ -327,7 +327,8 @@ JSON includes `development: {approach, source}`. With one optional `--task-conte
 The input and resolution errors follow `CAP-DLV-delivery-workflows`, Adaptive development applicability.
 
 WHILE the resolved task is `adaptive-dev`, ordinary work MUST NOT acquire implicit SDD Units, stages, approvals
-or envelopes. Document-format and independent project checks remain active. The spec router and pointer inspect
-`devkit config show` before applying SDD routing. Existing deliberately bound SDD artifacts keep their applicable
+or envelopes. Document-format and independent project checks remain active. The spec router and pointer resolve a
+new request once with `devkit config task-approach` before applying SDD routing. `devkit config show` inspects the project
+default without starting a task. Existing deliberately bound SDD artifacts keep their applicable
 checks, and inspecting older artifacts remains available.
 `packages/devkit-spec/tests/integration/features/policy/test_adaptive_dev.py` checks the runtime boundary.

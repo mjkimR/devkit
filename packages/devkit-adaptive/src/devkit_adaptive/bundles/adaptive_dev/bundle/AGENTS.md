@@ -13,5 +13,5 @@ Adaptive development can stay the project's approach; product size or elapsed ti
 - Decide implementation choices inside the agreed goal yourself; return changes to the goal or its constraints to the user.
 - Only the Host writes current facts to project-owned `.devkit/adaptive-dev.md`; roles return evidence, drafts or changes and never edit it.
 - Roles return only to the Host, never delegate and never address one another; a role that needs another task's output returns `needs_input`.
-- Record each writing task with `uv run devkit adaptive boundary snapshot` before dispatch and audit its return with `uv run devkit adaptive boundary audit`; a batch lands only after its batch tier passes.
+- Record each writing task with `uv run devkit adaptive boundary snapshot` before dispatch and audit its return with `uv run devkit adaptive boundary audit`; a batch lands only after its batch tier passes, except for a user-authorized failure reproduced on the batch base.
 - Use the project's ordinary Git and host permissions; no per-change SDD Unit, approval, envelope or immutable experiment history is required.

@@ -52,6 +52,7 @@ from devkit_docs.features.documents.repositories.index import (
     in_remark_store,
     in_source_directory,
     is_document_file,
+    is_document_path,
 )
 from devkit_docs.features.documents.repositories.traces import decision_traces
 from devkit_docs.features.documents.services.active_work import ACTIVE_WORK_GROUP, ActiveWork, collect_active_work
@@ -120,6 +121,7 @@ __all__ = [
     "in_remark_store",
     "in_source_directory",
     "is_document_file",
+    "is_document_path",
     "is_id",
     "kind_of",
     "living_status",

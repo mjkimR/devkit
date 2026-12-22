@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import click
-from devkit_core.base.errors import ArgumentError
 from devkit_dist.adapters.cli import (
     FORMAT_OPTION,
     boundary,
@@ -17,18 +16,12 @@ from devkit_dist.adapters.cli import (
     workspace_option,
 )
 
+from devkit_spec.adapters.cli import TASK_CONTEXT, single_context
 from devkit_spec.features.policy.usecases.inspect import InspectPolicyUseCase
 
 
-def _single_task_context(values: tuple[str, ...]) -> str | None:
-    """Reject repeated options rather than silently replacing an earlier reference."""
-    if len(values) > 1:
-        raise ArgumentError("Supply --task-context once with all matching references in evidence")
-    return values[0] if values else None
-
-
 @click.command(name="policy")
-@click.option("--task-context", multiple=True, metavar="JSON", help="One continuation with active task evidence")
+@TASK_CONTEXT
 @workspace_option()
 @FORMAT_OPTION
 @boundary
@@ -36,7 +29,7 @@ def policy_cmd(task_context: tuple[str, ...], workspace_root: str | None, output
     """Print effective approval, stage, Git, routing and feedback policy; read it before routing or recording
     feedback."""
     root = resolve_root(workspace_root)
-    policy, notices = InspectPolicyUseCase().execute(root, task_context=_single_task_context(task_context))
+    policy, notices = InspectPolicyUseCase().execute(root, task_context=single_context(task_context))
     approvals = policy["approvals"]
     stages_off = policy["stages_off"]
     git = policy["git"]

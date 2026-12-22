@@ -469,11 +469,13 @@ def _support_target(path: str, kind: Kind, problem: str, registered: tuple[Names
 
 
 def _markdown(ctx: RuleContext, directory: str) -> list[str]:
-    """Workspace-relative paths of the Markdown files under ``directory``."""
+    """Workspace-relative paths of the Markdown files under ``directory``, without hidden files and directories: the
+    document index ignores those too (``documents.is_document_path``)."""
     base = ctx.workspace_root / directory
     if not base.is_dir():
         return []
-    return [ctx.cache.relative_name(path) for path in ctx.cache.find_files(base, extensions=(".md",))]
+    paths = (ctx.cache.relative_name(path) for path in ctx.cache.find_files(base, extensions=(".md",)))
+    return [path for path in paths if not any(part.startswith(".") for part in path.split("/"))]
 
 
 def _targets(ctx: RuleContext) -> list[_Target]:

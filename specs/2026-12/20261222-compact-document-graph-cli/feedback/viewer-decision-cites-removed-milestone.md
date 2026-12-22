@@ -8,7 +8,7 @@ target: docs/decisions/2026-11/20261102-repository-viewer.md
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-22
 ---
 
@@ -27,3 +27,8 @@ created_at: 2026-12-22
 ## Evidence
 
 `uv run devkit rules check docs/decisions/2026-11/20261102-repository-viewer.md` reports one error on `main` at dc7e2d844.
+
+## Disposition
+
+Resolved by `SPEC-apply-code-sweep-findings`. The decision cites `ARCH-05-1-containers`, which describes
+`devkit-catalog` as opt-in bundle assets, and `uv run devkit rules check` over the whole repository reports no error.

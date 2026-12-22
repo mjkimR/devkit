@@ -56,6 +56,26 @@ def test_only_an_explicit_invocation_runs_it_and_nothing_authorizes_a_change() -
     )
 
 
+@pytest.mark.contract(f"{CAP}#entry")
+def test_an_unattended_run_settles_unanswered_intake_without_choosing_for_the_user() -> None:
+    text = _skill()
+    assert_rule(text[: text.index("## 1. Start")], "unattended run", "unanswered intake", "section 1, step 2")
+    start = text[text.index("## 1. Start") : text.index("## 2. Areas")]
+    assert_rule(start, "unattended run", "do not wait", "choose nothing for the user")
+    assert_rule(
+        start,
+        "areas, scope or a needed report path:",
+        "end the run before step 3",
+        "name the missing items",
+        "write nothing, including the report",
+    )
+    assert_rule(start, "an area's fit:", "leave the area out", "coverage gap")
+    assert_rule(start, "the test command:", "skip test runs", "`not_run`", "coverage gap")
+    assert_rule(start, "the test aims:", "assumption")
+    # The tests checklist owns what a missing aim becomes.
+    assert_rule(_reference("tests"), "record a missing aim as an assumption")
+
+
 @pytest.mark.contract(f"{CAP}#managed-files-protected")
 def test_managed_and_projected_files_are_read_only_findings_targets() -> None:
     assert_rule(

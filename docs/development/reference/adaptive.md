@@ -103,7 +103,7 @@ Then the tier's roles (`task`: none; `batch`: `reviewer` and `documenter` with t
 gate's roles) and, for `batch`, `documents` (each changed path with its owning documents, `{path, owners: [{id,
 path}]}`) and `uncovered` (changed paths no current document's `entrypoints` and no `docs.ignore` prefix covers,
 excluding documents and `.devkit/adaptive-dev.md`; a document file deleted from `docs/` or `specs/` counts as a
-document). The same inputs give byte-identical output.
+document, a hidden one does not). The same inputs give byte-identical output.
 
 Text lines come in that order: `CHECK` and its `ENV`, then one `ROLE` line per role followed by its overlays, then
 `DOCUMENT` (`owners` lists the document IDs, `files` their paths) and `UNCOVERED` for `batch`, and a closing `PLAN`

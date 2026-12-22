@@ -39,7 +39,7 @@ capabilities:
 
 The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
-1. The Host checks the project default and resolves the user's explicit SDD request for one task
+1. The Host resolves the user's explicit SDD request once against the project default for one task
    (`CAP-HARN-agent-guidance#explicit-sdd-intake`). It keeps the task with the active request, checks readiness and
    loads the spec constitution once in its agent context. At this new task intake it runs one bounded `devkit playbook search`; no candidate names the requested
    operation, so it continues without a question (`CAP-HARN-agent-guidance`, `ADR-decision-ledger`).

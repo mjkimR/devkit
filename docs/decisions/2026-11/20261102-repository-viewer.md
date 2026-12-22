@@ -82,7 +82,7 @@ This decision involves `CAP-GEN-tracked-artifacts`, `CAP-VIEW-repository-viewer`
 - **Inside `devkit-spec`, behind an extra** (rejected in `ADR-viewer-distribution-and-frontend-build`): an extra adds
   dependencies only, so the built assets would ship in every `devkit-spec` install.
 - **`devkit-catalog`** (rejected in `ADR-viewer-distribution-and-frontend-build`): holds data-only content bundles;
-  runtime Python code belongs elsewhere (`MS-catalog-and-context-scaling` non-goals).
+  runtime Python code belongs elsewhere (`ARCH-05-1-containers`).
 - **A separate `devkit-viewer` distribution** (selected in `ADR-viewer-distribution-and-frontend-build`): mounted
   through `devkit.commands`, installed only by those who run it; needs no `devkit-spec` code, because the browser
   parses the documents.

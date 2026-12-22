@@ -15,8 +15,9 @@ require it with an exact pin.
 | `subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; the stance document `.devkit/managed/essential/orchestration.md` |
 | `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review` |
 
-The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Until the
-`SPEC-dispatch-package` cutover removes the same-name user-global skills, do not select `essential:skills`.
+The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Select
+`essential:skills` when you want its skills. A user-global skill of the same name can shadow the project copy, so make
+the check in `CAP-DIST-essential-bundle` first.
 
 ## Install and Quick Start
 

@@ -9,8 +9,6 @@ export interface Member {
 	title: string;
 	kind: 'proposal';
 	status: string;
-	/** Direct proposals do not certify milestone completion. */
-	settled: boolean;
 	path: string;
 }
 export interface Milestone {
@@ -47,7 +45,6 @@ function memberOf(doc: RepositoryDocument) {
 		title: doc.title,
 		kind: 'proposal',
 		status,
-		settled: false,
 		path: doc.path
 	};
 	return { member, milestone: text(doc.meta.milestone), slug: id.replace(/^PROP-/, '') };

@@ -14,8 +14,8 @@ Sweep the selected areas for accumulated maintenance cost, one checklist per are
 
 Run only when the user explicitly invokes this skill, also when the user invokes it after an agent offered it.
 Selection, an offer, invocation, a scheduled trigger naming it and a clean check authorize no change. This skill finds,
-verifies, prioritizes and records decisions. It applies no change itself. An unattended run with presented
-findings stops at the decision round with nothing applied.
+verifies, prioritizes and records decisions. It applies no change itself. An unattended run settles unanswered
+intake under section 1, step 2. With presented findings it stops at the decision round with nothing applied.
 
 ## Constraints
 
@@ -55,6 +55,14 @@ Before Start, read and follow the [run protocol](references/run-protocol.md) for
      failure detection); read everything else from the repository;
    - the report path, if the repository has no materials location (a documented directory for working materials,
      such as `docs/materials/`).
+
+   In an unattended run, do not wait and choose nothing for the user. Settle each unanswered item as follows:
+   - areas, scope or a needed report path: end the run before step 3 and skip sections 2 to 5. Name the missing
+     items in the final message and write nothing, including the report;
+   - an area's fit: leave the area out and record a coverage gap;
+   - the test command: skip test runs and test-result comparisons. Record `not_run` with the missing command as the
+     reason, and a coverage gap;
+   - the test aims: record each missing aim as an assumption, as the tests checklist requires.
 3. Record intake and set up the plan under protocol step 1. If tests are selected, read their checklist and
    inspect resources before baseline collection. If performance is selected, read its checklist before timing.
 4. Record the baseline command and result (counts, failing test IDs, wall time), `not_run` with reason or `no tests`.

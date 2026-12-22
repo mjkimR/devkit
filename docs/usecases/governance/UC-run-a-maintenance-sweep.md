@@ -24,8 +24,8 @@ created_at: 2026-12-10
   repository's own tools; applying agreed findings stays with the developer
 - **Trigger**: before a release, after substantial growth, on request or after an agent offers it, the developer
   invokes `/code-sweep`
-- **Preconditions**: the project selects `essential:skills`, so the `code-sweep` skill is projected; projects are not
-  told to select it before the `SPEC-dispatch-package` cutover (`CAP-DIST-essential-bundle`)
+- **Preconditions**: the project selects `essential:skills`, so the `code-sweep` skill is projected, and no
+  user-global `code-sweep` skill shadows it unless the user accepts that (`CAP-DIST-essential-bundle`)
 
 ## 2. Main Success Scenario
 
@@ -43,6 +43,8 @@ created_at: 2026-12-10
 
 - **2a.** Safe temporary storage is unavailable. The agent discloses inline planning and records any
   lost evidence as a gap. Resume at step 3.
+- **2b.** No developer answers an intake question. If the areas, scope or a needed report path is open, the agent names
+  the missing items and writes nothing. The use case ends. Otherwise it records what it left out and resumes at step 3.
 - **3a.** No finding needs presentation across the selected areas. The agent reconciles coverage and
   reports `decided` with zero pending. Resume at step 5.
 - **3b.** A candidate concerns a managed or projected agent file. The agent leaves the file unchanged
@@ -125,3 +127,16 @@ created_at: 2026-12-10
 - **Given**: the agent rechecked an edit before presentation
 - **When**: the edit remains at exit
 - **Then**: the checkout check fails independently of the current finding and the edit is preserved
+
+### Scenario 11: Nobody selects the areas
+- **Covers**: 2b
+- **Given**: an unattended run whose invocation names no area
+- **When**: nobody answers the intake
+- **Then**: the run ends, its final message names the areas as missing and no report exists
+
+### Scenario 12: Nobody names the test command
+- **Covers**: 2b
+- **Given**: an unattended run with the tests area, a scope and a report path, in a repository without a documented test
+  command
+- **When**: nobody answers the intake
+- **Then**: the sweep continues, and the report records the test runs as `not_run` with a coverage gap

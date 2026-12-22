@@ -62,8 +62,8 @@ become graph edges.
 ### 3.1 Documents
 
 1. **Location**: A document MUST be a Markdown file (`*.md`) under `docs/` or `specs/` of the workspace root.
-2. **Index exclusions**: `README.md`, templates (`*-template.md`, `*_template.md`), files under a directory whose
-   name starts with `.`, files under `docs/remarks/` and `docs/packages/*/remarks/` (remark stores,
+2. **Index exclusions**: `README.md`, templates (`*-template.md`, `*_template.md`), files whose own name or a
+   directory above them starts with `.`, whether walked or supplied, files under `docs/remarks/` and `docs/packages/*/remarks/` (remark stores,
    `CAP-DOCS-volatile-remarks`), and symbolic links (files or directories) MUST NOT be indexed.
 3. **Identity**: A file is a document only when its frontmatter declares a well-formed ID (section 3.2) in `id`, or
    in `reconcile_id` for a reconcile record. A file without frontmatter, without an ID, or with an ID outside the
@@ -680,7 +680,7 @@ replacement(index, traces[0])  # the backticked trace for a stale one: "→ `CAP
 ```
 
 `parse_document(path, text)` reads one document (`None` without a well-formed ID); `visible_lines` is the prose
-scanner behind reference extraction; `SOURCE_DIRECTORIES`, `is_document_file` and `in_source_directory` expose the
-file selection.
+scanner behind reference extraction; `is_document_path` decides whether a workspace-relative path can hold an indexed
+document, and `SOURCE_DIRECTORIES`, `is_document_file` and `in_source_directory` expose its parts.
 
 The docs bundle's assets, writing instructions, templates and `doc-writer` role: `CAP-DOCS-docs-bundle`.

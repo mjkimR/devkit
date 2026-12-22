@@ -20,8 +20,18 @@ def test_projected_intake_and_session_resume(synced_template: Path) -> None:
     root = (synced_template / "AGENTS.md").read_text()
     pointer = raw("guidance/spec-pointer.md").strip()
     assert root.count(pointer) == 1
-    assert_rule(pointer, "default per", "user's new `/spec <intent>`", "verify task on resume", "independent checks")
+    assert_rule(pointer, "new task: json to `uv run devkit config task-approach`", "user's new `/spec <intent>`: SDD")
+    assert_rule(pointer, "verify task on resume", "independent checks")
     skill = (synced_template / ENTRY).read_text()
+    # The resolver returns the project default, so a new request reads no `config show` first.
+    assert "config show" not in pointer
+    assert "config show" not in skill
+    constitution = raw("AGENTS.md")
+    assert_rule(constitution, "before intake", "new request once", "config task-approach", "either default")
+    assert_rule(constitution, "ordinary new work inherits", "configuration.development.approach", "default `sdd`")
+    assert_rule(constitution, "without starting a task", "uv run devkit config show")
+    assert constitution.count("config show") == 1
+    assert_rule(skill, "reuse the existing routing result")
     assert (
         skill.index("config task-approach") < skill.index("Playbook discovery at intake") < skill.index("2. Classify")
     )

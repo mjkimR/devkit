@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
+import signal
 import socket
+import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -452,18 +456,44 @@ def test_custom_registration_alias_reconciles_with_live_anchor_and_caps_refs(rep
     assert snapshot_only["provenance"]["registered_task_id"] == "custom-running-task"
 
 
-def test_timeout_kills_descendant_even_after_parent_exit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import time
+def _gone(pid: int, group: int) -> bool:
+    """Whether member ``pid`` of process ``group`` has ended, even as an unreaped zombie or with its ID reused."""
+    try:
+        os.kill(pid, 0)
+    except (ProcessLookupError, PermissionError):  # PermissionError: another user's process reuses the ID
+        return True
+    ps = subprocess.run(["ps", "-o", "pgid=,stat=", "-p", str(pid)], capture_output=True, text=True, check=False)
+    match ps.stdout.split():
+        case [pgid, state]:
+            return int(pgid) != group or state.startswith("Z")
+    return False  # it ended between the two calls, which the next signal 0 confirms
 
+
+def test_timeout_kills_descendant_even_after_parent_exit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake = tmp_path / "git"
-    marker = tmp_path / "survived"
-    fake.write_text(f"#!/bin/sh\n(sleep 0.3; touch '{marker}') &\nexit 0\n")
+    orphan = tmp_path / "orphan.pid"
+    # The descendant publishes its process ID only after the leader's exit has closed the FIFO.
+    os.mkfifo(tmp_path / "leader")
+    fake.write_text(
+        f"#!/bin/sh\ncd '{tmp_path}'\n(read _ <leader; mv child.pid orphan.pid; exec sleep 60) &\n"
+        "echo $! $$ >child.pid\nexec 3>leader\nexit 0\n"
+    )
     fake.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path) + ":/usr/bin:/bin")
+
+    class ExpiresOnceOrphaned(Deadline):
+        def remaining(self) -> float:
+            return 0.0 if orphan.exists() else super().remaining()
+
     with pytest.raises(collection.ScopeTimeoutError):
-        collection_git.git(tmp_path, "status", deadline=Deadline(0.05))
-    time.sleep(0.4)
-    assert not marker.exists()
+        collection_git.git(tmp_path, "status", deadline=ExpiresOnceOrphaned(10))
+    pid, leader = map(int, orphan.read_text().split())
+    give_up = time.monotonic() + 5
+    while not _gone(pid, leader):
+        if time.monotonic() > give_up:
+            os.kill(pid, signal.SIGKILL)
+            pytest.fail("the descendant outlived the timed-out Git")
+        time.sleep(0.01)
 
 
 def test_registered_terminal_clean_snapshot_is_not_compared_with_active_task(repo: Path, tmp_path: Path) -> None:

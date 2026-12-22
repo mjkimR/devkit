@@ -68,6 +68,8 @@
 	let currentPath = $state('docs/');
 
 	let treeItems = $state<TreeItem[]>([]);
+	/** The folder `treeItems` lists, or null when no list is shown. */
+	let listedFolder: string | null = null;
 	let currentBlob = $state<{
 		path: string;
 		content: string;
@@ -195,18 +197,42 @@
 				error = null;
 				loading = false;
 				fileSupport = { path, parent: '', fragment: untrack(() => fileAnchor) };
-				void repository
-					.tree(path.split('/').slice(0, -1).join('/'), controller.signal)
-					.then((data) => {
-						if (id === generation && !controller.signal.aborted) treeItems = normalizeTree(data);
-					})
-					.catch(() => {});
+				const folder = parentFolder(path);
+				void listFolder(folder, repository, id, controller.signal).catch((err: unknown) => {
+					if (id === generation && !controller.signal.aborted)
+						error = `Failed to load tree (${folder}/): ${err instanceof Error ? err.message : err}`;
+				});
 			} else {
 				void loadBlob(path, repository, id, controller.signal);
 			}
 		}
 		return () => controller.abort();
 	});
+
+	const parentFolder = (path: string) => path.split('/').slice(0, -1).join('/');
+
+	function clearList() {
+		treeItems = [];
+		listedFolder = null;
+	}
+
+	/** Lists `folder` in the explorer. A failed read clears the list and rejects; a replaced read changes nothing. */
+	async function listFolder(
+		folder: string,
+		repository: RepositoryDataSource,
+		id: number,
+		signal: AbortSignal
+	) {
+		try {
+			const items = normalizeTree(await repository.tree(folder, signal));
+			if (id !== generation || signal.aborted) return;
+			treeItems = items;
+			listedFolder = folder;
+		} catch (err: unknown) {
+			if (id === generation && !signal.aborted) clearList();
+			throw err;
+		}
+	}
 
 	async function loadTree(
 		path: string,
@@ -218,10 +244,7 @@
 		error = null;
 		currentBlob = null;
 		try {
-			const cleanPath = path.replace(/\/+$/, '');
-			const data = await repository.tree(cleanPath, signal);
-			if (id !== generation || signal.aborted) return;
-			treeItems = normalizeTree(data);
+			await listFolder(path.replace(/\/+$/, ''), repository, id, signal);
 		} catch (err: unknown) {
 			if (id !== generation || signal.aborted) return;
 			error = `Failed to load tree (${path}): ${err instanceof Error ? err.message : err}`;
@@ -239,17 +262,17 @@
 		loading = true;
 		error = null;
 		currentBlob = null;
+		const folder = parentFolder(path);
 		try {
 			const data = await repository.blob(path, signal);
-			const parent = path.split('/').slice(0, -1).join('/');
-			const siblings = await repository.tree(parent, signal);
+			await listFolder(folder, repository, id, signal);
 			if (id !== generation || signal.aborted) return;
-			treeItems = normalizeTree(siblings);
 			const rawContent = decodeBlobText(data.content, data.encoding);
 			const { frontmatter } = parseFrontmatterAndMarkdown(rawContent);
 			currentBlob = { path, content: rawContent, frontmatter };
 		} catch (err: unknown) {
 			if (id !== generation || signal.aborted) return;
+			if (listedFolder !== folder) clearList();
 			error = `Failed to load file (${path}): ${err instanceof Error ? err.message : err}`;
 		} finally {
 			if (id === generation) loading = false;
@@ -438,6 +461,7 @@
 						path={fileSupport.path}
 						parent={fileSupport.parent}
 						fragment={fileSupport.fragment}
+						viewerError={error}
 						documents={relationIndex.documents}
 						diagrams={diagramRenderer}
 						onBack={async () => {

@@ -123,6 +123,49 @@ def test_any_failure_while_writing_is_rolled_back(
         assert raised.value.message == "creating SPEC-broken failed; the files it wrote were removed"
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#roll-back-on-failure")
+def test_an_interrupted_write_is_rolled_back_and_can_be_rerun(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write_workflow(workspace, "sdd-spec-feature")
+    write_text = Path.write_text
+    interrupt = KeyboardInterrupt()
+
+    def interrupted(path: Path, data: str, encoding: str | None = None) -> int:
+        if path.name != "plan.md":
+            return write_text(path, data, encoding=encoding)
+        write_text(path, data[: len(data) // 2], encoding=encoding)
+        raise interrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", interrupted)
+        with pytest.raises(KeyboardInterrupt) as raised:
+            create_spec(workspace, "stopped", day=TODAY)
+    assert raised.value is interrupt
+    assert not (workspace / "specs").exists()
+
+    create_spec(workspace, "stopped", day=TODAY)
+    assert sorted(path.name for path in spec_dir(workspace, "stopped").iterdir()) == ["plan.md", "spec.md", "tasks.md"]
+
+
+@pytest.mark.contract("CAP-DLV-spec-bundles#roll-back-on-failure")
+def test_an_interrupt_right_after_the_directory_leaves_nothing(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_workflow(workspace, "sdd-spec-feature")
+    mkdir = Path.mkdir
+
+    def interrupted(path: Path, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
+        mkdir(path, mode, parents, exist_ok)
+        if path == spec_dir(workspace, "stopped"):
+            raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "mkdir", interrupted)
+        with pytest.raises(KeyboardInterrupt):
+            create_spec(workspace, "stopped", day=TODAY)
+    assert not (workspace / "specs").exists()
+    create_spec(workspace, "stopped", day=TODAY)
+
+
 @pytest.mark.parametrize("error", [FrontmatterError("bad"), RuntimeError("bug")])
 @pytest.mark.contract("CAP-DLV-spec-bundles#roll-back-on-failure")
 def test_an_incomplete_roll_back_says_so(workspace: Path, monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:

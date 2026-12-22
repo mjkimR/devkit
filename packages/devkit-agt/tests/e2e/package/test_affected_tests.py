@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -365,6 +367,10 @@ def invoke(affected: ModuleType, monkeypatch: pytest.MonkeyPatch, changed: list[
     return result.output.splitlines()
 
 
+def deferred_line(count: int, base: str = "main") -> str:
+    return f'[TEST_DEFERRED: tier=e2e count={count} command="just test-affected --base {base} --tier e2e"]'
+
+
 def test_list_prints_the_selection_without_running(
     affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]]
 ) -> None:
@@ -378,7 +384,10 @@ def test_a_partial_selection_runs_its_paths_with_the_pytest_arguments(
     affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]]
 ) -> None:
     lines = invoke(affected, monkeypatch, ["scripts/module.sh"], "--", "-k", "foo", "-n0")
-    assert lines == ["[TEST_SELECTION: mode=partial base=main changed=1 paths=1 reason=scripts/module.sh]"]
+    assert lines == [
+        "[TEST_SELECTION: mode=partial base=main changed=1 paths=1 reason=scripts/module.sh]",
+        deferred_line(1),
+    ]
     script = str(ROOT / "scripts/module.sh")
     assert command == [
         ["bash", script, "test", "all", f"{TESTS}/integration/package/test_module_script.py", "-k", "foo", "-n0"]
@@ -390,7 +399,10 @@ def test_a_full_selection_runs_the_whole_suite(
 ) -> None:
     lines = invoke(affected, monkeypatch, ["uv.lock"], "-n0")
     paths = affected.select(ROOT, ["uv.lock"]).paths
-    assert lines == [f"[TEST_SELECTION: mode=full base=main changed=1 paths={len(paths)} reason=uv.lock]"]
+    assert lines == [
+        f"[TEST_SELECTION: mode=full base=main changed=1 paths={len(paths)} reason=uv.lock]",
+        deferred_line(len(affected.select(ROOT, ["uv.lock"], tier="e2e").paths)),
+    ]
     assert command == [["bash", str(ROOT / "scripts/module.sh"), "test", "all", *paths, "-n0"]]
     assert all("/tests/e2e/" not in p for p in paths)
 
@@ -446,8 +458,8 @@ def test_a_mixed_change_keeps_the_other_selection(
     assert (mixed.mode, mixed.paths, mixed.frontend) == ("partial", alone.paths, True)
     assert mixed.reason == "devkit_agt.features.gate,frontend"
     lines = invoke(affected, monkeypatch, [gate, FRONTEND], "--list")
-    assert lines[1] == FRONTEND_LINE
-    assert lines[2:] == [f"[TEST_PATH: {path}]" for path in alone.paths]
+    assert lines[1:3] == [deferred_line(alone.deferred), FRONTEND_LINE]
+    assert lines[3:] == [f"[TEST_PATH: {path}]" for path in alone.paths]
 
 
 def test_a_full_suite_change_still_names_the_frontend_checks(
@@ -455,11 +467,12 @@ def test_a_full_suite_change_still_names_the_frontend_checks(
 ) -> None:
     lines = invoke(affected, monkeypatch, [FRONTEND, "uv.lock"], "--list")
     paths = affected.select(ROOT, ["uv.lock"]).paths
-    assert lines[:2] == [
+    assert lines[:3] == [
         f"[TEST_SELECTION: mode=full base=main changed=2 paths={len(paths)} reason=uv.lock]",
+        deferred_line(len(affected.select(ROOT, ["uv.lock"], tier="e2e").paths)),
         FRONTEND_LINE,
     ]
-    assert lines[2:] == [f"[TEST_PATH: {path}]" for path in paths]
+    assert lines[3:] == [f"[TEST_PATH: {path}]" for path in paths]
 
 
 def test_other_changes_print_no_frontend_line(
@@ -833,6 +846,93 @@ def test_all_tier_option_selects_all_tiers_without_a_compatibility_alias(
     invoke(affected, monkeypatch, ["uv.lock"], "--tier", "all")
     assert command[0][4:] == list(affected.select(ROOT, ["uv.lock"], tier="all").paths)
     assert "--e2e" not in CliRunner().invoke(affected.main, ["--help"]).output
+
+
+@pytest.fixture
+def tiered_root(affected: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """A command root whose CLI module has only E2E tests and whose service module has only a unit test."""
+    files = {
+        "packages/sample/src/sample/cli.py": "VALUE = 1\n",
+        "packages/service/src/service/run.py": "VALUE = 2\n",
+        "packages/sample/tests/e2e/test_cli.py": "from sample.cli import VALUE\n",
+        "packages/sample/tests/e2e/test_help.py": "from sample.cli import VALUE\n",
+        "packages/service/tests/unit/test_run.py": "from service.run import VALUE\n",
+    }
+    for name, content in files.items():
+        put(tmp_path, name, content)
+    members(tmp_path, "packages/*")
+    monkeypatch.setattr(affected, "ROOT", tmp_path)
+    return tmp_path
+
+
+# AC-07 (SPEC-apply-code-sweep-findings): the default tier names the E2E test files it leaves out.
+@pytest.mark.parametrize("args", [(), ("--list",)])
+def test_a_script_only_change_reports_its_deferred_e2e_file(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], args: tuple[str, ...]
+) -> None:
+    lines = invoke(affected, monkeypatch, ["scripts/affected_tests.py"], *args)
+    assert lines == [
+        "[TEST_SELECTION: mode=none base=main changed=1 paths=0 reason=scripts/affected_tests.py]",
+        deferred_line(1),
+    ]
+    assert command == []
+
+
+def test_a_cli_only_change_reports_its_deferred_e2e_files(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], tiered_root: Path
+) -> None:
+    lines = invoke(affected, monkeypatch, ["packages/sample/src/sample/cli.py"], "--base", "dev")
+    assert lines == [
+        "[TEST_SELECTION: mode=none base=dev changed=1 paths=0 reason=sample]",
+        deferred_line(2, "dev"),
+    ]
+    assert command == []
+
+
+def test_a_deferred_directory_counts_its_test_files(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], tiered_root: Path
+) -> None:
+    lines = invoke(affected, monkeypatch, ["packages/sample/tests/e2e/data.json"])
+    assert affected.select(tiered_root, ["packages/sample/tests/e2e/data.json"], tier="e2e").paths == (
+        "packages/sample/tests/e2e",
+    )
+    assert lines[1:] == [deferred_line(2)]
+
+
+def test_a_full_selection_reports_its_deferred_e2e_files_before_the_other_lines(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], tiered_root: Path
+) -> None:
+    lines = invoke(affected, monkeypatch, ["uv.lock", FRONTEND], "--list")
+    assert lines == [
+        "[TEST_SELECTION: mode=full base=main changed=2 paths=1 reason=uv.lock]",
+        deferred_line(2),
+        FRONTEND_LINE,
+        "[TEST_PATH: packages/service/tests/unit/test_run.py]",
+    ]
+
+
+@pytest.mark.parametrize("tier", ["unit-integration", "e2e", "all"])
+def test_an_explicit_tier_reports_no_deferred_files(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], tiered_root: Path, tier: str
+) -> None:
+    lines = invoke(affected, monkeypatch, ["uv.lock"], "--tier", tier)
+    assert len(lines) == 1 and lines[0].startswith("[TEST_SELECTION: mode=full ")
+
+
+def test_a_change_without_e2e_files_reports_no_deferred_files(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], tiered_root: Path
+) -> None:
+    lines = invoke(affected, monkeypatch, ["packages/service/src/service/run.py"])
+    assert lines == ["[TEST_SELECTION: mode=partial base=main changed=1 paths=1 reason=service]"]
+
+
+@pytest.mark.parametrize("base", ["HEAD~1", "main@{1 day ago}", 'a"b$(x)', "it's"])
+def test_the_deferred_command_carries_the_base_as_one_shell_word(
+    affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]], tiered_root: Path, base: str
+) -> None:
+    lines = invoke(affected, monkeypatch, ["uv.lock"], "--base", base)
+    value = lines[1].removeprefix("[TEST_DEFERRED: tier=e2e count=2 command=").removesuffix("]")
+    assert shlex.split(json.loads(value)) == ["just", "test-affected", "--base", base, "--tier", "e2e"]
 
 
 def test_any_package_source_selects_the_all_sources_scan(affected: ModuleType) -> None:

@@ -25,15 +25,9 @@ usecases/
 
 ## 2. Authoring Principles
 
-1. Follow one primary actor to an independent goal in numbered steps, even across APIs or packages.
-2. Key each refusal, failure or alternative to its step. Name the applicable stable code and where the flow resumes or ends.
-3. Give each distinct outcome a Given/When/Then example naming the main scenario or extensions it covers.
-   Group inputs only when the result and the actor's next action match.
-4. List the capabilities the steps rely on in `capabilities:` and link back through `usecases:`.
-   Keep detailed contracts in the capability.
-
-Add a Mermaid sequence diagram only when it clarifies a handoff.
-The steps remain authoritative. See [devkit use case examples](https://github.com/mjkimR/devkit/blob/main/docs/usecases/README.md).
+`.devkit/managed/docs/instructions/usecase-writing.md` sets how to write the goal, steps, extensions, sequence
+diagram and acceptance scenarios.
+Link each capability listed in `capabilities:` back through its `usecases:`.
 
 ---
 

@@ -1,0 +1,52 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T06:32:22.691817Z'
+status: completed
+review: review-01.yaml
+summary: The implementer checked each repair. A test interrupts after mkdir, the pointers carry their input within 300 bytes, the handoff gap has a feedback item, the repository-wide rules check passes and a rule test covers hidden files.
+findings:
+- issue: An interrupt right after the bundle directory is created leaves the directory and blocks the rerun.
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py:245-247 at c36255298, with a probe that raises after mkdir
+  failure_condition: SIGINT arrives between mkdir and the record of the directory.
+  suggested_action: Undo an unrecorded directory without deleting one that a concurrent run created. Add a test that interrupts after mkdir.
+  resolution: resolved
+  severity: P2
+- issue: Both guidance pointers name a command that fails as written, because it needs a JSON request on stdin.
+  evidence: guidance/adaptive-dev-pointer.md:1 and guidance/spec-pointer.md:1 at c36255298. The bare command exits 2 with ARGUMENT_INVALID
+  failure_condition: An agent handles new work from the root AGENTS.md before it loads a skill.
+  suggested_action: State the request in the adaptive pointer and the JSON input in the spec pointer.
+  resolution: resolved
+  severity: P2
+- issue: The known rollback gap of the proposal handoff has no disposing record.
+  evidence: specs/2026-12/20261222-apply-code-sweep-findings/tasks.md, Wave handoffs, attempt 1, item 4, and features/proposals/usecases/handoff.py:532
+  failure_condition: The unit closes and the defect is lost.
+  suggested_action: Create the feedback item and cite it.
+  resolution: resolved
+  severity: P2
+- issue: The declared exit check uv run devkit rules check fails on a reference that is broken on the base.
+  evidence: docs/decisions/2026-11/20261102-repository-viewer.md:85
+  failure_condition: A later reader reruns the check and cannot tell the base failure from a regression.
+  suggested_action: Record it with FB-viewer-decision-cites-removed-milestone or repair it.
+  resolution: resolved
+  severity: P3
+- issue: The docstring of the spec-format rule names the former predicate.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py:4
+  failure_condition: A reader concludes that a hidden document is checked.
+  suggested_action: Name is_document_path.
+  resolution: resolved
+  severity: P3
+- issue: RULE-id-convention still checks hidden Markdown files that the index and the other rules ignore.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py:471-503, reproduced in a clone
+  failure_condition: A user keeps a hidden draft below a Living Spec directory.
+  suggested_action: Skip hidden components or document the difference.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS 1582 tests of the repaired packages
+  rules: PASS uv run devkit rules check with 0 errors
+diff_scope:
+  base: c362552985bcd7838a28dc3181550d9f70718d25
+  head: cbf1ea09d3bdf5cb66b8759b62e49699dd0bae6b
+activity_effort: medium

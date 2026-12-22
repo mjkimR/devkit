@@ -181,11 +181,25 @@ def test_disposition_requires_matching_evidence_in_each_snapshot(repo, status, a
 
 @pytest.mark.parametrize(
     "fault",
-    ["date", "status", "id", "depends", "body", "padr", "wrong-status", "duplicate", "stale", "alias", "branch-status"],
+    [
+        "date",
+        "status",
+        "listed-status",
+        "id",
+        "depends",
+        "body",
+        "padr",
+        "wrong-status",
+        "duplicate",
+        "stale",
+        "alias",
+        "branch-status",
+    ],
 )
 def test_missing_or_inconsistent_retirement_evidence(repo, fault):
     _proposal(repo, status="accepted" if fault == "wrong-status" else "draft", extra="aliases: [PROP-earlier]\n")
-    write(repo, PROP + "/feedback/latency.md", FEEDBACK)
+    source = FEEDBACK.replace("status: open", "status: [open]") if fault == "listed-status" else FEEDBACK
+    write(repo, PROP + "/feedback/latency.md", source)
     if fault == "padr":
         write(repo, PROP + "/decisions/PADR-demo.md", "planned\n")
     if fault == "depends":

@@ -1472,7 +1472,7 @@
     },
     ".agents/skills/spec/SKILL.md": {
       "mode": 420,
-      "sha256": "83d9fa200f0fdb987b4fe278b0eaf342624f164db9c2fb09accaed7d8ececf10"
+      "sha256": "e54460e4a66f6f94a266f4698d345bbd4908c718f8c4b4e0dd70a8777ea72078"
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
@@ -1868,7 +1868,7 @@
     },
     ".claude/skills/spec/SKILL.md": {
       "mode": 420,
-      "sha256": "83d9fa200f0fdb987b4fe278b0eaf342624f164db9c2fb09accaed7d8ececf10"
+      "sha256": "e54460e4a66f6f94a266f4698d345bbd4908c718f8c4b4e0dd70a8777ea72078"
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
@@ -2308,7 +2308,7 @@
     },
     ".devkit/managed/docs/instructions/architecture-writing.md": {
       "mode": 420,
-      "sha256": "f677ed69bf89b2816b8596378f418f4620e4feef49fc26f0d49a02cdcb7227e5"
+      "sha256": "c87cbbedf3bc7d94a98ff166c7fc71a09a411ebc01f205ea5778809cbf7951ea"
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
@@ -2344,7 +2344,7 @@
     },
     ".devkit/managed/docs/instructions/usecase-writing.md": {
       "mode": 420,
-      "sha256": "6d2eeea733c96ee82a9b049520796474f604571cf4b3886f315439595d9257bf"
+      "sha256": "c3e5237cea2c7f868dc1faa3d183d73dd5cc6a3420cc32b4cb59c9e6a228a32d"
     },
     ".devkit/managed/docs/instructions/ux-writing.md": {
       "mode": 420,
@@ -2416,7 +2416,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "0260025a44c7e92e9596af9a767dd550e5235c648ac11fbb1bc1ca5fc7332781"
+      "sha256": "4bb4b807a6b10c2cf0cacc076809ec1d6d5df111407724c06ff10e9aa3a45b34"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -2424,11 +2424,11 @@
     },
     ".devkit/managed/docs/rules/id_convention/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "8fa3665403b623fc2819aa2152ab71a61f16b1b8740dae1e9135d9a2a0455b60"
+      "sha256": "ca5c856f234e075741ea140a2a6d6709eafdd588c7caf37d8a2ea47e9261abd7"
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
-      "sha256": "aeb24b4488abbaadd0839556682a5a885f65ad8ba76bb6911945d6d9a1cbc7dc"
+      "sha256": "024fbd0fddb107db65a69e6f60ae20a58f8985a960068e86fea63e176e26db99"
     },
     ".devkit/managed/docs/rules/spec_format/rule.py": {
       "mode": 420,
@@ -2436,7 +2436,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "ab86c42f0901b5d9e115f91366690c770e500e2f397849513738bca32fadf3c6"
+      "sha256": "807d55bcb878871f81a7f1396bb24ccfb0724ea91a3adc3e8e8f892838c68acb"
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
@@ -2572,7 +2572,7 @@
     },
     ".devkit/managed/spec/AGENTS.md": {
       "mode": 420,
-      "sha256": "cf665a9f478564318a46efc183343c6f34eaef1b3dbe19998c017143788b68a3"
+      "sha256": "3b695cbead879aa24944604d3dc7ddb6dc83d16c7c4fb2c50ea24b7a4e0bfd52"
     },
     ".devkit/managed/spec/bundle.toml": {
       "mode": 420,
@@ -2580,7 +2580,7 @@
     },
     ".devkit/managed/spec/guidance/spec-pointer.md": {
       "mode": 420,
-      "sha256": "45ffdf856e83d1927b762ce97244cd7417559fb804aac16558a4ecea732bfc87"
+      "sha256": "43ab867cd6c9467f4b71b2f03f83c3fbbdfa682bc5fbd1ee1ac35b0bb119a945"
     },
     ".devkit/managed/spec/playbooks/adr-consolidation/SKILL.md": {
       "mode": 420,
@@ -2848,7 +2848,7 @@
     },
     ".devkit/managed/spec/skills/spec/SKILL.md": {
       "mode": 420,
-      "sha256": "83d9fa200f0fdb987b4fe278b0eaf342624f164db9c2fb09accaed7d8ececf10"
+      "sha256": "e54460e4a66f6f94a266f4698d345bbd4908c718f8c4b4e0dd70a8777ea72078"
     },
     ".devkit/managed/spec/skills/spec/references/backlog.md": {
       "mode": 420,
@@ -2987,7 +2987,7 @@
       "sha256": "3b47924cbe3743182d28b1c832f4011b839c2b0b5657381edd6c586a88f68e80"
     }
   },
-  "guidance_block": "d4bbb8c6a845600f2a7c0a62427147edf82171ea341a48aeb86246916741f9a8",
+  "guidance_block": "2aaa18c1fd5a02024b5ed8001a5ca763c44279870659e0c6abf3cb29d370d575",
   "packages": [
     {
       "bundle": "advisory",

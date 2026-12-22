@@ -229,7 +229,8 @@ sequence numbers are forbidden (they collide across parallel branches).
   areas, feedback slugs within their bundle; detected across the whole workspace); a date- or number-based reference
   (such as ``ADR-0006``, ``UC-010``, ``CAP-HARN-007``, ``SPEC-20261006`` or an `ARCH-<NN>` without slug) in the
   frontmatter or prose of any Markdown file under `docs/` (materials and the remark stores of
-  `CAP-DOCS-volatile-remarks` excepted) or `specs/`. Code blocks, indented
+  `CAP-DOCS-volatile-remarks` excepted) or `specs/`. The rule ignores files and directories whose name starts with `.`,
+  as the index does (`CAP-DOCS-document-model#index-exclusions`). Code blocks, indented
   code, inline code, HTML comments and escapes are not checked; Markdown link labels and targets are.
 - Fields are read from their top-level frontmatter lines as written.
 
@@ -258,7 +259,7 @@ with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank 
 - **Scope**: Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`, `docs/architecture/`,
   `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/`, `docs/roadmap/`, the same Living Spec
   and roadmap directories of each namespace docs root, and those directories under the archive of every docs root
-  (`CAP-GOV-spec-rules#archive-in-scope`), except `README.md`, templates, directories starting with `.` and
+  (`CAP-GOV-spec-rules#archive-in-scope`), except `README.md`, templates, files and directories starting with `.` and
   `materials/`. Unlike the index, a file is checked even when it declares no ID.
 - MUST report: no block (`---` on the first line, closed by `---`); a malformed block (unclosed, invalid YAML,
   duplicate keys, not a mapping; fixed by hand); a missing, blank or non-string `id`, `title` or `status`; a

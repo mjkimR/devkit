@@ -29,7 +29,7 @@ For each unfinished request, keep the original task ID, approach and origin with
 
 Source identity, dirty or unmerged results, active ownership by assignment ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`.
 
-During a batch sequence, one sequence pointer entry: the sequence goal, its base commit, the batches completed through `Source:`, the remaining batches and the next batch; rewrite it in place and drop it with the last batch's update.
+During a batch sequence, one sequence pointer entry: the sequence goal (including its checkable success outcomes), its base commit, the batches completed through `Source:`, the remaining batches and the next batch; rewrite it in place and drop it with the last batch's update.
 
 ## Open questions and limitations
 

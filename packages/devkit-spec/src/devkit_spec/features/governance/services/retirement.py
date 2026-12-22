@@ -6,7 +6,7 @@ import re
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
-from devkit_docs.features.documents import body_references, parse_document
+from devkit_docs.features.documents import TERMINAL_STATUSES, Kind, body_references, definition, parse_document
 
 from devkit_spec.base.axes import PROPOSAL_WORKFLOW
 
@@ -18,7 +18,8 @@ _ALLOWED = {
     "rejected": ("reject",),
     "accepted": ("supersede", "abandon"),
 }
-_STATUSES = ("open", "promoted", "resolved", "dismissed", "forwarded")
+# A tuple, not a set: a malformed feedback status can be an unhashable YAML list or mapping.
+_STATUSES = (definition(Kind.FEEDBACK).default_status, *sorted(TERMINAL_STATUSES[Kind.FEEDBACK]))
 _DESTINATION = re.compile(r"specs/(\d{4})-(\d\d)/feedback/(\1\2\d\d)-(.+)\.md")
 
 
