@@ -1,8 +1,8 @@
 ---
 id: PROP-adaptive-decision-tracking
 title: Trace Adaptive choices affected by a changed assumption
-summary: Use optional direct links to explain which retained choices need review and disclose missing coverage without reopening work.
-status: draft                         # draft | reviewing | accepted
+summary: "Use optional links to explain which retained choices need review and disclose missing coverage without reopening work."
+status: accepted
 created_at: 2026-12-22
 target_area: delivery/
 priority: high                        # critical | high | medium | low
@@ -24,7 +24,7 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-`CAP-DLV-adaptive-development` §3 rule 23 and §4 “Product notes and resume” preserve useful
+`CAP-DLV-adaptive-development#useful-alternatives` and the “Product notes and resume” contract preserve useful
 alternatives and reopening conditions. A later change to one assumption can affect several choices.
 Optional direct links let the Host explain which recorded decisions need another look.
 
@@ -41,15 +41,43 @@ choice intact. Reconsideration alone changes neither an accepted decision nor th
 
 ## 3. Proposed Design & Impact
 
-Use optional structured links for significant choices. On request or changed evidence, report
-every directly linked choice in the inspected records with its source and reason. Distinguish
-prose suggestions from recorded links. State coverage limits even when there are no matches.
-Support immediate work with no workspace and retained notes after context rotation.
-Keep the four-field Adaptive spec header and free-form body. Require no global graph or extra
-record for trials. Never change decisions, reopen tasks or start work through this review.
+### Planning decisions
+
+- Keep optional links beside choices in existing notes or project decisions. A direct link says
+  which assumption or earlier decision the choice depends on and points to that exact source.
+  Use a full document ID or an ID-free note's path, with a heading or quoted statement as needed.
+  In one note or live conversation, a unique local label suffices. Use an explicit relation such as `Depends on` without prescribing punctuation.
+- For example, a note calls the subsecond expectation `Import duration`. Two entries say
+  “Defer cancellation. Depends on `Import duration`” and “Omit progress. Depends on `Import duration`”.
+  A file-format choice in the same note records no such dependency.
+- On request or when evidence challenges a premise, inspect the supplied and relevant retained
+  sources within scope. Start with the active conversation or validated current context and the
+  notes and decisions they identify. On resume, recheck the source and applicability before relying
+  on a link. A stale checkpoint is a hint. No workspace, new file or trial log is required.
+- Report each current choice that explicitly depends on the premise, citing the choice and the
+  premise and explaining the consequence. A minute-long import may need both a way to cancel
+  and progress feedback. Do not infer further dependencies through those choices.
+- Separate possible prose matches from confirmed dependencies. Report unresolved links for missing,
+  ambiguous, stale or conflicting evidence. Name the records examined and any coverage gaps,
+  including when no direct link resolves. Never infer project-wide absence from a limited review.
+- The report alone changes no decision, task, queue or work status and starts no work.
+  Continue any independently authorized work under its existing instructions.
+
+Keep one procedure in the Adaptive skill's references and make it reachable during immediate
+work and resume. The proposed four-field workspace header and free-form body are a compatibility
+constraint only. This change introduces no workspace, parser, registry, command or feature edge.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Verify both affected choices and the unrelated choice in the example. Exercise a broken link,
-an empty result and immediate work. Repeat the review from retained evidence and confirm
-unchanged decisions, work status and queue. Removing the guidance must leave the notes readable.
+Exercise the guidance against fixed notes and compare the actual report with these expectations.
+Record the inputs, report and before/after state in Development. Text checks alone cannot show
+that the Host interpreted a link correctly.
+
+1. On changed measurements, recover exactly the cancellation and progress choices with sources
+   and distinct reasons. Exclude the file-format choice and a choice linked only to cancellation.
+2. On request, distinguish a possible prose match and unresolved references (broken link, duplicate
+   label, stale source). With only these records, report zero confirmed matches and the limits.
+3. Use the same example in conversation without a workspace. Repeat from retained evidence in a
+   fresh context without relying on that conversation. Report any unavailable evidence.
+4. Verify that review alone left the records, decisions, work status and queue unchanged and started
+   no work. Removing the guidance leaves existing notes readable without migration.
