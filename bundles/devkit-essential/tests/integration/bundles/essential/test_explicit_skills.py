@@ -229,11 +229,38 @@ def test_triage_distinguishes_an_ambiguous_unit_from_a_bug_and_a_preference() ->
     assert "no qualifying `P1` or `P2`" not in rubric
 
 
+@pytest.mark.contract("CAP-DIST-essential-bundle#code-reviewer-role", "CAP-DIST-essential-bundle#reviewer-return")
+def test_reviewers_return_evidence_and_leave_edits_to_the_fix_step() -> None:
+    text = _skill("review-triage")
+    assert_rule(text, "reviewers and verifiers read-only", "report only", "skip all edits and automatic follow-up")
+    assert_rule(text, "independent of the author")
+    assert_rule(text, "edit nothing", "ask the user nothing")
+    assert_rule(text, "concrete trigger path", "minimal proportionate fix")
+    assert_rule(text, "if orchestrating", "`implementer`", "disjoint write scope", "local checks", "serialize")
+    assert_rule(text, "working solo", "apply the minimal fixes directly")
+
+
+@pytest.mark.contract(
+    "CAP-DIST-essential-bundle#bounded-review-rework", "CAP-DIST-essential-bundle#remaining-suggestions"
+)
+def test_triage_repairs_both_grades_but_only_a_verified_p1_triggers_follow_up() -> None:
+    sections = dict(_sections(_skill("review-triage")))
+    repair, repeat = sections["## procedure"].split("5. Decide whether to repeat")
+    assert_rule(repair, "verified `P1` before edits")
+    assert_rule(repair, "fix confirmed `P1` and `P2`", "only grade", "leave `P3`")
+    assert_rule(repair, "exceeds scope", "leave it open")
+    assert_rule(repair, "run relevant tests", "failed or unverified fixes open")
+    assert_rule(repeat, "no `P1`", "stop reviewing after the fixes and checks", "`P2` alone never starts")
+    assert_rule(repeat, "round 1 found a verified `P1`", "edits were made", "`re-review`", "all prior findings")
+    assert_rule(repeat, "diff since round 1", "supplied findings")
+    assert_rule(repeat, "stop after two rounds", "final round")
+    assert_rule(sections["## output"], "each surviving `P3` once", "across rounds", "invalidated by fixes")
+
+
 @pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#triage-follow-up")
 def test_supplied_direct_and_delegated_findings_are_graded_before_follow_up_filtering() -> None:
     text = _skill("review-triage")
     sections = dict(_sections(text))
-    assert_rule(text, "report only", "do not edit files")
     assert_rule(sections["## input"], "un-triaged", "skip step 2")
     collect, triage = sections["## procedure"].split("3. **Triage and re-process.**")
     assert_rule(collect, "review the target directly", "`## Guardrails`", "active round-mode rules")
@@ -273,8 +300,8 @@ def test_triage_reports_open_items_separately_from_resolved_and_filtered_counts(
     assert_rule(output, "only surviving open findings", "including zeros")
     assert_rule(output, "Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>")
     assert "P2: <m> —" not in output
-    assert_rule(output, "`P1` is `0`", "Converged; no further review round needed")
-    assert_rule(output, "`P1` is greater than `0`", "Fix P1 items, then re-review fixes only")
+    assert_rule(output, "`P1` is `0`", "No further review round needed")
+    assert_rule(output, "`P1` is greater than `0`", "Unresolved P1")
     assert_rule(output, "`P1 (Must-fix)`, `P2 (Should-fix)` then `P3 (Optional)`", "omit empty", "`unresolved`")
     assert_rule(output, "no findings survive", "right after the summary")
     assert_rule(output, "`Resolved prior findings`", "`file:line` fix evidence")

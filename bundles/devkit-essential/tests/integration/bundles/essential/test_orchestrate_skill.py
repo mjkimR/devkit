@@ -18,7 +18,6 @@ SKILL = BUNDLE / "skills/orchestrate"
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
 ONE_SOURCE = "CAP-DIST-essential-bundle#one-stance-source"
 ROUTING = "CAP-DIST-essential-bundle#orchestrate-routing"
-REVIEWER_ROLE = "CAP-DIST-essential-bundle#code-reviewer-role"
 MISSING = "CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate"
 
 
@@ -57,8 +56,8 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
         "non-trivial code change",
         "disjoint write scopes",
         "`implementer`",
-        "independent `reviewer`",
-        "[roles/code-reviewer.md](roles/code-reviewer.md)",
+        "local checks",
+        "collect the changes and check results",
     )
     assert_rule(
         routing, "alternatives", "major design fork", "`moonshot`", "leave out repository paths, code and rules"
@@ -66,9 +65,12 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
 
 
 @pytest.mark.contract(ROUTING)
-def test_the_reviewer_role_is_skill_local_and_linked_relative_to_the_skill() -> None:
-    assert "](roles/code-reviewer.md)" in _skill()
-    assert (SKILL / "roles/code-reviewer.md").is_file()
+def test_implementation_does_not_trigger_review_or_rework() -> None:
+    routing = _section(_skill(), "Routing")
+    assert_rule(routing, "do not start code review or rework", "task or another invoked skill", "under its rules")
+    assert not (SKILL / "roles/code-reviewer.md").exists()
+    for directive in ("roles/code-reviewer.md", "`P1`", "`P2`", "`P3`", "round two"):
+        assert directive not in _skill()
 
 
 @pytest.mark.contract(ROUTING)
@@ -86,64 +88,4 @@ def test_a_missing_generic_subagent_stops_the_delegation_without_substitution() 
         "stop that delegation",
         "report the missing subagent",
         "never substitute another subagent type",
-    )
-
-
-@pytest.mark.contract(REVIEWER_ROLE)
-def test_the_code_reviewer_role_grades_reachable_defects_and_clear_payoffs() -> None:
-    role = (SKILL / "roles/code-reviewer.md").read_text()
-    assert_rule(role, "`P1` only", "defect or regression", "reachable input or call path")
-    assert_rule(role, "`P2` only", "maintainability change with a clear payoff")
-    assert_rule(role, "drop speculative guards", "style remarks")
-    assert_rule(role, "ends at `P1=0`", "after the second round")
-
-
-@pytest.mark.contract(REVIEWER_ROLE, "CAP-DIST-essential-bundle#optional-review-evidence")
-def test_optional_grade_requires_local_evidence_after_higher_grades() -> None:
-    grading = _section((SKILL / "roles/code-reviewer.md").read_text(), "Grading")
-    assert_rule(grading, "`P1`", "contradiction of the stated intent")
-    assert_rule(
-        grading,
-        "if neither applies",
-        "optional `P3`",
-        "reachable use at `file:line`",
-        "code evidence",
-        "local ambiguity or unnecessary step",
-        "low-risk, behavior-preserving local fix",
-        "`timeout_ms`",
-        "wrong units is `P1`",
-        "drop a preference for `delay`",
-    )
-    assert_rule(grading, "drop speculative guards", "unreachable", "taste", "formatter or linter")
-    assert_rule(grading, "drop all other candidates", "never pad")
-
-
-@pytest.mark.contract("CAP-DIST-essential-bundle#reviewer-return")
-def test_reviewer_counts_all_three_grades_per_round() -> None:
-    output = _section((SKILL / "roles/code-reviewer.md").read_text(), "Return")
-    assert_rule(output, "`P1`, `P2`, optional `P3` order", "`file:line`", "trigger or evidence", "suggested fix")
-    assert_rule(output, "each round", "`P1=<n> P2=<n> P3=<n>`", "including zeros")
-    assert "`P1=<n> P2=<n>`" not in output
-
-
-@pytest.mark.contract("CAP-DIST-essential-bundle#bounded-review-rework")
-def test_both_sides_bound_automatic_rework_to_first_round_defects() -> None:
-    role = (SKILL / "roles/code-reviewer.md").read_text()
-    assert_rule(_section(role, "Procedure"), "round two", "earlier `P1`", "only changes", "no new `P3`")
-    assert_rule(_section(role, "Return"), "only `P1`", "`P1=0`", "second round", "caller to decide")
-    routing = _section(_skill(), "Routing")
-    assert_rule(routing, "round one", "send only `P1`", "`implementer`")
-    assert_rule(routing, "round two", "earlier `P1`", "regressions", "without collecting new `P3`")
-    assert_rule(routing, "`P1=0` or after two rounds", "evidence", "caller to decide", "unconverged")
-
-
-@pytest.mark.contract("CAP-DIST-essential-bundle#remaining-suggestions")
-def test_caller_still_sees_surviving_suggestions_after_a_clean_second_round() -> None:
-    assert_rule(
-        _section(_skill(), "Routing"),
-        "when review ends",
-        "still-applicable `P2` then optional `P3` once",
-        "across rounds",
-        "removing duplicates",
-        "invalidated by fixes",
     )

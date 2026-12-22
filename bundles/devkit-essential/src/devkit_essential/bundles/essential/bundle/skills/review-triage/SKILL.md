@@ -1,17 +1,16 @@
 ---
 name: review-triage
 description: >-
-  Triages code-review findings and constrains delegated reviewers to prevent
-  raw subagent dumps, priority inflation on rare cases, and over-engineering.
-  Use only when the user explicitly invokes review-triage.
+  Reviews code or supplied findings, fixes verified P1 and P2 issues, and
+  suggests P3 improvements. Use only when the user explicitly invokes review-triage.
 ---
 
 # Review Triage
 
 Run only when the user explicitly invokes this skill.
-Filter and re-process code-review findings so only reachable, proportionate
-issues reach the user. Report only; do not edit files unless the user asks to
-apply fixes after seeing the report.
+Keep reviewers and verifiers read-only. Apply fixes only within the authorized
+workspace and task scope. If the user requests a report only, skip all edits
+and automatic follow-up.
 
 ## Input
 
@@ -34,7 +33,7 @@ follow-up pass after fixes to an earlier round.
 Severity rubric:
 
 - `P1` (Must-fix): real bug, regression, data loss, security or auth-boundary
-  breach, or broken contract reachable via a realistic caller or input.
+  breach, or broken contract (including stated intent) reachable via a realistic caller or input.
   Requires `file:line` and a concrete trigger path in this codebase. High impact
   on an unrealistic, impossible, or unreachable scenario is not `P1`.
 - `P2` (Should-fix): concrete correctness hazard or maintainability issue with
@@ -64,15 +63,11 @@ Zero findings is a valid result; do not pad output to show effort.
 
 ## Procedure
 
-1. **Frame the context.** In working notes (not written to disk or printed in
-   chat), record the review target, Input routing, round mode, change intent,
-   explicit non-goals, and trusted vs. untrusted boundaries. Infer omitted
-   optional fields from the conversation and diff, recording `none` when no
-   non-goals apply. Done when working notes list target, Input routing, round
-   mode, change intent, non-goals (or `none`), and trust boundaries.
+1. Frame the target, intent, non-goals and trust boundaries from the request
+   and diff. Retain the reviewed state and finding identities for comparison.
 
-2. **Collect candidate findings.** Skip this step when Input routed directly to
-   existing un-triaged findings.
+2. **Collect candidate findings.** Skip only the initial collection for
+   supplied un-triaged findings. Always collect on the follow-up pass.
    - If your session instructions designate you as an orchestrator or the
      change spans multiple files or components, delegate to `reviewer`
      subagents. Otherwise, review the target directly, applying `## Guardrails`
@@ -81,7 +76,8 @@ Zero findings is a valid result; do not pad output to show effort.
    - If the `reviewer` subagent is not available on the host, stop that
      delegation, tell the user the `reviewer` subagent is missing, and review
      the target directly; do not substitute another subagent type.
-   - When delegating, keep reviewers read-only. Pass each reviewer:
+   - When delegating, use a fresh reviewer independent of the author.
+     Pass each reviewer:
      - The absolute working directory, the exact review target (diff, commit
        range, PR, or file set), and—when running parallel reviewers—each
        reviewer's disjoint absolute file scope within that target.
@@ -143,19 +139,47 @@ Zero findings is a valid result; do not pad output to show effort.
      one-line drop reason or a verified resolution, and each prior finding
      has a status with evidence.
 
-4. **Report** in chat, in the conversation's language, then stop. Do not write
+4. For a report-only request, go to step 6. Otherwise, fix and verify.
+   Record whether this pass found a verified `P1` before edits.
+   - If no fixes qualify, go to step 6.
+   - Fix confirmed `P1` and `P2` issues in that order, even when `P2` is the
+     only grade present. Leave `P3` for the user.
+   - Preserve unrelated edits. If a fix exceeds scope or the target does not
+     match the local checkout, leave it open and explain the blocker.
+   - If orchestrating, give each `implementer` the verified findings, minimal
+     fix, disjoint write scope and local checks. Serialize overlapping edits.
+     If the role is missing, report the blocked fixes.
+   - When working solo, apply the minimal fixes directly.
+   - Check the resulting diff against each trigger or cited use and run relevant
+     tests. Mark a fix resolved only with evidence. Keep failed or unverified
+     fixes open with the check result or limitation.
+
+5. Decide whether to repeat after verification.
+   - If this pass found no `P1`, stop reviewing after the fixes and checks.
+     A `P2` alone never starts another round.
+   - If round 1 found a verified `P1` and edits were made, repeat steps 2–4
+     once in `re-review` mode. Pass all prior findings and the diff since
+     round 1, even when the local checks passed. Collect fresh evidence
+     even if round 1 used supplied findings.
+   - Stop after two rounds at most. An explicit `re-review` starts in the
+     final round. If no edits were possible, report the open issues directly.
+
+6. Report in chat, in the conversation's language, then stop. Do not write
    the report to a file unless requested. Done when the report matches the
    Output contract.
 
 ## Output
 
+Recheck suggestions against the final diff. Show each surviving `P3` once
+across rounds and drop suggestions invalidated by fixes.
 Count only surviving open findings, including zeros. Open with one status line:
 
 - `Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>`
-- If `P1` is `0`, `<verdict>` is `Converged; no further review round needed`.
-- If `P1` is greater than `0`, `<verdict>` is
-  `Fix P1 items, then re-review fixes only`.
+- If `P1` is `0`, use `No further review round needed`.
+- If `P1` is greater than `0`, use `Unresolved P1` and explain the stopping
+  condition with evidence for the caller to decide.
 
+Report applied changes, checks and limits separately from open findings.
 List surviving findings under `P1 (Must-fix)`, `P2 (Should-fix)` then
 `P3 (Optional)`. Omit empty sections. On re-review list each open prior identity as
 `unresolved` with location evidence. Use `Trigger:` for `P1` and correctness
@@ -175,7 +199,7 @@ hazards, and `Evidence:` for maintainability and optional improvements.
 
 If no findings survive, state that right after the summary line.
 
-In `re-review`, if any prior findings were verified `resolved`, add a compact
+If any findings were verified `resolved` in either round, add a compact
 `Resolved prior findings` section listing one line per resolved item with its
 `file:line` fix evidence.
 
