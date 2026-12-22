@@ -2,7 +2,7 @@
 id: PROP-document-graph-refresh
 title: Refresh document relationships from Git changes
 summary: "Show reviewers which citations changed meaning, even when the referring file stayed untouched. Refresh the local graph from Git changes and verify the staged snapshot without altering the commit."
-status: reviewing
+status: accepted
 created_at: 2026-12-22
 target_area: capabilities/documents/
 priority: high
