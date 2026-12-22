@@ -1,0 +1,46 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T07:27:36.076527Z'
+status: completed
+review: review-01.yaml
+summary: The implementer checked each repair. The documented import works, the parser raises only its own error for both record kinds, an unrestored decision is logged as a warning, the contract names the limit with its recovery and the research check covers both orders and two neutral samples.
+findings:
+- issue: The documents package no longer exports rewrite, which CAP-DOCS-document-model section 4.4 documents.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:640 and an ImportError at 7689105d9
+  failure_condition: A caller runs the documented import.
+  suggested_action: Restore the export.
+  resolution: resolved
+  severity: P1
+- issue: parse_record raises TypeError for unknown keys of mixed types and OverflowError for a timestamp without a UTC equivalent. The retirement check catches neither.
+  evidence: features/governance/services/ownership.py:176 and workflow/repositories/unit/decisions.py:98 at 7689105d9; 6 of 319 compared records differ
+  failure_condition: A plan-accept record holds such keys or such a timestamp.
+  suggested_action: Raise only DecisionRecordError and test both.
+  resolution: resolved
+  severity: P1
+- issue: A decision that the rollback cannot restore after an interrupt is not reported.
+  evidence: features/proposals/usecases/handoff.py:533-535 against plan.md section 5
+  failure_condition: The write-back fails with an OSError after an interrupt.
+  suggested_action: Log every problem at a level shown by default and test it.
+  resolution: resolved
+  severity: P2
+- issue: An interrupt after the write block leaves a partial handoff and the spec does not state this limit.
+  evidence: features/proposals/usecases/handoff.py:542-588; each probed rerun failed with ProposalSlugConflictError
+  failure_condition: The user interrupts while references are rewritten.
+  suggested_action: State the limit and the recovery.
+  resolution: resolved
+  severity: P2
+- issue: The research entry pattern misses recommendations that the former check caught and flags a neutral sentence.
+  evidence: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py:306 with four sample sentences
+  failure_condition: Guidance names research before the verb or has a period in between.
+  suggested_action: Check per paragraph or list item in both orders against phrases for a research run.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 2418 tests of the repaired areas
+  lint: PASS just lint-check, just check and devkit rules check
+diff_scope:
+  base: 7689105d95b3371cca37b1e541b0cb1590c2ed01
+  head: 9722730b6d4cd133a2c963ad610e4d68eebcc628
+activity_effort: medium

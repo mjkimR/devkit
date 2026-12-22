@@ -7,6 +7,7 @@ created: 2026-12-22
 depends_on:
   - SPEC-apply-code-sweep-findings
 related_capabilities: [CAP-DLV-proposal-planning, CAP-DOCS-document-lookup]
+related_designs: [DESIGN-proposal-handoff]
 workflow: sdd-spec-feature
 ---
 
