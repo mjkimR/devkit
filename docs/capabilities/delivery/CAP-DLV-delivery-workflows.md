@@ -356,11 +356,14 @@ sequence.
       reporting nothing cancels no finding. Conflicting evidence stays on the finding for the existing contested-P1
       handling; `recurs:` stays at the start of `issue` and `Decision needed:` at the start of `suggested_action`. A
       combined finding is in the round's scope when any of its evidence paths is in the round's diff.
-    - A leaf that fails, times out or returns nothing, a changed `diff_scope`, or a failed batch snapshot comparison
-      (`CAP-DLV-delivery-roles`) leaves the pass incomplete, and no subset of lenses is recorded as the pass. The
-      orchestrator then reruns the missing lens on the identical verified input, reruns the whole pass on a newly
-      pinned range, or runs one whole-scope reviewer, sequentially when concurrency is unavailable. Where
-      independent review is required and none can run, the existing hold applies.
+    - Only completed returns for every lens on the same range form a pass. Report missing input on
+      `needs_input` and hold the pass. Zero findings count only with completed coverage.
+    - A changed range, unconfirmed termination or invalid snapshot comparison invalidates the whole batch.
+      Confirm termination before restarting on a newly pinned range with all lenses or one whole-scope reviewer.
+      Only a failed, missing or timed-out leaf in a valid batch can be retried alone after addressing its cause.
+      Verify identical inputs and compare a fresh pair with the original starting snapshot
+      (`CAP-DLV-delivery-roles`). Discard the batch if either comparison fails. Run sequentially if necessary
+      and hold if required independent review is unavailable.
     Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
 28. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
     estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold

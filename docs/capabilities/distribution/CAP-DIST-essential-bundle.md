@@ -74,6 +74,13 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
    write scopes with local checks for a non-trivial change, and `moonshot` with a repository-free brief on
    request or at a major design fork), and a before/after working-tree check of every writer on a host whose
    subagent status is not `native`.
+   The caller compares working files, index and HEAD for scouts and reviewers on all hosts, and checks for
+   committed changes by writers on non-native hosts. Report uncertain attribution separately.
+   Independent assignments use fresh contexts where supported and disclose shared context otherwise.
+   Pass only permitted inputs, actions, boundaries, stop conditions and return requirements.
+   A fully specified local check or small edit can stay inline when briefing duplicates the work and no
+   delegation or independence is required. Otherwise use an implementer for small or non-code edits and a
+   role-worker with the exact command and no source edits for standalone tests.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 8. **Code-reviewer role**: WHEN `review-triage` delegates review, it MUST assign read-only reviewers independent
    of the author and keep fixes separate from evidence collection.
@@ -216,8 +223,8 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 
 ## 4. Interfaces and Data Contracts
 
-Resolve `orchestration/<name>.md` relative to the stance or standalone skill. Simple and sequential assignments
-need no pattern. Use `parallel-lanes` for independent work, `builder-verifier` for independent verification,
+Resolve `orchestration/<name>.md` relative to the stance or standalone skill. A named method takes priority even for
+simple or sequential work. Skip loading when no method is named or needed for such work. Use `parallel-lanes` for independent work, `builder-verifier` for independent verification,
 `best-of-n` for measurable competition, `council` for proposals requiring judgment and `review-lenses` for
 distinct review concerns. The active workflow retains its permissions, roles and stopping conditions.
 

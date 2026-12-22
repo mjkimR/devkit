@@ -52,6 +52,9 @@ or evidence of effectiveness:
    UX documents under docs/ux/ for the affected screens.
    ```
 
+Setup or cleanup alone does not start a UI session or select an Impeccable track. The coordinator
+checks the requested effects and reports them. For a combined request, setup precedes dependent work.
+
 ## 3. Per-task flow
 
 1. Start: invoke `/app-uiux-improve <goal>` in your session. Before product edits or write-capable delegation, the
@@ -63,7 +66,10 @@ or evidence of effectiveness:
    - a change that adds, merges or reorders views or flows first names the affected objects, their relationships,
      the actions (CTAs) on each object and the attributes each view shows, with empty, loading, error and populated
      states;
-   - a review-only request uses the framing as a lens and ends with findings and no product edits.
+   - a review-only request ends with findings and no product edits. If you select Impeccable, the coordinator
+     runs an audit only when all writes, including saved reports, can be prevented. Otherwise it reviews
+     inline and reports the missing coverage.
+   - a design-only request ends with the requested artifact before implementation.
 3. Track: inline is the default. Unless your request already says whether to use Impeccable, the coordinator asks in
    its first question round, noting whether Impeccable appears installed. Say "use Impeccable" (in the request or as
    the answer) to select the Impeccable track; the coordinator then writes a brief with the goal, the framing, the
@@ -73,7 +79,7 @@ or evidence of effectiveness:
 5. Acceptance: the coordinator compares the working tree with the recorded base and both the edit list and approved
    goal scope, verifies the accepted changes,
    reports anything outside the brief and each stale OOUX document, and continues through your selected route.
-6. Cleanup, only if you ask.
+6. If you ask for cleanup, it runs after the last use and before reporting unless you specify another time.
 
 If you choose your workflow, its pre-implementation steps, required reviews and delivery approvals still apply.
 The outside route uses the improvement loop without workflow-specific records. Both retain product constraints,

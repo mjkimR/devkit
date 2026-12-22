@@ -2,7 +2,7 @@
 id: SPEC-orchestration-handoffs
 title: Clarify orchestration choices and worker handoffs
 summary: Make selective pattern routing, bounded delegation and recovery consistent across six skills.
-status: in-progress
+status: completed
 created: 2026-12-22
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DLV-deep-research, CAP-DLV-idea-discovery, CAP-DLV-design-exploration, CAP-DLV-uiux-improvement, CAP-DLV-delivery-workflows]
 related_usecases: []

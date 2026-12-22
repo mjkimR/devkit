@@ -1,0 +1,20 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T10:36:34.753155Z'
+status: completed
+review: review-01.yaml
+summary: Inline drafts remain available. Delegated drafts carry the compared evidence, and both are checked.
+findings:
+- issue: Initial documents and roadmaps always invoke the planner.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md:29-30, CAP-DLV-deep-research#optional-support
+  failure_condition: A small draft needs no separate worker but the entry requires one.
+  suggested_action: Keep inline drafting available, pass evidence for delegated drafts and verify either result.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS research integration and installed consumer tests
+diff_scope:
+  base: 6b42633aa92f751de986f3c9879f87f3fd1f83bc
+  head: 21107e0055b3a4b5d42d9bd6c8459779ebbff521
