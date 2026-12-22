@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:51:32.388675Z'
+status: completed
+summary: Implemented and verified schema, directed paths, grouped evidence detail and bounded, parameterized read-only Cypher. Repeated same-line citations preserve one group and both source columns. Review walkthrough fidelity 5/5, clarity 4/5 before shortening text paths. Both code findings and one documentation finding resolved.
+findings: []
+assumptions:
+- Selection defaults to all current namespaces. Raw high-fan-out queries can time out despite LIMIT. Retry with fewer hops or graph paths.
+- Codex isolation emulated via explicit paths, manual scope review, clean HEAD/index and reviewer snapshots. Linux wheel load, parameter and write refusal verified separately by the Host.
+unverified_areas:
+- No hosted CI run during Development. One feedback note recorded about implementer edit guidance.
+checks:
+  tests: PASS source 7e2f6ea20, 127 focused graph tests and just test-affected --base 7c0a004bd3778ba02e9ef5a41ffdbdac5f81b02f (9373 passed, 4 skipped) plus --tier e2e (486 passed, 12 skipped), fresh no-extra smoke
+  build: PASS just check and isolated devkit-docs install, macOS GraphQLite load and read-only query
+  lint: PASS just lint-check, sync --check and devkit rules check --ci --base 7c0a004bd3778ba02e9ef5a41ffdbdac5f81b02f (23 rules)
+diff_scope:
+  base: 909067eb86455fb5cce59ae820979525eeac53fc
+  head: b5709e25b28d1d56d3e9db90cef38c67a48252ce
