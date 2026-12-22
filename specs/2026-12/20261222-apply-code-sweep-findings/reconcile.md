@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-apply-code-sweep-findings
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
     resolution: modified
