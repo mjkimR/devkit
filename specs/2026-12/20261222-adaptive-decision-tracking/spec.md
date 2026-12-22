@@ -5,11 +5,10 @@ summary: Use optional links to explain which retained choices need review and di
 status: planned
 created: 2026-12-22
 decomposed_from: PROP-shared-development-backlog
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DLV-adaptive-development]
+related_usecases: [UC-advance-an-idea]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-adaptive-decision-tracking] Trace Adaptive choices affected by a changed assumption
 
@@ -32,69 +31,44 @@ choice intact. Reconsideration alone changes neither an accepted decision nor th
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Trace Adaptive choices affected by a changed assumption so that system capabilities are extended.
+- **US-1**. As a product owner in `UC-advance-an-idea`, I want to see which choices depended on a
+  challenged assumption or earlier decision, even when a different Host resumes the work.
+- **US-2**. As the Host, I want to explain what the evidence supports without changing the work.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded**. No workspace, new record requirement, parser, registry, command, transitive
+analysis, history reconstruction or change to authority, checkpoint format or task selection.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Immediate review
 
-## 5. Carried Proposal Notes
+- **Given** a live conversation with no workspace, two current choices explicitly depend on the
+  unique local assumption “Import duration” (under a second), a third depends only on cancellation
+  and a fourth selects CSV.
+- **When** measurements show a minute per import,
+- **Then** the Host reports exactly two direct choices with both source references and distinct
+  consequences for cancellation and progress. It identifies the examined conversation and limits.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Fresh review
 
-### 2. Technical Spike Questions
+- **Given** the same choices in retained notes, with a premise in a project decision identified
+  by full ID and passage, a separate prose match and an unavailable note,
+- **When** a fresh Host resumes and reviews the premise without the conversation,
+- **Then** it rechecks source and applicability, reports both direct choices and reasons, separates
+  the possible match, and names examined sources and the missing coverage.
 
-- How can a choice reference a shared assumption in existing free-form notes or project decisions?
-- How should a reviewer distinguish recorded dependents from possible matches in prose?
-- Which missing sources, ambiguous identities or broken links limit a review?
+### [AC-03] No confirmed links
 
-### 3. Proposed Design & Impact
+- **Given** only a possible prose match and broken, ambiguous, stale and conflicting references,
+- **When** the owner asks for impact,
+- **Then** the Host reports zero confirmed choices in the examined records, names each unresolved
+  reference and separates the possible match. It makes no claim of project-wide absence.
 
-#### Planning decisions
+### [AC-04] Authority and compatibility
 
-- Keep optional links beside choices in existing notes or project decisions. A direct link says
-  which assumption or earlier decision the choice depends on and points to that exact source.
-  Use a full document ID or an ID-free note's path, with a heading or quoted statement as needed.
-  In one note or live conversation, a unique local label suffices. Use an explicit relation such as `Depends on` without prescribing punctuation.
-- For example, a note calls the subsecond expectation `Import duration`. Two entries say
-  “Defer cancellation. Depends on `Import duration`” and “Omit progress. Depends on `Import duration`”.
-  A file-format choice in the same note records no such dependency.
-- On request or when evidence challenges a premise, inspect the supplied and relevant retained
-  sources within scope. Start with the active conversation or validated current context and the
-  notes and decisions they identify. On resume, recheck the source and applicability before relying
-  on a link. A stale checkpoint is a hint. No workspace, new file or trial log is required.
-- Report each current choice that explicitly depends on the premise, citing the choice and the
-  premise and explaining the consequence. A minute-long import may need both a way to cancel
-  and progress feedback. Do not infer further dependencies through those choices.
-- Separate possible prose matches from confirmed dependencies. Report unresolved links for missing,
-  ambiguous, stale or conflicting evidence. Name the records examined and any coverage gaps,
-  including when no direct link resolves. Never infer project-wide absence from a limited review.
-- The report alone changes no decision, task, queue or work status and starts no work.
-  Continue any independently authorized work under its existing instructions.
-
-Keep one procedure in the Adaptive skill's references and make it reachable during immediate
-work and resume. The proposed four-field workspace header and free-form body are a compatibility
-constraint only. This change introduces no workspace, parser, registry, command or feature edge.
-
-### 4. Lifecycle & Retirement Criteria
-
-Exercise the guidance against fixed notes and compare the actual report with these expectations.
-Record the inputs, report and before/after state in Development. Text checks alone cannot show
-that the Host interpreted a link correctly.
-
-1. On changed measurements, recover exactly the cancellation and progress choices with sources
-   and distinct reasons. Exclude the file-format choice and a choice linked only to cancellation.
-2. On request, distinguish a possible prose match and unresolved references (broken link, duplicate
-   label, stale source). With only these records, report zero confirmed matches and the limits.
-3. Use the same example in conversation without a workspace. Repeat from retained evidence in a
-   fresh context without relying on that conversation. Report any unavailable evidence.
-4. Verify that review alone left the records, decisions, work status and queue unchanged and started
-   no work. Removing the guidance leaves existing notes readable without migration.
-
+- **Given** current decisions, records, a queue and independently authorized work,
+- **When** the Host performs any of these reviews,
+- **Then** the review leaves those inputs unchanged and starts or reopens zero tasks. Independent
+  work continues under its existing authority. The notes remain readable without the guidance.
