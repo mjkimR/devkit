@@ -3,7 +3,7 @@ id: UC-advance-an-idea
 aliases:
   - UC-incubate-an-idea
 title: Advance an idea and leave resumable current context
-summary: "The Host starts an adaptive task under either project default and keeps its choice through retries and handoffs. The Host checks results and identifies choices that depend on a challenged premise."
+summary: "The Host starts an adaptive task under either project default and keeps its choice through retries and handoffs. It uses representative checks to identify the strongest verified result and traces choices that depend on a challenged premise."
 area: delivery
 primary_actor: AI coding agent
 supporting_actors: [Product owner, Kernel and extension roles]
@@ -48,7 +48,7 @@ entrypoints:
 - **3c.** In-progress batch sequence: the Host resumes from the In flight sequence pointer and Git, confirms from Git whether the batch the record describes landed, takes carried open issues from "Open questions and limitations", uses a surviving scratchpad only as a hint and replans the remaining batches when either disagrees (`CAP-DLV-adaptive-development`); resumes at step 4.
 - **4a.** If a consequential decision still needs the product owner after checking project evidence, the Host asks the smallest distinguishing question with a recommendation when supported. It continues independent work at step 5 or reports the dependency at step 7 if no such work remains.
 - **4b.** For an informal idea, the Host keeps the plan. For `/steer`, it verifies the active adaptive task and input before applying the control (`CAP-DLV-adaptive-development#steering-scope`). Invalid input leaves work unchanged. A stop routes directly to 7b.
-- **4c.** If no answer to a probe would change the next action, the Host skips it and continues independent work. On request or when evidence challenges a premise, the Host reports which choices depend on it and how far the evidence reaches (`CAP-DLV-adaptive-development#dependent-choices`). It continues authorized work at step 5 or reports at step 7 when review alone was requested.
+- **4c.** If no answer to a probe would change the next action, the Host skips it and continues independent work. It revisits the choice when new evidence changes the decision. On request or when evidence challenges a premise, the Host reports which choices depend on it and how far the evidence reaches (`CAP-DLV-adaptive-development#dependent-choices`). It continues authorized work at step 5 or reports at step 7 when review alone was requested.
 - **5a.** If the goal, constraints or authority must change for an action, the Host holds that action for explicit direction. It returns to step 4 for independent work or proceeds to step 7 when blocked.
 - **5b.** The Host validates continuation in the assignment checkout and passes the original task, project and goal. The agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records its boundary with `uv run devkit adaptive boundary snapshot` before dispatch, runs the task tier on the return, checks actual paths and evidence and folds it into current choices; resumes at step 6.
 - **5b5.** Shared interface: if delegated deliverables depend on an unsettled interface, the coordinator assigns its owner and resolves it before concurrent dependent writes or sequences them. It supplies the agreed identity to dependent assignments and reassesses them if it changes. An interface that outlives its assignment is first recorded as a planned capability rule or in a `status: planned` document; that rule or document ID and source identity then identify it; resumes at step 5.
@@ -93,7 +93,7 @@ scratchpad.
 - **Given**: an SDD project with a feature already in progress.
 - **When**: the owner requests `/adaptive-dev Cut test time in half without losing coverage`.
 - **Then**: the Host compares the same workload and coverage across attempts without creating an SDD Unit.
-  The feature keeps its checks and approvals. An impact review alone leaves work and decisions unchanged. The next ordinary request follows SDD.
+  The feature keeps its checks and approvals. The next ordinary request follows SDD.
 
 ### Scenario 2: Preserve a live request
 
