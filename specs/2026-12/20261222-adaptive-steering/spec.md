@@ -1,32 +1,23 @@
 ---
-id: PROP-adaptive-steering
+id: SPEC-adaptive-steering
 title: Steer adaptive work and finish with the best verified result
 summary: Keep adaptive work focused when the user shares ideas. Let the user steer the active task explicitly and finish with the best available result without starting more experiments.
-status: accepted
-created_at: 2026-12-22
-target_area: capabilities/delivery/
-priority: medium
-size: M
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/
-    - packages/devkit-adaptive/tests/
-    - packages/devkit-adaptive/README.md
-    - docs/capabilities/delivery/CAP-DLV-adaptive-development.md
-    - docs/usecases/delivery/UC-advance-an-idea.md
-    - guides/INSTALL_GUIDE.md
-  excludes:
-    - packages/devkit-adaptive/src/devkit_adaptive/features/
-    - packages/devkit-spec/
-task_kind: feature
-workflow: sdd-proposal
+status: planned
+created: 2026-12-22
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-adaptive-steering] Steer adaptive work and finish with the best verified result
+# [SPEC-adaptive-steering] Steer adaptive work and finish with the best verified result
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-adaptive-steering on 2026-12-22.
+- Target Docs Blueprint: `PROP-adaptive-steering-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A user asks the Host to halve test time without losing coverage. While a writer tests parallel
 execution, the user wonders about caching. Opening a cache experiment can lead to dependency
@@ -43,7 +34,26 @@ in scope. Before starting more work, the Host checks whether it serves the activ
 the user's current instructions. The user can narrow that goal to finishing what is in hand
 with `/steer converge`. The original target remains visible for comparison.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Steer adaptive work and finish with the best verified result so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1.** Can the Host distinguish a valuable deeper investigation from an interesting detour?
   Replay the same cache suggestion with and without evidence that repeated setup dominates runtime.
@@ -55,9 +65,9 @@ with `/steer converge`. The original target remains visible for comparison.
   checkpoint? Consider a CLI only if a reproducible failure needs a machine check that the Host
   and existing context checks cannot supply.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Choose the next action
+#### Choose the next action
 
 In ordinary work, identify the remaining gap, an observation that would change the next action
 and a stopping condition before opening a line of investigation. Apply the same test to each
@@ -72,7 +82,7 @@ When an approach yields no new evidence, set it aside until a changed input, con
 observation makes a different result plausible. Continue other useful work toward unmet
 requirements. Preserve the time and resources needed to verify the result.
 
-### Steer the active task
+#### Steer the active task
 
 Ship `/steer` with `adaptive-dev:core`. The Host applies it to one verified, active adaptive task.
 It cannot start a task, change the project default or grant permission to land work.
@@ -91,7 +101,7 @@ Answer questions and honor direct instructions and factual corrections as usual.
 invalidates only evidence that depends on the wrong fact. Avoid phrase lists, sentiment scoring
 and inferred mode changes. A one-off opinion never changes how later messages are handled.
 
-### Finish without expanding scope
+#### Finish without expanding scope
 
 1. On convergence, identify the available results and the checks needed to retain one. Stop
    exploratory dispatch, including unstarted batches. Collect or stop active trials safely.
@@ -117,15 +127,16 @@ For example, a verified reduction from 100 seconds to 65 seconds leaves 15 secon
 50-second target. On convergence, finish verification of the 65-second version and mention
 caching in one line. Report the shortfall even if all checks pass.
 
-### Non-goals
+#### Non-goals
 
 Exclude automatic natural-language mapping, exploration presets, fixed recursion limits,
 a feedback backlog and cross-workflow controls. Start with skill guidance and existing context
 sections. The initial change requires no CLI, extension schema or persistent event log.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Keep this as one draft because the same next-action decision governs suggestions, investigations
 and convergence. Verify the transitions together against the scenarios in `target-docs.md`.
 On acceptance, hand the agreed behavior to one feature spec. On rejection, retire the draft
 through the Backlog procedure. No selection, runtime or project setting changes at draft time.
+

@@ -2,7 +2,7 @@
 id: PROP-adaptive-steering-target
 title: Target Living Spec Structure for PROP-adaptive-steering
 status: draft
-proposal: PROP-adaptive-steering
+proposal: SPEC-adaptive-steering
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
