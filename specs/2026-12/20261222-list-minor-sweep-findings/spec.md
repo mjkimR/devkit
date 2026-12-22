@@ -2,7 +2,7 @@
 id: SPEC-list-minor-sweep-findings
 title: List the minor findings of a code sweep in its report
 summary: The code sweep report lists each P3 finding in one line instead of giving only a count, so that the caller can pick small fixes later.
-status: in-progress
+status: completed
 created: 2026-12-22
 related_capabilities: [CAP-DLV-maintenance-sweep]
 related_usecases: [UC-run-a-maintenance-sweep]
