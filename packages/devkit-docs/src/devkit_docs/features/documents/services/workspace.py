@@ -24,6 +24,7 @@ from devkit_docs.features.documents.repositories.index import COMPLETED, Documen
 from devkit_docs.features.documents.repositories.workspace import (
     companions,
     evidence_file,
+    has_adaptive_pickup,
     proposal_paths,
     retained_proposal,
     standalone,
@@ -155,7 +156,10 @@ def dependency_ready(index: DocumentIndex, target: str) -> bool:
         return False
     workspace = workspace_of(index, document)
     if workspace.kind != "adaptive":
-        return workspace.kind == "formal"
+        try:
+            return workspace.kind == "formal" and not has_adaptive_pickup(index.root, document)
+        except (GitError, OSError):
+            return False
     if index.declares(document.id.replace("SPEC-", "PROP-", 1)):
         return False
     namespace = document.frontmatter.get("namespace", GLOBAL)

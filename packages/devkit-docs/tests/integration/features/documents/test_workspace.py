@@ -2,9 +2,11 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
 from coresupport.git import git
 from coresupport.git import repo as repo
+from devkit.advisory import AdvisoryError
 from devkit_dist.features.search import SearchMode
 from docs_support.contract import write_file
 from docs_support.types import Write
@@ -30,8 +32,12 @@ status: queued
 ---
 ## Request
 Cancel import.
+### Scope
+Keep completed rows.
 ## Rationale
 Imports take too long.
+### Constraint
+Small batches only.
 """
 
 
@@ -83,6 +89,19 @@ def test_history_uses_exact_snapshot_even_for_non_document_records(repo: Path) -
     assert DocumentIndex.load(repo).is_historical_path(_PATH)
 
 
+def test_reserved_record_bytes_change_snapshot_identity(repo: Path) -> None:
+    write_file(repo, _PATH, _ADAPTIVE)
+    _commit(repo)
+    record = write_file(repo, f"{_BUNDLE}/envelopes/review-01.yaml", "one")
+    original = capture(repo, staged=False)[1].identity
+    record.write_text("two")
+    assert capture(repo, staged=False)[1].identity != original
+    record.write_bytes(b"\xff")
+    with pytest.raises(AdvisoryError, match="not UTF-8") as error:
+        capture(repo, staged=False)
+    assert error.value.code == "DOCS_GRAPH_SNAPSHOT"
+
+
 def test_history_only_hides_registered_namespaces(workspace: Path, write: Write) -> None:
     write(_PATH, _ADAPTIVE.replace("status:", "namespace: api\nstatus:"))
     assert not DocumentIndex.load(workspace).is_historical_path(_PATH)
@@ -103,6 +122,24 @@ def test_only_a_unique_valid_completion_can_release_a_dependency(workspace: Path
     assert not dependency_ready(DocumentIndex.load(workspace), "SPEC-cancel")
 
 
+def test_task_and_link_conflicts_never_enter_the_queue(workspace: Path, write: Write) -> None:
+    for field in ("task: {}", "task_id: old", "task_context: null", "links: 42", "links: ['']"):
+        write(_PROPOSAL, _QUEUED.replace("status: queued", f"status: queued\n{field}"))
+        index = DocumentIndex.load(workspace)
+        assert index.workspaces[_PROPOSAL].kind == "invalid"
+        assert index.problems
+
+
+def test_missing_approach_does_not_release_a_transfer(repo: Path) -> None:
+    anchor = write_file(repo, _PATH, _ADAPTIVE.replace("returned", "completed"))
+    pickup = write_file(repo, f"{_BUNDLE}/pickup.yaml", "proposal: PROP-cancel\n")
+    _commit(repo)
+    anchor.write_text(anchor.read_text().replace("approach: adaptive-dev\n", ""))
+    assert not dependency_ready(DocumentIndex.load(repo), "SPEC-cancel")
+    pickup.unlink()
+    assert not dependency_ready(DocumentIndex.load(repo), "SPEC-cancel")
+
+
 def test_transferred_completion_requires_original_request_and_reachable_verification(repo: Path) -> None:
     proposal = write_file(repo, _PROPOSAL, _QUEUED)
     source = _commit(repo)
@@ -117,8 +154,8 @@ def test_transferred_completion_requires_original_request_and_reachable_verifica
         "namespace": "global",
         "task": {"task_id": "cancel", "approach": "adaptive-dev", "origin": "/adaptive-dev"},
         "project": "demo",
-        "goal": "Cancel import.",
-        "rationale": "Imports take too long.",
+        "goal": "Cancel import.\n### Scope\nKeep completed rows.",
+        "rationale": "Imports take too long.\n### Constraint\nSmall batches only.",
         "links": [],
         "priority": None,
         "milestone": None,

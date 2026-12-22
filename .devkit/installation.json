@@ -3034,11 +3034,11 @@
     },
     ".devkit/managed/spec/workflows/sdd-spec-bugfix.md": {
       "mode": 420,
-      "sha256": "3fa51a965cd1d80ce9c6acace9f91c5ca23262d6a443795c13b34c0019f918ac"
+      "sha256": "4c10f5550880e68220b382eed90c6d6e5fab1bbea082ed72953ca8c6a08a381e"
     },
     ".devkit/managed/spec/workflows/sdd-spec-feature.md": {
       "mode": 420,
-      "sha256": "b743e6c2908ed26548d0eb8735db59b123244f53793dde812a6687e084106df0"
+      "sha256": "66622b9b0d17828f33759de9004cb83c0bf41d944854b07e55d1ca54141db9d0"
     }
   },
   "guidance_block": "2aaa18c1fd5a02024b5ed8001a5ca763c44279870659e0c6abf3cb29d370d575",

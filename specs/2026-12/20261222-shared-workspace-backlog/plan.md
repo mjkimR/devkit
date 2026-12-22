@@ -21,6 +21,8 @@ Use the owners and maintenance matrix in `PROP-shared-workspace-backlog-target`,
 datasheet in `DESIGN-proposal-handoff` and request, attempt and feedback semantics in
 `DOMAIN-delivery-relationships` and `DOMAIN-feedback-lifecycle`. The checkpoint reader checks
 structure, so recovery stays in Host instructions and the handoff use case, outside operations guides.
+Review identified a further impact on `DESIGN-document-graph-refresh`. Reserved workflow records
+affect snapshot identity and decoding even when they add no document to the comparison.
 
 ## 3. Component & Interface Design
 

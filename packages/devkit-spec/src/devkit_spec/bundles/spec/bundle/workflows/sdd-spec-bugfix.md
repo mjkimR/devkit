@@ -5,7 +5,7 @@ status: active
 schema_version: 1
 binding_exclusions:
   approach: [adaptive-dev, unassigned]
-  status: [queued]
+  status: [queued, returned]
 # dev-integration is asked after the change is final: its approval is passed as `--given dev-integration`, never
 # recorded.
 gates:

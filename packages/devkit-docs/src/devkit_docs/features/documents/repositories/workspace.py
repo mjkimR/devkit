@@ -6,6 +6,7 @@ from collections.abc import Collection
 from pathlib import Path
 
 from devkit_core.core import is_safe_relpath, run_git
+from devkit_core.core.git import run_git_result
 
 from devkit_docs.base.layout import PROPOSAL_FILE
 from devkit_docs.features.documents.models.model import Document
@@ -47,6 +48,20 @@ def proposal_paths(spec: Document) -> list[str]:
     if namespace != GLOBAL:
         paths.append(f"docs/packages/{namespace}/{bundle}")
     return paths
+
+
+def has_adaptive_pickup(root: Path, spec: Document) -> bool:
+    """An unmarked spec cannot discard its transferred request by dropping the header or sidecar."""
+    path = spec.path.rpartition("/")[0] + "/pickup.yaml"
+    pickup = root / path
+    if pickup.is_symlink() or pickup.exists():
+        return True
+    if not (root / ".git").exists():
+        return False
+    head = run_git_result(root, "rev-parse", "--verify", "--quiet", "HEAD", ok_returncodes=(0, 1))
+    return head.returncode == 0 and bool(
+        run_git(root, "--no-lazy-fetch", "log", "-1", "--format=%H", "HEAD", "--", path)
+    )
 
 
 def standalone(root: Path, spec: Document) -> bool:

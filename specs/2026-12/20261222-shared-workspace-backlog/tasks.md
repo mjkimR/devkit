@@ -106,3 +106,16 @@ Starting HEAD `421fc440a699e582b7748f2488deaf531b5665eb`, observed base `69ba760
 3. All ten exits passed (549, 589, 81, 726, 434, 130, 24, 10, 159, 7). Lint-check, types, 23 rules, sync and nine deployed rule test sets passed. Six selector checks initially caught an imprecise dynamic fixture path. After literal bundle paths 184 focused tests passed, as did just test-affected (9728 passed, 4 skipped) and --tier e2e (484 passed, 12 skipped), both full fallback. For the same empty completed dated anchor under explicit summary, lifecycle, ID and format checks, the unmarked control had 2 diagnostics, valid Adaptive 0 and a null-workflow conflict 3. Used the head with classification off by omitting the marker, confirming the recorded Planning baseline.
 4. No open failures or deferred deliverables.
 5. Proceed to independent review. No question.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD `36f0b2c60bcda4be2caad05601cfde69c883d8f6`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-01, T-02.
+
+1. T-01 — `packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/workspace.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/workspace.py`, `packages/devkit-docs/tests/integration/features/documents/test_workspace.py`.
+   T-02 — `packages/devkit-agt/tests/integration/features/workflow/test_binding_exclusions.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-bugfix.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md`.
+   `.devkit/installation.json` (sync output).
+   Orchestrator — `specs/2026-12/20261222-shared-workspace-backlog/plan.md`.
+2. Review 01 expands the existing snapshot impact assessment. Shared validation covers nested text, task and link conflicts and retained sidecars. Spec workflow exclusions also protect returned status.
+3. Five new failures reproduced before the fix. Focused checks passed (25), as did lint, types, 23 rules, sync check, declared exits (549, 591, 81, 726) and just test-affected --base 36f0b2c60 (4,830). No changed E2E files.
+4. Review 01 findings 1 and 3 remain for T-07, T-08 and T-09. Reflect finding 7 in the graph design at reconciliation.
+5. Revalidate wave 2 on the repaired reader and definitions. No user decision.

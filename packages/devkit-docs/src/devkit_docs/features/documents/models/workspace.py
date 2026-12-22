@@ -31,10 +31,12 @@ def neutral_sections(text: str) -> dict[str, str]:
     """Nonempty Request and Rationale sections, excluding example headings and HTML comments."""
     sections: dict[str, list[str]] = {}
     current = ""
+    level = 0
     for line in scan(text, frontmatter=True):
-        heading = re.fullmatch(r"#{1,6}\s+(.+?)\s*", line.text) if line.kind is LineKind.PROSE else None
-        if heading:
-            current = heading[1] if heading[1] in ("Request", "Rationale") else ""
+        heading = re.fullmatch(r"(#{1,6})\s+(.+?)\s*", line.text) if line.kind is LineKind.PROSE else None
+        if heading and (not current or len(heading[1]) <= level):
+            level = len(heading[1])
+            current = heading[2] if heading[2] in ("Request", "Rationale") else ""
         elif current and line.kind is not LineKind.COMMENT:
             sections.setdefault(current, []).append(line.line.rstrip())
     return {name: content for name, lines in sections.items() if (content := "\n".join(lines).strip())}
@@ -123,6 +125,11 @@ def classify(document: Document, text: str, companions: Iterable[str]) -> Worksp
             return Workspace("invalid", "expected active, paused, completed or returned status")
         return Workspace("adaptive")
     if data.get("approach") == "unassigned" and state == "queued":
+        if any(key in data for key in ("task", "task_id", "task_context")):
+            return Workspace("invalid", "queued request already carries a task identity")
+        links = data.get("links", [])
+        if not isinstance(links, list) or not all(isinstance(link, str) and link.strip() for link in links):
+            return Workspace("invalid", "links must be a list of references")
         expected = f"docs/proposals/{document.id}/proposal.md"
         if document.kind is not Kind.PROPOSAL or unnamespaced(document.path) != expected:
             return Workspace("invalid", "expected matching proposal bundle")

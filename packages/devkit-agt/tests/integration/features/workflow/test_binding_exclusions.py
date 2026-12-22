@@ -41,6 +41,8 @@ def test_invalid_exclusion_is_a_definition_error(raw: str) -> None:
         ("sdd-proposal", "proposal.md", "queued", "approach: unassigned\n"),
         ("sdd-proposal", "proposal.md", "draft", "approach: unassigned\nworkflow: sdd-proposal\n"),
         ("sdd-proposal", "proposal.md", "queued", "workflow: null\n"),
+        ("sdd-spec-feature", "spec.md", "returned", ""),
+        ("sdd-spec-bugfix", "spec.md", "returned", "approach: null\n"),
         ("sdd-spec-feature", "spec.md", "active", "approach: adaptive-dev\n"),
         ("sdd-spec-bugfix", "spec.md", "completed", "approach: adaptive-dev\nworkflow: sdd-spec-bugfix\n"),
     ],
