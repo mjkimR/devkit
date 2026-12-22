@@ -53,35 +53,106 @@ Settled by the user:
 
 ## 2. Technical Spike Questions
 
-- **Q1.** What does a page of paths count at depth 2 or 3, and what does an exact total cost on a hub document?
-- **Q2.** What does one text line and one handle represent when a source cites several rules of one document?
-  Check that JSON consumers keep every fragment and that `detail` reopens the same evidence.
-- **Q3.** How does `graph detail` tell a change handle from a hop handle, and which inputs must the handle carry
-  so that the caller repeats no option that the handle already fixes?
-- **Q4.** Which behavior of the removed baseline and check must a remaining test still protect?
+`MAT-compact-document-graph-cli` holds the evidence for each answer.
+
+- **Q1.** What does a page of paths count at depth 2 or 3, and what does an exact total cost? Every path counts. The
+  largest traversal tried has 184,425 paths and takes 179 ms, so each depth reports an exact total.
+- **Q2.** What does one line and one handle represent when a source cites several rules of one document? One hop joins
+  one source passage owner (document and rule) to one target document. It lists each cited rule with its count.
+- **Q3.** Which inputs must a handle carry? A hop or route handle needs none of the view options, because its evidence
+  is the same in every view that shows it. A change handle carries its side, history flag and namespace.
+- **Q4.** Which behavior of the removed tests must stay? Captured inputs, both refusal codes, no writes and citations
+  affected from untouched sources.
 
 ## 3. Proposed Design & Impact
 
-Keep five subcommands and remove four options.
+### Commands
 
 ```text
-docs graph paths ID    [--direction] [--depth | --matrix] [--offset]
-docs graph changes     [--staged] [--offset]
-docs graph detail HANDLE [--offset]
-docs graph query STATEMENT [--params]
+docs graph paths ID      [--direction in|out] [--depth 1..3 | --matrix NAME] [--offset N] [--namespace] [--history]
+docs graph changes       [--staged] [--offset N] [--namespace] [--history]
+docs graph detail HANDLE [--offset N]
+docs graph query STATEMENT [--params JSON] [--namespace] [--history]
 docs graph schema
 ```
 
-Removed: `changes --refresh`, `changes --check` and `changes --detail`. `changes` always projects both snapshots.
-`ADR-document-graph-refresh` selected a saved baseline, so a new decision supersedes it.
+All data commands keep `--limit`, `--workspace-root` and `--format`.
 
-**Scope excluded.** No change to Cypher syntax, graph labels or relationships, matrix routes, `docs refs`,
-`docs show`, the parse memo or link policy. No persistent graph store.
+| Removed | Replacement |
+| --- | --- |
+| `changes --refresh` | `changes` |
+| `changes --check` | None. Each comparison is a clean build |
+| `changes --detail HANDLE` | `detail HANDLE` |
+| `detail --namespace`, `detail --history` | None. The handle is sufficient |
+
+### What a reader sees
+
+The incoming citations of `CAP-DOCS-document-lookup` in this repository, shortened to three hops:
+
+```text
+[SHARED: relation=REFERENCES target=CAP-DOCS-document-lookup target_path=docs/capabilities/documents/CAP-DOCS-document-lookup.md]
+[HOP: 1 handle=h-8eaf6e86e4d93f09 source=ADR-active-work-overlay rules=-,active-work-providers,list-opt-in count=3 source_path=docs/decisions/2026-12/20261207-active-work-overlay.md]
+[HOP: 2 handle=h-329eb21009a5a3b9 source=ADR-archive-moves-by-author rules=- count=1 source_path=docs/decisions/2026-12/20261207-archive-moves-by-author.md]
+[SUMMARY: hops=2 direction=in truncated=yes]
+[PAGE: total=49 offset=0 limit=2 count=2 next=2 hidden=104]
+[NEXT_CMD: uv run devkit docs graph paths CAP-DOCS-document-lookup --direction in --limit 2 --offset 2]
+[HISTORY_CMD: uv run devkit docs graph paths CAP-DOCS-document-lookup --direction in --limit 2 --history]
+```
+
+The handles and hidden count are illustrative. `[PATH]` lines appear only for a depth above 1.
+
+### Planning decisions
+
+1. **Page paths, not hops.** Order paths as `CAP-DOCS-document-lookup#directed-paths` states, count all of them and
+   apply `--offset` and `--limit` to that order. A page prints each hop its paths use, so it reads alone.
+   The byte budget can end a page early. `next` then names the first path not returned.
+2. **Group a hop by document pair.** Its key is the source document, source rule, relation, target document and
+   unresolved reason. The cited target rules become a list with a count and any rule error each. JSON carries
+   `fragments` as objects with `fragment`, `count` and `rule_error`. JSON omits null fields, as `docs list` does.
+3. **Keep a rule seed exact.** When the seed names a rule, a first hop holds only the citations that the rule selects.
+   Its count, handle and detail cover those citations and no others of the same pair.
+4. **Make handles sufficient.** Use one prefix per kind and 16 hexadecimal characters of a SHA-256 digest:
+   `h-<digest>` for a hop, `m-<matrix><direction>-<tag>-<digest>` for a matrix route and
+   `c-<w|s><c|h>-<digest>[-<namespace>]` for a change. The change prefix names the working or staged side and the current
+   or historical view. A namespace name holds only lowercase letters, digits and hyphens, so it can close the handle.
+   `detail` reads the kind from the prefix, rebuilds the evidence and compares the complete handle.
+5. **Report what the view hides.** `hidden` counts historical documents that cite the seed directly, or that it cites
+   directly for `out`, within the selected namespace. It appears in `[PAGE]` and JSON as in `docs list`, with the same
+   `[HISTORY_CMD]`. Matrices keep their output.
+6. **Name the filter.** When a filter omits the seed, the error states the document's status or namespace and its
+   `[FIX]` gives the command without that filter. The code stays `ARGUMENT_INVALID`.
+7. **Project once per snapshot.** `changes` projects both captures in full. Delete the cache repository, incremental
+   projection, `DOCS_GRAPH_MISMATCH` and the gate recipe for `--check`. See
+   `PADR-recompute-document-graph-comparisons`.
+8. **Consolidate after the removal.** Put one page builder for record and byte limits in the documents services and use
+   it for paths, matrices, changes and detail. Give the view one visibility method. Keep one JSON encoder and one
+   endpoint description beside the graph model. No package or feature edge changes.
+9. **Lead with the question.** Group help, `docs/development/reference/docs.md` and the package README start with `refs` for
+   a plain "who cites this", then `paths`. They name `schema` for `query` only.
+10. **Test the CLI in process.** Move `test_graph_changes.py` and `test_content_matrix.py` from `tests/e2e/` to
+    `tests/integration/`, because both call the CLI in process. Keep the commit-hook case and one module-entry case in
+    `tests/e2e/`. Move the rendering cases of `test_graph.py` the same way.
+
+**Scope excluded.** No change to Cypher syntax, graph labels or relationships, matrix grouping or fields, `docs refs`,
+`docs show`, the parse memo or link policy. No persistent graph store and no change to the default namespace of a graph
+view.
+
+### Development order
+
+Three dependent waves. The first removes the baseline, reuse and check. The second consolidates paging, visibility and
+handles and adds the single detail command. The third pages and regroups paths, reports hidden documents and filtered
+seeds and updates every document. Tests move with the first wave.
 
 ## 4. Lifecycle & Retirement Criteria
 
-- Paging every direct citation of `CAP-DOCS-document-model` with history yields the same source set as `docs refs`.
-- `graph changes` returns the same groups and evidence before and after the removal on clean, edited, staged and
-  unborn inputs.
-- The 85-hop sample of `MAT-graph-cli-code-sweep` §4 needs at most 60% of its 19,857 bytes of text.
-- Removed options exit 2 and each named replacement does the job.
+- Paging every direct citation of `CAP-DOCS-document-model` with `--history` yields the source set of
+  `docs refs CAP-DOCS-document-model --direction in --limit 0`.
+- `graph changes` keeps its groups and evidence on clean, edited, staged and unborn inputs. The expectations of the
+  existing fixtures stay, except for handles and removed options.
+- A handle from `paths`, each matrix, `changes` and `changes --staged` opens with `graph detail HANDLE` alone, also when the
+  listing used `--history` or `--namespace`. A fixture with two registered namespaces covers this.
+- An edited citation makes its handle fail with exit 2. The `[FIX]` names the command of that handle's kind.
+- All incoming citations of `CAP-DOCS-document-lookup` need at most 60% of the text that the same citations need before
+  the change. The Host measures the base, because a worker checks out no other commit.
+- `--refresh`, `--check` and `changes --detail` exit 2 as unknown options.
+- `just test-affected --list` names the graph CLI tests after a change to `cli/graph.py`.
