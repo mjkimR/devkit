@@ -7,7 +7,8 @@ created_at: 2026-12-22
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
-  - file: docs/capabilities/gate/CAP-GATE-commit-gates.md
+  - file: docs/capabilities/harness/CAP-HARN-command-mount.md
+  - file: docs/decisions/2026-12/20261222-document-graph-refresh.md
   - file: docs/development/reference/docs.md
   - file: docs/development/reference/gate.md
   - file: docs/designs/documents/DESIGN-document-graph-refresh/design.md
@@ -17,46 +18,70 @@ targets:
 
 ## 1. System Capabilities Plan
 
-### `CAP-DOCS-document-model` §3.4 — draft additions
+### `CAP-DOCS-document-model` §3.4 — additions
 
-1. **Graph snapshot equivalence**: WHEN refreshing a graph, the reader MUST return the same relationships, citation counts, locations and unresolved reasons as a clean build of the requested inputs.
-2. **Invalid graph baseline**: IF a cache cannot be matched to its inputs and extractor version, THEN the reader MUST discard that baseline.
-3. **Graph publication**: WHILE a graph refresh is incomplete, readers MUST never observe a mixture of generations.
+1. **Graph snapshot equivalence**: WHEN refreshing a projection, the reader MUST produce the same ordered nodes, relationships, citation evidence and unresolved reasons as a clean projection of the selected inputs.
+2. **Incoming citations**: WHEN a document, rule or alias changes, the reader MUST revisit affected references in unchanged sources, including previously unresolved names.
+3. **Invalid graph baseline**: IF the graph baseline fails validation against its input manifest, settings, schema or extractor, THEN the reader MUST rebuild from the captured inputs.
+4. **Graph publication**: WHEN an explicit refresh saves projection data, the writer MUST publish a complete generation atomically in the worktree's ignored transient storage.
+5. **Graph cache independence**: IF safe cache access is unavailable, THEN the reader MUST compute the comparison in memory.
 
-### `CAP-DOCS-document-lookup` — draft additions
+### `CAP-DOCS-document-lookup` §3.10 — additions
 
-1. **Relationship changes**: WHEN comparing snapshots, the report MUST separate location-only moves from additions, removals and changes to written targets, canonical destinations or resolution status.
-2. **Repeated citations**: WHEN grouping repeated citations, the report MUST show a count for each distinct combination of source document, relation, written target and before-and-after resolution, including the source rule and target fragment when present.
-3. **Snapshot citation detail**: WHEN a reader requests the evidence for a group, the report MUST expose each occurrence's source field and location in each applicable snapshot.
+1. **Change inputs**: The change report MUST compare HEAD with the working tree including eligible untracked documents by default or with the selected commit index under `--staged`.
+2. **Snapshot isolation**: Each projection MUST read every document, replacement statement and document setting from its own captured input.
+3. **Snapshot refusal**: IF capture or revalidation cannot list or read an input or detects a changed snapshot, THEN the command MUST exit 2 without a report or publication.
+4. **Read isolation**: The command MUST leave files and Git state unchanged except for explicit `--refresh` publication of the optional HEAD baseline.
+5. **Relationship changes**: The report MUST order losses of resolution before other semantic changes and list location-only moves last.
+6. **Repeated citations**: The report MUST count each distinct transition by physical source, source rule, fragment and both sides' relation, spelling, endpoint, resolution and supersession semantics.
+7. **Snapshot citation detail**: WHEN expanding a transition, the report MUST page each contributing occurrence in source order with the field and locator on each applicable side.
+8. **Change evidence**: IF either input, view or group evidence changes, THEN the report MUST reject the detail handle with exit 2.
+9. **Projection check**: WHEN `--check` runs, the command MUST verify the complete incremental result against clean projections of the same inputs before filtering or paging.
+10. **Projection disagreement**: IF verification finds a difference, THEN the command MUST exit 2 identifying the affected side.
+11. **Change report budget**: The report MUST page changes and detail within the existing graph limits, retaining a usable handle or source locator for an oversized record.
+12. **Comparison membership**: The reader MUST apply the ordinary document walk's eligibility rules to every compared input, including exclusion of hidden Markdown files.
+13. **Change pairing**: WHEN an unchanged citation changes its derived relation, the report MUST show both relations in a single transition.
+14. **Comparison namespace**: IF the selected namespace is unknown on either side, THEN the report MUST reject the request with `ARGUMENT_INVALID`.
 
-### `CAP-GATE-commit-gates` — draft addition
-
-1. **Staged graph verification**: WHEN the graph check runs at commit time, it MUST verify the staged snapshot without modifying the index or working files.
+Add the changes subcommand to the command catalog in `CAP-HARN-command-mount` §4.2.
+Extend the lookup interface table with `docs graph changes`, modes, selection, paging, text and JSON fields,
+omission behavior, diagnostic codes and retry actions. Use the graph CLI and use cases as entrypoints.
+This comparison runs without the optional query engine. Leave the existing query interface intact.
 
 ## 2. Use Cases Plan
 
-An agent checks a staged deletion after restoring the target in the worktree. Only the index comparison
-shows the missing target. Existing viewer interactions stay unchanged.
+`UC-find-the-right-documents` describes discovery before editing. Its steps and guarantees remain
+valid. Put the staged deletion walkthrough in the command reference for reviewers after editing.
 
 ## 3. Architecture & Decision Impact
 
-Use the installed document provider for snapshot interpretation. Keep the gate independent of the graph
-engine. Review the separate cache against `ADR-document-system` before choosing its invalidation protocol.
+Promote `PADR-document-graph-refresh` at handoff and replace draft traces in Development.
+`ADR-document-graph-projection` and `ADR-document-system` still govern projection and indexing.
+`ARCH-05-1-containers` and `ARCH-05-2-components` already assign graph projection to documents.
+The existing rules dependency exposes the commit-index selector. `ARCH-03-context` includes local
+Git snapshots and `ARCH-06-runtime-view` keeps the same gate sequence. No structural change.
 
 ## 4. Development Conventions & Governance
 
-Describe snapshot selection, cache recovery, grouped changes and citation detail in `docs/development/reference/docs.md`.
-Describe the check trigger and failure remedy in `docs/development/reference/gate.md`.
+Update `docs/development/reference/docs.md` and the package README with comparison examples,
+output and recovery. In `docs/development/reference/gate.md` show the optional staged command
+and distinguish mismatch from unresolved references. `CAP-GATE-commit-gates` already delegates
+snapshot interpretation to the configured command. Leave its rules and default settings intact.
+Follow `ARCH-08-1-agent-output`, `CAP-ADV-agent-advisory-protocol` and `CAP-CLI-agent-cli-toolkit`.
 
 ## 5. System Before & After Comparison
 
-Compare fresh and incremental projections using small fixtures. Moving a citation changes its location
-only. Reassigning an alias changes its destination even when the citing document stays untouched.
+A single traversal reports three body references. In the deletion fixture the staged comparison
+groups three losses of resolution while the working-tree comparison shows none. Moving those lines
+alone yields only moves. Changing an alias owner redirects an untouched source.
 
 ## 6. Formal Responsibility Impact and Maintenance
 
-- **Domain.** The document model retains ownership of resolution. Test unchanged sources against a moved target.
-- **Design.** The proposed document graph refresh design owns the cache datasheet, generation identity,
-  invalidation and recovery algorithm. Verify interrupted publication against the declared storage layout.
-- **Operations.** Recovery rebuilds from the selected input through the document command. Test a corrupt cache.
-  No external service or separate escalation route is introduced.
+- **Domain.** `CAP-DOCS-document-model` retains identity and alias precedence. The comparison
+  uses existing graph records. Verify alias collisions and missing fragments against clean lookups.
+- **Design.** Create DESIGN-document-graph-refresh under documents. Its datasheet describes
+  the transient file, encoding, schema, ordered manifest, identity and integrity checks, records and
+  one generation example. Explain affected-source selection, grouping and recovery. Recheck the
+  interruption fixture after publication or serialization changes.
+- **Operations.** Command diagnostics and the reference own local recovery. Verify a corrupt cache
+  rebuilds and a changed snapshot requests a retry. No external service or escalation route changes.

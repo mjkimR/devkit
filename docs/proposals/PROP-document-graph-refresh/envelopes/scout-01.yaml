@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T02:00:19.292834Z'
+status: completed
+summary: Reuse staged snapshot machinery and hand an explicit snapshot reader to the docs provider over the existing rules dependency.
+findings:
+- issue: Staged rule execution captures the index and can materialize staged Markdown and configuration.
+  evidence: packages/devkit-agt/src/devkit_agt/features/rules/repositories/workspace/snapshot.py:125-139,177-194,397-420 and docs/capabilities/gate/CAP-GATE-commit-gates.md:72-77
+  failure_condition: A graph reader that falls back to working files bypasses that capture.
+  suggested_action: Give the provider the staged snapshot root without copying changes back or duplicating gate logic.
+  resolution: open
+- issue: Graph namespace selection reads configuration at the index root.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py:89-104 and repositories/config.py:107-118
+  failure_condition: A worktree-backed index root can yield different settings under partial staging.
+  suggested_action: Resolve settings from the selected snapshot.
+  resolution: open
+- issue: Changed-file rule candidates alone can miss incoming references.
+  evidence: docs/capabilities/gate/CAP-GATE-commit-gates.md:74, docs/proposals/PROP-document-graph-refresh/proposal.md:38-42,76-85 and .devkit/architecture.toml:93-95
+  failure_condition: A target changes without a source edit and the runner does not expand candidates to affected sources.
+  suggested_action: Project the full staged snapshot through the provider while reusing the existing staged boundary.
+  resolution: open
+assumptions:
+- Codex emulated read-only role, absolute paths. Caller compared temporary tree, real index and HEAD before and after with identical results.
+unverified_areas:
+- Full graph invocation from a rule and preservation of all graph inputs in materialization.
+checks:
+  tests: SKIP read-only investigation
+diff_scope:
+  base: 8aa9c99559318b0db709d821c9eb23871fa03603
+  head: 8aa9c99559318b0db709d821c9eb23871fa03603
