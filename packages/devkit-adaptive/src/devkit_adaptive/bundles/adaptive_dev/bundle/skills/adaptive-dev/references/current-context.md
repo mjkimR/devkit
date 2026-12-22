@@ -50,6 +50,7 @@ until the owners agree on the current contents and intended update.
 4. If `In flight` holds a sequence pointer, confirm from Git whether the batch the record describes landed and continue by `batch-sequence.md`; a scratchpad is no resume source.
 5. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
 6. Before relying on previous evidence, check actual limits and revalidate assumptions and results affected by changed source, inputs or constraints, even on a matching commit.
+   When reviewing a challenged premise or asked about dependent choices, follow [choice impact](choice-impact.md) after these checks.
    For example, after two of five paid runs, confirm three remain and recheck a changed lookup locally while remote permission is pending.
 
 ## Recovery
