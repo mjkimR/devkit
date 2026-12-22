@@ -1,0 +1,33 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T08:01:36.913659Z'
+status: completed
+review: review-01.yaml
+summary: 'The author verified the three fixes: the revert covers an unverifiable fix, both ADRs name the follow-up clause and tests assert both sentences.'
+findings:
+- issue: An applied P3 that cannot be verified stays in the code and is also listed as an open suggestion
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/review-triage/SKILL.md:144-155
+  failure_condition: A P3-only pass runs where the relevant tests cannot run
+  suggested_action: Revert a P3 fix that cannot be verified, in the skill, rule 35 and AC-02
+  resolution: resolved
+  severity: P3
+- issue: The ADR changes the follow-up trigger but does not name that clause as superseded
+  evidence: docs/decisions/2026-12/20261222-trivial-triage-fixes.md:35
+  failure_condition: 'A blocked P1 with an applied P3: the older ADR reads as requiring a follow-up, the new one forbids it'
+  suggested_action: Name the follow-up clause in both supersession statements
+  resolution: resolved
+  severity: P3
+- issue: Two obligations can be removed without failing a test
+  evidence: bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:246-262
+  failure_condition: A later edit drops the exit for a blocked P1 or the separate report of applied changes
+  suggested_action: Assert both sentences
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS 187 tests of devkit-essential
+diff_scope:
+  base: 7d2e46d418424d36693421a17ee69514fbf52e58
+  head: 8987c5ddf4847b7a231706ce5f445d92066aed45
+activity_effort: medium

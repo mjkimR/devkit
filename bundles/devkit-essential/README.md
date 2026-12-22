@@ -59,8 +59,9 @@ It starts no code review on its own. Invoke `$review-triage` when the change is 
 
 > $review-triage Review the working-tree diff.
 
-The skill fixes verified P1 and P2 findings and leaves P3 as suggestions. A P2-only pass ends after
-the fixes and checks. A P1 in the first pass triggers one follow-up on the repairs.
+The skill fixes verified P1 and P2 findings. It also fixes a P3 that takes a few harmless lines and leaves
+the other P3 findings as suggestions. A pass without a P1 ends after the fixes and checks. A P1 in the
+first pass triggers one follow-up on the repairs.
 
 > $orchestrate $review-triage Review and fix the parser changes using independent reviewers.
 >

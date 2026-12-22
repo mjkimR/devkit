@@ -126,11 +126,11 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 18. **Reviewer return**: A delegated `review-triage` reviewer MUST return each candidate with grade,
     `file:line`, trigger or evidence and a minimal fix, or report no findings.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-19. **Bounded review rework**: WHEN an initial `review-triage` pass finds a verified `P1` and applies edits,
-    it MUST run one follow-up on the fixes, stopping after at most two rounds.
+19. **Bounded review rework**: WHEN an initial `review-triage` pass finds a verified `P1` and fixes a `P1` or
+    `P2`, it MUST run one follow-up on the fixes, stopping after at most two rounds.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 20. **Remaining suggestions**: WHEN review ends, `review-triage` MUST present each surviving `P3` once
-    across rounds without applying it.
+    across rounds.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 21. **Triage follow-up**: WHEN re-reviewing fixes, `review-triage` MUST account for each prior finding as
     resolved or unresolved with location evidence and, after independent grading, retain as open only unresolved
@@ -200,9 +200,12 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     without initiating code review or rework unless the task or another invoked skill calls for it.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 35. **Triage fixes**: WHEN invoked without a report-only restriction, `review-triage` MUST apply and verify scoped
-    fixes for confirmed `P1` then `P2` in each pass, keeping blocked and unverified fixes open.
+    fixes for confirmed `P1` then `P2` in each pass, keeping blocked and unverified fixes open. It MUST then fix a
+    confirmed `P3` only when the edit takes a few lines inside the target and alters no behavior, public name,
+    contract, documented rule or test expectation, revert it when it makes a check fail or cannot be verified and
+    leave every other `P3` unapplied (`ADR-trivial-triage-fixes`).
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-36. **Triage stop**: WHEN a pass finds no `P1`, `review-triage` MUST stop after any `P2` repairs and checks.
+36. **Triage stop**: WHEN a pass finds no `P1`, `review-triage` MUST stop after any repairs and checks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 37. **Selective pattern loading**: WHEN a coordinator needs a collaboration method, the stance and standalone
     skill MUST support a direct read of one named pattern or selection by decision, without requiring sibling

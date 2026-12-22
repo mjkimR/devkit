@@ -1,8 +1,9 @@
 ---
 name: review-triage
 description: >-
-  Reviews code or supplied findings, fixes verified P1 and P2 issues, and
-  suggests P3 improvements. Use only when the user explicitly invokes review-triage.
+  Reviews code or supplied findings, fixes verified P1 and P2 issues and trivial
+  P3 ones, and suggests the other P3 improvements. Use only when the user
+  explicitly invokes review-triage.
 ---
 
 # Review Triage
@@ -137,7 +138,12 @@ Zero findings is a valid result. Do not pad the report.
    Record whether this pass found a verified `P1` before edits.
    - If no fixes qualify, go to step 6.
    - Fix confirmed `P1` and `P2` issues in that order, even when `P2` is the
-     only grade present. Leave `P3` for the user.
+     only grade present.
+   - Then fix a confirmed `P3`, also when it is the only grade present, if the
+     edit takes a few lines inside the target and alters no behavior, public
+     name, contract, documented rule or test expectation. If a check fails
+     because of it or nothing can verify it, revert it. Leave every other `P3`
+     for the user.
    - Preserve unrelated edits. If a fix exceeds scope or the target does not
      match the local checkout, leave it open and explain the blocker.
    - If orchestrating, give each `implementer` the absolute working directory, verified
@@ -151,12 +157,13 @@ Zero findings is a valid result. Do not pad the report.
 
 5. Decide whether to repeat after verification.
    - If this pass found no `P1`, stop reviewing after the fixes and checks.
-     A `P2` alone never starts another round.
-   - If round 1 found a verified `P1` and edits were made, repeat steps 2–4
-     once in `re-review` mode. Pass all prior findings and the diff since
+     A `P2` or `P3` alone never starts another round.
+   - If round 1 found a verified `P1` and edits were made for a `P1` or `P2`,
+     repeat steps 2–4 once in `re-review` mode. Pass all prior findings and the diff since
      round 1 through the scopes in step 2, even if checks passed or round 1 used supplied findings.
    - Stop after two rounds at most. An explicit `re-review` starts in the
-     final round. If no edits were possible, report the open issues directly.
+     final round. If no `P1` or `P2` could be edited, report the
+     open issues directly.
 
 6. Report in chat using the Output format and the conversation's language.
    Write a report file only if requested, then stop.
