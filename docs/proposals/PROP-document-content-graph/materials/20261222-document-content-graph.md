@@ -68,6 +68,11 @@ For the keyed variation, append ` {#item:files}` to the first element's support-
 Only the first route has an item. Rename or move the bullet, then duplicate its key.
 The binding survives the first edit and becomes ambiguous on duplication.
 
+On otherwise identical rows cite `CAP-VIEW-repository-viewer#supporting-reads` and
+`CAP-VIEW-repository-viewer#bytes-and-formats`. Expect two routes in the same cell. Remove the first
+rule in the fixture only. Its link still reaches the same document with the written fragment and
+a missing-rule error. Check both routes and the Cypher link properties against expanded evidence.
+
 Duplicate one row with different feedback. Its count becomes two. Page the handle one row at a time
 and check both feedback values. Removing the duplicate restores the original pair. Remove the first
 route and check that both matrices and the query retain only the second. A reviewer scores the

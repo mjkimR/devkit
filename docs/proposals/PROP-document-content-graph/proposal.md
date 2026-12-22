@@ -16,11 +16,11 @@ boundaries:
     - docs/capabilities/documents/
     - docs/development/reference/docs.md
     - packages/devkit-docs/
+    - docs/decisions/2026-12/
   excludes:
     - scripts/affected_tests.py
     - extensions/devkit-viewer/
     - packages/devkit-agt/
-    - docs/decisions/
 task_kind: feature
 workflow: sdd-proposal
 ---
@@ -59,6 +59,8 @@ visible. Expand the contributing rows for exact feedback. The current graph find
 Use the shared occurrence model in `PADR-ux-interaction-occurrences`. Extend the read-only graph
 from `SPEC-document-graph-query` in memory. Keep the three-hop limit and the optional engine.
 Prefer inspectable routes over a faster answer that discards distinguishing fields.
+The decisions directory is in scope only to replace the four draft references in the decision
+promoted from `PADR-ux-interaction-occurrences`. Exclude all pre-existing decisions.
 
 - **Author once.** Keep the seven columns. An optional suffix `{#item:files}` on a Content list item
   declares a key. A Trigger ending in `{item:files}` selects it within that UX document.
@@ -74,6 +76,10 @@ Prefer inspectable routes over a faster answer that discards distinguishing fiel
   as written labels. Resolve UX, use case and capability IDs against the full index. Bind a step by
   the resolved use case and its unique main or extension key. Preserve written values and explain
   missing, ambiguous, malformed and wrong-kind references without fabricating a link.
+  Use indexed references inside the Capability cell. For each citation keep its written spelling,
+  physical endpoint, fragment and rule error under `CAP-DOCS-document-model#graph-target-resolution`.
+  A missing, ambiguous or invalid fragment retains its resolved capability. Preserve this evidence
+  on `USES_CAPABILITY` and in detail. Leave blank capability cells without a link.
   Distinguish `global: <reason>`, an empty Step and a malformed Step. Keep empty Target, terminal
   `back`, `close` or `end`, unresolved and resolved destinations distinct.
 - **Read-only Cypher.** Expose `Document-[:HAS_INTERACTION]->Interaction` and the row's outgoing
@@ -87,13 +93,14 @@ Prefer inspectable routes over a faster answer that discards distinguishing fiel
   from both presentations, including their detail. Inherit the owner's visibility for local nodes.
   Distinguish unresolved endpoints from filtered ones.
 - **Matrices.** Add `--matrix element-action|step-element` to `docs graph paths ID`.
-  On a UX seed, `out` selects its rows and `in` selects its incoming destinations. Use the selected
+  On a UX seed, `out` selects its rows and `in` selects rows targeting it. Use the selected
   rows directly, without expanding other paths. Reject a non-UX seed or explicit depth in this mode.
   Derive both sparse matrices before paging. Element/action uses physical source and display trigger.
   Step/element uses resolved use case plus step key and physical source. Include a row once per
   distinct step, or in a marked global, absent or unresolved bucket for each applicable gap.
   In either cell, separate routes by item or association failure, trigger, step bindings,
-  transition, destination and capability. Count distinct row occurrences per route.
+  transition, destination and capability citations including each fragment and rule error.
+  Count distinct row occurrences per route.
 - **Inspect.** Emit a record per distinct route, ordered by matrix coordinates then route fields,
   using canonical IDs and physical paths to break ties. Each record carries its count and a
   `docs graph detail HANDLE` handle. Following every record of a cell recovers all its rows.

@@ -8,6 +8,7 @@ targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
   - file: docs/capabilities/documents/CAP-DOCS-docs-bundle.md
+  - file: docs/decisions/2026-12/20261222-ux-interaction-occurrences.md
   - file: docs/development/reference/docs.md
 ---
 
@@ -27,7 +28,8 @@ suffixes from `PROP-document-content-graph` §3 in the UX interface.
 5. **Step identity**: WHEN linking a step, the graph MUST use its resolved use case and unique main or extension key.
 6. **Interaction destination**: WHEN reading a Target, the graph MUST distinguish empty cells, terminal actions, unresolved targets and resolved UX documents.
 7. **Global action**: WHEN an interaction declares a global action, the graph MUST preserve its reason without assigning a step.
-8. **Content isolation**: The graph MUST keep derived interaction links separate from indexed citations and their counts.
+8. **Interaction rule citations**: WHEN projecting a Capability cell, the graph MUST retain each indexed capability reference with its written fragment and any rule error alongside the resolved document.
+9. **Content isolation**: The graph MUST keep derived interaction links separate from indexed citations and their counts.
 
 ### `CAP-DOCS-document-lookup`
 
@@ -40,7 +42,7 @@ and `graph changes` keep their contracts.
 2. **Interaction selection**: IF the source or a resolved endpoint falls outside the view, THEN the graph MUST exclude that interaction from both presentations.
 3. **Matrix direction**: WHEN a matrix is requested for a UX element, the graph MUST select its authored rows for outgoing traversal or rows targeting it for incoming traversal.
 4. **Matrix input**: IF a matrix request names a resolved non-UX seed or an explicit depth, THEN the command MUST exit 2 with `ARGUMENT_INVALID`.
-5. **Route distinction**: WHEN summarizing a matrix cell, the graph MUST distinguish routes by physical source, item association, action, step bindings, state transition, destination and capability.
+5. **Route distinction**: WHEN summarizing a matrix cell, the graph MUST distinguish routes by physical source, item association, action, step bindings, state transition, destination and capability citations including their fragments and rule errors.
 6. **Route count**: WHEN counting a route in a cell, the graph MUST count each contributing row once before paging.
 7. **Matrix traceability**: WHEN expanding a route handle, detail MUST page all contributing occurrences in source order with their exact cells and source locations.
 8. **Matrix evidence change**: IF the selection or any contributing evidence changes, THEN detail MUST reject the handle with exit 2 and `ARGUMENT_INVALID`.
@@ -62,8 +64,8 @@ The user task, viewer, screens and object register remain unchanged.
 
 ## 3. Architecture & Decision Impact
 
-`PADR-ux-interaction-occurrences` records the shared occurrence choice. Repair its draft traces
-on promotion when their rules land. No change to existing ADRs. The architecture search for
+`PADR-ux-interaction-occurrences` records the shared occurrence choice. Repair only its four draft traces
+when their rules land. Use the actual promotion path if handoff occurs on a different day. No change to existing ADRs. The architecture search for
 graph projection, Cypher, UX, interaction and matrix found the documents feature in
 `ARCH-05-2-components` and the optional engine in `ARCH-05-1-containers`. Neither responsibility
 moves. The dependency remains governance to documents. Keep output under `ARCH-08-1-agent-output`
