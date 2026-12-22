@@ -11,6 +11,7 @@ usecases:
   - UC-extend-adaptive-development
 entrypoints:
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md
+  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/steer/SKILL.md
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/
   - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/roles/
 ---
@@ -20,7 +21,7 @@ entrypoints:
 ## 1. Summary
 
 The opt-in `adaptive-dev` bundle of `devkit-adaptive` is the orchestration kernel of the `adaptive-dev` development
-approach. It supplies one entry, `/adaptive-dev`, with its references (batch sequences for large work among them), five kernel role files (`planner`,
+approach. It supplies one orchestration entry, `/adaptive-dev`, with its references (batch sequences for large work among them), five kernel role files (`planner`,
 `implementer`, `reviewer`, `documenter` and `clarifier`) that the Host names as the role file of the `essential`
 bundle's generic subagents, a current-context template and a pointer. The invoking agent, the Host, coordinates
 decomposition, delegation, integration and final validation; roles return only to the Host. A product can remain in
@@ -53,6 +54,7 @@ usage across attempts and reports what remains unmet (`ADR-adaptive-goal-complet
 When the method is uncertain, it tests local predictions and protects the strongest verified result
 (`ADR-adaptive-trial-evidence`).
 
+`ADR-adaptive-steering` explains the explicit controls for an active task.
 `ADR-adaptive-dev-distribution` owns the bundle distribution.
 
 ## 2. Scope and Boundary
@@ -76,7 +78,7 @@ When the method is uncertain, it tests local predictions and protects the strong
 
 ## 3. Business Rules and Policies
 
-1. **Kernel selection**: WHERE `adaptive-dev:core` is selected, sync MUST deploy the `adaptive-dev` entry skill with
+1. **Kernel selection**: WHERE `adaptive-dev:core` is selected, sync MUST deploy the `steer` control skill and the `adaptive-dev` entry skill with
    its references, the `planner`, `implementer`, `reviewer`, `documenter` and `clarifier` role files at
    `.devkit/managed/adaptive-dev/roles/<role>.md`, the current-context template and the pointer guidance, and no
    subagent, context file or product document; no preset changes the approach or a caller's lifecycle authority.
@@ -246,7 +248,7 @@ When the method is uncertain, it tests local predictions and protects the strong
     behavior and accounting for skipped required work and displaced costs.
 48. **Revised measure**: WHEN revising a success measure, the Host MUST explain the revision and its effect on
     comparison with the original target.
-49. **Goal pursuit**: WHILE an outcome remains unmet and an authorized action within actual limits can close a gap
+49. **Goal pursuit**: WHILE an outcome remains unmet and an action authorized under the active mode within actual limits can close a gap
     or resolve a blocking uncertainty, the Host MUST continue with such an action independent of any pending decision.
 50. **Outcome checkpoint**: WHEN updating current context for an unfinished outcome, the Host MUST preserve
     the best verified result or lack of one, remaining limits and dependencies needed for the next action.
@@ -297,6 +299,33 @@ When the method is uncertain, it tests local predictions and protects the strong
     THEN the Host MUST defer the write until the owners agree on the current contents and intended update.
 71. **Refusal preservation**: WHEN refusing adaptive work or a conflicting context update, the Host MUST leave
     file contents (including configuration and current context), the Git index, refs and history unchanged.
+72. **Investigation scope**: WHEN opening or extending an investigation, the Host SHOULD identify
+   the unmet outcome, the observation that would change its next action and the stopping condition.
+73. **Pruning**: IF an investigation cannot change the next choice for an unmet outcome, THEN
+   the Host SHOULD set it aside until evidence or constraints change that assessment.
+74. **Steering scope**: WHEN the user invokes `/steer`, the Host MUST apply it only to the
+   verified active adaptive task under the existing continuation and authority rules.
+75. **Incidental suggestions**: WHEN the user offers an idea without a directive or uses
+   `/steer note`, the Host MUST keep the current plan unchanged by that suggestion alone.
+76. **Requested consideration**: WHEN the user invokes `/steer consider`, the Host SHOULD
+   explain the choice at the next relevant decision or in the closing report.
+77. **Task constraint**: WHEN the user invokes `/steer require`, the Host MUST apply the
+   constraint to affected work for the rest of the task unless the user revises it.
+78. **Redirection**: WHEN the user invokes `/steer redirect`, the Host MUST replan only
+   work affected by the stated change within the current mode and authority.
+79. **Convergence**: WHEN the user invokes `/steer converge`, the Host MUST limit further work
+    to safely collecting, selecting, finishing, verifying and reporting results already in hand.
+80. **Deferred ideas**: WHILE converging, the Host SHOULD summarize follow-ups as brief notes
+    without opening investigations or assigning work for them.
+81. **Mode continuity**: WHEN checkpointing an unfinished task, the Host MUST preserve active
+    convergence and binding constraints with that task in the existing current context.
+82. **Leaving convergence**: WHILE the task remains active, the Host MUST leave convergence
+    only on `/steer resume`, preserving constraints and rechecking the next action.
+83. **Stop**: WHEN the user invokes `/steer stop`, the Host MUST halt product actions and
+    follow interruption recovery without starting a finishing pass.
+84. **Investigation priority**: WHEN several investigations could change the next choice,
+    the Host SHOULD weigh their evidenced contribution to the remaining gap against the cost
+    of distinguishing them while reserving capacity for required verification.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
@@ -333,6 +362,29 @@ template and preserves the project-owned `.devkit/adaptive-dev.md`.
 
 `/adaptive-dev` keeps small questions inline and invokes no other bundle's entry. A retained research material is an
 input it reads by its `MAT-<slug>` ID when the user supplies or the current context links it.
+
+### Steering an active task
+
+Use one form per invocation. A text argument must be nonempty. Unknown verbs, missing arguments and
+extra arguments on a mode or stop command leave the task unchanged. The Host shows the valid forms.
+Steering never selects a task, changes the project default or grants permissions.
+
+| Form | Effect |
+| --- | --- |
+| `/steer note <idea>` | Keep the idea in conversation, like an informal suggestion. |
+| `/steer consider <idea>` | Assess once at the next relevant choice or explain deferral at wrap-up. |
+| `/steer require <constraint>` | Bind the task until the user revises the constraint. |
+| `/steer redirect <direction>` | Replan affected work within the current mode. |
+| `/steer converge` | Finish results already in hand and defer new investigations, candidates and unstarted batches. |
+| `/steer resume` | Leave convergence on this active task while preserving binding constraints. |
+| `/steer stop` | Halt product work and preserve recovery facts without a finishing pass. |
+
+Questions, direct instructions and corrections retain their usual meaning. Only dependent evidence needs
+rechecking after a correction. Restoring a session preserves convergence. During convergence, retain writer
+ownership through collection and verification. Keep independent selection, required checks, bounded repair
+and landing authority intact. Report any shortfall against the original goal, including unattempted batches.
+If a binding constraint requires broader work, defer only the expansion. Block selection, integration
+and completion of incompatible results until the user resolves the conflict. Keep independent work moving.
 
 ### Kernel commands
 
@@ -426,6 +478,9 @@ replaying history.
 
 The Host coordinates one writer and rereads the current version immediately before updating it.
 In flight holds each unfinished task in prose separately from the sequence pointer.
+Beside each matching task, keep binding constraints, pending requested comparisons, active convergence
+and the results in scope for finishing. Carry these facts through handoffs. On return, restore them
+before redispatch or batch planning. If evidence about the mode conflicts, hold expansion until resolved.
 Match boundary records to live assignments and check actual worktrees, dirty paths and landing state.
 Leave foreign or unattributed work untouched. Treat interrupted returns as unverified and repeat checks
 affected by source drift. Completion retires the task ID even if an earlier checkpoint survives.

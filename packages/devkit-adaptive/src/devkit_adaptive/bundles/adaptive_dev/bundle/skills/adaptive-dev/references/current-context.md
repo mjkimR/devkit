@@ -20,6 +20,8 @@ until the owners agree on the current contents and intended update.
    For each unfinished request, keep its unchanged `task` (including the original origin), goal, project,
    working source and matching assignment IDs here in prose. Keep it through final verification and repair,
    even when the sequence pointer drops. At the next update omit completed tasks.
+   Keep binding constraints, pending requested comparisons and active convergence beside the matching task.
+   Include the results in scope for finishing. Carry these facts in handoffs and omit them once the task ends.
 5. While a batch sequence is in progress, keep its one sequence pointer entry in `In flight` and rewrite it in place by `batch-sequence.md`; it adds no heading.
 6. Fill `Documents` as the template states; use `documents.md` for maintenance.
 7. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
@@ -37,6 +39,9 @@ until the owners agree on the current contents and intended update.
    worktrees, HEADs, dirty paths and landing state in Git. Leave foreign or unattributed boundaries and worktrees untouched.
    Investigate missing or extra assignments. A request can be active without a boundary.
 3. Before acting, complete the entry's continuation check and resolve extensions, governing documents and delegation rules.
+   Restore the matched task's constraints and mode before redispatch or batch planning.
+   Returning to a session preserves convergence. Follow `steering.md` until an explicit `/steer resume`.
+   If the mode evidence conflicts, hold expansion while resolving it.
    Confirm the matched role stopped before treating its assignment as interrupted. Treat its result as unverified.
    Run the task tier on its retained result, dispatch it again or drop it. Run `boundary clear` when it joins the batch or is dropped.
 4. If `In flight` holds a sequence pointer, confirm from Git whether the batch the record describes landed and continue by `batch-sequence.md`; a scratchpad is no resume source.

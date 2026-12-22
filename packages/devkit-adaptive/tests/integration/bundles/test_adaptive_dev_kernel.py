@@ -559,3 +559,34 @@ def test_independent_comparison_precedes_integration_and_combined_review() -> No
             "separate independent combined review",
         ),
     )
+
+
+def test_steering_routes_only_active_work_and_keeps_convergence_across_resume() -> None:
+    control = (BUNDLE / "skills/steer/SKILL.md").read_text()
+    guide = (REFERENCES / "steering.md").read_text()
+    forms = re.findall(r"^   /steer (.+)$", control, re.MULTILINE)
+    assert forms == [
+        "note <idea>",
+        "consider <idea>",
+        "require <constraint>",
+        "redirect <direction>",
+        "converge",
+        "resume",
+        "stop",
+    ]
+    assert re.findall(r"^- `(\w+)`:", guide, re.MULTILINE) == [form.split()[0] for form in forms]
+    assert_rule(control, "continuation path", "active adaptive task", "untouched")
+    assert_rule(guide, "stop", "halt product work", "preserve dirty work", "skip integration")
+    assert_rule(
+        guide, "defer only the expansion", "block selection, integration and completion", "constraint still applies"
+    )
+    assert_rule(guide, "unstarted batches", "ownership", "losing trials")
+    assert_rule(guide, "existing finalists", "independently", "last verified result")
+    assert_rule(guide, "bounded repair", "verified fallback", "green landing")
+    assert_rule(guide, "unmet outcomes", "unattempted batches", "shortfall")
+    context = (REFERENCES / "current-context.md").read_text()
+    assert_rule(
+        context, "restore", "constraints and mode", "before redispatch", "preserves convergence", "/steer resume"
+    )
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(evidence, "unmet outcome", "observation", "when to stop", "skip the branch", "reopen")

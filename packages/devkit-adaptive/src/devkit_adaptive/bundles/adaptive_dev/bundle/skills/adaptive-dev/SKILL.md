@@ -38,6 +38,14 @@ description: Handles product discovery, fixes, implementation and usage verifica
    direct the user to SDD or a separate request. Continue here only for `adaptive-dev`.
    Pass the unchanged `task` (`task_id`, `approach`, `origin`), goal, project and working source in resume instructions.
 
+## During work
+
+- Treat informal ideas as notes. Keep the current plan and independent writers running.
+- Answer questions and honor direct instructions. Recheck only work affected by a factual correction.
+- For explicit `/steer`, follow the [steer skill](../steer/SKILL.md) before further work.
+- Read [`references/steering.md`](references/steering.md) when restoring convergence or applying a control.
+  Apply the active mode before every step below, including retries. Only `/steer resume` lifts convergence.
+
 ## Procedure
 
 1. Read [`references/current-context.md`](references/current-context.md) first when resuming in another session.
@@ -67,7 +75,7 @@ description: Handles product discovery, fixes, implementation and usage verifica
 ## Completion of an action
 
 - State the observed result, source/artifact identity, checks actually run, limitations and next useful action.
-- For a delegated outcome, return to step 4 while an authorized action within actual limits can close a gap or resolve a blocking uncertainty.
+- For a delegated outcome within the active mode, return to step 4 while an authorized action within actual limits can close a gap or resolve a blocking uncertainty.
 - Compare the verified result with the original request and constraints. For each remaining gap, explain why work stopped, the supporting evidence and what would allow another attempt.
 - Retire the ID only on request completion. A pause, batch landing or failed final check leaves the task active.
   A surviving checkpoint cannot reactivate a finished task.

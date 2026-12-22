@@ -20,7 +20,7 @@ BUNDLE = PACKAGE / "src/devkit_adaptive/bundles/adaptive_dev/bundle"
 ESSENTIAL_SUBAGENTS = (
     PACKAGE.parents[1] / "bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents"
 )
-CORE = {"adaptive-dev", "adaptive-dev-pointer", "current-context-template", "roles"}
+CORE = {"adaptive-dev", "steer", "adaptive-dev-pointer", "current-context-template", "roles"}
 # Kernel role -> the essential bundle generic subagent it runs on.
 KERNEL_ROLES = {
     "planner": "role-worker",
@@ -76,7 +76,7 @@ def test_adaptive_dev_requires_explicit_selection(tmp_path: Path) -> None:
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#kernel-selection")
 def test_core_is_the_only_preset_with_exactly_the_kernel_assets() -> None:
-    """AC-01, AC-02: `core` holds the four kernel assets; no subagent, removed asset or other preset remains."""
+    """AC-01, AC-02: `core` holds the kernel assets; no subagent, removed asset or other preset remains."""
     bundle = load_bundle(BUNDLE)
     assert set(bundle.presets) == {"core"}
     assert set(bundle.presets["core"]) == CORE
@@ -85,6 +85,7 @@ def test_core_is_the_only_preset_with_exactly_the_kernel_assets() -> None:
     kinds = {asset.id: asset.kind for asset in bundle.assets}
     assert kinds == {
         "adaptive-dev": "skill",
+        "steer": "skill",
         "adaptive-dev-pointer": "guidance",
         "current-context-template": "document",
         "roles": "document",
@@ -103,19 +104,20 @@ def test_removed_sources_are_gone_from_the_bundle() -> None:
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#kernel-selection")
 def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seeding(tmp_path: Path) -> None:
-    """AC-01: exactly the entry skill with its references, the five role files, the template and the pointer."""
+    """AC-01: both skills with their references, the five role files, the template and the pointer."""
     update_config(tmp_path, agents=["codex", "claude-code", "antigravity"], presets={"adaptive-dev": ["core"]})
     sync_project(tmp_path, _installed())
     managed = tmp_path / ".devkit/managed/adaptive-dev"
     deployed = {path.relative_to(managed).as_posix() for path in managed.rglob("*") if path.is_file()}
     expected = (
         _source_files("skills/adaptive-dev")
+        | _source_files("skills/steer")
         | _source_files("roles")
         | {"templates/current-context.md", "guidance/adaptive-dev-pointer.md", "AGENTS.md", "bundle.toml"}
     )
     assert deployed == expected
     # Sync renders the skill entry and the manifest; every reference, role file and the template land byte for byte.
-    for relative in expected - {"skills/adaptive-dev/SKILL.md", "bundle.toml", "AGENTS.md"}:
+    for relative in expected - {"skills/adaptive-dev/SKILL.md", "skills/steer/SKILL.md", "bundle.toml", "AGENTS.md"}:
         assert (managed / relative).read_bytes() == (BUNDLE / relative).read_bytes(), relative
     for role in KERNEL_ROLES:
         assert (managed / f"roles/{role}.md").is_file()
@@ -127,6 +129,11 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         }
         assert projected == {path.removeprefix("skills/adaptive-dev/") for path in _source_files("skills/adaptive-dev")}
         entry = tmp_path / projection
+        control = entry.parent / "steer/SKILL.md"
+        assert control.is_file()
+        for router in (entry / "SKILL.md", control):
+            for link in re.findall(r"\]\(([^)#]+)", router.read_text()):
+                assert (router.parent / link).is_file(), link
         reference = "references/evidence-and-iteration.md"
         assert_rule((entry / "SKILL.md").read_text(), f"]({reference})", "before research", "implementation")
         evidence = (entry / reference).read_text()
@@ -307,6 +314,7 @@ def test_guidance_is_self_contained_and_references_are_conditional() -> None:
         path.relative_to(skill.parent).as_posix() for path in (skill.parent / "references").glob("*.md")
     }
     assert references == {
+        "references/steering.md",
         "references/extensions.md",
         "references/delegation.md",
         "references/tiers.md",

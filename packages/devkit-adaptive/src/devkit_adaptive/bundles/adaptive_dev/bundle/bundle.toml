@@ -9,6 +9,11 @@ kind = "skill"
 source = "skills/adaptive-dev"
 
 [[assets]]
+id = "steer"
+kind = "skill"
+source = "skills/steer"
+
+[[assets]]
 id = "adaptive-dev-pointer"
 kind = "guidance"
 source = "guidance/adaptive-dev-pointer.md"
@@ -25,4 +30,4 @@ kind = "document"
 source = "roles"
 
 [presets.core]
-assets = ["adaptive-dev", "adaptive-dev-pointer", "current-context-template", "roles"]
+assets = ["adaptive-dev", "steer", "adaptive-dev-pointer", "current-context-template", "roles"]

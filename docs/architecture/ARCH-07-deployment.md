@@ -233,7 +233,7 @@ orchestrate-codex`, and its one skill reaches only Antigravity (`CAP-DLV-codex-d
 The devkit-adaptive wheel registers `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`; it deploys only after explicit
 selection of `adaptive-dev:core`, its only preset. A clean adaptive-dev installation uses
 devkit-adaptive alone without devkit-spec; it requires devkit-docs at an exact pin like every internal requirement. The adaptive distribution owns the `adaptive-dev` entry skill with its
-references, the pointer guidance, the managed current-context template and the kernel role overlays, and deploys no
+references, the `steer` control skill, the pointer guidance, the managed current-context template and the kernel role overlays, and deploys no
 subagent (`CAP-DLV-adaptive-development`). The coordinator's
 `.devkit/adaptive-dev.md` remains project-owned and is never a seeded or overwritten deployment output. Built-wheel
 isolation, common policy inspection and context preservation are exercised by

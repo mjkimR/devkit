@@ -345,6 +345,9 @@ def test_installed_adaptive_dev_without_spec(tmp_path: Path, installation: Insta
     assert not (consumer.root / ".devkit/managed/spec").exists()
     assert not (consumer.root / ".agents/skills/spec").exists()
     assert (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").is_file()
+    control = consumer.root / ".agents/skills/steer/SKILL.md"
+    assert "/steer converge" in control.read_text()
+    assert (control.parent / "../adaptive-dev/references/steering.md").is_file()
     assert not (consumer.root / ".agents/skills/deep-research").exists()
     assert not (consumer.root / ".agents/skills/adaptive-import").exists()
     for removed in REMOVED_ASSETS:
@@ -358,10 +361,12 @@ def test_installed_adaptive_dev_without_spec(tmp_path: Path, installation: Insta
     expected_roadmap = roadmap.read_bytes()
     consumer.cli("rules", "check")
     consumer.cli("remove", "adaptive-dev")
+    assert not control.exists()
     assert not (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").exists()
     assert current.read_bytes() == expected_context
     assert roadmap.read_bytes() == expected_roadmap
     consumer.cli("add", "adaptive-dev")
+    assert control.is_file()
     assert current.read_bytes() == expected_context
     assert roadmap.read_bytes() == expected_roadmap
     assert (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").is_file()

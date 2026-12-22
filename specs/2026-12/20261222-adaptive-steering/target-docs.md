@@ -2,9 +2,11 @@
 id: PROP-adaptive-steering-target
 title: Target Living Spec Structure for PROP-adaptive-steering
 status: draft
-proposal: PROP-adaptive-steering
+proposal: SPEC-adaptive-steering
 created_at: 2026-12-22
 targets:
+  - file: docs/architecture/ARCH-07-deployment.md
+  - file: docs/decisions/2026-12/20261222-adaptive-steering.md
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
   - file: docs/usecases/delivery/UC-advance-an-idea.md
 ---
@@ -15,7 +17,7 @@ targets:
 
 Update `CAP-DLV-adaptive-development` to own task steering. Add the `steer` skill to its
 entrypoints and distribution section. Keep `adaptive-dev` as the sole orchestration entry.
-Use the input table in `proposal.md` for the skill interface, including which verbs take text.
+Use the input table in `SPEC-adaptive-steering` for the skill interface, including which verbs take text.
 
 ### Rule drafts
 

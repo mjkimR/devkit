@@ -208,6 +208,11 @@ actual-usage verification. Kernel roles are delegated where useful and are not m
 `uv run devkit adaptive context check` checks. Leave that project-owned file available to normal version control and preserve
 its bytes during installation. No complete backlog or SDD Unit is needed before the first useful action.
 
+During an active adaptive task, mentioning caching leaves the current work running.
+Use `/steer consider caching` to request a decision or `/steer converge` to finish existing results
+and leave follow-ups as notes. Restoring a session keeps convergence until `/steer resume`.
+See [the steering controls](../packages/devkit-adaptive/README.md#steering-an-active-task).
+
 The absent approach defaults to `sdd` and has no local or environment override; selecting the adaptive-dev bundle
 never changes that value. Adaptive development requires no eventual graduation or reconstructed delivery history. Do
 not implicitly remove existing SDD assets or reopen its history. An adaptive task creates no SDD lifecycle records. Independent SDD work keeps its approvals and bound artifact checks. The Host independently verifies the
