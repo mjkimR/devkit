@@ -3,7 +3,7 @@ id: UC-advance-an-idea
 aliases:
   - UC-incubate-an-idea
 title: Advance an idea and leave resumable current context
-summary: "The Host starts an adaptive task under either project default and keeps its choice through retries and handoffs. Representative checks guide the next attempt and identify the strongest verified result."
+summary: "The Host starts an adaptive task under either project default and keeps its choice through retries and handoffs. The Host checks results and identifies choices that depend on a challenged premise."
 area: delivery
 primary_actor: AI coding agent
 supporting_actors: [Product owner, Kernel and extension roles]
@@ -43,12 +43,12 @@ entrypoints:
 
 - **2a.** If the request follows SDD, the Host stops adaptive work and points to SDD or a separate request. If attribution fails, the Host stops until it can recover the original evidence. Every refusal preserves file contents, including configuration and current context, and leaves the Git index, refs and history unchanged.
 - **2b.** If policy inspection fails, the Host reports the error and configuration action before task errors. An invalid approach produces `DEVELOPMENT_CONFIG_INVALID` and a forbidden local override produces `CONFIG_LOCAL_KEY_FORBIDDEN`. Work stops.
-- **3a.** On resume the Host restores the matched task’s mode and constraints before redispatch. It checks context and boundaries (`CAP-DLV-adaptive-kernel`) against actual worktrees and landing state. It leaves unrelated or unattributed assignments untouched, verifies interrupted results and rechecks evidence affected by changes to source, inputs or limits. It recovers missing facts from implementation and run instructions before step 4.
+- **3a.** On resume the Host restores the matched task’s mode and constraints before redispatch. It checks context and boundaries (`CAP-DLV-adaptive-kernel`) against actual worktrees and landing state. It leaves unrelated or unattributed assignments untouched, verifies interrupted results and rechecks evidence affected by changes to source, inputs or limits. It verifies retained links against current sources before relying on them. It recovers missing facts from implementation and run instructions before step 4.
 - **3b.** A retained research material exists: the agent reads it by the `MAT-<slug>` ID the user supplies or the current context links, never starting or suggesting a research entry; resumes at step 4.
 - **3c.** In-progress batch sequence: the Host resumes from the In flight sequence pointer and Git, confirms from Git whether the batch the record describes landed, takes carried open issues from "Open questions and limitations", uses a surviving scratchpad only as a hint and replans the remaining batches when either disagrees (`CAP-DLV-adaptive-development`); resumes at step 4.
 - **4a.** If a consequential decision still needs the product owner after checking project evidence, the Host asks the smallest distinguishing question with a recommendation when supported. It continues independent work at step 5 or reports the dependency at step 7 if no such work remains.
 - **4b.** For an informal idea, the Host keeps the plan. For `/steer`, it verifies the active adaptive task and input before applying the control (`CAP-DLV-adaptive-development#steering-scope`). Invalid input leaves work unchanged. A stop routes directly to 7b.
-- **4c.** If no answer to a probe would change the next action, the Host skips it and continues independent work. It revisits the choice when new evidence changes the decision.
+- **4c.** If no answer to a probe would change the next action, the Host skips it and continues independent work. On request or when evidence challenges a premise, the Host reports which choices depend on it and how far the evidence reaches (`CAP-DLV-adaptive-development#dependent-choices`). It continues authorized work at step 5 or reports at step 7 when review alone was requested.
 - **5a.** If the goal, constraints or authority must change for an action, the Host holds that action for explicit direction. It returns to step 4 for independent work or proceeds to step 7 when blocked.
 - **5b.** The Host validates continuation in the assignment checkout and passes the original task, project and goal. The agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records its boundary with `uv run devkit adaptive boundary snapshot` before dispatch, runs the task tier on the return, checks actual paths and evidence and folds it into current choices; resumes at step 6.
 - **5b5.** Shared interface: if delegated deliverables depend on an unsettled interface, the coordinator assigns its owner and resolves it before concurrent dependent writes or sequences them. It supplies the agreed identity to dependent assignments and reassesses them if it changes. An interface that outlives its assignment is first recorded as a planned capability rule or in a `status: planned` document; that rule or document ID and source identity then identify it; resumes at step 5.
@@ -76,14 +76,14 @@ entrypoints:
 
 ## 4. Postconditions
 
-- **Success guarantee**: the requested action has passed its applicable checks or representative evidence establishes the delegated outcome. The Host retains source-specific evidence and run instructions and retires the completed ID. The next ordinary request follows the project default.
+- **Success guarantee**: the requested action has passed its applicable checks or representative evidence establishes the delegated outcome. The Host retains source-specific evidence and run instructions and retires the completed ID. An impact review alone leaves work and decisions unchanged. The next ordinary request follows the project default.
 - **Minimal guarantee**: if the goal remains unmet, the Host preserves the best verified result and reports the gap, evidence for stopping and what would allow another attempt. User constraints, unrelated edits and existing SDD history remain intact. The Host neither switches approach implicitly nor counts an unrun check as passed.
 
 ## 5. Acceptance Criteria (Given / When / Then)
 
 Rules: approach inspection, inactive entry, unreadable policy, adaptive task continuity, unfinished task evidence and context ownership conflict, refusal preservation, extension use; adaptive next action, outcome evidence, comparable gains, revised measure, goal pursuit, outcome checkpoint and outcome report; bounded evidence; goal-bound iteration;
 coordinator-led delegation, hub-only collaboration, role boundaries and assignment brief; task and batch check tiers
-and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection, competing trials, independent comparison, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives; voluntary
+and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection, competing trials, independent comparison, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives, optional choice links, dependent choices, possible matches, review limits and read-only impact review; voluntary
 adoption; batch current-state documents; planned direction documents and upkeep; batch sequences and the Host
 scratchpad.
 
@@ -93,7 +93,7 @@ scratchpad.
 - **Given**: an SDD project with a feature already in progress.
 - **When**: the owner requests `/adaptive-dev Cut test time in half without losing coverage`.
 - **Then**: the Host compares the same workload and coverage across attempts without creating an SDD Unit.
-  The feature keeps its checks and approvals. The next ordinary request follows SDD.
+  The feature keeps its checks and approvals. An impact review alone leaves work and decisions unchanged. The next ordinary request follows SDD.
 
 ### Scenario 2: Preserve a live request
 
@@ -266,3 +266,11 @@ scratchpad.
 | 3a, 5g | A converging task with a pending batch | A new session restores the task | Keep the batch deferred. Only `/steer resume` permits renewed exploration. |
 | 5a, 5g | Only remote storage is available during convergence | The owner requires local storage | Block the incompatible result, defer the redesign and continue independent finishing work. |
 | 4b, 7b | A writer has uncommitted changes | The owner invokes `/steer stop` | Halt product work, preserve the changes and ownership, and record recovery without starting integration. |
+
+### Scenario 23: Revisit a duration estimate
+
+| Covers | Given | When | Then |
+| --- | --- | --- | --- |
+| 4c | In conversation, deferring cancellation and omitting progress explicitly depend on subsecond imports. | With no workspace, the owner asks about minute-long imports. | The Host cites both choices and the estimate, explaining the wait without cancellation or feedback. It limits the report to this conversation. |
+| 3a, 4c | Retained notes link those choices to the estimate. Another note is unavailable. | A fresh Host checks the notes against minute-long imports. | It reports the same two choices, labels a toolbar comment as a possible match and names the missing note. CSV selection and the queue stay unchanged. |
+| 4c | Only a broken link and an ambiguous label remain in the supplied note. | The owner asks which choices depend on the estimate. | The Host identifies both gaps and reports zero confirmed choices in that note. |

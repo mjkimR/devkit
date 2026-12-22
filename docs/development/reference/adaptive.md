@@ -46,6 +46,20 @@ text|json` and the shared output options `-q`, `-v` and `--strict`.
 
 `plan` takes exactly one of `--paths`, `--base` and `--task`. A rename counts under both names.
 
+### Reviewing choices in notes
+
+The Host interprets optional links under `CAP-DLV-adaptive-development#dependent-choices`.
+For example, a note can say “Import duration — under one second” and “Defer cancellation.
+Depends on Import duration.” Another note can say “Omit progress because we rely on
+the Import duration estimate in notes/import.md.”
+
+If imports take a minute, a report could read “In notes/import.md, deferring cancellation leaves
+users waiting without a way to stop. In notes/ui.md, omitting progress leaves them without
+feedback. Both depend on Import duration in notes/import.md. I checked only those two notes.”
+
+With only a vague mention and a broken link, report “Zero confirmed choices in notes/ui.md.
+The toolbar comment is a possible match. I could not check the link to missing.md.”
+
 ## Output
 
 ### `extensions show`
