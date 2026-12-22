@@ -144,7 +144,9 @@ options, evidence, output and refusal cases. Preserve ordinary `new` and extensi
    on the successor anchor and compare resolved targets before publication.
 6. **Retained attempts**: WHEN rewriting references or settling conflicts, SDD handoff
    MUST exclude returned history on each relevant snapshot and preserve the feedback
-   exception. Extend §§4.1, 4.3 and 4.10, including alias scans.
+   exception. Keep returned IDs and aliases in all collision checks. Extend §§4.1,
+   4.3 and 4.10 accordingly.
+
 Describe the Adaptive path separately from §4.1 SDD moves. Verify open feedback IDs,
 repaired links and material paths. Keep the formal handoff mechanism and carry
 `pickup.yaml` as existing materials for adopted proposals.

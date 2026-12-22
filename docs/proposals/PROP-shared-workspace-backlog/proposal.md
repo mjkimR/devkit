@@ -267,8 +267,10 @@ the candidate's own occupancy. Preserve the ID, request and supporting files, re
 neutral metadata with the formal draft binding and publish before Planning. No implicit
 unbound fallback. Refuse ordinary formal mutations of neutral records. Existing SDD
 acceptance, feedback moves, handoff, cleanup and direct intake stay in place.
-Exclude valid returned history on each relevant snapshot from SDD handoff rewriting,
-alias conflict scans and automatic conflict settlement, except for live feedback.
+Exclude valid returned history on each relevant snapshot only from reference rewrites
+and automatic conflict settlement, except for live feedback. Keep all returned IDs and
+aliases in the collision index. Test that a translated alias matching a returned attempt's
+alias refuses handoff before any write.
 
 **Generic workflow access.** A matching filename alone cannot enroll a neutral or
 Adaptive anchor. Enforce the exclusion before writes at the generic workflow boundary,
