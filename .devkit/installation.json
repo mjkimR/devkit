@@ -2416,7 +2416,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "0260025a44c7e92e9596af9a767dd550e5235c648ac11fbb1bc1ca5fc7332781"
+      "sha256": "4bb4b807a6b10c2cf0cacc076809ec1d6d5df111407724c06ff10e9aa3a45b34"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -2424,7 +2424,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "8fa3665403b623fc2819aa2152ab71a61f16b1b8740dae1e9135d9a2a0455b60"
+      "sha256": "ca5c856f234e075741ea140a2a6d6709eafdd588c7caf37d8a2ea47e9261abd7"
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
@@ -2580,7 +2580,7 @@
     },
     ".devkit/managed/spec/guidance/spec-pointer.md": {
       "mode": 420,
-      "sha256": "928fadb9d4e24f2d9f85a29513f0ef67ff057e924fba2d3f558eeaea24fe16e1"
+      "sha256": "43ab867cd6c9467f4b71b2f03f83c3fbbdfa682bc5fbd1ee1ac35b0bb119a945"
     },
     ".devkit/managed/spec/playbooks/adr-consolidation/SKILL.md": {
       "mode": 420,
@@ -2987,7 +2987,7 @@
       "sha256": "3b47924cbe3743182d28b1c832f4011b839c2b0b5657381edd6c586a88f68e80"
     }
   },
-  "guidance_block": "030020e274afbd26bd6e93a12f0d6809cbb33d5d70df1ffc1c525f1fcdc0c9c7",
+  "guidance_block": "2aaa18c1fd5a02024b5ed8001a5ca763c44279870659e0c6abf3cb29d370d575",
   "packages": [
     {
       "bundle": "advisory",

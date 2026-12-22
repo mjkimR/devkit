@@ -20,7 +20,7 @@ def test_projected_intake_and_session_resume(synced_template: Path) -> None:
     root = (synced_template / "AGENTS.md").read_text()
     pointer = raw("guidance/spec-pointer.md").strip()
     assert root.count(pointer) == 1
-    assert_rule(pointer, "new task: `uv run devkit config task-approach`", "user's new `/spec <intent>`", "sets SDD")
+    assert_rule(pointer, "new task: json to `uv run devkit config task-approach`", "user's new `/spec <intent>`: SDD")
     assert_rule(pointer, "verify task on resume", "independent checks")
     skill = (synced_template / ENTRY).read_text()
     # The resolver returns the project default, so a new request reads no `config show` first.

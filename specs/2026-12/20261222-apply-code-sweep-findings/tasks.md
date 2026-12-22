@@ -18,7 +18,7 @@ plan: PLAN-apply-code-sweep-findings
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-spec/tests/integration/features/governance packages/devkit-spec/tests/integration/features/proposals_
 - [x] [T-03] Use one document membership predicate, declare pyyaml and name the right search extra (12, 14, 31)
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py`, `packages/devkit-docs/pyproject.toml`, `packages/devkit-spec/pyproject.toml`, `uv.lock`, `packages/devkit-docs/tests/integration/features/documents/test_index.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_inputs.py`, `packages/devkit-docs/tests/integration/features/documents/test_search.py`, `packages/devkit-docs/src/devkit_docs/features/documents/__init__.py` (scope extension: exports the predicate), `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py` (scope extension: spelled the same membership), `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests/test_rule.py` (scope extension: covers the hidden file), `packages/devkit-adaptive/src/devkit_adaptive/features/plan/repositories/documents.py` (scope extension: spelled the same membership), `packages/devkit-adaptive/tests/integration/features/plan/test_batch_plan.py` (scope extension: covers the hidden file)
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py`, `packages/devkit-docs/pyproject.toml`, `packages/devkit-spec/pyproject.toml`, `uv.lock`, `packages/devkit-docs/tests/integration/features/documents/test_index.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_inputs.py`, `packages/devkit-docs/tests/integration/features/documents/test_search.py`, `packages/devkit-docs/src/devkit_docs/features/documents/__init__.py` (scope extension: exports the predicate), `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py` (scope extension: spelled the same membership), `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests/test_rule.py` (scope extension: covers the hidden file), `packages/devkit-adaptive/src/devkit_adaptive/features/plan/repositories/documents.py` (scope extension: spelled the same membership), `packages/devkit-adaptive/tests/integration/features/plan/test_batch_plan.py` (scope extension: covers the hidden file), `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py` (scope extension: checked hidden files that the index ignores), `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/` (scope extension: guide and test of that rule)
   - _Requirements: AC-01, AC-04, AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/integration/features/documents packages/devkit-docs/tests/unit/features/documents_
@@ -29,7 +29,7 @@ plan: PLAN-apply-code-sweep-findings
   - _Exit-Check: npm --prefix extensions/devkit-viewer/frontend test -- --run_
   - _Exit-Check: npm --prefix extensions/devkit-viewer/frontend run check_
 - [x] [T-05] Replace the completed cutover condition and the wrong gate layout (3, 30)
-  - **_Boundary**: `guides/INSTALL_GUIDE.md`, `guides/install/bundle-recommendations.md`, `bundles/devkit-essential/README.md`, `docs/usecases/governance/UC-run-a-maintenance-sweep.md`, `docs/capabilities/distribution/CAP-DIST-agent-projections.md`, `docs/capabilities/distribution/CAP-DIST-essential-bundle.md`, `docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md`, `docs/development/reference/gate.md`
+  - **_Boundary**: `guides/INSTALL_GUIDE.md`, `guides/install/bundle-recommendations.md`, `bundles/devkit-essential/README.md`, `docs/usecases/governance/UC-run-a-maintenance-sweep.md`, `docs/capabilities/distribution/CAP-DIST-agent-projections.md`, `docs/capabilities/distribution/CAP-DIST-essential-bundle.md`, `docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md`, `docs/development/reference/gate.md`, `docs/decisions/2026-11/20261102-repository-viewer.md` (scope extension: its removed reference fails the declared exit check), `specs/2026-12/20261222-compact-document-graph-cli/feedback/viewer-decision-cites-removed-milestone.md` (scope extension: disposition of that feedback)
   - _Requirements: AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run devkit rules check_
@@ -81,4 +81,17 @@ Starting HEAD 972f9287c29880e86ed31969867aab1021357ce5, observed base 015b8be0c3
    with full fallback. Two earlier runs failed on a reworded guidance line. The line of T-07 is restored.
 4. No outstanding problem and no expected failure. An interrupted `spec proposal handoff` has the defect of finding 16
    and goes to feedback.
+5. No next wave.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD c362552985bcd7838a28dc3181550d9f70718d25, observed base 015b8be0c375d382cc1e5ad8dcf0ec9995d69c93, tasks T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10.
+
+1. The orchestrator repaired the six findings of `review-01.yaml` in the boundaries of T-02, T-03, T-05 and T-07.
+   `AGENTS.md` and `.devkit/installation.json` changed again (sync output).
+2. `RULE-id-convention` now ignores hidden files as the index does. The viewer decision cites a live document, because the
+   declared exit `uv run devkit rules check` failed on it at the base (`FB-viewer-decision-cites-removed-milestone`).
+3. The tests of the repaired packages passed (1582) with lint, types and sync. `uv run devkit rules check` over the
+   repository reports no error. The complete tiers run again on the reflected head before the final report.
+4. `FB-interrupted-handoff-keeps-partial-files` carries the same rollback gap of `devkit spec proposal handoff`.
 5. No next wave.

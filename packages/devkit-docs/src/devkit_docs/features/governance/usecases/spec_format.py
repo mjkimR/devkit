@@ -1,7 +1,7 @@
 """``RULE-spec-format``: Living Spec documents, proposals and milestones carry a frontmatter block with ``id``,
 ``title`` and ``status``.
 
-Checks every document file (``documents.is_document_file``) under the directory of each kind whose ``format_scope``
+Checks every document file (``documents.is_document_path``) under the directory of each kind whose ``format_scope``
 is not ``none`` (``docs/capabilities/``, ``docs/usecases/``, ``docs/ux/``, ``docs/architecture/``, ``docs/designs/``,
 ``docs/domain/``, ``docs/operations/``, ``docs/proposals/`` and ``docs/roadmap/``), and under the same Living Spec and
 roadmap directories of every namespace docs root (``docs/packages/<name>/``, registered in

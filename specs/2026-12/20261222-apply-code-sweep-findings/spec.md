@@ -76,3 +76,8 @@ schema. `extensions/devkit-dispatch`, P3 observations and any finding that `SPEC
 - **Given** the lifecycle matrix, the descendant-kill test and the snapshot wheel test
 - **When** running them
 - **Then** only the case `adaptive-dev` with `auto` disappears, the kill test waits on process state and fails if only the leader dies, and the snapshot test uses the shared wheel cache.
+
+## 5. Source feedback
+
+- `FB-viewer-decision-cites-removed-milestone`: the declared exit check `uv run devkit rules check` fails on it, so this spec
+  repairs the reference.

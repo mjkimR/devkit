@@ -59,5 +59,5 @@ integration, post-landing checks, E2E and CI: [CI/CD](docs/development/ci-cd.md)
 - Before using assets of `advisory`, `authoring`, `devkit`, `devkit-dev`, `docs`, `harness`, `spec`, run `uv run devkit get-context <bundle>` once per agent context and again after context loss; other installed bundles need no load.
 - `devkit sync` manages this block: edit only outside its markers, and never edit `.devkit/managed/` or projected agent files; change the source bundle or use `devkit override`.
 - Before document work, run `uv run devkit get-context docs`.
-- New task: `uv run devkit config task-approach`. User's new `/spec <intent>` sets SDD. Missing? Check devkit-spec + spec/docs sync. Verify task on resume. SDD: `uv run devkit get-context spec`. Each new task intake runs intake step first. For adaptive-dev: independent checks without SDD records.
+- New task: JSON to `uv run devkit config task-approach`. User's new `/spec <intent>`: SDD. Missing? Check devkit-spec, spec/docs sync. Verify task on resume. SDD: `uv run devkit get-context spec`. Each new task intake: intake step first. For adaptive-dev: independent checks without SDD records.
 <!-- DEVKIT:END -->

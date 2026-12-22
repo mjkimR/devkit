@@ -146,6 +146,26 @@ def test_an_interrupted_write_is_rolled_back_and_can_be_rerun(workspace: Path, m
     assert sorted(path.name for path in spec_dir(workspace, "stopped").iterdir()) == ["plan.md", "spec.md", "tasks.md"]
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#roll-back-on-failure")
+def test_an_interrupt_right_after_the_directory_leaves_nothing(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_workflow(workspace, "sdd-spec-feature")
+    mkdir = Path.mkdir
+
+    def interrupted(path: Path, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
+        mkdir(path, mode, parents, exist_ok)
+        if path == spec_dir(workspace, "stopped"):
+            raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "mkdir", interrupted)
+        with pytest.raises(KeyboardInterrupt):
+            create_spec(workspace, "stopped", day=TODAY)
+    assert not (workspace / "specs").exists()
+    create_spec(workspace, "stopped", day=TODAY)
+
+
 @pytest.mark.parametrize("error", [FrontmatterError("bad"), RuntimeError("bug")])
 @pytest.mark.contract("CAP-DLV-spec-bundles#roll-back-on-failure")
 def test_an_incomplete_roll_back_says_so(workspace: Path, monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:

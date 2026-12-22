@@ -157,9 +157,9 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         "`/adaptive-dev`",
         "ordinary new work",
         "without a routing result",
-        "uv run devkit config task-approach",
-        "without a selector",
-        "use the skill if `task.approach=adaptive-dev`",
+        # The pointer must work before any skill loads, so it carries the whole request, without a selector.
+        '`{"mode":"new","task_id":"<id>"}` to `uv run devkit config task-approach`',
+        "use it if `task.approach=adaptive-dev`",
         "original task choice",
     )
     assert "config show" not in (BUNDLE / "guidance/adaptive-dev-pointer.md").read_text()

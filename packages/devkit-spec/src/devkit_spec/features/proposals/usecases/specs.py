@@ -17,6 +17,7 @@ import errno
 import os
 import shutil
 from collections.abc import Sequence
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -242,9 +243,22 @@ def make_dirs(path: Path, written: list[Path]) -> None:
     missing = path
     while not missing.parent.exists():
         missing = missing.parent
-    if not path.exists():
+    if path.exists():
+        return
+    try:
         path.mkdir(parents=True)
         written.append(missing)
+    except FileExistsError:
+        raise
+    except BaseException:
+        # An interrupt can arrive before the record. ``rmdir`` keeps a directory another run has filled meanwhile.
+        if missing not in written:
+            for directory in (path, *path.parents):
+                with suppress(OSError):
+                    directory.rmdir()
+                if directory == missing:
+                    break
+        raise
 
 
 def move_path(

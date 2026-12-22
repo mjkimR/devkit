@@ -1370,3 +1370,11 @@ def test_reopening_moves_a_milestone_back_and_passes(tmp_path: Path, root: str) 
     (tmp_path / reopened).write_text(_milestone("MS-again", "active"))
     assert check(RULE, tmp_path) == []
     assert check(RULE, tmp_path, targets=[reopened]) == []
+
+
+def test_hidden_files_and_directories_are_ignored(tmp_path: Path) -> None:
+    files = {
+        "docs/capabilities/core/.CAP-CORE-ghost.md": "---\nid: CAP-CORE-other\n---\n# Draft\nSee UC-010\n",
+        "docs/capabilities/core/.drafts/CAP-CORE-phantom.md": "# Draft\nSee ADR-0006\n",
+    }
+    assert check(RULE, tmp_path, files) == []
