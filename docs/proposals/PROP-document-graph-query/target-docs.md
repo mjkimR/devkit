@@ -8,6 +8,8 @@ targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
   - file: docs/development/reference/docs.md
+  - file: docs/architecture/ARCH-05-1-containers.md
+  - file: docs/capabilities/harness/CAP-HARN-command-mount.md
   - file: docs/architecture/ARCH-05-2-components.md
 ---
 
@@ -17,20 +19,27 @@ targets:
 
 ### `CAP-DOCS-document-model` §3.3
 
-1. **Graph citation identity**: WHEN projecting a citation, the document graph MUST retain its source ID, field, location, written target and any source and target rule IDs.
-2. **Graph target resolution**: IF a written target has no unique resolution, THEN the graph MUST preserve the unresolved reason without choosing a destination.
-3. **Graph relation meaning**: The graph MUST distinguish ordinary citations from decision supersession.
-4. **Declared dependency**: The graph MUST label a relationship as a dependency only when the source declares a prerequisite.
+1. **Graph projection**: WHEN building a document graph, the projector MUST use the document index built from Markdown for identity and reference resolution.
+2. **Graph citation identity**: Each indexed occurrence MUST retain the source ID and path, field, position, written target, source rule and target fragment where present.
+3. **Graph target resolution**: IF a document or rule lacks a unique resolution, THEN the graph MUST report the failed level and reason without selecting a candidate at that level.
+4. **Declared dependency**: The graph MUST classify explicit milestone and Unit prerequisites as `DEPENDS_ON` and all other indexed references as `REFERENCES`.
+5. **Graph supersession**: The graph MUST project decision supersession separately as `SUPERSEDES` with the scope and statement evidence of §3.3a of `CAP-DOCS-document-lookup`.
 
 ### `CAP-DOCS-document-lookup`
 
-1. **Graph discovery**: WHEN asked for the graph schema, the CLI MUST report the supported labels, relationship types, properties and query limits.
-2. **Read-only query**: IF a query requests mutation or external I/O, THEN the query interface MUST reject it before any side effect.
-3. **Bounded traversal**: WHEN a graph result exceeds the output limit, the CLI MUST mark the result as truncated.
-4. **Optional engine**: IF the graph engine is absent, THEN existing document lookup commands MUST remain usable.
-5. **Review summary**: WHEN summarizing a path, the CLI MUST show a separate occurrence count for each directed source, type and target combination, including any rule fragments on both endpoints.
-6. **Citation detail**: WHEN an agent expands a grouped relationship, the CLI MUST expose every contributing citation and its location.
-7. **Cypher rows**: WHEN running raw Cypher, the CLI MUST preserve the requested columns and row multiplicity within the result limit.
+1. **Graph discovery**: WHEN asked for the graph schema, the CLI MUST report the supported labels, relationships, properties, filters, query syntax, limits and a parameterized example.
+2. **Read-only query**: The graph MUST accept only one statement in its bounded read-only Cypher subset with no mutation or external I/O.
+3. **Bound parameters**: The query interface MUST pass parameter values as data separate from the statement.
+4. **Execution budget**: IF query execution exceeds the published work budget, THEN the CLI MUST abort with exit `2` and no partial result.
+5. **Bounded traversal**: WHEN a result exceeds the row or byte ceiling, the CLI MUST mark the complete records it returns as truncated.
+6. **Optional engine**: IF the graph engine is absent or incompatible, THEN ordinary document lookups and rules MUST remain usable.
+7. **Graph selection**: The graph MUST apply namespace and history selection after repository-wide resolution, defaulting to current documents in all namespaces.
+8. **Directed paths**: WHEN tracing incoming or outgoing paths, the CLI MUST preserve distinct paths within the requested depth in order of length then directed hop keys.
+9. **Rule seed**: WHEN a path starts at a rule, the CLI MUST apply the rule semantics of `CAP-DOCS-document-lookup#rule-refs` at the first hop and join later hops by document.
+10. **Review summary**: The CLI MUST count each occurrence once per directed source, relation and target combination, including both rule fragments and distinguishing colliding source paths.
+11. **Citation detail**: WHEN an agent expands a grouped hop, the CLI MUST expose every contributing occurrence in source order across bounded pages.
+12. **Changed evidence**: IF the evidence behind a handle changes, THEN the CLI MUST refuse expansion with exit `2` and a fresh traversal command.
+13. **Cypher rows**: WHEN running raw Cypher, the CLI MUST preserve the requested columns and row multiplicity within the result limit.
 
 ## 2. Use Cases Plan
 
@@ -39,24 +48,34 @@ source passage. Keep the human flow in `UC-read-formal-document` and its screens
 
 ## 3. Architecture & Decision Impact
 
-Describe the optional embedded repository in `ARCH-05-2-components`. Keep the CLI behind the documents
-use case and reuse existing dependency directions. Planning should record the engine trade-off if adopted.
+Add the optional graph extra to `ARCH-05-1-containers` and the documents feature entry in
+`ARCH-05-2-components`. Keep the CLI behind the documents use case. The repository manages the
+private database. Existing feature edges suffice. `PADR-document-graph-projection` records the decision.
 
 ## 4. Development Conventions & Governance
 
-Document schema discovery, the default review summary, citation expansion and raw Cypher in
-`docs/development/reference/docs.md`. Specify parameter binding, stable summary order, JSON, budget errors,
-missing engine guidance and exit codes under `ARCH-08-1-agent-output`.
+Add `docs graph` to the `CAP-HARN-command-mount` §4.2 catalog and the package README.
+In `docs/development/reference/docs.md`, document discovery, paths, detail and query with parameters,
+paging, bounds, JSON, error codes and remedies. Follow `ARCH-08-1-agent-output`,
+`CAP-ADV-agent-advisory-protocol` and `CAP-CLI-agent-cli-toolkit`. Use exit 0 for successful results
+including marked truncation. Use exit 2 for invalid or refused requests, expired evidence,
+incompatible engines and exhausted execution budgets.
 
 ## 5. System Before & After Comparison
 
-An agent chains grouped one-hop lookups today. A path summary would distinguish two mentions of one
-rule from citations of two different rules. Sum the counts for each document pair and check them against
-`CAP-DOCS-document-lookup` §3.3. Compare decision replacements separately against §3.3a.
+Today an agent joins one-hop counts manually. With the graph, trace two paths to the same document
+and expand two occurrences of the same rule citation on one line. Assert separate columns at that line.
+Include history and all namespaces. Sum `REFERENCES` and `DEPENDS_ON` once per partner across
+fragments and compare both directions with `CAP-DOCS-document-lookup` §3.3. Check `SUPERSEDES`
+separately against §3.3a. Compare full sets before applying output limits.
 
 ## 6. Formal Responsibility Impact and Maintenance
 
-- **Domain.** The document model owns identity. Exercise an alias, two mentions and a missing target.
-- **Design.** The repository maps parsed citations to engine rows. Test a fresh build from the same input.
-  The engine file has no interchange contract.
-- **Operations.** A missing extra has one CLI remedy in the reference. No daemon or incident runbook is needed.
+- **Domain.** `CAP-DOCS-document-model` §3.3 owns occurrence and relation meaning. Update the
+  field mapping when reference parsing changes. Test alias collisions, invalid fragments and missing targets.
+- **Design.** `ARCH-05-2-components` identifies the repository owner. Keep handle derivation and
+  the projection in that source. Rebuild the same fixture twice and compare ordered evidence.
+  No database survives the invocation or serves as interchange.
+- **Operations.** `CAP-DOCS-document-lookup` owns availability. Keep the install remedy in the
+  reference aligned with the optional extra. Check schema discovery and ordinary lookup without it.
+  The command owns the reader lifetime, so there is no service recovery procedure.
