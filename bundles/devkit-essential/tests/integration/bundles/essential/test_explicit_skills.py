@@ -243,18 +243,39 @@ def test_reviewers_return_evidence_and_leave_edits_to_the_fix_step() -> None:
 @pytest.mark.contract(
     "CAP-DIST-essential-bundle#bounded-review-rework", "CAP-DIST-essential-bundle#remaining-suggestions"
 )
-def test_triage_repairs_both_grades_but_only_a_verified_p1_triggers_follow_up() -> None:
+def test_triage_repairs_actionable_grades_but_only_a_verified_p1_triggers_follow_up() -> None:
     sections = dict(_sections(_skill("review-triage")))
     repair, repeat = sections["## procedure"].split("5. Decide whether to repeat")
     assert_rule(repair, "verified `P1` before edits")
-    assert_rule(repair, "fix confirmed `P1` and `P2`", "only grade", "leave `P3`")
+    assert_rule(repair, "fix confirmed `P1` and `P2`", "only grade")
     assert_rule(repair, "exceeds scope", "leave it open")
     assert_rule(repair, "run relevant tests", "failed or unverified fixes open")
-    assert_rule(repeat, "no `P1`", "stop reviewing after the fixes and checks", "`P2` alone never starts")
-    assert_rule(repeat, "round 1 found a verified `P1`", "edits were made", "`re-review`", "all prior findings")
+    assert_rule(repeat, "no `P1`", "stop reviewing after the fixes and checks", "`P2` or `P3` alone never starts")
+    assert_rule(
+        repeat,
+        "round 1 found a verified `P1`",
+        "edits were made for a `P1` or `P2`",
+        "`re-review`",
+        "all prior findings",
+    )
     assert_rule(repeat, "diff since round 1", "supplied findings")
     assert_rule(repeat, "stop after two rounds", "final round")
     assert_rule(sections["## output"], "each surviving `P3` once", "across rounds", "invalidated by fixes")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#triage-fixes", "CAP-DIST-essential-bundle#remaining-suggestions")
+def test_triage_fixes_only_a_trivial_p3_and_reverts_it_when_a_check_fails() -> None:
+    repair = dict(_sections(_skill("review-triage")))["## procedure"].split("4. For a report-only request")[1]
+    assert_rule(
+        repair,
+        "confirmed `P3`",
+        "only grade",
+        "few lines inside the target",
+        "no behavior, public name, contract, documented rule or test expectation",
+    )
+    assert_rule(repair, "check fails because of it", "revert it")
+    assert_rule(repair, "leave every other `P3` for the user")
+    assert repair.index("Fix confirmed `P1` and `P2`") < repair.index("fix a confirmed `P3`")
 
 
 @pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#triage-follow-up")
