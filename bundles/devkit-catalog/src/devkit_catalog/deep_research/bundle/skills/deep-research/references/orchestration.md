@@ -1,5 +1,13 @@
 # Coordinate discovery investigations
 
+- If the collaboration method is undecided, read `.devkit/managed/essential/orchestration.md`.
+- For independent source questions, read only
+  `.devkit/managed/essential/orchestration/parallel-lanes.md`.
+- To split criticism by evidence quality and practical usefulness, read only
+  `.devkit/managed/essential/orchestration/review-lenses.md`.
+- Keep this skill's roles, permissions and stop conditions in force.
+- Give each worker only its assignment and role instructions. Keep pattern selection with the coordinator.
+
 1. Record the requested deliverable, intended use, known constraints and stop condition in the run brief; infer them from supplied context and keep implementation assumptions open.
 2. Before assigning work, state the first wave's question, permitted research effort and stop condition; use only resource limits the host can observe or enforce.
 3. Resolve the selected `roles/<role>.md` from the directory containing the invoked `SKILL.md`, not the working directory or this reference's directory; if the skill location is unavailable, locate and verify it first. Verify the role file exists and pass its absolute path to the child; do not load every role body into the coordinator.

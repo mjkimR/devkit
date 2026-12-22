@@ -10,8 +10,24 @@
 - Keep the plan and decisions; delegate exploration, edits, tests, research and review to subagents.
 - Launch independent tasks together; serialize only where a task needs another's output.
 - Take back conclusions, not file dumps: your context holds the whole picture.
-- Split delegated work as finely as disjoint write scopes allow. Concurrent subagents never share a file to modify; run overlapping tasks in sequence.
+- Keep coupled work together. Split independent work as finely as disjoint write scopes allow. Concurrent subagents never share a file to modify; run overlapping tasks in sequence.
 - Once a task is delegated, wait for its result instead of redoing it.
+
+## Pattern selection
+
+- For simple or sequential work, follow the assignment without loading a pattern.
+- If the workflow names a pattern, read that file directly. Otherwise use the table at the point of decision.
+- Resolve links from the directory containing this file. Read only the selected pattern.
+- Keep the workflow's roles, permissions and stop conditions. A pattern never authorizes extra work or review.
+- Give each leaf worker only its assignment, relevant sources, boundaries and required return.
+
+| Decision | When to read | Pattern |
+| --- | --- | --- |
+| Divide work | Independent assignments can run together | [Parallel lanes](orchestration/parallel-lanes.md) |
+| Select an alternative | A repeatable check can rank attempts | [Best of N](orchestration/best-of-n.md) |
+| Select an alternative | Competing proposals need judgment | [Council](orchestration/council.md) |
+| Verify work | An independent check of the result is required | [Builder–verifier](orchestration/builder-verifier.md) |
+| Verify work | A requested review spans distinct failure modes | [Review lenses](orchestration/review-lenses.md) |
 
 ## Replies to the user
 

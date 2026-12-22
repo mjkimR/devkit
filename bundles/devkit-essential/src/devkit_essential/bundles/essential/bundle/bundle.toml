@@ -44,6 +44,11 @@ id = "orchestration"
 kind = "document"
 source = "orchestration.md"
 
+[[assets]]
+id = "orchestration-patterns"
+kind = "document"
+source = "orchestration"
+
 # Explicitly invoked skills: user-only, self-contained, needing no context load; every devkit mention in their
 # bodies is conditional, so each is eligible for `devkit add --global`.
 [[assets]]
@@ -103,7 +108,7 @@ context_prerequisite = false
 global_eligible = true
 
 [presets.subagents]
-assets = ["role-worker", "scout", "reviewer", "implementer", "moonshot", "orchestration"]
+assets = ["role-worker", "scout", "reviewer", "implementer", "moonshot", "orchestration", "orchestration-patterns"]
 
 [presets.skills]
 assets = ["orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review"]

@@ -12,7 +12,7 @@ require it with an exact pin.
 
 | Preset | Default | Contents |
 | --- | --- | --- |
-| `subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; the stance document `.devkit/managed/essential/orchestration.md` |
+| `subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; `.devkit/managed/essential/orchestration.md` and its `orchestration/` directory |
 | `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review` |
 
 The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Select
@@ -33,6 +33,24 @@ To tune model levels or target agents, set `agents` and `[subagents]` in `.devki
 subagent's host settings or base prompt, run `uv run devkit override create essential:<subagent>`. Projects upgrading
 from a release that shipped the subagents in the `docs` bundle rename `docs:<subagent>` role keys and overrides to
 `essential:<subagent>` (no alias; see `CAP-DIST-essential-bundle`).
+
+## Select a collaboration pattern
+
+For an open choice, start at `.devkit/managed/essential/orchestration.md`. For a known method, read the
+corresponding file in `.devkit/managed/essential/orchestration/` directly. A coordinator can split a review
+with `review-lenses.md` and give each reviewer just its checks and evidence requirements.
+Simple or sequential work needs no pattern file.
+
+| Decision | File |
+| --- | --- |
+| Divide independent work | `parallel-lanes.md` |
+| Verify an artifact independently | `builder-verifier.md` |
+| Rank attempts with a reproducible evaluator | `best-of-n.md` |
+| Compare independent proposals on shared criteria | `council.md` |
+| Review distinct failure modes | `review-lenses.md` |
+
+The standalone `orchestrate` skill carries matching files in its own `orchestration/` directory.
+Keep the two sets identical when editing a pattern.
 
 ## Review and fix code
 
@@ -77,7 +95,7 @@ strongest evidence against its recommendation and the test that could change it.
 
 ## Structure and Verification
 
-- `src/devkit_essential/bundles/essential/bundle/`: the bundle manifest, `subagents/`, `orchestration.md` and
+- `src/devkit_essential/bundles/essential/bundle/`: the bundle manifest, `subagents/`, `orchestration.md`, `orchestration/` and
   `skills/`.
 - `tests/integration/bundles/essential/`: bundle, preset, subagent, skill, global-eligibility and one-sync-upgrade
   tests.

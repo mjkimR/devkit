@@ -6,6 +6,7 @@ devkit-essential, which devkit-catalog requires with an exact pin (SPEC-essentia
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -52,3 +53,18 @@ def test_the_readme_states_the_essential_bundle_need() -> None:
     readme = (PACKAGE / "README.md").read_text()
     assert_rule(readme, "skills that delegate", "`role-worker`", "`essential` bundle of devkit-essential")
     assert_rule(readme, "without that bundle", "stop the delegation", "deselected `essential` bundle")
+
+
+@pytest.mark.parametrize("reference", ORCHESTRATION)
+def test_coordinators_route_only_relevant_essential_patterns(reference: str) -> None:
+    text = (PACKAGE / "src/devkit_catalog" / reference).read_text()
+    assert_rule(text, "method is undecided", "`.devkit/managed/essential/orchestration.md`")
+    assert_rule(text, "each worker only its assignment", "pattern selection with the coordinator")
+    patterns = set(re.findall(r"`\.devkit/managed/essential/orchestration/([a-z-]+\.md)`", text))
+    expected = {
+        "deep-research": {"parallel-lanes.md", "review-lenses.md"},
+        "discovery": {"council.md"},
+        "app-uiux-improve": {"builder-verifier.md"},
+        "design-explore": {"council.md"},
+    }
+    assert patterns == expected[Path(reference).parents[1].name]

@@ -1,5 +1,11 @@
 # Optional local assignments
 
+- If the collaboration method is undecided, read `.devkit/managed/essential/orchestration.md`.
+- To compare independent solution proposals, read only
+  `.devkit/managed/essential/orchestration/council.md`.
+- Keep this skill's roles, permissions and stop conditions in force.
+- Give each worker only its assignment and role instructions. Keep pattern selection with the coordinator.
+
 1. Select only assignments that can change the useful directions:
    - `roles/solution-explorer.md`: reuse with distinct premises about ownership, timing, simplification or mechanisms.
    - `roles/reference-researcher.md`: resolve a bounded precedent or evidence question.

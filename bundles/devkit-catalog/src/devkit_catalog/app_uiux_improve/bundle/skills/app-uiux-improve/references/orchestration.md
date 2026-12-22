@@ -1,5 +1,11 @@
 # Delegation: local roles
 
+- If the collaboration method is undecided, read `.devkit/managed/essential/orchestration.md`.
+- For an independent critique of a proposed flow, read only
+  `.devkit/managed/essential/orchestration/builder-verifier.md`.
+- Keep this skill's roles, permissions and stop conditions in force.
+- Give each worker only its assignment and role instructions. Keep pattern selection with the coordinator.
+
 Use local roles on either track.
 
 ## Local roles
