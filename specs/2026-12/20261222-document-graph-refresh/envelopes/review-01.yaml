@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T02:44:26.337997Z'
+status: completed
+summary: Reviewed five scenarios and the original plan. A partial repair incorrectly precedes a real loss of resolution.
+findings:
+- issue: A partially repaired rule citation ranks as a new loss of resolution.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph.py:45-53 and services/graph_changes.py:69-72,139-149. The reviewer reproduced lost UC-ref ahead of an actual loss for UC-source.
+  failure_condition: The missing target becomes resolvable without its cited rule. The first page can hide a genuine loss.
+  suggested_action: Require prior document resolution before counting a new fragment error as a loss. Test both ambiguous and missing documents against a real loss.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation with scoped read commands, ignored probe path and matching Git tree, HEAD and real index before and after review.
+unverified_areas:
+- Reviewer left the intent-to-add case for a previously tracked path for a separate Git fixture.
+checks:
+  tests: SKIP reviewer used caller results from wave 2 at b00175725cec4dde539a494bdd2b5aee455044e6, 66 focused, 4548 affected and 144 E2E passed
+  lint: SKIP caller lint, types, sync, rules and committed CI rules passed at b00175725cec4dde539a494bdd2b5aee455044e6
+  probe: FAIL a missing document becoming a document without the cited rule was ranked ahead of a broken citation
+diff_scope:
+  base: b591c2016fba2c43df20380458a1f25756027118
+  head: b00175725cec4dde539a494bdd2b5aee455044e6
