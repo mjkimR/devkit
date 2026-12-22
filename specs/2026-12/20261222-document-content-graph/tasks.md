@@ -68,3 +68,17 @@ Tasks T-01, T-02, T-03, T-04, T-05, T-06, T-07.
    Affected unit/integration 4670 passed and e2e 159 passed. No skipped exits.
 4. No open issue or carried failure.
 5. Ready for independent review and the single worked comparison. No question.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD 0fd14d3e9a59fd66a016594701e9ac26c5240ec6. Observed base 6f63c4c0bb37602a5668beaf6f6254da8089396a.
+Tasks T-01, T-02, T-03, T-04, T-05, T-06, T-07.
+
+1. T-01 services/ux.py marks complete pairs. T-02 services/content.py binds those pairs only.
+   T-04 services/matrix.py distinguishes reserved key names and ambiguous physical paths.
+   T-06 test_content_matrix.py adds four failing-then-passing cases for review-01.
+2. No additional scope or contract changes. Code and tests repaired by the orchestrator after review.
+3. All declared exits repeated. 221 focused tests, 4670 affected unit/integration and 163 E2E passed.
+   Lint, types, sync and working-tree rules passed. No skipped checks.
+4. All three review conditions reproduced and cleared. No carried failures.
+5. Ready for reverify and reconciliation. No question.

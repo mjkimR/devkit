@@ -63,7 +63,16 @@ def _coordinates(row: Occurrence) -> set[_Coordinate]:
     }
 
 
-def _label(link: Binding, *, citation: bool = False) -> str:
+def _ambiguous_ids(rows: Iterable[Occurrence]) -> set[str]:
+    paths: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        for link in (*row.steps, row.target, *row.capabilities):
+            if link.id and link.path:
+                paths[link.id].add(link.path)
+    return {name for name, locations in paths.items() if len(locations) > 1}
+
+
+def _label(link: Binding, ambiguous: set[str], *, citation: bool = False) -> str:
     if link.reason == "absent":
         return "absent"
     label = (link.id or link.written) + _fragment(link)
@@ -72,19 +81,20 @@ def _label(link: Binding, *, citation: bool = False) -> str:
     if link.key:
         label = f"{label} {link.key}"
     problems = "".join(f" ({problem})" for problem in (link.reason, link.rule_error) if problem)
-    return label + problems
+    return label + problems + (f" [{link.path}]" if link.id in ambiguous else "")
 
 
 def _item(link: Binding) -> str:
     if link.reason:
         return f"{link.key} ({link.reason})" if link.key else link.reason
-    return link.key or link.written
+    key = link.key or link.written
+    return f"{{item:{key}}}" if key in {"absent", "invalid"} else key
 
 
-def _steps(row: Occurrence) -> str:
+def _steps(row: Occurrence, ambiguous: set[str]) -> str:
     if row.global_reason is not None:
         return f"global: {row.global_reason}".rstrip()
-    return ", ".join(sorted({_label(step) for step in row.steps})) or "absent"
+    return ", ".join(sorted({_label(step, ambiguous) for step in row.steps})) or "absent"
 
 
 def _seed(row: Occurrence, direction: str) -> tuple[str, str] | None:
@@ -120,7 +130,7 @@ class _Route:
         token = urlsafe_b64encode(digest.digest()).decode("ascii").rstrip("=")
         return f"m-{matrix[0]}{direction[0]}-{_tag(self.rows[0], direction)}-{token}"
 
-    def summary(self, view: View, matrix: str, direction: str, coordinate: _Coordinate) -> _Record:
+    def summary(self, view: View, matrix: str, direction: str, coordinate: _Coordinate, ambiguous: set[str]) -> _Record:
         row = self.rows[0]
         result: _Record = {
             "handle": self.handle(view, matrix, direction, coordinate),
@@ -129,14 +139,16 @@ class _Route:
             "path": row.path,
             "trigger": row.trigger,
             "item": _item(row.item),
-            "steps": _steps(row),
+            "steps": _steps(row, ambiguous),
             "from": row.cells[2],
             "to": row.cells[3],
-            "target": _label(row.target),
-            "capabilities": ", ".join(_label(cap, citation=True) for cap in row.capabilities),
+            "target": _label(row.target, ambiguous),
+            "capabilities": ", ".join(_label(cap, ambiguous, citation=True) for cap in row.capabilities),
         }
         if matrix == "step-element":
             result["coordinate"] = " ".join(coordinate[:2]).rstrip()
+            if coordinate[0] in ambiguous:
+                result["coordinate"] += f" [{coordinate[2]}]"
         return result
 
 
@@ -221,10 +233,12 @@ def matrix(
     limit: int,
 ) -> _Record:
     """Select only direct interactions of the resolved physical UX seed."""
-    selected = (row for row in rows if _seed(row, direction) == (seed, seed_path))
+    selected = [row for row in rows if _seed(row, direction) == (seed, seed_path)]
+    ambiguous = _ambiguous_ids(selected)
     routes = _routes(selected, matrix)
     records = (
-        route.summary(view, matrix, direction, coordinate) for coordinate, route in routes[offset : offset + limit]
+        route.summary(view, matrix, direction, coordinate, ambiguous)
+        for coordinate, route in routes[offset : offset + limit]
     )
     return _page(matrix, direction, seed, len(routes), offset, limit, records)
 

@@ -217,3 +217,58 @@ def test_capability_fragments_split_routes_and_keep_missing_rule_evidence(projec
             for row in evidence
             if row["source"] == _FIRST
         } == {("supporting-reads", "missing" if missing else None), ("bytes-and-formats", None)}
+
+
+@_ENGINE
+def test_no_step_link_from_malformed_key_prefix(project: Path) -> None:
+    original = _row("Prefix")
+    _screen(project, _FIRST, original.replace("` 5 |", "` 5.2 |"))
+    query = (
+        "MATCH (i:Interaction)-[:TARGETS]->(:Document {id: $id}) "
+        "OPTIONAL MATCH (i)-[:SERVES]->(s:Step) RETURN i.source AS element, s.key AS key"
+    )
+    assert {r["element"]: r["key"] for r in _query(project, query)} == {_FIRST: None, _SECOND: "5"}
+    for name in _MATRICES:
+        row = next(r for r in _routes(project, name) if r["source"] == _FIRST)
+        assert "malformed" in row["steps"]
+        if name == "step-element":
+            assert row["coordinate"] == "unresolved"
+    _screen(project, _FIRST, original.replace("` 5 |", f"` 5.2, `{_UC}` 5 |"))
+    assert sorted(r["coordinate"] for r in _routes(project, "step-element") if r["source"] == _FIRST) == [
+        f"{_UC} 5",
+        "unresolved",
+    ]
+
+
+@pytest.mark.parametrize("key", ["absent", "invalid"])
+def test_item_key_distinct_from_status(project: Path, key: str) -> None:
+    plain = _row("Plain", trigger=_TRIGGER if key == "absent" else _TRIGGER + " {item:BAD}")
+    keyed = _row("Keyed", trigger=_TRIGGER + f" {{item:{key}}}")
+    _screen(project, _FIRST, plain + keyed, _BULLET + f" {{#item:{key}}}")
+    for name in _MATRICES:
+        items = [r["item"] for r in _data(project, "paths", _FIRST, "--matrix", name)["routes"]]
+        assert set(items) == {key, f"{{item:{key}}}"}
+        result = CliRunner().invoke(cli, ["docs", "graph", "paths", _FIRST, "--matrix", name, "-w", str(project)])
+        assert result.exit_code == 0
+        assert all(f"item={item}" in result.stdout for item in items)
+
+
+def test_alias_paths_distinguish_physical_coordinates_and_targets_before_paging(project: Path) -> None:
+    for side in ("left", "right"):
+        write_file(
+            project,
+            f"docs/{side}.md",
+            f"---\nid: UC-copy\naliases: [UC-{side}]\n---\n## Main Success Scenario\n5. Read\n",
+        )
+        write_file(project, f"docs/ux-{side}.md", f"---\nid: UX-copy\naliases: [UX-{side}]\n---\n")
+    row = _row("Both").replace(f"`{_UC}` 5", "`UC-left` 5, `UC-right` 5")
+    _screen(project, _FIRST, row.replace(_SEED, "UX-left") + row.replace(_SEED, "UX-right"))
+
+    def page(name: str, offset: int) -> dict[str, Any]:
+        return _data(project, "paths", _FIRST, "--matrix", name, "--offset", str(offset), "--limit", "1")["routes"][0]
+
+    for i, side in enumerate(("left", "right")):
+        entry = page("step-element", 2 * i)
+        assert f"docs/{side}.md" in entry["coordinate"]
+        assert "docs/left.md" in entry["steps"] and "docs/right.md" in entry["steps"]
+        assert f"docs/ux-{side}.md" in page("element-action", i)["target"]

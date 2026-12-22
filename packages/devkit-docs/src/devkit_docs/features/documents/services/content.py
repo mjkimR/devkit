@@ -136,8 +136,8 @@ def interactions(index: DocumentIndex, graph: Graph, files: dict[str, str]) -> t
             if capabilities is None:
                 continue
             target = _target(index, row.target_cell)
-            steps = tuple(_step(index, files, parsed, pair) for pair in row.steps)
-            if not row.step_valid or row.global_reason == "":
+            steps = tuple(_step(index, files, parsed, pair) for pair in row.steps if pair.complete)
+            if not row.step_valid or row.global_reason == "" or len(steps) != len(row.steps):
                 steps += (Binding(row.step_cell, reason="malformed"),)
             if any(b.path is not None and b.path not in visible for b in (target, *steps)):
                 continue

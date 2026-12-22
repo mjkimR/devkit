@@ -128,6 +128,7 @@ class StepRef:
     usecase: str
     key: str
     written: str
+    complete: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -334,7 +335,14 @@ def _step_refs(index: DocumentIndex, cell: str) -> tuple[tuple[StepRef, ...], bo
     if cell.strip() in EMPTY_CELLS or _global_reason(cell) is not None:
         return (), True
     pairs = tuple(
-        StepRef(index.canonical_id(m.group(1)), _key(m.group(2)), m.group(1)) for m in _STEP_PAIR.finditer(cell)
+        # Preserve every partial match for governance diagnostics. Only whole pairs create graph links.
+        StepRef(
+            index.canonical_id(m.group(1)),
+            _key(m.group(2)),
+            m.group(1),
+            (m.start() == 0 or cell[m.start() - 1] in " \t,;") and (m.end() == len(cell) or cell[m.end()] in " \t,;"),
+        )
+        for m in _STEP_PAIR.finditer(cell)
     )
     rest = _SEPARATORS.fullmatch(_STEP_PAIR.sub("", cell)) is not None
     return pairs, bool(pairs) and rest
