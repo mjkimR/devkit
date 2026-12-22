@@ -2,7 +2,7 @@
 id: PROP-adaptive-decision-tracking
 title: Trace Adaptive choices affected by a changed assumption
 summary: "Use optional links to explain which retained choices need review and disclose missing coverage without reopening work."
-status: reviewing
+status: accepted
 created_at: 2026-12-22
 target_area: delivery/
 priority: high                        # critical | high | medium | low
