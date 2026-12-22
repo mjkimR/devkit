@@ -101,13 +101,13 @@ citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
 19. **Selective promotion**: WHEN retaining research outputs, the coordinator MUST select useful synthesis and
     evidence rather than copy the whole run, and resolve retained references without transient-only dependencies;
     allocation edits no ignore rule and deletes no scratch automatically.
-20. **One material per investigation**: WHEN an investigation is retained, the coordinator MUST create one directory
+20. **One material per investigation**: WHEN retaining a new investigation, the coordinator MUST create one directory
     `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` with an index document carrying `id: MAT-<slug>`. Test:
     `test_retention_contract_and_no_commit_are_stated`.
-21. **Collision check**: IF `devkit docs resolve MAT-<slug>` finds a document or the directory exists, THEN the
-    coordinator MUST choose another slug and never overwrite an existing material.
-22. **Resume**: WHEN the user names a `partial` material of the same investigation, the coordinator MAY update that
-    index in place; a `complete` material MUST NOT be rewritten, and later research creates a new material citing it.
+21. **Collision check**: IF a new investigation’s proposed ID resolves with `devkit docs resolve MAT-<slug>` or its
+    directory exists, THEN the coordinator MUST choose another slug and preserve the existing material.
+22. **Resume**: WHEN the user resumes the same investigation by naming its `partial` material, the coordinator MUST
+    update that index in place; a `complete` material MUST NOT be rewritten, and later research creates a new material citing it.
 23. **Citation**: WHEN a proposal, spec, decision or current-context note uses a retained material, it SHOULD cite
     the index ID in a code span and MUST NOT copy or move the material into its own directory.
 24. **Material preservation**: WHEN sync, removal or re-selection runs, sync MUST preserve retained materials. Tests:

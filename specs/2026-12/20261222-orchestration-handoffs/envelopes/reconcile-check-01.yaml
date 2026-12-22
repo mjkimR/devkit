@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T10:38:39.679417Z'
+status: completed
+summary: Compared all nine targets. The collision check conflicts with named partial resumption.
+findings:
+- issue: The capability leaves named partial index reuse optional and collision checks unconditional.
+  evidence: CAP-DLV-deep-research rules 20-22 and deep-research/references/synthesis.md:4-9
+  failure_condition: A named partial index already exists, so collision handling would select a new slug.
+  suggested_action: Restrict creation and collision checks to new investigations and require same-investigation partial reuse.
+  resolution: open
+  severity: P2
+assumptions:
+- Read-only independent reviewer with emulated isolation and matching snapshots.
+checks:
+  tests: SKIP documentation inspection
+diff_scope:
+  base: 6b42633aa92f751de986f3c9879f87f3fd1f83bc
+  head: 0fc2c21f9892f7f517d61437a20e7b5d7f793d4e
