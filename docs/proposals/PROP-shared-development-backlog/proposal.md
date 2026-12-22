@@ -47,6 +47,13 @@ The first success criterion is a complete Adaptive journey, including closure.
   pickup without losing the request or leaving two active owners.
 - What evidence lets a milestone reviewer distinguish completed Adaptive work from a dropped
   item or a transfer to SDD after the current context has been replaced?
+- At what event can the source draft disappear? Compare retaining a compact disposition with
+  following existing successor records. Check old links, open feedback and milestone review
+  after the source has gone. Decide when to surface stale items for review.
+- Can a fresh session reconstruct a decision tree from linked choices and evidence alone?
+  Test a changed parent assumption with two dependent choices and an unaffected sibling.
+- Compare keeping the project context file with deriving a resume view from task records.
+  Account for concurrent tasks, unqueued experiments, extension headings and interrupted work.
 
 ## 3. Proposed Design & Impact
 
@@ -86,6 +93,56 @@ The approach active at capture has no effect. An existing bound task keeps its a
 - **Dropped** — retain the disposition separately from delivery. A transfer, drop or empty
   queue cannot by itself satisfy a milestone exit condition.
 
+### When a proposal can leave the backlog
+
+Separate removal from the open list from deletion of the source. Prefer event-based cleanup.
+Review stale candidates during backlog or milestone review. Age alone never authorizes deletion.
+
+| Event | Proposed handling |
+| --- | --- |
+| Deferred, paused or returned | Keep the item and its links. Release a claim only on an explicit return. |
+| Adaptive pickup | Keep an in-progress reference through pauses and retries. Starting work is insufficient evidence of delivery. |
+| Adaptive completion | Verify the result, record the outcome and evidence, then remove it from the open list. |
+| SDD pickup | Keep a single route to the bound proposal. Retire the proposal directory at successful SDD handoff under `CAP-DLV-proposal-handoff` §4. |
+| Drop, rejection, split or replacement | Record the authorized disposition and any successors. Preserve the reason for a drop and keep it distinct from completion. |
+
+Before deleting a source, account for incoming links, decisions, supporting materials and
+feedback. Preserve open feedback at a valid destination. Keep existing SDD retirement checks
+and approval boundaries. If a destination is missing or a transfer fails, keep the source
+recoverable and make retry safe. A milestone closing does not authorize a bulk purge.
+
+### Adaptive decision tree
+
+Start with the choices worth revisiting, including those made during immediate work. For
+each consequential question, retain the chosen option, rationale, evidence, viable alternatives
+and conditions for reconsideration. Distinguish a user decision from a working assumption.
+Link a dependent choice to the assumption or earlier decision it relies on. Use a shared
+reference when several choices rely on the same fact.
+
+For example, a team defers import cancellation because imports finish within a second.
+That assumption also informs the choice to omit progress reporting. If new measurements
+show minute-long imports, surface both choices for review. Keep an unrelated file-format
+choice intact. Reconsideration alone changes neither an accepted decision nor the backlog.
+
+Keep enduring rationale in the project's decision documents and supporting evidence in linked
+materials, following `CAP-DLV-adaptive-development` §4, “Product notes and resume”.
+Link these from the item before retirement. Preserve the reason for a revised decision and
+the route to its replacement. Avoid a decision document for every trial or a second copy of
+the tree inside each proposal.
+
+### Resume after the queue changes
+
+Prefer retaining `.devkit/adaptive-dev.md` as the Host's mutable project checkpoint.
+Preserve its source commit, existing headings, extension content, verification gaps and
+in-flight recovery details (`CAP-DLV-adaptive-development`, “Current context record”).
+For each queued task in flight, point to its item and relevant decisions. Immediate work
+can continue without an item. Keep other active tasks visible when one finishes.
+
+At a checkpoint, move lasting rationale to its durable home before trimming transient notes.
+Replace retired item links with their outcomes or successors where still useful. If a link
+cannot be resolved, report the gap and retain the recovery facts. A stale checkpoint cannot
+reopen a closed item, erase a decision or change task ownership.
+
 ### Non-goals
 
 No external tracker, mandatory backlog record for immediate work, automatic mode switching,
@@ -101,3 +158,9 @@ and again after work starts. Verify that only new work follows the changed defau
 Test an unassigned item, an existing SDD draft, conflicting pickups, failed transfer, return to
 queue and explicit drop. Verify milestone review against mixed outcomes and preserved links.
 Removing and restoring development assets must leave the repository backlog intact.
+
+Repeat retirement with open feedback and an interrupted transfer. Verify that retry preserves
+one owner and every unresolved follow-up. Review an old deferred item without deleting it.
+From a fresh checkout after checkpoint rotation, trace a retired request to its outcome and
+reconsider only the choices affected by changed evidence. Resume a second paused task with
+its original source and extension information intact.

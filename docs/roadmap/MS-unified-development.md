@@ -23,6 +23,8 @@ should find the request and its rationale even if the team has changed its defau
 - A team using only Adaptive can capture, prioritize, revisit and finish deferred requests across
   sessions without entering SDD. Both approaches can find the same outstanding work by milestone.
 - Picking up a request under either approach preserves its context and leaves no duplicate open item.
+- After a proposal leaves the queue and Adaptive context changes, a later session can still
+  explain the outcome, find outstanding feedback and tell which decisions to revisit and why.
 - A project can enable both approaches together or use the rest of devkit without either.
 - Ordinary requests follow the project default. Either explicit entry can start a new task under
   either default. Resuming work preserves its original approach and verification obligations.
