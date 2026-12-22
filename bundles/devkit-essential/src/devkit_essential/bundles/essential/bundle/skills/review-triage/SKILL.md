@@ -14,19 +14,15 @@ and automatic follow-up.
 
 ## Input
 
-Text after the invocation names the review target (existing review findings in
-the conversation, or a diff, commit range, PR, or file set to review) and
-optional context (change intent, non-goals, trust boundaries, or round mode).
+Use the named target (findings, diff, commit range, PR or files) and any
+supplied intent, non-goals and trust boundaries.
 
-- If un-triaged review findings are already in the conversation and no new
-  review target is named, triage them directly and skip step 2.
-- Otherwise, collect candidate findings on the named review target (defaulting
-  to the working-tree diff under discussion), then triage them.
-- If there are no findings and no change to review, state that there is nothing
-  to review and stop.
-
-Set the round mode: `round 1` for an initial review, or `re-review` for a
-follow-up pass after fixes to an earlier round.
+- Use `round 1` for initial review and `re-review` for follow-up after fixes.
+- In `round 1` only, if the conversation contains un-triaged findings and
+  no new target is named, use those findings and skip step 2.
+- Otherwise, review the named target or default to the working-tree diff
+  under discussion. In `re-review`, always collect fresh evidence.
+- If there are no findings and no change to review, say so and stop.
 
 ## Guardrails
 
@@ -34,8 +30,7 @@ Severity rubric:
 
 - `P1` (Must-fix): real bug, regression, data loss, security or auth-boundary
   breach, or broken contract (including stated intent) reachable via a realistic caller or input.
-  Requires `file:line` and a concrete trigger path in this codebase. High impact
-  on an unrealistic, impossible, or unreachable scenario is not `P1`.
+  Require `file:line` and a concrete trigger path in this codebase, even for high-impact claims.
 - `P2` (Should-fix): concrete correctness hazard or maintainability issue with
   a clear payoff and a low-complexity fix.
 - If neither applies, grade optional `P3` only for a reachable use at `file:line`
@@ -59,30 +54,29 @@ Drop vs. simplify:
   over-engineered, keep the finding and simplify the recommendation to the
   minimal proportionate fix.
 
-Zero findings is a valid result; do not pad output to show effort.
+Zero findings is a valid result. Do not pad the report.
 
 ## Procedure
 
 1. Frame the target, intent, non-goals and trust boundaries from the request
    and diff. Retain the reviewed state and finding identities for comparison.
+   For an explicit `re-review`, recover the prior findings and pre-fix baseline
+   from the conversation or named target.
 
-2. **Collect candidate findings.** Skip only the initial collection for
-   supplied un-triaged findings. Always collect on the follow-up pass.
-   - If your session instructions designate you as an orchestrator or the
-     change spans multiple files or components, delegate to `reviewer`
-     subagents. Otherwise, review the target directly, applying `## Guardrails`
-     and the active round-mode rules below (use a host review command only if
-     it accepts those rules as custom instructions).
-   - If the `reviewer` subagent is not available on the host, stop that
-     delegation, tell the user the `reviewer` subagent is missing, and review
-     the target directly; do not substitute another subagent type.
+2. Collect candidate findings.
+   - If you orchestrate the task or the change spans multiple files or components,
+     delegate to `reviewer` subagents.
+     If `reviewer` is unavailable, report the missing role and review directly without substitution.
+   - Otherwise, review the target directly. For all direct reviews, apply `## Guardrails`
+     and the active round-mode rules.
+     Use a host review command only if it accepts these instructions.
    - When delegating, use a fresh reviewer independent of the author.
      Pass each reviewer:
-     - The absolute working directory, the exact review target (diff, commit
-       range, PR, or file set), and—when running parallel reviewers—each
-       reviewer's disjoint absolute file scope within that target.
-     - Change intent, non-goals, trust boundaries, and round mode (with the
-       prior findings list when in `re-review`).
+     - Absolute working directory, exact target, intent, non-goals, trust boundaries and round mode.
+     - For parallel reviews, disjoint absolute file scopes within the target.
+     - For `re-review`, the fix diff and prior findings in scope, including untouched items.
+       Include failed checks and verification limits with each affected finding.
+       Assign each prior identity to one reviewer whose scope covers its evidence.
      - The entire `## Guardrails` section verbatim.
      - These shared reviewer rules verbatim:
        - Edit nothing and ask the user nothing.
@@ -95,16 +89,16 @@ Zero findings is a valid result; do not pad output to show effort.
          findings or `none`.
        - If `re-review`: Return one status per prior finding (`resolved` or
          `unresolved` with `file:line` evidence), including untouched open items.
+         Keep failed or unverified fixes open until verification succeeds.
          Check the fix diff for regressions. Grade from evidence before filtering.
          Return only fix-introduced `[P1]` regressions or `none` alongside the
          statuses. Exclude new `P2` and `P3` and unrelated findings on untouched code.
      - Withhold your own hypotheses or expected verdict.
-   - Done when every review pass or reviewer returns its candidate list (or
-     `none`, or `re-review` statuses).
+   - Collect every result, including `none`. On `re-review`, check the combined
+     results for a status and evidence for every prior identity.
 
-3. **Triage and re-process.** Treat every candidate finding and proposed
-   severity as an unverified claim, not final output. Rewrite the findings
-   yourself rather than forwarding raw review reports.
+3. **Triage and re-process.** Verify claims and grades before reporting.
+   Rewrite the findings yourself instead of forwarding raw reports.
    1. Deduplicate by root cause, retaining the evidence and each prior identity.
    2. Verify every candidate against the cited code and actual callers,
       including missing guards, broken contracts and prior fix claims.
@@ -146,9 +140,10 @@ Zero findings is a valid result; do not pad output to show effort.
      only grade present. Leave `P3` for the user.
    - Preserve unrelated edits. If a fix exceeds scope or the target does not
      match the local checkout, leave it open and explain the blocker.
-   - If orchestrating, give each `implementer` the verified findings, minimal
-     fix, disjoint write scope and local checks. Serialize overlapping edits.
-     If the role is missing, report the blocked fixes.
+   - If orchestrating, give each `implementer` the absolute working directory, verified
+     findings, minimal fix, disjoint write scope and local checks. Serialize overlapping edits.
+     Tell each writer to preserve unrelated edits and return changed paths, check results
+     and blockers for each finding. If the role is missing, report the blocked fixes.
    - When working solo, apply the minimal fixes directly.
    - Check the resulting diff against each trigger or cited use and run relevant
      tests. Mark a fix resolved only with evidence. Keep failed or unverified
@@ -159,14 +154,12 @@ Zero findings is a valid result; do not pad output to show effort.
      A `P2` alone never starts another round.
    - If round 1 found a verified `P1` and edits were made, repeat steps 2–4
      once in `re-review` mode. Pass all prior findings and the diff since
-     round 1, even when the local checks passed. Collect fresh evidence
-     even if round 1 used supplied findings.
+     round 1 through the scopes in step 2, even if checks passed or round 1 used supplied findings.
    - Stop after two rounds at most. An explicit `re-review` starts in the
      final round. If no edits were possible, report the open issues directly.
 
-6. Report in chat, in the conversation's language, then stop. Do not write
-   the report to a file unless requested. Done when the report matches the
-   Output contract.
+6. Report in chat using the Output format and the conversation's language.
+   Write a report file only if requested, then stop.
 
 ## Output
 

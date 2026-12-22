@@ -5,8 +5,6 @@ description: Coordinates subagents for the current task or a supplied task. Use 
 
 # Orchestrate
 
-Without a task argument, orchestrate the work already under discussion.
-
 ## Who orchestrates
 
 - If another agent started you, follow your assignment and contract: delegate only where they allow it, and orchestrate only when they make you split and dispatch work. Where they set sequencing, scope, delegation or depth limits, their limits bind over this stance.
@@ -48,15 +46,15 @@ decision the user needs to make.
    synthesize their conclusions yourself.
 2. For a non-trivial code change, split it into disjoint write scopes and give each to an
    `implementer` with the local checks to run. Collect the changes and check results.
-   Do not start code review or rework on implementation completion.
-   If the task or another invoked skill calls for review, coordinate its assignments under its rules.
+   Do not start code review or rework just because implementation finished.
+   If the task or another invoked skill requests review, coordinate it under its rules.
 3. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
    the outcomes and the constraints only; leave out repository paths, code and rules.
 4. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
 
 ## Boundaries
 
-- Give each concurrent writer a disjoint write scope and name it in the prompt.
+- Name each writer's assigned paths in its prompt. Keep concurrent write scopes disjoint.
 - Ask each writer for actual changed paths, check results and any checks it could not run.
 - If the host's subagent status is not `native` (emulated or unverified), record `git status` and `git diff` before
   and after every writer. Account for pre-existing edits, staged changes (`git diff --cached`) and
