@@ -38,12 +38,12 @@ We project both captured inputs in full, because reuse adds state and a second p
 
 - Each comparison resolves identity through a fresh Markdown index. → `CAP-DOCS-document-model#graph-projection` (MUST).
 - A changed target also affects incoming citations in untouched files. → `CAP-DOCS-document-model#incoming-citations` (MUST).
-- A comparison writes no file and stores no graph. → `CAP-DOCS-document-lookup` the **Read-only comparison** draft (MUST).
+- A comparison writes no file and stores no graph. → `CAP-DOCS-document-lookup#read-isolation` (MUST).
 - Equivalence with a clean build needs no command, because every comparison is a clean build.
 
-Supersedes in part `ADR-document-graph-refresh`: every decision it holds, namely the reused HEAD baseline, its publication by explicit refresh, the incremental verification, the fresh index per comparison and the effect of a changed target on untouched files.
-
-The last two continue unchanged as the first two clauses above. The earlier decision becomes `superseded` after handoff.
+Supersedes `ADR-document-graph-refresh` entirely: the reused HEAD baseline, its publication by explicit refresh and the
+incremental verification are dropped. The fresh index per comparison and the effect of a changed target on untouched files
+continue unchanged as the first two clauses above.
 
 ## 5. Consequences
 

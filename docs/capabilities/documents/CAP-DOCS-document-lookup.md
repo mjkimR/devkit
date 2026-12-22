@@ -15,6 +15,7 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_changes.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_detail.py
 created_at: 2026-10-13
 ---
 
@@ -341,11 +342,12 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 9. **Rule seed**: WHEN the seed names a rule, the first hop MUST follow `CAP-DOCS-document-lookup#rule-refs`
    with subsequent hops joined by document.
 10. **Review summary**: Each hop MUST appear once in authored direction with its count grouped by physical
-    source, relation and target, including both rule fragments and any unresolved reason.
+    source, source rule, relation, target and any unresolved reason, naming each cited target rule and any error of
+    that rule.
 11. **Citation detail**: WHEN expanding a grouped hop, the graph MUST page every contributing occurrence in
     source order with its written target, field, workspace-relative path, line, column and character span.
-12. **Changed evidence**: IF the selected view or the evidence for a hop changes, THEN detail MUST refuse the
-    handle with exit 2 and direct the caller to repeat the traversal.
+12. **Changed evidence**: IF the evidence of a hop changes, THEN detail MUST refuse the handle with exit 2 and
+    direct the caller to repeat the traversal.
 13. **Cypher rows**: The graph MUST preserve the requested columns, row multiplicity, nulls and explicit ordering
     within the result limit, applying DISTINCT only when requested.
 14. **Cypher depth**: The parser MUST require positive literal ordered bounds for directed ranges and reject
@@ -356,51 +358,55 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 17. **Query input**: The parser MUST refuse a statement or JSON parameter object over 8,192 UTF-8 bytes each.
 18. **String fidelity**: IF an input string contains an embedded NUL, THEN query MUST reject that parameter or
     indexed graph property before the engine can silently shorten it.
-19. **Oversized hop**: IF a single hop and its route exceed the full data budget, THEN paths MUST mark
-    the result truncated and the hop omitted, keeping its handle, count, relation, document and rule errors
-    and proposal flag so the caller can still open detail.
+19. **Oversized hop**: IF the hops of one path exceed the full data budget, THEN paths MUST mark the result
+    truncated and omit the largest hops, keeping their handle, count, relation, document and rule errors and
+    proposal flag so the caller can still open detail.
 20. **Change inputs**: The change report MUST compare HEAD with the working tree including eligible untracked
     documents by default or with the selected commit index under `--staged`.
 21. **Snapshot isolation**: Each projection MUST read every document, replacement statement and document setting from
     its own captured input.
 22. **Snapshot refusal**: IF capture or revalidation cannot list or read an input or detects a changed snapshot, THEN
     the command MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` for read errors or `DOCS_GRAPH_CHANGED` for a changed input
-    without a report or publication.
-23. **Read isolation**: The command MUST leave files and Git state unchanged except for explicit `--refresh`
-    publication of the optional HEAD baseline.
+    without a report.
+23. **Read isolation**: The command MUST leave files and Git state unchanged.
 24. **Relationship changes**: The report MUST order losses of resolution before other semantic changes and list
     location-only moves last.
 25. **Repeated citations**: The report MUST count each distinct transition by physical source, source rule, fragment
     and both sides' relation, spelling, endpoint, resolution and supersession semantics.
 26. **Snapshot citation detail**: WHEN expanding a transition, the report MUST page each contributing occurrence in
     source order with the field and locator on each applicable side.
-27. **Change evidence**: IF either input, view or group evidence changes, THEN the report MUST reject the detail
-    handle with exit 2.
-28. **Projection check**: WHEN `--check` runs, the command MUST verify the complete incremental result against clean
-    projections of the same inputs before filtering or paging.
-29. **Projection disagreement**: IF verification finds a difference, THEN the command MUST exit 2 with
-    `DOCS_GRAPH_MISMATCH` identifying the affected side.
-30. **Change report budget**: The report MUST page changes and detail within the existing graph limits, retaining a
+27. **Change evidence**: IF the evidence of a change group changes, THEN detail MUST reject the handle with exit 2.
+28. **Change report budget**: The report MUST page changes and detail within the existing graph limits, retaining a
     usable handle or source locator for an oversized record.
-31. **Comparison membership**: The reader MUST apply the ordinary document walk's eligibility rules to every compared
+29. **Comparison membership**: The reader MUST apply the ordinary document walk's eligibility rules to every compared
     input, including exclusion of hidden Markdown files.
-32. **Change pairing**: WHEN an unchanged citation changes its derived relation, the report MUST show both relations
+30. **Change pairing**: WHEN an unchanged citation changes its derived relation, the report MUST show both relations
     in a single transition.
-33. **Comparison namespace**: IF the selected namespace is unknown on either side, THEN the report MUST reject the
+31. **Comparison namespace**: IF the selected namespace is unknown on either side, THEN the report MUST reject the
     request with `ARGUMENT_INVALID`.
-34. **Committable index**: IF the selected index contains any unmerged or intent-to-add entry, even outside
-    the document roots, THEN staged comparison MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` without reporting or publishing.
-
-35. **Interaction views**: The graph MUST derive element-by-action and step-by-element matrices and read-only Cypher interaction links from the same occurrences for the selected view.
-36. **Interaction selection**: IF the source or a resolved endpoint falls outside the view, THEN the graph MUST exclude that interaction from both presentations.
-37. **Matrix direction**: WHEN a matrix is requested for a UX element, the graph MUST select its authored rows for outgoing traversal or rows targeting it for incoming traversal.
-38. **Matrix input**: IF a matrix request names a resolved non-UX seed or an explicit depth, THEN the command MUST exit 2 with `ARGUMENT_INVALID`.
-39. **Route distinction**: WHEN summarizing a matrix cell, the graph MUST distinguish routes by physical source, item association, action, step bindings, state transition, destination and capability citations including their fragments and rule errors.
-40. **Route count**: WHEN counting a route in a cell, the graph MUST count each contributing row once before paging.
-41. **Matrix traceability**: WHEN expanding a route handle, detail MUST page all contributing occurrences in source order with their exact cells and source locations.
-42. **Matrix evidence change**: IF the selection or any contributing evidence changes, THEN detail MUST reject the handle with exit 2 and `ARGUMENT_INVALID`.
-43. **Matrix budget**: WHEN paging matrices or their detail, the graph MUST apply the graph limits with a usable next offset and a handle or source locator for each oversized record.
-44. **Engine independence**: Matrix listing and expansion MUST work without the optional Cypher engine.
+32. **Committable index**: IF the selected index contains any unmerged or intent-to-add entry, even outside
+    the document roots, THEN staged comparison MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` without a report.
+33. **Interaction views**: The graph MUST derive element-by-action and step-by-element matrices and read-only Cypher interaction links from the same occurrences for the selected view.
+34. **Interaction selection**: IF the source or a resolved endpoint falls outside the view, THEN the graph MUST exclude that interaction from both presentations.
+35. **Matrix direction**: WHEN a matrix is requested for a UX element, the graph MUST select its authored rows for outgoing traversal or rows targeting it for incoming traversal.
+36. **Matrix input**: IF a matrix request names a resolved non-UX seed or an explicit depth, THEN the command MUST exit 2 with `ARGUMENT_INVALID`.
+37. **Route distinction**: WHEN summarizing a matrix cell, the graph MUST distinguish routes by physical source, item association, action, step bindings, state transition, destination and capability citations including their fragments and rule errors.
+38. **Route count**: WHEN counting a route in a cell, the graph MUST count each contributing row once before paging.
+39. **Matrix traceability**: WHEN expanding a route handle, detail MUST page all contributing occurrences in source order with their exact cells and source locations.
+40. **Matrix evidence change**: IF any contributing evidence of a route changes, THEN detail MUST reject the handle with exit 2 and `ARGUMENT_INVALID`.
+41. **Matrix budget**: WHEN paging matrices or their detail, the graph MUST apply the graph limits with a usable next offset and a handle or source locator for each oversized record.
+42. **Engine independence**: Matrix listing and expansion MUST work without the optional Cypher engine.
+43. **Path continuation**: WHEN paths remain after a page of ordinary paths, the graph MUST report the exact total
+    and the next offset.
+44. **Page progress**: WHEN the offset is below the total, a page of ordinary paths MUST contain at least one path.
+45. **Hidden history**: WHEN paths have depth 1 and the view omits historical documents joined to the seed by one hop
+    in the selected direction, ordinary paths MUST report their count with the command that includes them.
+46. **Filtered seed**: IF the selected view omits the seed, THEN the command MUST exit 2 with `ARGUMENT_INVALID` naming
+    each filter that omits it and a command without that filter.
+47. **Rule-seeded evidence**: WHEN the seed names a rule, the count and detail of a first hop MUST cover only the
+    citations that the rule selects.
+48. **Single evidence command**: WHEN given a handle from paths, a matrix or a change report, detail MUST page its
+    contributing occurrences without the options of the listing.
 
 A loss means a resolved document becomes unresolved or a resolved rule acquires a rule error.
 Resolving a formerly missing or ambiguous document without its cited rule is a change.
@@ -408,14 +414,17 @@ Tie breaks use source ID, path, the earlier relation (or later on addition), the
 `[source_rule, fragment, before, after]` with each present side encoded as an array in §4.3 field order.
 A filtered endpoint removes the occurrence from that view.
 An unresolved target alone does not make a comparison fail. Changes run without the optional query engine.
-For the baseline and handle derivation see `DESIGN-document-graph-refresh`.
+For the capture, pairing and handle derivation see `DESIGN-document-graph-refresh`.
 
 A directed hop key orders the source ID, path and source rule before the relation, target ID or written name,
-target path, unresolved reason and target fragment. A handle is an opaque digest of that key, the selected
-view and its occurrences ordered by character span and occurrence ID. An occurrence ID combines its physical
-source path, starting offset and ordinal in that document. Rebuild the view from Markdown to expand a handle.
+target path and unresolved reason. A hop handle is `h-` and 16 hexadecimal characters of the SHA-256 digest over that
+key, the rule of an incoming rule seed and the occurrences ordered by character span and occurrence ID. An occurrence ID
+combines its physical source path, starting offset and ordinal in that document. Matrix handles start with `m-` and
+change handles with `c-`. The view is no part of a hop or route handle, because a view shows all citations of a document
+pair, or all rows of a route, or none. Detail rebuilds the evidence from Markdown and compares the complete handle.
+A change to the text or position of its citations expires a handle. An edit to another document does not.
 A unique alias selects its owner's physical path even if other files share that owner's canonical ID.
-A limit outside 1–500 or a filtered seed fails with `ARGUMENT_INVALID`. Graph reads may reuse the index memo without writing it.
+A limit outside 1–500 fails with `ARGUMENT_INVALID`. Graph reads may reuse the index memo without writing it.
 No database or handle registry persists across invocations.
 
 ## 4. Interfaces & Data Contracts
@@ -424,8 +433,10 @@ No database or handle registry persists across invocations.
 
 ```bash
 devkit docs graph schema
-devkit docs graph changes --staged --check --history --namespace global --offset 0 --limit 50 --format json
+devkit docs graph changes --staged --history --namespace global --offset 0 --limit 50 --format json
 devkit docs graph paths CAP-DOCS-document-model#outcome-traces --direction in --depth 2
+devkit docs graph paths CAP-DOCS-document-model --direction in --limit 50 --offset 50   # the next page
+devkit docs graph detail h-8eaf6e86e4d93f09           # the citations behind a listed hop
 devkit docs refs ADR-example --supersedes            # the decisions it supersedes, with replaced scope
 devkit docs refs ADR-example --supersedes --direction in  # the ADRs superseding it
 devkit docs resolve CAP-CORE-search UC-find-docs     # the path of each ID
@@ -474,14 +485,21 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 | --- | --- |
 | `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
 | `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares; with `--supersedes`, also `supersedes: true` and `items` (`id`, `path`, `status`, `scope`, `line`, `text`) |
-| `graph changes` | `before_id`, `after_id`, `staged`, `namespace`, `history`, `total`, `offset`, `limit`, `next`, `truncated`, `notices` and either `groups` or `handle` and `occurrences` |
+| `graph paths` | `hops` (`handle`, `count`, `source`, `source_path`, `source_rule`, `relation`, `target`, `target_path`, `fragments`: `fragment`, `count`, `rule_error`, `reason`, `proposed`; a key without a value is left out), `paths` (lists of handles), `total` (paths), `offset`, `limit`, `next`, `truncated`, `hidden` (depth 1 only), `notices` |
+| `graph changes` | `before_id`, `after_id`, `staged`, `namespace`, `history`, `groups`, `total`, `offset`, `limit`, `next`, `truncated`, `notices` |
+| `graph detail` | `occurrences`, `total`, `offset`, `limit`, `next`, `truncated`, `notices`; for a change also the five input keys of `graph changes` and `handle`; for a matrix route also `matrix`, `seed`, `direction` and `handle` |
 | `AreaRollupUseCase` (`AreaRollup.to_dict()`, no command) | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `linked` and `unlinked` are `null` without `with_evidence`, `active_work` is `null` without `active_work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `with_remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
-Text `[PATH]` lines name the local ordinals of `[HOP]` lines that carry full handles. JSON paths carry full handles.
-On ordinary paths, text prints a repeated physical path once unless the same ID has multiple paths on the page.
+On ordinary paths, text prints the facts equal on every hop of a page once in `[SHARED]`, then one `[HOP]` per hop with
+its full handle and local ordinal. `rules` lists the resolved target rules, with `-` for citations of the whole document.
+With a `reason` it lists the rules as written. Each failed rule has a `[RULE_ERROR: <ordinal> fragment= error= count=]` line. Per-rule counts of
+resolved rules appear in JSON only, where an entry without `fragment` cites the whole document. `[PATH]` lines name the
+ordinals above depth 1. A repeated physical path appears once unless the same ID has multiple paths on the page.
+`[SUMMARY]` and `[PAGE]` follow, with `hidden=` at depth 1, then any `[NEXT_CMD]` and `[HISTORY_CMD]`.
+A page holds each hop that its paths use. An omitted hop carries `handle`, `count`, `relation`, `proposed`, `omitted` and
+any `reason` and distinct `rule_errors`. `next` is an offset or null.
 Graph schema lists labels, relationship types, scalar properties, grammar, examples and limits.
-Paths carry grouped `hops` and `paths` of handles. Detail returns `occurrences` with a `next` offset or null.
 Query returns `columns` and `rows`. All graph data commands report `truncated`.
 
 #### UX route matrices
@@ -489,7 +507,7 @@ Query returns `columns` and `rows`. All graph data commands report `truncated`.
 Use `graph paths ID --matrix element-action|step-element` on one visible UX document.
 The default `--direction out` selects its own interactions. Use `in` for interactions targeting it.
 Omit `--depth`. The defaults are `--offset 0` and `--limit 50` (1–500). Both commands use the
-graph byte limit and accept the usual namespace and history selection.
+graph byte limit. The listing accepts the usual namespace and history selection.
 
 - Element/action orders by source ID, path and display trigger.
 - Step/element orders first by use case ID, step key and path, then by source and trigger. Show physical paths on ambiguous step or endpoint labels before paging. Each distinct
@@ -500,7 +518,7 @@ graph byte limit and accept the usual namespace and history selection.
 - Successful item keys named `absent` or `invalid` use the full selector spelling, such as `{item:absent}`.
 - Text gives the seed and direction in `[MATRIX]`, common fields in `[SHARED]` and one `[ROUTE]` per
   group. The seed implies the outgoing source or incoming target. A coordinate equal to the step list
-  represents both. Follow a full handle with `graph detail HANDLE` in the same view.
+  represents both. Follow a full handle with `graph detail HANDLE`.
 - Detail prints `[OCCURRENCE]` with source and cells, then applicable `[ITEM]`, `[STEP]`, `[TARGET_BINDING]`
   and `[CAPABILITY]` facts. Both commands emit `[SUMMARY]`, `[PAGE]` and, for another page, `[NEXT_CMD]`.
 - JSON includes `matrix`, `seed`, `direction`, `total`, `offset`, `limit`, `next` (offset or null),
@@ -511,9 +529,9 @@ graph byte limit and accept the usual namespace and history selection.
   `capabilities`. Bindings preserve `written` with nullable `id`, `path`, `key`, `reason`, `line`, `text`,
   `fragment` and `rule_error`. An oversized entry sets `omitted` and keeps only the handle and count or
   the path, line and span. Advance using `next`.
-- A handle binds view, matrix, physical seed, direction, coordinate and all contributing evidence,
+- A handle binds matrix, physical seed, direction, coordinate and all contributing evidence,
   including resolved item and step text. For `ARGUMENT_INVALID` after edits, repeat the listing.
-  Content comes from the same texts as the index on each read. The Git baseline stays citation-only.
+  Content comes from the same texts as the index on each read.
   See `DESIGN-document-interactions` for identity and token derivation.
 
 #### Interaction query vocabulary
@@ -527,10 +545,13 @@ A content query adds `Document-[:HAS_INTERACTION]->Interaction`. The interaction
 All five relationships expose `occurrence` and `written`. Capability links add `fragment` and `rule_error`.
 Unresolved bindings have no outgoing link. Use `OPTIONAL MATCH` to retain those rows.
 
-`graph changes` accepts `--staged`, `--history`, `--namespace NAME`, `--offset N`, `--limit N` and
-at most one of `--refresh`, `--check` and `--detail HANDLE`.
-Text rows use `[CHANGE]` or `[OCCURRENCE]` with `before_` and `after_` prefixes, then `[SUMMARY]`,
-`[PAGE]` and an optional `[NEXT_CMD]`. The summary identifies both snapshots, the view, truncation and any detail handle.
+#### Change groups and occurrences
+
+`graph changes` accepts `--staged`, `--history`, `--namespace NAME`, `--offset N` and `--limit N`. A change handle
+names its side, history flag and namespace, so `graph detail HANDLE` rebuilds the group without them.
+Text rows use `[CHANGE]`, or `[OCCURRENCE]` in detail, with `before_` and `after_` prefixes, then `[SUMMARY]`,
+`[PAGE]` and an optional `[NEXT_CMD]`. The summary identifies both snapshots, the view and truncation. Citation text in
+detail leaves out empty fields, `occurrence` and a false `proposed`.
 
 Each ordinary JSON group carries `kind`, `count`, `handle`, `source`, `source_path`, `source_rule`, `fragment`, `before` and `after`.
 Each side is null when absent or gives `relation`, `written`, `target`, `target_path`, `reason`, `rule_error`, `scope`,
@@ -539,7 +560,6 @@ Each side is null when absent or gives `relation`, `written`, `target`, `target_
 `kind`, `handle` and `count` for groups or `source_path` and the field, line, column and span per available side for occurrences.
 Omissions set `truncated` and count toward the next offset. A view or locator that cannot fit even after
 omission raises `ARGUMENT_INVALID`. The byte limit covers graph data, excluding index diagnostics.
-`--check` bypasses graph storage. `--refresh` rebuilds the HEAD baseline even if an older one is available.
 
 ### 4.4 Exit Codes
 
@@ -553,7 +573,6 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 | `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access, resolve conflicts and stage or remove any intent-to-add entries before retrying. |
 | `DOCS_GRAPH_CHANGED` | `ERROR` | `AdvisoryError` | Inputs changed during comparison. Retry once they are stable. |
 | `CONFIG_INVALID` | `ERROR` | `ConfigError` | A captured project configuration is malformed TOML. Repair the indicated snapshot. |
-| `DOCS_GRAPH_MISMATCH` | `ERROR` | `AdvisoryError` | Verification disagreed on the indicated side or grouping. Report the reproducible comparison. |
 | `DOCS_GRAPH_ENGINE` | `ERROR` | `AdvisoryError` | The engine could not load or execute the query. |
 | `DOCS_GRAPH_TIMEOUT` | `ERROR` | `AdvisoryError` | Query execution exceeded its deadline or was interrupted. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |

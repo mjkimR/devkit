@@ -40,7 +40,7 @@ Use the authored interaction as the common evidence for both presentations.
 
 An author can add an item key without revising unrelated rows. A missing key limits the answer
 to the source element. A row move can invalidate a detail handle. The disposable projection in
-`ADR-document-graph-projection` and citation baseline in `ADR-document-graph-refresh` retain their roles.
+`ADR-document-graph-projection` retains its role.
 
 ## 6. Confirmation
 

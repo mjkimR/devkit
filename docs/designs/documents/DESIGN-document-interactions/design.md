@@ -26,7 +26,7 @@ Feedback and resolved step text contribute to the route evidence separately.
 ## Handle datasheet
 
 `graph paths --matrix` emits the token in each route's `handle` field. `graph detail HANDLE` reads it
-on another invocation. Neither command stores a handle or an interaction in the citation baseline.
+on another invocation without the view options of the listing. Neither command stores a handle or an interaction.
 
 Use compact UTF-8 JSON with no ASCII escaping, no extra spaces and the following field order.
 Encode absent values as null. The seed is the array of canonical ID and physical path.
@@ -36,11 +36,12 @@ Encode absent values as null. The seed is the array of canonical ID and physical
    `source, path, line, start, end, occurrence, cells, trigger, item, steps, global_reason, target, capabilities`.
    The cells and repeated bindings retain authored order. Each binding uses
    `written, id, path, key, reason, line, text, fragment, rule_error`.
-3. Encode the context array of namespace, history flag, matrix name, direction, seed and coordinate.
+3. Encode the context array of matrix name, direction, seed and coordinate. The namespace and history flag stay out,
+   because a view shows all rows of a route or none.
    Element/action uses three empty strings for the coordinate array. Step/element uses use case ID,
    key and path, or a gap name followed by two empty strings.
-4. Append the raw evidence digest to the encoded context. Compute SHA-256 and encode the digest
-   as URL-safe Base64 without padding.
+4. Append the raw evidence digest to the encoded context. Compute SHA-256 and keep the first 16 lowercase hex
+   characters.
 5. Prefix that result with `m-<matrix initial><direction initial>-<tag>-`. The tag is the first
    16 lowercase hex characters of SHA-256 over the JSON array of seed, source path and display trigger.
    `GraphDetailUseCase` uses the tag to narrow the search and checks the complete token for equality.
@@ -48,7 +49,7 @@ Encode absent values as null. The seed is the array of canonical ID and physical
 For example, the incoming element/action route from `UX-browse-formal-documents` to
 `UX-read-supporting-artifact` at source span [2943, 3104) has row ID
 `4899cfc502dcf116bba686733dce26e8` and handle
-`m-ei-7b19318d89a28f98-UeH0_eiOUaz9AbkawyslXDmXgVgVkO90Gx7C0efPeMQ`.
+`m-ei-7b19318d89a28f98-ebab83e82fdb21ac`.
 The corresponding step/element token starts with `m-si-` and has a different final digest.
 
 ## Authority boundary
