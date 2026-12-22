@@ -6,6 +6,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,7 +14,9 @@ from typing import Any
 
 from devkit.advisory import Actor, AdvisoryError, Retry
 
+from devkit_docs.features.documents.models.content import Binding, Occurrence
 from devkit_docs.features.documents.models.graph import (
+    CONTENT_PROPERTIES,
     DOCUMENT_PROPERTIES,
     EDGE_PROPERTIES,
     MAX_BYTES,
@@ -27,16 +30,22 @@ from devkit_docs.features.documents.models.graph import (
     Unresolved,
 )
 
+type _Node = tuple[str, dict[str, Scalar], str]
+type _Link = tuple[str, str, dict[str, Scalar], str]
+
 
 def _engine_error(message: str, fix: str) -> AdvisoryError:
     return AdvisoryError(message, code="DOCS_GRAPH_ENGINE", actor=Actor.USER, retry=Retry.AFTER_FIX, fix=fix)
 
 
-def _properties(record: Node | Unresolved | Edge, names: tuple[str, ...]) -> dict[str, Scalar]:
+def _properties(record: Node | Unresolved | Edge | Binding, names: tuple[str, ...]) -> dict[str, Scalar]:
+    return _scalars({name: getattr(record, name) for name in names})
+
+
+def _scalars(values: dict[str, Scalar]) -> dict[str, Scalar]:
     # GraphQLite 1.0.0 reads text as C strings. A NUL would silently change equality and returned values.
     props: dict[str, Scalar] = {}
-    for name in names:
-        value = getattr(record, name)
+    for name, value in values.items():
         if isinstance(value, str) and "\0" in value:
             raise _engine_error(
                 f"The graph engine cannot represent a NUL in {name}.",
@@ -47,22 +56,104 @@ def _properties(record: Node | Unresolved | Edge, names: tuple[str, ...]) -> dic
     return props
 
 
-def _request(graph: Graph, query: Query) -> bytes:
+def _reasons(bindings: tuple[Binding, ...]) -> str | None:
+    if not bindings:
+        return "absent"
+    if len(bindings) == 1:
+        return bindings[0].reason
+    failures = []
+    for binding in bindings:
+        if binding.reason:
+            written = binding.written
+            if binding.key:
+                written += f" {binding.key}"
+            if binding.fragment is not None:
+                written += f"#{binding.fragment}"
+            failures.append(f"{written}: {binding.reason}")
+    return "; ".join(failures) or None
+
+
+def _interaction(row: Occurrence) -> dict[str, Scalar]:
+    return _scalars(
+        {
+            "source": row.source,
+            "path": row.path,
+            "line": row.line,
+            "start": row.start,
+            "end": row.end,
+            "occurrence": row.occurrence,
+            "trigger": row.trigger,
+            "trigger_cell": row.cells[0],
+            "step": row.cells[1],
+            "from": row.cells[2],
+            "to": row.cells[3],
+            "target": row.cells[4],
+            "capability": row.cells[5],
+            "feedback": row.cells[6],
+            "item_reason": row.item.reason,
+            "step_reason": "global" if row.global_reason is not None else _reasons(row.steps),
+            "global_reason": row.global_reason,
+            "target_reason": row.target.reason,
+            "capability_reason": _reasons(row.capabilities),
+        }
+    )
+
+
+def _links(row: Occurrence) -> Iterator[tuple[str, str, Binding]]:
+    yield "ON_ITEM", "ContentItem", row.item
+    for step in row.steps:
+        yield "SERVES", "Step", step
+    yield "TARGETS", "Document", row.target
+    for capability in row.capabilities:
+        yield "USES_CAPABILITY", "Document", capability
+
+
+def _content(rows: tuple[Occurrence, ...], documents: dict[str, str], nodes: list[_Node], edges: list[_Link]) -> None:
+    # Share each step or item by physical owner and key, even when a row uses an alias.
+    local: dict[tuple[str, str, str], str] = {}
+    for row in rows:
+        key = str(len(nodes))
+        nodes.append((key, _interaction(row), "Interaction"))
+        owner = documents[row.path]
+        evidence: dict[str, Scalar] = {"occurrence": row.occurrence, "written": row.cells[0]}
+        edges.append((owner, key, evidence, "HAS_INTERACTION"))
+        for relation, label, binding in _links(row):
+            if binding.reason is not None or binding.path is None:
+                continue
+            if label == "Document":
+                target = documents[binding.path]
+            else:
+                if binding.key is None:
+                    continue
+                identity = (label, binding.path, binding.key)
+                if identity not in local:
+                    local[identity] = str(len(nodes))
+                    nodes.append((local[identity], _properties(binding, CONTENT_PROPERTIES[label]), label))
+                target = local[identity]
+            props = _scalars({"occurrence": row.occurrence, "written": binding.written})
+            if relation == "USES_CAPABILITY":
+                props.update(_properties(binding, ("fragment", "rule_error")))
+            edges.append((key, target, props, relation))
+
+
+def _request(graph: Graph, query: Query, rows: tuple[Occurrence, ...]) -> bytes:
     # Bulk insertion uses the external key to wire endpoints. The Document properties
     # replace its default "id" with the canonical ID, which need not be unique.
     keys: dict[Node | Unresolved, str] = {node: str(i) for i, node in enumerate(graph.nodes)}
-    edges = []
+    edges: list[_Link] = []
     for edge in graph.edges:
         if isinstance(edge.target, Unresolved) and edge.target not in keys:
             keys[edge.target] = str(len(keys))
         props = _properties(edge, EDGE_PROPERTIES)
         edges.append((keys[edge.source], keys[edge.target], props, edge.relation))
-    nodes = []
+    nodes: list[_Node] = []
     for node, key in keys.items():
         if isinstance(node, Node):
             nodes.append((key, _properties(node, DOCUMENT_PROPERTIES), "Document"))
         else:
             nodes.append((key, _properties(node, UNRESOLVED_PROPERTIES), "Unresolved"))
+    if query.content and rows:
+        _content(rows, {node.path: keys[node] for node in graph.nodes}, nodes, edges)
     return json.dumps((nodes, edges, query.statement, query.params, query.columns, query.limit)).encode()
 
 
@@ -125,10 +216,10 @@ def _isolated(request: bytes) -> dict[str, Any]:
         return json.loads((Path(directory) / "result.json").read_bytes())
 
 
-def execute(graph: Graph, query: Query) -> dict[str, Any]:
+def execute(graph: Graph, query: Query, rows: tuple[Occurrence, ...] = ()) -> dict[str, Any]:
     """Execute a validated read. Deliver only a complete response from a successful worker."""
     try:
-        return _isolated(_request(graph, query))
+        return _isolated(_request(graph, query, rows))
     except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
         reason = "was interrupted" if isinstance(exc, KeyboardInterrupt) else f"exceeded {TIMEOUT_SECONDS} seconds"
         raise AdvisoryError(

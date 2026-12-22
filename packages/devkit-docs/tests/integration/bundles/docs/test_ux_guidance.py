@@ -50,6 +50,22 @@ def test_ux_writing_is_a_core_instruction_with_the_agreed_rules() -> None:
     assert_rule(usecase, "system step", "cites", "screen", "response")
 
 
+def test_optional_item_example_reuses_a_local_key_across_transitions() -> None:
+    guide = raw("instructions/ux-writing.md")
+    assert_rule(guide, "declare", "once", "UX document", "{#item:files}")
+    assert_rule(guide, "Trigger", "{item:files}", "same document")
+    assert_rule(guide, "omit", "suffixes", "matching labels")
+    assert_rule(guide, "docs graph paths", "--matrix element-action", "--matrix step-element")
+    assert len(re.findall(r"^- .+ \{#item:files\}$", guide, re.MULTILINE)) == 1
+    rows = [
+        line.strip("|").split("|") for line in guide.splitlines() if line.startswith("|") and "{item:files}" in line
+    ]
+    assert all(len(row) == 7 for row in rows)
+    assert len({row[0].strip() for row in rows}) == 1
+    assert all(row[0].rstrip().endswith(" {item:files}") for row in rows)
+    assert len({row[2].strip() for row in rows}) >= 2
+
+
 def test_ux_writing_maps_surfaces_beyond_pages_and_forms_onto_the_contract() -> None:
     """SPEC-ux-writing-non-page-surfaces AC-01 to AC-05, AC-07 and the template comment of AC-02."""
     guide = raw("instructions/ux-writing.md")

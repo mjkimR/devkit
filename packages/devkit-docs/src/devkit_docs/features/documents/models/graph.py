@@ -11,8 +11,47 @@ MAX_LIMIT = 500
 MAX_INPUT_BYTES = 8_192
 TIMEOUT_SECONDS = 10
 
-LABELS = ("Document", "Unresolved")
+LABELS = ("Document", "Unresolved", "Interaction", "ContentItem", "Step")
+# Only citation relations are valid in the saved baseline.
 RELATIONS = ("REFERENCES", "DEPENDS_ON", "SUPERSEDES")
+ALL_RELATIONS = (
+    *RELATIONS,
+    "HAS_INTERACTION",
+    "ON_ITEM",
+    "SERVES",
+    "TARGETS",
+    "USES_CAPABILITY",
+)
+CONTENT_PROPERTIES = {
+    "Interaction": (
+        "source",
+        "path",
+        "line",
+        "start",
+        "end",
+        "occurrence",
+        "trigger",
+        "trigger_cell",
+        "step",
+        "from",
+        "to",
+        "target",
+        "capability",
+        "feedback",
+        "item_reason",
+        "step_reason",
+        "global_reason",
+        "target_reason",
+        "capability_reason",
+    ),
+    "ContentItem": ("id", "path", "key", "line", "text"),
+    "Step": ("id", "path", "key", "line", "text"),
+    "HAS_INTERACTION": ("occurrence", "written"),
+    "ON_ITEM": ("occurrence", "written"),
+    "SERVES": ("occurrence", "written"),
+    "TARGETS": ("occurrence", "written"),
+    "USES_CAPABILITY": ("occurrence", "written", "fragment", "rule_error"),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,12 +133,16 @@ class Query:
     _bindings: tuple[tuple[str, Scalar], ...]
     columns: tuple[str, ...]
     limit: int
+    content: bool
 
-    def __init__(self, statement: str, params: dict[str, Scalar], columns: tuple[str, ...], limit: int) -> None:
+    def __init__(
+        self, statement: str, params: dict[str, Scalar], columns: tuple[str, ...], limit: int, *, content: bool = False
+    ) -> None:
         object.__setattr__(self, "statement", statement)
         object.__setattr__(self, "_bindings", tuple(params.items()))
         object.__setattr__(self, "columns", columns)
         object.__setattr__(self, "limit", limit)
+        object.__setattr__(self, "content", content)
 
     @property
     def params(self) -> dict[str, Scalar]:

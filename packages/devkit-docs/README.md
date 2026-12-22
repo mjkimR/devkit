@@ -36,6 +36,20 @@ See [the docs reference](../../docs/development/reference/docs.md#review-citatio
 Only `graph query` requires the optional
 `graph` extra and extension-enabled SQLite 3.45 or newer.
 
+Both UX matrices work without item keys. To trace actions to one Content item, end its list entry with
+`{#item:files}` and each matching Trigger with `{item:files}` in the same UX document.
+[UX writing](src/devkit_docs/bundles/docs/bundle/instructions/ux-writing.md#optional-item-keys) shows how to
+reuse the key when an action appears in two states.
+
+```bash
+uv run devkit docs graph paths UX-browse-formal-documents --matrix element-action  # actions on this element
+uv run devkit docs graph paths UX-browse-formal-documents --matrix step-element    # steps served by this element
+uv run devkit docs graph detail HANDLE                             # source rows for one route
+```
+
+Replace `UX-browse-formal-documents` with a UX ID and `HANDLE` with a route's handle. Add `--direction in` to either
+`paths` command to find actions that lead to the element.
+
 The `search` extra enables dense and hybrid `devkit docs search`. Release wheels and other install forms:
 [install guide](../../guides/INSTALL_GUIDE.md).
 

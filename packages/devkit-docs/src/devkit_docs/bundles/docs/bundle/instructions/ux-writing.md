@@ -65,6 +65,33 @@ status display fits it by these criteria, not by an exception to the rules.
   exists.
 - **Feedback**: every interaction gives feedback; an irreversible one confirms or can be undone.
 
+## Optional item keys
+
+- To trace an action to a Content list item, declare its key once in that UX document by ending the item with
+  `{#item:files}`.
+- Start the key with a lower-case ASCII letter and use only lower-case ASCII letters, digits and single internal hyphens.
+- End each matching Trigger cell with `{item:files}` in the same document.
+- Separate each suffix from the text with a space and keep it outside code spans.
+- Omit the suffixes when no item link is needed. Matching labels alone create no link.
+
+For example, both views offer the same action on the file list.
+
+```markdown
+## 2. Content
+
+- Files (list) {#item:files}
+
+## 4. Interactions
+
+| Trigger | Step | From | To | Target | Capability | Feedback |
+| --- | --- | --- | --- | --- | --- | --- |
+| Open file {item:files} | `UC-example` 2 | list | loading | | | Show file name |
+| Open file {item:files} | `UC-example` 2 | preview | loading | | | Keep preview visible |
+```
+
+Run `devkit docs graph paths UX-example --matrix element-action` with the element's ID to check both transitions.
+Use `--matrix step-element` to see which steps they serve.
+
 ## Objects and the register
 
 - Name every object by its glossary term (`docs/steering/glossary.md` plus the selected registered namespace's

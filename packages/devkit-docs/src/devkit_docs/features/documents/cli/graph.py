@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shlex
+from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
@@ -41,7 +42,7 @@ LIMIT = click.option(
 
 @click.group(name="graph")
 def graph_cmd() -> None:
-    """Trace citations and inspect their sources. Start with graph schema."""
+    """Trace citations and UX interactions. Start with graph schema."""
 
 
 @graph_cmd.command(name="schema")
@@ -58,13 +59,13 @@ def schema_cmd(workspace_root: str | None, output_format: str) -> None:
         return
     for label in schema["labels"]:
         click.echo(sentinel("LABEL", label, properties=",".join(schema["properties"][label])))
-    click.echo(
-        sentinel(
-            "RELATIONSHIPS",
-            ",".join(schema["relationships"]),
-            properties=",".join(schema["properties"]["relationships"]),
-        )
-    )
+    citations = [relation for relation in schema["relationships"] if relation not in schema["properties"]]
+    properties = ",".join(schema["properties"]["relationships"])
+    click.echo(sentinel("RELATIONSHIPS", ",".join(citations), properties=properties))
+    for relation in schema["relationships"]:
+        if relation in schema["properties"]:
+            click.echo(sentinel("RELATIONSHIPS", relation, properties=",".join(schema["properties"][relation])))
+    click.echo(sentinel("MATRICES", ",".join(schema["matrices"]), seed="UX", option="--matrix"))
     click.echo(fields_line("FILTERS", **schema["filters"]))
     click.echo(fields_line("DIRECTIONS", **schema["directions"]))
     click.echo(fields_line("LIMITS", **schema["limits"]))
@@ -92,15 +93,27 @@ def _endpoint(document: str, fragment: str | None) -> str:
     return document if fragment is None else f"{document}#{fragment}"
 
 
-def _echo_paths(data: dict[str, Any]) -> None:
+def _echo_paths(data: dict[str, Any], direction: str) -> None:
     # Keep long, copyable handles on the hop only. Ordinals are local to this text response.
     numbers = {hop["handle"]: str(i) for i, hop in enumerate(data["hops"], 1)}
+    paths: dict[str, set[str]] = defaultdict(set)
+    for hop in data["hops"]:
+        for side in ("source", "target"):
+            if path := hop.get(f"{side}_path"):
+                paths[hop[side]].add(path)
+    shown: set[str] = set()
     for hop in data["hops"]:
         ordinal = numbers[hop["handle"]]
         if hop.get("omitted"):
             click.echo(sentinel("HOP", ordinal, **hop))
             continue
         errors = {key: hop[key] for key in ("reason", "rule_error", "proposed") if hop[key]}
+        locations = {}
+        for side in ("source", "target"):
+            path = hop[f"{side}_path"]
+            if path and (path not in shown or len(paths[hop[side]]) > 1):
+                locations[f"{side}_path"] = path
+                shown.add(path)
         click.echo(
             sentinel(
                 "HOP",
@@ -110,20 +123,68 @@ def _echo_paths(data: dict[str, Any]) -> None:
                 relation=hop["relation"],
                 target=_endpoint(hop["target"], hop["fragment"]),
                 count=hop["count"],
-                source_path=hop["source_path"],
-                target_path=hop["target_path"],
+                **locations,
                 **errors,
             )
         )
     for path in data["paths"]:
         click.echo(sentinel("PATH", ",".join(numbers[key] for key in path)))
-    click.echo(fields_line("SUMMARY", paths=len(data["paths"]), hops=len(data["hops"]), truncated=data["truncated"]))
+    click.echo(
+        fields_line(
+            "SUMMARY",
+            paths=len(data["paths"]),
+            hops=len(data["hops"]),
+            direction=direction,
+            truncated=data["truncated"],
+        )
+    )
+
+
+def _page_args(command: list[str], limit: int, view: View, workspace_root: str | None) -> list[str]:
+    args = [*command, "--limit", str(limit)]
+    if view.namespace is not None:
+        args.extend(["--namespace", view.namespace])
+    if view.history:
+        args.append("--history")
+    if workspace_root is not None:
+        args.extend(["-w", workspace_root])
+    context = click.get_current_context()
+    if context.get_parameter_source("output_format") == click.core.ParameterSource.COMMANDLINE:
+        args.extend(["--format", context.params["output_format"]])
+    return args
+
+
+def _echo_matrix(data: dict[str, Any], args: list[str]) -> None:
+    routes = []
+    seed_field = "source" if data["direction"] == "out" else "target"
+    for record in data["routes"]:
+        route = record.copy()
+        if route.get(seed_field) == data["seed"]:
+            del route[seed_field]
+        if "coordinate" in route and route["coordinate"] == route["steps"]:
+            del route["steps"]
+        routes.append(route)
+    shared = {}
+    if len(routes) > 1:
+        # Omitted entries lack the route fields, so they never inherit another route's facts.
+        for key, value in routes[0].items():
+            if key not in ("count", "handle", "omitted") and all(key in r and r[key] == value for r in routes[1:]):
+                shared[key] = value
+    click.echo(sentinel("MATRIX", data["matrix"], seed=data["seed"], direction=data["direction"]))
+    if shared:
+        click.echo(fields_line("SHARED", **shared))
+    for route in routes:
+        click.echo(fields_line("ROUTE", **{key: value for key, value in route.items() if key not in shared}))
+    click.echo(fields_line("SUMMARY", truncated=data["truncated"]))
+    echo_page(COMMAND, data["total"], data["offset"], data["limit"], len(routes), args)
 
 
 @graph_cmd.command(name="paths")
 @click.argument("seed", metavar="ID")
 @click.option("--direction", default="out", show_default=True, help="out follows authored links, in finds citations")
-@click.option("--depth", type=int, default=1, show_default=True, help=f"Maximum hops (1 to {MAX_HOPS})")
+@click.option("--depth", type=int, help=f"Maximum citation hops (1 to {MAX_HOPS}, default 1)")
+@click.option("--matrix", help="List UX routes by element-action or step-element, without --depth")
+@click.option("--offset", type=int, default=0, show_default=True, help="Matrix routes to skip")
 @NAMESPACE
 @HISTORY
 @LIMIT
@@ -133,17 +194,54 @@ def _echo_paths(data: dict[str, Any]) -> None:
 def paths_cmd(
     seed: str,
     direction: str,
-    depth: int,
+    depth: int | None,
+    matrix: str | None,
+    offset: int,
     namespace: str | None,
     history: bool,
     limit: int,
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Trace ID or CAP-X#slug. A rule filters the first hop only. Expand a hop with graph detail HANDLE."""
+    """Trace ID or CAP-X#slug. A rule filters the first hop only. Expand a hop or route with graph detail HANDLE."""
     root = resolve_root(workspace_root)
     view = View(namespace, history)
-    _run(lambda: GraphPathsUseCase().execute(root, view, seed, direction, depth, limit), output_format, _echo_paths)
+
+    def render(data: dict[str, Any]) -> None:
+        if matrix is None:
+            _echo_paths(data, direction)
+            return
+        command = ["graph", "paths", seed, "--direction", direction, "--matrix", matrix]
+        _echo_matrix(data, _page_args(command, limit, view, workspace_root))
+
+    _run(
+        lambda: GraphPathsUseCase().execute(root, view, seed, direction, depth, limit, matrix=matrix, offset=offset),
+        output_format,
+        render,
+    )
+
+
+def _echo_occurrence(item: dict[str, Any]) -> None:
+    if "cells" not in item:
+        click.echo(fields_line("OCCURRENCE", **{key: value for key, value in item.items() if value is not None}))
+        return
+    locator = {key: item[key] for key in ("source", "path", "line", "start", "end", "occurrence")}
+    columns = ("trigger", "step", "from", "to", "target", "capability", "feedback")
+    cells: dict[str, str] = dict(zip(columns, item["cells"], strict=False))
+    for index, cell in enumerate(item["cells"][len(columns) :], len(columns) + 1):
+        cells[f"cell_{index}"] = cell
+    click.echo(fields_line("OCCURRENCE", **locator, **cells))
+    for name, bindings in (
+        ("ITEM", [item["item"]]),
+        ("STEP", item["steps"]),
+        ("TARGET_BINDING", [item["target"]]),
+        ("CAPABILITY", item["capabilities"]),
+    ):
+        for binding in bindings:
+            fields = {key: value for key, value in binding.items() if value is not None and key != "text"}
+            if not binding["written"] or binding["written"].strip("`") in (binding["id"], binding["key"]):
+                del fields["written"]
+            click.echo(fields_line(name, **fields))
 
 
 @graph_cmd.command(name="detail")
@@ -164,20 +262,16 @@ def detail_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Page a hop's source locations using the same --namespace and --history as graph paths."""
+    """Page hop or matrix evidence using the same --namespace and --history as graph paths."""
     root = resolve_root(workspace_root)
     view = View(namespace, history)
 
     def render(data: dict[str, Any]) -> None:
+        if "matrix" in data:
+            click.echo(sentinel("MATRIX", data["matrix"], seed=data["seed"], direction=data["direction"]))
         for item in data["occurrences"]:
-            click.echo(fields_line("OCCURRENCE", **{key: value for key, value in item.items() if value is not None}))
-        args = ["graph", "detail", handle, "--limit", str(limit)]
-        if namespace is not None:
-            args.extend(["--namespace", namespace])
-        if history:
-            args.append("--history")
-        if workspace_root is not None:
-            args.extend(["-w", workspace_root])
+            _echo_occurrence(item)
+        args = _page_args(["graph", "detail", handle], limit, view, workspace_root)
         click.echo(fields_line("SUMMARY", truncated=data["truncated"]))
         echo_page(COMMAND, data["total"], offset, limit, len(data["occurrences"]), args)
 
