@@ -4,11 +4,10 @@ title: Steer adaptive work and finish with the best verified result
 summary: Keep adaptive work focused when the user shares ideas. Let the user steer the active task explicitly and finish with the best available result without starting more experiments.
 status: planned
 created: 2026-12-22
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DLV-adaptive-development]
+related_usecases: [UC-advance-an-idea]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-adaptive-steering] Steer adaptive work and finish with the best verified result
 
@@ -36,38 +35,61 @@ with `/steer converge`. The original target remains visible for comparison.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Steer adaptive work and finish with the best verified result so that system capabilities are extended.
+- As a product owner in `UC-advance-an-idea`, I can think aloud while the Host keeps useful work moving.
+- I can set a constraint, change priorities or ask the Host to finish what it has and report any shortfall.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded** covers phrase matching, depth presets, a new CLI or ledger, SDD control and automatic landing.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Select and remove the controls
+- **Given** a consumer without devkit-spec
+- **When** it selects, removes and reselects adaptive-dev
+- **Then** both skills follow selection and project-owned context survives unchanged.
 
-## 5. Carried Proposal Notes
+### [AC-02] Validate the task and syntax
+- **Given** missing, ambiguous, completed or SDD work, or an invalid verb or argument
+- **When** the user invokes `/steer`
+- **Then** report the correction without starting a task, writing files or changing mode.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Hear suggestions without preemption
+- **Given** parallel writers
+- **When** an idea, note or request for consideration arrives
+- **Then** keep both running and dispose of the requested comparison once by wrap-up.
 
-### 2. Technical Spike Questions
+### [AC-04] Prune at each choice
+- **Given** a probe whose answers cannot change the choice
+- **When** the Host selects work
+- **Then** skip it until material evidence changes and continue useful work for the unmet goal.
 
-- **Q1.** Can the Host distinguish a valuable deeper investigation from an interesting detour?
-  Replay the same cache suggestion with and without evidence that repeated setup dominates runtime.
-  Check which observation would change the next choice.
-- **Q2.** Can the Host finish safely when convergence arrives during competing writes or between
-  batches? Trace the retained result, assignment ownership, outstanding checks and deferred work
-  through an interruption. Check for an unintended dispatch on return.
-- **Q3.** Can a second session recover the active mode from ordinary task evidence and the existing
-  checkpoint? Consider a CLI only if a reproducible failure needs a machine check that the Host
-  and existing context checks cannot supply.
+### [AC-05] Change only affected work
+- **Given** independent storage and rendering work
+- **When** a fact changes, a requirement binds or the user redirects storage
+- **Then** recheck storage and preserve rendering and the applicable constraints.
 
-### 3. Proposed Design & Impact
+### [AC-06] Converge with trials and pending batches
+- **Given** competing trials and a later batch
+- **When** convergence starts
+- **Then** recover returns safely, select only verified results, launch no new experiment or planned expansion and summarize deferred ideas.
 
-#### Choose the next action
+### [AC-07] Restore a partial result
+- **Given** a converging task at 65 seconds against a 50-second goal
+- **When** a session restores it
+- **Then** retain the mode and constraints, report the 15-second gap and permit wider exploration only after explicit resume on this task.
+
+### [AC-08] Failed checks
+- **Given** an unrepaired failure during convergence and no authorized exception
+- **When** no verified fallback qualifies
+- **Then** preserve unfinished work and report the failure without landing or claiming success.
+
+### [AC-09] Stop immediately
+- **Given** a dirty writer
+- **When** the user invokes `/steer stop`
+- **Then** halt product work and preserve ownership and recovery facts without starting a finishing pass.
+
+## 5. Agreed behavior
 
 In ordinary work, identify the remaining gap, an observation that would change the next action
 and a stopping condition before opening a line of investigation. Apply the same test to each
@@ -82,7 +104,7 @@ When an approach yields no new evidence, set it aside until a changed input, con
 observation makes a different result plausible. Continue other useful work toward unmet
 requirements. Preserve the time and resources needed to verify the result.
 
-#### Steer the active task
+### Steer the active task
 
 Ship `/steer` with `adaptive-dev:core`. The Host applies it to one verified, active adaptive task.
 It cannot start a task, change the project default or grant permission to land work.
@@ -101,7 +123,7 @@ Answer questions and honor direct instructions and factual corrections as usual.
 invalidates only evidence that depends on the wrong fact. Avoid phrase lists, sentiment scoring
 and inferred mode changes. A one-off opinion never changes how later messages are handled.
 
-#### Finish without expanding scope
+### Finish without expanding scope
 
 1. On convergence, identify the available results and the checks needed to retain one. Stop
    exploratory dispatch, including unstarted batches. Collect or stop active trials safely.
@@ -126,17 +148,3 @@ A redirect alone never silently lifts convergence. Clear task-specific state on 
 For example, a verified reduction from 100 seconds to 65 seconds leaves 15 seconds to the
 50-second target. On convergence, finish verification of the 65-second version and mention
 caching in one line. Report the shortfall even if all checks pass.
-
-#### Non-goals
-
-Exclude automatic natural-language mapping, exploration presets, fixed recursion limits,
-a feedback backlog and cross-workflow controls. Start with skill guidance and existing context
-sections. The initial change requires no CLI, extension schema or persistent event log.
-
-### 4. Lifecycle & Retirement Criteria
-
-Keep this as one draft because the same next-action decision governs suggestions, investigations
-and convergence. Verify the transitions together against the scenarios in `target-docs.md`.
-On acceptance, hand the agreed behavior to one feature spec. On rejection, retire the draft
-through the Backlog procedure. No selection, runtime or project setting changes at draft time.
-
