@@ -46,12 +46,12 @@ can replace the queued draft even after the project checkpoint changes.
 - What distinguishes a neutral proposal from a bound SDD proposal? Check legacy drafts,
   missing workflow metadata, namespace lookup and older clients. A damaged SDD binding
   must never make a proposal eligible for Adaptive pickup.
-- What is the smallest amount of metadata needed for lookup, resumption and safe transfer?
-  Check competing claims across checkouts and slug collisions against
+- Can the proposed header support lookup without imposing a body format? Locate transfer
+  and recovery evidence outside the required fields. Check competing claims and collisions against
   `CAP-DLV-spec-bundles` §3, “One slug, one unit”. Define the shared authority for pickup
   and when a local claim can be published or retried.
 - How do document lookup, active-work providers and rule selection recognize the two
-  workspace kinds? Test mixed anchors, orphaned files and interrupted moves.
+  workspace kinds? Test conflicting metadata, legacy SDD files and interrupted moves.
 - Which recovery facts can move out of the project checkpoint without breaking existing
   context checks, extensions, parallel work or experiments without a directory?
 
@@ -79,18 +79,38 @@ original task evidence. Neither the folder nor the current default can reselect 
 | Record | What it owns |
 | --- | --- |
 | Neutral proposal | Future request, rationale, priority and optional milestone |
-| Adaptive `work.md` | Current goal, progress, recovery links and eventual outcome |
+| Adaptive `spec.md` | Current goal, progress, recovery links and eventual outcome |
 | SDD `spec.md` | The existing formal Unit and its workflow binding |
 | Milestone | Theme and exit condition |
 | Living Spec | Retained product behavior, agreed direction and project decisions |
 
-Start an Adaptive workspace with one `work.md`. Keep its body free-form. A team can put
-a checklist in it and add `decisions.md`, `notes.md`, `experiments/` or `materials/` as needed.
-An immediate small task may skip both queue and workspace. Preserve the SDD layout and
-approval rules. Keep independent project and document checks for both approaches.
-Reserve SDD anchor and checklist names for formal work because `CAP-GOV-spec-rules`
-applies lifecycle and coverage checks to `spec.md` and `tasks.md` under `specs/`.
-Report a conflicting pair of anchors before changing either record.
+Use one `spec.md` per recorded workspace. Start Adaptive work with this minimal template.
+
+```markdown
+---
+id: SPEC-import-cancellation
+title: Cancel a running import
+approach: adaptive-dev
+status: active
+---
+
+Try cancelling a large import and check what happens to the rows already written.
+```
+
+Only the four header fields are required for the Adaptive template. Allow an empty body,
+free-form notes or a checklist. Supporting files such as `decisions.md`, `notes.md` and
+`experiments/` are optional. Require no particular headings, plan, task list or reconciliation
+file. A small immediate task can still skip both queue and workspace.
+
+Read status from the header without parsing prose. Use `active` and `paused` for unfinished
+work, `completed` for a verified result and `returned` for a historical attempt sent back
+to the queue. The header supports discovery. Resume still needs original task evidence.
+
+Apply the lightweight checks only to an explicit `approach: adaptive-dev` with valid identity
+and status and no conflicting workflow evidence. Keep the existing SDD path for legacy specs
+without an approach. A missing workflow alone never selects Adaptive. Report conflicting
+metadata before pickup or completion. Preserve shared project checks and SDD enforcement
+for damaged formal Units (`CAP-GOV-spec-rules` §3.8).
 
 ### Transfer and retirement
 
@@ -103,7 +123,7 @@ the last valid owner recoverable. Retry by the same request identity to avoid du
 | Event | Proposed handling |
 | --- | --- |
 | Deferred or stale | Review during backlog or milestone review. Age alone never authorizes deletion. |
-| Adaptive pickup | Retire the neutral proposal at successful transfer to `work.md`. The workspace now owns active work. |
+| Adaptive pickup | Retire the neutral proposal at successful transfer to the Adaptive `spec.md`. The workspace now owns active work. |
 | Pause or resume | Keep the same workspace and task identity. Leave the queue unchanged. |
 | Explicit return | End the active claim, retain its workspace as history and link one queued successor for the unfinished scope. |
 | Adaptive completion | Keep the workspace with a verified outcome and evidence. Remove it from the active view. |
@@ -115,6 +135,16 @@ Keep milestone membership on direct proposals. After transfer, evidence links le
 trace the outcome without counting a workspace as a second member. Handoff, dropping work
 and an empty queue each fall short of verified delivery. Closing a milestone never triggers
 bulk deletion.
+
+### Incoming prerequisites
+
+Use the shared `SPEC-` identity to preserve direct dependencies. At Adaptive handoff, resolve
+live incoming `depends_on` edges to the successor in the same change under the existing
+authorization rules. If an edge cannot move safely, retain the proposal and report the blocker.
+On return, redirect live edges to the queued successor before retiring the active claim.
+Only a uniquely resolved, valid completed spec satisfies a prerequisite. A paused or returned
+attempt stays unsatisfied. Keep the existing SDD scheduling contract
+(`CAP-DLV-backlog-and-milestones` §3.1).
 
 ### Adaptive decision tree
 
@@ -129,7 +159,7 @@ That assumption also informs the choice to omit progress reporting. If new measu
 show minute-long imports, surface both choices for review. Keep an unrelated file-format
 choice intact. Reconsideration alone changes neither an accepted decision nor the backlog.
 
-Keep task-local reasoning in `work.md` or an optional `decisions.md`. Link experiments where
+Keep task-local reasoning in `spec.md` or an optional `decisions.md`. Link experiments where
 they support a choice. Promote durable project decisions to the existing decision documents
 and link them from the workspace (`CAP-DLV-adaptive-development` §4, “Product notes and resume”).
 Record why a choice changed and which one replaced it. Avoid an ADR for every trial.
@@ -171,7 +201,9 @@ its original source and extension information intact.
 
 Test a mixed `specs/` tree in a fresh checkout. Locate an active Adaptive workspace by the
 former proposal identity and find its verified outcome in history after completion. Confirm
-that a free-form `work.md` needs no SDD artifacts, a broken SDD Unit still fails its checks
-and conflicting anchors cannot silently reclassify either. Upgrade a legacy checkpoint with
+that the minimal Adaptive header works with an empty body and optional notes. Reject missing
+or invalid status and conflicting bindings. Keep legacy SDD checks effective even for a broken
+Unit. Exercise a dependent through interrupted transfer, retry, pause, return and eventual
+completion. Verify that only verified completion unblocks it. Upgrade a legacy checkpoint with
 an extension and an immediate task that has no workspace. Restore the previous checkpoint
 if any recovery fact becomes unreachable.

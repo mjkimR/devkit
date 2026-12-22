@@ -25,8 +25,9 @@ to follow it from the backlog into a shared workspace and recover the reasoning 
 - Picking up a request under either approach preserves its context and leaves no duplicate open item.
 - A team can find active, paused and completed work recorded under `specs/` across both approaches.
   A later session can identify the approach, resume unfinished work or inspect a completed result.
-- Adaptive work can start with one free-form record. Small immediate tasks can skip the workspace.
-  Shared storage keeps SDD approvals and lifecycle checks scoped to SDD work.
+- Both approaches expose identity and status through `spec.md`. Adaptive teams can organize the
+  body freely and skip the workspace for small immediate tasks. SDD approvals and lifecycle
+  checks remain scoped to SDD work.
 - After a proposal leaves the queue and Adaptive context changes, a later session can still
   explain the outcome, find outstanding feedback and tell which decisions to revisit and why.
 - A project can enable both approaches together or use the rest of devkit without either.

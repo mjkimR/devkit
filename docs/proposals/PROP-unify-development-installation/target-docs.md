@@ -35,6 +35,11 @@ In `CAP-DLV-adaptive-development`:
   one routing pointer without changing the project default or creating task records.
   Retain the Adaptive role set, current-context template and exclusions from generated content.
   Specify the new role locations after checking name collisions.
+- **Development bundle name**. Replaces **One name**. WHEN a project selects the shared
+  bundle, the selection MUST use `development`. Retain `adaptive-dev` for the approach, entry
+  skill and checkpoint basename, `devkit adaptive` for commands and “adaptive development”
+  for prose. Preserve the rejection of `incubation` identifiers and legacy file fallback.
+  Distinguish migration of old selections from new selection and task routing.
 
 In `CAP-DIST-sync-and-transactions`:
 
@@ -60,8 +65,10 @@ formal work. Check that the next ordinary request still follows the original def
 
 Update `ARCH-01-introduction-and-goals`, `ARCH-05-1-containers`, `ARCH-05-2-components` and
 `ARCH-05-3-command-plugins` for one optional provider with separate lifecycle implementations.
-Prepare a decision superseding `ADR-adaptive-dev-distribution` during Planning. Check related
-decisions for assumptions about standalone installation before choosing the supersession scope.
+During Planning, prepare a replacement decision for `ADR-adaptive-dev-distribution` and the
+affected bundle naming clauses of `ADR-adaptive-development-and-research` and
+`ADR-adaptive-kernel-recast`. Preserve unrelated clauses. Verify a clean selection and an
+upgrade from `adaptive-dev` separately from task selection under both defaults.
 
 ## 4. Development Conventions & Governance
 

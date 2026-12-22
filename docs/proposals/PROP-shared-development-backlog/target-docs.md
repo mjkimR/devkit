@@ -10,6 +10,7 @@ targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
+  - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
   - file: docs/capabilities/delivery/CAP-DLV-spec-bundles.md
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
@@ -42,8 +43,9 @@ In `CAP-DLV-backlog-and-milestones`, revise §3.1 to separate intake from formal
 In `CAP-DLV-adaptive-development`:
 
 - **Lightweight workspace**. WHEN Adaptive takes ownership of a queued request, the Host
-  MUST establish a discoverable `work.md` in `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` with a
-  free-form body. Keep decision notes, experiments and other supporting files optional.
+  MUST establish `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` with only `id`, `title`,
+  `approach: adaptive-dev` and `status` required. Allow any body, including an empty one.
+  Keep decision notes, experiments and other supporting files optional.
 - **Durable outcome**. WHEN Adaptive work completes a queued request, the Host MUST retain
   its outcome and verification reference independently of the replaceable current context.
 - **Dependent choices**. WHEN evidence invalidates a retained assumption, the Host MUST
@@ -64,19 +66,30 @@ In `CAP-DLV-proposal-handoff`, document both transfer destinations.
 
 In `CAP-DLV-delivery-workflows` and `CAP-DLV-proposal-authoring`, separate neutral capture
 from guarded SDD creation. Preserve existing SDD bindings and approvals. In
-`CAP-DLV-spec-bundles`, document workspace name collisions and the SDD anchor boundary.
+`CAP-DLV-spec-bundles`, revise “Binding” and “Active spec units” for a common `spec.md`.
+Keep existing SDD workflow bindings. In `CAP-DLV-proposal-planning`, align active-work and
+blocker providers with the shared identity and the existing scheduling rules.
+
+- **Live prerequisites**. WHEN transferring or returning a request, the Host MUST resolve
+  each live incoming prerequisite in the same change or preserve the source pending repair.
+- **Adaptive status**. WHEN reading an Adaptive header, discovery MUST report `active` or
+  `paused` as unfinished and `returned` or `completed` as history. Only a valid completed
+  successor can satisfy a prerequisite. Check the header independently of the body.
 
 In `CAP-DOCS-document-model` and `CAP-DOCS-document-lookup`, specify identity, namespaces,
 lookup by former ID, active and paused discovery, and completed history.
 
-- **Ambiguous identity**. IF the same workspace contains both entry documents, discovery
-  MUST report the conflict before any automatic assignment.
+- **Ambiguous identity**. IF an Adaptive marker conflicts with an SDD binding, discovery
+  MUST report the conflict before assignment or dependency resolution.
+- Preserve legacy SDD lookup when `approach` is absent. An absent workflow, unknown approach
+  or malformed header cannot opt a record into lightweight validation.
 
 In `CAP-GOV-spec-rules`, document how rule selection handles mixed workspaces.
 
 - **Workspace checks**. WHERE a valid Adaptive workspace is present, checks MUST retain
   common reference and document validation without requiring SDD lifecycle records.
-  Keep SDD coverage, progress and lifecycle checks for formal work, including damaged Units.
+  Apply the same distinction to summary, heading, format, coverage, progress and lifecycle
+  checks and their automatic fixes. Keep formal checks for SDD work, including damaged Units.
 
 ## 2. Use Cases Plan
 
@@ -90,8 +103,9 @@ Adaptive path without a directory and a returned request with preserved workspac
 ## 3. Architecture & Decision Impact
 
 Review `ADR-roadmap-and-milestones-ledger` for assumptions tying membership to proposals.
-Decide during Planning whether a superseding decision is needed. Keep one repository source
-of truth and preserve legacy references.
+Prepare a superseding decision during Planning for any clauses affected by shared spec
+identity, prerequisite transfer or milestone evidence. Preserve direct proposal membership
+and existing SDD history. Document how lookup survives a return to the queue.
 
 ## 4. Development Conventions & Governance
 
