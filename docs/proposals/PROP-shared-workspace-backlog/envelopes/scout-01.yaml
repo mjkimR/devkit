@@ -1,0 +1,46 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T13:31:03.732025Z'
+status: completed
+summary: Neutral capture and retirement need stable identity, a single recoverable owner and durable references. Keep queue and milestone evidence distinct.
+findings:
+- issue: Separate capture from delivery.
+  evidence: docs/proposals/PROP-shared-workspace-backlog/proposal.md:61-67 and docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:43
+  failure_condition: A missing workflow could make a damaged draft eligible.
+  suggested_action: Require explicit neutral metadata.
+  resolution: open
+- issue: Include unassigned and paused work in read-only discovery.
+  evidence: docs/proposals/PROP-shared-workspace-backlog/proposal.md:69-72 and docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:74-89
+  failure_condition: Suggestions claim ownership or change ordering.
+  suggested_action: Filter by state and milestone and retain prerequisite checks.
+  resolution: open
+- issue: Verify the successor before source removal.
+  evidence: docs/proposals/PROP-shared-workspace-backlog/proposal.md:101-109 and docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:89-95
+  failure_condition: Retry creates duplicate owners or loses incoming edges.
+  suggested_action: Move live references and preserve recovery evidence together.
+  resolution: open
+- issue: Use event-based retirement.
+  evidence: docs/proposals/PROP-shared-workspace-backlog/proposal.md:110-126
+  failure_condition: Age or an empty queue becomes delivery proof.
+  suggested_action: Keep disposition, authorized successor and verification.
+  resolution: open
+- issue: Milestone evidence needs a ledger review.
+  evidence: docs/decisions/2026-11/20261102-roadmap-and-milestones-ledger.md:259-278
+  failure_condition: Workspaces double count as members.
+  suggested_action: Preserve direct membership and supersede affected clauses.
+  resolution: open
+- issue: Preserve archive and namespace identity.
+  evidence: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:61-70
+  failure_condition: Retirement overwrites destinations or breaks current links.
+  suggested_action: Keep status, movement and repairs together.
+  resolution: open
+assumptions:
+- Fresh Codex scout with emulated read scope. Git tree, index and HEAD compared before and after.
+unverified_areas:
+- Limited to queue, roadmap, namespace, acceptance, handoff and archive records. Inbound references sampled, including the first page for Planning and delivery workflows.
+checks: {}
+diff_scope:
+  base: 9c72b02b7cc93c7587facf97e09b6f0334560b8f
+  head: 9c72b02b7cc93c7587facf97e09b6f0334560b8f

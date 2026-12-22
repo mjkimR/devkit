@@ -2,7 +2,7 @@
 id: PROP-shared-workspace-backlog
 title: Keep a shared backlog and lightweight Adaptive workspaces
 summary: Queue requests independently of approach and preserve their identity, rationale and outcome through pickup, return and completion.
-status: draft                         # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-22
 target_area: delivery/
 priority: high                        # critical | high | medium | low
@@ -139,7 +139,10 @@ bulk deletion.
 
 ### Incoming prerequisites
 
-Use the shared `SPEC-` identity to preserve direct dependencies. At Adaptive handoff, resolve
+Use the shared `SPEC-` identity to preserve direct dependencies. At Adaptive handoff, copy
+all outgoing `depends_on` IDs and the original namespace onto the successor anchor when
+present. Compare the resolved targets before and after the move. Keep an authorized
+ordering exception separate from its edges, including on return. Resolve
 live incoming `depends_on` edges to the successor in the same change under the existing
 authorization rules. If an edge cannot move safely, retain the proposal and report the blocker.
 On return, redirect live edges to the queued successor before retiring the active claim.
@@ -173,6 +176,115 @@ Keep each active task visible when another finishes. A broken link should surfac
 gap. Retain the last usable facts until resolved. A stale checkpoint cannot reopen completed
 work, erase a decision or change task ownership.
 
+### Planning decisions
+
+The queue stores a decision to revisit work. The task resolver decides the approach only
+when someone picks it up. The four-field template, shared paths and established SDD route
+settle the direction. The comparison in `materials/pickup.md` explains how to preserve them.
+
+**Capture.** Both entry guides use one repository procedure supplied with docs. Write a
+proposal bundle with the normal ID, title, English summary, creation date and a nonblank
+request and rationale. Use `status: queued` and `approach: unassigned` together. Leave out
+workflow keys, task kind, effort and SDD records. A reconsideration condition can defer
+recommendation without claiming the request. Require an explicit decision to queue an
+incidental idea. Older installations may reject the unfamiliar status. Treat mixed trees
+as read-only for those clients and update readers and fixers before producing these records.
+
+**Recognition.** Share one structural classification in devkit-docs across index, rules
+and consumers. Only the exact pair on a valid bundle is neutral. Only the exact Adaptive
+approach on a valid dated spec with matching ID, nonblank title and listed status is
+lightweight. Validate optional fields when present. Reject contradictions including a
+workflow key even if null, gate or envelope files, SDD task kind, blueprint, plan, tasks
+or reconcile artifacts in reserved locations. Never inspect free prose for the approach.
+A missing marker stays on the old path, including legacy unbound and single-file proposals.
+An unknown or inconsistent marker, malformed anchor, alias collision or conflicting prior
+binding requires repair. Compare the retained source on mutation so stripping metadata
+cannot opt a formal Unit out. Keep formal checks wherever formal ownership is possible.
+No fix can manufacture eligibility, retire a record or complete ambiguous work.
+
+**One view.** Build a Host report from `devkit docs list proposal spec --all-namespaces -n 0`
+and the returned anchors, with `--history` for past work. Limit rows to anchors. Show ID,
+title, state, priority, milestone or unassigned, namespace, source and known binding.
+Filter the joined rows by state and milestone, distinguishing historical evidence from
+membership. Preserve SDD overlay precedence for in-flight branches and label missing or
+unavailable sources. A queued record with a published SDD binding is a formal draft.
+An unclaimed request remains visible alongside active and paused work. Treat unresolved
+identities as repair items. Neither this view nor a branch tip is publication evidence.
+
+**Publishing.** Use the project's one agreed integration ref, the local base for a local
+project or the shared upstream base across clones. Prepare one candidate on its observed
+commit in an isolated checkout. Validate the projected tree and exercise lookup and
+recovery there before publishing. Use existing authorized Git integration with an
+expected-old-tip check or a serialized integration queue that rechecks the same source.
+A stale base requires reread and fresh validation. Without access, permission or a
+serialization mechanism, keep the candidate provisional. Never force a ref or treat a
+local lock across independent clones as sufficient. No delivery work starts on a provisional
+claim. Apply this discipline to queue edits, pickup, return and terminal transitions.
+Keep SDD's own approval and branch rules once bound.
+
+Match retries by original proposal ID, source revision and task identity. Reopen the
+published successor on an exact match, including after a lost acknowledgment. A competing
+task stops with the published owner. If the source remains, recover or discard only the
+caller's own provisional effects under existing authority before retry. If neither side
+can be established, report the gap and preserve both. Verify all paths, permissions,
+namespace registrations, slug and alias translations, link targets and the projected
+dependency graph across namespaces. Reject a destination collision, escape, symlink,
+unreadable source, cycle or unauthorized incoming edit before publication. Never edit
+another checkout or rewrite completed history. Preserve the source in the parent commit.
+
+**Transfer evidence.** For a queued pickup retain a small UTF-8 YAML record named
+`pickup.yaml` with the original proposal ID and aliases, source revision, namespace,
+original task object, project, goal, rationale, links, priority, milestone evidence and
+a map of carried paths. Keep it beside the Adaptive anchor, or in proposal materials for
+SDD where normal handoff carries it to dated materials. Check it against the source at
+transfer. This is evidence for that operation only. A standalone workspace needs no
+sidecar. Retain only nonsecret recovery data. Keep live progress in the workspace and
+the required recovery facts in the checkpoint. On verified completion retain the outcome
+and verification reference in the workspace, using the transfer record when the body
+stays empty. For a transferred request verify the record and evidence destination before
+publishing completion or treating the result as ready. Check missing evidence against the
+retained source and Git history. Unknown evidence cannot release a dependent.
+
+Resolve a former proposal ID for the report by matching the unique recorded origin,
+including translated aliases and SDD handoff provenance. Follow explicit return links to
+the current request, showing attempts separately. Refuse loops, missing links or competing
+matches. This historical lookup creates no aliases across kinds and cannot resolve a
+current reference or satisfy a prerequisite. Keep the original slug for pickup. Carry
+optional namespace, aliases translated to spec IDs, and prerequisites on the anchor
+only when present. Preserve the original proposal names in transfer evidence. A return
+uses a fresh unused slug and records the reciprocal IDs, the remaining scope and the old
+attempt's evidence. Preserve outgoing prerequisites, namespace and still-valid milestone
+placement on the successor. Move live edges with explicit disposition and carry open
+feedback exactly once, repairing actual relative links and references. Keep prior evidence
+reachable by ID or source revision. For a drop, split or replacement, preserve the
+decision, reason and successor IDs in the authorized commit searchable by original ID.
+Relocate open feedback and retained material before deleting a neutral draft.
+
+**SDD adoption.** Extend guarded `devkit spec proposal new` with an explicit
+`--from-queue` mode for the existing neutral bundle. Require an SDD continuation, validated
+workflow, task kind, matching source and all normal creation and branch checks except
+the candidate's own occupancy. Preserve the ID, request and supporting files, replace
+neutral metadata with the formal draft binding and publish before Planning. No implicit
+unbound fallback. Refuse ordinary formal mutations of neutral records. Existing SDD
+acceptance, feedback moves, handoff, cleanup and direct intake stay in place.
+Exclude valid returned history on each relevant snapshot only from reference rewrites
+and automatic conflict settlement, except for live feedback. Keep all returned IDs and
+aliases in the collision index. Test that a translated alias matching a returned attempt's
+alias refuses handoff before any write.
+
+**Generic workflow access.** A matching filename alone cannot enroll a neutral or
+Adaptive anchor. Enforce the exclusion before writes at the generic workflow boundary,
+including explicit binding, default selection and rebinding. Reject incompatible records
+before creating decisions or envelopes. Keep policy with SDD and avoid imports of docs
+or spec from the workflow engine. Use a generic constraint supplied by the owning
+methodology, leaving unrelated workflow layouts unaffected.
+
+**Checkpoint.** Keep all required recovery facts inline for this release. Link detailed
+notes and decisions only after checking their destinations. Preserve backups in Git and
+verify equivalent recovery before replacing a checkpoint. A failed check leaves the
+previous facts in place. Record active and paused tasks separately and keep immediate
+work inline. Decision impact analysis belongs to separate work.
+
 ### Non-goals
 
 No external tracker, mandatory backlog record for immediate work, automatic mode switching,
@@ -203,3 +315,11 @@ Unit. Exercise a dependent through interrupted transfer, retry, pause, return an
 completion. Verify that only verified completion unblocks it. Upgrade a legacy checkpoint with
 an extension and an immediate task that has no workspace. Restore the previous checkpoint
 if any recovery fact becomes unreachable.
+
+With a returned attempt and only its queued successor left, recommend the successor.
+Repeat an authorized out-of-order pickup through return and assert identical outgoing
+targets, namespace and continuing blocker. Hand off another proposal under SDD and
+compare the returned anchor and notes byte for byte while its open feedback reference
+changes. Attempt generic binding to both neutral and Adaptive anchors, including a default
+workflow, and verify refusal leaves both files and records unchanged. Verify a matching
+unrelated custom workflow still operates on its own anchor.
