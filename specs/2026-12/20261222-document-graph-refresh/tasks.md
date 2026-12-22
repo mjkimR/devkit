@@ -73,3 +73,13 @@ Starting HEAD bca644582886f3a36d3653aa940d3e6db0c2e283, observed base 8da919a309
 3. Three added regressions failed before repair. All four focused exits now pass (54), plus lint, types and 4543 affected tests since the starting HEAD. No E2E file changed.
 4. No outstanding problems or expected failures.
 5. Release projection and grouping interfaces to T-05.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD 3e67c825c586ee5cad688a83b3fda4c783e38a5b, observed base 8da919a309e3249d650b1131b827b5ed23cc13c8, tasks T-05.
+
+1. No T-05 source changes. Repeated all exits with repaired T-01 and T-04.
+2. The earlier wave 2 handoff was stale following prerequisite repairs.
+3. All five pytest exits passed (69). `just lint-check`, `just check`, `uv run devkit sync --check`, `uv run devkit rules check` (23), `just test-affected --base 8da919a309e3249d650b1131b827b5ed23cc13c8` (4551) and the same with `--tier e2e` (144) passed.
+4. No outstanding problems or expected failures.
+5. Ready for independent verification.
