@@ -7,8 +7,8 @@ spec: SPEC-fix-trivial-triage-findings
 
 ## 1. Constitution & Invariant Review
 
-`ADR-review-triage-loop` keeps P3 findings optional and unapplied. A new ADR, `ADR-trivial-triage-fixes`, replaces that
-clause and keeps the others.
+`ADR-review-triage-loop` keeps P3 findings unapplied and lets any repair after a P1 lead to a follow-up. A new ADR,
+`ADR-trivial-triage-fixes`, replaces these two clauses and keeps the others.
 
 ## 2. Architecture Overview & Impact
 

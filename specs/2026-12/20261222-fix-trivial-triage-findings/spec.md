@@ -2,7 +2,7 @@
 id: SPEC-fix-trivial-triage-findings
 title: Fix trivial findings during review triage
 summary: review-triage fixes a trivial P3 finding in the same pass when the edit is small and changes no behavior, contract, documented rule or test expectation.
-status: planned
+status: in-progress
 created: 2026-12-22
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
@@ -32,7 +32,7 @@ is a few harmless lines then costs the user a second request that is larger than
 - **Then** it fixes the finding after the P1 and P2 findings and reports it as an applied change.
 
 ### [AC-02] Leave the rest to the user
-- **Given** a P3 finding that misses one of these conditions, or whose fix makes a check fail
+- **Given** a P3 finding that misses one of these conditions, or whose fix makes a check fail or cannot be verified
 - **When** the pass ends
 - **Then** the code holds no edit for it and the report lists it once as a suggestion.
 
