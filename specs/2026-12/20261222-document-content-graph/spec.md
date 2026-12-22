@@ -2,7 +2,7 @@
 id: SPEC-document-content-graph
 title: Trace structured content through UX interactions
 summary: Connect content items, use case steps and state transitions to the document graph so authors can derive UX matrices from a single declaration.
-status: in-progress
+status: completed
 created: 2026-12-22
 depends_on:
   - SPEC-document-graph-query
