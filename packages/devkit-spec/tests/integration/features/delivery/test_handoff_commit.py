@@ -91,6 +91,21 @@ def test_a_completed_handoff_is_one_clean_child_of_the_reviewed_base(base: Path,
     assert any(path.startswith("specs/") and path.endswith("/spec.md") for path in changed)
 
 
+def test_translated_alias_collision_refuses_before_creating_worktree(base: Path) -> None:
+    anchor = base / "docs/proposals/PROP-idea/proposal.md"
+    anchor.write_text(anchor.read_text().replace("id: PROP-idea", "id: PROP-idea\naliases: [PROP-earlier]", 1))
+    history = base / "specs/2026-12/20261201-earlier/spec.md"
+    history.parent.mkdir(parents=True)
+    history.write_text("---\nid: SPEC-earlier\ntitle: Attempt\napproach: adaptive-dev\nstatus: returned\n---\n")
+    git(base, "add", ".")
+    git(base, "commit", "-qm", "retain a returned attempt")
+    result = CliRunner().invoke(proposal_group, ["handoff", "idea", "--effort", "low", "-w", str(base)])
+    assert result.exit_code == 2 and "SPEC_PROPOSAL_TARGET_EXISTS" in result.output, result.output
+    assert not _worktree(base).exists()
+    assert not git(base, "branch", "--list", "dev-idea")
+    assert not dirty_paths(base)
+
+
 def test_a_dirty_base_names_real_paths_and_both_rename_names(base: Path) -> None:
     (base / "old.txt").write_text("content\n" * 20)
     git(base, "add", "old.txt")

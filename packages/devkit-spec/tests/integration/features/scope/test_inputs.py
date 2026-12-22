@@ -102,6 +102,21 @@ OTHER = "specs/2026-09/20260901-other"
 FEEDBACK_FILE = f"{OTHER}/feedback/observation.md"
 
 
+def test_formal_declarations_refuse_explicit_shared_workspaces(repo: Path) -> None:
+    unit = "specs/2026-10/20261002-new"
+    write(repo, f"{unit}/spec.md", "---\nid: SPEC-new\ntitle: T\napproach: adaptive-dev\nstatus: active\n---\n")
+    with pytest.raises(ScopeInputInvalidError, match="formal SDD anchor"):
+        from_spec(repo, unit)
+    write(
+        repo,
+        "docs/proposals/PROP-new/proposal.md",
+        "---\nid: PROP-new\ntitle: T\nsummary: S\ncreated: 2026-10-01\napproach: unassigned\nstatus: queued\n---\n"
+        "## Request\nDo it\n## Rationale\nNeeded\n",
+    )
+    with pytest.raises(ScopeInputInvalidError, match="formal SDD anchor"):
+        from_proposal(repo, "new")
+
+
 def _tasks(repo: Path, spec_dir: str, *entries: str) -> None:
     write(repo, f"{spec_dir}/spec.md", f"---\nid: SPEC-{spec_dir.rsplit('-', 1)[-1]}\n---\n")
     boundary = ", ".join(f"`{entry}`" for entry in entries)

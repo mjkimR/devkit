@@ -65,6 +65,7 @@ from devkit_docs.base.layout import (
     TARGET_DOCS,
     is_proposal_anchor,
     is_spec_anchor,
+    unnamespaced,
 )
 from devkit_docs.features.documents import (
     ARCHIVE,
@@ -84,6 +85,7 @@ from devkit_docs.features.documents import (
 )
 from devkit_docs.features.documents.models.namespace import GLOBAL, Namespace
 from devkit_docs.features.documents.services.namespaces import living_path
+from devkit_docs.features.documents.services.workspace import classify_workspace
 from devkit_docs.features.governance import (
     FIX_COMMAND,
     document_index,
@@ -91,6 +93,7 @@ from devkit_docs.features.governance import (
     field_line,
     namespaces,
     reportable,
+    workspace_problems,
 )
 from devkit_docs.features.governance.services.role_artifacts import ROLE_KINDS, role_row, support_of
 
@@ -379,6 +382,25 @@ def _scope(ctx: RuleContext, registered: tuple[Namespace, ...]) -> list[str]:
     return paths
 
 
+def _workspace_target(ctx: RuleContext, anchor: str) -> str | None:
+    """When only a companion changed, report on it if it conflicts with an otherwise valid anchor."""
+    if ctx.is_file_targeted(anchor):
+        return anchor
+    if not ctx.has_targets or any(match_path(pattern, anchor) for pattern in ctx.exclude):
+        return None
+    prefix = anchor.rpartition("/")[0] + "/"
+    companions = [path for path in ctx.changed_files if path.startswith(prefix)]
+    if not companions:
+        return None
+    text = ctx.cache.read_text(anchor)
+    if classify_workspace(ctx.workspace_root, anchor, text=text, files=[]).kind not in ("neutral", "adaptive"):
+        return None
+    for path in companions:
+        if classify_workspace(ctx.workspace_root, anchor, text=text, files=[path]).problem:
+            return path
+    return None
+
+
 class SpecFormatRule(BaseRule):
     def __init__(self) -> None:
         super().__init__(
@@ -392,6 +414,7 @@ class SpecFormatRule(BaseRule):
 
     def check(self, ctx: RuleContext) -> list[Violation]:
         registered = namespaces(ctx)
+        invalid = workspace_problems(ctx)
         found = [
             Violation(
                 rule_id=self.id,
@@ -402,8 +425,20 @@ class SpecFormatRule(BaseRule):
                 fixable=problem.fixable,
             )
             for path in _scope(ctx, registered)
+            if path not in invalid
             for problem in _problems(ctx, path, registered)
         ]
+        for path, problem in invalid.items():
+            if target := _workspace_target(ctx, path):
+                found.append(
+                    Violation(
+                        rule_id=self.id,
+                        file=target,
+                        line=field_line(ctx.cache.read_text(path), "approach") if target == path else 1,
+                        message=f"invalid workspace: {problem}",
+                        remediation="Check the retained anchor and its workflow records before repairing ownership by hand",
+                    )
+                )
         return found + self._namespace_fields(ctx)
 
     def _namespace_fields(self, ctx: RuleContext) -> list[Violation]:
@@ -413,7 +448,7 @@ class SpecFormatRule(BaseRule):
         found: list[Violation] = []
         for document in index.documents:
             if (
-                not (is_proposal_anchor(document.path) or is_spec_anchor(document.path))
+                not (is_proposal_anchor(unnamespaced(document.path)) or is_spec_anchor(document.path))
                 or NAMESPACE_FIELD not in document.frontmatter
             ):
                 continue
@@ -445,7 +480,11 @@ class SpecFormatRule(BaseRule):
         changed: list[str] = []
         today = date.today().isoformat()
         registered = namespaces(ctx)
+        index = document_index(ctx)
+        invalid = workspace_problems(ctx)
         for path in _scope(ctx, registered):
+            if path in invalid or (path.startswith("specs/") and index.is_historical_path(path)):
+                continue
             if not any(problem.fixable for problem in _problems(ctx, path, registered)):
                 continue
             text = ctx.cache.read_text_strict(path)

@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-`reconcile.md` in a spec bundle records how the change was reconciled into the Living Spec (`docs/`): which files
+`reconcile.md` in an SDD bundle records how the change was reconciled into the Living Spec (`docs/`): which files
 changed with the work and which needed no change, and why. The `spec-sync` skill writes it; `RULE-spec-lifecycle`
 requires it to be `resolved` before the spec is `completed`. The rule keeps the record well formed and, at commit
 time, backed by the diff.
@@ -10,7 +10,8 @@ time, backed by the diff.
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: every targeted `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/reconcile.md` of a current spec bundle. A
   completed bundle's record (its `spec.md` `status` is `completed`) is history, checked only when named as an
-  explicit target.
+  explicit target. Adaptive workspaces need no reconciliation. A sibling `reconcile.md` conflicts with an
+  Adaptive marker and remains subject to checks. Fixes leave history and conflicting records unchanged.
 - **Diff evidence**: in a snapshot run (`devkit rules check --staged`, which the commit gate runs, and `--ci` on a
   pull request), a well-formed `resolved` record that the diff changes must have each `modified` target changed or
   deleted on the branch: under `--ci` the whole branch against its merge base, at commit time the staged diff plus

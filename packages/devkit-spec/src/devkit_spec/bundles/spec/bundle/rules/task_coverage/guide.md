@@ -2,13 +2,15 @@
 
 ## 1. Overview
 
-Every acceptance criterion of an active spec is covered by a task, and every task references only criteria the spec
+Every acceptance criterion of an active SDD spec is covered by a task, and every task references only criteria the spec
 defines, so no criterion is forgotten in the plan and no task builds against a criterion that does not exist. The
 rule checks the ID links only; whether the tasks really fulfil the criteria is for tests and review.
 
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: each `specs/**/tasks.md` against the `spec.md` beside it. A spec without `tasks.md` yet is not
-  checked; a completed spec only when its `spec.md` or `tasks.md` is named as an explicit target.
+  checked. A completed spec is checked only when its `spec.md` or `tasks.md` is an explicit target.
+  An Adaptive workspace needs no coverage. A sibling `tasks.md` conflicts with Adaptive ownership and keeps the
+  pair under review even when the spec claims completion.
 - **Targeting**: changing either file can break the pair, so the pair is checked when `spec.md` or `tasks.md` is
   targeted, and each violation is reported on the file it belongs to: a commit that adds `[AC-03]` to `spec.md`
   reports the uncovered ID on `tasks.md`.

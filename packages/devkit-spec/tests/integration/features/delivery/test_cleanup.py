@@ -121,6 +121,36 @@ def test_finish_prunes_the_proposal_and_removes_only_the_finished_worktree_recor
     assert after_finish(repo, {"slug": "s", "path": str(finished)}) is None  # nothing left: idempotent
 
 
+@pytest.mark.parametrize("kind", ["adaptive", "neutral"])
+def test_nonformal_cleanup_never_prunes_or_releases_the_base_record(tmp_path: Path, kind: str) -> None:
+    repo = make_repo(tmp_path / "repo")
+    (repo / ".devkit/managed/spec").mkdir(parents=True)
+    directory = repo / "docs/proposals/PROP-item/decisions"
+    directory.mkdir(parents=True)
+    if kind == "adaptive":
+        write(
+            repo,
+            "specs/2026-10/20261002-item/spec.md",
+            "---\nid: SPEC-item\ntitle: Item\napproach: adaptive-dev\nstatus: active\n---\n",
+        )
+    else:
+        write(
+            repo,
+            "docs/proposals/PROP-item/proposal.md",
+            "---\nid: PROP-item\ntitle: Item\nsummary: Later.\ncreated: 2026-10-01\n"
+            "approach: unassigned\nstatus: queued\n---\n## Request\nTry\n## Rationale\nReason\n",
+        )
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "shared workspace")
+    assert _register(repo, SPEC) == "SPEC-s"
+    context = _context(repo, repo, branch="dev-item")
+    assert after_finish(repo, {"slug": "item", "path": str(repo)}) is None
+    assert integration_plan(context) == ()
+    integration_validate(context, ())
+    assert integration_run(context, _finish_result(context), ()).done
+    assert directory.is_dir() and _tasks(repo) == ["SPEC-s"]
+
+
 def test_a_task_of_the_base_checkout_releases_its_record(tmp_path: Path) -> None:
     repo = make_repo(tmp_path / "repo")
     (repo / ".devkit/managed/spec").mkdir(parents=True)

@@ -40,6 +40,39 @@ def test_reference_problems(tmp_path: Path) -> None:
     ]
 
 
+def test_returned_history_keeps_feedback_live_and_never_rewrites_notes(tmp_path: Path) -> None:
+    bundle = "specs/2026-10/20261001-now"
+    anchor, notes, feedback = f"{bundle}/spec.md", f"{bundle}/notes.md", f"{bundle}/feedback/issue.md"
+    files = {
+        anchor: _doc("SPEC-now", "`UC-gone`\n", "title: Now\napproach: adaptive-dev\n", status="returned"),
+        notes: "`UC-old`\n",
+        feedback: _doc("FB-issue", "`UC-old`\n"),
+        "docs/a.md": _doc("UC-new", header="aliases: [UC-old]\n"),
+    }
+    settings = {"quick_references": ["specs/**/*.md"]}
+    [finding] = check(RULE, tmp_path, files, settings=settings, fix=True)
+    assert finding.file == feedback and finding.fixed
+    assert (tmp_path / feedback).read_text().endswith("`UC-new`\n")
+    findings = check(RULE, tmp_path, targets=[anchor, notes], settings=settings, fix=True)
+    assert any(v.file == anchor and "UC-gone" in v.message for v in findings)
+    assert (tmp_path / notes).read_text() == files[notes]
+    assert (tmp_path / anchor).read_text() == files[anchor]
+
+
+def test_adaptive_references_still_resolve_and_conflicts_disable_fixes(tmp_path: Path) -> None:
+    path = "specs/2026-10/20261001-now/spec.md"
+    header = "title: Now\napproach: adaptive-dev\ndepends_on: [SPEC-missing]\n"
+    text = _doc("SPEC-now", "[UC-live]\n", header)
+    files = {path: text, "docs/a.md": _doc("UC-live"), "docs/b.md": _doc("UC-b", "`PROP-now`\n")}
+    findings = check(RULE, tmp_path, files, fix=True)
+    assert any(v.file == path and "SPEC-missing" in v.message for v in findings)
+    assert (tmp_path / "docs/b.md").read_text() == files["docs/b.md"]
+    invalid = text.replace("active", "returned").replace("title:", "workflow: null\ntitle:")
+    findings = check(RULE, tmp_path, {path: invalid}, fix=True)
+    assert any(v.file == path and "UC-live" in v.message and not v.fixable for v in findings)
+    assert (tmp_path / path).read_text() == invalid
+
+
 def test_duplicates_and_shared_proposal_slugs(tmp_path: Path) -> None:
     files = {
         "docs/a.md": _doc("UC-dup"),

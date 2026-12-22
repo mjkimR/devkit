@@ -1,6 +1,6 @@
 """``RULE-spec-lifecycle``: a spec bundle's ``spec.md`` status, ``tasks.md`` progress and ``reconcile.md`` agree.
 
-Every ``spec.md`` under ``specs/`` defines a bundle (its directory). The rule reports, on ``spec.md``:
+Each formal spec under ``specs/`` defines a bundle (its directory). The rule reports, on ``spec.md``:
 
 - ``status: completed`` without a ``reconcile.md`` beside it;
 - ``status: completed`` with a ``reconcile.md`` whose status is not ``resolved``;
@@ -28,11 +28,12 @@ from devkit_core.core.frontmatter import set_field
 from devkit_docs.features.governance import FIX_COMMAND, explicitly_targeted
 
 from devkit_spec.features.governance.services.applicability import LifecycleRule as BaseRule
-from devkit_spec.features.governance.services.applicability import applies, binding_violations
+from devkit_spec.features.governance.services.applicability import applies, binding_violations, uncertain
 
 RULE_ID = "RULE-spec-lifecycle"
 COMPLETED = "completed"
 RESOLVED = "resolved"
+REPAIR = "Restore the workspace ownership and validate its status before running a lifecycle fix"
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,12 +159,13 @@ def _evaluate(ctx: RuleContext, bundle: Bundle) -> _Finding | None:
             )
         return None
     if stale(bundle):
-        fixable = spec_targeted and has_status_line(ctx, bundle.spec)
+        conflict = uncertain(ctx, bundle.spec)
+        fixable = spec_targeted and not conflict and has_status_line(ctx, bundle.spec)
         return _Finding(
             file,
             f"Spec status '{bundle.spec_status}' of {bundle.spec} is stale:"
             " all tasks are checked and reconcile.md is resolved",
-            f"Run `{FIX_COMMAND} {bundle.spec}` to set status: completed in spec.md",
+            REPAIR if conflict else f"Run `{FIX_COMMAND} {bundle.spec}` to set status: completed in spec.md",
             fixable=fixable,
         )
     return None

@@ -7,6 +7,7 @@ from datetime import date
 from typing import TYPE_CHECKING, Any
 
 from devkit_docs.features.documents import TERMINAL_STATUSES, Kind, body_references, definition, parse_document
+from devkit_docs.features.documents.services.workspace import classify_workspace
 
 from devkit_spec.base.axes import PROPOSAL_WORKFLOW
 
@@ -68,7 +69,13 @@ def _historical(tree: Tree, path: str) -> bool:
     if len(parts) < 4 or parts[0] != "specs" or parts[3] == "feedback":
         return False
     anchor = "/".join(parts[:3]) + "/spec.md"
-    return anchor in tree.files and tree.metadata(anchor).get("status") == "completed"
+    if anchor not in tree.files:
+        return False
+    state = tree.metadata(anchor).get("status")
+    if state not in ("completed", "returned"):
+        return False
+    workspace = classify_workspace(tree.root, anchor, text=tree.read(anchor), files=tree.files)
+    return workspace.kind == "adaptive" or (workspace.kind == "formal" and state == "completed")
 
 
 def _disposition(before: Tree, after: Tree, proposal: str, action: str, retired: set[str]) -> bool:

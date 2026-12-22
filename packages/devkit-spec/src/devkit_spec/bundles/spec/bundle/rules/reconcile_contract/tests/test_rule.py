@@ -125,6 +125,17 @@ def test_a_non_canonical_file_is_fixed_in_place(tmp_path: Path, written: str, re
     assert check(RULE, tmp_path) == []
 
 
+@pytest.mark.parametrize("marker", ["", "approach: adaptive-dev\n"])
+def test_history_and_ambiguous_records_are_read_only(tmp_path: Path, marker: str) -> None:
+    spec = f"---\nid: SPEC-x\ntitle: Demo\nstatus: completed\n{marker}---\n"
+    record = _record("status: pending\ntargets:\n  - {file: ./docs/a.md, resolution: modified}\n")
+    files = {SPEC: spec, RECORD: record}
+    [finding] = check(RULE, tmp_path, files, targets=[RECORD], fix=True)
+    assert not finding.fixable and not finding.fixed
+    assert (tmp_path / RECORD).read_text() == record
+    assert bool(check(RULE, tmp_path)) == bool(marker)
+
+
 def test_a_flow_mapping_entry_is_fixed_and_dry_run_writes_nothing(tmp_path: Path) -> None:
     record = _record("status: pending\ntargets:\n  - {file: ./docs/a.md, resolution: modified}\n")
     files = {SPEC: _spec(), RECORD: record}

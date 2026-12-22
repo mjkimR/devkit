@@ -2,14 +2,14 @@
 
 ## 1. Overview
 
-A spec's `status` tells a reader where its work is without opening `tasks.md`: `draft` or `planned` before the first
+An SDD spec's `status` tells a reader where its work is without opening `tasks.md`: `draft` or `planned` before the first
 task is done, `in-progress` while tasks are being checked, `completed` once the Living Spec is reconciled
 (`RULE-spec-lifecycle`). Nothing else moves a spec to `in-progress`, so this rule reports a spec whose tasks have
 started while its status says they have not.
 
 - **Phase and severity**: `linter`, `warning`: a progress hint, not a contract, so it never blocks a commit.
-- **What is checked**: every spec bundle (`specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` with a `spec.md`). Statuses are compared
-  trimmed and case-insensitively.
+- **What is checked**: formal bundles under `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`. An Adaptive workspace needs no
+  `tasks.md`. A conflicting marker keeps the progress check but prevents an automatic status change.
 - **Targeting**: as `RULE-spec-lifecycle`: `devkit rules check` without targets checks every bundle not matched by
   `[rules] exclude`; a run with targets checks a bundle when it targets its `spec.md` or names its `tasks.md` as an
   explicit target.

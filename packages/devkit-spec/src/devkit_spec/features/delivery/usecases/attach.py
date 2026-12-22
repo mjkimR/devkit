@@ -25,6 +25,8 @@ from devkit_agt.features.rules import committed_anchors
 from devkit_core.core import FrontmatterError, GitError, run_git
 from devkit_core.core.frontmatter import parse
 from devkit_dist.features.project import read_development_approach
+from devkit_docs.base.layout import unnamespaced
+from devkit_docs.features.documents.services.workspace import classify_workspace
 
 from devkit_spec.base.axes import PROPOSAL_WORKFLOW, SPEC_WORKFLOW_PREFIX, is_sdd_owned
 from devkit_spec.base.units import PROPOSAL_UNIT, SPEC_UNIT
@@ -39,9 +41,15 @@ def _anchor(root: Path, tip: str, unit: str, name: str) -> dict[str, object] | N
             raise
         return None
     try:
-        return parse(text).data or {}
+        meta = parse(text).data or {}
     except FrontmatterError as exc:
         return {"__error__": str(exc)}
+    if "approach" in meta or meta.get("status") in ("queued", "returned"):
+        names = run_git(root, "ls-tree", "-rz", "--name-only", tip, "--", unit).decode().split("\0")
+        owner = classify_workspace(root, f"{unit}/{name}", text=text, files=names)
+        if owner.problem:
+            return {"__error__": owner.problem}
+    return meta
 
 
 def _bound(meta: dict[str, object] | None, unit: str, name: str, tip: str) -> tuple[str, list[str]]:
@@ -56,6 +64,15 @@ def _bound(meta: dict[str, object] | None, unit: str, name: str, tip: str) -> tu
 
 def attach_check(root: Path, branch: str, unit: str, tip: str) -> list[str]:
     """The reasons ``unit`` at ``tip`` is not the unit of the activity branch ``branch``; empty when it is."""
+    unit = unit.strip("/")
+    proposal, spec = PROPOSAL_UNIT.fullmatch(unit), SPEC_UNIT.fullmatch(unit)
+    anchor = "spec.md" if spec else "proposal.md"
+    known_path = spec or PROPOSAL_UNIT.fullmatch(unnamespaced(unit))
+    meta = _anchor(root, tip, unit, anchor) if known_path else None
+    if meta and "__error__" in meta:
+        return _bound(meta, unit, anchor, tip)[1]
+    if meta and "approach" in meta:
+        return []  # A valid Adaptive or neutral workspace is outside SDD attachment.
     if read_development_approach(root).approach == "adaptive-dev":
         bindings = committed_anchors(root, tip)
         if not any(
@@ -64,12 +81,10 @@ def attach_check(root: Path, branch: str, unit: str, tip: str) -> list[str]:
         ):
             return []
     activity, _, slug = branch.partition("-")
-    unit = unit.strip("/")
-    proposal, spec = PROPOSAL_UNIT.fullmatch(unit), SPEC_UNIT.fullmatch(unit)
     if activity == "plan":
         if proposal is None:
             return [f"{unit} is not a proposal bundle docs/proposals/PROP-<slug>; a plan- branch carries a proposal"]
-        match, anchor, expected = proposal, "proposal.md", f"bound to {PROPOSAL_WORKFLOW}"
+        match, expected = proposal, f"bound to {PROPOSAL_WORKFLOW}"
     elif activity == "dev":
         if spec is None and proposal is None:
             return [
@@ -77,7 +92,6 @@ def attach_check(root: Path, branch: str, unit: str, tip: str) -> list[str]:
                 " docs/proposals/PROP-<slug>; a dev- branch carries a spec, or the accepted proposal before its handoff"
             ]
         match = spec or proposal
-        anchor = "spec.md" if spec else "proposal.md"
         expected = (
             f"bound to an {SPEC_WORKFLOW_PREFIX}* workflow" if spec else f"accepted and bound to {PROPOSAL_WORKFLOW}"
         )
@@ -87,7 +101,6 @@ def attach_check(root: Path, branch: str, unit: str, tip: str) -> list[str]:
     reasons = []
     if match["slug"] != slug:
         reasons.append(f"{unit} is the unit of slug {match['slug']}, not of {branch}")
-    meta = _anchor(root, tip, unit, anchor)
     workflow, problems = _bound(meta, unit, anchor, tip)
     if problems:
         return reasons + problems

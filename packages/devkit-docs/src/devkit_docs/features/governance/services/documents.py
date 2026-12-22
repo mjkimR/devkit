@@ -15,8 +15,8 @@ which goes through the run's workspace cache: a Git snapshot run
 recheck.
 
 Reporting follows devkit's targeting: a violation is reported for a file only
-when ``ctx.is_file_targeted`` accepts it. Files of completed spec bundles are
-work history and are checked only when named as explicit targets.
+when ``ctx.is_file_targeted`` accepts it. Completed and returned bundles are
+work history except for feedback, checked only when named as explicit targets.
 
 Document namespaces (``[[tool.docs.namespaces]]``) are read with
 ``namespaces(ctx)``: a namespace docs root ``docs/packages/<name>/`` holds
@@ -37,12 +37,23 @@ from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
-from devkit_docs.features.documents import SOURCE_DIRECTORIES, Document, DocumentIndex
+from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
+from devkit_docs.features.documents import SOURCE_DIRECTORIES, Document, DocumentIndex, is_document_path
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
 
 FIX_COMMAND = f"{DEVKIT} rules fix"
 CACHE_KEY = "devkit_docs.document_index"
+
+
+def _source_files(ctx: RuleContext) -> list[Path]:
+    root = ctx.workspace_root
+    return [
+        path
+        for directory in SOURCE_DIRECTORIES
+        if (root / directory).is_dir()
+        for path in ctx.cache.find_files(root / directory, extensions=(".md", ".yaml", ".yml"))
+    ]
 
 
 def document_index(ctx: RuleContext) -> DocumentIndex:
@@ -53,15 +64,33 @@ def document_index(ctx: RuleContext) -> DocumentIndex:
         def read(path: Path) -> str:
             return ctx.cache.read_bytes(path).decode("utf-8")
 
-        files = [
-            path
-            for directory in SOURCE_DIRECTORIES
-            if (root / directory).is_dir()
-            for path in ctx.cache.find_files(root / directory, extensions=(".md",))
-        ]
-        return DocumentIndex.load(root, files=files, read=read)
+        return DocumentIndex.load(root, files=_source_files(ctx), read=read)
 
     return ctx.cache.get_or_compute(CACHE_KEY, _load)
+
+
+def workspace_problems(ctx: RuleContext) -> dict[str, str]:
+    """Invalid anchors, including marked files that could not enter the index for lack of a usable ID."""
+
+    def _load() -> dict[str, str]:
+        workspaces = document_index(ctx).workspaces
+        problems = {path: workspace.problem for path, workspace in workspaces.items() if workspace.problem}
+        for file in _source_files(ctx):
+            path = ctx.cache.relative_name(file)
+            if path in workspaces or not (is_spec_anchor(path) or is_proposal_anchor(unnamespaced(path))):
+                continue
+            if not is_document_path(path):
+                continue
+            try:
+                data = ctx.cache.get_frontmatter(path) or {}
+            except FrontmatterError as exc:
+                problems[path] = f"frontmatter is malformed: {exc.message}"
+                continue
+            if "approach" in data or data.get("status") in ("queued", "returned"):
+                problems[path] = "workspace requires a valid ID and string status"
+        return problems
+
+    return ctx.cache.get_or_compute("devkit_docs.workspace_problems", _load)
 
 
 def field_line(text: str, key: str) -> int:

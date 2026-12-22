@@ -29,6 +29,15 @@ NO_CRITERIA = "no acceptance criteria defined"
 HEADING_IDS = "acceptance criterion heading must carry exactly one [AC-NN] ID, found {}"
 
 
+def test_conflicting_completed_workspace_still_checks_coverage(tmp_path: Path) -> None:
+    files = {
+        ".devkit/config.toml": '[development]\napproach = "adaptive-dev"\n',
+        SPEC: "---\nid: SPEC-feature\ntitle: Demo\nstatus: completed\napproach: adaptive-dev\n---\n" + SPEC_ONE,
+        TASKS: "- [ ] Work\n",
+    }
+    assert MISSING_01 in [item.message for item in check(RULE, tmp_path, files)]
+
+
 def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
     """``(file, line, message)`` of the violations that remain (not fixed)."""
     return [(v.file, v.line, v.message) for v in violations if not v.fixed]

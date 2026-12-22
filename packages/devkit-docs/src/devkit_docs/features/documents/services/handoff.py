@@ -1,6 +1,6 @@
 """The handed-off proposal mapping: a ``PROP-<slug>`` reference after its proposal was handed off to a spec.
 
-Handoff removes the proposal, so a ``PROP-<slug>`` that no document declares, beside exactly one ``SPEC-<slug>``
+Formal handoff removes the proposal, so a ``PROP-<slug>`` that no document declares, beside exactly one formal ``SPEC-<slug>``
 (declared or an alias), names that spec. ``RULE-document-reference`` rewrites such references with it, and the
 remarks feature resolves and renews remark targets through it (``CAP-DOCS-volatile-remarks``).
 """
@@ -8,6 +8,7 @@ remarks feature resolves and renews remark targets through it (``CAP-DOCS-volati
 from __future__ import annotations
 
 from devkit_docs.features.documents.repositories.index import DocumentIndex
+from devkit_docs.features.documents.services.workspace import workspace_of
 
 PROPOSAL_PREFIX = "PROP-"
 SPEC_PREFIX = "SPEC-"
@@ -20,4 +21,7 @@ def handed_off(index: DocumentIndex, target: str) -> str | None:
     if slug == target or index.declares(target):
         return None
     spec = index.canonical(f"{SPEC_PREFIX}{slug}")
-    return spec[0].id if spec is not None else None
+    # Adaptive pickup evidence is for historical lookup only. It never establishes a formal handoff.
+    if spec is None or workspace_of(index, spec[0]).kind != "formal":
+        return None
+    return spec[0].id

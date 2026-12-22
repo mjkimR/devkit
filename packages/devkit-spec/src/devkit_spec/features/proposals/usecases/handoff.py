@@ -77,6 +77,7 @@ from devkit_docs.features.documents.models.model import Document
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.supersession import replacement_texts
 from devkit_docs.features.documents.services.dependencies import cycle_members, live_unit, target_problem
+from devkit_docs.features.documents.services.workspace import workspace_of
 
 from devkit_spec.base.axes import DEFAULT_WORKFLOW, PROPOSAL_WORKFLOW, TASK_KINDS
 from devkit_spec.base.errors import (
@@ -108,7 +109,7 @@ from devkit_spec.features.proposals.services.rewrite import (
     RewriteReport,
     Rewritten,
     Unresolved,
-    completed_bundles,
+    historical_bundles,
     markdown_files,
     rewrite_aliases,
     rewrite_ids,
@@ -344,6 +345,46 @@ def _read(path: Path, root: Path) -> str:
         raise ProposalInvalidError(f"{rel} cannot be read: {exc}", target_files=[rel]) from exc
 
 
+def _spec_aliases(source: Document) -> tuple[str, ...]:
+    return tuple(f"SPEC-{alias.removeprefix('PROP-')}" for alias in source.aliases)
+
+
+def check_handoff_source(index: DocumentIndex, slug: str, proposal_rel: str) -> Document:
+    """Check ownership and translated spec names before starting a worktree or writing the handoff."""
+    source = next((d for d in index.documents if d.path == proposal_rel), None)
+    if source is None or source.id != f"PROP-{slug}":
+        raise ProposalInvalidError(
+            f"proposal has no valid id; its frontmatter must carry id: PROP-{slug}",
+            target_files=[proposal_rel],
+            fix=f"Set id: PROP-{slug} in the frontmatter of {proposal_rel}, then rerun the handoff",
+        )
+    workspace = workspace_of(index, source)
+    if workspace.kind != "formal":
+        raise ProposalInvalidError(
+            f"handoff requires a formal proposal: {workspace.problem or workspace.kind}",
+            target_files=[proposal_rel],
+            fix="Repair conflicting ownership or adopt the queued request before Planning",
+        )
+    if not index.unique_identity(source) or source.alias_issues:
+        raise ProposalInvalidError(
+            f"handoff source {source.id} has an ambiguous or invalid identity",
+            target_files=[proposal_rel],
+            fix="Give each proposal anchor a unique ID and aliases, repair incoming references, then rerun handoff",
+        )
+    check_spec_conflict(index, slug)
+    aliases = _spec_aliases(source)
+    legacy = [alias for alias in aliases if is_legacy_id(alias)]
+    if legacy:
+        raise ProposalInvalidError(
+            f"proposal aliases would become date-based spec aliases: {', '.join(legacy)}",
+            target_files=[proposal_rel],
+            fix="Remove the dated alias from the proposal's aliases (a SPEC- ID never carries a date), then rerun the"
+            " handoff",
+        )
+    _check_targets(index, [], [f"SPEC-{slug}", *aliases])
+    return source
+
+
 def handoff_proposal(
     root: Path, slug: str, *, today: date | None = None, task_context: str | None = None
 ) -> HandoffResult:
@@ -409,18 +450,11 @@ def handoff_proposal(
     _effort(meta, PLANNING_EFFORT, proposal_rel)
     dev_effort = _effort(meta, DEV_EFFORT, proposal_rel)
     index = DocumentIndex.load(root)
-    source = next((d for d in index.documents if d.path == proposal_rel), None)
-    if source is None:
-        raise ProposalInvalidError(
-            f"proposal has no valid id; its frontmatter must carry id: PROP-{slug}",
-            target_files=[proposal_rel],
-            fix=f"Set id: PROP-{slug} in the frontmatter of {proposal_rel}, then rerun the handoff",
-        )
+    source = check_handoff_source(index, slug, proposal_rel)
     if any("depends_on" in issue.message for issue in source.issues):
         raise ProposalInvalidError(
             "proposal depends_on must be a list of string anchor IDs", target_files=[proposal_rel]
         )
-    check_spec_conflict(index, slug)
     # The default task-kind binds like no field: a project without its workflow gets an unbound spec and a notice.
     binding, unbound = handoff_binding(root, kind, proposal_rel, required=task_context is not None)
 
@@ -450,16 +484,7 @@ def handoff_proposal(
             materials_target = preserved
             if not os.path.lexists(preserved):
                 targets.append(materials_target)  # an existing one is merged into (_plan_materials)
-    spec_aliases = tuple(f"SPEC-{alias.removeprefix('PROP-')}" for alias in source.aliases)
-    legacy = [alias for alias in spec_aliases if is_legacy_id(alias)]
-    if legacy:
-        raise ProposalInvalidError(
-            f"proposal aliases would become date-based spec aliases: {', '.join(legacy)}",
-            target_files=[proposal_rel],
-            fix="Remove the dated alias from the proposal's aliases (a SPEC- ID never carries a date), then rerun the"
-            " handoff",
-        )
-    _check_targets(root, index, targets, decisions, [f"SPEC-{slug}", *spec_aliases])
+    _check_targets(index, targets, [name for decision in decisions for name in (decision.adr_id, *decision.aliases)])
     pointers = _plan_pointers(root, index, decisions)
     # Merge conflicts first: a symbolic link inside an existing materials directory is a conflict, not a path outside.
     materials = (
@@ -498,7 +523,7 @@ def handoff_proposal(
         summary=summary,
         target_docs_ref=target_docs_ref,
         bugfix=bugfix,
-        aliases=spec_aliases,
+        aliases=_spec_aliases(source),
     )
     if bugfix:
         # sdd-spec-bugfix writes plan.md and tasks.md in its plan-tasks stage; skeletons would have to match the
@@ -575,7 +600,7 @@ def handoff_proposal(
     else:
         plan.exact[str(single)] = str(target_dir / SPEC_FILE)
     index = DocumentIndex.load(root)
-    sources = markdown_files(root, plan, completed_bundles(index))
+    sources = markdown_files(root, plan, historical_bundles(index))
     report = RewriteReport()
     rewrite_history(root, sources, plan, records, report)
     rewrite_links(root, sources, plan, report)
@@ -829,6 +854,12 @@ def _plan_pointers(root: Path, index: DocumentIndex, decisions: list[_Decision])
             present = [by for by, _ in lines] + _pointer_names(original)
             if any(name in names or index.canonical_id(name) == decision.adr_id for name in present):
                 continue
+            if index.is_historical(found[0]):
+                raise ProposalInvalidError(
+                    f"supersession of {written} would change a historical spec bundle",
+                    target_files=[found[0].path],
+                    fix="Point the superseding decision at a current ADR before handoff",
+                )
             lines.append(
                 (decision.adr_id, f"{SUPERSEDED_IN_PART} `{decision.adr_id}`: {_clause(index, found[0].id, decision)}")
             )
@@ -1278,15 +1309,11 @@ def _require_inside(root: Path, destination: Path) -> None:
     )
 
 
-def _check_targets(
-    root: Path, index: DocumentIndex, targets: list[Path], decisions: list[_Decision], spec_names: list[str]
-) -> None:
-    """Refuse a handoff that would overwrite a path, write one path twice, or declare an ID twice: a graduating
-    ``SPEC-<slug>`` or ``ADR-<slug>``, or a translated alias (``spec_names`` after the spec ID, each decision's
-    ``aliases``), equal to an existing document ID or alias, or to another one graduating in the same handoff."""
+def _check_targets(index: DocumentIndex, targets: list[Path], names: list[str]) -> None:
+    """Check output paths and all names of a graduating kind against the full index, including history."""
+    root = index.root
     clashes = [path for path in targets if path.exists() or path.is_symlink()]
     clashes += [path for position, path in enumerate(targets) if path in targets[:position]]
-    names = [*spec_names, *(name for decision in decisions for name in (decision.adr_id, *decision.aliases))]
     for name in names:
         clashes += [root / document.path for document in index.declares(name)]
     if clashes:
@@ -1383,12 +1410,6 @@ def _check_dependency_projection(index: DocumentIndex, source: Document, target_
     target = parse_document(target_path, text)
     if target is None:
         raise ProposalInvalidError("handoff dependency anchor cannot be indexed", target_files=[source_path])
-    if len(index.by_id.get(source.id, [])) != 1:
-        raise ProposalInvalidError(
-            f"handoff source {source.id} is ambiguous",
-            target_files=[source_path],
-            fix="Give each proposal anchor a unique ID, repair incoming references, then rerun handoff",
-        )
 
     def names_source(written: str) -> bool:
         found = index.canonical(written)
@@ -1396,10 +1417,10 @@ def _check_dependency_projection(index: DocumentIndex, source: Document, target_
 
     # The projection keeps every document's aliases; a target written with the source's ID or one of its aliases
     # is the new spec.
-    projected = DocumentIndex(root=index.root)
+    projected = DocumentIndex(root=index.root, workspaces=index.workspaces)
     for document in [*(d for d in index.documents if d.path != source_path), target]:
         copied: Document = document
-        if live_unit(document):
+        if live_unit(document, index):
             copied = replace(
                 document,
                 references=[
@@ -1410,7 +1431,7 @@ def _check_dependency_projection(index: DocumentIndex, source: Document, target_
         projected.add(copied)
     problems = []
     for document in projected.documents:
-        if not live_unit(document):
+        if not live_unit(document, projected):
             continue
         problems.extend(f"{document.id}: {issue.message}" for issue in document.issues if "depends_on" in issue.message)
         for ref in document.references:

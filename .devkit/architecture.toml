@@ -126,7 +126,7 @@ feature_dependencies.scope = ["devkit_agt.features.workflow", "devkit_dist.featu
 feature_dependencies.entrypoints = ["devkit_agt.features.rules", "devkit_dist.features.project", "devkit_docs.features.documents", "devkit_docs.features.governance"]
 feature_dependencies.worker = ["devkit_agt.features.workflow", "devkit_dist.features.project", "devkit_agt.features.worktree", "devkit_spec.features.delivery", "devkit_spec.features.entrypoints"]
 feature_dependencies.policy = ["devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project"]
-feature_dependencies.delivery = ["devkit_agt.features.integration", "devkit_agt.features.rules", "devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project", "devkit_spec.features.policy", "devkit_spec.features.proposals", "devkit_spec.features.scope"]
+feature_dependencies.delivery = ["devkit_agt.features.integration", "devkit_agt.features.rules", "devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project", "devkit_docs.features.documents", "devkit_spec.features.policy", "devkit_spec.features.proposals", "devkit_spec.features.scope"]
 feature_dependencies.governance = ["devkit_agt.features.rules", "devkit_agt.features.workflow", "devkit_dist.features.project", "devkit_docs.features.documents", "devkit_docs.features.governance", "devkit_spec.features.entrypoints", "devkit_spec.features.policy"]
 root_modules = ["cli", "bootstrap", "adapters"]
 data_roots = ["bundles"]
@@ -140,9 +140,11 @@ public_modules = [
     "devkit_spec.features.policy.usecases.approvals",
     "devkit_spec.features.policy.models.config",
     "devkit_spec.features.proposals.models.handoff",
+    "devkit_spec.features.proposals.services.adoption",
     "devkit_spec.features.proposals.services.status",
     "devkit_spec.features.proposals.usecases.accept",
     "devkit_spec.features.proposals.usecases.backlog",
+    "devkit_spec.features.proposals.usecases.handoff",
     "devkit_spec.features.proposals.usecases.report",
     "devkit_spec.features.proposals.usecases.prune",
     "devkit_spec.features.proposals.usecases.scaffold",

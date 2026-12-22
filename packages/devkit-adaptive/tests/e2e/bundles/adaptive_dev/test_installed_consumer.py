@@ -359,8 +359,22 @@ def test_installed_adaptive_dev_without_spec(tmp_path: Path, installation: Insta
     roadmap.parent.mkdir(parents=True, exist_ok=True)
     roadmap.write_text("# Proposed roadmap\nInvestigate offline collaboration before implementation.\n")
     expected_roadmap = roadmap.read_bytes()
+    assert "shared-backlog" in instructions
+    queued = consumer.root / "docs/proposals/PROP-cancel/proposal.md"
+    queued.parent.mkdir(parents=True)
+    queued.write_text(
+        "---\nid: PROP-cancel\ntitle: Cancel imports\nsummary: Allow cancellation during a long import.\n"
+        "status: queued\napproach: unassigned\ncreated_at: 2026-12-22\n---\n"
+        "# [PROP-cancel] Cancel imports\n\n## Request\nStop an import.\n\n## Rationale\nImports take minutes.\n"
+    )
+    active = consumer.root / "specs/2026-12/20261222-progress/spec.md"
+    active.parent.mkdir(parents=True)
+    active.write_text("---\nid: SPEC-progress\ntitle: Report progress\napproach: adaptive-dev\nstatus: active\n---\n")
+    retained = {path: path.read_bytes() for path in (queued, active)}
     consumer.cli("rules", "check")
+    consumer.cli("rules", "fix", str(queued), str(active))
     consumer.cli("remove", "adaptive-dev")
+    assert {path: path.read_bytes() for path in retained} == retained
     assert not control.exists()
     assert not (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").exists()
     assert current.read_bytes() == expected_context
@@ -369,6 +383,11 @@ def test_installed_adaptive_dev_without_spec(tmp_path: Path, installation: Insta
     assert control.is_file()
     assert current.read_bytes() == expected_context
     assert roadmap.read_bytes() == expected_roadmap
+    assert {path: path.read_bytes() for path in retained} == retained
+    work = consumer.cli("docs", "list", "proposal", "spec", "--all-namespaces", "-n", "0")
+    assert "PROP-cancel" in work and "SPEC-progress" in work
+    assert sorted(active.parent.iterdir()) == [active]
+    assert sorted(queued.parent.iterdir()) == [queued]
     assert (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").is_file()
     consumer.cli("sync", "--check")
     config.write_text(config.read_text().replace('approach = "adaptive-dev"', 'approach = "invalid"'))

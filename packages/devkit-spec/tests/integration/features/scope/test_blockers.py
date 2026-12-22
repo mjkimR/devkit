@@ -211,6 +211,47 @@ def test_checkout_held_unit_envelopes_are_read_from_the_working_tree(repo: Path)
     assert result["skipped"] == []
 
 
+def test_only_unambiguous_verified_completion_releases_a_branch_dependency(repo: Path) -> None:
+    unit = "specs/2026-12/20261201-unlanded"
+    text = "---\nid: SPEC-unlanded\ntitle: Done\napproach: adaptive-dev\nstatus: completed\n---\n"
+
+    def dependencies() -> list[dict[str, object]]:
+        return [item for item in _run(repo)["items"] if item["kind"] == "dependency"]
+
+    write(repo, f"{unit}/spec.md", text)
+    assert dependencies() == []
+    evidence = write(repo, f"{unit}/pickup.yaml", "proposal: PROP-unlanded\n")
+    assert dependencies() == [
+        {
+            "id": "PROP-q:depends_on:SPEC-unlanded",
+            "kind": "dependency",
+            "summary": "depends on SPEC-unlanded (completion unverified)",
+            "source": f"plan-q:{UNIT}/proposal.md",
+            "paths": [X],
+        }
+    ]
+    evidence.unlink()
+    for state in ("paused", "returned"):
+        write(repo, f"{unit}/spec.md", text.replace("completed", state))
+        assert len(dependencies()) == 1
+    write(repo, f"{unit}/spec.md", text)
+    write(repo, "specs/2026-12/20261202-unlanded/spec.md", text.replace("approach: adaptive-dev\n", ""))
+    assert dependencies()[0]["summary"] == "depends on SPEC-unlanded (ambiguous)"
+
+
+def test_nonformal_specs_never_supply_pending_sdd_records(repo: Path) -> None:
+    anchor = "---\nid: SPEC-new\ntitle: Test\napproach: adaptive-dev\nstatus: active\ndepends_on: [SPEC-absent]\n---\n"
+    unit = "specs/2026-12/20261210-new"
+    _branch(repo, "dev-new", {f"{unit}/spec.md": anchor})
+    assert not any(str(item["id"]).startswith("SPEC-new:") for item in _run(repo)["items"])
+    _branch(repo, "dev-new", {f"{unit}/envelopes/worker-01.yaml": QUESTION}, new=False)
+    result = _run(repo)
+    assert not any(str(item["id"]).startswith("SPEC-new:") for item in result["items"])
+    assert result["skipped"] == [
+        {"source": "dev-new", "reason": f"{unit}/spec.md: conflicting formal artifact envelopes/worker-01.yaml"}
+    ]
+
+
 def test_drafts_report_no_unit_blocker(repo: Path) -> None:
     _branch(repo, "plan-q", {f"{UNIT}/proposal.md": _proposal("q", "draft", ("SPEC-unlanded",))}, new=False)
     assert [item["id"] for item in _run(repo)["items"]] == ["FB-y-blocked"]

@@ -2418,7 +2418,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "5e44b650597a9569f6fd1e947c1e13083e00db03ece87b29b71b8ab2333dd4d3"
+      "sha256": "4ab324c3e096f404ee7a1d6602f5ea1e41bbea32223e186b238d8e43e5d4e13e"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -2426,11 +2426,11 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "c7d2e975eeee728cebc76432303010f3905746028fcd9e07983f30ad29cbbf6c"
+      "sha256": "77e887b3677fde79b928c820e1daab4275b7e108ff712bbd5bdf6395c5ffab6b"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
-      "sha256": "9b384c8ee82a021adc3d0535c4be771a0331a7dbf0354a5d4a7133270d930287"
+      "sha256": "c0f5f590a037cd161ef8fc92fd227cb143035aee2c7237fdb6c5d058acfb3d01"
     },
     ".devkit/managed/docs/rules/document_summary/rule.py": {
       "mode": 420,
@@ -2438,11 +2438,11 @@
     },
     ".devkit/managed/docs/rules/document_summary/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "a01ba2a01b9a5e253a27ea534458226b77689771520b49d844265a32d71ff8a7"
+      "sha256": "9313d21582e8de0829b4ccbbcb25bccf41ee55bbc332f12d34280c26a8705a21"
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "4bb4b807a6b10c2cf0cacc076809ec1d6d5df111407724c06ff10e9aa3a45b34"
+      "sha256": "f295b77610aba3b93b49f5beb5b63d2d9cd2c76259763201d1a572a8579b5b8f"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -2450,11 +2450,11 @@
     },
     ".devkit/managed/docs/rules/id_convention/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "ca5c856f234e075741ea140a2a6d6709eafdd588c7caf37d8a2ea47e9261abd7"
+      "sha256": "fc8e038353b12ec23d307e9c6c49751215ba7a103bb9a675029b6476389b9556"
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
-      "sha256": "024fbd0fddb107db65a69e6f60ae20a58f8985a960068e86fea63e176e26db99"
+      "sha256": "de7d44f42e56b70d639b26f2ba0aed02a3d7f503e37de6eb2a5ea4394d78715c"
     },
     ".devkit/managed/docs/rules/spec_format/rule.py": {
       "mode": 420,
@@ -2462,7 +2462,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "807d55bcb878871f81a7f1396bb24ccfb0724ea91a3adc3e8e8f892838c68acb"
+      "sha256": "374bd056d2946cfa561869dfbb121a7a6d6b48e9c85f0ab8082c4482271e3c2d"
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
@@ -2694,7 +2694,7 @@
     },
     ".devkit/managed/spec/rules/proposal_boundaries/guide.md": {
       "mode": 420,
-      "sha256": "f7e435cbd191bd52a741a8d4388013388b8b90c7f8129d4495e3a9a3fda2711b"
+      "sha256": "771a3f4bb9688cb2fa24efbe6c2ccd861609d19c9d665847cbc2016a035aeebc"
     },
     ".devkit/managed/spec/rules/proposal_boundaries/rule.py": {
       "mode": 420,
@@ -2702,11 +2702,11 @@
     },
     ".devkit/managed/spec/rules/proposal_boundaries/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "6790ab0566b4f5f97c905fef8ac5021eadb0c473bb12d34caee20829155bb1b0"
+      "sha256": "0adf406be10d37f183af3694164cedebc72d8095d831c865908229441d47e6bf"
     },
     ".devkit/managed/spec/rules/reconcile_contract/guide.md": {
       "mode": 420,
-      "sha256": "90337bb8e8eef80fb54083c9b16e5ecebaf8448a9fbaea447b313094dd9ca9d1"
+      "sha256": "c22cfe4998bfd78cc54fd979df147cb96c90e5cb8c5e0350ba25678a0ded414d"
     },
     ".devkit/managed/spec/rules/reconcile_contract/rule.py": {
       "mode": 420,
@@ -2714,11 +2714,11 @@
     },
     ".devkit/managed/spec/rules/reconcile_contract/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "f62421e399ef5a39d2b616b2639e8f6751cadd893d959cd50935df6ca80c5e06"
+      "sha256": "427ba41d118750f6077c868c1149ae40135f264f784cc7874e3660f8c00500ad"
     },
     ".devkit/managed/spec/rules/spec_lifecycle/guide.md": {
       "mode": 420,
-      "sha256": "85d2ef50949f55df2781870a8a3113cde115cad953c5c71677b11d506ecdcec8"
+      "sha256": "bea130537053b31ba44b2fd4c599b9bcaf697ccc3fed0ed455216eef39ac9d84"
     },
     ".devkit/managed/spec/rules/spec_lifecycle/rule.py": {
       "mode": 420,
@@ -2726,11 +2726,11 @@
     },
     ".devkit/managed/spec/rules/spec_lifecycle/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "9b54bdf032f4370f69995aae72d454e9b3ecf4d0a045efc6b5de36a50fc19edf"
+      "sha256": "31be05b6ed15aceb4ac641bcf890e8af9bd44324ebfbf5100e5b9bfff608feeb"
     },
     ".devkit/managed/spec/rules/spec_progress/guide.md": {
       "mode": 420,
-      "sha256": "d55be8a587780d6ab214a8d949cb5e2ff3739c84265ef003f002ee2e04ca5786"
+      "sha256": "73dc8283613cbf29247a340ae3da4410ae0ea0e23f61acdb5fc44d827cad49d0"
     },
     ".devkit/managed/spec/rules/spec_progress/rule.py": {
       "mode": 420,
@@ -2738,11 +2738,11 @@
     },
     ".devkit/managed/spec/rules/spec_progress/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "c6f0bbb9b07ebc9a303c4eeca64cafcf6acce32cb72ce5f87dc7e730db013d8e"
+      "sha256": "67ad1591bfa727b3954eb292aaf7cd68b6b513459649ed4b3f5112db2b4fd950"
     },
     ".devkit/managed/spec/rules/task_coverage/guide.md": {
       "mode": 420,
-      "sha256": "adf0b1acaf5768aa2664df40b5844805f1042716ab8a44da6d48a70170877817"
+      "sha256": "0b977d08065ddd9f5b804b03e7d2ca47c7b924319e2a34bd87256a6001c3ea5c"
     },
     ".devkit/managed/spec/rules/task_coverage/rule.py": {
       "mode": 420,
@@ -2750,7 +2750,7 @@
     },
     ".devkit/managed/spec/rules/task_coverage/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "72769944d38ae4b2d24472be378b88487ab817ee290bd76bbe1dbaab04b4fb86"
+      "sha256": "0bb9e331251d69bedda2e0efcf6256189e67de24ba5631801ba0ac8f689fa16b"
     },
     ".devkit/managed/spec/skills/spec-delegate/SKILL.md": {
       "mode": 420,

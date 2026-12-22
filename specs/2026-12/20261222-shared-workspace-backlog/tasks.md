@@ -33,41 +33,42 @@ plan: PLAN-shared-workspace-backlog
 
 ## Wave 2
 
-- [ ] [T-05] Apply shared validation, retained ownership checks and safe fixes in docs governance with rule tests
+- [x] [T-05] Apply shared validation, retained ownership checks and safe fixes in docs governance with rule tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules`, `packages/devkit-docs/tests/integration/features/governance`, `packages/devkit-docs/tests/unit/features/governance`
   - _Requirements: AC-01, AC-03_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules_
 
-- [ ] [T-06] Exclude valid lightweight records from formal rule checks and fixes while preserving damaged Unit enforcement with tests
+- [x] [T-06] Exclude valid lightweight records from formal rule checks and fixes while preserving damaged Unit enforcement with tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/governance`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules`, `packages/devkit-spec/tests/integration/features/governance`, `packages/devkit-spec/tests/unit/features/governance`
   - _Requirements: AC-01_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules_
 
-- [ ] [T-07] Adopt an existing queued source under guarded SDD intake and refuse inappropriate formal mutations with CLI and library tests
+- [x] [T-07] Adopt an existing queued source under guarded SDD intake and refuse inappropriate formal mutations with CLI and library tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py`, `packages/devkit-spec/src/devkit_spec/base`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/backlog.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/prune.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/feedback.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/binding.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/adoption.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_scaffold.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_cli.py`, `packages/devkit-spec/tests/integration/features/proposals/test_adoption.py`, `packages/devkit-spec/src/devkit_spec/cli.py`
   - _Requirements: AC-04, AC-05_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest packages/devkit-spec/tests/integration/features/proposals/test_adoption.py_
 
-- [ ] [T-08] Protect returned snapshots, live feedback and collisions during formal handoff and creation with regression tests
+- [x] [T-08] Protect returned snapshots, live feedback and collisions during formal handoff and creation with regression tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/conflicts.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/history.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/conflicts.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/models`, `packages/devkit-docs/src/devkit_docs/features/documents/services/handoff.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/rewrite.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_handoff.py`, `packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`, `packages/devkit-spec/tests/integration/features/proposals/test_returned_history.py`
   - _Requirements: AC-04, AC-07_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest packages/devkit-spec/tests/integration/features/proposals/test_returned_history.py_
 
-- [ ] [T-09] Keep formal providers and attachment bounded and share readiness checks with dependency blockers and tests
+- [x] [T-09] Keep formal providers and attachment bounded and share readiness checks with dependency blockers and tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/scope`, `packages/devkit-spec/src/devkit_spec/features/delivery/usecases`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/report.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/planning.py`, `packages/devkit-spec/tests/unit/features/scope`, `packages/devkit-spec/tests/integration/features/scope`, `packages/devkit-spec/tests/integration/features/delivery`, `packages/devkit-spec/tests/integration/features/proposals/test_unit_dependencies.py`
   - _Requirements: AC-01, AC-03, AC-06_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest packages/devkit-spec/tests/integration/features/scope_
 
-- [ ] [T-10] Exercise the shared procedure through real competing clones, return, asset changes, recovery and verified completion
-  - **_Boundary**: `packages/devkit-adaptive/tests/integration/bundles/test_shared_backlog.py`
+- [x] [T-10] Exercise the shared procedure through real competing clones, return, asset changes, recovery and verified completion
+  - **_Boundary**: `packages/devkit-adaptive/tests/integration/bundles/test_shared_backlog.py`, `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`
   - _Requirements: AC-03, AC-05, AC-06, AC-08_
   - _Depends-On: T-01, T-03, T-04_
   - _Exit-Check: uv run pytest packages/devkit-adaptive/tests/integration/bundles/test_shared_backlog.py_
+  - _Exit-Check: just test-affected --tier e2e_
   - _Exit-Check: just lint-check_
   - _Exit-Check: just check_
   - _Exit-Check: just test-affected_
@@ -88,3 +89,20 @@ Starting HEAD `4905f5abef8057981e40a25ab3b7a67a212d36c8`, observed base `69ba760
 3. Task exits passed (549, 589, 74 and 726 tests), as did just lint-check, just check, devkit rules check, devkit sync --check and just test-affected --base 4905f5abe (5703 passed). No changed E2E files. Scope comparison used the admitted union without independent writer attribution.
 4. No open failures or deferred deliverables.
 5. Use the workspace service and workflow exclusions for T-05 through T-10. No user question.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `421fc440a699e582b7748f2488deaf531b5665eb`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-05, T-06, T-07, T-08, T-09, T-10.
+
+1. T-05 — `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/guide.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_summary/guide.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_summary/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/guide.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/guide.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/features/governance/__init__.py`, `packages/devkit-docs/src/devkit_docs/features/governance/services/documents.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_summary.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py`.
+   T-06 — `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/proposal_boundaries/guide.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/proposal_boundaries/tests/test_rule.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/guide.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests/test_rule.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_lifecycle/guide.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_lifecycle/tests/test_rule.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_progress/guide.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_progress/tests/test_rule.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/guide.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/tests/test_rule.py`, `packages/devkit-spec/src/devkit_spec/features/governance/services/applicability.py`, `packages/devkit-spec/src/devkit_spec/features/governance/services/ownership.py`, `packages/devkit-spec/src/devkit_spec/features/governance/services/retirement.py`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/proposal_boundaries.py`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/reconcile_contract.py`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/spec_lifecycle.py`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/spec_progress.py`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/task_coverage.py`, `packages/devkit-spec/tests/integration/features/governance/test_ownership.py`.
+   T-07 — `packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/backlog.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/binding.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/adoption.py`, `packages/devkit-spec/tests/integration/features/proposals/test_adoption.py`.
+   T-08 — `packages/devkit-docs/src/devkit_docs/features/documents/services/handoff.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/conflicts.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/conflicts.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py`, `packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`, `packages/devkit-spec/tests/integration/features/proposals/test_returned_history.py`.
+   T-09 — `packages/devkit-spec/src/devkit_spec/features/delivery/usecases/attach.py`, `packages/devkit-spec/src/devkit_spec/features/delivery/usecases/cleanup.py`, `packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py`, `packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/services/planning.py`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/report.py`, `packages/devkit-spec/src/devkit_spec/features/scope/services/active_work.py`, `packages/devkit-spec/src/devkit_spec/features/scope/services/blockers.py`, `packages/devkit-spec/src/devkit_spec/features/scope/services/declarations.py`, `packages/devkit-spec/src/devkit_spec/features/scope/services/observation.py`, `packages/devkit-spec/tests/integration/features/delivery/test_attach.py`, `packages/devkit-spec/tests/integration/features/delivery/test_cleanup.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py`, `packages/devkit-spec/tests/integration/features/scope/test_active_work.py`, `packages/devkit-spec/tests/integration/features/scope/test_blockers.py`, `packages/devkit-spec/tests/integration/features/scope/test_inputs.py`.
+   T-10 — `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`, `packages/devkit-adaptive/tests/integration/bundles/test_shared_backlog.py`.
+   `.devkit/installation.json` (sync output).
+   Orchestrator — `.devkit/architecture.toml`, `specs/2026-12/20261222-shared-workspace-backlog/tasks.md`.
+2. Registered the document reader edge and formal handoff and adoption modules for preflight reuse. Extended T-10 with the installed wheel test and explicit drop to verify the approved removal and recovery cases. Host decisions and file moves are simulated, publication, lookup, rule checks, deployment and evidence reads are real. Emulated scope checks compare the admitted union and cannot attribute sibling edits.
+3. All ten exits passed (549, 589, 81, 726, 434, 130, 24, 10, 159, 7). Lint-check, types, 23 rules, sync and nine deployed rule test sets passed. Six selector checks initially caught an imprecise dynamic fixture path. After literal bundle paths 184 focused tests passed, as did just test-affected (9728 passed, 4 skipped) and --tier e2e (484 passed, 12 skipped), both full fallback. For the same empty completed dated anchor under explicit summary, lifecycle, ID and format checks, the unmarked control had 2 diagnostics, valid Adaptive 0 and a null-workflow conflict 3. Used the head with classification off by omitting the marker, confirming the recorded Planning baseline.
+4. No open failures or deferred deliverables.
+5. Proceed to independent review. No question.

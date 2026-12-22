@@ -82,6 +82,8 @@ def identify(
         unit = units[0]
     anchor = f"{unit}/{PROPOSAL_FILE if unit.startswith(f'{PROPOSALS}/') else 'spec.md'}"
     meta = parse(reader.read(anchor)).data or {}
+    if "approach" in meta:
+        raise ValueError("identity-ambiguous")
     identity = meta.get("id")
     if not isinstance(identity, str) or not identity or meta.get("status") not in ACTIVE | {"completed", "rejected"}:
         raise ValueError("identity-ambiguous")

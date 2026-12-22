@@ -35,8 +35,9 @@ from devkit_core.core import FrontmatterError, GitError
 from devkit_core.core.frontmatter import parse
 from devkit_docs.base.errors import DocsConfigError, EntrypointsPathError
 from devkit_docs.base.layout import TARGET_DOCS
-from devkit_docs.features.documents import Document, Kind
+from devkit_docs.features.documents import Document, DocumentIndex, Kind
 from devkit_docs.features.documents.repositories.config import read_docs_config
+from devkit_docs.features.documents.services.workspace import Workspace, classify_workspace, workspace_of
 from devkit_docs.utils.paths import normalize
 
 from devkit_spec.base.errors import ScopeInputInvalidError, ScopeTimeoutError
@@ -77,6 +78,7 @@ class _Holding:
     unit: str
     frontmatter: dict[str, Any]
     root: InputPath
+    workspace: Workspace
     anchor: str = ""  # the workspace-relative anchor file (``spec.md`` or the proposal anchor)
     docs_root: str = ""  # a proposal's registered namespace docs root (``docs/packages/<name>``), else empty
     paths: tuple[tuple[str, str], ...] | None = None
@@ -106,12 +108,14 @@ class Work:
     paths: tuple[tuple[str, str], ...]
 
 
-def discover_work(root: Path, documents: Sequence[Document]) -> tuple[list[Work], list[tuple[str, str]]]:
+def discover_work(
+    root: Path, documents: Sequence[Document], *, index: DocumentIndex | None = None
+) -> tuple[list[Work], list[tuple[str, str]]]:
     """The active works of the workspace ``root`` (``documents`` its index), each read from its slug's first source
     holding it, and the skipped ``(source, reason)`` pairs in the order met (duplicates kept)."""
     skipped: list[tuple[str, str]] = []
     roots = _namespace_roots(root)
-    checkout = _checkout(root, documents, roots)
+    checkout = _checkout(index or DocumentIndex.load(root), documents, roots)
     branches, current = _branches(root, skipped, roots)
     by_branch = {source.name: source for source in branches}
     keys = {key for source in (checkout, *branches) for key in source.holdings}
@@ -161,7 +165,7 @@ def _docs_root(meta: dict[str, Any], roots: dict[str, str]) -> str:
     return roots.get(namespace, "") if isinstance(namespace, str) else ""
 
 
-def _checkout(root: Path, documents: Sequence[Document], roots: dict[str, str]) -> _Source:
+def _checkout(index: DocumentIndex, documents: Sequence[Document], roots: dict[str, str]) -> _Source:
     """The units of the checkout's working tree, taken from its indexed proposal and spec documents. Several units of
     one kind and slug (a reused slug) give the one active unit; several active ones are ambiguous, a skipped source."""
     source = _Source("checkout", None)
@@ -182,7 +186,8 @@ def _checkout(root: Path, documents: Sequence[Document], roots: dict[str, str]) 
                 document.status.strip().lower(),
                 unit,
                 meta,
-                root,
+                index.root,
+                workspace_of(index, document),
                 document.path,
                 _docs_root(meta, roots) if key[0] == PROPOSAL else "",
             )
@@ -258,13 +263,15 @@ def _branch(root: Path, name: str, sha: str, deadline: Deadline, roots: dict[str
     tree = ReaderPath(reader)
     anchor = proposal_anchor(tree, slug)
     if anchor.is_file():
-        meta = _meta(anchor.read_text(encoding="utf-8"))
+        text = anchor.read_text(encoding="utf-8")
+        meta = _meta(text)
         source.holdings[(PROPOSAL, slug)] = _Holding(
             _id(meta, f"PROP-{slug}"),
             _status(meta),
             proposal_unit(slug),
             meta,
             tree,
+            classify_workspace(root, anchor.relative, text=text, files=reader.entries),
             anchor.relative,
             _docs_root(meta, roots),
         )
@@ -279,12 +286,20 @@ def _branch(root: Path, name: str, sha: str, deadline: Deadline, roots: dict[str
     if len(specs) > 1:
         raise _Ambiguous(f"ambiguous: the slug {slug} names {len(specs)} spec bundles ({', '.join(specs)})")
     if specs:
-        meta = _meta((tree / f"{specs[0]}/spec.md").read_text(encoding="utf-8"))
+        path = f"{specs[0]}/spec.md"
+        text = (tree / path).read_text(encoding="utf-8")
+        meta = _meta(text)
         source.holdings[(SPEC, slug)] = _Holding(
-            _id(meta, f"SPEC-{slug}"), _status(meta), specs[0], meta, tree, f"{specs[0]}/spec.md"
+            _id(meta, f"SPEC-{slug}"),
+            _status(meta),
+            specs[0],
+            meta,
+            tree,
+            classify_workspace(root, path, text=text, files=reader.entries),
+            path,
         )
     for key, holding in source.holdings.items():
-        if _active(key[0], holding.status):
+        if holding.workspace.kind == "formal" and _active(key[0], holding.status):
             source.holdings[key] = replace(holding, paths=tuple(_paths(key[0], holding)))
     return source
 
@@ -312,6 +327,10 @@ def _select(key: Key, sources: list[_Source], skipped: list[tuple[str, str]]) ->
         if holding.ambiguous is not None:
             skipped.append((source.name, holding.ambiguous))
             continue
+        if holding.workspace.problem:
+            skipped.append((source.name, f"{holding.anchor}: {holding.workspace.problem}"))
+        if holding.workspace.kind != "formal":
+            return None
         if not _active(kind, holding.status):
             return None
         try:

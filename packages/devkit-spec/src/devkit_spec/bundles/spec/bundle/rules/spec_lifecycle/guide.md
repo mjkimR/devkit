@@ -2,20 +2,25 @@
 
 ## 1. Overview
 
-Declaring a spec complete and reconciling it with the Living Spec are paired actions. In a spec bundle
+Declaring an SDD spec complete and reconciling it with the Living Spec are paired actions. In an SDD bundle
 (`specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`), the `status` of `spec.md`, the checklist of `tasks.md` and the `status` of
 `reconcile.md` must agree; workflow stages are derived from `tasks.md` and `reconcile.md`, so a mismatch misleads the
 next step.
 
 - **Phase and severity**: `linter`, `error`.
-- **What is checked**: every bundle (the directory of a `spec.md` under `specs/`), completed ones included, unlike
-  the other spec rules. Statuses are compared trimmed and case-insensitively.
+- **What is checked**: formal bundles, including completed ones. Statuses are compared trimmed and case-insensitively.
+  A valid `approach: adaptive-dev` workspace needs no reconciliation, even with `status: completed`.
+  Under the Adaptive default, retain checks for bound SDD Units and conflicting ownership evidence.
 - **Targeting**: the relationship spans three files, so a change to any of them can break it. `devkit rules check`
   without targets checks every bundle not matched by `[rules] exclude`. A run with targets (a commit checks the files
   it changes) checks a bundle when it targets its `spec.md`, or names its `reconcile.md` or `tasks.md` as an explicit
   target.
 
 ## 2. Cause of Violation
+
+Under either default, changing a retained formal anchor into a queued proposal or Adaptive spec loses ownership.
+Local checks and fixes compare changed anchors with `HEAD`. Staged and CI checks use the snapshot base.
+If ownership conflicts, restore the original binding before proceeding. A missing workflow alone grants no exemption.
 
 Reported at line 1 of `spec.md` when that is a target, otherwise of the first named file of `reconcile.md` and
 `tasks.md`, so it always lands in a file the run targets:
@@ -42,7 +47,7 @@ Reported at line 1 of `spec.md` when that is a target, otherwise of the first na
    value of the frontmatter's top-level `status:` line (a trailing comment kept) and writes only a targeted `spec.md`
    that is valid UTF-8. When only `tasks.md` or `reconcile.md` is targeted, the violation is not fixable; target the
    spec too (`devkit rules fix specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`). A `spec.md` without a `status:` line is
-   fixed by hand.
+   fixed by hand. Repair an unreadable or conflicting anchor before running a status fix.
 
 Read the spec constitution (completed-spec preservation) and the `docs:living-spec-writing` instruction (Traceability) before setting a spec `completed`
 by hand or moving it back to an earlier stage: it says what a completed spec means for later work.

@@ -102,7 +102,6 @@ def test_fix_keeps_a_trailing_comment(tmp_path: Path) -> None:
         ("'it''s #1' # c", "completed # c"),
         ('"a \\" #b" #c', "completed #c"),
         ("draft#2", "completed"),
-        ('"open #1', "completed"),
     ],
 )
 def test_fix_reads_a_hash_inside_quotes_as_the_value(tmp_path: Path, status: str, fixed: str) -> None:
@@ -111,6 +110,14 @@ def test_fix_reads_a_hash_inside_quotes_as_the_value(tmp_path: Path, status: str
     path.write_text(f"---\nid: SPEC-stale\nstatus: {status}\n---\n", encoding="utf-8")
     check(RULE, tmp_path, fix=True)
     assert path.read_text(encoding="utf-8") == f"---\nid: SPEC-stale\nstatus: {fixed}\n---\n"
+
+
+def test_malformed_anchor_still_reports_stale_status_without_completion(tmp_path: Path) -> None:
+    spec = _bundle(tmp_path, "stale", "planned", "resolved", "- [x] A\n")
+    malformed = '---\nid: SPEC-stale\nstatus: "open #1\n---\n'
+    [finding] = check(RULE, tmp_path, {spec: malformed}, fix=True)
+    assert "is stale" in finding.message and not finding.fixable and not finding.fixed
+    assert (tmp_path / spec).read_text() == malformed
 
 
 def test_stale_spec_without_status_line_is_not_fixable(tmp_path: Path) -> None:
@@ -149,3 +156,36 @@ def test_targets_select_bundles(tmp_path: Path) -> None:
 
 def test_no_specs_directory(tmp_path: Path) -> None:
     assert check(RULE, tmp_path) == []
+
+
+@pytest.mark.parametrize("default", ["sdd", "adaptive-dev"])
+def test_mixed_workspaces_keep_formal_checks(tmp_path: Path, default: str) -> None:
+    def header(slug: str, extra: str = "") -> str:
+        return f"---\nid: SPEC-{slug}\ntitle: Demo\napproach: adaptive-dev\nstatus: completed\n{extra}---\n"
+
+    prefix = "specs/2026-10/20261006-"
+    adaptive = f"{prefix}adaptive/spec.md"
+    conflict = f"{prefix}conflict/spec.md"
+    damaged = f"{prefix}damaged/spec.md"
+    formal = f"{prefix}formal/spec.md"
+    files = {
+        ".devkit/config.toml": f'[development]\napproach = "{default}"\n',
+        adaptive: header("adaptive"),
+        conflict: header("conflict", "workflow: null\n"),
+        damaged: header("damaged"),
+        f"{prefix}damaged/decisions/01-gate.yaml": "action: accept\n",
+        formal: "---\nid: SPEC-formal\nstatus: completed\nworkflow: sdd-spec-feature\n---\n",
+    }
+    results = check(RULE, tmp_path, files, fix=True)
+    assert {item.file for item in results if "has no reconcile.md" in item.message} == {conflict, damaged, formal}
+    assert check(RULE, tmp_path, targets=[adaptive]) == []
+    assert (tmp_path / adaptive).read_text() == files[adaptive]
+
+
+@pytest.mark.parametrize("marker", ["approach: adaptive-dev", "approach: unknown", "approach: null"])
+def test_ambiguous_spec_never_auto_completes(tmp_path: Path, marker: str) -> None:
+    spec = _bundle(tmp_path, "conflict", "active", "resolved", "- [x] Finished\n")
+    text = f"---\nid: SPEC-conflict\ntitle: Demo\nstatus: active\n{marker}\n---\n"
+    [finding] = check(RULE, tmp_path, {spec: text}, fix=True)
+    assert "is stale" in finding.message and not finding.fixable
+    assert (tmp_path / spec).read_text() == text

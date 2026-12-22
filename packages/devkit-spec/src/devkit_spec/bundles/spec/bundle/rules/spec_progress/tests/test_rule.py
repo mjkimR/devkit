@@ -70,3 +70,11 @@ def test_a_spec_without_a_status_is_not_reported(tmp_path: Path) -> None:
     spec = _bundle(tmp_path, "started", "planned", "- [x] A\n")
     write_files(tmp_path, {spec: "---\nid: SPEC-started\n---\n"})
     assert check(RULE, tmp_path) == []
+
+
+def test_progress_fix_preserves_conflicting_header(tmp_path: Path) -> None:
+    spec = _bundle(tmp_path, "conflict", "planned", "- [x] Started\n")
+    header = "---\nid: SPEC-conflict\ntitle: Demo\nstatus: planned\napproach: adaptive-dev\n---\n"
+    [finding] = check(RULE, tmp_path, {spec: header}, fix=True)
+    assert not finding.fixable and not finding.fixed
+    assert (tmp_path / spec).read_text() == header

@@ -42,6 +42,20 @@ def test_required_kinds(tmp_path: Path, path: str) -> None:
     assert check(RULE, tmp_path, {path: _doc(document_id, "Ranks documents for a query by meaning.")}) == []
 
 
+def test_only_valid_adaptive_specs_can_omit_the_summary(tmp_path: Path) -> None:
+    path = "specs/2026-10/20261001-now/spec.md"
+    text = "---\nid: SPEC-now\ntitle: Now\nstatus: paused\napproach: adaptive-dev\n---\n"
+    assert check(RULE, tmp_path, {path: text}) == []
+    for extra in ("workflow: null", "approach: other", "summary: null", "summary: 설명", "summary: " + "x" * 301):
+        invalid = text.replace("status: paused", f"status: paused\n{extra}")
+        if extra.startswith("approach:"):
+            invalid = invalid.replace("approach: adaptive-dev\n", "")
+        [finding] = check(RULE, tmp_path, {path: invalid})
+        assert "summary" in finding.message
+    files = {path: text, "specs/2026-10/20261001-now/decisions/gate.yaml": ""}
+    assert _found(check(RULE, tmp_path, files)) == [(path, 1, "SPEC-now has no summary")]
+
+
 def test_optional_kinds_and_skeletons(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-a/spec.md": _doc("SPEC-a", body="<!-- devkit:skeleton -->\n"),

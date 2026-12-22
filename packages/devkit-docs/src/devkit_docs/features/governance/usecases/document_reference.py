@@ -55,7 +55,14 @@ from devkit_docs.features.documents.services.dependencies import cycle_members, 
 from devkit_docs.features.documents.services.handoff import handed_off
 from devkit_docs.features.documents.services.namespaces import docs_roots
 from devkit_docs.features.documents.services.rewrite import rewrite
-from devkit_docs.features.governance import FIX_COMMAND, document_index, is_material, namespaces, reportable
+from devkit_docs.features.governance import (
+    FIX_COMMAND,
+    document_index,
+    is_material,
+    namespaces,
+    reportable,
+    workspace_problems,
+)
 
 RULE_ID = "RULE-document-reference"
 _CITED = re.compile(rf"(?<!`)`({ID_SOURCE})`(?!`)")
@@ -143,6 +150,9 @@ class DocumentReferenceRule(BaseRule):
         def add(
             document: Document, line: int, message: str, remediation: str, *, column: int = 0, fixable: bool = False
         ) -> None:
+            if fixable and document.path in workspace_problems(ctx):
+                fixable = False
+                remediation = "Resolve the workspace ownership conflict before correcting references"
             found.append(
                 Violation(
                     rule_id=self.id,
@@ -483,7 +493,9 @@ class DocumentReferenceRule(BaseRule):
             if path is None or path in indexed or _is_steering(path, steering) or not ctx.is_file_targeted(path):
                 continue
             settings: DocumentReferenceSettings = ctx.settings(self, path)
-            if any(match_path(pattern, path) for pattern in settings.quick_references):
+            if any(match_path(pattern, path) for pattern in settings.quick_references) and (
+                ctx.has_targets or not index.is_historical_path(path)
+            ):
                 paths.append(path)
         return paths
 
@@ -536,9 +548,10 @@ class DocumentReferenceRule(BaseRule):
 
     def fix(self, ctx: RuleContext) -> list[str]:
         index = document_index(ctx)
+        invalid = workspace_problems(ctx)
         changed: list[str] = []
         for document in index.documents:
-            if index.is_historical(document) or not ctx.is_file_targeted(document.path):
+            if document.path in invalid or index.is_historical(document) or not ctx.is_file_targeted(document.path):
                 continue
             references = [ref for ref in document.references if not is_material(document) or ref.field in _ROLE_FIELDS]
             mapping: dict[str, str] = {}
@@ -563,6 +576,8 @@ class DocumentReferenceRule(BaseRule):
                 changed.append(document.path)
         steering = [path for path in _steering_files(ctx) if ctx.is_file_targeted(path)]
         for path in [*steering, *self._quick_references(ctx, index)]:
+            if path in invalid or index.is_historical_path(path):
+                continue
             text = ctx.cache.read_text_strict(path)
             if text is None:
                 continue

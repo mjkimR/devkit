@@ -6,9 +6,20 @@ from devkit_agt.features.rules import RuleContext, RuleOmission, Violation, comm
 from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.core import FrontmatterError
 from devkit_dist.features.project import read_development_approach
+from devkit_docs.base.layout import anchor_of
+from devkit_docs.features.governance import document_index, workspace_problems
 
 from devkit_spec.base.axes import is_sdd_owned
-from devkit_spec.features.governance.services.ownership import removed_proposals, verified_removal
+from devkit_spec.features.governance.services.ownership import changed_ownership, removed_proposals, verified_removal
+
+
+def _lost(ctx: RuleContext) -> set[str]:
+    return ctx.cache.get_or_compute("spec.changed-ownership", lambda: changed_ownership(ctx))
+
+
+def uncertain(ctx: RuleContext, anchor: str) -> bool:
+    """A conflicted workspace still needs checking, but never automated lifecycle edits."""
+    return anchor in workspace_problems(ctx) or anchor in _lost(ctx)
 
 
 def sdd_anchors(ctx: RuleContext) -> set[str]:
@@ -16,7 +27,7 @@ def sdd_anchors(ctx: RuleContext) -> set[str]:
 
 
 def _sdd_anchors(ctx: RuleContext) -> set[str]:
-    found = set()
+    found = set(workspace_problems(ctx)) | _lost(ctx)
     for path in ctx.cache.find_files(ctx.workspace_root, extensions=(".md",)):
         text = ctx.cache.read_text(path)
         if not text or not text.startswith("---") or "workflow" not in text.split("---", 2)[1]:
@@ -35,6 +46,10 @@ def _sdd_anchors(ctx: RuleContext) -> set[str]:
 
 
 def applies(ctx: RuleContext, path: str) -> bool:
+    anchor = anchor_of(path) or path
+    workspace = document_index(ctx).workspaces.get(anchor)
+    if workspace and workspace.kind in ("neutral", "adaptive") and anchor not in _lost(ctx):
+        return False
     if read_development_approach(ctx.workspace_root).approach == "sdd":
         return True
     return any(_in_unit(anchor, path) for anchor in sdd_anchors(ctx))
@@ -66,11 +81,30 @@ class LifecycleRule(BaseRule):
 
 
 def binding_violations(ctx: RuleContext, rule_id: str) -> list[Violation]:
-    if ctx.snapshot is None or read_development_approach(ctx.workspace_root).approach != "adaptive-dev":
-        return []
+    lost = {
+        anchor
+        for anchor in _lost(ctx)
+        if ctx.is_file_targeted(anchor) or any(_in_unit(anchor, path) for path in ctx.targets)
+    }
+    if ctx.snapshot is not None and read_development_approach(ctx.workspace_root).approach == "adaptive-dev":
+        lost.update(_unverified(ctx))
+    return [
+        Violation(
+            rule_id,
+            anchor,
+            1,
+            "Retained workspace ownership or SDD binding was removed",
+            remediation="Restore the retained anchor and binding and settle the existing work through its original approach",
+        )
+        for anchor in sorted(lost)
+    ]
+
+
+def _unverified(ctx: RuleContext) -> set[str]:
+    assert ctx.snapshot is not None
     prior = committed_anchors(ctx.snapshot.root, ctx.snapshot.base)
     changed = ctx.snapshot.changed + ctx.snapshot.deleted
-    found = []
+    found = set()
     removed = _removed(ctx)
     anchors = {
         anchor for anchor, ids in prior.items() if is_sdd_owned(ids) and any(_in_unit(anchor, p) for p in changed)
@@ -83,13 +117,5 @@ def binding_violations(ctx: RuleContext, rule_id: str) -> list[Violation]:
         if (
             anchor in removed or anchor in ctx.snapshot.deleted or not is_sdd_owned(workflow_ids(data))
         ) and not verified_removal(ctx.snapshot, anchor):
-            found.append(
-                Violation(
-                    rule_id,
-                    anchor,
-                    1,
-                    "Retained SDD anchor or binding was removed; adaptive-dev does not convert retained lifecycle artifacts",
-                    remediation="Preserve the retained anchor and lifecycle binding; settle its existing Unit through SDD",
-                )
-            )
+            found.add(anchor)
     return found

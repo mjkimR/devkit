@@ -50,6 +50,7 @@ def resolve_binding(
     default: str = DEFAULT_WORKFLOW,
     required: bool = False,
     error: type[SpecError] = ProposalWorkflowError,
+    projected: dict[str, object] | None = None,
 ) -> tuple[Binding | None, AdvisoryError | None]:
     """The binding for ``value`` (a workflow id, or ``None``/empty for ``default``), or ``None`` with the reason.
 
@@ -85,4 +86,13 @@ def resolve_binding(
             ) from exc
         _log.info("default workflow %s not bound: %s (%s)", workflow, exc.message, exc.code)
         return None, exc
+    if projected is not None:
+        anchor = root / source
+        if workspace.anchor_for(doc) != anchor.name or workspace.locate_anchor(anchor.parent) != anchor.name:
+            raise error(
+                f"{doc.id} does not use {source} as its anchor",
+                target_files=[source],
+                fix=f"Restore the {doc.id} definition with anchor {anchor.name} before adopting the proposal",
+            )
+        workspace.require_bindable_anchor(doc, projected, source)
     return Binding(doc.id), None

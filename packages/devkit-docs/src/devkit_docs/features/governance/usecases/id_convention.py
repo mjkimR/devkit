@@ -102,7 +102,13 @@ from devkit_docs.features.documents.models.markdown import body_start
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.index import is_document_file
 from devkit_docs.features.documents.services.namespaces import docs_roots, living_path
-from devkit_docs.features.governance import FIX_COMMAND, document_index, explicitly_targeted, namespaces
+from devkit_docs.features.governance import (
+    FIX_COMMAND,
+    document_index,
+    explicitly_targeted,
+    namespaces,
+    workspace_problems,
+)
 from devkit_docs.features.governance.services.role_artifacts import (
     BUNDLE_STRAY,
     ROLE_KINDS,
@@ -686,6 +692,9 @@ class IdConventionRule(BaseRule):
         def add(
             path: str, line: int, message: str, remediation: str, *, column: int = 0, fixable: bool = False
         ) -> None:
+            if fixable and path in workspace_problems(ctx):
+                fixable = False
+                remediation = "Resolve the workspace ownership conflict before correcting the identifier by hand"
             found.append(
                 Violation(
                     rule_id=self.id,
@@ -756,6 +765,10 @@ class IdConventionRule(BaseRule):
         """The frontmatter, area and heading findings of ``target``."""
         path = target.path
         text = ctx.cache.read_text(path)
+        workspace = document_index(ctx).workspaces.get(path)
+        if workspace and workspace.kind == "adaptive":
+            # The classifier verified the ID against the dated path. The entire body is free-form.
+            return
         block = _block(text)
         if block is None:
             add(
@@ -842,10 +855,14 @@ class IdConventionRule(BaseRule):
 
     def fix(self, ctx: RuleContext) -> list[str]:
         index = document_index(ctx)
+        invalid = workspace_problems(ctx)
         changed: list[str] = []
         for target in _targets(ctx):
             path = target.path
             if target.path_issue or not ctx.is_file_targeted(path) or index.is_historical_path(path):
+                continue
+            workspace = index.workspaces.get(path)
+            if path in invalid or (workspace and workspace.kind == "adaptive"):
                 continue
             text = ctx.cache.read_text_strict(path)
             if text is None:

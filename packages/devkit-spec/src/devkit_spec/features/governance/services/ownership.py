@@ -10,14 +10,17 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from devkit_agt.features.rules import Snapshot
+from devkit_agt.features.rules import RuleContext, Snapshot, workflow_ids
 from devkit_agt.features.workflow import DecisionRecordError, parse_record
 from devkit_core.core import FrontmatterError, GitError, run_git
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.git import run_git_result
 from devkit_core.core.yaml import safe_load
+from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
+from devkit_docs.features.documents.services.workspace import classify_workspace
+from devkit_docs.features.governance import document_index
 
-from devkit_spec.base.axes import DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS, spec_workflow
+from devkit_spec.base.axes import DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS, is_sdd_owned, spec_workflow
 from devkit_spec.features.governance.services.retirement import retirement_matches
 
 PROPOSAL = re.compile(r"docs/proposals/(PROP-([a-z0-9]+(?:-[a-z0-9]+)*))/proposal\.md")
@@ -55,6 +58,55 @@ class Tree:
             self.root, "grep", "-lzF", *patterns, self.revision, "--", "docs/*.md", "specs/*.md", ok_returncodes=(0, 1)
         )
         return [p.removeprefix(self.revision + ":") for p in result.stdout.decode().split("\0") if p]
+
+
+def _prior(ctx: RuleContext) -> tuple[Tree, tuple[str, ...]] | None:
+    """Compare snapshots with their pinned base and local checks and fixes with HEAD."""
+    if ctx.snapshot is not None:
+        return Tree(ctx.snapshot.root, ctx.snapshot.base), ctx.snapshot.changed
+    root = ctx.workspace_root
+    if not (root / ".git").exists():
+        return None
+    head = run_git_result(root, "rev-parse", "--verify", "--quiet", "HEAD", ok_returncodes=(0, 1))
+    if head.returncode:
+        return None
+    tree = Tree(root, head.stdout.decode().strip())
+    paths = run_git(root, "diff", "--no-renames", "--diff-filter=M", "--name-only", "-z", tree.revision, "--", "*.md")
+    return tree, tuple(paths.decode(errors="surrogateescape").split("\0"))
+
+
+def changed_ownership(ctx: RuleContext) -> set[str]:
+    """Changing the header of an existing anchor cannot release formal ownership."""
+    prior = _prior(ctx)
+    if prior is None:
+        return set()
+    tree, paths = prior
+    conflicts = set()
+    for path in paths:
+        if not (is_spec_anchor(path) or is_proposal_anchor(unnamespaced(path))) or path not in tree.files:
+            continue
+        current = document_index(ctx).workspaces.get(path)
+        try:
+            text = tree.read(path)
+            before = parse(text).data or {}
+        except (FrontmatterError, ValueError):
+            if not current or current.kind != "formal":
+                conflicts.add(path)
+            continue
+        try:
+            after = ctx.cache.get_frontmatter(path) or {}
+        except (FrontmatterError, OSError):
+            conflicts.add(path)
+            continue
+        if is_sdd_owned(workflow_ids(before)) and not is_sdd_owned(workflow_ids(after)):
+            conflicts.add(path)
+        if current and current.kind in ("neutral", "adaptive"):
+            previous = classify_workspace(tree.root, path, text=text, files=tree.files)
+            if previous.kind != current.kind:
+                conflicts.add(path)
+        elif before.get("approach") == "adaptive-dev" and "approach" not in after:
+            conflicts.add(path)
+    return conflicts
 
 
 def _declarations(root: Path) -> list[str]:

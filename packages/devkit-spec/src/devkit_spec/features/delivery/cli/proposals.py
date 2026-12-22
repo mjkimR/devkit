@@ -220,6 +220,11 @@ def proposal_group() -> None:
 @click.option("--decomposed-from", default=None, help="PROP-<slug> of the editable draft being decomposed")
 @click.option("--needs-decompose", is_flag=True, help="Mark the draft to be split in Backlog before Planning starts")
 @click.option(
+    "--from-queue",
+    is_flag=True,
+    help="Adopt the published queued proposal in place. Supply --task-kind and --task-context only.",
+)
+@click.option(
     "--with-target-docs",
     is_flag=True,
     help="Also scaffold target-docs.md, the Living Spec blueprint; to an existing bundle without it, add only that"
@@ -242,6 +247,7 @@ def new_cmd(
     supersedes: str | None,
     decomposed_from: str | None,
     needs_decompose: bool,
+    from_queue: bool,
     with_target_docs: bool,
     task_context: tuple[str, ...],
     workspace_root: str | None,
@@ -262,6 +268,7 @@ def new_cmd(
         supersedes=supersedes,
         decomposed_from=decomposed_from,
         needs_decompose=needs_decompose,
+        from_queue=from_queue,
         with_target_docs=with_target_docs,
         cwd=Path.cwd(),
         task_context=single_context(task_context),

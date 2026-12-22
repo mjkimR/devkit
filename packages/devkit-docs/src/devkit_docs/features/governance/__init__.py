@@ -9,6 +9,7 @@ from devkit_docs.features.governance.services.documents import (
     is_material,
     namespaces,
     reportable,
+    workspace_problems,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "is_proposal_anchor",
     "namespaces",
     "reportable",
+    "workspace_problems",
 ]
