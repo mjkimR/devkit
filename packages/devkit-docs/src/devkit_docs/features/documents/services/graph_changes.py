@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import json
+import re
 from collections import defaultdict, deque
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -10,8 +10,14 @@ from hashlib import sha256
 from typing import Any, NamedTuple
 
 from devkit_core.base.errors import ArgumentError
+from devkit_dist.base.invocation import devkit_command
 
-from devkit_docs.features.documents.models.graph import MAX_BYTES, Edge, Graph, Node, Unresolved, View
+from devkit_docs.features.documents.models.graph import Edge, Graph, View, encode
+from devkit_docs.features.documents.services.graph_page import Record, fill
+
+_HANDLE = re.compile(r"c-([ws])([ch])-[0-9a-f]{16}(?:-(.+))?")
+# Text repeats before_ or after_ on the fields of both sides.
+_OVERHEAD = 256
 
 
 class _Source(NamedTuple):
@@ -34,13 +40,13 @@ class _Side(NamedTuple):
 
 
 def _side(edge: Edge) -> _Side:
-    target = edge.target
+    target, path, reason = edge.endpoint
     return _Side(
         edge.relation,
         edge.written,
-        target.id if isinstance(target, Node) else target.written,
-        target.path if isinstance(target, Node) else None,
-        target.reason if isinstance(target, Unresolved) else None,
+        target,
+        path,
+        reason,
         edge.rule_error,
         edge.scope,
         edge.proposed,
@@ -132,10 +138,6 @@ def _pairs(before: list[Edge], after: list[Edge], unchanged: bool) -> Iterator[_
         yield None, new
 
 
-def _encode(value: object) -> bytes:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "backslashreplace")
-
-
 def _sort_key(change: Change) -> tuple[int, str, str, str, bytes]:
     rank = {"lost": 0, "moved": 2}.get(change.kind, 1)
     side = change.before or change.after
@@ -145,7 +147,7 @@ def _sort_key(change: Change) -> tuple[int, str, str, str, bytes]:
         change.source.source,
         change.source.source_path,
         side.relation,
-        _encode((change.source.source_rule, change.source.fragment, change.before, change.after)),
+        encode((change.source.source_rule, change.source.fragment, change.before, change.after)),
     )
 
 
@@ -182,17 +184,37 @@ def _occurrence(source: _Source, pair: _Pair) -> dict[str, Any]:
     return {**source._asdict(), "before": _citation(pair[0]), "after": _citation(pair[1])}
 
 
-def _handle(change: Change, inputs: dict[str, Any]) -> str:
-    digest = sha256(_encode(inputs))
+def _handle(change: Change, staged: bool, view: View) -> str:
+    """Name the side and view that rebuild the group. The digest leaves both snapshot IDs out, so that an unrelated
+    edit or commit keeps the handle valid."""
+    digest = sha256(encode((staged, view.namespace, view.history)))
     for pair in change.pairs:
-        digest.update(_encode(_occurrence(change.source, pair)))
-    return digest.hexdigest()
+        digest.update(encode(_occurrence(change.source, pair)))
+    suffix = "" if view.namespace is None else f"-{view.namespace}"
+    return f"c-{'s' if staged else 'w'}{'h' if view.history else 'c'}-{digest.hexdigest()[:16]}{suffix}"
 
 
-def _summary(change: Change, inputs: dict[str, Any]) -> dict[str, Any]:
+def selection(handle: str) -> tuple[bool, View]:
+    """The side and view that a change handle names."""
+    match = _HANDLE.fullmatch(handle)
+    if match is None:
+        raise _stale("docs graph changes")
+    side, history, namespace = match.groups()
+    return side == "s", View(namespace, history == "h")
+
+
+def _stale(command: str) -> ArgumentError:
+    return ArgumentError(
+        "The change handle is unknown or its evidence has changed.",
+        target_files=["HANDLE"],
+        fix=f"Rerun {devkit_command(command)} and use a fresh handle.",
+    )
+
+
+def _summary(change: Change, staged: bool, view: View) -> Record:
     return {
         "kind": change.kind,
-        "handle": _handle(change, inputs),
+        "handle": _handle(change, staged, view),
         "count": len(change.pairs),
         **change.source._asdict(),
         "before": change.before._asdict() if change.before else None,
@@ -200,78 +222,64 @@ def _summary(change: Change, inputs: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _omit(record: dict[str, Any]) -> dict[str, Any]:
-    if "handle" in record:
-        return {key: record[key] for key in ("kind", "handle", "count")} | {"omitted": True}
-    result = {"source_path": record["source_path"], "omitted": True}
+def _locators(record: Record) -> Record:
+    result: Record = {"source_path": record["source_path"]}
     for name in ("before", "after"):
         side = record[name]
         result[name] = {key: side[key] for key in ("field", "line", "column", "start", "end")} if side else None
     return result
 
 
-def page(
-    changes: tuple[Change, ...],
-    before_id: str,
-    after_id: str,
-    staged: bool,
-    view: View,
-    detail: str | None,
-    offset: int,
-    limit: int,
-) -> dict[str, Any]:
-    """Page whole groups or paired citations. Handles exclude paging options and include the selected inputs."""
-    inputs = {
+def _inputs(before_id: str, after_id: str, staged: bool, view: View) -> Record:
+    return {
         "before_id": before_id,
         "after_id": after_id,
         "staged": staged,
         "namespace": view.namespace,
         "history": view.history,
     }
-    if detail is None:
-        key, total = "groups", len(changes)
-        records = (_summary(change, inputs) for change in changes[offset : offset + limit])
-    else:
-        match = next((change for change in changes if _handle(change, inputs) == detail), None)
-        if match is None:
-            raise ArgumentError(
-                "The change handle is unknown or its inputs, view or evidence have changed.",
-                target_files=["--detail"],
-                fix="Rerun devkit docs graph changes with the same options and use a fresh handle.",
-            )
-        key, total = "occurrences", len(match.pairs)
-        records = (_occurrence(match.source, pair) for pair in match.pairs[offset : offset + limit])
-        inputs = {**inputs, "handle": detail}
 
-    items: list[dict[str, Any]] = []
-    report = {**inputs, key: items, "total": total, "offset": offset, "limit": limit, "next": None, "truncated": False}
-    # Reserve space for notices:[], newline, and the text summary, PAGE and NEXT_CMD lines.
-    # Text also repeats before_/after_ on each side's fields and wraps each record in a sentinel.
-    budget = MAX_BYTES - len(_encode(report)) - 2048 - len(_encode(view.namespace))
-    if budget < 0:
-        raise ArgumentError(
-            "The selected view exceeds the graph output budget.",
-            target_files=["--namespace"],
-            fix="Rerun devkit docs graph changes without --namespace.",
-        )
-    remaining = budget
-    for record in records:
-        cost = len(_encode(record)) + 256
-        if cost > budget:
-            record = _omit(record)
-            cost = len(_encode(record)) + 256
-        if cost > remaining:
-            if not items:
-                raise ArgumentError(
-                    "The citation locator exceeds the graph output budget.",
-                    target_files=["--detail"],
-                    fix="Rerun devkit docs graph changes without --detail to review the grouped changes.",
-                )
-            break
-        items.append(record)
-        remaining -= cost
-    following = offset + len(items)
-    if following < total:
-        report["next"] = following
-    report["truncated"] = following < total or any(item.get("omitted") for item in items)
-    return report
+
+def page(
+    changes: tuple[Change, ...], before_id: str, after_id: str, staged: bool, view: View, offset: int, limit: int
+) -> Record:
+    """Page whole groups."""
+    return fill(
+        "groups",
+        (_summary(change, staged, view) for change in changes[offset : offset + limit]),
+        lambda record: {key: record[key] for key in ("kind", "handle", "count")},
+        _inputs(before_id, after_id, staged, view),
+        total=len(changes),
+        offset=offset,
+        limit=limit,
+        repeated=view.namespace or "",
+        overhead=_OVERHEAD,
+    )
+
+
+def detail(
+    changes: tuple[Change, ...],
+    before_id: str,
+    after_id: str,
+    staged: bool,
+    view: View,
+    handle: str,
+    offset: int,
+    limit: int,
+) -> Record:
+    """Page the paired citations of one group and refuse changed evidence."""
+    match = next((change for change in changes if _handle(change, staged, view) == handle), None)
+    if match is None:
+        options = " --staged" * staged + " --history" * view.history
+        raise _stale(f"docs graph changes{options}" + (f" --namespace {view.namespace}" if view.namespace else ""))
+    return fill(
+        "occurrences",
+        (_occurrence(match.source, pair) for pair in match.pairs[offset : offset + limit]),
+        _locators,
+        {**_inputs(before_id, after_id, staged, view), "handle": handle},
+        total=len(match.pairs),
+        offset=offset,
+        limit=limit,
+        repeated=handle,
+        overhead=_OVERHEAD,
+    )

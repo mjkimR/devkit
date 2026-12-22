@@ -99,7 +99,7 @@ def test_document_query_does_not_capture_content(monkeypatch: pytest.MonkeyPatch
     projected = graph.Graph(view, (), ())
     capture = Mock(side_effect=AssertionError("unexpected interaction read"))
     execute = Mock(return_value={"rows": []})
-    monkeypatch.setattr(usecases, "_capture", capture)
+    monkeypatch.setattr(usecases, "capture_index", capture)
     monkeypatch.setattr(usecases, "read_index", lambda root: index)
     monkeypatch.setattr(usecases, "project", lambda index, view: projected)
     monkeypatch.setattr(cypher, "execute", execute)

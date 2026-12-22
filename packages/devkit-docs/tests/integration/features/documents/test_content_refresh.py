@@ -82,17 +82,17 @@ def test_captured_content_ignores_the_disk_and_rejects_old_evidence(repo: Path, 
 
     for name in ("element-action", "step-element"):
         args = (_SEED, _TARGET, "in", name, 0, 50)
-        listing = matrix(_VIEW, rows, *args)
+        listing = matrix(rows, *args)
         assert listing["total"] == len(paths)
         by_path = {row.path: asdict(row) for row in rows}
         for route in listing["routes"]:
             handle = route["handle"]
-            page = detail(_VIEW, rows, handle, 0, 50)
+            page = detail(rows, handle, 0, 50)
             assert page["occurrences"] == [by_path.pop(route["path"])]
         assert not by_path
-        old_routes = matrix(_VIEW, old, *args)["routes"]
+        old_routes = matrix(old, *args)["routes"]
         assert len(old_routes) == 2
         for route in old_routes:
             if change == "step" or route["path"] == _FIRST:
                 with pytest.raises(ArgumentError):
-                    detail(_VIEW, rows, route["handle"], 0, 50)
+                    detail(rows, route["handle"], 0, 50)

@@ -82,21 +82,17 @@ def _paging_args(workspace_root: str | None, limit: int) -> list[str]:
     return [*(["-w", workspace_root] if workspace_root is not None else []), "--limit", str(limit)]
 
 
-def _echo_list_page(
-    total: int, offset: int, limit: int, count: int, hidden: int, args: list[str], workspace_root: str | None
+def echo_browsing_page(
+    total: int, offset: int, limit: int, count: int, hidden: int, next_args: list[str], history_args: list[str]
 ) -> None:
-    """``list``'s ``[PAGE: ... hidden=]``, then ``[NEXT_CMD: ...]`` when more items follow and ``[HISTORY_CMD: ...]``
-    when historical documents were hidden (``--limit`` repeated only when not the default)."""
+    """``[PAGE: ... hidden=]``, then ``[NEXT_CMD: ...]`` when more items follow and ``[HISTORY_CMD: ...]`` when
+    historical documents were hidden. ``next_args`` is the command without its ``--offset``."""
     following = offset + count if limit and offset + count < total else None
     click.echo(fields_line("PAGE", total=total, offset=offset, limit=limit, count=count, next=following, hidden=hidden))
     if following is not None:
-        click.echo(
-            f"[NEXT_CMD: {COMMAND} {shlex.join([*args, *_paging_args(workspace_root, limit), '--offset', str(following)])}]"
-        )
+        click.echo(f"[NEXT_CMD: {COMMAND} {shlex.join([*next_args, '--offset', str(following)])}]")
     if hidden:
-        workspace = ["-w", workspace_root] if workspace_root is not None else []
-        paging = ["--limit", str(limit)] if limit != DEFAULT_LIMIT else []
-        click.echo(f"[HISTORY_CMD: {COMMAND} {shlex.join([*args, '--history', *workspace, *paging])}]")
+        click.echo(f"[HISTORY_CMD: {COMMAND} {shlex.join(history_args)}]")
 
 
 def _finish(notices: Sequence[AdvisoryError]) -> None:
@@ -399,5 +395,9 @@ def list_cmd(
         for item in where:
             args += ["--where", item.given]
         args += scope.args(namespace, all_namespaces)
-        _echo_list_page(len(selected), offset, limit, len(shown), result.hidden, args, workspace_root)
+        next_args = [*args, *_paging_args(workspace_root, limit)]
+        workspace = ["-w", workspace_root] if workspace_root is not None else []
+        paging = ["--limit", str(limit)] if limit != DEFAULT_LIMIT else []
+        history_args = [*args, "--history", *workspace, *paging]
+        echo_browsing_page(len(selected), offset, limit, len(shown), result.hidden, next_args, history_args)
     _finish(notices)

@@ -40,9 +40,9 @@ def project(repo: Path) -> Path:
     return repo
 
 
-def _run(root: Path, *args: str, code: int = 0, text: bool = False) -> bytes:
+def _run(root: Path, *args: str, code: int = 0, text: bool = False, command: str = "changes") -> bytes:
     options = [] if text else ["--format", "json"]
-    result = CliRunner().invoke(cli, ["docs", "graph", "changes", "-w", str(root), *args, *options])
+    result = CliRunner().invoke(cli, ["docs", "graph", command, "-w", str(root), *args, *options])
     assert result.exit_code == code, (result.output, result.exception)
     assert not result.stderr
     return result.stdout_bytes
@@ -56,6 +56,10 @@ def _data(root: Path, *args: str, code: int = 0) -> dict[str, Any]:
     return json.loads(_run(root, *args, code=code))
 
 
+def _detail(root: Path, *args: str, code: int = 0) -> dict[str, Any]:
+    return json.loads(_run(root, *args, code=code, command="detail"))
+
+
 def test_deleted_only_in_index_and_detail_pages(project: Path) -> None:
     git(project, "rm", "--cached", _MODEL)
     write_file(project, ".devkit/transient/docs/document-index.json", "stale")
@@ -67,19 +71,25 @@ def test_deleted_only_in_index_and_detail_pages(project: Path) -> None:
     assert (group["source"], group["kind"], group["count"]) == ("ADR-bare-planned-markers", "lost", 3)
     assert group["before"]["target_path"] == _MODEL and group["after"]["reason"] == "missing"
     assert b"after_reason=missing" in _run(project, *flags, text=True)
-    detail = (*flags, "--detail", group["handle"], "--limit", "2")
-    first = _data(project, *detail)
-    last = _data(project, *detail, "--offset", str(first["next"]))
+    detail = (group["handle"], "--limit", "2")
+    first = _detail(project, *detail)
+    last = _detail(project, *detail, "--offset", str(first["next"]))
     assert last["next"] is None
     for line, item in enumerate(first["occurrences"] + last["occurrences"], 4):
         assert item["before"]["line"] == item["after"]["line"] == line
         assert item["before"]["field"] == item["after"]["field"] == "body"
-    output = _run(project, *detail, text=True).decode()
+    output = _run(project, *detail, text=True, command="detail").decode()
     assert "[PAGE: total=3 offset=0 limit=2 count=2 next=2]" in output and "before_line=4" in output
     command = shlex.split(output.split("[NEXT_CMD: ")[1].rstrip("]\n"))
     assert set(detail) | {"-w", str(project), "--offset"} <= set(command) and command[-1] == "2"
+    assert "before_proposed" not in output and "before_occurrence" not in output
+    write_file(project, "docs/unrelated.md", "---\nid: UC-unrelated\n---\n")
+    git(project, "add", "docs/unrelated.md")
+    assert _detail(project, *detail)["occurrences"] == first["occurrences"]
     git(project, "add", _MODEL)
-    assert _data(project, *detail, code=2)["error"]["code"] == "ARGUMENT_INVALID"
+    error = _detail(project, *detail, code=2)["error"]
+    assert error["code"] == "ARGUMENT_INVALID"
+    assert "graph changes --staged --history --namespace global" in error["advisory"]["fix"]
 
 
 def test_prerequisite_transition_precedes_ordinary_edits(project: Path) -> None:
@@ -178,9 +188,46 @@ def test_notices_of_both_sides_survive_strict_output_and_refusal(project: Path) 
         assert _data(project, code=2)["notices"] == result["notices"]
 
 
-@pytest.mark.parametrize("option", ["--refresh", "--check"])
-def test_removed_modes_are_unknown_options(project: Path, option: str) -> None:
+@pytest.mark.parametrize("option", [["--refresh"], ["--check"], ["--detail", "x"]])
+def test_removed_modes_are_unknown_options(project: Path, option: list[str]) -> None:
     original = _files(project)
-    result = CliRunner().invoke(cli, ["docs", "graph", "changes", "-w", str(project), option])
+    result = CliRunner().invoke(cli, ["docs", "graph", "changes", "-w", str(project), *option])
     assert result.exit_code == 2 and "No such option" in result.output
     assert _files(project) == original
+
+
+def test_every_handle_opens_alone_across_two_namespaces(project: Path) -> None:
+    write_file(project, _CONFIG, _API + _API.replace("api", "web"))
+    _commit(project)
+    for name in ("api", "web"):
+        screen = (
+            f"---\nid: UX-{name}\n---\n## Interactions\n"
+            "| Trigger | Step | From | To | Target | Capability | Feedback |\n"
+            "| --- | --- | --- | --- | --- | --- | --- |\n"
+            f"| Open | global: menu | ready | busy | `UX-{name}` | `CAP-DOCS-document-model` | Shown |\n"
+        )
+        write_file(project, f"docs/packages/{name}/ux/UX-{name}.md", screen)
+        old = f"---\nid: ADR-{name}\nstatus: superseded\n---\n`UX-{name}`\n"
+        write_file(project, f"docs/packages/{name}/decisions/ADR-{name}.md", old)
+
+    def handles(*args: str) -> set[str]:
+        data = json.loads(_run(project, *args[1:], command=args[0]))
+        assert data["next"] is None
+        records = next(data[key] for key in ("hops", "routes", "groups") if key in data)
+        return {record["handle"] for record in records}
+
+    listed: set[str] = set()
+    for name in ("api", "web"):
+        for view in ((), ("--history",), ("--namespace", name), ("--namespace", name, "--history")):
+            incoming = ("paths", f"UX-{name}", "--direction", "in", *view)
+            found = handles(*incoming), handles(*incoming, "--matrix", "step-element"), handles("changes", *view)
+            assert all(found)
+            listed |= set().union(*found)
+    assert {handle[0] for handle in listed} == {"h", "m", "c"}
+    for handle in listed:
+        assert _detail(project, handle)["occurrences"]
+    git(project, "add", "docs", _CONFIG)
+    staged = handles("changes", "--staged", "--namespace", "web")
+    assert staged and all(handle.startswith("c-sc-") and handle.endswith("-web") for handle in staged)
+    for handle in staged:
+        assert _detail(project, handle)["staged"]

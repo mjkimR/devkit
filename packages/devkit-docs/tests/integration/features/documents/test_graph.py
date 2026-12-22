@@ -87,9 +87,14 @@ def test_trace_alias_incoming_and_reopen_each_occurrence(project: Path) -> None:
     assert result["paths"] == [[handle], [handle, second["handle"]]]
     assert not result["truncated"]
     assert first["count"] == 2
-    assert (first["source_rule"], first["fragment"]) == ("related-decisions", "outcome-traces")
+    assert (first["source_rule"], first["fragments"]) == (
+        "related-decisions",
+        [{"fragment": "outcome-traces", "count": 2}],
+    )
     summary = _run(project, *args)
-    assert f"source=CAP-DOCS-document-lookup#related-decisions relation=REFERENCES target={SEED}" in summary
+    assert "[SHARED: relation=REFERENCES]" in summary
+    assert "source=CAP-DOCS-document-lookup#related-decisions target=CAP-DOCS-document-model" in summary
+    assert "rules=outcome-traces count=2" in summary and "rules=- count=1" in summary
     assert f"[HOP: 1 handle={handle} " in summary
     assert f"[HOP: 2 handle={second['handle']} " in summary
     assert summary.count(handle) == summary.count(second["handle"]) == 1
@@ -98,7 +103,7 @@ def test_trace_alias_incoming_and_reopen_each_occurrence(project: Path) -> None:
     assert "[PATH: 1]" in summary and "[PATH: 1,2]" in summary
     assert _data(project, *args, "--limit", "1")["truncated"]
 
-    page = ("detail", handle, "--history", "--limit", "1")
+    page = ("detail", handle, "--limit", "1")
     first_page = _data(project, *page)
     assert first_page["next"] == 1 and first_page["truncated"]
     second_page = _data(project, *page, "--offset", "1")
@@ -111,9 +116,11 @@ def test_trace_alias_incoming_and_reopen_each_occurrence(project: Path) -> None:
         assert BODY[item["start"] : item["end"]] == "CAP-DOCS-old#outcome-traces"
     text = _run(project, *page)
     assert "[PAGE: total=2 offset=0 limit=1 count=1 next=1]" in text
-    assert f"graph detail {handle} --limit 1 --history" in text and "--offset 1]" in text
+    assert f"graph detail {handle} --limit 1 -w " in text and "--offset 1]" in text
+    assert "proposed" not in text and "occurrence=" not in text
 
-    assert _data(project, "detail", handle, code=2)["error"]["code"] == "ARGUMENT_INVALID"
+    write_file(project, "docs/unrelated.md", "---\nid: UC-unrelated\n---\n")
+    assert _data(project, *page) == first_page
     write_file(project, SOURCE, BODY.replace("see", "see also"))
     stale = _data(project, *page, code=2)
     assert "graph paths" in stale["error"]["advisory"]["fix"]
@@ -123,9 +130,8 @@ def test_retain_each_disambiguating_path_in_text(project: Path) -> None:
     for filename in ("first", "second"):
         write_file(project, f"docs/{filename}.md", f"---\nid: UC-shared\n---\n`{SEED}` `{SEED.split('#')[0]}`\n")
     text = _run(project, "paths", SEED.split("#")[0], "--direction", "in")
-    assert text.count("source=UC-shared") == 4
-    assert text.count("docs/first.md") == text.count("docs/second.md") == 2
-    assert text.count("docs/model.md") == 1
+    assert text.count("source=UC-shared rules=-,outcome-traces count=2") == 2
+    assert text.count("docs/first.md") == text.count("docs/second.md") == text.count("docs/model.md") == 1
 
 
 def test_matrix_text_keeps_shared_facts_handles_detail_and_next_command(project: Path) -> None:
@@ -146,7 +152,7 @@ def test_matrix_text_keeps_shared_facts_handles_detail_and_next_command(project:
     for route in (first, second):
         assert text.count(route["handle"]) == 1 and f"trigger={route['trigger']}" in text
     assert "Show progress" not in text
-    detail = _run(project, "detail", first["handle"], "--history", "--namespace", "global")
+    detail = _run(project, "detail", first["handle"])
     assert 'feedback="Show progress"' in detail and "reason=terminal" in detail
     page = _run(project, *args, "--limit", "1", "--format", "text")
     assert "[PAGE: total=2 offset=0 limit=1 count=1 next=1]" in page
@@ -159,13 +165,14 @@ def test_matrix_text_keeps_shared_facts_handles_detail_and_next_command(project:
 
 def test_recover_oversized_fragment_and_following_citation(project: Path) -> None:
     oversized = "CAP-DOCS-old#" + "a" * 70_000
-    text = f"---\nid: UC-large\n---\nπ `{oversized}` then `{SEED}`.\n"
+    normal = "UC-viewer"
+    text = f"---\nid: UC-large\n---\nπ `{oversized}` then `{normal}`.\n"
     write_file(project, "docs/large.md", text)
     result = _data(project, "paths", "UC-large")
     assert result["truncated"]
-    omitted, normal = result["hops"]
-    assert omitted["omitted"] and omitted["handle"] != normal["handle"]
-    for hop, expected in ((omitted, oversized), (normal, SEED)):
+    omitted, other = result["hops"]
+    assert omitted["omitted"] and omitted["handle"] != other["handle"]
+    for hop, expected in ((omitted, oversized), (other, normal)):
         raw = _run(project, "detail", hop["handle"], "--format", "json")
         assert len(raw.encode()) <= 65_536
         page = json.loads(raw)
@@ -205,13 +212,15 @@ def test_warnings_survive_strict_output_and_refusal(project: Path) -> None:
         ("paths", SEED, "--direction", "both"),
         ("paths", SEED, "--namespace", "unknown"),
         ("paths", SEED, "--limit", "0"),
-        ("paths", SEED, "--offset", "1"),
+        ("paths", SEED, "--offset", "-1"),
         ("paths", SEED, "--matrix", "step-element"),
         ("paths", "UC-viewer", "--matrix", "element-action"),
         ("paths", "UX-view", "--matrix", "unknown"),
         ("paths", "UX-view", "--matrix", "element-action", "--depth", "1"),
         ("paths", "UX-view", "--matrix", "step-element", "--offset", "-1"),
         ("detail", "m-unknown"),
+        ("detail", "h-unknown"),
+        ("detail", "c-unknown"),
         ("detail", "unknown", "--offset", "-1"),
         ("query", "MATCH (d:Document) DELETE d"),
         ("query", "MATCH (d:Document) RETURN d.id AS doc", "--params", '{"extra":1}'),
@@ -259,6 +268,7 @@ def test_alias_keeps_original_document_across_view_filters(project: Path, suffix
     args = ("paths", "CAP-X-unique" + suffix)
     filtered = _data(project, *args, "--namespace", "api", code=2)
     assert filtered["error"]["code"] == "ARGUMENT_INVALID"
+    assert "namespace web, not --namespace api" in filtered["error"]["message"]
     for flags in ([], ["--namespace", "web"]):
         (hop,) = _data(project, *args, *flags)["hops"]
         assert (hop["source_path"], hop["target"]) == ("docs/packages/web/dup.md", "UC-web")
@@ -275,3 +285,82 @@ def test_graph_leaves_missing_and_stale_workspace_memos_untouched(project: Path)
     if sqlite3.sqlite_version_info >= (3, 45):
         _data(project, "query", "MATCH (d:Document) RETURN d.id AS doc LIMIT 1")
         assert memo.read_bytes() == b"stale"
+
+
+def _fixed(project: Path, failure: dict[str, Any]) -> dict[str, Any]:
+    """Run the command in the fix text."""
+    words = shlex.split(failure["error"]["advisory"]["fix"].split("`")[1])
+    assert words[:4] == ["uv", "run", "devkit", "docs"]
+    result = CliRunner().invoke(cli, [*words[3:], "--format", "json"])
+    assert result.exit_code == 0, result.output
+    return json.loads(result.stdout)
+
+
+def test_filtered_seed_names_each_filter_and_a_command_that_succeeds(project: Path) -> None:
+    tables = "".join(f'[[tool.docs.namespaces]]\nname="{name}"\npath="{name}"\n' for name in ("api", "web"))
+    write_file(project, ".devkit/config.toml", tables)
+    write_file(project, "docs/packages/web/decisions/ADR-old.md", "---\nid: ADR-old\nstatus: superseded\n---\n")
+    write_file(project, "docs/packages/web/new.md", "---\nid: UC-new\n---\n`ADR-old`\n")
+    screen = "---\nid: UX-old\nstatus: retired\n---\n"
+    write_file(project, "docs/packages/web/ux/UX-old.md", screen)
+
+    incoming = ("paths", "ADR-old", "--direction", "in")
+    failure = _data(project, *incoming, "--namespace", "web", code=2)
+    assert "status superseded" in failure["error"]["message"] and "--history is off" in failure["error"]["message"]
+    assert "belongs to namespace" not in failure["error"]["message"]
+    assert "--namespace web --history" in failure["error"]["advisory"]["fix"]
+    assert [hop["source"] for hop in _fixed(project, failure)["hops"]] == ["UC-new"]
+
+    failure = _data(project, *incoming, "--history", "--namespace", "api", code=2)
+    assert "namespace web, not --namespace api" in failure["error"]["message"]
+    assert "--history is off" not in failure["error"]["message"]
+    assert _fixed(project, failure)["total"] == 1
+
+    failure = _data(project, *incoming, "--depth", "2", "--namespace", "api", code=2)
+    assert "--history is off and it belongs to namespace web" in failure["error"]["message"]
+    assert "--depth 2" in failure["error"]["advisory"]["fix"] and _fixed(project, failure)["total"] == 1
+
+    failure = _data(project, "paths", "UX-old", "--matrix", "element-action", code=2)
+    assert "--history is off" in failure["error"]["message"] and _fixed(project, failure)["routes"] == []
+
+
+def test_hidden_counts_the_partners_that_history_adds(project: Path) -> None:
+    seed = SEED.split("#")[0]
+    for name in ("one", "two"):
+        text = f"---\nid: ADR-{name}\nstatus: superseded\n---\n`{seed}` `{SEED}`\n"
+        write_file(project, f"docs/decisions/ADR-{name}.md", text)
+    args = ("paths", seed, "--direction", "in")
+    current, full = _data(project, *args), _data(project, *args, "--history")
+    added = {hop["source"] for hop in full["hops"]} - {hop["source"] for hop in current["hops"]}
+    assert current["hidden"] == len(added) == 2 and full["hidden"] == 0
+    text = _run(project, *args, "--limit", "7")
+    assert "next=- hidden=2]" in text and "[PATH" not in text
+    command = shlex.split(text.split("[HISTORY_CMD: ")[1].splitlines()[0][:-1])
+    result = CliRunner().invoke(cli, [*command[3:], "--format", "json"])
+    assert json.loads(result.stdout)["hops"] == full["hops"]
+    assert "HISTORY_CMD" not in _run(project, *args, "--history")
+    deep = _data(project, *args, "--depth", "2")
+    assert "hidden" not in deep and "hidden" not in _run(project, *args, "--depth", "2")
+
+
+def test_paths_continue_from_the_printed_command(project: Path) -> None:
+    for number in range(3):
+        write_file(project, f"docs/more{number}.md", f"---\nid: UC-more{number}\n---\n`{SEED}`\n")
+    args = ("paths", "CAP-DOCS-old", "--direction", "in", "--depth", "2")
+    whole = _data(project, *args)
+    assert whole["total"] == len(whole["paths"]) == 5
+    listed = []
+    command = ["docs", "graph", *args, "--limit", "2", "-w", str(project)]
+    while command:
+        text = CliRunner().invoke(cli, command).stdout
+        listed += json.loads(CliRunner().invoke(cli, [*command, "--format", "json"]).stdout)["paths"]
+        following = text.split("[NEXT_CMD: ")[1:]
+        command = shlex.split(following[0].splitlines()[0][:-1])[3:] if following else []
+    assert listed == whole["paths"]
+
+
+def test_failed_rules_have_their_own_line(project: Path) -> None:
+    write_file(project, "docs/mixed.md", f"---\nid: UC-mixed\n---\n`{SEED}` `{SEED}` `CAP-DOCS-old#gone`\n")
+    text = _run(project, "paths", "UC-mixed")
+    assert "rules=outcome-traces count=3" in text
+    assert "[RULE_ERROR: 1 fragment=gone error=missing count=1]" in text

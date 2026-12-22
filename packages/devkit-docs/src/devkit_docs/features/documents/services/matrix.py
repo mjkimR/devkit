@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from base64 import urlsafe_b64encode
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
@@ -11,13 +10,13 @@ from hashlib import sha256
 from typing import Any
 
 from devkit_core.base.errors import ArgumentError
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_docs.features.documents.models.content import Binding, Occurrence
-from devkit_docs.features.documents.models.graph import View
-from devkit_docs.features.documents.services.graph import _DATA_BYTES, _encode
+from devkit_docs.features.documents.models.graph import encode
+from devkit_docs.features.documents.services.graph_page import Record, fill
 
 type _Coordinate = tuple[str, str, str]
-type _Record = dict[str, Any]
 
 
 def _binding(link: Binding) -> tuple[str, ...]:
@@ -107,7 +106,7 @@ def _seed(row: Occurrence, direction: str) -> tuple[str, str] | None:
 
 def _tag(row: Occurrence, direction: str) -> str:
     # Locate one physical source and seed without hashing unrelated step or item text.
-    return sha256(_encode((_seed(row, direction), row.path, row.trigger))).hexdigest()[:16]
+    return sha256(encode((_seed(row, direction), row.path, row.trigger))).hexdigest()[:16]
 
 
 @dataclass(frozen=True)
@@ -119,21 +118,20 @@ class _Route:
         # A multi-step route contributes to many coordinates. Hash its complete evidence once.
         digest = sha256()
         for row in self.rows:
-            digest.update(_encode(asdict(row)))
+            digest.update(encode(asdict(row)))
         return digest.digest()
 
-    def handle(self, view: View, matrix: str, direction: str, coordinate: _Coordinate) -> str:
+    def handle(self, matrix: str, direction: str, coordinate: _Coordinate) -> str:
         seed = _seed(self.rows[0], direction)
         assert seed is not None
-        context = (view.namespace, view.history, matrix, direction, seed, coordinate)
-        digest = sha256(_encode(context) + self.evidence)
-        token = urlsafe_b64encode(digest.digest()).decode("ascii").rstrip("=")
-        return f"m-{matrix[0]}{direction[0]}-{_tag(self.rows[0], direction)}-{token}"
+        # The view stays out: it shows all rows of a route or none.
+        digest = sha256(encode((matrix, direction, seed, coordinate)) + self.evidence).hexdigest()
+        return f"m-{matrix[0]}{direction[0]}-{_tag(self.rows[0], direction)}-{digest[:16]}"
 
-    def summary(self, view: View, matrix: str, direction: str, coordinate: _Coordinate, ambiguous: set[str]) -> _Record:
+    def summary(self, matrix: str, direction: str, coordinate: _Coordinate, ambiguous: set[str]) -> Record:
         row = self.rows[0]
-        result: _Record = {
-            "handle": self.handle(view, matrix, direction, coordinate),
+        result: Record = {
+            "handle": self.handle(matrix, direction, coordinate),
             "count": len(self.rows),
             "source": row.source,
             "path": row.path,
@@ -170,60 +168,30 @@ def _routes(rows: Iterable[Occurrence], matrix: str) -> list[tuple[_Coordinate, 
 
 
 def _page(
+    key: str,
+    records: Iterable[Record],
+    keep: tuple[str, ...],
     matrix: str,
     direction: str,
     seed: str,
     total: int,
     offset: int,
     limit: int,
-    records: Iterable[_Record],
     handle: str | None = None,
-) -> _Record:
-    items: list[_Record] = []
-    report: _Record = {
-        "matrix": matrix,
-        "direction": direction,
-        "seed": seed,
-        "total": total,
-        "offset": offset,
-        "limit": limit,
-        "next": None,
-        "truncated": False,
-    }
-    if handle is None:
-        report["routes"] = items
-        keep = ("handle", "count")
-    else:
-        report.update(handle=handle, occurrences=items)
-        keep = ("path", "line", "start", "end")
-
-    # Reserve the text page summary and continuation command, including a repeated seed.
-    budget = _DATA_BYTES - len(_encode(report)) - 512 - len(_encode(seed))
-    remaining = budget
-    for record in records:
-        size = len(_encode(record))
-        if size > budget:
-            record = {key: record[key] for key in keep} | {"omitted": True}
-            size = len(_encode(record))
-        cost = size + bool(items)
-        if cost > remaining:
-            break
-        remaining -= cost
-        items.append(record)
-    if budget < 0 or (not items and offset < total):
-        raise ArgumentError(
-            "The matrix seed or source locator exceeds the graph output budget.",
-            target_files=[seed],
-            fix="Shorten the UX document ID or source path and rerun devkit docs graph paths ID --matrix element-action.",
-        )
-    following = offset + len(items)
-    report["next"] = following if following < total else None
-    report["truncated"] = following < total or any(item.get("omitted") for item in items)
-    return report
+) -> Record:
+    return fill(
+        key,
+        records,
+        lambda record: {name: record[name] for name in keep},
+        {"matrix": matrix, "direction": direction, "seed": seed, **({} if handle is None else {"handle": handle})},
+        total=total,
+        offset=offset,
+        limit=limit,
+        repeated=seed,
+    )
 
 
 def matrix(
-    view: View,
     rows: tuple[Occurrence, ...],
     seed: str,
     seed_path: str,
@@ -231,33 +199,46 @@ def matrix(
     matrix: str,
     offset: int,
     limit: int,
-) -> _Record:
+) -> Record:
     """Select only direct interactions of the resolved physical UX seed."""
     selected = [row for row in rows if _seed(row, direction) == (seed, seed_path)]
     ambiguous = _ambiguous_ids(selected)
     routes = _routes(selected, matrix)
     records = (
-        route.summary(view, matrix, direction, coordinate, ambiguous)
-        for coordinate, route in routes[offset : offset + limit]
+        route.summary(matrix, direction, coordinate, ambiguous) for coordinate, route in routes[offset : offset + limit]
     )
-    return _page(matrix, direction, seed, len(routes), offset, limit, records)
+    return _page("routes", records, ("handle", "count"), matrix, direction, seed, len(routes), offset, limit)
 
 
-def detail(view: View, rows: tuple[Occurrence, ...], handle: str, offset: int, limit: int) -> _Record:
+def detail(rows: tuple[Occurrence, ...], handle: str, offset: int, limit: int) -> Record:
     """Use the compact seed tag for lookup only. Check the full context and evidence before returning rows."""
     parts = handle.split("-", 3)
+    command = "docs graph paths ID --matrix element-action"
     if len(parts) == 4 and parts[1] in {"ei", "eo", "si", "so"}:
         matrix = "element-action" if parts[1][0] == "e" else "step-element"
         direction = "in" if parts[1][1] == "i" else "out"
+        command = f"docs graph paths ID --matrix {matrix} --direction {direction}"
         selected = (row for row in rows if _seed(row, direction) is not None and _tag(row, direction) == parts[2])
         for coordinate, route in _routes(selected, matrix):
-            if route.handle(view, matrix, direction, coordinate) == handle:
+            if route.handle(matrix, direction, coordinate) == handle:
                 seed = _seed(route.rows[0], direction)
                 assert seed is not None
                 records = (asdict(row) for row in route.rows[offset : offset + limit])
-                return _page(matrix, direction, seed[0], len(route.rows), offset, limit, records, handle)
+                keep = ("path", "line", "start", "end")
+                return _page(
+                    "occurrences",
+                    records,
+                    keep,
+                    matrix,
+                    direction,
+                    seed[0],
+                    len(route.rows),
+                    offset,
+                    limit,
+                    handle=handle,
+                )
     raise ArgumentError(
-        "The matrix handle is unknown or its evidence or view has changed.",
+        "The matrix handle is unknown or its evidence has changed.",
         target_files=["HANDLE"],
-        fix="Rerun devkit docs graph paths ID with the same --matrix, direction and view and use a fresh handle.",
+        fix=f"Rerun {devkit_command(command)} and use a fresh handle.",
     )

@@ -24,15 +24,15 @@ from devkit_dist.adapters.cli import (
 )
 
 from devkit_docs.adapters.cli import COMMAND
-from devkit_docs.features.documents.cli.commands import NAMESPACE, OFFSET, WORKSPACE
+from devkit_docs.features.documents.cli.commands import NAMESPACE, OFFSET, WORKSPACE, echo_browsing_page
 from devkit_docs.features.documents.models.graph import DEFAULT_LIMIT, MAX_HOPS, MAX_LIMIT, View
 from devkit_docs.features.documents.usecases.graph import (
-    GraphDetailUseCase,
     GraphPathsUseCase,
     GraphQueryUseCase,
     GraphResult,
     GraphSchemaUseCase,
 )
+from devkit_docs.features.documents.usecases.graph_detail import GraphDetailUseCase
 
 HISTORY = click.option("--history", is_flag=True, help="Include historical documents")
 LIMIT = click.option(
@@ -42,7 +42,12 @@ LIMIT = click.option(
 
 @click.group(name="graph")
 def graph_cmd() -> None:
-    """Trace citations and UX interactions. Start with graph schema."""
+    """Trace citations across documents and UX interactions.
+
+    For a plain "who cites this", run docs refs ID --direction in. Use paths for further hops, counts, rules and UX
+    routes, changes for citations that differ from HEAD, and detail for the evidence of any handle. Read schema only
+    to write a query.
+    """
 
 
 @graph_cmd.command(name="schema")
@@ -93,51 +98,77 @@ def _endpoint(document: str, fragment: str | None) -> str:
     return document if fragment is None else f"{document}#{fragment}"
 
 
-def _echo_paths(data: dict[str, Any], direction: str) -> None:
+def _shared(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """The facts equal on every record of a page. An omitted record lacks them, so it never inherits another's."""
+    if len(records) < 2:
+        return {}
+    return {
+        key: value
+        for key, value in records[0].items()
+        if key not in ("count", "handle", "omitted") and all(key in r and r[key] == value for r in records[1:])
+    }
+
+
+def _hop_fields(hop: dict[str, Any]) -> dict[str, Any]:
+    if hop.get("omitted"):
+        fields = {**hop, "rule_errors": ",".join(hop.get("rule_errors", ()))}
+    else:
+        # A failed rule has its own line. A dash stands for citations of the whole document.
+        rules = [part.get("fragment", "-") for part in hop["fragments"] if "rule_error" not in part]
+        fields = {
+            "handle": hop["handle"],
+            "source": _endpoint(hop["source"], hop.get("source_rule")),
+            "relation": hop["relation"],
+            "target": hop["target"],
+            "rules": ",".join(rules),
+            "count": hop["count"],
+            "source_path": hop["source_path"],
+            "target_path": hop.get("target_path"),
+            "reason": hop.get("reason"),
+            "proposed": hop["proposed"],
+        }
+    return {key: value for key, value in fields.items() if value or key == "count"}
+
+
+def _echo_paths(data: dict[str, Any], direction: str, depth: int) -> None:
     # Keep long, copyable handles on the hop only. Ordinals are local to this text response.
     numbers = {hop["handle"]: str(i) for i, hop in enumerate(data["hops"], 1)}
-    paths: dict[str, set[str]] = defaultdict(set)
+    records = [_hop_fields(hop) for hop in data["hops"]]
+    locations: dict[str, set[str]] = defaultdict(set)
     for hop in data["hops"]:
         for side in ("source", "target"):
             if path := hop.get(f"{side}_path"):
-                paths[hop[side]].add(path)
-    shown: set[str] = set()
-    for hop in data["hops"]:
+                locations[hop[side]].add(path)
+    shared = _shared(records)
+    if shared:
+        click.echo(fields_line("SHARED", **shared))
+    shown = {shared[key] for key in ("source_path", "target_path") if key in shared}
+    for hop, record in zip(data["hops"], records, strict=True):
         ordinal = numbers[hop["handle"]]
-        if hop.get("omitted"):
-            click.echo(sentinel("HOP", ordinal, **hop))
-            continue
-        errors = {key: hop[key] for key in ("reason", "rule_error", "proposed") if hop[key]}
-        locations = {}
+        fields = {key: value for key, value in record.items() if key not in shared}
         for side in ("source", "target"):
-            path = hop[f"{side}_path"]
-            if path and (path not in shown or len(paths[hop[side]]) > 1):
-                locations[f"{side}_path"] = path
+            path = fields.get(f"{side}_path")
+            # Print the path of an ID once, unless several files declare that ID.
+            if path in shown and len(locations[hop[side]]) == 1:
+                del fields[f"{side}_path"]
+            elif path:
                 shown.add(path)
-        click.echo(
-            sentinel(
-                "HOP",
-                ordinal,
-                handle=hop["handle"],
-                source=_endpoint(hop["source"], hop["source_rule"]),
-                relation=hop["relation"],
-                target=_endpoint(hop["target"], hop["fragment"]),
-                count=hop["count"],
-                **locations,
-                **errors,
-            )
-        )
-    for path in data["paths"]:
-        click.echo(sentinel("PATH", ",".join(numbers[key] for key in path)))
-    click.echo(
-        fields_line(
-            "SUMMARY",
-            paths=len(data["paths"]),
-            hops=len(data["hops"]),
-            direction=direction,
-            truncated=data["truncated"],
-        )
-    )
+        click.echo(sentinel("HOP", ordinal, **fields))
+        for part in hop.get("fragments", ()):
+            if "rule_error" in part:
+                click.echo(
+                    sentinel(
+                        "RULE_ERROR",
+                        ordinal,
+                        fragment=part["fragment"],
+                        error=part["rule_error"],
+                        count=part["count"],
+                    )
+                )
+    if depth > 1:
+        for path in data["paths"]:
+            click.echo(sentinel("PATH", ",".join(numbers[key] for key in path)))
+    click.echo(fields_line("SUMMARY", hops=len(data["hops"]), direction=direction, truncated=data["truncated"]))
 
 
 def _page_args(command: list[str], limit: int, view: View, workspace_root: str | None) -> list[str]:
@@ -164,12 +195,7 @@ def _echo_matrix(data: dict[str, Any], args: list[str]) -> None:
         if "coordinate" in route and route["coordinate"] == route["steps"]:
             del route["steps"]
         routes.append(route)
-    shared = {}
-    if len(routes) > 1:
-        # Omitted entries lack the route fields, so they never inherit another route's facts.
-        for key, value in routes[0].items():
-            if key not in ("count", "handle", "omitted") and all(key in r and r[key] == value for r in routes[1:]):
-                shared[key] = value
+    shared = _shared(routes)
     click.echo(sentinel("MATRIX", data["matrix"], seed=data["seed"], direction=data["direction"]))
     if shared:
         click.echo(fields_line("SHARED", **shared))
@@ -184,7 +210,7 @@ def _echo_matrix(data: dict[str, Any], args: list[str]) -> None:
 @click.option("--direction", default="out", show_default=True, help="out follows authored links, in finds citations")
 @click.option("--depth", type=int, help=f"Maximum citation hops (1 to {MAX_HOPS}, default 1)")
 @click.option("--matrix", help="List UX routes by element-action or step-element, without --depth")
-@click.option("--offset", type=int, default=0, show_default=True, help="Matrix routes to skip")
+@click.option("--offset", type=int, default=0, show_default=True, help="Paths or matrix routes to skip")
 @NAMESPACE
 @HISTORY
 @LIMIT
@@ -203,16 +229,24 @@ def paths_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Trace ID or CAP-X#slug. A rule filters the first hop only. Expand a hop or route with graph detail HANDLE."""
+    """Trace ID or CAP-X#slug. A rule filters the first hop only. Open a hop or route with graph detail HANDLE."""
     root = resolve_root(workspace_root)
     view = View(namespace, history)
 
     def render(data: dict[str, Any]) -> None:
-        if matrix is None:
-            _echo_paths(data, direction)
+        command = ["graph", "paths", seed, "--direction", direction]
+        if matrix is not None:
+            _echo_matrix(data, _page_args([*command, "--matrix", matrix], limit, view, workspace_root))
             return
-        command = ["graph", "paths", seed, "--direction", direction, "--matrix", matrix]
-        _echo_matrix(data, _page_args(command, limit, view, workspace_root))
+        if depth is not None:
+            command.extend(["--depth", str(depth)])
+        _echo_paths(data, direction, depth or 1)
+        args = _page_args(command, limit, view, workspace_root)
+        if "hidden" not in data:
+            echo_page(COMMAND, data["total"], offset, limit, len(data["paths"]), args)
+            return
+        history = _page_args(command, limit, View(namespace, history=True), workspace_root)
+        echo_browsing_page(data["total"], offset, limit, len(data["paths"]), data["hidden"], args, history)
 
     _run(
         lambda: GraphPathsUseCase().execute(root, view, seed, direction, depth, limit, matrix=matrix, offset=offset),
@@ -221,9 +255,18 @@ def paths_cmd(
     )
 
 
+def _citation(item: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    """The fields of one citation without empty ones and the occurrence key, which repeats the path and span."""
+    return {
+        prefix + key: value
+        for key, value in item.items()
+        if value is not None and key != "occurrence" and (key != "proposed" or value)
+    }
+
+
 def _echo_occurrence(item: dict[str, Any]) -> None:
     if "cells" not in item:
-        click.echo(fields_line("OCCURRENCE", **{key: value for key, value in item.items() if value is not None}))
+        click.echo(fields_line("OCCURRENCE", **_citation(item)))
         return
     locator = {key: item[key] for key in ("source", "path", "line", "start", "end", "occurrence")}
     columns = ("trigger", "step", "from", "to", "target", "capability", "feedback")
@@ -247,35 +290,27 @@ def _echo_occurrence(item: dict[str, Any]) -> None:
 @graph_cmd.command(name="detail")
 @click.argument("handle")
 @OFFSET
-@NAMESPACE
-@HISTORY
 @LIMIT
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
-def detail_cmd(
-    handle: str,
-    offset: int,
-    namespace: str | None,
-    history: bool,
-    limit: int,
-    workspace_root: str | None,
-    output_format: str,
-) -> None:
-    """Page hop or matrix evidence using the same --namespace and --history as graph paths."""
+def detail_cmd(handle: str, offset: int, limit: int, workspace_root: str | None, output_format: str) -> None:
+    """Page the evidence of a handle from graph paths or graph changes. The handle needs no other option."""
     root = resolve_root(workspace_root)
-    view = View(namespace, history)
 
     def render(data: dict[str, Any]) -> None:
         if "matrix" in data:
             click.echo(sentinel("MATRIX", data["matrix"], seed=data["seed"], direction=data["direction"]))
         for item in data["occurrences"]:
-            _echo_occurrence(item)
-        args = _page_args(["graph", "detail", handle], limit, view, workspace_root)
-        click.echo(fields_line("SUMMARY", truncated=data["truncated"]))
+            if "before" in item:
+                _echo_change("OCCURRENCE", item)
+            else:
+                _echo_occurrence(item)
+        args = _page_args(["graph", "detail", handle], limit, View(), workspace_root)
+        click.echo(fields_line("SUMMARY", **_inputs(data), truncated=data["truncated"]))
         echo_page(COMMAND, data["total"], offset, limit, len(data["occurrences"]), args)
 
-    _run(lambda: GraphDetailUseCase().execute(root, view, handle, offset, limit), output_format, render)
+    _run(lambda: GraphDetailUseCase().execute(root, handle, offset, limit), output_format, render)
 
 
 @graph_cmd.command(name="query")
@@ -309,13 +344,18 @@ def query_cmd(
     _run(lambda: GraphQueryUseCase().execute(root, view, statement, params, limit), output_format, render)
 
 
+def _inputs(data: dict[str, Any]) -> dict[str, Any]:
+    """The compared inputs, on a change report only."""
+    return {key: data[key] for key in ("before_id", "after_id", "staged", "namespace", "history") if key in data}
+
+
 def _echo_change(name: str, item: dict[str, Any]) -> None:
     fields = {}
     for key, value in item.items():
         if value is None:
             continue
         if key in ("before", "after"):
-            fields.update({f"{key}_{k}": v for k, v in value.items() if v is not None})
+            fields.update(_citation(value, f"{key}_"))
         else:
             fields[key] = value
     click.echo(fields_line(name, **fields))
@@ -323,7 +363,6 @@ def _echo_change(name: str, item: dict[str, Any]) -> None:
 
 @graph_cmd.command(name="changes")
 @click.option("--staged", is_flag=True, help="Compare HEAD to the commit index instead of the working tree")
-@click.option("--detail", metavar="HANDLE", help="Page the paired citations of one change in the same view")
 @OFFSET
 @NAMESPACE
 @HISTORY
@@ -333,7 +372,6 @@ def _echo_change(name: str, item: dict[str, Any]) -> None:
 @boundary
 def changes_cmd(
     staged: bool,
-    detail: str | None,
     offset: int,
     namespace: str | None,
     history: bool,
@@ -341,34 +379,22 @@ def changes_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Review citation changes since HEAD."""
+    """Review citation changes since HEAD. Open a change with graph detail HANDLE."""
     from devkit_docs.features.documents.usecases.graph_changes import GraphChangesUseCase
 
     root = resolve_root(workspace_root)
-
-    def execute() -> GraphResult:
-        return GraphChangesUseCase().execute(
-            root,
-            View(namespace, history),
-            staged=staged,
-            detail=detail,
-            offset=offset,
-            limit=limit,
-        )
+    view = View(namespace, history)
 
     def render(data: dict[str, Any]) -> None:
-        key, name = ("groups", "CHANGE") if detail is None else ("occurrences", "OCCURRENCE")
-        for item in data[key]:
-            _echo_change(name, item)
-        keys = ("before_id", "after_id", "staged", "namespace", "history", "handle", "truncated")
-        click.echo(fields_line("SUMMARY", **{key: data[key] for key in keys if key in data}))
-        args = ["graph", "changes", "--limit", str(limit)]
-        for flag, enabled in (("--staged", staged), ("--history", history)):
-            if enabled:
-                args.append(flag)
-        for option, value in (("--detail", detail), ("--namespace", namespace), ("-w", workspace_root)):
-            if value is not None:
-                args.extend([option, value])
-        echo_page(COMMAND, data["total"], offset, limit, len(data[key]), args)
+        for item in data["groups"]:
+            _echo_change("CHANGE", item)
+        click.echo(fields_line("SUMMARY", **_inputs(data), truncated=data["truncated"]))
+        command = ["graph", "changes", *(["--staged"] if staged else [])]
+        args = _page_args(command, limit, view, workspace_root)
+        echo_page(COMMAND, data["total"], offset, limit, len(data["groups"]), args)
 
-    _run(execute, output_format, render)
+    _run(
+        lambda: GraphChangesUseCase().execute(root, view, staged=staged, offset=offset, limit=limit),
+        output_format,
+        render,
+    )

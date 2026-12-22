@@ -10,11 +10,11 @@ plan: PLAN-compact-document-graph-cli
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/`, `packages/devkit-docs/tests/`, `docs/designs/documents/DESIGN-document-graph-refresh/design.md` (scope extension: the entrypoint check refuses the deleted modules)
   - _Requirements: AC-08, AC-10_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/features/documents`
-- [ ] **Task 2**: Share one page builder and open every handle kind with `graph detail`
+- [x] **Task 2**: Share one page builder and open every handle kind with `graph detail`
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/`, `packages/devkit-docs/tests/`
   - _Requirements: AC-04, AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents packages/devkit-docs/tests/integration/features/documents`
-- [ ] **Task 3**: Page and regroup paths, report hidden documents and filtered seeds, shorten the text
+- [x] **Task 3**: Page and regroup paths, report hidden documents and filtered seeds, shorten the text
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py`, `packages/devkit-docs/tests/`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-06, AC-07, AC-09_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents packages/devkit-docs/tests/integration/features/documents` and the AC-09 byte comparison
