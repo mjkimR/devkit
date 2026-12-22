@@ -2,7 +2,7 @@
 id: SPEC-document-graph-refresh
 title: Refresh document relationships from Git changes
 summary: Show reviewers which citations changed meaning, even when the referring file stayed untouched. Refresh the local graph from Git changes and verify the staged snapshot without altering the commit.
-status: in-progress
+status: completed
 created: 2026-12-22
 depends_on:
   - SPEC-document-graph-query
