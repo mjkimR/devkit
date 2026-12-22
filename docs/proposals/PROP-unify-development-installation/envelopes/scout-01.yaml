@@ -1,0 +1,40 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-22T13:31:47.490917Z'
+status: completed
+summary: Paired ownership needs explicit supersession. Preserve task choice, import boundaries, checked artifacts and reversible sync.
+findings:
+- issue: Retire the dedicated distribution and registration while retaining two import packages.
+  evidence: docs/decisions/2026-11/20261110-adaptive-dev-distribution.md:84-102
+  failure_condition: Independent release or registration remains in force.
+  resolution: open
+- issue: Separate the superseded installation parts from the Adaptive naming and lifecycle invariants.
+  evidence: docs/decisions/2026-11/20261102-adaptive-development-and-research.md:26,93 and docs/decisions/2026-11/20261110-adaptive-requires-document-system.md:48-57,75
+  failure_condition: Shared installation changes task routing or puts Adaptive under SDD gates.
+  resolution: open
+- issue: Replace the Adaptive package, selection and naming clauses.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:23-50,341
+  failure_condition: Old bundle identity is treated as a task choice, or sync changes policy or creates records.
+  resolution: open
+- issue: Keep unique ownership of each module and retain the resolver in dist.
+  evidence: docs/decisions/2026-11/20261102-package-ownership-and-release-version.md:236,362-363
+  failure_condition: Duplicate installed paths, reverse imports or moved task resolution.
+  resolution: open
+- issue: Update provider attribution and source evidence, preserving independent checks.
+  evidence: docs/capabilities/delivery/CAP-DLV-project-policy.md:13-16,321-334 and docs/capabilities/delivery/CAP-DLV-spec-bundles.md:31-33,93
+  failure_condition: Stale entrypoints or lost checks for explicitly bound SDD work.
+  resolution: open
+- issue: Preview conflicts and demonstrate recovery through existing sync transactions.
+  evidence: docs/proposals/PROP-unify-development-installation/proposal.md:75-99 and docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:1-20,276
+  failure_condition: A write precedes conflict resolution, reverses an opt-out, loses project work or cannot restore the previous state.
+  resolution: open
+assumptions:
+- Emulated read-only scout with explicit checkout, matching HEAD, index and worktree snapshots. Four initially misclassified overlay references were resolved separately by the planner as ADRs.
+unverified_areas:
+- The scout sampled inbound bodies and did not test code, releases or the migration.
+checks: {}
+diff_scope:
+  base: cc8a7457fc71403187cd73dbd297de62ece3db6a
+  head: cc8a7457fc71403187cd73dbd297de62ece3db6a
