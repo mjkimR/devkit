@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/features/governance/services/owners
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-22
 ---
 
@@ -27,3 +27,8 @@ created_at: 2026-12-22
 ## Evidence
 
 `_approval` in `ownership.py` and `packages/devkit-agt/src/devkit_agt/features/workflow/repositories/unit/decisions.py`.
+
+## Disposition
+
+Resolved by `SPEC-close-sweep-follow-ups`. `_approval` reads the record fields with `parse_record` of `devkit-agt` and keeps only
+its stricter author and note checks. Tests refuse ten malformed records on both sides of the transfer.

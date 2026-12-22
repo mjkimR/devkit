@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import shlex
-import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +11,7 @@ import pytest
 from click.testing import CliRunner
 from devkit_dist.cli import cli
 from docs_support.contract import write_file, write_project
+from docs_support.graph_engine import ENGINE_SUPPORTED, needs_engine
 
 SEED = "CAP-DOCS-document-model#outcome-traces"
 SOURCE = "docs/lookup.md"
@@ -233,7 +233,7 @@ def test_refusals_are_single_json_errors(project: Path, args: tuple[str, ...]) -
     assert "rows" not in failure
 
 
-@pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 45), reason="GraphQLite requires SQLite 3.45+")
+@needs_engine
 def test_query_published_examples_and_bound_rows(project: Path) -> None:
     write_file(project, "docs/decision.md", "---\nid: ADR-document-graph-projection\n---\n")
     write_file(project, SOURCE, BODY + "\nSee `ADR-document-graph-projection`.\n")
@@ -282,7 +282,7 @@ def test_graph_leaves_missing_and_stale_workspace_memos_untouched(project: Path)
     memo.write_bytes(b"stale")
     _data(project, "detail", hop["handle"])
     assert memo.read_bytes() == b"stale"
-    if sqlite3.sqlite_version_info >= (3, 45):
+    if ENGINE_SUPPORTED:
         _data(project, "query", "MATCH (d:Document) RETURN d.id AS doc LIMIT 1")
         assert memo.read_bytes() == b"stale"
 

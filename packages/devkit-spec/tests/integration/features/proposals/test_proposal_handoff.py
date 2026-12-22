@@ -762,6 +762,73 @@ def test_a_failed_write_restores_the_pointed_adr(workspace: Path, write: Write) 
     assert proposal.is_file() and not (workspace / "specs" / MONTH).exists()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
+@pytest.mark.parametrize("step", ["pointer", "before-rename", "after-rename"])
+def test_an_interrupted_handoff_is_rolled_back(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    write(OLD_ADR, OLD_TEXT)
+    accept(_superseding(workspace, "stop", "Pick A", "[ADR-old]"))
+    write("docs/proposals/PROP-stop/materials/a.md", "# a\n")
+
+    def files() -> dict[Path, bytes]:
+        roots = (workspace / "docs", workspace / "specs")
+        return {path: path.read_bytes() for root in roots for path in root.rglob("*") if path.is_file()}
+
+    before = files()
+    rename, write_text = os.rename, Path.write_text
+    pending = [step]  # The roll-back uses the same functions, so interrupt once.
+
+    def interrupted_rename(source: Path, destination: Path) -> None:
+        if pending == ["before-rename"] and pending.pop():
+            raise KeyboardInterrupt
+        rename(source, destination)
+        if pending == ["after-rename"] and pending.pop():
+            raise KeyboardInterrupt
+
+    def interrupted_write(path: Path, text: str, encoding: str | None = None) -> int:
+        count = write_text(path, text, encoding=encoding)
+        if path == workspace / OLD_ADR and pending == ["pointer"] and pending.pop():
+            raise KeyboardInterrupt
+        return count
+
+    with monkeypatch.context() as patch:
+        patch.setattr("devkit_spec.features.proposals.usecases.specs.os.rename", interrupted_rename)
+        patch.setattr(Path, "write_text", interrupted_write)
+        with pytest.raises(KeyboardInterrupt):
+            handoff_proposal(workspace, "stop", today=TODAY)
+    assert not pending
+    assert files() == before
+    assert not (workspace / "specs" / MONTH).exists()
+    assert handoff_proposal(workspace, "stop", today=TODAY).pointers
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
+def test_an_interrupt_reports_a_decision_it_could_not_restore(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    write(OLD_ADR, OLD_TEXT)
+    accept(_superseding(workspace, "stop", "Pick A", "[ADR-old]"))
+    write_text = Path.write_text
+    writes: list[str] = []
+
+    def interrupted_write(path: Path, text: str, encoding: str | None = None) -> int:
+        if path != workspace / OLD_ADR:
+            return write_text(path, text, encoding=encoding)
+        writes.append(text)
+        if len(writes) == 2:
+            raise PermissionError("read-only")
+        write_text(path, text, encoding=encoding)
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", interrupted_write)
+        with pytest.raises(KeyboardInterrupt):
+            handoff_proposal(workspace, "stop", today=TODAY)
+    (warning,) = [record for record in caplog.records if record.levelname == "WARNING"]
+    assert OLD_ADR in warning.getMessage() and "read-only" in warning.getMessage()
+
+
 def test_a_bundle_without_the_scaffold_directories_hands_off(workspace: Path) -> None:
     # SPEC-proposal-scaffold-and-handoff-pointers: new writes no decisions/ or materials/; handoff needs neither.
     proposal = _new(workspace, "bare-bundle")

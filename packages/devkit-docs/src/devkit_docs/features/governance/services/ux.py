@@ -17,7 +17,6 @@ from devkit_docs.features.documents import (
     Document,
     DocumentIndex,
     Kind,
-    Step,
     UseCase,
     UxDocument,
     living_status,
@@ -25,19 +24,6 @@ from devkit_docs.features.documents import (
     ux_document,
 )
 from devkit_docs.features.governance.services.documents import is_material
-
-__all__ = [
-    "ELEMENTS",
-    "Model",
-    "Step",
-    "UseCase",
-    "UxDocument",
-    "agrees",
-    "current",
-    "model",
-    "use_case",
-    "ux_document",
-]
 
 ELEMENTS = ("screen", "modal", "panel")
 

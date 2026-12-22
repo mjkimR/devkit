@@ -1,6 +1,6 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import type { RepositoryDataSource } from './repository';
+import { decodeBlobText, type RepositoryDataSource } from './repository';
 import {
 	headingSlug,
 	parseBlob,
@@ -28,8 +28,8 @@ const HEADING_PREFIX = 'handbook--';
 export const isAbsent = (error: unknown) =>
 	/^HTTP 404(?:\b|:)/.test(error instanceof Error ? error.message : String(error));
 
-const text = (blob: { content: string; encoding: string }, path: string) =>
-	parseBlob(path, blob.content, blob.encoding).raw;
+const text = (blob: { content: string; encoding: string }) =>
+	decodeBlobText(blob.content, blob.encoding);
 
 /** The manifest, or `null` when the repository has none; any other failure rejects. */
 export async function loadManifest(
@@ -45,7 +45,7 @@ export async function loadManifest(
 	}
 	let value: any;
 	try {
-		value = JSON.parse(text(blob, MANIFEST_PATH));
+		value = JSON.parse(text(blob));
 	} catch (error) {
 		throw new Error(`${MANIFEST_PATH} is not valid JSON: ${(error as Error).message}`);
 	}
@@ -74,7 +74,7 @@ export async function loadVersion(
 	signal: AbortSignal
 ): Promise<string | null> {
 	try {
-		const value = text(await source.blob('VERSION', signal), 'VERSION').trim();
+		const value = text(await source.blob('VERSION', signal)).trim();
 		return VERSION_PATTERN.test(value) && !value.startsWith('v') ? value : null;
 	} catch {
 		return null;

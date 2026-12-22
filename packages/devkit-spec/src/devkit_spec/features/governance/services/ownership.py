@@ -11,6 +11,7 @@ from typing import Any
 
 import yaml
 from devkit_agt.features.rules import Snapshot
+from devkit_agt.features.workflow import DecisionRecordError, parse_record
 from devkit_core.core import FrontmatterError, GitError, run_git
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.git import run_git_result
@@ -162,30 +163,22 @@ def _approval(tree: Tree, bundle: str, workflow: str) -> dict[str, Any] | None:
         request = record.get("request")
         if not isinstance(request, str) or request.replace(":", "-") != match[2]:
             return None
-        records[seq] = record
-    for _, record in sorted(records.items(), reverse=True):
+        records[seq] = match[0], record
+    for seq, (name, record) in sorted(records.items(), reverse=True):
         if record.get("workflow") != workflow or record.get("action") == "cancel":
             continue
         request = record["request"]
         if workflow == PROPOSAL_WORKFLOW and request.startswith("return:"):
             return None
         if request == "gate:plan-accept":
-            # The workflow repository parser is private. Check the approval schema here
-            # against the pinned blobs, without reading decisions from the live checkout.
-            stage, at = record.get("stage"), record.get("at")
-            if (
-                record.keys() <= {"request", "kind", "action", "workflow", "at", "stage", "value", "note", "by"}
-                and record.get("value") is None
-                and record.get("kind") == "approve"
-                and record.get("action") == "accept"
-                and record.get("by") in ("user", "policy")
-                and isinstance(stage, str)
-                and re.fullmatch("[a-z][a-z0-9-]*", stage)
-                and (isinstance(at, date) or (isinstance(at, str) and at.strip()))
-                and isinstance(record.get("note", ""), str)
-            ):
-                return record
-            return None
+            # The records come from the pinned blobs, never from the live checkout.
+            try:
+                decision = parse_record(record, name, seq)
+            except DecisionRecordError:
+                return None
+            # The engine accepts any author and a note that is no text. Retirement needs both to be exact.
+            exact = record.get("by") in ("user", "policy") and isinstance(record.get("note", ""), str)
+            return record if decision.action == "accept" and exact else None
     return None
 
 

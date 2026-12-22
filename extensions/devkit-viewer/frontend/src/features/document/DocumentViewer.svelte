@@ -9,7 +9,7 @@
 	import MarkdownArticle from './MarkdownArticle.svelte';
 	import RawViewer from './RawViewer.svelte';
 	import EmptyPlaceholder from './EmptyPlaceholder.svelte';
-	import type { Frontmatter } from './document-parser';
+	import type { Frontmatter } from '../../api/frontmatter';
 
 	let {
 		currentBlob = null,

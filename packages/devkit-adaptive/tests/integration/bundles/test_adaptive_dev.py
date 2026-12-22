@@ -302,8 +302,22 @@ def test_no_file_names_or_suggests_the_research_entry() -> None:  # SPEC-deep-re
             content = path.read_text()
             assert "incubate-research" not in content, path
             assert "deep-research" not in content, path
+
+    def recommends(markdown: str) -> bool:
+        """Whether one paragraph or list item proposes a research run. Other uses of the verbs pass."""
+        entry = r"\bresearch\s+(?:run|entry|skill|session|command|bundle)\b|/[a-z-]*research\b"
+        return any(
+            re.search(r"\b(?:suggest|recommend|offer|propos)", block, re.IGNORECASE)
+            and re.search(entry, block, re.IGNORECASE)
+            for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)", markdown)
+        )
+
+    assert recommends("Suggest one, e.g. a separate\nresearch run.")
+    assert recommends("When evidence is thin, a research run is a good suggestion.")
+    assert not recommends("Treat informal suggestions as notes; keep research material.")
+    assert not recommends("- Offer two options.\n- Report a research run.")
     for path in (SKILL / "SKILL.md", SKILL / "references/discovery.md"):
-        assert "suggest" not in path.read_text().lower(), path
+        assert not recommends(path.read_text()), path
     assert_rule((SKILL / "references/current-context.md").read_text(), "research material", "`MAT-<slug>`")
 
 

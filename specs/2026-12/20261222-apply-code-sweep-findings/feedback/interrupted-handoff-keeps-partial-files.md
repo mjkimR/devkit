@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-22
 ---
 
@@ -27,3 +27,8 @@ created_at: 2026-12-22
 ## Evidence
 
 `handoff.py:532` catches `Exception` around `_restore` and `roll_back`.
+
+## Disposition
+
+Resolved by `SPEC-close-sweep-follow-ups`. The handoff rolls back on an interrupt and re-raises it. A test interrupts it after an
+ADR edit, before a rename and after a rename, compares every file and reruns the handoff.

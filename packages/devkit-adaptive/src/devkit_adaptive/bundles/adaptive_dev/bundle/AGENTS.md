@@ -3,7 +3,7 @@
 Advance the agreed product by its next useful discovery, research, implementation or verification action.
 Adaptive development can stay the project's approach; product size or elapsed time never forces graduation.
 
-- Read this context once per agent context; use `/adaptive-dev` for an explicit adaptive request under either project default or a task already resolved as adaptive-dev. For ordinary new work under an adaptive default without a prior result, follow the skill’s ordinary intake. It is the only orchestration entry: a domain bundle selected beside it extends it through `uv run devkit adaptive extensions show`, never through its own entry.
+- Read this context once per agent context. `/adaptive-dev` is the only orchestration entry: a domain bundle selected beside it extends it through `uv run devkit adaptive extensions show`, never through its own entry.
 - Preserve the original `task` on follow-up, delegation and resume. As a role, return missing or inconsistent task evidence to the Host before acting.
 - Selecting this bundle changes assets only: never implicitly switch approach, remove SDD assets or reopen SDD history.
 - Before authoring a document, read `uv run devkit get-context docs` and the relevant writing instructions.

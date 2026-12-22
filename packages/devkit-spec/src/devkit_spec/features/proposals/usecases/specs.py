@@ -270,17 +270,18 @@ def move_path(
 ) -> None:
     """Move ``source`` to the absent ``destination`` so that ``roll_back`` undoes it whichever step fails.
 
-    A rename is recorded in ``moved``. Across file systems (``EXDEV``) ``source`` is copied instead: ``destination``
+    A rename is recorded in ``moved`` before it runs, so an interrupt right after it is undone too. Across file systems (``EXDEV``) ``source`` is copied instead: ``destination``
     is recorded in ``written`` before the copy starts, so a partial copy is removed on roll-back, and the untouched
     ``source`` is appended to ``leftovers`` for the caller to remove (``remove_paths``) once every write succeeded.
     """
+    moved.append((destination, source))
     try:
         os.rename(source, destination)
     except OSError as exc:
+        moved.pop()
         if exc.errno != errno.EXDEV:
             raise
     else:
-        moved.append((destination, source))
         return
     written.append(destination)
     if source.is_dir() and not source.is_symlink():
@@ -324,6 +325,8 @@ def roll_back(written: list[Path], moved: Sequence[tuple[Path, Path]] = ()) -> l
     # A path left at its new location, where it should have gone, why not, and how many move-backs ran before it.
     stuck: list[tuple[Path, Path, OSError, int]] = []
     for new, old in reversed(moved):
+        if not os.path.lexists(new) and os.path.lexists(old):
+            continue  # interrupted before the rename: the source never left
         try:
             shutil.move(new, old)
         except OSError as exc:

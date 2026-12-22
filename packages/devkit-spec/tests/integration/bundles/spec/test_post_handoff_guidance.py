@@ -57,7 +57,7 @@ def test_statements_replace_pointer_clarification() -> None:
     assert "devkit docs refs <ID> --supersedes" in consolidation
     assert "superseder's `Supersedes in part` statement" in consolidation
     assert "without the source citation" in consolidation
-    assert "keep the statement and one reciprocal pointer equal" in consolidation
+    assert_rule(consolidation, "keep the statement", "reciprocal pointer", "equal")
 
 
 def test_review_preserves_examples_and_unrelated_sibling_links() -> None:

@@ -95,13 +95,15 @@ removes it.
    workspace is `SPEC_PROPOSAL_TARGET_EXISTS`; a proposal alias whose `SPEC-` translation has a date-based form
    (`PROP-<YYYYMMDD>-<x>`) is `SPEC_PROPOSAL_INVALID`; a legacy proposal or PADR slug whose first segment has no letter is
    `SPEC_PROPOSAL_SLUG_INVALID`.
-5. **Roll back a failed write**: any failure while writing the spec bundle, the blueprint, the ADRs or moving the
-   materials and carried files removes what was written, restores the text of every ADR it gave a pointer
+5. **Roll back a failed write**: any failure or interrupt while writing the spec bundle, the blueprint, the ADRs or
+   moving the materials and carried files removes what was written, restores the text of every ADR it gave a pointer
    (`CAP-DLV-proposal-handoff#padr-promotion`), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
    NOT move, remove or record a path that existed before the handoff: no pre-existing file or directory of a merged
    materials directory is recorded as written or moved, on one file system or across file systems. An advisory
    error (such as `FRONTMATTER_INVALID` binding `spec.md`) is reported with its own code after a complete roll-back,
-   any other failure, and any incomplete roll-back, as `SPEC_PROPOSAL_HANDOFF_FAILED`. Across file systems the materials and carried files are copied
+   any other failure, and any incomplete roll-back, as `SPEC_PROPOSAL_HANDOFF_FAILED`. An interrupt propagates unchanged after
+   the roll-back, with a warning for each path that is left. The roll-back covers these writes only. After a later interrupt,
+   discard the changes the handoff made, which are all uncommitted changes in a worktree the command created, keep any other work and rerun. Across file systems the materials and carried files are copied
    and their sources removed only after every write succeeded, so a partial copy is removed like any other written
    file.
 6. **Promoted decisions are accepted**: a PADR promoted to an ADR is accepted by definition.

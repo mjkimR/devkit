@@ -11,11 +11,12 @@ from typing import Any, cast
 
 import pytest
 from devkit.advisory import AdvisoryError
+from docs_support.graph_engine import needs_engine
 
 from devkit_docs.features.documents.models.graph import MAX_BYTES, Edge, Graph, Node, Query, Unresolved, View
 from devkit_docs.features.documents.repositories import cypher
 
-pytestmark = pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 45), reason="GraphQLite requires SQLite 3.45+")
+pytestmark = needs_engine
 
 
 def _node(name: str) -> Node:

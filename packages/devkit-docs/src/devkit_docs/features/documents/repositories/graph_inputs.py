@@ -170,7 +170,7 @@ def _working(root: Path) -> Snapshot:
 
 
 def capture(root: Path, staged: bool) -> tuple[Snapshot, Snapshot]:
-    """Capture HEAD and the selected input. Repeat and compare the pair before returning results."""
+    """Capture HEAD and the selected input. The caller repeats the capture to detect a change during its work."""
     side = "HEAD"
     try:
         root = root.resolve()

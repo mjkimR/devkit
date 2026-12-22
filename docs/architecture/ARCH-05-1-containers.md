@@ -100,7 +100,7 @@ graph TD
 ## 2. Package Breakdown
 
 Application wheels own independent regular packages: `devkit_dist`, `devkit_agt`, `devkit_docs`,
-`devkit_spec` and `devkit_viewer`. `devkit_core` owns the shared foundation and `devkit_cli` the command-line boundary. Only `devkit-advisory`
+`devkit_spec`, `devkit_adaptive` and `devkit_viewer`. `devkit_core` owns the shared foundation and `devkit_cli` the command-line boundary. Only `devkit-advisory`
 continues to ship the PEP 420 `devkit.advisory` API; it never ships `devkit/__init__.py`.
 No installed file belongs to two wheels. Foundation and application distributions retain unchanged versions, except in a
 coordinated baseline release (`ARCH-07-deployment` §1.1, `ADR-coordinated-0-2-0-baseline`), and pin workspace runtime

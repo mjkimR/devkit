@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implement
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-22
 ---
 
@@ -37,3 +37,8 @@ created_at: 2026-12-22
 
 The initial return reported no edits and requested a compatible editor. The follow-up returned the
 four assigned paths and 13 passing E2E tests. The combined tree matched the declared union of paths.
+
+## Disposition
+
+Resolved by `SPEC-close-sweep-follow-ups`. The implementer role and the payload guide name the file editor with absolute paths, also
+for a sibling worktree, and keep the shell read-only. Host approval applies to the editor write.

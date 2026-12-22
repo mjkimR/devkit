@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Frontmatter } from './document-parser';
+	import type { Frontmatter } from '../../api/frontmatter';
 
 	let { frontmatter, titleInBody = false }: { frontmatter: Frontmatter; titleInBody?: boolean } =
 		$props();

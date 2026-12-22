@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import KnowledgeViews from './KnowledgeViews.svelte';
 import SddViewer from '../../SddViewer.svelte';
@@ -704,7 +705,7 @@ it.each(
 		specsProps.branch = 'release';
 		render(KnowledgeViews, specsProps);
 		await screen.findByText('0 specs');
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await tick();
 		expect(screen.queryByText(/unavailable/)).toBeNull();
 		expect(vi.mocked(source.treeRecursive).mock.calls.length).toBe(reads);
 	}

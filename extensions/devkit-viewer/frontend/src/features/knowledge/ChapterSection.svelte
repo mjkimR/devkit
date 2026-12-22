@@ -64,7 +64,7 @@
 					class:status-active={isLivingSpec(doc) && normalizedStatus(doc.meta.status) === 'active'}
 					class:status-retired={isLivingSpec(doc) &&
 						normalizedStatus(doc.meta.status) === 'retired'}
-					>{typeof doc.meta.status === 'string' ? doc.meta.status : 'Unknown status'}</span
+					>{typeof doc.meta.status === 'string' ? doc.meta.status : 'unknown'}</span
 				>{/if}
 		</div>
 		<button onclick={() => (raw = !raw)}>{raw ? 'Rendered' : 'View raw'}</button>

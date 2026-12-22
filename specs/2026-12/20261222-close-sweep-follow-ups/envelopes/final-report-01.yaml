@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T07:38:41.659331Z'
+status: completed
+summary: 'An interrupted handoff rolls back, the retirement check uses the workflow parser, small sweep findings are applied and four feedback items are resolved. Limits: a late interrupt needs the documented recovery, and a real move across file systems was simulated.'
+findings: []
+checks:
+  tests: PASS 9549 unit and integration, 484 E2E and 270 viewer tests at e23fbf5db
+  build: PASS just check, just viewer check, devkit sync --check and generated check
+  lint: PASS just lint-check, just viewer lint and devkit rules check
+diff_scope:
+  base: 2565c8ed6c62629bf034a2c08cf443b4fa1066db
+  head: e23fbf5db4ea0df4d23fa273bb95edc5334b58bd
+activity_effort: medium

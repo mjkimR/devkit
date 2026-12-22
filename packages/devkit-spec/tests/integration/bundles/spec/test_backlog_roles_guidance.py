@@ -57,7 +57,7 @@ def test_the_decomposer_runs_from_backlog_only_and_the_host_verifies_and_applies
 def test_the_backlog_commit_rule_stays_in_requests_and_decomposition() -> None:
     backlog = raw(BACKLOG)
     requests = backlog.split("## Requests and decomposition", 1)[1].split("\n## ", 1)[0]
-    assert "- Commit Backlog edits in the current checkout" in requests
+    assert_rule(requests, "commit backlog edits", "current checkout")
 
 
 def test_spec_delegate_names_both_roles_and_their_payload() -> None:

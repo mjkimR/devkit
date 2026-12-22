@@ -6,8 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from devkit_docs.features.documents import DocumentIndex
-from devkit_docs.features.governance.services.ux import use_case, ux_document
+from devkit_docs.features.documents import DocumentIndex, use_case, ux_document
 
 HEADER = (
     "| Trigger | Step | From | To | Target | Capability | Feedback |\n| --- | --- | --- | --- | --- | --- | --- |\n"

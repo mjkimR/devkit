@@ -28,8 +28,8 @@ def _project_policy(root: Path) -> tuple[WorkflowConfig, WorktreeConfig, SpecCon
 def _continuation(root: Path, task_context: str) -> tuple[TaskApproachResult, str]:
     # Resolve the original JSON first so duplicate fields and configuration errors survive.
     resolved = ResolveTaskApproach().execute(root, task_context)
-    request = json.loads(task_context) if isinstance(task_context, str) else None
-    if request is None or request["mode"] != "continue":
+    request = json.loads(task_context)
+    if request["mode"] != "continue":
         raise ArgumentError("Supply a mode=continue JSON request with the original active task evidence")
     return resolved, json.dumps(request, sort_keys=True, separators=(",", ":"))
 

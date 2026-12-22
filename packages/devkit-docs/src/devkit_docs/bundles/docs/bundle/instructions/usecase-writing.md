@@ -29,8 +29,8 @@ steps rely on in `capabilities:`.
 - When the project has UX documents, a step may cite the UX ID of the screen it happens on, next to its capability
   citations; a system step cites the screen its response appears on. Only a step that truly happens off screen (a
   mail sent, a background job) cites none, and says why with `off screen: <reason>` on the step, for example
-  `2. The system sends the confirmation mail (`CAP-ACC-mail`). Off screen: the mail leaves by SMTP and nothing of it
-  appears on a screen.` The reason names no screen; a step whose response appears on one cites that screen instead.
+  ``2. The system sends the confirmation mail (`CAP-<AREA>-<slug>`). Off screen: the mail leaves by SMTP and nothing of
+  it appears on a screen.`` The reason names no screen; a step whose response appears on one cites that screen instead.
   An uncited step without the phrase is a coverage gap `RULE-ux-coverage` keeps warning about. The screen holds the
   interface detail; the step stays an intent (`ux-writing`).
 - A long-running activity (a match, a recording, a session) is one step that cites the element where its outcome is

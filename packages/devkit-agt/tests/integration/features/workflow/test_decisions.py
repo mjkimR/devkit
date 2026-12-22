@@ -7,7 +7,7 @@ import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import devkit_agt.features.workflow.repositories.unit.records as records
@@ -174,6 +174,8 @@ def test_parse_record_validation() -> None:
         ({**choose, "value": 3}, "value must be"),
         ({**base, "at": ""}, "at: expected"),
         ({**base, "extra": 1}, "unknown keys"),
+        ({**base, "extra": 1, 1: "extra"}, "unknown keys"),
+        ({**base, "at": datetime(1, 1, 1, tzinfo=timezone(timedelta(hours=5)))}, "no UTC equivalent"),
         ({k: v for k, v in base.items() if k != "workflow"}, "missing keys"),
     ]:
         try:

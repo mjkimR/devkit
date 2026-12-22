@@ -34,7 +34,7 @@ from devkit_docs.features.documents.usecases.graph import (
 )
 from devkit_docs.features.documents.usecases.graph_detail import GraphDetailUseCase
 
-HISTORY = click.option("--history", is_flag=True, help="Include historical documents")
+HISTORY = click.option("--history", is_flag=True, help="Include historical documents, as docs list --history does")
 LIMIT = click.option(
     "--limit", "-n", type=int, default=DEFAULT_LIMIT, show_default=True, help=f"Maximum results (1 to {MAX_LIMIT})"
 )

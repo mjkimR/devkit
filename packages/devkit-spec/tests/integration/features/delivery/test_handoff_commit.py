@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from click.testing import CliRunner
 from devkit_core.core import StatusRecord, dirty_paths, status_records
-from spec_support.delivery import _cli, _complete_proposal, _make_synced_repo, _start_worktree
+from spec_support.delivery import _cli, _complete_proposal, _copy_repo, _start_worktree
 from spec_support.scope import git
 
 from devkit_spec.features.delivery.cli.proposals import proposal_group
@@ -35,13 +35,10 @@ REFUSE = "#!/bin/sh\necho 'RULE-example refused the staged tree' >&2\nexit 1\n"
 
 
 @pytest.fixture(scope="module")
-def accepted_template(synced_template: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+def accepted_template(committed_synced_template: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A base whose main holds an accepted proposal with completed Planning; copied per case."""
     root = tmp_path_factory.mktemp("handoff-commit-template")
-    repo = _make_synced_repo(root, synced_template)
-    _cli(repo, "sync")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "track complete synchronized projections")
+    repo = _copy_repo(committed_synced_template, root)
     wt = _start_worktree(repo, "plan-idea", root / "wt-idea")
     _complete_proposal(wt)
     git(repo, "merge", "-q", "--ff-only", "plan-idea")

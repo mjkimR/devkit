@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 import sys
-from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +13,7 @@ from coresupport.git import git
 from coresupport.git import repo as repo
 from devkit_dist.cli import cli
 from docs_support.contract import write_file
+from docs_support.graph_engine import needs_engine
 
 _SEED = "UX-read-supporting-artifact"
 _FIRST = "UX-browse-formal-documents"
@@ -26,10 +25,6 @@ _BULLET = "- Independent detail/support links and Back to previous document."
 _FEEDBACK = {_FIRST: "Path/source context", _SECOND: "Parent-relative path and selected source retained"}
 _RULE = "1. **Supporting reads**: Keep the source.\n"
 _MATRICES = ("element-action", "step-element")
-_ENGINE = pytest.mark.skipif(
-    sqlite3.sqlite_version_info < (3, 45) or find_spec("graphqlite") is None,
-    reason="Requires GraphQLite and SQLite 3.45+",
-)
 
 
 def _row(feedback: str, *, trigger: str = _TRIGGER, capability: str = _CAP) -> str:
@@ -160,7 +155,7 @@ def _compare_query(root: Path, *, keyed: bool = False) -> list[dict[str, Any]]:
     return rows
 
 
-@_ENGINE
+@needs_engine
 def test_query_and_matrices_lose_only_the_deleted_row(project: Path) -> None:
     first, second = _compare_query(project)
     assert first["source"] == _FIRST and second["source"] == _SECOND
@@ -168,7 +163,7 @@ def test_query_and_matrices_lose_only_the_deleted_row(project: Path) -> None:
     assert _compare_query(project) == [second]
 
 
-@_ENGINE
+@needs_engine
 def test_key_survives_renaming_but_not_a_duplicate_declaration(project: Path) -> None:
     trigger = _TRIGGER + " {item:files}"
     row = _row(_FEEDBACK[_FIRST], trigger=trigger)
@@ -185,7 +180,7 @@ def test_key_survives_renaming_but_not_a_duplicate_declaration(project: Path) ->
     assert first["item"]["reason"] == "ambiguous"
 
 
-@_ENGINE
+@needs_engine
 def test_capability_fragments_split_routes_and_keep_missing_rule_evidence(project: Path) -> None:
     fragments = ("supporting-reads", "bytes-and-formats")
     rows = "".join(_row(_FEEDBACK[_FIRST], capability=f"{_CAP}#{fragment}") for fragment in fragments)
@@ -218,7 +213,7 @@ def test_capability_fragments_split_routes_and_keep_missing_rule_evidence(projec
         } == {("supporting-reads", "missing" if missing else None), ("bytes-and-formats", None)}
 
 
-@_ENGINE
+@needs_engine
 def test_no_step_link_from_malformed_key_prefix(project: Path) -> None:
     original = _row("Prefix")
     _screen(project, _FIRST, original.replace("` 5 |", "` 5.2 |"))
