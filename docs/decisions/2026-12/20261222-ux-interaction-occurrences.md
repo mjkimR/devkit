@@ -1,13 +1,13 @@
 ---
-id: PADR-ux-interaction-occurrences
+id: ADR-ux-interaction-occurrences
 title: Trace UX actions through interaction occurrences
 summary: For agents tracing actions, we derive matrices and Cypher links from each UX interaction to preserve exact row evidence, accepting explicit local keys for item-level tracing.
-proposal: PROP-document-content-graph
-status: draft
+proposal: SPEC-document-content-graph
+status: accepted
 created_at: 2026-12-22
 ---
 
-# [PADR-ux-interaction-occurrences] Trace UX actions through interaction occurrences
+# [ADR-ux-interaction-occurrences] Trace UX actions through interaction occurrences
 
 ## 1. Context & Problem Statement
 
