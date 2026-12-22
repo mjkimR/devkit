@@ -230,8 +230,8 @@ When the method is uncertain, it tests local predictions and protects the strong
     `CAP-DLV-adaptive-development#green-batch-landing`, or `CAP-DLV-adaptive-development#changed-direction` when
     meeting it needs a goal change. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 43. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep one entry in the current-context
-    In flight section with the sequence goal, its base commit, the batches completed through the record's `Source:`
-    commit, the remaining batches and the next batch, rewritten in place at each current-context update; the last
+    In flight section with the sequence goal (including its checkable success outcomes), its base commit, the batches
+    completed through the record's `Source:` commit, the remaining batches and the next batch, rewritten in place at each current-context update; the last
     batch's update states that the sequence ends with that landing and drops the entry, and any failure checkpoint or
     pause taken before that landing succeeds restores it, so that after task attribution sequence progress needs only the current-context record and Git, which confirms
     whether the recorded batch landed. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
@@ -344,8 +344,9 @@ files are bundle role files (`CAP-DIST-agent-projections#bundle-role-files`) dep
 `.devkit/managed/adaptive-dev/roles/<role>.md`. The distribution is not a bundle snapshot source
 (`BUNDLE_SNAPSHOT_UNSUPPORTED`).
 
-`uv run devkit config show` exposes the project default and its source. For one request the Host uses
-`uv run devkit config task-approach` and retains the first successful `task` before dispatch.
+For one new request the Host reads the approach once from `uv run devkit config task-approach`, which returns the project
+default, its source and the task's approach, and retains the first successful `task` before dispatch.
+`uv run devkit config show` exposes the project default and its source without starting a task.
 See the [task approach reference](../../development/reference/distribution.md#task-approach) for inputs and origins.
 An explicit adaptive request leaves the next ordinary request's default intact.
 

@@ -43,6 +43,8 @@ created_at: 2026-12-10
 
 - **2a.** Safe temporary storage is unavailable. The agent discloses inline planning and records any
   lost evidence as a gap. Resume at step 3.
+- **2b.** No developer answers an intake question. If the areas, scope or a needed report path is open, the agent names
+  the missing items and writes nothing. The use case ends. Otherwise it records what it left out and resumes at step 3.
 - **3a.** No finding needs presentation across the selected areas. The agent reconciles coverage and
   reports `decided` with zero pending. Resume at step 5.
 - **3b.** A candidate concerns a managed or projected agent file. The agent leaves the file unchanged

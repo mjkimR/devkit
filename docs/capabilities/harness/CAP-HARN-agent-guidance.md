@@ -217,8 +217,9 @@ Authors SHOULD specify fresh context without parent conversation inheritance whe
 limitation otherwise. Unavailable delegation or permissions leave explicit missing coverage. Review checks these
 semantic criteria; authoring bundle tests check distribution, self-containment and size.
 
-The single `spec-pointer` line directs the Host to inspect `uv run devkit config show`, distinguish explicit
-new entries from ordinary work and verify the original choice on continuation. It preserves SDD context and
+The single `spec-pointer` line directs the Host to resolve a new task with `uv run devkit config task-approach`, whose
+result carries the project default, to distinguish explicit new entries from ordinary work and to verify the original
+choice on continuation. It preserves SDD context and
 intake discovery even if the skill body is missing, with a stop for missing prerequisites. Adaptive work uses
 its own guidance and independent checks without implicit SDD records.
 

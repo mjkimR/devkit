@@ -81,7 +81,8 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    membership. The CLI has no `--milestone`/`-m` option and the creation API has no milestone parameter; unknown CLI
    options use the ordinary parser rejection. Optional unit `depends_on` is authored in frontmatter, without a creation
    flag.
-8. **Roll back on failure**: any failure while writing removes what was written. An advisory error (such as
+8. **Roll back on failure**: any failure while writing, an interrupt included, removes what was written. An interrupt then
+   propagates unchanged. An advisory error (such as
    `FRONTMATTER_INVALID` binding `spec.md`) is reported with its own code, any other failure as `SPEC_WRITE_FAILED`.
    A roll-back that could not remove something is always `SPEC_WRITE_FAILED`, whose message says the roll-back was
    incomplete and whose `[DETAIL]` lists what is left.

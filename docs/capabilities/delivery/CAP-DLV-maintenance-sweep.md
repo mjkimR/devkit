@@ -46,7 +46,10 @@ review only unless they name a check.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 2. **Entry**: The skill MUST run only when the user invoked it, also after an agent's offer, and selection, an offer,
    invocation or a clean check MUST NOT authorize a change; WHEN no user answers presented findings, the run MUST stop
-   at the decision round with nothing applied.
+   at the decision round with nothing applied. WHEN no user answers intake, the run MUST choose nothing for the user: it
+   MUST end before planning, name the missing items and write nothing if the areas, scope or a needed report path is
+   unanswered, and otherwise MUST leave out an area whose fit is unanswered as a coverage gap, record an unanswered test
+   command as `not_run` with a coverage gap and record each unanswered test aim as an assumption.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 3. **Verified findings**: WHEN preparing a finding for decision, the main agent MUST verify every cited location
    including both sides of a cross-module claim, rerun any finder-reported verification, reachability or measurement
