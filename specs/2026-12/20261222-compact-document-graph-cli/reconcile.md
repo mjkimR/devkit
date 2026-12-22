@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-compact-document-graph-cli
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
     resolution: modified

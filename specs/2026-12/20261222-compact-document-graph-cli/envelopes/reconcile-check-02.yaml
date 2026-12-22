@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T05:45:33.702277Z'
+status: completed
+summary: The implementer checked the three corrections of reconcile-check-01 against its evidence. The capability, the design and the reference now name what a handle's citations resolve to, Hidden history separates count and command, and the record lists both reworded rules.
+findings: []
+assumptions:
+- Self-verified, because the corrections change wording inside the reviewed targets and no code
+checks:
+  rules: PASS 0 errors on the changed documents
+diff_scope:
+  base: ca5f838a6cd8b08b17606cf39e5d4fd90e27f4a2
+  head: c2d912d61c80a482712ff3886fb54f1336878236
+activity_effort: medium
