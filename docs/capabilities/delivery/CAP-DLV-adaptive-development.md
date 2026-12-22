@@ -299,7 +299,6 @@ When the method is uncertain, it tests local predictions and protects the strong
     THEN the Host MUST defer the write until the owners agree on the current contents and intended update.
 71. **Refusal preservation**: WHEN refusing adaptive work or a conflicting context update, the Host MUST leave
     file contents (including configuration and current context), the Git index, refs and history unchanged.
-
 72. **Investigation scope**: WHEN opening or extending an investigation, the Host SHOULD identify
    the unmet outcome, the observation that would change its next action and the stopping condition.
 73. **Pruning**: IF an investigation cannot change the next choice for an unmet outcome, THEN
@@ -309,7 +308,7 @@ When the method is uncertain, it tests local predictions and protects the strong
 75. **Incidental suggestions**: WHEN the user offers an idea without a directive or uses
    `/steer note`, the Host MUST keep the current plan unchanged by that suggestion alone.
 76. **Requested consideration**: WHEN the user invokes `/steer consider`, the Host SHOULD
-   give a disposition at the next relevant decision or in the closing report.
+   explain the choice at the next relevant decision or in the closing report.
 77. **Task constraint**: WHEN the user invokes `/steer require`, the Host MUST apply the
    constraint to affected work for the rest of the task unless the user revises it.
 78. **Redirection**: WHEN the user invokes `/steer redirect`, the Host MUST replan only
@@ -479,6 +478,9 @@ replaying history.
 
 The Host coordinates one writer and rereads the current version immediately before updating it.
 In flight holds each unfinished task in prose separately from the sequence pointer.
+Beside each matching task, keep binding constraints, pending requested comparisons, active convergence
+and the results in scope for finishing. Carry these facts through handoffs. On return, restore them
+before redispatch or batch planning. If evidence about the mode conflicts, hold expansion until resolved.
 Match boundary records to live assignments and check actual worktrees, dirty paths and landing state.
 Leave foreign or unattributed work untouched. Treat interrupted returns as unverified and repeat checks
 affected by source drift. Completion retires the task ID even if an earlier checkpoint survives.

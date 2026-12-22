@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T01:04:26.636621Z'
+status: completed
+summary: Independent review confirmed all four targets and identified missing checkpoint facts in the capability.
+findings:
+- issue: Checkpoint contract omits pending comparisons and the finishing scope.
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/current-context.md:23-24 includes both, but CAP-DLV-adaptive-development lines 321-322 and 481-485 do not.
+  failure_condition: A session pauses before a comparison or with several results available. The Host can lose that comparison or expand finishing scope.
+  suggested_action: Document both facts for matching tasks and handoffs and hold expansion on conflicting mode evidence.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated reviewer with read-only instructions and Host snapshots.
+checks:
+  diff: PASS git diff --check and HEAD
+diff_scope:
+  base: 6a19aefffcc0452a57e5f05cd5f9f0f1b1499a95
+  head: 7d484127d732c521a64880c04e56810e04d86d53
+activity_effort: medium
