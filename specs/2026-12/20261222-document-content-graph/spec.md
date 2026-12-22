@@ -7,11 +7,11 @@ created: 2026-12-22
 depends_on:
   - SPEC-document-graph-query
   - SPEC-document-graph-refresh
-related_capabilities: []
+related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-DOCS-docs-bundle, CAP-GOV-spec-rules]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
+
 
 # [SPEC-document-content-graph] Trace structured content through UX interactions
 
@@ -38,34 +38,47 @@ in the initial answer. Neither row identifies an individual file.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Trace structured content through UX interactions so that system capabilities are extended.
+- **US-1** As a UX author I want to declare an item once and see which actions and steps it serves.
+- **US-2** As a reader I want to compare incoming routes, then recover exact evidence without rereading repeated paths.
+- **US-3** As a query author I want the same occurrences and selection in both interfaces.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded** includes UI changes, bulk conversion, inferred links, a new cache or dependency, changes to governance policy, ordinary JSON or citation semantics, and new traversal or query budgets.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Read once
+- **Given** optional item keys, escaped bars, aliases and multiple step pairs
+- **When** indexing UX rows and use cases
+- **Then** preserve exact cells, spans and all pairs, associate only one explicit local match and retain current governance diagnostics.
 
-## 5. Carried Proposal Notes
+### [AC-02] Preserve evidence
+- **Given** valid, absent, global, malformed or ambiguous bindings
+- **When** projecting rows
+- **Then** preserve each occurrence with endpoints and reasons per §5, including capability fragment errors. Drop a row with any filtered resolved endpoint.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Query
+- **Given** the optional engine
+- **When** discovering and querying the graph
+- **Then** expose the typed links in §5 with matching row identity and scalar evidence under existing limits. Keep ordinary queries independent of content parsing.
 
-### 2. Technical Spike Questions
+### [AC-04] Compare routes
+- **Given** an incoming or outgoing UX seed without an engine
+- **When** listing either matrix or following its handles
+- **Then** group, order, count and page per §5. Reject explicit depth, a resolved non-UX seed and stale handles with exit 2 and ARGUMENT_INVALID.
 
-**Q1. What survives a move?** A use case owns its step keys. Neither example assigns an item key.
-A source path and row span locate an occurrence in one snapshot. Neither establishes which control
-triggered it. Only an explicit local key can preserve that link through rewording or reordering.
+### [AC-05] Keep text compact
+- **Given** repeated paths and rows
+- **When** reading default text
+- **Then** retain full handles, IDs, direction, distinct route facts and access to evidence. Print a repeated unambiguous physical path once per ordinary paths response. Retain disambiguating paths and existing JSON.
 
-**Q2. What distinguishes the routes?** Keep the source element, action, step, transition and destination
-visible. Expand the contributing rows for exact feedback. The current graph finds the two citations.
-`MAT-document-content-graph` compares the options and shows the expected result.
+### [AC-06] Rebuild
+- **Given** a deletion, move or cited-step edit
+- **When** refreshing citations and rereading
+- **Then** match clean projection, matrices and detail on captured inputs without changing the persisted format.
 
-### 3. Proposed Design & Impact
+## 5. Agreed behavior
 
 #### Planning decisions
 
@@ -142,6 +155,6 @@ for that destination. Compare the full occurrence set, both matrices and detail 
 of the same inputs. Repeat the parity check for a move and an edit to the cited step in an
 otherwise untouched route. Run the existing citation and UX rule regressions.
 
-Have one independent reviewer inspect the worked result once. Record informal fidelity and clarity
-scores from 1 to 5 with a brief critique. Use no score threshold, repeated trials or timing target.
+Have one independent reviewer inspect the worked result once. Record informal fidelity, clarity and information density
+scores from 1 to 5 with a brief critique of repetition and the next useful read, including the ordinary path sample. Use no score threshold, repeated trials or timing target.
 
