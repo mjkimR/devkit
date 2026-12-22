@@ -16,8 +16,8 @@ Search of architecture for UX, interaction, matrix, graph projection and Cypher 
 ARCH-05-2-components already place graph reads in documents. Governance continues consuming documents.
 CAP-DOCS-document-model owns key and row meaning (US-1). CAP-DOCS-document-lookup owns grouping, handles,
 codes, ordering and query properties (US-2, US-3). CAP-DOCS-docs-bundle teaches the optional syntax.
-Reconcile PROP-document-content-graph-target and update the reference. No new domain lifecycle, shared design
-algorithm or operational state. DESIGN-document-graph-refresh remains citation-only. The existing stale-read remedy applies.
+Reconcile PROP-document-content-graph-target and update the reference. Because detail consumes a token from a previous invocation, DESIGN-document-interactions owns
+its derivation and evidence order. No new domain lifecycle or operational state. DESIGN-document-graph-refresh remains citation-only. The existing stale-read remedy applies.
 
 ## 3. Component & Interface Design
 

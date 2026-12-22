@@ -62,9 +62,10 @@ uv run devkit docs graph detail "$handle" --offset 0 --format json
 - `--limit N` accepts 1–500 records, default 50. Results also have a 65,536-byte data budget.
   A successful response exits 0, including when `truncated` is true. Narrow the view or follow the detail cursor.
 
-Text schema uses `[LABEL]`, `[RELATIONSHIPS]`, `[FILTERS]`, `[DIRECTIONS]`, `[LIMITS]`,
-`[CYPHER]` and `[EXAMPLE_CMD]`. The JSON keys are `labels`, `relationships`, `properties`, `filters`,
+Text schema uses `[LABEL]`, `[RELATIONSHIPS]`, `[MATRICES]`, `[FILTERS]`, `[DIRECTIONS]`, `[LIMITS]`,
+`[CYPHER]` and `[EXAMPLE_CMD]`. The JSON keys are `labels`, `relationships`, `matrices`, `properties`, `filters`,
 `directions`, `limits`, `grammar` and `examples`. Text `[PATH]` rows use the local numbers on `[HOP]` rows.
+A repeated endpoint path appears only once unless its ID has multiple paths on the page.
 Copy the full `handle` from a hop for `detail`. JSON paths always contain full handles.
 Detail emits `[OCCURRENCE]`, `[PAGE]` and, for more records, `[NEXT_CMD]`. Its JSON also reports
 `total`. Query emits `[COLUMNS]` and `[ROW]`. All three include `[SUMMARY]` in text and `notices` in JSON.
@@ -77,6 +78,38 @@ If a hop and its path alone exceed the budget, `truncated` is true. The reduced 
 rule fragments. Open `detail` with its handle. An oversized occurrence there carries `omitted: true`
 and the locator fields `path`, `field`, `line`, `column`, `start` and `end`. Recover the original text from
 that span even when the page has no continuation.
+
+### Trace an action to its source
+
+Which actions open a supporting file? Compare the incoming routes by action, then by use case step.
+
+```bash
+uv run devkit docs graph paths UX-read-supporting-artifact --direction in --matrix element-action
+uv run devkit docs graph paths UX-read-supporting-artifact --direction in --matrix step-element
+uv run devkit docs graph detail "$handle"
+```
+
+The two sources share “Open supporting file” and `UC-read-formal-document` step 5. Read `[SHARED]`
+once. Copy a `[ROUTE]` handle into `handle` to compare the feedback at the source line.
+For more routes use `--offset` with the next offset. After an edit, rerun the listing to replace
+a stale handle. To inspect one element's own actions, omit `--direction in`. Both matrices select
+direct interactions, so omit `--depth`.
+
+An absent item means the trigger has no selector. To associate a specific item, end its Content
+bullet with ` {#item:files}` and its Trigger cell with ` {item:files}` in the same document.
+Keep the key unique there. Neither matrix requires the query engine.
+
+With the graph extra, compare `row_id` to `occurrence` in detail. The optional match retains actions
+that serve no resolved step.
+
+```bash
+uv run devkit docs graph query \
+  'MATCH (i:Interaction)-[:TARGETS]->(:Document {id: $id})
+   OPTIONAL MATCH (i)-[:SERVES]->(s:Step)
+   RETURN i.source AS element, i.occurrence AS row_id, i.trigger AS action,
+          s.key AS step_key, i.feedback AS feedback ORDER BY element, row_id' \
+  --params '{"id":"UX-read-supporting-artifact"}'
+```
 
 ### Review citation changes
 

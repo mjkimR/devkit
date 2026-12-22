@@ -31,10 +31,10 @@ Two rows can share a trigger, step and destination while promising different fee
 
 Use the authored interaction as the common evidence for both presentations.
 
-- Each interaction keeps its own source and cells. → `CAP-DOCS-document-model` the **Interaction provenance** draft (MUST).
-- Only an unambiguous key in the owning element identifies a content item. → `CAP-DOCS-document-model` the **Content identity** draft (MUST).
-- Matrices and Cypher use the same rows. → `CAP-DOCS-document-lookup` the **Interaction views** draft (MUST).
-- A matrix cell can be traced to every source. → `CAP-DOCS-document-lookup` the **Matrix traceability** draft (MUST).
+- Each interaction keeps its own source and cells. → `CAP-DOCS-document-model#interaction-provenance` (MUST).
+- Only an unambiguous key in the owning element identifies a content item. → `CAP-DOCS-document-model#content-identity` (MUST).
+- Matrices and Cypher use the same rows. → `CAP-DOCS-document-lookup#interaction-views` (MUST).
+- A matrix cell can be traced to every source. → `CAP-DOCS-document-lookup#matrix-traceability` (MUST).
 
 ## 5. Consequences
 
