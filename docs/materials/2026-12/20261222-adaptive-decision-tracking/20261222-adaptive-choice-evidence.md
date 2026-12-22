@@ -20,7 +20,7 @@ depend on one premise.
 
 Use the optional reference because the result has to survive a change of reader without a second
 record. The checkpoint's source and ordered headings remain intact. The four fields described in
-`PROP-shared-workspace-backlog` lines 88–114 describe a proposed workspace. Its availability and
+`SPEC-shared-workspace-backlog` lines 88–114 describe a proposed workspace. Its availability and
 retention process are outside this review. A workspace header alone cannot prove task attribution.
 
 ## Development exercise

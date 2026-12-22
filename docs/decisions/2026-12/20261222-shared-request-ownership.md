@@ -1,14 +1,14 @@
 ---
-id: PADR-shared-request-ownership
+id: ADR-shared-request-ownership
 title: Separate queued requests from their delivery workspaces
 summary: For deferred requests under either approach, we keep a neutral proposal until one verified transfer and preserve its origin in the workspace, to resume after checkpoint rotation, accepting extra validation at retirement.
-proposal: PROP-shared-workspace-backlog
+proposal: SPEC-shared-workspace-backlog
 supersedes: [ADR-roadmap-and-milestones-ledger]
-status: draft
+status: accepted
 created_at: 2026-12-22
 ---
 
-# [PADR-shared-request-ownership] Separate queued requests from their delivery workspaces
+# [ADR-shared-request-ownership] Separate queued requests from their delivery workspaces
 
 ## 1. Context & Problem Statement
 

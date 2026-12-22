@@ -2,7 +2,7 @@
 id: PROP-shared-workspace-backlog-target
 title: Target Living Spec Structure for PROP-shared-workspace-backlog
 status: draft
-proposal: PROP-shared-workspace-backlog
+proposal: SPEC-shared-workspace-backlog
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
@@ -240,7 +240,7 @@ after a default change. Include guarded adoption in `UC-plan-and-hand-off-a-prop
 
 ## 3. Architecture & Decision Impact
 
-`PADR-shared-request-ownership` narrows `ADR-roadmap-and-milestones-ledger`.
+`ADR-shared-request-ownership` narrows `ADR-roadmap-and-milestones-ledger`.
 Handoff supplies the reciprocal pointer. Development converts draft traces after delivery.
 Update `ARCH-01-introduction-and-goals` for historical placement evidence,
 `ARCH-04-delivery-strategy` for neutral capture before SDD classification and

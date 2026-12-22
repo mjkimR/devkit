@@ -1,30 +1,25 @@
 ---
-id: PROP-shared-workspace-backlog
+id: SPEC-shared-workspace-backlog
 title: Keep a shared backlog and lightweight Adaptive workspaces
 summary: Queue requests independently of approach and preserve their identity, rationale and outcome through pickup, return and completion.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-22
-target_area: delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-milestone: MS-unified-development
-boundaries:
-  owns:
-    - delivery/
-    - documents/
-    - governance/
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-22
 decomposed_from: PROP-shared-development-backlog
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-shared-workspace-backlog] Keep a shared backlog and lightweight Adaptive workspaces
+# [SPEC-shared-workspace-backlog] Keep a shared backlog and lightweight Adaptive workspaces
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-shared-workspace-backlog on 2026-12-22.
+- **Preserved Materials**: `docs/materials/2026-12/20261222-shared-workspace-backlog`
+- Target Docs Blueprint: `PROP-shared-workspace-backlog-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 During an Adaptive iteration a team notices that large imports need a cancellation option.
 The team wants to revisit it after the first release. Months later a different session should
@@ -42,7 +37,26 @@ An Adaptive team should be able to follow a request from capture to a verified o
 `specs/` without ever starting an SDD workflow. The handoff has succeeded when the workspace
 can replace the queued draft even after the project checkpoint changes.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Keep a shared backlog and lightweight Adaptive workspaces so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - What distinguishes a neutral proposal from a bound SDD proposal? Check legacy drafts,
   missing workflow metadata, namespace lookup and older clients. A damaged SDD binding
@@ -56,9 +70,9 @@ can replace the queued draft even after the project checkpoint changes.
 - Which recovery facts can move out of the project checkpoint without breaking existing
   context checks, extensions, parallel work or experiments without a directory?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Capture and discover
+#### Capture and discover
 
 Prefer a lightweight proposal under `docs/proposals/` with an explicit neutral state.
 Capture a request and its rationale under a stable ID. Allow priority, milestone, links and
@@ -71,7 +85,7 @@ unassigned items, allow filtering by milestone and state, and show priority and 
 where known. Support editing, deferring and dropping queued requests. Keep closed work
 searchable in history. A suggestion about what to do next leaves ownership unchanged.
 
-### Share the workspace layout
+#### Share the workspace layout
 
 Use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` for both approaches. At pickup of a neutral draft,
 resolve a new task using the current default or explicit entry. On resume, verify the
@@ -113,7 +127,7 @@ without an approach. A missing workflow alone never selects Adaptive. Report con
 metadata before pickup or completion. Preserve shared project checks and SDD enforcement
 for damaged formal Units (`CAP-GOV-spec-rules` §3.8).
 
-### Transfer and retirement
+#### Transfer and retirement
 
 A request has at most one actionable owner. Transfer the rationale, source identity,
 links, milestone evidence and supporting material to the successor. Resolve incoming
@@ -137,7 +151,7 @@ trace the outcome without counting a workspace as a second member. Handoff, drop
 and an empty queue each fall short of verified delivery. Closing a milestone never triggers
 bulk deletion.
 
-### Incoming prerequisites
+#### Incoming prerequisites
 
 Use the shared `SPEC-` identity to preserve direct dependencies. At Adaptive handoff, copy
 all outgoing `depends_on` IDs and the original namespace onto the successor anchor when
@@ -150,7 +164,7 @@ Only a uniquely resolved, valid completed spec satisfies a prerequisite. A pause
 attempt stays unsatisfied. Keep the existing SDD scheduling contract
 (`CAP-DLV-backlog-and-milestones` §3.1).
 
-### Preserve decisions and their sources
+#### Preserve decisions and their sources
 
 Start with the choices worth revisiting, including those made during immediate work. For
 each consequential question, retain the chosen option, rationale, evidence, viable alternatives
@@ -163,7 +177,7 @@ they support a choice. Promote durable project decisions to the existing decisio
 and link them from the workspace (`CAP-DLV-adaptive-development` §4, “Product notes and resume”).
 Record why a choice changed and which one replaced it. Avoid an ADR for every trial.
 
-### Resume after the queue changes
+#### Resume after the queue changes
 
 Keep `.devkit/adaptive-dev.md` as a Host-maintained project checkpoint. Aim to reduce it to
 pointers for tasks with workspaces. Preserve its source commit, existing headings, extension
@@ -176,11 +190,11 @@ Keep each active task visible when another finishes. A broken link should surfac
 gap. Retain the last usable facts until resolved. A stale checkpoint cannot reopen completed
 work, erase a decision or change task ownership.
 
-### Planning decisions
+#### Planning decisions
 
 The queue stores a decision to revisit work. The task resolver decides the approach only
 when someone picks it up. The four-field template, shared paths and established SDD route
-settle the direction. The comparison in `materials/pickup.md` explains how to preserve them.
+settle the direction. The comparison in `docs/materials/2026-12/20261222-shared-workspace-backlog/pickup.md` explains how to preserve them.
 
 **Capture.** Both entry guides use one repository procedure supplied with docs. Write a
 proposal bundle with the normal ID, title, English summary, creation date and a nonblank
@@ -285,12 +299,12 @@ verify equivalent recovery before replacing a checkpoint. A failed check leaves 
 previous facts in place. Record active and paused tasks separately and keep immediate
 work inline. Decision impact analysis belongs to separate work.
 
-### Non-goals
+#### Non-goals
 
 No external tracker, mandatory backlog record for immediate work, automatic mode switching,
 retroactive unbinding of SDD proposals or mandatory log of each Adaptive iteration.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Demonstrate capture during an Adaptive task, replacement of current context, a fresh checkout,
 reprioritization and completion under Adaptive without SDD artifacts. Repeat with a second
@@ -323,3 +337,4 @@ compare the returned anchor and notes byte for byte while its open feedback refe
 changes. Attempt generic binding to both neutral and Adaptive anchors, including a default
 workflow, and verify refusal leaves both files and records unchanged. Verify a matching
 unrelated custom workflow still operates on its own anchor.
+
