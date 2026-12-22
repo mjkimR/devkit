@@ -1,7 +1,7 @@
 ---
-id: PROP-shared-development-backlog
-title: Keep a shared backlog for Adaptive and SDD
-summary: Queue future work in shared proposals. Hand each request to a lightweight Adaptive workspace or the existing SDD lifecycle and retain its outcome under specs/.
+id: PROP-shared-workspace-backlog
+title: Keep a shared backlog and lightweight Adaptive workspaces
+summary: Queue requests independently of approach and preserve their identity, rationale and outcome through pickup, return and completion.
 status: draft                         # draft | reviewing | accepted
 created_at: 2026-12-22
 target_area: delivery/
@@ -18,10 +18,11 @@ boundaries:
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+decomposed_from: PROP-shared-development-backlog
 workflow: sdd-proposal
 ---
 
-# [PROP-shared-development-backlog] Keep a shared backlog for Adaptive and SDD
+# [PROP-shared-workspace-backlog] Keep a shared backlog and lightweight Adaptive workspaces
 
 ## 1. Background & Hypothesis
 
@@ -146,18 +147,13 @@ Only a uniquely resolved, valid completed spec satisfies a prerequisite. A pause
 attempt stays unsatisfied. Keep the existing SDD scheduling contract
 (`CAP-DLV-backlog-and-milestones` §3.1).
 
-### Adaptive decision tree
+### Preserve decisions and their sources
 
 Start with the choices worth revisiting, including those made during immediate work. For
 each consequential question, retain the chosen option, rationale, evidence, viable alternatives
 and conditions for reconsideration. Distinguish a user decision from a working assumption.
 Link a dependent choice to the assumption or earlier decision it relies on. Use a shared
 reference when several choices rely on the same fact.
-
-For example, a team defers import cancellation because imports finish within a second.
-That assumption also informs the choice to omit progress reporting. If new measurements
-show minute-long imports, surface both choices for review. Keep an unrelated file-format
-choice intact. Reconsideration alone changes neither an accepted decision nor the backlog.
 
 Keep task-local reasoning in `spec.md` or an optional `decisions.md`. Link experiments where
 they support a choice. Promote durable project decisions to the existing decision documents
@@ -196,7 +192,7 @@ Removing and restoring development assets must leave the repository backlog inta
 Repeat retirement with open feedback and an interrupted transfer. Verify that retry preserves
 one owner and every unresolved follow-up. Review an old deferred item without deleting it.
 From a fresh checkout after checkpoint rotation, trace a retired request to its outcome and
-reconsider only the choices affected by changed evidence. Resume a second paused task with
+recover both choices linked to the same assumption with their evidence intact. Resume a second paused task with
 its original source and extension information intact.
 
 Test a mixed `specs/` tree in a fresh checkout. Locate an active Adaptive workspace by the

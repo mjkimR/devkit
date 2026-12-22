@@ -1,8 +1,8 @@
 ---
-id: PROP-shared-development-backlog-target
-title: Target Living Spec Structure for PROP-shared-development-backlog
+id: PROP-shared-workspace-backlog-target
+title: Target Living Spec Structure for PROP-shared-workspace-backlog
 status: draft
-proposal: PROP-shared-development-backlog
+proposal: PROP-shared-workspace-backlog
 created_at: 2026-12-22
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
@@ -21,7 +21,7 @@ targets:
   - file: docs/development/reference/spec.md
 ---
 
-# [Blueprint] PROP-shared-development-backlog — Shared backlog
+# [Blueprint] PROP-shared-workspace-backlog — Shared backlog
 
 ## 1. System Capabilities Plan
 
@@ -48,8 +48,6 @@ In `CAP-DLV-adaptive-development`:
   Keep decision notes, experiments and other supporting files optional.
 - **Durable outcome**. WHEN Adaptive work completes a queued request, the Host MUST retain
   its outcome and verification reference independently of the replaceable current context.
-- **Dependent choices**. WHEN evidence invalidates a retained assumption, the Host MUST
-  identify the choices that rely on it and show the reason for reconsideration.
 - **Context rotation**. WHEN replacing current context, the Host MUST preserve recovery facts
   for every unfinished task and links to the durable decisions still needed for resumption.
   Revise “Current context record” to allow pointers only where recovery and existing extension
@@ -96,7 +94,7 @@ In `CAP-GOV-spec-rules`, document how rule selection handles mixed workspaces.
 Extend `UC-advance-an-idea` with parking and later finding an undecided request.
 Extend `UC-route-development-intent` with default and explicit pickup, interrupted pickup,
 and resume after a default change. Include an Adaptive-only outcome.
-Trace a retired request after the checkpoint changes, revisit a choice from new evidence
+Trace a retired request after the checkpoint changes, recover the original decision links
 and resume another paused task without restoring the old queue. Include the immediate
 Adaptive path without a directory and a returned request with preserved workspace history.
 
