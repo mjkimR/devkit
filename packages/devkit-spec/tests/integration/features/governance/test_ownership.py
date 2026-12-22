@@ -254,7 +254,9 @@ def test_completed_dependencies_and_struck_history_remain(repo):
 
 
 @pytest.mark.parametrize("side", ["proposal", "spec"])
-@pytest.mark.parametrize("fault", ["zero", "value", "unknown", "stage", "timestamp", "kind", "author", "note"])
+@pytest.mark.parametrize(
+    "fault", ["zero", "value", "unknown", "stage", "keys", "timestamp", "range", "kind", "author", "note"]
+)
 def test_invalid_approval_cannot_transfer_ownership(repo, side, fault):
     def gate(bundle, workflow, note):
         broken = bundle == (PROP if side == "proposal" else SPEC)
@@ -267,6 +269,10 @@ def test_invalid_approval_cannot_transfer_ownership(repo, side, fault):
                 text = text.replace("direction-handoff", "not a stage")
             if fault == "timestamp":
                 text = text.replace("at: ", "at: []\n# ")
+            if fault == "keys":
+                text += "1: unexpected\nfoo: unexpected\n"
+            if fault == "range":
+                text = text.replace("at: ", "at: 0001-01-01T00:00:00+05:00\n# ")
             if fault == "kind":
                 text = text.replace("kind: approve", "kind: choose")
             if fault == "author":  # The engine reads any author.

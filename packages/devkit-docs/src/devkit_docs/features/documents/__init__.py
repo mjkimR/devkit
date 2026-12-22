@@ -55,6 +55,7 @@ from devkit_docs.features.documents.repositories.index import (
 from devkit_docs.features.documents.repositories.traces import decision_traces
 from devkit_docs.features.documents.services.active_work import ACTIVE_WORK_GROUP, ActiveWork, collect_active_work
 from devkit_docs.features.documents.services.blockers import BLOCKERS_GROUP, Blockers, collect_blockers
+from devkit_docs.features.documents.services.rewrite import rewrite
 from devkit_docs.features.documents.services.traces import (
     STALE,
     replacement,
@@ -120,6 +121,7 @@ __all__ = [
     "parse_document",
     "relation_prefixes",
     "replacement",
+    "rewrite",
     "targets_into",
     "trace_state",
     "use_case",

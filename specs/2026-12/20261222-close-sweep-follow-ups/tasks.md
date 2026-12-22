@@ -13,7 +13,7 @@ plan: PLAN-close-sweep-follow-ups
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-spec/tests/integration/features/proposals_
 - [x] [T-02] Check a plan acceptance with the workflow parser
-  - **_Boundary**: `packages/devkit-agt/src/devkit_agt/features/workflow/__init__.py`, `packages/devkit-spec/src/devkit_spec/features/governance/services/ownership.py`, `.devkit/architecture.toml`, `packages/devkit-spec/tests/integration/features/governance/test_ownership.py`
+  - **_Boundary**: `packages/devkit-agt/src/devkit_agt/features/workflow/__init__.py`, `packages/devkit-spec/src/devkit_spec/features/governance/services/ownership.py`, `.devkit/architecture.toml`, `packages/devkit-spec/tests/integration/features/governance/test_ownership.py`, `packages/devkit-agt/src/devkit_agt/features/workflow/repositories/unit/decisions.py` (scope extension: the parser raised uncaught errors), `packages/devkit-agt/tests/integration/features/workflow/test_decisions.py` (scope extension: covers them)
   - _Requirements: AC-02_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-spec/tests/integration/features/governance_

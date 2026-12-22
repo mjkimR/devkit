@@ -803,6 +803,32 @@ def test_an_interrupted_handoff_is_rolled_back(
     assert handoff_proposal(workspace, "stop", today=TODAY).pointers
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
+def test_an_interrupt_reports_a_decision_it_could_not_restore(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    write(OLD_ADR, OLD_TEXT)
+    accept(_superseding(workspace, "stop", "Pick A", "[ADR-old]"))
+    write_text = Path.write_text
+    writes: list[str] = []
+
+    def interrupted_write(path: Path, text: str, encoding: str | None = None) -> int:
+        if path != workspace / OLD_ADR:
+            return write_text(path, text, encoding=encoding)
+        writes.append(text)
+        if len(writes) == 2:
+            raise PermissionError("read-only")
+        write_text(path, text, encoding=encoding)
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", interrupted_write)
+        with pytest.raises(KeyboardInterrupt):
+            handoff_proposal(workspace, "stop", today=TODAY)
+    (warning,) = [record for record in caplog.records if record.levelname == "WARNING"]
+    assert OLD_ADR in warning.getMessage() and "read-only" in warning.getMessage()
+
+
 def test_a_bundle_without_the_scaffold_directories_hands_off(workspace: Path) -> None:
     # SPEC-proposal-scaffold-and-handoff-pointers: new writes no decisions/ or materials/; handoff needs neither.
     proposal = _new(workspace, "bare-bundle")

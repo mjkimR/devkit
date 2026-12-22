@@ -1,0 +1,50 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T07:27:29.369245Z'
+status: completed
+summary: The rollback of the write block holds under 24,400 traced interrupts. Two P1 findings concern a removed documented export and uncaught parser errors. Three P2 findings concern a silent leftover, an unstated limit and a weakened test.
+findings:
+- issue: The documents package no longer exports rewrite, which CAP-DOCS-document-model section 4.4 documents.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:640 and an ImportError at 7689105d9
+  failure_condition: A caller runs the documented import.
+  suggested_action: Restore the export.
+  resolution: open
+  severity: P1
+- issue: parse_record raises TypeError for unknown keys of mixed types and OverflowError for a timestamp without a UTC equivalent. The retirement check catches neither.
+  evidence: features/governance/services/ownership.py:176 and workflow/repositories/unit/decisions.py:98 at 7689105d9; 6 of 319 compared records differ
+  failure_condition: A plan-accept record holds such keys or such a timestamp.
+  suggested_action: Raise only DecisionRecordError and test both.
+  resolution: open
+  severity: P1
+- issue: A decision that the rollback cannot restore after an interrupt is not reported.
+  evidence: features/proposals/usecases/handoff.py:533-535 against plan.md section 5
+  failure_condition: The write-back fails with an OSError after an interrupt.
+  suggested_action: Log every problem at a level shown by default and test it.
+  resolution: open
+  severity: P2
+- issue: An interrupt after the write block leaves a partial handoff and the spec does not state this limit.
+  evidence: features/proposals/usecases/handoff.py:542-588; each probed rerun failed with ProposalSlugConflictError
+  failure_condition: The user interrupts while references are rewritten.
+  suggested_action: State the limit and the recovery.
+  resolution: open
+  severity: P2
+- issue: The research entry pattern misses recommendations that the former check caught and flags a neutral sentence.
+  evidence: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py:306 with four sample sentences
+  failure_condition: Guidance names research before the verb or has a period in between.
+  suggested_action: Check per paragraph or list item in both orders against phrases for a research run.
+  resolution: open
+  severity: P2
+assumptions:
+- Isolated reviewer subagent
+unverified_areas:
+- A real cross-device move and real signal delivery
+checks:
+  tests: PASS 1621 focused Python tests and 53 viewer tests
+  lint: SKIP not rerun; caller reports PASS at 7689105d95b3371cca37b1e541b0cb1590c2ed01
+  parity: FAIL 6 of 319 approval records differ from the base
+diff_scope:
+  base: 2565c8ed6c62629bf034a2c08cf443b4fa1066db
+  head: 7689105d95b3371cca37b1e541b0cb1590c2ed01
+activity_effort: medium

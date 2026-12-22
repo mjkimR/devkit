@@ -102,7 +102,8 @@ removes it.
    materials directory is recorded as written or moved, on one file system or across file systems. An advisory
    error (such as `FRONTMATTER_INVALID` binding `spec.md`) is reported with its own code after a complete roll-back,
    any other failure, and any incomplete roll-back, as `SPEC_PROPOSAL_HANDOFF_FAILED`. An interrupt propagates unchanged after
-   the roll-back. Across file systems the materials and carried files are copied
+   the roll-back, with a warning for each path that is left. The roll-back covers these writes only: after an interrupt during the later rewriting of
+   references, discard the uncommitted changes in the handoff worktree and rerun. Across file systems the materials and carried files are copied
    and their sources removed only after every write succeeded, so a partial copy is removed like any other written
    file.
 6. **Promoted decisions are accepted**: a PADR promoted to an ADR is accepted by definition.

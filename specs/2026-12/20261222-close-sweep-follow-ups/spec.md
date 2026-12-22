@@ -37,15 +37,15 @@ services, the viewer area tables), that contract tests hold in two instructions 
 ### [AC-01] Roll back an interrupted handoff
 - **Given** `devkit spec proposal handoff` interrupted by `KeyboardInterrupt` during a write or a move
 - **When** the interrupt propagates
-- **Then** written files are removed, edited decisions have their former text, moved files are back, the proposal is kept and a rerun succeeds. An interrupt right after a rename loses no file.
+- **Then** written files are removed, edited decisions have their former text, moved files are back, the proposal is kept and a rerun succeeds. An interrupt right after a rename loses no file. What a rollback cannot undo is logged as a warning. The later rewriting of references stays outside the rollback, and `CAP-DLV-proposal-planning` names the recovery.
 
 ### [AC-02] Read a plan acceptance with one parser
 - **Given** the retirement check of a proposal and its `gate:plan-accept` record
 - **When** the record is valid or malformed
-- **Then** the workflow feature of `devkit-agt` decides on its fields, the check accepts and refuses the same records as before and still requires `by` to be `user` or `policy`.
+- **Then** the workflow feature of `devkit-agt` decides on its fields, the check accepts and refuses the same records as before, except that it now refuses a timestamp without a UTC equivalent as the engine does, and still requires `by` to be `user` or `policy`.
 
 ### [AC-03] Remove leftovers without a behavior change
-- **Given** the unreachable request guard in the policy inspection, the unused names of the documents package, the re-exports of the UX reader in the governance feature and the docstring of `capture`
+- **Given** the unreachable request guard in the policy inspection, the unused and undocumented names of the documents package, the re-exports of the UX reader in the governance feature and the docstring of `capture`
 - **When** comparing the source
 - **Then** each leftover is gone or correct and the existing tests pass.
 

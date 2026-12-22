@@ -67,6 +67,7 @@ from devkit_agt.features.workflow import (
 )
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate, parse
+from devkit_core.core.logs import get_logger
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
 from devkit_docs.features.documents import DocumentIndex, parse_document
@@ -144,6 +145,8 @@ from devkit_spec.features.proposals.usecases.specs import (
     text_values,
     write_spec_bundle,
 )
+
+_log = get_logger(__name__)
 
 TASK_KIND = "task_kind"
 """The proposal frontmatter key holding its ``task-kind``; the spec follows ``sdd-spec-<task_kind>`` after handoff
@@ -531,7 +534,11 @@ def handoff_proposal(
             move_path(source, destination, written, moved, leftovers)
     except BaseException as exc:
         problems = _restore(edited) + roll_back(written, moved)
-        if not isinstance(exc, Exception) or (isinstance(exc, AdvisoryError) and not problems):
+        if not isinstance(exc, Exception):
+            for problem in problems:  # An interrupt carries no details, so report what is left here.
+                _log.warning("%s", problem)
+            raise
+        if isinstance(exc, AdvisoryError) and not problems:
             raise
         what = (
             "the files it wrote were removed and the proposal is kept"

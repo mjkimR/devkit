@@ -78,7 +78,10 @@ def _timestamp(value: Any) -> str:
     if isinstance(value, datetime):
         if value.tzinfo is None:
             return value.isoformat()
-        return utc_timestamp(value)
+        try:
+            return utc_timestamp(value)
+        except OverflowError as exc:
+            raise DecisionRecordError("at: the timestamp has no UTC equivalent") from exc
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, str) and value.strip():
@@ -95,7 +98,7 @@ def parse_record(data: Any, file: str, seq: int) -> Decision:
         raise DecisionRecordError(f"missing keys {missing}")
     unknown = set(data) - set(REQUIRED_KEYS) - set(OPTIONAL_KEYS)
     if unknown:
-        raise DecisionRecordError(f"unknown keys {sorted(unknown)}")
+        raise DecisionRecordError(f"unknown keys {sorted(unknown, key=str)}")
     request = data["request"]
     if not is_request_id(request):
         raise DecisionRecordError("invalid request id")
