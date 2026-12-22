@@ -2,7 +2,7 @@
 id: SPEC-document-graph-query
 title: Query document relationships with read-only Cypher
 summary: "Agents trace bounded paths through indexed documents and inspect the Markdown citations behind each result."
-status: in-progress
+status: completed
 created: 2026-12-22
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-HARN-command-mount]
 related_usecases: [UC-find-the-right-documents]
