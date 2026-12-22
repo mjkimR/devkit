@@ -10,7 +10,7 @@ supersedes: [ADR-essential-review-p3]
 
 # [ADR-review-triage-loop] Explicit code review and bounded fixes
 
-Superseded in part by `ADR-trivial-triage-fixes`: P3 remains optional and appears once if still applicable.
+Superseded in part by `ADR-trivial-triage-fixes`: P3 remains optional and appears once if still applicable, and a first pass with P1 and repairs triggers one follow-up.
 
 ## 1. Context & Problem Statement
 

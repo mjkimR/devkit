@@ -260,6 +260,7 @@ def test_triage_repairs_actionable_grades_but_only_a_verified_p1_triggers_follow
     )
     assert_rule(repeat, "diff since round 1", "supplied findings")
     assert_rule(repeat, "stop after two rounds", "final round")
+    assert_rule(repeat, "no `P1` or `P2` could be edited", "report the open issues directly")
     assert_rule(sections["## output"], "each surviving `P3` once", "across rounds", "invalidated by fixes")
 
 
@@ -273,7 +274,7 @@ def test_triage_fixes_only_a_trivial_p3_and_reverts_it_when_a_check_fails() -> N
         "few lines inside the target",
         "no behavior, public name, contract, documented rule or test expectation",
     )
-    assert_rule(repair, "check fails because of it", "revert it")
+    assert_rule(repair, "check fails because of it", "nothing can verify it", "revert it")
     assert_rule(repair, "leave every other `P3` for the user")
     assert repair.index("Fix confirmed `P1` and `P2`") < repair.index("fix a confirmed `P3`")
 
@@ -321,6 +322,7 @@ def test_triage_reports_open_items_separately_from_resolved_and_filtered_counts(
     assert_rule(output, "only surviving open findings", "including zeros")
     assert_rule(output, "Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>")
     assert "P2: <m> —" not in output
+    assert_rule(output, "report applied changes", "separately from open findings")
     assert_rule(output, "`P1` is `0`", "No further review round needed")
     assert_rule(output, "`P1` is greater than `0`", "Unresolved P1")
     assert_rule(output, "`P1 (Must-fix)`, `P2 (Should-fix)` then `P3 (Optional)`", "omit empty", "`unresolved`")

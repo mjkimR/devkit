@@ -201,8 +201,8 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 35. **Triage fixes**: WHEN invoked without a report-only restriction, `review-triage` MUST apply and verify scoped
     fixes for confirmed `P1` then `P2` in each pass, keeping blocked and unverified fixes open. It MUST then fix a
     confirmed `P3` only when the edit takes a few lines inside the target and alters no behavior, public name,
-    contract, documented rule or test expectation, revert it when it makes a check fail and leave every other `P3`
-    unapplied (`ADR-trivial-triage-fixes`).
+    contract, documented rule or test expectation, revert it when it makes a check fail or cannot be verified and
+    leave every other `P3` unapplied (`ADR-trivial-triage-fixes`).
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 36. **Triage stop**: WHEN a pass finds no `P1`, `review-triage` MUST stop after any repairs and checks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.

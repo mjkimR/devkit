@@ -32,11 +32,11 @@ For a fix of a few harmless lines, asking for it costs the caller more than the 
 
 Fix a P3 only where the caller has nothing to decide.
 
-Supersedes in part `ADR-review-triage-loop`: P3 remains optional and appears once if still applicable.
+Supersedes in part `ADR-review-triage-loop`: P3 remains optional and appears once if still applicable, and a first pass with P1 and repairs triggers one follow-up.
 
 - A confirmed P3 is fixed after P1 and P2 when the edit takes a few lines inside the target and alters no behavior, public
   name, contract, documented rule or test expectation. → `CAP-DIST-essential-bundle#triage-fixes` (MUST)
-- A P3 fix that makes a check fail is reverted. → `CAP-DIST-essential-bundle#triage-fixes` (MUST)
+- A P3 fix that makes a check fail or cannot be verified is reverted. → `CAP-DIST-essential-bundle#triage-fixes` (MUST)
 - Every other P3 appears once as a suggestion. → `CAP-DIST-essential-bundle#remaining-suggestions` (MUST)
 - Only P1 and P2 fixes after a verified P1 lead to a follow-up. → `CAP-DIST-essential-bundle#bounded-review-rework` (MUST)
 - The grades keep their evidence thresholds, so reviewers and callers read them as before.

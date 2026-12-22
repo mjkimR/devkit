@@ -142,7 +142,8 @@ Zero findings is a valid result. Do not pad the report.
    - Then fix a confirmed `P3`, also when it is the only grade present, if the
      edit takes a few lines inside the target and alters no behavior, public
      name, contract, documented rule or test expectation. If a check fails
-     because of it, revert it. Leave every other `P3` for the user.
+     because of it or nothing can verify it, revert it. Leave every other `P3`
+     for the user.
    - Preserve unrelated edits. If a fix exceeds scope or the target does not
      match the local checkout, leave it open and explain the blocker.
    - If orchestrating, give each `implementer` the absolute working directory, verified
