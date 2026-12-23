@@ -11,6 +11,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja
 created_at: 2026-10-13
 capabilities:
+  - CAP-DLV-proposal-handoff
   - CAP-DLV-delivery-roles
   - CAP-HARN-agent-guidance
   - CAP-DIST-context-and-playbooks
@@ -59,8 +60,11 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ## 3. Extensions
 
+- **1q.** On deferral the Host saves an unclaimed request and ends before task selection. At pickup the Host resolves the current default or explicit entry once. Adaptive pickup continues through `UC-advance-an-idea`. SDD adoption continues through `UC-plan-and-hand-off-a-proposal`.
+- **2q.** After interruption or a lost acknowledgment the Host rereads the publication ref. Resume a match using original evidence even after a default change. On a competing owner report it and stop (`CAP-DLV-proposal-handoff`).
+
 - **1a.** The user asks for orientation instead of stating an intent, and no Unit is in progress: the agent filters
-  the queued drafts by their direct prerequisites on one local base snapshot, ranks the eligible ones by milestone,
+  neutral requests and formal drafts by their direct prerequisites on one local base snapshot, ranks the eligible ones by milestone,
   priority and size, recommends one with Planning, a direct acceptance or a session reclassification, and reports
   decomposition (a `needs_decompose` draft, through the `decomposer`) and milestone cleanup as Backlog actions (`CAP-DLV-backlog-and-milestones`); explicit task instructions and milestone
   transitions stay with the user; the use case ends.
@@ -96,7 +100,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **3b.** The direction must be decided first (`proposal` depth): the agent creates a draft proposal bound to
   `sdd-proposal` and states the explicitly requested scope and Planning effort in Backlog
   (`CAP-DLV-delivery-workflows`); the use case ends and `UC-plan-and-hand-off-a-proposal` continues.
-- **3c.** The request will not start now, or the Host's screen finds mixed task kinds or goals that can be verified,
+- **3c.** The Host's screen finds mixed task kinds or goals that can be verified,
   shipped and rolled back separately: the agent keeps it as one or more draft proposals in Backlog, splitting only on
   the user's decision, optionally assigns an existing milestone at the global or a namespace roadmap root, and
   preserves the origin in `decomposed_from` or `supersedes` through handoff, without an external tracker
@@ -131,10 +135,9 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ## 4. Postconditions
 
-- **Success guarantee**: The task follows exactly one workflow `sdd-<planning-depth>[-<task-kind>]`, named by the
+- **Success guarantee**: An SDD task follows exactly one workflow `sdd-<planning-depth>[-<task-kind>]`, named by the
   bound Unit or, for a session, by the agreement in the conversation. The task is authorized only by the explicit
-  instruction; no task-intent approval record is created. A queued request exists as a draft proposal with its
-  provenance.
+  instruction; no task-intent approval record is created. A deferred request retains its rationale without a task. Formal drafts retain their provenance.
 - **Minimal guarantee**: No approval is inferred. A refused `devkit spec new` leaves the workspace unchanged. A policy
   error stops policy-dependent work. A depth is never lowered except through a proposal's handoff or the user's
   decision at pickup.
@@ -203,7 +206,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ### Scenario 6: Queued requests retain repository provenance
 - **Covers**: 3c
-- **Given**: a request will not start now, or a draft must be decomposed
+- **Given**: a formal draft must be decomposed
 - **When**: the agent follows Backlog
 - **Then**: it creates draft proposals, optionally assigns existing milestone IDs at the global or a namespace roadmap root, and preserves
   `decomposed_from` and `supersedes` through handoff without requiring an external tracker
@@ -269,3 +272,9 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **When** the user starts an API change with `/spec`, resumes it and starts a separate ordinary request
 - **Then** the API change retains its SDD checks and approvals, and the separate request uses Adaptive checks
   without an SDD Unit
+
+### Scenario 16: Recover a pickup race
+- **Covers**: 1q, 2q
+- **Given**: one clone selects Adaptive by default and another explicitly selects SDD
+- **When**: the Adaptive pickup publishes first but loses its acknowledgment
+- **Then**: the first clone recovers the same task after a default change and the competing clone leaves the published workspace intact

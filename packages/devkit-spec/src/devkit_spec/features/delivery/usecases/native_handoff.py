@@ -15,6 +15,7 @@ from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
 from devkit_dist.base.invocation import devkit_command
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT, PROPOSAL_FILE
+from devkit_docs.features.documents import DocumentIndex
 
 from devkit_spec.base.axes import DEFAULT_EFFORT, DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS
 from devkit_spec.base.branches import is_retained_base
@@ -34,7 +35,7 @@ from devkit_spec.features.delivery.usecases.handoff import HandoffProposalUseCas
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.usecases.approvals import approval_policy
 from devkit_spec.features.proposals.models.handoff import HandoffPreview
-from devkit_spec.features.proposals.usecases.specs import handoff_binding
+from devkit_spec.features.proposals.usecases.handoff import check_handoff_binding, check_handoff_source
 
 
 def _existing(root: Path, slug: str, head: str) -> bool:
@@ -154,6 +155,7 @@ def prepare(root: Path, slug: str, effort: str | None = None, *, task_context: s
         )
     text = run_git(position.base, "show", f"{head}:{rel}").decode()
     meta = parse(text).data or {}
+    source = check_handoff_source(DocumentIndex.load(position.base), slug, rel)
     if meta.get("status") != "accepted":
         raise HandoffNotReadyError(
             f"PROP-{slug} is not accepted on the base",
@@ -204,9 +206,7 @@ def prepare(root: Path, slug: str, effort: str | None = None, *, task_context: s
     existing = _existing(root, slug, head)
     if existing:
         require_sdd(path_for(position, f"dev-{slug}"), task_context=task_context)
-    if task_context is not None:
-        # A missing Development workflow is knowable before creating the checkout.
-        handoff_binding(root, meta.get("task_kind"), rel, required=True)
+    check_handoff_binding(root, slug, source, required=task_context is not None)
     return HandoffPreview(
         root,
         slug,

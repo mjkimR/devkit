@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T15:17:20.844676Z'
+status: completed
+summary: round 4; REVISE. The original and effective names retain their protections. A distinct filesystem alias permits access to the same protected file.
+findings:
+- issue: Generic binding overlooks a protected anchor accessed through another capitalization of its filename
+  evidence: packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py:383-399,417-428,510-513. spec.md and SPEC.md shared an inode in this checkout. An intercepted writer was reached through SPEC.md but not spec.md with a custom workflow and valid Adaptive metadata, with or without a changed SDD layout.
+  failure_condition: A custom workflow declares SPEC.md on a case-insensitive filesystem while the protected Adaptive workspace contains spec.md. Explicit binding reaches the same file without its exclusions.
+  suggested_action: When evaluating an existing anchor, apply exclusions from original and effective names that identify the same file in that unit. Preserve distinct files on case-sensitive filesystems. Add a regression exercising the alias before binding or recording an envelope, checking unchanged bytes and no new records.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh reviewer in emulated boundaries with scoped reads, intercepted writes, matching HEAD/tree/index and no outside reads.
+checks:
+  tests: SKIP supplied reverify-03.yaml at f4eff9b680ea528118b885a0a9b856bcf101d72e, 9745 passed 4 skipped, 484 passed 12 skipped E2E
+  lint: SKIP supplied reverify-03.yaml at f4eff9b680ea528118b885a0a9b856bcf101d72e
+  build: SKIP supplied reverify-03.yaml at f4eff9b680ea528118b885a0a9b856bcf101d72e
+  targeted: FAIL read-only binding probe with SPEC.md
+diff_scope:
+  base: 28e242bf2a28e9d8427808f008fae1a949afe33a
+  head: ba688a2a09d46bdcd7eb8a683aef26c4f88c144e

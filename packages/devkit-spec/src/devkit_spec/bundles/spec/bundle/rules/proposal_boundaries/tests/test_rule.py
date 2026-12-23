@@ -28,6 +28,15 @@ def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
     return [(v.file, v.line, v.message) for v in violations]
 
 
+def test_only_valid_queue_skips_formal_boundaries(tmp_path: Path) -> None:
+    anchor = "docs/proposals/PROP-x/proposal.md"
+    extra = "approach: unassigned\nsummary: Test contract\ncreated_at: 2026-12-18\n"
+    neutral = _proposal("queued", "missing", " []", extra) + "## Request\nAPI\n## Rationale\nReuse\n"
+    assert check(RULE, tmp_path, {anchor: neutral}) == []
+    damaged = neutral.replace("status: queued", "status: queued\nworkflow: sdd-proposal")
+    assert [finding.file for finding in check(RULE, tmp_path, {anchor: damaged})] == [anchor]
+
+
 # AC-08
 def test_entries_that_resolve_pass(tmp_path: Path) -> None:
     owns = "\n    - packages/a/\n    - capabilities/delivery/\n    - usecases/delivery\n    - delivery/\n    - docs/steering/glossary.md\n    - ./packages/a/x.py"

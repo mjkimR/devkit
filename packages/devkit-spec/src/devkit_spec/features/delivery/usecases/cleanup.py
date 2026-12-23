@@ -29,7 +29,7 @@ warning (``SPEC_CONFIG_INVALID``, ``SPEC_SCOPE_TIMEOUT``, ...), and its fix ends
 from __future__ import annotations
 
 from collections.abc import Mapping
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from devkit.advisory import AdvisoryError
@@ -44,10 +44,12 @@ from devkit_agt.features.worktree import FinishResult, slug_of
 from devkit_core.base.errors import GitError
 from devkit_core.core.git import run_git
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_docs.base.layout import unnamespaced
+from devkit_docs.features.documents.services.workspace import classify_workspace
 
 from devkit_spec.base.axes import is_sdd_owned
 from devkit_spec.base.errors import PostFinishCleanupNotice, ProposalCleanupWarning, SpecError
-from devkit_spec.base.units import proposal_unit
+from devkit_spec.base.units import is_spec_dir, proposal_unit
 from devkit_spec.features.proposals.usecases.prune import PruneProposalsUseCase
 from devkit_spec.features.proposals.usecases.scaffold import require_slug
 from devkit_spec.features.scope.models.model import Verdict
@@ -59,15 +61,45 @@ KIND_SCOPE = "scope-record"
 _SWEEP_FIX = f"run {DEVKIT} spec scope sweep --apply to remove the finished worktree's scope record"
 
 
-def _has_spec_bundle(base: Path) -> bool:
-    if (base / ".devkit" / "managed" / "spec").is_dir():
-        return True
+def _cleanup_enabled(base: Path, slug: str, tip: str | None = None) -> bool:
+    """Check only the finished slug, on the pinned source for approval-bound cleanup."""
     from devkit_agt.features.rules import committed_anchors
     from devkit_dist.features.project import read_development_approach
 
-    if read_development_approach(base).approach != "adaptive-dev":
+    installed = (base / ".devkit" / "managed" / "spec").is_dir()
+    if not installed and read_development_approach(base).approach != "adaptive-dev":
         return False
-    return any(is_sdd_owned(ids) for ids in committed_anchors(base, "HEAD").values())
+    slug = _prune_slug(slug)
+    if not slug:
+        return installed
+    proposal = f"{proposal_unit(slug)}/proposal.md"
+    if tip is None:
+        paths = [p.relative_to(base).as_posix() for p in base.glob(f"specs/*/*-{slug}/spec.md")]
+        if (base / proposal).exists():
+            paths.append(proposal)
+        paths.extend(p.relative_to(base).as_posix() for p in base.glob(f"docs/packages/*/{proposal[5:]}"))
+    else:
+        raw = run_git(base, "ls-tree", "-rz", "--name-only", tip, "--", "specs", proposal_unit(slug), "docs/packages")
+        paths = raw.decode("utf-8", errors="surrogateescape").split("\0")
+    anchors = [
+        path
+        for path in paths
+        if unnamespaced(path) == proposal
+        or (path.endswith("/spec.md") and path.count("/") == 3 and is_spec_dir(PurePosixPath(path).parent.name, slug))
+    ]
+    for path in anchors:
+        text = run_git(base, "show", f"{tip}:{path}").decode() if tip else None
+        if classify_workspace(base, path, text=text, files=paths if tip else None).kind != "formal":
+            return False
+    if installed:
+        return True
+    bindings = committed_anchors(base, tip or "HEAD")
+    return any(path in bindings and is_sdd_owned(bindings[path]) for path in anchors)
+
+
+def _scoped_cleanup_enabled(context: IntegrationContext) -> bool:
+    plan = context.finish
+    return _cleanup_enabled(Path(plan.base), slug_of(plan.branch), plan.source_sha)
 
 
 def _prune_slug(slug: str) -> str:
@@ -232,9 +264,9 @@ class _Cleanup:
 
     def __call__(self, base: Path, result: dict[str, Any]) -> list[str | AdvisoryError] | None:
         """Prune the slug's empty proposal directories and remove the finished worktree's scope records."""
-        if not _has_spec_bundle(base):
-            return None
         slug = str(result.get("slug", ""))
+        if not _cleanup_enabled(base, slug):
+            return None
         _, lines = _prune_step(base, slug)
         try:
             lines += _sweep(base, Path(str(result.get("path", ""))))
@@ -245,7 +277,7 @@ class _Cleanup:
     def integration_plan(self, context: IntegrationContext) -> tuple[CleanupTarget, ...]:
         """Declare the exact proposal directory and scope-record targets for ``context``."""
         base = Path(context.finish.base)
-        if not _has_spec_bundle(base):
+        if not _scoped_cleanup_enabled(context):
             return ()
         targets = list(_proposal_targets(context))
         worktree = Path(context.finish.path)
@@ -260,9 +292,9 @@ class _Cleanup:
     def integration_validate(self, context: IntegrationContext, targets: tuple[CleanupTarget, ...]) -> None:
         """Verify that ``targets`` still match the branch and the finished worktree's scope records."""
         base = Path(context.finish.base)
-        if not _has_spec_bundle(base):
+        if not _scoped_cleanup_enabled(context):
             if targets:
-                raise StaleRequestError("the spec bundle is no longer installed in the base checkout")
+                raise StaleRequestError("the finished work is no longer eligible for SDD cleanup")
             return
         _, expected_scope = _parse_targets(context, targets)
         post_git = _is_post_git(base, context)
@@ -285,9 +317,9 @@ class _Cleanup:
         """Execute the approved proposal prune and scope-record cleanup targets."""
         del result
         base = Path(context.finish.base)
-        if not _has_spec_bundle(base):
+        if not _scoped_cleanup_enabled(context):
             if targets:
-                raise StaleRequestError("the spec bundle is no longer installed in the base checkout")
+                raise StaleRequestError("the finished work is no longer eligible for SDD cleanup")
             return CleanupResult(done=True)
         prune_targets, expected_scope = _parse_targets(context, targets)
         done = True

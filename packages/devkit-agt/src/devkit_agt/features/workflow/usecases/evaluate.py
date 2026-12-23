@@ -13,7 +13,7 @@ from pathlib import Path
 from devkit.advisory import AdvisoryError, as_advisory_error
 from devkit_core.base.errors import UnsafePathError
 
-from devkit_agt.features.workflow.models.binding import AnchorState, Binding
+from devkit_agt.features.workflow.models.binding import AnchorState, Binding, BindingExclusions
 from devkit_agt.features.workflow.models.checks import (
     GATE_PREFIX,
     Check,
@@ -77,6 +77,7 @@ class Options:
     skip_lint: bool = False
     ancestor: AncestorFunc | None = None
     roles: dict[str, RoleContract] = field(default_factory=dict)  # role -> contract, for [DELEGATE]
+    binding_exclusions: BindingExclusions = ()
 
 
 class _Evaluator:
@@ -344,11 +345,13 @@ def _waiting_for(stage: StageDefinition, unmet: list[CheckResult]) -> Waiting | 
     return Waiting(class_, tuple(u.name for u in unmet))
 
 
-def _read_anchor(opts: Options, unit_rel: str) -> AnchorState:
+def _read_anchor(opts: Options, unit_rel: str, doc: WorkflowDocument) -> AnchorState:
     anchor_path = opts.unit_dir / opts.anchor
     if not anchor_path.is_file():
         raise UnitNotFoundError(f"{opts.anchor} not found in {unit_rel}")
-    return read_anchor(anchor_path, f"{unit_rel}/{opts.anchor}")
+    return read_anchor(
+        anchor_path, f"{unit_rel}/{opts.anchor}", exclusions=(*opts.binding_exclusions, *doc.binding_exclusions)
+    )
 
 
 def evaluate_definition(doc: WorkflowDocument, opts: Options) -> UnitEvaluation:
@@ -358,7 +361,7 @@ def evaluate_definition(doc: WorkflowDocument, opts: Options) -> UnitEvaluation:
     ``AnchorInvalidError`` when its frontmatter cannot be read.
     """
     unit_rel = rel_path(opts.unit_dir, opts.workspace_root)
-    state = _read_anchor(opts, unit_rel)
+    state = _read_anchor(opts, unit_rel, doc)
     binding = state.binding
     registry = Registry.build(opts.anchor, doc.declared_checks)
     ev = _Evaluator(doc, registry, opts, binding)

@@ -17,6 +17,7 @@ from devkit_core.core.yaml import safe_load
 from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.usecases.configuration import approval_language
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
+from devkit_docs.features.documents.services.workspace import classify_workspace
 
 from devkit_spec.base.axes import DEFAULT_EFFORT
 from devkit_spec.base.branches import PLANNING_PREFIX, is_retained_base
@@ -130,6 +131,9 @@ def source(root: Path, slug: str, sha: str) -> Source:
         meta = parse(files.get(anchor, "")).data or {}
         if meta.get("id") != f"PROP-{slug}":
             raise _invalid(slug, anchor, f"does not declare id: PROP-{slug}")
+        owner = classify_workspace(root, anchor, text=files[anchor], files=files)
+        if owner.kind != "formal":
+            raise _invalid(slug, anchor, owner.problem or "is outside formal Planning")
         position = locate(root)
         planning = position.branch == f"{PLANNING_PREFIX}{slug}" and meta.get("status") in {"reviewing", "accepted"}
         accepted = is_retained_base(position.branch, position.linked) and meta.get("status") == "accepted"

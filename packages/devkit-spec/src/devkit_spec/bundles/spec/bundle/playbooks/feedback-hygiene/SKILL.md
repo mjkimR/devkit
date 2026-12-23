@@ -50,15 +50,15 @@ uv run devkit docs list feedback --status open --all-namespaces -n 0
   fix with no contract impact can be a session; a settled contract change uses spec depth; an unresolved material
   choice about guarantees, policy or operation needs a proposal. Implementation details alone do not make the
   direction unsettled.
-- Queue deferred work by the existing Backlog procedure, stating the material decision still needed or that the
-  direction is settled.
+- For deferred work, use [neutral capture](../../skills/spec/references/backlog.md#neutral-requests) and state the
+  material decision still needed or that the direction is settled.
 
 | Scope | Destination | Action |
 | :--- | :--- | :--- |
 | `repo` | Rule | Draft it with the `spec-rule` skill |
 | `repo` | Playbook | Draft `playbooks/<slug>/SKILL.md` as a `kind = "playbook"` asset of the in-repository bundle (devkit's `in-repo-bundle` instruction) |
 | `repo` | Decision | Draft an ADR from `.devkit/managed/docs/templates/decision.md` |
-| `repo` | Fix | A defect uses task-kind `bugfix`; choose depth by the classification above. Draft an unresolved material direction with `uv run devkit spec proposal new <slug>` |
+| `repo` | Fix | For SDD work starting now, classify a defect as `bugfix`. Draft an unresolved material direction with `uv run devkit spec proposal new <slug>` |
 | `upstream` | Forward | Draft a report for the owning tool; submit only with explicit external-send authorization |
 | `unknown` | Ownership review | Propose destinations; keep unresolved items open |
 | any | Dismissal | A reasoned decline |

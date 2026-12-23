@@ -1,0 +1,34 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T15:41:17.643991Z'
+status: completed
+review: review-05.yaml
+summary: Closed review-05 findings 1–3. Four real symlink failures reproduced before the change and all 28 focused checks passed afterward. The batch changes code and tests beyond the cited locations, so resolution-02 requires fresh round 6.
+findings:
+- issue: A custom unit can bind a protected anchor through a symbolic link into another unit
+  evidence: 'packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py:63-72,395-414,525-528 and repositories/unit/binding.py:87-103. With validated definitions and virtual paths, direct binding rejected the Adaptive spec. Binding custom/ticket.md linked to that same spec reached the intercepted writer with approach: adaptive-dev and workflow: custom. tests/integration/features/workflow/test_unit_safety.py:261-268 confirms actual writes follow symbolic links.'
+  failure_condition: A custom unit's ticket.md links to another unit's protected spec.md. There is no spec.md in the custom directory, so samefile never compares with the actual replacement target.
+  suggested_action: Check exclusions at the resolved target in addition to the selected directory, preserving legitimate links to unrelated anchors. Add cross-directory symlink regressions checking refusal, unchanged target bytes and no records.
+  resolution: resolved
+  severity: P1
+- issue: A saved handoff plan can write a newly aliased protected anchor
+  evidence: 'packages/devkit-agt/src/devkit_agt/features/workflow/usecases/handoff.py:219-220,235-252,259. A virtual-path probe planned with no exclusions, then linked ticket.md to an Adaptive spec.md in the same directory. Reevaluation rejected it. apply_handoff reached the intercepted decision writer and rendered workflow: destination and workflow_history into spec.md.'
+  failure_condition: A caller plans handoff between custom workflows, then the selected anchor becomes an alias of a protected file before apply_handoff. The saved exclusions omit the current alias.
+  suggested_action: Recompute applicable file identities at application time before writing any decision or anchor, or invalidate the plan when its selected file identity changes. Test alias creation after planning as well as before.
+  resolution: resolved
+  severity: P1
+- issue: A looping unrelated anchor link raises an unhandled filesystem error on custom binding
+  evidence: packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py:63-72,399-403,413. With an ordinary ticket.md and a simulated ELOOP for spec.md, Workspace.bind_unit raised OSError at samefile rather than processing the independent custom anchor.
+  failure_condition: A discovered definition has exclusions and its candidate anchor is a symlink loop in a unit whose explicitly selected custom anchor is a separate regular file.
+  suggested_action: Handle missing or unresolvable unrelated candidates separately from errors inspecting the selected anchor. Preserve structured errors for uncertain identity and test that an unrelated loop does not prevent a valid custom binding.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS just test-affected full 9753 passed 4 skipped, --tier e2e 484 passed 12 skipped
+  lint: PASS just lint-check, just check, devkit rules check and --ci --base f2e96874e008c0e7161054eb6e1551778b0a4eba
+  build: PASS ten exits, nine deployed suites, sync --check
+diff_scope:
+  base: 6bbb4240a86d6ef430bd31ae5178ea4ef4e40a78
+  head: 6078ef295187fbd48e1b6b63068de4aa0fbcd5d9

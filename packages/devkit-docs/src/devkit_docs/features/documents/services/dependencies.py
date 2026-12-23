@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 
 from devkit_docs.features.documents.models.ids import Kind, is_id
 from devkit_docs.features.documents.models.model import Document, is_unit_anchor
+from devkit_docs.features.documents.models.workspace import classify
 from devkit_docs.features.documents.repositories.index import COMPLETED, DocumentIndex
 
 
@@ -22,16 +23,24 @@ def target_problem(index: DocumentIndex, target: str) -> str | None:
     return None
 
 
-def live_unit(document: Document) -> bool:
-    return is_unit_anchor(document) and not (document.kind is Kind.SPEC and document.status.lower() == COMPLETED)
+def live_unit(document: Document, index: DocumentIndex | None = None) -> bool:
+    """Returned attempts have no live outgoing edges. Invalid markers cannot suppress an edge."""
+    if not is_unit_anchor(document):
+        return False
+    if document.kind is not Kind.SPEC or document.status.lower() not in (COMPLETED, "returned"):
+        return True
+    workspace = index.workspaces.get(document.path) if index is not None else None
+    if workspace is None:
+        workspace = classify(document, "", ())
+    return workspace.kind == "invalid"
 
 
 def cycle_members(index: DocumentIndex) -> set[str]:
-    """All live vertices on cycles; completed SPEC targets are terminal. An alias edge leads to its document."""
+    """All live vertices on cycles. Completed and returned specs have no live outgoing edges."""
     graph = {
         d.id: sorted(index.canonical_id(ref.target) for ref in d.references if ref.field == "depends_on")
         for d in index.documents
-        if live_unit(d)
+        if live_unit(d, index)
     }
     return on_cycles(graph)
 

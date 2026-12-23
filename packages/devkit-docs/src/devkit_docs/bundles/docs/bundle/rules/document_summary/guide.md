@@ -11,14 +11,15 @@ in another language.
 - **What is checked**: the targeted documents, Markdown files under `docs/` and `specs/` whose frontmatter `id` (or
   `reconcile_id`) is a well-formed document ID. A summary is required on capabilities (`CAP-`), use cases (`UC-`),
   UX documents (`UX-`), decisions (`ADR-`), architecture documents (`ARCH-`), milestones (`MS-`), design (`DESIGN-`),
-  domain (`DOMAIN-`) and operations (`OPS-`) documents, including `retired` ones, `proposal.md` and `spec.md`; any
-  other document that has one is checked for its form. `RULE-spec-format` also requires a design, domain or
+  domain (`DOMAIN-`) and operations (`OPS-`) documents, including `retired` ones, `proposal.md` and formal `spec.md`.
+  Only a valid Adaptive workspace may omit its spec summary. Search then embeds the ID alone.
+  Check every supplied summary, including an Adaptive one. `RULE-spec-format` also requires a design, domain or
   operations summary to be double-quoted.
 - **What is not**: materials (`docs/materials/`, any `/materials/` directory), which are free-form; `README.md`,
   templates (`*-template.md`, `*_template.md`) and symbolic links, which are not documents. A file still carrying the
   skeleton marker `<!-- devkit:skeleton -->` (a spec just created) needs no summary until it is written.
-- **History**: files of a spec bundle whose `spec.md` is `completed`, and `done` or `dropped` milestones, are checked
-  only when named as explicit targets.
+- Check completed specs, valid returned Adaptive attempts and `done` or `dropped` milestones only when explicitly
+  targeted. Feedback in a spec bundle stays current.
 
 ## 2. Cause of Violation
 

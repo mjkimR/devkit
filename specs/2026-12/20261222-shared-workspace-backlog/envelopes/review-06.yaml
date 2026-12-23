@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T15:44:50.351132Z'
+status: completed
+summary: round 6; REVISE. The direct alias, saved handoff and looping candidate cases are covered. A protected intermediate anchor in a chain of symbolic links still permits a generic binding write.
+findings:
+- issue: A custom binding skips an intermediate protected anchor when that anchor is itself a symbolic link
+  evidence: 'packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py:386-405,417-427,547-550 compares the selected directory and final resolved directory only. repositories/unit/binding.py:95-103,109-111 replaces the final target. The tests in packages/devkit-agt/tests/integration/features/workflow/test_binding_exclusions.py:193-221 cover the two links separately. With validated workflow definitions and virtual filesystem entries, projects/import/ticket.md pointed to specs/2026-12/20261222-import/spec.md, which pointed to shared/import.md. Path.samefile returned True, the shared reader reported adaptive, and direct binding refused spec.md. Binding ticket.md reached the intercepted replacement of shared/import.md with both approach: adaptive-dev and workflow: custom.'
+  failure_condition: A custom ticket links to an existing Adaptive spec.md that forwards to a file in a third directory. The protected name appears only at an intermediate hop. Ordinary explicit binding can then change the Adaptive anchor without triggering AC-02.
+  suggested_action: Check the protected names and file identities encountered while following the selected anchor's link chain. Add a two-hop regression asserting WORKFLOW_NOT_BINDABLE, unchanged links and target bytes, and no records. Keep the independent custom target allowed.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh independent T-02 and AC-02 review under resolution-02. The single-link case from review-05 is fixed. The new case requires an intermediate protected link, without publication, deliberate override or concurrent mutation.
+- Emulated isolation through scoped read-only commands, intercepted writes and caller snapshots. Tree, HEAD and real index matched. No outside project reads or on-disk probes. Virtual filesystem entries with Path.resolve unmodified.
+checks:
+  tests: SKIP supplied reverify-05 at 6078ef295187fbd48e1b6b63068de4aa0fbcd5d9, 9753 passed 4 skipped, E2E 484 passed 12 skipped. Only reverify-05.yaml changed afterward.
+  lint: SKIP supplied just lint-check, just check, rules check and CI against f2e96874e passed
+  build: SKIP supplied ten task exits, nine deployed rule suites and sync --check passed
+  targeted: FAIL intercepted write through an intermediate protected anchor. PASS git diff --check, stable HEAD and unchanged reviewed paths.
+diff_scope:
+  base: 6bbb4240a86d6ef430bd31ae5178ea4ef4e40a78
+  head: 645f8ee2b4ab8d54f8e3925e0b1193f3f2d5c0d9

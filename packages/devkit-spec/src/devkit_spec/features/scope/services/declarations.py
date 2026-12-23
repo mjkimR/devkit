@@ -48,12 +48,14 @@ def _frontmatter(path: InputPath, relative: str) -> dict[str, Any] | None:
         raise ScopeInputInvalidError(f"cannot read {relative}: {exc.message}", target_files=[relative]) from exc
 
 
-def _declared_id(path: InputPath) -> str:
-    """The ``id`` of a document's frontmatter, ``""`` when it has none or cannot be read."""
+def _declared_id(path: InputPath, relative: str) -> str:
+    """Preserve legacy ID fallback, but never infer formal scope from an explicit shared workspace."""
     try:
         data = parse(path.read_text(encoding="utf-8")).data or {}
     except (OSError, UnicodeDecodeError, FrontmatterError):
         return ""
+    if "approach" in data or data.get("status") in ("queued", "returned"):
+        raise ScopeInputInvalidError(f"{relative} is not a formal SDD anchor", target_files=[relative])
     value = data.get("id")
     return value.strip() if isinstance(value, str) else ""
 
@@ -188,7 +190,8 @@ def from_proposal(root: InputPath, slug: str) -> ScopeSet:
         anchor = root / f"{proposal_unit(slug)}.md"
         if not anchor.is_file():
             raise ProposalNotFoundError(f"no proposal has the slug {slug!r}", target_files=[proposal_unit(slug)])
-    scope = ScopeSet(id=_declared_id(anchor) or f"PROP-{slug}")
+    path = f"{proposal_unit(slug)}/proposal.md" if anchor.name == "proposal.md" else f"{proposal_unit(slug)}.md"
+    scope = ScopeSet(id=_declared_id(anchor, path) or f"PROP-{slug}")
     relative = f"{proposal_unit(slug)}/{TARGET_DOCS}"
     blueprint = root / relative
     targets = _targets(blueprint, relative)
@@ -224,7 +227,7 @@ def from_spec(root: InputPath, spec_dir: str) -> ScopeSet:
     base = root / spec_dir
     if not base.is_dir():
         raise ScopeSpecNotFoundError(f"spec bundle not found: {spec_dir}", target_files=[spec_dir])
-    scope = ScopeSet(id=_declared_id(base / SPEC) or base.name)
+    scope = ScopeSet(id=_declared_id(base / SPEC, f"{spec_dir}/{SPEC}") or base.name)
     declares_code = False
     tasks_path = base / TASKS
     if not tasks_path.is_file():

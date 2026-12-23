@@ -15,6 +15,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/services/history.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py
+  - packages/devkit-spec/src/devkit_spec/features/proposals/services/adoption.py
 ---
 
 # [DESIGN-proposal-handoff] Proposal handoff mechanism
@@ -121,7 +122,7 @@ After the block, copied cross-file-system sources are removed.
 From here only an interrupt raises, and it is not rolled back (`CAP-DLV-proposal-planning#roll-back-a-failed-write`).
 Problems become notices on a handoff that already happened. A `RelocationPlan` maps every
 old path to its new one, the docs index is reloaded, and the scan set is every Markdown file under `docs/` and
-`specs/` except the proposal and completed spec bundles (their `feedback/` stays in). Five passes run in order
+`specs/` except the proposal, completed spec bundles and valid returned Adaptive attempts (their `feedback/` stays in). Five passes run in order
 (`CAP-DLV-proposal-handoff` §4.3):
 
 1. `rewrite_history` in
@@ -184,7 +185,59 @@ One difference from the current source: this commit predates the own-path filter
 and `tasks.md` still list `docs/proposals/PROP-formal-document-templates/` as a planned boundary. The same handoff
 today would omit that path.
 
+## Pickup evidence datasheet
+
+The Host writes UTF-8 YAML in `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/pickup.yaml` for transferred Adaptive
+work. `CreateProposalUseCase.execute` writes `materials/pickup.yaml` inside an adopted SDD proposal.
+That file moves with the other materials on formal handoff. Its paths describe the adoption snapshot.
+Standalone Adaptive work has no required pickup record.
+
+The mapping has no significant key order. `proposal` and `aliases` retain the original ID and ordered
+aliases. Adaptive anchor IDs replace the proposal prefix with the spec prefix. `source` pins the full
+observed commit. `namespace` defaults to `global`. `project` identifies the project across clones
+(the first-parent root commit for SDD). `task` preserves the resolved task unchanged.
+`goal` and `rationale` come from Request and Rationale. `links` preserves references, with adoption
+deduplicating declared links then body links in first-seen order. Missing priority and placement are null.
+`paths` maps source-relative files to destination-relative files, unchanged for in-place adoption.
+
+This example shows a transferred completion with illustrative identities.
+
+```yaml
+proposal: PROP-import
+aliases: []
+source: "0123456789abcdef0123456789abcdef01234567"
+namespace: global
+project: importer
+task: {task_id: import7, approach: adaptive-dev, origin: /adaptive-dev}
+goal: Support cancellation.
+rationale: Long imports tie up the worker.
+links: []
+priority: high
+milestone: null
+paths: {proposal.md: spec.md}
+outcome: Cancelled imports release the worker.
+verification: checks/import.md
+```
+
+A transferred completion adds a nonblank `outcome` and a workspace-relative `verification` file.
+The readiness reader checks the retained neutral source and accessible evidence. The Host checks the result.
+An explicit ordering exception for an empty body goes in `ordering_exception` with blocker IDs and reasons.
+On return `returned_to` names the new proposal and its `returned_from` points back to the full spec ID.
+These recovery links sit outside the live dependency graph.
+
+Formal adoption checks the committed inventory against both index and files, rejects unsafe paths,
+prior non-neutral history, shallow history and competing activity refs, then writes evidence exclusively
+before replacing the anchor. A local write does not serialize publishers. After a stale base or interruption,
+compare published origin, revision, project and task before reusing a result or rebuilding.
+
+For example, one clone publishes the import workspace while a second prepares SDD adoption from the
+same source. The first clone loses its acknowledgment. Its retry matches the evidence above and resumes
+the published workspace. The second clone observes a changed ref and a different task, so it leaves its
+local draft provisional. A later return retains the completed inventory of files and redirects the live edges.
+
 ## Authority boundary
+
+`CAP-DLV-proposal-authoring` owns formal adoption. `CAP-DLV-backlog-and-milestones` owns publication and scheduling.
 
 `CAP-DLV-proposal-handoff` owns the handoff steps, body carry and rewriting contracts (§4.1 to §4.3), the output
 and codes (§4.6, §4.8) and the composed command (§4.9).
@@ -193,6 +246,8 @@ carries. `CAP-DLV-spec-bundles` owns the spec skeletons, `CAP-COLL-work-scope-re
 `ADR-proposal-handoff` the composed commit transaction.
 
 ## Update triggers
+
+On pickup field or inventory changes run `uv run pytest packages/devkit-spec/tests/integration/features/proposals/test_adoption.py packages/devkit-adaptive/tests/integration/bundles/test_shared_backlog.py`.
 
 - `handoff_proposal`, `HandoffUseCase`, `prepare`, `carry_proposal_body`, `roll_back`, the five rewrite passes, the
   gate carry or `auto_register` change their order, inputs or failure handling.

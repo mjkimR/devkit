@@ -32,11 +32,22 @@ def _run(root: Path, command: str, **values: str) -> str:
 def test_live_diagnosis_never_supplies_the_idle_list() -> None:
     skill = raw("skills/spec-next/SKILL.md")
     assert_rule(skill, "live checkout", "diagnosis only", "local base", "before listing candidates")
-    assert "devkit docs list proposal --history" in skill
+    assert_rule(skill, "shared-backlog", "devkit docs list proposal spec --all-namespaces -n 0", "formal overlays")
+    assert_rule(skill, "--history", "returned attempts", "legacy rejected proposals")
     assert "devkit docs list proposal" not in WORK
     assert "devkit docs list milestone" not in WORK
     assert_rule(WORK, "base snapshot", "all namespaces and history")
     assert_rule(WORK, "namespace registrations", "[[tool.docs.namespaces]]", "snapshot's `.devkit/config.toml`")
+
+
+def test_mixed_work_preserves_task_ownership() -> None:
+    skill = raw("skills/spec-next/SKILL.md")
+    assert_rule(skill, "state and milestone filters", "after joining", "unassigned requests")
+    assert_rule(skill, "devkit workflow next --unit <dir>", "only for identified SDD Units")
+    assert_rule(skill, "Adaptive", "`active` or `paused`", "original task evidence", "skip SDD stages")
+    assert_rule(WORK, "exclude returned attempts", "rank their queued successors")
+    assert_rule(WORK, "unit-ready", "neutral `queued`", "formal `draft`", "reconsideration condition")
+    assert_rule(WORK, "neutral request", "leave the approach open", "formal draft", "recommend planning")
 
 
 def test_missing_local_base_stops_selection(tmp_path: Path) -> None:
@@ -55,6 +66,8 @@ def test_idle_inputs_survive_local_edits_and_a_moving_base(tmp_path: Path) -> No
     milestone = "docs/packages/api/roadmap/MS-release.md"
     archive = "docs/packages/api/_archive/roadmap/MS-prior.md"
     spec = "specs/2026-12/20261201-core/spec.md"
+    pickup = "specs/2026-12/20261201-core/pickup.yaml"
+    proof = "specs/2026-12/20261201-core/results/check.md"
     files = {
         config: '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"',
         draft: (
@@ -63,7 +76,9 @@ def test_idle_inputs_survive_local_edits_and_a_moving_base(tmp_path: Path) -> No
         ),
         milestone: "---\nid: MS-release\nstatus: planned\ndepends_on: [MS-prior]\n---",
         archive: "---\nid: MS-prior\nstatus: dropped\n---",
-        spec: "---\nid: SPEC-core\nstatus: completed\n---",
+        spec: "---\nid: SPEC-core\ntitle: Core\napproach: adaptive-dev\nstatus: completed\n---",
+        pickup: "outcome: Verified\nverification: results/check.md",
+        proof: "Checks passed.",
     }
     for name, content in files.items():
         path = tmp_path / name
@@ -75,6 +90,7 @@ def test_idle_inputs_survive_local_edits_and_a_moving_base(tmp_path: Path) -> No
     sha = _run(tmp_path, resolve, base="main")
     assert sha == _git(tmp_path, "rev-parse", "HEAD")
     (tmp_path / archive).unlink()
+    (tmp_path / proof).unlink()
     (tmp_path / spec).write_text(files[spec].replace("completed", "in-progress"))
     _git(tmp_path, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qam", "move base")
     (tmp_path / config).write_text("")

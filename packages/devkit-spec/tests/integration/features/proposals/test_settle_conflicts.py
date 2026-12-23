@@ -260,6 +260,64 @@ def test_other_conflicts_stay_unmerged_with_their_reason(merge: Merge) -> None:
     assert remaining == "\n".join(line for line in stages.splitlines() if feedback not in line)
 
 
+@pytest.mark.parametrize("returned_side", ["task", "base"])
+def test_returned_on_either_commit_protects_notes_but_not_feedback(merge: Merge, returned_side: str) -> None:
+    bundle = "specs/2026-01/20260101-old"
+    anchor = f"{bundle}/spec.md"
+    notes = f"{bundle}/notes.md"
+    feedback = f"{bundle}/feedback/FB-open.md"
+    config = ".devkit/config.toml"
+    active = "---\nid: SPEC-old\ntitle: Old\napproach: adaptive-dev\nstatus: active\nnamespace: pkg\n---\n"
+    original = "See `PROP-a`.\n"
+    rewrite = "See `SPEC-a`.\n"
+    edit = "See `PROP-a` for details.\n"
+    task: Files = {SPEC_A: spec("a"), notes: rewrite, feedback: rewrite}
+    base: Files = {notes: edit, feedback: edit}
+    returned = task if returned_side == "task" else base
+    returned[anchor] = active.replace("active", "returned")
+    returned[config] = '[[tool.docs.namespaces]]\nname = "pkg"\npath = "src/pkg"\n'
+    root = merge({anchor: active, notes: original, feedback: original}, task, base)
+    # The merge checkout cannot override either committed side.
+    (root / anchor).write_text(active)
+    (root / config).write_text("")
+    (root / bundle / "plan.md").write_text("Uncommitted conflicting artifact")
+    before = (root / notes).read_bytes(), git(root, "ls-files", "-u", "--", notes)
+    result = SettleConflictsUseCase().execute(root)
+    assert result.settled == [SettledPath(feedback, "base", "content")]
+    assert result.unsettled == [UnsettledPath(notes, "outside-scan")]
+    assert (root / feedback).read_text() == edit
+    assert ((root / notes).read_bytes(), git(root, "ls-files", "-u", "--", notes)) == before
+
+
+def test_a_conflicting_marker_cannot_hide_a_live_path(merge: Merge) -> None:
+    bundle = "specs/2026-01/20260101-old"
+    notes = f"{bundle}/notes.md"
+    root = merge(
+        {
+            f"{bundle}/spec.md": "---\nid: SPEC-old\ntitle: Old\napproach: adaptive-dev\nstatus: returned\n---\n",
+            f"{bundle}/envelopes/one.yaml": "invalid: true\n",
+            notes: "See `PROP-a`.\n",
+        },
+        {SPEC_A: spec("a"), notes: "See `SPEC-a`.\n"},
+        {notes: "See `PROP-a` for details.\n"},
+    )
+    (root / bundle / "envelopes/one.yaml").unlink()
+    assert SettleConflictsUseCase().execute(root).settled == [SettledPath(notes, "base", "content")]
+
+
+def test_adaptive_attempt_is_not_evidence_of_a_formal_id_rewrite(merge: Merge) -> None:
+    notes = "docs/notes.md"
+    root = merge(
+        {notes: "See `PROP-a`.\n"},
+        {
+            SPEC_A: "---\nid: SPEC-a\ntitle: Attempt\napproach: adaptive-dev\nstatus: returned\n---\n",
+            notes: "See `SPEC-a`.\n",
+        },
+        {notes: "See `PROP-a` for details.\n"},
+    )
+    assert SettleConflictsUseCase().execute(root).unsettled == [UnsettledPath(notes, "content")]
+
+
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_json_output(merge: Merge) -> None:
     cap = "docs/capabilities/x/CAP-X-x.md"

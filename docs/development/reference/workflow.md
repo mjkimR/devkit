@@ -66,6 +66,10 @@ uv run devkit workflow next --unit <dir>
 
 Exit codes: `0` the command did its job (`next` whatever the stage), `1` a negative result (`validate`, `show`, `envelope check`), `2` it could not run. The full command synopsis, exit and error codes, sentinels and JSON shapes are in the `CAP-DLV-cli-and-output`.
 
+If `WORKFLOW_NOT_BINDABLE` (exit 2) names an excluded anchor, check its `approach` and ownership.
+Use shared backlog pickup for an unassigned request or resume the existing Adaptive task.
+A different workflow or alias cannot grant access to a protected file.
+
 ## Configuration
 
 Everything is optional and lives in the Git-tracked `.devkit/config.toml`:

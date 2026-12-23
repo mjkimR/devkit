@@ -5,8 +5,10 @@
 Documents refer to each other by full ID, never by Markdown path: `` `ADR-example` `` in prose, the bare ID in a
 relation field. An ID survives moves and renames and resolves with one lookup; a path breaks silently and a partial or
 ambiguous ID sends an agent to the wrong document. `usecases` and `related_usecases` take `UC` IDs, `capabilities` and
-`related_capabilities` `CAP` IDs, `spec` a `SPEC` ID, `plan` a `PLAN` ID, `milestone` (proposal and spec anchors
-only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without cycles.
+`related_capabilities` `CAP` IDs, `spec` a `SPEC` ID and `plan` a `PLAN` ID. Set `milestone` on a proposal anchor
+to one `MS` ID. A spec retains placement as evidence only. Use `depends_on` for an acyclic list of `MS` IDs on
+milestones or `PROP-` and `SPEC-` anchor IDs on proposals and specs. Completed and returned attempts have no
+live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: the targeted documents (Markdown files under `docs/` and `specs/` whose frontmatter declares a
@@ -36,7 +38,8 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   query and root-relative links keep Markdown links. Materials (`docs/materials/`, any `/materials/` directory) are
   free-form; their prose and unrelated fields are not checked, while explicitly declared related_designs,
   related_domains and related_operations retain the typed role-reference contract.
-- **Completed specs**: files of a spec bundle whose `spec.md` is `completed` (and `done` or `dropped` milestones) are
+- **History**: completed spec bundles and valid returned Adaptive attempts, except for live feedback,
+  and `done` or `dropped` milestones are
   history: checked only when named as explicit targets, without the `[ID]`, handoff and alias findings, and never
   rewritten. A handed-off `PROP-<slug>` there, in prose or in `depends_on`, resolves silently through its spec: the
   reference was valid when written. A `PROP-<slug>` with no matching spec is still reported. A missing `FB-*` ID is allowed in history; ambiguous feedback IDs remain errors.
@@ -62,7 +65,7 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   (`spec`, `plan`, `milestone` and the provenance fields `proposal`, `decomposed_from`, `supersedes`) or `<field>
   must contain string IDs`.
 - A relation field on the wrong document: `milestone is valid only on proposal/spec anchors`, `depends_on is valid
-  only on milestones`.
+  only on milestones and proposal/spec anchors`.
 - A value that is not a full ID: `<field> must contain a full document ID, got '<value>'`.
 - An ID of the wrong kind: `<field> takes <PREFIX>- IDs, got <ID>` (`decomposed_from` and `supersedes`: `<field>
   takes PROP- IDs, got '<value>'`).
@@ -72,7 +75,7 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   reads the same with `<CAP ID>#<slug>`.
 - A rule citation whose fragment is not a valid slug: `rule citation <CAP ID>#<fragment> has no valid slug ([a-z0-9]
   words joined by '-')`; or whose slug the capability does not declare: `<CAP ID> declares no rule <slug>`.
-- A `PROP-<slug>` reference in a current document that no longer resolves while exactly one `SPEC-<slug>` exists
+- A `PROP-<slug>` reference in a current document that no longer resolves while exactly one formal `SPEC-<slug>` exists
   (fixable), typically added on another branch after the handoff: `` <ID> was handed off; reference `SPEC-<slug>` ``.
 - A reference to an ID no document declares: `no document has the ID <ID>`; or that several declare: `<ID> is declared
   by <n> documents: <paths>`; or an alias that several documents declare: `<ID> is an alias declared by <n>
@@ -102,7 +105,8 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   quote style; decision records (ADRs and PADRs) are rewritten like any current document, and so are the code-span
   alias citations of steering files and quick references. It also replaces aliases in root and registered namespace glossary Owner cells,
   preserving backtick or bracket delimiters and table layout. It never changes a spec's `proposal:` provenance field, an `aliases` entry,
-  a plain-text ID, skips completed specs and files that are not valid UTF-8; on materials it rewrites only the three typed role fields, and writes
+  a plain-text ID, skips history, conflicting workspace anchors and files that are not valid UTF-8. Adaptive pickup
+  evidence never authorizes a handoff rewrite. On materials it rewrites only the three typed role fields, and writes
   only the targets when the run names any. A rename spec writes the old IDs as plain text, so the fix leaves its
   mapping table intact.
 - **By hand**: a missing or duplicated ID is fixed by hand; the rule never guesses which document was meant. Find a

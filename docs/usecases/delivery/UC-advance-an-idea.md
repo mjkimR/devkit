@@ -9,6 +9,8 @@ primary_actor: AI coding agent
 supporting_actors: [Product owner, Kernel and extension roles]
 status: active
 capabilities:
+  - CAP-DLV-backlog-and-milestones
+  - CAP-DLV-proposal-handoff
   - CAP-DLV-adaptive-development
   - CAP-HARN-agent-guidance
 entrypoints:
@@ -40,6 +42,11 @@ entrypoints:
 7. The agent retains current facts at applicable checkpoints and reports how the verified result compares with the original request (`CAP-DLV-adaptive-development`).
 
 ## 3. Extensions
+
+- **1q.** The user defers cancellation support. The Host records the request, rationale and reconsideration condition in the neutral backlog. Later discovery and authorized pickup publish the workspace before step 3 (`CAP-DLV-backlog-and-milestones`).
+- **2q.** An immediate experiment can continue at step 3 with neither proposal nor workspace.
+- **3q.** For paused work the Host verifies original task evidence and linked choices. Broken links leave the prior facts in place. Explicit return publishes one new request and preserves the attempt (`CAP-DLV-proposal-handoff`).
+- **7q.** For transferred work the Host records outcome and verification before marking completion. Inconclusive evidence leaves the workspace unfinished (`CAP-DLV-adaptive-development`).
 
 - **2a.** If the request follows SDD, the Host stops adaptive work and points to SDD or a separate request. If attribution fails, the Host stops until it can recover the original evidence. Every refusal preserves file contents, including configuration and current context, and leaves the Git index, refs and history unchanged.
 - **2b.** If policy inspection fails, the Host reports the error and configuration action before task errors. An invalid approach produces `DEVELOPMENT_CONFIG_INVALID` and a forbidden local override produces `CONFIG_LOCAL_KEY_FORBIDDEN`. Work stops.
@@ -76,7 +83,7 @@ entrypoints:
 
 ## 4. Postconditions
 
-- **Success guarantee**: the requested action has passed its applicable checks or representative evidence establishes the delegated outcome. The Host retains source-specific evidence and run instructions and retires the completed ID. An impact review alone leaves work and decisions unchanged. The next ordinary request follows the project default.
+- **Success guarantee**: the requested action has passed its applicable checks or representative evidence establishes the delegated outcome. The Host retains source-specific evidence and run instructions and retires the completed ID. An impact review alone leaves work and decisions unchanged. Transferred completions retain the verified result outside the checkpoint. A return leaves a fresh neutral request and the earlier attempt. The next ordinary request follows the project default.
 - **Minimal guarantee**: if the goal remains unmet, the Host preserves the best verified result and reports the gap, evidence for stopping and what would allow another attempt. User constraints, unrelated edits and existing SDD history remain intact. The Host neither switches approach implicitly nor counts an unrun check as passed.
 
 ## 5. Acceptance Criteria (Given / When / Then)
@@ -274,3 +281,15 @@ scratchpad.
 | 4c | In conversation, deferring cancellation and omitting progress explicitly depend on subsecond imports. | With no workspace, the owner asks about minute-long imports. | The Host cites both choices and the estimate, explaining the wait without cancellation or feedback. It limits the report to this conversation. |
 | 3a, 4c | Retained notes link those choices to the estimate. Another note is unavailable. | A fresh Host checks the notes against minute-long imports. | It reports the same two choices, labels a toolbar comment as a possible match and names the missing note. CSV selection and the queue stay unchanged. |
 | 4c | Only a broken link and an ambiguous label remain in the supplied note. | The owner asks which choices depend on the estimate. | The Host identifies both gaps and reports zero confirmed choices in that note. |
+
+### Scenario 24: Recover an outcome after checkpoint rotation
+- **Covers**: 1q, 3q, 7q
+- **Given**: the team finds the deferred cancellation request, picks it up and pauses after testing a design
+- **When**: the original task resumes, completes and its checkpoint rotates
+- **Then**: the workspace still identifies the choice, result and verification file in a fresh checkout
+
+### Scenario 25: Separate immediate experiments from returns
+- **Covers**: 2q, 3q
+- **Given**: an immediate experiment has no directory and a different queued transfer is paused
+- **When**: the user returns only the paused request
+- **Then**: one fresh request points to the retained attempt and the experiment needs no queue record

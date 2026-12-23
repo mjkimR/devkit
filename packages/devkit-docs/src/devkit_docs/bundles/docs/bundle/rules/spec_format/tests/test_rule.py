@@ -173,6 +173,69 @@ def _anchor(document_id: str, header: str = "") -> str:
     return f"---\nid: {document_id}\ntitle: T\nstatus: draft\n{header}---\n# T\n"
 
 
+def test_lightweight_workspaces_need_no_formal_fields_or_artifacts(tmp_path: Path) -> None:
+    queued = (
+        "---\nid: PROP-later\ntitle: Later\nsummary: Keep imports cancellable.\ncreated_at: 2026-10-01\n"
+        "status: queued\napproach: unassigned\n---\n## Request\nCancel imports.\n## Rationale\nLimit lost time.\n"
+    )
+    files = {
+        CONFIG: _namespaces("api"),
+        "docs/packages/api/proposals/PROP-later/proposal.md": queued,
+        "specs/2026-10/20261001-now/spec.md": "---\nid: SPEC-now\ntitle: Now\nstatus: active\napproach: adaptive-dev\n---\n",
+        "specs/2026-10/20261001-now/pickup.yaml": "proposal: PROP-now\n",
+        "specs/2026-10/20261001-now/decisions.md": "# Decisions\n",
+    }
+    assert check(RULE, tmp_path, files, fix=True) == []
+
+
+@pytest.mark.parametrize("record", ["envelopes/develop.yaml", "decisions/accept.yml", "plan.md", "target-docs.md"])
+def test_reserved_files_prevent_workspace_history(tmp_path: Path, record: str) -> None:
+    bundle = "specs/2026-10/20261001-now"
+    anchor = f"{bundle}/spec.md"
+    text = "---\nid: SPEC-now\ntitle: Now\nstatus: returned\napproach: adaptive-dev\n---\n"
+    files = {anchor: text, f"{bundle}/{record}": ""}
+    [finding] = check(RULE, tmp_path, files, fix=True)
+    assert finding.file == anchor and record in finding.message and not finding.fixable
+    assert (tmp_path / anchor).read_text() == text
+    [companion] = check(RULE, tmp_path, targets=[f"{bundle}/{record}"])
+    assert companion.file == f"{bundle}/{record}" and record in companion.message
+    note = f"{bundle}/notes.md"
+    assert check(RULE, tmp_path, {note: "# Notes\n"}, targets=[note]) == []
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "id: PROP-later\ntitle: Later\nstatus: queued\n",
+        "id: PROP-later\nstatus: queued\napproach: unassigned\n",
+        "title: Later\nstatus: queued\napproach: unassigned\n",
+        "id: PROP-later\ntitle: Later\napproach: unassigned\n",
+        "id: PROP-later\ntitle: Later\nstatus: queued\napproach: unassigned\nworkflow: null\n",
+        "id: PROP-later\ntitle: Later\nstatus: queued\napproach: unassigned\npriority: urgent\n",
+    ],
+)
+def test_fix_never_makes_a_queue_candidate_eligible(tmp_path: Path, header: str) -> None:
+    path = "docs/proposals/PROP-later/proposal.md"
+    text = (
+        f"---\n{header}summary: Cancel imports.\ncreated_at: 2026-10-01\n---\n"
+        "## Request\nCancel imports.\n## Rationale\nLimit lost time.\n"
+    )
+    [finding] = check(RULE, tmp_path, {path: text}, fix=True)
+    assert not finding.fixable and "invalid workspace" in finding.message
+    assert (tmp_path / path).read_text() == text
+
+
+def test_invalid_namespace_and_malformed_spec_stay_visible(tmp_path: Path) -> None:
+    path = "specs/2026-10/20261001-now/spec.md"
+    text = "---\nid: SPEC-now\ntitle: Now\nstatus: completed\napproach: adaptive-dev\nnamespace: api\n---\n"
+    assert any("not registered" in v.message for v in check(RULE, tmp_path, {path: text}))
+    assert check(RULE, tmp_path, {CONFIG: _namespaces("api")}) == []
+    for broken in (text.replace("completed", "[]"), text.replace("SPEC-now", "[]")):
+        [finding] = check(RULE, tmp_path, {path: broken}, fix=True)
+        assert not finding.fixable and "invalid workspace" in finding.message
+        assert (tmp_path / path).read_text() == broken
+
+
 def test_namespace_field_names_global_or_a_registered_namespace(tmp_path: Path) -> None:
     files = {
         CONFIG: _namespaces("api"),

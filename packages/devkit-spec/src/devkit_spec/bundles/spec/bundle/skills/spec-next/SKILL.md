@@ -21,12 +21,14 @@ with a fresh snapshot of the local base before listing candidates.
    checkout kind (feature branch, task worktree, base), leftovers (`devkit worktree finish <branch>`) and stale
    branches with their resume or discard path (`spec` skill's `references/branches.md` §4). Never remove or resume
    one unasked.
-2. `devkit docs list spec`: tasks done vs pending and pending reconciliation per bundle. Status `completed` does not
-   prove integration: confirm `dev-<slug>` is merged (`git branch -a --merged <base>`) or its PR merged.
-3. `devkit docs list proposal --history`: proposals `reviewing`, `accepted` awaiting handoff, or legacy `rejected`
-   ones still in the base.
-4. `devkit docs list feedback --status open --where severity=critical`, and the open count without `--where`.
-5. `devkit workflow next --unit <dir>` for each unit the user or steps 2–3 name: recommend its `[NEXT_SKILL]` with the
+2. Read `shared-backlog` from `devkit get-context docs` and build its joined report with
+   `devkit docs list proposal spec --all-namespaces -n 0`. Apply requested state and milestone filters after joining
+   the anchors. Include unassigned requests and preserve formal overlays. Report unavailable sources and conflicts.
+3. Add `--history` for former IDs, returned attempts, completed work and legacy rejected proposals.
+   For formal specs report pending tasks and reconciliation. Confirm integration on the base
+   (`git branch -a --merged <base>`) or through the merged PR.
+4. `devkit docs list feedback --status open --where severity=critical --all-namespaces`, and the open count without `--where`.
+5. Run `devkit workflow next --unit <dir>` only for identified SDD Units the user or steps 2–3 name. Recommend each `[NEXT_SKILL]` with the
    `[UNMET]` evidence and report any `[FIX]` or `[ACTION]`. For other lines or advisories, read
    [workflow signals](references/workflow-signals.md).
 
@@ -34,10 +36,12 @@ with a fresh snapshot of the local base before listing candidates.
 
 - Critical open feedback: recommend a feedback hygiene pass first (the user invokes `/devkit-playbook` or names
   `spec/feedback-hygiene` when the project has one), then the stage recommendation. Other open feedback gets one line.
-- In progress means a plan-/dev- branch, a reviewing/accepted proposal or an incomplete spec; queued drafts are not.
+- Count a formal plan-/dev- branch, reviewing/accepted proposal, incomplete SDD spec or active or paused Adaptive workspace as in progress.
+- Exclude neutral requests, idle formal drafts and returned attempts from work in progress.
 
 | State | Recommend |
 | :--- | :--- |
+| Adaptive `active` or `paused` | Continue with original task evidence under Adaptive guidance. If evidence is missing, recover it before resuming. Skip SDD stages. |
 | Unit with a `[STAGE]` | Its `[NEXT_SKILL]`. In a multi-skill stage, `spec-specify`, `spec-plan` or `spec-tasks` for the first of `spec.md`, `plan.md`, `tasks.md` an unmet check names. `[NEXT_SKILL: -]`: implement the next unchecked task within its `_Boundary:` and run its tests |
 | Proposal `accepted`, `[STAGE: - complete=yes]` | After the landed checks, `devkit spec proposal handoff <slug> --effort low\|medium\|high` from the base checkout ([`spec-review-proposal`](../spec-review-proposal/SKILL.md) steps 5-6), then in the same change the [post-handoff link check](references/post-handoff.md) |
 | Proposal `reviewing` | Its `[STAGE]` row. Where its `[NEXT_SKILL]` leaves the Planning work open, review the hypothesis; for the gap the review names, add research to `materials/`, draft a PADR (`devkit spec proposal padr <slug> "<title>" --slug <decision-slug>`) or delegate a spike to `scout`/`challenger` (`spec-delegate`) |

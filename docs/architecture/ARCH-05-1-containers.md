@@ -163,7 +163,7 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   (`devkit_docs.features.documents`); the implementations of the document rules and the entrypoint path
   contract (`devkit_docs.features.governance`); the `DOCS_` codes and the proposal layout and effort vocabulary (`devkit_docs.base`).
   It registers the auto-selected `docs` bundle with its default `core` preset, document instructions and document
-  rule assets. It knows no delivery process: the `devkit.docs.status_overlay` entry-point group lets a delivery
+  rule assets. It classifies workspace anchors and checks direct prerequisite evidence. Methodologies own transitions. The `devkit.docs.status_overlay` entry-point group lets a delivery
   package change how `devkit docs list` shows a document's status, `devkit.docs.active_work` supplies the work under
   way per document and `devkit.docs.blockers` what holds an area's documents up (the `blockers` option of the area
   rollup use case `AreaRollupUseCase`).

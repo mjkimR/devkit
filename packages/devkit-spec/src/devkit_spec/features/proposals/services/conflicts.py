@@ -46,19 +46,18 @@ class UnreadableText(ValueError):
     """A stage is not UTF-8 text or its frontmatter does not parse."""
 
 
-def scan_reason(path: str, completed: Collection[str]) -> str | None:
+def scan_reason(path: str, historical: Collection[str]) -> str | None:
     """Why ``path`` is outside the handoff's rewrite scan set (``CAP-DLV-proposal-handoff`` 4.3), or ``None``.
 
     The set is every Markdown file under ``docs/`` and ``specs/`` outside directories starting with ``.``, except the
-    files of the bundles in ``completed`` (repository-relative directories of spec bundles with ``status:
-    completed``), whose ``feedback/`` stays in the set.
+    files of the completed or returned bundles in ``historical``, whose ``feedback/`` stays in the set.
     """
     if not path.endswith(".md"):
         return NOT_MARKDOWN
     parts = path.split("/")
     if len(parts) < 2 or parts[0] not in SOURCE_DIRECTORIES or any(part.startswith(".") for part in parts[:-1]):
         return OUTSIDE_SCAN
-    for bundle in completed:
+    for bundle in historical:
         if path.startswith(bundle + "/") and not path.startswith(f"{bundle}/{FEEDBACK}/"):
             return OUTSIDE_SCAN
     return None

@@ -24,17 +24,49 @@ until the owners agree on the current contents and intended update.
    Include the results in scope for finishing. Carry these facts in handoffs and omit them once the task ends.
 5. While a batch sequence is in progress, keep its one sequence pointer entry in `In flight` and rewrite it in place by `batch-sequence.md`; it adds no heading.
 6. Fill `Documents` as the template states; use `documents.md` for maintenance.
-7. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
+7. Before trimming superseded detail, [retain choices](#retain-choices) and [verify recovery](#verify-recovery).
+   Keep uncertainties, research-note links, surviving alternatives and reopening conditions that inform the next decision.
+   Link a retained research material by its `MAT-<slug>` ID, never a copy.
 8. While a failed approach affects the next action, keep its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; recheck them on resume.
 9. For an unfinished outcome, keep the request and constraints in `Goal and intended usage`.
    In `Run and verify`, identify the best verified result by recoverable revision or artifact and its checked inputs, or state that none qualifies. Keep unfinished work in `In flight`.
    In `Open questions and limitations`, give remaining allowances and which actions depend on unanswered decisions.
    In `Next useful action`, name the next authorized step or what would unblock it.
-10. Run `uv run devkit adaptive context check` after writing; fix every `ADAPTIVE_CONTEXT_INVALID` finding until it passes.
+10. Run `uv run devkit adaptive context check` after writing the candidate.
+    Fix every `ADAPTIVE_CONTEXT_INVALID` finding until it passes and verify recovery before replacement.
+
+## Retain choices
+
+1. For each consequential question, record the chosen option, who decided (user or Host), rationale,
+   evidence, viable alternatives and when to reopen it. Distinguish working assumptions from user decisions.
+2. Use `spec.md` or optional `decisions.md` in a workspace. For immediate work use existing product notes
+   or keep the facts inline. Link experiments and promote durable project decisions to the project's decision documents.
+   Link back to their full IDs. When a choice changes, link its replacement and explain why.
+3. Give a shared assumption or earlier decision one stable reference and link each dependent choice to it.
+   For example, link both deferring cancellation and omitting progress to `decisions.md#import-duration`
+   and its measured input. Follow `choice-impact.md` for identifying an exact premise.
+
+## Verify recovery
+
+1. Before rotating or upgrading the checkpoint, preserve the previous usable version in Git.
+   Preserve newer uncommitted facts separately and coordinate the single writer before proceeding.
+   Compare each active and paused task separately, including extension content, prior source, verification gaps and assignments.
+   Keep all required facts inline, including immediate work without a directory. Add workspace links beside them.
+2. In a fresh checkout of the candidate recover each task from the checkpoint and retained files alone.
+   Match the original task, goal, project, source, ownership, next action and remaining limits to the previous facts
+   and verified changes. Follow links through the workspace, pickup evidence, shared premises and supporting files.
+   Check the exact destination, section and evidence for every choice before replacing supplemental detail with links.
+3. On a broken link, failed check or missing fact, report the gap and keep the previous usable facts.
+   If already replaced, restore those facts from the saved version without overwriting concurrent changes.
+   Repair the destination or retain the detail inline, then repeat both checks.
+   After verified completion or published return remove only the ended task's in-flight entry.
 
 ## Resume
 
 1. Read `.devkit/adaptive-dev.md` if it exists and run `uv run devkit adaptive context check`. Treat an `ADAPTIVE_CONTEXT_STALE` warning as a hint that the record trails the code: check its facts against the current files and source identity, never act on it as current state.
+   For a recorded workspace, follow `shared-backlog` to check the published owner, attempt status and original evidence.
+   Verify recovery even on a matching commit. Never reopen a returned or completed task from an old checkpoint.
+   For a paused task, retain its original task object and verify continuation before publishing the resume.
 2. Run `uv run devkit adaptive boundary list`. Match each assignment to the live request and compare actual
    worktrees, HEADs, dirty paths and landing state in Git. Leave foreign or unattributed boundaries and worktrees untouched.
    Investigate missing or extra assignments. A request can be active without a boundary.

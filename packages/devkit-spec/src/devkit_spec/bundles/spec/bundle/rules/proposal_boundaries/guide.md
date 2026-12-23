@@ -11,7 +11,8 @@ exists. The Planning executor clears its reports before the `plan-accept` reques
 - **What is checked**: proposal anchors (`docs/proposals/PROP-<slug>/proposal.md` and single-file
   `docs/proposals/PROP-<slug>.md`) whose `status` is `draft`, `reviewing` or `accepted`; `rejected` proposals are
   skipped. In each, `target_area` (optional; absent is not reported) and every `boundaries.owns` item.
-  `boundaries.excludes` is not checked.
+  `boundaries.excludes` is not checked. A valid `status: queued`, `approach: unassigned` proposal needs no
+  formal boundaries. If ownership conflicts, checks still cover supplied paths under either default.
 - **Resolution**: an entry is a literal repository-relative path and resolves when it names an existing path, tried
   in this order:
   1. relative to the repository root (`packages/devkit-spec/src/devkit_spec/`, `docs/steering/glossary.md`);

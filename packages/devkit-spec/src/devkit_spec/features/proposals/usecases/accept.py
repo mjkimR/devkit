@@ -57,6 +57,7 @@ from devkit_spec.base.units import proposal_anchor
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import base_checkout_problem, checkout, planning_branches
 from devkit_spec.features.policy.usecases.approvals import approval_policy
+from devkit_spec.features.proposals.services.adoption import require_formal
 from devkit_spec.features.proposals.services.status import accepted_text
 from devkit_spec.features.proposals.usecases.handoff import (
     ACCEPT_GATE,
@@ -294,6 +295,7 @@ class AcceptProposalUseCase(BaseUseCase):
             raise ProposalInvalidError(f"{rel} cannot be read: {exc}", target_files=[rel]) from exc
         except FrontmatterError as exc:
             raise ProposalInvalidError(f"{rel}: {exc.message}", target_files=[rel]) from exc
+        require_formal(root, path)
         workflow = text_value(meta.get("workflow"))
         if not workflow:
             raise ProposalAcceptRefusedError(

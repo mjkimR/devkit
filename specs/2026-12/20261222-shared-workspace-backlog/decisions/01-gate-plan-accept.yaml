@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-shared-workspace-backlog
+by: user
+at: '2026-12-22T13:51:22.633483Z'

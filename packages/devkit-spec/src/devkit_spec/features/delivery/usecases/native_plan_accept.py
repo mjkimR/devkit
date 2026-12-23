@@ -46,6 +46,7 @@ from devkit_spec.base.units import proposal_unit
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.usecases.approvals import approval_policy
 from devkit_spec.features.proposals import AcceptProposalUseCase
+from devkit_spec.features.proposals.services.adoption import require_formal
 from devkit_spec.features.proposals.services.status import accepted_text
 from devkit_spec.features.proposals.usecases.scaffold import require_slug
 
@@ -132,6 +133,7 @@ class _Acceptance:
         plan = context.finish
         self.source = Path(plan.path)
         require_sdd(self.source, task_context=self.task_context)
+        require_formal(self.source, self.source / self.unit / "proposal.md")
         meta = parse((self.source / self.unit / "proposal.md").read_text()).data or {}
         workspace = Workspace(self.source)
         ref = workspace.resolve_unit(self.unit)

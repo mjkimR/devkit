@@ -17,6 +17,8 @@ aliases:
 
 # [ADR-roadmap-and-milestones-ledger] Repository-owned roadmap, milestone documents, merging and archive
 
+Superseded in part by `ADR-shared-request-ownership`: the draft-only representation of unstarted requests, the prohibition on carrying historical milestone identity to a workspace, the completed-status-only readiness test for transferred Adaptive work, and the Next work clauses limiting candidates to drafts and treating every incomplete spec as in progress.
+
 Superseded in part by `ADR-docs-root-archive-placement`: the flat-archive clause placing done and dropped milestones in `docs/roadmap/_archive/`, and the relocation batch clause landing readers before a content-preserving move.
 
 Superseded in part by `ADR-remove-plan-intent-gate`: Next work no longer selects confirm-the-intent from an absent gate record.

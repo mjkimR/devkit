@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 from click.testing import CliRunner
+from devkit.advisory import AdvisoryError
 from devkit_core.core import StatusRecord, dirty_paths, status_records
 from spec_support.delivery import _cli, _complete_proposal, _copy_repo, _start_worktree
 from spec_support.scope import git
@@ -66,6 +67,34 @@ def _worktree(repo: Path) -> Path:
     return repo.parent / "repo-wt-dev-idea"
 
 
+@pytest.mark.parametrize("case", ["excluded", "anchor", "dependency"])
+def test_excluded_projection_cannot_start_a_worktree(base: Path, case: str, tmp_path: Path) -> None:
+    text = (base / ".devkit/managed/spec/workflows/sdd-spec-feature.md").read_text()
+    definition = base / ".devkit/workflows/sdd-spec-feature.md"
+    definition.parent.mkdir(parents=True, exist_ok=True)
+    if case == "dependency":
+        # Simulate a legacy base committed before dependency validation was installed.
+        _hook(base, tmp_path, "pre-commit", "#!/bin/sh\nexit 0\n")
+        proposal = base / "docs/proposals/PROP-idea/proposal.md"
+        proposal.write_text(proposal.read_text().replace("status: accepted", "status: accepted\ndepends_on: 42"))
+        git(base, "add", "docs/proposals/PROP-idea/proposal.md")
+    else:
+        if case == "anchor":
+            text = text.replace("anchor: spec.md", "anchor: other.md")
+        else:
+            text = text.replace("status: [queued, returned]", "status: [queued, returned, planned]")
+        definition.write_text(text)
+        git(base, "add", "-f", ".devkit/workflows/sdd-spec-feature.md")
+    git(base, "commit", "-qm", "unusable handoff")
+    evidence = {"task_id": "idea", "approach": "sdd", "origin": "/spec"}
+    context = json.dumps({"mode": "continue", "task_id": "idea", "state": "active", "evidence": [evidence]})
+    with pytest.raises(AdvisoryError) as error:
+        HandoffUseCase(base).execute("idea", "low", task_context=context)
+    assert error.value.code == ("SPEC_PROPOSAL_INVALID" if case == "dependency" else "WORKFLOW_NOT_BINDABLE")
+    assert not _worktree(base).exists()
+    assert not git(base, "branch", "--list", "dev-idea")
+
+
 # AC-01
 def test_a_completed_handoff_is_one_clean_child_of_the_reviewed_base(base: Path, tmp_path: Path) -> None:
     reviewed = git(base, "rev-parse", "HEAD")
@@ -89,6 +118,21 @@ def test_a_completed_handoff_is_one_clean_child_of_the_reviewed_base(base: Path,
     changed = git(worktree, "diff", "--name-only", "--no-renames", reviewed, head).splitlines()
     assert "docs/proposals/PROP-idea/proposal.md" in changed
     assert any(path.startswith("specs/") and path.endswith("/spec.md") for path in changed)
+
+
+def test_translated_alias_collision_refuses_before_creating_worktree(base: Path) -> None:
+    anchor = base / "docs/proposals/PROP-idea/proposal.md"
+    anchor.write_text(anchor.read_text().replace("id: PROP-idea", "id: PROP-idea\naliases: [PROP-earlier]", 1))
+    history = base / "specs/2026-12/20261201-earlier/spec.md"
+    history.parent.mkdir(parents=True)
+    history.write_text("---\nid: SPEC-earlier\ntitle: Attempt\napproach: adaptive-dev\nstatus: returned\n---\n")
+    git(base, "add", ".")
+    git(base, "commit", "-qm", "retain a returned attempt")
+    result = CliRunner().invoke(proposal_group, ["handoff", "idea", "--effort", "low", "-w", str(base)])
+    assert result.exit_code == 2 and "SPEC_PROPOSAL_TARGET_EXISTS" in result.output, result.output
+    assert not _worktree(base).exists()
+    assert not git(base, "branch", "--list", "dev-idea")
+    assert not dirty_paths(base)
 
 
 def test_a_dirty_base_names_real_paths_and_both_rename_names(base: Path) -> None:

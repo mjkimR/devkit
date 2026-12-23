@@ -130,6 +130,30 @@ def test_an_unreadable_or_unbound_anchor_refuses(tmp_path: Path, files: dict[str
     assert len(reasons) == 1 and reason in reasons[0]
 
 
+@pytest.mark.parametrize("default", ["sdd", "adaptive-dev"])
+def test_attachment_checks_ownership_at_the_pinned_tip(tmp_path: Path, default: str) -> None:
+    root = _repo(tmp_path)
+    spec = "---\nid: SPEC-login\ntitle: Login\nstatus: active\napproach: adaptive-dev\n---\n"
+    queued = (
+        "---\nid: PROP-login\ntitle: Login\nsummary: Sign in.\ncreated: 2026-10-01\n"
+        "status: queued\napproach: unassigned\n---\n## Request\nSign in\n## Rationale\nAccess\n"
+    )
+    adaptive = _commit(root, "dev-login", {f"{SPEC}/spec.md": spec})
+    neutral = _commit(root, "plan-login", {f"{PROPOSAL}/proposal.md": queued})
+    package = "docs/packages/api/proposals/PROP-login"
+    namespaced = _commit(root, "package", {f"{package}/proposal.md": queued})
+    broken = _commit(root, "broken", {f"{SPEC}/spec.md": spec, f"{SPEC}/plan.md": "# SDD\n"})
+    conflict = _commit(
+        root, "conflict", {f"{PROPOSAL}/proposal.md": queued.replace("status:", "workflow: sdd-proposal\nstatus:")}
+    )
+    write(root, ".devkit/config.toml", f'[development]\napproach="{default}"\n')
+    assert attach_check(root, "dev-login", SPEC, adaptive) == []
+    assert attach_check(root, "plan-login", PROPOSAL, neutral) == []
+    assert attach_check(root, "plan-login", package, namespaced) == []
+    assert "conflicting formal artifact" in attach_check(root, "dev-login", SPEC, broken)[0]
+    assert "conflicting formal field" in attach_check(root, "plan-login", PROPOSAL, conflict)[0]
+
+
 def test_devkit_refuses_attaching_a_branch_to_another_unit_through_the_installed_extension(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     _commit(

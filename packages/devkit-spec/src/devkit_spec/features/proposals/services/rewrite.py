@@ -7,7 +7,7 @@ never fails a handoff: a link or reference without a new target, and a file that
 
 Every Markdown file under ``docs/`` and ``specs/`` is scanned except the proposal itself, directories starting with
 ``.``, symbolic links, the remark stores (``in_remark_store``), whose files only their author and ``devkit docs
-remarks`` change, and the files of completed spec bundles, which record the proposal as it was (their feedback
+remarks`` change, and the files of historical spec bundles, which record the proposal as it was (their feedback
 aside, which stays current). ``rewrite_aliases`` then brings the references of the carried and promoted
 documents themselves up to date, as ``RULE-document-reference``'s fixer would.
 """
@@ -24,7 +24,7 @@ from pathlib import Path
 from devkit_agt.features.rules import LineKind, LinkRelocation, relocate_links, scan
 from devkit_core.core import FrontmatterError, atomic_write_text
 from devkit_core.core.frontmatter import locate
-from devkit_docs.base.layout import FEEDBACK
+from devkit_docs.base.layout import FEEDBACK, is_spec_anchor
 from devkit_docs.features.documents import (
     Document,
     DocumentIndex,
@@ -36,6 +36,7 @@ from devkit_docs.features.documents import (
 from devkit_docs.features.documents.models.model import is_unit_anchor
 from devkit_docs.features.documents.repositories.index import SOURCE_DIRECTORIES
 from devkit_docs.features.documents.services.dependencies import target_problem
+from devkit_docs.features.documents.services.handoff import handed_off
 from devkit_docs.features.documents.services.rewrite import rewrite
 
 LINK = "link"
@@ -121,24 +122,20 @@ class RewriteReport:
     unresolved: list[Unresolved] = field(default_factory=list)
 
 
-def completed_bundles(index: DocumentIndex) -> set[str]:
-    """Absolute directories of the spec bundles whose ``spec.md`` has ``status: completed``."""
-    found = set()
-    for document in index.documents:
-        parts = document.path.split("/")
-        if len(parts) == 4 and parts[0] == "specs" and parts[3] == "spec.md" and document.status.lower() == "completed":
-            found.add(str(index.root / "/".join(parts[:3])))
-    return found
+def historical_bundles(index: DocumentIndex) -> set[str]:
+    """Project-relative directories of completed specs and valid returned attempts in this snapshot."""
+    return {path.rpartition("/")[0] for path in index.historical if is_spec_anchor(path)}
 
 
 def markdown_files(root: Path, plan: RelocationPlan, skip: set[str]) -> list[str]:
     """Absolute paths of the Markdown files to scan, sorted.
 
-    ``skip`` holds bundle directories whose files are work history (``completed_bundles``); their ``feedback/``
+    ``skip`` holds bundle directories whose files are work history (``historical_bundles``); their ``feedback/``
     directory is scanned all the same, since feedback stays current until a hygiene session settles it. The remark
     stores are never walked: a remark changes only by an authored edit or ``devkit docs remarks``.
     """
     files: list[str] = []
+    skip = {str(root / bundle) for bundle in skip}
     for name in SOURCE_DIRECTORIES:
         base = root / name
         if base.is_symlink() or not base.is_dir():
@@ -260,11 +257,8 @@ def current_id(index: DocumentIndex, document: Document, target: str) -> str | N
     declares names the one document ``SPEC-<slug>`` resolves to (the proposal was handed off), and an alias of another
     document names that document's ID. A declared ID, an ambiguous or unknown name and the document's own alias stay.
     """
-    slug = target.removeprefix("PROP-")
-    if slug != target and not index.declares(target):
-        spec = index.canonical(f"SPEC-{slug}")
-        if spec is not None:
-            return spec[0].id
+    if spec := handed_off(index, target):
+        return spec
     found = index.canonical(target)
     if found is None or found[1] is None or found[0].path == document.path:
         return None

@@ -7,6 +7,19 @@ environment and the boundary and plan file formats. The commands dispatch no age
 
 ## Usage
 
+### Find or resume shared work
+
+Upgrade older readers and fixers before editing a mixed tree. Use `devkit docs list proposal spec --all-namespaces -n 0`.
+Add `--history` for completed and returned attempts. Filter the joined view by state and current or former
+milestone. Include unassigned requests. Find a former ID in pickup evidence and follow reciprocal return
+links. Check `git log --fixed-strings --grep=<original-ID> <base>` for dispositions.
+
+Follow `shared-backlog` before pickup. On a stale base or lost acknowledgment, compare the published
+proposal ID, revision, task and project. Reuse an exact result, rebuild on an unchanged owner or
+stop at competing evidence. Open the verification file relative to the workspace before relying on
+a transferred completion. A paused task resumes using the original evidence despite a changed default.
+Immediate work can proceed without a workspace.
+
 Install devkit-adaptive and run the commands from any worktree of the repository; they require no approach value.
 
 ```bash

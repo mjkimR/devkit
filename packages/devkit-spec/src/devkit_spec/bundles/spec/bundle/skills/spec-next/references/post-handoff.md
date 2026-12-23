@@ -11,6 +11,8 @@ Review every unresolved link or rewritten reference the handoff reports (`SPEC_P
 `unresolved` and `rewritten` on the handoff result.
 
 - The plain handoff commits nothing: commit these fixes with its writes.
+- For an adopted request, check the original proposal identity and `pickup.yaml` in dated materials.
+- Keep returned attempts unchanged except for live feedback references.
 - The composed handoff (`--effort`) already committed its transaction (`commit=`): commit the fixes on `dev-<slug>`
   as a later Host commit before a worker starts.
 

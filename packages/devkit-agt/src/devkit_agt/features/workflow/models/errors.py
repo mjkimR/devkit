@@ -223,7 +223,7 @@ class WorkflowInvalidError(WorkflowError):
 
 
 class WorkflowNotBindableError(WorkflowError):
-    """A definition named by path is not the discovered definition of its id, so a binding (an id) cannot name it."""
+    """A binding would name an undiscoverable definition or enroll an excluded anchor."""
 
     code = "WORKFLOW_NOT_BINDABLE"
     input_error = True

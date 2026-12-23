@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
-from devkit_agt.features.workflow.models.binding import Binding, HistoryEntry
+from devkit_agt.features.workflow.models.binding import Binding, BindingExclusions, HistoryEntry, require_allowed
 from devkit_agt.features.workflow.models.checks import CheckResult
 from devkit_agt.features.workflow.models.decision_records import HANDOFF_REQUEST, Decision
 from devkit_agt.features.workflow.models.definition import HANDOFF_GATE, WorkflowDocument
 from devkit_agt.features.workflow.models.errors import (
+    AnchorInvalidError,
     HandoffChoiceIgnoredError,
     HandoffChoiceRequiredError,
     HandoffHeldError,
@@ -28,6 +29,7 @@ from devkit_agt.features.workflow.models.handoff import CandidateResult, Handoff
 from devkit_agt.features.workflow.models.requests import candidate_summary
 from devkit_agt.features.workflow.repositories.unit.binding import render_binding, replace_text
 from devkit_agt.features.workflow.repositories.unit.decisions import load_decisions, new_decision, write_decision
+from devkit_agt.features.workflow.repositories.unit.frontmatter import FrontmatterError, parse
 
 if TYPE_CHECKING:
     from devkit_agt.features.workflow.models.results import UnitEvaluation
@@ -99,6 +101,20 @@ class HandoffPlan:
     policy: str
     decision: Decision | None  # the recorded choice used, if any
     explicit: bool  # the caller named the target
+    binding_exclusions: BindingExclusions = ()
+    _workspace: Workspace | None = field(default=None, repr=False, compare=False)
+
+    def _read_anchor(self, exclusions: BindingExclusions) -> str:
+        """Validate the text that will be used for the binding write."""
+        unit = self.unit
+        display = f"{unit.rel}/{unit.anchor}"
+        try:
+            text = unit.anchor_path.read_text("utf-8")
+            if exclusions or self.target.binding_exclusions:
+                require_allowed(parse(text), display, (*exclusions, *self.target.binding_exclusions))
+        except (FrontmatterError, OSError, UnicodeError) as exc:
+            raise AnchorInvalidError(f"{unit.anchor}: {exc}", target_files=[display]) from exc
+        return text
 
 
 @dataclass(frozen=True)
@@ -214,7 +230,11 @@ def plan_handoff(ws: Workspace, unit: UnitRef, result: UnitEvaluation, choice: s
             fix=f"Relocate the unit into the layout of {target.id} (anchor {target_anchor}), then bind the unit at its new"
             f" directory to {target.id} with the bind command's --workflow",
         )
-    return HandoffPlan(unit, doc, target, policy, decision, explicit)
+    exclusions = ws.binding_exclusions(unit.anchor, doc, unit_dir=unit.dir)
+    plan = HandoffPlan(unit, doc, target, policy, decision, explicit, exclusions, _workspace=ws)
+    if exclusions or target.binding_exclusions:
+        plan._read_anchor(exclusions)
+    return plan
 
 
 def apply_handoff(plan: HandoffPlan, *, when: date | None = None, by: str = "") -> HandoffOutcome:
@@ -231,7 +251,11 @@ def apply_handoff(plan: HandoffPlan, *, when: date | None = None, by: str = "") 
     """
     unit = plan.unit
     decision = plan.decision
-    text = unit.anchor_path.read_text("utf-8")
+    # A link can change between planning and applying, even if the unit path is unchanged.
+    exclusions = plan.binding_exclusions
+    if plan._workspace is not None:
+        exclusions = plan._workspace.binding_exclusions(unit.anchor, plan.source, unit_dir=unit.dir)
+    text = plan._read_anchor(exclusions)
     written: Decision | None = None
     try:
         if plan.explicit:

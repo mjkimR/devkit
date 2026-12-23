@@ -20,8 +20,17 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
   explicit targets.
 - **What is not**: `README.md`, templates (`*-template.md`, `*_template.md`), files and directories starting with
   `.` and `materials/` directories.
-- **The `namespace` field**: checked in the bundle anchors, a proposal's `proposal.md` under `docs/proposals/` and a
-  spec's `spec.md` under `specs/`, when they set it. Current anchors are checked when targeted, a completed spec only
+- For an Adaptive workspace, set `id: SPEC-<slug>` matching the dated directory, a nonblank `title`,
+  `approach: adaptive-dev` and `status` of `active`, `paused`, `returned` or `completed`. The body may be empty.
+- For a neutral proposal, use `PROP-<slug>/proposal.md` under the global or namespace proposals directory.
+  Set the matching ID, title, English summary, creation date, `status: queued` and `approach: unassigned`.
+  Write nonempty Request and Rationale sections.
+- Keep workflow fields, task kind, effort, plans, tasks, reconciliation, blueprints and reserved workflow records
+  out of both. If the rule reports `invalid workspace`, compare the retained source before repairing it by hand.
+  The fix leaves conflicting anchors unchanged. An omitted approach keeps legacy handling.
+  If only a conflicting record is targeted, check the anchor beside it before changing that record.
+- **The `namespace` field**: checked on proposal and spec anchors when they set it.
+  Current anchors are checked when targeted, a completed spec or valid returned Adaptive attempt only
   when named as an explicit target; a run that targets `.devkit/config.toml` checks every current anchor not matched
   by `[rules] exclude`, since a change to the registry can invalidate them.
 - **The `planning_effort` and `dev_effort` fields**: checked in proposal anchors (`docs/proposals/PROP-<slug>/proposal.md`

@@ -38,6 +38,9 @@ proposal may still change. Each command validates its arguments before its first
 1. **Planning policy**: Authoring operations MUST retain the approval, eligibility, preservation and retirement
    policies in `CAP-DLV-proposal-planning` §3; the interfaces below define their execution.
 
+2. **Formal adoption**: WHEN adopting with `new --from-queue`, the command MUST require a matching SDD continuation and convert only the exact committed neutral proposal in place after normal creation checks. An unavailable formal workflow blocks adoption before mutation.
+3. **Neutral protection**: IF any other formal mutation targets a neutral or contradictory anchor, THEN the command MUST refuse without modifying that anchor.
+
 ## 4. Interfaces & Data Contracts
 
 Proposal and PADR creation and proposal extension accept the optional library keyword
@@ -47,6 +50,15 @@ refusals (`ARGUMENT_INVALID`, `TASK_APPROACH_UNRESOLVED`, `SPEC_LIFECYCLE_INACTI
 Omission keeps project behavior. Task selection grants no approval.
 
 ### 4.1 Commands and Options
+
+`devkit spec proposal new <slug> --from-queue --task-kind feature|bugfix --task-context JSON` accepts the exact slug or full proposal ID.
+Adopt from `docs/proposals/PROP-<slug>/proposal.md` at the project root, with namespace in metadata.
+Exclude title, summary, area, milestone, namespace, effort, ancestry, decomposition and target-docs options.
+`CreateProposalUseCase.execute` accepts `from_queue=True` with `task_kind` and `task_context`. Success keeps the ordinary proposal output,
+preserves the body and supporting files, sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
+The resulting bound draft still needs publication before Planning. Existing argument, missing proposal, invalid source,
+competition, collision and workflow errors apply. Check the published owner before retrying a refusal.
+
 
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
 
@@ -123,17 +135,18 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `SPEC_PROPOSAL_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalSlugError` | The slug, or a PADR title or `--slug`, keeps no letter or digit after normalization; a new proposal's or PADR's slug has no letter in its first segment (`[FIX]`: rename it, or pass `--slug` to `padr`). |
-| `SPEC_PROPOSAL_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalExistsError` | `new`: the bundle or `PROP-<slug>.md` exists, or another document declares `PROP-<slug>` as an alias; `[TARGET]` lists it. `new --with-target-docs` on an existing bundle: its `target-docs.md` exists (`[TARGET]`); a bundle without `proposal.md` and a single-file proposal keep the first condition. |
+| `SPEC_PROPOSAL_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalSlugError` | The slug, or a PADR title or `--slug`, keeps no letter or digit after normalization; a new proposal's or PADR's slug has no letter in its first segment (`[FIX]`: rename it, or pass `--slug` to `padr`). Also applies to `--from-queue` when the spelling differs from the exact slug or full ID. |
+| `SPEC_PROPOSAL_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalExistsError` | `new`: the bundle or `PROP-<slug>.md` exists, or another document declares `PROP-<slug>` as an alias; `[TARGET]` lists it. `new --with-target-docs` on an existing bundle: its `target-docs.md` exists (`[TARGET]`); a bundle without `proposal.md` and a single-file proposal keep the first condition. Also applies to `--from-queue` when a package-local proposal occupies this slug. |
 | `SPEC_PADR_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalDecisionExistsError` | `padr`: a document already declares the PADR ID; `[TARGET]` lists it. |
 | `SPEC_PROPOSAL_SLUG_CONFLICT` | `ERROR` (`INTERACTION`) | `ProposalSlugConflictError` | `SPEC-<slug>` exists (`[TARGET]`); the user picks another slug or drops the duplicate. |
-| `SPEC_PROPOSAL_NOT_FOUND` | `ERROR` (`INPUT_ERROR`) | `ProposalNotFoundError` | No bundle or single-file proposal has the slug (`padr`: no bundle); `new`: `--supersedes` names a proposal that does not exist. |
+| `SPEC_PROPOSAL_NOT_FOUND` | `ERROR` (`INPUT_ERROR`) | `ProposalNotFoundError` | No bundle or single-file proposal has the slug (`padr`: no bundle); `new`: `--supersedes` names a proposal that does not exist. Also applies to `--from-queue` when the root proposal anchor is missing. |
 | `SPEC_PROPOSAL_REJECTED_PENDING` | `WARNING` | `ProposalRejectedPendingWarning` | `rules check -p hygiene` (whole workspace): a proposal with `status: rejected` is on the base, merged before the rejection procedure or by mistake; `[FIX]` finds the commit that set the status and its reason, then applies the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` in one base commit (rejection ADR when lasting, feedback retirement, prerequisite disposition, deletion) and reverts what the merged Planning branch changed outside the proposal directory, planned rules included. |
-| `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`, its negative answer): Backlog may not change the proposal, because its `plan-<slug>` exists (locally or fetched; `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`, whose one exception is the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) or it is no longer `draft`. `padr`, `new --with-target-docs` on an existing bundle and `new --decomposed-from` (exit `2`): `plan-<slug>` exists and the checkout is not on it, or the parent left `draft`. |
-| `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; `new --with-target-docs` reads an existing bundle's `proposal.md`. |
+| `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`, its negative answer): Backlog may not change the proposal, because its `plan-<slug>` exists (locally or fetched; `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`, whose one exception is the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) or it is no longer `draft`. `padr`, `new --with-target-docs` on an existing bundle and `new --decomposed-from` (exit `2`): `plan-<slug>` exists and the checkout is not on it, or the parent left `draft`. Also applies to `--from-queue` when a local or known remote plan or development branch exists for the ID or an alias. |
+| `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; `new --with-target-docs` reads an existing bundle's `proposal.md`. Also applies to `--from-queue` when the bundle differs from its committed inventory, includes unsafe paths or pickup evidence, lacks verifiable neutral ownership or has incomplete history. |
 | `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `new`: the proposal `--supersedes` names is not `accepted`; a supersede replaces an accepted proposal only. |
 | `SPEC_PROPOSAL_MILESTONE_INACTIVE` | `NOTICE` | `ProposalMilestoneInactiveNotice` | `new --milestone`: the canonical milestone is done or dropped; creation succeeds and the notice names its ID and state and advises membership review. Milestone status and completion assertions are unchanged; no approval gate is added and `--strict` still exits `0` for this notice. |
-| `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` | `ProposalWorkflowError` | With task context, `new` cannot bind the proposal workflow. Restore and validate it before retrying. |
+| `WORKFLOW_NOT_BINDABLE` | `ERROR` (`INPUT_ERROR`) | `WorkflowNotBindableError` | The workflow excludes the projected draft. Check its anchor and binding exclusions. |
+| `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` | `ProposalWorkflowError` | With task context, `new` cannot bind the proposal workflow. Restore and validate it before retrying. Also applies to `--from-queue` when the required workflow is unavailable or invalid. |
 | `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `new` without context: `sdd-proposal` is not available, `proposal.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `new`: `--namespace` is neither `global` nor registered, `--task-kind` is not `feature` or `bugfix`, `--planning-effort` or `--dev-effort` is not `low`, `medium` or `high`, `--supersedes` names no other proposal. `new --with-target-docs` on an existing bundle: a creation option is given (`[TARGET]` lists each). `new`, `padr`: stripped `--summary` is empty, longer than 300 characters or not English. |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `new`: `--namespace` is neither `global` nor registered, `--task-kind` is not `feature` or `bugfix`, `--planning-effort` or `--dev-effort` is not `low`, `medium` or `high`, `--supersedes` names no other proposal. `new --with-target-docs` on an existing bundle: a creation option is given (`[TARGET]` lists each). `new`, `padr`: stripped `--summary` is empty, longer than 300 characters or not English. Also applies to `--from-queue` when creation options conflict or required task context or explicit task kind is absent. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace registry must be read: `new` without `--namespace global` (`CAP-DOCS-namespaces`). |

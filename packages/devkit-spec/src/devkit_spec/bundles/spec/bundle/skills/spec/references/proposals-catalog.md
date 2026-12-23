@@ -6,12 +6,30 @@ keep no `archive/` directories.
 
 ## 1. Lifecycle
 
+- `queued` with `approach: unassigned`: follow [neutral requests](backlog.md#neutral-requests). For SDD pickup,
+  use [adoption](#sdd-adoption) before applying the formal lifecycle and layout below.
 - `draft` / `reviewing`: in Backlog, scaffold with `devkit spec proposal new <slug>` (`--task-kind bugfix` for a defect, `--with-target-docs` to also scaffold `target-docs.md`; on an existing bundle without it, `new <slug> --with-target-docs` with no other option adds only that file) and state the core hypothesis and spike questions in `proposal.md`. Planning runs on `plan-<slug>` ([planning](planning.md)).
 - `accepted`: `plan-accept`, recorded with `devkit spec proposal accept-plan` after Planning or `devkit spec proposal accept --direct` for an eligible draft in Backlog, sets `status: accepted`. Accept and handoff may share one request or happen separately.
 - `devkit spec proposal handoff <slug>` starts Development: it creates the spec at `specs/{YYYY-MM}/{YYYYMMDD}-{slug}/` bound to `sdd-spec-<task_kind>`, carries the `plan-accept` record, promotes PADRs into `docs/decisions/`, moves `materials/` and any other bundle file (such as a `notes.md`) into `docs/materials/`, copies `target-docs.md` (if present) to the spec directory, rewrites Markdown links and ID references into the bundle, and removes the bundle directory. Follow up the reported unresolved links (`spec-next` skill).
 - Rejection: one base commit deletes the draft and keeps what is still useful, and `plan-<slug>` is discarded unmerged ([proposal rejection](proposal-rejection.md)); `status: rejected` is never written on the base. `rejected` is a legacy status of a proposal merged as rejected before that procedure or by mistake; the same procedure removes it.
 
-## 2. Bundle layout and frontmatter
+### SDD adoption
+
+1. For an authorized pickup, follow the `spec` skill's routing and [direct prerequisite check](../../spec-next/references/next-work.md#direct-unit-prerequisite-procedure).
+   Require a matching SDD continuation and the `sdd-proposal` workflow.
+2. Check `devkit spec proposal new --help` for `--from-queue`. If unavailable, stop before editing the request.
+   In the shared procedure's isolated candidate at the observed base commit, use the `--from-queue` option of
+   `devkit spec proposal new <slug>` with `--task-context JSON` for the verified continuation.
+   Supply `--task-kind feature` or, for a defect, `--task-kind bugfix`. Omit creation and extension options.
+   On refusal, preserve the source and report the blocker. Never fall back to an unbound draft or a generic bind.
+3. Verify the same ID and directory, formal draft binding, original request, supporting files and `materials/pickup.yaml`
+   against the published source. Preserve outgoing prerequisites and any ordering exception separately.
+4. Publish through `shared-backlog` before Planning or direct acceptance. On retry, match the original proposal ID,
+   source revision and task identity to the published owner. Resume an exact match and stop on a competing claim.
+5. Apply the [split screen](backlog.md#size-estimates-and-the-split-screen) and the normal SDD gates.
+   At handoff verify the pickup record in dated materials.
+
+## 2. Formal bundle layout and frontmatter
 
 ```text
 docs/proposals/PROP-{slug}/

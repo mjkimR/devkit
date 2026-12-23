@@ -87,6 +87,7 @@ Prose for humans and agents. Not parsed.
 | `checks` | no | Extra `runner` or `human` checks the workflow declares. Each has `name` (`[a-z][a-z0-9-]*`), `class` and `description`, and nothing else. Names must be unique, and must not collide with built-in checks, nor with a gate of the workflow (so `--given` stays unambiguous). |
 | `stages` | yes | Ordered stage list, at least one. |
 | `next` | no | Workflows this one may hand a completed unit to. See [Handoff Candidates](#handoff-candidates). |
+| `binding_exclusions` | no | Field-to-values map of excluded anchors (§3). |
 | `layout` | no | Mapping with any of `work_dir`, `unit_path`, `anchor`; each overrides the `[workflow]` default for this workflow's units and is validated like the configuration key. See `CAP-DLV-workflow-orchestration` §2 Per-Definition Layout. |
 | `gates` | no | Mapping of a gate name (the `human_gate` of a stage) to `{answer: record \| given, policies: [...]}`. `answer` defaults to `record`. `given` means a person's approval reaches the engine as `next --given <gate>` and the executor writes no decision record: use it for a gate asked after the work is final, where a record would need one more commit. Evaluation does not change (a record still satisfies the gate); the gate's `[REQUEST]` and `show`'s `[GATE]` line end with `answer=given`. `policies` narrows the `[workflow.approvals]` policies the gate accepts to a non-empty list of distinct values of `ask`, `auto` and `off` that includes `ask` (the policy of an unset gate); a methodology fixes a gate to a person with `[ask]`. A configured policy outside it is refused with `WORKFLOW_GATE_POLICY` (`CAP-DLV-workflow-orchestration` §3), and `show`'s `[GATE]` line ends with `policies=...`. A name that is no stage's gate, or another key or value, is an error. |
 
@@ -190,3 +191,10 @@ On `next` (the policy lives in the library, `Workspace.evaluate_unit`):
 - Unbound anchor: evaluated against the configured default; output says `bound=no`.
 - Bound: evaluated against the current definition; changes take effect without rebinding.
 - Bound to another workflow than the one evaluated (a library caller passing a workflow): `[BOUND_ELSEWHERE: workflow=<bound id>]` and JSON `bound_elsewhere` name the binding.
+
+1. **Binding exclusions**: WHERE SDD supplies a proposal or spec workflow, it MUST exclude `approach: unassigned`, `approach: adaptive-dev` and `status: queued` on either anchor. Spec workflows also exclude `status: returned`. These exclusions survive conflicting metadata and project overrides on both original and effective anchor names.
+
+The optional `binding_exclusions` map pairs nonempty field names with nonempty lists of nonempty strings.
+A matching string value after trimming and case folding is sufficient for refusal. Discoverable definitions
+protect the same anchor across workflow choices. The generic reader checks actual and projected frontmatter
+without importing the document classifier. See `CAP-DLV-cli-and-output` for recovery.

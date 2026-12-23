@@ -1,0 +1,58 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T14:50:20.044890Z'
+status: completed
+review: review-01.yaml
+summary: Review 01 closed. Ten new regressions failed before fixes and passed after. Verified generated and committed binding inputs, shared evidence and complete sections. The plan covers graph identity and a new test verifies record bytes. Cross-package behavior requires independent round 2.
+findings:
+- issue: Direct handoff can retire a locally relabeled queued request
+  evidence: 'packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py:352-367,424-452,541,618-621,642-645 (lens: contract, edge), delivery/cli/proposals.py:521 (lens: contract), services/adoption.py:22-50 (lens: edge)'
+  failure_condition: Remove approach and set accepted on dev-slug while committed source remains queued
+  suggested_action: Check committed ownership before any mutation and test unchanged bytes
+  resolution: resolved
+  severity: P1
+- issue: Generic binding admits returned work with missing or null approach
+  evidence: 'packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:6-8 and sdd-spec-bugfix.md:6-8, documents/models/workspace.py:105,136, workflow/usecases/workspace.py:499-510 (lens: contract, edge, drift), workflow/models/binding.py:15-17 (lens: contract)'
+  failure_condition: Returned status loses approach and explicit or default bind creates SDD workflow
+  suggested_action: Exclude returned status and test bind and envelope refusal
+  resolution: resolved
+  severity: P1
+- issue: Ordinary creation and handoff omit projected binding exclusions
+  evidence: 'packages/devkit-spec/src/devkit_spec/features/proposals/usecases/binding.py:89-98, scaffold.py:732-740,767-771, specs.py:223,238,435, tests/integration/features/proposals/test_adoption.py:179-195 (lens: contract)'
+  failure_condition: Custom workflow excludes draft but new still writes an unusable bound Unit
+  suggested_action: Validate final projected headers before writing ordinary proposal, direct spec and handoff
+  resolution: resolved
+  severity: P1
+- issue: Stripped approach can release transfer with incomplete pickup
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py:105-106, services/workspace.py:141-163, packages/devkit-spec/src/devkit_spec/features/scope/services/blockers.py:117 (lens: edge)'
+  failure_condition: Adaptive transfer retains pickup evidence but loses approach before completed status
+  suggested_action: Reject contradictory retained evidence and preserve legacy behavior
+  resolution: resolved
+  severity: P1
+- issue: Nested headings truncate request and rationale
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py:30-40, services/workspace.py:130-136, packages/devkit-spec/src/devkit_spec/features/proposals/services/adoption.py:167-176, shared-backlog.md:125 (lens: drift)'
+  failure_condition: Free-form goal has a subheading before its end
+  suggested_action: Keep nested headings and body through next same or higher heading
+  resolution: resolved
+  severity: P1
+- issue: Neutral reader accepts invalid task evidence or malformed links
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py:125-135, services/workspace.py:126-128, packages/devkit-spec/src/devkit_spec/features/proposals/services/adoption.py:151-152,164-166 (lens: drift)'
+  failure_condition: task_id active-task or links 42 passes indexing but fails adoption
+  suggested_action: Centralize checks and test diagnostics and dependency evidence
+  resolution: resolved
+  severity: P1
+- issue: Design impact omits graph snapshot identity
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py:53-65,102,169, DESIGN-document-graph-refresh:29-34,82-84 (lens: drift)'
+  failure_condition: Decision and envelope YAML now changes snapshot digest and invalid UTF-8 triggers DOCS_GRAPH_SNAPSHOT
+  suggested_action: Record affected design and verify digest and errors
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS just test-affected mode=full 9738 passed 4 skipped, 484 passed 12 skipped --tier e2e
+  lint: PASS just lint-check, just check, rules check, rules check --ci --base f2e96874e and sync --check
+  build: PASS all 10 declared exits and 9 deployed rule suites, installed consumers in full E2E
+diff_scope:
+  base: b6f6df2da0d5e5f1056205df39f2834bf6882cc9
+  head: 5e605150168cfc10c97f6ca2c5caff3aa8d414ed

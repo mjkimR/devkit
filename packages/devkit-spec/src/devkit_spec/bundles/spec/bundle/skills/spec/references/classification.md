@@ -9,9 +9,10 @@ The axes and workflows are in the spec constitution (`devkit get-context spec`);
 - `task-kind` stays provisional until `plan-accept` or the spec Unit's creation.
 - Large but clear work is `spec`; small work with an open direction is `proposal`.
 - Choose `activity-effort` per later activity ([effort](effort.md)), preserving explicit user choices and required review.
-- Run Backlog in `direct` mode per [repository Backlog](backlog.md). Commit the requested draft before starting Planning from the base HEAD; create no intent approval record.
+- For neutral pickup under SDD, use proposal depth and [adopt in place](proposals-catalog.md#sdd-adoption) before Planning or direct acceptance.
+- Run formal Backlog in `direct` mode per [repository Backlog](backlog.md). Commit the requested draft before starting Planning from the base HEAD and create no intent approval record.
 - Decompose a request with independently delivered outcomes into drafts first; one proposal hands off to one spec.
-- Record a follow-up found during other work as feedback by default, or as a draft proposal in the current checkout.
+- Record an incidental follow-up as feedback by default. On an explicit decision to defer it, use [neutral capture](backlog.md#neutral-requests).
 - To change a depth or end Development without a merge, read [depth changes and close](depth-and-close.md).
 
 ## 2. Inline Planning (`session`, `spec`) and the problem rule

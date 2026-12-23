@@ -10,7 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from devkit.advisory import AdvisoryError
-from devkit_agt.features.workflow import Binding, Workspace
+from devkit_agt.features.workflow import Binding, WorkflowNotBindableError, Workspace
+from devkit_core.core.frontmatter import parse
 from devkit_core.core.logs import get_logger
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
@@ -41,6 +42,23 @@ def unbound_guidance(root: Path, unit: str, default: str) -> tuple[str, tuple[st
     )
 
 
+def check_generated_binding(root: Path, anchor: Path, text: str, binding: Binding | None) -> None:
+    """Check the exact generated status, metadata and binding before creating any directory."""
+    if binding is None:
+        return
+    workspace = Workspace(root, lint=None, ancestor=None)
+    doc = workspace.definition(binding.workflow)
+    if workspace.anchor_for(doc) != anchor.name:
+        target = anchor.relative_to(root).as_posix()
+        raise WorkflowNotBindableError(
+            f"{doc.id} cannot bind {target}: its anchor is {workspace.anchor_for(doc)}",
+            target_files=[target],
+            fix=f"Select a workflow with anchor {anchor.name} or repair the project override before retrying",
+        )
+    projected = {**(parse(text).data or {}), "workflow": binding.workflow}
+    workspace.require_bindable_anchor(doc, projected, anchor.relative_to(root).as_posix())
+
+
 def resolve_binding(
     root: Path,
     value: object,
@@ -50,6 +68,7 @@ def resolve_binding(
     default: str = DEFAULT_WORKFLOW,
     required: bool = False,
     error: type[SpecError] = ProposalWorkflowError,
+    projected: dict[str, object] | None = None,
 ) -> tuple[Binding | None, AdvisoryError | None]:
     """The binding for ``value`` (a workflow id, or ``None``/empty for ``default``), or ``None`` with the reason.
 
@@ -85,4 +104,13 @@ def resolve_binding(
             ) from exc
         _log.info("default workflow %s not bound: %s (%s)", workflow, exc.message, exc.code)
         return None, exc
+    if projected is not None:
+        anchor = root / source
+        if workspace.anchor_for(doc) != anchor.name or workspace.locate_anchor(anchor.parent) != anchor.name:
+            raise error(
+                f"{doc.id} does not use {source} as its anchor",
+                target_files=[source],
+                fix=f"Restore the {doc.id} definition with anchor {anchor.name} before adopting the proposal",
+            )
+        workspace.require_bindable_anchor(doc, projected, source)
     return Binding(doc.id), None

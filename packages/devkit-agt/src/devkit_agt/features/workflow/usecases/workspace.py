@@ -11,8 +11,10 @@ error such as ``RECEIPT_INVALID``.
 
 from __future__ import annotations
 
+import errno
+import os
 import shlex
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -20,11 +22,12 @@ from typing import Any
 from devkit_dist.features.project.repositories.project import find_project_root
 from devkit_dist.features.project.repositories.receipt import Receipt, load_receipt
 
-from devkit_agt.features.workflow.models.binding import Binding
+from devkit_agt.features.workflow.models.binding import Binding, BindingExclusions, require_allowed
 from devkit_agt.features.workflow.models.checks import DECLARABLE, Registry
 from devkit_agt.features.workflow.models.definition import WorkflowDocument
 from devkit_agt.features.workflow.models.errors import (
     AnchorAmbiguousError,
+    AnchorInvalidError,
     AnchorMismatchError,
     DefinitionProblem,
     GivenInvalidError,
@@ -41,7 +44,7 @@ from devkit_agt.features.workflow.models.results import UnitEvaluation
 from devkit_agt.features.workflow.models.roles import RoleContract, RoleVocabulary
 from devkit_agt.features.workflow.repositories.definitions import (
     definition_path,
-    discover_definitions,
+    discover_with_shadowed,
     load_definition_dir,
     load_definition_file,
     select_definition,
@@ -113,6 +116,16 @@ class DefinitionDescription:
         return data
 
 
+def _anchor_chain(path: Path) -> Iterable[Path]:
+    """After stat has ruled out loops, keep each file link visible while resolving its parent."""
+    while True:
+        path = path.parent.resolve(strict=True) / path.name
+        yield path
+        if not path.is_symlink():
+            return
+        path = path.parent / path.readlink()
+
+
 class Workspace:
     """The workflow view of one project root (default: the project containing the current directory)."""
 
@@ -134,6 +147,7 @@ class Workspace:
         self._receipt_loaded = False
         self._receipt: Receipt | None = None
         self._docs: list[WorkflowDocument] | None = None
+        self._shadowed: list[WorkflowDocument] = []
         self._discovery_errors: list[WorkflowError] = []
         self._roles_loaded = False
         self._roles: RoleVocabulary | None = None
@@ -169,7 +183,9 @@ class Workspace:
     def definitions(self) -> list[WorkflowDocument]:
         """Every discovered definition (project definitions shadow synchronized ones), loaded once."""
         if self._docs is None:
-            self._docs, self._discovery_errors = discover_definitions(self.root, self.definitions_dir, self.receipt)
+            self._docs, self._discovery_errors, self._shadowed = discover_with_shadowed(
+                self.root, self.definitions_dir, self.receipt
+            )
         return self._docs
 
     @property
@@ -377,8 +393,63 @@ class Workspace:
             )
         return present[0]
 
-    def _binding(self, unit_dir: Path, anchor: str) -> Binding:
-        return read_anchor(unit_dir / anchor, self.rel(unit_dir / anchor)).binding
+    def _same_anchor(self, unit_dir: Path | None, anchor: str, candidate: str) -> bool:
+        """Check names and file identities at every hop of the selected anchor."""
+        if anchor == candidate:
+            return True
+        if unit_dir is None:
+            return False
+        selected = unit_dir / anchor
+        try:
+            identity = selected.stat()
+            for target in _anchor_chain(selected):
+                if target.name == candidate:
+                    return True
+                try:
+                    if os.path.samestat(identity, target.with_name(candidate).stat()):
+                        return True
+                except OSError as exc:
+                    # A missing or looping candidate cannot identify the selected file.
+                    if exc.errno not in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
+                        raise
+        except FileNotFoundError:
+            # Leave a missing selected anchor to the caller's normal read error.
+            return False
+        except (OSError, RuntimeError) as exc:
+            raise AnchorInvalidError(
+                f"Cannot compare {anchor} with {candidate}: {exc}",
+                target_files=[self.rel(selected)],
+                fix="Check the anchor paths, symbolic links and permissions",
+            ) from exc
+        return False
+
+    def binding_exclusions(
+        self, anchor: str, doc: WorkflowDocument | None = None, *, unit_dir: Path | None = None
+    ) -> BindingExclusions:
+        """An exclusion protects the anchor even when another workflow targets the same file."""
+        declared = tuple(
+            rule
+            for candidate in (*self.definitions(), *self._shadowed)
+            if candidate.binding_exclusions and self._same_anchor(unit_dir, anchor, self.anchor_for(candidate))
+            for rule in candidate.binding_exclusions
+        )
+        return tuple(dict.fromkeys(declared if doc is None else (*declared, *doc.binding_exclusions)))
+
+    def require_bindable_anchor(self, doc: WorkflowDocument, data: Mapping[str, Any], target: str) -> None:
+        """Validate projected frontmatter before creating an anchor or adopting it in place."""
+        require_allowed(data, target, self.binding_exclusions(self.anchor_for(doc), doc))
+
+    def _binding(self, unit_dir: Path, anchor: str, doc: WorkflowDocument | None = None) -> Binding:
+        path = unit_dir / anchor
+        exclusions = self.binding_exclusions(anchor, doc, unit_dir=unit_dir)
+        binding = read_anchor(path, self.rel(path), exclusions=exclusions).binding
+        # A default given as a path can declare exclusions outside discovery.
+        selected = self.config.default
+        if doc is None and not binding.workflow and selected and definition_path(selected, self.root) is not None:
+            default = self.load_definition(selected)
+            if default.binding_exclusions and self._same_anchor(unit_dir, anchor, self.anchor_for(default)):
+                read_anchor(path, self.rel(path), exclusions=default.binding_exclusions)
+        return binding
 
     def resolve_unit(self, unit: str | Path, workflow: str | None = None, *, anchor: str | None = None) -> UnitRef:
         """The unit directory, its anchor file, its binding and the workflow to evaluate against.
@@ -400,7 +471,7 @@ class Workspace:
                 )
             if not (unit_dir / expected).is_file():
                 raise UnitNotFoundError(f"{expected} not found in {self.rel(unit_dir)}")
-            return UnitRef(unit_dir, expected, self._binding(unit_dir, expected), doc, self.rel(unit_dir))
+            return UnitRef(unit_dir, expected, self._binding(unit_dir, expected, doc), doc, self.rel(unit_dir))
         found = self.locate_anchor(unit_dir, anchor)
         binding = self._binding(unit_dir, found)
         self._require_selection(unit_dir, binding)
@@ -514,6 +585,7 @@ class Workspace:
             skip_lint=not lint,
             ancestor=self.ancestor,
             roles=dict(self.roles() or {}),
+            binding_exclusions=self.binding_exclusions(unit.anchor, unit_dir=unit.dir),
         )
 
     def evaluate_unit(

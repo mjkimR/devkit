@@ -3,6 +3,9 @@ id: sdd-spec-feature
 title: "Spec feature (planning-depth spec, task-kind feature: dev-integration gate)"
 status: active
 schema_version: 1
+binding_exclusions:
+  approach: [adaptive-dev, unassigned]
+  status: [queued, returned]
 # dev-integration is asked after the change is final: its approval is passed as `--given dev-integration`, never
 # recorded.
 gates:

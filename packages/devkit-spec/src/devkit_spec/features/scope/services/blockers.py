@@ -8,7 +8,7 @@ work's active-work item (``CAP-DLV-proposal-planning`` Blocker sources, ``ADR-bl
 - ``question``: each pending question of the unit's envelopes at its selected source, ``<unit ID>:<file>#<question>``;
 - ``problem``: each unresolved problem and each malformed ``worker`` envelope there, ``<unit ID>:<file>``
   (``CAP-DLV-workflow-envelopes`` section 4, through ``collect_envelopes(...).hold()``);
-- ``dependency``: each ``depends_on`` ID of the unit's anchor that is not a spec with status ``completed`` in the
+- ``dependency``: each ``depends_on`` ID of the unit's anchor without a unique verified completed spec in the
   checkout's index, ``<unit ID>:depends_on:<ID>``;
 - ``feedback``: each open feedback document of the checkout's index whose ``severity`` is ``critical`` or ``blocked``
   and whose ``target`` (a ``#`` fragment dropped) is an indexed document's ID or path, on that document's path.
@@ -25,14 +25,14 @@ from pathlib import Path, PurePosixPath
 
 from devkit_agt.features.workflow.services.envelope import ENVELOPES_DIR, Hold, collect_envelopes, is_envelope_name
 from devkit_core.core import GitError
-from devkit_docs.features.documents import Document, Kind
+from devkit_docs.features.documents import Document, DocumentIndex, Kind
+from devkit_docs.features.documents.services.workspace import dependency_ready
 
 from devkit_spec.base.errors import ScopeTimeoutError
 from devkit_spec.features.scope.repositories.collection_git import InputLimitError
 from devkit_spec.features.scope.repositories.source import TreeReader
 from devkit_spec.features.scope.services.active_work import (
     BUDGET_SECONDS,
-    COMPLETED,
     Work,
     discover_work,
     error_reason,
@@ -48,11 +48,12 @@ Item = dict[str, object]
 
 def blockers(root: Path, documents: Sequence[Document]) -> dict[str, list[dict[str, object]]]:
     """The provider: ``{"items": [...], "skipped": [...]}`` for the workspace ``root`` (``documents`` its index)."""
-    works, skipped = discover_work(root, documents)
+    index = DocumentIndex.load(root)
+    works, skipped = discover_work(root, documents, index=index)
     items: list[Item] = []
     for work in works:
         items.extend(_envelope_items(root, work, skipped))
-        items.extend(_dependency_items(work, documents))
+        items.extend(_dependency_items(work, index))
     items.extend(_feedback_items(documents))
     items.sort(key=lambda item: (str(item["id"]), str(item["kind"])))
     return {"items": items, "skipped": skipped_entries(skipped)}
@@ -106,17 +107,21 @@ def _hold(root: Path, unit: str, reader: TreeReader | None) -> Hold:
     return collect_envelopes(files).hold()
 
 
-def _dependency_items(work: Work, documents: Sequence[Document]) -> list[Item]:
-    """One ``dependency`` per ``depends_on`` ID of the unit's anchor that is not a completed spec of the index."""
+def _dependency_items(work: Work, index: DocumentIndex) -> list[Item]:
+    """One blocker per unresolved prerequisite, always checking the checkout rather than a branch tip."""
     declared = work.holding.frontmatter.get("depends_on")
     targets = [declared] if isinstance(declared, str) else declared if isinstance(declared, list) else []
     paths = _paths(work)
     items: list[Item] = []
     for target in dict.fromkeys(entry.strip() for entry in targets if isinstance(entry, str) and entry.strip()):
-        indexed = [document for document in documents if document.id == target]
-        if any(document.kind is Kind.SPEC and document.status.strip().lower() == COMPLETED for document in indexed):
+        if dependency_ready(index, target):
             continue
+        indexed = index.declares(target)
         status = (indexed[0].status.strip() or "no status") if indexed else "not indexed"
+        if len(indexed) > 1:
+            status = "ambiguous"
+        elif status.lower() == "completed":
+            status = "completion unverified"
         items.append(
             {
                 "id": f"{work.holding.id}:depends_on:{target}",

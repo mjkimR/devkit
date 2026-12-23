@@ -19,6 +19,7 @@ from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_spec.base.errors import ProposalInPlanningError, ProposalNotFoundError
 from devkit_spec.base.units import proposal_anchor, proposal_unit
 from devkit_spec.features.policy.repositories.branches import planning_branches
+from devkit_spec.features.proposals.services.adoption import require_formal
 from devkit_spec.features.proposals.usecases.scaffold import require_slug
 
 
@@ -82,4 +83,5 @@ class CheckBacklogUseCase(BaseUseCase):
                 " legacy rejected proposal is removed with the same procedure (the spec skill's"
                 " references/proposal-rejection.md)",
             )
+        require_formal(root, anchor)
         return BacklogCheck(f"PROP-{slug}", rel, status)

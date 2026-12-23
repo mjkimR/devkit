@@ -6,22 +6,25 @@ the other side wins unchanged: its committed stage is checked out (index and wor
 staged. Nothing is committed, the merge is never aborted, no merged content is written and no path Git did not leave
 unmerged is touched; every other conflict stays as Git left it, for the Host.
 
-The map of declared ``SPEC-`` IDs and the completed bundles come from the committed trees of ``HEAD`` and
+The map of declared formal ``SPEC-`` IDs and historical bundles come from the committed trees of ``HEAD`` and
 ``MERGE_HEAD``, never the working tree: in a modify/delete conflict Git leaves the handed-off ``PROP-`` file on disk,
 where it still declares its ID.
 """
 
 from __future__ import annotations
 
-import posixpath
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 from devkit_core.base.usecase import BaseUseCase
-from devkit_core.core import FrontmatterError, run_git, run_git_text
+from devkit_core.core import run_git, run_git_text
 from devkit_core.core.git import run_git_result
-from devkit_docs.features.documents import parse_document
+from devkit_docs.base.layout import is_spec_anchor
+from devkit_docs.features.documents import DocumentIndex
+from devkit_docs.features.documents.repositories.config import captured_docs_config
+from devkit_docs.features.documents.repositories.index import SOURCE_DIRECTORIES, is_document_path
+from devkit_docs.features.documents.services.workspace import workspace_of
 
 from devkit_spec.features.proposals.models.conflicts import (
     BASE,
@@ -39,13 +42,12 @@ from devkit_spec.features.proposals.models.conflicts import (
     UnsettledPath,
 )
 from devkit_spec.features.proposals.services.conflicts import SPEC_PREFIX, decide, scan_reason, side_state
+from devkit_spec.features.proposals.services.rewrite import historical_bundles
 
 MERGE_HEAD = "MERGE_HEAD"
 HEAD = "HEAD"
 REGULAR_MODES = frozenset({"100644", "100755"})
-COMPLETED = "completed"
-SPECS = "specs"
-SPEC_FILE = "spec.md"
+CONFIG = ".devkit/config.toml"
 
 _STAGE_COMMIT = {2: HEAD, 3: MERGE_HEAD}
 _ABSENT = (b" missing", b" ambiguous")  # cat-file's answer for a name that resolves to no single object
@@ -68,10 +70,10 @@ class _Committed:
 
 @dataclass
 class _Trees:
-    """What the committed trees of both sides declare: ``SPEC-`` IDs and completed spec bundle directories."""
+    """Formal handoff IDs and protected bundle directories from either committed side."""
 
     declared: set[str]
-    completed: set[str]
+    historical: set[str]
 
 
 def _merging(top: Path) -> bool:
@@ -135,28 +137,44 @@ def _object_ids(top: Path, names: list[str]) -> list[str | None]:
     return found
 
 
+def _snapshot(top: Path, commit: str) -> DocumentIndex:
+    """Classify anchors with this side's own companion files, alias declarations and namespace registry."""
+    listed = run_git(top, "ls-tree", "-r", "-z", "--full-tree", commit, "--", *SOURCE_DIRECTORIES, CONFIG)
+    files: dict[str, str] = {}
+    for entry in listed.split(b"\0"):
+        if entry:
+            meta, _, name = entry.partition(b"\t")
+            mode, _, blob = meta.decode().split()
+            if mode in REGULAR_MODES:
+                files[name.decode("utf-8", errors="surrogateescape")] = blob
+    # Use blob IDs in the line-oriented batch protocol, including for paths with newlines.
+    names = [name for name in files if is_document_path(name) or name == CONFIG]
+    contents = dict(zip(names, _batch(top, [files[name] for name in names]), strict=True))
+
+    def read(path: Path) -> str:
+        data = contents[path.relative_to(top).as_posix()]
+        if data is None:
+            raise OSError(f"missing blob for {path}")
+        return data.decode("utf-8")
+
+    config = captured_docs_config(read(top / CONFIG) if CONFIG in files else None)
+    return DocumentIndex.load(
+        top, files=(top / path for path in files), read=read, namespace_names={ns.name for ns in config.namespaces}
+    )
+
+
 def _trees(top: Path, commits: Iterable[str]) -> _Trees:
     trees = _Trees(set(), set())
     for commit in commits:
-        listed = run_git(top, "ls-tree", "-r", "-z", "--name-only", "--full-tree", commit, "--", SPECS)
-        paths = [
-            path
-            for path in listed.decode("utf-8", errors="surrogateescape").split("\0")
-            if path.count("/") == 3 and path.endswith("/" + SPEC_FILE)
-        ]
-        for path, data in zip(paths, _batch(top, [f"{commit}:{path}" for path in paths]), strict=True):
-            if data is None:
-                continue
-            try:
-                document = parse_document(path, data.decode("utf-8"))
-            except (UnicodeDecodeError, FrontmatterError):
-                continue
-            if document is None:
-                continue
-            if document.id.startswith(SPEC_PREFIX):
-                trees.declared.add(document.id)
-            if document.status.lower() == COMPLETED:
-                trees.completed.add(posixpath.dirname(path))
+        index = _snapshot(top, commit)
+        trees.historical.update(historical_bundles(index))
+        trees.declared.update(
+            document.id
+            for document in index.documents
+            if is_spec_anchor(document.path)
+            and document.id.startswith(SPEC_PREFIX)
+            and workspace_of(index, document).kind == "formal"
+        )
     return trees
 
 
@@ -198,7 +216,7 @@ class SettleConflictsUseCase(BaseUseCase):
         unsettled: list[UnsettledPath] = []
         for path in paths:
             stages = entries[path]
-            reason = UNREADABLE if _display(path) != path else scan_reason(path, trees.completed)
+            reason = UNREADABLE if _display(path) != path else scan_reason(path, trees.historical)
             if reason is None and any(stage.mode not in REGULAR_MODES for stage in stages.values()):
                 reason = OUTSIDE_SCAN
             reason = reason or _conflict_reason(path, stages, committed)

@@ -79,6 +79,10 @@ flowchart BT
 
 ## 3. Shared Data Contracts
 
+The docs bundle supplies the shared backlog procedure and structural interpretation of proposal and spec
+anchors. The Host verifies ownership against the published source. SDD guards its mutations and Adaptive
+keeps task recovery in its checkpoint. Neither methodology owns the other’s lifecycle (`ADR-shared-request-ownership`).
+
 | Contract | Owner | devkit-spec Role |
 | :--- | :--- | :--- |
 | **Envelopes** (core: `worker`, `answer`, `resolution`, `review`, `reverify`; domain: `reconcile-check`, `challenger`, `scout`, `feedback`, `red`, `green`) | `devkit-agt` (engine & core kinds); `devkit-spec` (domain kinds) | Defines review criteria, role contracts, and evidence schemas. |

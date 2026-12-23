@@ -18,6 +18,10 @@ def test_pickup_order_and_lifecycle_guards() -> None:
         ("never fetch", "live `devkit docs list`", "working files", "activity branch completion"),
         ("reuse the pinned sha", "every candidate", "explicit proposal pickup", "direct-spec intake", "base snapshot"),
         ("`status: completed`", "do not recursively reopen", "prerequisites"),
+        ("exact id", "one valid spec", "`status: completed`"),
+        ("transferred Adaptive", "pickup.yaml", "retained outcome", "verification file", "same SHA", "blocker"),
+        ("never count", "paused or returned attempt", "provenance", "branch tip"),
+        ("override order", "pickup evidence", "keep the edges and blockers"),
         ("explicit user pickup can override order", "cannot waive malformed references or cycles"),
         ("explicit proposal pickup", "direct-spec intake"),
         ("critical drafts first", "whatever their milestone"),
@@ -43,7 +47,7 @@ def test_templates_separate_membership_and_prerequisites() -> None:
     milestone = raw("skills/spec/references/roadmap-catalog.md")
     assert_rule(milestone, "user and agent jointly review", "direct prop members", "initially have one proposal")
     assert_rule(milestone, "prefer observable phase-level outcomes", "cli flags, branch names, file layouts")
-    assert_rule(milestone, "handoff does not carry milestone metadata to spec", "no delivery lineage is stored")
+    assert_rule(milestone, "handoff does not carry milestone metadata to spec", "pickup.yaml", "delivery evidence only")
 
 
 def git(root: Path, *args: str) -> str:

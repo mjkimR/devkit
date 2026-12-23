@@ -168,7 +168,7 @@ def test_bind_unit_rebinds_and_keeps_history(tmp_path: Path) -> None:
 def test_workspace_loads_each_source_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = _workspace(tmp_path)
     calls = {"receipt": 0, "discover": 0}
-    real_receipt, real_discover = workspace_module.load_receipt, workspace_module.discover_definitions
+    real_receipt, real_discover = workspace_module.load_receipt, workspace_module.discover_with_shadowed
 
     def count_receipt(*args: object) -> object:
         calls["receipt"] += 1
@@ -179,7 +179,7 @@ def test_workspace_loads_each_source_once(tmp_path: Path, monkeypatch: pytest.Mo
         return real_discover(*args)  # type: ignore[arg-type]
 
     monkeypatch.setattr(workspace_module, "load_receipt", count_receipt)
-    monkeypatch.setattr(workspace_module, "discover_definitions", count_discover)
+    monkeypatch.setattr(workspace_module, "discover_with_shadowed", count_discover)
     ws = Workspace(root)
     for _ in range(2):
         ws.load_definition("direct-delivery")

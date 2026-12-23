@@ -53,7 +53,7 @@ from devkit_core.core.frontmatter import load_header, locate, parse, scalar
 from devkit_docs.features.governance import FIX_COMMAND, explicitly_targeted
 
 from devkit_spec.features.governance.services.applicability import LifecycleRule as BaseRule
-from devkit_spec.features.governance.services.applicability import applies
+from devkit_spec.features.governance.services.applicability import applies, uncertain
 from devkit_spec.features.policy.repositories.branches import recorded_base
 
 RULE_ID = "RULE-reconcile-contract"
@@ -360,7 +360,7 @@ class ReconcileContractRule(BaseRule):
                 continue
             problems = _problems(data)
             fixable: dict[int, str] = {}
-            if any(problem.canonical is not None for problem in problems):
+            if any(problem.canonical is not None for problem in problems) and self._writable(ctx, relative):
                 text = ctx.cache.read_text_strict(relative)
                 fixable = _canonical_rewrites(text) if text is not None else {}
             for problem in problems:
@@ -385,6 +385,8 @@ class ReconcileContractRule(BaseRule):
     def fix(self, ctx: RuleContext) -> list[str]:
         changed: list[str] = []
         for _, relative in self._records(ctx):
+            if not self._writable(ctx, relative):
+                continue
             text = ctx.cache.read_text_strict(relative)
             if text is None:
                 continue
@@ -402,15 +404,24 @@ class ReconcileContractRule(BaseRule):
         records: list[tuple[Path, str]] = []
         for path in ctx.cache.find_files(root / "specs", extensions=(".md",)):
             relative = ctx.cache.relative_name(path)
-            if not applies(ctx, relative):
-                continue
             parts = relative.split("/")
             if path.name != "reconcile.md" or len(parts) != 4 or not ctx.is_file_targeted(relative):
                 continue
-            if self._completed(ctx, "/".join(parts[:3])) and not explicitly_targeted(ctx, relative):
+            if not applies(ctx, relative):
+                continue
+            bundle = "/".join(parts[:3])
+            if (
+                self._completed(ctx, bundle)
+                and not uncertain(ctx, f"{bundle}/spec.md")
+                and not explicitly_targeted(ctx, relative)
+            ):
                 continue
             records.append((path, relative))
         return records
+
+    def _writable(self, ctx: RuleContext, relative: str) -> bool:
+        bundle = relative.rsplit("/", 1)[0]
+        return not uncertain(ctx, f"{bundle}/spec.md") and not self._completed(ctx, bundle)
 
     def _completed(self, ctx: RuleContext, bundle: str) -> bool:
         spec = ctx.workspace_root / bundle / "spec.md"

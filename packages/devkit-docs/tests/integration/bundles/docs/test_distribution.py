@@ -45,9 +45,11 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
     bundle = load_bundle(BUNDLE)
     assert bundle.auto_select and bundle.name == "docs" and bundle.default_preset == "core"
     assert {a.id for a in bundle.assets if a.kind == "rule"} == RULES
-    assert len([a for a in bundle.assets if a.kind == "instruction"]) == 11
+    assert len([a for a in bundle.assets if a.kind == "instruction"]) == 12
     assert not {"docs-skeleton"} & set(bundle.select(["core"]))
     assert {p.stem for p in (BUNDLE / "templates").glob("*.md")} == {
+        "adaptive-spec",
+        "queued-proposal",
         "capability",
         "usecase",
         "ux",
@@ -93,6 +95,8 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     assert not (tmp_path / ".devkit/managed/spec").exists()
     assert not (tmp_path / ".agents/skills/spec/SKILL.md").exists()
     assert (tmp_path / ".devkit/managed/docs/AGENTS.md").exists()
+    for asset in ("instructions/shared-backlog.md", "templates/queued-proposal.md", "templates/adaptive-spec.md"):
+        assert (tmp_path / ".devkit/managed/docs" / asset).read_bytes() == (BUNDLE / asset).read_bytes()
     guidance = (tmp_path / "AGENTS.md").read_text()
     assert "get-context docs" in guidance and "Start work with `/spec" not in guidance
     invoke(tmp_path, "remove", "docs")

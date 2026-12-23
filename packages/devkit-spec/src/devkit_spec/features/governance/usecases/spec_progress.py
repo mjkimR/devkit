@@ -17,7 +17,9 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_docs.features.governance import FIX_COMMAND
 
 from devkit_spec.features.governance.services.applicability import LifecycleRule as BaseRule
+from devkit_spec.features.governance.services.applicability import uncertain
 from devkit_spec.features.governance.usecases.spec_lifecycle import (
+    REPAIR,
     Bundle,
     bundles,
     has_status_line,
@@ -49,6 +51,7 @@ class SpecProgressRule(BaseRule):
             file = _reported(ctx, bundle)
             if file is None:
                 continue
+            conflict = uncertain(ctx, bundle.spec)
             found.append(
                 Violation(
                     rule_id=self.id,
@@ -58,8 +61,12 @@ class SpecProgressRule(BaseRule):
                         f"Spec status '{bundle.spec_status}' of {bundle.spec} is behind its tasks:"
                         f" {bundle.done_tasks} of {bundle.done_tasks + bundle.open_tasks} checked"
                     ),
-                    remediation=f"Run `{FIX_COMMAND} {bundle.spec}` to set status: {IN_PROGRESS} in spec.md",
-                    fixable=file == bundle.spec and has_status_line(ctx, bundle.spec),
+                    remediation=(
+                        REPAIR
+                        if conflict
+                        else f"Run `{FIX_COMMAND} {bundle.spec}` to set status: {IN_PROGRESS} in spec.md"
+                    ),
+                    fixable=file == bundle.spec and not conflict and has_status_line(ctx, bundle.spec),
                 )
             )
         return found
@@ -67,7 +74,7 @@ class SpecProgressRule(BaseRule):
     def fix(self, ctx: RuleContext) -> list[str]:
         changed: list[str] = []
         for bundle in bundles(ctx):
-            if _reported(ctx, bundle) != bundle.spec:
+            if _reported(ctx, bundle) != bundle.spec or uncertain(ctx, bundle.spec):
                 continue
             text = ctx.cache.read_text_strict(bundle.spec)
             updated = with_status(text, IN_PROGRESS) if text is not None else None

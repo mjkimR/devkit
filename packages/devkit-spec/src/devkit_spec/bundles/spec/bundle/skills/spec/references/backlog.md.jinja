@@ -1,10 +1,25 @@
 # Repository Backlog
 
-Backlog holds queued requests as draft proposals, follow-ups as feedback, and milestones.
+## Neutral requests
+
+1. Read `shared-backlog` from `devkit get-context docs` for the joined report, capture, edits, transfers and retirement.
+   For lookup or deferral, stop before delivery intake. Queue incidental ideas only on an explicit decision.
+2. For deferred work, save the request and rationale with `status: queued` and `approach: unassigned`.
+   Leave task selection, workflow binding and effort until pickup.
+3. Before changing a neutral request, verify the published source is still unclaimed and no conflicting branch exists.
+   Use the shared publication procedure for edits, deferral, split, replacement or drop.
+   Keep the last valid owner if any decision, material, reference or open feedback lacks a destination.
+4. Keep legacy proposals on their existing route. If ownership evidence conflicts, stop for repair.
+   Never infer neutrality from a missing workflow.
+5. For pickup of a published unclaimed request, follow the `spec` skill's New request once.
+   For retries or an existing owner, recover the original task under Continuation.
+   Under Adaptive use the shared transfer procedure and skip SDD stages.
+   Under SDD [adopt in place](proposals-catalog.md#sdd-adoption).
 
 ## Requests and decomposition
 
-- Keep every request not starting now as a draft proposal, including small work.
+Apply the draft procedures below only to formal proposals.
+
 - Before editing, splitting or deleting a draft, fetch (within existing network authorization) and run `devkit spec proposal check <slug>`; on `SPEC_PROPOSAL_IN_PLANNING`, leave the draft to its Planning branch. The one exception is a rejection: its base commit deletes the draft while `plan-<slug>` exists, because it discards that branch ([proposal rejection](proposal-rejection.md)).
 - If a draft claims its handoff precedes another proposal's, or its cost depends on another proposal's or spec's state, check each named one before committing the draft: its base `status` and `git branch -a --list 'dev-<slug>' '*/dev-<slug>'`. Read local and already fetched branches; fetch only within existing network authorization, never implicitly.
   - If a `dev-<slug>` branch or a `SPEC-<slug>` exists, the proposal was handed off: rewrite the premise.
@@ -69,7 +84,7 @@ When the user picks a queued draft whose work needs nothing settled first, the H
 
 Before splitting, superseding, rejecting, deleting or reclassifying a proposal:
 
-1. Run `devkit docs refs PROP-<slug> --direction in -n 0` and inspect `depends_on` on each live incoming unit; leave completed ones unchanged.
+1. Run `devkit docs refs PROP-<slug> --direction in -n 0` and inspect `depends_on` on each live incoming unit across namespaces. Leave completed ones unchanged and exclude returned attempts. Preserve live feedback in either history.
 2. With the user, replace each edge with the required child/successor set, or remove it only when the prerequisite is explicitly waived. Never infer successors from `decomposed_from` or `supersedes`; rejection or deletion fulfills nothing.
 3. Commit the disposition in the same authorized change. If a dependent lies outside your write scope, stop and ask the Host to coordinate.
 

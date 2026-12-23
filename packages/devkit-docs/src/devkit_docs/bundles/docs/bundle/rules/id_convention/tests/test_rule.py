@@ -69,6 +69,17 @@ def test_references_skip_examples(tmp_path: Path, text: str, line: int) -> None:
     assert [v.line for v in check(RULE, tmp_path)] == ([line] if line else [])
 
 
+def test_adaptive_body_is_free_form_and_fix_never_establishes_ownership(tmp_path: Path) -> None:
+    path = "specs/2026-10/20261001-now/spec.md"
+    text = "---\nid: SPEC-now\ntitle: Now\nstatus: active\napproach: adaptive-dev\n---\n# Compare [SPEC-other]\n"
+    assert check(RULE, tmp_path, {path: text}, fix=True) == []
+    assert _read(tmp_path, path) == text
+    for broken in (text.replace("SPEC-now", "SPEC-wrong"), text.replace("id: SPEC-now\n", "")):
+        findings = check(RULE, tmp_path, {path: broken}, fix=True)
+        assert _has(findings, path, "path requires") and not any(v.fixable for v in findings)
+        assert _read(tmp_path, path) == broken
+
+
 def _fixture() -> dict[str, str]:
     files: dict[str, str] = {}
     files["docs/decisions/README.md"] = "# ADR ledger\nREADME files are not identifier targets.\n"

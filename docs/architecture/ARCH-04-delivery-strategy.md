@@ -16,6 +16,10 @@ created_at: 2026-10-21
 
 ## 1. Delivery Lifecycle
 
+A deferred request can remain neutral before either approach selects a task.
+Lookup leaves ownership unchanged. On pickup a single verified publication establishes an Adaptive
+workspace or an SDD draft. The stages below apply to SDD (`ADR-shared-request-ownership`).
+
 Every software change in `devkit` traverses three high-level activities: **Backlog → Planning → Development**.
 
 ```mermaid
@@ -37,7 +41,7 @@ flowchart LR
     end
     B2 -->|session / start now| PI
     B2 -->|spec / start now| PI
-    B2 -->|proposal / queue| PP
+    B2 -->|formal proposal| PP
     PI -->|spec new / record intent| D1
     PI -->|session / no Unit| D2
     PP -->|handoff / carried approvals| D1
@@ -50,7 +54,7 @@ flowchart LR
 
 | Activity | Input | Output | Applicable Modes | Key Decisions |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backlog** | User requests, open feedback | Tentative classification, draft proposals, milestone anchors | `direct` | Classification confirmation, draft intake |
+| **Backlog** | User requests, open feedback | Neutral requests, tentative classification, formal draft proposals, milestone anchors | `direct` | Classification confirmation, draft intake |
 | **Planning** | Classified request | Agreed intent in conversation (`session`), spec Unit (`spec`), or accepted proposal (`proposal`) | Inline: `direct`<br/>Proposal: `direct`, `orchestrated` | `plan-accept` (proposal) |
 | **Development** | Agreed intent (Unit or session agreement) | Verified changes, reports, Living Spec & reconcile updates | `direct`, `orchestrated` | `proposal-handoff`, `dev-integration` |
 

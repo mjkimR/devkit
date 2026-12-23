@@ -18,6 +18,7 @@ PADR's ``summary`` stays in its promoted ADR. A PADR offers a commented ``supers
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -55,7 +56,8 @@ from devkit_spec.base.errors import (
 from devkit_spec.base.units import proposal_anchor, proposal_unit
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import SLUG_LIMIT, planning_branch_elsewhere
-from devkit_spec.features.proposals.usecases.binding import resolve_binding, unbound_guidance
+from devkit_spec.features.proposals.services.adoption import prepare_adoption, require_formal
+from devkit_spec.features.proposals.usecases.binding import check_generated_binding, resolve_binding, unbound_guidance
 
 DECISIONS = "decisions"
 MATERIALS = "materials"
@@ -175,6 +177,7 @@ def _check_superseded(root: Path, proposal_id: str | None) -> None:
             fix=f"Pass --supersedes the PROP- ID of the accepted proposal this draft replaces ({DEVKIT} docs list proposal"
             " shows them)",
         )
+    require_formal(root, anchor)
     try:
         status = str((parse(anchor.read_text("utf-8")).data or {}).get("status") or "")
     except (FrontmatterError, OSError, UnicodeError):
@@ -565,6 +568,7 @@ def _add_target_docs(root: Path, slug: str, given: list[str], today: date | None
             fix="Edit the existing target-docs.md named in [TARGET]",
         )
     proposal = bundle / PROPOSAL_FILE
+    require_formal(root, proposal)
     meta = _existing_meta(root, proposal)
     namespace = _text(meta, "namespace") or (GLOBAL if read_docs_config(root).namespaces else None)
     planning, dev = _text(meta, "planning_effort"), _text(meta, "dev_effort")
@@ -609,6 +613,7 @@ class CreateProposalUseCase(BaseUseCase):
         decomposed_from: str | None = None,
         needs_decompose: bool = False,
         with_target_docs: bool = False,
+        from_queue: bool = False,
         today: date | None = None,
         cwd: Path | None = None,
         task_context: str | None = None,
@@ -632,16 +637,22 @@ class CreateProposalUseCase(BaseUseCase):
         With ``with_target_docs`` and an existing ``docs/proposals/PROP-<slug>/proposal.md``, only ``target-docs.md``
         is added (``_add_target_docs``). Creation-only options raise ``ArgumentError``, and
         ``cwd`` is ignored. A bundle without ``proposal.md`` or a single-file proposal keeps the ``ProposalExistsError``.
+
+        With ``from_queue``, require a verified SDD continuation and explicit task kind. Convert the committed
+        neutral proposal in place, preserving the request, supporting files and pickup evidence.
         """
-        require_sdd(root, task_context=task_context)
+        continuation = require_sdd(root, task_context=task_context)
         root = root.resolve()
+        original = slug
         slug = new_slug(slug)
-        if with_target_docs and (bundle_dir(root, slug) / PROPOSAL_FILE).is_file():
+        bundle = bundle_dir(root, slug)
+        proposal = bundle / PROPOSAL_FILE
+        if from_queue or (with_target_docs and proposal.is_file()):
             creation_options = {
                 "--title": title,
                 "--target-area": target_area,
                 "--milestone": milestone,
-                "--task-kind": task_kind,
+                "--task-kind": task_kind if not from_queue else None,
                 "--planning-effort": planning_effort,
                 "--dev-effort": dev_effort,
                 "--namespace": namespace,
@@ -649,9 +660,48 @@ class CreateProposalUseCase(BaseUseCase):
                 "--supersedes": supersedes,
                 "--decomposed-from": decomposed_from,
                 "--needs-decompose": needs_decompose or None,
+                "--with-target-docs": (from_queue and with_target_docs) or None,
             }
             given = [flag for flag, value in creation_options.items() if value is not None]
-            return _add_target_docs(root, slug, given, today)
+            if not from_queue:
+                return _add_target_docs(root, slug, given, today)
+            if original not in (slug, f"PROP-{slug}"):
+                raise ProposalSlugError("Supply the exact queued proposal slug", target_files=[original])
+            if given or continuation is None or task_kind not in TASK_KINDS:
+                raise ArgumentError(
+                    "--from-queue requires --task-context and --task-kind feature or bugfix without creation options",
+                    target_files=given or ["--task-context" if continuation is None else "--task-kind"],
+                )
+        alternate = sorted(root.glob(f"docs/packages/*/proposals/PROP-{slug}/{PROPOSAL_FILE}"))
+        if alternate:
+            raise ProposalExistsError(
+                f"PROP-{slug} has a package-local anchor outside the formal proposal layout",
+                target_files=[path.relative_to(root).as_posix() for path in alternate],
+                fix=f"Resolve ownership before pickup. Formal proposals use {proposal_unit(slug)} with namespace metadata",
+            )
+        index = None
+        adoption = None
+        if from_queue:
+            assert continuation is not None and task_kind is not None
+            if not proposal.is_file():
+                rel = proposal.relative_to(root).as_posix()
+                raise ProposalNotFoundError(
+                    f"No queued proposal at {rel}",
+                    target_files=[rel],
+                    fix="Verify the published owner and source revision before retrying adoption",
+                )
+            index = DocumentIndex.load(root)
+            task = json.loads(continuation)["evidence"][0]
+            adoption = prepare_adoption(root, proposal, index, task, task_kind)
+            meta = adoption.draft
+            namespace = meta.get("namespace")
+            cwd = None
+            summary = meta["summary"]
+            milestone = meta.get("milestone")
+            supersedes = meta.get("supersedes")
+            decomposed_from = meta.get("decomposed_from")
+            for alias in meta.get("aliases", []):
+                check_spec_conflict(index, alias.removeprefix("PROP-"))
         namespace, reported = bundle_namespace(root, namespace, cwd)
         summary = require_summary(summary)
         kind = require_task_kind(task_kind)
@@ -666,12 +716,13 @@ class CreateProposalUseCase(BaseUseCase):
         title = (title or "").strip() or slug
         area = (target_area or "").strip() or DEFAULT_TARGET_AREA
         area = area if area.endswith("/") else area + "/"
-        bundle = bundle_dir(root, slug)
         for existing in (bundle, single_file(root, slug)):
+            if from_queue and existing == bundle:
+                continue
             if existing.exists():
                 rel = existing.relative_to(root).as_posix()
                 raise ProposalExistsError(f"proposal PROP-{slug} already exists: {rel}", target_files=[rel])
-        index = DocumentIndex.load(root)
+        index = index or DocumentIndex.load(root)
         aliased = [document.path for document in index.by_alias.get(f"PROP-{slug}", [])]
         if aliased:
             raise ProposalExistsError(
@@ -681,10 +732,11 @@ class CreateProposalUseCase(BaseUseCase):
         binding, unbound = resolve_binding(
             root,
             None,
-            PROPOSAL_FILE,
+            proposal.relative_to(root).as_posix() if adoption else PROPOSAL_FILE,
             default=PROPOSAL_WORKFLOW,
             required=task_context is not None,
             error=ProposalWorkflowError,
+            projected=adoption.draft if adoption else None,
         )
 
         created = (today or date.today()).isoformat()
@@ -692,35 +744,38 @@ class CreateProposalUseCase(BaseUseCase):
         # ``padr`` creates ``decisions/`` and the first material ``materials/``; devkit's record writers create their own.
         from devkit_spec.features.proposals.usecases.specs import make_dirs, roll_back
 
-        written: list[Path] = []
-        proposal = bundle / PROPOSAL_FILE
-        text = _proposal(
-            slug,
-            title,
-            area,
-            (milestone or "").strip(),
-            kind,
-            namespace or "",
-            summary or "",
-            created,
-            planning_effort=planning,
-            dev_effort=dev,
-            supersedes=replaced,
-            decomposed_from=decomposed_from,
-            needs_decompose=needs_decompose,
-        )
         target_docs = bundle / TARGET_DOCS if with_target_docs else None
-        try:
-            make_dirs(bundle, written)
-            proposal.write_text(text, encoding="utf-8")
-            if binding is not None:
-                write_binding(proposal, binding)
-            if target_docs is not None:
-                target_docs.write_text(_target_docs(slug, title, created), encoding="utf-8")
-        except BaseException:
-            # A partial bundle would refuse the rerun with ProposalExistsError; what cannot be removed is logged.
-            roll_back(written)
-            raise
+        if adoption:
+            adoption.apply(root, proposal)
+        else:
+            written: list[Path] = []
+            text = _proposal(
+                slug,
+                title,
+                area,
+                (milestone or "").strip(),
+                kind,
+                namespace or "",
+                summary or "",
+                created,
+                planning_effort=planning,
+                dev_effort=dev,
+                supersedes=replaced,
+                decomposed_from=decomposed_from,
+                needs_decompose=needs_decompose,
+            )
+            check_generated_binding(root, proposal, text, binding)
+            try:
+                make_dirs(bundle, written)
+                proposal.write_text(text, encoding="utf-8")
+                if binding is not None:
+                    write_binding(proposal, binding)
+                if target_docs is not None:
+                    target_docs.write_text(_target_docs(slug, title, created), encoding="utf-8")
+            except BaseException:
+                # A partial bundle would refuse the rerun with ProposalExistsError; what cannot be removed is logged.
+                roll_back(written)
+                raise
         result = CreatedProposal(
             id=f"PROP-{slug}",
             dir=bundle.relative_to(root).as_posix(),
@@ -802,6 +857,7 @@ class CreateProposalDecisionUseCase(BaseUseCase):
                 fix=f"Create the bundle first with {DEVKIT} spec proposal new {slug}",
             )
         _require_not_in_planning(root, slug, "a PADR")
+        require_formal(root, bundle / PROPOSAL_FILE)
         path = bundle / DECISIONS / f"{padr_id}.md"
         existing = [document.path for document in DocumentIndex.load(root).declares(padr_id)]
         if path.exists() and path.relative_to(root).as_posix() not in existing:

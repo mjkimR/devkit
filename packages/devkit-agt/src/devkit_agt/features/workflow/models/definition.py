@@ -13,6 +13,7 @@ from typing import Any
 from devkit_core.base.errors import FrontmatterError
 from devkit_core.core import frontmatter as core_frontmatter
 
+from devkit_agt.features.workflow.models.binding import BindingExclusions
 from devkit_agt.features.workflow.models.checks import DECLARABLE, Check, CheckClass
 from devkit_agt.features.workflow.models.errors import DefinitionError, LayoutError
 from devkit_agt.features.workflow.models.ids import IDENT_PATTERN, is_ident
@@ -21,7 +22,9 @@ from devkit_agt.features.workflow.models.layout import LayoutSpec, parse_layout_
 SCHEMA_VERSION = 1
 ISOLATIONS = ("none", "preferred", "required")
 HANDOFF_GATE = "handoff"
-DOCUMENT_KEYS = frozenset({"id", "title", "status", "schema_version", "checks", "stages", "next", "layout", "gates"})
+DOCUMENT_KEYS = frozenset(
+    {"id", "title", "status", "schema_version", "checks", "stages", "next", "layout", "gates", "binding_exclusions"}
+)
 # How a person's gate answer reaches the engine: a decision record, or `next --given <gate>` with nothing written.
 GATE_ANSWERS = ("record", "given")
 # The gate policies of `[workflow.approvals]`; a definition may narrow a gate to some of them (`gates.<gate>.policies`).
@@ -112,6 +115,7 @@ class WorkflowDocument:
     gate_policies: tuple[tuple[str, tuple[str, ...]], ...] = ()  # (gate, allowed policies) for narrowed gates
     path: Path | None = None
     unknown_keys: tuple[str, ...] = field(default=(), compare=False)  # unknown top-level keys
+    binding_exclusions: BindingExclusions = ()
 
     def stage(self, stage_id: str) -> StageDefinition | None:
         return next((s for s in self.stages if s.id == stage_id), None)
@@ -144,6 +148,11 @@ class WorkflowDocument:
             "next": [c.to_dict() for c in self.next],
             "layout": self.layout.to_dict() if self.layout else None,
             "gates": self._gates_dict(),
+            **(
+                {"binding_exclusions": {key: list(values) for key, values in self.binding_exclusions}}
+                if self.binding_exclusions
+                else {}
+            ),
         }
 
     def _gates_dict(self) -> dict[str, dict[str, Any]]:
@@ -163,6 +172,21 @@ def _str_list(value: Any, what: str) -> tuple[str, ...]:
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         raise DefinitionError(f"{what}: expected a list of strings")
     return tuple(value)
+
+
+def _binding_exclusions(raw: Any) -> BindingExclusions:
+    """A match on any listed frontmatter field excludes this anchor from binding."""
+    if not isinstance(raw, dict):
+        raise DefinitionError("binding_exclusions: expected a mapping")
+    exclusions = []
+    for key, values in raw.items():
+        if not isinstance(key, str) or not key.strip():
+            raise DefinitionError("binding_exclusions: expected a nonempty field name")
+        items = _str_list(values, f"binding_exclusions.{key}")
+        if not items or any(not item.strip() for item in items):
+            raise DefinitionError(f"binding_exclusions.{key}: expected one or more nonempty strings")
+        exclusions.append((key, items))
+    return tuple(exclusions)
 
 
 def _bool(raw: dict[str, Any], key: str, what: str) -> bool:
@@ -348,6 +372,7 @@ def parse_definition(text: str, path: Path | None = None) -> WorkflowDocument:
         layout=layout,
         gate_answers=gate_answers,
         gate_policies=gate_policies,
+        binding_exclusions=_binding_exclusions(data.get("binding_exclusions", {})),
         path=path,
         unknown_keys=tuple(sorted(set(data) - DOCUMENT_KEYS)),
     )

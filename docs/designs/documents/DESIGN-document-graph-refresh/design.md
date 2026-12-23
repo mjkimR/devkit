@@ -33,6 +33,13 @@ commit ID, `unborn`, `index` or `working`. For each file append NUL, UTF-8 relat
 NUL and the 32 raw bytes of SHA-256 over file bytes. The lowercase hex result is the identity.
 Decode text as UTF-8 with universal newlines for both indexing and replacement statements.
 
+Capture reserved decision and envelope YAML files (`.yaml` or `.yml`) and decision PADR Markdown
+under proposal and spec bundles on each side. Their paths can invalidate lightweight ownership even
+without a document node. They participate in the same byte digest and UTF-8 decoding as other input.
+For example, adding an envelope to a returned workspace changes its identity and prevents treating
+the conflicting anchor as valid returned history. Use the namespace registrations from that snapshot.
+`pickup.yaml` supplies recovery evidence outside the graph.
+
 ## Projecting both sides
 
 Construct both indexes through supplied readers, each with the settings of its own capture. Derive the nodes including
@@ -78,6 +85,8 @@ staged history view of namespace `api` looks like `c-sh-0123456789abcdef-api`.
 handles.
 
 ## Update triggers
+
+When reserved paths or ownership markers change, check `CAP-DOCS-document-model` and run `uv run pytest packages/devkit-docs/tests/unit/features/documents`.
 
 Recheck this design when `GraphChangesUseCase`, `GraphDetailUseCase`, the manifest, pairing or handle fields change.
 Replay the example and the handle checks with

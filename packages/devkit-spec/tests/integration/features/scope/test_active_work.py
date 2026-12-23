@@ -191,6 +191,22 @@ def test_a_reused_checkout_slug_reports_its_active_unit_or_is_skipped(repo: Path
     assert source == "checkout" and str(reason).startswith("ambiguous: the slug k names 2 active spec units")
 
 
+@pytest.mark.parametrize("state", ["active", "paused", "returned", "completed"])
+def test_adaptive_anchors_stay_out_of_formal_sources(repo: Path, state: str) -> None:
+    path, text = _spec("light", state)
+    adaptive = text.replace("title: S", "title: S\napproach: adaptive-dev")
+    _branch(repo, "dev-light", {path: adaptive})
+    write(repo, path, text)
+    # The branch's explicit ownership also suppresses stale formal declarations in the checkout.
+    write(repo, path.replace("spec.md", "reconcile.md"), _targets(Y))
+    assert "SPEC-light" not in {item["id"] for item in _run(repo)["items"]}
+    path, text = _spec("other", state)
+    write(repo, path, text.replace("title: S", "title: S\napproach: adaptive-dev"))
+    result = _run(repo)
+    assert "SPEC-other" not in {item["id"] for item in result["items"]}
+    assert not result["skipped"]
+
+
 class _Spent(Deadline):
     """A budget that runs out once ``spent`` is set."""
 

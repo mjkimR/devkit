@@ -1,0 +1,36 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T14:53:37.543853Z'
+status: completed
+summary: round 2; REVISE. The seven original examples are covered. Independent probes found three new issues in malformed input and workflow layout checks.
+findings:
+- issue: Composed handoff raises an uncaught TypeError on a malformed dependency
+  evidence: packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py:209 and features/proposals/usecases/handoff.py:352-367,379-386,465-469, specs.py:147. In-memory projection raised TypeError after parse_document reported invalid depends_on.
+  failure_condition: 'An accepted proposal with completed Planning has depends_on: 42. Composed preflight renders before checking the dependency shape.'
+  suggested_action: Move the dependency issue check into check_handoff_source and test the advisory without checkout.
+  resolution: open
+  severity: P1
+- issue: Generated bindings validate exclusions for the wrong anchor when the workflow declares a different filename
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/binding.py:45-52,100-108 and specs.py:438-458. In-memory check_generated_binding accepted a spec with sdd-proposal, incompatible with workflow/usecases/workspace.py:390-392,426-444.
+  failure_condition: Direct creation uses --workflow sdd-proposal or a project override changes the target filename, producing an unusable Unit.
+  suggested_action: Require the generated anchor name and definition to agree. Cover direct and composed no-write cases.
+  resolution: open
+  severity: P1
+- issue: Generic access accepts malformed returned and queued markers that the shared reader flags for repair
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py:105-107 and models/model.py:132-133,161 versus packages/devkit-agt/src/devkit_agt/features/workflow/models/binding.py:15-17. In-memory checks allowed Returned, RETURNED and surrounding spaces.
+  failure_condition: A missing approach combines with case or whitespace damage on a queued or returned status, bypassing generic exclusions.
+  suggested_action: Align protected status matching and exercise bind and envelope refusal for case and space variants.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh reviewer, scoped commands, emulated guardrails and matching git tree, index and HEAD. No outside reads. Layout and malformed case differ from the original status examples.
+checks:
+  tests: PASS just test-affected mode=full 9738 passed 4 skipped, 484 passed 12 skipped --tier e2e
+  lint: PASS just lint-check, just check, rules check, rules check --ci --base f2e96874e and sync --check
+  build: PASS all 10 declared exits and 9 deployed rule suites, installed consumers in full E2E
+  targeted: FAIL read-only in-memory reproductions
+diff_scope:
+  base: b6f6df2da0d5e5f1056205df39f2834bf6882cc9
+  head: 7ec85edd55157c088141cfeb62ea7defb57f401c

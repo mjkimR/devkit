@@ -69,7 +69,7 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
 1. **Workspace**: every command takes `-w/--workspace-root` (default: the devkit project containing the current
    directory), `--format text|json` and devkit's output options (`-q`, `-v`, `--strict`), as every `devkit docs`
    command does (`CAP-HARN-command-mount`). Paths in the output MUST be workspace-relative.
-2. **Warnings and notices**: files the index left out are `DOCS_DOCUMENT_INVALID` warnings, and an unknown
+2. **Warnings and notices**: `DOCS_DOCUMENT_INVALID` warns about omitted files and retained workspace conflicts. An unknown
    `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice and an unmatched `list --area` text a
    `DOCS_LIST_AREA_NO_MATCH` notice (3.4); all go to stderr (under `notices` in JSON).
    They MUST NOT change the exit code, except a warning under `--strict`.
@@ -149,7 +149,7 @@ supersession pairs instead; without it `refs` output is unchanged.
      a scalar's text, `true`/`false` for a boolean, the ISO 8601 form of a date or timestamp, any scalar element of a
      list. A missing field, `null` or a mapping never matches. Each `--where` must match. An item without `=`, field
      or value MUST fail with `ARGUMENT_INVALID` (exit `2`, nothing on stdout).
-   - `--history`: include historical documents: files of completed spec bundles, their feedback aside, done or
+   - `--history`: include historical documents: files of completed spec bundles and valid returned Adaptive attempts, their feedback aside, done or
      dropped milestones, and documents of a terminal status (feedback `resolved`, `promoted`, `dismissed`,
      `forwarded`; decision `superseded`; proposal `rejected`; `retired` Living Spec documents;
      `CAP-DOCS-document-model#historical-documents` and `CAP-DOCS-document-model#terminal-statuses`). Hidden by default
@@ -184,6 +184,10 @@ supersession pairs instead; without it `refs` output is unchanged.
    of `list` uses MUST return, for a set of workspace-relative paths, the current non-historical documents of the
    selected namespaces whose frontmatter `entrypoints` overlap each path, and the paths no document covers, with the
    same overlap rule as `list --file`.
+
+### Former requests
+
+1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Report missing, looping or competing ownership as unresolved. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged.
 
 ### 3.5 Paging (`refs`, `list`)
 
@@ -582,7 +586,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID; `[TARGET]` lists them. |
 | `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`, `graph paths`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the capability share the slug; `[TARGET]` lists their lines. |
-| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. |
+| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | An invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |

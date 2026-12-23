@@ -9,6 +9,8 @@ description: Routes development requests and assists with spec-driven work. Use 
 
 Leave `/discovery` and `/deep-research` to their own skills.
 
+Before backlog lookup, deferral, pickup or milestone work, read [Backlog](references/backlog.md).
+
 ### New request
 
 For a new `/adaptive-dev` request, follow that skill.
@@ -96,6 +98,8 @@ enter `sdd-baseline` or fall back to another approach.
 3. Before creating a Unit or making the first edit, read [git policy](references/git-policy.md) and settle the branch: in a worktree per [worktree](references/worktree.md), otherwise per [branches](references/branches.md).
 4. Start the workflow:
 
+For SDD pickup of a neutral request, use [adoption](references/proposals-catalog.md#sdd-adoption) in place of the starts below.
+
 | Classification | Workflow | Start |
 | :--- | :--- | :--- |
 | `session` | `sdd-session-<task_kind>` | Agree the intent in the conversation; no records. |
@@ -113,7 +117,6 @@ A workflow's rules are in `.devkit/managed/spec/workflows/<workflow-id>.md`, its
 
 - Before folding Planning answers, read [folding answers](references/planning-folding.md).
 - When Planning returns `needs_decompose: true`, the Host reads [decomposition return](references/decomposition-return.md).
-- For Backlog work (queuing or splitting a draft, a direct acceptance, a session reclassification, milestone status changes or merges), read [backlog](references/backlog.md).
 - If a task's depth must change or Development must end without a merge, read [depth changes and close](references/depth-and-close.md).
 - If the work addresses named feedback (FB IDs), read [source feedback](references/source-feedback.md) at entry and again before reporting completion.
 - For review rounds at `activity-effort` `high`, read [review loop](references/review-loop.md); when one review pass runs as concurrent lens leaves, read [lens fan-out](references/lens-fan-out.md).
@@ -128,7 +131,7 @@ A workflow's rules are in `.devkit/managed/spec/workflows/<workflow-id>.md`, its
    then integrate with `spec-integrate`.
 
 - Before a Planning run returns, follow [per-run feedback](../spec-feedback/references/sweep.md#planning-run-coverage).
-- Before deleting a proposal without handoff, follow [feedback retirement](references/feedback-retirement.md).
+- Before deleting a formal proposal without handoff, follow [feedback retirement](references/feedback-retirement.md).
 - When rejecting a proposal or removing a legacy `rejected` one, follow
   [proposal rejection](references/proposal-rejection.md).
 

@@ -253,6 +253,71 @@ def test_completed_dependencies_and_struck_history_remain(repo):
     assert _check(repo, base) == []
 
 
+@pytest.mark.parametrize("default", ["sdd", "adaptive-dev"])
+@pytest.mark.parametrize("workflow", ["", "workflow: sdd-spec-feature\n"])
+def test_a_lightweight_header_cannot_replace_retained_formal_work(repo, default, workflow):
+    write(repo, ".devkit/config.toml", f'[development]\napproach="{default}"\n')
+    anchor = SPEC + "/spec.md"
+    write(repo, anchor, f"---\nid: SPEC-api\ntitle: API\nstatus: planned\n{workflow}---\n")
+    base = _commit(repo)
+    write(repo, anchor, "---\nid: SPEC-api\ntitle: API\napproach: adaptive-dev\nstatus: completed\n---\n")
+    rule = SpecLifecycleRule()
+    findings = rule.check(RuleContext(repo))
+    assert any("ownership" in v.message for v in findings)
+    assert any("has no reconcile.md" in v.message for v in findings)
+    assert _check(repo) == [anchor, anchor]
+    _commit(repo)
+    assert _check(repo, base) == [anchor, anchor]
+
+
+@pytest.mark.parametrize("default", ["sdd", "adaptive-dev"])
+def test_stripped_binding_does_not_authorize_status_fix(repo, default):
+    write(repo, ".devkit/config.toml", f'[development]\napproach="{default}"\n')
+    anchor = SPEC + "/spec.md"
+    header = "---\nid: SPEC-api\nstatus: planned\n---\n"
+    write(repo, anchor, header.replace("status:", "workflow: sdd-spec-feature\nstatus:"))
+    _commit(repo)
+    write(repo, anchor, header)
+    write(repo, SPEC + "/tasks.md", "- [x] Done\n")
+    write(repo, SPEC + "/reconcile.md", "---\nstatus: resolved\n---\n")
+    assert SpecLifecycleRule().fix(RuleContext(repo, fix=True)) == []
+    assert (repo / anchor).read_text() == header
+    assert _check(repo) == [anchor, anchor]
+
+
+@pytest.mark.parametrize("default", ["sdd", "adaptive-dev"])
+def test_retained_proposal_cannot_be_relabelled_as_queued(repo, default):
+    write(repo, ".devkit/config.toml", f'[development]\napproach="{default}"\n')
+    _proposal(repo)
+    base = _commit(repo)
+    write(
+        repo,
+        ANCHOR,
+        "---\nid: PROP-api\ntitle: API\nsummary: Shared API\ncreated_at: 2026-12-18\n"
+        "status: queued\napproach: unassigned\n---\n## Request\nAPI\n## Rationale\nReuse\n",
+    )
+    assert _check(repo) == [ANCHOR]
+    _commit(repo)
+    assert _check(repo, base) == [ANCHOR]
+
+
+@pytest.mark.parametrize("case", ["history", "feedback", "invalid"])
+def test_retirement_keeps_only_valid_returned_history_inactive(repo, case):
+    _proposal(repo)
+    write(repo, SPEC + "/spec.md", "---\nid: SPEC-api\ntitle: API\napproach: adaptive-dev\nstatus: returned\n---\n")
+    write(repo, SPEC + "/notes.md", "See `PROP-api`\n")
+    if case == "feedback":
+        write(repo, SPEC + "/feedback/latency.md", FEEDBACK + "See `PROP-api`\n")
+    if case == "invalid":
+        write(repo, SPEC + "/plan.md", "# Formal plan\n")
+    base = _commit(repo)
+    git(repo, "rm", "-qr", PROP)
+    expected = [] if case == "history" else [ANCHOR]
+    assert _check(repo, declaration="delete PROP-api") == expected
+    _commit(repo, "delete PROP-api")
+    assert _check(repo, base) == expected
+
+
 @pytest.mark.parametrize("side", ["proposal", "spec"])
 @pytest.mark.parametrize(
     "fault", ["zero", "value", "unknown", "stage", "keys", "timestamp", "range", "kind", "author", "note"]

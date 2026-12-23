@@ -2,8 +2,25 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
+
+from devkit_agt.features.workflow.models.errors import WorkflowNotBindableError
+
+BindingExclusions = tuple[tuple[str, tuple[str, ...]], ...]
+
+
+def require_allowed(data: Mapping[str, Any], target: str, exclusions: BindingExclusions) -> None:
+    """Check the actual or projected anchor before selecting a workflow or writing records."""
+    for key, values in exclusions:
+        value = data.get(key)
+        if isinstance(value, str) and any(value.strip().casefold() == item.strip().casefold() for item in values):
+            raise WorkflowNotBindableError(
+                f"{target} is excluded from workflow binding by its {key} field",
+                target_files=[target],
+                fix="Use the owning methodology's entry point to pick up or resume this work and resolve any conflicting metadata",
+            )
 
 
 @dataclass(frozen=True)

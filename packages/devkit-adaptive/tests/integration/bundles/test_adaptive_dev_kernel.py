@@ -280,6 +280,23 @@ def test_current_context_is_host_written_with_headings_source_and_in_flight_fact
     assert_rule(context, "never activate sdd")
 
 
+def test_backlog_pickup_and_checkpoint_recovery_follow_the_shared_procedure() -> None:
+    entry = (SKILL / "SKILL.md").read_text()
+    assert_rule(entry, "get-context docs", "instructions/shared-backlog.md", "published owner first")
+    assert_rule(entry, "before starting delivery", "skip both queue and workspace")
+    assert_rule(entry, "completion or explicit return", "first publish the transition")
+    context = (REFERENCES / "current-context.md").read_text()
+    recovery = context.split("## Verify recovery\n")[1].split("## Resume\n")[0]
+    assert_rule(recovery, "previous usable version in Git", "active and paused", "extension content", "inline")
+    assert_rule(recovery, "fresh checkout", "supporting files", "before replacing supplemental detail")
+    assert_rule(recovery, "broken link", "restore those facts", "concurrent changes")
+    assert_rule(context, "working assumptions", "alternatives", "when to reopen")
+    assert_rule(context, "shared assumption", "link each dependent choice")
+    assert_rule(context, "replacement", "explain why")
+    assert_rule(context, "never reopen a returned or completed task", "verify continuation")
+    assert_rule(TEMPLATE.read_text(), "active and paused", "inline", "immediate work")
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-development#current-context-record")
 def test_template_carries_the_kernel_headings_and_source_line() -> None:
     """The template's H2 headings are exactly the kernel headings `context check` requires, in order."""

@@ -11,6 +11,7 @@ Product goal, intended users, constraints, representative flow and signs of usef
 ## Retained decisions and current choices
 
 User decisions, implementation choices and assumptions needing evidence, kept apart, each with the reason that still matters.
+Include alternatives, evidence, reopening conditions and links to shared premises and replacement choices.
 
 ## Documents
 
@@ -26,6 +27,8 @@ Setup, run and check commands with required environment. Per observed result: so
 ## In flight
 
 For each unfinished request, keep the original task ID, approach and origin with the project, goal, working source and assignment IDs through final verification and repair.
+List active and paused requests separately. Keep recovery facts inline even for a linked workspace.
+For immediate work without a workspace, keep the details here or identify their verified product notes.
 
 Source identity, dirty or unmerged results, active ownership by assignment ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`.
 

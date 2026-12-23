@@ -169,7 +169,7 @@ removes it.
     the acceptance audit trail. An unbound spec
     records nothing. A recording failure returns `SPEC_PROPOSAL_GATE_NOT_CARRIED` without undoing the handoff;
     restore the acceptance audit record from history after resolving the cause. No intent decision is carried.
-13. **Backlog changes only a draft not in Planning**: Backlog edits, splits and deletes proposals by hand, so before
+13. **Backlog changes only a draft not in Planning**: For a neutral request, the Host MUST verify the published unclaimed source and absence of competing branches under `CAP-DLV-backlog-and-milestones#single-pickup` before editing. Formal Planning starts only after adoption. Backlog edits, splits and deletes formal proposals by hand, so before
     each such change the agent MUST run `devkit spec proposal check <slug>`, which refuses
     (`SPEC_PROPOSAL_IN_PLANNING`) while `plan-<slug>` exists locally or as a fetched remote branch (Planning changes the
     proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a
@@ -285,8 +285,7 @@ removes it.
     malformed `worker` envelope by `CAP-DLV-workflow-envelopes` section 4, the provider MUST report one `problem` item
     per such envelope; IF the unit's envelopes cannot be read at that source, THEN the provider MUST report the unit as
     a skipped source.
-25. **Unfinished dependencies**: WHEN an active unit's `depends_on` names an ID that is not a spec with status
-    `completed` in the current checkout's document index, the provider MUST report one `dependency` item per such ID.
+25. **Unfinished dependencies**: WHEN an active unit's `depends_on` lacks a unique valid completed spec in the current checkout under `CAP-DLV-backlog-and-milestones#scheduling-proof`, the provider MUST report one `dependency` item per unsatisfied ID. The SDD provider infers no pending records or target paths for Adaptive work.
 26. **Blocking feedback**: the provider MUST report one `feedback` item per open feedback document of the current
     checkout's document index whose `severity` is `critical` or `blocked` and whose `target` equals an indexed
     document's ID (a `#` fragment dropped) or workspace-relative path, on that document's path, and MUST NOT read
@@ -385,6 +384,8 @@ Do not copy observations into every decomposed child or automatically settle the
 
 ### 4.1 Bundle Layout
 
+The formal layout applies after creation or adoption. A queued request follows `CAP-DOCS-document-model#workspace-discrimination` until pickup.
+
 ```text
 docs/proposals/PROP-<slug>/
 ├── proposal.md       # required: background, hypothesis, spike questions, design; the workflow anchor
@@ -422,6 +423,8 @@ new proposal or PADR also needs a letter in its first `-` segment (`2024-budget`
 legacy proposal or PADR whose slug starts that way, before writing anything, with a `[FIX]` to rename it.
 
 ### 4.3 `proposal.md` Frontmatter
+
+This table describes formal proposals. Adoption takes the request metadata from the committed queue source and replaces the unassigned marker with the SDD binding.
 
 | Key | Meaning |
 | --- | --- |

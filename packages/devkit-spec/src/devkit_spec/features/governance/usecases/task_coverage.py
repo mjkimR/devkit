@@ -31,7 +31,7 @@ from devkit_core.core import FrontmatterError
 from devkit_docs.features.governance import explicitly_targeted
 
 from devkit_spec.features.governance.services.applicability import LifecycleRule as BaseRule
-from devkit_spec.features.governance.services.applicability import applies
+from devkit_spec.features.governance.services.applicability import applies, uncertain
 
 RULE_ID = "RULE-task-coverage"
 COMPLETED = "completed"
@@ -182,6 +182,7 @@ class TaskCoverageRule(BaseRule):
         if (
             isinstance(status, str)
             and status.strip().lower() == COMPLETED
+            and not uncertain(ctx, spec_path)
             and not (explicitly_targeted(ctx, spec_path) or explicitly_targeted(ctx, tasks_path))
         ):
             return

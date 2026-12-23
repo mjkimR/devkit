@@ -17,6 +17,13 @@ description: Handles product discovery, fixes, implementation and usage verifica
 
 ## Resolve the request
 
+For deferral, backlog review, pickup or a recorded workspace, run `uv run devkit get-context docs`
+and read `.devkit/managed/docs/instructions/shared-backlog.md` before acting.
+Keep listing and capture separate from intake for the deferred work.
+For pickup, check the published owner first and use the resolution below once.
+Publish the validated claim before starting delivery.
+Immediate work may skip both queue and workspace.
+
 1. Distinguish a separate request from a follow-up, retry, assignment, repair or resume, even before a Unit exists.
    If unclear, ask which request the user means before acting.
 2. As Host, use `uv run devkit config task-approach` in the working checkout with one JSON object on stdin.
@@ -44,6 +51,8 @@ description: Handles product discovery, fixes, implementation and usage verifica
 ## During work
 
 - Treat informal ideas as notes and keep the current plan and independent writers running.
+- On an explicit decision to defer one, use `shared-backlog` without changing the current task.
+- When making a consequential choice, retain its basis by [current context](references/current-context.md#retain-choices).
 - Answer questions and honor direct instructions. Recheck only work affected by a factual correction.
 - Read [`references/choice-impact.md`](references/choice-impact.md) when asked which choices depend on a premise,
   when evidence challenges an assumption or earlier decision, or before linking a choice to one.
@@ -84,6 +93,9 @@ description: Handles product discovery, fixes, implementation and usage verifica
 - State the observed result, source/artifact identity, checks actually run, limitations and next useful action.
 - For a delegated outcome within the active mode, return to step 4 while an authorized action within actual limits can close a gap or resolve a blocking uncertainty.
 - Compare the verified result with the original request and constraints. For each remaining gap, explain why work stopped, the supporting evidence and what would allow another attempt.
-- Retire the ID only on request completion. A pause, batch landing or failed final check leaves the task active.
+- Retire the ID only on completion or explicit return.
+  For a recorded workspace, first publish the transition by `shared-backlog`.
+  Return ends this attempt and leaves the remaining request unassigned.
+  A pause, batch landing or failed final check leaves the task active.
   A surviving checkpoint cannot reactivate a finished task.
 - Keep adaptive development independent of SDD adoption.

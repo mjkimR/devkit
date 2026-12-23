@@ -14,8 +14,10 @@ of an ID, and neither are sequence numbers: they collide across parallel branche
   inside code blocks, indented code, inline code, HTML comments and escapes. Markdown link labels and targets are
   checked.
 - **Targeting**: violations are reported in the targeted files; duplicates are detected across the whole workspace,
-  namespaces included. Files of completed spec bundles are checked only when named as explicit targets, and never
-  rewritten.
+  namespaces included. Completed bundles and valid returned Adaptive attempts are checked only when explicitly
+  targeted and never rewritten, except for live feedback.
+- Keep the dated path and matching `SPEC-` ID for an Adaptive workspace. Leave its body free-form.
+  The rule checks references without requiring a heading or treating its first token as the workspace ID.
 
 ### Dated Partitions: ADR, Change Spec, Feedback
 
@@ -103,8 +105,8 @@ without `_archive/`, so it gets the findings and fixes of the same file in place
 2. **Autofix**: `devkit rules fix` sets the `id` / `reconcile_id` and `area` lines (inserting a missing one: the ID as
    the first header line, `area` after the `id` line) and rewrites the heading token (in a spec bundle file, to
    `SPEC-{slug}`). It never moves a file or changes lifecycle status, never renames a duplicate slug, never
-   rewrites a reference, needs the frontmatter to exist for the field fixes, and skips completed spec bundles and
-   files that are not valid UTF-8.
+   rewrites a reference and needs the frontmatter to exist for the field fixes.
+   It skips history, conflicting workspace anchors and files that are not valid UTF-8.
    It writes only the targets when the run names any.
 3. Add missing frontmatter with the ID, `title` and `status`; rename one of two duplicate slugs.
 4. Replace date- or number-based references with the slug ID by hand, written as `` `ADR-{slug}` ``,

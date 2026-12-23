@@ -409,6 +409,8 @@ sequence.
 40. **Legacy SDD callers**: WHEN context is absent under an SDD default, guarded operations MUST retain their
     existing SDD checks and behavior.
 
+41. **Neutral pickup**: WHEN taking an unclaimed request, the Host MUST resolve one fresh task from the current default or explicit entry before binding. Resume and retry reuse the original task. Capture and lookup start no workflow. SDD attachment and cleanup exclude neutral proposals and Adaptive workspaces.
+
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Workflow Catalog

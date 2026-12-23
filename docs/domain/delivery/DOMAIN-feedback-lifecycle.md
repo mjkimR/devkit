@@ -104,11 +104,21 @@ terminal feedback and records it in the spec's `feedback/lookup-skips-history.md
 - **Forwarded.** Instead, the command belongs to an installed upstream tool. Hygiene drafts a report; the file stays
   `open` until the user authorizes the submission, then becomes `forwarded` with the report location.
 
+### Open feedback across pickup
+
+An open cancellation observation keeps its feedback ID as its containing proposal moves to an Adaptive
+workspace and later to a fresh request on return. Compare the set of open IDs before and after the move.
+A retry finds one observation at the published destination. Without a successor the monthly feedback
+location preserves it. The attempt remains historical while its open feedback stays visible.
+`CAP-DLV-proposal-handoff` owns the move and `CAP-DOCS-document-model` owns visibility.
+
 ## Authority boundary
 
 `CAP-HARN-agent-guidance` §4.5 owns the hygiene and consolidation playbook contracts.
 
 ## Update triggers
+
+Recheck open ID preservation on changes to pickup, return or feedback routing.
 
 - A status is added or removed (`CAP-DOCS-document-model` Feedback lifecycle).
 - An actor gains or loses the right to change a status (`CAP-DLV-project-policy` Feedback capture policy,
