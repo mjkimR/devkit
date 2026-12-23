@@ -1,0 +1,18 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T15:58:52.322067Z'
+status: completed
+summary: round 7; PASS. The T-02 repair closes review-06 finding 1. The selected chain and same-file aliases are checked after resolving parent directories. Both intermediate-anchor cases verify WORKFLOW_NOT_BINDABLE, exit 2, unchanged links and bytes and no records. Independent custom anchors remain bindable.
+findings: []
+assumptions:
+- Fresh code-reviewer used scoped read-only commands under emulated isolation. Matching tree, HEAD and index. No outside project reads or probes. Inspected workspace.py:119–126,396–451,548–560,588, answers.py:125–127, handoff.py:254–270, test_binding_exclusions.py:193–298 and verified supplied results against unchanged production/tests at 9750df64e. No reruns, no new format, code or interface. Deliberate bypass, unrelated undiscoverable aliases and hostile concurrent races excluded.
+checks:
+  tests: PASS just test-affected full 9755 passed 4 skipped, --tier e2e 484 passed 12 skipped
+  lint: PASS just lint-check, just check and rules check including --ci --base f2e96874e008c0e7161054eb6e1551778b0a4eba
+  build: PASS ten task exits, nine deployed rule suites, sync --check
+  targeted: PASS reviewer git diff --check and source freshness
+diff_scope:
+  base: 645f8ee2b4ab8d54f8e3925e0b1193f3f2d5c0d9
+  head: 5379d0355fb330d11809ddb49409bdded40c4981
