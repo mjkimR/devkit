@@ -1,0 +1,1 @@
+- New task: `{"mode":"new","task_id":"<id>"}` to `uv run devkit config task-approach`. Add `entry` only for explicit `/spec` or `/adaptive-dev`. Verify original evidence on resume. Load `uv run devkit get-context development` and selected context. Stop if prerequisites are missing.

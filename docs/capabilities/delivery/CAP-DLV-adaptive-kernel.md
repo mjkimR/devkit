@@ -7,11 +7,11 @@ status: active
 usecases:
   - UC-extend-adaptive-development
 entrypoints:
-  - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/context/
-  - packages/devkit-adaptive/src/devkit_adaptive/utils/
+  - packages/devkit-development/src/devkit_adaptive/features/extensions/
+  - packages/devkit-development/src/devkit_adaptive/features/plan/
+  - packages/devkit-development/src/devkit_adaptive/features/boundary/
+  - packages/devkit-development/src/devkit_adaptive/features/context/
+  - packages/devkit-development/src/devkit_adaptive/utils/
 ---
 
 # [CAP-DLV-adaptive-kernel] Adaptive kernel commands and extension contract

@@ -1,7 +1,7 @@
 """The active-work overlay: which proposals and specs target a document (``CAP-DOCS-document-lookup`` section 3.7).
 
 devkit-docs knows no delivery process: every item comes from a callable registered in the entry-point group
-``devkit.docs.active_work`` (devkit-spec registers one). This module calls them, attaches their items to documents by
+``devkit.docs.active_work`` (devkit-development registers one). This module calls them, attaches their items to documents by
 exact indexed path and reports a failing provider (``DOCS_OVERLAY_FAILED``) or skipped sources
 (``DOCS_ACTIVE_WORK_PARTIAL``). It reads no work status, branch or work layout itself and writes nothing.
 """

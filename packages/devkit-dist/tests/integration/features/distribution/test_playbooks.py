@@ -114,7 +114,7 @@ def test_generated_skill_policies_and_sync_lifecycle(tmp_path: Path, target: Pat
 
 
 # SPEC-spec-playbook-discovery AC-06: the generic entry stays spec-neutral and keeps its explicit invocation.
-SPEC_ASSET_TERMS = ("spec-playbook", "/spec", "references/playbooks.md", "devkit-spec")
+SPEC_ASSET_TERMS = ("spec-playbook", "/spec", "references/playbooks.md", "devkit-development")
 REMOVED_PHRASES = ("do not authorize playbook discovery", "references from other skills", "invocation only")
 
 

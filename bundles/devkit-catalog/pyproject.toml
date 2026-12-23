@@ -17,12 +17,12 @@ design-explore = "devkit_catalog.design_explore"
 pilot-debrief = "devkit_catalog.pilot_debrief"
 
 [dependency-groups]
-dev = ["devkit-dist", "devkit-agt", "devkit-adaptive"]  # bundle tests use devkit-dist's manifest reader; rule tests the rules engine
+dev = ["devkit-dist", "devkit-agt", "devkit-development"]  # bundle tests use devkit-dist's manifest reader; rule tests the rules engine
 
 [tool.uv.sources]
 devkit-dist = { workspace = true }
 devkit-agt = { workspace = true }
-devkit-adaptive = { workspace = true }
+devkit-development = { workspace = true }
 devkit-essential = { workspace = true }
 
 [build-system]

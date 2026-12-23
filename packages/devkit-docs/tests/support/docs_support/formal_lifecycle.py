@@ -246,7 +246,7 @@ def initialize(root: Path, approach: str) -> Exercise:
     e.init_git("exercise", "Synthetic lifecycle exercise")
     e.write(
         ".devkit/config.toml",
-        f'[development]\napproach="{approach}"\n[presets]\ndocs="core"\nspec="core"\n[[tool.docs.namespaces]]\nname="api"\npath="packages/api"\n',
+        f'[development]\napproach="{approach}"\n[presets]\ndocs="core"\ndevelopment="core"\n[[tool.docs.namespaces]]\nname="api"\npath="packages/api"\n',
     )
     e.write("packages/api/.keep", "registered package\n")
     e.write("src/mechanism.py", "MODE = 1\n")
@@ -259,8 +259,6 @@ def initialize(root: Path, approach: str) -> Exercise:
         + "---\n# Retained reconciliation\n",
     )
     e.cli("sync")
-    if approach == ADAPTIVE:
-        e.cli("add", "adaptive-dev")
     context = e.json("get-context", "docs")
     assert {p["path"].split("/")[-1] for p in context["instructions"]} >= {
         "design-writing.md",

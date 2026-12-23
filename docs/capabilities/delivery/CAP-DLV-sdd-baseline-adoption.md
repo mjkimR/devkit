@@ -11,7 +11,7 @@ usecases:
   - UC-adopt-sdd-from-adaptive-development
   - UC-adopt-in-an-existing-repository
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/sdd-baseline/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/playbooks/sdd-baseline/SKILL.md
 ---
 
 # [CAP-DLV-sdd-baseline-adoption] SDD baseline adoption
@@ -64,8 +64,8 @@ adaptive development.
     consistency and ordinary SDD routing for subsequent work. The baseline itself creates no historical Unit or envelope.
 
 Mechanical entry/reference assertions are in
-`packages/devkit-spec/tests/integration/bundles/spec/test_sdd_baseline_guidance.py`.
-Scripted sample-app exercises in `packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py`
+`packages/devkit-development/tests/integration/bundles/spec/test_sdd_baseline_guidance.py`.
+Scripted sample-app exercises in `packages/devkit-development/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py`
 execute actual commands and label simulated user decisions. Retained-scope completeness remains semantic
 coordinator/reviewer assessment; there is no deterministic baseline readiness engine.
 

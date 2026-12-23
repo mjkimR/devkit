@@ -1,13 +1,13 @@
-# devkit project configuration for dogfooding SDD with devkit-spec
+# devkit project configuration for dogfooding both development approaches
 
 [presets]
 advisory = "python"
 docs = ["core", "docs-skeleton"]
-spec = "core"
 authoring = ["skill-authoring", "agent-guide-authoring"]
 devkit-dev = ["structure", "handbook"]
 deep-research = "core"
 app-uiux-improve = "core"
+development = "core"
 
 [workflow.approvals] 
 dev-integration = "auto"
@@ -83,7 +83,7 @@ command = ["bash", "scripts/viewer.sh", "contract-index"]
 setup = "just viewer install"
 capabilities = ["CAP-VIEW-repository-viewer"]
 
-## [tool.spec]: the settings of devkit-spec; devkit passes [tool.*] tables through unread.
+## [tool.spec]: the settings of devkit-development; devkit passes [tool.*] tables through unread.
 [tool.spec]
 worktree = "required"  # direct mode: every spec and proposal activity runs in a task worktree (default "auto")
 

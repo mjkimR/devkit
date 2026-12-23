@@ -1,7 +1,7 @@
 """``RULE-steering-documents``: the steering directory stays flat, ID-free and small enough to list in every context.
 
 ``docs/steering/`` holds project-wide background, one Markdown file per topic, whose ``title`` and ``summary``
-``devkit get-context spec`` lists in every agent context (``ADR-background-pointer-in-constitution``). The rule keeps
+``devkit get-context docs`` lists in every agent context (``ADR-background-pointer-in-constitution``). The rule keeps
 that list short and readable:
 
 - the directory is flat and holds only ``*.md`` files and ``glossary.yaml``;

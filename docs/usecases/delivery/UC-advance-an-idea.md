@@ -14,12 +14,12 @@ capabilities:
   - CAP-DLV-adaptive-development
   - CAP-HARN-agent-guidance
 entrypoints:
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/steer/SKILL.md
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/context/
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/steer/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/
+  - packages/devkit-development/src/devkit_adaptive/features/extensions/
+  - packages/devkit-development/src/devkit_adaptive/features/boundary/
+  - packages/devkit-development/src/devkit_adaptive/features/context/
 ---
 
 # [UC-advance-an-idea] Advance an idea and leave resumable current context

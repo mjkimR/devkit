@@ -15,8 +15,8 @@ usecases:
   - UC-resolve-stale-activity-branches
   - UC-drive-development-to-integration
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/SKILL.md
   - bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/deep-research/SKILL.md
 ---
 
@@ -24,7 +24,7 @@ entrypoints:
 
 ## 1. Summary
 
-The `spec` bundle (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`, registered through the `devkit.bundles` entry point `spec`) is the
+The `spec` bundle (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/`, registered through the `devkit.bundles` entry point `spec`) is the
 half of devkit-spec an agent reads: it tells every session how spec-driven delivery works, which route a request
 takes and which procedure each stage runs. devkit distributes it like any content package
 (`CAP-DIST-manifest-spec`): `devkit
@@ -105,21 +105,21 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
     planning, reviewing or implementing work, it MUST treat it as intended direction to stay compatible with where
     practical and never as live runtime behavior; an `active` non-`CAP` document body is read as current state. The
     `spec` and `adaptive-dev` constitutions state it, and `spec-plan`, `challenger` and `code-reviewer` point at the
-    spec constitution. Test: `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`,
-    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
+    spec constitution. Test: `packages/devkit-development/tests/integration/bundles/spec/test_workflows.py`,
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 11. **Runtime behavior check**: WHEN a planning, review or implementation decision depends on whether documented
     behavior is live, the agent MUST check the code, the document's entrypoints or `devkit docs show` instead of
-    relying on the document text alone. Test: `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`,
-    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
+    relying on the document text alone. Test: `packages/devkit-development/tests/integration/bundles/spec/test_workflows.py`,
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 12. **Milestone code-sweep offer**: WHEN an agent prepares a milestone completion candidate, the `spec` skill's
     milestone completion reference MUST have it run `devkit rules check -p hygiene` and review the planned inventory
     it reports, and, WHERE the `code-sweep` skill is projected, offer the user to invoke it for its docs drift area.
-    Test: `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
+    Test: `packages/devkit-development/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
 13. **Non-blocking anti-rot findings**: IF the milestone completion review
     (`CAP-HARN-agent-guidance#milestone-code-sweep-offer`) finds stale planned direction or drift, THEN the agent MUST
     report it as feedback or follow-up work, and the finding alone MUST NOT hold the milestone open or add a gate to
     `devkit-docs`. Test:
-    `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
+    `packages/devkit-development/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
 14. **Orchestration stance as base**: The `spec-orchestrate` and `spec-delegate` skills and the `planning-worker` and
     `development-worker` contracts MUST cite the `essential` bundle's orchestration stance document
     (`CAP-DIST-essential-bundle`) by its managed path `.devkit/managed/essential/orchestration.md` as their base stance
@@ -130,7 +130,7 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
     admission, the emergency commit, the git-operator split, the delegation depth limit, waiting for every nested role
     before ending the turn, the sequential order of an unmarked or `[WAVE_CHECK: sequential]` checklist, leaf
     no-delegation lines and independence checks on actual ranges. Test:
-    `packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py`.
+    `packages/devkit-development/tests/integration/bundles/spec/test_orchestration_base.py`.
 15. **Explicit SDD intake**: WHEN a user starts a new task with `/spec`, the Host MUST resolve it under
     `CAP-DIST-sync-and-transactions#explicit-task-choice` before SDD intake under either project default.
 16. **No implicit selection**: WHEN a new request has no explicit selector, the Host MUST follow

@@ -1,5 +1,5 @@
 """The ``docs`` bundle's milestone template: plain completion assertions and its frontmatter. The ``spec`` bundle's
-close-review procedure that fills them is tested in ``devkit-spec``."""
+close-review procedure that fills them is tested in ``devkit-development``."""
 
 from __future__ import annotations
 

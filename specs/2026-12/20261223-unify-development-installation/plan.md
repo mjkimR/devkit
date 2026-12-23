@@ -45,3 +45,10 @@ Run wheel and paired bundle tests for AC-01–02, resolver and command suites fo
 upgrade, rollback, deselection and reinstall tests for AC-04–05. Compare selected entry availability
 to the pre-move status inventory. Run just lint-check, just check, just test-affected, affected E2E,
 workflow validation, sync --check and committed rules checks. Reuse only unchanged source results.
+
+The move invalidates indexed source links. Repair paths with the cutover because staged link and entrypoint
+checks require both endpoints in the same commit. Reconcile behavior after code review.
+
+AC-01 includes working search. A clean devkit-development[search] consumer resolved tokenizers 1.0.0
+and failed on Tokenizer.get_vocab_size. Preserve the existing API with an upper bound in devkit-dist,
+which owns the search dependency. Exercise the transitive extra directly in the wheel smoke test.

@@ -40,7 +40,7 @@ def test_installed_design_exploration_without_delivery_packages(
         python,
         "-c",
         "from importlib.metadata import distributions; "
-        "assert not {'devkit-agt','devkit-docs','devkit-spec'} & {d.metadata['Name'] for d in distributions()}",
+        "assert not {'devkit-agt','devkit-docs','devkit-development'} & {d.metadata['Name'] for d in distributions()}",
     )
     consumer = tmp_path / "consumer"
     consumer.mkdir()
@@ -59,7 +59,13 @@ def test_installed_design_exploration_without_delivery_packages(
     for role in ROLES:
         assert (skill / f"roles/{role}.md").is_file()
         assert not (consumer / f".codex/agents/{role}.toml").exists()
-    for absent in ("docs", "specs", ".devkit/managed/spec", ".devkit/managed/deep-research", ".devkit/adaptive-dev.md"):
+    for absent in (
+        "docs",
+        "specs",
+        ".devkit/managed/development",
+        ".devkit/managed/deep-research",
+        ".devkit/adaptive-dev.md",
+    ):
         assert not (consumer / absent).exists()
     for relative in ("references/exploration-methods.md", "references/orchestration.md"):
         assert (skill / relative).is_file()

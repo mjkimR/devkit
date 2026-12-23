@@ -34,7 +34,7 @@ but prove neither drift nor consistency; a failing check proves only its own con
 - Volatile detail: a file list, directory tree, count or option enumeration that the code already defines drifts with
   every change; report one that already disagrees, and propose a pointer to the source or the stable rule behind it.
 
-## 3. Checks where the docs or spec bundles are installed
+## 3. Checks where the docs or development bundles are installed
 
 - Resolve each selected document and its outgoing references: `devkit docs resolve <ID>`, `devkit docs refs <ID>
   --direction out`.

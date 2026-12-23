@@ -10,17 +10,17 @@ created_at: 2026-10-13
 usecases:
   - UC-plan-and-hand-off-a-proposal
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md
-  - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py
-  - packages/devkit-spec/src/devkit_spec/features/scope/services/active_work.py
-  - packages/devkit-spec/src/devkit_spec/features/scope/services/blockers.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/attach.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_handoff.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review-proposal/SKILL.md
+  - packages/devkit-development/src/devkit_spec/features/policy/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/scaffold.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/handoff.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/roadmap.py
+  - packages/devkit-development/src/devkit_spec/features/scope/services/active_work.py
+  - packages/devkit-development/src/devkit_spec/features/scope/services/blockers.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/attach.py
 ---
 
 # [CAP-DLV-proposal-planning] Proposal Planning and Handoff
@@ -239,7 +239,7 @@ removes it.
     source identity, sole owner, maintenance action and verification, or a bounded source-based unaffected reason.
     The generated blueprint supplies these prompts alongside existing sections. No unaffected document, fixed
     reading order or whole-layer update is required. Identity and authoring policy are consumed from the docs core
-    (`CAP-DOCS-document-model`, `CAP-DOCS-documentation-ownership`). Test: `packages/devkit-spec/tests/integration/features/proposals/test_proposal_scaffold.py`.
+    (`CAP-DOCS-document-model`, `CAP-DOCS-documentation-ownership`). Test: `packages/devkit-development/tests/integration/features/proposals/test_proposal_scaffold.py`.
 
 17. **Planning drafts rule changes in the blueprint**: For each capability rule the proposal adds or changes,
     Planning MUST write a rule draft in its `target-docs.md` (a change as a draft under a different bold name whose
@@ -302,15 +302,15 @@ removes it.
     missing or `unsupported` moonshot is named in that turn's `worker` summary, never an alternative the runner writes
     itself. A `low` turn runs questions only
     (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). Review only.
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/planning-worker.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md`
 29. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot` unless the
     user requests it. Review only.
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md`
 30. **Moonshot brief**: The Planning runner MUST give `moonshot` only the proposal's goal and success outcomes in its
     own words, the hard invariants (secrets, destructive operations and published compatibility contracts) and the
     user's settled decisions and sizing as constraints without their rationale, withholding steering, decisions,
     capabilities, architecture, conventions and source code. Review only.
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
 31. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
     design and each returned idea from the Planning design by its class: a rule-forced one, or a better one a rule
     blocks, to the user question round with the choices keep the rule, a one-off exception or an ADR revision
@@ -319,8 +319,8 @@ removes it.
     moonshot material only. A divergence is better when, with evidence, it meets the goal, a success outcome or a settled decision
     better or wins on a direction axis, and fails no agreed acceptance criterion. A lacked-context divergence resting on
     a fact the Living Spec does not hold SHOULD also become feedback in the run's feedback sweep.
-    `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
+    `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`
 32. **Direction tradeoff question**: WHEN two viable options of a Planning turn, neither of which a rule forces or
     blocks and a `moonshot` divergence included, diverge so that the option cheaper now is worse on a direction axis
     with evidence observable now, and the proposal's stated drivers and the user's settled decisions do not rank them,
@@ -329,23 +329,23 @@ removes it.
     with one recommended option. Only the user answers it: its `answer` record MUST carry `by: user`, except the
     `choice: null` closure that ends Planning on a return to Backlog for decomposition, and while it is open it holds
     `plan-accept`, also under `plan-accept = "auto"`.
-    `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md`
+    `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/worker-records.md`
 33. **Ranked tradeoff decision**: WHEN two viable options of a Planning turn, neither of which a rule forces or
     blocks, diverge so that the option cheaper now is worse on a direction axis with evidence observable now, and the
     proposal's stated drivers or the user's settled decisions rank them, the Planning runner MUST record the choice as a
     Planning decision in `proposal.md` naming the deciding driver or decision.
-    `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
+    `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`
 34. **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or runs at `medium` or
     `high` effort without `moonshot`, and a direction axis is at stake with evidence observable now, the Planning runner MUST
     include the minimal change and the target-structure option among its own compared options in `proposal.md`,
-    labelled as its own and never as `moonshot` designs. `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
+    labelled as its own and never as `moonshot` designs. `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
 35. **Moonshot material**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
     classification of its divergences as one material in the proposal's `materials/`, noting `isolation: brief only`
     when the host status is not `native`. Review only.
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
 
 ### 3.1 Planning feedback retirement
 

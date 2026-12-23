@@ -8,8 +8,8 @@ created_at: 2026-10-13
 usecases:
   - UC-adopt-in-an-existing-repository
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/cli.py
-  - packages/devkit-spec/src/devkit_spec/adapters/cli.py
+  - packages/devkit-development/src/devkit_spec/cli.py
+  - packages/devkit-development/src/devkit_spec/adapters/cli.py
   - packages/devkit-docs/src/devkit_docs/cli.py
   - packages/devkit-docs/src/devkit_docs/adapters/cli.py
 ---
@@ -55,7 +55,7 @@ the whole toolchain through the one `devkit` executable of the project environme
 4. **Libraries never print**: commands write only through `devkit_dist.adapters.cli` (`boundary`, `echo_json`,
    `echo_notices`, `exit_on_warnings`, `sentinel`, `fields_line`, `echo_page`).
 5. **Every code is documented**: each `code` a `SpecError` or `DocsError` subclass declares MUST appear as
-   `` `CODE` `` in a document under `docs/` (`packages/devkit-spec/tests/integration/package/test_documented_codes.py`,
+   `` `CODE` `` in a document under `docs/` (`packages/devkit-development/tests/integration/package/test_documented_codes.py`,
    `packages/devkit-docs/tests/integration/package/test_documented_codes.py`).
 6. **Public surface only**: the CLI uses devkit through its public modules (`devkit_dist.adapters.cli`, `devkit_agt.features.workflow`,
    `devkit_agt.features.worktree`, `devkit.advisory`, ...), never private helpers.
@@ -65,7 +65,7 @@ the whole toolchain through the one `devkit` executable of the project environme
 ### 4.1 Entry Points
 
 ```toml
-# packages/devkit-spec/pyproject.toml
+# packages/devkit-development/pyproject.toml
 [project.entry-points."devkit.bundles"]
 spec = "devkit_spec"                 # the spec bundle, deployed by devkit sync (auto_select)
 

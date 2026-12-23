@@ -26,7 +26,7 @@ exits `0` whatever it lists (`CAP-DLV-adaptive-assignments#resume-observations`,
 
 For every row except `attention=worktree-missing`, the choice among recording a return from retained state, dispatching again or closing as abandoned
 stays with the adaptive-dev resume guidance,
-[current-context.md](../../../packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/current-context.md).
+[current-context.md](../../../packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/current-context.md).
 A failing `verify` code carries its own advisory, which owns its FIX. For a value or combination that matches no
 row, read the assignment's `list --format json` item and the capability's `list` contract, and take the case to the Host under the adaptive-dev
 resume guidance.
@@ -46,6 +46,6 @@ meets its goal; `ADR-adaptive-assignment-commands` §4 leaves the last to the Ho
 
 ## Update triggers
 
-- `observe` in `packages/devkit-adaptive/src/devkit_adaptive/features/assignment/services/verification.py` (removed
+- `observe` in `packages/devkit-development/src/devkit_adaptive/features/assignment/services/verification.py` (removed
   after commit `75b71d222`) adds, removes or renames an attention value or changes its condition.
 - `CAP-DLV-adaptive-assignments` §4 changes the `list` contract.

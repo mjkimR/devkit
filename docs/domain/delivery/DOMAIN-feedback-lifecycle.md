@@ -66,7 +66,7 @@ Four actors write feedback status, each at a fixed moment:
 Handoff moves files without changing status: open files enter the new spec's `feedback/`, settled files go to the
 materials directory, and the handoff preflight refuses a file with a missing or unknown status
 (`CAP-DLV-proposal-planning` §3.1; `plan_open_feedback` in
-[feedback.py](../../../packages/devkit-spec/src/devkit_spec/features/proposals/usecases/feedback.py)). Spec
+[feedback.py](../../../packages/devkit-development/src/devkit_spec/features/proposals/usecases/feedback.py)). Spec
 completion never closes feedback on its own (`CAP-DOCS-document-model` Feedback lifecycle).
 
 ### What the recording lookup does with each status

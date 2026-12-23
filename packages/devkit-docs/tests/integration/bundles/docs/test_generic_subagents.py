@@ -28,7 +28,7 @@ def test_the_doc_writer_role_runs_on_the_implementer() -> None:
     assert_rule(body, "writing instruction", "document kind", "template")
     assert_rule(body, "brief", "purpose", "reader", "settled decisions", "non-goals")
     assert_rule(body, "critique", "caller")
-    assert ".devkit/managed/spec/" not in body
+    assert ".devkit/managed/development/" not in body
     assert {path.name for path in (BUNDLE / "roles").iterdir()} == {"doc-writer.md"}
 
 

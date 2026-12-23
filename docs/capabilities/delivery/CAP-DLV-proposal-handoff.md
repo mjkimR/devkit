@@ -12,9 +12,9 @@ usecases:
   - UC-route-development-intent
   - UC-plan-and-hand-off-a-proposal
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/conflicts.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/handoff.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/conflicts.py
 ---
 
 # [CAP-DLV-proposal-handoff] Proposal handoff
@@ -318,8 +318,8 @@ absence, derived from the pinned revisions. Landing, directory removal and repea
 approved identity. Missing, additional, duplicate or changed proposal targets retain `INTEGRATION_REQUEST_STALE`.
 A history read failure propagates through the integration provider failure boundary rather than silently omitting
 cleanup. Tests:
-`packages/devkit-spec/tests/integration/features/delivery/test_cleanup.py` and
-`packages/devkit-spec/tests/e2e/features/delivery/test_integration.py` (`SPEC-conditional-proposal-prune`).
+`packages/devkit-development/tests/integration/features/delivery/test_cleanup.py` and
+`packages/devkit-development/tests/e2e/features/delivery/test_integration.py` (`SPEC-conditional-proposal-prune`).
 
 Cleanup emits `SPEC_POST_FINISH_CLEANUP` notices for changes. The prune command remains for other checkouts; a failed
 extension is retried after inspecting current Git state and rerunning the appropriate CLI operation.
@@ -495,6 +495,6 @@ the merge base's is not ID-only. A kept side's stage is
 checked out from its commit (index and working tree) and a kept deletion is staged with `git rm`, both with literal
 pathspecs; the merge, `HEAD` and every other path stay as they were. The library is `SettleConflictsUseCase`
 (`devkit_spec.features.proposals`); the classifier is `devkit_spec.features.proposals.services.conflicts`. Tests:
-`packages/devkit-spec/tests/unit/features/proposals/test_conflict_classifier.py` and
-`packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`
+`packages/devkit-development/tests/unit/features/proposals/test_conflict_classifier.py` and
+`packages/devkit-development/tests/integration/features/proposals/test_settle_conflicts.py`
 (`SPEC-handoff-conflict-resolution`).

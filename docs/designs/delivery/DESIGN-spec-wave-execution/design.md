@@ -8,9 +8,9 @@ related_capabilities: [CAP-DLV-spec-bundles, CAP-DLV-delivery-roles, CAP-DLV-del
 related_domains: [DOMAIN-delivery-relationships]
 related_operations: [OPS-spec-wave-recovery]
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/recovery.md
-  - packages/devkit-spec/src/devkit_spec/features/entrypoints/repositories/bundle.py
-  - packages/devkit-spec/src/devkit_spec/features/worker/usecases/check_wave.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-orchestrate/references/recovery.md
+  - packages/devkit-development/src/devkit_spec/features/entrypoints/repositories/bundle.py
+  - packages/devkit-development/src/devkit_spec/features/worker/usecases/check_wave.py
 ---
 
 # [DESIGN-spec-wave-execution] Verifying and recovering a task wave
@@ -20,13 +20,13 @@ tree they passed, then recover that evidence if another worker resumes the activ
 
 ## From task declarations to assignments
 
-`devkit spec wave check` reads the Unit's UTF-8 `tasks.md`. The [shared reader](../../../../packages/devkit-spec/src/devkit_spec/features/entrypoints/repositories/bundle.py)
+`devkit spec wave check` reads the Unit's UTF-8 `tasks.md`. The [shared reader](../../../../packages/devkit-development/src/devkit_spec/features/entrypoints/repositories/bundle.py)
 uses the Markdown scanner to split the task prefix from the first active column-zero `## Wave handoffs`. Only the
 prefix supplies task ordinals, boundaries and ACs. Without graph markers the checklist retains its sequential
 interpretation. The reader checks the tail in either mode. Fenced checklist examples and attempt headings
 inside comments contribute no tasks or attempts.
 
-For an opted-in graph, the [wave check use case](../../../../packages/devkit-spec/src/devkit_spec/features/worker/usecases/check_wave.py)
+For an opted-in graph, the [wave check use case](../../../../packages/devkit-development/src/devkit_spec/features/worker/usecases/check_wave.py)
 validates the numbered waves, task fields, dependency order and journal heading syntax before admitting paths.
 For a new destination, it follows the nearest existing ancestor through its actual filesystem binding and appends
 the missing components. It first checks for paths that escape or cannot be resolved, then for intersections with
@@ -85,7 +85,7 @@ fence in H2 has no effect on its identity. Suppose wave 3 subsequently holds and
 at G1b. On restart at G1b, wave 1 is green, wave 2 is stale and wave 3 is held. Had G2 recorded wave 2 as `red`
 instead, it would have released wave 3 with its expected-failure list and gone stale at G1b the same way.
 
-The [recovery procedure](../../../../packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/recovery.md)
+The [recovery procedure](../../../../packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-orchestrate/references/recovery.md)
 reads the committed task file at HEAD. It scans each changed snapshot and its first parent with the same reader. The
 parent entries and their contents must remain an unchanged prefix. For every active `green` or `red` entry it identifies
 the unique transition that introduced it, checks that the recorded start is ancestral to that commit and that the commit
@@ -110,8 +110,8 @@ decision.
 
 Recheck this design when `devkit spec wave check`, the task reader, handoff layout, attempt statuses, check tiers,
 combined exits or first-parent replay changes, including the `red` cases of `test_wave_reader.py`. Run `uv run pytest
-packages/devkit-spec/tests/unit/features/entrypoints/test_wave_reader.py
-packages/devkit-spec/tests/integration/features/worker/test_wave_check.py
-packages/devkit-spec/tests/integration/features/worker/test_wave_pilot.py
-packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py` to verify the attempt statuses with the
+packages/devkit-development/tests/unit/features/entrypoints/test_wave_reader.py
+packages/devkit-development/tests/integration/features/worker/test_wave_check.py
+packages/devkit-development/tests/integration/features/worker/test_wave_pilot.py
+packages/devkit-development/tests/integration/features/worker/test_wave_recovery.py` to verify the attempt statuses with the
 final-wave `red` refusal, admission, the consumers and the worked restart.

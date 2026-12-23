@@ -8,9 +8,9 @@ created_at: 2026-10-13
 usecases:
   - UC-run-parallel-work-safely
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/scope/
-  - packages/devkit-spec/src/devkit_spec/features/scope/cli/commands.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/cleanup.py
+  - packages/devkit-development/src/devkit_spec/features/scope/
+  - packages/devkit-development/src/devkit_spec/features/scope/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/cleanup.py
 ---
 
 # [CAP-COLL-work-scope-registry] Work Scope Comparison and Shared Registry
@@ -418,9 +418,9 @@ entries and bounded coverage/summary diagnostics; `input-limit` and `result-limi
 `unresolved-input` and `observation-changed`. Uncomputed pairs never count as zero overlap. The
 `SPEC_SCOPE_COLLECTION_PARTIAL` fix offers larger budgets for `source-timeout` only; a `result-limit` is reported.
 
-Checks: `packages/devkit-spec/tests/integration/features/scope/test_collection.py`,
-`packages/devkit-spec/tests/integration/features/scope/test_collection_horizon.py`,
-`packages/devkit-spec/tests/integration/features/scope/test_observation.py` (the committed-range cases of 4.1),
-`packages/devkit-spec/tests/integration/features/scope/test_flow.py` and creation tests under
-`packages/devkit-spec/tests/integration/features/delivery/`; the 4.8 table is checked against the defined codes in
-both directions by `packages/devkit-spec/tests/integration/package/test_documented_codes.py`.
+Checks: `packages/devkit-development/tests/integration/features/scope/test_collection.py`,
+`packages/devkit-development/tests/integration/features/scope/test_collection_horizon.py`,
+`packages/devkit-development/tests/integration/features/scope/test_observation.py` (the committed-range cases of 4.1),
+`packages/devkit-development/tests/integration/features/scope/test_flow.py` and creation tests under
+`packages/devkit-development/tests/integration/features/delivery/`; the 4.8 table is checked against the defined codes in
+both directions by `packages/devkit-development/tests/integration/package/test_documented_codes.py`.

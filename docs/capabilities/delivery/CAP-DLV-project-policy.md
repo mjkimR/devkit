@@ -10,10 +10,10 @@ usecases:
   - UC-run-parallel-work-safely
   - UC-drive-development-to-integration
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/policy/services/config.py
-  - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/features/policy/services/config.py
+  - packages/devkit-development/src/devkit_spec/features/policy/cli/commands.py
   - packages/devkit-agt/src/devkit_agt/features/integration/cli.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-feedback/SKILL.md
 ---
 
 # [CAP-DLV-project-policy] Project Policy
@@ -70,7 +70,7 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
    `exception` is a resolution stage, not a gate: its key emits `SPEC_APPROVAL_KEY_IGNORED` and is not listed.
    A configured retired `plan-intent` key (ask, auto or off) MUST emit the same warning with removal advice and
    MUST NOT appear in active policy output; generic configured custom gates remain unchanged.
-   Tests: `packages/devkit-spec/tests/integration/features/policy/test_cli_policy.py`.
+   Tests: `packages/devkit-development/tests/integration/features/policy/test_cli_policy.py`.
 5. **Strict table**: `[tool.spec]` MUST be a table with only the keys `worktree`, `depth_escalation`, `scope` and
    `feedback`; anything else is `SPEC_CONFIG_INVALID`, raised by every command that reads the table.
    `worktree` is `"auto"` or `"required"`, `depth_escalation` `"auto"` or `"ask"`; a boolean is `SPEC_CONFIG_INVALID`, with no mapping (devkit rejects a boolean `pull_request` the
@@ -297,7 +297,7 @@ nothing and names the existing ID (new evidence goes into that file inside the w
 report); `dismissed` records nothing unless evidence contradicts the recorded reason; `resolved` records a fresh observation, citing an existing resolved ID with `recurring: true` when available; `promoted` and `forwarded` record nothing while the destination is live and a new
 item citing the ID once it ended or no longer resolves. A sweep deduplicates by this lookup, not by equal
 `target`, and reports the matched IDs as duplicates. Source guidance checks:
-`packages/devkit-spec/tests/integration/bundles/spec/test_feedback_lookup_guidance.py`.
+`packages/devkit-development/tests/integration/bundles/spec/test_feedback_lookup_guidance.py`.
 
 Hygiene determines ownership and proposes local fixes or upstream report drafts; one observation may link several
 resolution destinations. External submission requires explicit authorization, and `forwarded` requires an actual
@@ -331,4 +331,4 @@ or envelopes. Document-format and independent project checks remain active. The 
 new request once with `devkit config task-approach` before applying SDD routing. `devkit config show` inspects the project
 default without starting a task. Existing deliberately bound SDD artifacts keep their applicable
 checks, and inspecting older artifacts remains available.
-`packages/devkit-spec/tests/integration/features/policy/test_adaptive_dev.py` checks the runtime boundary.
+`packages/devkit-development/tests/integration/features/policy/test_adaptive_dev.py` checks the runtime boundary.

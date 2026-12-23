@@ -6,7 +6,7 @@ import re
 import shutil
 from pathlib import Path
 
-import devkit_adaptive.bundles
+import devkit_spec.bundles
 import pytest
 import yaml
 from devkit_dist.base.errors import ConfigError
@@ -19,7 +19,7 @@ from distsupport.guidance import assert_rule
 PACKAGE = Path(__file__).parents[3]
 REPOSITORY = PACKAGE.parents[1]
 BUNDLE = PACKAGE / "src/devkit_catalog/deep_research/bundle"
-ADAPTIVE_DEV = Path(devkit_adaptive.bundles.__file__).parent / "adaptive_dev/bundle"
+DEVELOPMENT = Path(devkit_spec.bundles.__file__).parent / "development/bundle"
 SKILL = BUNDLE / "skills/deep-research/SKILL.md"
 MOVED = ("direction-explorer", "discovery-critic", "discovery-planner")
 ROLES = {*MOVED, "research-investigator"}
@@ -30,7 +30,12 @@ HOSTS = ["codex", "claude-code", "antigravity"]
 
 def _installed(*roots: Path) -> list[InstalledBundle]:
     bundles = [load_bundle(root) for root in roots or (BUNDLE,)]
-    return [InstalledBundle("devkit-catalog", bundle.version, bundle) for bundle in bundles]
+    return [
+        InstalledBundle(
+            "devkit-development" if bundle.name == "development" else "devkit-catalog", bundle.version, bundle
+        )
+        for bundle in bundles
+    ]
 
 
 def _files(root: Path) -> dict[Path, bytes]:
@@ -67,7 +72,13 @@ def test_requires_explicit_selection_and_deploys_exactly_its_preset(tmp_path: Pa
         assert (tmp_path / f".claude/skills/deep-research/roles/{role}.md").is_file()
         for directory, suffix in ((".codex/agents", "toml"), (".claude/agents", "md"), (".agents/agents", "md")):
             assert not (tmp_path / directory / f"{role}.{suffix}").exists()
-    for absent in ("docs", "specs", ".devkit/adaptive-dev.md", ".devkit/managed/adaptive-dev", ".devkit/managed/spec"):
+    for absent in (
+        "docs",
+        "specs",
+        ".devkit/adaptive-dev.md",
+        ".devkit/managed/adaptive-dev",
+        ".devkit/managed/development",
+    ):
         assert not (tmp_path / absent).exists(), absent
 
 
@@ -121,22 +132,23 @@ def test_bundle_text_is_approach_neutral_and_self_contained() -> None:  # AC-03
         assert len(path.read_bytes()) <= 12288, path
 
 
-def test_selection_beside_adaptive_dev_has_one_owner_per_role(tmp_path: Path) -> None:  # AC-04
-    update_config(tmp_path, agents=["codex"], presets={"adaptive-dev": ["core"], "deep-research": ["core"]})
-    sync_project(tmp_path, _installed(ADAPTIVE_DEV, BUNDLE))
+def test_selection_beside_development_has_one_owner_per_role(tmp_path: Path) -> None:  # AC-04
+    update_config(tmp_path, agents=["codex"], presets={"development": ["core"], "deep-research": ["core"]})
+    sync_project(tmp_path, _installed(DEVELOPMENT, BUNDLE))
     for role in MOVED:
         assert (tmp_path / f".devkit/managed/deep-research/skills/deep-research/roles/{role}.md").is_file()
-        assert not (tmp_path / f".devkit/managed/adaptive-dev/subagents/{role}.md").exists()
+        assert not (tmp_path / f".devkit/managed/development/subagents/{role}.md").exists()
         assert not (tmp_path / f".codex/agents/{role}.toml").exists()
-    assert not (tmp_path / ".devkit/managed/adaptive-dev/skills/deep-research").exists()
+    assert not (tmp_path / ".devkit/managed/development/skills/deep-research").exists()
+    assert (tmp_path / ".agents/skills/spec/SKILL.md").is_file()
     assert (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").is_file()
     assert (tmp_path / ".agents/skills/deep-research/SKILL.md").is_file()
 
 
 @pytest.mark.parametrize("role", MOVED)
 def test_moved_role_policy_key_follows_the_bundle(tmp_path: Path, role: str) -> None:  # AC-05
-    installed = _installed(ADAPTIVE_DEV, BUNDLE)
-    update_config(tmp_path, agents=["codex"], presets={"adaptive-dev": ["core"], "deep-research": ["core"]})
+    installed = _installed(DEVELOPMENT, BUNDLE)
+    update_config(tmp_path, agents=["codex"], presets={"development": ["core"], "deep-research": ["core"]})
     sync_project(tmp_path, installed)
     config = tmp_path / ".devkit/config.toml"
     base = config.read_text()
@@ -267,7 +279,7 @@ def test_reselection_preserves_retained_material(tmp_path: Path) -> None:
 
 @pytest.mark.contract("CAP-DLV-deep-research#sdd-intake-exemption", "CAP-DLV-deep-research#citation")
 def test_spec_intake_exempts_the_entry_and_proposals_cite_materials() -> None:  # AC-10
-    spec = REPOSITORY / "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec"
+    spec = REPOSITORY / "packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec"
     intake = (spec / "SKILL.md.jinja").read_text()
     assert_rule(
         intake,

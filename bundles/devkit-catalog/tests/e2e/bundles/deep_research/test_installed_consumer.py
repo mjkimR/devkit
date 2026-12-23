@@ -1,4 +1,4 @@
-"""Real docs/catalog wheels run the deep-research assets in an SDD consumer without devkit-spec (SPEC-deep-research-bundle AC-08)."""
+"""Real docs/catalog wheels run the deep-research assets in an SDD consumer without devkit-development (SPEC-deep-research-bundle AC-08)."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def test_installed_deep_research_without_spec(tmp_path: Path, tmp_path_factory: 
     run(
         python,
         "-c",
-        "from importlib.metadata import distributions; assert 'devkit-spec' not in {item.metadata['Name'] for item in distributions()}",
+        "from importlib.metadata import distributions; assert 'devkit-development' not in {item.metadata['Name'] for item in distributions()}",
     )
     consumer = tmp_path / "consumer"
     consumer.mkdir()
@@ -80,7 +80,7 @@ def test_installed_deep_research_without_spec(tmp_path: Path, tmp_path_factory: 
     cli("add", "deep-research")
     assert json.loads(cli("config", "show"))["configuration"]["development"]["approach"] == "sdd"
     assert not (consumer / ".devkit/adaptive-dev.md").exists()
-    assert not (consumer / ".devkit/managed/spec").exists()
+    assert not (consumer / ".devkit/managed/development").exists()
     assert not (consumer / ".devkit/managed/adaptive-dev").exists()
     discovery = consumer / ".agents/skills/discovery"
     assert (discovery / "SKILL.md").is_file()

@@ -8,8 +8,8 @@ usecases:
   - UC-keep-the-living-spec-consistent
   - UC-run-parallel-work-safely
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/entrypoints/
-  - packages/devkit-spec/src/devkit_spec/features/entrypoints/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/features/entrypoints/
+  - packages/devkit-development/src/devkit_spec/features/entrypoints/cli/commands.py
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/code_entrypoints.py
 created_at: 2026-10-13
 ---
@@ -149,7 +149,7 @@ joins them.
    authored host files, ignored authored code and project-owned `seeded` paths remain eligible. It MUST NOT traverse
    an unowned directory symlink to infer ownership. The typed receipt reader raises `RECEIPT_INVALID` for a
    malformed present receipt. This exclusion applies to derivation only: shared `classify_boundary` and work-scope
-   collection retain generated write paths. Tests: `packages/devkit-spec/tests/integration/features/entrypoints/test_managed_outputs.py`.
+   collection retain generated write paths. Tests: `packages/devkit-development/tests/integration/features/entrypoints/test_managed_outputs.py`.
 
 The reusable `devkit_spec.features.entrypoints.repositories.bundle.parse_targets(text, relative)` function parses reconciliation text
 without reading files. Both disk bundle loading and committed worker-record inspection use it. It returns targets

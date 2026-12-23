@@ -35,8 +35,7 @@ dependency boundary.
 ### Platform and delivery
 
 [`packages/devkit-dist`](packages/devkit-dist/), [`packages/devkit-agt`](packages/devkit-agt/),
-[`packages/devkit-docs`](packages/devkit-docs/), [`packages/devkit-spec`](packages/devkit-spec/),
-[`packages/devkit-adaptive`](packages/devkit-adaptive/)
+[`packages/devkit-docs`](packages/devkit-docs/), [`packages/devkit-development`](packages/devkit-development/)
 
 ### Content bundles
 
@@ -107,8 +106,8 @@ and separately runs the compact tests through `devkit run`.
 
 `uv run pytest` from the repository root runs every test.
 
-The CLI (`devkit`), bundle names and entry-point groups retain their names. Python imports expose
-wheel ownership: `devkit_dist`, `devkit_agt`, `devkit_core`, `devkit_cli`, `devkit_docs`, `devkit_spec`, `devkit_adaptive`,
+The optional `devkit-development` distribution owns both `devkit_spec` and `devkit_adaptive`.
+The Python packages include `devkit_dist`, `devkit_agt`, `devkit_core`, `devkit_cli`, `devkit_docs`, `devkit_spec`, `devkit_adaptive`,
 `devkit_essential`, `devkit_viewer` and `devkit_dispatch`. The runtime advisory library preserves `devkit.advisory`. The distributions are
 `devkit-dist` and `devkit-agt` to avoid confusion with the unrelated `devkit` project on PyPI.
 They are not published to PyPI; install them from Git or an explicit wheel URL/path.
@@ -172,6 +171,11 @@ uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory
 # or distribution only:
 uv add --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
 ```
+
+For SDD and Adaptive together, install [devkit-development](packages/devkit-development/README.md)
+and run `uv run devkit add development`. Either `/spec` or `/adaptive-dev` can then start a task under
+either project default. For documents alone, install `devkit-docs`. If a project already uses either
+standalone distribution, [rehearse the upgrade](guides/install/paired-development.md) first.
 
 Native skill and subagent copies go to Codex, Claude Code and Antigravity by
 default; narrow them with `devkit sync --agent codex` (repeatable). To try a sync
@@ -255,9 +259,8 @@ Package READMEs, grouped by layer:
     distribution engine and the developer harness; their module references are linked from the reference index.
   - [devkit-docs](packages/devkit-docs/README.md): the document system (`devkit docs`, the document model and the
     document rules).
-  - [devkit-spec](packages/devkit-spec/README.md): the Spec-Driven Development (SDD) extension built on devkit-docs.
-  - [devkit-adaptive](packages/devkit-adaptive/README.md): the adaptive orchestration kernel bundle and its
-    extensions, plan, boundary and context commands.
+  - [devkit-development](packages/devkit-development/README.md) supplies Spec-Driven Development (SDD) and
+    Adaptive commands and the optional `development` bundle.
 - **Content bundles**
   - [devkit-essential](bundles/devkit-essential/README.md): the generic subagents, the orchestration stance and the
     opt-in explicit skills of the `essential` bundle.

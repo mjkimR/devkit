@@ -2,7 +2,7 @@
 id: SPEC-unify-development-installation
 title: Ship SDD and Adaptive in one optional development package and bundle
 summary: Offer both development approaches together or neither. Preserve project defaults, explicit task selection and active work across the upgrade.
-status: planned
+status: in-progress
 created: 2026-12-23
 related_capabilities: [CAP-DLV-adaptive-development, CAP-DIST-sync-and-transactions]
 related_usecases: [UC-route-development-intent, UC-adopt-in-an-existing-repository]

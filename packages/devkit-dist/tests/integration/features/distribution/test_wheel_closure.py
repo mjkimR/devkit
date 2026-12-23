@@ -87,4 +87,4 @@ def test_real_workspace_closure_supplies_pinned_members() -> None:
     docs = workspace_closure(ROOT, ["packages/devkit-docs"])
     assert docs[0] == "packages/devkit-docs"
     assert {"bundles/devkit-essential", "packages/devkit-agt", "packages/devkit-dist", "libs/devkit-cli"} <= set(docs)
-    assert "packages/devkit-spec" not in docs
+    assert "packages/devkit-development" not in docs

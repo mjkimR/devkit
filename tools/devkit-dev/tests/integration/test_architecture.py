@@ -76,11 +76,15 @@ def _direct_output(tree: ast.AST) -> list[int]:
 
 
 @pytest.mark.contract("CAP-HARN-command-mount#libraries-never-print")
-def test_spec_and_docs_libraries_write_no_output_outside_command_adapters() -> None:
+def test_development_and_docs_libraries_write_no_output_outside_command_adapters() -> None:
     root = Path(__file__).resolve().parents[4]
     scanned = 0
     violations: list[str] = []
-    for package in ("devkit-spec/src/devkit_spec", "devkit-docs/src/devkit_docs"):
+    for package in (
+        "devkit-development/src/devkit_spec",
+        "devkit-development/src/devkit_adaptive",
+        "devkit-docs/src/devkit_docs",
+    ):
         for py_file in (root / "packages" / package).rglob("*.py"):
             parts = py_file.relative_to(root / "packages" / package).parts
             if "cli" in parts or "adapters" in parts or "tests" in parts or py_file.name == "cli.py":

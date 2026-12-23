@@ -234,16 +234,18 @@ was removed locally, never committed or intentionally retired. Preserve existing
   `uv run --no-sync devkit status --bundles` and `uv run --no-sync devkit config show`.
   If it is missing, use the approved restore procedure first. Preview approved selection changes
   and review the receipt and new projections afterwards.
+- **Legacy development installation.** Before changing the lock or selection, follow
+  [paired development migration](paired-development.md) for either standalone wheel or its assets.
 - **Upgrade.** Follow [the upgrade procedure](../INSTALL_GUIDE.md#upgrade-an-existing-installation)
   including applicable migrations. Review [bundle recommendations](bundle-recommendations.md)
   against the installed providers. Keep optional extras and the chosen development approach.
 
 Finish with [verification and reporting](../INSTALL_GUIDE.md#step-5-verify-and-report).
 
-### Adaptive development entry
+### Development entries
 
-For an approved adaptive development installation, follow
-[the adaptive development setup](../INSTALL_GUIDE.md#adaptive-development).
+If the user approved SDD or Adaptive, follow [Select development](../INSTALL_GUIDE.md#select-development)
+for both entries. Keep the [project default](../INSTALL_GUIDE.md#adaptive-development) separate.
 
 Recommend selecting discovery and research with `uv run devkit add deep-research` during installation; follow
 [Bundle Recommendations](bundle-recommendations.md) for its optional packages and selection approval.

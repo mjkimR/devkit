@@ -2,7 +2,7 @@
 
 ``scan`` is the single Markdown block scanner: every reader that must agree on
 what is code, comment or a checklist task (link extraction, the CLI-contract
-citations, the checklist counter, devkit-spec's reference extraction, task
+citations, the checklist counter, devkit-development's reference extraction, task
 coverage and boundary parsing, proposal carrying, the wording rule) builds on
 it rather than tracking fences itself. It classifies each line as one of:
 

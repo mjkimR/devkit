@@ -2,7 +2,7 @@
 
 Proposal bundles live under ``docs/proposals/PROP-<slug>/`` with their ``proposal.md`` and optional
 ``target-docs.md``; a scaffolded document keeps ``SKELETON_MARKER`` until it is written. A proposal's effort hints
-take one of ``EFFORTS``. The delivery process (devkit-spec) builds on these names; it owns what they mean for its
+take one of ``EFFORTS``. The delivery process (devkit-development) builds on these names; it owns what they mean for its
 workflow.
 
 The bundle and anchor path grammar of delivery units, on workspace-relative paths written with ``/``:

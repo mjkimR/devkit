@@ -53,7 +53,7 @@ def test_explicit_selection_projects_local_roles_and_user_only_entry(tmp_path: P
     for absent in (
         "docs",
         "specs",
-        ".devkit/managed/spec",
+        ".devkit/managed/development",
         ".devkit/managed/deep-research",
         ".devkit/managed/adaptive-dev",
     ):

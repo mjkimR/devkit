@@ -6,7 +6,7 @@ area: integration
 status: active
 entrypoints:
   - packages/devkit-agt/src/devkit_agt/features/integration/
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/git-operator.md
 usecases:
   - UC-drive-development-to-integration
 ---
@@ -51,7 +51,7 @@ devkit integration integrate <branch> [--route local|pull-request] [--expected-d
 
 These contracts are covered by `packages/devkit-agt/tests/integration/features/integration/test_cli.py`,
 `packages/devkit-agt/tests/integration/features/integration/test_service.py` and
-`packages/devkit-spec/tests/e2e/features/delivery/test_integration_rule_runtime.py`.
+`packages/devkit-development/tests/e2e/features/delivery/test_integration_rule_runtime.py`.
 
 Text preparation prints `[INTEGRATION_PREPARED: ... target_sha= digest= route= network=]` and
 `[INTEGRATION_SCOPE: worktree_remove= delete_branch= cleanup= seeded= verification=]`. Integration prints
@@ -119,7 +119,7 @@ remaining cleanup identity before a supported retry. Its role result carries com
 plus original CLI status, exit code and effects separately. IF requested effects remain after a zero-exit
 `INTEGRATION_CLEANUP_INCOMPLETE`, THEN the role MUST return needs_input or failed rather than completed.
 Normal integration includes cleanup; no redundant cleanup job follows a completed integration. The asset boundary
-is checked by `packages/devkit-spec/tests/integration/bundles/spec/test_git_operator.py`; real CLI effects are
+is checked by `packages/devkit-development/tests/integration/bundles/spec/test_git_operator.py`; real CLI effects are
 checked by `packages/devkit-agt/tests/integration/features/integration/test_cli.py`.
 
 Permitted descendant target advances are rebuilt once; changed source, disallowed target history, policy or cleanup

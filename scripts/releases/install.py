@@ -13,7 +13,7 @@ VARIANTS = {
     "harness": {"devkit-agt": set()},
     "distribution": {"devkit-dist": set()},
     "search": {"devkit-agt": {"search"}},
-    "sdd": {"devkit-spec": set()},
+    "development": {"devkit-development": set()},
     "viewer": {"devkit-viewer": set()},
     "viewer-docs": {"devkit-viewer": {"docs"}},
     "tool": {"devkit-dist": set(), "devkit-agt": set(), "devkit-essential": set(), "devkit-dispatch": set()},
@@ -49,7 +49,11 @@ def closure(data: dict, roots: dict[str, set[str]]) -> list[str]:
 
 def commands(data: dict) -> dict[str, str]:
     result = {}
-    for variant, roots in VARIANTS.items():
+    variants = VARIANTS
+    if "devkit-spec" in data["packages"] and "devkit-development" not in data["packages"]:
+        # Completed inventories retain their own install commands.
+        variants = {**VARIANTS, "sdd": {"devkit-spec": set()}}
+    for variant, roots in variants.items():
         if not roots.keys() <= data["packages"].keys():
             continue
         requirements = closure(data, roots)

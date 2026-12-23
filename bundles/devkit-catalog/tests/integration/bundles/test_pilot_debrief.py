@@ -60,7 +60,7 @@ def test_explicit_selection_projects_one_user_only_skill(tmp_path: Path) -> None
     for absent in (
         "docs",
         "specs",
-        ".devkit/managed/spec",
+        ".devkit/managed/development",
         ".devkit/managed/adaptive-dev",
         ".devkit/transient/pilot-debrief",
     ):

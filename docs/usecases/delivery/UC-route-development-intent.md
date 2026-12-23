@@ -8,7 +8,7 @@ supporting_actors:
   - User (instructs the task and confirms unresolved classification)
 status: active
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/SKILL.md.jinja
 created_at: 2026-10-13
 capabilities:
   - CAP-DLV-proposal-handoff

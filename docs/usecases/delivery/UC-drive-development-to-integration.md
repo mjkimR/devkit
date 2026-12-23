@@ -17,9 +17,9 @@ entrypoints:
   - packages/devkit-agt/src/devkit_agt/features/integration/cli.py
   - packages/devkit-agt/src/devkit_agt/features/integration/usecases/service.py
   - packages/devkit-agt/src/devkit_agt/features/workflow/cli/envelope.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/isolated-execution.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/git-operator.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-orchestrate/references/isolated-execution.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-orchestrate/SKILL.md
 
 created_at: 2026-10-21
 capabilities:

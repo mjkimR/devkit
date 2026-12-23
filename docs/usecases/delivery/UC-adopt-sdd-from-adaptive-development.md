@@ -14,7 +14,7 @@ capabilities:
   - CAP-DLV-sdd-baseline-adoption
   - CAP-HARN-agent-guidance
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/sdd-baseline/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/playbooks/sdd-baseline/SKILL.md
 ---
 
 # [UC-adopt-sdd-from-adaptive-development] Adopt SDD from an adaptive-development product

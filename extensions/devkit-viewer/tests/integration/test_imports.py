@@ -1,6 +1,6 @@
 """Viewer uses shared primitives and distribution project/CLI support.
 
-It never imports devkit-spec, so it stays independent of SDD models. Only the area use case imports ``devkit_docs``,
+It never imports devkit-development, so it stays independent of SDD models. Only the area use case imports ``devkit_docs``,
 inside its functions, from the optional extra ``docs``; the base wheel requires no harness package
 (``ADR-viewer-without-harness-dependency``, ``ADR-viewer-area-status-data-path``).
 """
@@ -74,7 +74,7 @@ def test_only_the_area_use_case_imports_devkit_docs_inside_its_functions() -> No
 def test_base_requirements_name_no_harness_and_the_docs_extra_pins_the_workspace_version() -> None:
     project = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     base = {re.split(r"[\s\[<>=!~;]", raw, maxsplit=1)[0].lower().replace("_", "-") for raw in project["dependencies"]}
-    assert not base & {"devkit-docs", "devkit-agt", "devkit-spec"}
+    assert not base & {"devkit-docs", "devkit-agt", "devkit-development"}
     docs_version = tomllib.loads(
         (PACKAGE.parents[1] / "packages/devkit-docs/pyproject.toml").read_text(encoding="utf-8")
     )["project"]["version"]

@@ -8,8 +8,8 @@ created_at: 2026-12-03
 usecases:
   - UC-plan-and-hand-off-a-proposal
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/scaffold.py
 ---
 
 # [CAP-DLV-proposal-authoring] Proposal and PADR authoring

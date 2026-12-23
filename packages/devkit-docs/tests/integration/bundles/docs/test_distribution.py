@@ -71,7 +71,8 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
                 "explicit task instruction",
                 "devkit spec proposal",
                 "spec:docs-skeleton",
-                ".devkit/managed/spec/",
+                "development:docs-skeleton",
+                ".devkit/managed/development/",
             ]:
                 assert marker not in body, (source, marker)
 
@@ -91,8 +92,12 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     seed = tmp_path / "docs/README.md"
     seed.write_text(seed.read_text() + "\nProject-owned bytes.\n")
     expected = seed.read_bytes()
-    invoke(tmp_path, "remove", "spec")
-    assert not (tmp_path / ".devkit/managed/spec").exists()
+    invoke(tmp_path, "add", "development")
+    assert (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/spec/SKILL.md").exists()
+    invoke(tmp_path, "remove", "development")
+    assert not (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").exists()
+    assert not (tmp_path / ".devkit/managed/development").exists()
     assert not (tmp_path / ".agents/skills/spec/SKILL.md").exists()
     assert (tmp_path / ".devkit/managed/docs/AGENTS.md").exists()
     for asset in ("instructions/shared-backlog.md", "templates/queued-proposal.md", "templates/adaptive-spec.md"):
@@ -102,13 +107,14 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     invoke(tmp_path, "remove", "docs")
     invoke(tmp_path, "add", "docs")
     invoke(tmp_path, "add", "docs:docs-skeleton")
-    invoke(tmp_path, "add", "spec")
+    invoke(tmp_path, "add", "development")
+    assert (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").exists()
     assert seed.read_bytes() == expected
     assert (tmp_path / ".agents/skills/spec/SKILL.md").exists()
     docs_context = json.loads(invoke(tmp_path, "get-context", "docs").stdout)
-    spec_context = json.loads(invoke(tmp_path, "get-context", "spec").stdout)
+    development_context = json.loads(invoke(tmp_path, "get-context", "development").stdout)
     assert len(docs_context["documents"]) == 1
-    assert spec_context["documents"] == []
+    assert development_context["documents"] == []
 
 
 def _h2_headings(path: Path) -> list[str]:

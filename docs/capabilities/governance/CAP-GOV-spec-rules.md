@@ -8,10 +8,10 @@ usecases:
   - UC-keep-the-living-spec-consistent
   - UC-adopt-in-an-existing-repository
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/governance/
+  - packages/devkit-development/src/devkit_spec/features/governance/
   - packages/devkit-docs/src/devkit_docs/features/governance/
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/
-  - packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/rules/
+  - packages/devkit-development/src/devkit_spec/features/governance/usecases/hygiene.py
 created_at: 2026-10-13
 ---
 
@@ -701,7 +701,7 @@ to both declarations. These declarations confer neither task identity nor approv
 Root-level Units own their companions; valid quoted YAML binding
 keys have the same meaning as plain keys. Current rules use run-scoped cached ownership; committed snapshots read
 prior ownership through the generic rule repository, without requiring installed workflow definitions.
-`packages/devkit-spec/tests/integration/features/policy/test_adaptive_dev.py` and
+`packages/devkit-development/tests/integration/features/policy/test_adaptive_dev.py` and
 `packages/devkit-agt/tests/integration/features/rules/test_ownership.py` cover applicability and normal binding spellings.
 
 ### Formal role validation

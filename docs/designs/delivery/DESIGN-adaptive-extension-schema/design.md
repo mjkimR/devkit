@@ -6,10 +6,10 @@ summary: "Datasheet of the schema 1 and 2 adaptive extension file, the project t
 area: delivery
 related_capabilities: [CAP-DLV-adaptive-kernel]
 entrypoints:
-  - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
-  - packages/devkit-adaptive/src/devkit_adaptive/utils/patterns.py
+  - packages/devkit-development/src/devkit_adaptive/features/extensions/
+  - packages/devkit-development/src/devkit_adaptive/features/boundary/
+  - packages/devkit-development/src/devkit_adaptive/features/plan/
+  - packages/devkit-development/src/devkit_adaptive/utils/patterns.py
 ---
 
 # [DESIGN-adaptive-extension-schema] Adaptive extension schema and kernel state files

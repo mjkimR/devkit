@@ -9,11 +9,11 @@ usecases:
   - UC-advance-an-idea
   - UC-route-development-intent
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/roadmap-catalog.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/SKILL.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decomposer.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/backlog.md.jinja
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/milestone-completion.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/roadmap-catalog.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-next/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/decomposer.md
 ---
 
 # [CAP-DLV-backlog-and-milestones] Repository Backlog and Milestones

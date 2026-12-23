@@ -10,10 +10,10 @@ usecases:
   - UC-plan-and-hand-off-a-proposal
   - UC-drive-development-to-integration
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/delivery/cli/specs.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/specs.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py
-  - packages/devkit-spec/src/devkit_spec/features/worker/cli/wave.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/cli/specs.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/specs.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/specs.py
+  - packages/devkit-development/src/devkit_spec/features/worker/cli/wave.py
 ---
 
 # [CAP-DLV-spec-bundles] Spec Bundles
@@ -100,10 +100,10 @@ except the source replaced in a verified change.
     files of its `reconcile.md` `targets` as `via=reconcile`, or, while it has no `reconcile.md` with `targets`, those
     of its `target-docs.md` as `via=targets`, a `waived` target excluded. Exclude Adaptive workspaces from this inference. Shared lookup lists active and paused work independently of target mappings.
 
-11. **Validate opt-in wave graphs**: WHEN the task section contains an active wave heading, a task ID in a checkbox title or a graph-only field, `devkit spec wave check` MUST validate the entire graph before dispatch. See `packages/devkit-spec/tests/unit/features/worker/test_wave_graph.py`.
-12. **Preserve sequential tasks**: IF the task section has no graph marker, THEN the reader MUST preserve checklist order, scanner ordinals, boundaries, extensions and AC interpretation. See `packages/devkit-spec/tests/unit/features/entrypoints/test_boundary_extensions.py`.
-13. **Validate the handoff section**: WHEN the shared Markdown scanner reaches the first active column-zero `## Wave handoffs`, the graph and boundary readers MUST end task metadata there and the wave check MUST validate the tail in either execution mode (§4.6). See `packages/devkit-spec/tests/unit/features/entrypoints/test_wave_reader.py`.
-14. **Retain scope-extension identity**: WHEN a task has retained ordinal-based `scope_extensions` evidence, replanning MUST preserve that task's scanner ordinal. See `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
+11. **Validate opt-in wave graphs**: WHEN the task section contains an active wave heading, a task ID in a checkbox title or a graph-only field, `devkit spec wave check` MUST validate the entire graph before dispatch. See `packages/devkit-development/tests/unit/features/worker/test_wave_graph.py`.
+12. **Preserve sequential tasks**: IF the task section has no graph marker, THEN the reader MUST preserve checklist order, scanner ordinals, boundaries, extensions and AC interpretation. See `packages/devkit-development/tests/unit/features/entrypoints/test_boundary_extensions.py`.
+13. **Validate the handoff section**: WHEN the shared Markdown scanner reaches the first active column-zero `## Wave handoffs`, the graph and boundary readers MUST end task metadata there and the wave check MUST validate the tail in either execution mode (§4.6). See `packages/devkit-development/tests/unit/features/entrypoints/test_wave_reader.py`.
+14. **Retain scope-extension identity**: WHEN a task has retained ordinal-based `scope_extensions` evidence, replanning MUST preserve that task's scanner ordinal. See `packages/devkit-development/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 

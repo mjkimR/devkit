@@ -180,12 +180,24 @@ def test_test_e2e_selectors_target_e2e_paths_only(
     assert check[len(check) - len(extra) :] == extra
 
 
-def test_an_area_of_another_module_includes_its_source_package(script_env: dict[str, str]) -> None:
-    result = run_module(script_env, "test", "spec", "scope")
+@pytest.mark.parametrize("module", ["spec", "development"])
+def test_an_area_of_another_module_includes_its_source_package(script_env: dict[str, str], module: str) -> None:
+    result = run_module(script_env, "test", module, "scope")
     assert result.returncode == 0, result.stderr
     assert pytest_paths(calls(script_env)[1]) == [
-        "packages/devkit-spec/tests/integration/features/scope",
-        "packages/devkit-spec/src/devkit_spec/features/scope",
+        "packages/devkit-development/tests/integration/features/scope",
+        "packages/devkit-development/src/devkit_spec/features/scope",
+    ]
+
+
+@pytest.mark.parametrize("module", ["adaptive", "development"])
+def test_adaptive_area_includes_its_source_package(script_env: dict[str, str], module: str) -> None:
+    result = run_module(script_env, "test", module, "boundary")
+    assert result.returncode == 0, result.stderr
+    assert pytest_paths(calls(script_env)[1]) == [
+        "packages/devkit-development/tests/unit/features/boundary",
+        "packages/devkit-development/tests/integration/features/boundary",
+        "packages/devkit-development/src/devkit_adaptive/features/boundary",
     ]
 
 
@@ -312,8 +324,9 @@ def test_discovery_lists_every_workspace_member() -> None:
     )
     assert result.returncode == 0, result.stderr
     table = [line.split(" ") for line in result.stdout.splitlines()]
-    assert len(table) == 14
-    assert len({name for name, _ in table}) == 14
+    assert len(table) == 13
+    assert len({name for name, _ in table}) == 13
+    assert ["devkit-development", "packages/devkit-development"] in table
     assert {path.split("/")[0] for _, path in table} == {"libs", "packages", "bundles", "extensions", "tools"}
     assert ["devkit-agt", "packages/devkit-agt"] in table
     assert all((ROOT / path / "pyproject.toml").is_file() for _, path in table)

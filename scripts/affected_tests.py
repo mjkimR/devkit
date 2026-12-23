@@ -70,15 +70,15 @@ DATA: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         # The scratch-cleanup guidance test reads the delivery roles capability by path.
         "docs/capabilities/delivery/",
-        ("packages/devkit-spec/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py",),
+        ("packages/devkit-development/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py",),
     ),
     (
         "docs/",
         (
             f"{DEVKIT}/tests/integration/package/test_documented_codes.py",
             "packages/devkit-docs/tests/integration/package/test_documented_codes.py",
-            "packages/devkit-spec/tests/integration/package/test_documented_codes.py",
-            "packages/devkit-adaptive/tests/integration/package/test_documented_codes.py",
+            "packages/devkit-development/tests/integration/package/test_documented_codes.py",
+            "packages/devkit-development/tests/integration/package/test_adaptive_documented_codes.py",
             f"{DEVKIT}/tests/integration/features/rules/test_docs.py",
             f"{DEVKIT}/tests/integration/features/workflow/test_library.py",
             CITATION_TESTS,
@@ -714,7 +714,7 @@ class Workspace:
                         self.homes[f"{namespace}.{directory.name}"] = home
         self.areas = sorted(self.homes)
         self.fine: dict[str, Path] = {}
-        for directory, package in self.packages.items():
+        for package, directory in self.packages.items():
             if package != "devkit_spec":
                 continue
             base = root / directory / "src"
@@ -742,9 +742,10 @@ class Workspace:
             if directory in HOMES or directory == "libs/devkit-advisory":
                 continue
             names = [p.name for p in src.iterdir() if p.is_dir() and p.name.isidentifier() and p.name != "__pycache__"]
-            if len(names) != 1:
+            paired = directory == "packages/devkit-development" and set(names) == {"devkit_spec", "devkit_adaptive"}
+            if (len(names) != 1 and not paired) or found.keys() & set(names):
                 raise UnsafeGraph(f"inventory:{directory}")
-            found[directory] = names[0]
+            found.update((name, directory) for name in names)
         return found
 
     def node_of(self, module: str) -> str | None:
@@ -755,7 +756,7 @@ class Workspace:
             return next((area for area in self.areas if module == area or module.startswith(f"{area}.")), None)
         if parts[0] == "devkit_spec":
             return module if module in self.fine and len(parts) > 1 else "@devkit_spec"
-        return parts[0] if parts[0] in self.packages.values() else None
+        return parts[0] if parts[0] in self.packages else None
 
     def _source(self, path: Path) -> bytes:
         if path not in self._sources:
@@ -783,8 +784,17 @@ class Workspace:
                 area = parts[1] if parts[0] == "features" and len(parts) > 1 else parts[0]
                 feature = f"{namespace}.features.{area}"
                 return feature if feature in self.homes else self.node_of(f"{namespace}.{area}")
-        for directory, package in self.packages.items():
-            if relative.startswith(f"{directory}/"):
+        for package, directory in self.packages.items():
+            if relative.startswith(f"{directory}/src/{package}/"):
+                return "@devkit_spec" if package == "devkit_spec" else package
+            if relative.startswith(f"{directory}/tests/"):
+                if directory == "packages/devkit-development":
+                    # Both modules share test tiers. Each feature mirrors its source owner.
+                    if "/features/" in relative:
+                        feature = relative.split("/features/", 1)[1].split("/", 1)[0]
+                        if (self.root / directory / "src/devkit_adaptive/features" / feature).is_dir():
+                            return "devkit_adaptive"
+                    return "@devkit_spec"
                 return "@devkit_spec" if package == "devkit_spec" else package
         return None
 
@@ -913,7 +923,7 @@ class Workspace:
 
     def sources(self) -> dict[str, Path]:
         nodes = {area: self.root / home / "src" / Path(*area.split(".")) for area, home in self.homes.items()}
-        for directory, package in self.packages.items():
+        for package, directory in self.packages.items():
             if package != "devkit_spec":
                 nodes[package] = self.root / directory / "src" / package
         return {**nodes, **self.fine}
@@ -964,12 +974,18 @@ class Workspace:
             if (owner == "@devkit_spec" and "/src/" in path.relative_to(self.root).as_posix()) or path.relative_to(
                 self.root
             ).as_posix() in {
-                "packages/devkit-spec/tests/integration/package/test_documented_codes.py",
-                "packages/devkit-spec/tests/e2e/package/test_package.py",
-                "packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py",
-                "packages/devkit-spec/tests/e2e/features/delivery/test_integration.py",
+                "packages/devkit-development/tests/integration/package/test_documented_codes.py",
+                "packages/devkit-development/tests/e2e/package/test_package.py",
+                "packages/devkit-development/tests/integration/bundles/spec/test_workflows.py",
+                "packages/devkit-development/tests/e2e/features/delivery/test_integration.py",
             }:
                 depends.add("@devkit_spec")
+            relative = path.relative_to(self.root).as_posix()
+            if relative.startswith("packages/devkit-development/tests/") and (
+                "/bundles/" in relative or "/package/" in relative
+            ):
+                # Package and deployed-bundle tests can exercise either entry through metadata.
+                depends.add("devkit_adaptive")
             groups.append(Group(self._relative([path]), frozenset(depends)))
         return groups
 
@@ -1072,7 +1088,11 @@ def _source_node(workspace: Workspace, layout: Layout, path: str) -> str | None:
         if path.startswith(prefix):
             return workspace.node_of(path[len(prefix) :].replace("/", ".").removesuffix(".py"))
     match = layout.source.fullmatch(path)
-    package = workspace.packages.get(match.group(1)) if match else None
+    if not match:
+        return None
+    package = path.removeprefix(f"{match.group(1)}/src/").split("/", 1)[0]
+    if workspace.packages.get(package) != match.group(1):
+        return None
     if package == "devkit_spec":
         if path.endswith(".py"):
             module = workspace.modules.get(workspace.root / path)

@@ -1,4 +1,4 @@
-"""Built-wheel consumer has no SDD package or lifecycle asset."""
+"""Built-wheel consumer has no development package or lifecycle asset."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     run(
         python,
         "-c",
-        "from importlib.metadata import distributions; assert 'devkit-spec' not in {d.metadata['Name'] for d in distributions()}",
+        "from importlib.metadata import distributions; assert 'devkit-development' not in {d.metadata['Name'] for d in distributions()}",
     )
     consumer = tmp_path / "consumer"
     consumer.mkdir()
@@ -48,10 +48,11 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     shipped = {path.name for path in DOCS_INSTRUCTIONS.glob("*.md")}
     assert "living-spec-writing.md" in shipped
     assert {Path(item["path"]).name for item in context["instructions"]} == shipped
-    assert not (consumer / ".devkit/managed/spec").exists()
+    assert not (consumer / ".devkit/managed/development").exists()
     assert not (consumer / ".agents/skills/spec").exists()
+    assert not (consumer / ".agents/skills/adaptive-dev").exists()
     assert not (consumer / ".devkit/managed/docs/workflows").exists()
-    # The generic development subagents arrive through the pinned essential bundle, without the spec bundle.
+    # The generic development subagents arrive through the pinned essential bundle, without the development bundle.
     for name in ("role-worker", "scout", "reviewer", "implementer", "moonshot"):
         assert (consumer / f".devkit/managed/essential/subagents/{name}.md").is_file(), name
     assert (consumer / ".devkit/managed/essential/orchestration.md").is_file()
@@ -61,6 +62,7 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     assert {path.parent.name for path in (consumer / ".devkit/managed/docs/rules").glob("*/rule.py")} == shipped_rules
     receipt = json.loads((consumer / ".devkit/installation.json").read_text())
     assert '"spec"' not in json.dumps(receipt)
+    assert '"development"' not in json.dumps(receipt)
     cli("add", "docs:docs-skeleton")
     for kind, path, prefix in [
         ("design", "designs/core/DESIGN-sample/design.md", "DESIGN"),
