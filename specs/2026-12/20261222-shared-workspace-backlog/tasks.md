@@ -193,3 +193,13 @@ Starting HEAD `ed1c067fedd0016f063820e5c529282c05ee5736`, observed base `69ba760
 3. All exits passed (549, 599, 81, 726, 434, 130, 29, 10, 159, 7). Full affected tests passed (9,749 and 4 skips), E2E passed (484 and 12 skips), lint, types, rules including CI, sync and nine deployed rule suites passed.
 4. No remaining failures or deferred deliverables.
 5. Fresh outside-cap review of the alias repair and affected callers. No user decision.
+
+### Wave 1 / attempt 6 — green
+
+Starting HEAD `2f9246a2b5b5d530168cd87a48eed6cde9c57f6b`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-02.
+
+1. T-02 — `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py`, `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/handoff.py`, `packages/devkit-agt/tests/integration/features/workflow/test_binding_exclusions.py`.
+2. Recompute file identity at the selected and resolved locations, including when applying a workspace-generated plan. Unrelated loops cannot identify the selected file. Retain the existing constructor for library callers.
+3. Four real symlink regressions failed before repair. All 28 focused cases, task exits (549, 603, 81, 726), lint, types, 23 rules, sync and full affected suite (9,753 passed and 4 skipped) passed after repair. No E2E files changed.
+4. No remaining failures or deferred deliverables.
+5. Verify the unchanged downstream consumers on this combined tree before fresh review. No user decision.

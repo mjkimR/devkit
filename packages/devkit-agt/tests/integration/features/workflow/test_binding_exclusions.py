@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from devkit_agt.features.workflow import (
+    AnchorInvalidError,
     DefinitionError,
     WorkflowNotBindableError,
     Workspace,
@@ -182,3 +183,80 @@ def test_recheck_anchor_before_using_saved_reference_or_handoff_plan(tmp_path: P
         apply_handoff(plan)
     assert set(unit.iterdir()) == {ref.anchor_path, unit / protected}
     assert ref.anchor_path.read_bytes() == before
+
+
+def _guard_spec(root: Path) -> None:
+    guard = _workflow(root, "guard", "spec.md")
+    guard.write_text(guard.read_text().replace("stages:", "binding_exclusions: {approach: [adaptive-dev]}\nstages:"))
+
+
+def test_binding_checks_both_ends_of_a_link_between_units(tmp_path: Path) -> None:
+    _guard_spec(tmp_path)
+    _workflow(tmp_path, "custom", "ticket.md")
+    unit = tmp_path / "existing"
+    unit.mkdir()
+    ticket = unit / "ticket.md"
+    other = write_unit(tmp_path, "other", "spec.md", extra="approach: adaptive-dev\n")
+    spec = other / "spec.md"
+    before = spec.read_bytes()
+    ticket.symlink_to(spec)
+    result = run_cli("bind", "-w", str(tmp_path), "--unit", "existing", "--workflow", "custom")
+    assert result.exit_code == 2 and "(WORKFLOW_NOT_BINDABLE)" in result.stderr
+    assert list(unit.iterdir()) == [ticket] and ticket.is_symlink()
+    assert list(other.iterdir()) == [spec] and spec.read_bytes() == before
+
+    # The same metadata on an unrelated target is allowed.
+    ticket.unlink()
+    unrelated = other / "notes.md"
+    unrelated.write_bytes(before)
+    selected = unit / "spec.md"
+    selected.symlink_to(unrelated)
+    with pytest.raises(WorkflowNotBindableError):
+        Workspace(tmp_path).bind_unit(unit, "guard")
+    assert unrelated.read_bytes() == before
+    selected.unlink()
+    ticket.symlink_to(unrelated)
+    assert Workspace(tmp_path).bind_unit(unit, "custom").binding.workflow == "custom"
+    assert ticket.is_symlink() and "workflow: custom" in unrelated.read_text()
+    assert spec.read_bytes() == before
+
+
+@pytest.mark.parametrize("directory", ["existing", "other"])
+def test_handoff_rechecks_a_new_link_before_writing_a_decision(tmp_path: Path, directory: str) -> None:
+    _guard_spec(tmp_path)
+    source = _workflow(tmp_path, "source", "ticket.md")
+    source.write_text(source.read_text().replace("stages:", "next: [{workflow: target}]\nstages:"))
+    _workflow(tmp_path, "target", "ticket.md")
+    unit = write_unit(tmp_path, "existing", "ticket.md", extra="workflow: source\n")
+    ws = Workspace(tmp_path)
+    ref = ws.resolve_unit(unit)
+    evaluation = ws.evaluate_unit(ref)
+    plan = plan_handoff(ws, ref, evaluation, "target")
+    other = write_unit(tmp_path, directory, "spec.md", extra="approach: adaptive-dev\n")
+    spec = other / "spec.md"
+    before = spec.read_bytes()
+    ref.anchor_path.unlink()
+    with pytest.raises(AnchorInvalidError):
+        apply_handoff(plan)
+    ref.anchor_path.symlink_to(spec)
+    with pytest.raises(WorkflowNotBindableError):
+        apply_handoff(plan)
+    with pytest.raises(WorkflowNotBindableError):
+        plan_handoff(ws, ref, evaluation, "target")
+    assert set(unit.iterdir()) | set(other.iterdir()) == {ref.anchor_path, spec}
+    assert ref.anchor_path.is_symlink() and spec.read_bytes() == before
+
+
+def test_looping_candidate_is_independent_of_selected_anchor(tmp_path: Path) -> None:
+    _guard_spec(tmp_path)
+    _workflow(tmp_path, "custom", "ticket.md")
+    unit = write_unit(tmp_path, "existing", "ticket.md", extra="approach: adaptive-dev\n")
+    loop = unit / "spec.md"
+    loop.symlink_to(loop)
+    ws = Workspace(tmp_path)
+    ref = ws.bind_unit(unit, "custom")
+    assert ref.binding.workflow == "custom" and loop.is_symlink()
+    ref.anchor_path.unlink()
+    ref.anchor_path.symlink_to(loop)
+    with pytest.raises(AnchorInvalidError):
+        ws.evaluate_unit(ref)

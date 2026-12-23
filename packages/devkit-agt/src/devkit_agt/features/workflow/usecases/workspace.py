@@ -11,6 +11,8 @@ error such as ``RECEIPT_INVALID``.
 
 from __future__ import annotations
 
+import errno
+import os
 import shlex
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -25,6 +27,7 @@ from devkit_agt.features.workflow.models.checks import DECLARABLE, Registry
 from devkit_agt.features.workflow.models.definition import WorkflowDocument
 from devkit_agt.features.workflow.models.errors import (
     AnchorAmbiguousError,
+    AnchorInvalidError,
     AnchorMismatchError,
     DefinitionProblem,
     GivenInvalidError,
@@ -58,18 +61,6 @@ from devkit_agt.features.workflow.services.definition.validation import (
 from devkit_agt.features.workflow.services.evaluation.primitives import AncestorFunc
 from devkit_agt.features.workflow.usecases.evaluate import LintFunc, Options, evaluate_definition, rel_path
 from devkit_agt.features.workflow.usecases.lint import lint_with_rules
-
-
-def _same_anchor(unit_dir: Path | None, anchor: str, candidate: str) -> bool:
-    """Projected anchors match by name. Existing ones can have several names in the unit."""
-    if anchor == candidate:
-        return True
-    if unit_dir is None:
-        return False
-    try:
-        return (unit_dir / candidate).samefile(unit_dir / anchor)
-    except FileNotFoundError:
-        return False
 
 
 @dataclass(frozen=True)
@@ -392,6 +383,37 @@ class Workspace:
             )
         return present[0]
 
+    def _same_anchor(self, unit_dir: Path | None, anchor: str, candidate: str) -> bool:
+        """Check names and file identities in the selected and resolved anchor directories."""
+        if anchor == candidate:
+            return True
+        if unit_dir is None:
+            return False
+        selected = unit_dir / anchor
+        try:
+            identity = selected.stat()
+            target = selected.resolve(strict=True)
+            if target.name == candidate:
+                return True
+            for directory in dict.fromkeys((unit_dir, target.parent)):
+                try:
+                    if os.path.samestat(identity, (directory / candidate).stat()):
+                        return True
+                except OSError as exc:
+                    # A missing or looping candidate cannot identify the selected file.
+                    if exc.errno not in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
+                        raise
+        except FileNotFoundError:
+            # Leave a missing selected anchor to the caller's normal read error.
+            return False
+        except (OSError, RuntimeError) as exc:
+            raise AnchorInvalidError(
+                f"Cannot compare {anchor} with {candidate}: {exc}",
+                target_files=[self.rel(selected)],
+                fix="Check the anchor paths, symbolic links and permissions",
+            ) from exc
+        return False
+
     def binding_exclusions(
         self, anchor: str, doc: WorkflowDocument | None = None, *, unit_dir: Path | None = None
     ) -> BindingExclusions:
@@ -399,7 +421,7 @@ class Workspace:
         declared = tuple(
             rule
             for candidate in (*self.definitions(), *self._shadowed)
-            if candidate.binding_exclusions and _same_anchor(unit_dir, anchor, self.anchor_for(candidate))
+            if candidate.binding_exclusions and self._same_anchor(unit_dir, anchor, self.anchor_for(candidate))
             for rule in candidate.binding_exclusions
         )
         return tuple(dict.fromkeys(declared if doc is None else (*declared, *doc.binding_exclusions)))
@@ -416,7 +438,7 @@ class Workspace:
         selected = self.config.default
         if doc is None and not binding.workflow and selected and definition_path(selected, self.root) is not None:
             default = self.load_definition(selected)
-            if default.binding_exclusions and _same_anchor(unit_dir, anchor, self.anchor_for(default)):
+            if default.binding_exclusions and self._same_anchor(unit_dir, anchor, self.anchor_for(default)):
                 read_anchor(path, self.rel(path), exclusions=default.binding_exclusions)
         return binding
 
