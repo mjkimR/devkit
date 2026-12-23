@@ -1,14 +1,14 @@
 ---
-id: PADR-paired-development-installation
+id: ADR-paired-development-installation
 title: Ship both development approaches in one optional wheel and bundle
 summary: For teams choosing a workflow per task, we ship both approaches in one optional wheel and bundle to remove partial setups, accepting a coordinated upgrade and a larger install for single-approach consumers.
-proposal: PROP-unify-development-installation
+proposal: SPEC-unify-development-installation
 supersedes: [ADR-adaptive-dev-distribution, ADR-adaptive-requires-document-system, ADR-adaptive-development-and-research, ADR-adaptive-kernel-recast, ADR-document-system, ADR-task-approach, ADR-package-ownership-and-release-version, ADR-active-work-overlay, ADR-blockers-overlay, ADR-rule-markers, ADR-opt-in-contract-links, ADR-orchestration-workers, ADR-proposal-acceptance, ADR-local-and-pull-request-integration, ADR-retire-native-approval-and-moved-ownership-clauses, ADR-generic-subagents-in-docs-bundle]
-status: draft
+status: accepted
 created_at: 2026-12-22
 ---
 
-# [PADR-paired-development-installation] Ship both development approaches in one optional wheel and bundle
+# [ADR-paired-development-installation] Ship both development approaches in one optional wheel and bundle
 
 ## 1. Context & Problem Statement
 

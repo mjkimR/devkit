@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-opt-in-contract-links] Opt-in contract links with link-presence rule status
 
+Superseded in part by `ADR-paired-development-installation`: the SDD bundle and hygiene provider distribution names only.
+
 ## 1. Context & Problem Statement
 
 `ADR-computed-rule-status` and `ADR-review-rule-status` compute a rule's status as `planned`, `partial`,

@@ -10,6 +10,8 @@ created_at: 2026-11-10
 
 # [ADR-adaptive-requires-document-system] devkit-adaptive requires the document system
 
+Superseded in part by `ADR-paired-development-installation`: the standalone Adaptive requirement and installation free of the SDD implementation. Exact document pins, one-way imports, document access and lifecycle isolation remain.
+
 Superseded in part by `ADR-adaptive-kernel-recast`: the clause "Recording an assignment validates its governing documents" only.
 
 ## 1. Context & Problem Statement

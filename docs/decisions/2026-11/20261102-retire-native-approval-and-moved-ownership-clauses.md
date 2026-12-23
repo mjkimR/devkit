@@ -9,6 +9,8 @@ supersedes: [ADR-proposal-acceptance, ADR-mcp-runtime-and-shared-artifacts, ADR-
 
 # [ADR-retire-native-approval-and-moved-ownership-clauses] Retire native-approval and moved-ownership clauses
 
+Superseded in part by `ADR-paired-development-installation`: the retained lifecycle template owner and role context source names only. Document templates and steering discovery stay in docs.
+
 ## 1. Context & Problem Statement
 
 Later decisions replaced some clauses of four accepted ADRs without adding a "Superseded in part by" line, so those

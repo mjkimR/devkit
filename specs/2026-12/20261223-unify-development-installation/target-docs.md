@@ -2,7 +2,7 @@
 id: PROP-unify-development-installation-target
 title: Target Living Spec Structure for PROP-unify-development-installation
 status: draft
-proposal: PROP-unify-development-installation
+proposal: SPEC-unify-development-installation
 created_at: 2026-12-22
 targets:
   - file: docs/architecture/ARCH-01-introduction-and-goals.md

@@ -1,31 +1,24 @@
 ---
-id: PROP-unify-development-installation
+id: SPEC-unify-development-installation
 title: Ship SDD and Adaptive in one optional development package and bundle
 summary: Offer both development approaches together or neither. Preserve project defaults, explicit task selection and active work across the upgrade.
-status: accepted                         # draft | reviewing | accepted
-created_at: 2026-12-22
-target_area: delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-milestone: MS-unified-development
-boundaries:
-  owns:
-    - delivery/
-    - distribution/
-    - packages/devkit-spec/
-    - packages/devkit-adaptive/
-    - docs/architecture/
-    - scripts/releases/
-  excludes: []
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-23
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-unify-development-installation] Ship SDD and Adaptive in one optional development package and bundle
+# [SPEC-unify-development-installation] Ship SDD and Adaptive in one optional development package and bundle
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-unify-development-installation on 2026-12-23.
+- **Preserved Materials**: `docs/materials/2026-12/20261223-unify-development-installation`
+- Target Docs Blueprint: `PROP-unify-development-installation-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A team that normally works in Adaptive should be able to start a formal change with `/spec`
 without revisiting installation. A team using SDD should have the same freedom to use
@@ -40,7 +33,26 @@ Adaptive requires separate selection (`packages/devkit-adaptive/src/devkit_adapt
 We expect one optional distribution and one bundle to eliminate partial setups and duplicate
 setup instructions while keeping the cost of each task's context specific to its approach.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Ship SDD and Adaptive in one optional development package and bundle so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - Which package entry points, release pins, document providers and downstream dependencies must
   move together so that a clean consumer discovers each command and provider exactly once?
@@ -49,9 +61,9 @@ setup instructions while keeping the cost of each task's context specific to its
 - Which guidance must always be visible to route a request? Verify that loading the other
   approach's skills does not activate its lifecycle rules or consume its full context.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Installation and task choice
+#### Installation and task choice
 
 Ship `devkit-development` with one `development` bundle in the next release adopting this change.
 Retire standalone releases of `devkit-spec` and `devkit-adaptive` for that line. Keep the document
@@ -75,7 +87,7 @@ Limit this change to packaging, routing guidance and asset ownership. Installati
 with the project's existing records. Backlog pickup, workspace formats and resume semantics
 can evolve independently of the package change.
 
-### Upgrade and removal
+#### Upgrade and removal
 
 | Starting state | Expected result |
 | --- | --- |
@@ -90,7 +102,7 @@ Sync removes unchanged files. An edited projection can survive as an orphan. Lea
 checkpoint intact through upgrade, removal and rollback whenever present. Document how to
 restore the previous dependency lock, selection and managed assets if verification fails.
 
-### Planning decisions
+#### Planning decisions
 
 - Put both regular import packages in `packages/devkit-development/src/`. Keep the existing
   command targets and SDD extension keys. Retain the `devkit-spec` version display label using
@@ -118,7 +130,7 @@ restore the previous dependency lock, selection and managed assets if verificati
   Carry forward all features on the delivery base. Recheck the path inventory after the
   other milestone work lands. This change adds no workspace or decision-record behavior.
 
-### Reversible adoption
+#### Reversible adoption
 
 Use a documented, tested sequence of existing package manager and sync operations. The preview
 is a rehearsal on an isolated copy with the same configuration, receipt, overrides, managed
@@ -161,7 +173,7 @@ diff before replay. Stop and re-preview if anything changed.
    restore the old environment from its lock and confirm the original status and file digests.
    Stop on intervening edits before restoration. Never remove foreign files or alter active work.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Before release, exercise the upgrade cases in isolated consumers and repeat sync to confirm
 stability. Run the routing table and resume one task of each kind across a default change.
@@ -175,3 +187,4 @@ the retained work. Include a failed migration and restoration of the prior state
 Replace standalone installation examples and tests with paired installation, absence and
 legacy upgrade coverage. Retain tests for each approach's behavior. Exclude automatic
 conversion of active work, changes to the default and rewrites of historical releases.
+

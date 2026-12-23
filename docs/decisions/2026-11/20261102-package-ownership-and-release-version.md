@@ -18,6 +18,8 @@ aliases:
 
 # [ADR-package-ownership-and-release-version] Package ownership, namespaces and the single release version
 
+Superseded in part by `ADR-paired-development-installation`: the unchanged bundle IDs and the distribution responsible for the SDD harness pin and configuration contribution. The executable, extension groups and unique installed-path ownership remain.
+
 Superseded in part by `ADR-workspace-root-taxonomy`: the clause that keeps `devkit-agt` in
 `packages/devkit` so `#subdirectory=packages/devkit` keeps working, the non-goal of renaming `packages/devkit`, and
 the `subdirectory=` paths inside the documented harness install directive and tool-installation forms. Those forms
