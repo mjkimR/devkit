@@ -2,7 +2,7 @@
 id: MS-unified-development
 title: Choose a development approach per task
 summary: "Teams adopt SDD and Adaptive together, choose an approach at pickup and share a backlog and work history."
-status: planned
+status: done
 created_at: 2026-12-22
 depends_on: []
 ---
@@ -43,5 +43,5 @@ to follow it from the backlog into a shared workspace and recover the reasoning 
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
