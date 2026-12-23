@@ -1,0 +1,52 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:04:51.942149Z'
+status: completed
+summary: round 1; Reviewed 29 blueprint targets, ADR-shared-request-ownership and DESIGN-document-graph-refresh. The target list matches the 31 files. Two formal handoff contradictions and four clarifications or link repairs required.
+findings:
+- issue: Adaptive declarations cannot establish formal handoff for ID-only conflicts
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:47-53,480,486-487 and test_settle_conflicts.py:308-319
+  failure_condition: A live PROP-to-SPEC edit with only an Adaptive declaration remains a content conflict.
+  suggested_action: Limit rule 3 and §4.10 to formal declarations on either committed snapshot and add returned history to outside-scan with the feedback exception.
+  resolution: open
+  severity: P1
+- issue: Same-slug reference repair and historical resolution require formal ownership
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:156-160,657 and documents/services/handoff.py:17-27
+  failure_condition: A live PROP citation after Adaptive pickup remains unchanged despite the stated fix.
+  suggested_action: Limit repair and historical resolution to unique formal specs including aliases. Adaptive transfer uses explicit live reference disposition.
+  resolution: open
+  severity: P1
+- issue: Prune applicability omits finished-slug ownership
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:301-313 and delivery/usecases/cleanup.py:64-102,277-282
+  failure_condition: A neutral, Adaptive or conflicting anchor suppresses cleanup even with matching proposal history.
+  suggested_action: In §4.4 identify pinned source vs checkout, and suppress prune and scope cleanup before history checks.
+  resolution: open
+  severity: P2
+- issue: Workspace warning tables omit retained conflicts
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:89-91,638 and CAP-DOCS-document-lookup.md:72,589, repositories/index.py:277-306
+  failure_condition: Parseable conflicting workspaces remain visible for repair even with completed status.
+  suggested_action: Cover contradictory evidence, namespace and identity problems separately from unreadable and malformed documents in both tables and qualify history.
+  resolution: open
+  severity: P2
+- issue: Adoption source constraints and code triggers incomplete
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-authoring.md:54-59,137-149, proposals/usecases/scaffold.py:668-691 and services/adoption.py:133-161
+  failure_condition: Package-local sources, aliases with competing branches, dirty supporting files and projected workflow exclusions produce undocumented refusals.
+  suggested_action: Specify root layout with namespace metadata, exact slug and option errors, local occupancy, inventory/history failures, branch checks and distinguish unavailable from excluded workflows.
+  resolution: open
+  severity: P2
+- issue: Use-case extensions lack reciprocal capability links
+  evidence: docs/usecases/delivery/UC-advance-an-idea.md:11-13,44-46 and UC-route-development-intent.md:13-21,63, CAP-DLV-backlog-and-milestones.md:8-9 and CAP-DLV-proposal-handoff.md:10-11
+  failure_condition: Typed navigation cannot reach the corresponding new capability relationships in either direction.
+  suggested_action: Link the Adaptive use case to backlog and handoff, and the routing use case to handoff, reciprocally.
+  resolution: open
+  severity: P2
+assumptions:
+- Independent read-only review with emulated scope. HEAD, index and tree matched, no outside project reads. Host decisions and Adaptive moves modeled.
+checks:
+  targeted: PASS git diff --check, 31 targets, planned markers and HEAD verified
+  tests: SKIP supplied reverify-06.yaml at 5d8271926447947a0ade9cb3acc26d5263eba4cd unchanged production and tests
+diff_scope:
+  base: f2e96874e008c0e7161054eb6e1551778b0a4eba
+  head: d17efe4b30a95ac860ec0d8105bf0185a928dbd7
