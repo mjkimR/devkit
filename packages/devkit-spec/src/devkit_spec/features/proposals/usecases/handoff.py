@@ -377,6 +377,10 @@ def check_handoff_source(index: DocumentIndex, slug: str, proposal_rel: str) -> 
             fix=f"Set id: PROP-{slug} in the frontmatter of {proposal_rel}, then rerun the handoff",
         )
     require_formal(index.root, index.root / proposal_rel)
+    if any("depends_on" in issue.message for issue in source.issues):
+        raise ProposalInvalidError(
+            "proposal depends_on must be a list of string anchor IDs", target_files=[proposal_rel]
+        )
     if not index.unique_identity(source) or source.alias_issues:
         raise ProposalInvalidError(
             f"handoff source {source.id} has an ambiguous or invalid identity",
@@ -463,10 +467,6 @@ def handoff_proposal(
     dev_effort = _effort(meta, DEV_EFFORT, proposal_rel)
     index = DocumentIndex.load(root)
     source = check_handoff_source(index, slug, proposal_rel)
-    if any("depends_on" in issue.message for issue in source.issues):
-        raise ProposalInvalidError(
-            "proposal depends_on must be a list of string anchor IDs", target_files=[proposal_rel]
-        )
     # The default task-kind binds like no field: a project without its workflow gets an unbound spec and a notice.
     binding, unbound = handoff_binding(root, kind, proposal_rel, required=task_context is not None)
 

@@ -141,3 +141,15 @@ Starting HEAD `9f9bade3f26fffaa299549fef2d0b549eaef97eb`, observed base `69ba760
 3. Four malformed marker regressions failed before the fix. Passed all four exits (549, 595, 81, 726), lint, types, 23 rules, sync check and 3,061 affected tests against 9f9bade3f. No changed E2E files.
 4. Review 02 findings 1 and 2 remain for T-07, T-08 and T-09.
 5. Revalidate the generated anchors and dependency checks on this comparison. No user decision.
+
+### Wave 2 / attempt 3 — green
+
+Starting HEAD `ab784ff44723ecf2c70d40886b40810ff86bc76b`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-07, T-08, T-09.
+
+1. T-07 — `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/binding.py`, `packages/devkit-spec/tests/integration/features/proposals/test_adoption.py`.
+   T-08 — `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py`.
+   T-09 — `packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py`.
+2. Review 02 moves dependency validation ahead of both preflights and checks the generated filename before any write. The malformed dependency fixture models a legacy commit before the current gate.
+3. Three regression cases failed before repair, then passed. Passed all exits (549, 595, 81, 726, 434, 130, 29, 10, 159, 7), lint, types, 23 rules, 9 deployed suites, sync check and the diagnostic comparison. Full just test-affected passed (9,745 with 4 skips) and E2E passed (484 with 12 skips).
+4. No open failures or deferred deliverables.
+5. Revalidated the full graph. Submit the cross-package repairs for independent review. No user decision.

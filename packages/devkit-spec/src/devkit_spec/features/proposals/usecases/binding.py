@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from devkit.advisory import AdvisoryError
-from devkit_agt.features.workflow import Binding, Workspace
+from devkit_agt.features.workflow import Binding, WorkflowNotBindableError, Workspace
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.logs import get_logger
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
@@ -48,6 +48,13 @@ def check_generated_binding(root: Path, anchor: Path, text: str, binding: Bindin
         return
     workspace = Workspace(root, lint=None, ancestor=None)
     doc = workspace.definition(binding.workflow)
+    if workspace.anchor_for(doc) != anchor.name:
+        target = anchor.relative_to(root).as_posix()
+        raise WorkflowNotBindableError(
+            f"{doc.id} cannot bind {target}: its anchor is {workspace.anchor_for(doc)}",
+            target_files=[target],
+            fix=f"Select a workflow with anchor {anchor.name} or repair the project override before retrying",
+        )
     projected = {**(parse(text).data or {}), "workflow": binding.workflow}
     workspace.require_bindable_anchor(doc, projected, anchor.relative_to(root).as_posix())
 

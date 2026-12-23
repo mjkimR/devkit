@@ -67,18 +67,30 @@ def _worktree(repo: Path) -> Path:
     return repo.parent / "repo-wt-dev-idea"
 
 
-def test_excluded_projection_cannot_start_a_worktree(base: Path) -> None:
+@pytest.mark.parametrize("case", ["excluded", "anchor", "dependency"])
+def test_excluded_projection_cannot_start_a_worktree(base: Path, case: str, tmp_path: Path) -> None:
     text = (base / ".devkit/managed/spec/workflows/sdd-spec-feature.md").read_text()
     definition = base / ".devkit/workflows/sdd-spec-feature.md"
     definition.parent.mkdir(parents=True, exist_ok=True)
-    definition.write_text(text.replace("status: [queued, returned]", "status: [queued, returned, planned]"))
-    git(base, "add", "-f", ".devkit/workflows/sdd-spec-feature.md")
-    git(base, "commit", "-qm", "exclude planned")
+    if case == "dependency":
+        # Simulate a legacy base committed before dependency validation was installed.
+        _hook(base, tmp_path, "pre-commit", "#!/bin/sh\nexit 0\n")
+        proposal = base / "docs/proposals/PROP-idea/proposal.md"
+        proposal.write_text(proposal.read_text().replace("status: accepted", "status: accepted\ndepends_on: 42"))
+        git(base, "add", "docs/proposals/PROP-idea/proposal.md")
+    else:
+        if case == "anchor":
+            text = text.replace("anchor: spec.md", "anchor: other.md")
+        else:
+            text = text.replace("status: [queued, returned]", "status: [queued, returned, planned]")
+        definition.write_text(text)
+        git(base, "add", "-f", ".devkit/workflows/sdd-spec-feature.md")
+    git(base, "commit", "-qm", "unusable handoff")
     evidence = {"task_id": "idea", "approach": "sdd", "origin": "/spec"}
     context = json.dumps({"mode": "continue", "task_id": "idea", "state": "active", "evidence": [evidence]})
     with pytest.raises(AdvisoryError) as error:
         HandoffUseCase(base).execute("idea", "low", task_context=context)
-    assert error.value.code == "WORKFLOW_NOT_BINDABLE"
+    assert error.value.code == ("SPEC_PROPOSAL_INVALID" if case == "dependency" else "WORKFLOW_NOT_BINDABLE")
     assert not _worktree(base).exists()
     assert not git(base, "branch", "--list", "dev-idea")
 

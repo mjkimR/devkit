@@ -161,6 +161,14 @@ def _exclude_planned(root: Path) -> None:
     definition.write_text(definition.read_text().replace("stages:", "binding_exclusions: {status: [planned]}\nstages:"))
 
 
+def test_new_spec_rejects_a_workflow_for_another_anchor(workspace: Path) -> None:
+    write_workflow(workspace, "sdd-proposal", PROPOSAL_WORKFLOW)
+    with pytest.raises(AdvisoryError) as error:
+        create_spec(workspace, "cancel", workflow="sdd-proposal", day=TODAY, task_context=CONTEXT)
+    assert error.value.code == "WORKFLOW_NOT_BINDABLE"
+    assert not (workspace / f"specs/{MONTH}/{STAMP}-cancel").exists()
+
+
 def test_new_spec_checks_generated_header(workspace: Path) -> None:
     _exclude_planned(workspace)
     with pytest.raises(AdvisoryError) as error:
