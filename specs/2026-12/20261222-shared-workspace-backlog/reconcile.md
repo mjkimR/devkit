@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-shared-workspace-backlog
-status: pending
+status: resolved
 targets:
 - file: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
   resolution: modified

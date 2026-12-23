@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:08:00.323126Z'
+status: completed
+summary: round 2; closes reconcile-check-01; Rechecked all six findings against the 31-target reflection. Formal conflict settlement, reference repair, guarded cleanup, warning and adoption refusal cases and typed relations now agree with the sources.
+findings: []
+assumptions:
+- Fresh read-only reviewer under emulated isolation. Matching tree, HEAD and index. No outside project reads.
+- Compared adoption service, scaffold and binding with test_adoption.py:218–314, cleanup.py:64–102,277–297, conflicts.py:140–181 and test_settle_conflicts.py:308–319, documents/services/handoff.py:17–27 and repositories/index.py:277–306. Host decisions and Adaptive moves modeled.
+unverified_areas:
+- No independent test or rule reruns. Staged and CI rule results supplied.
+checks:
+  targeted: PASS git diff --check, expected clean HEAD, 31 targets, reciprocal use cases and planned markers
+  tests: SKIP supplied reverify-06.yaml at 5d8271926447947a0ade9cb3acc26d5263eba4cd, documentation and Unit records only since verification.
+diff_scope:
+  base: d17efe4b30a95ac860ec0d8105bf0185a928dbd7
+  head: 097c3e93df0b5ed6fd37bd384bad28728db6466d

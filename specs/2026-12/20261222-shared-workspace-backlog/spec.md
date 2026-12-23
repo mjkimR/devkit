@@ -2,7 +2,7 @@
 id: SPEC-shared-workspace-backlog
 title: Keep a shared backlog and lightweight Adaptive workspaces
 summary: Queue requests independently of approach and preserve their identity, rationale and outcome through pickup, return and completion.
-status: in-progress
+status: completed
 created: 2026-12-22
 decomposed_from: PROP-shared-development-backlog
 related_capabilities: [CAP-DLV-backlog-and-milestones, CAP-DLV-adaptive-development, CAP-DLV-proposal-authoring, CAP-DLV-proposal-handoff, CAP-DOCS-document-model, CAP-GOV-spec-rules]
