@@ -41,7 +41,7 @@ from devkit_agt.features.workflow.models.results import UnitEvaluation
 from devkit_agt.features.workflow.models.roles import RoleContract, RoleVocabulary
 from devkit_agt.features.workflow.repositories.definitions import (
     definition_path,
-    discover_definitions,
+    discover_with_shadowed,
     load_definition_dir,
     load_definition_file,
     select_definition,
@@ -134,6 +134,7 @@ class Workspace:
         self._receipt_loaded = False
         self._receipt: Receipt | None = None
         self._docs: list[WorkflowDocument] | None = None
+        self._shadowed: list[WorkflowDocument] = []
         self._discovery_errors: list[WorkflowError] = []
         self._roles_loaded = False
         self._roles: RoleVocabulary | None = None
@@ -169,7 +170,9 @@ class Workspace:
     def definitions(self) -> list[WorkflowDocument]:
         """Every discovered definition (project definitions shadow synchronized ones), loaded once."""
         if self._docs is None:
-            self._docs, self._discovery_errors = discover_definitions(self.root, self.definitions_dir, self.receipt)
+            self._docs, self._discovery_errors, self._shadowed = discover_with_shadowed(
+                self.root, self.definitions_dir, self.receipt
+            )
         return self._docs
 
     @property
@@ -381,7 +384,7 @@ class Workspace:
         """An exclusion protects the anchor even when another workflow targets the same file."""
         declared = tuple(
             rule
-            for candidate in self.definitions()
+            for candidate in (*self.definitions(), *self._shadowed)
             if self.anchor_for(candidate) == anchor
             for rule in candidate.binding_exclusions
         )

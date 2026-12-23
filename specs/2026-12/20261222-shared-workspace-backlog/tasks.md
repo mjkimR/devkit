@@ -153,3 +153,13 @@ Starting HEAD `ab784ff44723ecf2c70d40886b40810ff86bc76b`, observed base `69ba760
 3. Three regression cases failed before repair, then passed. Passed all exits (549, 595, 81, 726, 434, 130, 29, 10, 159, 7), lint, types, 23 rules, 9 deployed suites, sync check and the diagnostic comparison. Full just test-affected passed (9,745 with 4 skips) and E2E passed (484 with 12 skips).
 4. No open failures or deferred deliverables.
 5. Revalidated the full graph. Submit the cross-package repairs for independent review. No user decision.
+
+### Wave 1 / attempt 4 — green
+
+Starting HEAD `5dcf7c767175c3c93385e5fbf9f0d3f14316672f`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-02.
+
+1. T-02 — `packages/devkit-agt/src/devkit_agt/features/workflow/repositories/definitions.py`, `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py`, `packages/devkit-agt/tests/integration/features/workflow/test_binding_exclusions.py`, `packages/devkit-agt/tests/integration/features/workflow/test_conventions.py`.
+2. Review 03 preserves constraints on the original and changed anchor without duplicating any public workflow definition.
+3. Reproduced the override bypass before the fix. An existing call-count test then referenced the superseded internal loader. Updated its instrumentation, retaining the exact assertion. Passed all four exits (549, 595, 81, 726), lint, types, 23 rules, sync check and full just test-affected (9,745 with 4 skips). No changed E2E files.
+4. No open failures or deferred deliverables.
+5. Revalidate unchanged downstream tasks against this same combined tree. No user decision.

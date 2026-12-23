@@ -106,6 +106,22 @@ def test_shadowed_workflow_retains_exclusions_and_other_anchor_stays_independent
     legacy = write_unit(tmp_path, "legacy", "proposal.md", "draft")
     assert ws.bind_unit(legacy).binding.workflow == doc.id
 
+    # A layout override must protect both the inherited and effective anchor names.
+    _workflow(tmp_path, "sdd-proposal", "other.md")
+    write_config(tmp_path, '[workflow]\ndefault = "another"\n')
+    changed = Workspace(tmp_path)
+    assert changed.validate_definitions().ok
+    for anchor, workflow in (("proposal.md", "another"), ("other.md", "sdd-proposal")):
+        target = write_unit(tmp_path, f"moved-{anchor}", anchor, "queued", "approach: unassigned\n")
+        before = (target / anchor).read_bytes()
+        for selection in (workflow, None):
+            with pytest.raises(WorkflowNotBindableError):
+                changed.bind_unit(target, selection)
+        assert list(target.iterdir()) == [target / anchor]
+        assert (target / anchor).read_bytes() == before
+    unrelated = write_unit(tmp_path, "unrelated", "ticket.md", "queued", "approach: unassigned\n")
+    assert changed.bind_unit(unrelated, "custom").binding.workflow == "custom"
+
 
 def test_excluded_new_status_refused_before_creating_directory(tmp_path: Path) -> None:
     path = _workflow(tmp_path, "project", "ticket.md")

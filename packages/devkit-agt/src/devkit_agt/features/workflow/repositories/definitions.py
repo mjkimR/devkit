@@ -86,6 +86,14 @@ def discover_definitions(
     repository can adapt a distributed workflow without editing managed files.
     ``receipt`` is the workspace's installation receipt (``None`` when absent).
     """
+    docs, errors, _ = discover_with_shadowed(workspace_root, definitions_dir, receipt)
+    return docs, errors
+
+
+def discover_with_shadowed(
+    workspace_root: Path, definitions_dir: Path, receipt: Receipt | None
+) -> tuple[list[WorkflowDocument], list[WorkflowError], list[WorkflowDocument]]:
+    """Retain shadowed constraints on their original layouts without exposing duplicate workflows."""
     local, errors = load_definition_dir(definitions_dir)
     managed_paths, missing = managed_definition_paths(workspace_root, receipt)
     managed, managed_errors = _load_paths(managed_paths)
@@ -101,7 +109,7 @@ def discover_definitions(
                     exclusions[key] = tuple(dict.fromkeys((*exclusions.get(key, ()), *values)))
         docs.append(replace(doc, binding_exclusions=tuple(exclusions.items())))
     docs.extend(d for d in managed if d.id not in local_ids)
-    return docs, errors + missing + managed_errors
+    return docs, errors + missing + managed_errors, inherited
 
 
 def select_definition(
