@@ -59,6 +59,15 @@ build-backend = "hatchling.build"
     source = project / "src" / module
     _write(source / "__init__.py", "")
     bundle = source / "bundle"
+    template_asset = template_selection = ""
+    if name == "adaptive-dev":
+        template_asset = """[[assets]]
+id = "current-context-template"
+kind = "document"
+source = "templates/current-context.md"
+"""
+        template_selection = ', "current-context-template"'
+        _write(bundle / "templates/current-context.md", "# Legacy checkpoint\n")
     _write(
         bundle / "bundle.toml",
         f"""schema = 1
@@ -74,8 +83,8 @@ source = "skills/{name}"
 id = "roles"
 kind = "document"
 source = "roles"
-[presets.core]
-assets = ["{name}", "roles"]
+{template_asset}[presets.core]
+assets = ["{name}", "roles"{template_selection}]
 """,
     )
     _write(bundle / f"skills/{name}/SKILL.md", f"---\nname: {name}\ndescription: Legacy entry\n---\n")
@@ -244,6 +253,10 @@ def test_override_rehearsal_and_failed_verification_restore(tmp_path: Path, runt
     delta = "Run the project smoke check.\n"
     original = (overrides / ".baseline" / source).read_text()
     (overrides / source).write_text(original + delta)
+    old.run(root, "override", "create", "adaptive-dev:current-context-template")
+    old_template = overrides / "adaptive-dev/templates/current-context.md"
+    local_note = "Record the build profile.\n"
+    old_template.write_text(old_template.read_text() + local_note)
     old.run(root, "sync")
     saved = shutil.copytree(root, tmp_path / "saved")
     before = _snapshot(root)
@@ -254,11 +267,22 @@ def test_override_rehearsal_and_failed_verification_restore(tmp_path: Path, runt
     assert upstream != original
     assert (overrides / source).read_text() == original + delta
     (overrides / target).write_text(upstream + delta)
+    paired.run(root, "override", "create", "development:current-context-template")
+    template = overrides / "development/adaptive/templates/current-context.md"
+    assert old_template.read_text() == "# Legacy checkpoint\n" + local_note
+    template.write_text(template.read_text() + local_note)
     paired.run(root, "sync")
     paired.run(root, "sync", "--check")
     report = json.loads(paired.run(root, "adaptive", "extensions", "show", "--format", "json"))
     (role,) = [r for r in report["roles"] if r["id"] == "implementer"]
     assert root / role["file"] == overrides / target
+    assets = json.loads(paired.run(root, "status", "--bundles"))["synchronized_assets"]
+    (checkpoint,) = [a for a in assets if a["bundle"] == "development" and a["id"] == "current-context-template"]
+    (selected,) = checkpoint["paths"]
+    assert root / selected == template
+    assert template.read_text().endswith(local_note)
+    instructions = (root / ".agents/skills/adaptive-dev/references/current-context.md").read_text()
+    assert selected in instructions and "synchronized_assets" in instructions
     # Inject a failed postcondition. Keep the failed tree for diagnosis and restore even absent paths.
     (root / ".agents/skills/spec/SKILL.md").write_text("unexpected projection")
     assert json.loads(paired.run(root, "status", expected=1))["errors"]

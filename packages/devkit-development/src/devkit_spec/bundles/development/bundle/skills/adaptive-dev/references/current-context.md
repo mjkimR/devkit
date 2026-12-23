@@ -13,7 +13,10 @@ until the owners agree on the current contents and intended update.
 
 ## Form
 
-1. Create or update it from `.devkit/managed/development/adaptive/templates/current-context.md` (read it, never execute it); never overwrite existing project content wholesale, and record references instead of secrets or PII.
+1. Run `uv run devkit status --bundles`. In `synchronized_assets`, read the path for `development:current-context-template`.
+   Use `.devkit/overrides/development/adaptive/templates/current-context.md` when selected, otherwise `.devkit/managed/development/adaptive/templates/current-context.md`.
+   If the asset is missing, stop and report the missing selection or sync.
+   Read the template without executing it. Preserve existing project content and record references instead of secrets or PII.
 2. Keep the H1 title, then a `Source: <commit>` line naming the last work commit the record describes by its hexadecimal commit ID of at least 7 digits, never `HEAD` or a branch name; commit the record after that commit.
 3. Keep the kernel headings in this order: `Goal and intended usage`, `Retained decisions and current choices`, `Documents`, `Run and verify`, `In flight`, `Open questions and limitations`, `Next useful action`; then append the extension headings `uv run devkit adaptive extensions show` lists.
 4. In `In flight`, keep the source identity, dirty or unmerged results, active ownership by assignment ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`, which lists every recorded task with its scope, worktree, HEAD and dirty state.
