@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T15:26:31.780610Z'
+status: completed
+review: review-04.yaml
+summary: Reverified review-04 finding 1 across binding, envelope, evaluation, feedback and handoff after the file identity fix. Fresh round 5 follows under resolution-01.
+findings:
+- issue: Generic binding overlooks a protected anchor accessed through another capitalization of its filename
+  evidence: packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py:383-399,417-428,510-513. spec.md and SPEC.md shared an inode in this checkout. An intercepted writer was reached through SPEC.md but not spec.md with a custom workflow and valid Adaptive metadata, with or without a changed SDD layout.
+  failure_condition: A custom workflow declares SPEC.md on a case-insensitive filesystem while the protected Adaptive workspace contains spec.md. Explicit binding reaches the same file without its exclusions.
+  suggested_action: When evaluating an existing anchor, apply exclusions from original and effective names that identify the same file in that unit. Preserve distinct files on case-sensitive filesystems. Add a regression exercising the alias before binding or recording an envelope, checking unchanged bytes and no new records.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS just test-affected 9749 passed 4 skipped, --tier e2e 484 passed 12 skipped
+  lint: PASS just lint-check, just check, devkit rules check and --ci --base f2e96874e
+  build: PASS 10 task exits, 9 deployed rule suites and sync --check
+diff_scope:
+  base: ba688a2a09d46bdcd7eb8a683aef26c4f88c144e
+  head: 1fe4c12b0860644d73233bfebdfa8d560c404846
