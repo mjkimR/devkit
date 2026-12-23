@@ -163,3 +163,13 @@ Starting HEAD `5dcf7c767175c3c93385e5fbf9f0d3f14316672f`, observed base `69ba760
 3. Reproduced the override bypass before the fix. An existing call-count test then referenced the superseded internal loader. Updated its instrumentation, retaining the exact assertion. Passed all four exits (549, 595, 81, 726), lint, types, 23 rules, sync check and full just test-affected (9,745 with 4 skips). No changed E2E files.
 4. No open failures or deferred deliverables.
 5. Revalidate unchanged downstream tasks against this same combined tree. No user decision.
+
+### Wave 2 / attempt 4 — green
+
+Starting HEAD `44bbff7ef4b046dd9a1438410e89714dcba0ba8b`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-05, T-06, T-07, T-08, T-09, T-10.
+
+1. No changed files for T-05 through T-10. Rechecked the unchanged consumers on the repaired workflow loader.
+2. Reused combined verification on this exact source. Only the preceding handoff entry was added after the source and test checks.
+3. Passed all exits on the combined source (549, 595, 81, 726, 434, 130, 29, 10, 159, 7), lint, types, 23 rules, nine deployed suites, sync check, comparison, full just test-affected (9,745 with 4 skips) and E2E (484 with 12 skips). E2E and deployed suites ran before the internal test instrumentation correction, on identical production files.
+4. No open failures or deferred deliverables.
+5. Review the shadowed-layout change across the combined source. No user decision.
