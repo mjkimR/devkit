@@ -1,0 +1,30 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:44:55.297744Z'
+status: completed
+summary: 'round 2; closes reconcile-check-01; Verified all 67 targets and resolved reconcile-check-01 #1–3. Two separate references in recovery and cleanup still use old names.'
+findings:
+- issue: The deployed lifecycle recovery guide still refers to the former spec constitution.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/rules/spec_lifecycle/guide.md:52–53 reproduced by devkit rules explain RULE-spec-lifecycle. The preservation rule lives in context/sdd.md:41–43.
+  failure_condition: An agent following manual completion or reopening guidance cannot locate the preservation rule through the named constitution.
+  suggested_action: Direct the agent to .devkit/managed/development/context/sdd.md for completed-spec preservation and retain the docs instruction reference.
+  resolution: open
+  severity: P2
+- issue: The proposal cleanup contract still describes an installed spec bundle.
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:302–308 and packages/devkit-development/pyproject.toml:21–33. The wheel registers post_finish independently of asset selection.
+  failure_condition: Readers checking cleanup with the wheel installed and assets deselected cannot tell which installation the ownership protection applies to.
+  suggested_action: Replace the old installation condition with even when devkit-development is installed and its SDD cleanup provider is available.
+  resolution: open
+  severity: P2
+assumptions:
+- No recurrence. Separate guidance and cleanup paths outside the earlier eight-path fix range. Read-only emulated review with matching snapshots and no scope exceptions.
+checks:
+  paths: PASS 8 fixes, 1210 previous paths, 67 target documents and git diff --check
+  guidance: FAIL devkit rules explain RULE-spec-lifecycle displays the obsolete reference
+  tests: SKIP worker supplied checks at 143e7e4c929e30571e07b2f58d38a413c29320c0, only documentation and earlier envelope changed.
+diff_scope:
+  base: 143e7e4c929e30571e07b2f58d38a413c29320c0
+  head: 53d57b54aa5d975d494a4c5e367317e3dddb8bf3
+activity_effort: high
