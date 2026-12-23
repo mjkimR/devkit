@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:09:43.767950Z'
+status: completed
+summary: Resolved worker-03 with T-02 file-chain protection. Both waves green at attempt 7. Review round 7 passed. Reconciliation round 2 closed all six findings across the 31-target reflection. Feedback swept and final report committed. Policy passed dev-integration, awaiting Host integration.
+findings: []
+assumptions:
+- Emulated scope through explicit workdir, absolute paths, one writer, scoped Git and snapshots. No outside project reads reported. Real link regressions ran on a case-insensitive host. Host decisions and Adaptive file moves modeled.
+- Head comparison across four empty-body states accepted four Adaptive markers and rejected four workflow conflicts. Without a marker, three states stayed formal and returned was invalid. Unmarked vs valid vs conflicting diagnostic counts in worker-01 remain applicable.
+checks:
+  sync_start: PASS exit=0
+  tests: 'PASS just test-affected full 9755 passed 4 skipped, --tier e2e 484 passed 12 skipped. Subsequent docs and Unit changes vs 5d8271926: 21 passed, E2E none selected'
+  lint: PASS just lint-check, just check and rules check including --ci --base f2e96874e008c0e7161054eb6e1551778b0a4eba
+  build: PASS ten task exits, nine deployed rule suites, sync --check
+  review: PASS review-07, reconcile-check-02, 14 wave entries replayed
+diff_scope:
+  base: f2e96874e008c0e7161054eb6e1551778b0a4eba
+  head: 9ac930acad5752ec425acd2ce673bcb25fbd5dca
+activity_effort: high
