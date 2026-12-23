@@ -223,3 +223,13 @@ Starting HEAD `d67b5056563e0e0e71728ad16352b8a9d2e05917`, observed base `69ba760
 3. Both real cases failed before repair. All 30 focused tests passed after repair. Task exits passed (549, 605, 81, 726), lint, types, 23 rules, sync and full affected checks passed (9,755 with 4 skips). No E2E file changed. Retried lint with writable cache access.
 4. No carried failures or deferred work.
 5. Recheck downstream consumers on this tree. No user decision.
+
+### Wave 2 / attempt 7 — green
+
+Starting HEAD `9750df64e4da4840b1b3b5488246478e52f7d3e3`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-05, T-06, T-07, T-08, T-09, T-10.
+
+1. No changed downstream files. Rechecked consumers against the repaired T-02 input.
+2. Combined verification uses identical production and test files across the two attempts.
+3. All exits passed (549, 605, 81, 726, 434, 130, 29, 10, 159, 7). Lint, types, full affected (9,755 with 4 skips), E2E (484 with 12 skips), rules including CI, sync and nine deployed suites passed after locating spec_format under docs.
+4. No remaining failures or deferred deliverables.
+5. One fresh outside-cap review round 7 on the chain repair and affected consumers. No user decision.
