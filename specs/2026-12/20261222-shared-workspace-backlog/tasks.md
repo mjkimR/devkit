@@ -213,3 +213,13 @@ Starting HEAD `86d94672626eed981eff49374652886d4aa69183`, observed base `69ba760
 3. All exits passed (549, 603, 81, 726, 434, 130, 29, 10, 159, 7). Full affected suite passed (9,753 with 4 skips), E2E passed (484 with 12 skips), lint, types, 23 rules, sync check and nine deployed rule suites passed.
 4. No remaining failures or deferred deliverables.
 5. One authorized fresh round 6 for the alias fixes and affected consumers. No user decision.
+
+### Wave 1 / attempt 7 — green
+
+Starting HEAD `d67b5056563e0e0e71728ad16352b8a9d2e05917`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-02.
+
+1. T-02 — `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py`, `packages/devkit-agt/tests/integration/features/workflow/test_binding_exclusions.py`.
+2. Resolve each parent through the filesystem before following a file link. A directory link followed by a parent segment can change which protected aliases apply.
+3. Both real cases failed before repair. All 30 focused tests passed after repair. Task exits passed (549, 605, 81, 726), lint, types, 23 rules, sync and full affected checks passed (9,755 with 4 skips). No E2E file changed. Retried lint with writable cache access.
+4. No carried failures or deferred work.
+5. Recheck downstream consumers on this tree. No user decision.

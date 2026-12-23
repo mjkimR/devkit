@@ -221,6 +221,39 @@ def test_binding_checks_both_ends_of_a_link_between_units(tmp_path: Path) -> Non
     assert spec.read_bytes() == before
 
 
+@pytest.mark.parametrize("via_directory_link", [False, True])
+def test_binding_checks_intermediate_anchor_and_its_aliases(tmp_path: Path, via_directory_link: bool) -> None:
+    _guard_spec(tmp_path)
+    _workflow(tmp_path, "custom", "ticket.md")
+    unit = tmp_path / "existing"
+    unit.mkdir()
+    other = tmp_path / "other"
+    other.mkdir()
+    shared = write_unit(tmp_path, "shared", "notes.md", "active", "approach: adaptive-dev\n")
+    target = shared / "notes.md"
+    ticket = unit / "ticket.md"
+    spec = other / "spec.md"
+    spec.symlink_to("../shared/notes.md")
+    if via_directory_link:
+        # Traversing bridge/.. reaches other, where the protected name aliases the relay.
+        (other / "nested").mkdir()
+        (tmp_path / "bridge").symlink_to("other/nested", target_is_directory=True)
+        (other / "relay.md").symlink_to("../shared/notes.md")
+        ticket.symlink_to("../bridge/../relay.md")
+    else:
+        ticket.symlink_to("../other/spec.md")
+    assert ticket.samefile(spec) and spec.samefile(target)
+    before = target.read_bytes()
+    entries = set(tmp_path.rglob("*"))
+    links = {path: path.readlink() for path in entries if path.is_symlink()}
+
+    result = run_cli("bind", "-w", str(tmp_path), "--unit", "existing", "--workflow", "custom")
+    assert result.exit_code == 2 and "(WORKFLOW_NOT_BINDABLE)" in result.stderr
+    assert set(tmp_path.rglob("*")) == entries
+    assert all(path.readlink() == link for path, link in links.items())
+    assert target.read_bytes() == before
+
+
 @pytest.mark.parametrize("directory", ["existing", "other"])
 def test_handoff_rechecks_a_new_link_before_writing_a_decision(tmp_path: Path, directory: str) -> None:
     _guard_spec(tmp_path)

@@ -116,6 +116,16 @@ class DefinitionDescription:
         return data
 
 
+def _anchor_chain(path: Path) -> Iterable[Path]:
+    """After stat has ruled out loops, keep each file link visible while resolving its parent."""
+    while True:
+        path = path.parent.resolve(strict=True) / path.name
+        yield path
+        if not path.is_symlink():
+            return
+        path = path.parent / path.readlink()
+
+
 class Workspace:
     """The workflow view of one project root (default: the project containing the current directory)."""
 
@@ -384,7 +394,7 @@ class Workspace:
         return present[0]
 
     def _same_anchor(self, unit_dir: Path | None, anchor: str, candidate: str) -> bool:
-        """Check names and file identities in the selected and resolved anchor directories."""
+        """Check names and file identities at every hop of the selected anchor."""
         if anchor == candidate:
             return True
         if unit_dir is None:
@@ -392,12 +402,11 @@ class Workspace:
         selected = unit_dir / anchor
         try:
             identity = selected.stat()
-            target = selected.resolve(strict=True)
-            if target.name == candidate:
-                return True
-            for directory in dict.fromkeys((unit_dir, target.parent)):
+            for target in _anchor_chain(selected):
+                if target.name == candidate:
+                    return True
                 try:
-                    if os.path.samestat(identity, (directory / candidate).stat()):
+                    if os.path.samestat(identity, target.with_name(candidate).stat()):
                         return True
                 except OSError as exc:
                     # A missing or looping candidate cannot identify the selected file.
