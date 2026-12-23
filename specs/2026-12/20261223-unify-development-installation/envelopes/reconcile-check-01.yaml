@@ -1,0 +1,36 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:41:57.556250Z'
+status: completed
+summary: round 1; All 67 targets verified against paired installation, routing, adoption, release generation and command contracts. Correct the context owners, release variant and version label.
+findings:
+- issue: The guidance contract and SDD intake scenario still direct readers to separate spec and adaptive-dev constitutions.
+  evidence: docs/capabilities/harness/CAP-HARN-agent-guidance.md:105-106, docs/usecases/delivery/UC-route-development-intent.md:45, docs/capabilities/documents/CAP-DOCS-docs-bundle.md:83, docs/capabilities/delivery/CAP-DLV-proposal-planning.md:138 and docs/development/reference/spec.md:158 conflict with development/bundle/AGENTS.md:7-9, context/sdd.md:47, context/adaptive-dev.md:10 and CAP-HARN-agent-guidance:160-174.
+  failure_condition: The old spec constitution cannot be loaded. The common constitution alone misses the approach-specific planned direction and record rules.
+  suggested_action: Name the shared development constitution and applicable context documents. Have intake load get-context development and context/sdd.md. Remove instructions from the bundle inventory.
+  resolution: open
+  severity: P1
+- issue: Deployment architecture lists SDD instead of the new development installation variant.
+  evidence: docs/architecture/ARCH-07-deployment.md:116-118 conflicts with scripts/releases/install.py:16,53-55,74-79.
+  failure_condition: The documented SDD variant is absent in releases generated from a paired inventory.
+  suggested_action: Name the paired development variant. Retain sdd only for inventories containing devkit-spec without devkit-development.
+  resolution: open
+  severity: P1
+- issue: The command plugin version rule leaves the meaning of the package field ambiguous after the owner change.
+  evidence: docs/architecture/ARCH-05-3-command-plugins.md:49 compared with packages/devkit-development/src/devkit_spec/cli.py:17,33 and CAP-HARN-command-mount:81-84.
+  failure_condition: A future implementer might substitute the new owning distribution for the compatibility label, breaking AC-01.
+  suggested_action: Call the first field the package label. Cite CAP-HARN-command-mount for the devkit-spec compatibility label and devkit-development version source.
+  resolution: open
+  severity: P2
+assumptions:
+- Read-only review under emulated isolation with matching snapshots and no scope exceptions. Adoption remains an operator procedure.
+checks:
+  paths: PASS all 1210 changed paths, 67 target documents, git diff --check and source identity
+  tests: SKIP assigned to worker. Reviewer checked the range from reverify-01.yaml at b7bdd6675e9c0f7dc587fe8fe9c721c0284a159c, including a marker rename.
+  lint: SKIP worker reran the full checks
+diff_scope:
+  base: c96725c06773ab7497917eacbea7c67e40d5fd58
+  head: 143e7e4c929e30571e07b2f58d38a413c29320c0
+activity_effort: high
