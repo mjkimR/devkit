@@ -183,3 +183,13 @@ Starting HEAD `cd42c7af2e3ad827a4e142a2a60482076e8f8b73`, observed base `69ba760
 3. Four alias cases failed before repair. All 24 focused checks passed. Wave exits passed (549, 599, 81, 726), full affected tests passed (9,749 and 4 skips). Lint caught one decorator wrap, then passed along with types, rules, sync and a focused rerun. No E2E files changed.
 4. No remaining failures or deferred scope. Distinct-case fixture branch runs only on a case-sensitive filesystem.
 5. Recheck downstream consumers on the repaired source and request the authorized fresh review. No user decision.
+
+### Wave 2 / attempt 5 — green
+
+Starting HEAD `ed1c067fedd0016f063820e5c529282c05ee5736`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-05, T-06, T-07, T-08, T-09, T-10.
+
+1. No files changed in T-05 through T-10. Rechecked unchanged downstream consumers on the repaired source.
+2. Combined verification covers both waves. The only code-adjacent edit during checks was test decorator formatting, followed by a focused rerun.
+3. All exits passed (549, 599, 81, 726, 434, 130, 29, 10, 159, 7). Full affected tests passed (9,749 and 4 skips), E2E passed (484 and 12 skips), lint, types, rules including CI, sync and nine deployed rule suites passed.
+4. No remaining failures or deferred deliverables.
+5. Fresh outside-cap review of the alias repair and affected callers. No user decision.
