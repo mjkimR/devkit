@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T15:04:30.599509Z'
+status: completed
+summary: round 3; REVISE. The seven round 2 cases are covered. A distinct generic workflow bypass remains on a shadowed anchor.
+findings:
+- issue: Changing an SDD override anchor drops protection from the original proposal.md
+  evidence: packages/devkit-agt/src/devkit_agt/features/workflow/repositories/definitions.py:89-103 and usecases/workspace.py:380-396,414-425,499-510. In-memory probe classified the proposal as neutral and validated the definitions. With an override using other.md, the generic writer received proposal.md and Binding(workflow=another) where the original layout refused it.
+  failure_condition: Override sdd-proposal with other.md, then explicitly bind another workflow on the original proposal.md. Generic binding writes the queued proposal without adoption.
+  suggested_action: Preserve exclusions by original managed anchor and on the shadowing definition. Extend the shadowed workflow test with a different override anchor, explicit and default selection, unchanged bytes and no records.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated role, scoped commands and matching Git tree, index and HEAD. No outside reads reported.
+checks:
+  tests: PASS just test-affected mode=full 9745 passed 4 skipped, 484 passed 12 skipped --tier e2e
+  lint: PASS just lint-check, just check, rules check, rules check --ci --base f2e96874e and sync --check
+  build: PASS all 10 declared exits and 9 deployed rule suites, installed consumers in full E2E
+  targeted: FAIL in-memory generic binding with changed project override filename
+diff_scope:
+  base: 7ec85edd55157c088141cfeb62ea7defb57f401c
+  head: 28e242bf2a28e9d8427808f008fae1a949afe33a
