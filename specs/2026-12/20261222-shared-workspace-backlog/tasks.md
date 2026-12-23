@@ -203,3 +203,13 @@ Starting HEAD `2f9246a2b5b5d530168cd87a48eed6cde9c57f6b`, observed base `69ba760
 3. Four real symlink regressions failed before repair. All 28 focused cases, task exits (549, 603, 81, 726), lint, types, 23 rules, sync and full affected suite (9,753 passed and 4 skipped) passed after repair. No E2E files changed.
 4. No remaining failures or deferred deliverables.
 5. Verify the unchanged downstream consumers on this combined tree before fresh review. No user decision.
+
+### Wave 2 / attempt 6 — green
+
+Starting HEAD `86d94672626eed981eff49374652886d4aa69183`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-05, T-06, T-07, T-08, T-09, T-10.
+
+1. No changed files in T-05 through T-10. Rechecked all consumers of the repaired workflow source.
+2. Combined verification covers identical production and test files before and after the preceding handoff.
+3. All exits passed (549, 603, 81, 726, 434, 130, 29, 10, 159, 7). Full affected suite passed (9,753 with 4 skips), E2E passed (484 with 12 skips), lint, types, 23 rules, sync check and nine deployed rule suites passed.
+4. No remaining failures or deferred deliverables.
+5. One authorized fresh round 6 for the alias fixes and affected consumers. No user decision.
