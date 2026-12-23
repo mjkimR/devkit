@@ -6,6 +6,7 @@ area: delivery
 status: active
 created_at: 2026-12-09
 usecases:
+  - UC-advance-an-idea
   - UC-route-development-intent
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja

@@ -9,6 +9,8 @@ primary_actor: AI coding agent
 supporting_actors: [Product owner, Kernel and extension roles]
 status: active
 capabilities:
+  - CAP-DLV-backlog-and-milestones
+  - CAP-DLV-proposal-handoff
   - CAP-DLV-adaptive-development
   - CAP-HARN-agent-guidance
 entrypoints:

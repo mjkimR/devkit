@@ -8,6 +8,8 @@ area: delivery
 status: active
 created_at: 2026-11-10
 usecases:
+  - UC-advance-an-idea
+  - UC-route-development-intent
   - UC-plan-and-hand-off-a-proposal
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
@@ -50,7 +52,7 @@ rewrites of sibling documents caused.
    unmerged path as Git left it. A side is ID-only when it exists at the merge base, differs from it, and equals it
    once the same replacement is applied to both texts: in the reference positions the handoff's ID rewrite reads
    (4.3), each `PROP-<slug>` becomes `SPEC-<slug>` when the committed tree of either side (`HEAD` or `MERGE_HEAD`)
-   declares `SPEC-<slug>`, and `[ID]` is written `` `ID` ``. The working tree, aliases and `PADR-` IDs take no part.
+   declares `SPEC-<slug>` on a formal spec anchor, and `[ID]` is written `` `ID` ``. The working tree, aliases and `PADR-` IDs take no part.
    A deleted side, a stage that cannot be read as a document and a conflict other than a content or modify/delete
    conflict are never ID-only, and a side is never compared with the other side.
 4. **Settled result**: For a settled path the other side of the ID-only
@@ -301,11 +303,15 @@ file is kept, and one that cannot be listed fails the prune before anything is r
 `devkit.post_finish` extension (`devkit_spec.features.delivery.usecases.cleanup.after_finish`) prunes the finished
 slug after a successful `devkit worktree finish` (`ADR-worktrees-and-scope`).
 
+First check ownership for the finished slug on the pinned source for guarded cleanup, or in the checkout
+for ordinary post-finish cleanup. A neutral, Adaptive or conflicting anchor suppresses both proposal pruning
+and scope cleanup, even when the spec bundle is installed. Only eligible work reaches the history test.
+
 WHEN preparing guarded integration (`SPEC-hook-driven-integration-cleanup`), the extension MUST include the exact
 `CleanupTarget(kind="proposal-prune", identity="docs/proposals/PROP-<slug>", revision=<source_sha>)` only when a valid
 finished slug's proposal path appears in the full committed history reachable from the request's pinned source or
 target revision. Spec-only activity without that history has no proposal-prune target; an uncommitted directory
-alone does not establish applicability. A historical proposal with the same slug remains applicable.
+alone does not establish applicability. A historical proposal with the same slug remains applicable after the ownership check.
 
 WHEN validating or executing cleanup, the extension MUST require that same proposal target tuple, including its
 absence, derived from the pinned revisions. Landing, directory removal and repeated execution do not change the
@@ -477,13 +483,13 @@ is stopped. The task side is `HEAD` (stage 2), the base side `MERGE_HEAD` (stage
 | --- | --- |
 | `unreadable` | Its name is not UTF-8 (reported with backslash escapes). |
 | `not-markdown` | It does not end in `.md`. |
-| `outside-scan` | It is outside the 4.3 scan set (not under `docs/` or `specs/`, under a directory starting with `.`, or in a bundle whose `spec.md` is `status: completed` in either committed tree, its `feedback/` aside), or a stage is not a regular file. |
+| `outside-scan` | It is outside the 4.3 scan set (not under `docs/` or `specs/`, under a directory starting with `.`, or in a bundle whose formal or valid Adaptive `spec.md` is completed or whose valid Adaptive status is `returned` in either committed tree, its `feedback/` aside), or a stage is not a regular file. |
 | `no-base` | It has no merge-base stage (add/add). |
 | `conflict-type` | Neither side has a stage, stage 1 is not a merge base's blob at the path (a rename, or a criss-cross virtual base), or a side's stage is not its commit's blob at the path. |
 | `unreadable` | No side is ID-only and a stage is not UTF-8 or its frontmatter does not parse. |
 | `content` | No side is ID-only. |
 
-The declared `SPEC-` IDs of `CAP-DLV-proposal-handoff#id-only-conflicts` are the frontmatter `id`s of
+The declared `SPEC-` IDs of `CAP-DLV-proposal-handoff#id-only-conflicts` are the frontmatter `id`s of formal anchors at
 `specs/<YYYY-MM>/<dir>/spec.md` in the committed trees of `HEAD` and `MERGE_HEAD`. A side whose file mode differs from
 the merge base's is not ID-only. A kept side's stage is
 checked out from its commit (index and working tree) and a kept deletion is staged with `git rm`, both with literal

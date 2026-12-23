@@ -11,6 +11,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja
 created_at: 2026-10-13
 capabilities:
+  - CAP-DLV-proposal-handoff
   - CAP-DLV-delivery-roles
   - CAP-HARN-agent-guidance
   - CAP-DIST-context-and-playbooks
