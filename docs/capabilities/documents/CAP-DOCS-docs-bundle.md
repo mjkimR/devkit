@@ -80,7 +80,7 @@ and coverage rules do not parse those registers or enforce their vocabulary sema
 The docs bundle's writing instructions belong to docs:core: its `core` preset in
 `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml` lists them, and each instruction's `description`
 names when to read it. SDD decision supersession, completed-spec preservation and Planning-only UX timing belong to
-the spec constitution.
+the SDD context in `.devkit/managed/development/context/sdd.md`, selected through the common development constitution.
 
 - **Instruction headers**: every writing instruction of the docs bundle and the `authoring` bundle's
   `agent-asset-writing` MUST have a `description` that starts with `Read before` and stays within 300 characters.

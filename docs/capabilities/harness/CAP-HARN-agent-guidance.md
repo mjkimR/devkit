@@ -102,8 +102,9 @@ After explicit selection, sync deploys the common constitution and task-specific
 10. **Planned direction reading**: WHEN an agent reads a `status: planned` document or a planned capability rule while
     planning, reviewing or implementing work, it MUST treat it as intended direction to stay compatible with where
     practical and never as live runtime behavior; an `active` non-`CAP` document body is read as current state. The
-    `spec` and `adaptive-dev` constitutions state it, and `spec-plan`, `challenger` and `code-reviewer` point at the
-    spec constitution. Test: `packages/devkit-development/tests/integration/bundles/spec/test_workflows.py`,
+    common development constitution directs agents to `.devkit/managed/development/context/sdd.md` or
+    `.devkit/managed/development/context/adaptive-dev.md`. Both documents state this rule. The SDD document
+    applies to `spec-plan`, `challenger` and `code-reviewer`. Test: `packages/devkit-development/tests/integration/bundles/spec/test_workflows.py`,
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 11. **Runtime behavior check**: WHEN a planning, review or implementation decision depends on whether documented
     behavior is live, the agent MUST check the code, the document's entrypoints or `devkit docs show` instead of

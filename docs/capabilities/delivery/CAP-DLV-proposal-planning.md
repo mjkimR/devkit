@@ -135,7 +135,8 @@ removes it.
      revision;
    - deletes the base's draft of the proposal directory; no `archive/` directory is kept;
    - carries the user's decision and its reason in its message (kept through a squash), rewritten as one English
-     decision sentence naming `user` and never as a conversation quote (the records rule of the spec constitution).
+     decision sentence naming `user` and never as a conversation quote (the records rule in
+     `.devkit/managed/development/context/sdd.md`, selected through the common development constitution).
 
    It then closes a Planning pull request, deletes a pushed remote branch within existing network authorization (or
    reports it left), and runs `devkit worktree finish plan-<slug> --discard` from the base checkout when a local

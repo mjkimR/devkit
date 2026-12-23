@@ -42,7 +42,9 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 1. The Host resolves the user's explicit SDD request once against the project default for one task
    (`CAP-HARN-agent-guidance#explicit-sdd-intake`). It keeps the task with the active request, checks readiness and
-   loads the spec constitution once in its agent context. At this new task intake it runs one bounded `devkit playbook search`; no candidate names the requested
+   loads the common constitution with `devkit get-context development`, then reads
+   `.devkit/managed/development/context/sdd.md` once per agent context. At intake it runs one bounded
+   `devkit playbook search`. No candidate names the requested
    operation, so it continues without a question (`CAP-HARN-agent-guidance`, `ADR-decision-ledger`).
 2. The agent verifies the task alongside the project policy (`CAP-DLV-project-policy`).
 3. The agent classifies the request on `task-kind`, then `planning-depth` by what must be settled before

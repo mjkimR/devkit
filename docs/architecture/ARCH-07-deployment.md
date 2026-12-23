@@ -113,8 +113,10 @@ infer a published baseline from current metadata or rebuild historical bytes. Hi
 first-use prerequisite; Development fixtures do not prove it. The tracked pending plan embeds the verified baseline
 so the tag workflow can use the first bootstrap without requiring a historical inventory asset.
 
-Release notes generate the complete URL closure for harness, dist-only, search, SDD, viewer, viewer-docs (the
-viewer with its `docs` extra), tool, advisory-only and CLI-only variants. Consumers MUST use each selected artifact's original URL; constructing every wheel URL from
+Release notes generate the complete URL closure for the `harness`, `distribution`, `search`, `development`,
+`viewer`, `viewer-docs` (the viewer with its `docs` extra), `tool`, `advisory` and `cli` variants. The
+`development` variant installs both approaches. Only historical inventories containing `devkit-spec`
+without `devkit-development` retain the `sdd` variant. Consumers MUST use each selected artifact's original URL; constructing every wheel URL from
 the newest tag is invalid. Git installs continue to resolve all workspace packages from one monorepo commit with
 consistent actual-version pins. A tool installation names the executable owner and adds its required closure:
 `uv tool install <devkit-dist requirement> --with <devkit-agt requirement> --with <devkit-essential requirement>

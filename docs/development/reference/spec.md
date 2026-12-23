@@ -155,7 +155,7 @@ and `CAP-DLV-sdd-baseline-adoption`. Legacy rule containment remains the separat
 
 Paths are relative to `packages/devkit-development/src/devkit_spec/`.
 
-- `bundles/development/bundle/`: the distributable agent assets (instructions, skills, workflows, rules, templates and both approaches’ contexts). The bundle ships the lifecycle rules (proposal boundaries, reconcile contract, spec lifecycle,
+- `bundles/development/bundle/`: the distributable agent assets (skills, workflows, roles, rules, templates and both approaches’ contexts). The bundle ships the lifecycle rules (proposal boundaries, reconcile contract, spec lifecycle,
   spec progress, task coverage); the document rules ship in the `docs` bundle of devkit-docs (`ADR-document-system`). The spec role files under `roles/` run on the generic `scout`, `reviewer` and
   `implementer` subagents of the `essential` bundle, which devkit-docs brings.
 - `features/`: runtime behavior grouped by proposals, scope, entrypoints, worker inspection, delivery integration,
