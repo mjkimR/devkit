@@ -1,0 +1,19 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:37:45.908126Z'
+status: completed
+summary: round 2; The Adaptive checkpoint instructions use the selected template. Fresh review verified managed fallback, edited override, projected instructions and restoration. The prior P2 is resolved.
+findings: []
+assumptions:
+- Read-only review on AC-02 and AC-04. Emulated isolation with matching snapshots. No probes or reported outside reads.
+- Executing the instructions remains an agent action.
+checks:
+  tests: SKIP reused 81 E2E passes from reverify-01.yaml at b7bdd6675e9c0f7dc587fe8fe9c721c0284a159c, only the envelope changed
+  lint: PASS 23 rules with zero warnings, git diff --check
+  selection: PASS receipt, synchronized instructions and template match
+diff_scope:
+  base: 80024e043e3f29a42f70af493c5fdd43d12022c1
+  head: 55559927bba1908a22ba91cf3945fbd671e904bf
+activity_effort: high
