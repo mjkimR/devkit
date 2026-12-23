@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:48:40.332475Z'
+status: completed
+summary: Delivered the paired development wheel, bundle, adoption and withdrawal procedures and 67 Living Spec targets. Final change report complete. Awaiting Host integration. Tracked outputs include .devkit/installation.json (sync output), .devkit/config.toml (sync output), AGENTS.md (sync output).
+findings: []
+assumptions:
+- Emulated isolation used explicit working directories, scoped Git operations, disjoint writers, cumulative path checks and before/after review snapshots. These checks cannot attribute sibling edits. No outside project reads reported.
+- Status before and after showed two legacy owners and one deployed entry becoming one owner with both entries and steer. The new pointer measures 283 bytes. Repeat sync changed zero files.
+- Legacy fixtures use representative wheels. The original runtime was also rehearsed against this checkout. Search requires tokenizers below 1 for the 0.x vocabulary API.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 143e7e4c929e30571e07b2f58d38a413c29320c0 just test-affected full 9812 passed 4 skipped, --tier e2e 494 passed 12 skipped. The final documentation and recovery guide at 1cb76c976 passed 2905 affected unit and integration tests plus 108 E2E.
+  build: PASS deployed RULE-spec-lifecycle and just smoke on 1cb76c976 including installed paired search and independent consumers. Workflow validation and sync --check clean.
+  lint: PASS just lint-check and just check on 143e7e4c9, staged and committed rules against c96725c06773ab7497917eacbea7c67e40d5fd58
+  review: PASS review-02 and reconcile-check-03. All prior findings resolved.
+diff_scope:
+  base: c96725c06773ab7497917eacbea7c67e40d5fd58
+  head: 3b8034e7771eca450073354a53d832965d21d3dd
+activity_effort: high
