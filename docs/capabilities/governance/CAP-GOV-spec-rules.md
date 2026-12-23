@@ -617,22 +617,31 @@ Each rule is a class in a package (`ADR-document-system`). The document rules (`
 the lifecycle rules (`RULE-spec-lifecycle`, `RULE-spec-progress`, `RULE-task-coverage`, `RULE-reconcile-contract`,
 `RULE-proposal-boundaries`), the rejected-proposal hygiene and the planned-rule hygiene live in
 `devkit_spec.features.governance.usecases.<name>`.
-Document rule assets ship in the `docs` bundle; lifecycle rule assets ship in `development`. Each owner deploys
-`rules/<name>/rule.py`, a thin subclass (devkit instantiates only classes a rule file defines), and the guide
-`rules/<name>/guide.md`, to `.devkit/managed/<owner>/rules/<name>/`. Keeping the logic in the package means one tested
-implementation and a deployed file that never changes when the rule does. A rule whose judgment lives in a bundle
-instruction names it in `related` (`docs:living-spec-writing` for the reference, traceability,
-identifier and lifecycle rules, `docs:decision-writing` for `RULE-decision-supersession`, `docs:capability-writing` for `RULE-capability-rule-ids`, `docs:contract-authoring` for `RULE-task-coverage`, `docs:ux-writing` and
-`docs:usecase-writing` for `RULE-ux-links` and `RULE-ux-coverage`), and `devkit rules explain` prints its deployed
-path. A rule whose own guide holds its judgment names none: `RULE-document-summary` and `RULE-steering-documents`. `devkit_docs.features.governance` exposes `document_index(ctx)`, `namespaces(ctx)` and the targeting helpers the rules share.
+The `docs` bundle ships document rules and `development` ships lifecycle rules. Each owner deploys
+`rules/<name>/rule.py` and `rules/<name>/guide.md` to `.devkit/managed/<owner>/rules/<name>/`.
+Devkit instantiates only classes defined in the rule file. A thin subclass keeps that file stable
+while the package implementation changes.
 
-A rule's tests live in its folder, `rules/<name>/tests/test_rule.py`, and deploy with it. They load the rule with
-`devkit_agt.features.rules.services.testing.load_rule(__file__)`, which loads the folder as devkit loads the deployed copy (the `rule.py`
-subclass, so the deployed file and the package implementation are tested together), and evaluate
-it with `check(RULE, tmp_path, files, ...)`; they use nothing from the repository's `tests/`. `devkit rules test
-RULE-<id>` runs the deployed copy's tests in an isolated pytest run (no project configuration or `conftest.py`), and
-without IDs every rule's tests. The repository's own `pytest` collects the same files under
-both packages' `bundles/<owner>/bundle/rules/`.
+For rules based on bundle instructions, `related` names the instruction and `devkit rules explain`
+prints its deployed path.
+
+- `docs:living-spec-writing` for reference, traceability, identifier and lifecycle rules
+- `docs:decision-writing` for `RULE-decision-supersession`
+- `docs:capability-writing` for `RULE-capability-rule-ids`
+- `docs:contract-authoring` for `RULE-task-coverage`
+- `docs:ux-writing` and `docs:usecase-writing` for `RULE-ux-links` and `RULE-ux-coverage`
+
+`RULE-document-summary` and `RULE-steering-documents` rely on their own guides and name no instruction.
+`devkit_docs.features.governance` provides `document_index(ctx)`, `namespaces(ctx)` and shared targeting helpers.
+
+Each rule ships `rules/<name>/tests/test_rule.py`. Tests use
+`devkit_agt.features.rules.services.testing.load_rule(__file__)` to load the `rule.py` subclass
+and exercise its package implementation with `check(RULE, tmp_path, files, ...)`.
+They use nothing from the repository's `tests/`.
+
+`devkit rules test RULE-<id>` runs deployed tests in isolated pytest without project configuration or
+`conftest.py`. Omit IDs to test all rules. Repository `pytest` collects the same tests from both
+packages' `bundles/<owner>/bundle/rules/`.
 
 ### 4.4 Error Codes
 
