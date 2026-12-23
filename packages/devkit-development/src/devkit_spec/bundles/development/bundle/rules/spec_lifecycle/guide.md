@@ -49,8 +49,9 @@ Reported at line 1 of `spec.md` when that is a target, otherwise of the first na
    spec too (`devkit rules fix specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`). A `spec.md` without a `status:` line is
    fixed by hand. Repair an unreadable or conflicting anchor before running a status fix.
 
-Read the spec constitution (completed-spec preservation) and the `docs:living-spec-writing` instruction (Traceability) before setting a spec `completed`
-by hand or moving it back to an earlier stage: it says what a completed spec means for later work.
+Before setting a spec to `completed` by hand or returning it to an earlier stage, read the completed-spec
+preservation rule in `.devkit/managed/development/context/sdd.md` and the Traceability section of the
+`docs:living-spec-writing` instruction.
 
 ## 4. Configuration
 

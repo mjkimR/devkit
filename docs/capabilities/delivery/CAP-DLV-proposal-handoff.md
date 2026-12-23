@@ -305,7 +305,8 @@ slug after a successful `devkit worktree finish` (`ADR-worktrees-and-scope`).
 
 First check ownership for the finished slug on the pinned source for guarded cleanup, or in the checkout
 for ordinary post-finish cleanup. A neutral, Adaptive or conflicting anchor suppresses both proposal pruning
-and scope cleanup, even when the spec bundle is installed. Only eligible work reaches the history test.
+and scope cleanup, even when devkit-development is installed and its SDD cleanup provider is available.
+Only eligible work reaches the history test.
 
 WHEN preparing guarded integration (`SPEC-hook-driven-integration-cleanup`), the extension MUST include the exact
 `CleanupTarget(kind="proposal-prune", identity="docs/proposals/PROP-<slug>", revision=<source_sha>)` only when a valid

@@ -2560,7 +2560,7 @@
     },
     ".devkit/managed/development/rules/spec_lifecycle/guide.md": {
       "mode": 420,
-      "sha256": "bea130537053b31ba44b2fd4c599b9bcaf697ccc3fed0ed455216eef39ac9d84"
+      "sha256": "6639aa5af9004c042a87545afa25beccadbc4f42db9b2a0f0367d76cbbba6215"
     },
     ".devkit/managed/development/rules/spec_lifecycle/rule.py": {
       "mode": 420,
