@@ -1,1 +1,0 @@
-- Use `/adaptive-dev` under either project default on request or if the resolved task is adaptive. For ordinary new work without a routing result, send `{"mode":"new","task_id":"<ID>"}` to `uv run devkit config task-approach`. Use it if `task.approach=adaptive-dev`. Resume the original task choice.

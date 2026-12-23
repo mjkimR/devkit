@@ -98,8 +98,7 @@ Git commit. The default for a new installation is the harness.
 | Distribute assets only | `devkit-dist` | The executable, sync, context, playbooks, `devkit` and `advisory`. No harness commands or commit gates. |
 | Rules, gates, workflows, worktrees and bounded command output | `devkit-agt` | Distribution plus the `harness` bundle and `devkit run`. |
 | Document lookup, graph navigation and document rules | `devkit-docs` | Harness plus `docs:core` and `essential:subagents`. No SDD lifecycle. |
-| Spec-driven delivery (SDD) | `devkit-spec` | Documents plus `spec:core`, `/spec`, workflow skills and `devkit spec`. |
-| Adaptive development | `devkit-adaptive` | Documents and `devkit adaptive`. Select [adaptive-dev](#adaptive-development) explicitly. |
+| Spec-driven delivery (SDD) and Adaptive | `devkit-development` | Documents, `devkit spec`, `devkit adaptive` and SDD extensions. [Select both entries](#select-development) explicitly. |
 
 For a new Git installation set `package` to the chosen row. This example installs the harness.
 
@@ -111,9 +110,9 @@ uv add --no-build-package pyyaml --dev "$package @ git+https://github.com/mjkimR
 - Use one Git repository and ref across all devkit packages. To pin a revision, insert `@<ref>` after
   `.git` and before `#subdirectory=` in every Git URL. Review the resolved commit in `uv.lock`.
 - Keep existing dependency groups. Replace a redundant base when moving up the table. For example,
-  replace `devkit-agt` with `devkit-spec` in the same group. Keep required extras. Declare both
-  `devkit-spec` and `devkit-adaptive` when the user wants both workflows. Selecting or removing
-  assets leaves installed command extensions in place.
+  replace `devkit-agt` with `devkit-development` in the same group. Keep required extras.
+  For a legacy development installation, [rehearse the migration](install/paired-development.md)
+  before changing dependencies.
 - Add `devkit-catalog` only for an approved [catalog bundle](install/bundle-recommendations.md).
   It brings `essential:subagents`. Its own bundles need explicit selection.
   For `uv run devkit add deep-research`, include a runtime that provides `devkit-docs`.
@@ -132,20 +131,20 @@ uv add --no-build-package pyyaml --dev "devkit-catalog @ git+https://github.com/
 
 ### Document graphs and optional extras
 
-With `devkit-docs`, `devkit-spec` or `devkit-adaptive`, document paths, citation detail, Git comparisons
+With `devkit-docs` or `devkit-development`, document paths, citation detail, Git comparisons
 and both UX matrices work out of the box. Markdown remains authoritative. There is no database service
 to start or database file to commit.
 
 Only read-only Cypher queries require the `graph` extra on **devkit-docs** and Python with
 extension-enabled SQLite 3.45 or newer. If approved, use the following Git requirement in place of
-plain `devkit-docs`. With spec or adaptive, keep that runtime and add this requirement at the same ref.
+plain `devkit-docs`. With `devkit-development`, keep that runtime and add this requirement at the same ref.
 For release wheels put `[graph]` on the inventory's `devkit-docs` requirement.
 
 ```bash
 uv add --no-build-package pyyaml --dev "devkit-docs[graph] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-docs"
 ```
 
-Dense and hybrid search use the separate `search` extra. Preserve it as `devkit-docs[graph,search]`
+Dense and hybrid search use the separate `search` extra on `devkit-docs` or `devkit-development`. Preserve it as `devkit-docs[graph,search]`
 when the same requirement supplies both. The search extra alone does not enable Cypher.
 
 ### Verify the runtime
@@ -160,16 +159,39 @@ uv run devkit --version
 
 Return to the route for first sync. For an [upgrade](#upgrade-an-existing-installation), resume at configuration review.
 
+### Select development
+
+With `devkit-development` installed, the commands and SDD providers are available immediately.
+Without an explicit selection, first sync leaves development assets unselected. For approved adoption, run these commands.
+
+```bash
+uv run devkit add development
+uv run devkit status --bundles
+uv run devkit get-context development
+uv run devkit workflow validate
+uv run devkit sync --check
+```
+
+Check that `docs:core` and `development:core` are available. The reserved `all` preset also supplies
+both entries. There is no single-approach preset. If a prerequisite is missing, report it and the
+installation or selection needed to restore it. Keep any explicit opt-out until resolved.
+
+For each new request, the Host sends JSON to `uv run devkit config task-approach` once.
+An ordinary task inherits the project default. A new `/spec Fix the checkout race` chooses SDD
+even on an Adaptive project. A new `/adaptive-dev Explore the search UI` chooses Adaptive even
+on an SDD project. Neither changes the next ordinary request. Keep the original task evidence
+on resume, including after a change to the default.
+
+Each agent, including a delegated role, loads the common guidance with
+`uv run devkit get-context development` and reads the selected file once per context and after
+context loss. For SDD read `.devkit/managed/development/context/sdd.md` and follow intake discovery.
+For Adaptive read `.devkit/managed/development/context/adaptive-dev.md`. Inspecting another entry
+grants no authority to change tasks. See [removal and recovery](install/paired-development.md#remove-or-reinstall).
+
 ### Adaptive development
 
-After installing `devkit-adaptive` and completing the first sync, select `uv run devkit add adaptive-dev` and inspect
-`uv run devkit get-context adaptive-dev`.
-
-Try `/adaptive-dev Cut test time in half without losing coverage` even under SDD.
-The Host uses `uv run devkit config task-approach` to select this request once and validate its
-original choice on follow-up and resume. The next ordinary request inherits the shared default.
-Inspect it with `uv run devkit config show`. Only to make adaptive development the project default,
-set the following in shared `.devkit/config.toml`.
+Inspect the project default with `uv run devkit config show`. If the user chooses Adaptive as the
+project default, set the following in shared `.devkit/config.toml`.
 
 ```toml
 [development]
@@ -185,10 +207,10 @@ its bytes during installation. No complete backlog or SDD Unit is needed before 
 During an active adaptive task, mentioning caching leaves the current work running.
 Use `/steer consider caching` to request a decision or `/steer converge` to finish existing results
 and leave follow-ups as notes. Restoring a session keeps convergence until `/steer resume`.
-See [the steering controls](../packages/devkit-adaptive/README.md#steering-an-active-task).
+See [the steering controls](../packages/devkit-development/README.md#steering-an-active-task).
 
-The absent approach defaults to `sdd` and has no local or environment override; selecting the adaptive-dev bundle
-never changes that value. Adaptive development requires no eventual graduation or reconstructed delivery history. Do
+An unset approach defaults to `sdd` and has no local or environment override.
+Selecting `development` leaves that value unchanged. Adaptive development requires no eventual graduation or reconstructed delivery history. Do
 not implicitly remove existing SDD assets or reopen its history. An adaptive task creates no SDD lifecycle records. Independent SDD work keeps its approvals and bound artifact checks. The Host independently verifies the
 branch, integrates its explicit name under ordinary approval, route and cleanup safeguards, then verifies the
 synchronized landed runtime before completion. Retain project checks and use a separately requested verified
@@ -257,9 +279,13 @@ before changing dependencies. Preserve extras, package groups, agent targets, se
 local overrides. Check the [response-style migration](#upgrading-a-project-that-used-response-style)
 if that bundle was selected.
 
+If the installation contains `devkit-spec`, `devkit-adaptive` or their selections, overrides or receipt
+entries, use [paired development migration](install/paired-development.md) in place of the ordinary
+upgrade below. Projects using neither can keep development absent.
+
 - For unpinned Git sources, upgrade the installed devkit packages together. For example, for a
-  docs-only runtime use the following command. Add `--upgrade-package devkit-spec`,
-  `--upgrade-package devkit-adaptive` or `--upgrade-package devkit-catalog` for installed providers.
+  docs-only runtime use the following command. Add `--upgrade-package devkit-development`
+  or `--upgrade-package devkit-catalog` for installed providers.
   Adjust the list to the devkit packages in the lockfile.
   ```bash
   uv lock --upgrade-package devkit-docs --upgrade-package devkit-essential \
@@ -302,7 +328,7 @@ if that bundle was selected.
   an interrupted sync with `devkit sync --recover`; the shared store and maintenance run record commands are gone.
   A leftover `[shared]` or `[maintenance]` table in `.devkit/config.toml` is ignored with a
   `CONFIG_TABLE_DEPRECATED` notice; delete it.
-- `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
+- `devkit-docs` (installed with `devkit-development`) brings the pytest plugin `devkit-contract`, which
   every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
   IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
   `contract_strict = true`) restores the collection error, and under `filterwarnings = error` an invalid marker fails
@@ -322,7 +348,7 @@ if that bundle was selected.
 
 Release 0.2.0 moved these packages in the repository, so a Git URL or `[tool.uv.sources]` entry written for an
 earlier release names a `subdirectory` that no longer exists. Replace the old path with the new one; the distribution
-names stay the same. `devkit-dist`, `devkit-docs`, `devkit-spec` and `devkit-adaptive` keep their paths.
+names stay the same. For legacy development packages, also apply the [paired migration](install/paired-development.md).
 
 | Distribution | Old `subdirectory=` | New `subdirectory=` |
 | --- | --- | --- |

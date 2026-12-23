@@ -15,7 +15,7 @@
 # deployed and built-in rule tests, and make real commits through the installed
 # gate hooks in a fresh Git repository;
 # add the released model wheel and run a dense search;
-# install the spec wheel and verify its command mount, opt-in docs seed and document index;
+# select the development bundle and verify its command mount, opt-in docs seed and document index;
 # install the viewer wheel, serve the consumer project and fetch its bundled page;
 # then install the devkit-advisory wheel alone, as a runtime dependency, and
 # verify it brings devkit.advisory and nothing else of devkit.
@@ -56,11 +56,10 @@ dist_wheel=$(wheel devkit_dist)
 devkit_wheel=$(wheel devkit_agt)
 advisory_wheel=$(wheel devkit_advisory)
 starter_wheel=$(wheel devkit_starter)
-adaptive_wheel=$(wheel devkit_adaptive)
+development_wheel=$(wheel devkit_development)
 catalog_wheel=$(wheel devkit_catalog)
 docs_wheel=$(wheel devkit_docs)
 essential_wheel=$(wheel devkit_essential)
-spec_wheel=$(wheel devkit_spec)
 viewer_wheel=$(wheel devkit_viewer)
 dispatch_wheel=$(wheel devkit_dispatch)
 
@@ -320,7 +319,7 @@ echo "==> creating a fresh consumer project"
     cd "$project"
     unset VIRTUAL_ENV
     uv init --bare --name smoke-consumer --no-workspace >/dev/null
-    uv add --no-build-package pyyaml --dev "$devkit_wheel" "$dist_wheel" "$core_wheel" "$cli_wheel" "$advisory_wheel" "$starter_wheel" "$catalog_wheel" "$adaptive_wheel" "$docs_wheel" "$essential_wheel" >/dev/null
+    uv add --no-build-package pyyaml --dev "$devkit_wheel" "$dist_wheel" "$core_wheel" "$cli_wheel" "$advisory_wheel" "$starter_wheel" "$catalog_wheel" "$development_wheel" "$docs_wheel" "$essential_wheel" >/dev/null
     uv run python -c '
 import yaml
 from devkit_core.core import YamlBindingUnavailableError, safe_load
@@ -355,7 +354,7 @@ with discover_bundles() as bundles:
         'authoring': 'devkit-agt', 'harness': 'devkit-agt',
     }
     assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore', 'pilot-debrief'}
-    assert {item.bundle.name for item in bundles if item.package == 'devkit-adaptive'} == {'adaptive-dev'}
+    assert {item.bundle.name for item in bundles if item.package == 'devkit-development'} == {'development'}
     assert {item.bundle.name for item in bundles if item.package == 'devkit-essential'} == {'essential'}
 "
     echo "--- devkit sync (built-in bundles are selected by default)"
@@ -368,7 +367,7 @@ with discover_bundles() as bundles:
     test -f .devkit/managed/harness/instructions/devkit-run.md
     test ! -e .devkit/managed/response-style
     test ! -e .devkit/managed/cli-tool
-    test ! -e .devkit/managed/adaptive-dev
+    test ! -e .devkit/managed/development
     test ! -e .devkit/managed/deep-research
     grep -qx '## Replies to the user' .devkit/managed/essential/orchestration.md
     echo "--- bundle discovery leaves Jinja unloaded and reply guidance stays out of the root"
@@ -432,7 +431,7 @@ PY
     done
     echo "--- devkit sync installs hooks, then commits through them"
     git init -q -b main .
-    # The adaptive kernel commands need a Git work tree, not the adaptive-dev selection or a first commit.
+    # The adaptive kernel commands need a Git work tree, not development selection or a first commit.
     uv run devkit adaptive boundary list
     git config user.email smoke@example.com
     git config user.name "devkit smoke"
@@ -489,21 +488,23 @@ TOML
     grep -q 'RULE_TEST: RULE-markdown-link tests=.*/site-packages/devkit_agt/features/rules/services/builtins/markdown_link/tests result=passed' <<<"$tested"
     grep -q 'SUMMARY: rules=3 passed=3 failed=0 no_tests=0' <<<"$tested"
     test -z "$(find .devkit -name __pycache__ -o -name .pytest_cache)"
-    echo "--- dense search with the committed model wheel (numpy and tokenizers from the index)"
-    uv add --dev "devkit-embed @ $model_wheel" numpy tokenizers >/dev/null
+    echo "--- dense search through the paired wheel extra and the committed model wheel"
+    uv add --dev "devkit-embed @ $model_wheel" "devkit-development[search] @ $development_wheel" >/dev/null
     uv run python -c "
 from devkit_dist.features.search import SearchDocument, SearchIndex, SearchMode, load_embedder
 assert load_embedder().dimensions == 256
 index = SearchIndex([SearchDocument('secrets', 'Secrets must not enter the repository'), SearchDocument('length', 'File length warning')])
 assert index.search('leaked credentials', mode=SearchMode.HYBRID)[0].id == 'secrets'
 "
-    echo "--- SDD extension: install its wheels, mount the commands and opt into valid docs"
-    uv add --dev "$spec_wheel" "$docs_wheel" "$essential_wheel" >/dev/null
+    echo "--- Paired development: mount both commands and opt into valid docs"
+    uv run devkit add development >/dev/null
     uv run devkit spec --version
     uv run devkit docs --version
     uv run devkit sync >/dev/null
     test ! -e docs
-    test -f .devkit/managed/spec/bundle.toml
+    test -f .devkit/managed/development/bundle.toml
+    test -f .devkit/managed/development/skills/spec/SKILL.md
+    test -f .devkit/managed/development/skills/adaptive-dev/SKILL.md
     uv run devkit add docs:docs-skeleton >/dev/null
     uv run python -c '
 from pathlib import Path

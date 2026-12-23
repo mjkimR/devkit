@@ -8,16 +8,17 @@ created_at: 2026-10-17
 
 # [ARCH-05-3-command-plugins] Command Plugins
 
-An installed package adds a command group to the `devkit` command line through the `devkit.commands` entry-point group, the way a content package adds a bundle through `devkit.bundles` (`CAP-DIST-content-packages`). `devkit-dist` owns the `devkit` console script and its built-in commands; every other command is a plugin (`ADR-package-ownership-and-release-version`). `devkit-agt` is the first-party plugin: it mounts `exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run` and `maintenance` with their command lines, options, output and codes unchanged, and ships no console script of its own. A layer built on devkit ships its commands in its own wheel and mounts them the same way: devkit-docs mounts `devkit docs`, and the methodology layer devkit-spec, which depends on devkit-docs, mounts `devkit spec` and ships its bundle and its rules with it (`ADR-document-system`). Agents reach all of it through the one `devkit` executable of the project environment. Rules that bind an agent, a host or a playbook step are checked by review only unless they name a check.
+An installed package adds a command group to the `devkit` command line through the `devkit.commands` entry-point group, the way a content package adds a bundle through `devkit.bundles` (`CAP-DIST-content-packages`). `devkit-dist` owns the `devkit` console script and its built-in commands; every other command is a plugin (`ADR-package-ownership-and-release-version`). `devkit-agt` is the first-party plugin: it mounts `exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run` and `maintenance` with their command lines, options, output and codes unchanged, and ships no console script of its own. A layer built on devkit ships its commands in its own wheel and mounts them the same way: devkit-docs mounts `devkit docs`, and the methodology layer devkit-development, which depends on devkit-docs, mounts `devkit spec` and `devkit adaptive` and ships its bundle and its rules with it (`ADR-document-system`). Agents reach all of it through the one `devkit` executable of the project environment. Rules that bind an agent, a host or a playbook step are checked by review only unless they name a check.
 
 ## 1. Declaring a Command
 
 ```toml
 [project]
-dependencies = ["devkit-agt>=0.1,<0.2"]
+dependencies = ["devkit-agt==0.2.2", "devkit-docs==0.2.2"]  # excerpt
 
 [project.entry-points."devkit.commands"]
 spec = "devkit_spec.cli:cli"
+adaptive = "devkit_adaptive.cli:cli"
 ```
 
 - The entry point name is the command name (`devkit spec ...`); its value is the `module:attribute` of a click command, usually a `click.Group`.
@@ -45,5 +46,6 @@ A plugin command is a devkit command, so it keeps the output contract an agent r
 
 - Every plugin command MUST build on `devkit_dist.adapters.cli`: `boundary`, `FORMAT_OPTION`, `workspace_option`, `echo_json`, `echo_notices`, `exit_on_warnings`, `exit_on_problems`. The boundary gives it the output options, the Agent Advisory Protocol rendering and the exit codes of `ARCH-08-1-agent-output`.
 - A plugin MUST raise `AdvisoryError` subclasses with its own stable codes, prefixed by its domain (`DOCS_...`, `SPEC_...`), and document them in its own docs. It MUST NOT reuse a devkit code for a different condition.
-- `devkit --version` prints only the version of `devkit-dist` (which can differ from other package versions and the latest release number; `ARCH-07-deployment`). A plugin that reports its own version MUST do so under its group (`devkit docs --version`, `devkit spec --version`) with a `[VERSION: <package> <version>]` line.
+- `devkit --version` prints only the version of `devkit-dist` (which can differ from other package versions and the latest release number; `ARCH-07-deployment`). A plugin that reports its own version MUST do so under its group (`devkit docs --version`, `devkit spec --version`) with a `[VERSION: <package-label> <version>]` line. For compatibility, `devkit spec --version` keeps the
+  `devkit-spec` label and reads the version of `devkit-development` (`CAP-HARN-command-mount`).
 - A plugin MUST use devkit through each module's public surface (the owning independent namespace's documented exports and `devkit_dist.adapters.cli`), never its private helpers. Within `0.x` devkit can make breaking changes in any minor release, so a plugin SHOULD pin devkit to a minor range and move with it.

@@ -75,6 +75,10 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 
 Override semantics are specified in `CAP-DIST-workspace-ownership`.
 
+The `devkit-development` wheel mounts both commands. Run `uv run devkit add development` for both
+asset sets and `uv run devkit remove development` to withdraw them. The latter leaves installed command
+providers in place. See the [paired upgrade procedure](../../../guides/install/paired-development.md).
+
 ### Task approach
 
 Send one UTF-8 JSON object on stdin to `devkit config task-approach [--workspace-root ROOT] [--format json]`.

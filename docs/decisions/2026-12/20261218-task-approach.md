@@ -10,6 +10,8 @@ created_at: 2026-12-18
 
 # [ADR-task-approach] Resolve the development approach once per task
 
+Superseded in part by `ADR-paired-development-installation`: package independence between the two delivery implementations at installation only. Resolution and policy inspection remain independent of both.
+
 ## 1. Context & Problem Statement
 
 A project value cannot distinguish simultaneous requests. Re-reading it after a policy change can silently

@@ -1,7 +1,7 @@
 ---
 id: UC-adopt-in-an-existing-repository
 title: Adopt Spec-Driven Delivery in an Existing Repository
-summary: "A developer installs devkit-spec into a repository that already has code and documentation, gets the spec bundle and the devkit spec commands through devkit sync, and brings the spec rules to a passing baseline without rewriting legacy documents first."
+summary: "A developer selects the paired development bundle in an existing repository and brings the SDD rules to a passing baseline without rewriting legacy documents first."
 area: harness
 primary_actor: Developer maintaining a consumer repository
 supporting_actors:
@@ -20,10 +20,10 @@ capabilities:
 
 ## 1. Goal
 
-- **Goal**: install devkit-spec, have every agent session pick up spec-driven delivery, and get `devkit rules check`
+- **Goal**: install devkit-development, make both task entries available, and get `devkit rules check`
   passing before legacy content is migrated, so that new work follows the Living Spec immediately while legacy
   documents move over through normal work instead of a big-bang rewrite
-- **Scope**: the devkit-spec package: its `spec` bundle deployed by `devkit sync`, its `devkit spec` commands mounted
+- **Scope**: the devkit-development package: its `development` bundle deployed by `devkit sync`, its `devkit spec` commands mounted
   in devkit's executable, its spec rules and its `brownfield-adoption` playbook
 - **Path distinction**: This path contains legacy rule debt and permits gradual migration. An explicit adaptive-development
   baseline request instead follows `UC-adopt-sdd-from-adaptive-development`, which verifies retained product evidence before
@@ -31,19 +31,19 @@ capabilities:
 - **Trigger**: the developer decides to adopt spec-driven delivery in a repository with existing code, docs and agent
   instructions
 - **Preconditions**: the repository is managed with `uv` and devkit; its current state is committed as a rollback
-  point
+  point. For a legacy installation, first follow the [paired upgrade](../../../guides/install/paired-development.md) and preserve existing work.
 
 ---
 
 ## 2. Main Success Scenario
 
-1. The developer adds devkit and devkit-spec to the project's development dependencies; the package registers the
-   `spec` bundle and the `devkit spec` command group through entry points (`CAP-HARN-command-mount`).
-2. The developer synchronizes the project; the system deploys the `spec` bundle's `core` preset to
-   `.devkit/managed/spec/`, projects its skills and role contracts into each agent host and adds the guidance pointer
+1. The developer adds devkit-development to the project's development dependencies; the package registers the
+   `development` bundle and both command groups through entry points (`CAP-HARN-command-mount`).
+2. The developer runs `uv run devkit add development` and verifies docs is selected. The system deploys the `development` bundle's `core` preset to
+   `.devkit/managed/development/`, projects its skills and role contracts into each agent host and adds the guidance pointer
    line to the root `AGENTS.md` block, writing nothing under `docs/` or `specs/` (`CAP-HARN-agent-guidance`).
 3. The developer confirms that the `devkit spec` commands answer through the project's `devkit` executable with the
-   installed devkit-spec version (`CAP-HARN-command-mount`).
+   installed devkit-development version (`CAP-HARN-command-mount`).
 4. The developer runs the rules; the spec rules check the Markdown already under `docs/` and `specs/` and report
    violations in the legacy files (`CAP-GOV-spec-rules`).
 5. The developer asks the agent for the `brownfield-adoption` playbook, or confirms the one-line offer `spec` intake
@@ -51,7 +51,7 @@ capabilities:
 6. The agent retains canonical formal documents and their artifacts, then moves the selected legacy Markdown under `docs/materials/_legacy/`, which the spec rules leave free-form, without
    editing any rule (`CAP-HARN-agent-guidance`, `CAP-GOV-spec-rules`).
 7. The agent reruns the rules; the check passes (`CAP-GOV-spec-rules`).
-8. Later agent sessions read the constitution through the guidance pointer, route new work through the `spec` skill
+8. Later agent sessions read the constitution through the guidance pointer, route SDD tasks through the `spec` skill
    and migrate legacy content to warranted formal owners as work touches it (`CAP-HARN-agent-guidance`).
 
 ---
@@ -62,7 +62,7 @@ capabilities:
   `UC-adopt-sdd-from-adaptive-development` (`CAP-DLV-sdd-baseline-adoption`); this legacy-containment use case ends without
   automatic moves or a claim that asset installation establishes baseline readiness.
 
-- **2a.** The project opts out of the bundle in its preset selection: the system deploys none of the `spec` bundle's
+- **2a.** The project opts out of the bundle in its preset selection: the system deploys none of the `development` bundle's
   managed files or projections, while the `devkit spec` commands stay mounted through their entry point; the use case
   ends after step 3.
 - **2b.** The developer adds the opt-in `docs-skeleton` preset: the system seeds only the skeleton files that do not
@@ -75,7 +75,7 @@ capabilities:
 
 ## 4. Postconditions
 
-- **Success guarantee**: the `spec` bundle and the `devkit spec` commands are installed, the root `AGENTS.md` block
+- **Success guarantee**: the `development` bundle and the `devkit spec` commands are installed, the root `AGENTS.md` block
   carries the guidance pointer, `devkit rules check` passes, legacy files sit under `docs/materials/_legacy/`, and
   every added configuration entry carries the decision that justifies it.
 - **Minimal guarantee**: `devkit sync` changes no existing file under `docs/` or `specs/`; no rule is edited to make
@@ -88,14 +88,14 @@ capabilities:
 ### Scenario 1: Installation exposes the bundle and the commands
 - **Covers**: main success scenario (steps 1 to 3)
 - **Given**: a repository managed with `uv` and devkit
-- **When**: the developer runs `uv add --dev devkit devkit-spec` and `uv run devkit sync`
-- **Then**: `.devkit/managed/spec/` holds the `core` preset, the root `AGENTS.md` block gains the `spec-pointer`
+- **When**: the developer runs `uv add --dev devkit-development` and `uv run devkit add development`
+- **Then**: `.devkit/managed/development/` holds the `core` preset, the root `AGENTS.md` block gains the `development-pointer`
   line, and `uv run devkit spec --version` prints `[VERSION: devkit-spec <version>]`
 
 ### Scenario 2: Leaves existing docs alone by default
 - **Covers**: main success scenario (step 2)
 - **Given**: a repository with its own `docs/` tree
-- **When**: `devkit sync` deploys the `spec` bundle without the `docs-skeleton` preset
+- **When**: `devkit sync` deploys the `development` bundle without the `docs-skeleton` preset
 - **Then**: no file under `docs/` is created or changed
 
 ### Scenario 3: Seeds only the missing skeleton files
@@ -121,8 +121,8 @@ capabilities:
 ### Scenario 6: Opts out of the bundle
 - **Covers**: 2a
 - **Given**: a project that wants the `devkit spec` commands but not the bundle
-- **When**: it sets `[presets] spec = false` in `.devkit/config.toml` and runs `devkit sync`
-- **Then**: the `spec` bundle's managed files and projections are not deployed
+- **When**: it sets `[presets] development = false` in `.devkit/config.toml` and runs `devkit sync`
+- **Then**: the `development` bundle's managed files and projections are not deployed
 
 ### Scenario 7: Separates verified adaptive-development adoption from legacy containment
 - **Covers**: 1a

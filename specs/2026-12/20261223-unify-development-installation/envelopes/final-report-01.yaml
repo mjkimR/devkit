@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:48:24.558009Z'
+status: completed
+summary: One explicitly selected development bundle supplies SDD and Adaptive, while the active task keeps its original evidence. The Host authorized bounding tokenizers below 1 after a clean consumer lost the vocabulary API. Adopt and restore through the rehearsed operator procedure.
+findings: []
+assumptions:
+- Legacy migration tests use representative wheels. The checkout rehearsal used its original selection and runtime. No package was published.
+- The integration policy allows the Host to use the local route. The worker has performed no integration.
+checks:
+  tests: PASS 143e7e4c929e30571e07b2f58d38a413c29320c0 just test-affected full 9812 passed 4 skipped, --tier e2e 494 passed 12 skipped. The final documentation and recovery guide at 1cb76c976 passed 2905 affected unit and integration tests plus 108 E2E.
+  build: PASS deployed RULE-spec-lifecycle and just smoke on 1cb76c976 including installed paired search and independent consumers. Workflow validation and sync --check clean.
+  lint: PASS just lint-check and just check on 143e7e4c9, staged and committed rules against c96725c06773ab7497917eacbea7c67e40d5fd58
+diff_scope:
+  base: c96725c06773ab7497917eacbea7c67e40d5fd58
+  head: bbc2b29853a2ed60e3937f6ef992adb6ac06b695
+activity_effort: high

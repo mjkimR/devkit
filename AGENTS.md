@@ -16,8 +16,8 @@ Read `ARCH-05-2-components` before adding a package, feature, layer or test tier
   `bundles/`, `extensions/`, `tools/`; roles in `ARCH-05-1-containers`): sources in `src/`, tests in
   `tests/{unit,integration,e2e}/` mirroring source ownership, helpers in `tests/support/`, a rule's tests in
   `<rule>/tests/`.
-- Each wheel owns its regular package (`devkit-agt` → `devkit_agt`, others by distribution name); `devkit-advisory`
-  keeps the PEP 420 `devkit.advisory` namespace. No installed path belongs to two wheels.
+- Each wheel owns its regular package by distribution name. `devkit-development` owns both `devkit_spec` and
+  `devkit_adaptive`. `devkit-advisory` keeps the PEP 420 `devkit.advisory` namespace. No installed path belongs to two wheels.
 - Behavior lives under `features/<feature>/` with only the layers it needs (`cli`, `http`, `usecases`,
   `services`, `repositories`, `models`); no package-level `core`, no logic in `__init__.py`. Feature edges are declared in
   `.devkit/architecture.toml` `feature_dependencies`; a payload delegating a cross-feature choice names them in its
@@ -25,7 +25,7 @@ Read `ARCH-05-2-components` before adding a package, feature, layer or test tier
 - Exposed operations implement `devkit_core.base.usecase.BaseUseCase`; adapters call use cases, and services and
   repositories never import use cases or adapters.
 - Never import `devkit_core.core` from `devkit_core.base`, an application package from `devkit-core`, `devkit_agt`
-  from `devkit-dist` (`just test-dist` passes without `devkit-agt`), or `devkit_spec` from `devkit-adaptive`.
+  from `devkit-dist` (`just test-dist` passes without `devkit-agt`), or `devkit_spec` from `devkit_adaptive` or `devkit_adaptive` from `devkit_spec`.
 - Keep `justfile` recipes thin; shared shell logic goes in `scripts/`.
 
 ## Documentation
@@ -56,8 +56,8 @@ integration, post-landing checks, E2E and CI: [CI/CD](docs/development/ci-cd.md)
 <!-- DEVKIT:START -->
 ## devkit
 
-- Before using assets of `advisory`, `authoring`, `devkit`, `devkit-dev`, `docs`, `harness`, `spec`, run `uv run devkit get-context <bundle>` once per agent context and again after context loss; other installed bundles need no load.
+- Before using assets of `advisory`, `authoring`, `development`, `devkit`, `devkit-dev`, `docs`, `harness`, run `uv run devkit get-context <bundle>` once per agent context and again after context loss; other installed bundles need no load.
 - `devkit sync` manages this block: edit only outside its markers, and never edit `.devkit/managed/` or projected agent files; change the source bundle or use `devkit override`.
+- New task: `{"mode":"new","task_id":"<id>"}` to `uv run devkit config task-approach`. Add `entry` only for explicit `/spec` or `/adaptive-dev`. Verify original evidence on resume. Load `uv run devkit get-context development` and selected context. Stop if prerequisites are missing.
 - Before document work, run `uv run devkit get-context docs`.
-- New task: JSON to `uv run devkit config task-approach`. User's new `/spec <intent>`: SDD. Missing? Check devkit-spec, spec/docs sync. Verify task on resume. SDD: `uv run devkit get-context spec`. Each new task intake: intake step first. For adaptive-dev: independent checks without SDD records.
 <!-- DEVKIT:END -->

@@ -14,12 +14,12 @@ supporting_actors:
   - git-operator (reusable lifecycle executor in orchestrated mode)
 status: active
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md
-  - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_handoff.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review-proposal/SKILL.md
+  - packages/devkit-development/src/devkit_spec/features/policy/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/git-operator.md
 created_at: 2026-10-13
 capabilities:
   - CAP-DLV-proposal-handoff
@@ -42,7 +42,7 @@ capabilities:
   with `--direct` only) and the `spec` skill's Planning and Backlog procedures.
 - **Trigger**: The agent classifies a request as `proposal` depth (`UC-route-development-intent`, extension 3b), or
   the user picks a queued draft.
-- **Preconditions**: The repository has `devkit-spec` installed with the `sdd-proposal` and `sdd-spec-<task_kind>`
+- **Preconditions**: The repository has `devkit-development` installed with the `sdd-proposal` and `sdd-spec-<task_kind>`
   workflows available.
 
 ---

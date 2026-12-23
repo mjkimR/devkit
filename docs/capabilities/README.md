@@ -71,17 +71,17 @@ package, following `ARCH-05-1-containers`.
 | `distribution` | `CAP-DIST` | `devkit-dist`; the `essential` bundle in `devkit-essential` |
 | `host` | `CAP-HOST` | `devkit-dist` |
 | `search` | `CAP-SRCH` | `devkit-dist` |
-| `governance` | `CAP-GOV` | `devkit-agt`; lifecycle rules in `devkit-spec` |
+| `governance` | `CAP-GOV` | `devkit-agt`; lifecycle rules in `devkit-development` |
 | `gate` | `CAP-GATE` | `devkit-agt` |
 | `worktree` | `CAP-WT` | `devkit-agt` |
 | `compact` | `CAP-CMP` | `devkit-agt` |
 | `generated` | `CAP-GEN` | `devkit-agt` |
-| `integration` | `CAP-INT` | `devkit-agt`; the `git-operator` subagent of the `spec` bundle in `devkit-spec` |
-| `harness` | `CAP-HARN` | `devkit-agt`, `devkit-docs`, `devkit-spec`, `devkit-adaptive`; the `command-design` bundle in `devkit-catalog` |
-| `delivery` | `CAP-DLV` | `devkit-agt` (workflow engine), `devkit-spec` (Spec-Driven Development), `devkit-adaptive`, `devkit-dispatch`, `devkit-dev` (release handbook); content bundles in `devkit-essential` and `devkit-catalog` |
+| `integration` | `CAP-INT` | `devkit-agt`; the `git-operator` subagent of the `development` bundle in `devkit-development` |
+| `harness` | `CAP-HARN` | `devkit-agt`, `devkit-docs`, `devkit-development`; the `command-design` bundle in `devkit-catalog` |
+| `delivery` | `CAP-DLV` | `devkit-agt` (workflow engine), `devkit-development` (SDD and Adaptive), `devkit-dispatch`, `devkit-dev` (release handbook); content bundles in `devkit-essential` and `devkit-catalog` |
 | `documents` | `CAP-DOCS` | `devkit-docs` |
-| `collaboration` | `CAP-COLL` | `devkit-spec` |
-| `traceability` | `CAP-TRACE` | `devkit-spec`, `devkit-docs` |
+| `collaboration` | `CAP-COLL` | `devkit-development` |
+| `traceability` | `CAP-TRACE` | `devkit-development`, `devkit-docs` |
 
 #### Optional CLI extensions
 

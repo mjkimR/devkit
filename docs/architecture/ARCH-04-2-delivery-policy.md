@@ -32,15 +32,15 @@ Policies are configured under `.devkit/config.toml` (`CAP-DLV-project-policy`):
 
 | Key | Owning Package | Allowed Values (Default) | Governed Behavior |
 | :--- | :--- | :--- | :--- |
-| `[workflow.approvals] plan-accept` | `devkit-spec` | `ask`, `auto` (`ask`) | Human acceptance vs policy-delegated direction acceptance. |
-| `[workflow.approvals] proposal-handoff` | `devkit-spec` | `ask`, `auto` (`ask`) | Human confirmation vs automated Development kickoff. |
+| `[workflow.approvals] plan-accept` | `devkit-development` | `ask`, `auto` (`ask`) | Human acceptance vs policy-delegated direction acceptance. |
+| `[workflow.approvals] proposal-handoff` | `devkit-development` | `ask`, `auto` (`ask`) | Human confirmation vs automated Development kickoff. |
 | `[workflow.approvals] dev-integration` | `devkit-agt` | `ask`, `auto` (`ask`) | Human confirmation vs automated integration delegation. |
 | `[workflow.stages]` | `devkit-agt` | stage: `"on"`, `"off"` | Disabling optional stages (e.g. `collect-feedback = "off"`). |
 | `[worktree] pull_request` | `devkit-agt` | `auto`, `required` (`auto`) | Forcing integration exclusively through remote pull requests. |
 | `[worktree] stale_after` | `devkit-agt` | `<N>d`, `<N>w` (`14d`) | Inactivity threshold for flagging abandoned activity branches. |
-| `[tool.spec] worktree` | `devkit-spec` | `auto`, `required` (`auto`) | Forcing separate worktrees in `direct` mode. |
-| `[tool.spec] depth_escalation` | `devkit-spec` | `auto`, `ask` (`auto`) | Autonomous vs human-prompted `planning-depth` escalation. |
-| `[tool.spec.feedback]` | `devkit-spec` | Table (`capture`, `coverage`, etc.) | Autonomous feedback capture scope and reminder behavior. |
+| `[tool.spec] worktree` | `devkit-development` | `auto`, `required` (`auto`) | Forcing separate worktrees in `direct` mode. |
+| `[tool.spec] depth_escalation` | `devkit-development` | `auto`, `ask` (`auto`) | Autonomous vs human-prompted `planning-depth` escalation. |
+| `[tool.spec.feedback]` | `devkit-development` | Table (`capture`, `coverage`, etc.) | Autonomous feedback capture scope and reminder behavior. |
 
 ---
 
@@ -49,7 +49,7 @@ Policies are configured under `.devkit/config.toml` (`CAP-DLV-project-policy`):
 Worktree allocation applies to each independently scheduled activity. A supervised implementer MUST inherit the
 activity checkout, including when its wave runs concurrently. Independent SDD specs use separate worktrees when
 scheduled in parallel. Independent adaptive writers follow `ADR-worktree-isolated-parallel-workers`.
-The spec dispatch guidance is checked in `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
+The spec dispatch guidance is checked in `packages/devkit-development/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
 
 The activity's mode and configuration determine whether its branch needs a dedicated worktree.
 

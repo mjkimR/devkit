@@ -61,7 +61,8 @@ SOURCES = tuple(
         REPO / "libs/devkit-core/src/devkit_core",
         REPO / "packages/devkit-dist/src/devkit_dist",
         REPO / "packages/devkit-agt/src/devkit_agt",
-        REPO / "packages/devkit-spec/src/devkit_spec",
+        REPO / "packages/devkit-development/src/devkit_spec",
+        REPO / "packages/devkit-development/src/devkit_adaptive",
         REPO / "extensions/devkit-viewer/src/devkit_viewer",
         REPO / "extensions/devkit-dispatch/src/devkit_dispatch",
     )
@@ -174,7 +175,7 @@ def test_class_fixes_carry_no_placeholder() -> None:
 
 def test_devkit_commands_are_named_through_uv_run() -> None:
     commands = _top_level_commands()
-    assert {"sync", "spec", "workflow"} <= commands  # the plugins are mounted
+    assert {"sync", "spec", "adaptive", "workflow"} <= commands  # the plugins are mounted
     problems = {
         f"{file}:{line}": text
         for field, file, line, text in _literals()

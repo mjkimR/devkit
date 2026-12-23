@@ -17,6 +17,8 @@ aliases:
 
 # [ADR-adaptive-development-and-research] Adaptive development, SDD adoption and explicit deep research
 
+Superseded in part by `ADR-paired-development-installation`: the Adaptive bundle identifier, separate selection, independent installation, spec:core baseline ownership and instructions to add the SDD package for adoption. Task names, checkpoint ownership, baseline evidence and independent research remain.
+
 Superseded in part by `ADR-task-approach`: the Approach policy clauses equating the effective development approach with the shared project value and limiting adaptive development to an explicit project choice, only for resolving an identified task.
 
 Superseded in part by `ADR-adaptive-kernel-recast`: the Adaptive-dev bundle clauses "three optional support contracts" and "The bundle keeps `/adaptive-dev`, `product-clarifier`, `product-researcher`, `usage-reviewer`, the pointer and the current-context template", and the Deep research clause on the scope of `product-researcher`, only; the approach, current-context ownership, SDD adoption, materials and deep-research decisions remain in force.

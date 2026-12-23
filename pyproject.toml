@@ -41,15 +41,14 @@ extraPaths = [
     "./packages/devkit-agt/tests/support",
     "./libs/devkit-advisory/src",
     "./bundles/devkit-starter/src",
-    "./packages/devkit-adaptive/src",
     "./bundles/devkit-catalog/src",
     "./packages/devkit-docs/src",
     "./bundles/devkit-essential/src",
     "./extensions/devkit-dispatch/src",
     "./extensions/devkit-dispatch/tests/support",
     "./packages/devkit-docs/tests/support",
-    "./packages/devkit-spec/src",
-    "./packages/devkit-spec/tests/support",
+    "./packages/devkit-development/src",
+    "./packages/devkit-development/tests/support",
     "./extensions/devkit-viewer/src",
     "./extensions/devkit-viewer/tests/support",
     "./tools/devkit-dev/src",
@@ -59,7 +58,7 @@ extraPaths = [
 dev = [
     "devkit-agt[search]",  # optional runtimes exercised by tests and consumer smoke
     "devkit-docs[graph,search]",
-    "devkit-spec[search]",
+    "devkit-development[search]",
     "devkit-viewer",
     "devkit-dispatch",
     "devkit-dev",
@@ -76,7 +75,7 @@ devkit-advisory = { workspace = true }
 devkit-dist = { workspace = true }
 devkit-docs = { workspace = true }
 devkit-embed = { path = "models/devkit-embed/wheels/devkit_embed-0.1.0-py3-none-any.whl" }
-devkit-spec = { workspace = true }
+devkit-development = { workspace = true }
 devkit-viewer = { workspace = true }
 devkit-dispatch = { workspace = true }
 devkit-dev = { workspace = true }
@@ -92,15 +91,14 @@ testpaths = [
     "packages/devkit-agt/src",
     "libs/devkit-advisory/tests",
     "bundles/devkit-starter/tests",
-    "packages/devkit-adaptive/tests",
     "bundles/devkit-catalog/tests",
     "bundles/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules",
     "packages/devkit-docs/tests",
     "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules",
     "bundles/devkit-essential/tests",
     "extensions/devkit-dispatch/tests",
-    "packages/devkit-spec/tests",
-    "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules",
+    "packages/devkit-development/tests",
+    "packages/devkit-development/src/devkit_spec/bundles/development/bundle/rules",
     "extensions/devkit-viewer/tests",
     "tools/devkit-dev/tests",
     "tools/devkit-dev/src",
@@ -110,7 +108,7 @@ pythonpath = [
     "packages/devkit-dist/tests/support",
     "packages/devkit-agt/tests/support",
     "packages/devkit-docs/tests/support",
-    "packages/devkit-spec/tests/support",
+    "packages/devkit-development/tests/support",
     "extensions/devkit-viewer/tests/support",
     "extensions/devkit-dispatch/tests/support",
     "tools/devkit-dev/tests",

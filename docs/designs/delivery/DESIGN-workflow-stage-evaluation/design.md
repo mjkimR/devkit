@@ -64,7 +64,7 @@ and replace the waiting reason (`CAP-DLV-workflow-orchestration` §3 The `handof
 ## Worked example: a completed spec Unit after a return
 
 The sample Unit is `specs/2026-11/20261116-formal-document-kinds/`, anchored by `SPEC-formal-document-kinds` and
-bound to [sdd-spec-feature](../../../../packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md)
+bound to [sdd-spec-feature](../../../../packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/sdd-spec-feature.md)
 with an empty `workflow_history` (segment `0`). The project sets `[workflow.approvals] dev-integration = "auto"`.
 Its records:
 

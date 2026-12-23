@@ -11,23 +11,23 @@ usecases:
   - UC-drive-development-to-integration
   - UC-handle-delivery-problems-and-exceptions
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/
-  - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/
+  - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-agt/src/devkit_agt/features/integration/cli.py
-  - packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/isolated-execution.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md
+  - packages/devkit-development/src/devkit_spec/features/worker/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/git-operator.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-orchestrate/references/isolated-execution.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-orchestrate/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md
 ---
 
 # [CAP-DLV-delivery-workflows] Delivery Workflows
 
 ## 1. Summary
 
-The `spec` bundle ships one devkit workflow definition per combination of `planning-depth` and `task-kind`
-(`kind = "workflow"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/`), five host-neutral subagent contracts
-(`kind = "subagent"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/`) and the `roles` document asset (role files in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/`), all in the `core` preset. devkit's workflow engine
+The `development` bundle ships one devkit workflow definition per combination of `planning-depth` and `task-kind`
+(`kind = "workflow"` assets in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/`), five host-neutral subagent contracts
+(`kind = "subagent"` assets in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/`) and the `roles` document asset (role files in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/`), all in the `core` preset. devkit's workflow engine
 evaluates the definitions (`CAP-DLV-workflow-orchestration`);
 `devkit sync` projects the subagent contracts into each agent host's subagent directory
 (`CAP-DIST-agent-projections`). The
@@ -249,8 +249,8 @@ sequence.
     Development has yet to write, grading `P1` where a changed clause, citation or consumer is left contradicting or
     undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, and `P3` with a
     `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
-    `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py`
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/challenger.md`
+    `packages/devkit-development/tests/integration/bundles/spec/test_effort_procedure.py`
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/review-loop.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`
 17. **Only the workers write to Git**: Within a delegated activity, read-only roles and the editing `implementer`
     MUST retain `x-git-actions: [read]` and MUST NOT stage or commit. The two activity workers retain
     `x-git-actions: [read, commit]`, write their own records and commit only on their activity branch. They MUST NOT
@@ -274,8 +274,8 @@ sequence.
     Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded
     before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review
     records share one ordinary manual commit. A review record is not detached while its reviewed spec remains
-    uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py`
-    and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
+    uncommitted. Source guidance checks: `packages/devkit-development/tests/integration/bundles/spec/test_envelope_commit_guidance.py`
+    and `packages/devkit-development/tests/integration/bundles/spec/test_feedback_guidance.py`.
 19. **Planned direction is implemented only when scoped**: an executor MUST treat a `[planned]` rule or a document with
     `status: planned` as direction that new work stays compatible with, never as current behavior, and MUST implement it
     only when the current task's scope or acceptance criteria name that rule or document
@@ -334,7 +334,7 @@ sequence.
     first-parent commit introducing the intact entry. Missing, ambiguous or rewritten evidence holds dispatch.
     Inspect each subsequent commit and the net range, then index, worktree and untracked paths, and recheck changed
     prerequisites before release. `DESIGN-spec-wave-execution` owns the journal identity and recovery mechanism.
-    Evidence: `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`.
+    Evidence: `packages/devkit-development/tests/integration/features/worker/test_wave_recovery.py`.
 27. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
     `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike`,
     it MAY run that pass as concurrent read-only leaves of the same role, each assigned one named lens, choosing the
@@ -364,7 +364,7 @@ sequence.
       Verify identical inputs and compare a fresh pair with the original starting snapshot
       (`CAP-DLV-delivery-roles`). Discard the batch if either comparison fails. Run sequentially if necessary
       and hold if required independent review is unavailable.
-    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
 28. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
     estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold
     (`CAP-DLV-proposal-planning#advisory-execution-estimate`) and MAY note the grown estimate in the plan-deviations
@@ -375,27 +375,27 @@ sequence.
     written before implementation started, is delivered in the diff or covered by a reason recorded in `plan.md`, a
     wave handoff's item 2 or an envelope's assumptions. The rule applies to every such review, the `low`-effort
     self-review included.
-    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
 30. **Handoff entries are claims**: WHEN a `spec-review` at `review-refine` reads `## Wave handoffs`, the reviewer
     MUST verify each recorded plan deviation, deferral and remaining issue against the final state instead of
     accepting the entry as evidence.
-    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
 31. **An omission quotes its purpose**: IF a `spec-review` finding reports a `plan.md` commitment or task as omitted
     without quoting the acceptance criterion, Living Spec contract, ADR or written `plan.md`, `tasks.md` or proposal
     rationale it leaves unmet, THEN the reviewer MUST grade it no higher than `P3`. A deferral still carried at
     final review without a disposing record (`CAP-DLV-delivery-workflows#owed-deliverables-carry-forward`) is not
     graded by this rule.
-    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
 32. **Disclosure never lowers a defect**: WHEN a `spec-review` finding reports a defect that a wave handoff,
     `plan.md` or an envelope records, the reviewer MUST grade it at the level it would carry unrecorded.
-    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_effort_procedure.py`.
 33. **Wave deviations recorded**: WHEN a wave omits, defers or substitutes a `plan.md` commitment or a task
     deliverable, the orchestrator MUST record it in that handoff's item 2.
-    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
 34. **Owed deliverables carry forward**: WHILE a deferred deliverable, or an omission whose quoted purpose is unmet,
     is neither cleared by a task nor disposed of by an `answer` entry, a `resolution` or a recorded follow-up
     feedback or draft proposal, the orchestrator MUST carry it in item 4 of every later handoff.
-    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
 35. **SDD task lifecycle**: WHILE the resolved task is SDD, the Host MUST apply its classified workflow through
     completion with every applicable check and approval under `CAP-DLV-delivery-workflows#one-definition-per-classification`.
 36. **Adaptive task isolation**: WHILE the resolved task is Adaptive, the Host MUST keep it free of implicit
@@ -591,7 +591,7 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
 | `devkit workflow list` | List units of every layout. |
 | `devkit workflow envelope worker\|answer\|resolution --unit <dir> ...` | A run's record (`--stage` and `--effort` always; `--scope-extensions-file`, `--questions-file`, `--problem`, `--tried`, `--recovery`), its answers (`--answers-to`, `--answers-file`, `--settle`) or a fix (`--resolves`). |
 | `devkit workflow envelope check --unit <dir> [--format json]` | Malformed envelopes and the hold: `[BLOCKED]`, `[PENDING_QUESTION]`; `blocked`, `problems`, `pending_questions` in JSON. |
-| `devkit worktree start <branch> [--no-worktree \| --existing-branch <branch> --unit <dir>]` | Start `plan-<slug>` or `dev-<slug>` in a worktree or the current checkout, or continue an existing branch after devkit-spec's attach check (a `plan-` attach refuses a rejected or `needs_decompose` proposal). |
+| `devkit worktree start <branch> [--no-worktree \| --existing-branch <branch> --unit <dir>]` | Start `plan-<slug>` or `dev-<slug>` in a worktree or the current checkout, or continue an existing branch after devkit-development's attach check (a `plan-` attach refuses a rejected or `needs_decompose` proposal). |
 | `devkit worktree finish <branch>` | Clean up a branch the base already contains: remove the worktree, delete the branch when `delete_branch=yes`, and run the post-finish extension; no fetch or push. `devkit integration integrate <branch> --route local` lands a branch; `--merge` refuses with `WORKTREE_MERGE_RETIRED`. |
 | `devkit worktree status --stale` | Activity branches idle beyond `[worktree] stale_after`; also warned by `devkit rules check -p hygiene`. |
 
@@ -628,7 +628,7 @@ worktree, including necessary selective E2E, and return source-specific evidence
 inherit the Host exec lifecycle; common completion guidance routes to it only for the Host after landing.
 Direct/session work retains native verification. Actor and task select responsibility, not directory location;
 the executor CLI has no role or cwd restriction. Rendered guidance and worker-projection regression tests in
-`packages/devkit-spec/tests/integration/bundles/spec/test_isolated_execution_guidance.py` check instruction routing;
+`packages/devkit-development/tests/integration/bundles/spec/test_isolated_execution_guidance.py` check instruction routing;
 actual agent compliance is Review only. `ADR-verification-execution-ownership` records this boundary.
 
 Before choosing asynchronous verification, the Host inspects repository documentation, scripts, runner configuration and CI for actual required commands and coverage. It establishes independently runnable groups and verifies what the retained synchronous command excludes and what the asynchronous command covers, preserving all existing required coverage. Directory names and test labels establish neither E2E existence, cost nor independent runnability. If verification is unseparated, unclear or has no independently runnable subset, the Host keeps the existing required commands synchronously. Consumers need no E2E tier; guidance neither manufactures empty coverage nor automatically restructures verification. Overlapping broad commands do not establish reduced blocking by adding a duplicate E2E run. Devkit's selector commands are its own adoption example.
@@ -646,7 +646,7 @@ failed/unknown result uses no merge replay or automatic rollback. Git-operator r
 guidance tests cover launch/work/collection ordering; actual Host compliance is Review only (`ADR-isolated-test-runs`).
 
 `ADR-post-merge-verification` records this boundary. Guidance regressions in
-`packages/devkit-spec/tests/integration/bundles/spec/test_moved_target_guidance.py` check the sequence; the Host's
+`packages/devkit-development/tests/integration/bundles/spec/test_moved_target_guidance.py` check the sequence; the Host's
 execution of external project checks is review-only, not enforced by the merge CLI.
 
 ## Source feedback at completion
@@ -678,7 +678,7 @@ retained base and uses the proposal's declared `dev_effort`. Final integration r
 
 SDD guidance MUST load `devkit get-context docs` before using document contracts. The docs bundle owns shared
 authoring instructions and templates; spec retains lifecycle gates, immutable decision supersession and completed
-spec preservation. Installing devkit-spec auto-selects both core bundles. Explicitly removing docs requires
+spec preservation. Installing devkit-development auto-selects docs. Select the paired assets explicitly with `devkit add development`. Explicitly removing docs requires
 `devkit add docs` to restore the supported SDD selection (`ADR-document-system`).
 
 

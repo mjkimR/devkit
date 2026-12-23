@@ -27,7 +27,7 @@ feedback and the exclusion of host transcripts.
 - **In-Scope**: optional start-mode observation, the post-run debrief through four lenses, root-cause grouping,
   proposed dispositions and routing of the feedback the user selects.
 - **Out-of-Scope**: runtime projection (`CAP-DIST-agent-projections`), feedback item format and recording (the
-  `spec-feedback` skill of devkit-spec), sourced research (`CAP-DLV-deep-research`), design exploration
+  `spec-feedback` skill of devkit-development), sourced research (`CAP-DLV-deep-research`), design exploration
   (`CAP-DLV-design-exploration`) and implementation of fix candidates (the consumer's workflow).
 - **Scope Excluded**: host session transcript reading, cross-session analysis, subagent delegation, hooks and
   lifecycle artifacts.
@@ -98,7 +98,7 @@ obedience.
 
 Select `uv run devkit add pilot-debrief` or `pilot-debrief:core`, then explicitly invoke `/pilot-debrief start [focus]`
 to begin start mode or `/pilot-debrief` to debrief. Registration is `pilot-debrief = "devkit_catalog.pilot_debrief"`.
-Dist and catalog suffice without agt, docs or spec packages. Selection starts no work and changes no development
+Dist and catalog suffice without agt, docs or development packages. Selection starts no work and changes no development
 approach.
 
 `/pilot-debrief start [focus]` takes up to three focus areas and reads `references/start-mode.md`; any other

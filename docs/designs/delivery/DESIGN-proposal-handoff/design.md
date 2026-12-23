@@ -8,14 +8,14 @@ related_capabilities: [CAP-DLV-proposal-handoff, CAP-DLV-proposal-planning, CAP-
 related_domains: [DOMAIN-delivery-relationships, DOMAIN-feedback-lifecycle]
 related_designs: [DESIGN-workflow-stage-evaluation]
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/handoff.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/services/body.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/services/history.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/services/residual.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/services/adoption.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/handoff.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_handoff.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/handoff.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/services/body.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/services/rewrite.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/services/history.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/services/residual.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/services/adoption.py
 ---
 
 # [DESIGN-proposal-handoff] Proposal handoff mechanism
@@ -26,10 +26,10 @@ is stated rule by rule in `CAP-DLV-proposal-handoff` §4.1 to §4.3, but the rul
 applies them in. That order decides which refusals leave the repository untouched, which failures are rolled back
 and which are only reported once the handoff is done. This walk-through follows the composed
 `devkit spec proposal handoff <slug> --effort <level>` through
-[native_handoff.py](../../../../packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py),
-[delivery handoff.py](../../../../packages/devkit-spec/src/devkit_spec/features/delivery/usecases/handoff.py) and
+[native_handoff.py](../../../../packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_handoff.py),
+[delivery handoff.py](../../../../packages/devkit-development/src/devkit_spec/features/delivery/usecases/handoff.py) and
 `handoff_proposal` in
-[proposals handoff.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py).
+[proposals handoff.py](../../../../packages/devkit-development/src/devkit_spec/features/proposals/usecases/handoff.py).
 
 ## Handoff order
 
@@ -79,14 +79,14 @@ refusal here writes nothing:
    `SPEC_PROPOSAL_UNBOUND` later (`CAP-DLV-proposal-handoff#workflow-binding`).
 3. **Plans.** For a bundle, the handoff plans the PADR promotions, lists the unit's workflow records, validates
    every feedback file and selects the open ones (`plan_open_feedback` in
-   [feedback.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/usecases/feedback.py)), and
+   [feedback.py](../../../../packages/devkit-development/src/devkit_spec/features/proposals/usecases/feedback.py)), and
    plans every other bundle file as a carried extra. Translated aliases are checked, every destination is checked
    for collisions (`SPEC_PROPOSAL_TARGET_EXISTS`) and the partial-supersession pointers are planned. A merge into an
    existing materials directory is planned leaf by leaf in this same pass, over the `materials/` leaves and the
    carried files, so every merge conflict is known before the first write (`CAP-DLV-proposal-handoff#feedback-and-materials`
    states the outcomes). Last, no destination may resolve outside the workspace.
 4. **Body carry.** `carry_proposal_body` in
-   [body.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/services/body.py) splits the body
+   [body.py](../../../../packages/devkit-development/src/devkit_spec/features/proposals/services/body.py) splits the body
    after the first H1 into H2 sections and sorts each by its heading into a spec section, as the classification
    table of `CAP-DLV-proposal-handoff` §4.2 states. `spec_files` then renders `spec.md`, `plan.md` and `tasks.md`
    as skeletons, with the origin line, the preserved materials path and the blueprint reference, and drops the
@@ -109,7 +109,7 @@ One `try` block performs every write, recording what it wrote (`written`), moved
    skips a recorded move whose source never left.
 
 Any exception or interrupt there restores the edited ADRs from their original text and runs `roll_back` in
-[specs.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py) on the rest: moves
+[specs.py](../../../../packages/devkit-development/src/devkit_spec/features/proposals/usecases/specs.py) on the rest: moves
 go back newest first, then written paths are removed newest first. A directory created inside a moved `materials/`
 travels with that move back, so `roll_back` follows it to where it went and removes it there only when it holds no
 file. A directory still holding something that could not be moved back is kept. An interrupt is re-raised unchanged after the rollback, with a warning in the log for whatever is left, and a complete rollback re-raises an advisory error unchanged; anything else, or an incomplete rollback,
@@ -126,12 +126,12 @@ old path to its new one, the docs index is reloaded, and the scan set is every M
 (`CAP-DLV-proposal-handoff` §4.3):
 
 1. `rewrite_history` in
-   [history.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/services/history.py) turns a
+   [history.py](../../../../packages/devkit-development/src/devkit_spec/features/proposals/services/history.py) turns a
    link or bundle-relative code span naming a dropped workflow record into a historical Git citation, only when the
    record's bytes at HEAD match. It runs before ordinary relocation, so the next pass never points such a link at a
    deleted record.
 2. `rewrite_links` in
-   [rewrite.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py) finds
+   [rewrite.py](../../../../packages/devkit-development/src/devkit_spec/features/proposals/services/rewrite.py) finds
    inline links and images outside code with devkit's `extract_links` and relocates them with `relocate_links`,
    which writes each changed file through an atomic replace.
 3. `rewrite_ids` rewrites ID references written with the proposal's or a promoted PADR's ID or alias: `PROP-<slug>`
@@ -154,7 +154,7 @@ one rewrite has kind `id`, naming the files to reread. The `spec-next` skill's p
 ### 5. Scope registration and commit
 
 `HandoffProposalUseCase` calls `auto_register`
-([flow.py](../../../../packages/devkit-spec/src/devkit_spec/features/scope/usecases/flow.py)), which registers the
+([flow.py](../../../../packages/devkit-development/src/devkit_spec/features/scope/usecases/flow.py)), which registers the
 new spec in the work-scope registry only in a linked worktree and turns every failure into a verbose diagnostic
 (`CAP-COLL-work-scope-registry`). The composed form then stages the whole worktree delta and commits it once as
 `spec: hand off <slug> to Development` under the normal commit gate. A refused commit is
@@ -247,7 +247,7 @@ carries. `CAP-DLV-spec-bundles` owns the spec skeletons, `CAP-COLL-work-scope-re
 
 ## Update triggers
 
-On pickup field or inventory changes run `uv run pytest packages/devkit-spec/tests/integration/features/proposals/test_adoption.py packages/devkit-adaptive/tests/integration/bundles/test_shared_backlog.py`.
+On pickup field or inventory changes run `uv run pytest packages/devkit-development/tests/integration/features/proposals/test_adoption.py packages/devkit-development/tests/integration/bundles/test_shared_backlog.py`.
 
 - `handoff_proposal`, `HandoffUseCase`, `prepare`, `carry_proposal_body`, `roll_back`, the five rewrite passes, the
   gate carry or `auto_register` change their order, inputs or failure handling.

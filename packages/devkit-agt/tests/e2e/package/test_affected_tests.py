@@ -64,7 +64,7 @@ def test_a_change_selects_its_area_and_the_areas_that_import_it(affected: Module
     assert selection.reason == "devkit_agt.features.worktree"
     assert {
         f"{TESTS}/e2e/features/worktree/test_lifecycle.py",
-        "packages/devkit-spec/tests/e2e/features/delivery/test_integration.py",
+        "packages/devkit-development/tests/e2e/features/delivery/test_integration.py",
     } <= set(selection.paths)
     assert not any(path.startswith(f"{TESTS}/integration/features/gate/") for path in selection.paths)
 
@@ -125,10 +125,10 @@ def test_a_shared_helper_imported_at_module_level_carries_its_dependencies(affec
         "libs/devkit-advisory/src/devkit/advisory/error.py",
         "packages/devkit-dist/src/devkit_dist/cli.py",
         "packages/devkit-dist/src/devkit_dist/__main__.py",
-        "packages/devkit-spec/pyproject.toml",
+        "packages/devkit-development/pyproject.toml",
         "pyproject.toml",
         "uv.lock",
-        "packages/devkit-spec/tests/conftest.py",
+        "packages/devkit-development/tests/conftest.py",
         "packages/devkit-agt/tests/support/testsupport/gate.py",
         "packages/devkit-dist/tests/support/distsupport/distribution.py",
     ],
@@ -148,7 +148,7 @@ def test_an_unmapped_path_selects_the_full_suite(affected: ModuleType) -> None:
 
 @pytest.mark.parametrize("path", [".claude/skills/x/SKILL.md", ".agents/skills/x.md", "tests/e2e/smoke_integration.py"])
 def test_files_no_test_reads_select_nothing(affected: ModuleType, path: str) -> None:
-    selection = affected.select(ROOT, [path, "README.md", "packages/devkit-spec/README.md"])
+    selection = affected.select(ROOT, [path, "README.md", "packages/devkit-docs/README.md"])
     assert (selection.mode, selection.paths, selection.reason) == ("none", (), "untested")
 
 
@@ -169,8 +169,8 @@ def test_docs_select_the_tests_that_read_them(affected: ModuleType, path: str) -
         sorted(
             (
                 "packages/devkit-docs/tests/integration/package/test_documented_codes.py",
-                "packages/devkit-spec/tests/integration/package/test_documented_codes.py",
-                "packages/devkit-adaptive/tests/integration/package/test_documented_codes.py",
+                "packages/devkit-development/tests/integration/package/test_documented_codes.py",
+                "packages/devkit-development/tests/integration/package/test_adaptive_documented_codes.py",
                 f"{TESTS}/integration/features/rules/test_docs.py",
                 f"{TESTS}/integration/package/test_documented_codes.py",
                 f"{TESTS}/integration/features/workflow/test_library.py",
@@ -234,11 +234,20 @@ def test_script_with_e2e_target_respects_explicit_tier(affected: ModuleType) -> 
     assert selection.paths == (f"{TESTS}/e2e/package/test_affected_tests.py",)
 
 
+# The Adaptive snapshot test supplies the entire paired package to the content-only exporter.
+PACKAGE_READER = "packages/devkit-development/tests/integration/package/test_runtime.py"
+
+
+def test_paired_package_readme_selects_its_snapshot_reader(affected: ModuleType) -> None:
+    selection = affected.select(ROOT, ["packages/devkit-development/README.md"])
+    assert (selection.mode, selection.paths, selection.reason) == ("partial", (PACKAGE_READER,), "reads")
+
+
 def test_changed_tests_select_themselves_and_helpers_their_directory(affected: ModuleType) -> None:
     selection = affected.select(
         ROOT,
         [
-            "packages/devkit-spec/tests/integration/features/scope/fixture.json",
+            "packages/devkit-development/tests/integration/features/scope/fixture.json",
             f"{TESTS}/e2e/features/gate/test_hooks.py",
             f"{TESTS}/integration/features/gate/test_deleted_meanwhile.py",
         ],
@@ -246,14 +255,15 @@ def test_changed_tests_select_themselves_and_helpers_their_directory(affected: M
     )
     assert selection.paths == (
         f"{TESTS}/e2e/features/gate/test_hooks.py",
-        "packages/devkit-spec/tests/integration/features/scope",
+        "packages/devkit-development/tests/integration/features/scope",
+        PACKAGE_READER,
     )
 
 
 def test_paths_inside_a_selected_directory_are_covered(affected: ModuleType) -> None:
-    scope = "packages/devkit-spec/tests/integration/features/scope"
+    scope = "packages/devkit-development/tests/integration/features/scope"
     selection = affected.select(ROOT, [f"{scope}/support.py", f"{scope}/test_flow.py"])
-    assert selection.paths == (scope,)
+    assert selection.paths == (scope, PACKAGE_READER)
 
 
 def git(repo: Path, *args: str) -> str:
@@ -497,14 +507,14 @@ def graph_root(tmp_path: Path) -> Path:
         "packages/devkit-agt/src/devkit_agt/features/gate/usecases/runner.py": "VALUE = 1\n",
         "packages/devkit-agt/src/devkit_agt/features/workflow/runner.py": "VALUE = 2\n",
         "packages/devkit-agt/tests/gate/test_owner.py": "def test_owner(): pass\n",
-        "packages/devkit-spec/src/devkit_spec/__init__.py": "VERSION = 1\n",
-        "packages/devkit-spec/src/devkit_spec/features/scope/__init__.py": "from .models.registry import register\n",
-        "packages/devkit-spec/src/devkit_spec/features/scope/models/registry.py": "def register(): pass\n",
-        "packages/devkit-spec/src/devkit_spec/features/documents.py": "VALUE = 3\n",
-        "packages/devkit-spec/tests/test_scope.py": "from devkit_spec.features.scope import register\n",
-        "packages/devkit-spec/tests/test_documents.py": "from devkit_spec.features.documents import VALUE\n",
-        "packages/devkit-spec/tests/test_root.py": "import devkit_spec\n",
-        "packages/devkit-spec/tests/test_cli.py": "from devkit_dist.cli import cli\n",
+        "packages/devkit-development/src/devkit_spec/__init__.py": "VERSION = 1\n",
+        "packages/devkit-development/src/devkit_spec/features/scope/__init__.py": "from .models.registry import register\n",
+        "packages/devkit-development/src/devkit_spec/features/scope/models/registry.py": "def register(): pass\n",
+        "packages/devkit-development/src/devkit_spec/features/documents.py": "VALUE = 3\n",
+        "packages/devkit-development/tests/test_scope.py": "from devkit_spec.features.scope import register\n",
+        "packages/devkit-development/tests/test_documents.py": "from devkit_spec.features.documents import VALUE\n",
+        "packages/devkit-development/tests/test_root.py": "import devkit_spec\n",
+        "packages/devkit-development/tests/test_cli.py": "from devkit_dist.cli import cli\n",
         "packages/devkit-agt/tests/external/test_consumer.py": "import devkit_spec.features.scope.models.registry\n",
         "packages/devkit-agt/tests/external/test_unrelated.py": "import devkit_spec.features.documents\n",
     }
@@ -534,8 +544,8 @@ def members(root: Path, *patterns: str, extra: str = "") -> None:
     put(root, "pyproject.toml", f"[tool.uv.workspace]\nmembers = [{listed}]\n{extra}")
 
 
-SCOPE_SOURCE = "packages/devkit-spec/src/devkit_spec/features/scope/models/registry.py"
-SPEC_TESTS = "packages/devkit-spec/tests"
+SCOPE_SOURCE = "packages/devkit-development/src/devkit_spec/features/scope/models/registry.py"
+SPEC_TESTS = "packages/devkit-development/tests"
 
 
 def test_fine_modules_and_reexports_isolate_external_siblings(affected: ModuleType, graph_root: Path) -> None:
@@ -551,11 +561,23 @@ def test_fine_modules_and_reexports_isolate_external_siblings(affected: ModuleTy
     assert f"{TESTS}/external/test_unrelated.py" not in selection.paths
 
 
+def test_paired_wheel_keeps_separate_import_consumers(affected: ModuleType, graph_root: Path) -> None:
+    source = "packages/devkit-development/src/devkit_adaptive/features/plan/models/plan.py"
+    put(graph_root, source, "VALUE = 4")
+    reader = f"{SPEC_TESTS}/unit/features/plan/test_plan.py"
+    put(graph_root, reader, "from devkit_adaptive.features.plan.models.plan import VALUE")
+    adaptive = affected.select(graph_root, [source])
+    sdd = affected.select(graph_root, [SCOPE_SOURCE])
+    assert adaptive.mode == sdd.mode == "partial"
+    assert reader in adaptive.paths and reader not in sdd.paths
+    assert f"{SPEC_TESTS}/test_scope.py" in sdd.paths and f"{SPEC_TESTS}/test_scope.py" not in adaptive.paths
+
+
 @pytest.mark.parametrize("initializer", ["__init__.py", "features/scope/__init__.py"])
 def test_executed_initializers_select_descendant_consumers(
     affected: ModuleType, graph_root: Path, initializer: str
 ) -> None:
-    selection = affected.select(graph_root, [f"packages/devkit-spec/src/devkit_spec/{initializer}"])
+    selection = affected.select(graph_root, [f"packages/devkit-development/src/devkit_spec/{initializer}"])
     assert f"{SPEC_TESTS}/test_scope.py" in selection.paths
     assert (f"{SPEC_TESTS}/test_documents.py" in selection.paths) == (initializer == "__init__.py")
 
@@ -590,10 +612,10 @@ def test_an_attribute_does_not_create_a_fabricated_module(affected: ModuleType, 
 def test_relative_source_imports_and_cycles(affected: ModuleType, graph_root: Path) -> None:
     put(
         graph_root,
-        "packages/devkit-spec/src/devkit_spec/bridge.py",
+        "packages/devkit-development/src/devkit_spec/bridge.py",
         "from .features.scope.models import registry\nfrom . import cycle",
     )
-    put(graph_root, "packages/devkit-spec/src/devkit_spec/cycle.py", "from . import bridge")
+    put(graph_root, "packages/devkit-development/src/devkit_spec/cycle.py", "from . import bridge")
     put(graph_root, f"{SPEC_TESTS}/test_bridge.py", "from devkit_spec.cycle import bridge")
     assert f"{SPEC_TESTS}/test_bridge.py" in affected.select(graph_root, [SCOPE_SOURCE]).paths
 
@@ -650,7 +672,7 @@ def test_deleted_renamed_or_unknown_source_selects_full(affected: ModuleType, gr
 
 
 def test_ambiguous_module_inventory_selects_full(affected: ModuleType, graph_root: Path) -> None:
-    put(graph_root, "packages/devkit-spec/src/devkit_spec/features/scope.py", "")
+    put(graph_root, "packages/devkit-development/src/devkit_spec/features/scope.py", "")
     assert affected.select(graph_root, [SCOPE_SOURCE]).mode == "full"
 
 
@@ -662,8 +684,10 @@ def test_opaque_and_wildcard_consumers_remain_broad(affected: ModuleType, graph_
 
 
 def test_fine_package_data_changes_cover_all_fine_tests(affected: ModuleType, graph_root: Path) -> None:
-    put(graph_root, "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/file.md", "data")
-    selection = affected.select(graph_root, ["packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/file.md"])
+    put(graph_root, "packages/devkit-development/src/devkit_spec/bundles/development/bundle/file.md", "data")
+    selection = affected.select(
+        graph_root, ["packages/devkit-development/src/devkit_spec/bundles/development/bundle/file.md"]
+    )
     assert {f"{SPEC_TESTS}/test_scope.py", f"{SPEC_TESTS}/test_documents.py"} <= set(selection.paths)
 
 
@@ -762,7 +786,7 @@ def test_deleted_feature_source_selects_full(affected: ModuleType, graph_root: P
 @pytest.mark.parametrize(
     "path",
     [
-        "packages/devkit-spec/tests/support/spec_support/scope.py",
+        "packages/devkit-development/tests/support/spec_support/scope.py",
         "extensions/devkit-viewer/tests/support/payload.json",
         "tools/devkit-dev/tests/support/config.toml",
     ],
@@ -787,7 +811,7 @@ def test_pythonpath_support_helpers_keep_cross_category_dependencies(affected: M
     members(
         graph_root,
         "packages/*",
-        extra='[tool.pytest.ini_options]\npythonpath = ["packages/devkit-spec/tests/support"]\n',
+        extra='[tool.pytest.ini_options]\npythonpath = ["packages/devkit-development/tests/support"]\n',
     )
     put(graph_root, f"{SPEC_TESTS}/support/spec_support/__init__.py", "")
     put(graph_root, f"{SPEC_TESTS}/support/spec_support/scope.py", "import devkit_spec.features.scope.models.registry")
@@ -936,9 +960,9 @@ def test_the_deferred_command_carries_the_base_as_one_shell_word(
 
 
 def test_any_package_source_selects_the_all_sources_scan(affected: ModuleType) -> None:
-    # test_agent_output_contract scans every package's [FIX] literals, so a devkit-spec change alone must select it.
+    # test_agent_output_contract scans every package's [FIX] literals, so a devkit-development change alone must select it.
     selection = affected.select(
-        ROOT, ["packages/devkit-spec/src/devkit_spec/features/delivery/usecases/specs.py"], tier="all"
+        ROOT, ["packages/devkit-development/src/devkit_spec/features/delivery/usecases/specs.py"], tier="all"
     )
     assert selection.mode == "partial"
     assert set(affected.ALL_SOURCES_TESTS) <= set(selection.paths)
@@ -946,7 +970,9 @@ def test_any_package_source_selects_the_all_sources_scan(affected: ModuleType) -
 
 def test_a_delivery_capability_selects_the_guidance_test_that_reads_it(affected: ModuleType) -> None:
     selection = affected.select(ROOT, ["docs/capabilities/delivery/CAP-DLV-delivery-roles.md"], tier="all")
-    assert "packages/devkit-spec/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py" in selection.paths
+    assert (
+        "packages/devkit-development/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py" in selection.paths
+    )
 
 
 # SPEC-select-tests-by-read-document-paths: literal repository-path reads add their readers.
@@ -963,12 +989,12 @@ def test_a_delivery_capability_selects_the_guidance_test_that_reads_it(affected:
         ("scripts/module.sh", f"{TESTS}/e2e/package/test_affected_tests.py"),
         ("guides/install.md", "bundles/devkit-catalog/tests/integration/bundles/test_deep_research.py"),
         (
-            "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja",
+            "packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/SKILL.md.jinja",
             "bundles/devkit-catalog/tests/integration/bundles/test_deep_research.py",
         ),
         (
-            "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/AGENTS.md.jinja",
-            "packages/devkit-spec/tests/integration/bundles/spec/test_lifecycle_history_guidance.py",
+            "packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/sdd.md",
+            "packages/devkit-development/tests/integration/bundles/spec/test_lifecycle_history_guidance.py",
         ),
         (
             "bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/role-worker.md",
@@ -1193,7 +1219,8 @@ def test_paths_no_test_reads_by_an_anchored_literal_add_no_reader(
 # AC-02/AC-03: discovery follows [tool.uv.workspace] members and fails loudly on a pattern that matches nothing.
 def test_discovery_lists_every_workspace_member(affected: ModuleType) -> None:
     found = [member.relative_to(ROOT).as_posix() for member in affected.member_dirs(ROOT)]
-    assert len(found) == 14
+    assert len(found) == 13
+    assert "packages/devkit-development" in found
     assert {
         "libs/devkit-core",
         "packages/devkit-agt",
@@ -1231,7 +1258,7 @@ def test_a_directory_without_pyproject_is_no_member(affected: ModuleType, tmp_pa
         "libs/sample",
         "packages/real",
     ]
-    assert affected.Workspace(tmp_path).packages == {"libs/sample": "sample"}
+    assert affected.Workspace(tmp_path).packages == {"sample": "libs/sample"}
     selection = affected.select(tmp_path, ["libs/sample/src/sample/mod.py"])
     assert (selection.mode, selection.paths) == ("partial", ("libs/sample/tests/test_mod.py",))
     assert affected.select(tmp_path, ["uv.lock"]).paths == (

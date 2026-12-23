@@ -6,10 +6,10 @@ summary: "Datasheet of the schema 1 and 2 adaptive extension file, the project t
 area: delivery
 related_capabilities: [CAP-DLV-adaptive-kernel]
 entrypoints:
-  - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
-  - packages/devkit-adaptive/src/devkit_adaptive/utils/patterns.py
+  - packages/devkit-development/src/devkit_adaptive/features/extensions/
+  - packages/devkit-development/src/devkit_adaptive/features/boundary/
+  - packages/devkit-development/src/devkit_adaptive/features/plan/
+  - packages/devkit-development/src/devkit_adaptive/utils/patterns.py
 ---
 
 # [DESIGN-adaptive-extension-schema] Adaptive extension schema and kernel state files
@@ -123,16 +123,16 @@ name, or `project` for the project table. `plan` lists checks in this merge orde
 ## Kernel roles
 
 The kernel roles are a code constant, never read from a file. Each role file is a bundle role file of the
-`adaptive-dev` bundle, deployed at `.devkit/managed/adaptive-dev/roles/<id>.md`. Each base subagent is a generic
+`development` bundle, deployed at `.devkit/managed/development/adaptive/roles/<id>.md`. The resolver prefers the corresponding override. The workflow engine reads only direct children of `roles/`, so the two implementers remain distinct. Each base subagent is a generic
 subagent of the `essential` bundle (`CAP-DIST-essential-bundle`).
 
 | Role ID | Base subagent | Role file |
 | --- | --- | --- |
-| `planner` | `role-worker` | `roles/planner.md` |
-| `implementer` | `implementer` | `roles/implementer.md` |
-| `reviewer` | `reviewer` | `roles/reviewer.md` |
-| `documenter` | `implementer` | `roles/documenter.md` |
-| `clarifier` | `role-worker` | `roles/clarifier.md` |
+| `planner` | `role-worker` | `adaptive/roles/planner.md` |
+| `implementer` | `implementer` | `adaptive/roles/implementer.md` |
+| `reviewer` | `reviewer` | `adaptive/roles/reviewer.md` |
+| `documenter` | `implementer` | `adaptive/roles/documenter.md` |
+| `clarifier` | `role-worker` | `adaptive/roles/clarifier.md` |
 
 ## Check environment
 
@@ -272,7 +272,7 @@ subagents' source bundle is `CAP-DIST-essential-bundle`.
 ## Update triggers
 
 - A key, type or default of the extension file, the project table or a check entry, or a new schema version.
-- The kernel role constant of `devkit_adaptive.features.extensions` or a role file path of the `adaptive-dev` bundle.
+- The kernel role constant of `devkit_adaptive.features.extensions` or a role file path of the `development` bundle.
 - The merge order, conflict keys or `disable` handling of `ResolveExtensionsUseCase`.
 - The codes `ADAPTIVE_EXTENSION_INVALID` and `ADAPTIVE_EXTENSION_CONFLICT` of `devkit_adaptive.base.errors`.
 - The variables `DEVKIT_ADAPTIVE_BASE` and `DEVKIT_ADAPTIVE_CHANGED`, the plan key or the changed-path file layout.

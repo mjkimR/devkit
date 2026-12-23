@@ -10,20 +10,20 @@ usecases:
   - UC-advance-an-idea
   - UC-extend-adaptive-development
 entrypoints:
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/steer/SKILL.md
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/
-  - packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/roles/
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/steer/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/adaptive/roles/
 ---
 
 # [CAP-DLV-adaptive-development] Adaptive Development
 
 ## 1. Summary
 
-The opt-in `adaptive-dev` bundle of `devkit-adaptive` is the orchestration kernel of the `adaptive-dev` development
+The Adaptive part of `devkit-development` is the orchestration kernel of the `adaptive-dev` development
 approach. It supplies one orchestration entry, `/adaptive-dev`, with its references (batch sequences for large work among them), five kernel role files (`planner`,
 `implementer`, `reviewer`, `documenter` and `clarifier`) that the Host names as the role file of the `essential`
-bundle's generic subagents, a current-context template and a pointer. The invoking agent, the Host, coordinates
+bundle's generic subagents, a current-context template and the common routing pointer. The invoking agent, the Host, coordinates
 decomposition, delegation, integration and final validation; roles return only to the Host. A product can remain in
 adaptive development; no amount of work implies eventual SDD adoption. Retained results land in the project's
 current-state documents, and agreed direction not yet built in planned capability rules or `status: planned`
@@ -39,7 +39,7 @@ tier, record and audit each delegated task's boundary and check the current-cont
 
 `ADR-task-approach` governs the choice for one request, including an explicit adaptive task under SDD.
 `ADR-adaptive-development-and-research` retains current-context ownership,
-linking a research material by its ID, and the approach, bundle, entry and context-file names.
+linking a research material by its ID, and the approach, entry and context-file names.
 `ADR-adaptive-kernel-recast` owns the kernel: the single entry, kernel role files on generic subagents, hub-only
 collaboration and the structured current-context record. `ADR-adaptive-extension-points` owns the extension model,
 and `ADR-adaptive-check-tiers` owns the task, batch, gate and landing tiers and green batch landing.
@@ -55,7 +55,7 @@ When the method is uncertain, it tests local predictions and protects the strong
 (`ADR-adaptive-trial-evidence`).
 
 `ADR-adaptive-steering` explains the explicit controls for an active task.
-`ADR-adaptive-dev-distribution` owns the bundle distribution.
+`ADR-paired-development-installation` owns distribution and asset placement.
 
 ## 2. Scope and Boundary
 
@@ -78,16 +78,19 @@ When the method is uncertain, it tests local predictions and protects the strong
 
 ## 3. Business Rules and Policies
 
-1. **Kernel selection**: WHERE `adaptive-dev:core` is selected, sync MUST deploy the `steer` control skill and the `adaptive-dev` entry skill with
+1. **Kernel selection**: WHERE `development:core` or `development:all` is selected, sync MUST deploy the `steer` control skill and the `adaptive-dev` entry skill with
    its references, the `planner`, `implementer`, `reviewer`, `documenter` and `clarifier` role files at
-   `.devkit/managed/adaptive-dev/roles/<role>.md`, the current-context template and the pointer guidance, and no
-   subagent, context file or product document; no preset changes the approach or a caller's lifecycle authority.
-   Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
-2. **Independent installation**: The devkit-adaptive distribution MUST require devkit-docs and install without a devkit-spec distribution; its installation provides the document system and harness with their own auto-selected core bundles.
-   Test: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
+   `.devkit/managed/development/adaptive/roles/<role>.md`, the current-context template, both SDD and Adaptive entries
+   and one routing pointer. The Adaptive component contributes no native subagent.
+   For a checkpoint the Host MUST use the path selected for `development:current-context-template`
+   by `devkit status --bundles`, including a local override. A missing selection stops the update.
+   Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+2. **Independent installation**: The optional devkit-development distribution MUST mount both command groups
+   and retain the SDD providers. It pins devkit-docs and devkit-agt exactly. Both dependencies remain usable independently.
+   Test: `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
 3. **Approach inspection**: WHEN starting a request, the Host MUST use the common task result before product actions,
    supplying `/adaptive-dev` for explicit adaptive intake under either default and omitting the selector for ordinary intake.
-   Test: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
+   Test: `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
 4. **Inactive entry**: IF the task is SDD or cannot be attributed to live adaptive work, THEN the Host MUST stop
    before product or context changes and direct the user to the matching workflow, original evidence or separate work.
 5. **Unreadable policy**: IF policy inspection fails, THEN the coordinator MUST report the actual error and next
@@ -140,20 +143,18 @@ When the method is uncertain, it tests local predictions and protects the strong
     naming the last work commit it describes; its In flight section MUST retain source identity, dirty or unmerged
     results, active ownership and the next recovery action. Roles return evidence or drafts and never edit it.
 21. **Context preservation**: WHEN sync, removal or re-selection runs, sync MUST preserve existing project-owned
-    context and product notes. Tests: devkit-adaptive integration and installed-consumer tests.
+    context and product notes. Tests: devkit-development integration and installed-consumer tests.
 22. **Voluntary adoption**: WHEN the user explicitly requests SDD adoption, the coordinator MUST leave activation to
     the separately available baseline procedure while explaining preparation with adaptive development still active.
 23. **Useful alternatives**: WHEN research choices affect resume, current facts SHOULD link retained notes, surviving
     alternatives and conditions that would reopen a choice, and link a retained research material by its `MAT-<slug>`
     ID rather than copy it.
-24. **One name**: Documents MUST call the approach "adaptive development"; approach, bundle, entry skill and context-file identifiers MUST use
-    `adaptive-dev`; the command group is `devkit adaptive`. The former `incubation` name MUST NOT be accepted: no `incubation` bundle alias
-    (`SELECTION_INVALID`) or approach value (`DEVELOPMENT_CONFIG_INVALID`), and no fallback read of
-    `.devkit/incubation.md`. Tests: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py` and
+24. **One name**: Documents MUST call the approach "adaptive development"; the bundle MUST use `development`. Approach, entry skill and context-file identifiers MUST use
+    `adaptive-dev`; the command group is `devkit adaptive`.  Tests: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py` and
     `packages/devkit-dist/tests/integration/features/project/test_development.py`.
 25. **Kernel text boundary**: Kernel assets MUST name no domain bundle; a domain bundle customizes adaptive
     development only through its extension file and its own assets. Test:
-    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 26. **Writer isolation**: Concurrent writers MUST own separate worktrees and absolute boundaries; parents MUST wait
     before writing in child-owned checkouts. Unavailable isolation requires serial writers. Actual changed paths MUST
     be checked before integration; only the Host integrates into the final target.
@@ -184,7 +185,7 @@ When the method is uncertain, it tests local predictions and protects the strong
 36. **Governing documents**: WHEN the coordinator partitions a multi-writer
     build, it MUST find the documents that govern the goal and name them in each assignment by ID, by absolute path
     where a document has no ID, or as `none`; an assignee treats them as constraints and returns a conflict with one
-    to the Host instead of resolving it (`UC-advance-an-idea` 5b6). Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
+    to the Host instead of resolving it (`UC-advance-an-idea` 5b6). Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
 37. **Batch current-state documents**: WHEN a batch is complete, before it lands, the Host MUST give a `documenter`
     task every document target and uncovered path `devkit adaptive plan --tier batch --base <batch base>` lists, have
     it update the current-state documents the subject warrants, describing current state, linking rather than copying
@@ -194,53 +195,53 @@ When the method is uncertain, it tests local predictions and protects the strong
     no document yet, THEN the Host MUST record that fact in current context, MUST NOT seed a document tree and writes
     the first document only where a retained subject warrants one, in the document system's kinds. Document work adds
     no per-change record, SDD Unit, approval or envelope. Test:
-    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
 
     The Host MUST assess warranted DOMAIN, DESIGN and OPS responsibilities against the described source identity:
     affected IDs/statements, sole owner, maintenance action and source/detail/artifact verification, or a bounded
     unaffected reason. It consumes shared core policy (`CAP-DOCS-document-model`, `CAP-DOCS-documentation-ownership`).
     Composed rename/root moves, splits, reclassification and retirement preserve canonical/artifact ownership,
     actual ordinary link destinations and existing source/action authority. Source changes invalidate affected
-    evidence; missing required coverage remains `undocumented`. Tests: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py`.
+    evidence; missing required coverage remains `undocumented`. Tests: `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py`.
 38. **Planned direction documents**: WHERE the coordinator records agreed direction before the code that delivers it
     is retained, it MAY write a `status: planned` document or a planned capability rule without an SDD proposal or
     spec, and the documenter MUST NOT report that document or rule as a defect; an unmarked statement of unimplemented
     behavior in an `active` document remains a defect, which the Host's comparison with the implementation finds
     because no check detects it. Test:
-    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
 39. **Planned direction upkeep**: WHEN the Host integrates a retained result that delivers a planned capability rule
     or a `status: planned` document, it MUST remove the rule's marker or set the document `active` in that
     integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
-    document, retiring it by the docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`). Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
+    document, retiring it by the docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`). Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
 40. **Batch sequence**: WHERE the Host judges, from whether later work depends on what earlier work settles and
     whether the writers or diff exceed what one batch tier integrates and reviews well, that a goal does not fit one
     batch, the Host SHOULD run the goal as a batch sequence: it decomposes the goal
     into dependency-ordered batches and the goal's success outcomes, plans each batch before dispatching its tasks, and
     lands each batch through `CAP-DLV-adaptive-development#batch-check-tier` and
     `CAP-DLV-adaptive-development#green-batch-landing` before it plans the next; work that fits one batch runs as one
-    batch. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    batch. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 41. **Sequence handoff**: WHEN a batch of a batch sequence lands, the Host MUST carry the interfaces it settled and the
     open issues it left into the plan of the remaining batches and revise that plan where it no longer holds; an
     interface that outlives its batch follows `CAP-DLV-adaptive-development#interface-identity`, and an open issue that
     outlives its batch goes to the "Open questions and limitations" section in that batch's current-context update. Test:
-    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 42. **Whole-sequence review**: WHEN the last batch of a batch sequence is complete, its batch-tier `reviewer` pass MUST
     check each success outcome of the decomposition against the combined tree, using the diff from the sequence base
     for orientation and leaving changes the sequence did not make out of scope; an unmet outcome follows
     `CAP-DLV-adaptive-development#green-batch-landing`, or `CAP-DLV-adaptive-development#changed-direction` when
-    meeting it needs a goal change. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    meeting it needs a goal change. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 43. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep one entry in the current-context
     In flight section with the sequence goal (including its checkable success outcomes), its base commit, the batches
     completed through the record's `Source:` commit, the remaining batches and the next batch, rewritten in place at each current-context update; the last
     batch's update states that the sequence ends with that landing and drops the entry, and any failure checkpoint or
     pause taken before that landing succeeds restores it, so that after task attribution sequence progress needs only the current-context record and Git, which confirms
-    whether the recorded batch landed. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    whether the recorded batch landed. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 44. **Host scratchpad**: WHERE the Host keeps working notes for a batch sequence, it MUST keep them in one directory
     under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, and MUST NOT commit or
-    automatically delete them; the user removes the directory. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    automatically delete them; the user removes the directory. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 45. **Scratchpad non-authority**: The Host scratchpad MUST stay free-form and unread by any command; the Host MUST NOT
     pass it to a role as authority or rely on it for resume, and a scratchpad that disagrees with current context or
-    Git yields to them. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    Git yields to them. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 46. **Outcome evidence**: WHEN the user delegates an outcome, the Host MUST assess the original request and
     constraints through representative usage, labelling inferred criteria provisional.
 47. **Comparable gains**: WHEN claiming improvement, the Host MUST show a gain beyond measurement variation
@@ -349,15 +350,18 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
 91. **Durable outcome**: WHEN completing transferred work, the Host MUST retain the verified outcome and evidence reference independently of the replaceable checkpoint.
 92. **Context rotation**: WHEN replacing checkpoint detail with links, the Host MUST verify the destinations first and keep usable facts on failure. Keep recovery, source, extensions and assignments inline for each unfinished task.
 93. **Choice retention**: WHEN retaining a consequential choice, the Host SHOULD record source, alternatives, reasons, evidence, assumptions, dependencies, replacement and reopening conditions in the workspace or existing notes. Link project decisions to their durable owners.
+94. **Asset-only selection**: Selection MUST preserve the project default, task evidence, lifecycle authority, workspaces, product documents and checkpoint.
+95. **Adaptive context**: The Host and roles MUST load the common context and `.devkit/managed/development/context/adaptive-dev.md` once per context before Adaptive work and after context loss. Inspection alone grants no SDD authority.
+96. **Legacy identity refusal**: The former `incubation` name MUST NOT be accepted as a bundle (`SELECTION_INVALID`) or approach (`DEVELOPMENT_CONFIG_INVALID`). The kernel MUST NOT read `.devkit/incubation.md` as a fallback.
 
 ## 4. Interfaces and Data Contracts
 
 ### Distribution and entry
 
-Install devkit-adaptive, which requires the document system and harness, then select `uv run devkit add adaptive-dev`
-(`adaptive-dev:core`, the bundle's only preset). The entry skill uses the existing skill projection; the five role
+Install devkit-development, which requires the document system and harness, then select `uv run devkit add development`
+(`development:core` or `development:all`). The entry skill uses the existing skill projection; the five role
 files are bundle role files (`CAP-DIST-agent-projections#bundle-role-files`) deployed only to
-`.devkit/managed/adaptive-dev/roles/<role>.md`. The distribution is not a bundle snapshot source
+`.devkit/managed/development/adaptive/roles/<role>.md`. The distribution is not a bundle snapshot source
 (`BUNDLE_SNAPSHOT_UNSUPPORTED`).
 
 For one new request the Host reads the approach once from `uv run devkit config task-approach`, which returns the project
@@ -375,7 +379,7 @@ Policy errors such as `DEVELOPMENT_CONFIG_INVALID` and `CONFIG_LOCAL_KEY_FORBIDD
 over `ARGUMENT_INVALID` and `TASK_APPROACH_UNRESOLVED`. These errors exit 2. An SDD task resolves
 successfully and stops adaptive work even before a Unit exists. Recover the original evidence before
 continuing. Only work predating task selection qualifies for the reference's legacy recovery.
-Read `get-context adaptive-dev` once and the docs context and instructions before relevant document work.
+Read `get-context development` and `.devkit/managed/development/context/adaptive-dev.md` once and the docs context and instructions before relevant document work.
 
 The entry skill reads its references conditionally. Under adaptive development, independent document and project
 checks and the protections of retained SDD artifacts remain applicable. Sync owns the pristine current-context
@@ -432,11 +436,11 @@ entries; a project `disable` entry or deselecting the bundle removes them.
 
 | Role | Base subagent | Role file | Git boundary |
 | --- | --- | --- | --- |
-| planner | `role-worker` | `.devkit/managed/adaptive-dev/roles/planner.md` | Read-only sources, index and HEAD |
-| implementer | `implementer` | `.devkit/managed/adaptive-dev/roles/implementer.md` | Writes only its recorded scope; commits only with the brief's commit authority; no final integration or publication |
-| reviewer | `reviewer` | `.devkit/managed/adaptive-dev/roles/reviewer.md` | Read-only product sources and Git; assigned ignored probe or test outputs only |
-| documenter | `implementer` | `.devkit/managed/adaptive-dev/roles/documenter.md` | Writes only its assigned document paths; commits only with the brief's commit authority; never edits `.devkit/adaptive-dev.md` |
-| clarifier | `role-worker` | `.devkit/managed/adaptive-dev/roles/clarifier.md` | Read-only; invents no user decision |
+| planner | `role-worker` | `.devkit/managed/development/adaptive/roles/planner.md` | Read-only sources, index and HEAD |
+| implementer | `implementer` | `.devkit/managed/development/adaptive/roles/implementer.md` | Writes only its recorded scope; commits only with the brief's commit authority; no final integration or publication |
+| reviewer | `reviewer` | `.devkit/managed/development/adaptive/roles/reviewer.md` | Read-only product sources and Git; assigned ignored probe or test outputs only |
+| documenter | `implementer` | `.devkit/managed/development/adaptive/roles/documenter.md` | Writes only its assigned document paths; commits only with the brief's commit authority; never edits `.devkit/adaptive-dev.md` |
+| clarifier | `role-worker` | `.devkit/managed/development/adaptive/roles/clarifier.md` | Read-only; invents no user decision |
 
 The base subagents are the `essential` bundle's generic subagents (`CAP-DIST-essential-bundle`), whose host support
 statements apply; a role file grants no host, model or approval override. An extension overlay is a role file that
@@ -454,7 +458,7 @@ caller retains its own required records.
 
 ### Evidence-scoring test support
 
-`python packages/devkit-adaptive/tests/support/adaptive_behavior_scorer.py <evidence.json>` scores supplied evidence
+`python packages/devkit-development/tests/support/adaptive_behavior_scorer.py <evidence.json>` scores supplied evidence
 without invoking a model; its module docstring holds the evidence schema, verdicts and limits.
 
 ### Product notes and resume

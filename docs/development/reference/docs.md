@@ -217,9 +217,9 @@ devkit-docs knows no delivery process. Other distributions register through entr
 
 | Entry point group | Provider registers | Read by |
 | --- | --- | --- |
-| `devkit.docs.status_overlay` | How `devkit docs list` shows proposals under Planning (devkit-spec) | `devkit docs list` |
-| `devkit.docs.active_work` | Which proposals and specs are under way per document (devkit-spec) | `devkit docs show` (rule and Living Spec document IDs), `devkit docs list --active-work`, the area rollup's `active_work` option |
-| `devkit.docs.blockers` | What holds a document up: pending questions, unresolved problems and unfinished dependencies of the work targeting it, blocking feedback on it (devkit-spec) | the area rollup's `blockers` option only |
+| `devkit.docs.status_overlay` | How `devkit docs list` shows proposals under Planning (devkit-development) | `devkit docs list` |
+| `devkit.docs.active_work` | Which proposals and specs are under way per document (devkit-development) | `devkit docs show` (rule and Living Spec document IDs), `devkit docs list --active-work`, the area rollup's `active_work` option |
+| `devkit.docs.blockers` | What holds a document up: pending questions, unresolved problems and unfinished dependencies of the work targeting it, blocking feedback on it (devkit-development) | the area rollup's `blockers` option only |
 
 devkit-docs itself provides the `devkit.context_documents` provider (`features/documents/services/context_documents.py`):
 `devkit get-context` lists a registered namespace's mirror of a `docs/`-rooted context directory
@@ -275,8 +275,8 @@ roles = { "essential:scout" = { level = "compact" }, "essential:reviewer" = { le
 `uv run devkit override create docs:roles` writes `.devkit/overrides/docs/roles/doc-writer.md`. Projection rules and
 model-level mappings: `CAP-DIST-agent-projections` and the [distribution reference](distribution.md).
 
-Installing devkit-spec additionally selects its lifecycle assets. `uv run devkit remove spec` removes selected assets,
-not installed Python command extensions. A clean document-only runtime installs devkit-docs without devkit-spec.
+Installing devkit-development mounts both command groups. Select assets with `uv run devkit add development`. `uv run devkit remove development` removes selected assets,
+not installed Python command extensions. A clean document-only runtime installs devkit-docs without devkit-development.
 
 ## Modules
 

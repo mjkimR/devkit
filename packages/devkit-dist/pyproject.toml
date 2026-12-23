@@ -18,7 +18,7 @@ dependencies = [
 # Dense and hybrid devkit_dist.features.search: numpy, tokenizers and the default embedding model.
 search = [
     "numpy>=2.0",
-    "tokenizers>=0.20",
+    "tokenizers>=0.20,<1",  # Search loads the 0.x Tokenizer.get_vocab_size API.
     "devkit-embed>=0.1,<0.2",
 ]
 

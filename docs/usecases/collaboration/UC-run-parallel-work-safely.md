@@ -8,8 +8,8 @@ supporting_actors:
   - Workers or developer sessions running the other tasks in their own worktrees
   - Git (the repository's common directory and its worktrees)
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/scope/cli/commands.py
-  - packages/devkit-spec/src/devkit_spec/features/scope/usecases/collection.py
+  - packages/devkit-development/src/devkit_spec/features/scope/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/features/scope/usecases/collection.py
 status: active
 created_at: 2026-10-13
 capabilities:
@@ -26,7 +26,7 @@ capabilities:
 - **Goal**: select parallel execution and integration order using shared-path evidence and explicit uncertainty.
 - **Scope**: Host comparison and observation through CAP-COLL-work-scope-registry.
 - **Trigger**: the orchestrator needs to schedule two or more planned or running units.
-- **Preconditions**: devkit-spec is installed; declarations follow CAP-TRACE-code-entrypoints.
+- **Preconditions**: devkit-development is installed; declarations follow CAP-TRACE-code-entrypoints.
 
 ## 2. Main Success Scenario
 

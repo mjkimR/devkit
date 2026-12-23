@@ -18,7 +18,10 @@ from devkit_agt.features.workflow import (
 )
 from testsupport.workflow import SIMPLE, run_cli, write_config, write_receipt, write_unit
 
-WORKFLOWS = Path(__file__).resolve().parents[6] / "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows"
+WORKFLOWS = (
+    Path(__file__).resolve().parents[6]
+    / "packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows"
+)
 
 
 def _workflow(root: Path, name: str, anchor: str) -> Path:
@@ -78,7 +81,7 @@ def test_sdd_excludes_anchors_before_any_write(
 
 
 def test_shadowed_workflow_retains_exclusions_and_other_anchor_stays_independent(tmp_path: Path) -> None:
-    managed = ".devkit/managed/spec/workflows/sdd-proposal.md"
+    managed = ".devkit/managed/development/workflows/sdd-proposal.md"
     (tmp_path / managed).parent.mkdir(parents=True)
     (tmp_path / managed).write_bytes((WORKFLOWS / "sdd-proposal.md").read_bytes())
     write_receipt(tmp_path, [{"kind": "workflow", "id": "sdd-proposal", "entrypoints": [managed]}])
@@ -126,7 +129,7 @@ def test_shadowed_workflow_retains_exclusions_and_other_anchor_stays_independent
 
 @pytest.mark.parametrize(("override", "anchor"), [(None, "spec.md"), ("other.md", "spec.md"), ("other.md", "other.md")])
 def test_binding_exclusions_follow_existing_anchor_aliases(tmp_path: Path, override: str | None, anchor: str) -> None:
-    managed = ".devkit/managed/spec/workflows/sdd-spec-feature.md"
+    managed = ".devkit/managed/development/workflows/sdd-spec-feature.md"
     (tmp_path / managed).parent.mkdir(parents=True)
     (tmp_path / managed).write_bytes((WORKFLOWS / "sdd-spec-feature.md").read_bytes())
     write_receipt(tmp_path, [{"kind": "workflow", "id": "sdd-spec-feature", "entrypoints": [managed]}])

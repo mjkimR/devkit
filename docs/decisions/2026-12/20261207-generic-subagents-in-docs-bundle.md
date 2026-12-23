@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-generic-subagents-in-docs-bundle] Generic development subagents in the docs bundle with role-file overlays
 
+Superseded in part by `ADR-paired-development-installation`: the direct bundle role directory requirement for the five Adaptive kernel overlays only. Generic limits, role fields and skill-local placement remain.
+
 Superseded in part by `ADR-essential-delegation-package`: the clause that the `docs` bundle's `core` preset ships the
 generic subagents and the rejection of a new package; its role-file overlay, fixed limits and the `devkit` bundle's
 exclusion of subagents remain.

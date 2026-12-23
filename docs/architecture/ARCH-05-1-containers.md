@@ -21,7 +21,7 @@ devkit is structured as a Python monorepo using `uv` workspaces. Each workspace 
 | Layer | Root | Units | Boundary |
 | --- | --- | --- | --- |
 | Foundation and runtime libraries | `libs/` | `devkit-advisory`, `devkit-cli`, `devkit-core` | Checked: no requirement on a member or source outside `libs/` |
-| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt`, `devkit-docs`, `devkit-spec`, `devkit-adaptive` | Checked: no requirement outside `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and `packages/` |
+| Platform and delivery | `packages/` | `devkit-dist`, `devkit-agt`, `devkit-docs`, `devkit-development` | Checked: no requirement outside `libs/`, `bundles/`, `models/` (the `search` extra of `devkit-dist`) and `packages/` |
 | Content bundles | `bundles/` | `devkit-essential`, `devkit-catalog`, `devkit-starter` | Checked: no requirement outside `bundles/`; shipped rule modules run inside the `devkit-agt` rule engine, imports not checked |
 | Optional CLI extensions | `extensions/` | `devkit-dispatch`, `devkit-viewer` | Checked: no unit outside `extensions/` requires them; mounted through `devkit.commands` |
 | Repository tooling | `tools/` | `devkit-dev` | Published in the release inventory, not a consumer install target; checked only for no requirement on an `extensions/` member |
@@ -42,8 +42,7 @@ graph TD
             PkgDist["packages/devkit-dist<br>(devkit-dist wheel, devkit executable)"]
             PkgDevkit["packages/devkit-agt<br>(devkit-agt wheel)"]
             PkgDocs["packages/devkit-docs<br>(devkit-docs wheel, document system)"]
-            PkgSpec["packages/devkit-spec<br>(devkit-spec wheel)"]
-            PkgAdaptive["packages/devkit-adaptive<br>(devkit-adaptive wheel)"]
+            PkgDevelopment["packages/devkit-development<br>(devkit-development wheel)"]
         end
         subgraph Bundles ["Content bundles (bundles/)"]
             PkgEss["bundles/devkit-essential<br>(devkit-essential wheel, generic delegation content)"]
@@ -79,15 +78,14 @@ graph TD
     PkgDist -.->|Dev dependency (asset distribution only)| DevTools
     PkgDevkit -.->|Dev dependency (CLI harness)| DevTools
     ModelEmbed -.->|Optional search extra| PkgDist
-    PkgAdaptive -->|Exact actual-version dependency| PkgDocs
     PkgDocs -->|Harness dependency| PkgDevkit
     PkgDocs -->|Exact actual-version dependency| PkgEss
     PkgCat -->|Exact actual-version dependency| PkgEss
     PkgEss -.->|Generic subagents and orchestration stance| DevTools
     PkgDocs -.->|Document commands and rules| DevTools
-    PkgSpec -->|Document dependency| PkgDocs
-    PkgSpec -->|Harness dependency| PkgDevkit
-    PkgSpec -.->|SDD commands and agent assets| DevTools
+    PkgDevelopment -->|Document dependency| PkgDocs
+    PkgDevelopment -->|Harness dependency| PkgDevkit
+    PkgDevelopment -.->|SDD and Adaptive commands and assets| DevTools
     PkgViewer -->|Exact actual-version dependency| PkgDist
     PkgViewer -.->|Optional docs extra| PkgDocs
     PkgViewer -.->|Local read-only viewer| DevTools
@@ -99,7 +97,7 @@ graph TD
 
 ## 2. Package Breakdown
 
-Application wheels own independent regular packages: `devkit_dist`, `devkit_agt`, `devkit_docs`,
+The optional `devkit-development` wheel owns both `devkit_spec` and `devkit_adaptive` (`ADR-paired-development-installation`). The application modules are `devkit_dist`, `devkit_agt`, `devkit_docs`,
 `devkit_spec`, `devkit_adaptive` and `devkit_viewer`. `devkit_core` owns the shared foundation and `devkit_cli` the command-line boundary. Only `devkit-advisory`
 continues to ship the PEP 420 `devkit.advisory` API; it never ships `devkit/__init__.py`.
 No installed file belongs to two wheels. Foundation and application distributions retain unchanged versions, except in a
@@ -172,28 +170,22 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   disposable read-only Cypher queries (`ADR-document-graph-projection`). It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.
 
-#### `devkit-spec` (`packages/devkit-spec`)
-- **Distribution Wheel**: `devkit_spec-<version>-py3-none-any.whl`
-- **CLI**: `devkit spec` (`new`, `proposal`, `policy`, `entrypoints`, `scope`, `worker`, `wave`), mounted through
+#### `devkit-development` (`packages/devkit-development`)
+- **Distribution Wheel**: `devkit_development-<version>-py3-none-any.whl`
+- **CLI**: `devkit spec` (`new`, `proposal`, `policy`, `entrypoints`, `scope`, `worker`, `wave`), and `devkit adaptive` (extensions, plan, boundary and context) through
   `devkit.commands`.
 - **Contents**: Proposals, spec bundles, delivery integration, code entrypoints (derive and apply), scope registry,
-  delivery policy, worker inspection, the lifecycle rules, and the `spec` guidance bundle with its workflows,
-  rules, templates and opt-in docs skeleton. The `spec` bundle ships lifecycle rule assets; the `docs` bundle
-  ships document rule assets whose wrappers import `devkit_docs`. `devkit-spec` registers the `spec` status overlay
+  delivery policy, worker inspection, the lifecycle rules, and the explicitly selected `development` bundle with its workflows,
+  rules, templates, Adaptive skills and five kernel overlays. The docs bundle owns the optional docs skeleton. The `development` bundle ships lifecycle rule assets; the `docs` bundle
+  ships document rule assets whose wrappers import `devkit_docs`. `devkit-development` registers the `spec` status overlay
   that shows a draft proposal under Planning as `reviewing`.
 - **Dependencies**: `devkit-docs`, `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core`, `click` and `pyyaml` (internal wheels pinned to selected
   actual versions); its `search` extra requires `devkit-docs[search]`. Its proposal acceptance and handoff run through the `devkit spec proposal` CLI,
   and the base harness remains SDD-agnostic (`ADR-document-system`).
-- **Generic first**: a generic capability that devkit-spec needs MUST be added to the base packages
-  (`devkit-core`, `devkit-dist`, `devkit-agt` or `devkit-docs`) first; devkit-spec keeps only spec-driven behavior.
+- **Generic first**: a generic capability that devkit-development needs MUST be added to the base packages
+  (`devkit-core`, `devkit-dist`, `devkit-agt` or `devkit-docs`) first; devkit-development keeps approach-specific behavior.
   `RULE-architecture` keeps the base packages from importing `devkit_spec`; the placement itself is review only.
-- **Contracts**: `CAP-HARN-command-mount`, `CAP-HARN-agent-guidance`.
-
-#### `devkit-adaptive` (`packages/devkit-adaptive`)
-- **Contents**: The opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and
-  context commands.
-- **Dependencies**: `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned
-  to selected actual versions); it never imports `devkit_spec`.
+- **Contracts**: `CAP-HARN-command-mount`, `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-kernel`.
 
 ### Content bundles (`bundles/`)
 
@@ -206,8 +198,7 @@ Content-only wheel with no runtime dependency. It owns the auto-selected `essent
 preset carries the generic `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the
 orchestration stance document, and the opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`,
 `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review` skills (`CAP-DIST-essential-bundle`,
-`ADR-essential-delegation-package`). devkit-docs and devkit-catalog require it at an exact pin; devkit-spec and
-devkit-adaptive get it through devkit-docs.
+`ADR-essential-delegation-package`). devkit-docs and devkit-catalog require it at an exact pin; devkit-development gets it through devkit-docs.
 
 #### `devkit-catalog` (`bundles/devkit-catalog`)
 
@@ -243,7 +234,7 @@ Example external content package demonstrating bundle authoring.
   consumes foundation primitives, distribution project support and `devkit.advisory`. The optional extra `docs`
   (`devkit-viewer[docs]`) adds `devkit-docs`, pinned to its exact version and imported only by the area endpoints for
   the area status; installing it brings `devkit-agt` with `devkit-docs`, the base wheel does not. The viewer uses the
-  `devkit-docs` area rollup for the area status and no `devkit-spec` code; the page parses every other document
+  `devkit-docs` area rollup for the area status and no `devkit-development` code; the page parses every other document
   itself.
 - **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`, `ADR-viewer-without-harness-dependency`,
   `ADR-viewer-area-status-data-path`.

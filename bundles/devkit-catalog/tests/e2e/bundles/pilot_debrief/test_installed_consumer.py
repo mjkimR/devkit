@@ -43,7 +43,7 @@ def test_installed_pilot_debrief_without_delivery_packages(
         python,
         "-c",
         "from importlib.metadata import distributions; "
-        "assert not {'devkit-agt','devkit-docs','devkit-spec'} & {d.metadata['Name'] for d in distributions()}",
+        "assert not {'devkit-agt','devkit-docs','devkit-development'} & {d.metadata['Name'] for d in distributions()}",
     )
     consumer = tmp_path / "consumer"
     consumer.mkdir()
@@ -62,7 +62,7 @@ def test_installed_pilot_debrief_without_delivery_packages(
     for absent in (
         "docs",
         "specs",
-        ".devkit/managed/spec",
+        ".devkit/managed/development",
         ".devkit/adaptive-dev.md",
         ".devkit/transient/pilot-debrief",
     ):

@@ -10,18 +10,17 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "devkit-adaptive",
     "devkit-advisory",
     "devkit-agt",
     "devkit-catalog",
     "devkit-cli",
     "devkit-core",
     "devkit-dev",
+    "devkit-development",
     "devkit-dispatch",
     "devkit-dist",
     "devkit-docs",
     "devkit-essential",
-    "devkit-spec",
     "devkit-starter",
     "devkit-viewer",
 ]
@@ -30,9 +29,9 @@ members = [
 dev = [
     { name = "devkit-agt", extras = ["search"], editable = "packages/devkit-agt" },
     { name = "devkit-dev", editable = "tools/devkit-dev" },
+    { name = "devkit-development", extras = ["search"], editable = "packages/devkit-development" },
     { name = "devkit-dispatch", editable = "extensions/devkit-dispatch" },
     { name = "devkit-docs", extras = ["graph", "search"], editable = "packages/devkit-docs" },
-    { name = "devkit-spec", extras = ["search"], editable = "packages/devkit-spec" },
     { name = "devkit-viewer", editable = "extensions/devkit-viewer" },
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8.0.0" },
@@ -172,27 +171,6 @@ wheels = [
 ]
 
 [[package]]
-name = "devkit-adaptive"
-version = "0.2.2"
-source = { editable = "packages/devkit-adaptive" }
-dependencies = [
-    { name = "click" },
-    { name = "devkit-advisory" },
-    { name = "devkit-core" },
-    { name = "devkit-dist" },
-    { name = "devkit-docs" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "click", specifier = ">=8.1.7" },
-    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
-    { name = "devkit-core", editable = "libs/devkit-core" },
-    { name = "devkit-dist", editable = "packages/devkit-dist" },
-    { name = "devkit-docs", editable = "packages/devkit-docs" },
-]
-
-[[package]]
 name = "devkit-advisory"
 version = "0.2.0"
 source = { editable = "libs/devkit-advisory" }
@@ -245,8 +223,8 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "devkit-adaptive" },
     { name = "devkit-agt" },
+    { name = "devkit-development" },
     { name = "devkit-dist" },
 ]
 
@@ -255,8 +233,8 @@ requires-dist = [{ name = "devkit-essential", editable = "bundles/devkit-essenti
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "devkit-adaptive", editable = "packages/devkit-adaptive" },
     { name = "devkit-agt", editable = "packages/devkit-agt" },
+    { name = "devkit-development", editable = "packages/devkit-development" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
 ]
 
@@ -304,6 +282,54 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [{ name = "devkit-agt", editable = "packages/devkit-agt" }]
+
+[[package]]
+name = "devkit-development"
+version = "0.2.2"
+source = { editable = "packages/devkit-development" }
+dependencies = [
+    { name = "click" },
+    { name = "devkit-advisory" },
+    { name = "devkit-agt" },
+    { name = "devkit-core" },
+    { name = "devkit-dist" },
+    { name = "devkit-docs" },
+    { name = "pyyaml" },
+]
+
+[package.optional-dependencies]
+search = [
+    { name = "devkit-docs", extra = ["search"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pyright" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "click", specifier = ">=8.1.7" },
+    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
+    { name = "devkit-agt", editable = "packages/devkit-agt" },
+    { name = "devkit-core", editable = "libs/devkit-core" },
+    { name = "devkit-dist", editable = "packages/devkit-dist" },
+    { name = "devkit-docs", editable = "packages/devkit-docs" },
+    { name = "devkit-docs", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit-docs" },
+    { name = "pyyaml", specifier = ">=6.0.1" },
+]
+provides-extras = ["search"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pyright", specifier = ">=1.1.390" },
+    { name = "pytest", specifier = ">=8.0.0" },
+    { name = "pytest-cov", specifier = ">=5.0.0" },
+    { name = "ruff", specifier = ">=0.9.0" },
+]
 
 [[package]]
 name = "devkit-dispatch"
@@ -363,7 +389,7 @@ requires-dist = [
     { name = "jinja2", specifier = ">=3.1.6,<4" },
     { name = "numpy", marker = "extra == 'search'", specifier = ">=2.0" },
     { name = "pyyaml", specifier = ">=6.0.1" },
-    { name = "tokenizers", marker = "extra == 'search'", specifier = ">=0.20" },
+    { name = "tokenizers", marker = "extra == 'search'", specifier = ">=0.20,<1" },
     { name = "tomlkit", specifier = ">=0.13" },
 ]
 provides-extras = ["search"]
@@ -451,54 +477,6 @@ dev = [
 dev = [
     { name = "devkit-agt", editable = "packages/devkit-agt" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
-]
-
-[[package]]
-name = "devkit-spec"
-version = "0.2.2"
-source = { editable = "packages/devkit-spec" }
-dependencies = [
-    { name = "click" },
-    { name = "devkit-advisory" },
-    { name = "devkit-agt" },
-    { name = "devkit-core" },
-    { name = "devkit-dist" },
-    { name = "devkit-docs" },
-    { name = "pyyaml" },
-]
-
-[package.optional-dependencies]
-search = [
-    { name = "devkit-docs", extra = ["search"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pyright" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "click", specifier = ">=8.1.7" },
-    { name = "devkit-advisory", editable = "libs/devkit-advisory" },
-    { name = "devkit-agt", editable = "packages/devkit-agt" },
-    { name = "devkit-core", editable = "libs/devkit-core" },
-    { name = "devkit-dist", editable = "packages/devkit-dist" },
-    { name = "devkit-docs", editable = "packages/devkit-docs" },
-    { name = "devkit-docs", extras = ["search"], marker = "extra == 'search'", editable = "packages/devkit-docs" },
-    { name = "pyyaml", specifier = ">=6.0.1" },
-]
-provides-extras = ["search"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pyright", specifier = ">=1.1.390" },
-    { name = "pytest", specifier = ">=8.0.0" },
-    { name = "pytest-cov", specifier = ">=5.0.0" },
-    { name = "ruff", specifier = ">=0.9.0" },
 ]
 
 [[package]]

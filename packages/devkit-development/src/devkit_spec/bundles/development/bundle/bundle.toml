@@ -1,0 +1,296 @@
+schema = 1
+name = "development"
+version = "0.2.2"
+default_preset = "core"
+auto_select = false
+
+[[assets]]
+id = "development-pointer"
+kind = "guidance"
+source = "guidance/development-pointer.md"
+
+
+[[assets]]
+id = "task-coverage"
+kind = "rule"
+source = "rules/task_coverage"
+
+
+[[assets]]
+id = "spec-lifecycle"
+kind = "rule"
+source = "rules/spec_lifecycle"
+
+
+[[assets]]
+id = "spec-progress"
+kind = "rule"
+source = "rules/spec_progress"
+
+
+[[assets]]
+id = "spec"
+kind = "skill"
+source = "skills/spec"
+
+
+[[assets]]
+id = "spec-next"
+kind = "skill"
+source = "skills/spec-next"
+
+
+[[assets]]
+id = "spec-specify"
+kind = "skill"
+source = "skills/spec-specify"
+
+
+[[assets]]
+id = "spec-plan"
+kind = "skill"
+source = "skills/spec-plan"
+
+
+[[assets]]
+id = "spec-tasks"
+kind = "skill"
+source = "skills/spec-tasks"
+
+
+[[assets]]
+id = "spec-review"
+kind = "skill"
+source = "skills/spec-review"
+
+
+[[assets]]
+id = "spec-ux-review"
+kind = "skill"
+source = "skills/spec-ux-review"
+
+
+[[assets]]
+id = "spec-review-proposal"
+kind = "skill"
+source = "skills/spec-review-proposal"
+
+
+[[assets]]
+id = "spec-sync"
+kind = "skill"
+source = "skills/spec-sync"
+
+
+[[assets]]
+id = "spec-integrate"
+kind = "skill"
+source = "skills/spec-integrate"
+
+
+[[assets]]
+id = "spec-delegate"
+kind = "skill"
+source = "skills/spec-delegate"
+
+
+[[assets]]
+id = "spec-orchestrate"
+kind = "skill"
+source = "skills/spec-orchestrate"
+invocation = "user"
+
+
+[[assets]]
+id = "spec-rule"
+kind = "skill"
+source = "skills/spec-rule"
+
+
+[[assets]]
+id = "spec-feedback"
+kind = "skill"
+source = "skills/spec-feedback"
+
+
+[[assets]]
+id = "spec-entrypoints"
+kind = "skill"
+source = "skills/spec-entrypoints"
+
+
+[[assets]]
+id = "reconcile-contract"
+kind = "rule"
+source = "rules/reconcile_contract"
+
+
+[[assets]]
+id = "proposal-boundaries"
+kind = "rule"
+source = "rules/proposal_boundaries"
+
+
+[[assets]]
+id = "sdd-session-feature"
+kind = "workflow"
+source = "workflows/sdd-session-feature.md"
+
+[[assets]]
+id = "sdd-session-bugfix"
+kind = "workflow"
+source = "workflows/sdd-session-bugfix.md"
+
+[[assets]]
+id = "sdd-spec-feature"
+kind = "workflow"
+source = "workflows/sdd-spec-feature.md"
+
+[[assets]]
+id = "sdd-spec-bugfix"
+kind = "workflow"
+source = "workflows/sdd-spec-bugfix.md"
+
+[[assets]]
+id = "sdd-proposal"
+kind = "workflow"
+source = "workflows/sdd-proposal.md"
+
+
+[[assets]]
+id = "triage"
+kind = "subagent"
+source = "subagents/triage.md"
+
+[[assets]]
+id = "decomposer"
+kind = "subagent"
+source = "subagents/decomposer.md"
+
+[[assets]]
+id = "git-operator"
+kind = "subagent"
+source = "subagents/git-operator.md"
+
+[[assets]]
+id = "development-worker"
+kind = "subagent"
+source = "subagents/development-worker.md"
+
+[[assets]]
+id = "planning-worker"
+kind = "subagent"
+source = "subagents/planning-worker.md"
+
+
+[[assets]]
+id = "brownfield-adoption"
+kind = "playbook"
+source = "playbooks/brownfield-adoption"
+
+[[assets]]
+id = "sdd-baseline"
+kind = "playbook"
+source = "playbooks/sdd-baseline"
+
+[[assets]]
+id = "feedback-hygiene"
+kind = "playbook"
+source = "playbooks/feedback-hygiene"
+
+[[assets]]
+id = "adr-consolidation"
+kind = "playbook"
+source = "playbooks/adr-consolidation"
+
+[[assets]]
+id = "feedback-consolidation"
+kind = "playbook"
+source = "playbooks/feedback-consolidation"
+
+[[assets]]
+id = "templates"
+kind = "document"
+source = "templates"
+
+# Spec role files, landing at .devkit/managed/development/roles/<role>.md; each names the `essential` bundle's generic
+# subagent that carries it.
+[[assets]]
+id = "roles"
+kind = "document"
+source = "roles"
+
+
+
+[[assets]]
+id = "adaptive-dev"
+kind = "skill"
+source = "skills/adaptive-dev"
+
+[[assets]]
+id = "steer"
+kind = "skill"
+source = "skills/steer"
+
+[[assets]]
+id = "current-context-template"
+kind = "document"
+source = "adaptive/templates/current-context.md"
+
+# Kernel role files for the essential bundle's generic subagents, landing at .devkit/managed/development/adaptive/roles/<role>.md.
+[[assets]]
+id = "adaptive-roles"
+kind = "document"
+source = "adaptive/roles"
+
+[[assets]]
+id = "context"
+kind = "document"
+source = "context"
+
+[presets.core]
+assets = [
+    "context",
+    "adaptive-dev",
+    "steer",
+    "adaptive-roles",
+    "current-context-template",
+    "templates",
+    "roles",
+    "development-pointer",
+    "task-coverage",
+    "spec-lifecycle",
+    "spec-progress",
+    "reconcile-contract",
+    "proposal-boundaries",
+    "spec",
+    "spec-next",
+    "spec-specify",
+    "spec-plan",
+    "spec-tasks",
+    "spec-review",
+    "spec-ux-review",
+    "spec-review-proposal",
+    "spec-sync",
+    "spec-integrate",
+    "spec-delegate",
+    "spec-orchestrate",
+    "spec-rule",
+    "spec-feedback",
+    "spec-entrypoints",
+    "sdd-session-feature",
+    "sdd-session-bugfix",
+    "sdd-spec-feature",
+    "sdd-spec-bugfix",
+    "sdd-proposal",
+    "triage",
+    "decomposer",
+    "git-operator",
+    "development-worker",
+    "planning-worker",
+    "brownfield-adoption",
+    "sdd-baseline",
+    "feedback-hygiene",
+    "adr-consolidation",
+    "feedback-consolidation",
+]

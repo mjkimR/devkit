@@ -13,7 +13,7 @@ Ask these in one message, with the defaults stated so the user can answer "defau
    decides whether the root `pyproject.toml` is only devkit's tooling manifest or the project's own. Default: a
    tooling manifest only (`uv init --bare`); the project's own files come later.
 3. **Workflow and documents** — Offer the harness by default. Ask whether they need document
-   navigation, Cypher queries, adaptive development, SDD or both workflows. Include the selected
+   navigation, Cypher queries, or the paired Adaptive and SDD workflows. Include the selected
    runtime, extras and [bundle recommendations](bundle-recommendations.md) in one plan.
    Ask about Conventional Commits, skill authoring and optional checks only where relevant.
 
@@ -90,10 +90,10 @@ leave native skills and subagents visible to Git. Keep the project-owned files b
 3. Verify and report as in [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report). Suggest adding
    the [group-aware restore commands](../INSTALL_GUIDE.md#keep-the-projects-dependency-group) to the project's README or setup recipe.
 
-### Adaptive development entry
+### Development entries
 
-For an approved adaptive development installation, follow
-[the adaptive development setup](../INSTALL_GUIDE.md#adaptive-development).
+If the user approved SDD or Adaptive, follow [Select development](../INSTALL_GUIDE.md#select-development)
+for both entries. Keep the [project default](../INSTALL_GUIDE.md#adaptive-development) separate.
 
 ## 6. Optional task recipes
 

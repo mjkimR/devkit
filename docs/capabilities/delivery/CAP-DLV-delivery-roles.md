@@ -11,19 +11,19 @@ usecases:
   - UC-drive-development-to-integration
   - UC-handle-delivery-problems-and-exceptions
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decomposer.md
+  - packages/devkit-development/src/devkit_spec/features/worker/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/development-worker.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/implementer.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/code-reviewer.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/decomposer.md
 ---
 
 # [CAP-DLV-delivery-roles] Delivery roles and worker result validation
 
 ## 1. Summary
 
-The spec bundle's role contracts define each delegated actor's authority and returned evidence. The Host owns
+The development bundle’s SDD role contracts define each delegated actor's authority and returned evidence. The Host owns
 acceptance of worker results; `devkit spec worker inspect` supplies read-only evidence for that decision.
 
 ## 2. Scope & Boundary
@@ -59,24 +59,24 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
    snapshot MUST equal the batch's first snapshot. Leaves keep `x-git-actions: [read]`, return to the orchestrator,
    and a `code-reviewer` lens writes probes only in its own lens subdirectory of the round's probe path, which no
    sibling reads. Lens leaves are siblings at leaf depth; the chain stays Host → activity worker → leaf.
-   Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
-8. **Spec role files**: The `spec` bundle MUST ship role files for `challenger`, `code-reviewer`, `scout`,
-   `implementer`, `reconcile-reviewer` and `ux-reviewer`, each directing the child to run `devkit get-context spec`
-   once and return the fields of its envelope kind; the envelope kinds stay `challenger`, `review`, `scout`,
+   Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
+8. **Spec role files**: The `development` bundle MUST ship role files for `challenger`, `code-reviewer`, `scout`,
+   `implementer`, `reconcile-reviewer` and `ux-reviewer`, each directing the child to run `devkit get-context development` and read `.devkit/managed/development/context/sdd.md`
+   once per context and after context loss and return the fields of its envelope kind; the envelope kinds stay `challenger`, `review`, `scout`,
    `reconcile-check` and `ux-review`, the `code-reviewer` role file keeps its probe path, and the implementer keeps
    its factual return.
-   `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
-9. **Bidirectional challenger**: The `spec` bundle's `challenger` role file MUST direct the challenger, at every effort,
+   `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
+9. **Bidirectional challenger**: The `development` bundle's `challenger` role file MUST direct the challenger, at every effort,
    to read the direction axes and evidence rule the spec skill's direction reference owns, to test a design for both
    unbacked complexity (an abstraction, layer or placeholder without evidence observable now) and an under-scoped
    change (one that ignores a stated driver, creates a second statement of one fact or rule or keeps a recurring cost
    the evidence shows), and to recommend the simplest change that meets the agreed acceptance criteria and the proposal's stated drivers, holding
-   neither the smaller nor the larger change as the default. `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`
-   Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/challenger.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
+   neither the smaller nor the larger change as the default. `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`
+   Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`
 10. **Spawn by role file**: WHEN delegating a role that `[DELEGATE]` resolves to a role file, the caller MUST read host
     status and `x-git-actions` from the contract of the subagent the line names, spawn that subagent and pass the
     absolute role file path with the per-call payload.
-    `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+    `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
 
 ## 4. Interfaces & Data Contracts
 
@@ -85,7 +85,7 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 One Markdown role file per spec support role (`CAP-DIST-agent-projections`), spawned on the generic subagent its
 frontmatter names; `planning-worker`, `development-worker`, `git-operator`, `triage` and `decomposer` stay spec
 subagent contracts. A role file declares `role`, `subagent` and an optional `skill`, and lands at
-`.devkit/managed/spec/roles/<role>.md`. A subagent contract declares `role`, `title`, `description`, an optional
+`.devkit/managed/development/roles/<role>.md`. A subagent contract declares `role`, `title`, `description`, an optional
 `skill` and a `hosts` block for `claude-code`, `codex` and `antigravity`. Extension keys devkit does not interpret:
 the spec subagent contracts declare `x-execution` (`isolated`), `x-invocation` (`optional`) and `x-git-actions`
 (`[read]` for the Backlog roles, `[read, commit]` for the two workers and `[read, lifecycle]` for git-operator, whose
@@ -99,7 +99,7 @@ native host defaults. Projects can override or reset role levels in `.devkit/con
 `CAP-DIST-agent-projections` defines mappings and native limitations; `ADR-subagent-levels` defines the scout
 exception, the original five presets and lean. `ADR-delivery-approval-and-lifecycle-authority`
 supersedes only the scout-only source-level restriction for git-operator. No model level changes `activity-effort`, write scope or verification gates.
-`packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py` checks every shipped role.
+`packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py` checks every shipped role.
 
 The `Skill` column reads from the role file or contract.
 
@@ -200,7 +200,7 @@ WHEN the Host retries a stopped list, it MUST verify each returned item against 
 completed item is never repeated (`SPEC-git-operator-batch-preparation`,
 `MAT-git-operator-batch-dispatch-observation`).
 
-`packages/devkit-spec/tests/integration/bundles/spec/test_git_operator.py` checks registration, projections,
+`packages/devkit-development/tests/integration/bundles/spec/test_git_operator.py` checks registration, projections,
 authority, recovery, worker-input readiness, preparation-list and evidence-separation wording. `MAT-git-operator-development-evidence` records four Terra medium native
 continuation jobs and isolated CLI mutation fixtures separately; selected-model mutation, other live hosts, a live
 partial preparation list and net cost/latency benefit remain unverified. Codex emulation uses explicit paths, per-operation permission and

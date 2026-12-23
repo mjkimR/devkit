@@ -96,12 +96,13 @@ core devkit-core
 cli devkit-cli
 dist devkit-dist
 starter devkit-starter
-adaptive devkit-adaptive
+adaptive devkit-development
+development devkit-development
 catalog devkit-catalog
 docs devkit-docs
 dispatch devkit-dispatch
 essential devkit-essential
-spec devkit-spec
+spec devkit-development
 viewer devkit-viewer
 NAMES
 }

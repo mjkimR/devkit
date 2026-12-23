@@ -36,9 +36,13 @@ sentinel, a next-step field, the context `argv`) MUST take the form `uv run devk
 (`packages/devkit-agt/tests/integration/package/test_agent_output_contract.py`). The user-global installation, which no
 project environment runs, is the one exception: its advisories name `devkit <verb> --global ...` in the bare form
 (`CAP-DIST-global-scope#global-advisory-commands`, `ADR-user-global-advisory-invocation`). Bundle prose MAY name a bare
-`devkit ...` command; the spec bundle's constitution directs agents to run it in the project's documented form. Hooks MAY keep their own direct forms,
+`devkit ...` command; the development bundle's SDD guidance directs agents to run it in the project's documented form. Hooks MAY keep their own direct forms,
 such as the worktree's `.venv` interpreter or `devkit` from `PATH`
 (`ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`).
+
+After `devkit add development`, `devkit get-context development` returns common routing guidance. The two
+approach documents are managed assets read on demand (`CAP-HARN-agent-guidance`). Playbooks use the
+owner prefix, for example `development/sdd-baseline`. Installed commands alone deploy no playbook.
 
 ## 2. Bundle Context (`devkit get-context`)
 

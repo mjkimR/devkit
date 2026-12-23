@@ -10,6 +10,8 @@ created_at: 2026-12-10
 
 # [ADR-adaptive-kernel-recast] Recast adaptive-dev as an orchestration kernel
 
+Superseded in part by `ADR-paired-development-installation`: the kernel bundle identity, preset contents, separate pointer and prohibition of subagents in the entire preset. The Adaptive component still contributes no subagent.
+
 ## 1. Context & Problem Statement
 
 The only adaptive-development consumer installs no `adaptive-dev` asset and runs its delivery on a domain bundle

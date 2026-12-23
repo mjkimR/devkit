@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="878" viewBox="0 0 1040 878"
      role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" fill="#122c45">
   <title id="title">How the devkit CLI reaches application features and shared libraries</title>
-  <desc id="desc">The root command discovers six installed providers. Spec and adaptive depend on docs.
+  <desc id="desc">The root command discovers six installed providers. One devkit-development wheel supplies both Spec and Adaptive. Both depend on docs.
     Docs calls back into spec through entry points. Only area status needs the viewer's optional docs extra.
     The harness and distribution use core. Core and the command toolkit share the advisory protocol.</desc>
   <defs>
@@ -90,8 +90,8 @@
       <text x="359" y="88" fill="#dceef9">Root command line</text>
       <text x="880" y="88">Command boundary</text>
       <text x="249" y="268">Local viewer</text>
-      <text x="523" y="268">Adaptive development</text>
-      <text x="796" y="268">Spec-driven delivery</text>
+      <text x="523" y="268">Adaptive · shared wheel</text>
+      <text x="796" y="268">SDD · shared wheel</text>
       <text x="523" y="403">Document system</text>
       <text x="249" y="515">Codex and ACP</text>
       <text x="796" y="515">Harness engines</text>

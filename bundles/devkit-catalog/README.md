@@ -22,8 +22,8 @@ devkit-agt rule engine, where `devkit-agt` is installed).
 Catalog skills that delegate find the `role-worker` subagent that the `essential` bundle of devkit-essential ships.
 Without that bundle (a deselected `essential` bundle, a selection without its `subagents` preset, or a host without
 its projection) they stop the delegation and report the cause, such as the deselected `essential` bundle; no other
-subagent type takes its place. Adaptive development ships in
-[devkit-adaptive](../../packages/devkit-adaptive/README.md).
+subagent type takes its place. Adaptive development and SDD ship together in
+[devkit-development](../../packages/devkit-development/README.md).
 
 ## Install and Quick Start
 

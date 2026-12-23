@@ -166,7 +166,7 @@ def test_each_generic_subagent_follows_the_named_role_file(name: str) -> None:
     listing = f"{name} {_contract(name).title} {_contract(name).description}".lower()
     for word in ("spec", "devkit", "bundle", "skill", "uiux"):
         assert word not in listing, (name, word)
-    assert "get-context" not in body and ".devkit/managed/spec/" not in body
+    assert "get-context" not in body and ".devkit/managed/development/" not in body
 
 
 @pytest.mark.contract("CAP-DIST-agent-projections#role-file-assignment")

@@ -10,8 +10,8 @@ capabilities:
   - CAP-DLV-adaptive-development
   - CAP-DLV-adaptive-kernel
 entrypoints:
-  - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
-  - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
+  - packages/devkit-development/src/devkit_adaptive/features/extensions/
+  - packages/devkit-development/src/devkit_adaptive/features/plan/
 ---
 
 # [UC-extend-adaptive-development] Extend adaptive development with a domain bundle
@@ -19,12 +19,12 @@ entrypoints:
 ## 1. Goal
 
 - **Goal**: make a domain's roles, checks, gate and document inputs part of adaptive development, so that every
-  project selecting the domain bundle beside `adaptive-dev` gets them with no kernel edit and no per-project setup.
+  project selecting the domain bundle beside `development` gets them with no kernel edit and no per-project setup.
 - **Scope**: the domain bundle's extension file and assets, the `devkit adaptive` kernel commands that resolve and
   apply it, and one batch of a consuming project.
 - **Trigger**: a domain needs a role, a review or a check that the kernel roles and the project's own verification do
   not provide.
-- **Preconditions**: the author maintains the domain bundle source; `devkit-adaptive` is installed where the bundle is
+- **Preconditions**: the author maintains the domain bundle source; `devkit-development` is installed where the bundle is
   tested and where it is consumed; the consuming project uses the `adaptive-dev` approach.
 
 ## 2. Main Success Scenario
@@ -43,7 +43,7 @@ formats are `DESIGN-adaptive-extension-schema`.
    (`CAP-DLV-adaptive-kernel`).
 5. The author pins the resolved task, batch and gate plans of the bundle source in snapshot tests of the bundle's own
    repository; the system prints byte-identical output on every run (`CAP-DLV-adaptive-kernel`).
-6. The project owner selects the domain bundle beside `adaptive-dev` and syncs; every role, check and gate of the
+6. The project owner selects the domain bundle beside `development` and syncs; every role, check and gate of the
    extension is active with no further step, and the project adds its complete verification as a batch check in its
    configuration (`CAP-DLV-adaptive-kernel`).
 7. The coordinator resolves the extensions at the start of product work; the system prints the kernel and domain
@@ -114,7 +114,7 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 ### Scenario 1: Resolves a domain extension in a consuming project
 
 - **Covers**: main success scenario
-- **Given**: a synced project selecting `adaptive-dev` and a domain bundle whose extension declares a play-critic role
+- **Given**: a synced project selecting `development` and a domain bundle whose extension declares a play-critic role
   on its own subagent, an engine-implementer overlay of `implementer`, a task check on `src/` and a playtest gate
 - **When**: `devkit adaptive extensions show --format json` runs
 - **Then**: it exits `0` and lists the five kernel roles, play-critic, engine-implementer extending `implementer`, the
@@ -212,3 +212,11 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 - **Given**: a record whose `Source:` commit is followed by a commit changing `src/engine/physics.gd`
 - **When**: `devkit adaptive context check` runs
 - **Then**: it exits `0` with the `ADAPTIVE_CONTEXT_STALE` warning naming the commit to record
+
+### Scenario: One explicit task leaves the project default intact
+
+- **Given** a project with `development:core` and docs selected,
+- **When** a developer starts a new `/spec` task under Adaptive or a new `/adaptive-dev` task under SDD,
+- **Then** the task follows the explicit entry. A subsequent ordinary request follows the project default.
+  Resuming the earlier task still uses its original evidence.
+- **Covers**: task choice and continuation under `CAP-DIST-sync-and-transactions`.

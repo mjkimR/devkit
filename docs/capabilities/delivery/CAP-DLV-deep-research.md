@@ -46,7 +46,7 @@ citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
 
 1. **Explicit selection**: WHERE `deep-research:core` is selected, sync MUST deploy the entry and its four role documents inside the skill, without registering research subagents or seeding documents or context; no catalog bundle selects it automatically. Test:
    `bundles/devkit-catalog/tests/integration/bundles/test_deep_research.py`.
-2. **Independent installation**: The bundle MUST install with docs and catalog without a devkit-spec distribution,
+2. **Independent installation**: The bundle MUST install with docs and catalog without a devkit-development distribution,
    under the default `sdd` approach. Test: `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
 3. **Explicit invocation**: The bundle MUST declare `invocation = "user"` for the entry, and its skill body MUST open
    with the explicit-only guard; native projection follows `CAP-DIST-agent-projections`. Test:

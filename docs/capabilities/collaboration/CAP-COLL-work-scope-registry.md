@@ -8,9 +8,9 @@ created_at: 2026-10-13
 usecases:
   - UC-run-parallel-work-safely
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/scope/
-  - packages/devkit-spec/src/devkit_spec/features/scope/cli/commands.py
-  - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/cleanup.py
+  - packages/devkit-development/src/devkit_spec/features/scope/
+  - packages/devkit-development/src/devkit_spec/features/scope/cli/commands.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/usecases/cleanup.py
 ---
 
 # [CAP-COLL-work-scope-registry] Work Scope Comparison and Shared Registry
@@ -59,7 +59,7 @@ write, and it is not exclusive ownership. Rationale: `ADR-collect-only-scope-obs
 6. **Atomic publication**: operations on an existing namespace hold its lock while reading, comparing or writing;
    shared readers exclude exclusive writers and never see a partial record. An absent namespace observation is empty
    and may precede a concurrent first registration.
-7. **Cleanup after finish**: devkit-spec's `devkit.post_finish` extension (`devkit_spec.features.delivery.usecases.cleanup.after_finish`) implements both the classic callable contract for `devkit worktree finish` and `devkit_agt.features.integration.ScopedCleanup` (`integration_local_only = True`, `integration_plan`, `integration_validate`, `integration_run`) for `IntegrationService`. It runs in the
+7. **Cleanup after finish**: devkit-development's `devkit.post_finish` extension (`devkit_spec.features.delivery.usecases.cleanup.after_finish`) implements both the classic callable contract for `devkit worktree finish` and `devkit_agt.features.integration.ScopedCleanup` (`integration_local_only = True`, `integration_plan`, `integration_validate`, `integration_run`) for `IntegrationService`. It runs in the
    base after the worktree finish succeeds and removes the records whose worktree is the finished one, at the
    revision it read (`sweep --apply` restricted to those tasks; or `release` for a `--no-worktree` base checkout task); other stale records stay for an explicit sweep. On the `ScopedCleanup` path, `integration_plan` binds each scope record as `CleanupTarget(kind="scope-record", identity=<task_id>, revision="<mode>:<namespace>:<revision>")` (`mode` in `worktree|base`) and the proposal-prune target of `CAP-DLV-proposal-handoff` (4.4), `integration_validate` rejects any revision, namespace or mode drift (`INTEGRATION_REQUEST_STALE`) while permitting already-removed records once the Git part is done: the base HEAD contains the integration's result commit (`context.result_sha`; the source under `[worktree] merge = "ff-only"` or for a cleanup-only request, so later commits on the base are allowed) and the worktree is gone (`SPEC-integration-follow-ups`), and `integration_run` emits `SPEC_POST_FINISH_CLEANUP` notices (`CleanupResult(done=..., notices=...)`).
    Neither of its cleanups stops the other. A proposal prune that fails (a directory that cannot be listed or
@@ -418,9 +418,9 @@ entries and bounded coverage/summary diagnostics; `input-limit` and `result-limi
 `unresolved-input` and `observation-changed`. Uncomputed pairs never count as zero overlap. The
 `SPEC_SCOPE_COLLECTION_PARTIAL` fix offers larger budgets for `source-timeout` only; a `result-limit` is reported.
 
-Checks: `packages/devkit-spec/tests/integration/features/scope/test_collection.py`,
-`packages/devkit-spec/tests/integration/features/scope/test_collection_horizon.py`,
-`packages/devkit-spec/tests/integration/features/scope/test_observation.py` (the committed-range cases of 4.1),
-`packages/devkit-spec/tests/integration/features/scope/test_flow.py` and creation tests under
-`packages/devkit-spec/tests/integration/features/delivery/`; the 4.8 table is checked against the defined codes in
-both directions by `packages/devkit-spec/tests/integration/package/test_documented_codes.py`.
+Checks: `packages/devkit-development/tests/integration/features/scope/test_collection.py`,
+`packages/devkit-development/tests/integration/features/scope/test_collection_horizon.py`,
+`packages/devkit-development/tests/integration/features/scope/test_observation.py` (the committed-range cases of 4.1),
+`packages/devkit-development/tests/integration/features/scope/test_flow.py` and creation tests under
+`packages/devkit-development/tests/integration/features/delivery/`; the 4.8 table is checked against the defined codes in
+both directions by `packages/devkit-development/tests/integration/package/test_documented_codes.py`.

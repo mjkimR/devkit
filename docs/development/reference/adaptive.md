@@ -20,7 +20,7 @@ stop at competing evidence. Open the verification file relative to the workspace
 a transferred completion. A paused task resumes using the original evidence despite a changed default.
 Immediate work can proceed without a workspace.
 
-Install devkit-adaptive and run the commands from any worktree of the repository; they require no approach value.
+Select both sets of guidance with `uv run devkit add development`. For command access alone, install devkit-development and run the commands from any worktree of the repository; they require no approach value.
 
 ```bash
 uv run devkit adaptive extensions show                         # merged extension of the selected bundles and the project
@@ -79,7 +79,7 @@ The toolbar comment is a possible match. I could not check the link to missing.m
 
 ```text
 [SOURCE: game kind=bundle path=.devkit/managed/game/adaptive/extension.toml]
-[ROLE: implementer source=kernel base=implementer extends=- file=.devkit/managed/adaptive-dev/roles/implementer.md]
+[ROLE: implementer source=kernel base=implementer extends=- file=.devkit/managed/development/adaptive/roles/implementer.md]
 [ROLE: engine-implementer source=game base=implementer extends=implementer file=.devkit/managed/game/roles/engine-implementer.md]
 [CHECK: engine-lint tier=task source=game paths=src,scenes timeout=120 argv="python3 .devkit/managed/game/scripts/engine_lint.py"]
 [GATE: playtest source=game roles=play-critic]
@@ -112,7 +112,7 @@ JSON keys: `result` (`pass` or `fail`), `sources`, `findings` (the count), `erro
 ```text
 [CHECK: engine-lint tier=task source=game paths=src,scenes timeout=120 argv="python3 .devkit/managed/game/scripts/engine_lint.py"]
 [ENV: engine-lint DEVKIT_ADAPTIVE_BASE=<commit> DEVKIT_ADAPTIVE_CHANGED=<git-common-dir>/devkit-adaptive/plan/<key>.changed]
-[ROLE: reviewer source=kernel base=reviewer extends=- file=.devkit/managed/adaptive-dev/roles/reviewer.md]
+[ROLE: reviewer source=kernel base=reviewer extends=- file=.devkit/managed/development/adaptive/roles/reviewer.md]
 [DOCUMENT: src/engine/physics.gd owners=CAP-GAME-physics files=docs/capabilities/game/CAP-GAME-physics.md]
 [UNCOVERED: scenes/level1.tscn]
 [PLAN: tier=batch input=base task=- base=<commit> head=<commit> changed=2 changed_file=<path> checks=1 roles=2 documents=1 uncovered=1 document_index=yes]

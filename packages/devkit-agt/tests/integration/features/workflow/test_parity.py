@@ -104,19 +104,19 @@ def _generic_and_role_files(root: Path, *role_files: dict) -> None:
 
 
 def test_a_bundle_role_file_wins_over_a_subagent_and_names_its_carrier(tmp_path: Path) -> None:
-    scout = _role_file(tmp_path, ".devkit/managed/spec/roles/scout.md", "scout", "scout")
-    reviewer = _role_file(tmp_path, ".devkit/managed/spec/roles/code-reviewer.md", "code-reviewer", "reviewer")
-    template = tmp_path / ".devkit/managed/spec/templates/proposal.md"
+    scout = _role_file(tmp_path, ".devkit/managed/development/roles/scout.md", "scout", "scout")
+    reviewer = _role_file(tmp_path, ".devkit/managed/development/roles/code-reviewer.md", "code-reviewer", "reviewer")
+    template = tmp_path / ".devkit/managed/development/templates/proposal.md"
     template.parent.mkdir(parents=True)
     template.write_text("---\nrole: proposal\nsubagent: scout\n---\n")  # outside roles/: not a role file
     _generic_and_role_files(
         tmp_path,
-        {"bundle": "spec", "kind": "document", "id": "roles", "paths": [reviewer, scout]},
+        {"bundle": "development", "kind": "document", "id": "roles", "paths": [reviewer, scout]},
         {
-            "bundle": "spec",
+            "bundle": "development",
             "kind": "document",
             "id": "templates",
-            "paths": [".devkit/managed/spec/templates/proposal.md"],
+            "paths": [".devkit/managed/development/templates/proposal.md"],
         },
     )
     vocabulary = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
@@ -129,8 +129,8 @@ def test_a_bundle_role_file_wins_over_a_subagent_and_names_its_carrier(tmp_path:
 
 
 def test_an_override_role_file_is_cited_instead_of_the_managed_copy(tmp_path: Path) -> None:
-    override = _role_file(tmp_path, ".devkit/overrides/spec/roles/scout.md", "scout", "scout")
-    _generic_and_role_files(tmp_path, {"bundle": "spec", "kind": "document", "id": "roles", "paths": [override]})
+    override = _role_file(tmp_path, ".devkit/overrides/development/roles/scout.md", "scout", "scout")
+    _generic_and_role_files(tmp_path, {"bundle": "development", "kind": "document", "id": "roles", "paths": [override]})
     vocabulary = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
     assert vocabulary is not None and vocabulary.roles["scout"] == RoleContract(override, "scout")
 
@@ -221,8 +221,10 @@ def test_delegate_cites_the_contract(workspace: Path) -> None:
 
 def test_delegate_names_the_subagent_of_a_role_file(workspace: Path) -> None:
     write_config(workspace, CONFIG)
-    contract = _role_file(workspace, ".devkit/managed/spec/roles/reviewer.md", "reviewer", "scout")
-    _generic_and_role_files(workspace, {"bundle": "spec", "kind": "document", "id": "roles", "paths": [contract]})
+    contract = _role_file(workspace, ".devkit/managed/development/roles/reviewer.md", "reviewer", "scout")
+    _generic_and_role_files(
+        workspace, {"bundle": "development", "kind": "document", "id": "roles", "paths": [contract]}
+    )
     unit = write_unit(workspace, ".devkit/transient/work/login")
     (unit / "tasks.md").write_text("- [x] done\n")
     result = _run("next", "-w", str(workspace), "--unit", str(unit), "--no-lint")

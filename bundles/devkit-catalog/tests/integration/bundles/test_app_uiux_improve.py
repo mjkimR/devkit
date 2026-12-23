@@ -66,7 +66,7 @@ def test_explicit_selection_projects_local_roles_and_user_only_entry(tmp_path: P
     for absent in (
         "docs",
         "specs",
-        ".devkit/managed/spec",
+        ".devkit/managed/development",
         ".devkit/managed/deep-research",
         ".devkit/managed/adaptive-dev",
     ):
@@ -463,7 +463,7 @@ def test_local_context_and_plugin_diagnosis_stay_workflow_neutral() -> None:  # 
     )
     assert_rule(guide, "absolute read-only paths", "upstream retention guidance", "consumer ownership")
     policy_dependency = re.compile(
-        r"devkit-spec|(?:worktree|pull_request)\s*=|(?:plan-accept|proposal-handoff|dev-integration)|"
+        r"devkit-development|(?:worktree|pull_request)\s*=|(?:plan-accept|proposal-handoff|dev-integration)|"
         r"devkit (?:spec|workflow)\b|\.devkit/config"
     )
     for path in SKILL.rglob("*.md"):

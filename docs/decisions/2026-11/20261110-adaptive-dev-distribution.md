@@ -10,6 +10,8 @@ created_at: 2026-11-10
 
 # [ADR-adaptive-dev-distribution] Ship the adaptive-dev bundle from a dedicated devkit-adaptive distribution
 
+Superseded in part by `ADR-paired-development-installation`: the dedicated wheel, registration, bundle name, asset location, independent installation, unchanged-version assumption for this move and fresh-install-only transition. Catalog independence and runtime exclusions remain.
+
 Superseded in part by `ADR-essential-delegation-package`: the driver that the catalog stays dependency-free and a snapshot
 source, and the rejection of a catalog requirement, as far as they concern `devkit-essential`; the catalog stays
 content-only and gains no requirement on `devkit-adaptive`, and its other clauses remain. That driver recorded that no

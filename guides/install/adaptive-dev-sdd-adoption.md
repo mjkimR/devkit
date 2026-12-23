@@ -14,19 +14,15 @@ approach = "adaptive-dev"
 ```
 
 Reuse an existing table rather than add a duplicate. Preserve the project's other settings.
-If the spec package is absent, read [canonical package sources](../INSTALL_GUIDE.md#step-3-package-sources)
-and the [already-installed route](existing-repository.md#already-installed) before changing dependencies.
-Inspect the existing direct requirements and their actual dependency group, source and ref. When the project declares
-only devkit-adaptive, present adding devkit-spec in that group while retaining devkit-adaptive. When a direct
-devkit-docs, devkit-agt or devkit-dist requirement exists, present replacing that direct base with devkit-spec in the
-same group. Keep devkit-adaptive and preserve extras at the same source and ref. In particular,
-retain `devkit-docs[graph]` if the project uses Cypher. The `graph` extra belongs to devkit-docs.
-Plain document paths and UX matrices come with devkit-spec through devkit-docs.
-Apply only the approved dependency change through the canonical procedure, including `--no-build-package pyyaml`.
+If either standalone distribution is present, [rehearse paired adoption](paired-development.md) first.
+If development is absent, follow [canonical package sources](../INSTALL_GUIDE.md#step-3-package-sources)
+and the [already-installed route](existing-repository.md#already-installed) to install `devkit-development`.
+Preserve the dependency group, source, ref and extras, including `devkit-docs[graph]` for Cypher.
+If both entries are already available, keep the current installation.
 Carry the [project's dependency group](../INSTALL_GUIDE.md#keep-the-projects-dependency-group)
 through the installation and every command below.
 
-After dependency replacement, verify the runtime binding and then prepare assets:
+Before retrieving the playbook, verify the runtime binding and then prepare assets:
 
 ```bash
 uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
@@ -34,13 +30,14 @@ uv run devkit sync
 uv run devkit status --bundles
 ```
 
-Check for both `docs:core` and `spec:core`. If either is missing, include restoration in the approved
-plan and run `uv run devkit add docs:core spec:core`. This keeps other selected presets such as
+Check for the assets of both `docs:core` and `development:core`. An existing `all` selection also suffices.
+If either set of assets is missing, include restoration in the approved
+plan and run `uv run devkit add docs:core development:core`. This keeps other selected presets such as
 `docs:docs-skeleton`. Recheck `uv run devkit status --bundles` before retrieving the playbook.
 
 ```bash
 uv run devkit config show
-uv run devkit playbook get spec/sdd-baseline
+uv run devkit playbook get development/sdd-baseline
 ```
 
 Verify `configuration.development.approach` remains `adaptive-dev`. Retrieval alone authorizes no playbook execution;

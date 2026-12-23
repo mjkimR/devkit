@@ -239,7 +239,7 @@ def test_command_variants_follow_original_urls_and_extras():
         "devkit-dist": ["devkit-cli==0.1.0", "devkit-core==0.1.0", 'devkit-embed>=0.1; extra == "search"'],
         "devkit-agt": ["devkit-dist==0.1.1", 'devkit-dist[search]; extra == "search"'],
         "devkit-docs": ["devkit-agt==0.1.1"],
-        "devkit-spec": ["devkit-docs==0.1.1"],
+        "devkit-development": ["devkit-docs==0.1.1"],
         "devkit-viewer": [
             "devkit-core==0.1.0",
             "devkit-dist==0.1.1",
@@ -266,7 +266,12 @@ def test_command_variants_follow_original_urls_and_extras():
     assert set(commands) == set(install.VARIANTS)
     assert "v0.1.0/devkit-advisory" in commands["harness"]
     assert "devkit-embed" in commands["search"] and "devkit-dist[search]" in commands["search"]
-    assert "devkit-docs" not in commands["harness"] and "devkit-docs" in commands["sdd"]
+    assert "devkit-docs" not in commands["harness"] and "devkit-docs" in commands["development"]
+    assert "devkit-development @ " in commands["development"]
+    legacy = dict(packages)
+    legacy["devkit-spec"] = legacy.pop("devkit-development")
+    historical = install.commands({**data, "packages": legacy})
+    assert "sdd" in historical and "development" not in historical
     assert commands["advisory"].count(" @ ") == 1
     assert "devkit-docs" not in commands["viewer"] and "devkit-agt" not in commands["viewer"]
     assert "devkit-viewer[docs] @ " in commands["viewer-docs"]

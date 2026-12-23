@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T16:33:36.519697Z'
+status: completed
+summary: round 1; Paired installation, explicit selection, routing, providers, inventory, role mapping and recovery checked. Adaptive checkpoint instructions overlook a migrated template override.
+findings:
+- issue: Adaptive checkpoint creation ignores the project’s migrated current-context template.
+  evidence: guides/install/paired-development.md:182 maps the customized template to the paired override. packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/current-context.md:16 directs agents only to the managed copy. packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py:294-304 copies ordinary upstream files to managed storage and separately records their effective override paths.
+  failure_condition: After a project replays its reviewed adaptive-dev:current-context-template delta onto development:current-context-template, following the Adaptive skill uses the upstream template and silently omits the retained local instructions.
+  suggested_action: In current-context.md:16 direct agents to the receipt-selected template, using .devkit/overrides/development/adaptive/templates/current-context.md when selected and the managed path otherwise. Add a migration assertion for an edited template alongside the role override test.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh independent reviewer with emulated isolation. Working tree, real index and HEAD matched before and after. No outside reads or probes.
+- Host authorized search compatibility bound. Behavioral documentation follows at reconciliation.
+checks:
+  tests: SKIP reviewer used worker results for 80024e043e3f29a42f70af493c5fdd43d12022c1 including 75 post-bound checks and smoke
+  lint: SKIP worker supplied lint, types, committed rules and sync results
+diff_scope:
+  base: c96725c06773ab7497917eacbea7c67e40d5fd58
+  head: 80024e043e3f29a42f70af493c5fdd43d12022c1
+activity_effort: high

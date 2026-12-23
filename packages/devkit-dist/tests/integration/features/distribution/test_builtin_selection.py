@@ -327,10 +327,10 @@ def test_cli_sync_deploys_the_shipped_builtins(target: Path) -> None:
     assert listed["advisory"]["builtin"] and not listed["advisory"]["opted_out"]
     if "starter" in listed:
         assert not listed["starter"]["builtin"] and listed["starter"]["selected"] is None
-    if "spec" in listed:
-        assert (
-            not listed["spec"]["builtin"] and listed["spec"]["auto_select"] and listed["spec"]["selected"] == ["core"]
-        )
+    assert not {"spec", "adaptive-dev"} & listed.keys()
+    if "development" in listed:
+        development = listed["development"]
+        assert not development["builtin"] and not development["auto_select"] and development["selected"] is None
 
 
 def test_cli_remove_persists_false_and_add_clears_it(target: Path) -> None:

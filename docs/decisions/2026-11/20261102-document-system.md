@@ -22,6 +22,8 @@ aliases:
 
 # [ADR-document-system] The document system in devkit-docs and devkit-spec as its SDD layer
 
+Superseded in part by `ADR-paired-development-installation`: the standalone SDD distribution, auto-selected spec bundle, separate pointer, context name, bundle-wide skill prefix, package prerequisite and provider registration owner. Command names, version label, generic-first layering and documents-only support remain.
+
 Superseded in part by `ADR-retire-native-approval-and-moved-ownership-clauses`: the distribution clause assigning every rule asset to the spec bundle and the document templates and docs skeleton in its devkit-spec methodology list; lifecycle templates remain with devkit-spec.
 
 Superseded in part by `ADR-selective-package-versions`: the root-version and same-version qualifiers in the Document package and bundles Package clause; document and SDD ownership and dependency directions remain.

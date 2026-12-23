@@ -8,7 +8,7 @@ supporting_actors:
   - User (instructs the task and confirms unresolved classification)
 status: active
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/SKILL.md.jinja
 created_at: 2026-10-13
 capabilities:
   - CAP-DLV-proposal-handoff
@@ -30,7 +30,7 @@ capabilities:
   that work that needs nothing settled stays light, contract changes get a spec, open directions get a proposal, and
   every approval the user owns is asked at the right moment instead of being inferred or skipped.
 - **Scope**: the `spec` skill's routing, `devkit spec policy`, `devkit spec new` and the delivery workflow
-  definitions of `devkit-spec`.
+  definitions of `devkit-development`.
 - **Trigger**: The user states a development intent (`/spec <intent>` or any development request).
 - **Preconditions**: The Host can identify the project and distinguish a new request from ongoing work.
 
@@ -42,7 +42,9 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 1. The Host resolves the user's explicit SDD request once against the project default for one task
    (`CAP-HARN-agent-guidance#explicit-sdd-intake`). It keeps the task with the active request, checks readiness and
-   loads the spec constitution once in its agent context. At this new task intake it runs one bounded `devkit playbook search`; no candidate names the requested
+   loads the common constitution with `devkit get-context development`, then reads
+   `.devkit/managed/development/context/sdd.md` once per agent context. At intake it runs one bounded
+   `devkit playbook search`. No candidate names the requested
    operation, so it continues without a question (`CAP-HARN-agent-guidance`, `ADR-decision-ledger`).
 2. The agent verifies the task alongside the project policy (`CAP-DLV-project-policy`).
 3. The agent classifies the request on `task-kind`, then `planning-depth` by what must be settled before
@@ -85,7 +87,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   development intake, so the agent runs no playbook search, classifies nothing and creates no Unit; the research
   entry's own skill takes over and work the research later informs starts as ordinary intake
   (`CAP-HARN-agent-guidance`); this routing use case ends.
-- **1f.** The Host cannot find devkit-spec, the synchronized spec and docs assets or a required command,
+- **1f.** The Host cannot find devkit-development, the synchronized development and docs assets or a required command,
   workflow, role or template. It identifies the missing prerequisite and how to restore it, then stops before
   the operation. Resume after authorized repair without changing the project default.
 - **1g.** On continuation, the Host matches active work and all original task evidence, even for a session
@@ -179,7 +181,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ### Scenario 2c: An explicit research invocation is not intake
 - **Covers**: 1e
-- **Given**: an SDD repository with `spec:core` and `deep-research:core` selected
+- **Given**: an SDD repository with `development:core` and `deep-research:core` selected
 - **When**: the user invokes `/deep-research compare directions for X`
 - **Then**: the agent runs no `devkit playbook search`, states no classification, and creates no proposal, spec bundle,
   gate record or envelope
@@ -278,3 +280,11 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **Given**: one clone selects Adaptive by default and another explicitly selects SDD
 - **When**: the Adaptive pickup publishes first but loses its acknowledgment
 - **Then**: the first clone recovers the same task after a default change and the competing clone leaves the published workspace intact
+
+### Scenario: One explicit task leaves the project default intact
+
+- **Given** a project with `development:core` and docs selected,
+- **When** a developer starts a new `/spec` task under Adaptive or a new `/adaptive-dev` task under SDD,
+- **Then** the task follows the explicit entry. A subsequent ordinary request follows the project default.
+  Resuming the earlier task still uses its original evidence.
+- **Covers**: task choice and continuation under `CAP-DIST-sync-and-transactions`.

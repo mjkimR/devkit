@@ -4,7 +4,7 @@
 
 The devkit document system for AI coding agents: the Living Spec document model (kinds, IDs, frontmatter, references,
 aliases, namespaces and the document index), its lookup commands, contract evidence and document rules. It knows no
-delivery process; devkit-spec builds on it. Layer: Platform and delivery (`packages/`, `ARCH-05-1-containers`). It
+delivery process; devkit-development builds on it. Layer: Platform and delivery (`packages/`, `ARCH-05-1-containers`). It
 may require the foundation libraries, devkit-dist, devkit-agt and the content bundle devkit-essential.
 
 ## Provides
@@ -19,7 +19,7 @@ may require the foundation libraries, devkit-dist, devkit-agt and the content bu
 
 ## Install and Quick Start
 
-Installing devkit-spec installs devkit-docs. To use it on its own:
+Installing devkit-development installs devkit-docs. To use it on its own:
 
 ```bash
 uv add --dev "devkit-docs @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=packages/devkit-docs"

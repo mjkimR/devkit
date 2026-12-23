@@ -19,6 +19,8 @@ an existing recovery owner. Absence of a journal alone does not establish that d
 | `RECOVERY_BLOCKED` for an older journal | The diagnostic identifies a journal without `directories` | The same Recovery item owns version compatibility. Read the actual advisory's version-specific FIX and reporting guidance. |
 | `WORKSPACE_UNSAFE` or `SYNC_CONFLICT` at a global destination | The advisory names a symbolic link or an unowned entry under a host's user asset directory (`~/.claude/skills/`, `~/.agents/skills/`, ...), often a link a setup script made; devkit never removes it | `CAP-DIST-global-scope` owns the global boundary; the actual advisory lists the paths. |
 | No journal, but desired-state drift remains | Desired inventory differs, such as a preset change without synchronization | `CAP-DIST-sync-and-transactions` Readiness Gate owns the readiness decision. The [status reference](../development/reference/distribution.md#devkit-status) explains installed-state diagnostic limits. |
+| Legacy adoption rehearsal differs from intended state | Opt-out, mixed wheel ownership, changed stage binding, conflicting local edit or failed verification | The [adoption guide](../../guides/install/paired-development.md) owns preflight and restoration. For an interrupted sync, first follow the matching runtime’s journal advisory. |
+| `ORPHAN_LEFT` after deselection | Edited projected file survives after receipt ownership ends | Use the [withdrawal procedure](../../guides/install/paired-development.md) to preserve edits and verify host discovery before declaring removal. |
 
 Start with the code and evidence reported in the actual diagnostic, then consult that row's owner before acting.
 For pending and blocked cases, the actual advisory and the [consumption instruction](../../packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/consumption.md#completion)
@@ -34,7 +36,7 @@ remaining desired-state drift is therefore still not ready. Installed-state diag
 
 ## Authority boundary
 
-The four rows cover documented sync states, not every unusable journal or possible advisory.
+The rows cover documented sync states, not every unusable journal or possible advisory.
 
 ## Update triggers
 

@@ -11,14 +11,14 @@ usecases:
   - UC-adopt-sdd-from-adaptive-development
   - UC-adopt-in-an-existing-repository
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/sdd-baseline/SKILL.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/playbooks/sdd-baseline/SKILL.md
 ---
 
 # [CAP-DLV-sdd-baseline-adoption] SDD baseline adoption
 
 ## 1. Summary
 
-The `spec:core` bundle supplies the explicit `spec/sdd-baseline` playbook and its ordinary material report template.
+The `development:core` bundle supplies the explicit `development/sdd-baseline` playbook and its ordinary material report template.
 It establishes an evidenced baseline for the user-selected retained adaptive-development product before subsequent
 changes use SDD. `ADR-adaptive-development-and-research` selects this guidance procedure instead of a
 new runtime, CLI or retrospective feature Unit. Baseline preparation can remain incomplete while the product stays in
@@ -39,7 +39,7 @@ adaptive development.
 1. **Explicit entry**: WHEN the user invokes or confirms `sdd-baseline`, the coordinating agent MUST begin bounded
    preparation without changing the effective approach. Size, time and experiment count do not invoke it.
 2. **Preparation state**: WHILE preparing the baseline, the agent MUST keep the approach `adaptive-dev`, including when
-   installing the spec package or selecting SDD assets. Installed assets alone do not establish readiness.
+   installing the development package or selecting SDD assets. Installed assets alone do not establish readiness.
 3. **Retained coverage**: WHEN comparing retained product items, the agent MUST map behavior, important structure,
    current choices and verification methods to implementation, current documents and source-specific evidence.
    This includes warranted DOMAIN, DESIGN and OPS statements, implementation/source identity, independent detail and
@@ -64,14 +64,14 @@ adaptive development.
     consistency and ordinary SDD routing for subsequent work. The baseline itself creates no historical Unit or envelope.
 
 Mechanical entry/reference assertions are in
-`packages/devkit-spec/tests/integration/bundles/spec/test_sdd_baseline_guidance.py`.
-Scripted sample-app exercises in `packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py`
+`packages/devkit-development/tests/integration/bundles/spec/test_sdd_baseline_guidance.py`.
+Scripted sample-app exercises in `packages/devkit-development/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py`
 execute actual commands and label simulated user decisions. Retained-scope completeness remains semantic
 coordinator/reviewer assessment; there is no deterministic baseline readiness engine.
 
 ## 4. Interfaces & Data Contracts
 
-`uv run devkit playbook get spec/sdd-baseline` retrieves the procedure; retrieval authorizes no execution.
+`uv run devkit playbook get development/sdd-baseline` retrieves the procedure; retrieval authorizes no execution.
 The report defaults to `docs/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`, or reuses the repository's
 ordinary evidence location. It has no workflow binding, Unit anchor or lifecycle status.
 

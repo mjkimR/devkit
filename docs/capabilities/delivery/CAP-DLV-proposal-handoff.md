@@ -12,9 +12,9 @@ usecases:
   - UC-route-development-intent
   - UC-plan-and-hand-off-a-proposal
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/conflicts.py
+  - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/handoff.py
+  - packages/devkit-development/src/devkit_spec/features/proposals/usecases/conflicts.py
 ---
 
 # [CAP-DLV-proposal-handoff] Proposal handoff
@@ -299,13 +299,14 @@ only what it reports as unsettled; the recovery's `devkit rules fix` then rewrit
 A handoff deletes the proposal in the worktree it runs in; merging that branch removes the tracked files from the
 base checkout but leaves their directories. `devkit spec proposal prune [<slug>]` removes `docs/proposals/PROP-<slug>/` (every `PROP-*` directory without a slug) when it
 holds no file at any depth (a symbolic link counts as a file; devkit's `remove_empty_tree`). A directory holding any
-file is kept, and one that cannot be listed fails the prune before anything is removed. devkit-spec's
+file is kept, and one that cannot be listed fails the prune before anything is removed. devkit-development's
 `devkit.post_finish` extension (`devkit_spec.features.delivery.usecases.cleanup.after_finish`) prunes the finished
 slug after a successful `devkit worktree finish` (`ADR-worktrees-and-scope`).
 
 First check ownership for the finished slug on the pinned source for guarded cleanup, or in the checkout
 for ordinary post-finish cleanup. A neutral, Adaptive or conflicting anchor suppresses both proposal pruning
-and scope cleanup, even when the spec bundle is installed. Only eligible work reaches the history test.
+and scope cleanup, even when devkit-development is installed and its SDD cleanup provider is available.
+Only eligible work reaches the history test.
 
 WHEN preparing guarded integration (`SPEC-hook-driven-integration-cleanup`), the extension MUST include the exact
 `CleanupTarget(kind="proposal-prune", identity="docs/proposals/PROP-<slug>", revision=<source_sha>)` only when a valid
@@ -318,8 +319,8 @@ absence, derived from the pinned revisions. Landing, directory removal and repea
 approved identity. Missing, additional, duplicate or changed proposal targets retain `INTEGRATION_REQUEST_STALE`.
 A history read failure propagates through the integration provider failure boundary rather than silently omitting
 cleanup. Tests:
-`packages/devkit-spec/tests/integration/features/delivery/test_cleanup.py` and
-`packages/devkit-spec/tests/e2e/features/delivery/test_integration.py` (`SPEC-conditional-proposal-prune`).
+`packages/devkit-development/tests/integration/features/delivery/test_cleanup.py` and
+`packages/devkit-development/tests/e2e/features/delivery/test_integration.py` (`SPEC-conditional-proposal-prune`).
 
 Cleanup emits `SPEC_POST_FINISH_CLEANUP` notices for changes. The prune command remains for other checkouts; a failed
 extension is retried after inspecting current Git state and rerunning the appropriate CLI operation.
@@ -495,6 +496,6 @@ the merge base's is not ID-only. A kept side's stage is
 checked out from its commit (index and working tree) and a kept deletion is staged with `git rm`, both with literal
 pathspecs; the merge, `HEAD` and every other path stay as they were. The library is `SettleConflictsUseCase`
 (`devkit_spec.features.proposals`); the classifier is `devkit_spec.features.proposals.services.conflicts`. Tests:
-`packages/devkit-spec/tests/unit/features/proposals/test_conflict_classifier.py` and
-`packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`
+`packages/devkit-development/tests/unit/features/proposals/test_conflict_classifier.py` and
+`packages/devkit-development/tests/integration/features/proposals/test_settle_conflicts.py`
 (`SPEC-handoff-conflict-resolution`).

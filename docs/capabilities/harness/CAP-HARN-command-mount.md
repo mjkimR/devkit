@@ -8,8 +8,8 @@ created_at: 2026-10-13
 usecases:
   - UC-adopt-in-an-existing-repository
 entrypoints:
-  - packages/devkit-spec/src/devkit_spec/cli.py
-  - packages/devkit-spec/src/devkit_spec/adapters/cli.py
+  - packages/devkit-development/src/devkit_spec/cli.py
+  - packages/devkit-development/src/devkit_spec/adapters/cli.py
   - packages/devkit-docs/src/devkit_docs/cli.py
   - packages/devkit-docs/src/devkit_docs/adapters/cli.py
 ---
@@ -18,7 +18,7 @@ entrypoints:
 
 ## 1. Summary
 
-devkit-spec and devkit-docs have no executable of their own. devkit-spec's click group `spec` (`devkit_spec.cli:cli`)
+devkit-development and devkit-docs have no executable of their own. devkit-development's click group `spec` (`devkit_spec.cli:cli`)
 is registered under the `devkit.commands` entry point `spec`, and devkit-docs' group `docs` (`devkit_docs.cli:cli`)
 under the entry point `docs` (`ADR-document-system`); devkit's root group imports each only when its command runs
 (`ARCH-05-3-command-plugins`). Agents reach
@@ -35,7 +35,7 @@ the whole toolchain through the one `devkit` executable of the project environme
 - **Out-of-Scope**: each subcommand's own contract (see the catalog in 4.2); devkit's root command line, plugin
   loading and the Agent Advisory Protocol renderer.
 - **Non-Goals**:
-  - **Scope Excluded**: a separate `devkit-spec` or `devkit-docs` console script. `devkit --version` reports devkit
+  - **Scope Excluded**: a separate `devkit-development` or `devkit-docs` console script. `devkit --version` reports devkit
     itself; the package versions are `devkit spec --version` and `devkit docs --version`.
   - **Scope Excluded**: terminal-dependent output (colour, tables, progress) on stdout.
 
@@ -55,7 +55,7 @@ the whole toolchain through the one `devkit` executable of the project environme
 4. **Libraries never print**: commands write only through `devkit_dist.adapters.cli` (`boundary`, `echo_json`,
    `echo_notices`, `exit_on_warnings`, `sentinel`, `fields_line`, `echo_page`).
 5. **Every code is documented**: each `code` a `SpecError` or `DocsError` subclass declares MUST appear as
-   `` `CODE` `` in a document under `docs/` (`packages/devkit-spec/tests/integration/package/test_documented_codes.py`,
+   `` `CODE` `` in a document under `docs/` (`packages/devkit-development/tests/integration/package/test_documented_codes.py`,
    `packages/devkit-docs/tests/integration/package/test_documented_codes.py`).
 6. **Public surface only**: the CLI uses devkit through its public modules (`devkit_dist.adapters.cli`, `devkit_agt.features.workflow`,
    `devkit_agt.features.worktree`, `devkit.advisory`, ...), never private helpers.
@@ -65,18 +65,20 @@ the whole toolchain through the one `devkit` executable of the project environme
 ### 4.1 Entry Points
 
 ```toml
-# packages/devkit-spec/pyproject.toml
+# packages/devkit-development/pyproject.toml
 [project.entry-points."devkit.bundles"]
-spec = "devkit_spec"                 # the spec bundle, deployed by devkit sync (auto_select)
+development = "devkit_spec.bundles.development"  # explicit selection
 
 [project.entry-points."devkit.commands"]
-spec = "devkit_spec.cli:cli"         # the command group mounted as `devkit spec`
+spec = "devkit_spec.cli:cli"
+adaptive = "devkit_adaptive.cli:cli"  # Adaptive kernel commands
 
 # packages/devkit-docs/pyproject.toml
 [project.entry-points."devkit.commands"]
 docs = "devkit_docs.cli:cli"         # the command group mounted as `devkit docs`
 ```
 
+The SDD command keeps its compatibility label and reads the installed devkit-development version.
 `devkit spec --version` prints `[VERSION: devkit-spec <version>]` and `devkit docs --version` prints
 `[VERSION: devkit-docs <version>]` (the installed distribution's version); each exits `0` and is eager, so it works
 without a subcommand.
