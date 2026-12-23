@@ -1,0 +1,26 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-22T15:18:08.103077Z'
+status: failed
+summary: Implemented T-01 through T-10 with both waves green. Manual registrations in .devkit/architecture.toml and packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml. .devkit/installation.json (sync output). Review requires Host recovery before reconciliation and final report.
+findings: []
+assumptions:
+- Emulated isolation via scoped paths, explicit working directories, Git snapshots and change attribution by union. No outside reads reported. Host decisions and Adaptive file moves modeled, Git publication and checked readers exercised.
+- For the same empty completed dated anchor under explicit summary, lifecycle, ID and format checks, the unmarked control had 2 diagnostics, valid Adaptive 0 and a null-workflow conflict 3. Used the head with classification off by omitting the marker, confirming the recorded Planning baseline.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 9745 passed 4 skipped, 484 passed 12 skipped --tier e2e
+  lint: PASS just lint-check, just check, rules check, rules check --ci --base f2e96874e and sync --check
+  build: PASS all 10 declared exits and 9 deployed rule suites, installed consumers in full E2E
+  review: FAIL review-04.yaml finding 1
+diff_scope:
+  base: f2e96874e008c0e7161054eb6e1551778b0a4eba
+  head: 24cb1e0cfeaddeedea7813cd5c49053ba88e4865
+problem:
+  cause: Cap round review-04.yaml finding 1 is open. Generic workflow binding can mutate a protected Adaptive anchor through a case-insensitive alias. The required regression location is outside the source-only evidence of this finding, so the batch cannot satisfy minor self-verification.
+  attempts:
+  - Repaired the first three review batches and reran native verification. The fourth independent reviewer reproduced generic alias binding with an intercepted writer on a case-insensitive filesystem.
+  recovery: Authorize one bounded recovery. Guard existing file identity for original and effective layouts in T-02, add the alias regression, recheck downstream consumers, record resolution with the fix and run a fresh review outside the cap before reconciliation.
+activity_effort: high
