@@ -2,7 +2,7 @@
 id: SPEC-shorten-spec-rule-packaging
 title: Shorten the governance rule packaging reference
 summary: Keep the governance capability within its file budget while retaining the rule deployment and test contracts.
-status: in-progress
+status: completed
 created: 2026-12-23
 related_capabilities: [CAP-GOV-spec-rules]
 related_usecases: []
