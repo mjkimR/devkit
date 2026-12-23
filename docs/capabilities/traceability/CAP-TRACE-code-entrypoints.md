@@ -22,7 +22,7 @@ Capabilities, use cases and formal DESIGN documents MAY declare `entrypoints` in
 implementation starts. An entrypoint is an anchor for finding code from a document and documents from code. devkit-docs owns
 the path contract (`devkit_docs.utils.paths` and `devkit_docs.features.governance.services.entrypoint_paths`), keeps the declarations alive
 (`RULE-code-entrypoints`) and finds documents by path (`devkit docs list --file`, `CAP-DOCS-document-lookup`)
-(`ADR-document-system`). devkit-spec proposes declarations from the spec bundles that already name both sides
+(`ADR-document-system`). devkit-development proposes declarations from the spec bundles that already name both sides
 (`devkit spec entrypoints derive`); `devkit_spec.features.entrypoints` implements that derivation. A capability rule
 MAY also name the files that build it on an indented `Entrypoints:` line, read under the same path contract (files
 only) by `devkit docs show` (`CAP-DOCS-contract-evidence`).

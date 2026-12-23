@@ -29,8 +29,9 @@ In consumer projects managed with `uv`, devkit is declared either via release wh
 uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt"
 # Or distribution only (no harness commands or guidance), never next to devkit-agt:
 uv add --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-dist"
-# Optional SDD extension; uv brings devkit-docs, devkit-essential and their base dependencies from the same monorepo:
-uv add --dev "devkit-spec @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-spec"
+# Optional SDD and Adaptive extension; uv brings devkit-docs, devkit-essential and their base dependencies from the same monorepo:
+uv add --dev "devkit-development @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-development"
+uv run devkit add development
 # Optional local viewer; its page is committed, so installing from Git needs no Node:
 uv add --dev "devkit-viewer @ git+https://github.com/mjkimR/devkit.git#subdirectory=extensions/devkit-viewer"
 # The viewer with its Areas tab (the optional docs extra brings devkit-docs and devkit-agt):
@@ -214,7 +215,7 @@ See `CAP-WT-task-worktrees` and `CAP-DIST-agent-projections` for the canonical p
 ## Bundle wheel deployment
 
 The devkit-docs wheel registers `docs = "devkit_docs.bundles.docs"` in `devkit.bundles`. Its default core is
-auto-selected by every installation carrying devkit-docs, including adaptive and SDD installations. Built-wheel isolation without devkit-spec is
+auto-selected by every installation carrying devkit-docs, including adaptive and SDD installations. Built-wheel isolation without devkit-development is
 verified by `packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py`.
 
 The devkit-essential wheel registers `essential` in `devkit.bundles`. Its default `subagents` preset is auto-selected
@@ -230,18 +231,18 @@ Local inspection and the Codex group have no acpx dependency. The
 bundle is never auto-selected: it deploys after `devkit add orchestrate-codex`, or globally with `devkit add --global
 orchestrate-codex`, and its one skill reaches only Antigravity (`CAP-DLV-codex-dispatch`).
 
-The devkit-adaptive wheel registers `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`; it deploys only after explicit
-selection of `adaptive-dev:core`, its only preset. A clean adaptive-dev installation uses
-devkit-adaptive alone without devkit-spec; it requires devkit-docs at an exact pin like every internal requirement. The adaptive distribution owns the `adaptive-dev` entry skill with its
-references, the `steer` control skill, the pointer guidance, the managed current-context template and the kernel role overlays, and deploys no
-subagent (`CAP-DLV-adaptive-development`). The coordinator's
-`.devkit/adaptive-dev.md` remains project-owned and is never a seeded or overwritten deployment output. Built-wheel
-isolation, common policy inspection and context preservation are exercised by
-`packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
+The optional devkit-development wheel registers `development = "devkit_spec.bundles.development"`.
+It replaces both former wheel owners in the next release inventory. Completed inventories remain unchanged.
+Installation mounts both command groups and the SDD providers. Explicit `devkit add development` deploys
+both approaches through `core`. Reserved `all` deploys the same assets. The Adaptive kernel contributes
+five role overlays under `adaptive/roles` and no native subagents. The checkpoint `.devkit/adaptive-dev.md`
+remains project-owned. For legacy selections, rehearse the [paired upgrade](../../guides/install/paired-development.md).
+See `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`
+and `packages/devkit-development/tests/e2e/package/test_adoption.py`.
 
 The devkit-catalog wheel requires devkit-essential at an exact pin and registers
 `deep-research = "devkit_catalog.deep_research"`; it deploys only after explicit
-`deep-research:core` selection and needs no devkit-spec under either approach. The catalog owns its entry, references
+`deep-research:core` selection and needs no devkit-development under either approach. The catalog owns its entry, references
 and four role contracts; retained materials under `docs/materials/` are project-owned and never a deployment output.
 Built-wheel isolation under the default `sdd` approach, the transient workspace example and material preservation are
 exercised by `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.

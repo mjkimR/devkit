@@ -163,9 +163,12 @@ Roles that run on one generic subagent share its model level (§3): the four spe
    payload names; and `implementer` edits only its assigned paths and never delegates.
    `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 5. **Bundle role files**: WHERE a bundle specializes a generic subagent, it MUST ship each role file as a managed
-   document at `.devkit/managed/<bundle>/roles/<role>.md` whose frontmatter names `role`, `subagent` (a generic
+   document at `.devkit/managed/<bundle>/roles/<role>.md`. The five Adaptive kernel overlays alone use
+   `.devkit/managed/development/adaptive/roles/<role>.md` with overrides at
+   `.devkit/overrides/development/adaptive/roles/<role>.md`, outside workflow discovery.
+   In either location the frontmatter names `role`, `subagent` (a generic
    subagent) and an optional `skill`; a skill-local role stays in its skill's `roles/` directory.
-   `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+   `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
 6. **Reviewer host settings**: The `reviewer` contract MUST set no Codex `sandbox_mode`, so it runs in the parent
    session's sandbox, and MUST state that its write boundary rests on the caller's before/after snapshot comparison
    on every host.

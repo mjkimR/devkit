@@ -299,7 +299,7 @@ only what it reports as unsettled; the recovery's `devkit rules fix` then rewrit
 A handoff deletes the proposal in the worktree it runs in; merging that branch removes the tracked files from the
 base checkout but leaves their directories. `devkit spec proposal prune [<slug>]` removes `docs/proposals/PROP-<slug>/` (every `PROP-*` directory without a slug) when it
 holds no file at any depth (a symbolic link counts as a file; devkit's `remove_empty_tree`). A directory holding any
-file is kept, and one that cannot be listed fails the prune before anything is removed. devkit-spec's
+file is kept, and one that cannot be listed fails the prune before anything is removed. devkit-development's
 `devkit.post_finish` extension (`devkit_spec.features.delivery.usecases.cleanup.after_finish`) prunes the finished
 slug after a successful `devkit worktree finish` (`ADR-worktrees-and-scope`).
 

@@ -30,7 +30,7 @@ creates one without a proposal, writing the document IDs the spec rules expect (
 
 - **In-Scope**: `devkit spec new` (`create_spec`), the bundle layout and directory naming, the `spec.md`, `plan.md`
   and `tasks.md` skeletons and their skeleton marker, the workflow binding of `spec.md` and the `sdd-spec-bugfix`
-  variant, the open spec units devkit-spec's active-work provider reports (`CAP-DLV-spec-bundles#active-spec-units`),
+  variant, the open spec units devkit-development's active-work provider reports (`CAP-DLV-spec-bundles#active-spec-units`),
   and the task format and static wave check.
 - **Out-of-Scope**:
   - Proposal Planning: `CAP-DLV-proposal-planning`; handoff operations: `CAP-DLV-proposal-handoff`.
@@ -95,7 +95,7 @@ except the source replaced in a verified change.
    (`SPEC_WRONG_BRANCH`) to run on another branch than `dev-<slug>`, before writing: a spec unit is Development's and
    lives on its activity branch, which inline Planning starts first (`devkit worktree start dev-<slug>`, with
    `--no-worktree` to stay in the current checkout). A workspace outside Git is not checked.
-10. **Active spec units**: WHEN a formal spec unit's `spec.md` status read at a source of devkit-spec's active-work provider
+10. **Active spec units**: WHEN a formal spec unit's `spec.md` status read at a source of devkit-development's active-work provider
     (`CAP-DLV-proposal-planning#active-work-sources`) is other than `completed`, the provider MUST report it with the
     files of its `reconcile.md` `targets` as `via=reconcile`, or, while it has no `reconcile.md` with `targets`, those
     of its `target-docs.md` as `via=targets`, a `waived` target excluded. Exclude Adaptive workspaces from this inference. Shared lookup lists active and paused work independently of target mappings.

@@ -28,8 +28,10 @@ A domain bundle extends the kernel through one declared extension file, never by
 capability owns the behavior of that contract; `DESIGN-adaptive-extension-schema` owns the extension, record and plan
 file formats. `ADR-adaptive-kernel-recast` owns the kernel and the ledger-free boundary group,
 `ADR-adaptive-extension-points` owns the extension file and its merge, and `ADR-adaptive-check-tiers` owns the task,
-batch, gate and landing tiers whose inputs `plan` lists. Installation without devkit-spec stays
+batch, gate and landing tiers whose inputs `plan` lists. Paired installation follows
 `CAP-DLV-adaptive-development#independent-installation`.
+
+Kernel role files resolve below `.devkit/managed/development/adaptive/roles/` with local overrides first. SDD workflow roles occupy the sibling `roles/` directory (`DESIGN-adaptive-extension-schema`).
 
 ## 2. Scope and Boundary
 
@@ -138,7 +140,7 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 ### Commands
 
 The groups mount under `devkit adaptive`, the entry point `adaptive = "devkit_adaptive.cli:cli"` of
-`devkit-adaptive` (`ARCH-05-3-command-plugins`). Every command takes `--format text|json` and the standard `-q`, `-v`,
+`devkit-development` (`ARCH-05-3-command-plugins`). Every command takes `--format text|json` and the standard `-q`, `-v`,
 `--strict` and `-w/--workspace-root` options, resolves the repository as the Git work tree containing the workspace
 root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`. Task IDs match
 `^[a-z0-9][a-z0-9-]{0,39}$`.

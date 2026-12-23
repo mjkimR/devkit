@@ -83,8 +83,8 @@ stance document, and its opt-in `skills` preset the user-invoked `orchestrate`, 
 (`CAP-DIST-essential-bundle`).
 The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve`, `design-explore` and `pilot-debrief` bundles below.
-`devkit_adaptive` owns the opt-in `adaptive-dev` kernel bundle under `devkit_adaptive/bundles/adaptive_dev/bundle/`,
-with the `extensions`, `plan`, `boundary` and `context` features and an exact-pinned requirement on `devkit-docs`.
+The optional `devkit-development` distribution owns both regular packages and the explicitly selected `development` bundle.
+`devkit_adaptive` implements the `extensions`, `plan`, `boundary` and `context` features.
 Its feature edges are `extensions` → `devkit_dist.features.project`; `boundary` and `context` → `extensions` and
 `devkit_dist.features.project`; and `plan` → `extensions`, `boundary`, `devkit_dist.features.project` and
 `devkit_docs.features.documents`, which it reaches only through the public entrypoint-owner use case
@@ -93,7 +93,7 @@ document-path predicates of the public module `devkit_docs.features.documents.re
 modules are the extensions resolver `devkit_adaptive.features.extensions.usecases.resolve` (the public read use case),
 the extension model `devkit_adaptive.features.extensions.models.schema`,
 `devkit_adaptive.features.boundary.usecases.changes` and `devkit_adaptive.features.context.models.headings`. Both
-devkit-spec and devkit-adaptive sit above devkit-docs and neither imports the other. The viewer's `browse` feature reaches devkit-docs only through the public module `devkit_docs.features.evidence.usecases.area` (feature edge `devkit_docs.features.evidence`), imported lazily under its optional `docs` extra (`ADR-viewer-area-status-data-path`). The adaptive entry, kernel role overlays and context
+`devkit_spec` and `devkit_adaptive` sit above devkit-docs and neither imports the other. The viewer's `browse` feature reaches devkit-docs only through the public module `devkit_docs.features.evidence.usecases.area` (feature edge `devkit_docs.features.evidence`), imported lazily under its optional `docs` extra (`ADR-viewer-area-status-data-path`). The adaptive entry, kernel role overlays and context
 template remain independent of `deep-research`; neither bundle shares an asset with the other. The opt-in `app-uiux-improve` content bundle lives under
 `devkit_catalog/app_uiux_improve/bundle/`; its user-invoked entry and local design roles add no runtime dependency or
 shared orchestration module, Impeccable stays an optional external skill the user installs or asks the coordinator to
@@ -169,7 +169,7 @@ through the `devkit.docs.blockers` entry-point group; both providers
 live in `devkit_spec.features.scope` (`RULE-architecture` over `.devkit/architecture.toml`).
 The `devkit_docs` features stay workflow-neutral: document structure, the Living Spec status schema, rule marker
 parsing, factual lookup and the overlays those three entry-point groups supply, with no coverage or drift gate. Consumer
-guidance absorbs documentation drift without blocking: the `adaptive-dev` bundle activates or removes planned direction
+guidance absorbs documentation drift without blocking: the Adaptive documenter activates or removes planned direction
 when work is integrated or dropped, and the `spec` milestone completion review, the planned inventory of the
 `devkit_spec.features.governance` hygiene extension, the non-blocking stale-trace notice of the
 `devkit_docs.features.governance` hygiene extension (`CAP-DOCS-document-model#stale-trace-notice`) and the
@@ -248,11 +248,11 @@ cross-package e2e combinations. Individual packages need no duplicate installati
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared
 instructions, document rule wrappers, templates, steering context and the `doc-writer` role;
 `devkit_essential/bundles/essential/bundle/` owns the generic subagents, the orchestration stance document and the
-essential skills (`ADR-essential-delegation-package`); `devkit_spec/bundles/spec/bundle/` owns SDD lifecycle assets.
+essential skills (`ADR-essential-delegation-package`); `devkit_spec/bundles/development/bundle/` owns both approaches’ assets.
 No asset has two owners (`ADR-document-system`).
 
 
-The project feature owns typed shared development approach inspection in devkit-dist. Integration in devkit-agt owns approved Git effects and scoped cleanup, without content readiness. The Host runs branch checks and fresh-process final checks after synchronizing landed dependencies. SDD rule applicability and mutation judgments remain in devkit-spec. The common committed-ownership repository reads workflow anchor frontmatter without importing the
+The project feature owns typed shared development approach inspection in devkit-dist. Integration in devkit-agt owns approved Git effects and scoped cleanup, without content readiness. The Host runs branch checks and fresh-process final checks after synchronizing landed dependencies. SDD rule applicability and mutation judgments remain in devkit-development. The common committed-ownership repository reads workflow anchor frontmatter without importing the
 workflow engine or optional SDD tooling. `RULE-architecture` enforces these dependency edges.
 
 ## 3. Isolated execution ownership

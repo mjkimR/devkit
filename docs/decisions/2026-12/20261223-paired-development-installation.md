@@ -43,14 +43,14 @@ available to both workflows and avoids automatically deploying newly paired asse
 project with a legacy opt-out.
 
 - `devkit-development` alone owns `devkit_spec` and `devkit_adaptive`, mounts both commands,
-  pins the document and harness layers and retains the SDD providers. → `CAP-DLV-adaptive-development` the **Paired installation** draft (MUST).
-- Both workflows ship through the same selection. → `CAP-DLV-adaptive-development` the **Shared bundle selection** draft (MUST).
-- The bundle name is independent of task and checkpoint names. → `CAP-DLV-adaptive-development` the **Development bundle name** draft (MUST).
-- The shared pointer routes to the existing task resolver. → `CAP-HARN-agent-guidance` the **Common routing pointer** draft (MUST).
-- Adoption stops before any ambiguous live change. → `CAP-DIST-sync-and-transactions` the **Legacy selection conflicts** draft (MUST).
+  pins the document and harness layers and retains the SDD providers. → `CAP-DLV-adaptive-development#independent-installation` (MUST).
+- Both workflows ship through the same selection. → `CAP-DLV-adaptive-development#kernel-selection` (MUST).
+- The bundle name is independent of task and checkpoint names. → `CAP-DLV-adaptive-development#one-name` (MUST).
+- The shared pointer routes to the existing task resolver. → `CAP-HARN-agent-guidance#one-pointer-in-agents-md` (MUST).
+- Adoption stops before any ambiguous live change. → `CAP-DIST-sync-and-transactions#legacy-selection-conflicts` (MUST).
 
 - The five Adaptive overlays resolve outside the workflow role directory so that both
-  implementer contracts can coexist. → `CAP-DIST-agent-projections` the **Kernel overlay location** draft (MUST).
+  implementer contracts can coexist. → `CAP-DIST-agent-projections#bundle-role-files` (MUST).
 
 Supersedes in part `ADR-generic-subagents-in-docs-bundle`: the direct bundle role directory requirement for the five Adaptive kernel overlays only. Generic limits, role fields and skill-local placement remain.
 

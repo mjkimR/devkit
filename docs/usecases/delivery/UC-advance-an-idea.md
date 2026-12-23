@@ -29,7 +29,7 @@ entrypoints:
 - **Goal**: achieve the requested result and show the product owner what representative usage confirms.
 - **Scope**: a specific action with its usual checks or a delegated outcome spanning attempts and sessions.
 - **Trigger**: the product owner invokes adaptive-development work or asks the agent to resume an idea.
-- **Preconditions**: the `adaptive-dev` bundle and the repository's ordinary execution environment are available.
+- **Preconditions**: the `development` bundle and the repository's ordinary execution environment are available.
 
 ## 2. Main Success Scenario
 
@@ -293,3 +293,11 @@ scratchpad.
 - **Given**: an immediate experiment has no directory and a different queued transfer is paused
 - **When**: the user returns only the paused request
 - **Then**: one fresh request points to the retained attempt and the experiment needs no queue record
+
+### Scenario: One explicit task leaves the project default intact
+
+- **Given** a project with `development:core` and docs selected,
+- **When** a developer starts a new `/spec` task under Adaptive or a new `/adaptive-dev` task under SDD,
+- **Then** the task follows the explicit entry. A subsequent ordinary request follows the project default.
+  Resuming the earlier task still uses its original evidence.
+- **Covers**: task choice and continuation under `CAP-DIST-sync-and-transactions`.

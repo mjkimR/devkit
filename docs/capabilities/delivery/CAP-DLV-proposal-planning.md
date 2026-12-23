@@ -40,7 +40,7 @@ removes it.
 ## 2. Scope & Boundary
 
 - **In-Scope**: proposal bundle layout and frontmatter, slug rules, Planning eligibility, acceptance authority,
-  handoff preservation policy and retirement/feedback policy, and devkit-spec's active-work provider, which reports the
+  handoff preservation policy and retirement/feedback policy, and devkit-development's active-work provider, which reports the
   proposals and specs under way to `devkit docs show` and `devkit docs list --active-work`
   (`CAP-DLV-proposal-planning#active-work-sources`, `CAP-DLV-proposal-planning#active-proposals`,
   `CAP-DLV-proposal-planning#one-item-per-work` and `CAP-DLV-proposal-planning#bounded-discovery`), and its blockers
@@ -155,7 +155,7 @@ removes it.
    included.
 10. **Discovery is dynamic**: active proposals are listed with `devkit docs list proposal`, never through catalog
     tables maintained in README files. A `draft` whose `plan-<slug>` exists, locally or fetched from a remote, is
-    listed as `reviewing` with its `planning_branch` through devkit-spec's status overlay
+    listed as `reviewing` with its `planning_branch` through devkit-development's status overlay
     (`CAP-DOCS-document-lookup` section 3.6): Planning is running there. Only the display changes;
     the base's `status` is never written for it, and a branch made elsewhere shows once it is fetched.
 11. **Hand off on the slug's Development branch**: at either `[tool.spec] worktree` level, a handoff in a checkout,
@@ -254,7 +254,7 @@ removes it.
     supersede or abandon close of an accepted proposal change no capability file, except that the close deletes each
     legacy rule whose malformed marker `[planned: PROP-<slug>]` names the closed proposal
     (`ADR-blueprint-held-direction`).
-18. **Active-work sources**: devkit-spec's `devkit.docs.active_work` provider (`CAP-DOCS-document-lookup` section 3.7)
+18. **Active-work sources**: devkit-development's `devkit.docs.active_work` provider (`CAP-DOCS-document-lookup` section 3.7)
     MUST read every unit of the current checkout's working tree and the tip commit of every local `plan-*` and `dev-*`
     branch, and MUST NOT fetch, read a remote-tracking ref, check out or read another worktree's uncommitted files.
 19. **Active proposals**: WHEN a proposal's status read at a source is `reviewing` or `accepted`, the provider MUST
@@ -274,7 +274,7 @@ removes it.
     reported as skipped, and outside Git the provider MUST report the current checkout's work alone, without a skipped
     source. In the current checkout, a slug with several units of one kind gives its one active unit, and several
     active units of one kind are reported as a skipped source (`checkout`) instead of an item.
-22. **Blocker sources**: devkit-spec's `devkit.docs.blockers` provider (`CAP-DOCS-document-lookup` section 3.9) MUST
+22. **Blocker sources**: devkit-development's `devkit.docs.blockers` provider (`CAP-DOCS-document-lookup` section 3.9) MUST
     read the units and sources `CAP-DLV-proposal-planning#active-work-sources` names, select each work's source as
     `CAP-DLV-proposal-planning#one-item-per-work` does, stop and report skipped sources as
     `CAP-DLV-proposal-planning#bounded-discovery` does, and attach each blocker of a unit to the paths that work's

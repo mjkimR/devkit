@@ -23,7 +23,7 @@ entrypoints:
 A project decides how delivery runs: which approval gates wait for a person, which stages are switched off, whether
 worktrees and pull requests are used when a task needs them or always, and how repository-first feedback is recorded. Policy
 devkit already models stays in devkit's tables
-(`[workflow.approvals]`, `[workflow.stages]`, `[worktree]`, `[integration]`); devkit-spec adds only what is specific to spec-driven
+(`[workflow.approvals]`, `[workflow.stages]`, `[worktree]`, `[integration]`); devkit-development adds only what is specific to spec-driven
 development, under the `[tool.spec]` extension table that devkit passes through unread. Agents read the effective
 policy with one command, `devkit spec policy`, before routing, gate and Git decisions. Rationale:
 `ADR-document-system`; the Git policy levels: `ADR-worktrees-and-scope`; integration authority and scoped cleanup: `SPEC-hook-driven-integration-cleanup`.
@@ -246,7 +246,7 @@ permission.
 `spec-feedback` reads `FEEDBACK_POLICY` from `devkit spec policy` (`CAP-DLV-project-policy#feedback-consumption`). Repository-owned
 rules, skills, instructions, playbooks, workflows, roles, script/CLI tools, templates, overrides and Living Spec
 documents are the base targets. `coverage=repo-and-upstream` additionally covers upstream tools used in the
-session, including devkit and devkit-spec. Users describe the observation; agents never require tool ownership
+session, including devkit and devkit-development. Users describe the observation; agents never require tool ownership
 classification or frontmatter from them.
 
 - `capture=observed` records concrete observations autonomously; `requested-only` records only explicit requests.

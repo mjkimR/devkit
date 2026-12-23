@@ -136,11 +136,14 @@ Bundles registered by either wheel are built in (`builtin` in `devkit status --b
 | `harness` | `devkit-agt` | Auto-selected (`core`); opt-in `run`; `harness = false` opts out | The constitution with the rules-and-gates contract and the snapshot-gate contract (snapshot gates trust the committed receipt), the instructions `harness-consumption` (configuration tables of the engines, workflows, rules and commit gates), `harness-assets` (running and testing rule, gate and workflow assets, rules of an in-repository bundle in Git snapshot gates) and `devkit-run`; the `run` preset adds the `run-pointer` guidance line. |
 | `authoring` | `devkit-agt` | Opt-in | Size rules and restructuring playbooks for skills and agent guides, the `agent-asset-writing` instruction and its wording rule. |
 
-The `harness` bundle is the bundle of this capability; the `devkit-spec` capability area of the same name
+The `harness` bundle is the bundle of this capability; the `devkit-development` capability area of the same name
 (`CAP-HARN-agent-guidance`) is unrelated to it. The `run` preset and the `devkit-run` and `run-pointer` assets belong
 to `harness`; the `devkit` bundle has no `run` preset, so a `devkit:run` selection fails with `SELECTION_INVALID`
 (whose fix lists `devkit:all, devkit:core`) and a project selects `harness:run` instead, and `devkit:all` deploys no
 `devkit run` guidance. No alias preset exists (`ADR-package-ownership-and-release-version`).
+
+The optional devkit-development wheel registers the `development` bundle and mounts both command groups.
+Explicit asset selection controls deployment. Installed extensions remain available after deselection.
 
 ### 4.1 Standalone Signals
 
@@ -163,7 +166,7 @@ Engine presence is read from entry point names only: `devkit-dist` never imports
 
 `devkit-essential` is a content-only wheel with no runtime dependency; it registers the auto-selected `essential`
 bundle (`CAP-DIST-essential-bundle`). `devkit-docs` and `devkit-catalog` depend on it with an exact pin, so every
-docs, spec, adaptive or catalog installation also installs it and deploys `essential:subagents`, and the generic
+docs, development or catalog installation also installs it and deploys `essential:subagents`, and the generic
 subagents the catalog skills delegate to are present beside them (`ADR-essential-delegation-package`).
 
 That pin is the one runtime requirement of `devkit-catalog`, so `devkit-catalog` is no bundle source snapshot input:

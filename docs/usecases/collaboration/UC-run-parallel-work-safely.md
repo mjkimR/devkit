@@ -26,7 +26,7 @@ capabilities:
 - **Goal**: select parallel execution and integration order using shared-path evidence and explicit uncertainty.
 - **Scope**: Host comparison and observation through CAP-COLL-work-scope-registry.
 - **Trigger**: the orchestrator needs to schedule two or more planned or running units.
-- **Preconditions**: devkit-spec is installed; declarations follow CAP-TRACE-code-entrypoints.
+- **Preconditions**: devkit-development is installed; declarations follow CAP-TRACE-code-entrypoints.
 
 ## 2. Main Success Scenario
 

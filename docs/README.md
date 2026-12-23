@@ -40,7 +40,7 @@ This project manages its documentation based on **Spec-Driven Development (SDD)*
 ## 3. Harness Collaboration & Living Spec Governance
 
 1. **AI Agent Collaboration via Skills**:
-   - When `devkit-spec` is installed, use `/spec <intent>` to route engineering tasks, `/spec-next` for orientation, and `/spec-feedback` for capturing friction or improvement observations.
+   - With `devkit-development` installed and `development` selected, use `/adaptive-dev` for Adaptive tasks, `/spec <intent>` for SDD, `/spec-next` for orientation, and `/spec-feedback` for capturing friction or improvement observations.
 2. **On-Demand Guidance Loading**:
    - Project-wide coding standards, domain constraints, and architectural guidelines are instructions, listed with their read conditions by `devkit get-context <bundle>`.
    - Deterministic checks are rules (`devkit rules check`), occasional procedures are playbooks (`devkit playbook search`).

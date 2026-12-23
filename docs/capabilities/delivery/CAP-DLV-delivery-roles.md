@@ -23,7 +23,7 @@ entrypoints:
 
 ## 1. Summary
 
-The spec bundle's role contracts define each delegated actor's authority and returned evidence. The Host owns
+The development bundle’s SDD role contracts define each delegated actor's authority and returned evidence. The Host owns
 acceptance of worker results; `devkit spec worker inspect` supplies read-only evidence for that decision.
 
 ## 2. Scope & Boundary
@@ -60,13 +60,13 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
    and a `code-reviewer` lens writes probes only in its own lens subdirectory of the round's probe path, which no
    sibling reads. Lens leaves are siblings at leaf depth; the chain stays Host → activity worker → leaf.
    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
-8. **Spec role files**: The `spec` bundle MUST ship role files for `challenger`, `code-reviewer`, `scout`,
-   `implementer`, `reconcile-reviewer` and `ux-reviewer`, each directing the child to run `devkit get-context spec`
-   once and return the fields of its envelope kind; the envelope kinds stay `challenger`, `review`, `scout`,
+8. **Spec role files**: The `development` bundle MUST ship role files for `challenger`, `code-reviewer`, `scout`,
+   `implementer`, `reconcile-reviewer` and `ux-reviewer`, each directing the child to run `devkit get-context development` and read `.devkit/managed/development/context/sdd.md`
+   once per context and after context loss and return the fields of its envelope kind; the envelope kinds stay `challenger`, `review`, `scout`,
    `reconcile-check` and `ux-review`, the `code-reviewer` role file keeps its probe path, and the implementer keeps
    its factual return.
    `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
-9. **Bidirectional challenger**: The `spec` bundle's `challenger` role file MUST direct the challenger, at every effort,
+9. **Bidirectional challenger**: The `development` bundle's `challenger` role file MUST direct the challenger, at every effort,
    to read the direction axes and evidence rule the spec skill's direction reference owns, to test a design for both
    unbacked complexity (an abstraction, layer or placeholder without evidence observable now) and an under-scoped
    change (one that ignores a stated driver, creates a second statement of one fact or rule or keeps a recurring cost
@@ -85,7 +85,7 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 One Markdown role file per spec support role (`CAP-DIST-agent-projections`), spawned on the generic subagent its
 frontmatter names; `planning-worker`, `development-worker`, `git-operator`, `triage` and `decomposer` stay spec
 subagent contracts. A role file declares `role`, `subagent` and an optional `skill`, and lands at
-`.devkit/managed/spec/roles/<role>.md`. A subagent contract declares `role`, `title`, `description`, an optional
+`.devkit/managed/development/roles/<role>.md`. A subagent contract declares `role`, `title`, `description`, an optional
 `skill` and a `hosts` block for `claude-code`, `codex` and `antigravity`. Extension keys devkit does not interpret:
 the spec subagent contracts declare `x-execution` (`isolated`), `x-invocation` (`optional`) and `x-git-actions`
 (`[read]` for the Backlog roles, `[read, commit]` for the two workers and `[read, lifecycle]` for git-operator, whose

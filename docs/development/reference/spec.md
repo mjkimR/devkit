@@ -1,7 +1,7 @@
 # devkit_spec
 
-Commands, configuration and structure of the `devkit-spec` distribution: the `devkit spec` command group and the
-`spec` bundle. `CAP-HARN-command-mount` owns how the group mounts, `CAP-DLV-proposal-planning` and
+Commands, configuration and structure of the `devkit-development` distribution: the `devkit spec` command group and the
+`development` bundle. `CAP-HARN-command-mount` owns how the group mounts, `CAP-DLV-proposal-planning` and
 `CAP-DLV-proposal-handoff` own the proposal lifecycle, `CAP-DLV-delivery-workflows` owns wave and worker checks and
 `CAP-DLV-project-policy` owns the configuration; this page lists their surface.
 
@@ -91,13 +91,13 @@ acceptance authority.
 `uv run devkit config template` writes the supported keys of `.devkit/config.toml` as commented defaults, including
 this extension's `[tool.spec]` tables (`worktree`, `depth_escalation`, `scope` and `feedback`; types, defaults and
 `SPEC_CONFIG_INVALID` in `CAP-DLV-project-policy`) and devkit-docs' `[tool.docs]` namespaces. A project opts out of
-the bundle with `[presets] spec = false`.
+the bundle with `[presets] development = false`.
 
 ## Run one SDD task
 
 Project policy `[development] approach` supplies the default (`CAP-DLV-project-policy`).
 Inspect the default with `uv run devkit config show`. An absent setting means SDD. A user can start
-one task with `/spec` under either default. Check devkit-spec installation and the synchronized spec and
+one task with `/spec` under either default. Check devkit-development installation and the synchronized development and
 docs selection before entry. If the skill is missing, report which package, selection or sync needs repair.
 Check commands, workflows, roles and templates before use. Stop until the repair is authorized and verified.
 
@@ -143,9 +143,9 @@ See `CAP-GOV-spec-rules`, Lifecycle applicability during adaptive development.
 
 ## Adopting SDD from adaptive development
 
-Use the explicitly invoked or confirmed `sdd-baseline` playbook (`uv run devkit playbook get spec/sdd-baseline`) for a
+Use the explicitly invoked or confirmed `sdd-baseline` playbook (`uv run devkit playbook get development/sdd-baseline`) for a
 verified retained-product baseline before SDD activation. Keep `[development] approach = "adaptive-dev"` while
-installing and selecting spec assets and preparing current documents and actual check and usage evidence. Package
+installing and selecting development assets and preparing current documents and actual check and usage evidence. Package
 selection alone does not activate SDD; the ready source, scope and policy effects require matching user authority.
 Integration needs no provider selection (`ADR-post-merge-verification`).
 See the [adaptive-development adoption guide](../../../guides/install/adaptive-dev-sdd-adoption.md)
@@ -153,10 +153,9 @@ and `CAP-DLV-sdd-baseline-adoption`. Legacy rule containment remains the separat
 
 ## Package structure
 
-Paths are relative to `packages/devkit-spec/src/devkit_spec/`.
+Paths are relative to `packages/devkit-development/src/devkit_spec/`.
 
-- `bundles/spec/bundle/`: the distributable agent assets (instructions, skills, workflows, rules, templates and an
-  opt-in docs skeleton). The bundle ships the lifecycle rules (proposal boundaries, reconcile contract, spec lifecycle,
+- `bundles/development/bundle/`: the distributable agent assets (instructions, skills, workflows, rules, templates and both approaches’ contexts). The bundle ships the lifecycle rules (proposal boundaries, reconcile contract, spec lifecycle,
   spec progress, task coverage); the document rules ship in the `docs` bundle of devkit-docs (`ADR-document-system`). The spec role files under `roles/` run on the generic `scout`, `reviewer` and
   `implementer` subagents of the `essential` bundle, which devkit-docs brings.
 - `features/`: runtime behavior grouped by proposals, scope, entrypoints, worker inspection, delivery integration,
@@ -174,5 +173,5 @@ Paths are relative to `packages/devkit-spec/src/devkit_spec/`.
   rule-owned tests stay with their rule folders. Repository consumer smoke checks (`just smoke`) exercise wheel
   installation, CLI mounting, bundle deployment and seeded document discovery end to end.
 
-SDD reads both `uv run devkit get-context spec` and `uv run devkit get-context docs`; the supported SDD asset
+SDD reads `uv run devkit get-context development` and `.devkit/managed/development/context/sdd.md`, then `uv run devkit get-context docs`; the supported SDD asset
 selection includes both bundles. Restore an explicitly removed docs selection with `uv run devkit add docs`.

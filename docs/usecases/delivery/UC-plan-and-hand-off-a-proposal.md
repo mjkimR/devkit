@@ -42,7 +42,7 @@ capabilities:
   with `--direct` only) and the `spec` skill's Planning and Backlog procedures.
 - **Trigger**: The agent classifies a request as `proposal` depth (`UC-route-development-intent`, extension 3b), or
   the user picks a queued draft.
-- **Preconditions**: The repository has `devkit-spec` installed with the `sdd-proposal` and `sdd-spec-<task_kind>`
+- **Preconditions**: The repository has `devkit-development` installed with the `sdd-proposal` and `sdd-spec-<task_kind>`
   workflows available.
 
 ---

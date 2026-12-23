@@ -57,10 +57,10 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
     `refs` and `list` by hand for one of these questions.
   - Comparison operators, substring or pattern matching in `--where`: it matches whole values.
   - Validating references: `RULE-document-reference` (`CAP-GOV-spec-rules`).
-  - Computing which work is active and which documents it targets: the provider's owner (devkit-spec:
+  - Computing which work is active and which documents it targets: the provider's owner (devkit-development:
     `CAP-DLV-proposal-planning`, `CAP-DLV-spec-bundles`).
   - Computing what blocks a unit (envelope hold state, unfinished dependencies, blocking feedback): the provider's
-    owner (devkit-spec: `CAP-DLV-proposal-planning`).
+    owner (devkit-development: `CAP-DLV-proposal-planning`).
 
 ## 3. Business Rules & Policies
 
@@ -223,7 +223,7 @@ supersession pairs instead; without it `refs` output is unchanged.
    code is that of any other warning (4.4).
 7. **Display only**: an overlay MUST NOT write a document; `resolve`, `refs`, `search` and the rules read the
    declared status. Without a registered overlay, `list` shows the declared status.
-8. **devkit-spec's overlay**: devkit-spec registers `spec =
+8. **Planning status overlay**: devkit-development registers `spec =
    devkit_spec.features.proposals.services.planning:planning_overlay`: a `draft` proposal whose `plan-<slug>` branch
    exists, locally or fetched, is shown with `status=reviewing` and `planning_branch`
    (`CAP-DLV-proposal-planning#discovery-is-dynamic`, `ADR-document-system`).

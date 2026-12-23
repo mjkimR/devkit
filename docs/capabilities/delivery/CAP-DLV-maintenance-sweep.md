@@ -76,7 +76,7 @@ review only unless they name a check.
    synchronous unless independently runnable groups cover them, and keep worker checks native and synchronous with
    the Host's asynchronous lifecycle out of worker payloads; devkit, a harness and a spec workflow MUST stay optional.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
-8. **Docs drift without spec**: The docs drift checklist MUST apply in a repository without the docs or spec bundles;
+8. **Docs drift without spec**: The docs drift checklist MUST apply in a repository without the docs or development bundles;
    WHERE they are installed, it MUST read a `[planned]` rule or `status: planned` document as direction, report one the
    implementation already shows as a stale marker, and read a rule without a collected test as neither a mismatch nor
    a coverage gap.

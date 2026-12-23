@@ -33,8 +33,8 @@ consumer smoke and the viewer job run on Linux. The workflow executes:
 For cumulative branch verification before integration, also run `just rules-check --ci --base <base-ref>` locally.
 The consumer smoke first installs the `devkit-dist` wheel alone (distribution-only sync, the coded answers to harness
 command names and to rule assets no engine runs, one owner of the `devkit` executable) and a `uv tool install` of
-`devkit-dist` with `devkit-agt`, then installs the base packages, preserving their independent coverage, then installs the
-`devkit-spec` and `devkit-docs` wheels and checks that `devkit spec` and `devkit docs` mount, opt-in docs seeding and
+`devkit-dist` with `devkit-agt`, then installs a consumer project with the
+`devkit-development` and `devkit-docs` wheels. It checks both command groups, the search extra, paired selection, opt-in docs seeding and
 seeded document discovery, and finally
 installs the `devkit-viewer` wheel, starts `devkit viewer serve` for the consumer project and fetches its bundled
 page, a script and `/api/repos`.
@@ -88,7 +88,7 @@ Run each example from its package root after workspace setup.
 | Directory | Command |
 | --- | --- |
 | `libs/devkit-core` | `uv run pytest tests/unit/core/test_deadline.py` |
-| `packages/devkit-spec` | `uv run pytest tests/integration/features/scope/test_collection.py::test_total_deadline_cannot_be_spent_inside_comparison` |
+| `packages/devkit-development` | `uv run pytest tests/integration/features/scope/test_collection.py::test_total_deadline_cannot_be_spent_inside_comparison` |
 
 `just test [module]` and `just test-cov [module]` use pytest-xdist with
 `-n auto --maxprocesses 8 --dist worksteal`: up to eight workers, sharing work as workers become available.

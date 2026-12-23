@@ -37,7 +37,7 @@ requires (`ADR-essential-delegation-package`).
   - The generic subagents, the orchestration stance and the `essential` bundle that ships them:
     `CAP-DIST-essential-bundle`; generic subagent projection: `CAP-DIST-agent-projections`; context loading:
     `CAP-DIST-context-and-playbooks`.
-  - The spec bundle, its guidance pointer and the `authoring` bundle's `agent-asset-writing` authoring guidance:
+  - The development bundle, its guidance pointer and the `authoring` bundle's `agent-asset-writing` authoring guidance:
     `CAP-HARN-agent-guidance`.
 
 ## 3. Business Rules & Policies
@@ -56,7 +56,7 @@ directory for the working directory. `devkit get-context docs` lists steering su
 `docs:docs-skeleton` seeds absent files only when selected; seeded files remain project-owned.
 The bundle introduces no SDD entry, approval, immutable ADR history or completed-artifact retention obligations.
 The selected development approach owns those policies (`ADR-document-system`).
-A clean document-only installation omits devkit-spec; deselecting spec assets does not disable installed extensions.
+A clean document-only installation omits devkit-development; deselecting development assets does not disable installed extensions.
 Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devkit-docs/tests/e2e/bundles/docs/`.
 
 1. **Doc-writer role**: The `docs` bundle MUST ship a `doc-writer` role file for `implementer` that directs the child
@@ -97,7 +97,7 @@ the spec constitution.
 ### 4.1 Templates
 
 `.devkit/managed/docs/templates/{capability,usecase,ux,decision,milestone,design,domain,operations}.md` and
-`.devkit/managed/spec/templates/proposal.md`: frontmatter with a required English
+`.devkit/managed/development/templates/proposal.md`: frontmatter with a required English
 `summary`, the H1 `# [<ID>] <Title>` convention and the section skeleton of each document kind (`devkit spec proposal
 new` and `padr` write the proposal and PADR shapes themselves; `CAP-DLV-proposal-planning`).
 `.devkit/managed/docs/templates/reference.md` shapes a reference page without frontmatter or ID (section 3.1).
@@ -127,5 +127,5 @@ is not migrated; the instruction's fallback records the same fields in its exist
 
 Every seeded ID-bearing document MUST parse without document-index problems and resolve by its declared ID.
 The package regression test verifies all seeded architecture IDs and preservation of customized content. The
-consumer wheel smoke installs devkit-spec after the base-only checks, verifies its command mount, and checks
+consumer wheel smoke installs devkit-development after the base-only checks, verifies its command mount, and checks
 opt-in docs seeding and discovery in the installed package.

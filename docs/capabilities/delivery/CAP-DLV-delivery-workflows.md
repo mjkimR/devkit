@@ -25,7 +25,7 @@ entrypoints:
 
 ## 1. Summary
 
-The `spec` bundle ships one devkit workflow definition per combination of `planning-depth` and `task-kind`
+The `development` bundle ships one devkit workflow definition per combination of `planning-depth` and `task-kind`
 (`kind = "workflow"` assets in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/`), five host-neutral subagent contracts
 (`kind = "subagent"` assets in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/`) and the `roles` document asset (role files in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/`), all in the `core` preset. devkit's workflow engine
 evaluates the definitions (`CAP-DLV-workflow-orchestration`);
@@ -591,7 +591,7 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
 | `devkit workflow list` | List units of every layout. |
 | `devkit workflow envelope worker\|answer\|resolution --unit <dir> ...` | A run's record (`--stage` and `--effort` always; `--scope-extensions-file`, `--questions-file`, `--problem`, `--tried`, `--recovery`), its answers (`--answers-to`, `--answers-file`, `--settle`) or a fix (`--resolves`). |
 | `devkit workflow envelope check --unit <dir> [--format json]` | Malformed envelopes and the hold: `[BLOCKED]`, `[PENDING_QUESTION]`; `blocked`, `problems`, `pending_questions` in JSON. |
-| `devkit worktree start <branch> [--no-worktree \| --existing-branch <branch> --unit <dir>]` | Start `plan-<slug>` or `dev-<slug>` in a worktree or the current checkout, or continue an existing branch after devkit-spec's attach check (a `plan-` attach refuses a rejected or `needs_decompose` proposal). |
+| `devkit worktree start <branch> [--no-worktree \| --existing-branch <branch> --unit <dir>]` | Start `plan-<slug>` or `dev-<slug>` in a worktree or the current checkout, or continue an existing branch after devkit-development's attach check (a `plan-` attach refuses a rejected or `needs_decompose` proposal). |
 | `devkit worktree finish <branch>` | Clean up a branch the base already contains: remove the worktree, delete the branch when `delete_branch=yes`, and run the post-finish extension; no fetch or push. `devkit integration integrate <branch> --route local` lands a branch; `--merge` refuses with `WORKTREE_MERGE_RETIRED`. |
 | `devkit worktree status --stale` | Activity branches idle beyond `[worktree] stale_after`; also warned by `devkit rules check -p hygiene`. |
 
@@ -678,7 +678,7 @@ retained base and uses the proposal's declared `dev_effort`. Final integration r
 
 SDD guidance MUST load `devkit get-context docs` before using document contracts. The docs bundle owns shared
 authoring instructions and templates; spec retains lifecycle gates, immutable decision supersession and completed
-spec preservation. Installing devkit-spec auto-selects both core bundles. Explicitly removing docs requires
+spec preservation. Installing devkit-development auto-selects docs. Select the paired assets explicitly with `devkit add development`. Explicitly removing docs requires
 `devkit add docs` to restore the supported SDD selection (`ADR-document-system`).
 
 

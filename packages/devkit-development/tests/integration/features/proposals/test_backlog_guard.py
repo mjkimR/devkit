@@ -35,7 +35,7 @@ def _spec(root: Path, *args: str) -> object:
 
 @pytest.mark.contract(
     "CAP-DLV-proposal-planning#discovery-is-dynamic",
-    "CAP-DOCS-document-lookup#devkit-specs-overlay",
+    "CAP-DOCS-document-lookup#planning-status-overlay",
     "CAP-DOCS-document-lookup#shown-status",
 )
 def test_list_shows_a_draft_in_planning_as_reviewing_without_writing(tmp_path: Path) -> None:

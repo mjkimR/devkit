@@ -61,7 +61,7 @@ expansion. Going from a known ID to its path stays `devkit docs resolve` (`CAP-D
    Terms of different clusters that tokenize to the same words (`C++` and `C#` are both `c`) expand to the union of
    their clusters, in file and term order, so no cluster is lost. Without any selected file there is no expansion. If the PyYAML LibYAML binding is unavailable while reading the file, search MUST fail with `YAML_BINDING_UNAVAILABLE` and exit `2`; it MUST NOT report `DOCS_GLOSSARY_INVALID` or fall back to Python parsing.
 5. **Modes**: `--mode auto` (default) is `hybrid` when devkit's search extra is installed
-   (`uv add 'devkit-docs[search]'`, which adds `devkit-agt[search]`; `devkit-spec[search]` includes it), else
+   (`uv add 'devkit-docs[search]'`, which adds `devkit-agt[search]`; `devkit-development[search]` includes it), else
    `lexical`. `lexical`, `dense` and `hybrid`
    force one; an explicit `dense` or `hybrid` without the extra MUST fail with devkit's `SEARCH_EXTRA_MISSING`.
    `[SEARCH: ... mode=]` names the ranking that ran, never `auto`.
@@ -144,3 +144,6 @@ accept=..., glossary_paths=...)` returns `SpecSearchResult` (`query`, `expanded`
 `metadata` (the embedded text) expose the policy steps. `load_glossary(root)` defaults to the global file;
 `load_glossary(root, paths)` merges the supplied paths. The search use case supplies paths from its existing
 namespace selection; a library caller selecting candidates with `accept` supplies matching glossary paths explicitly.
+
+The search extra uses the 0.x Tokenizer API. Its dependency owner, devkit-dist, requires
+`tokenizers>=0.20,<1` for compatibility with the vocabulary check during model loading.

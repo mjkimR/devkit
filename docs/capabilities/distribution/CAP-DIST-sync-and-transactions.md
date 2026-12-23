@@ -242,7 +242,7 @@ schema = 1
 # override_drift = "warn"  # "warn" or "block"; upstream changed a file a project override replaces: ...
 
 [presets]
-spec = "core"
+development = "core"
 
 ## pre-commit gate, on by default: Check the staged tree against the project's rules (devkit rules check --staged).
 # [gates.settings.rules-check]
@@ -273,7 +273,7 @@ spec = "core"
 #   setup = "uv sync"      # example; string; unset: no setup command
 #   stale_after = "14d"    # "<N>d" | "<N>w"; idle plan-*/dev-* branches are reported
 
-## [tool.spec]: the settings of devkit-spec; devkit passes [tool.*] tables through unread.
+## [tool.spec]: the settings of devkit-development; devkit passes [tool.*] tables through unread.
 # [tool.spec]
 #   worktree = "auto"  # "auto" | "required"; direct mode only: whether a spec or proposal activity branch runs in a separate worktree; ...
 
@@ -667,6 +667,24 @@ targeting the file; its fix is to remove the table. devkit never rewrites the fi
 `[maintenance]` table in `.devkit/config.local.toml` stays `CONFIG_LOCAL_KEY_FORBIDDEN`. Neither table appears in the
 commented template or the template addition, and no `devkit.config_tables` entry point is looked up for them.
 
+
+## Paired development assets
+
+1. **Explicit pairing**: The `development` bundle MUST require explicit selection. Both `core` and `all` deploy
+   both approaches. No preset selects only one.
+2. **Upgrade preview**: Before live changes, the maintainer MUST rehearse dependency, preset, override, managed
+   and projected path changes on an isolated copy and verify restoration of inputs and outputs.
+3. **Legacy selection conflicts**: If an opt-out, ambiguous override, drift, mixed release or path conflict
+   remains unresolved, adoption MUST stop before live writes with the conflicting choices and recovery options.
+4. **Workflow binding preservation**: A missing, changed or shadowed stage contract MUST stop adoption until an
+   explicit mapping preserves the intended generic subagent, contract and skill under workflow validation.
+5. **Development removal**: On deselection, sync MUST withdraw receipt ownership of both sets together and
+   remove unchanged owned paths while preserving work under `CAP-DIST-workspace-ownership`.
+6. **Edited projection recovery**: If `ORPHAN_LEFT` identifies a surviving edited host entry, removal MUST
+   report the path and require manual reconciliation and host discovery verification before claiming absence.
+
+The [adoption guide](../../../guides/install/paired-development.md) describes the separate package and sync
+transactions. Consumer evidence lives in `packages/devkit-development/tests/e2e/package/test_adoption.py`.
 
 ## Shared development approach
 

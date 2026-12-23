@@ -24,12 +24,9 @@ entrypoints:
 
 ## 1. Summary
 
-The `spec` bundle (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/`, registered through the `devkit.bundles` entry point `spec`) is the
-half of devkit-spec an agent reads: it tells every session how spec-driven delivery works, which route a request
-takes and which procedure each stage runs. devkit distributes it like any content package
-(`CAP-DIST-manifest-spec`): `devkit
-sync` copies the assets to `.devkit/managed/spec/`, projects skills and role contracts into each agent host's native
-directories and writes the guidance pointer into the root `AGENTS.md` block.
+The `development` bundle in devkit-development distributes the SDD and Adaptive entries together.
+After explicit selection, sync deploys the common constitution and task-specific guidance under
+`.devkit/managed/development/`, projects native assets and adds a routing pointer to the root guide.
 
 ## 2. Scope & Boundary
 
@@ -52,15 +49,16 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
 
 ## 3. Business Rules & Policies
 
-1. **Context first**: WHILE the resolved task is SDD, an agent MUST read the constitution (`devkit get-context spec`) once per agent context before
+1. **Context first**: WHILE the resolved task is SDD, an agent MUST read `devkit get-context development` and `.devkit/managed/development/context/sdd.md` once per agent context and after context loss before
    development work, including work started without a skill, and read each relevant instruction body before the
    action it governs. An instruction never overrides a mandatory check; a conflict is reported, not resolved by
-   picking one. Every spec role file and spec subagent contract runs `devkit get-context spec` itself, so nested roles load
+   picking one. Each SDD role or subagent loads both, so nested roles load
    the same lifecycle context. Before document work, SDD also loads `devkit get-context docs`; docs owns shared
    writing instructions and the steering summaries. Read relevant steering bodies when their summaries concern
    the decision (`ADR-document-system`).
-2. **One pointer in `AGENTS.md`**: the bundle adds exactly one line to the root `AGENTS.md` guidance block (the
-   `spec-pointer` fragment); everything else is reached through `devkit get-context spec` and the skills.
+2. **One pointer in `AGENTS.md`**: WHEN guidance is enabled, development MUST contribute one line of at most
+   300 bytes directing agents to resolve new requests, verify original task evidence on resume, load the common
+   and selected context and stop on missing prerequisites.
 3. **Managed files are read-only**: files under `.devkit/managed/` and projected agent files are never edited;
    project changes go through `devkit override` or the project's own bundle.
 4. **Classification**: WHILE the resolved task is SDD, the `spec` skill MUST classify work on `task-kind`, then `planning-depth`, then per activity
@@ -97,10 +95,10 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    exact invocation. Invoked IDs and aliases, explicit exact schedules and confirmed offers use exact retrieval
    before classification under `CAP-DIST-context-and-playbooks`. An ID question or a rule's prescribed lookup
    or search grants no execution authority. Explicit discovery stays with `devkit-playbook`.
-8. **Templates by path**: shared documents start from `.devkit/managed/docs/templates/<kind>.md`; the proposal template stays under spec; seeded files are
+8. **Templates by path**: shared documents start from `.devkit/managed/docs/templates/<kind>.md`; the proposal template MUST come from `.devkit/managed/development/templates/proposal.md`; seeded files are
    written once where absent and are project-owned afterwards.
-9. **Skill names**: every skill of the bundle is named `spec` or `spec-<procedure>`. Rationale:
-   `ADR-document-system`.
+9. **Skill names**: Development MUST preserve the SDD names `spec` and `spec-<procedure>` and the Adaptive
+   names `adaptive-dev` and `steer` (`ADR-paired-development-installation`).
 10. **Planned direction reading**: WHEN an agent reads a `status: planned` document or a planned capability rule while
     planning, reviewing or implementing work, it MUST treat it as intended direction to stay compatible with where
     practical and never as live runtime behavior; an `active` non-`CAP` document body is read as current state. The
@@ -145,36 +143,35 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
 
 ### 4.1 Manifest and Presets
 
-`bundle.toml`: `schema = 1`, `name = "spec"`, `version`, `default_preset = "core"`, `auto_select = true`.
+`bundle.toml`: `schema = 1`, `name = "development"`, `version`, `default_preset = "core"`, `auto_select = false`.
 
 | Preset | Selection | Assets |
 | --- | --- | --- |
-| `core` | Automatic on `devkit sync` (`auto_select`) | Lifecycle guidance, five lifecycle rules, proposal template, skills, workflows, role contracts and playbooks. |
+| `core`, `all` | Explicit selection with `devkit add development` or `devkit add development:all` | Both entries, lifecycle guidance, five lifecycle rules, proposal template, skills, workflows, role contracts and playbooks. |
 
 The devkit-docs wheel auto-selects docs:core for shared document guidance. Its optional `docs:docs-skeleton`
 preset seeds absent document files. The supported SDD setup selects both core bundles.
 
-A project opts out of the bundle with `[presets] spec = false` in `.devkit/config.toml`. The constitution
-(`AGENTS.md` at the bundle root) is deployed to `.devkit/managed/spec/AGENTS.md` whatever the presets.
+A project opts out of the bundle with `[presets] development = false` in `.devkit/config.toml`. The constitution
+(`AGENTS.md` at the bundle root) is deployed to `.devkit/managed/development/AGENTS.md` when selected.
 
 | Asset kind | Assets |
 | --- | --- |
-| `instruction` | Shared instructions belong to docs:core (`CAP-DOCS-docs-bundle`); spec declares none. |
-| `guidance` | `spec-pointer` |
+| `instruction` | Shared instructions belong to docs:core (`CAP-DOCS-docs-bundle`); development declares none. |
+| `guidance` | `development-pointer` |
 | `rule` | `task-coverage`, `spec-lifecycle`, `spec-progress`, `reconcile-contract`, `proposal-boundaries` (`CAP-GOV-spec-rules`) |
-| `skill` | the 15 skills of 4.4 |
+| `skill` | the 15 SDD skills of 4.4, `adaptive-dev` and `steer` |
 | `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
 | `subagent` | `planning-worker`, `development-worker`, `git-operator`, `triage`, `decomposer` |
 | `playbook` | `brownfield-adoption`, `sdd-baseline`, `feedback-hygiene`, `adr-consolidation`, `feedback-consolidation` |
-| `document` | `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
+| `document` | `context` holds both approach documents. `adaptive-roles` and `current-context-template` supply the kernel overlays and template. `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
 
 ### 4.2 Constitution
 
-`devkit get-context spec` returns `{"bundle": "spec", "constitution": <text>, "instructions": [],
-"documents": [], "documents_elsewhere": [], "notices": []}` (the result keys of `CAP-DIST-context-and-playbooks` 2;
-the spec bundle declares no context directory). Shared instructions and steering summaries are returned by
-`devkit get-context docs`.
-The constitution's sections:
+`devkit get-context development` returns the common routing constitution with empty instruction and
+document lists. The selected context is an ordinary managed document. The command does not load either
+document into the result. Shared writing instructions and steering summaries come from `devkit get-context docs`.
+The SDD document contains the following sections.
 
 1. **Context**: read it once per agent context and each relevant instruction before the action it governs; a
    mandatory check wins over an instruction.
@@ -217,7 +214,7 @@ Authors SHOULD specify fresh context without parent conversation inheritance whe
 limitation otherwise. Unavailable delegation or permissions leave explicit missing coverage. Review checks these
 semantic criteria; authoring bundle tests check distribution, self-containment and size.
 
-The single `spec-pointer` line directs the Host to resolve a new task with `uv run devkit config task-approach`, whose
+The single `development-pointer` line directs the Host to resolve a new task with `uv run devkit config task-approach`, whose
 result carries the project default, to distinguish explicit new entries from ordinary work and to verify the original
 choice on continuation. It preserves SDD context and
 intake discovery even if the skill body is missing, with a stop for missing prerequisites. Adaptive work uses
@@ -313,8 +310,8 @@ Carry that identity through Host resume notes, worker and Git operator assignmen
 proposal-to-spec rename. Before further actions, including workflow records, Git effects and final checks,
 match the live request independently and continue with all attributable evidence and no selector.
 Stop on ambiguity. Recover lost evidence, including for a record-free session. Reserve legacy origins for
-work predating selection. Retire the task at completion. The Host checks readiness of devkit-spec, selected
-and synchronized spec and docs assets, workflow, roles, templates and commands before their use.
+work predating selection. Retire the task at completion. The Host checks readiness of devkit-development, selected
+and synchronized development and docs assets, workflow, roles, templates and commands before their use.
 
 An explicit `/discovery` invocation is not development intake: the spec router runs no playbook discovery,
 classification or Unit creation. It follows `CAP-DLV-idea-discovery`; later implementation starts as ordinary intake.
@@ -324,6 +321,6 @@ classifies it into no depth and creates no Unit for it, and work the research la
 intake. A proposal, spec or ADR cites research retained outside it by its `MAT-<slug>` ID in a code span and never
 copies it into a proposal's `materials/` (`ADR-adaptive-development-and-research`).
 
-The `adaptive-dev:core` entry, its roles and current context: `CAP-DLV-adaptive-development`.
+The `development:core` entry, its roles and current context: `CAP-DLV-adaptive-development`.
 
 The `deep-research:core` entry and its roles: `CAP-DLV-deep-research`.

@@ -42,6 +42,14 @@ Its `assets` associate deployed representations with their bundle/asset identity
 modes. Seeded targets have their separate evidence. A path alone therefore does not establish a new asset identity
 or a requested selection.
 
+## Development selection
+
+Installing devkit-development makes the two command groups and the SDD providers available together.
+Without a preset, the project has no deployed development entry. With `development = "core"` under
+`[presets]`, the receipt records the `spec`, `adaptive-dev` and `steer` skills under one owner,
+`development`. The reserved `all` yields the same pairing. Deselection ends that ownership while
+the project keeps its work and original task evidence. The task default belongs to `[development]`.
+
 ## Update triggers
 
 - `CAP-DIST-content-packages` §§1–3 change what makes a bundle available.

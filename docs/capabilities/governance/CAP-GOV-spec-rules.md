@@ -20,7 +20,7 @@ created_at: 2026-10-13
 ## 1. Summary
 
 Deterministic rules keep the Living Spec and the feature specs consistent: the `docs` bundle ships the document
-rules and the `spec` bundle the spec lifecycle rules. `devkit sync` deploys them with each bundle's `core`
+rules and the `development` bundle the spec lifecycle rules. `devkit sync` deploys them with each bundle's `core`
 preset, and devkit's rule engine runs them beside its own rules:
 `devkit rules check` (whole workspace or named targets), `check --staged` (the commit gate), `check --ci --base <ref>`
 and `devkit rules fix`. This capability is the catalog and the contract summary of each rule; the full guide of a rule
@@ -561,8 +561,8 @@ Planned and partial markers on capability rules (`CAP-DOCS-document-model` secti
 with `status: planned` surface problems only as notices; nothing about planned direction blocks a commit, CI or
 integration (`ADR-rule-markers`, `ADR-bare-planned-markers`).
 
-1. **Planned rule notices**: devkit-spec registers the `devkit.hygiene` extension `spec-planned-rules`, which a
-   whole-workspace `devkit rules check -p hygiene` runs; WHERE the project has the spec bundle, it MUST load the
+1. **Planned rule notices**: devkit-development registers the `devkit.hygiene` extension `spec-planned-rules`, which a
+   whole-workspace `devkit rules check -p hygiene` runs; WHERE the project has the synchronized development bundle, it MUST load the
    document index once, read no work document's status and return these `NOTICE` advisories
    (`ADR-bare-planned-markers`):
    - `SPEC_PLANNED_MALFORMED`: one per capability rule whose `planned` marker is malformed (an argument, a legacy
@@ -581,7 +581,7 @@ integration (`ADR-rule-markers`, `ADR-bare-planned-markers`).
      document exists, its message counting planned rules, partial rules and `status: planned` documents and its
      `[TARGET]` the IDs of the capabilities that hold planned rules, sorted (none when no capability does).
 2. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
-   commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
+   commit gate and CI never run it, and a project without the synchronized development bundle gets none of these notices.
 
 ## 4. Interfaces & Data Contracts
 
@@ -617,7 +617,7 @@ Each rule is a class in a package (`ADR-document-system`). The document rules (`
 the lifecycle rules (`RULE-spec-lifecycle`, `RULE-spec-progress`, `RULE-task-coverage`, `RULE-reconcile-contract`,
 `RULE-proposal-boundaries`), the rejected-proposal hygiene and the planned-rule hygiene live in
 `devkit_spec.features.governance.usecases.<name>`.
-Document rule assets ship in the `docs` bundle; lifecycle rule assets ship in `spec`. Each owner deploys
+Document rule assets ship in the `docs` bundle; lifecycle rule assets ship in `development`. Each owner deploys
 `rules/<name>/rule.py`, a thin subclass (devkit instantiates only classes a rule file defines), and the guide
 `rules/<name>/guide.md`, to `.devkit/managed/<owner>/rules/<name>/`. Keeping the logic in the package means one tested
 implementation and a deployed file that never changes when the rule does. A rule whose judgment lives in a bundle
