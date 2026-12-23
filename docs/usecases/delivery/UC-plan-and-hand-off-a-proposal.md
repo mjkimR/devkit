@@ -103,6 +103,8 @@ sequenceDiagram
 
 ## 3. Extensions
 
+- **1q.** For a neutral request the Host verifies the published source and continuation before guarded in-place adoption (`CAP-DLV-proposal-authoring`). Continue to step 2 only after publishing the draft. Missing workflow or conflicting evidence stops adoption before mutation.
+
 - **2a.** The draft's direction is settled and nothing needs Planning: on the user's explicit acceptance the agent
   checks eligibility read-only on the base checkout, sweeps the acceptance session and records a direct acceptance,
   with no Planning branch, run, effort or `worker` envelope (`CAP-DLV-proposal-planning`); resumes at step 7.
@@ -320,7 +322,6 @@ sequenceDiagram
 - **Then**: the command exits `2` with `SPEC_PROPOSAL_HANDOFF_FAILED`, what was written is removed, what was moved is
   moved back, and the proposal stays for a rerun
 
-
 ### Scenario 18: Proposal review briefing can be viewed before acceptance
 - **Covers**: main success scenario, step 5
 - **Given**: a Planning proposal ready for `plan-accept`
@@ -399,3 +400,9 @@ sequenceDiagram
 - **When** the agent prepares the target blueprint and reviews the source-specific direction,
 - **Then** affected formal owners and maintenance are selected; bounded unaffected reasons leave other roles unchanged.
 - **Covers**: main success scenario, steps 3–5 (`CAP-DLV-proposal-planning`).
+
+### Scenario 28: Adopt an exact request
+- **Covers**: 1q
+- **Given**: a committed queued request and matching SDD task exist
+- **When**: the agent adopts it with an explicit task kind
+- **Then**: the published bound draft preserves request text and pickup evidence, with ordinary approval gates intact

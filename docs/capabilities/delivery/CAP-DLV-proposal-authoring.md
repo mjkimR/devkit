@@ -38,6 +38,9 @@ proposal may still change. Each command validates its arguments before its first
 1. **Planning policy**: Authoring operations MUST retain the approval, eligibility, preservation and retirement
    policies in `CAP-DLV-proposal-planning` §3; the interfaces below define their execution.
 
+2. **Formal adoption**: WHEN adopting with `new --from-queue`, the command MUST require a matching SDD continuation and convert only the exact committed neutral proposal in place after normal creation checks. An unavailable formal workflow blocks adoption before mutation.
+3. **Neutral protection**: IF any other formal mutation targets a neutral or contradictory anchor, THEN the command MUST refuse without modifying that anchor.
+
 ## 4. Interfaces & Data Contracts
 
 Proposal and PADR creation and proposal extension accept the optional library keyword
@@ -47,6 +50,14 @@ refusals (`ARGUMENT_INVALID`, `TASK_APPROACH_UNRESOLVED`, `SPEC_LIFECYCLE_INACTI
 Omission keeps project behavior. Task selection grants no approval.
 
 ### 4.1 Commands and Options
+
+`devkit spec proposal new <slug> --from-queue --task-kind feature|bugfix --task-context JSON` accepts the exact slug or full proposal ID.
+Exclude title, summary, area, milestone, namespace, effort, ancestry, decomposition and target-docs options.
+`CreateProposalUseCase.execute` accepts `from_queue=True` with `task_kind` and `task_context`. Success keeps the ordinary proposal output,
+preserves the body and supporting files, sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
+The resulting bound draft still needs publication before Planning. Existing argument, missing proposal, invalid source,
+competition, collision and workflow errors apply. Check the published owner before retrying a refusal.
+
 
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
 

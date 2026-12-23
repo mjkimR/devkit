@@ -7,6 +7,16 @@ Commands, configuration and structure of the `devkit-spec` distribution: the `de
 
 ## Usage
 
+### Adopt a queued request
+
+Before selecting a task, use `devkit docs list proposal spec --all-namespaces -n 0` and the
+`shared-backlog` instructions. Upgrade older readers before editing this tree.
+For an exact committed request and an SDD continuation, run
+`uv run devkit spec proposal new import --from-queue --task-kind feature --task-context "$task_context"`.
+Omit other creation options. Inspect `materials/pickup.yaml` and publish against the observed base
+before Planning. After a race, match origin, project, source and task on the shared ref before retrying.
+Resolve a competing claim through its published owner. Follow `CAP-DLV-proposal-authoring`.
+
 ```bash
 uv run devkit spec --version                                     # [VERSION: devkit-spec <version>]
 uv run devkit spec policy

@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-backlog-and-milestones
 title: Repository Backlog and Milestones
-summary: "The spec guidance keeps queued work as draft proposals in a repository Backlog, groups it into loosely managed milestone themes, recommends next work by direct unit prerequisites, milestone, priority and size, and changes milestone status only on the user's decision."
+summary: "The Host keeps neutral requests and formal drafts in a repository Backlog, groups them into milestone themes, recommends next work by direct unit prerequisites, milestone, priority and size, and changes milestone status only on the user's decision."
 area: delivery
 status: active
 created_at: 2026-12-09
@@ -19,9 +19,8 @@ entrypoints:
 
 ## 1. Summary
 
-Work that does not start now waits in the repository itself: the `spec` skill's Backlog procedure turns it into
-draft proposals, places them in milestone themes and prepares the user's decisions on them, and `spec-next`
-recommends the next draft when nothing is under way. Milestones frame themes and bind no design choice. No issue
+Deferred requests wait in a shared repository backlog. The Host can place neutral requests and formal drafts
+in milestone themes and recommend eligible work before selecting a delivery task. Milestones frame themes and bind no design choice. No issue
 tracker is involved (`ADR-roadmap-and-milestones-ledger`).
 
 ## 2. Scope & Boundary
@@ -40,11 +39,11 @@ tracker is involved (`ADR-roadmap-and-milestones-ledger`).
 
 ### 3.1 Repository Backlog and next work
 
-The spec classification reference routes Backlog to its repository-only procedure (`ADR-roadmap-and-milestones-ledger`). Immediate session/spec requests use inline Planning; every request not starting now and every decomposition result is a draft proposal. Decomposed_from and supersedes preserve request origin through handoff. Backlog reviews feedback, places drafts in milestones and prepares explicit user decisions for milestone activation, closing and dropping. On the user's explicit `plan-accept`, Backlog may accept an eligible draft directly on the base checkout, after `devkit spec proposal accept --direct --check`, the Host's judgment that the direction leaves nothing to compare and its sweep of the acceptance session, with no Planning branch, run, effort or worker envelope (`ADR-proposal-acceptance`). On the user's explicit decision at pickup, a queued draft without PADRs whose work is `session` depth may be deleted in one base commit that preserves its open feedback and done as a session under a new slug (`ADR-delivery-classification`). Backlog may delegate a split to the read-only `decomposer` role, only for a merged `needs_decompose` return, the user's request or a screen that found separate goals. `size` is an optional advisory wave estimate that gates nothing, decides no split and no eligibility, and that the Host or a planning worker may revise (`CAP-DLV-proposal-planning`); intake asks for no estimate. Before Planning, a direct acceptance or a session reclassification, the Host proposes a split to the user when a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately (`CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`). Backlog drafts, milestone exit items and decomposer children cite the source of a count or claim about existing code or guidance, or mark it unverified. Before and after a Backlog role run the checkout is clean; the Host resolves every cited ID, requires proposed slugs to be unused, applies only what the user decides and names the role in the Backlog commit body, with no envelope. No issue field or tracker intake/closing applies.
+The spec classification reference routes Backlog to its repository-only procedure (`ADR-roadmap-and-milestones-ledger`). Immediate session/spec requests use inline Planning; a deferred request can remain neutral until pickup. Formal SDD intake and decomposition produce drafts. Decomposed_from and supersedes preserve request origin through handoff. Backlog reviews feedback, places drafts in milestones and prepares explicit user decisions for milestone activation, closing and dropping. On the user's explicit `plan-accept`, Backlog may accept an eligible draft directly on the base checkout, after `devkit spec proposal accept --direct --check`, the Host's judgment that the direction leaves nothing to compare and its sweep of the acceptance session, with no Planning branch, run, effort or worker envelope (`ADR-proposal-acceptance`). On the user's explicit decision at pickup, a queued draft without PADRs whose work is `session` depth may be deleted in one base commit that preserves its open feedback and done as a session under a new slug (`ADR-delivery-classification`). Backlog may delegate a split to the read-only `decomposer` role, only for a merged `needs_decompose` return, the user's request or a screen that found separate goals. `size` is an optional advisory wave estimate that gates nothing, decides no split and no eligibility, and that the Host or a planning worker may revise (`CAP-DLV-proposal-planning`); intake asks for no estimate. Before Planning, a direct acceptance or a session reclassification, the Host proposes a split to the user when a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately (`CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`). Backlog drafts, milestone exit items and decomposer children cite the source of a count or claim about existing code or guidance, or mark it unverified. Before and after a Backlog role run the checkout is clean; the Host resolves every cited ID, requires proposed slugs to be unused, applies only what the user decides and names the role in the Backlog commit body, with no envelope. No issue field or tracker intake/closing applies.
 
 A draft that claims its handoff precedes another proposal's, or whose cost depends on another proposal's or spec's state, is checked when the claim is written, before the draft is committed, and again on the draft's first Planning turn as part of the head-pinned recheck, which Planning runs on its first turn and after each Host refresh of the branch, before the first Planning decision or folding answers: each named unit's base `status` and any local or already fetched `dev-<slug>` branch, fetching only within existing network authorization. The branch check is required because a handed-off proposal stays `accepted` on the base and at HEAD until its Development integrates. A `dev-<slug>` branch or a `SPEC-<slug>` means the named proposal was handed off and the premise is rewritten before the draft is committed or the first Planning decision is made; an ordering against a still-accepted proposal with no `dev-<slug>` branch is the user's sequencing decision, stated in the draft's body, and a first Planning turn that finds none asks it in its question round. The successor-declared `depends_on` stays the only ordering edge: no ordering field, no edge written onto an accepted proposal and no handoff, accept or `devkit spec proposal check` notice is added (`ADR-roadmap-and-milestones-ledger`, `ADR-proposal-acceptance`). Check: rendered backlog and planning guidance and `test_ordering_claim_guidance.py`.
 
-Spec-next treats a slug with a plan-/dev- branch, a reviewing/accepted proposal or an incomplete spec as in progress; queued drafts do not suppress idle recommendations. After the unit prerequisite filter below, eligible draft order is critical first, milestone rank (active, ready planned, no milestone), milestone created_at/ID, priority, size, draft created_at/ID. Unready/finished milestone and needs_decompose drafts are Backlog actions (needs_decompose names the decomposer), and a draft showing mixed task kinds or goals that can be verified, shipped and rolled back separately gets the split screen before Planning; size decides no split and never decides eligibility; unit-ready critical drafts still rank first; milestone exceptions never bypass unit prerequisites. The skill supplies deterministic ties/defaults; the CLI adds no sorting. It recommends intent confirmation when absent, offers Planning, a direct acceptance or a session reclassification for the draft, and mentions open feedback hygiene.
+Spec-next treats a slug with a plan-/dev- branch, a reviewing/accepted proposal or an incomplete formal spec as in progress; queued drafts do not suppress idle recommendations. After the unit prerequisite filter below, eligible neutral request and draft order is critical first, milestone rank (active, ready planned, no milestone, then for critical work unready planned, done and dropped), milestone created_at/ID, priority, size, draft created_at/ID. Noncritical unready/finished milestone drafts and all needs_decompose drafts are Backlog actions (needs_decompose names the decomposer), and a draft showing mixed task kinds or goals that can be verified, shipped and rolled back separately gets the split screen before Planning; size decides no split and never decides eligibility; unit-ready critical drafts still rank first; milestone exceptions never bypass unit prerequisites. For lookup prefer the active checkout on its activity branch, otherwise local dev, local plan, then checkout. Include branch-only work, prefer specs for a shared slug and show drafts with a known Planning branch as reviewing. Filter the joined rows by state and milestone after resolving historical placement. The skill supplies deterministic ties/defaults; the CLI adds no sorting. It recommends intent confirmation when absent, offers Planning, a direct acceptance or a session reclassification for the draft, and mentions open feedback hygiene.
 
 Proposal acceptance and handoff run through Host-authorized CLI operations (`ADR-delivery-approval-and-lifecycle-authority`).
 The Host reviews the proposal, every PADR and the envelopes at the final committed `plan-<slug>` source, presents
@@ -53,6 +52,13 @@ the findings and effects, and invokes `devkit spec proposal accept-plan` only af
 (`CAP-DLV-proposal-planning`). A report never carries approval or permissions. Refinement requires exclusive
 Planning ownership, committed changes and a fresh review of the committed source; accepted plans use follow-up
 workflows.
+
+1. **Deferred request**: WHEN the user defers work under either approach, the Host MUST save the request and rationale in a neutral proposal without selecting a delivery task.
+2. **Common lookup**: WHEN listing work, the Host MUST join proposal and spec anchors across namespaces with known workflow and branch information, including unassigned requests and active or paused work without targets. Report ID, title, status, priority, placement, approach, namespace, source path and revision. Show conflicts and unavailable sources. Listing conveys no ownership.
+3. **Single pickup**: WHEN transferring a request, the Host MUST publish one validated change conditional on the observed integration tip or through equivalent serialized checks. Until publication the candidate remains provisional.
+4. **Mixed next work**: WHEN recommending work, the Host MUST offer active or paused Adaptive tasks through their original evidence, exclude returned attempts and rank eligible neutral requests with drafts. Default priority to high and size to M. Place missing creation dates last. Hold a request until its reconsideration condition holds.
+5. **Stale requests**: WHEN a request ages or its milestone closes, the Host MUST retain it until authorized transfer or disposition.
+6. **Retirement safety**: IF a decision, reference, open follow-up or recovery fact lacks a verified durable destination, THEN the Host MUST retain the last valid owner.
 
 ### 3.2 Milestones
 
@@ -71,6 +77,8 @@ writes nothing. Destination collisions stop without overwriting. Exact existing-
 either location and retain aliases; the theme status selects its location. Check: rendered milestone guidance and
 `test_milestone_archive_guidance.py` with labelled simulated decisions and actual Git states.
 
+1. **Milestone evidence**: WHEN reviewing a milestone, the Host MUST count only direct proposal members and check verified outcomes separately for former members. Historical placement, empty membership, removal and transfer cannot establish delivery. Keep both user confirmations for the same close candidate. Reset both on scope change and recheck changed evidence even after a mechanical move.
+
 ### 3.3 Direct unit prerequisites and lifecycle decisions
 
 Backlog/spec-next and explicit proposal pickup or direct-spec intake inspect optional depends_on without a new
@@ -79,12 +87,12 @@ Read namespace registrations, candidates, direct target anchors, milestone membe
 ordering fields from that commit across namespaces, including archived milestones. Live checkout diagnostics
 determine whether to offer idle work and supply no ranking inputs. Never substitute active branch completion,
 fetch implicitly or claim remote freshness. Only one uniquely resolved SPEC anchor with status completed satisfies
-an edge for scheduling; do not recursively reopen that SPEC's prerequisites. This is a status signal, not task,
+an edge for scheduling; do not recursively reopen that SPEC's prerequisites. For a transferred Adaptive spec also require verified pickup evidence under `CAP-DLV-proposal-handoff`. Formal completion is a status signal, not task,
 reconcile, approval or coverage certification. No dependencies means unit-ready. Report each blocked draft's exact
 ID and reason: unfinished proposal, rejected proposal, unfinished spec, or invalid/unknown target. Missing,
 malformed, ambiguous or unreadable base evidence requires Backlog repair. Filter ordinary and critical candidates
 before existing milestone/priority ordering. Explicit user pickup may override order, recording unsatisfied IDs
-and reasons in proposal Planning decisions or `spec.md`; it cannot waive malformed references or cycle diagnostics.
+and reasons in proposal Planning decisions, `spec.md` or `ordering_exception` in pickup evidence for an empty body; it cannot waive malformed references or cycle diagnostics.
 
 Before decompose, supersede, reject, delete or session reclassification, inspect incoming depends_on references
 across all namespaces, retaining only live direct unit edges. Review each edge with the user and replace it with
@@ -94,3 +102,5 @@ Host to coordinate; never edit another worker's checkout. Retained rejected PROP
 blocked. Missing targets never mean ready. Do not rewrite completed history, infer successors through provenance
 or store a lineage graph. On-demand code/Git inspection can answer downstream milestone outcome questions;
 proposal disappearance is not completion evidence.
+
+1. **Scheduling proof**: WHEN checking a direct prerequisite at the selected local base, the Host MUST require a unique valid completed spec. For transferred Adaptive work verify the retained source, pickup, outcome and verification destination. A returned attempt remains unsatisfied. Provenance confers no readiness. See `ADR-shared-request-ownership`.

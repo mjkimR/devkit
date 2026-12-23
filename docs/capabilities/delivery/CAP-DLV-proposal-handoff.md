@@ -61,6 +61,13 @@ rewrites of sibling documents caused.
    the side kept and each unsettled path with its reason, exit `0` when no unmerged path remains and `1` when any
    remains, and MUST refuse with exit `2`, changing nothing, when no merge is in progress.
 
+6. **Adaptive transfer**: WHEN Adaptive takes a queued request, the Host MUST publish a resumable workspace with origin and evidence in the same change that retires the proposal.
+7. **Return to queue**: WHEN the user returns unfinished work, the Host MUST keep the inactive attempt and link one fresh queued successor for remaining scope.
+8. **Live prerequisites**: WHEN transferring or returning work, the Host MUST validate the projected graph across namespaces. Apply the user's incoming edge dispositions in the same change, removing only explicitly waived prerequisites. Stop before retirement if authority is missing.
+9. **Retry identity**: WHEN retrying, the Host MUST reuse a published match on original ID, revision, project and task. Report competing or uncertain ownership and stop.
+10. **Outgoing prerequisites**: WHEN moving or returning a request, the Host MUST carry namespace and outgoing prerequisites on the successor and compare resolved targets before publication.
+11. **Retained attempts**: WHEN rewriting references or settling conflicts, formal handoff MUST exclude returned history independently on each snapshot except live feedback. IDs and aliases still reserve their identities.
+
 ## 4. Interfaces & Data Contracts
 
 Direct and composed handoff accept the optional library keyword
@@ -69,7 +76,19 @@ See `CAP-DLV-delivery-workflows`, Adaptive development applicability, for valida
 refusals (`ARGUMENT_INVALID`, `TASK_APPROACH_UNRESOLVED`, `SPEC_LIFECYCLE_INACTIVE`, exit 2).
 Omission keeps project behavior. Task selection grants no approval.
 
+### Adaptive pickup and return
+
+Use the shared backlog publication procedure under `CAP-DLV-backlog-and-milestones`.
+Translate IDs and aliases from proposal to spec, preserve title and keep historical placement in `pickup.yaml`.
+On return record `returned_to` in evidence or standalone notes and `returned_from` on the new request.
+Carry priority, valid placement, choices and remaining scope. Compare open feedback IDs, inventory and destinations,
+then check incoming and outgoing relative links, fragments and material contents in the candidate.
+After a stale tip or lost acknowledgment read the shared ref. If the original owner remains, rebuild from
+that tip using the same task. Preserve both candidates on uncertainty. See `DESIGN-proposal-handoff`.
+
 ### 4.1 Handoff Steps
+
+For an adopted SDD draft, carry `materials/pickup.yaml` with the other materials. Preserve returned attempts during the move.
 
 For how milestone membership, Unit prerequisites and provenance differ across proposal/spec handoff, read
 `DOMAIN-delivery-relationships`. The contracts below retain handoff authority; `DESIGN-proposal-handoff` explains the
@@ -197,10 +216,12 @@ already uses it, so the IDs of a carried section are unique.
 
 ### 4.3 Rewriting Links and References
 
+Determine returned history on each input tree. Leave those files unchanged except live feedback. Keep their identities in collision checks.
+
 Every Markdown file under `docs/` and `specs/` is scanned, except the proposal itself, directories starting with `.`,
 symbolic links, the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`, whose files change only by an
 authored edit or `devkit docs remarks` (`CAP-DOCS-volatile-remarks#authored-resolution`), and the files of completed
-spec bundles (`spec.md` with `status: completed`), which record the proposal as it was; their `feedback/` is scanned,
+spec bundles and valid returned Adaptive attempts, which record the proposal as it was; their `feedback/` is scanned,
 since feedback stays current.
 
 - **Relative Markdown links** (inline links and images outside code) that resolve into the proposal are pointed at
@@ -225,7 +246,7 @@ since feedback stays current.
   each `PADR-<slug>` to its `ADR-<slug>`, and `PROP-<slug>-target` to itself (a `[ID]` becomes `` `ID` ``). A
   reference written with an alias of the proposal or a promoted PADR is rewritten exactly like one written with its
   old ID, to the new canonical ID, across the same scan set (ADRs, the ADRs promoted in this handoff and feedback
-  included, completed bundles excluded), because the translation removes the alias's only declaration. This is the
+  included, completed and returned history excluded), because the translation removes the alias's only declaration. This is the
   handoff's own rename. Bare text, inline code other than a lone ID and fenced code do not change.
 - **Stale references in the carried documents** (`kind=id`): after the passes above, the handoff MUST rewrite, in
   the Markdown files of the new spec bundle (moved feedback included) and the promoted ADRs, every reference
@@ -445,6 +466,8 @@ This composed handoff reads the `proposal-handoff` policy
 `dev-<slug>` checkout is the Host-run step after that decision and reads no policy itself.
 
 ### 4.10 Settling ID-only conflicts
+
+Determine returned history on each input tree. Leave those files unchanged except live feedback. Keep their identities in collision checks.
 
 `devkit spec proposal settle-conflicts` takes no slug and runs in the task worktree while a merge of the base into it
 is stopped. The task side is `HEAD` (stage 2), the base side `MERGE_HEAD` (stage 3). It reads every path `git ls-files

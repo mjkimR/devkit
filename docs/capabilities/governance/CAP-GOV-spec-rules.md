@@ -77,9 +77,9 @@ commit.
    checks the files it changes, `devkit rules check` without targets the whole workspace. A rule whose relation spans
    several files (task coverage, lifecycle, traceability, entrypoints, role-artifact identity) states below where it reports when only one
    side is targeted.
-3. **History**: files of completed spec bundles, their `feedback/` aside, are work history: checked only when named as explicit targets, never
+3. **History**: files of completed spec bundles and valid returned Adaptive attempts, their `feedback/` aside, are work history: checked only when named as explicit targets, never
    rewritten by a fix. `RULE-spec-lifecycle` is the exception: its conditions concern completed bundles, so it checks
-   them in every run.
+   formal SDD completion in every run.
 4. **Materials**: `docs/materials/` (and any `/materials/` directory, including `docs/packages/<name>/materials/`)
    is free-form and exempt from authoring rules, except identity declarations and the explicitly declared
    related_designs/related_domains/related_operations typed metadata contract. Freeform material prose stays exempt.
@@ -101,6 +101,13 @@ commit.
 9. **Tuning**: a project tunes phases, severities, exclusions and settings in `[rules]` of `.devkit/config.toml`
    (devkit's), for example `[rules.phase_overrides]` to move `RULE-document-summary` to `hygiene` while summaries are
    written, and `[rules.settings.RULE-document-summary] max_length`.
+
+10. **Workspace checks**: WHERE `CAP-DOCS-document-model#workspace-discrimination` confirms Adaptive ownership, checks and fixes MUST preserve shared identity, namespace, references and supplied-field validation. Skip formal heading, format, plan, coverage, progress, reconciliation, workflow and lifecycle requirements. A neutral proposal requires no formal boundaries or effort.
+11. **Uncertain ownership**: IF markers conflict or are malformed, THEN checks MUST report the conflict before applying history exemptions. Retain applicable formal checks. A fix MUST NOT invent binding or state.
+
+Apply these exceptions throughout the catalog below. For example, `devkit rules check` accepts a valid
+four-field Adaptive anchor with an empty body. `devkit rules fix` leaves its state and absent heading alone.
+Keep returned attempts out of live rewrites and check retained references separately from publication evidence.
 
 ### 3.3 `RULE-document-reference`
 
@@ -148,7 +155,7 @@ Owners, steering files, quick references) is indexed or adds graph edges.
 - MUST report a bracket reference in prose (fixable: converted to the code-span form).
 - MUST report a `PROP-<slug>` reference that does not resolve when exactly one `SPEC-<slug>` exists, declared or as
   an alias, typically added on another branch after the handoff (fixable: rewritten to the canonical ID of that spec,
-  so one fix pass converges). The fix never changes a spec's `proposal` provenance field and skips completed specs
+  so one fix pass converges). The fix never changes a spec's `proposal` provenance field and skips completed specs and returned Adaptive history
   and materials. In historical files such a reference, in prose or in a unit `depends_on`, was valid when written and
   resolves silently through that spec; a `PROP-<slug>` with no matching spec is reported there as in current documents.
 - References resolve through the canonical mapping of `CAP-DOCS-document-model` (section 3.5). MUST report a
@@ -343,7 +350,7 @@ In a spec bundle the `status` of `spec.md`, the checklist of `tasks.md` and the 
   `resolved`; `spec.md` not `completed` while every task is checked (at least one, none open, counted as devkit's
   `tasks-checked` check counts them) and `reconcile.md` is `resolved` (stale status; a bundle without tasks is never
   stale).
-- Every `spec.md` under `specs/` is checked, completed ones included. A targeted run checks a bundle when it targets
+- Every formal `spec.md` under `specs/` is checked, completed ones included. A targeted run checks a bundle when it targets
   its `spec.md`, `tasks.md` or `reconcile.md`; the violation is on `spec.md` (line 1) when that is targeted, else on
   the targeted `reconcile.md` or `tasks.md`.
 - **Fix**: sets `status: completed` by rewriting only the value of the top-level `status:` line of a targeted
@@ -426,7 +433,7 @@ A proposal's boundary is copied into its spec at handoff, so it names real paths
 
 `summary` is the main signal of `devkit docs search` (`CAP-DOCS-document-search`).
 
-- MUST report: a capability, use case, UX document, decision, architecture document, milestone, `proposal.md` or `spec.md` without `summary`
+- MUST report: a capability, use case, UX document, decision, architecture document, milestone, `proposal.md` or formal `spec.md` without `summary`
   (a file still carrying the skeleton marker `<!-- devkit:skeleton -->` is exempt until written); a `summary` that is
   not a non-empty string; a letter outside the Latin script in any `summary` (digits, punctuation and symbols are
   allowed); a `summary` longer than `max_length` characters.
@@ -658,7 +665,7 @@ SDD workflow-bound ownership, including prior snapshot anchors for changed/delet
 Unbound current adaptive-development documents acquire no SDD lifecycle obligation. A rule with no applicable retained Unit
 reports `SDD_LIFECYCLE_INACTIVE` omission evidence rather than a successful check.
 
-Check each removed anchor independently. Stripping a binding in place or removing another Unit gains no
+For SDD retirement, check each removed formal anchor independently. Stripping a binding in place or removing another Unit gains no
 exception. Handoff replaces an accepted proposal with exactly one newly added SDD spec of the same slug,
 namespace and task kind carrying the effective `plan-accept` decision
 (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`). Both approval

@@ -14,11 +14,11 @@ provenance: each answers a different question, and handoff carries, relocates or
 
 ## Relationship overview
 
-A proposal and a spec are different Unit anchors: Planning settles a proposal's direction; handoff creates the spec
+In SDD a proposal and a spec are different Unit anchors: Planning settles a proposal's direction; handoff creates the spec
 bundle for Development. `CAP-DLV-proposal-handoff` §4.1 owns that transformation and its validation.
 A direct spec starts without a proposal or milestone membership (`CAP-DLV-spec-bundles#optional-fields`).
 
-The anchor identifies the Unit. A checklist task ID identifies work within its enclosing spec.
+In SDD the anchor identifies the Unit. A checklist task ID identifies work within its enclosing spec.
 
 | Concept or relationship | Distinction | Authoritative owner |
 | --- | --- | --- |
@@ -31,6 +31,15 @@ The anchor identifies the Unit. A checklist task ID identifies work within its e
 At handoff, outgoing Unit prerequisites are carried to the spec and live incoming prerequisite targets are relocated.
 Milestone membership is not carried. The retained `proposal` field records origin, not a current prerequisite or
 fulfillment claim. These transformations and their refusal behavior belong to `CAP-DLV-proposal-handoff` §4.1.
+
+### A request across attempts
+
+A neutral request has an identity before a delivery task exists. One pickup connects a task to its request.
+A pause preserves both. A return keeps the attempt and creates a successor with a new ID.
+For example, an import request in Spring becomes an Adaptive workspace. Its pickup evidence retains Spring,
+but membership ends. On return, the queued remainder rejoins Spring if still valid and takes the incoming edge
+from the reporting feature under user authority. The earlier attempt cannot satisfy that edge.
+`CAP-DLV-proposal-handoff` owns the transition and `CAP-DLV-backlog-and-milestones` owns readiness.
 
 ## Membership-change walkthrough
 
@@ -50,6 +59,8 @@ requires the importer's interface. Completing the exporter's `T-01` satisfies ne
 either spec's Unit prerequisite.
 
 ## Update triggers
+
+Recheck the return example when `returned_from`, `returned_to`, placement or pickup proof changes.
 
 - `CAP-DOCS-document-model` §3.3 changes a relationship field or its graph.
 - `CAP-DLV-proposal-handoff` §4.1 changes how handoff carries, relocates or drops a relationship.

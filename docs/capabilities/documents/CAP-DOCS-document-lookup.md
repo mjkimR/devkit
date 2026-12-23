@@ -149,7 +149,7 @@ supersession pairs instead; without it `refs` output is unchanged.
      a scalar's text, `true`/`false` for a boolean, the ISO 8601 form of a date or timestamp, any scalar element of a
      list. A missing field, `null` or a mapping never matches. Each `--where` must match. An item without `=`, field
      or value MUST fail with `ARGUMENT_INVALID` (exit `2`, nothing on stdout).
-   - `--history`: include historical documents: files of completed spec bundles, their feedback aside, done or
+   - `--history`: include historical documents: files of completed spec bundles and valid returned Adaptive attempts, their feedback aside, done or
      dropped milestones, and documents of a terminal status (feedback `resolved`, `promoted`, `dismissed`,
      `forwarded`; decision `superseded`; proposal `rejected`; `retired` Living Spec documents;
      `CAP-DOCS-document-model#historical-documents` and `CAP-DOCS-document-model#terminal-statuses`). Hidden by default
@@ -184,6 +184,10 @@ supersession pairs instead; without it `refs` output is unchanged.
    of `list` uses MUST return, for a set of workspace-relative paths, the current non-historical documents of the
    selected namespaces whose frontmatter `entrypoints` overlap each path, and the paths no document covers, with the
    same overlap rule as `list --file`.
+
+### Former requests
+
+1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Report missing, looping or competing ownership as unresolved. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged.
 
 ### 3.5 Paging (`refs`, `list`)
 

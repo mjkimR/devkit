@@ -345,6 +345,11 @@ When the method is uncertain, it tests local predictions and protects the strong
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
 
+90. **Lightweight workspace**: WHEN Adaptive takes a queued request, the Host MUST use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach: adaptive-dev` and `status`. The body may be empty or free-form. Immediate work MAY omit both queue and workspace.
+91. **Durable outcome**: WHEN completing transferred work, the Host MUST retain the verified outcome and evidence reference independently of the replaceable checkpoint.
+92. **Context rotation**: WHEN replacing checkpoint detail with links, the Host MUST verify the destinations first and keep usable facts on failure. Keep recovery, source, extensions and assignments inline for each unfinished task.
+93. **Choice retention**: WHEN retaining a consequential choice, the Host SHOULD record source, alternatives, reasons, evidence, assumptions, dependencies, replacement and reopening conditions in the workspace or existing notes. Link project decisions to their durable owners.
+
 ## 4. Interfaces and Data Contracts
 
 ### Distribution and entry
@@ -453,6 +458,13 @@ caller retains its own required records.
 without invoking a model; its module docstring holds the evidence schema, verdicts and limits.
 
 ### Product notes and resume
+
+For queue pickup keep `pickup.yaml` beside the anchor (`DESIGN-proposal-handoff`).
+An `active` or `paused` workspace resumes only after matching project, original task, source and assignments.
+After interruption verify publication first. Repair stale checkpoint links from retained facts or the prior commit.
+Explicit return ends the attempt as `returned`. Later pickup of its successor starts a fresh task.
+A `completed` transfer retains outcome and verification even after the checkpoint rotates.
+Standalone workspaces require no pickup record. Existing kernel and extension heading checks apply to the checkpoint.
 
 A direct link explicitly identifies what the choice depends on. A unique label suffices within
 one note or the live conversation. Across sources, use the full document ID or an ID-free

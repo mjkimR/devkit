@@ -40,7 +40,7 @@ become graph edges.
     as an explicit `{#<id>}` suffix, and their extents (`ADR-capability-rule-ids`, `ADR-explicit-rule-ids`), and the bare `planned` and `partial` markers on their titles, which name no work
     item (`ADR-rule-markers`, `ADR-bare-planned-markers`).
   - The `proposal`, `decomposed_from` and `supersedes` provenance fields.
-  - Historical documents (completed spec bundle files except feedback, and done/dropped milestones).
+  - Historical documents (completed spec bundles and returned Adaptive attempts except feedback, and done/dropped milestones).
   - The `summary` field as data of the model.
   - Document ID aliases (`aliases`): shape, precedence, collisions and the canonical mapping
     (`ADR-document-id-aliases`), and the rename procedure.
@@ -84,10 +84,10 @@ become graph edges.
    The index keeps every declaration of an ID, so a duplicate is detectable (`DOCS_ID_DUPLICATE`). Aliases share
    this namespace (section 3.5).
 6. **Summary**: `summary` is one or two English sentences saying what the document defines. It is REQUIRED on
-   capabilities, use cases, UX documents, design, domain and operations documents, decisions, architecture documents, milestones, `proposal.md` and `spec.md` (`RULE-document-summary`)
-   and is the main signal of document search (`CAP-DOCS-document-search`). Titles and bodies MAY use any language.
+   capabilities, use cases, UX documents, design, domain and operations documents, decisions, architecture documents, milestones, `proposal.md` and formal `spec.md` (`RULE-document-summary`)
+   and is the main signal of document search (`CAP-DOCS-document-search`). A valid Adaptive workspace MAY omit the summary. Supplied summaries follow the same English requirement. Titles and bodies MAY use any language.
 7. **Historical documents**: The files of a spec bundle (`specs/<YYYY-MM>/<bundle>/...`) whose `spec.md` has
-   `status: completed` are historical: work history kept in place. Browsing and search MUST hide them unless
+   `status: completed` or valid Adaptive `status: returned` are historical: work history kept in place. Browsing and search MUST hide them unless
    `--history` is passed; the rules check them only when they are named as explicit targets. The bundle's
    `feedback/` directory is the exception: observations may remain open after the bundle completes,
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
@@ -145,7 +145,7 @@ become graph edges.
     filename, ID and aliases stay the same (`ADR-archive-moves-by-author`).
 16. **Archive link repair**: WHEN a change moves a document or bundle across the archive boundary, the same change
     MUST repair every relative Markdown link of a current file that crosses the moved boundary, in either direction.
-    Historical files (completed spec bundles outside `feedback/`, done and dropped milestones) and materials stay as
+    Historical files (completed spec bundles and returned Adaptive attempts outside `feedback/`, done and dropped milestones) and materials stay as
     written, as for renames. `RULE-markdown-link`
 17. **Archive move destination**: WHEN an author moves a Living Spec document or bundle across the archive boundary,
     the author MUST first confirm that the destination path does not exist, and create its parent directory. IF the
@@ -161,6 +161,15 @@ archived document keeps its identity, aliases, references, rule IDs and status-d
 Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
 into the spec; Host deletion without handoff preserves it in the month-level backlog
 (`CAP-DLV-proposal-planning`).
+
+19. **Workspace discrimination**: WHEN reading a proposal or spec, readers MUST retain formal handling without an approach unless the reserved `queued` or `returned` state makes ownership invalid. Lightweight handling requires a matching slug ID, nonblank title, valid optional metadata and one of these layouts.
+    - A proposal at `docs/proposals/PROP-<slug>/proposal.md` under a docs root has `approach: unassigned`, `status: queued`, an English summary, creation date and nonblank Request and Rationale sections. It carries no task identity.
+    - An anchor at `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` has `approach: adaptive-dev` and status `active`, `paused`, `completed` or `returned`. The date must exist in that month. No body headings are required.
+
+Malformed markers, conflicting identities or formal evidence prevent lightweight handling.
+Check for workflow and history keys even when null, task kind, effort, plans, tasks, reconciliation,
+target blueprints, decision and envelope records and PADRs. Classification alone cannot prove publication
+or erase a prior binding. See `DESIGN-document-graph-refresh`.
 
 ### Milestone placement
 
@@ -381,7 +390,7 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 2. **Relation fields** (frontmatter): `usecases`, `capabilities`, `related_usecases`, `related_capabilities`, `related_designs`, `related_domains`, `related_operations` hold a list
    of IDs; `spec` and `plan` hold one ID. A UX document declares `usecases` (the use cases whose steps cite it) and
    `capabilities` (the capabilities whose state or operations it presents), and a scalar `element` (`screen`, `modal`
-   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
+   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Returned attempts are inactive sources and unsatisfied targets. Pickup evidence creates no graph edges. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
    item) is recorded as an issue and skipped; `RULE-document-reference` reports it.
 3. **Prose references**: a single-backtick code span holding exactly one ID (the canonical form) or the same ID in
    square brackets (the bracket form, which `devkit rules fix` converts to the canonical form). The span or bracket

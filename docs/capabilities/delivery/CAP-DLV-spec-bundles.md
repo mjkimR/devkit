@@ -43,6 +43,11 @@ creates one without a proposal, writing the document IDs the spec rules expect (
   - **Scope Excluded**: binding to a workflow that does not resolve. An explicit `--workflow` that does not resolve
     or validate is refused; only a default workflow without task context can fall back to an unbound bundle.
 
+The skeleton, branch checks and workflow options below apply to formal SDD creation.
+Only a valid explicit Adaptive anchor selects lightweight handling (`CAP-DOCS-document-model`).
+Reserve slugs and translated aliases across namespaces and history for both paths,
+except the source replaced in a verified change.
+
 ## 3. Business Rules & Policies
 
 1. **Validate before writing**: `devkit spec new` MUST check the slug, `--namespace`, `--summary`, slug availability,
@@ -59,7 +64,7 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    the frontmatter. devkit's `not-skeleton(<file>)` check keeps `specify` (or `plan-tasks`) open until the file is
    written for real and the line removed. A skeleton-marked `spec.md` is exempt from `RULE-document-summary` until it
    is written.
-5. **Binding**: `spec.md` is bound with devkit's `write_binding` (`workflow`) to `sdd-spec-<task-kind>` for
+5. **Binding**: For formal creation, `spec.md` is bound with devkit's `write_binding` (`workflow`) to `sdd-spec-<task-kind>` for
    `--task-kind feature|bugfix`, or to an explicit `--workflow`, default `sdd-spec-feature`. `--task-kind feature`
    binds like no option. Both options together, or a `--task-kind` outside `feature` and `bugfix`, is
    `ARGUMENT_INVALID` (`[TARGET] --task-kind`). The bound workflow is the only record of the work's `task-kind`: `spec.md` has no
@@ -90,10 +95,10 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    (`SPEC_WRONG_BRANCH`) to run on another branch than `dev-<slug>`, before writing: a spec unit is Development's and
    lives on its activity branch, which inline Planning starts first (`devkit worktree start dev-<slug>`, with
    `--no-worktree` to stay in the current checkout). A workspace outside Git is not checked.
-10. **Active spec units**: WHEN a spec unit's `spec.md` status read at a source of devkit-spec's active-work provider
+10. **Active spec units**: WHEN a formal spec unit's `spec.md` status read at a source of devkit-spec's active-work provider
     (`CAP-DLV-proposal-planning#active-work-sources`) is other than `completed`, the provider MUST report it with the
     files of its `reconcile.md` `targets` as `via=reconcile`, or, while it has no `reconcile.md` with `targets`, those
-    of its `target-docs.md` as `via=targets`, a `waived` target excluded.
+    of its `target-docs.md` as `via=targets`, a `waived` target excluded. Exclude Adaptive workspaces from this inference. Shared lookup lists active and paused work independently of target mappings.
 
 11. **Validate opt-in wave graphs**: WHEN the task section contains an active wave heading, a task ID in a checkbox title or a graph-only field, `devkit spec wave check` MUST validate the entire graph before dispatch. See `packages/devkit-spec/tests/unit/features/worker/test_wave_graph.py`.
 12. **Preserve sequential tasks**: IF the task section has no graph marker, THEN the reader MUST preserve checklist order, scanner ordinals, boundaries, extensions and AC interpretation. See `packages/devkit-spec/tests/unit/features/entrypoints/test_boundary_extensions.py`.
