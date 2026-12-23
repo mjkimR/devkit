@@ -123,6 +123,34 @@ def test_shadowed_workflow_retains_exclusions_and_other_anchor_stays_independent
     assert changed.bind_unit(unrelated, "custom").binding.workflow == "custom"
 
 
+@pytest.mark.parametrize(("override", "anchor"), [(None, "spec.md"), ("other.md", "spec.md"), ("other.md", "other.md")])
+def test_binding_exclusions_follow_existing_anchor_aliases(tmp_path: Path, override: str | None, anchor: str) -> None:
+    managed = ".devkit/managed/spec/workflows/sdd-spec-feature.md"
+    (tmp_path / managed).parent.mkdir(parents=True)
+    (tmp_path / managed).write_bytes((WORKFLOWS / "sdd-spec-feature.md").read_bytes())
+    write_receipt(tmp_path, [{"kind": "workflow", "id": "sdd-spec-feature", "entrypoints": [managed]}])
+    if override:
+        _workflow(tmp_path, "sdd-spec-feature", override)
+    alias = anchor.upper()
+    _workflow(tmp_path, "custom", alias)
+    write_config(tmp_path, '[workflow]\ndefault = "custom"\n')
+    unit = write_unit(tmp_path, "existing", anchor, "active", "approach: adaptive-dev\n")
+    original = unit / anchor
+    if not (unit / alias).exists():
+        # Case-sensitive filesystems allow a distinct anchor with identical bytes.
+        separate = write_unit(tmp_path, "separate", anchor, "active", "approach: adaptive-dev\n")
+        (separate / alias).write_bytes((separate / anchor).read_bytes())
+        assert Workspace(tmp_path).bind_unit(separate, "custom").binding.workflow == "custom"
+        (unit / alias).hardlink_to(original)
+
+    before = {path: path.read_bytes() for path in unit.iterdir()}
+    for command in (("bind", "--workflow", "custom"), ("envelope", "review", "--anchor", alias)):
+        result = run_cli(*command, "-w", str(tmp_path), "--unit", "existing")
+        assert result.exit_code == 2 and "(WORKFLOW_NOT_BINDABLE)" in result.stderr, (command, result.output)
+        assert {path: path.read_bytes() for path in unit.iterdir()} == before
+        assert (unit / alias).samefile(original)
+
+
 def test_excluded_new_status_refused_before_creating_directory(tmp_path: Path) -> None:
     path = _workflow(tmp_path, "project", "ticket.md")
     path.write_text(path.read_text().replace("stages:", "binding_exclusions: {status: [deferred]}\nstages:"))
@@ -131,14 +159,18 @@ def test_excluded_new_status_refused_before_creating_directory(tmp_path: Path) -
     assert not (tmp_path / ".devkit/transient/work").exists()
 
 
-def test_recheck_anchor_before_using_saved_reference_or_handoff_plan(tmp_path: Path) -> None:
+@pytest.mark.parametrize("protected", ["ticket.md", "protected.md"])
+def test_recheck_anchor_before_using_saved_reference_or_handoff_plan(tmp_path: Path, protected: str) -> None:
     source = _workflow(tmp_path, "source", "ticket.md")
     source.write_text(source.read_text().replace("stages:", "next: [{workflow: target}]\nstages:"))
     target = _workflow(tmp_path, "target", "ticket.md")
-    target.write_text(target.read_text().replace("stages:", "binding_exclusions: {owner: [external]}\nstages:"))
+    guard = target if protected == "ticket.md" else _workflow(tmp_path, "guard", protected)
+    guard.write_text(guard.read_text().replace("stages:", "binding_exclusions: {owner: [external]}\nstages:"))
     unit = write_unit(tmp_path, "existing", "ticket.md", extra="workflow: source\n")
+    if protected != "ticket.md":
+        (unit / protected).hardlink_to(unit / "ticket.md")
     ws = Workspace(tmp_path)
-    ref = ws.resolve_unit(unit)
+    ref = ws.resolve_unit(unit, anchor="ticket.md")
     plan = plan_handoff(ws, ref, ws.evaluate_unit(ref), "target")
     write_unit(tmp_path, "existing", "ticket.md", extra="workflow: source\nowner: external\n")
     before = ref.anchor_path.read_bytes()
@@ -148,5 +180,5 @@ def test_recheck_anchor_before_using_saved_reference_or_handoff_plan(tmp_path: P
         record_answer(ws, ref, "feedback:x", "accept", ["note"])
     with pytest.raises(WorkflowNotBindableError):
         apply_handoff(plan)
-    assert list(unit.iterdir()) == [ref.anchor_path]
+    assert set(unit.iterdir()) == {ref.anchor_path, unit / protected}
     assert ref.anchor_path.read_bytes() == before

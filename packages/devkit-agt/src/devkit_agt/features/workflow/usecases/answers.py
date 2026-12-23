@@ -122,7 +122,7 @@ class RecordAnswerUseCase(BaseUseCase):
         stage = ""
         if request_id.startswith(FEEDBACK_PREFIX):
             # Feedback skips evaluation, but an earlier UnitRef cannot authorize a changed anchor.
-            exclusions = ws.binding_exclusions(unit.anchor, unit.doc)
+            exclusions = ws.binding_exclusions(unit.anchor, unit.doc, unit_dir=unit.dir)
             if exclusions:
                 read_anchor(unit.anchor_path, ws.rel(unit.anchor_path), exclusions=exclusions)
             _check_action(action, values)

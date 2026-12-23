@@ -173,3 +173,13 @@ Starting HEAD `44bbff7ef4b046dd9a1438410e89714dcba0ba8b`, observed base `69ba760
 3. Passed all exits on the combined source (549, 595, 81, 726, 434, 130, 29, 10, 159, 7), lint, types, 23 rules, nine deployed suites, sync check, comparison, full just test-affected (9,745 with 4 skips) and E2E (484 with 12 skips). E2E and deployed suites ran before the internal test instrumentation correction, on identical production files.
 4. No open failures or deferred deliverables.
 5. Review the shadowed-layout change across the combined source. No user decision.
+
+### Wave 1 / attempt 5 — green
+
+Starting HEAD `cd42c7af2e3ad827a4e142a2a60482076e8f8b73`, observed base `69ba7604eb39a00a865999f693095f9049c4275a`, tasks T-02.
+
+1. T-02 — `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py`, `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/answers.py`, `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/handoff.py`, `packages/devkit-agt/tests/integration/features/workflow/test_binding_exclusions.py`.
+2. Match the identity of existing files for all exclusion consumers so distinct anchors remain independent on case-sensitive systems.
+3. Four alias cases failed before repair. All 24 focused checks passed. Wave exits passed (549, 599, 81, 726), full affected tests passed (9,749 and 4 skips). Lint caught one decorator wrap, then passed along with types, rules, sync and a focused rerun. No E2E files changed.
+4. No remaining failures or deferred scope. Distinct-case fixture branch runs only on a case-sensitive filesystem.
+5. Recheck downstream consumers on the repaired source and request the authorized fresh review. No user decision.

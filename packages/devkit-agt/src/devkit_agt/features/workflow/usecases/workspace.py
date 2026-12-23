@@ -60,6 +60,18 @@ from devkit_agt.features.workflow.usecases.evaluate import LintFunc, Options, ev
 from devkit_agt.features.workflow.usecases.lint import lint_with_rules
 
 
+def _same_anchor(unit_dir: Path | None, anchor: str, candidate: str) -> bool:
+    """Projected anchors match by name. Existing ones can have several names in the unit."""
+    if anchor == candidate:
+        return True
+    if unit_dir is None:
+        return False
+    try:
+        return (unit_dir / candidate).samefile(unit_dir / anchor)
+    except FileNotFoundError:
+        return False
+
+
 @dataclass(frozen=True)
 class UnitRef:
     """A resolved work unit: its directory, anchor file, binding and the workflow it is evaluated against."""
@@ -380,12 +392,14 @@ class Workspace:
             )
         return present[0]
 
-    def binding_exclusions(self, anchor: str, doc: WorkflowDocument | None = None) -> BindingExclusions:
+    def binding_exclusions(
+        self, anchor: str, doc: WorkflowDocument | None = None, *, unit_dir: Path | None = None
+    ) -> BindingExclusions:
         """An exclusion protects the anchor even when another workflow targets the same file."""
         declared = tuple(
             rule
             for candidate in (*self.definitions(), *self._shadowed)
-            if self.anchor_for(candidate) == anchor
+            if candidate.binding_exclusions and _same_anchor(unit_dir, anchor, self.anchor_for(candidate))
             for rule in candidate.binding_exclusions
         )
         return tuple(dict.fromkeys(declared if doc is None else (*declared, *doc.binding_exclusions)))
@@ -396,12 +410,13 @@ class Workspace:
 
     def _binding(self, unit_dir: Path, anchor: str, doc: WorkflowDocument | None = None) -> Binding:
         path = unit_dir / anchor
-        binding = read_anchor(path, self.rel(path), exclusions=self.binding_exclusions(anchor, doc)).binding
+        exclusions = self.binding_exclusions(anchor, doc, unit_dir=unit_dir)
+        binding = read_anchor(path, self.rel(path), exclusions=exclusions).binding
         # A default given as a path can declare exclusions outside discovery.
         selected = self.config.default
         if doc is None and not binding.workflow and selected and definition_path(selected, self.root) is not None:
             default = self.load_definition(selected)
-            if default.binding_exclusions and self.anchor_for(default) == anchor:
+            if default.binding_exclusions and _same_anchor(unit_dir, anchor, self.anchor_for(default)):
                 read_anchor(path, self.rel(path), exclusions=default.binding_exclusions)
         return binding
 
@@ -539,7 +554,7 @@ class Workspace:
             skip_lint=not lint,
             ancestor=self.ancestor,
             roles=dict(self.roles() or {}),
-            binding_exclusions=self.binding_exclusions(unit.anchor),
+            binding_exclusions=self.binding_exclusions(unit.anchor, unit_dir=unit.dir),
         )
 
     def evaluate_unit(

@@ -216,7 +216,8 @@ def plan_handoff(ws: Workspace, unit: UnitRef, result: UnitEvaluation, choice: s
             fix=f"Relocate the unit into the layout of {target.id} (anchor {target_anchor}), then bind the unit at its new"
             f" directory to {target.id} with the bind command's --workflow",
         )
-    return HandoffPlan(unit, doc, target, policy, decision, explicit, ws.binding_exclusions(unit.anchor, doc))
+    exclusions = ws.binding_exclusions(unit.anchor, doc, unit_dir=unit.dir)
+    return HandoffPlan(unit, doc, target, policy, decision, explicit, exclusions)
 
 
 def apply_handoff(plan: HandoffPlan, *, when: date | None = None, by: str = "") -> HandoffOutcome:
