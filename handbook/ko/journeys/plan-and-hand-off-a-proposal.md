@@ -8,13 +8,13 @@ sources:
   CAP-DLV-spec-bundles: null
   UC-plan-and-hand-off-a-proposal: null
 title: 제안 계획 후 넘기기
-translated_from: en/journeys/plan-and-hand-off-a-proposal.md@1dec86b7f8bb3d20
+translated_from: en/journeys/plan-and-hand-off-a-proposal.md@8c98b207adb8a42f
 ---
 
 # 제안 계획 후 넘기기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -28,6 +28,10 @@ translated_from: en/journeys/plan-and-hand-off-a-proposal.md@1dec86b7f8bb3d20
 
 1. Host가 `uv run devkit spec proposal new <slug> --task-context "$context"`를 실행하고 `docs/proposals/PROP-<slug>/`에 만든 초안을 기준 브랜치에 커밋합니다.
    대기 중인 초안을 골라도 됩니다.
+   [중립 요청(Neutral request)](route-development-intent.md#나중에-할-작업-등록하기)을 인수할 때는 Host가 작업 종류를 지정합니다.
+   예를 들어 `uv run devkit spec proposal new <slug> --from-queue --task-kind feature --task-context "$context"`를 실행합니다.
+   이 명령은 커밋된 요청을 같은 위치에서 정식 초안으로 바꾸고 본문과 부속 파일을 유지합니다.
+   Host는 계획을 시작하기 전에 이 초안을 게시합니다.
 2. 에이전트는 `plan-<slug>`에서 대안을 조사하고 예비 결정을 PADR로 기록합니다.
    블루프린트에 변경할 기능 규칙의 초안과 대상 문서를 적습니다. 기능 문서에는 개발 단계에서 변경을 반영합니다.
 3. 남은 질문에 한 번에 답합니다. 에이전트는 제안을 갱신하고 PADR와 실행 기록(Run record)을 포함해 최종 커밋을 검토합니다.
@@ -70,10 +74,10 @@ Host는 다시 작성된 링크를 확인한 뒤 [개발을 이어 갑니다](dr
 
 ## 출처
 
-- [UC-plan-and-hand-off-a-proposal](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md) (영어 원문)
-- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md) (영어 원문)
-- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-planning.md) (영어 원문)
-- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md) (영어 원문)
-- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)
+- [UC-plan-and-hand-off-a-proposal](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md) (영어 원문)
+- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md) (영어 원문)
+- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-planning.md) (영어 원문)
+- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md) (영어 원문)
+- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)

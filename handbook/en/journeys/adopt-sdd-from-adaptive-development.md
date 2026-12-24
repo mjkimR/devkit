@@ -1,20 +1,20 @@
 ---
 sources:
-  CAP-DLV-sdd-baseline-adoption: 13a49ca1f1c122eb654b8e90a148a94d743cb1d2
-  CAP-HARN-agent-guidance: 8d921bfabf5bbce0c87e5cc36ea1204d47b43c3b
-  UC-adopt-sdd-from-adaptive-development: 88b78c0c4fe761474ec1cc587a46a329b2c31f9b
+  CAP-DLV-sdd-baseline-adoption: 43b32954acce7b806165f60c2dfbd75daa5ce0f4
+  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
+  UC-adopt-sdd-from-adaptive-development: 6551c0f5aac098cba12495eaeb98050c56a15169
 title: Adopt SDD from adaptive development
 ---
 
 # Adopt SDD from adaptive development
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
 
-To make spec-driven development (SDD) the project default, ask your agent to run `spec/sdd-baseline`.
+To make spec-driven development (SDD) the project default, ask your agent to run `development/sdd-baseline`.
 For a single new task, [choose SDD with `/spec <intent>`](route-development-intent.md).
 You can keep using adaptive development for as long as it suits your project. If the project already uses SDD,
 [check its documents against the implementation](run-a-maintenance-sweep.md) or follow the
@@ -23,7 +23,7 @@ You can keep using adaptive development for as long as it suits your project. If
 ## Agree on what to keep
 
 1. Check the effective approach with `uv run devkit config show`. The agent identifies the exact commit and
-   uncommitted changes. Installing missing spec assets leaves the approach at `adaptive-dev`.
+   uncommitted changes. Installing missing development assets leaves the approach at `adaptive-dev`.
 2. Choose the behavior, structure and decisions to retain. The agent compares the code and current documents,
    consulting `.devkit/adaptive-dev.md` if available. It corrects the agreed documents without inventing a history
    for earlier experiments.
@@ -45,6 +45,6 @@ If a step fails, check the reported state and recovery steps before resuming. Ea
 
 ## Sources
 
-- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)

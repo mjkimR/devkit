@@ -1,14 +1,14 @@
 ---
 sources:
   CAP-HOST-lifecycle-observation: d16d4303d3eaf3eea88bf23e1032a5ae0ad63b28
-  CAP-INT-mcp-services: 4495a216b4144fc961d4ea878ca0d7c3808dd314
+  CAP-INT-mcp-services: 44f0843cee5cf6b14f2af083b7f233643e230310
 title: Host
 ---
 
 # Host
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -37,5 +37,5 @@ Launch Codex with the project's `.venv/bin` on `PATH` so the generated command c
 
 ## Sources
 
-- [CAP-HOST-lifecycle-observation](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/host/CAP-HOST-lifecycle-observation.md)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md)
+- [CAP-HOST-lifecycle-observation](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/host/CAP-HOST-lifecycle-observation.md)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/integration/CAP-INT-mcp-services.md)

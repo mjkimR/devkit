@@ -2289,7 +2289,7 @@
     },
     ".devkit/managed/app-uiux-improve/bundle.toml": {
       "mode": 420,
-      "sha256": "8f68f156036c17e03e7cf0f7f42df72f42be4ce923db3b0b6065d3cb9b9976f3"
+      "sha256": "c463cb4b1cea2ea21dfd22b45bdd95a2ecaad16b333c7468bc76384387eec743"
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/SKILL.md": {
       "mode": 420,
@@ -2401,7 +2401,7 @@
     },
     ".devkit/managed/deep-research/bundle.toml": {
       "mode": 420,
-      "sha256": "0a8588f088f9459078c8e9fb6044999970b62cfe66eb66ce6ea0f8b84fcf51f0"
+      "sha256": "ccdeb80c44a0d1e0222b2df4d82eaa644e975bb978da3aefac017a2bb67ec6e9"
     },
     ".devkit/managed/deep-research/skills/deep-research/SKILL.md": {
       "mode": 420,
@@ -2493,7 +2493,7 @@
     },
     ".devkit/managed/development/bundle.toml": {
       "mode": 420,
-      "sha256": "cd7443e982bc1a698d18a2cd0a79927db5f0051ae5f51af660609bc37c3c86e5"
+      "sha256": "b8332d12dbe9504dc1141deacf12891b4dd1fa5fcdef117a17754e0aea187a38"
     },
     ".devkit/managed/development/context/adaptive-dev.md": {
       "mode": 420,
@@ -2965,7 +2965,7 @@
     },
     ".devkit/managed/devkit-dev/bundle.toml": {
       "mode": 420,
-      "sha256": "59072e424940138114647dcfa264a3a0cd5f4c4aa71f20f17468bea7cbb644aa"
+      "sha256": "45ed41405af3e93b20803f4a1b8a449eefdc53b6f4f590a6631cf5cc27d71cd1"
     },
     ".devkit/managed/devkit-dev/instructions/project-structure.md": {
       "mode": 420,
@@ -3025,7 +3025,7 @@
     },
     ".devkit/managed/devkit/bundle.toml": {
       "mode": 420,
-      "sha256": "97ecbc20e03a9f3055a41a5c4e75a40d03c1a33de35b6b49c4f94e256b3db4ca"
+      "sha256": "b800ce88c549a025404b4fe33d890303a042fbb9b1b9a418eab73fad0db7fdc5"
     },
     ".devkit/managed/devkit/instructions/consumption.md": {
       "mode": 420,
@@ -3045,7 +3045,7 @@
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "8023fb9b2978d3ac65bdaa1e567e0290f9a776b319c46ef121250ec91fde7bdb"
+      "sha256": "8477a2df40a80255133d588f67a1286aba173bef8c52ee0dd5dae7520992cb74"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
@@ -3281,7 +3281,7 @@
     },
     ".devkit/managed/essential/bundle.toml": {
       "mode": 420,
-      "sha256": "ed631f757900fbde70986b8feaf47c710e57681dcee6cc8342500937afc73137"
+      "sha256": "f7f6d74e1b52b6f617014383a5186386b76b851bae4d19a2c7b70ab770bf3507"
     },
     ".devkit/managed/essential/orchestration.md": {
       "mode": 420,
@@ -3333,7 +3333,7 @@
     },
     ".devkit/managed/harness/bundle.toml": {
       "mode": 420,
-      "sha256": "cc7330dce22c4a49e59c078ddbcfcadb4818723b5ec7634213c08cf1506edbc3"
+      "sha256": "f45f0a2e457c9b3a1978265be13eb61310f6d7ef140afa344818f4cceb000443"
     },
     ".devkit/managed/harness/instructions/devkit-run.md": {
       "mode": 420,
@@ -3354,61 +3354,61 @@
       "bundle": "advisory",
       "bundle_version": "0.2.0",
       "package": "devkit-dist",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "app-uiux-improve",
-      "bundle_version": "0.2.2",
+      "bundle_version": "0.3.0",
       "package": "devkit-catalog",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "authoring",
       "bundle_version": "0.2.0",
       "package": "devkit-agt",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "deep-research",
-      "bundle_version": "0.2.2",
+      "bundle_version": "0.3.0",
       "package": "devkit-catalog",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "development",
-      "bundle_version": "0.2.2",
+      "bundle_version": "0.3.0",
       "package": "devkit-development",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "devkit",
-      "bundle_version": "0.2.2",
+      "bundle_version": "0.3.0",
       "package": "devkit-dist",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "devkit-dev",
-      "bundle_version": "0.2.0",
+      "bundle_version": "0.3.0",
       "package": "devkit-dev",
-      "package_version": "0.2.1"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "docs",
-      "bundle_version": "0.2.2",
+      "bundle_version": "0.3.0",
       "package": "devkit-docs",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "essential",
-      "bundle_version": "0.2.2",
+      "bundle_version": "0.3.0",
       "package": "devkit-essential",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     },
     {
       "bundle": "harness",
-      "bundle_version": "0.2.0",
+      "bundle_version": "0.3.0",
       "package": "devkit-agt",
-      "package_version": "0.2.2"
+      "package_version": "0.3.0"
     }
   ],
   "schema": 1,
@@ -3554,6 +3554,6 @@
   },
   "tool": {
     "package": "devkit-dist",
-    "version": "0.2.2"
+    "version": "0.3.0"
   }
 }

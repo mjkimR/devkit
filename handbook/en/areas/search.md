@@ -1,7 +1,7 @@
 ---
 sources:
-  CAP-DIST-context-and-playbooks: 5aa9ba6ca64419d64a48e5fadec7ef58473a1aca
-  CAP-DOCS-document-search: 5684638c0cdbdd852933ff99c94bd4f4f738613e
+  CAP-DIST-context-and-playbooks: f520c7d7b2aca8a87deddddac3076cbb4ac8e217
+  CAP-DOCS-document-search: 32c3a197358562df072dfc395612682785f28677
   CAP-SRCH-document-search: 6a356b840a073d18fed0259b95ca8610971bf14b
 title: Search
 ---
@@ -9,7 +9,7 @@ title: Search
 # Search
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -41,7 +41,7 @@ search dependencies and model are installed and `lexical` when they are missing.
 | `hybrid` | Reciprocal Rank Fusion combines positions from the two rankings. |
 
 For `dense` and `hybrid`, the default similarity floor is `0.35`. Add the `search` extra to your project's
-existing requirement, for example `devkit-docs[search]` or `devkit-spec[search]` for documents.
+existing requirement, for example `devkit-docs[search]` or `devkit-development[search]` for documents.
 Explicit model modes fail when dependencies are missing. An invalid model raises `SEARCH_MODEL_INVALID`
 even in `auto`. Use `--mode lexical` to search without loading it.
 
@@ -53,6 +53,6 @@ find an English summary. Files in unselected namespaces have no effect.
 
 ## Sources
 
-- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/search/CAP-SRCH-document-search.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)
+- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/search/CAP-SRCH-document-search.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)

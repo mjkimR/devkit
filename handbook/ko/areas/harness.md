@@ -9,31 +9,31 @@ sources:
   CAP-HARN-command-mount: null
   CAP-HARN-isolated-execution: null
 title: 하네스
-translated_from: en/areas/harness.md@2b7479463e7967b0
+translated_from: en/areas/harness.md@1a3629f799ab7ecd
 ---
 
 # 하네스
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
 
-하네스는 에이전트에 프로젝트 규칙과 검사 도구, 작업 조율 방법을 제공합니다. 먼저 `uv run devkit config show`를 확인합니다. 공유 설정의 `development.approach`는 새 작업에 적용할 기본 개발 방식(Development approach)을 정합니다. 해당 스킬을 사용할 수 있다면 기본값과 관계없이 새 요청에 `/spec`이나 `/adaptive-dev`를 지정할 수 있습니다. 작업을 이어 갈 때는 처음 선택한 개발 방식을 유지합니다.
+하네스는 에이전트에 프로젝트 규칙과 검사 도구, 작업 조율 방법을 제공합니다. 먼저 `uv run devkit config show`를 확인합니다. 공유 설정의 `development.approach`는 새 작업에 적용할 기본 개발 방식(Development approach)을 정합니다. `development` 번들을 선택했다면 기본값과 관계없이 새 요청에 `/spec`이나 `/adaptive-dev`를 지정할 수 있습니다. 작업을 이어 갈 때는 처음 선택한 개발 방식을 유지합니다.
 
 ## 시작점 선택하기
 
 | 목표 | 시작점 |
 | --- | --- |
-| `sdd`로 작업하기 | `uv run devkit get-context spec`으로 지침을 불러오고 `/spec`에 요청을 전달합니다. 변경에 필요한 계획의 범위는 [개발 요청 분류하기](../journeys/route-development-intent.md)를 참고하세요. |
+| `sdd`로 작업하기 | `uv run devkit get-context development`로 지침을 불러오고 `.devkit/managed/development/context/sdd.md`를 읽은 뒤 `/spec`에 요청을 전달합니다. 변경에 필요한 계획의 범위는 [개발 요청 분류하기](../journeys/route-development-intent.md)를 참고하세요. |
 | 진행 중인 SDD 작업 이어가기 | `/spec-next`로 진행 중인 작업과 다음 단계(Stage)를 찾습니다. 검증한 작업 재개 JSON을 `context`에 담고 `uv run devkit spec policy --task-context "$context"`로 승인 설정을 확인합니다. |
-| `adaptive-dev`로 반복 개발하기 | [`/adaptive-dev`](../journeys/advance-an-idea.md)로 작업을 조율하고 현재 제품의 검증 근거를 유지합니다. 기존 SDD 기록에는 해당 검사가 계속 적용됩니다. |
+| `adaptive-dev`로 반복 개발하기 | 같은 번들 지침을 불러오고 `.devkit/managed/development/context/adaptive-dev.md`를 읽은 뒤 [`/adaptive-dev`](../journeys/advance-an-idea.md)로 작업을 조율하고 현재 제품의 검증 근거를 유지합니다. 기존 SDD 기록에는 해당 검사가 계속 적용됩니다. |
 | 저장소에 SDD 도입하기 | [점진적으로 이전하기](../journeys/adopt-in-an-existing-repository.md) 또는 [적응형 개발(Adaptive development) 결과물 먼저 검증하기](../journeys/adopt-sdd-from-adaptive-development.md)를 선택합니다. |
 
 ## 설치 상태 확인하기
 
-`devkit-agt` 패키지는 프로젝트 실행 파일에 하네스 명령을 추가합니다. `devkit-docs`와 `devkit-spec` 패키지는 각자의 명령 그룹을 등록합니다. `uv run devkit docs --version`과 `uv run devkit spec --version`으로 확인합니다. SDD를 지원하는 구성에는 `docs:core`와 `spec:core`가 모두 필요합니다. 번들 선택을 해제해도 해당 명령은 응답할 수 있습니다.
+`devkit-agt` 패키지는 프로젝트 실행 파일에 하네스 명령을 추가합니다. `devkit-docs` 패키지는 `devkit docs`를, `devkit-development` 패키지는 `devkit spec`과 `devkit adaptive`를 등록합니다. `uv run devkit docs --version`과 `uv run devkit spec --version`으로 확인합니다. 두 번째 명령은 `devkit-spec`이라는 표시를 유지하면서 설치된 `devkit-development`의 버전을 출력합니다. SDD를 지원하는 구성에는 `docs:core`와 `development:core`가 모두 필요합니다. `docs:core`는 동기화할 때 자동으로 선택됩니다. 나머지는 `uv run devkit add development`로 추가합니다. 번들 선택을 해제해도 해당 명령은 응답할 수 있습니다.
 
 규칙 위반의 원인을 살펴보려면 `uv run devkit rules explain <RULE-id>`를 사용합니다. 안내 문구는 달라질 수 있으므로 자동화할 때는 고정된 코드를 비교하거나 지원하는 명령에서 `--format json`을 지정합니다.
 
@@ -45,11 +45,11 @@ translated_from: en/areas/harness.md@2b7479463e7967b0
 
 ## 출처
 
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
-- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
-- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
-- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
+- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
+- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)

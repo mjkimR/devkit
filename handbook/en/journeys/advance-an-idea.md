@@ -1,17 +1,17 @@
 ---
 sources:
-  CAP-DIST-sync-and-transactions: 35839dbb52be9ee0c4bf288b46c7669f2cfbd5cd
-  CAP-DLV-adaptive-development: 679286604a1da860ca389dfc544d262609c0e042
-  CAP-DLV-adaptive-kernel: 0628f0493714132bebb3a1721d72546c41275a33
-  CAP-HARN-agent-guidance: 8d921bfabf5bbce0c87e5cc36ea1204d47b43c3b
-  UC-advance-an-idea: de8f18715540914daca309420156c3761f7eabce
+  CAP-DIST-sync-and-transactions: 8d3dcc27372c84a5957c48e4449a7bc1e0e15931
+  CAP-DLV-adaptive-development: 6ea997298493339e10854c4083cc7bac51830c2f
+  CAP-DLV-adaptive-kernel: a167fa7113dfb365b26f6693cbe6d773279a2871
+  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
+  UC-advance-an-idea: 3efad27f6ec65b17626fd5511077ece95aa33b89
 title: Advance an idea
 ---
 
 # Advance an idea
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -22,7 +22,9 @@ Adaptive development can remain the project's development approach for the life 
 
 ## Before you start
 
-Install `devkit-adaptive` and select the bundle with `uv run devkit add adaptive-dev`.
+Install `devkit-development` and select its bundle with `uv run devkit add development`.
+If the project already has `devkit-spec` or `devkit-adaptive`, first follow the [upgrade steps](../areas/distribution.md#select-project-bundles).
+The bundle supplies both the `/adaptive-dev` and `/spec` entries.
 Use `/adaptive-dev` for one new request even if the project defaults to `sdd`.
 To make adaptive development the default for ordinary requests, set this in `.devkit/config.toml`.
 
@@ -57,6 +59,10 @@ For competing trials, an independent reviewer reproduces the baseline and each f
 even when the trials ran in sequence. A tie or inconclusive evidence favors the eligible existing version.
 The Host checks the retained version through representative use and reports any gaps.
 
+If evidence challenges an assumption, or you ask what depends on it, the Host reports the current choices explicitly
+linked to that assumption. It names the sources it checked and any unresolved references, and lists possible matches
+separately. The review itself changes no decision, record or work status.
+
 ## Check the work
 
 The Host can use a planner, clarifier, implementer, reviewer or documenter. Each role reports to the Host.
@@ -73,6 +79,19 @@ For a goal too large to review in one batch, the Host uses a batch sequence. Eac
 and lands before the Host plans the next one. The final review checks the combined result against the
 original goal. On resume, the Host compares the sequence pointer in `In flight` with Git to see what landed.
 
+## Pick up or return queued work
+
+An immediate experiment needs neither a queued request nor a workspace. When you pick up a
+[queued request](route-development-intent.md#queue-work-for-later) as adaptive work, the Host publishes an Adaptive
+workspace at `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` and retires the proposal in the same change.
+The `pickup.yaml` file beside it holds the pickup evidence, including the original request, source revision and task.
+Use the workspace for notes and choices, or leave its body empty.
+
+You can pause the work and resume the same task later. If you return it to the queue, the Host keeps the attempt as
+history and creates one new request for the remaining scope. Picking up that request starts a new task.
+Before marking picked-up work complete, the Host records the outcome and its verification in the workspace,
+so they remain when the current context is replaced. Inconclusive evidence leaves the work unfinished.
+
 ## Resume later
 
 Only the Host updates the adaptive-dev current context in `.devkit/adaptive-dev.md`.
@@ -84,8 +103,8 @@ active assignments and recovery action. The file also records the goal, decision
 
 ## Sources
 
-- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-advance-an-idea.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-advance-an-idea.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)

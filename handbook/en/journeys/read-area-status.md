@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-DOCS-document-lookup: a225942c79a78f10b5c92c96cd78646cf468aca4
+  CAP-DOCS-document-lookup: c52d4d86380d2d79efdc2706986e3c44d7df26a6
   CAP-VIEW-repository-viewer: ba33da469ab16d030212914764daff922f278076
   UC-read-area-status: c413395e03f2fcfbcc083aa21e9fab3d3b60cecc
 title: Read an area's status
@@ -9,7 +9,7 @@ title: Read an area's status
 # Read an area's status
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -31,6 +31,6 @@ and choose again. If status is unavailable, check the cause shown in the tab. Ot
 
 ## Sources
 
-- [UC-read-area-status](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/viewer/UC-read-area-status.md)
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [UC-read-area-status](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/viewer/UC-read-area-status.md)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)

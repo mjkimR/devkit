@@ -62,9 +62,11 @@ capabilities:
   `UC-adopt-sdd-from-adaptive-development` (`CAP-DLV-sdd-baseline-adoption`); this legacy-containment use case ends without
   automatic moves or a claim that asset installation establishes baseline readiness.
 
-- **2a.** The project opts out of the bundle in its preset selection: the system deploys none of the `development` bundle's
-  managed files or projections, while the `devkit spec` commands stay mounted through their entry point; the use case
-  ends after step 3.
+- **2a.** The developer does not want the bundle: they skip `devkit add development`, because the bundle is not
+  auto-selected, or run `devkit remove development` if it is already selected. The system deploys none of the
+  `development` bundle's managed files or projections, while the `devkit spec` commands stay mounted through their entry
+  point. An optional `[presets] development = false` entry also leaves the bundle undeployed and keeps it out of the
+  `BUNDLE_UNSELECTED` notice (`CAP-DIST-sync-and-transactions`). The use case ends after step 3.
 - **2b.** The developer adds the opt-in `docs-skeleton` preset: the system seeds only the skeleton files that do not
   exist yet, and every existing file stays unchanged; resumes at step 3.
 - **6a.** A file must stay at its path (a tool reads it there), or the developer chooses to fix a rule's debt in
@@ -120,9 +122,11 @@ capabilities:
 
 ### Scenario 6: Opts out of the bundle
 - **Covers**: 2a
-- **Given**: a project that wants the `devkit spec` commands but not the bundle
-- **When**: it sets `[presets] development = false` in `.devkit/config.toml` and runs `devkit sync`
-- **Then**: the `development` bundle's managed files and projections are not deployed
+- **Given**: a project that wants the `devkit spec` commands but not the bundle, with no `development` entry under
+  `[presets]` in `.devkit/config.toml`
+- **When**: it runs `devkit sync` without `devkit add development`
+- **Then**: the `development` bundle's managed files and projections are not deployed; with `development = false` the
+  result is the same, and the `BUNDLE_UNSELECTED` notice does not name the bundle
 
 ### Scenario 7: Separates verified adaptive-development adoption from legacy containment
 - **Covers**: 1a

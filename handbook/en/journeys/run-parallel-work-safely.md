@@ -1,16 +1,16 @@
 ---
 sources:
-  CAP-COLL-work-scope-registry: f6d4c1fd39c34091567f12d60d17367e8630ebea
-  CAP-DLV-project-policy: e0b778c37877dfb38c658fcb38676995fb698db2
-  CAP-WT-task-worktrees: 5a9c5159d231ce6feadbb6e1ce00c7687a1e1367
-  UC-run-parallel-work-safely: 0d974e0c636645b44666c8442980b3c83f3bdf72
+  CAP-COLL-work-scope-registry: 0c8ad9d651d84e1c14b5e890f5427f9450d5402c
+  CAP-DLV-project-policy: e5492926f23dd543a038e9c30bccae3d6e666a9c
+  CAP-WT-task-worktrees: 81b3708b63b131ece97b7a43189300a8d709ea34
+  UC-run-parallel-work-safely: 2668db0fa7e786a98b799cf873c638ff67dbd6e5
 title: Run parallel work safely
 ---
 
 # Run parallel work safely
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -20,7 +20,7 @@ own proposal. Schedule their handoffs and implementation in sequence so the seco
 
 ## Compare activities
 
-1. With `devkit-spec` installed, check each task’s policy using its own continuation JSON with
+1. With `devkit-development` installed, check each task’s policy using its own continuation JSON with
    `uv run devkit spec policy --task-context "$context"`. Give each selected activity its own
    [task worktree](../areas/worktree.md). A draft on the base becomes visible once it has a `plan-*` or `dev-*` source.
 2. Run `uv run devkit spec scope collect` before dispatch and again when the work changes.
@@ -40,7 +40,7 @@ before starting the next conflicting activity.
 
 ## Sources
 
-- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/collaboration/UC-run-parallel-work-safely.md)
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/collaboration/UC-run-parallel-work-safely.md)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)

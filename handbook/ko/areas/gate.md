@@ -3,13 +3,13 @@ sources:
   CAP-GATE-commit-gates: null
   UC-keep-the-living-spec-consistent: null
 title: 커밋 게이트
-translated_from: en/areas/gate.md@121a01fc381f0a9b
+translated_from: en/areas/gate.md@169973056772bb06
 ---
 
 # 커밋 게이트
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -139,6 +139,6 @@ assets = ["staged-file-limit"]
 
 ## 출처
 
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
-- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/governance/UC-keep-the-living-spec-consistent.md) (영어 원문)
-- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/development/reference/gate.md) (영어 원문)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/gate/CAP-GATE-commit-gates.md) (영어 원문)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md) (영어 원문)
+- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/development/reference/gate.md) (영어 원문)

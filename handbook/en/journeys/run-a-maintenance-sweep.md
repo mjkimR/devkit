@@ -1,7 +1,7 @@
 ---
 sources:
-  CAP-DIST-essential-bundle: ff550d8e6e51e5669dfb64f347f1254a2933faff
-  CAP-DLV-maintenance-sweep: 5579dc488954595babc46c4fc3a920407af1fe38
+  CAP-DIST-essential-bundle: fa322ab17b927532e67165f6cbdedd4ee0038b6f
+  CAP-DLV-maintenance-sweep: 81ff7aca1b36e0eef47c3d74f9800d67cf988456
   UC-run-a-maintenance-sweep: 15b6545973d7b36b511fa1d35046349a3a34a90b
 title: Run a maintenance sweep
 ---
@@ -9,7 +9,7 @@ title: Run a maintenance sweep
 # Run a maintenance sweep
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -45,6 +45,6 @@ the agreed changes.
 
 ## Sources
 
-- [UC-run-a-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/governance/UC-run-a-maintenance-sweep.md)
-- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md)
-- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-essential-bundle.md)
+- [UC-run-a-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/governance/UC-run-a-maintenance-sweep.md)
+- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md)
+- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-essential-bundle.md)

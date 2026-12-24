@@ -1,10 +1,10 @@
 ---
 sources:
   CAP-DOCS-contract-evidence: 5a954f19cead709e569a7a2ff65ecdfa63152529
-  CAP-DOCS-docs-bundle: 2852a0796849b24a1a1dda4227c6a949a659be33
-  CAP-DOCS-document-lookup: a225942c79a78f10b5c92c96cd78646cf468aca4
-  CAP-DOCS-document-model: 26f84c139faeae72801e291a57b2cda4c56ad91a
-  CAP-DOCS-document-search: 5684638c0cdbdd852933ff99c94bd4f4f738613e
+  CAP-DOCS-docs-bundle: 57a4fb464f52f0905c59a5e93ec4d9c92e935ee7
+  CAP-DOCS-document-lookup: c52d4d86380d2d79efdc2706986e3c44d7df26a6
+  CAP-DOCS-document-model: 8f3d59e91f4078c12a29059da83f0398d16ddf41
+  CAP-DOCS-document-search: 32c3a197358562df072dfc395612682785f28677
   CAP-DOCS-documentation-ownership: 4e6031f70257741e74b66ba43a6e8b5cbb57ef33
   CAP-DOCS-namespaces: 70df69e04ebc6f2893cb8beb5eff4bf89388d7d0
   CAP-DOCS-volatile-remarks: c5d0bc35bda9b15909fa954e8c6a06983508caed
@@ -14,7 +14,7 @@ title: Documents
 # Documents
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -47,6 +47,8 @@ The graph links the action when exactly one item in that document has the key.
 The index looks for Markdown under `docs/` and `specs/` with a valid frontmatter `id`
 (`reconcile_id` for reconciliation). It skips READMEs, templates, dot directories, symlinks and remark stores.
 A malformed file raises `DOCS_DOCUMENT_INVALID` while other documents remain available.
+The same warning can name a readable backlog request or adaptive workspace with conflicting records.
+That document stays in the index so you can find and repair it.
 
 Use full IDs in relation fields or single code spans. If an ID changes, keep the old one as a same-prefix
 alias in `aliases`. IDs and aliases share one repository-wide namespace. For a monorepo, register package
@@ -56,7 +58,11 @@ source paths in `[[tool.docs.namespaces]]` and place each package's documents un
 
 An `active` capability describes current behavior. A `[partial]` rule applies within its stated limits.
 A planned rule marked `[planned]` or a document with `status: planned` describes intended work.
-Neither assigns that work to a task.
+Neither assigns that work to a task. A proposal with `approach: unassigned` and `status: queued` holds
+a request in the [backlog](delivery.md) before anyone chooses an approach.
+
+Listings and search leave out completed spec bundles and returned adaptive attempts. Their open feedback
+stays visible. Add `--history` to `devkit docs list` or `devkit docs search` to include past work.
 
 When retiring a Living Spec document, change its status to `retired` and move it under the same docs root's
 `_archive/` in one change. Preserve the rest of the path, ID and aliases. Move supporting files with their
@@ -88,11 +94,11 @@ To resolve it, remove its file under `remarks/<area>/` in an authored change. Si
 
 ## Sources
 
-- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-docs-bundle.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md)
-- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
-- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md)
+- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-docs-bundle.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-namespaces.md)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
+- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md)

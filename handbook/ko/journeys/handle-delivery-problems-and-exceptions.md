@@ -5,13 +5,13 @@ sources:
   CAP-WT-task-worktrees: null
   UC-handle-delivery-problems-and-exceptions: null
 title: 전달 문제와 예외 처리하기
-translated_from: en/journeys/handle-delivery-problems-and-exceptions.md@f66c3b622ac5d25a
+translated_from: en/journeys/handle-delivery-problems-and-exceptions.md@da59def225c64aca
 ---
 
 # 전달 문제와 예외 처리하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -19,6 +19,10 @@ translated_from: en/journeys/handle-delivery-problems-and-exceptions.md@f66c3b62
 합의한 목표와 범위, 계약을 지키는 방법이 여럿이면 에이전트가 선택과 이유를 기록하고 계속 진행합니다.
 선택적인 개선은 피드백으로 남깁니다. 합의를 벗어나야 하는 경우 통합 전에 멈춥니다.
 세션에서는 문제를 대화로 보고합니다. 유닛(Unit)에서는 아래 절차로 근거를 남깁니다.
+
+버그를 수정하다 보면 애초에 생기면 안 되는 상태가 작업 경계 밖의 코드에서 만들어지는 경우가 있습니다.
+유닛에서는 수정이 허용된 인접 파일로 충분하고 `characterize` 단계에서 정한 범위와 계약이 그대로라면 범위 확장을 기록하고 고칩니다.
+그 범위가 달라지면 `characterize`로 돌아갑니다. 그 밖의 경우에는 문제로 기록합니다.
 
 SDD 명령이 `TASK_APPROACH_UNRESOLVED`를 반환하면 원래 작업 ID와 근거를 복구한 뒤 다시 시도하십시오.
 `SPEC_LIFECYCLE_INACTIVE`가 나오면 작업 자체가 `adaptive-dev`인지, 기본값이 `adaptive-dev`인 프로젝트에서
@@ -64,7 +68,7 @@ uv run devkit workflow envelope check --unit <dir>
 
 ## 출처
 
-- [UC-handle-delivery-problems-and-exceptions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
+- [UC-handle-delivery-problems-and-exceptions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)

@@ -1,16 +1,16 @@
 ---
 sources:
   CAP-DOCS-contract-evidence: 5a954f19cead709e569a7a2ff65ecdfa63152529
-  CAP-DOCS-document-lookup: a225942c79a78f10b5c92c96cd78646cf468aca4
-  CAP-DOCS-document-model: 26f84c139faeae72801e291a57b2cda4c56ad91a
-  CAP-TRACE-code-entrypoints: 10a504f754b6e1c134460d9283487d6fcf8d250f
+  CAP-DOCS-document-lookup: c52d4d86380d2d79efdc2706986e3c44d7df26a6
+  CAP-DOCS-document-model: 8f3d59e91f4078c12a29059da83f0398d16ddf41
+  CAP-TRACE-code-entrypoints: 0b76df0e3cc265231eb99f9f1ba5909dbfa1520b
 title: Traceability
 ---
 
 # Traceability
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -63,7 +63,7 @@ If an update fails, check which files were already written before retrying.
 
 ## Sources
 
-- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md)

@@ -9,7 +9,7 @@ title: Compact command output
 # Compact command output
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -86,7 +86,7 @@ the advisory detail lines both of those reuse.
 
 ## Sources
 
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md)
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
-- [CAP-CMP-bounded-execution](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/compact/CAP-CMP-bounded-execution.md)
-- [Compact reference](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/development/reference/compact.md)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
+- [CAP-CMP-bounded-execution](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/compact/CAP-CMP-bounded-execution.md)
+- [Compact reference](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/development/reference/compact.md)

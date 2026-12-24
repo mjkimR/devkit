@@ -1,19 +1,19 @@
 ---
 sources:
-  CAP-DLV-delivery-workflows: add4b30e63c2da9de4df0668b2708e8b7dd952ca
-  CAP-DLV-proposal-acceptance: 34a6d98588f97677845271f148d768ca09ba5fe4
-  CAP-DLV-proposal-authoring: f405757ed773afec823df14bf1037e5c3fb0239a
-  CAP-DLV-proposal-handoff: 7757167727f68a7721df4ddeb64ddc125f626368
-  CAP-DLV-proposal-planning: ed2333ab6258d5f0661ad40857916ac06a7fce7a
-  CAP-DLV-spec-bundles: 4c1c025599e83c98c13b67c5260b6fbdf3298df6
-  UC-plan-and-hand-off-a-proposal: 731dbde530ab2a87c3467f5118d5eea9649f06b1
+  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
+  CAP-DLV-proposal-acceptance: ba08487140d280a4b2d4cc565477da34b7c73bb2
+  CAP-DLV-proposal-authoring: 42c67aa82ff40b25cdc840a25712fe42529a0994
+  CAP-DLV-proposal-handoff: b6488cb5652bcb0e2bacd9481a40c4ced70dc862
+  CAP-DLV-proposal-planning: d9918d4f58363bf459667fe594de1669cf01139d
+  CAP-DLV-spec-bundles: bd5de3d10c15cf096451e338712ab62ebfe49d5f
+  UC-plan-and-hand-off-a-proposal: b04fbb18890442b566e789d893c14953fc100109
 title: Plan and hand off a proposal
 ---
 
 # Plan and hand off a proposal
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -27,6 +27,10 @@ The examples below assume that context.
 
 1. The Host runs `uv run devkit spec proposal new <slug> --task-context "$context"` and commits the draft under
    `docs/proposals/PROP-<slug>/` on the base branch. You can also pick a queued draft.
+   To adopt a [neutral request](route-development-intent.md#queue-work-for-later), the Host names the task kind, for example
+   `uv run devkit spec proposal new <slug> --from-queue --task-kind feature --task-context "$context"`.
+   This turns the committed request into a formal draft in place and keeps its text and supporting files.
+   The Host publishes the draft before Planning starts.
 2. On `plan-<slug>`, the agent investigates the alternatives, records preliminary decisions as PADRs
    and drafts changed capability rules in the blueprint. It identifies the target documents there.
    Development applies the changes to the capability files.
@@ -71,10 +75,10 @@ staged changes in `dev-<slug>`. Rerunning handoff there would encounter a dirty 
 
 ## Sources
 
-- [UC-plan-and-hand-off-a-proposal](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md)
-- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md)
-- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-planning.md)
-- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md)
-- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-spec-bundles.md)
+- [UC-plan-and-hand-off-a-proposal](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md)
+- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md)
+- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-planning.md)
+- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md)
+- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md)

@@ -3,13 +3,13 @@ sources:
   CAP-DLV-idea-discovery: null
   UC-discover-and-refine-an-idea: null
 title: 아이디어 발굴하고 구체화하기
-translated_from: en/journeys/discover-and-refine-an-idea.md@15ffd027d54568fc
+translated_from: en/journeys/discover-and-refine-an-idea.md@fbf8d661177e6ad0
 ---
 
 # 아이디어 발굴하고 구체화하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -29,5 +29,5 @@ translated_from: en/journeys/discover-and-refine-an-idea.md@15ffd027d54568fc
 
 ## 출처
 
-- [CAP-DLV-idea-discovery](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-idea-discovery.md) (영어 원문)
-- [UC-discover-and-refine-an-idea](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-discover-and-refine-an-idea.md) (영어 원문)
+- [CAP-DLV-idea-discovery](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-idea-discovery.md) (영어 원문)
+- [UC-discover-and-refine-an-idea](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-discover-and-refine-an-idea.md) (영어 원문)

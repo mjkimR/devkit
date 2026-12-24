@@ -25,10 +25,12 @@ created_at: 2026-10-13
   and a deterministic remediation, and repaired automatically where the repair is unambiguous, so that the Living Spec
   stays a trustworthy contract of current behavior and of planned direction (`[planned]` capability rules and
   `status: planned` documents) that later agents navigate by ID without re-validating it
-- **Scope**: the `development` bundle's rules run by devkit's rule engine (`devkit rules check`, `fix`, the commit gate and
-  CI); semantic drift that structure cannot show is reconciled under `UC-run-a-maintenance-sweep`
-- **Trigger**: the agent has changed documents or code in a project that uses the `development` bundle
-- **Preconditions**: `devkit sync` has deployed the `development` bundle's rules; agents may lose context, work on parallel
+- **Scope**: the `docs` bundle's document rules and the `development` bundle's spec lifecycle rules, run by devkit's
+  rule engine (`devkit rules check`, `fix`, the commit gate and CI); semantic drift that structure cannot
+  show is reconciled under `UC-run-a-maintenance-sweep`
+- **Trigger**: the agent has changed documents or code in a project that uses the `docs` bundle
+- **Preconditions**: `devkit sync` has deployed the `docs` bundle's document rules and, where the project selects the
+  `development` bundle, its spec lifecycle rules (`CAP-GOV-spec-rules`); agents may lose context, work on parallel
   branches and delete or move code
 
 ---

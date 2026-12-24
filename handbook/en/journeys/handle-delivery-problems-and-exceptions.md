@@ -1,8 +1,8 @@
 ---
 sources:
-  CAP-DLV-delivery-workflows: add4b30e63c2da9de4df0668b2708e8b7dd952ca
-  CAP-DLV-workflow-envelopes: 02b74f19afef4c57f968db5301b55d3fecbe6ea2
-  CAP-WT-task-worktrees: 5a9c5159d231ce6feadbb6e1ce00c7687a1e1367
+  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
+  CAP-DLV-workflow-envelopes: ed392f96b1a03c4d80bf4892a2f4c8a8e024759b
+  CAP-WT-task-worktrees: 81b3708b63b131ece97b7a43189300a8d709ea34
   UC-handle-delivery-problems-and-exceptions: e5ff24aeeb17d43e8b8ae6379f5ea0882eb570fe
 title: Handle delivery problems and exceptions
 ---
@@ -10,7 +10,7 @@ title: Handle delivery problems and exceptions
 # Handle delivery problems and exceptions
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -18,6 +18,10 @@ title: Handle delivery problems and exceptions
 When several choices meet the agreed goal, scope and contract, the agent records its choice and continues.
 An optional improvement can wait as feedback. If work would have to cross the agreement, stop before integration.
 For a session, report the problem in conversation. For a Unit, preserve the evidence below.
+
+A bugfix can trace a state that should never exist to code outside the task's boundary. For a Unit, the agent
+records a scope extension if an adjacent, permitted file is enough and the characterized scope and contract hold.
+If that scope changes, the Unit returns to `characterize`. Otherwise the agent records a problem.
 
 If an SDD command returns `TASK_APPROACH_UNRESOLVED`, recover the original task ID and evidence before retrying.
 For `SPEC_LIFECYCLE_INACTIVE`, check whether the task uses `adaptive-dev` or the command omitted the SDD
@@ -63,7 +67,7 @@ If a final check fails **after landing**, keep the completed Git effects, repair
 
 ## Sources
 
-- [UC-handle-delivery-problems-and-exceptions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [UC-handle-delivery-problems-and-exceptions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)

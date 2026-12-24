@@ -1,6 +1,6 @@
 [project]
 name = "devkit-dispatch"
-version = "0.2.2"
+version = "0.3.0"
 description = "Cross-agent dispatch for devkit, the headless Codex CLI runner and the orchestrate-codex bundle"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -8,7 +8,7 @@ dependencies = [
     "devkit-core==0.2.1",
     "devkit-cli==0.2.0",
     "devkit-advisory==0.2.0",
-    "devkit-dist==0.2.2",
+    "devkit-dist==0.3.0",
     "click>=8.2",
 ]
 

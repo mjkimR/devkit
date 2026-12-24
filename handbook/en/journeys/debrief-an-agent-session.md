@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-DLV-pilot-debrief: a2f90f72144d089f0f162f069da4a3316fede3fd
+  CAP-DLV-pilot-debrief: fad344645f67fd6e08699bab7c56f1669807cefa
   UC-debrief-an-agent-session: db59c3aeb82081c0367ecd78f3da360949a54d29
 title: Debrief an agent session
 ---
@@ -8,7 +8,7 @@ title: Debrief an agent session
 # Debrief an agent session
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -38,5 +38,5 @@ in place until you remove it.
 
 ## Sources
 
-- [UC-debrief-an-agent-session](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-debrief-an-agent-session.md)
-- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md)
+- [UC-debrief-an-agent-session](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-debrief-an-agent-session.md)
+- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md)

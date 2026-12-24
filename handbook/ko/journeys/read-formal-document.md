@@ -3,13 +3,13 @@ sources:
   CAP-VIEW-repository-viewer: null
   UC-read-formal-document: null
 title: 정식 문서 읽기
-translated_from: en/journeys/read-formal-document.md@2a82b8927d348f6c
+translated_from: en/journeys/read-formal-document.md@48453ec8a46b0ce7
 ---
 
 # 정식 문서 읽기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -28,5 +28,5 @@ translated_from: en/journeys/read-formal-document.md@2a82b8927d348f6c
 
 ## 출처
 
-- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/viewer/UC-read-formal-document.md) (영어 원문)
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md) (영어 원문)
+- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/viewer/UC-read-formal-document.md) (영어 원문)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md) (영어 원문)
