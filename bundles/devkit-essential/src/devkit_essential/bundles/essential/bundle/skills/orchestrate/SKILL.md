@@ -8,7 +8,7 @@ description: "Coordinates subagents for the current task or a supplied task. Sta
 ## Mode
 
 - If the arguments start with exactly `fast:`, run in fast mode and remove `fast:` before reading the rest as the task.
-- If the arguments are only `fast`, run in fast mode on the task already under discussion.
+- If the arguments are only `fast` or `fast:`, run in fast mode on the task already under discussion.
 - Otherwise run at the default and read every word as the task: `fast refresh is broken` is a task.
 - The mode is unrelated to any host model-speed setting.
 - Limits from a parent agent or the active workflow override either mode.
@@ -76,8 +76,10 @@ Follow these steps in both modes.
 
 1. Make at most three quick lookups, then split the task into units before deeper reading.
    A unit is one question or one change with its own finish condition.
-2. Hand off each unit that can overlap other work and clearly takes longer than briefing a subagent and reading its
-   result.
+2. Hand off each large unit, one that clearly takes longer than briefing a subagent and reading its result, even when
+   nothing overlaps it, to keep its exploration out of your context. Hand off the large steps of a chain in order.
+   Work inline only on a small unit or a chain of small steps, and only if the workflow requires neither delegation nor
+   independent verification.
 3. Tell the user in one line the mode, what is starting now and anything a limit removed.
 4. Send all ready handoffs in one message, up to the host's limit, and queue the rest.
 5. Then work on a remaining unit, never one already handed out.
@@ -96,14 +98,15 @@ Apply these additions to Dispatch only in fast mode.
 - Keep only a short unit for yourself, so you use arriving results at once.
 - If one result alone blocks progress and a narrower answer is enough, answer the narrower question without redoing
   the delegated unit.
-- Never speculate with edits, and never add a second writer to a file.
-- Start no more extra subagents than there are necessary units.
+- Never speculate with edits.
+- A subagent is extra if it runs only because fast mode is on: a step-ahead start, a finer split or an investigation
+  of an additional cause.
+- Start no more extra subagents than units the default would hand off, except that one uncertain cause may always use
+  up to three investigations in total.
 - Run the same checks as the default; fast mode authorizes no review or rework.
 
 ## Routing
 
-Work inline on a single small unit or a strict chain if the workflow requires neither delegation nor independent
-verification, because briefing would duplicate the work.
 Route each handed-off unit by task, preserving any roles the workflow specifies.
 
 1. For investigation or analysis, launch parallel read-only `scout` calls for independent questions.

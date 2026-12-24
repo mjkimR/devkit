@@ -42,7 +42,8 @@ together.
 ### [AC-01] Mode selection
 - **Given** the arguments of an `orchestrate` invocation
 - **When** they start with exactly `fast:` or consist only of `fast`
-- **Then** fast mode applies, to the text after `fast:` or to the task already under discussion respectively
+- **Then** fast mode applies to the text after `fast:`, or to the task already under discussion when no text follows
+  `fast` or `fast:`
 
 The mode word is removed before the remaining text is read as the task. The skill states that the mode is unrelated to
 any host model-speed setting.
@@ -64,11 +65,14 @@ any host model-speed setting.
 - **Then** it makes at most three quick lookups, splits the task before deeper reading, states the mode, what is
   starting and anything a limit removed in one line, and sends all ready handoffs in one message up to the host limit
 
-By default a unit is handed off when it can overlap other work and clearly takes longer than briefing a subagent and
-reading its result. The coordinator then works on a unit it has not handed out, or hands that one off too on a host
+By default a large unit, one that clearly takes longer than briefing a subagent and reading its result, is handed off
+even when nothing overlaps it, and the large steps of a chain are handed off in order. This keeps exploration and file
+dumps out of the coordinator's context. The coordinator works inline only on a small unit or a chain of small steps,
+and only when the workflow requires neither delegation nor independent verification.
+
+After the handoffs the coordinator works on a unit it has not handed out, or hands that one off too on a host
 that blocks it. A dependent unit starts when its own inputs arrive. Conflicting results reach the user as both claims
-with their evidence. A single small unit or a strict chain stays with the coordinator unless the workflow requires
-delegation or independent verification.
+with their evidence.
 
 ### [AC-05] Fast mode additions
 - **Given** fast mode
@@ -78,8 +82,11 @@ delegation or independent verification.
   at once
 
 It keeps only a short unit, accepts answers on evidence instead of arrival order, answers a sufficient narrower
-question when one result alone blocks progress, makes no speculative edit, adds no second writer to a file and starts
-no more extra subagents than there are necessary units.
+question when one result alone blocks progress, makes no speculative edit and adds no second writer to a file.
+
+An extra subagent is one started only because fast mode is on: a step-ahead start, a finer split or an investigation
+of an additional cause. Extra subagents do not outnumber the units the default would hand off, except that one
+uncertain cause may always use up to three investigations in total.
 
 ### [AC-06] Checks and review stay the same
 - **Given** either mode
@@ -103,6 +110,4 @@ no more extra subagents than there are necessary units.
 
 - A batch of readers ends when no reader is running, because rolling dispatch can start a reader before an earlier one
   returns.
-- `fast:` followed by no text acts like `fast` alone, because removing the mode word leaves an invocation without a
-  task.
 - The fast rules can be dropped after a timing experiment, so they occupy one section of their own.

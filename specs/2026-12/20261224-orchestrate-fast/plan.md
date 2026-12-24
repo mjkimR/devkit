@@ -32,7 +32,7 @@ Due in the Living Spec stage, not in build:
 | Destination | Change |
 | --- | --- |
 | New ADR | The balanced default and the single `fast` mode, with levels, a thorough mode and conflict-accepting worktree fan-out as rejected options |
-| `CAP-DIST-essential-bundle#orchestrate-routing` | The reader comparison runs once before and once after each batch; inline work covers a single small unit or a strict chain |
+| `CAP-DIST-essential-bundle#orchestrate-routing` | The reader comparison runs once before and once after each batch; a large unit or a large step of a chain is handed off; inline work covers only a small unit or a chain of small steps |
 | `CAP-DIST-essential-bundle`, new rules | Mode selection, dispatch in both modes and the fast mode additions, each citing its test |
 | `bundles/devkit-essential/README.md` | How to invoke `fast:` and `fast`, and what the mode costs |
 
@@ -45,9 +45,9 @@ adds the markers with the rules.
 | --- | --- |
 | `description` | How to select fast mode and its trade-off |
 | `## Mode`, before the stance | Selection, removal of the mode word and precedence of outside limits |
-| `## Dispatch`, after the roster | Behavior in both modes |
+| `## Dispatch`, after the roster | Behavior in both modes, including the only statement of what stays inline |
 | `## Fast mode` | Everything only fast mode adds |
-| `## Routing` | Which subagent takes a handed-off unit; the inline exception; no unrequested review |
+| `## Routing` | Which subagent takes a handed-off unit; no unrequested review |
 | `## Boundaries` | One owner per file; reader comparison per batch; writer checks as before |
 
 Selection:
@@ -55,7 +55,7 @@ Selection:
 | Arguments | Mode | Task |
 | --- | --- | --- |
 | `fast: fix the parser` | fast | `fix the parser` |
-| `fast` | fast | the task already under discussion |
+| `fast` or `fast:` | fast | the task already under discussion |
 | `fast refresh is broken` | default | `fast refresh is broken` |
 | none | default | the current task |
 
@@ -74,7 +74,8 @@ description and the word for the mode in the opening line. Dispatch, Routing and
 
 - `test_orchestrate_skill.py` covers AC-01 to AC-08. Write its new assertions first and watch them fail.
 - The reader comparison assertion changes from around each assignment to once around each batch, because AC-07 changes
-  that contract. The other existing assertions stay as they are or gain tokens.
+  that contract. The inline assertion moves from Routing to Dispatch, which now decides alone what is handed off. The
+  other existing assertions stay as they are or gain tokens.
 - The existing essential suites cover packaging, size, self-containment and explicit invocation.
 - Run `just lint`, `just check`, `just test-affected` and
   `uv run devkit rules check --phase hygiene` on the skill.
