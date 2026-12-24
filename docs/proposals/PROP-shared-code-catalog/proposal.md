@@ -13,11 +13,21 @@ dev_effort: medium                    # low | medium | high (hint for Developmen
 boundaries:
   owns:
     - harness/
-    - governance/
     - delivery/
-    - packages/devkit-agt/src/devkit_agt/
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
+    - distribution/
+    - libs/devkit-core/src/
+    - libs/devkit-cli/src/
+    - libs/devkit-advisory/src/
+    - packages/devkit-agt/
+    - packages/devkit-dist/src/
+    - packages/devkit-docs/src/
+    - packages/devkit-development/src/
+    - bundles/devkit-catalog/src/devkit_catalog/cli_tool/
     - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/
+    - docs/architecture/
+    - docs/development/reference/
+    - docs/steering/glossary.md
+    - guides/install/bundle-recommendations.md
     - .devkit/config.toml
     - .devkit/architecture.toml
   excludes:
@@ -59,10 +69,11 @@ Planning settled the questions. `MAT-shared-code-catalog-trial` and `MAT-shared-
 | --- | --- |
 | Can a ranked search find shared code? | Not reliably. Over all 2558 functions, hybrid search put the correct one first in 15 of 24 tasks with markers and in 11 without. No score tells a missing symbol from a fitting one. |
 | Does a map grouped by topic? | Yes, at the tested size. The correct function came first in 24 of 24 Python tasks and 12 of 12 frontend tasks. All ten misleading functions were avoided. Tasks without a match were recognized in 13 of 14 and 6 of 6 cases. |
-| Are markers needed? | Yes. A map of bare names led to two of the ten misleading functions. `NOT_WHEN` prevented both. |
-| Does the map have to be read whole? | No. From topics and names alone, agents opened the needed topic for 36 of 36 tasks with a match, one topic each. |
-| What removes the copy of a private helper? | The binding move first: no new copy in 9 of 9 runs, against 6 of 6 with a copy before. This held with every way of finding code, also without a map. |
-| Can a check find equal copies? | Yes. It found all seven known copies of `revision` and reports four pairs in the current tree. It misses the same behavior written differently. |
+| Are markers needed? | The topic map with markers avoided all ten misleading functions, and a list of bare names led to two. The trial did not separate which part of the marker did so. |
+| Does the map have to be read whole? | No. From topics and names alone, agents opened the needed topic for 36 of 36 tasks with a match, one topic each. The final choice through these steps was tested on the 18 frontend tasks. |
+| How can a private helper be shown? | By its name. For 16 random helpers of `devkit-agt`, the full name list led to 13 and a step with file names only to 8. The full list took about 4400 tokens for 734 functions. |
+| What removes the copy of a private helper? | The binding move first: no new copy of the commit lookup in 9 of 9 runs, against 6 of 6 with a copy before. This held with every way of finding code, also without a map. One run left the old copy of another helper that it moved. |
+| Can a check find equal copies? | Yes. It found all seven known copies of `revision`, the copy that a move left behind and five groups in the current tree. It takes about two seconds for the repository. It misses the same behavior written differently. |
 | Can a marker name be checked? | Yes, with a declaration pattern. It named 14889 of 14939 Python declarations and all 123 TypeScript exports, none wrongly. A word match accepts renamed symbols. |
 
 Not tested: a map with hundreds of symbols, a change without a plan, another model and the effect on real tasks.
@@ -74,7 +85,7 @@ Four parts work in order. Each covers what the one before can miss.
 | Part | When | Covers |
 | --- | --- | --- |
 | Marker | Written with the shared symbol | Says when to use the symbol and when not |
-| Topic map | Planning | Shows shared symbols and the other functions of the target package |
+| Topic map | Planning | Shows shared symbols by topic and, on request, the other functions of the target package |
 | Move first | Before the feature work | Turns a private helper into a shared one instead of a copy |
 | Copy check | Before commit | Reports an equal function that planning missed |
 
@@ -146,16 +157,18 @@ A directory that the task will create counts as its nearest existing parent.
 
 The map opens in steps:
 
-1. **First screen**: the topics with their symbol names, then the other functions of the target package by file.
+1. **First screen**: the topics with their symbol names, then the features of the target package with their number of unmarked functions.
 2. **`--topic <name>`**, repeatable: the marker lines of the visible symbols of that topic.
-3. **The source** at the printed path and line.
+3. **`--functions`**: the names of the unmarked functions of the target package by file.
+4. **The source** at the printed path and line.
 
 ```text
-[SHARED_MAP: for=packages/devkit-docs topics=6 symbols=45 package=packages/devkit-docs]
+[SHARED_MAP: for=packages/devkit-docs package=packages/devkit-docs topics=6 symbols=45 functions=539]
 [TOPIC: git count=11 symbols="run_git run_git_result run_git_text is_ancestor"]
 [TOPIC: paging count=2 symbols="page check_page"]
-[MODULE: src/devkit_docs/features/evidence/repositories/collection.py functions="git_head"]
-[NEXT_CMD: devkit shared map --for packages/devkit-docs --topic <name>]
+[FEATURE: features/evidence count=59]
+[NEXT_CMD: uv run devkit shared map --for packages/devkit-docs --topic <name>]
+[NEXT_CMD: uv run devkit shared map --for packages/devkit-docs --functions]
 ```
 
 ```text
@@ -164,15 +177,28 @@ The map opens in steps:
 [NOT_WHEN: "adding a listing command that must cap the page size"]
 ```
 
+```text
+[MODULE: features/evidence/repositories/collection.py functions="run_collection write_index git_head"]
+```
+
+| Step | Size in tokens, measured on this repository |
+| --- | --- |
+| First screen | About 270 for 45 symbols and at most 100 for the features |
+| One topic | 290 to 800 |
+| Function names | 540 for a package of 80 functions, 3000 to 4400 for the four main packages |
+
 - The target package is the nearest directory at or above `--for` with a `pyproject.toml` or `package.json`.
-- `MODULE` lines list unmarked top-level functions, private ones included, so that a sibling feature's helper is visible.
-- In the trial the first screen took about 270 tokens for 45 symbols and 550 for the functions of one package. A topic took 290 to 800.
+- `--functions` lists private functions too, so that a sibling feature's helper is visible. It covers Python only. For another language it says so,
+  and the planner searches that package as before.
+- If the package has more than 1000 functions, `--functions` prints the features with their counts and asks for `--functions <directory>`.
+- Classes are not listed. The trials covered functions only.
 - A malformed marker leaves its symbol out and prints a warning that names the file. The rest of the map is printed.
-- A repository without `[tool.shared]` gets the `MODULE` lines and an `[OK]` line that says no topic is configured.
+- A repository without `[tool.shared]` gets the features and functions and an `[OK]` line that says no topic is configured.
 
 ### Decision in planning
 
-The planner reads the first screen once per plan and opens the topics the plan touches. The plan or brief records one decision for each
+The planner reads the first screen once per plan and opens the topics the plan touches. If the plan adds a helper that no topic covers, the
+planner reads the function names of the package once. The plan or brief records one decision for each
 behavior whose second version would risk an inconsistent contract, such as file replacement, locking, parsing, process
 execution, validation or a design system's picker.
 
@@ -196,7 +222,8 @@ execution, validation or a design system's picker.
 1. Move the helper to a module that both callers may import under the declared dependencies, or make the compatible addition there.
 2. Keep the behavior and update every caller in the same change.
 3. Run the tests of the previous callers.
-4. Use the shared owner in the new code. Leave no local copy as a stand-in.
+4. Run the copy check or search for the old definition, because a move can leave one behind.
+5. Use the shared owner in the new code. Leave no local copy as a stand-in.
 
 - Move only the helpers that the task needs. Some trial runs moved more.
 - If the move changes a published interface, crosses a package boundary without a declared edge or needs a new package, the planner
@@ -205,11 +232,17 @@ execution, validation or a design system's picker.
 
 ### Copy check
 
-`RULE-function-copy` compares Python top-level functions outside tests. It ignores the function name, local names, docstrings,
-annotations and decorators.
+`RULE-function-copy` compares the Python top-level functions that the rules engine discovers, without test files. Two functions are equal if their
+syntax trees are equal after these changes:
 
-- It reports a function in a checked file that equals another function in the repository, and names both places.
-- A function below 30 syntax nodes is ignored. The limit is a setting.
+- The function name, decorators, docstring and annotations are left out.
+- Parameters and local variables are numbered in order of appearance.
+- Everything else counts, including names from outside the function, literals and the text of f-strings.
+
+The rule behaves as follows:
+
+- It reports a function in a targeted file and names every equal function in the repository, also in a group of three.
+- A function whose compared tree has fewer than 30 nodes is ignored. The limit is a setting.
 - It is a warning. A project can raise it to an error.
 - A deliberate copy carries a comment above the definition. The reason moves with the code:
 
@@ -217,7 +250,9 @@ annotations and decorators.
   # [SEPARATE: packages/devkit-dist/src/devkit_dist/x.py#_fsync_directory reason="bundled rule runs without devkit-core"]
   ```
 
-- A `SEPARATE` comment whose target is missing or no longer equal is reported, so that a stale reason disappears.
+- One comment on either side covers the pair. In a larger group every function without a comment is still reported.
+- A `SEPARATE` comment whose target is missing or no longer equal is reported. If the comment stands in a file that a staged run does not
+  target, the next full run reports it.
 
 `RULE-shared-marker` checks the markers:
 
@@ -226,20 +261,21 @@ annotations and decorators.
 | A line is missing, repeated, out of order, unterminated or has an unknown key | error |
 | The topic is not configured | error |
 | The marker name differs from a declaration name that the pattern identifies | error |
-| Two visible symbols carry the same name | warning |
+| The same name is marked twice under paths with the same `for`, or once under a path without `for` | warning |
 | The marker lies outside the configured paths | warning |
 
 Both rules ship in a `shared-code` preset of the `harness` bundle. A project selects it, so no consumer gets new findings from an upgrade.
 
 ### Code sweep
 
-The cleanup checklist gains four questions. The sweep still writes only its report.
+The cleanup checklist gains three questions. The sweep still writes only its report.
 
 - Look for an existing owner outside the selected roots before proposing a consolidation.
 - List every caller of the consolidated behavior, with a reason for each that stays.
 - Say whether a duplicate was written after its owner, from the Git history of the run.
-- If the repository's agent guide documents a way to publish shared code, propose an entry in that form for a consolidated owner. Name no command
-  (`CAP-DIST-essential-bundle#self-contained-skills`).
+
+The sweep proposes no marker, because its checklist adds no comments (`cleanup.md` section 2) and may name no tool outside its bundle
+(`CAP-DIST-essential-bundle#self-contained-skills`).
 
 Duplicates written differently stay with the sweep, because no other part finds them.
 
@@ -250,8 +286,10 @@ Duplicates written differently stay with the sweep, because no other part finds 
 | A `shared` feature in `devkit-agt` owns the marker parser, the configuration and the map. The rules import the parser. | One grammar for both. `devkit-agt` runs the rules and may use `devkit_dist.features.project`. |
 | One command, `map`. No `search` or `list`. | `ADR-cli-leaf-pruning` asks for one command per question. |
 | The copy check covers Python only | The trial tested only Python. The rule cache already parses it. |
-| The four current pairs are resolved in this change | Each is merged or gets a `SEPARATE` reason, so that the rule starts without findings. |
-| Cards for every private helper (moonshot A) are left out | The function names of the package sufficed in the trial. Cards need a model run per symbol. |
+| The five current groups are resolved in this change | `repository` in three `devkit_adaptive` files and `supersedes_ids` are merged. `in_remark_store`, `_is_type_checking` and `_fsync_directory` cross a boundary: each is merged at an owner both may import or gets a `SEPARATE` reason. |
+| The decision table lives in `context/shared-code.md` of the `development` bundle | SDD and Adaptive planning both read it there, and a consumer receives it. |
+| A step with file names only is left out | It missed half of the random helpers and saved about 3500 tokens in the largest package. |
+| Cards for every private helper (moonshot A) are left out | Function names led to 13 of 16 random helpers. Cards need a model run per symbol. |
 
 `PADR-shared-code-map` and `PADR-function-copy-check` record the two lasting decisions.
 
@@ -261,7 +299,7 @@ Three dependent waves:
 
 1. The `shared` feature with configuration and map, and both rules.
 2. The planning, implementer and sweep guidance.
-3. The configuration, topics and first markers of this repository, and the four pairs.
+3. The configuration, topics and first markers of this repository, and the five groups.
 
 They ship together. A map without a planning step has no reader, and a planning step without markers finds little.
 

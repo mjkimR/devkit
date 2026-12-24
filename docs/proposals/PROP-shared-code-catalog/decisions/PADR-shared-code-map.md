@@ -40,12 +40,13 @@ We decided to show shared code as a topic map that is read from source markers.
 - A marker above the definition is the only record of a shared symbol. → CAP-HARN-shared-code (planned)
 - Each marker names one topic from a configured list, the situation the symbol serves and the one it excludes.
 - The map takes no query. It shows topics and names first and one topic's markers on request.
-- The first screen also lists the unmarked functions of the target package, so that a private helper is visible.
+- The names of the unmarked functions of the target package are a step of their own, so that a private helper is visible when a plan adds one.
 - Reading a complete group serves the first two drivers. Source markers serve the third and fifth. Opening in steps serves the fourth.
 
 ## 5. Consequences
 
 - **Positive**: In the trials agents chose the correct symbol for all 36 tasks with a match.
+- **Negative**: The names of a large package take 3000 to 4400 tokens and led to 13 of 16 random helpers.
 - **Negative**: Authors write three comment lines per shared symbol and keep the topic list.
 - **Risk**: The trials had at most 45 symbols. Measure the first screen before a repository has several hundred.
 - **Follow-up**: If private helpers of other packages are the main miss after two sweeps, reconsider cards.

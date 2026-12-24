@@ -35,8 +35,8 @@ One agent per map read the whole map and the 48 Python task texts, and named the
 | Name map | 20 | 8 | 13 |
 
 - One name-map answer named the correct function with a wrong module path and counts as a miss.
-- The name map led to `changed_paths` and `set_field` for tasks that their contracts exclude. `NOT_WHEN` prevented both in the
-  topic map.
+- The name map led to `changed_paths` and `set_field` for tasks that their contracts exclude. The topic map
+  avoided both. The maps also differ in size, grouping and summaries, so the trial does not show which part did so.
 
 ### Opening the map in steps
 
@@ -62,6 +62,27 @@ only the chosen topics and named a symbol or none.
 - It recognized all six tasks without a match.
 - The custom layout led to `useUserSearch` and the standard form to `UserSelector`. Both stand in the same topic.
 
+### Private helpers of a large package
+
+A script drew 16 functions outside `cli/` directories with at least 60 syntax nodes from the 734 top-level functions of `devkit-agt`. One agent wrote a task for each
+without its name. Two others saw these tasks and six without a match.
+
+| Step shown | Tokens | Function first, of 16 | Among the choices, of 16 | "None" recognized, of 6 |
+| --- | ---: | ---: | ---: | ---: |
+| All function names by file | 4440 | 11 | 13 | 6 |
+| Features with file names, then up to three opened files | 910 | 4 | 8 | 6 |
+
+The agent found the function in every file that it opened. File names did not lead it to the other eight files. Two sampled functions stand in a file
+named `cli.py`.
+
+| Package | Functions | Tokens for all names |
+| --- | ---: | ---: |
+| `devkit-agt` | 734 | 4420 |
+| `devkit-dist` | 514 | 3290 |
+| `devkit-docs` | 539 | 3030 |
+| `devkit-development` | 574 | 3390 |
+| `devkit-adaptive` at `299d41f63` | 80 | 540 |
+
 ## 3. Removing the copy
 
 The full-size task of the first trial ran again with a stricter table. If the behavior exists but may not be imported, the
@@ -75,7 +96,9 @@ implementer first moves it to a module both may import, updates every caller and
 | M, stricter table | Query over all functions with markers | 0 of 3 | 3 of 3 |
 | N, stricter table | Topic map plus the function names of the target package | 0 of 3 | 3 of 3 |
 
-- The stricter table removed the new copy. It worked with every way of finding code, so this task does not show an advantage of the
+- The stricter table removed the new copy of the commit lookup. The copy check reports one other copy: run M3 moved `_bundle` to a shared module and left
+  the old definition in `context`.
+- It worked with every way of finding code, so this task does not show an advantage of the
   map over a repository search.
 - One G run chose `atomic_write_text`, which fails on a file name that is not UTF-8. The marker's `NOT_WHEN` names that case.
   One run in three is a hint and no proof.
@@ -85,10 +108,13 @@ implementer first moves it to a module both may import, updates every caller and
 
 ## 4. Copy check
 
-A script compared the syntax trees of top-level functions with at least 30 nodes, ignoring local names, docstrings and annotations.
+A script compared the syntax trees of top-level functions with at least 30 nodes, ignoring the function name, decorators, local names, docstrings
+and annotations. It first ignored the text of f-strings too.
 
 - It found the copied `revision` in the original commit `299d41f63` and in all six earlier full-size replays, one of them renamed.
-- On the current tree of 2563 functions it reports four pairs. Some may be deliberate because of a package boundary.
+- With f-string text compared, it reports five groups among 2697 functions of the current tree and takes about two seconds. Four are pairs. The fifth is
+  `repository` in three files of `devkit_adaptive`. The docstring of one `in_remark_store` calls it a deliberate copy.
+- Without f-string text the same tree gives four groups.
 - It cannot find the same behavior written differently, such as the hand-written atomic write.
 
 ## 5. Limits

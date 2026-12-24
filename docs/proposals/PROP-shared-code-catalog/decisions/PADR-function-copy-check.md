@@ -25,8 +25,8 @@ next sweep removes it.
 ## 3. Considered Options
 
 - **Advice in planning only**: the cheapest. The replays still copied the helper.
-- **A binding move before the feature work, without a check**: removed the copy in nine replays. It does not cover a helper that the plan
-  never lists.
+- **A binding move before the feature work, without a check**: removed the new copy of the commit lookup in nine replays. One run left the old copy of
+  another helper, and a helper that the plan never lists is not covered.
 - **A binding move and an opt-in check for equal functions** (selected): catches the remaining equal copies at the cost of one rule.
 - **A clone detector for similar code**: finds more. It reports deliberate parallel structure and needs tuning per language.
 - **Refusing the commit**: the strongest. A justified copy would need a bypass.
@@ -36,7 +36,8 @@ next sweep removes it.
 We decided to move a private helper to a shared owner before reuse and to report equal functions.
 
 - `extend` finishes as its own task before the feature work and leaves no local copy.
-- An opt-in rule reports Python top-level functions that are equal apart from names of the function and its locals.
+- An opt-in rule reports Python top-level functions with equal syntax trees apart from the function name, decorators, docstring, annotations and
+  the names of parameters and locals.
 - The finding is a warning. A project can raise it to an error.
 - A comment above a deliberate copy names the other function and the reason. The rule reports a comment that no longer applies.
 - The move serves the first driver, and the comment the second. Equality instead of similarity serves the third.
