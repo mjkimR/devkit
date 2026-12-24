@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T01:05:07.624665Z'
+status: completed
+summary: Both bugfix workflows confirm the cause before the fix, and SDD and adaptive reviews verify and name loosened checks. One before-and-after run on a small bug showed the same fix either way; agent compliance stays review only.
+findings: []
+checks:
+  tests: PASS just test-affected 2939 unit and integration, 108 e2e
+  build: PASS just check
+  lint: PASS just lint-check and devkit rules check
+diff_scope:
+  base: 52b215bd4005863b1584245c7de5701fb6234911
+  head: ffa786bc12da415fa52db7c9568dff825738bd0c
