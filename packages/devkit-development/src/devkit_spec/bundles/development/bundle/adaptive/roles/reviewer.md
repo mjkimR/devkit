@@ -24,7 +24,7 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 1. Read the diff from the base the brief names, the task returns and their check results.
 2. Check the returns against the governing documents the brief names and the extension overlays it lists: report a change that contradicts one.
 3. Check the actual diff for correctness, regressions, caller compatibility and failure handling.
-4. If the diff loosens a check (a raised limit, a new exclusion, a disabled or downgraded rule, a suppression), verify its reason against the code or contract. Name the change in your return, also when its reason holds. Report a loosening whose reason you cannot verify as a finding.
+4. If the diff loosens a check (a raised limit, a new exclusion, a disabled or downgraded rule, a suppression, a removed, skipped or weakened test), verify its reason against the code or contract. Name the change in your return, also when its reason holds. Report a loosening whose reason you cannot verify as a finding.
 5. Back a finding with the command, path or output that shows it; label an unproven concern as a hypothesis.
 
 ## Return

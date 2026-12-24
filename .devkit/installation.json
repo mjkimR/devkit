@@ -1581,7 +1581,7 @@
     },
     ".agents/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "12b7b822cb1baa9cec2d0115ebb29c28b20361e9f3a5f9a3a17f318ccdbed7a7"
+      "sha256": "aca5fc232ea4fc4b3fc5c1bccb638b9aca46f4c883ec1cb997ed4072eb589acf"
     },
     ".agents/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -1605,7 +1605,7 @@
     },
     ".agents/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
-      "sha256": "b45cfc35fd49b242360a613ec241f5530889d7e07e6214aaa6f58b712183d357"
+      "sha256": "c33985a0e7b0739b59406e4e9387c5caae9c0256be37491a271e3ab36c836fb2"
     },
     ".agents/skills/spec-specify/references/feature.md": {
       "mode": 420,
@@ -2037,7 +2037,7 @@
     },
     ".claude/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "12b7b822cb1baa9cec2d0115ebb29c28b20361e9f3a5f9a3a17f318ccdbed7a7"
+      "sha256": "aca5fc232ea4fc4b3fc5c1bccb638b9aca46f4c883ec1cb997ed4072eb589acf"
     },
     ".claude/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -2061,7 +2061,7 @@
     },
     ".claude/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
-      "sha256": "b45cfc35fd49b242360a613ec241f5530889d7e07e6214aaa6f58b712183d357"
+      "sha256": "c33985a0e7b0739b59406e4e9387c5caae9c0256be37491a271e3ab36c836fb2"
     },
     ".claude/skills/spec-specify/references/feature.md": {
       "mode": 420,
@@ -2485,7 +2485,7 @@
     },
     ".devkit/managed/development/adaptive/roles/reviewer.md": {
       "mode": 420,
-      "sha256": "e938381681ddf0cc5d3b2127ec433a76490c6f21b623137383790d012f91b664"
+      "sha256": "6b7e428447b8222ca7a6cd7e28b0ce01d4999b5de91b58371122dbb707843230"
     },
     ".devkit/managed/development/adaptive/templates/current-context.md": {
       "mode": 420,
@@ -2765,7 +2765,7 @@
     },
     ".devkit/managed/development/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "12b7b822cb1baa9cec2d0115ebb29c28b20361e9f3a5f9a3a17f318ccdbed7a7"
+      "sha256": "aca5fc232ea4fc4b3fc5c1bccb638b9aca46f4c883ec1cb997ed4072eb589acf"
     },
     ".devkit/managed/development/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -2789,7 +2789,7 @@
     },
     ".devkit/managed/development/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
-      "sha256": "b45cfc35fd49b242360a613ec241f5530889d7e07e6214aaa6f58b712183d357"
+      "sha256": "c33985a0e7b0739b59406e4e9387c5caae9c0256be37491a271e3ab36c836fb2"
     },
     ".devkit/managed/development/skills/spec-specify/references/feature.md": {
       "mode": 420,

@@ -414,12 +414,16 @@ sequence.
     evidence before writing the fix, or state in the `green` envelope or the session report what remains uncertain.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
 43. **Fault repaired at its origin**: IF the state behind a defect should never exist, THEN the implementer MUST fix
-    what produces it instead of guarding against it.
+    what produces it instead of guarding against it. Under `sdd-spec-bugfix`, an origin outside the task's
+    `_Boundary:` is repaired through a recorded scope extension when an adjacent file is enough and the characterized
+    scope and contract stay unchanged, through a return to `characterize` when that scope changes, and otherwise
+    becomes a problem for the Host.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
 44. **Loosened checks verified**: WHEN a diff under `spec-review` loosens a check (a raised limit, a new exclusion, a
-    disabled or downgraded rule, a suppression), the reviewer MUST verify its reason and name the change in the
-    envelope summary or session report, and report a loosening whose reason it cannot verify as a finding. The rule
-    applies at every effort, and a split pass carries each named change into its merged summary.
+    disabled or downgraded rule, a suppression, a removed, skipped or weakened test), the reviewer MUST verify its
+    reason and name the change in the envelope summary or session report, and report a loosening whose reason it cannot
+    verify as a finding. The rule applies at every effort, and a split pass carries each named change into its merged
+    summary.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
 45. **Refuted changes reverted**: IF runtime evidence refutes a bugfix hypothesis, THEN the implementer MUST revert every
     change it motivated.
