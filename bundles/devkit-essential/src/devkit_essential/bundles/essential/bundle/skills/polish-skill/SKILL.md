@@ -112,6 +112,9 @@ per run, before step 1, and reuse it for every target skill.
    After any fix, repeat affected comparisons and checks on the final files.
 8. Report:
    - `Outcome: polished / clean / needs redesign`
+   - `Purpose: met / at risk` with the critic's reason, even when the outcome is clean. Report `at risk` while a
+     purpose proposal from either round stays open; if you rejected it, give the reason. If the run ends before a
+     critique, report `Purpose: not checked` with the cause.
    - Before/after sizes and changes by pass.
    - `Critique: applied N, rejected M, proposed K` across both rounds. Account for each rejected
      part, unapplied behavior proposal and uncertain line kept, with a reason.

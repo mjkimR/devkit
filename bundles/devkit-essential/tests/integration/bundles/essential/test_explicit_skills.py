@@ -347,6 +347,32 @@ def test_polish_traces_authority_and_cost_before_proposing_changes() -> None:
     assert_rule(router, "wording alone", "static comparison")
 
 
+@pytest.mark.contract("CAP-DIST-essential-bundle#skill-purpose-check")
+def test_polish_reports_a_skill_that_can_miss_its_purpose() -> None:
+    skill = BUNDLE / "skills/polish-skill"
+    checklist = (skill / "references/review-checklist.md").read_text()
+    assert_rule(
+        checklist,
+        "result a user should observe from an ordinary request",
+        "first actions an agent takes",
+        "follow every line and still miss that result",
+        "behavior proposal",
+        "missing trigger",
+    )
+    assert_rule(checklist, "exception", "many ordinary requests", "agent's judgment", "accept", "explicit, bounded")
+    assert_rule(checklist, "main agent", "to a subagent", "when to hand it off", "missing trigger")
+    assert_rule(
+        (skill / "roles/critic.md").read_text(),
+        "`Purpose: met`",
+        "`Purpose: at risk`",
+        "even without findings",
+        "exactly when",
+    )
+    report = _skill("polish-skill")
+    assert_rule(report, "`Purpose: met / at risk`", "reason", "even when the outcome is clean", "either round")
+    assert_rule(report, "`Purpose: not checked`", "cause")
+
+
 @pytest.mark.contract("CAP-DIST-essential-bundle#skill-polish-verification")
 def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
     checks = (BUNDLE / "skills/polish-skill/references/behavior-check.md").read_text()

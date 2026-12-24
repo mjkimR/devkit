@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T06:16:30.312805Z'
+status: completed
+summary: polish-skill reports whether a skill reaches its purpose and names missing triggers, unbounded exceptions and work the main agent keeps, without applying a change.
+findings: []
+checks:
+  tests: PASS just test-affected 263 passed
+  build: PASS no build input beyond bundle text; the wheel builds in just version-sync
+  lint: PASS just lint-check, just check, devkit rules check
+diff_scope:
+  base: caaec4b516f10860c4d3171b3827f542169e077f
+  head: ec57383ca049bda14ec718b0cb0f2325e0d99a55
+activity_effort: medium
