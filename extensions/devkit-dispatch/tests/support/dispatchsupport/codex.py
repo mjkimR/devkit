@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from coresupport.git import NO_BACKGROUND_MAINTENANCE
 
 SECRET_COMMAND = "echo SECRET_COMMAND_TEXT"
 SECRET_OUTPUT = "SECRET_OUTPUT_" * 50
@@ -146,7 +147,7 @@ if mode == "corrupt_index":
 
 def git(repo: Path, *args: str) -> str:
     """``git -C repo *args`` without inherited ``GIT_*`` variables or the user's global configuration."""
-    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")} | NO_BACKGROUND_MAINTENANCE
     env["GIT_CONFIG_GLOBAL"] = os.devnull
     env["GIT_CONFIG_NOSYSTEM"] = "1"
     completed = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True, env=env)

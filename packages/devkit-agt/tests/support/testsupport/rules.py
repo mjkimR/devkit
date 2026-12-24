@@ -8,6 +8,8 @@ import os
 import subprocess
 from pathlib import Path
 
+from coresupport.git import NO_BACKGROUND_MAINTENANCE
+
 
 def write_receipt(root: Path, assets: list[dict[str, object]], files: dict[str, str] | None = None) -> Path:
     """Write a schema-valid ``.devkit/installation.json``; ``files`` maps workspace paths to SHA-256 digests."""
@@ -31,7 +33,7 @@ def digests(root: Path, *rels: str) -> dict[str, str]:
 
 def git(root: Path, *args: str) -> str:
     """Run Git in ``root`` with a clean ``GIT_*`` environment and return its stripped standard output."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | NO_BACKGROUND_MAINTENANCE
     completed = subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True, env=env)
     return completed.stdout.strip()
 

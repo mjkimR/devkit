@@ -16,10 +16,18 @@ from pathlib import Path
 
 import pytest
 
+# ``git commit`` starts a detached ``git maintenance run --auto``, whose lock file appears and vanishes under ``.git/``
+# while tests compare whole trees.
+NO_BACKGROUND_MAINTENANCE = {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "maintenance.auto",
+    "GIT_CONFIG_VALUE_0": "false",
+}
+
 
 def git(repo: Path, *args: str) -> str:
-    """Run ``git -C repo *args`` without any inherited ``GIT_*`` variable and return its stdout."""
-    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    """Run ``git -C repo *args`` without inherited ``GIT_*`` variables or background maintenance; return its stdout."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")} | NO_BACKGROUND_MAINTENANCE
     completed = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True, env=env)
     return completed.stdout
 
@@ -28,6 +36,8 @@ def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathF
     for key in list(os.environ):
         if key.startswith("GIT_"):
             monkeypatch.delenv(key)
+    for key, value in NO_BACKGROUND_MAINTENANCE.items():
+        monkeypatch.setenv(key, value)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path_factory.getbasetemp().resolve()))
 
 
@@ -48,7 +58,8 @@ def isolated_git(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempP
     """Hooks export GIT_DIR / GIT_INDEX_FILE; tests must not inherit them.
 
     After the strip, ``GIT_CEILING_DIRECTORIES`` is the pytest temp root, so a repository discovery that starts in a
-    temporary directory never reaches an enclosing repository (a ``TMPDIR`` inside a checkout's ``.git``).
+    temporary directory never reaches an enclosing repository (a ``TMPDIR`` inside a checkout's ``.git``). Git also starts no
+    background maintenance.
     """
     _isolate(monkeypatch, tmp_path_factory)
 
