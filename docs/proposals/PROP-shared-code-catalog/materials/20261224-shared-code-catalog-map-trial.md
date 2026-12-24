@@ -53,6 +53,15 @@ The first screen takes about 270 tokens, the whole map about 3240 and the functi
 the two misleading functions whose topic stayed closed, the correct answer is not to use them. The agent did not choose
 functions in this step.
 
+### A frontend map in steps
+
+A fourth agent chose topics for the 18 frontend tasks from a first screen with 15 symbols under three topics. It then opened
+only the chosen topics and named a symbol or none.
+
+- It named the correct symbol first in 12 of 12 tasks and opened one topic for each.
+- It recognized all six tasks without a match.
+- The custom layout led to `useUserSearch` and the standard form to `UserSelector`. Both stand in the same topic.
+
 ## 3. Removing the copy
 
 The full-size task of the first trial ran again with a stricter table. If the behavior exists but may not be imported, the
@@ -86,7 +95,7 @@ A script compared the syntax trees of top-level functions with at least 30 nodes
 
 - One agent read each map once.
 - The map held 45 entries. Growth beyond one readable page was not tested.
-- The author of the trial assigned the six topics.
-- The frontend fixture was not tested with a map.
+- The author of the trial assigned all topics and knew the tasks.
+- The frontend map held 15 symbols of a small fixture.
 - For the G, M and N runs only the write of the changed-path file was executed here. The agent of one M run reported that the
   existing adaptive tests passed. The other runs were not tested.
