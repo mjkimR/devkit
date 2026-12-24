@@ -157,7 +157,8 @@ When the method is uncertain, it tests local predictions and protects the strong
 25. **Kernel text boundary**: Kernel assets MUST name no domain bundle; a domain bundle customizes adaptive
     development only through its extension file and its own assets. Test:
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-26. **Writer isolation**: Concurrent writers MUST own separate worktrees and absolute boundaries; parents MUST wait
+26. **Writer isolation**: Concurrent writers that the Host starts MUST own separate worktrees and absolute boundaries;
+    a lead's subagents follow **Lead writers**; parents MUST wait
     before writing in child-owned checkouts. Unavailable isolation requires serial writers. Actual changed paths MUST
     be checked before integration; only the Host integrates into the final target.
 27. **Task check tier**: WHEN a writing task returns, the Host MUST run `devkit adaptive boundary audit`, every
@@ -368,10 +369,15 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
     and forbid its subagents to delegate. WHEN the task writes, the Host MUST record the lead and its subagents as one
     boundary; a lead whose task writes nothing gets no record and starts only read-only subagents. The Host MUST keep the
     current context, the task tier, the batch review and integration. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-100. **Lead writers**: WHILE a lead's writing subagent runs, the lead MUST start no other writer and write nothing in
-     that worktree. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+100. **Lead writers**: WHERE parts of a lead's task have disjoint write paths and no unsettled shared interface, the lead
+     SHOULD run their writing subagents together in its one worktree. It MUST run parts that share a file in sequence.
+     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 101. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
      that request with the task and apply it on resume until the task ends or the user withdraws it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+102. **Lead worktree safety**: WHILE writing subagents share a lead's worktree, each MUST have its exact write paths,
+     stage and commit nothing and run no command that writes outside those paths. The lead MUST compare the actual
+     changed paths with the assigned paths after they stop, before the combined checks and any commit. Test:
+     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 
 ## 4. Interfaces and Data Contracts
 

@@ -196,7 +196,8 @@ def test_the_host_records_and_checks_a_lead_as_one_writer() -> None:
     assert_rule(
         leads, "task writes nothing", "read-only brief", "without a worktree or snapshot", "only read-only subagents"
     )
-    assert_rule(leads, "starts no other lead", "subagents never delegate", "one at a time")
+    assert_rule(leads, "starts no other lead", "subagents never delegate or commit")
+    assert_rule(leads, "disjoint write paths run together in its worktree", "share a file run in sequence")
     assert_rule(leads, "task tier on its whole result", "never replaces the batch `reviewer` pass")
     assert_rule(leads, "stop a lead", "subagents stopped too", "before you release its scope")
     context = _text("context/adaptive-dev.md")
@@ -214,7 +215,8 @@ def test_a_request_for_leads_survives_a_checkpoint() -> None:
 @pytest.mark.contract("CAP-DLV-adaptive-development#writer-isolation")
 def test_concurrent_writers_keep_separate_worktrees() -> None:
     delegation = (REFERENCES / "delegation.md").read_text()
-    assert_rule(delegation, "concurrent writer", "own worktree", "exclusive write scope", "serialize writers")
+    assert_rule(delegation, "concurrent writer you start", "own worktree", "exclusive write scope", "serialize writers")
+    assert_rule(delegation, "a lead's subagents share the lead's worktree")
     assert_rule(delegation, "`uv run devkit worktree start|status|finish`", "documented Git procedure")
     assert_rule(delegation, "shared glue", "only after that task returns")
     assert_rule(delegation, "emulated host", "claim no native isolation")

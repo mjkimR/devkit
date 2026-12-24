@@ -266,9 +266,16 @@ def test_a_lead_delegates_one_tier_further_without_host_authority() -> None:
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#lead-writers")
-def test_a_lead_runs_readers_together_and_writers_one_at_a_time() -> None:
+def test_a_lead_runs_disjoint_writers_together_in_its_worktree() -> None:
     lead = (BUNDLE / "adaptive/roles/lead.md").read_text()
-    assert_rule(lead, "read-only subagents together", "writing subagents one at a time", "write nothing while one runs")
+    assert_rule(
+        lead, "independent parts together in your worktree", "writing parts included", "write paths are disjoint"
+    )
+    assert_rule(lead, "parts that share a file in sequence", "settle any interface they share first")
+    assert_rule(lead, "exact write paths", "stage and commit nothing", "no command that writes outside those paths")
+    assert_rule(lead, "write no path a running subagent owns")
+    assert_rule(lead, "ran together have stopped", "actual changed paths with their assigned paths")
+    assert_rule(lead, "while no writing subagent runs", "task-tier checks", "combined result")
     assert_rule(lead, "wait for every subagent you started")
     assert (BUNDLE / "adaptive/roles/../../skills/adaptive-dev/references/delegation.md").is_file()
     assert_rule(

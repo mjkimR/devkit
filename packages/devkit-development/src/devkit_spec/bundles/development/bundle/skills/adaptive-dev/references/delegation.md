@@ -81,7 +81,7 @@ Use leads only when the user asks for them, as in `with lead`. The request holds
 1. Dispatch one `lead` for each independent task and start the leads together, up to the host's limit. Sequence tasks whose write scopes overlap.
 2. If the task writes, give its lead a writing-task brief, its own worktree and one `boundary snapshot` whose scope covers every write of the task. Its subagents get no record of their own.
    If the task writes nothing, such as comparing three libraries, give its lead a read-only brief without a worktree or snapshot and allow only read-only subagents.
-3. State in the brief that the lead splits its task and dispatches the parts, that it starts no other lead, that its subagents never delegate, and that its writing subagents run one at a time.
+3. State in the brief that the lead splits its task and dispatches the parts, that it starts no other lead, that its subagents never delegate or commit, and that parts with disjoint write paths run together in its worktree while parts that share a file run in sequence.
 4. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one line and dispatch a direct role.
 5. When a writing lead returns, run the task tier on its whole result. A review inside the lead's task never replaces the batch `reviewer` pass.
 6. If you stop a lead, confirm that its subagents stopped too before you release its scope.
@@ -96,7 +96,7 @@ Example: for "with lead: try a cache, try batching the writes and fix the login 
 
 ## Writer isolation
 
-1. Give each concurrent writer its own worktree, source/base identity and exclusive write scope. Create worktrees with `uv run devkit worktree start|status|finish` on a `dev-<slug>` branch where the harness is installed, else by the project's documented Git procedure; without either, or without permission, serialize writers.
+1. Give each concurrent writer you start its own worktree, source/base identity and exclusive write scope. A lead's subagents share the lead's worktree under [Leads](#leads). Create worktrees with `uv run devkit worktree start|status|finish` on a `dev-<slug>` branch where the harness is installed, else by the project's documented Git procedure; without either, or without permission, serialize writers.
 2. Write shared glue in a task's worktree only after that task returns.
 3. On an emulated host, compare actual source, index and HEAD before and after, report the substitute boundaries and claim no native isolation.
 4. Wait for each dispatched role and check its evidence against the brief. For writing tasks, verify actual changes and evidence with the task tier.

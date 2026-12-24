@@ -10,6 +10,8 @@ supersedes: [ADR-adaptive-kernel-recast, ADR-adaptive-trial-selection]
 
 # [ADR-leads-on-request] One lead per independent task on request
 
+Superseded in part by `ADR-lead-shared-worktree`: the clause "An adaptive lead runs its writers one at a time, because it owns one worktree" only.
+
 ## 1. Context & Problem Statement
 
 The main agent can run independent tasks together, but it briefs and collects every investigation, edit and check of

@@ -28,10 +28,12 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 2. Split the task into parts with their own finish condition. If no part is worth a separate subagent, do the task yourself.
 3. Brief each subagent by the Assignment brief and Kernel roles sections of `../../skills/adaptive-dev/references/delegation.md`, without its continuation check and `boundary` commands, which the Host ran for your whole task. Pass the unchanged `task`.
 4. Tell each subagent that you stand in for the Host: it returns to you and reports conflicts to you.
-5. If the brief is read-only, start only read-only subagents and write nothing. Run read-only subagents together. Run writing subagents one at a time, and write nothing while one runs.
-6. Check each return against its brief and the actual changes. Repair a failure within the brief's repair bound.
-7. Run the task-tier checks the brief lists on the combined result and fix in-scope findings until they pass; report a check that cannot run as unverified.
-8. Wait for every subagent you started before you return.
+5. If the brief is read-only, start only read-only subagents and write nothing.
+6. Run independent parts together in your worktree, writing parts included when their write paths are disjoint. Settle any interface they share first, and run parts that share a file in sequence. For example, run one `implementer` on `src/parser/` beside another on `src/export/`.
+7. Give each writing subagent its exact write paths. Tell it to stage and commit nothing, and to run no command that writes outside those paths, such as a repository-wide formatter. Write no path a running subagent owns.
+8. Check each return against its brief. Once the writing subagents that ran together have stopped, compare the actual changed paths with their assigned paths. Repair a failure within the brief's repair bound.
+9. While no writing subagent runs, run the task-tier checks the brief lists on the combined result and fix in-scope findings until they pass; report a check that cannot run as unverified.
+10. Wait for every subagent you started before you return.
 
 ## Return
 
