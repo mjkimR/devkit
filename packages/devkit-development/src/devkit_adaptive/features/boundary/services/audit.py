@@ -1,5 +1,7 @@
 """Compare a task worktree with its recorded boundary: changed paths and audit findings."""
 
+from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 
 from devkit_core.base.errors import GitError
@@ -45,6 +47,33 @@ def changes(tree: Path, record: BoundaryRecord) -> TaskChanges:
         committed=tuple(committed),
         uncommitted=tuple(uncommitted),
         dirty_at_assign_changed=tuple(changed_dirty),
+    )
+
+
+def without_others(found: TaskChanges, siblings: Iterable[TaskChanges]) -> TaskChanges:
+    """``found`` without the paths another task of the same worktree accounts for: its scope covers the path, it
+    changed the path since its own snapshot and the scope of ``found`` does not cover it. A path changed before the
+    other task was recorded therefore stays with ``found``. Git cannot tell who wrote a path."""
+    others = []
+    for sibling in siblings:
+        paths = tuple(
+            path
+            for path in found.changed
+            if path in sibling.changed and covered(sibling.record.scope, path) and not covered(found.record.scope, path)
+        )
+        if paths:
+            others.append((sibling.record.task, paths))
+    left_out = {path for _, paths in others for path in paths}
+
+    def kept(paths: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(path for path in paths if path not in left_out)
+
+    return replace(
+        found,
+        committed=kept(found.committed),
+        uncommitted=kept(found.uncommitted),
+        dirty_at_assign_changed=kept(found.dirty_at_assign_changed),
+        others=tuple(others),
     )
 
 

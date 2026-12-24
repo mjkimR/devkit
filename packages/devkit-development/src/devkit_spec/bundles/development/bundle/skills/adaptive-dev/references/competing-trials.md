@@ -15,10 +15,9 @@ Skip new probes, combinations and reassignments for further exploration.
    Name the observation that authorizes a local follow-up within the same scope, limit and stop condition.
    Require writers to return dependency, scope, budget and selection decisions to the Host.
    If the goal or constraints must change, seek user direction before dependent work.
-5. Run only independent writers with disjoint scopes in parallel, each in a separate worktree.
+5. Run independent writers with disjoint scopes in parallel. Prefer a separate worktree for each trial whose result another trial's edits could change, or run such trials in sequence.
    Serialize overlapping scopes even across worktrees.
-   Without isolation, serialize all writers.
-   Start each writer's first probe only after its brief, boundary checks and isolation arrangements are in place.
+   Start each writer's first probe only after its brief, boundary checks and any worktree arrangement are in place.
 
 ## Collect and redirect
 

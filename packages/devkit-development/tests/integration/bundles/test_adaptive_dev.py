@@ -282,6 +282,7 @@ def test_a_lead_protects_the_worktree_its_writers_share() -> None:
     assert_rule(lead, "limit its checks to its own paths", "report a failure outside them")
     assert_rule(lead, "before each group", "record HEAD, `git status` and `git diff`", "write nothing yourself while")
     assert_rule(lead, "whole group has stopped", "HEAD and the index are unchanged", "actual changed paths")
+    assert_rule(lead, "leaving out the scopes the brief names for other tasks")
     assert_rule(lead, "commit only after the comparison", "while no writing subagent runs")
     assert_rule(lead, "while no writing subagent runs", "task-tier checks", "combined result")
     assert_rule(lead, "wait for every subagent you started")

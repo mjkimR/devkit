@@ -507,7 +507,13 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     # boundary audit: a return inside the scope passes; outside-scope and hub-only changes are violations.
     consumer.write("src/engine/physics.py", "changed\n")
     assert consumer.adaptive("boundary", "audit", "--task", "engine-work")["findings"] == []
+    # A task sharing the worktree accounts for its own path while it is recorded.
+    consumer.adaptive("boundary", "snapshot", "--task", "other-work", "--scope", "src/other.py")
     consumer.write("src/other.py", "changed\n")
+    shared = consumer.adaptive("boundary", "audit", "--task", "engine-work")
+    assert shared["findings"] == []
+    assert shared["other_tasks"] == [{"task": "other-work", "paths": ["src/other.py"]}]
+    consumer.adaptive("boundary", "clear", "--task", "other-work")
     consumer.write("engine.project", "hub\n")
     consumer.write("docs/materials/m1/status.md", "host\n")
     violated = consumer.adaptive("boundary", "audit", "--task", "engine-work", expected=1)

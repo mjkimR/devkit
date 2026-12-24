@@ -10,6 +10,8 @@ supersedes: [ADR-worktree-isolated-parallel-workers, ADR-leads-on-request, ADR-s
 
 # [ADR-lead-shared-worktree] A lead's writers share its worktree on disjoint paths
 
+Superseded in part by `ADR-adaptive-shared-worktree`: the clause "Writers that the Host starts keep separate worktrees, because the boundary audit reads one worktree per task" only.
+
 ## 1. Context & Problem Statement
 
 `ADR-worktree-isolated-parallel-workers` gives every concurrent writer its own worktree, because writers in one checkout

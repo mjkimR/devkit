@@ -191,8 +191,9 @@ def test_leads_start_only_on_request_one_per_independent_task() -> None:
 def test_the_host_records_and_checks_a_lead_as_one_writer() -> None:
     leads = (REFERENCES / "delegation.md").read_text().split("## Leads", 1)[1].split("\n## ", 1)[0]
     assert_rule(
-        leads, "its own worktree", "one `boundary snapshot`", "every write of the task", "no record of their own"
+        leads, "writing-task brief", "one `boundary snapshot`", "every write of the task", "no record of their own"
     )
+    assert_rule(leads, "(#worktrees)", "if it shares one", "other tasks' scopes")
     assert_rule(
         leads, "task writes nothing", "read-only brief", "without a worktree or snapshot", "only read-only subagents"
     )
@@ -212,14 +213,39 @@ def test_a_request_for_leads_survives_a_checkpoint() -> None:
     assert_rule((REFERENCES / "delegation.md").read_text(), "request holds until the task ends", "withdraws it")
 
 
+def _worktrees() -> str:
+    return (REFERENCES / "delegation.md").read_text().split("## Worktrees", 1)[1].split("\n## ", 1)[0]
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-development#writer-isolation")
-def test_concurrent_writers_keep_separate_worktrees() -> None:
+def test_the_host_arranges_separate_worktrees_by_judgment() -> None:
+    assert_rule(_worktrees(), "separate worktrees when you judge", "sharing would disturb the work", "for example")
+    assert_rule(_worktrees(), "`uv run devkit worktree start|status|finish`", "documented Git procedure")
     delegation = (REFERENCES / "delegation.md").read_text()
-    assert_rule(delegation, "concurrent writer you start", "own worktree", "exclusive write scope", "serialize writers")
-    assert_rule(delegation, "a lead's subagents share the lead's worktree")
-    assert_rule(delegation, "`uv run devkit worktree start|status|finish`", "documented Git procedure")
-    assert_rule(delegation, "shared glue", "only after that task returns")
+    assert_rule(delegation, "shared glue", "only after the tasks it touches return")
     assert_rule(delegation, "emulated host", "claim no native isolation")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#shared-worktree")
+def test_the_host_runs_disjoint_writers_together_in_one_worktree() -> None:
+    assert_rule(_worktrees(), "disjoint write scopes together", "host's limit", "the one checkout you work in")
+    assert_rule(_worktrees(), "tasks that share a file in sequence")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#shared-worktree-safety")
+def test_the_host_protects_the_worktree_its_writers_share() -> None:
+    shared = _worktrees()
+    assert_rule(shared, "stage and commit nothing", "no command that writes outside its scope")
+    assert_rule(shared, "commit nothing until all of them have stopped")
+    assert_rule(shared, "report a failure outside its scope")
+    assert_rule(shared, "start another writer", "disjoint scope", "after its own `boundary snapshot`")
+    assert_rule(shared, "edit there yourself", "record a boundary for your paths")
+    _assert_in_order(
+        shared, ("all of them have stopped", "task tier for each", "all audits pass", "shared formatters", "commit")
+    )
+    assert_rule(shared, "cannot tell which writer edited a path", "compare the paths each writer reports")
+    tiers = (REFERENCES / "tiers.md").read_text()
+    assert_rule(tiers, "(delegation.md#worktrees)", "all of them have stopped", "before you commit or clear any")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#task-check-tier")
@@ -578,9 +604,9 @@ def test_competing_trials_are_conditional_and_bounded_before_dispatch() -> None:
             "local follow-up",
             "return dependency, scope, budget and selection decisions to the Host",
             "disjoint scopes",
-            "separate worktree",
+            "prefer a separate worktree",
+            "in sequence",
             "serialize overlapping scopes",
-            "serialize all writers",
         ),
     )
 

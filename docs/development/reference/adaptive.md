@@ -149,6 +149,7 @@ findings and no plan, exit `1`.
 [OVERLAP: engine-physics scope=src/engine other=engine-audio other_scope=src]
 [SUMMARY: tasks=2 overlaps=1]
 [FINDING: src/ui/menu.gd kind=outside-scope]
+[OTHER_TASK: engine-audio changed=2]
 [SUMMARY: task=engine-physics base=<commit> head=<commit> commits=2 changed=5 findings=1]
 [BOUNDARY: engine-physics scope=src/engine worktree=/abs/game-wt-physics worktree_state=present head=<commit> current_head=<commit> commit=yes commits=2 dirty=1 recorded_at=2026-12-10T12:44:24Z]
 [SUMMARY: boundaries=1]
@@ -159,9 +160,13 @@ findings and no plan, exit `1`.
 | --- | --- | --- |
 | `snapshot` | One `BOUNDARY` line: the task, its scope, worktree, recorded HEAD, commit authority and the count of paths dirty at assignment | `boundary`: `schema`, `task`, `worktree`, `head`, `scope`, `commit`, `dirty_at_assign` (path to digest), `recorded_at` |
 | `check` | One `OVERLAP` line per overlapping prefix pair, then `SUMMARY` with the recorded task and overlapping task-pair counts | `tasks` (the recorded task IDs), `overlaps` (each `tasks`, the two IDs, and `pairs`, each mapping both IDs to their prefix) |
-| `audit` | One `FINDING` line per finding, naming its path (or the commit for a commit finding) and its kind (`outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant`), then `SUMMARY` | `task`, `worktree`, `base` (the recorded HEAD), `head`, `descendant`, `commits`, `changed_paths` (`committed`, `uncommitted`), `findings` (each `kind`, `path`, `commit`) |
+| `audit` | One `FINDING` line per finding, naming its path (or the commit for a commit finding) and its kind (`outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant`), one `OTHER_TASK` line per task of the same worktree with the count of changed paths left to it, then `SUMMARY` | `task`, `worktree`, `base` (the recorded HEAD), `head`, `descendant`, `commits`, `changed_paths` (`committed`, `uncommitted`), `other_tasks` (each `task` and `paths`), `findings` (each `kind`, `path`, `commit`) |
 | `list` | One `BOUNDARY` line per recorded task with its record and its observed `worktree_state`, `current_head`, `commits` and `dirty`, then `SUMMARY`; no agent liveness claim | `boundaries` (each the `snapshot` record keys plus `observed`: `worktree_state`, `current_head`, `commits`, `dirty`) |
 | `clear` | One `CLEARED` line naming the removed task | `cleared` |
+
+Tasks recorded in one worktree are audited apart: a path that only another task's scope covers, and that changed since
+that task's snapshot, is left out of `changed_paths`, the findings and `plan --task`. Keep each record until every task
+of the worktree is audited; clearing one turns its paths into findings of the others.
 
 The sample stacks the output of `snapshot`, `check`, `audit`, `list` and `clear` in that order. A finding
 (`ADAPTIVE_SCOPE_OVERLAP`, `ADAPTIVE_BOUNDARY_VIOLATION`) follows the lines as an error advisory, exit `1`. Records

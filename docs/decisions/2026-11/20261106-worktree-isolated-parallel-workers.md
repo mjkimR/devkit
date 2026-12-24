@@ -11,6 +11,8 @@ created_at: 2026-11-06
 
 Superseded in part by `ADR-lead-shared-worktree`: the clause "Each concurrent writing agent, including a second-level child, owns a separate worktree and an explicit write boundary" for the subagents of a lead only.
 
+Superseded in part by `ADR-adaptive-shared-worktree`: the clauses "Each concurrent writing agent, including a second-level child, owns a separate worktree and an explicit write boundary" and "Missing permission or tooling causes serialized work rather than automatic installation or host-setting changes" as requirements on worktrees; explicit write boundaries stay.
+
 ## 1. Context & Problem Statement
 
 Concurrent writers in one checkout share files, index and HEAD even when their nominal file sets are disjoint.

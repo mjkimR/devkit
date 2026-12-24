@@ -57,6 +57,8 @@ def _print_audit(result: Result) -> None:
     for finding in payload["findings"]:
         subject = finding["path"] if finding["path"] is not None else finding["commit"]
         click.echo(sentinel("FINDING", subject, kind=finding["kind"]))
+    for other in payload["other_tasks"]:
+        click.echo(sentinel("OTHER_TASK", other["task"], changed=len(other["paths"])))
     changed = {*payload["changed_paths"]["committed"], *payload["changed_paths"]["uncommitted"]}
     click.echo(
         fields_line(

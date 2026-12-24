@@ -6,7 +6,8 @@ For a sequence (`batch-sequence.md`), run these tiers unchanged. Include the seq
 
 ## Task tier
 
-When a writing task returns, check its result in the writer's checkout before it joins the batch:
+When a writing task returns, check its result in the writer's checkout before it joins the batch.
+For writers that share a [worktree](delegation.md#worktrees), run it once all of them have stopped, and finish every audit before you commit or clear any.
 
 1. Run `uv run devkit adaptive boundary audit --task <id>`.
 2. Run every check `uv run devkit adaptive plan --tier task --task <id>` lists, with the environment it prints.

@@ -134,6 +134,12 @@ Kernel role files resolve below `.devkit/managed/development/adaptive/roles/` wi
 22. **Corrupt record replace**: IF `boundary snapshot --replace` finds a record of the task that cannot be parsed, THEN
     it MUST write the record from the arguments alone and warn `ADAPTIVE_BOUNDARY_RECORD_INVALID` that no field was
     kept.
+23. **Shared worktree attribution**: WHERE another recorded task names the same worktree, `boundary audit` and
+    `plan --task` MUST leave out each changed path that only the other task's scope covers and that changed since that
+    task's own snapshot. `boundary audit` MUST list those paths under that task. A path changed before the other task
+    was recorded, or covered by no scope, stays a finding. Tests:
+    `packages/devkit-development/tests/integration/features/boundary/test_audit.py` and
+    `packages/devkit-development/tests/integration/features/plan/test_task_plan.py`.
 
 ## 4. Interfaces and Limits
 
@@ -152,7 +158,7 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 | `devkit adaptive plan` | `--tier task\|batch\|gate:<name>`, exactly one of `--paths <path>` (repeatable), `--base <rev>`, `--task <id>`; `[--bundle <dir>]` | Matching checks, each with its mapped `argv` and, outside `--paths`, its `env`; the tier's roles (`task`: none; `batch`: `reviewer` and `documenter` with their overlays; `gate:<name>`: the gate's roles); for `batch`, `documents` (each changed path with its owning documents) and `uncovered` |
 | `devkit adaptive boundary snapshot` | `--task <id> [--scope <entry>...] [--commit\|--no-commit] [--worktree <path>] [--replace]`; `--scope` unless `--replace` keeps a record | The recorded snapshot |
 | `devkit adaptive boundary check` | none | Each overlapping pair of recorded scopes |
-| `devkit adaptive boundary audit` | `--task <id>` | Each finding with its kind: `outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant` |
+| `devkit adaptive boundary audit` | `--task <id>` | Each finding with its kind: `outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant`; each other task of the worktree with the paths left to it |
 | `devkit adaptive boundary list` | none | Each recorded task with scope, worktree, HEAD and dirty state |
 | `devkit adaptive boundary clear` | `--task <id>` | The removed task |
 | `devkit adaptive context check` | `[--path <file>]` (default `.devkit/adaptive-dev.md`, relative to the worktree top level), `[--bundle <dir>]` | `[CONTEXT: path=… source=… result=pass\|fail stale=…]`, the structure findings and the staleness warning |
@@ -198,6 +204,8 @@ Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` an
 ### Stated limits
 
 - Ignored files and writes outside the task worktree are not observed by `boundary audit`.
+- Git does not record who wrote a path, so `boundary audit` cannot tell when a task edits a path inside the scope of
+  another recorded task of the same worktree.
 - A changed submodule counts as its one path.
 - A selected bundle without an extension contributes nothing; a missing receipt without `--bundle` resolves only the
   project configuration; a missing `[tool.devkit-adaptive]` table is empty.

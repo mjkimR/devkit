@@ -110,7 +110,10 @@ class BoundaryViolation(AdaptiveError):
 
     exit_code = ExitCode.FINDINGS
     code = "ADAPTIVE_BOUNDARY_VIOLATION"
-    fix = "Return the task for a bounded repair that reverts the named change, or record a wider scope first"
+    fix = (
+        "Return the task for a bounded repair that reverts the named change, or record a wider scope first; if another "
+        "task of the same worktree made the change, leave its work in place and check it as that task's change"
+    )
 
 
 class ProjectCheckMissing(AdaptiveError):

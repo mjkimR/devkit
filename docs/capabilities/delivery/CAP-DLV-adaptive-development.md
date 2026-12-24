@@ -47,8 +47,9 @@ and `ADR-adaptive-check-tiers` owns the task, batch, gate and landing tiers and 
 `ADR-adaptive-requires-document-system` owns the dependency and document defaults in
 `CAP-DLV-adaptive-development#independent-installation`, `CAP-DLV-adaptive-development#governing-documents` and
 `CAP-DLV-adaptive-development#batch-current-state-documents`. `ADR-coordinator-led-adaptive-delegation` owns active
-delegation without a fixed team; `ADR-worktree-isolated-parallel-workers` owns isolated writers and aggregate
-verification, and `ADR-lead-shared-worktree` owns the worktree a lead shares with its subagents.
+delegation without a fixed team; `ADR-worktree-isolated-parallel-workers` owns aggregate verification,
+`ADR-adaptive-shared-worktree` owns the worktrees of the Host's writers, and
+`ADR-lead-shared-worktree` owns the worktree a lead shares with its subagents.
 
 The Host finishes a requested action with its usual checks. For a delegated outcome it assesses representative
 usage across attempts and reports what remains unmet (`ADR-adaptive-goal-completion`).
@@ -157,10 +158,10 @@ When the method is uncertain, it tests local predictions and protects the strong
 25. **Kernel text boundary**: Kernel assets MUST name no domain bundle; a domain bundle customizes adaptive
     development only through its extension file and its own assets. Test:
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-26. **Writer isolation**: Concurrent writers that the Host starts MUST own separate worktrees and absolute boundaries;
-    a lead's subagents follow **Lead writers**; parents MUST wait
-    before writing in child-owned checkouts. Unavailable isolation requires serial writers. Actual changed paths MUST
-    be checked before integration; only the Host integrates into the final target.
+26. **Writer isolation**: The Host decides the worktrees of concurrent writers and SHOULD arrange a separate one where
+    sharing would disturb the work, such as a lead that commits its own steps or trials whose edits would change each
+    other's results. Actual changed paths MUST be checked before integration; only the Host integrates into the final
+    target.
 27. **Task check tier**: WHEN a writing task returns, the Host MUST run `devkit adaptive boundary audit`, every
     task-tier check `devkit adaptive plan --tier task --task <id>` lists for the task's changed paths and
     `devkit rules check` on its changed documents before the task joins the batch; a failing task returns for bounded
@@ -379,6 +380,13 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
      MUST write nothing. After they stop, the lead MUST confirm that HEAD and the index are unchanged and compare the
      actual changed paths with the assigned paths before the combined checks and any commit. Test:
      `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+103. **Shared worktree**: WHERE writers that the Host starts have disjoint write scopes, the Host SHOULD run them
+     together, by default in one worktree. It MUST run tasks that share a file in sequence. Test:
+     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+104. **Shared worktree safety**: WHILE writers that the Host starts share a worktree, each MUST have its own boundary
+     record, stage and commit nothing and run no command that writes outside its scope. The Host MUST commit nothing
+     there until all of them have stopped and MUST audit every task before it commits or clears a record. Test:
+     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 
 ## 4. Interfaces and Data Contracts
 
