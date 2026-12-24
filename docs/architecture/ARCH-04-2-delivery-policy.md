@@ -48,7 +48,8 @@ Policies are configured under `.devkit/config.toml` (`CAP-DLV-project-policy`):
 
 Worktree allocation applies to each independently scheduled activity. A supervised implementer MUST inherit the
 activity checkout, including when its wave runs concurrently. Independent SDD specs use separate worktrees when
-scheduled in parallel. Independent adaptive writers follow `ADR-worktree-isolated-parallel-workers`.
+scheduled in parallel. Independent adaptive writers follow `ADR-worktree-isolated-parallel-workers`, and the subagents of one adaptive lead
+follow `ADR-lead-shared-worktree`.
 The spec dispatch guidance is checked in `packages/devkit-development/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
 
 The activity's mode and configuration determine whether its branch needs a dedicated worktree.

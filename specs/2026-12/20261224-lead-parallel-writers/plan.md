@@ -19,8 +19,8 @@ spec: SPEC-lead-parallel-writers
 Guidance text in `adaptive/roles/lead.md` and `references/delegation.md`, its tests and Living Spec text change. No
 Python source changes.
 
-- **Design, domain, operations and architecture**: unaffected; no stored format, term, operator step or component changes.
-  A search of `docs/architecture/` for writer and worktree isolation finds only SDD worker rules.
+- **Architecture**: `ARCH-04-2-delivery-policy` cites the isolation decision for adaptive writers and gains the lead case.
+- **Design, domain and operations**: unaffected; no stored format, term or operator step changes.
 
 ## 6. Verification & Test Plan
 
