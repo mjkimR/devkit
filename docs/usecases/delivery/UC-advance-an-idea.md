@@ -301,7 +301,8 @@ scratchpad.
 - **Given**: a cache experiment and a login fix with disjoint write scopes, and a one-line typo.
 - **When**: the owner requests `/adaptive-dev with lead` for all three.
 - **Then**: two leads run at the same time in separate worktrees, each with one boundary record, and the Host says that
-  the typo goes to a direct role. The Host receives one result per lead and reviews the combined batch itself.
+  the typo goes to a direct role. The Host receives one result per lead and runs the batch tier, with an
+  independent `reviewer` pass, on the combined result.
   After a pause and resume, later independent tasks of the request still get leads.
 
 ### Scenario: One explicit task leaves the project default intact

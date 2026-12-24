@@ -44,6 +44,8 @@ We adopt leads on request, because the user controls the cost and both skills sh
 - Work that a lead cannot usefully split, or a host that cannot nest subagents, gets direct assignment with a notice. →
   `CAP-DIST-essential-bundle#lead-fallback` (MUST)
 - `adaptive-dev` gains a sixth kernel role, `lead`. → `CAP-DLV-adaptive-development#kernel-selection` (MUST)
+- Its role file joins the five kernel overlays at their location under `adaptive/roles/`. →
+  `CAP-DIST-agent-projections#bundle-role-files` (MUST)
 - The Host records a lead that writes and its subagents as one boundary and keeps review and integration. →
   `CAP-DLV-adaptive-development#lead-authority` (MUST)
 - A competing trial can have its own lead on request. The Host still sets the common inputs, and independent

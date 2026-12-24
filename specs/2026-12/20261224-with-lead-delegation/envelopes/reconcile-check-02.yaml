@@ -1,0 +1,25 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T11:38:26.988493Z'
+status: completed
+summary: 'Independent round 2 by the reconcile reviewer, following reconcile-check-01: all four earlier findings and all five review-01 findings are resolved; one new P1 and one new P3.'
+findings:
+- issue: Scenario 26 says the Host reviews the combined batch itself, but the contract requires an independent reviewer pass that the Host dispatches.
+  evidence: docs/usecases/delivery/UC-advance-an-idea.md:304
+  failure_condition: A Host follows the scenario and lands the batch with no independent reviewer pass.
+  suggested_action: Say that the Host runs the batch tier with an independent reviewer pass on the combined result.
+  resolution: open
+  severity: P1
+- issue: Two accepted ADRs fix the kernel overlays and their location at five, and the new ADR does not say that lead joins them.
+  evidence: docs/decisions/2026-12/20261223-paired-development-installation.md:52
+  failure_condition: A reader checking why lead.md sits under adaptive/roles/ finds an exception limited to five overlays.
+  suggested_action: State in the new ADR that lead joins the overlays and uses their location.
+  resolution: open
+  severity: P3
+checks:
+  tests: SKIP not run by the reviewer
+diff_scope:
+  base: d156b423e4d7701090ff9df81d2e6db50bea91b4
+  head: 65144adf09441813f0239669466400b70342543c
