@@ -37,5 +37,8 @@ List proposals that would change the skill's behavior in a separate section,
 since the caller reports them instead of applying them. Behavior proposals use
 the same entry fields, without severity.
 
-If you find nothing, return "No findings". Report only real defects; do not pad
+End with `Purpose: met` or `Purpose: at risk`, the result a user should observe and the reason, even without
+findings.
+
+If you find nothing else, return "No findings" before that line. Report only real defects; do not pad
 the list.

@@ -95,6 +95,9 @@ Match each instruction's form to the failure it prevents.
 
 - Trace an ordinary request from trigger to completion. At each step check that required inputs,
   authority and references are available before use. Follow branches back to their callers.
+- State the result a user should observe from an ordinary request, taken from the description and the
+  stated purpose. If an agent can follow every line and still miss that result, or an exception lets an
+  ordinary request bypass it, report a behavior proposal naming the missing trigger or the exception.
 - Trace a failure through retry, recovery and stopping. Compare the actor, scope and required
   checks with the normal path and any exception. For example, a repair instruction cannot give
   a worker access to a file reserved for the coordinator.
@@ -125,6 +128,8 @@ conversation or the rest of `SKILL.md`.
 
 - Identify a concrete repeated search, handoff or wait before recommending a change. Compare the
   cost of briefing a worker with doing a small lookup inline. Flag intermediaries that only relay results.
+- Look for work assigned to a subagent that the main agent ends up doing because no line says when to hand
+  it off. Report the missing trigger as a behavior proposal.
 - Check whether independent work waits unnecessarily and whether workers repeat the same lookup.
   Check for real dependencies, shared writes or required independent verification first.
 - For follow-ups, look for reusable evidence tied to the same source revision. Flag needless restarts

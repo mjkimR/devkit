@@ -266,6 +266,12 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 46. **Bounded repair**: IF a required check of a change fails, THEN `orchestrate` MUST direct the coordinator to hand off
     one repair with the failure output, and to stop the unit and report it when the check fails again. This repair is unfinished work, not the rework that **Review timing** limits.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+47. **Skill purpose check**: WHEN polishing a skill, the critic MUST state the result a user should observe from an
+    ordinary request and report, as an unapplied proposal, when an agent can follow every line and miss that result, an
+    exception lets an ordinary request bypass it, or the main agent keeps work assigned to a subagent because no line
+    says when to hand it off. The report MUST state whether the purpose is met or at risk, even for a clean outcome.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` checks the
+    instructions. Review only: the critic's judgment.
 
 ## 4. Interfaces and Data Contracts
 
