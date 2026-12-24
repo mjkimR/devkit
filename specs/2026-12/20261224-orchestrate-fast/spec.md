@@ -52,12 +52,12 @@ Without arguments the task under discussion applies. When there is none, the coo
 nothing.
 
 ### [AC-02] Unit size
-- **Given** steps that need no decision of the coordinator between them, such as finding a cause, fixing it and running
+- **Given** dependent steps that need no decision of the coordinator between them, such as finding a cause, fixing it and running
   its check
 - **When** the coordinator splits the task
 - **Then** one subagent receives them as one unit, not a `scout` followed by an `implementer`
 
-For a defect with an unknown cause, one `implementer` receives the investigation, the fix and its check, with a read
+For a defect that needs fixing and has an unknown cause, one `implementer` receives the investigation, the fix and its check, with a read
 scope wide enough to find the cause and a write scope. A `scout` receives a question whose answer the coordinator needs
 to decide, split work or answer the user. The remaining steps of a chain are handed off in order.
 
@@ -98,7 +98,7 @@ both claims with their evidence.
 - **Then** no code review or rework starts unless the user, the task or another invoked skill asks for it
 
 A requested review or independent verification goes to a `reviewer` with the material, its revision and the criteria.
-A failed required check gets one repair handoff with the failure output; this is unfinished work, not rework. When the
+A failed required check of a change gets one repair handoff with the failure output; this is unfinished work, not rework. When the
 check fails again, the unit stops and is reported.
 
 ### [AC-07] Comparison per batch

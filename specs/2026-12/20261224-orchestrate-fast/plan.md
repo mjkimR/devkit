@@ -39,10 +39,10 @@ The ADR must record that active delegation is restored and why. Up to v0.2.1 the
 `4e1aee5cb` added one on 2026-12-22 with no recorded reason, against the driver of aggressive parallel delegation in
 `ADR-orchestration-stance-as-docs-skill`, section 2. The user asked for the original behavior back.
 
-The ADR must also record the fast mode as tried and rejected. A `fast:` argument started more subagents. In timing runs
-its gain on the defect task came from using one subagent, which the skill now always does, and it gained nothing on
-independent questions. Splitting the defect chain took 111 to 143 seconds against 47 to 60 seconds for one
-`implementer`, mostly because the coordinator re-examined the result between the steps.
+The ADR must also record the fast mode as tried and rejected. A `fast:` argument started more subagents. It gained
+nothing on three independent questions. On a small defect it took 60 and 47 seconds against 143 and 111 for the draft
+default, but in both runs the coordinator had found the cause within its quick lookups, so the gain came from no rule of
+that mode. Once the default delegates actively, the owner no longer needs a mode.
 
 The new tests of dispatch behavior carry no contract marker until those rules exist; the Living Spec stage
 adds the markers with the rules.

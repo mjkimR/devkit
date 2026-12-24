@@ -55,7 +55,7 @@ def test_the_skill_carries_the_stance_document_byte_identically() -> None:
 @pytest.mark.contract(PLAIN)
 def test_no_mode_or_mode_syntax_remains() -> None:
     text = _skill().lower().replace("failure modes", "")
-    assert not re.search(r"\bfast\b|\bmodes?\b", text)
+    assert not re.search(r"\bfast\b|\bmodes?\b|\blevels?\b|\$arguments", text)
 
 
 @pytest.mark.contract(PLAIN)
@@ -146,7 +146,7 @@ def test_steps_without_a_coordinator_decision_are_one_unit() -> None:
     skill = _skill()
     assert_rule(
         _section(skill, "Dispatch"),
-        "need no decision of yours between them",
+        "dependent steps that need no decision of yours between them",
         "finding a cause, fixing it and running its check",
         "one unit for one subagent",
         "do not split them into a `scout` and then an `implementer`",
@@ -154,7 +154,7 @@ def test_steps_without_a_coordinator_decision_are_one_unit() -> None:
     routing = _section(skill, "Routing")
     assert_rule(
         routing,
-        "cause of a defect is unknown",
+        "defect needs fixing and its cause is unknown",
         "one `implementer`",
         "the investigation, the fix and its check",
         "read scope wide enough to find the cause",
@@ -221,7 +221,7 @@ def test_implementation_does_not_trigger_review_or_rework() -> None:
 @pytest.mark.contract(REPAIR)
 def test_a_failed_check_gets_one_repair_that_is_not_rework() -> None:
     dispatch = _section(_skill(), "Dispatch")
-    assert_rule(dispatch, "required check fails", "hand off one repair", "failure output", "not rework")
+    assert_rule(dispatch, "required check of a change fails", "hand off one repair", "failure output", "not rework")
     assert_rule(dispatch, "fails again", "stop that unit", "report")
 
 

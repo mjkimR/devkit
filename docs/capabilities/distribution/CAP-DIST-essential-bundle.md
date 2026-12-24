@@ -231,17 +231,17 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
       independent verification; several in a row are handed off together
 
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-39. **Unit size**: `orchestrate` MUST direct the coordinator to give steps that need no decision of its own between them,
-    such as finding a cause, fixing it and running its check, to one subagent as one unit, and to hand off the remaining
-    steps of a chain in order.
+39. **Unit size**: `orchestrate` MUST direct the coordinator to give dependent steps that need no decision of its
+    own between them, such as finding a cause, fixing it and running its check, to one subagent as one unit, and
+    to hand off the remaining steps of a chain in order.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 40. **Early dispatch**: WHEN a task starts, `orchestrate` MUST direct the coordinator to split it before deeper reading
     into units, each one question or one change with its own finish condition, to state in one line what is starting and
     anything a limit removed, and to send all ready handoffs in one message up to the host's limit.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-41. **Coordination while subagents run**: WHILE subagents run, `orchestrate` MUST limit the coordinator to preparing
-    handoffs and integrating results. A dependent unit starts when its own inputs arrive, and conflicting results reach
-    the user as both claims with their evidence.
+41. **Coordination while subagents run**: WHILE subagents run, `orchestrate` MUST direct the coordinator to
+    prepare handoffs, integrate results and take on no hands-on unit. A dependent unit starts when its own inputs
+    arrive, and conflicting results reach the user as both claims with their evidence.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 42. **Broader delegation on request**: WHEN the user asks for more active or broader delegation, `orchestrate` MUST direct
     the coordinator to split independent work finer and start more subagents up to the host's limit, each with a distinct
@@ -263,8 +263,8 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
       a failure.
 
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-46. **Bounded repair**: IF a required check fails, THEN `orchestrate` MUST direct the coordinator to hand off one repair with
-    the failure output, and to stop the unit and report it when the check fails again.
+46. **Bounded repair**: IF a required check of a change fails, THEN `orchestrate` MUST direct the coordinator to hand off
+    one repair with the failure output, and to stop the unit and report it when the check fails again. This repair is unfinished work, not the rework that **Review timing** limits.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 
 ## 4. Interfaces and Data Contracts

@@ -70,8 +70,8 @@ host's limit, each with a distinct assignment unless a selected pattern needs co
 
 1. If no task is given or under discussion, ask for one and start nothing. Otherwise make at most three quick lookups,
    then split the task into units before deeper reading. A unit is one question or one change with its own finish
-   condition. Steps that need no decision of yours between them, such as finding a cause, fixing it and running its
-   check, are one unit for one subagent; do not split them into a `scout` and then an `implementer`.
+   condition. Dependent steps that need no decision of yours between them, such as finding a cause, fixing it and
+   running its check, are one unit for one subagent; do not split them into a `scout` and then an `implementer`.
 2. Except for the actions in step 3, hand off every unit of hands-on work: exploration, edits, tests and research.
    Hand off a unit whatever its size, and the remaining steps of a chain in order. In doubt, hand it off.
 3. Do only the following yourself:
@@ -84,7 +84,7 @@ host's limit, each with a distinct assignment unless a selected pattern needs co
    queue the rest.
 6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
 7. Start each dependent unit when its own inputs arrive, not when every subagent is done.
-8. If a required check fails, hand off one repair with the failure output. It is unfinished work, not rework.
+8. If a required check of a change fails, hand off one repair with the failure output. It is unfinished work, not rework.
    If the check fails again, stop that unit and report it.
 9. If results conflict, show the user both claims and their evidence.
 10. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
@@ -96,8 +96,8 @@ Route each handed-off unit by task, preserving any roles the workflow specifies.
 
 1. For an investigation or analysis whose answers you need to decide, split work or answer the user, launch parallel
    read-only `scout` calls, one question per scout. Synthesize the conclusions yourself.
-2. If the cause of a defect is unknown, give one `implementer` the investigation, the fix and its check, with a read
-   scope wide enough to find the cause and a write scope.
+2. If a defect needs fixing and its cause is unknown, give one `implementer` the investigation, the fix and its
+   check, with a read scope wide enough to find the cause and a write scope.
 3. For a non-trivial code change, settle any shared interface, then split the change into disjoint write scopes and
    give each to an `implementer` with the local checks to run. Collect the changes and check results.
    Do not start code review or rework unless the user, the task or another invoked skill asks for it.
