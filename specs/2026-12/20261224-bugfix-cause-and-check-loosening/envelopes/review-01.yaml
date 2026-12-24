@@ -1,0 +1,36 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T01:00:29.873461Z'
+status: completed
+summary: 'REVISE: AC-01 to AC-04 are stated and tested and no non-goal is implemented; three findings are open. The diff loosens no check.'
+findings:
+- issue: In a lens-split review no lens owns the loosened-check rule, and the merge has no step that carries a named loosening into the envelope summary.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md:15; packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/lens-fan-out.md:12
+  failure_condition: A code-reviewer pass runs as lens leaves over a diff that loosens a check for a sound reason; the named change is no finding, so the merge can drop it.
+  suggested_action: Move the rule into spec-review Step 3, which the edge lens owns, and carry each named loosened check into the merged summary in lens-fan-out.
+  resolution: open
+  severity: P2
+- issue: AC-01 directives to revert changes a refuted hypothesis motivated and to search for the same fault elsewhere have no capability rule.
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:413
+  failure_condition: A maintainer edits the guidance from the Living Spec, which permits dropping both directives.
+  suggested_action: Add a capability rule for them.
+  resolution: open
+  severity: P3
+- issue: The guidance tests do not check where the uncertainty and the loosening are recorded.
+  evidence: packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py:24; packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py:17
+  failure_condition: A rewording drops the destination and the tests stay green.
+  suggested_action: Add the destination tokens per asset.
+  resolution: open
+  severity: P3
+assumptions:
+- Isolated reviewer subagent at medium effort
+unverified_areas:
+- Agent compliance with the guidance; the e2e tier
+checks:
+  tests: SKIP not rerun; caller reports just test-affected PASS (2938 passed) at 98fec70fba53637ef4f059f48659934cfe4c0fa0
+  lint: PASS devkit rules check --phase hygiene on the five changed assets
+diff_scope:
+  base: 52b215bd4005863b1584245c7de5701fb6234911
+  head: 98fec70fba53637ef4f059f48659934cfe4c0fa0
