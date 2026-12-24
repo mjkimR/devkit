@@ -36,7 +36,8 @@ devkit workflow envelope new --unit <dir> --kind red --stage reproduce \
 
 ## Stage `fix-verify`
 
-Fix within the task's `_Boundary:`, then verify resolution under the same conditions and preservation over the
+Before editing, confirm the cause by **Cause before fix** in the workflow's `Evidence contract`. Fix within the task's
+`_Boundary:`, then verify resolution under the same conditions and preservation over the
 declared paths:
 
 ```bash

@@ -61,6 +61,10 @@ Run the repository's test policy on the reviewed content (e.g. `just test-affect
 named frontend checks), the linters, and `devkit rules check --staged` (staged) or
 `devkit rules check --ci --base <ref>` (committed branch). A delegated reviewer reruns only missing or stale checks.
 
+If the diff loosens a check (a raised limit, a new exclusion, a disabled or downgraded rule, a suppression), verify its
+reason against the code or contract and name the change in the summary, or in the report of a `session`. Report a
+loosening whose reason you cannot verify as a finding.
+
 ### Step 4: Drift
 
 Compare the design/domain/operations impact assessment with the actual diff and source identity. Check affected
