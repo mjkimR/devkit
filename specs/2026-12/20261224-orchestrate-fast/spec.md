@@ -2,7 +2,7 @@
 id: SPEC-orchestrate-fast
 title: Balanced orchestrate default and a fast mode
 summary: The orchestrate skill splits and hands off work before deep reading by default and offers an explicit fast mode that uses more subagents and tokens to finish sooner.
-status: planned
+status: in-progress
 created: 2026-12-24
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
