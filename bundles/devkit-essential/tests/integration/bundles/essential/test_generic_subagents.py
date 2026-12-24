@@ -177,6 +177,14 @@ def test_role_worker_delegates_only_independent_work() -> None:
     assert_rule(body, "wait for every child")
 
 
+@pytest.mark.contract("CAP-DIST-agent-projections#role-file-assignment")
+def test_role_worker_hands_off_and_integrates_the_parts_of_a_task_it_leads() -> None:
+    body = _contract("role-worker").body
+    assert_rule(body, "lead of a task", "hand off its parts", "within your boundaries", "integrate the results")
+    assert_rule(body, "run together disjoint write boundaries", "overlapping parts in sequence")
+    assert_rule(body, "start no other lead", "each child not to delegate")
+
+
 @pytest.mark.contract("CAP-DIST-agent-projections#overlay-precedence")
 @pytest.mark.parametrize("name", GENERIC)
 def test_each_generic_subagent_states_the_overlay_precedence(name: str) -> None:

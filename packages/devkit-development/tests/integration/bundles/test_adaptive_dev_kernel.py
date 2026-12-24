@@ -18,7 +18,7 @@ SKILL = BUNDLE / "skills/adaptive-dev"
 REFERENCES = SKILL / "references"
 TEMPLATE = BUNDLE / "adaptive/templates/current-context.md"
 FIXTURE_DOMAIN = PACKAGE / "tests/support/fixture_domain/src/fixture_domain/bundle"
-KERNEL_ROLES = ("planner", "implementer", "reviewer", "documenter", "clarifier")
+KERNEL_ROLES = ("planner", "implementer", "reviewer", "documenter", "clarifier", "lead")
 # Domain bundles and tools a kernel asset never names; the fixture domain bundle's own names are added below.
 DOMAIN_NAMES = (
     "g-producer",
@@ -174,6 +174,41 @@ def test_delegation_keeps_collaboration_hub_only() -> None:
     assert_rule(delegation, "never delegate", "never address one another", "returns only to the host")
     assert_rule(delegation, "another task's output", "`needs_input`", "dispatch the producing task first")
     assert_rule((SKILL / "SKILL.md").read_text(), "returns only to the host", "never delegates")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#leads-on-request")
+def test_leads_start_only_on_request_one_per_independent_task() -> None:
+    skill = (SKILL / "SKILL.md").read_text()
+    assert_rule(skill, "leads only when the user asks for them", "`with lead`")
+    assert_rule(skill, "user asked for leads", "(references/delegation.md#leads)", "every independent task")
+    leads = (REFERENCES / "delegation.md").read_text().split("## Leads", 1)[1].split("\n## ", 1)[0]
+    assert_rule(leads, "only when the user asks for them", "`with lead`")
+    assert_rule(leads, "one `lead` for each independent task", "together", "host's limit", "write scopes overlap")
+    assert_rule(leads, "no parts worth separate subagents", "cannot start a subagent from a subagent", "in one line")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#lead-authority")
+def test_the_host_records_and_checks_a_lead_as_one_writer() -> None:
+    leads = (REFERENCES / "delegation.md").read_text().split("## Leads", 1)[1].split("\n## ", 1)[0]
+    assert_rule(
+        leads, "its own worktree", "one `boundary snapshot`", "every write of the task", "no record of their own"
+    )
+    assert_rule(
+        leads, "task writes nothing", "read-only brief", "without a worktree or snapshot", "only read-only subagents"
+    )
+    assert_rule(leads, "starts no other lead", "subagents never delegate", "one at a time")
+    assert_rule(leads, "task tier on its whole result", "never replaces the batch `reviewer` pass")
+    assert_rule(leads, "stop a lead", "subagents stopped too", "before you release its scope")
+    context = _text("context/adaptive-dev.md")
+    assert_rule(
+        context, "only a `lead`", "when the user asks for leads", "stands in for the host", "no other host authority"
+    )
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#lead-request-continuity")
+def test_a_request_for_leads_survives_a_checkpoint() -> None:
+    assert_rule((REFERENCES / "current-context.md").read_text(), "a request for leads", "beside the matching task")
+    assert_rule((REFERENCES / "delegation.md").read_text(), "request holds until the task ends", "withdraws it")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#writer-isolation")

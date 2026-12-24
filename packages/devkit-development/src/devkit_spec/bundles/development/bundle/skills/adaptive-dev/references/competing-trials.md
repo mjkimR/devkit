@@ -11,7 +11,7 @@ Skip new probes, combinations and reassignments for further exploration.
    Set each trial's effort limit and reserve capacity for independent evaluation, integration and batch verification.
 3. Choose the smallest probe that could rule out each trial as its first step.
    Complete multiple versions only if distinguishing them requires it.
-4. Assign writers directly under [delegation](delegation.md).
+4. Assign writers directly under [delegation](delegation.md), or one lead per trial under its [Leads](delegation.md#leads) when the user asked for leads.
    Name the observation that authorizes a local follow-up within the same scope, limit and stop condition.
    Require writers to return dependency, scope, budget and selection decisions to the Host.
    If the goal or constraints must change, seek user direction before dependent work.

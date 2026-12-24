@@ -13,6 +13,22 @@
 - Keep coupled work together. Split independent work as finely as disjoint write scopes allow. Concurrent subagents never share a file to modify; run overlapping tasks in sequence.
 - Once a task is delegated, wait for its result instead of redoing it.
 
+## Leads
+
+Use leads only when the user asks for them, as in "with lead". Otherwise assign every task directly.
+If the active workflow limits delegation more tightly, its limits override this section.
+
+1. Start one `role-worker` as the lead of each independent task. Start the leads together, up to the host's limit,
+   and queue the rest. For example, three independent tasks get three concurrent leads.
+2. Give each lead one outcome, its read and write boundaries, permitted actions, checks, stop condition and required
+   return. Keep the write boundaries of concurrent leads disjoint.
+3. Tell each lead that it leads the task: it splits the task, dispatches the parts to subagents within its boundaries,
+   then integrates and checks their results. Subagents it runs together get disjoint write boundaries, and overlapping
+   parts run in sequence. If a check of a part fails, the lead allows one repair, then stops that part and reports it.
+4. Tell each lead to return only to you, to start no other lead and to forbid its subagents to delegate.
+5. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one
+   line and assign that work directly.
+
 ## Pattern selection
 
 1. If the workflow names a pattern, read that file directly, even for simple or sequential work.

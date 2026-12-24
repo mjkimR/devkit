@@ -8,7 +8,7 @@ from pathlib import Path
 from devkit_adaptive.features.extensions.usecases.resolve import ResolveExtensionsUseCase
 
 MANAGED = ".devkit/managed/fixture-domain"
-KERNEL_ROLES = ["planner", "implementer", "reviewer", "documenter", "clarifier"]
+KERNEL_ROLES = ["planner", "implementer", "reviewer", "documenter", "clarifier", "lead"]
 PROJECT_TABLE = """[tool.devkit-adaptive]
 disable = ["play-critic"]
 
@@ -62,7 +62,9 @@ def test_show_merges_kernel_fixture_and_project(make_project, run):
         "repo-documenter",
     ]
     for role, base in zip(
-        KERNEL_ROLES, ["role-worker", "implementer", "reviewer", "implementer", "role-worker"], strict=True
+        KERNEL_ROLES,
+        ["role-worker", "implementer", "reviewer", "implementer", "role-worker", "role-worker"],
+        strict=True,
     ):
         assert roles[role] == {
             "id": role,

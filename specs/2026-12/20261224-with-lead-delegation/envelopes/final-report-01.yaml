@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T11:39:38.649954Z'
+status: completed
+summary: With a request for leads, orchestrate and adaptive-dev run one lead per independent task together, and each lead delegates its parts one tier further. Without it both stay two-tier. Whether live agents follow the guidance is untested.
+findings: []
+assumptions:
+- A domain bundle that already defines a role named lead must rename it.
+- An adaptive lead runs its writing subagents one at a time.
+checks:
+  tests: 'PASS at 65144adf0: just test-affected 3148 passed, e2e tier 108 passed; after the last document edits, at b6ff5f599: 18 affected passed'
+  build: PASS uv build wheels of devkit-essential and devkit-development
+  lint: PASS lint-check on both packages and rules check --ci --base main at b6ff5f599; pyright on both packages at a71a0e2e1, with one test assertion changed since
+diff_scope:
+  base: d156b423e4d7701090ff9df81d2e6db50bea91b4
+  head: a4214f322d2ffb56af025f4e500cbe629ee44b41
+activity_effort: medium

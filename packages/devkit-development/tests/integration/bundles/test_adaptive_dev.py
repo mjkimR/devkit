@@ -29,6 +29,7 @@ KERNEL_ROLES = {
     "reviewer": "reviewer",
     "documenter": "implementer",
     "clarifier": "role-worker",
+    "lead": "role-worker",
 }
 REMOVED_ASSETS = {
     "swarm-planner",
@@ -120,7 +121,7 @@ def test_removed_sources_are_gone_from_the_bundle() -> None:
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#kernel-selection")
 def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seeding(tmp_path: Path) -> None:
-    """AC-01: both skills with their references, the five role files, the template and the pointer."""
+    """AC-01: both skills with their references, the six role files, the template and the pointer."""
     update_config(tmp_path, agents=["codex", "claude-code", "antigravity"], presets={"development": ["core"]})
     sync_project(tmp_path, _installed())
     managed = tmp_path / ".devkit/managed/development"
@@ -241,12 +242,41 @@ def test_kernel_role_file_names_its_generic_base_and_reads_overlays_after_itself
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#hub-only-collaboration")
-@pytest.mark.parametrize("role", KERNEL_ROLES)
+@pytest.mark.parametrize("role", [role for role in KERNEL_ROLES if role != "lead"])
 def test_kernel_roles_return_only_to_the_host_and_never_delegate(role: str) -> None:
     text = (BUNDLE / f"adaptive/roles/{role}.md").read_text()
     assert_rule(text, "return only to the host", "never delegate", "never address another role")
     assert_rule(text, "another task's output", "`needs_input`")
     assert_rule(text, "leave `.devkit/adaptive-dev.md` to the host")
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#hub-only-collaboration", "CAP-DLV-adaptive-development#lead-authority"
+)
+def test_a_lead_delegates_one_tier_further_without_host_authority() -> None:
+    lead = (BUNDLE / "adaptive/roles/lead.md").read_text()
+    assert_rule(lead, "return only to the host", "never address another role", "except the subagents you start")
+    assert_rule(lead, "start no other lead", "each subagent never to delegate")
+    assert_rule(lead, "another task's output", "`needs_input`")
+    assert_rule(
+        lead, "leave `.devkit/adaptive-dev.md` to the host", "`boundary` records", "batch review", "integration"
+    )
+    assert_rule(lead, "every write", "your subagents'", "literal write scope", "assigned worktree")
+    assert_rule(lead, "commit only when the brief grants commit authority")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#lead-writers")
+def test_a_lead_runs_readers_together_and_writers_one_at_a_time() -> None:
+    lead = (BUNDLE / "adaptive/roles/lead.md").read_text()
+    assert_rule(lead, "read-only subagents together", "writing subagents one at a time", "write nothing while one runs")
+    assert_rule(lead, "wait for every subagent you started")
+    assert (BUNDLE / "adaptive/roles/../../skills/adaptive-dev/references/delegation.md").is_file()
+    assert_rule(
+        lead,
+        "`../../skills/adaptive-dev/references/delegation.md`",
+        "without its continuation check and `boundary` commands",
+    )
+    assert_rule(lead, "brief is read-only", "only read-only subagents", "write nothing")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#role-boundaries")

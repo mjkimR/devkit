@@ -12,6 +12,8 @@ created_at: 2026-12-10
 
 Superseded in part by `ADR-paired-development-installation`: the kernel bundle identity, preset contents, separate pointer and prohibition of subagents in the entire preset. The Adaptive component still contributes no subagent.
 
+Superseded in part by `ADR-leads-on-request`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" for a lead the user asks for and its subagents only.
+
 ## 1. Context & Problem Statement
 
 The only adaptive-development consumer installs no `adaptive-dev` asset and runs its delivery on a domain bundle

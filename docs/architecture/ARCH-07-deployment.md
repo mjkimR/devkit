@@ -237,7 +237,7 @@ The optional devkit-development wheel registers `development = "devkit_spec.bund
 It replaces both former wheel owners in the next release inventory. Completed inventories remain unchanged.
 Installation mounts both command groups and the SDD providers. Explicit `devkit add development` deploys
 both approaches through `core`. Reserved `all` deploys the same assets. The Adaptive kernel contributes
-five role overlays under `adaptive/roles` and no native subagents. The checkpoint `.devkit/adaptive-dev.md`
+six role overlays under `adaptive/roles` and no native subagents. The checkpoint `.devkit/adaptive-dev.md`
 remains project-owned. For legacy selections, rehearse the [paired upgrade](../../guides/install/paired-development.md).
 See `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`
 and `packages/devkit-development/tests/e2e/package/test_adoption.py`.

@@ -23,7 +23,7 @@ until the owners agree on the current contents and intended update.
    For each unfinished request, keep its unchanged `task` (including the original origin), goal, project,
    working source and matching assignment IDs here in prose. Keep it through final verification and repair,
    even when the sequence pointer drops. At the next update omit completed tasks.
-   Keep binding constraints, pending requested comparisons and active convergence beside the matching task.
+   Keep binding constraints, a request for leads, pending requested comparisons and active convergence beside the matching task.
    Include the results in scope for finishing. Carry these facts in handoffs and omit them once the task ends.
 5. While a batch sequence is in progress, keep its one sequence pointer entry in `In flight` and rewrite it in place by `batch-sequence.md`; it adds no heading.
 6. Fill `Documents` as the template states; use `documents.md` for maintenance.

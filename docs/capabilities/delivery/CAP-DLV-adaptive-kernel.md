@@ -52,7 +52,7 @@ Kernel role files resolve below `.devkit/managed/development/adaptive/roles/` wi
 
 1. **Extension discovery**: `devkit adaptive extensions show` MUST read each selected bundle's `adaptive/extension.toml`
    through the installation receipt's deployed asset path (an override first), then `[tool.devkit-adaptive]` of
-   `.devkit/config.toml`, merge them after the five kernel roles by bundle name, file order and then project
+   `.devkit/config.toml`, merge them after the six kernel roles by bundle name, file order and then project
    configuration, drop the roles, checks and gates the project's `disable` list names (a disabled role also leaves
    every gate's role list) and print the result.
 2. **Extension conflicts**: IF two entries, in one source or two, define the same role ID (a kernel role ID such as

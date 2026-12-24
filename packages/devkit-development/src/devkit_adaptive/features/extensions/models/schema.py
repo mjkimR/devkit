@@ -44,6 +44,7 @@ KERNEL_ROLES: tuple[tuple[str, str], ...] = (
     ("reviewer", "reviewer"),
     ("documenter", "implementer"),
     ("clarifier", "role-worker"),
+    ("lead", "role-worker"),
 )
 KERNEL_ROLE_BASES: Mapping[str, str] = dict(KERNEL_ROLES)
 
@@ -248,7 +249,7 @@ class Resolution:
 
 
 def kernel_roles(files: Mapping[str, str]) -> tuple[Role, ...]:
-    """The five kernel roles with their printed role files (``files``: role ID -> path)."""
+    """The six kernel roles with their printed role files (``files``: role ID -> path)."""
     return tuple(Role(id=role, source=KERNEL_SOURCE, subagent=base, file=files[role]) for role, base in KERNEL_ROLES)
 
 

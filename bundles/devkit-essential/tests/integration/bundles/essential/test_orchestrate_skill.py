@@ -31,6 +31,11 @@ PLAIN = "CAP-DIST-essential-bundle#plain-invocation"
 OUTSIDE_LIMITS = "CAP-DIST-essential-bundle#outside-limits"
 BATCH = "CAP-DIST-essential-bundle#batch-comparison"
 REPAIR = "CAP-DIST-essential-bundle#bounded-repair"
+LEADS = "CAP-DIST-essential-bundle#leads-on-request"
+LEAD_DEPTH = "CAP-DIST-essential-bundle#lead-depth"
+LEAD_FALLBACK = "CAP-DIST-essential-bundle#lead-fallback"
+LEAD_BOUNDS = "CAP-DIST-essential-bundle#lead-dispatch-bounds"
+LEAD_ATTRIBUTION = "CAP-DIST-essential-bundle#lead-attribution"
 
 
 def _skill() -> str:
@@ -294,3 +299,42 @@ def test_small_tasks_have_a_bounded_route_without_bypassing_required_delegation(
     routing = _section(_skill(), "Routing")
     assert_rule(routing, "small edit", "non-code change", "`implementer`", "verification command")
     assert_rule(routing, "standalone tests", "`role-worker`", "command", "no source edits")
+
+
+@pytest.mark.contract(LEADS)
+def test_a_request_for_leads_starts_one_concurrent_lead_per_independent_task() -> None:
+    leads = _section(STANCE.read_text(), "Leads")
+    assert_rule(leads, "only when the user asks for them", '"with lead"', "otherwise assign every task directly")
+    assert_rule(leads, "one `role-worker` as the lead of each independent task", "together", "host's limit", "queue")
+    assert_rule(leads, "write boundaries of concurrent leads disjoint")
+    assert_rule(leads, "splits the task", "dispatches the parts to subagents", "integrates and checks their results")
+    assert_rule(_section(_skill(), "Routing"), "user asks for leads", "each independent task to its lead")
+
+
+@pytest.mark.contract(LEAD_DEPTH)
+def test_a_lead_is_the_only_tier_that_delegates_further() -> None:
+    leads = _section(STANCE.read_text(), "Leads")
+    assert_rule(leads, "return only to you", "start no other lead", "forbid its subagents to delegate")
+    assert_rule(leads, "active workflow limits delegation more tightly", "its limits override this section")
+
+
+@pytest.mark.contract(LEAD_FALLBACK)
+def test_leads_fall_back_to_direct_assignment_with_a_notice() -> None:
+    leads = _section(STANCE.read_text(), "Leads")
+    assert_rule(leads, "no parts worth separate subagents", "in one line", "assign that work directly")
+    assert_rule(leads, "host cannot start a subagent from a subagent", "assign that work directly")
+
+
+@pytest.mark.contract(LEAD_ATTRIBUTION)
+def test_a_lead_and_its_subagents_are_compared_as_one_writer() -> None:
+    boundaries = _section(_skill(), "Boundaries")
+    assert_rule(boundaries, "a lead and its subagents as one writer", "assigned paths are the lead's")
+    assert_rule(boundaries, "lead and its subagents", "not `native`", "may start a writer whose status is not")
+    assert_rule(boundaries, "combined changed paths")
+
+
+@pytest.mark.contract(LEAD_BOUNDS)
+def test_a_lead_keeps_its_writers_apart_and_bounds_repair() -> None:
+    leads = _section(STANCE.read_text(), "Leads")
+    assert_rule(leads, "runs together get disjoint write boundaries", "overlapping parts run in sequence")
+    assert_rule(leads, "check of a part fails", "one repair", "stops that part and reports it")

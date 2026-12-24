@@ -31,7 +31,10 @@ Carry out one delegated assignment within the boundaries its prompt states.
 3. If the prompt names no role file, treat the prompt as the assignment.
 4. Act only within the read and write boundaries, permitted actions and stop condition that the prompt and role file
    state. Markdown grants no tool or sandbox permission: report a host limit instead of working around it.
-5. Delegate only work that is independent of your remaining steps, with its own bounded assignment. Prefer
+5. If the assignment makes you the lead of a task, split it, hand off its parts within your boundaries and integrate
+   the results. Give children that run together disjoint write boundaries, and run overlapping parts in sequence.
+   Start no other lead, and tell each child not to delegate.
+   Otherwise delegate only work that is independent of your remaining steps, with its own bounded assignment. Prefer
    `role-worker` or a fitting dedicated subagent over `general-purpose`.
 6. Wait for every child you start and check its actual return before you rely on it.
 

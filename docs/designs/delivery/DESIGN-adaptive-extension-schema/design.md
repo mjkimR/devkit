@@ -31,7 +31,7 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 | `roles` | array of tables | One entry per role; two shapes below |
 | `roles[].id` | string, required | Matches `[a-z0-9][a-z0-9-]{0,39}`; unique across all sources and distinct from every kernel role ID |
 | `roles[].subagent` | string | Domain role: a `subagent` asset ID the same bundle ships |
-| `roles[].extends` | string | Overlay: one of `planner`, `implementer`, `reviewer`, `documenter`, `clarifier` |
+| `roles[].extends` | string | Overlay: one of `planner`, `implementer`, `reviewer`, `documenter`, `clarifier`, `lead` |
 | `roles[].file` | string | Bundle-source-relative role file: required with `extends` (overlay), optional with `subagent` (domain role) |
 | `roles[].description` | string, optional | Free text |
 | `checks.task`, `checks.batch` | arrays of tables | Check entries of the task and batch tiers |
@@ -85,7 +85,7 @@ element is invalid there. It adds one key:
 | `disable` | array of strings | Role, check or gate IDs removed after the merge; an ID naming no entry, or naming a kernel role, is `ADAPTIVE_EXTENSION_INVALID` |
 
 `disable` removes every role, check and gate with a listed ID: a check ID from every tier and gate that holds it, and
-a role ID also from every gate's `roles`. The five kernel roles are never removed.
+a role ID also from every gate's `roles`. The six kernel roles are never removed.
 
 devkit-dist passes `[tool.*]` tables through unread, so the table needs no distribution change.
 
@@ -104,14 +104,14 @@ In a check's `argv`, an element that starts with `bundle:` is such a path: `bund
 
 ## Merge order and conflict keys
 
-The resolver starts from the five kernel roles, orders sources by bundle name, keeps each file's entry order, and
+The resolver starts from the six kernel roles, orders sources by bundle name, keeps each file's entry order, and
 appends the project table last. It then validates gate roles and `disable` and applies `disable`. Two entries sharing
 one of these keys, in one source or in two, is `ADAPTIVE_EXTENSION_CONFLICT` naming both sources, and no merged result
 is printed:
 
 | Entry | Conflict key |
 | --- | --- |
-| Role | `id`, across every source and the kernel role IDs `planner`, `implementer`, `reviewer`, `documenter` and `clarifier` |
+| Role | `id`, across every source and the kernel role IDs `planner`, `implementer`, `reviewer`, `documenter`, `clarifier` and `lead` |
 | Gate | `<name>`, across every source |
 | Check | `id` within `checks.task`, within `checks.batch` or within one gate's `checks` |
 | Route | `when`, case-folded with whitespace collapsed |
@@ -133,6 +133,7 @@ subagent of the `essential` bundle (`CAP-DIST-essential-bundle`).
 | `reviewer` | `reviewer` | `adaptive/roles/reviewer.md` |
 | `documenter` | `implementer` | `adaptive/roles/documenter.md` |
 | `clarifier` | `role-worker` | `adaptive/roles/clarifier.md` |
+| `lead` | `role-worker` | `adaptive/roles/lead.md` |
 
 ## Check environment
 

@@ -65,6 +65,13 @@ say so in plain words:
 
 > $orchestrate Compare these three storage options. Delegate as broadly as you can.
 
+If you have several independent tasks, ask for leads:
+
+> $orchestrate with lead: fix the parser crash, speed up the import and update the setup guide.
+
+Each task gets its own lead, and the leads run at the same time. A lead hands the investigation, edits and checks of
+its task to its own subagents and returns one result. Without the request, `$orchestrate` assigns subagents directly.
+
 One subagent finds the cause of a defect, fixes it and runs the check. A failed check gets one repair before the
 coordinator stops that part and reports it. A very small task can take longer than without the skill.
 

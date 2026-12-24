@@ -1,0 +1,46 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T11:28:06.521456Z'
+status: completed
+summary: 'Independent review: request gating, the three-tier limit and the sixth role are consistent; three P2 and two P3 findings.'
+findings:
+- issue: An orchestrate lead is not told to keep the write scopes of its own concurrent subagents disjoint.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/role-worker.md:34
+  failure_condition: A lead runs two implementers that edit the same file together, and one edit overwrites the other unseen.
+  suggested_action: Require disjoint write scopes for concurrent subagents of a lead in both assets and extend the tests.
+  resolution: open
+  severity: P2
+- issue: An adaptive lead for a read-only task has no valid dispatch, because every lead needs a boundary snapshot with a scope.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md:82
+  failure_condition: The user asks for leads on research tasks, and the Host must invent a write scope.
+  suggested_action: Give a lead whose task writes nothing the read-only brief without a worktree or snapshot.
+  resolution: open
+  severity: P2
+- issue: Two live documents still state the superseded rule or role count.
+  evidence: docs/usecases/delivery/UC-advance-an-idea.md:62 and docs/capabilities/distribution/CAP-DIST-agent-projections.md:167
+  failure_condition: A reader treats a requested lead as a violation or its role file as unlisted.
+  suggested_action: Except a requested lead, add its extension and change the count to six.
+  resolution: open
+  severity: P2
+- issue: The adaptive lead is sent to a continuation check defined only for the Host.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/adaptive/roles/lead.md:29
+  failure_condition: Before each child dispatch the lead must guess whether to run the check.
+  suggested_action: Exclude the continuation check as well as the boundary commands.
+  resolution: open
+  severity: P3
+- issue: The one-repair limit of orchestrate does not reach a lead.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:266
+  failure_condition: A check keeps failing inside a lead, which repairs without a bound.
+  suggested_action: State the one-repair limit in the Leads section.
+  resolution: open
+  severity: P3
+unverified_areas:
+- Whether live agents follow the guidance; nested subagents on Codex and Antigravity
+checks:
+  tests: SKIP caller supplied results at b6f3737f5
+diff_scope:
+  base: d156b423e4d7701090ff9df81d2e6db50bea91b4
+  head: b6f3737f5252afd5072f913e39c6a97816fb9d5f
+activity_effort: medium

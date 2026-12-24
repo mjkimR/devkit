@@ -35,7 +35,7 @@ class ResolveExtensionsUseCase(BaseUseCase):
       read and may be ``None``; printed paths are ``<bundle>/<bundle-relative path>``.
     - otherwise: read the installation receipt of the project at ``root`` (each selected bundle's deployed
       ``adaptive/extension.toml``, an override included) and its ``[tool.devkit-adaptive]`` table; printed paths are
-      project-relative. A root that is no devkit project yields the five kernel roles alone.
+      project-relative. A root that is no devkit project yields the six kernel roles alone.
 
     The result lists the kernel roles, then each bundle's entries by bundle name in file order, then the project's,
     with the project's ``disable`` applied. Each ``Check`` carries its mapped ``argv`` and its ``source``.
