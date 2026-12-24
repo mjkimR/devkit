@@ -4,7 +4,7 @@
 advisory = "python"
 docs = ["core", "docs-skeleton"]
 authoring = ["skill-authoring", "agent-guide-authoring"]
-devkit-dev = ["structure", "handbook"]
+devkit-dev = ["structure", "handbook", "viewer"]
 deep-research = "core"
 app-uiux-improve = "core"
 development = "core"

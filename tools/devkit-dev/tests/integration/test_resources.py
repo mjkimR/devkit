@@ -22,8 +22,10 @@ def test_bundle_loads_with_its_declared_default_preset() -> None:
         "architecture",
         "usecase-boundaries",
         "handbook",
+        "viewer-verify",
     }
     assert bundle.presets["handbook"] == ("handbook",)
+    assert bundle.presets["viewer"] == ("viewer-verify",)
     assert project["dependencies"] == []
 
 

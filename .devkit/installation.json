@@ -888,6 +888,19 @@
       ]
     },
     {
+      "bundle": "devkit-dev",
+      "id": "viewer-verify",
+      "kind": "skill",
+      "paths": [
+        ".agents/skills/viewer-verify/SKILL.md",
+        ".agents/skills/viewer-verify/scripts/fixture.sh",
+        ".claude/skills/viewer-verify/SKILL.md",
+        ".claude/skills/viewer-verify/scripts/fixture.sh",
+        ".devkit/managed/devkit-dev/skills/viewer-verify/SKILL.md",
+        ".devkit/managed/devkit-dev/skills/viewer-verify/scripts/fixture.sh"
+      ]
+    },
+    {
       "bundle": "docs",
       "id": "shared-backlog",
       "kind": "instruction",
@@ -1722,6 +1735,14 @@
       "mode": 420,
       "sha256": "40e75fec45e46af1289140ffd490a8167a47e1550625255570b4eacb36c4b666"
     },
+    ".agents/skills/viewer-verify/SKILL.md": {
+      "mode": 420,
+      "sha256": "dab4d9da1d6b9668041aa01d21aef906760a987022f17f9e791284a31728dcb2"
+    },
+    ".agents/skills/viewer-verify/scripts/fixture.sh": {
+      "mode": 420,
+      "sha256": "8b1f956565e8aaf5a299b4e23f88e4a900a96c0395ff36f042957d9c81412557"
+    },
     ".claude/agents/decomposer.md": {
       "mode": 420,
       "sha256": "2f84949ba37a9c795b38e0c892ed265c8863ac99e53763330d8ac0eba714579e"
@@ -2169,6 +2190,14 @@
     ".claude/skills/steer/SKILL.md": {
       "mode": 420,
       "sha256": "40e75fec45e46af1289140ffd490a8167a47e1550625255570b4eacb36c4b666"
+    },
+    ".claude/skills/viewer-verify/SKILL.md": {
+      "mode": 420,
+      "sha256": "dab4d9da1d6b9668041aa01d21aef906760a987022f17f9e791284a31728dcb2"
+    },
+    ".claude/skills/viewer-verify/scripts/fixture.sh": {
+      "mode": 420,
+      "sha256": "8b1f956565e8aaf5a299b4e23f88e4a900a96c0395ff36f042957d9c81412557"
     },
     ".codex/agents/decomposer.toml": {
       "mode": 420,
@@ -2936,7 +2965,7 @@
     },
     ".devkit/managed/devkit-dev/bundle.toml": {
       "mode": 420,
-      "sha256": "961b0f71293bd0f068d9b8422a6a34ab5954bde9a1a6094b93dfec0d5e60bdb6"
+      "sha256": "59072e424940138114647dcfa264a3a0cd5f4c4aa71f20f17468bea7cbb644aa"
     },
     ".devkit/managed/devkit-dev/instructions/project-structure.md": {
       "mode": 420,
@@ -2981,6 +3010,14 @@
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/tests/test_rule.py": {
       "mode": 420,
       "sha256": "63d89dfc5be1e91d1a9ba4c9ed68815942b5b4f6994db17a4a114946c7a09c16"
+    },
+    ".devkit/managed/devkit-dev/skills/viewer-verify/SKILL.md": {
+      "mode": 420,
+      "sha256": "dab4d9da1d6b9668041aa01d21aef906760a987022f17f9e791284a31728dcb2"
+    },
+    ".devkit/managed/devkit-dev/skills/viewer-verify/scripts/fixture.sh": {
+      "mode": 420,
+      "sha256": "8b1f956565e8aaf5a299b4e23f88e4a900a96c0395ff36f042957d9c81412557"
     },
     ".devkit/managed/devkit/AGENTS.md": {
       "mode": 420,
@@ -3500,7 +3537,8 @@
       ],
       "devkit-dev": [
         "handbook",
-        "structure"
+        "structure",
+        "viewer"
       ],
       "docs": [
         "core",

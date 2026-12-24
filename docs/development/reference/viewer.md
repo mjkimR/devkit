@@ -115,6 +115,8 @@ the package, so a probe imports `vitest`, `@testing-library/svelte` or a compone
 `src/`. It writes a temporary `.viewer-probe.vitest.config.mts` into that directory and removes it on exit. A failing
 probe exits `1`; a relative or missing directory exits `2`.
 
+The `viewer-verify` skill (bundle `devkit-dev`) checks a page change in a real browser over a small fixture repository.
+
 ## Formal document reading
 
 Formal documents are read in Files and in Proposals or Specs bundles. The shared Document context panel shows current

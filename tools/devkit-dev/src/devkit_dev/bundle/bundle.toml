@@ -28,8 +28,16 @@ id = "handbook"
 kind = "playbook"
 source = "playbooks/handbook.md"
 
+[[assets]]
+id = "viewer-verify"
+kind = "skill"
+source = "skills/viewer-verify"
+
 [presets.structure]
 assets = ["project-structure", "testing", "architecture", "usecase-boundaries"]
 
 [presets.handbook]
 assets = ["handbook"]
+
+[presets.viewer]
+assets = ["viewer-verify"]
