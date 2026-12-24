@@ -34,8 +34,10 @@ Its delegation checks ask for waste in delegating, not for assigned work the mai
 - **Given** a target skill, changed or not
 - **When** the critic traces an ordinary request
 - **Then** it states the result a user should observe, taken from the description and the stated purpose, and returns a
-  behavior proposal when an agent can follow every line and miss that result, or when an exception lets an ordinary
-  request bypass it
+  behavior proposal when an agent can follow every line and miss that result
+
+An exception to the purpose is reported when it covers many ordinary requests or is left to the agent's judgment. An
+explicit, bounded exception that still gives the user the result, or a deliberately stated limit, is accepted.
 
 ### [AC-02] Kept work
 - **Given** a skill that assigns work to a subagent
@@ -47,3 +49,6 @@ Its delegation checks ask for waste in delegating, not for assigned work the mai
 - **When** the run reports
 - **Then** the report states whether the purpose is met or at risk with the reason, also for a clean outcome, and the
   proposal stays unapplied
+
+The purpose is at risk while a purpose proposal of either critique round stays open. A run that ends before a critique
+reports that the purpose was not checked.

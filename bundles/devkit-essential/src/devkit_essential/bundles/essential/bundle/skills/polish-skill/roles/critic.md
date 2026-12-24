@@ -38,7 +38,8 @@ since the caller reports them instead of applying them. Behavior proposals use
 the same entry fields, without severity.
 
 End with `Purpose: met` or `Purpose: at risk`, the result a user should observe and the reason, even without
-findings.
+findings. Use `at risk` exactly when a proposal reports a missing trigger, an exception that bypasses the purpose
+or work the main agent keeps.
 
 If you find nothing else, return "No findings" before that line. Report only real defects; do not pad
 the list.

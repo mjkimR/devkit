@@ -27,4 +27,5 @@ so a run needs no extra subagent.
 
 - Contract tests in `test_explicit_skills.py` for the checklist items, the critic return and the report.
 - `just test essential`, `just lint-check`, `just check`, `just test-affected` and the hygiene check on the skill.
-- One critique of the `orchestrate` text of commit `79dc0ff13`, whose missing trigger and inline exception are known.
+- Critiques by a fresh `reviewer` that is not told the known defects: the `orchestrate` text of commit `79dc0ff13`, whose
+  missing trigger and inline exception are known, and the current text, whose bounded exception is deliberate.

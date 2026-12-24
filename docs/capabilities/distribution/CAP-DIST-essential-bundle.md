@@ -267,9 +267,14 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     one repair with the failure output, and to stop the unit and report it when the check fails again. This repair is unfinished work, not the rework that **Review timing** limits.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 47. **Skill purpose check**: WHEN polishing a skill, the critic MUST state the result a user should observe from an
-    ordinary request and report, as an unapplied proposal, when an agent can follow every line and miss that result, an
-    exception lets an ordinary request bypass it, or the main agent keeps work assigned to a subagent because no line
-    says when to hand it off. The report MUST state whether the purpose is met or at risk, even for a clean outcome.
+    ordinary request and report, as an unapplied proposal:
+    - a missing trigger, when an agent can follow every line and miss that result
+    - an exception to the purpose that covers many ordinary requests or is left to judgment, but not an explicit,
+      bounded or deliberately stated one
+    - work assigned to a subagent that the main agent keeps because no line says when to hand it off
+
+    The report MUST say that the purpose is at risk while such a proposal stays open and otherwise that it is met, even
+    for a clean outcome, or that it was not checked when the run ends before a critique.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` checks the
     instructions. Review only: the critic's judgment.
 
