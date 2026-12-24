@@ -642,3 +642,22 @@ def test_steering_routes_only_active_work_and_keeps_convergence_across_resume() 
     )
     evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
     assert_rule(evidence, "unmet outcome", "observation", "when to stop", "skip the branch", "reopen")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#no-progress-diagnosis")
+def test_a_strategy_change_starts_from_the_premise_the_failed_attempts_share() -> None:
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(
+        evidence,
+        "two consecutive attempts",
+        "change strategy",
+        "write down the premise the failed attempts share",
+        "observation that would differ if it were false",
+    )
+
+
+def test_a_trial_confirms_that_its_measure_discriminates() -> None:
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(
+        evidence, "before relying on the measure", "separates a known-good case from a known-bad one", "unconfirmed"
+    )

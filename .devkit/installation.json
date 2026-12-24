@@ -1324,7 +1324,7 @@
     },
     ".agents/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "898b966f6f0ab1e76d4d864396943f6bc516e3c5c1e6cbae727b68e5e528b500"
+      "sha256": "7f4363fb00a3efb87e9955d64451afb4c077122cc9bcfae2e5570c9b5d10f00f"
     },
     ".agents/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -1560,7 +1560,7 @@
     },
     ".agents/skills/spec-plan/SKILL.md": {
       "mode": 420,
-      "sha256": "974c79b5656d210ecb32ec233535c51fafd7d081be6757471b66cde0de2cb254"
+      "sha256": "f9e401864af2a77b60f301b225072a9f354266aaa3ba73b85e1c2e9e38eb428e"
     },
     ".agents/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
@@ -1616,7 +1616,7 @@
     },
     ".agents/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "428b75a4a172575c693082e592d6f4a947237d1c32a54292c84252e0a4146e74"
+      "sha256": "c1ac590df75aecc4179ee1ea2344dcb5383869b7470674c1315d9d50db443075"
     },
     ".agents/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
@@ -1796,7 +1796,7 @@
     },
     ".claude/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "898b966f6f0ab1e76d4d864396943f6bc516e3c5c1e6cbae727b68e5e528b500"
+      "sha256": "7f4363fb00a3efb87e9955d64451afb4c077122cc9bcfae2e5570c9b5d10f00f"
     },
     ".claude/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -2008,7 +2008,7 @@
     },
     ".claude/skills/spec-plan/SKILL.md": {
       "mode": 420,
-      "sha256": "974c79b5656d210ecb32ec233535c51fafd7d081be6757471b66cde0de2cb254"
+      "sha256": "f9e401864af2a77b60f301b225072a9f354266aaa3ba73b85e1c2e9e38eb428e"
     },
     ".claude/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
@@ -2064,7 +2064,7 @@
     },
     ".claude/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "428b75a4a172575c693082e592d6f4a947237d1c32a54292c84252e0a4146e74"
+      "sha256": "c1ac590df75aecc4179ee1ea2344dcb5383869b7470674c1315d9d50db443075"
     },
     ".claude/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
@@ -2628,7 +2628,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "898b966f6f0ab1e76d4d864396943f6bc516e3c5c1e6cbae727b68e5e528b500"
+      "sha256": "7f4363fb00a3efb87e9955d64451afb4c077122cc9bcfae2e5570c9b5d10f00f"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -2728,7 +2728,7 @@
     },
     ".devkit/managed/development/skills/spec-plan/SKILL.md": {
       "mode": 420,
-      "sha256": "974c79b5656d210ecb32ec233535c51fafd7d081be6757471b66cde0de2cb254"
+      "sha256": "f9e401864af2a77b60f301b225072a9f354266aaa3ba73b85e1c2e9e38eb428e"
     },
     ".devkit/managed/development/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
@@ -2784,7 +2784,7 @@
     },
     ".devkit/managed/development/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "428b75a4a172575c693082e592d6f4a947237d1c32a54292c84252e0a4146e74"
+      "sha256": "c1ac590df75aecc4179ee1ea2344dcb5383869b7470674c1315d9d50db443075"
     },
     ".devkit/managed/development/skills/spec-ux-review/SKILL.md": {
       "mode": 420,

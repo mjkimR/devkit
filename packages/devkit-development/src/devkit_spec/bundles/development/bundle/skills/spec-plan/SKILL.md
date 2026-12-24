@@ -31,7 +31,8 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
    document requirement. Read the core role writing instruction before authoring; it owns identity, relations,
    artifacts and entrypoint eligibility.
 4. **Verification**: name the tests and checks proving each scenario; a bugfix keeps its reproduction test as the
-   regression test.
+   regression test. For a behavior-preserving change, name the tests that pin the current behavior and plan
+   writing any missing ones as the first task. Type checks and lint do not pin behavior.
 
 ## Plan output
 
