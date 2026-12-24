@@ -72,6 +72,8 @@ Area `harness`, `usecases: []`. Entrypoints: the `shared` feature of `devkit-agt
 26. **Reasoned copy**: WHERE a `SEPARATE` comment above either function names the other one and a reason, the copy check MUST NOT report that pair.
 27. **Stale reason**: IF a `SEPARATE` comment in a targeted file names a missing or no longer equal function, THEN the copy check MUST report the comment.
 28. **Opt-in preset**: Both rules MUST ship in the `shared-code` preset of the `harness` bundle and stay out of its default preset.
+29. **Marker decision**: WHERE `[tool.shared]` is configured, WHEN a change merges copies of a behavior into one new or existing symbol, its commit message, and
+    its plan if there is one, MUST record whether it marks that symbol, with a reason.
 
 Section 4 holds the marker grammar, the configuration table (`topics`, `paths.path`, `paths.for`), the output lines `SHARED_MAP`, `TOPIC`, `FEATURE`, `MODULE`,
 `SHARED`, `USE_WHEN` and `NOT_WHEN`, the JSON object, and the codes `SHARED_CONFIG_INVALID`, `SHARED_TOPIC_UNKNOWN` and
@@ -123,8 +125,10 @@ Add `devkit shared` to the harness engines of `devkit-agt` and the opt-in preset
 
 - The `harness` bundle gains the rules `shared-marker` and `function-copy` with guides and tests, and the preset `shared-code`.
 - The `development` bundle gains `context/shared-code.md` with the decision table and the move steps. `spec-plan`, the overlap section of `direction-axes`, the overlap
-  section of the Adaptive `discovery` reference, both `implementer` roles and the Adaptive `planner` role link to it.
-- The `code-sweep` cleanup checklist gains the three questions of the proposal.
+  section of the Adaptive `discovery` reference, both `implementer` roles and the Adaptive `planner` role link to it. `context/sdd.md` and
+  `context/adaptive-dev.md` link to it too, because a small task without a plan loads none of the others.
+- The `code-sweep` cleanup checklist gains the three questions of the proposal. `context/shared-code.md` holds the marker decision of the change that applies a
+  consolidation, because the sweep skill may name no tool outside its bundle.
 - New reference page `docs/development/reference/shared.md`, listed in its README. `reference/distribution.md`, `guides/install/bundle-recommendations.md` and the `devkit-agt`
   README name the preset, and the README names the command.
 - This repository selects `harness:shared-code` and configures `[tool.shared]`. The five groups that the copy check reports are merged or get a `SEPARATE`

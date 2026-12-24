@@ -55,6 +55,8 @@ second feature needs it.
 Replays of `299d41f63` found a third case: the feature copied the commit lookup `revision` from a sibling feature. Six replays with
 a free choice or an advisory table copied it again (`MAT-shared-code-catalog-trial`).
 
+The goal is fewer duplicates, not none. The minimum is that a behavior which a sweep has consolidated is reused and not written again.
+
 The measured problem is small, so the solution stays proportionate. It blocks no commit by default and keeps no register beside the source.
 
 **Hypothesis**: A planner who reads shared symbols grouped by topic picks the correct one and recognizes when none fits. A
@@ -131,6 +133,20 @@ A symbol qualifies through either route. In doubt, leave it unmarked.
    plausibly write it again, and a different version would cause a named problem.
 2. **Project standard.** An existing decision or published interface designates it for a specific use, such as a design system's
    picker. Cite the basis in the change that adds the marker. Anticipated reuse alone is insufficient.
+
+**Consolidated duplicates need a decision, not a marker.** A change that merges copies of a behavior into one symbol, new or existing,
+for example to apply a sweep finding, decides whether to mark that symbol. It records the decision with a one-line reason in the commit message,
+and in the plan if there is one. For such a symbol this table replaces the two routes:
+
+| Decision | When |
+| --- | --- |
+| Mark | Code outside the current callers could need the behavior, and its author would not come across the symbol. The merged copies count as evidence that a second version is plausible, so two importing features are not required. |
+| Leave unmarked | Only the current callers can need it, the next author would edit the file that already holds it, or a second version would do no harm |
+
+In doubt, mark it if the merged copies came from different features or packages, and otherwise leave it unmarked. An obvious name is no reason
+to leave it unmarked: `atomic_write_text` has one and was written again.
+
+If a marked symbol lies outside the configured paths, the change adds its path, with `for` when only that directory may import it.
 
 ### Configuration
 
@@ -228,7 +244,8 @@ execution, validation or a design system's picker.
 - Move only the helpers that the task needs. Some trial runs moved more.
 - If the move changes a published interface, crosses a package boundary without a declared edge or needs a new package, the planner
   asks the user before the work starts.
-- A move does not require a marker. Add one if the symbol qualifies.
+- A move does not require a marker. A move that merges copies records the marker decision.
+- A task that applies a sweep consolidation follows the same steps and records the same decision.
 
 ### Copy check
 
@@ -275,7 +292,7 @@ The cleanup checklist gains three questions. The sweep still writes only its rep
 - Say whether a duplicate was written after its owner, from the Git history of the run.
 
 The sweep proposes no marker, because its checklist adds no comments (`cleanup.md` section 2) and may name no tool outside its bundle
-(`CAP-DIST-essential-bundle#self-contained-skills`).
+(`CAP-DIST-essential-bundle#self-contained-skills`). The change that applies the finding makes the marker decision.
 
 Duplicates written differently stay with the sweep, because no other part finds them.
 
@@ -299,7 +316,11 @@ Three dependent waves:
 
 1. The `shared` feature with configuration and map, and both rules.
 2. The planning, implementer and sweep guidance.
-3. The configuration, topics and first markers of this repository, and the five groups.
+3. The configuration, topics and first markers of this repository, and the five groups. The owners that earlier
+   consolidations created or extended to new callers, and that still exist, each get the same decision, and the report lists them. The sources
+   are the commits of 2026-11-11 (`4539847e8`, `b967f06e0`, `cfeb971af`, `ce093e231`, `69f18d3bd`, `0a6ff65c1`) and the specs
+   `small-helper-consolidations`, `code-cleanup`, `apply-code-sweep-findings` and `close-sweep-follow-ups`. A review of 39 such owners
+   would mark 24, of which 9 had a trial marker. It estimates 50 to 70 owners in total.
 
 They ship together. A map without a planning step has no reader, and a planning step without markers finds little.
 
@@ -316,6 +337,7 @@ They ship together. A map without a planning step has no reader, and a planning 
 
 At the next two sweeps, compare duplicates among symbols created after delivery with those before it. Count for each:
 
+- duplicates of a behavior that an earlier change had consolidated, the main measure, and the marker decision recorded for its owner;
 - equal copies that the check reported and planning missed;
 - duplicates written differently, and whether the map listed the owner;
 - `use` decisions that were later undone.
@@ -323,6 +345,7 @@ At the next two sweeps, compare duplicates among symbols created after delivery 
 | Observation | Action |
 | --- | --- |
 | Duplicates of marked symbols recur although plans read the map | Review the marker text and topics. If they recur after that, retire the markers and the map and keep move first and the copy check. |
+| A consolidated behavior is duplicated again and its owner has no marker | Mark it. If the decision was missing, correct the guidance; if it was wrong, correct the criteria. |
 | Private helpers of other packages are the main miss | Reconsider cards for unmarked functions |
 | The first screen exceeds about 2000 tokens | Test counts without names on the first screen before adding symbols |
 | `SEPARATE` comments outnumber the merged pairs | Raise the size limit or retire the check |
