@@ -46,6 +46,8 @@ together.
 - **Then** fast mode applies to the text after `fast:`, or to the task already under discussion when no text follows
   `fast` or `fast:`
 
+When a task is needed and none is under discussion, the coordinator asks for one and starts nothing.
+
 The mode word is removed before the remaining text is read as the task. The skill states that the mode is unrelated to
 any host model-speed setting.
 
@@ -100,11 +102,16 @@ only the narrower question. No subagent makes a speculative edit, and no file ge
 - **Then** the checks are the same and no code review or rework starts unless the user, the task or another invoked
   skill asks for it
 
-### [AC-07] Reader comparison per batch
-- **Given** a batch of concurrent `scout` or `reviewer` assignments on any host
-- **When** the coordinator verifies that they changed nothing
-- **Then** it compares the worktree, index and HEAD once before and once after the batch, and the writer checks stay
-  unchanged
+A requested review or independent verification goes to a `reviewer` with the material, its revision and the criteria.
+A failed required check gets one repair handoff with the failure output; this is unfinished work, not rework. When the
+check fails again, the unit stops and is reported.
+
+### [AC-07] Comparison per batch
+- **Given** a batch of concurrent `scout` or `reviewer` assignments on any host, or a batch of concurrent writers in
+  which one writer's subagent definition does not state `Host projection: native.`
+- **When** the coordinator verifies what the batch changed
+- **Then** it compares the worktree, index and HEAD once before and once after the batch, and checks a writer batch
+  against the combined reported paths and assigned scopes
 
 ### [AC-08] Stance and limits stay in force
 - **Given** the changed skill
@@ -114,7 +121,7 @@ only the narrower question. No subagent makes a speculative edit, and no file ge
 
 ## 5. Assumptions
 
-- A batch of readers ends when no reader is running, because rolling dispatch can start a reader before an earlier one
-  returns.
+- A batch ends when none of its kind, readers or writers, is running, because rolling dispatch can
+  start a subagent before an earlier one returns.
 - The host limit and the rule against repeated assignments bound the number of subagents; no count cap is needed.
 - The fast rules can be dropped after a timing experiment, so they occupy one section of their own.

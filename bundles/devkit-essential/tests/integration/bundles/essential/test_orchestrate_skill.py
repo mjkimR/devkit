@@ -47,6 +47,7 @@ def test_only_the_fast_forms_select_fast_mode() -> None:
     mode = _section(skill, "Mode")
     assert_rule(mode, "start with exactly `fast:`", "remove", "before reading the rest as the task")
     assert_rule(mode, "only `fast` or `fast:`", "fast mode", "task already under discussion")
+    assert_rule(mode, "no task is under discussion", "ask for one", "start nothing")
     assert_rule(mode, "otherwise", "default", "every word as the task", "`fast refresh is broken`")
     assert_rule(mode, "unrelated", "model-speed setting")
     assert_rule(mode, "parent agent", "active workflow", "override either mode")
@@ -188,8 +189,9 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
 @pytest.mark.contract(ROUTING, REVIEW_TIMING)
 def test_implementation_does_not_trigger_review_or_rework() -> None:
     routing = _section(_skill(), "Routing")
+    assert_rule(routing, "do not start code review or rework", "the user, the task or another invoked skill")
     assert_rule(
-        routing, "do not start code review or rework", "the user, the task or another invoked skill", "under its rules"
+        routing, "requested review or independent verification", "`reviewer`", "revision", "criteria", "its rules"
     )
     assert not (SKILL / "roles/code-reviewer.md").exists()
     for directive in ("roles/code-reviewer.md", "`P1`", "`P2`", "`P3`", "round two"):
@@ -197,10 +199,19 @@ def test_implementation_does_not_trigger_review_or_rework() -> None:
 
 
 @pytest.mark.contract(ROUTING)
-def test_a_non_native_host_checks_the_working_tree_around_every_writer() -> None:
+def test_a_failed_check_gets_one_repair_that_is_not_rework() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(dispatch, "required check fails", "hand off one repair", "failure output", "not rework")
+    assert_rule(dispatch, "fails again", "stop that unit", "report")
+
+
+@pytest.mark.contract(ROUTING)
+def test_non_native_writers_are_compared_once_per_batch() -> None:
     boundaries = _section(_skill(), "Boundaries")
-    assert_rule(boundaries, "not `native`", "`git status`", "`git diff`", "before and after every writer")
-    assert_rule(boundaries, "every writer", "git rev-parse HEAD", "git diff <before> <after>", "worktree is clean")
+    assert_rule(boundaries, "`Host projection: native.`", "not `native`", "emulated or unverified")
+    assert_rule(boundaries, "not `native`", "`git status`", "`git diff`", "once before and once after each batch")
+    assert_rule(boundaries, "git rev-parse HEAD", "git diff <before> <after>", "worktree is clean")
+    assert_rule(boundaries, "batch ends when no writer is running", "combined", "reported paths", "assigned scopes")
     assert_rule(boundaries, "outside its write scope", "failure")
 
 

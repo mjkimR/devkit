@@ -14,7 +14,7 @@ spec: SPEC-orchestrate-fast
 - `CAP-DIST-essential-bundle#review-timing`,
   `CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate` and
   `CAP-DIST-essential-bundle#self-contained-skills` hold unchanged.
-- `CAP-DIST-essential-bundle#orchestrate-routing` gains the per-batch reader comparison and the dispatch behavior. The
+- `CAP-DIST-essential-bundle#orchestrate-routing` gains the per-batch comparison of readers and writers and the dispatch behavior. The
   modes and dispatch behavior are a lasting product choice between viable options, so they need a new ADR.
 - No accepted ADR rules out a mode. `ADR-essential-delegation-package` keeps `orchestrate` user-invoked, and it stays
   so.
@@ -32,7 +32,7 @@ Due in the Living Spec stage, not in build:
 | Destination | Change |
 | --- | --- |
 | New ADR | The restored active delegation, its reason and the single `fast` mode; rejected options are the inline exception, a balanced default, levels, a thorough mode and conflict-accepting worktree fan-out |
-| `CAP-DIST-essential-bundle#orchestrate-routing` | The reader comparison runs once before and once after each batch; every unit of hands-on work is handed off; the closed list of the coordinator's own actions replaces the inline exception; each scout gets one question |
+| `CAP-DIST-essential-bundle#orchestrate-routing` | The comparison of readers and of non-native writers runs once before and once after each batch; a failed required check gets one repair; a requested review goes to a `reviewer`; every unit of hands-on work is handed off; the closed list of the coordinator's own actions replaces the inline exception; each scout gets one question |
 | `CAP-DIST-essential-bundle`, new rules | Mode selection, dispatch in both modes and the fast mode additions, each citing its test |
 | `bundles/devkit-essential/README.md` | How to invoke `fast:` and `fast`, and what the mode costs |
 
@@ -52,7 +52,7 @@ adds the markers with the rules.
 | `## Dispatch`, after the roster | Behavior in both modes, including the only list of what the coordinator does itself |
 | `## Fast mode` | Everything only fast mode adds |
 | `## Routing` | Which subagent takes a handed-off unit; no unrequested review |
-| `## Boundaries` | One owner per file; reader comparison per batch; writer checks as before |
+| `## Boundaries` | One owner per file; comparison per batch of readers or of writers, with writer status read from the subagent definition |
 
 Selection:
 

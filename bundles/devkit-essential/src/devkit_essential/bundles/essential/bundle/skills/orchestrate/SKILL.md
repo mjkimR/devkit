@@ -10,6 +10,7 @@ description: "Coordinates subagents for the current task or a supplied task. Sta
 - If the arguments start with exactly `fast:`, run in fast mode and remove `fast:` before reading the rest as the task.
 - If the arguments are only `fast` or `fast:`, run in fast mode on the task already under discussion.
 - Otherwise run at the default and read every word as the task: `fast refresh is broken` is a task.
+- If no task is under discussion when one is needed, ask for one and start nothing.
 - The mode is unrelated to any host model-speed setting.
 - Limits from a parent agent or the active workflow override either mode.
 
@@ -88,9 +89,11 @@ Follow these steps in both modes.
    queue the rest.
 6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
 7. Start each dependent unit when its own inputs arrive, not when every subagent is done.
-8. If results conflict, show the user both claims and their evidence.
-9. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
-   user in your final reply.
+8. If a required check fails, hand off one repair with the failure output. It is unfinished work, not rework.
+   If the check fails again, stop that unit and report it.
+9. If results conflict, show the user both claims and their evidence.
+10. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
+    user in your final reply.
 
 ## Fast mode
 
@@ -116,24 +119,26 @@ Route each handed-off unit by task, preserving any roles the workflow specifies.
 2. For a non-trivial code change, settle any shared interface, then split the change into disjoint write scopes and
    give each to an `implementer` with the local checks to run. Collect the changes and check results.
    Do not start code review or rework unless the user, the task or another invoked skill asks for it.
-   Coordinate a requested review under its rules.
 3. For a small edit or non-code change, give each unit to an `implementer` with its verification command.
 4. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
    Request results and any unrun checks. Authorize no source edits.
-5. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
+5. For a requested review or independent verification, give a `reviewer` the material, its revision and the criteria,
+   and coordinate the review under its rules.
+6. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
    the outcomes and the constraints only; leave out repository paths, code and rules.
-6. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
-7. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
+7. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
+8. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
 
 ## Boundaries
 
 - Name each writer's assigned paths in its prompt. Give each file one owner at a time, including yourself.
 - Ask each writer for actual changed paths, check results and any checks it could not run.
-- If the host's subagent status is not `native` (emulated or unverified), record `git rev-parse HEAD`,
-  `git status` and `git diff` before and after every writer. If HEAD moves, inspect the revision changes
-  with `git diff <before> <after>` even when the worktree is clean.
+- If a writer's subagent definition does not state `Host projection: native.`, its status is not `native` (emulated or
+  unverified). Record `git rev-parse HEAD`, `git status` and `git diff` once before and once after each batch of
+  concurrent writers that includes one. A batch ends when no writer is running.
+  If HEAD moves, inspect the revision changes with `git diff <before> <after>` even when the worktree is clean.
   Compare committed changes, pre-existing edits, staged changes (`git diff --cached`) and untracked file contents
-  within authorized read scope with each writer's reported paths and assigned scope.
+  within authorized read scope with the writers' combined reported paths and assigned scopes.
 - On every host, compare the worktree, index and HEAD once before and once after each batch of concurrent `scout` or
   `reviewer` assignments, not around each one. A batch ends when no reader is running.
   Include pre-existing edits and authorized untracked contents as for writers.
