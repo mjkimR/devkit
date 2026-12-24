@@ -16,7 +16,7 @@ plan: PLAN-orchestrate-fast
 
 ## Phase 2: Verification
 
-- [ ] **Task 2.1**: Verify the complete change
+- [x] **Task 2.1**: Verify the complete change
   - **_Boundary**: `specs/2026-12/20261224-orchestrate-fast/`
   - _Requirements: AC-06, AC-08_
   - **Verification**: `just lint`, `just check`, `just test-affected` and `uv run devkit rules check --phase hygiene bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md`
