@@ -135,7 +135,8 @@ Route each handed-off unit by task, preserving any roles the workflow specifies.
 - Ask each writer for actual changed paths, check results and any checks it could not run.
 - If a writer's subagent definition does not state `Host projection: native.`, its status is not `native` (emulated or
   unverified). Record `git rev-parse HEAD`, `git status` and `git diff` once before and once after each batch of
-  concurrent writers that includes one. A batch ends when no writer is running.
+  concurrent writers that includes one: before its first such writer starts, even if other writers are already
+  running, and after the batch ends. A batch ends when no writer is running.
   If HEAD moves, inspect the revision changes with `git diff <before> <after>` even when the worktree is clean.
   Compare committed changes, pre-existing edits, staged changes (`git diff --cached`) and untracked file contents
   within authorized read scope with the writers' combined reported paths and assigned scopes.

@@ -113,6 +113,9 @@ check fails again, the unit stops and is reported.
 - **Then** it compares the worktree, index and HEAD once before and once after the batch, and checks a writer batch
   against the combined reported paths and assigned scopes
 
+The record before a writer batch is taken before its first such writer starts, even if other writers are already
+running.
+
 ### [AC-08] Stance and limits stay in force
 - **Given** the changed skill
 - **When** its carried stance is compared with the stance document

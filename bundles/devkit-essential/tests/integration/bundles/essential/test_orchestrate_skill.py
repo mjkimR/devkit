@@ -211,6 +211,7 @@ def test_non_native_writers_are_compared_once_per_batch() -> None:
     assert_rule(boundaries, "`Host projection: native.`", "not `native`", "emulated or unverified")
     assert_rule(boundaries, "not `native`", "`git status`", "`git diff`", "once before and once after each batch")
     assert_rule(boundaries, "git rev-parse HEAD", "git diff <before> <after>", "worktree is clean")
+    assert_rule(boundaries, "before its first such writer starts", "even if other writers are already running")
     assert_rule(boundaries, "batch ends when no writer is running", "combined", "reported paths", "assigned scopes")
     assert_rule(boundaries, "outside its write scope", "failure")
 
