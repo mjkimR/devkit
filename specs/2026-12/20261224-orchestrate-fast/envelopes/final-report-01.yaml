@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T05:55:56.905487Z'
+status: completed
+summary: orchestrate delegates hands-on work actively with no mode; dependent find-fix-check steps stay with one subagent; one repair of a failed check; review only on request; comparisons once per batch. Timing runs do not show it to be faster than the previous text, and a very small task can be slower.
+findings: []
+checks:
+  tests: PASS just test-affected
+  build: PASS uv build devkit-essential wheel
+  lint: PASS just lint-check, just check, devkit rules check --ci --base main
+diff_scope:
+  base: 79dc0ff13764d660efefbb2792d120e634224b51
+  head: 0fab195e756530138cdbe0995ec5bf729d95c596
+activity_effort: medium

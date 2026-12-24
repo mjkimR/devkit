@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T05:52:08.529603Z'
+status: completed
+review: review-03.yaml
+summary: The Host fixed all three findings at 81b865b1a and checked the diff; just test-affected 262 passed, just test essential 204 passed, lint, type and rules checks clean.
+findings:
+- issue: A diagnosis-only request matches both the scout route and the implementer route that edits code.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:99
+  failure_condition: The user only asks why something fails.
+  suggested_action: Condition the route on a defect that needs fixing.
+  resolution: resolved
+  severity: P2
+- issue: The one-unit rule does not say that the steps depend on each other.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:73
+  failure_condition: Two independent edits also need no decision between them.
+  suggested_action: Say dependent steps.
+  resolution: resolved
+  severity: P3
+- issue: The repair step dropped the precondition that the check belongs to a change.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:87
+  failure_condition: The user only asks to run tests and one fails.
+  suggested_action: Say a required check of a change.
+  resolution: resolved
+  severity: P3
+checks: {}

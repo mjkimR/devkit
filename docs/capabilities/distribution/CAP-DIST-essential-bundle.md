@@ -23,7 +23,7 @@ The content-only `devkit-essential` wheel registers one bundle, `essential`, tha
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
 deploys the five generic subagents and the orchestration stance as a managed document; its opt-in `skills` preset
 projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel with an exact pin
-(`CAP-DIST-content-packages`), so every docs, spec, adaptive or catalog installation also receives
+(`CAP-DIST-content-packages`), so every docs, development or catalog installation also receives
 `essential:subagents`.
 
 ## 2. Scope and Boundary
@@ -69,18 +69,20 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
    as the stance document, or, where the manifest cannot deploy one source twice, a test MUST assert that both
    copies are byte-identical.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-7. **Orchestrate routing**: The `orchestrate` skill MUST add to the stance a roster of the five generic subagents,
-   routing by task type (parallel read-only `scout` calls for investigation; `implementer` instances on disjoint
-   write scopes with local checks for a non-trivial change, and `moonshot` with a repository-free brief on
-   request or at a major design fork), and a before/after working-tree check of every writer on a host whose
-   subagent status is not `native`.
-   The caller compares working files, index and HEAD for scouts and reviewers on all hosts, and checks for
-   committed changes by writers on non-native hosts. Report uncertain attribution separately.
-   Independent assignments use fresh contexts where supported and disclose shared context otherwise.
-   Pass only permitted inputs, actions, boundaries, stop conditions and return requirements.
-   A fully specified local check or small edit can stay inline when briefing duplicates the work and no
-   delegation or independence is required. Otherwise use an implementer for small or non-code edits and a
-   role-worker with the exact command and no source edits for standalone tests.
+7. **Orchestrate routing**: The `orchestrate` skill MUST add to the stance a roster of the five generic subagents and
+   routing by task type:
+   - parallel read-only `scout` calls, one question each, for answers the coordinator needs to decide, split work or
+     answer the user
+   - one `implementer` for the investigation, fix and check of a defect whose cause is unknown
+   - `implementer` instances on disjoint write scopes with local checks for a non-trivial change, after any shared
+     interface is settled, and an `implementer` for each small or non-code edit
+   - `role-worker` with the exact command and no source edits for standalone tests
+   - `reviewer` with the material, its revision and the criteria for a requested review or independent verification
+   - `moonshot` with a repository-free brief on request or at a major design fork
+
+   Each file has one owner at a time. Independent assignments use fresh contexts where supported and disclose shared
+   context otherwise. Handoffs pass only permitted inputs, actions, boundaries, stop conditions and return
+   requirements.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 8. **Code-reviewer role**: WHEN `review-triage` delegates review, it MUST assign read-only reviewers independent
    of the author and keep fixes separate from evidence collection.
@@ -204,7 +206,7 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py` checks the
     instructions. Review only: the comparison and judgment.
 34. **Review timing**: WHEN implementation finishes, `orchestrate` MUST collect changes and check results
-    without initiating code review or rework unless the task or another invoked skill calls for it.
+    without initiating code review or rework unless the user, the task or another invoked skill asks for it.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 35. **Triage fixes**: WHEN invoked without a report-only restriction, `review-triage` MUST apply and verify scoped
     fixes for confirmed `P1` then `P2` in each pass, keeping blocked and unverified fixes open. It MUST then fix a
@@ -220,6 +222,50 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py` and
     `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py` check deployed files,
     links and matching copies. Review covers selection and delegation.
+38. **Active delegation**: `orchestrate` MUST direct the coordinator to hand off every unit of exploration, edits,
+    tests and research whatever its size, to hand off when in doubt and to keep only these actions for itself
+    (`ADR-active-orchestrate-delegation`):
+    - the plan, decisions, integration of results and talking to the user
+    - at most three quick lookups before the first dispatch
+    - a single trivial action whose brief would take longer than the action, unless the workflow requires delegation or
+      independent verification; several in a row are handed off together
+
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+39. **Unit size**: `orchestrate` MUST direct the coordinator to give dependent steps that need no decision of its
+    own between them, such as finding a cause, fixing it and running its check, to one subagent as one unit, and
+    to hand off the remaining steps of a chain in order.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+40. **Early dispatch**: WHEN a task starts, `orchestrate` MUST direct the coordinator to split it before deeper reading
+    into units, each one question or one change with its own finish condition, to state in one line what is starting and
+    anything a limit removed, and to send all ready handoffs in one message up to the host's limit.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+41. **Coordination while subagents run**: WHILE subagents run, `orchestrate` MUST direct the coordinator to
+    prepare handoffs, integrate results and take on no hands-on unit. A dependent unit starts when its own inputs
+    arrive, and conflicting results reach the user as both claims with their evidence.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+42. **Broader delegation on request**: WHEN the user asks for more active or broader delegation, `orchestrate` MUST direct
+    the coordinator to split independent work finer and start more subagents up to the host's limit, each with a distinct
+    assignment unless a selected pattern needs competing attempts.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+43. **Plain invocation**: The `orchestrate` skill MUST define no mode, level or argument syntax. IF no task is given or
+    under discussion, THEN it MUST direct the coordinator to ask for one and start nothing.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+44. **Outside limits**: The `orchestrate` skill MUST state that limits from a parent agent or the active workflow
+    override its dispatch steps.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+45. **Batch comparison**: `orchestrate` MUST direct the coordinator to compare the worktree, index and HEAD once before and
+    once after each batch of concurrent `scout` or `reviewer` assignments on every host, and each batch of concurrent
+    writers that includes one whose subagent definition does not state `Host projection: native.`
+    - The record for a writer batch precedes its first such writer, even if other writers are already running.
+    - A batch ends when none of its kind, readers or writers, is running.
+    - A writer batch is checked against the combined reported paths and assigned scopes, committed changes included.
+    - Uncertain attribution and an unavailable comparison are reported, and a confirmed change outside a write scope is
+      a failure.
+
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+46. **Bounded repair**: IF a required check of a change fails, THEN `orchestrate` MUST direct the coordinator to hand off
+    one repair with the failure output, and to stop the unit and report it when the check fails again. This repair is unfinished work, not the rework that **Review timing** limits.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 
 ## 4. Interfaces and Data Contracts
 

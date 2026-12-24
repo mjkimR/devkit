@@ -1,4 +1,4 @@
-"""The ``orchestrate`` skill: the orchestration stance plus a roster, routing and host checks.
+"""The ``orchestrate`` skill: the orchestration stance plus dispatch, a roster, routing and host checks.
 
 The manifest cannot deploy one source twice, so the skill carries its own copy of the stance and this test holds
 it byte-identical to the stance document.
@@ -6,9 +6,11 @@ it byte-identical to the stance document.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
+import yaml
 from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).resolve().parents[4]
@@ -19,6 +21,16 @@ SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
 ONE_SOURCE = "CAP-DIST-essential-bundle#one-stance-source"
 ROUTING = "CAP-DIST-essential-bundle#orchestrate-routing"
 MISSING = "CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate"
+REVIEW_TIMING = "CAP-DIST-essential-bundle#review-timing"
+ACTIVE = "CAP-DIST-essential-bundle#active-delegation"
+UNIT_SIZE = "CAP-DIST-essential-bundle#unit-size"
+EARLY = "CAP-DIST-essential-bundle#early-dispatch"
+WHILE_RUNNING = "CAP-DIST-essential-bundle#coordination-while-subagents-run"
+BROADER = "CAP-DIST-essential-bundle#broader-delegation-on-request"
+PLAIN = "CAP-DIST-essential-bundle#plain-invocation"
+OUTSIDE_LIMITS = "CAP-DIST-essential-bundle#outside-limits"
+BATCH = "CAP-DIST-essential-bundle#batch-comparison"
+REPAIR = "CAP-DIST-essential-bundle#bounded-repair"
 
 
 def _skill() -> str:
@@ -40,6 +52,136 @@ def test_the_skill_carries_the_stance_document_byte_identically() -> None:
     assert skill[skill.index(b"## Who orchestrates") : skill.index(b"\n## Roster")] == carried
 
 
+@pytest.mark.contract(PLAIN)
+def test_no_mode_or_mode_syntax_remains() -> None:
+    text = _skill().lower().replace("failure modes", "")
+    assert not re.search(r"\bfast\b|\bmodes?\b|\blevels?\b|\$arguments", text)
+
+
+@pytest.mark.contract(PLAIN)
+def test_the_description_is_plain_and_explicit_only() -> None:
+    description = yaml.safe_load(_skill().split("---\n", 2)[1])["description"]
+    assert_rule(
+        description,
+        "coordinates subagents for the current task or a supplied task",
+        "use only when the user explicitly invokes /orchestrate with or without a task",
+    )
+    assert "`" not in description
+
+
+@pytest.mark.contract(OUTSIDE_LIMITS, PLAIN)
+def test_outside_limits_win_and_a_missing_task_starts_nothing() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(dispatch, "limits from a parent agent or the active workflow", "override")
+    assert_rule(dispatch, "no task is given or under discussion", "ask for one", "start nothing")
+
+
+@pytest.mark.contract(EARLY)
+def test_the_task_is_split_before_deep_reading_and_dispatched_together() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(dispatch, "at most three quick lookups", "split the task into units", "before deeper reading")
+    assert_rule(dispatch, "unit", "one question or one change", "its own finish condition")
+    assert_rule(dispatch, "in one line", "starting now", "a limit removed")
+    assert_rule(dispatch, "all ready handoffs in one message", "host's limit", "queue the rest")
+    assert dispatch.index("quick lookups") < dispatch.index("all ready handoffs")
+
+
+@pytest.mark.contract(ACTIVE)
+def test_the_coordinator_hands_off_every_unit_of_hands_on_work() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(dispatch, "hand off every unit of hands-on work", "exploration, edits, tests and research")
+    assert_rule(dispatch, "hand off every unit", "whatever its size", "remaining steps of a chain in order")
+    assert_rule(dispatch, "in doubt", "hand it off")
+
+
+@pytest.mark.contract(ACTIVE)
+def test_the_coordinator_does_only_a_closed_list_itself() -> None:
+    skill = _skill()
+    dispatch = _section(skill, "Dispatch")
+    assert_rule(dispatch, "do only the following yourself")
+    own = [line for line in dispatch.splitlines() if line.startswith("   - ")]
+    assert len(own) == 3, own
+    assert_rule(dispatch, "plan and decisions", "integrate results", "talk to the user")
+    assert_rule(dispatch, "quick lookups in step 1")
+    assert_rule(
+        dispatch,
+        "single trivial action",
+        "brief would take longer than the action",
+        "unless the workflow requires delegation or independent verification",
+    )
+    assert_rule(dispatch, "several trivial actions in a row", "one unit", "together")
+    for loophole in (
+        "inline",
+        "small unit",
+        "short unit",
+        "large unit",
+        "remaining unit",
+        "strict chain",
+        "small steps",
+        "for yourself",
+        "overlaps it",
+    ):
+        assert loophole not in skill.lower(), loophole
+    allowed = ("Do only the following yourself", "Synthesize the conclusions yourself", "one owner at a time")
+    for line in skill.splitlines():
+        assert "yourself" not in line or any(phrase in line for phrase in allowed), line
+
+
+@pytest.mark.contract(WHILE_RUNNING)
+def test_the_coordinator_takes_no_hands_on_unit_while_subagents_run() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(
+        dispatch,
+        "while subagents run",
+        "prepare the next handoffs",
+        "integrate arriving results",
+        "take on no hands-on unit",
+    )
+    assert_rule(dispatch, "dependent unit", "its own inputs arrive", "not when every subagent is done")
+    assert_rule(dispatch, "results conflict", "both claims", "evidence")
+
+
+@pytest.mark.contract(UNIT_SIZE, ROUTING)
+def test_steps_without_a_coordinator_decision_are_one_unit() -> None:
+    skill = _skill()
+    assert_rule(
+        _section(skill, "Dispatch"),
+        "dependent steps that need no decision of yours between them",
+        "finding a cause, fixing it and running its check",
+        "one unit for one subagent",
+        "do not split them into a `scout` and then an `implementer`",
+    )
+    routing = _section(skill, "Routing")
+    assert_rule(
+        routing,
+        "defect needs fixing and its cause is unknown",
+        "one `implementer`",
+        "the investigation, the fix and its check",
+        "read scope wide enough to find the cause",
+        "write scope",
+    )
+    assert_rule(routing, "`scout`", "whose answers you need", "decide", "split")
+
+
+@pytest.mark.contract(BROADER)
+def test_a_request_for_broader_delegation_starts_more_distinct_subagents() -> None:
+    assert_rule(
+        _section(_skill(), "Dispatch"),
+        "user asks for more active or broader delegation",
+        "finer",
+        "more subagents up to the host's limit",
+        "distinct assignment",
+        "unless a selected pattern needs competing attempts",
+    )
+
+
+@pytest.mark.contract(ROUTING)
+def test_each_file_has_one_owner_and_a_shared_interface_settles_first() -> None:
+    skill = _skill()
+    assert_rule(_section(skill, "Boundaries"), "each file one owner", "including yourself")
+    assert_rule(_section(skill, "Routing"), "settle any shared interface", "disjoint write scopes")
+
+
 @pytest.mark.contract(ROUTING)
 def test_the_roster_names_the_five_generic_subagents() -> None:
     roster = _section(_skill(), "Roster")
@@ -50,7 +192,7 @@ def test_the_roster_names_the_five_generic_subagents() -> None:
 @pytest.mark.contract(ROUTING)
 def test_routing_sends_each_task_type_to_its_subagent() -> None:
     routing = _section(_skill(), "Routing")
-    assert_rule(routing, "investigation", "parallel read-only `scout` calls")
+    assert_rule(routing, "investigation", "parallel read-only `scout` calls", "one question per scout")
     assert_rule(
         routing,
         "non-trivial code change",
@@ -64,24 +206,37 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
     )
 
 
-@pytest.mark.contract(ROUTING)
+@pytest.mark.contract(ROUTING, REVIEW_TIMING)
 def test_implementation_does_not_trigger_review_or_rework() -> None:
     routing = _section(_skill(), "Routing")
-    assert_rule(routing, "do not start code review or rework", "task or another invoked skill", "under its rules")
+    assert_rule(routing, "do not start code review or rework", "the user, the task or another invoked skill")
+    assert_rule(
+        routing, "requested review or independent verification", "`reviewer`", "revision", "criteria", "its rules"
+    )
     assert not (SKILL / "roles/code-reviewer.md").exists()
     for directive in ("roles/code-reviewer.md", "`P1`", "`P2`", "`P3`", "round two"):
         assert directive not in _skill()
 
 
-@pytest.mark.contract(ROUTING)
-def test_a_non_native_host_checks_the_working_tree_around_every_writer() -> None:
+@pytest.mark.contract(REPAIR)
+def test_a_failed_check_gets_one_repair_that_is_not_rework() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(dispatch, "required check of a change fails", "hand off one repair", "failure output", "not rework")
+    assert_rule(dispatch, "fails again", "stop that unit", "report")
+
+
+@pytest.mark.contract(BATCH)
+def test_non_native_writers_are_compared_once_per_batch() -> None:
     boundaries = _section(_skill(), "Boundaries")
-    assert_rule(boundaries, "not `native`", "`git status`", "`git diff`", "before and after every writer")
-    assert_rule(boundaries, "every writer", "git rev-parse HEAD", "git diff <before> <after>", "worktree is clean")
+    assert_rule(boundaries, "`Host projection: native.`", "not `native`", "emulated or unverified")
+    assert_rule(boundaries, "not `native`", "`git status`", "`git diff`", "once before and once after each batch")
+    assert_rule(boundaries, "git rev-parse HEAD", "git diff <before> <after>", "worktree is clean")
+    assert_rule(boundaries, "before its first such writer starts", "even if other writers are already running")
+    assert_rule(boundaries, "batch ends when no writer is running", "combined", "reported paths", "assigned scopes")
     assert_rule(boundaries, "outside its write scope", "failure")
 
 
-@pytest.mark.contract(ROUTING)
+@pytest.mark.contract(BATCH)
 def test_shared_checkout_changes_require_attribution_before_reporting_a_violation() -> None:
     boundaries = _section(_skill(), "Boundaries")
     assert_rule(boundaries, "readers and writers", "authorized concurrent edits", "uncertain attribution", "confirmed")
@@ -116,12 +271,26 @@ def test_independent_and_file_based_assignments_keep_their_boundaries() -> None:
     boundaries = _section(skill, "Boundaries")
     assert_rule(boundaries, "role file", "invoked `SKILL.md`", "locate and verify", "absolute path")
     assert_rule(boundaries, "role file", "absolute path", "read boundary", "read it first")
-    assert_rule(boundaries, "every host", "before and after", "`reviewer`", "`scout`", "index", "HEAD")
+
+
+@pytest.mark.contract(BATCH)
+def test_readers_are_compared_once_per_batch_on_every_host() -> None:
+    boundaries = _section(_skill(), "Boundaries")
+    assert_rule(
+        boundaries,
+        "every host",
+        "worktree, index and HEAD",
+        "once before and once after each batch",
+        "`scout`",
+        "`reviewer`",
+        "not around each one",
+    )
+    assert_rule(boundaries, "batch ends when no reader is running")
+    assert_rule(boundaries, "comparison is unavailable", "report the unverified boundary")
 
 
 @pytest.mark.contract(ROUTING)
 def test_small_tasks_have_a_bounded_route_without_bypassing_required_delegation() -> None:
     routing = _section(_skill(), "Routing")
-    assert_rule(routing, "inline", "duplicate", "neither delegation nor independent verification")
     assert_rule(routing, "small edit", "non-code change", "`implementer`", "verification command")
     assert_rule(routing, "standalone tests", "`role-worker`", "command", "no source edits")

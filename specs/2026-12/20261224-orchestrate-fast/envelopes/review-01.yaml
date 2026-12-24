@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T04:54:16.431485Z'
+status: completed
+summary: AC-01 to AC-08 confirmed as instruction text; three findings. The reader comparison moves from each assignment to each batch as AC-07 decides, and its reason holds.
+findings:
+- issue: A single large unit has no route and a strict chain stays inline whatever the size of its steps, so the default can drift back to inline work.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:105
+  failure_condition: The task is one large unit or a chain with long steps and the workflow requires no delegation.
+  suggested_action: Limit inline work to a small unit or a chain of small steps and hand off a large unit even when nothing overlaps it.
+  resolution: open
+  severity: P2
+- issue: 'The skill omits the empty fast: form that the spec decides.'
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:11
+  failure_condition: 'The user passes fast: with no task text.'
+  suggested_action: 'Treat fast and fast: alike when no text follows.'
+  resolution: open
+  severity: P3
+- issue: The limit on extra subagents uses undefined terms and conflicts with the three-cause rule.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:100
+  failure_condition: One unit has three plausible causes in fast mode.
+  suggested_action: Define an extra subagent and state how the limit applies to alternative causes.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS orchestrate and explicit skill tests 65 passed; just test-affected 245 passed at bddba6312
+  lint: PASS just lint, just check and hygiene check at bddba6312
+diff_scope:
+  base: 79dc0ff13764d660efefbb2792d120e634224b51
+  head: bddba631214cfc7eae11680fe8250b6f8dfb0bcc

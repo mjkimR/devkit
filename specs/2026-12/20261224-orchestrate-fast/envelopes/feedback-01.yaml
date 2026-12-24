@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T05:52:46.082018Z'
+status: completed
+summary: Swept the run. The polish-skill observations were given to the user in a retrospective and await a decision; no other repository friction was recorded.
+findings: []
+checks:
+  swept: PASS no feedback file written

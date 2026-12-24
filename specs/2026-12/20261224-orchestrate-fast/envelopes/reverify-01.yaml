@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T04:59:29.700411Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer fixed all three findings at fe1edfabf and the Host checked the skill and spec diff: one hand-off rule covers large units and chains, fast and fast: act alike without text, and extra subagents are defined and capped. just test essential 201 passed; just test-affected 246 passed; lint, type and hygiene checks clean.'
+findings:
+- issue: A single large unit has no route and a strict chain stays inline whatever the size of its steps, so the default can drift back to inline work.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:105
+  failure_condition: The task is one large unit or a chain with long steps and the workflow requires no delegation.
+  suggested_action: Limit inline work to a small unit or a chain of small steps and hand off a large unit even when nothing overlaps it.
+  resolution: resolved
+  severity: P2
+- issue: 'The skill omits the empty fast: form that the spec decides.'
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:11
+  failure_condition: 'The user passes fast: with no task text.'
+  suggested_action: 'Treat fast and fast: alike when no text follows.'
+  resolution: resolved
+  severity: P3
+- issue: The limit on extra subagents uses undefined terms and conflicts with the three-cause rule.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:100
+  failure_condition: One unit has three plausible causes in fast mode.
+  suggested_action: Define an extra subagent and state how the limit applies to alternative causes.
+  resolution: resolved
+  severity: P3
+checks: {}
