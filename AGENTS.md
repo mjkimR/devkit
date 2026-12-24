@@ -50,8 +50,9 @@ The primary consumer is an AI coding agent. Before changing a command, library A
 
 Before completing code changes, run lint, type checks and `just test-affected` (do not suppress its automatic
 `mode=full` fallback); no local full-suite run is required. A viewer frontend change also runs the command its
-`[FRONTEND_CHECK: ...]` line names. Commands: [setup](docs/development/setup.md#3-common-verification-commands);
-integration, post-landing checks, E2E and CI: [CI/CD](docs/development/ci-cd.md).
+`[FRONTEND_CHECK: ...]` line names; when it alters what the page shows or does, use the `viewer-verify` skill too.
+Commands: [setup](docs/development/setup.md#3-common-verification-commands); integration, post-landing checks, E2E
+and CI: [CI/CD](docs/development/ci-cd.md).
 
 <!-- DEVKIT:START -->
 ## devkit
