@@ -2,7 +2,7 @@
 id: SPEC-with-lead-delegation
 title: Leads on request
 summary: When the user asks for leads, orchestrate and adaptive-dev run one lead per independent task at the same time, and each lead delegates the parts of its task one tier further.
-status: in-progress
+status: completed
 created: 2026-12-24
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-agent-projections, CAP-DLV-adaptive-development, CAP-DLV-adaptive-kernel]
 related_usecases: [UC-advance-an-idea, UC-extend-adaptive-development]

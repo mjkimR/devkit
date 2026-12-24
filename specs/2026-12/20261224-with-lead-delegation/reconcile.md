@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-with-lead-delegation
-status: pending
+status: resolved
 targets:
   - file: docs/decisions/2026-12/20261224-leads-on-request.md
     resolution: modified
