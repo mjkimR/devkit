@@ -2,7 +2,7 @@
 id: SPEC-bugfix-origin-outside-boundary
 title: Route a bugfix origin outside the boundary
 summary: The bugfix fix stage says how to repair an origin outside the task boundary, and reviews count removed, skipped or weakened tests as loosened checks.
-status: in-progress
+status: completed
 created: 2026-12-24
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-adaptive-development]
 related_usecases: [UC-drive-development-to-integration]
@@ -39,10 +39,11 @@ A wording review found both gaps; no incident is on record.
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] An origin outside the boundary has a route
-- **Given** a spec bugfix whose failing state should never exist and whose confirmed origin lies outside the task's `_Boundary:`
+- **Given** a spec bugfix whose failing state should never exist and whose confirmed origin lies outside
+  the task's `_Boundary:`
 - **When** the implementer reads stage `fix-verify`
-- **Then** it directs them to a recorded scope extension for an adjacent file that is not denied when the characterized scope and contract
-  stay unchanged, to a return to `characterize` when that scope changes, and to the Host otherwise, and never to a guard
+- **Then** it directs them to a recorded scope extension for an adjacent file that is not denied when the
+  characterized scope and contract stay unchanged, to a return to `characterize` when that scope changes, and to the Host otherwise, and never to a guard
   against the symptom
 
 ### [AC-02] A matching fault does not extend the boundary
