@@ -34,7 +34,9 @@ that hides the symptom meets both conditions and leaves the fault in place.
   `CAP-DLV-delivery-workflows#cause-before-fix` (MUST).
 - A state that should never exist is repaired where it is produced. →
   `CAP-DLV-delivery-workflows#fault-repaired-at-its-origin` (MUST).
-- Matching faults outside the task's scope are reported, not fixed.
+- Changes a refuted hypothesis motivated are reverted. → `CAP-DLV-delivery-workflows#refuted-changes-reverted` (MUST).
+- Matching faults are fixed inside the task's scope and reported outside it. →
+  `CAP-DLV-delivery-workflows#matching-faults-follow-scope` (MUST).
 
 ## 5. Consequences
 

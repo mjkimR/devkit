@@ -26,7 +26,8 @@ document.
 | --- | --- |
 | `workflows/sdd-spec-bugfix.md`, `workflows/sdd-session-bugfix.md` | **Cause before fix** |
 | `skills/spec-specify/references/bugfix.md` | Pointer in `fix-verify` |
-| `skills/spec-review/SKILL.md` | Loosened checks, in Constraints |
+| `skills/spec-review/SKILL.md` | Loosened checks, in Step 3 |
+| `skills/spec/references/lens-fan-out.md` | Carry a named loosening into the merged return |
 | `adaptive/roles/reviewer.md` | Loosened checks, in Procedure |
 
 ## 6. Verification & Test Plan

@@ -419,8 +419,14 @@ sequence.
 44. **Loosened checks verified**: WHEN a diff under `spec-review` loosens a check (a raised limit, a new exclusion, a
     disabled or downgraded rule, a suppression), the reviewer MUST verify its reason and name the change in the
     envelope summary or session report, and report a loosening whose reason it cannot verify as a finding. The rule
-    applies at every effort.
+    applies at every effort, and a split pass carries each named change into its merged summary.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
+45. **Refuted changes reverted**: IF runtime evidence refutes a bugfix hypothesis, THEN the implementer MUST revert every
+    change it motivated.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
+46. **Matching faults follow scope**: WHEN a bugfix's cause is known, the implementer MUST search for the same fault
+    elsewhere, fix matches inside the task's scope and report the others.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 

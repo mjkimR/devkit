@@ -18,6 +18,7 @@ This procedure applies at every effort, not only `high`. A `code-reviewer` pass 
   If a lens returns `needs_input`, report the missing input and hold the pass. Zero findings count only on a completed return.
 - Merge the returns: combine reports only when they describe the same violated contract, trigger and failure condition. Keep the highest severity a leaf assigned and every leaf's evidence, each item tagged `(lens: <name>)`.
 - Keep distinct failure conditions as separate findings, also at one location. A lens that reports nothing cancels no finding. Keep conflicting evidence on the finding for the contested-P1 handling of [review loop](review-loop.md) section 4.
+- Carry every loosened check a leaf names into the envelope summary, or into the message for a session.
 - Keep `recurs:` at the start of `issue` and `Decision needed:` at the start of `suggested_action`; put the lens tag only on `evidence`. A combined finding is in the round's scope when any of its evidence paths is in the round's diff.
 - For a session, return the merged findings as a message. For a Unit, record one `review`, `reconcile-check` or `challenger` envelope for the pass. List in its `assumptions` every lens with the items it owned, a lens without findings included:
 

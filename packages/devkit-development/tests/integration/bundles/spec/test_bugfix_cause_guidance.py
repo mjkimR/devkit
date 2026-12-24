@@ -6,13 +6,23 @@ import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw
 
-WORKFLOWS = ("workflows/sdd-spec-bugfix.md", "workflows/sdd-session-bugfix.md")
 CAPABILITY = "CAP-DLV-delivery-workflows"
 
 
-@pytest.mark.parametrize("workflow", WORKFLOWS)
-@pytest.mark.contract(f"{CAPABILITY}#cause-before-fix", f"{CAPABILITY}#fault-repaired-at-its-origin")
-def test_both_bugfix_workflows_confirm_the_cause_before_the_fix(workflow: str) -> None:
+@pytest.mark.parametrize(
+    ("workflow", "record"),
+    [
+        ("workflows/sdd-spec-bugfix.md", "in the Green envelope what remains uncertain"),
+        ("workflows/sdd-session-bugfix.md", "in the report what remains uncertain"),
+    ],
+)
+@pytest.mark.contract(
+    f"{CAPABILITY}#cause-before-fix",
+    f"{CAPABILITY}#fault-repaired-at-its-origin",
+    f"{CAPABILITY}#refuted-changes-reverted",
+    f"{CAPABILITY}#matching-faults-follow-scope",
+)
+def test_both_bugfix_workflows_confirm_the_cause_before_the_fix(workflow: str, record: str) -> None:
     text = raw(workflow)
     assert_rule(
         text,
@@ -24,9 +34,9 @@ def test_both_bugfix_workflows_confirm_the_cause_before_the_fix(workflow: str) -
         "revert",
         "refuted",
         "same fault elsewhere",
-        "report the others",
+        "fix matches inside the task's scope and report the others",
         "cannot be confirmed",
-        "what remains uncertain",
+        record,
     )
     assert text.index("**Red before Green.**") < text.index("**Cause before fix.**")
 

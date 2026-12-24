@@ -1568,7 +1568,7 @@
     },
     ".agents/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "3eb1abe9fb755f4e0e1181cce9d6956e95ed4a950278e9ee72a840f4b7c602a6"
+      "sha256": "6e79534dc4c427c07202f79b706c5575f32fcb574005a9b72fb2c2cec14e4780"
     },
     ".agents/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -1672,7 +1672,7 @@
     },
     ".agents/skills/spec/references/lens-fan-out.md": {
       "mode": 420,
-      "sha256": "85dcfe71be45fc77184e276c0709c19583be786c6907905f55df50d4910e7e51"
+      "sha256": "0a68a7640227fb74d9682f04e45fc1bb309cca885d57677fd88e74bf8d0d6811"
     },
     ".agents/skills/spec/references/milestone-completion.md": {
       "mode": 420,
@@ -2016,7 +2016,7 @@
     },
     ".claude/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "3eb1abe9fb755f4e0e1181cce9d6956e95ed4a950278e9ee72a840f4b7c602a6"
+      "sha256": "6e79534dc4c427c07202f79b706c5575f32fcb574005a9b72fb2c2cec14e4780"
     },
     ".claude/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -2120,7 +2120,7 @@
     },
     ".claude/skills/spec/references/lens-fan-out.md": {
       "mode": 420,
-      "sha256": "85dcfe71be45fc77184e276c0709c19583be786c6907905f55df50d4910e7e51"
+      "sha256": "0a68a7640227fb74d9682f04e45fc1bb309cca885d57677fd88e74bf8d0d6811"
     },
     ".claude/skills/spec/references/milestone-completion.md": {
       "mode": 420,
@@ -2736,7 +2736,7 @@
     },
     ".devkit/managed/development/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "3eb1abe9fb755f4e0e1181cce9d6956e95ed4a950278e9ee72a840f4b7c602a6"
+      "sha256": "6e79534dc4c427c07202f79b706c5575f32fcb574005a9b72fb2c2cec14e4780"
     },
     ".devkit/managed/development/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -2840,7 +2840,7 @@
     },
     ".devkit/managed/development/skills/spec/references/lens-fan-out.md": {
       "mode": 420,
-      "sha256": "85dcfe71be45fc77184e276c0709c19583be786c6907905f55df50d4910e7e51"
+      "sha256": "0a68a7640227fb74d9682f04e45fc1bb309cca885d57677fd88e74bf8d0d6811"
     },
     ".devkit/managed/development/skills/spec/references/milestone-completion.md": {
       "mode": 420,
