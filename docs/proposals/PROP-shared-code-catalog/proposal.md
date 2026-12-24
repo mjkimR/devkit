@@ -82,14 +82,22 @@ preserving separate implementations where the contracts differ.
 | --- | --- |
 | Q1 | No similarity floor or agreement condition tells a missing symbol from a fitting one. Show candidates with `NOT_WHEN` and no verdict, and keep `list`. |
 | Q2 | `USE_WHEN` raises the correct Python function into the first three for 23 of 24 tasks instead of 21. Indexing `NOT_WHEN` raises an excluded symbol in one of ten tasks more. |
-| Q3 | The original process reused the correct symbol in every run, also in three replays of the complete original task. Neither the catalog nor a supplied decision could improve on that. |
+| Q3 | The catalog improved nothing: every process found the correct symbol, so no improvement was measurable. In the full-size task the original process copied a private helper of a sibling feature in 3 of 3 runs without noting it. With a search instruction and the decision table, 3 of 3 briefs named the copy and proposed a shared owner first. |
 | Q4 | A `shared` feature in `devkit-agt` with `[tool.shared]`. `devkit-agt` already depends on `devkit-dist` and runs the rules, and `devkit-dist` passes `[tool.*]` through unread. |
 | Q5 | Compare the name with a declaration pattern, not with a word match. Report nothing if the pattern finds no name. A `.svelte` component has no declaration, so its file name must stand in for one. |
 | Q6 | `code-sweep` names no command. If the repository's agent guide documents a way to publish shared code, it proposes an entry in that form. Otherwise it proposes only the consolidation. |
 | Q7 | The correct kind puts all 12 frontend symbols into the first three. Final choices were already correct without it. |
 
-Q3 meets the first condition of section 4: a supplied decision did not improve correct reuse. The condition keeps only the
-sweep changes. Section 3 still describes the complete design until the direction is decided.
+Both stop conditions of section 4 apply. The first keeps only the sweep changes. The second keeps the guidance too and omits the
+command and markers. Three directions remain:
+
+| Direction | Contents | Evidence |
+| --- | --- | --- |
+| Guidance and sweep (recommended) | Search and decision table in the existing overlap sections of both workflows, limited to code symbols. Three sweep edits: look for owners outside the selected roots, list every caller of a consolidation, label a duplicate written after its owner. | Guidance: 3 of 3 against 0 of 3 for the copied helper. Sweep edits: untested. |
+| Sweep only | The three sweep edits | Untested. The sweep already found the copied helper after the fact. |
+| Full catalog | Section 3 as written | No replay failed in a way that it would have prevented. |
+
+Section 3 describes the full catalog until the direction is decided. Planning then rewrites it with its size and boundaries.
 
 ## 3. Proposed Design & Impact
 

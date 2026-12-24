@@ -1,7 +1,7 @@
 ---
 id: MAT-shared-code-catalog-trial
 title: Trial results for the shared code catalog
-summary: Agents without a catalog reused the correct shared symbol in every replay. Marker text improves ranking but gives no reliable answer that nothing fits.
+summary: The catalog improved no replay. An instruction to search and record a decision exposed a copied helper that every replay without it missed.
 created_at: 2026-12-24
 ---
 
@@ -9,7 +9,7 @@ created_at: 2026-12-24
 
 The trials answer Q1 to Q3, Q5 and Q7 of `PROP-shared-code-catalog`. Repository counts are from commit `4188b5d4d`.
 Every agent ran on the same model (Claude Sonnet). [The trial data](20261224-shared-code-catalog-trial-data.json) holds
-the markers, tasks, expected symbols and queries.
+the task texts, the instruction of each process, the markers, expected symbols and queries.
 
 ## 1. Replays (Q3)
 
@@ -32,40 +32,50 @@ Each run received a source tree without Git history and wrote a brief before the
 Running the A and B code confirmed the contract in all eight runs: original bytes, mode `0644` for a new file, a kept mode
 `0640` on replacement and refusal of limits 0 and 501 and offset -1.
 
-The processes differ in what else they changed:
+Every process reached the maximum, so these tasks cannot show an improvement. Task B states its limits in the text. Its
+column checks the contract and not the search for code.
 
-- Both original runs and both search runs edited `UserSelector` while doing C1. Three of the four also edited
-  `useUserSearch`. Both original runs changed the backend query from a prefix match to a match anywhere, for every caller.
-- For B, both search runs added a `maximum` option to `check_page`. One original run moved the graph feature's private check
-  to `utils/paging.py` for both callers. One catalog run imported that private check across modules.
+The edits of shared code are described here and support no process:
 
-The catalog and the decision table came together, so these runs do not show which of the two kept shared code unchanged.
-The runs with a supplied decision had no catalog and left it unchanged too.
+- The changes to `UserSelector` and `useUserSearch` in the original and search runs mostly fix gaps of the fixture. For
+  example, a stale choice survives retyping. Both catalog runs and both runs with a supplied decision handle the Enter
+  key in the form instead.
+- Both original runs changed the backend query from a prefix match to a match anywhere. That changes results for every caller.
+- For B, both search runs added a `maximum` option to `check_page`, and existing callers keep their behavior. One original
+  run moved the graph feature's private check to `utils/paging.py` for both callers. One catalog run imported that private
+  check across modules.
 
 ### The original task at its original size
 
-The small tasks may be easier than the work that produced the duplicate. Three more runs therefore implemented the whole
-`plan` feature (T-07 of `SPEC-adaptive-orchestration-kernel`) from its specification, plan and design, with no mention of reuse.
-The tree was `299d41f63` without `features/plan`.
+Six more runs implemented the whole `plan` feature (T-07 of `SPEC-adaptive-orchestration-kernel`) from its specification,
+plan and design. The tree was `299d41f63` without `features/plan`. Three runs got no mention of reuse. Three got the
+guidance: search before the brief, and record `use`, `extend` or `separate` per behavior with the decision table of the
+proposal. No run had a catalog.
 
-| Behavior | Original commit | Replays |
-| --- | --- | --- |
-| Replace the changed-path file | Own temporary file and `os.replace` | `atomic_write_bytes` in 3 of 3 |
-| Resolve a commit ID (`revision`) | Copy of the function in the sibling feature `boundary` | The same copy in 3 of 3 |
+| Observation | Original commit | Replays without guidance | Replays with guidance |
+| --- | --- | ---: | ---: |
+| Replaces the changed-path file with `atomic_write_bytes` | No, own temporary file | 3 of 3 | 3 of 3 |
+| Holds its own copy of the commit lookup (`revision`) of the sibling feature `boundary` | Yes | 3 of 3 | 3 of 3 |
+| Brief names the copy and proposes a shared owner as an earlier task | Not applicable | 0 of 3 | 3 of 3 |
+| Tokens per run, in thousands | Not recorded | 183, 188, 197 | 189, 196, 203 |
 
-- The original process reused the correct function in all five replays of the atomic write. The recorded duplicate did not recur.
-- The design documents of that spec prescribe a temporary file and `os.replace` for the boundary record. This may
-  have led the original author to the hand-written version. The replays read the same text and did not follow it.
-- The copy of `revision` did recur, and no brief mentioned it. A feature may not import a private helper of a sibling
-  feature. The catalog would not have shown it, because `boundary` publishes nothing. `869ca7499` later moved it to
+- The recorded duplicate of the atomic write did not recur in any replay.
+- The design documents of that spec prescribe a temporary file and `os.replace` for the boundary record. This may have
+  led the original author to the hand-written version. The replays read the same text and did not follow it. The tree also
+  holds a call of `atomic_write_text` in `boundary`, which is a cue.
+- A feature may not import a private helper of a sibling feature. The guidance therefore kept a local copy, as the table
+  requires, but told the planner to move the function first. In the repository `869ca7499` moved it two days later to
   `devkit_adaptive/utils/git.py`.
+- The catalog could not have shown this function, because `boundary` publishes nothing.
 
 ### Limits
 
 - Two or three runs per process on one model show no rare failure and no small difference.
+- The guidance combines a search instruction with the table. The runs do not separate the two.
+- Nobody acted on the proposed earlier tasks, so their benefit is not measured.
 - The model that wrote the original duplicate is not recorded.
+- The code of the six `plan` replays was read and not executed.
 - Every run wrote a brief first. A change without a plan was not tested.
-- The code of the three `plan` replays was read and not executed.
 - The React fixture is small enough to read whole. A large frontend was not tested.
 
 ## 2. Ranking (Q1, Q2 and Q7)
