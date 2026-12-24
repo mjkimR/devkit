@@ -117,7 +117,7 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 - **Given**: a synced project selecting `development` and a domain bundle whose extension declares a play-critic role
   on its own subagent, an engine-implementer overlay of `implementer`, a task check on `src/` and a playtest gate
 - **When**: `devkit adaptive extensions show --format json` runs
-- **Then**: it exits `0` and lists the five kernel roles, play-critic, engine-implementer extending `implementer`, the
+- **Then**: it exits `0` and lists the six kernel roles, play-critic, engine-implementer extending `implementer`, the
   task check and the playtest gate, with the overlay file under `.devkit/managed/<bundle>/roles/`
 
 ### Scenario 2: Pins an unsynced bundle plan
@@ -166,7 +166,7 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 - **Covers**: 6c
 - **Given**: the project deselected the domain bundle and synced
 - **When**: `devkit adaptive extensions show` runs
-- **Then**: it exits `0` and lists the five kernel roles and only the project table's entries
+- **Then**: it exits `0` and lists the six kernel roles and only the project table's entries
 
 ### Scenario 8: Refuses a duplicate role ID
 

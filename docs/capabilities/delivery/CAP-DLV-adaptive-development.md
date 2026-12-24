@@ -21,10 +21,11 @@ entrypoints:
 ## 1. Summary
 
 The Adaptive part of `devkit-development` is the orchestration kernel of the `adaptive-dev` development
-approach. It supplies one orchestration entry, `/adaptive-dev`, with its references (batch sequences for large work among them), five kernel role files (`planner`,
-`implementer`, `reviewer`, `documenter` and `clarifier`) that the Host names as the role file of the `essential`
+approach. It supplies one orchestration entry, `/adaptive-dev`, with its references (batch sequences for large work among them), six kernel role files (`planner`,
+`implementer`, `reviewer`, `documenter`, `clarifier` and `lead`) that the Host names as the role file of the `essential`
 bundle's generic subagents, a current-context template and the common routing pointer. The invoking agent, the Host, coordinates
-decomposition, delegation, integration and final validation; roles return only to the Host. A product can remain in
+decomposition, delegation, integration and final validation; roles return only to the Host. When the user asks for
+leads, each independent task gets a `lead` that delegates its parts one tier further (`ADR-leads-on-request`). A product can remain in
 adaptive development; no amount of work implies eventual SDD adoption. Retained results land in the project's
 current-state documents, and agreed direction not yet built in planned capability rules or `status: planned`
 documents. Explicit research teams are a separate bundle (`CAP-DLV-deep-research`); this bundle neither invokes nor
@@ -79,7 +80,7 @@ When the method is uncertain, it tests local predictions and protects the strong
 ## 3. Business Rules and Policies
 
 1. **Kernel selection**: WHERE `development:core` or `development:all` is selected, sync MUST deploy the `steer` control skill and the `adaptive-dev` entry skill with
-   its references, the `planner`, `implementer`, `reviewer`, `documenter` and `clarifier` role files at
+   its references, the `planner`, `implementer`, `reviewer`, `documenter`, `clarifier` and `lead` role files at
    `.devkit/managed/development/adaptive/roles/<role>.md`, the current-context template, both SDD and Adaptive entries
    and one routing pointer. The Adaptive component contributes no native subagent.
    For a checkpoint the Host MUST use the path selected for `development:current-context-template`
@@ -117,7 +118,8 @@ When the method is uncertain, it tests local predictions and protects the strong
     decomposition, coordination, integration and final validation; no action requires all roles or a fixed team
     count.
 14. **Hub-only collaboration**: WHEN the coordinator delegates, each role MUST return only to the Host and MUST NOT
-    delegate or address another role; a role that needs another task's output returns `needs_input`.
+    delegate or address another role; a role that needs another task's output returns `needs_input`. Only a `lead`
+    delegates, and the subagents it starts return only to it.
 15. **Role boundaries**: WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
     source/base identity, governing documents by ID or absolute path or `none`, permitted actions and Git operations,
     checks, stop condition and expected output before verifying the actual return. Child authority MUST narrow the
@@ -357,13 +359,23 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
     downgraded rule, a suppression, a removed, skipped or weakened test), the `reviewer` MUST verify its reason and name
     the change in its return, and report a loosening whose reason it cannot verify as a finding. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
+98. **Leads on request**: WHEN the user asks for leads, as in `with lead`, the Host MUST dispatch one `lead` for each
+    independent task, all together up to the host's limit, and dispatch direct roles where a task has no parts worth
+    separate subagents or nesting is unavailable. Without that request the Host MUST start no lead. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+99. **Lead authority**: A lead MUST delegate only parts of its one task inside its recorded scope, start no other lead
+    and forbid its subagents to delegate. The Host MUST record a lead and its subagents as one boundary and keep the
+    current context, the task tier, the batch review and integration. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+100. **Lead writers**: WHILE a lead's writing subagent runs, the lead MUST start no other writer and write nothing in
+     that worktree. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+101. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
+     that request with the task and apply it on resume until the task ends or the user withdraws it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 
 ## 4. Interfaces and Data Contracts
 
 ### Distribution and entry
 
 Install devkit-development, which requires the document system and harness, then select `uv run devkit add development`
-(`development:core` or `development:all`). The entry skill uses the existing skill projection; the five role
+(`development:core` or `development:all`). The entry skill uses the existing skill projection; the six role
 files are bundle role files (`CAP-DIST-agent-projections#bundle-role-files`) deployed only to
 `.devkit/managed/development/adaptive/roles/<role>.md`. The distribution is not a bundle snapshot source
 (`BUNDLE_SNAPSHOT_UNSUPPORTED`).
@@ -445,6 +457,7 @@ entries; a project `disable` entry or deselecting the bundle removes them.
 | reviewer | `reviewer` | `.devkit/managed/development/adaptive/roles/reviewer.md` | Read-only product sources and Git; assigned ignored probe or test outputs only |
 | documenter | `implementer` | `.devkit/managed/development/adaptive/roles/documenter.md` | Writes only its assigned document paths; commits only with the brief's commit authority; never edits `.devkit/adaptive-dev.md` |
 | clarifier | `role-worker` | `.devkit/managed/development/adaptive/roles/clarifier.md` | Read-only; invents no user decision |
+| lead | `role-worker` | `.devkit/managed/development/adaptive/roles/lead.md` | Its writes and its subagents' stay in its recorded scope; commits only with the brief's commit authority; no `boundary` record, final integration or publication |
 
 The base subagents are the `essential` bundle's generic subagents (`CAP-DIST-essential-bundle`), whose host support
 statements apply; a role file grants no host, model or approval override. An extension overlay is a role file that

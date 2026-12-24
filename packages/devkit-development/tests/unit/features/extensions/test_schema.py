@@ -195,4 +195,5 @@ def test_kernel_roles_constant():
         ("reviewer", "reviewer", "kernel"),
         ("documenter", "implementer", "kernel"),
         ("clarifier", "role-worker", "kernel"),
+        ("lead", "role-worker", "kernel"),
     ]

@@ -27,6 +27,9 @@ run `uv run devkit add docs:docs-skeleton`.
 Try `/adaptive-dev Cut test time in half without losing coverage` on an SDD project, or
 `/spec Fix the checkout race` on an Adaptive project. The Host resolves a new request with
 `uv run devkit config task-approach` and retains the task evidence on delegation and resume.
+To run several independent tasks at once, add `with lead`, as in
+`/adaptive-dev with lead: try a cache, fix the login bug and shorten the setup guide`. Each task gets its own lead,
+which dispatches subagents for its parts. Without it, the Host assigns every role directly.
 The next ordinary request inherits the [project default](../../guides/INSTALL_GUIDE.md#adaptive-development).
 [Adopting an SDD baseline](../../guides/install/adaptive-dev-sdd-adoption.md) is a separate choice.
 
@@ -50,7 +53,7 @@ Each agent loads `uv run devkit get-context development` and only the selected a
 - SDD supplies proposal and delivery workflows, stage skills, lifecycle rules, playbooks,
   subagents, `roles/` and `templates/`. Document rules belong to the `docs` bundle.
 - Adaptive supplies `adaptive-dev`, its references, `steer`, the current-context template under
-  `adaptive/templates/` and the `planner`, `implementer`, `reviewer`, `documenter` and `clarifier`
+  `adaptive/templates/` and the `planner`, `implementer`, `reviewer`, `documenter`, `clarifier` and `lead`
   overlays under `adaptive/roles/`. The Host gives each overlay to an `essential` generic subagent.
   Domain bundles add roles, checks, gates and routes through `adaptive/extension.toml`.
 

@@ -12,7 +12,8 @@ description: Handles product discovery, fixes, implementation and usage verifica
 - On refusal, preserve product files, context, configuration, index, branches and history.
 - Keep project and document checks and all existing SDD obligations. Task selection grants no landing authority.
 - Keep decomposition, coordination, integration and final validation with the Host. Only the Host writes `.devkit/adaptive-dev.md` and lands a batch.
-- Every role returns only to the Host and never delegates. Collect evidence, drafts and changes and relay any required exchange yourself.
+- Every role returns only to the Host and never delegates, except a `lead` and the subagents it starts. Collect evidence, drafts and changes and relay any required exchange yourself.
+- Start leads only when the user asks for them, as in `with lead`.
 - Follow the resolved extensions and their documents for domain behavior.
 
 ## Resolve the request
@@ -79,6 +80,7 @@ Immediate work may skip both queue and workspace.
    running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
    Write only documents that help the next decision or describe retained behavior.
 7. For separable planning, research, implementation or verification, read [`references/delegation.md`](references/delegation.md) before choosing the context.
+   If the user asked for leads, follow its [Leads](references/delegation.md#leads) section for every independent task.
    Read [`references/competing-trials.md`](references/competing-trials.md) before comparing competing approaches.
    As Host, apply the delegation rules to that work.
    Before dispatching a task, read `.devkit/managed/essential/orchestration.md`.

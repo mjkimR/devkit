@@ -18,6 +18,21 @@ description: Coordinates subagents for the current task or a supplied task. Use 
 - Keep coupled work together. Split independent work as finely as disjoint write scopes allow. Concurrent subagents never share a file to modify; run overlapping tasks in sequence.
 - Once a task is delegated, wait for its result instead of redoing it.
 
+## Leads
+
+Use leads only when the user asks for them, as in "with lead". Otherwise assign every task directly.
+If the active workflow limits delegation more tightly, its limits override this section.
+
+1. Start one `role-worker` as the lead of each independent task. Start the leads together, up to the host's limit,
+   and queue the rest. For example, three independent tasks get three concurrent leads.
+2. Give each lead one outcome, its read and write boundaries, permitted actions, checks, stop condition and required
+   return. Keep the write boundaries of concurrent leads disjoint.
+3. Tell each lead that it leads the task: it splits the task, dispatches the parts to subagents within its boundaries,
+   then integrates and checks their results.
+4. Tell each lead to return only to you, to start no other lead and to forbid its subagents to delegate.
+5. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one
+   line and assign that work directly.
+
 ## Pattern selection
 
 1. If the workflow names a pattern, read that file directly, even for simple or sequential work.
@@ -59,7 +74,7 @@ decision the user needs to make.
 - `scout`: answers one read-only question with evidence from the repository or official sources.
 - `implementer`: makes one change within an assigned write scope and runs the verification command you give it.
 - `reviewer`: reviews named material against stated criteria without editing it.
-- `role-worker`: carries out a bounded assignment, following the supplied role file when present.
+- `role-worker`: carries out a bounded assignment, following the supplied role file when present, or leads one task.
 - `moonshot`: designs ambitious alternatives from a repository-free brief alone.
 
 ## Dispatch
@@ -93,6 +108,8 @@ host's limit, each with a distinct assignment unless a selected pattern needs co
 ## Routing
 
 Route each handed-off unit by task, preserving any roles the workflow specifies.
+If the user asks for leads, hand each independent task to its lead instead, and give the lead the steps below that fit
+its task.
 
 1. For an investigation or analysis whose answers you need to decide, split work or answer the user, launch parallel
    read-only `scout` calls, one question per scout. Synthesize the conclusions yourself.
@@ -122,6 +139,8 @@ Route each handed-off unit by task, preserving any roles the workflow specifies.
   If HEAD moves, inspect the revision changes with `git diff <before> <after>` even when the worktree is clean.
   Compare committed changes, pre-existing edits, staged changes (`git diff --cached`) and untracked file contents
   within authorized read scope with the writers' combined reported paths and assigned scopes.
+- Treat a lead and its subagents as one writer whose assigned paths are the lead's. Its status is not `native` when it
+  may start a writer whose status is not. Ask the lead for the combined changed paths.
 - On every host, compare the worktree, index and HEAD once before and once after each batch of concurrent `scout` or
   `reviewer` assignments, not around each one. A batch ends when no reader is running.
   Include pre-existing edits and authorized untracked contents as for writers.

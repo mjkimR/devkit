@@ -3,7 +3,7 @@
 ## Choose and partition
 
 1. Work directly when a separate context adds no useful evidence; no action requires every role or a fixed team sequence.
-2. Pick a role from `uv run devkit adaptive extensions show`: `planner` for read-only partitioning, `clarifier` for product questions, `implementer` for a bounded change, `reviewer` for an independent review and `documenter` for the batch document step, or a domain role the extensions add.
+2. Pick a role from `uv run devkit adaptive extensions show`: `planner` for read-only partitioning, `clarifier` for product questions, `implementer` for a bounded change, `reviewer` for an independent review and `documenter` for the batch document step, or a domain role the extensions add. Pick `lead` only under [Leads](#leads).
 3. Partition by independently checkable deliverables and dependency edges, not file count or activity labels; give tasks that run together disjoint write scopes, or sequence them.
 4. For a task that depends on a shared interface, name the interface owner, agreed version and source or artifact identity; if the task worktree lacks that version, pass the contract as explicit input or defer the task. If the interface changes, reassess dependents before accepting their results.
 
@@ -31,7 +31,7 @@ During convergence, identify the results in scope for finishing and limit the as
 Include these constraints in both briefs:
 - Run `uv run devkit get-context development` and read `.devkit/managed/development/context/adaptive-dev.md` once per context and after context loss.
 - Follow governing documents and report conflicts to the Host.
-- Roles never delegate and never address one another. Each returns only to the Host.
+- Roles never delegate and never address one another. Each returns only to the Host. For a `lead`, replace this line with the limits in [Leads](#leads).
 - If another task's required output is missing from the brief, return `needs_input`.
 
 Give every writing task one brief with:
@@ -74,11 +74,24 @@ Example brief for an `implementer`:
 4. Invoke a domain role on the subagent `extensions show` prints for it as `base`; if it prints a `file` for that role, name the absolute form of that path in the brief as the subagent's role file.
 5. If the generic subagent is unavailable, stop that delegation and report the missing subagent; never fall back to another subagent type.
 
+## Leads
+
+Use leads only when the user asks for them, as in `with lead`. The request holds until the task ends or the user withdraws it.
+
+1. Dispatch one `lead` for each independent task and start the leads together, up to the host's limit. Sequence tasks whose write scopes overlap.
+2. Give each lead a writing-task brief, its own worktree and one `boundary snapshot` whose scope covers every write of its task. Its subagents get no record of their own.
+3. State in the brief that the lead splits its task and dispatches the parts, that it starts no other lead, that its subagents never delegate, and that its writing subagents run one at a time.
+4. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one line and dispatch a direct role.
+5. When a lead returns, run the task tier on its whole result. A review inside the lead's task never replaces the batch `reviewer` pass.
+6. If you stop a lead, confirm that its subagents stopped too before you release its scope.
+
+Example: for "with lead: try a cache, try batching the writes and fix the login bug", dispatch three concurrent leads when their scopes are disjoint. If both trials edit `src/store/`, run those two in sequence and the login fix beside them.
+
 ## Hub-only collaboration
 
 - On `needs_input` for another task's output, dispatch the producing task first.
   Then dispatch the waiting task again with that output in its brief.
-- No role writes `.devkit/adaptive-dev.md` or integrates into the final target.
+- No role, a lead included, writes `.devkit/adaptive-dev.md` or integrates into the final target.
 
 ## Writer isolation
 

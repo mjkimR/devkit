@@ -277,6 +277,19 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     for a clean outcome, or that it was not checked when the run ends before a critique.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` checks the
     instructions. Review only: the critic's judgment.
+48. **Leads on request**: WHEN the user asks for leads, as in `with lead`, the orchestration stance MUST direct the
+    coordinator to start one `role-worker` as the lead of each independent task, all together up to the host's limit.
+    Without that request the coordinator assigns every task directly.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+49. **Lead depth**: The orchestration stance MUST direct a lead to return only to its coordinator, start no other lead
+    and forbid its subagents to delegate, and MUST let a tighter limit of the active workflow override the request.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+50. **Lead fallback**: IF a task has no parts worth separate subagents or the host cannot start a subagent from a
+    subagent, THEN the stance MUST direct the coordinator to say so in one line and assign that work directly.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+51. **Lead attribution**: WHEN comparing a batch, `orchestrate` MUST direct the coordinator to treat a lead and its
+    subagents as one writer whose assigned paths are the lead's.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 
 ## 4. Interfaces and Data Contracts
 

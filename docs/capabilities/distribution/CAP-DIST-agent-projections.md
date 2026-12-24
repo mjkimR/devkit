@@ -150,8 +150,9 @@ Roles that run on one generic subagent share its model level (§3): the four spe
 2. **Role-file assignment**: Each generic subagent contract MUST direct the child to read the role file its prompt
    names before acting and follow it as the assignment contract, to stop and return the cause without acting when
    that file is missing or unreadable, and to treat the prompt as the assignment when it names none. The
-   `role-worker` contract MUST also direct it to delegate only independent work, preferring `role-worker` or a
-   fitting dedicated subagent over `general-purpose`.
+   `role-worker` contract MUST also direct it to delegate only independent work, except as the lead of a task, whose
+   parts it hands off and integrates, and to prefer `role-worker` or a fitting dedicated subagent over
+   `general-purpose`.
    `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 3. **Overlay precedence**: A generic subagent contract MUST state that its host tool block and fixed limits bind
    before any text, that a role file and the payload may narrow its read and write boundaries and set its return

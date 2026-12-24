@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[6]
 WHEEL_PROJECTS = ("packages/devkit-development",)
 FIXTURE_PROJECT = ROOT / "packages/devkit-development/tests/support/fixture_domain"
 MANAGED = ".devkit/managed/fixture-domain"
-KERNEL_ROLES = ["planner", "implementer", "reviewer", "documenter", "clarifier"]
+KERNEL_ROLES = ["planner", "implementer", "reviewer", "documenter", "clarifier", "lead"]
 KERNEL_GROUPS = {"boundary", "context", "extensions", "plan"}
 REMOVED_ASSETS = {
     "swarm-planner",

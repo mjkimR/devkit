@@ -176,7 +176,7 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   `devkit.commands`.
 - **Contents**: Proposals, spec bundles, delivery integration, code entrypoints (derive and apply), scope registry,
   delivery policy, worker inspection, the lifecycle rules, and the explicitly selected `development` bundle with its workflows,
-  rules, templates, Adaptive skills and five kernel overlays. The docs bundle owns the optional docs skeleton. The `development` bundle ships lifecycle rule assets; the `docs` bundle
+  rules, templates, Adaptive skills and six kernel overlays. The docs bundle owns the optional docs skeleton. The `development` bundle ships lifecycle rule assets; the `docs` bundle
   ships document rule assets whose wrappers import `devkit_docs`. `devkit-development` registers the `spec` status overlay
   that shows a draft proposal under Planning as `reviewing`.
 - **Dependencies**: `devkit-docs`, `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core`, `click` and `pyyaml` (internal wheels pinned to selected
