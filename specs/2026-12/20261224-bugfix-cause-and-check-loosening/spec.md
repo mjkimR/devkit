@@ -2,7 +2,7 @@
 id: SPEC-bugfix-cause-and-check-loosening
 title: Confirm bugfix causes and verify loosened checks
 summary: Bugfix workflows confirm the cause before the fix, and reviewers verify and report changes that loosen a check.
-status: planned
+status: completed
 created: 2026-12-24
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-adaptive-development]
 related_usecases: [UC-drive-development-to-integration]

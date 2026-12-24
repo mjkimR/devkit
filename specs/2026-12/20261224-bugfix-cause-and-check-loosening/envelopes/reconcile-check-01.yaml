@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T01:03:10.556304Z'
+status: completed
+summary: Verified the four modified targets and the waived use case against the diff. Each new capability rule has matching bundle text and a counted test.
+findings: []
+assumptions:
+- 'Self-verification at medium effort: one package and one capability area change, every affected document is identified, and the independent code review already compared the rules with the text'
+checks:
+  coverage: PASS every changed bundle statement maps to a rule and both ADRs trace to existing rules
+diff_scope:
+  base: 52b215bd4005863b1584245c7de5701fb6234911
+  head: 94ff6d25c59af9a01eb330af8f9389a443d0110c
