@@ -1,18 +1,9 @@
 ---
 name: orchestrate
-description: "Coordinates subagents for the current task or a supplied task. Start the arguments with `fast:`, or pass only `fast`, to finish sooner by using more subagents and tokens, with the same checks and no added review. Use only when the user explicitly invokes /orchestrate with or without a task."
+description: Coordinates subagents for the current task or a supplied task. Use only when the user explicitly invokes /orchestrate with or without a task.
 ---
 
 # Orchestrate
-
-## Mode
-
-- If the arguments start with exactly `fast:`, run in fast mode and remove `fast:` before reading the rest as the task.
-- If the arguments are only `fast` or `fast:`, run in fast mode on the task already under discussion.
-- Otherwise run at the default and read every word as the task: `fast refresh is broken` is a task.
-- If no task is under discussion when one is needed, ask for one and start nothing.
-- The mode is unrelated to any host model-speed setting.
-- Limits from a parent agent or the active workflow override either mode.
 
 ## Who orchestrates
 
@@ -73,18 +64,22 @@ decision the user needs to make.
 
 ## Dispatch
 
-Follow these steps in both modes.
+Limits from a parent agent or the active workflow override these steps.
+If the user asks for more active or broader delegation, split independent work finer and start more subagents up to the
+host's limit, each with a distinct assignment unless a selected pattern needs competing attempts.
 
-1. Make at most three quick lookups, then split the task into units before deeper reading.
-   A unit is one question or one change with its own finish condition.
+1. If no task is given or under discussion, ask for one and start nothing. Otherwise make at most three quick lookups,
+   then split the task into units before deeper reading. A unit is one question or one change with its own finish
+   condition. Steps that need no decision of yours between them, such as finding a cause, fixing it and running its
+   check, are one unit for one subagent; do not split them into a `scout` and then an `implementer`.
 2. Except for the actions in step 3, hand off every unit of hands-on work: exploration, edits, tests and research.
-   Hand off a unit whatever its size, and each step of a chain in order. In doubt, hand it off.
+   Hand off a unit whatever its size, and the remaining steps of a chain in order. In doubt, hand it off.
 3. Do only the following yourself:
    - Make the plan and decisions, integrate results with the comparisons in Boundaries, and talk to the user.
    - Make the quick lookups in step 1.
    - Do a single trivial action whose brief would take longer than the action, unless the workflow requires delegation
      or independent verification. Several trivial actions in a row are one unit: hand them off together.
-4. Tell the user in one line the mode, what is starting now and anything a limit removed.
+4. Tell the user in one line what is starting now and anything a limit removed.
 5. Record the state that Boundaries compares, then send all ready handoffs in one message, up to the host's limit, and
    queue the rest.
 6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
@@ -95,39 +90,26 @@ Follow these steps in both modes.
 10. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
     user in your final reply.
 
-## Fast mode
-
-Apply these additions to Dispatch only in fast mode.
-
-- Keep the host's free subagent slots filled while distinct useful work remains.
-- Split large investigations and separable changes finer when joining the parts is quick.
-- Start read-only work you expect to need one step ahead, and drop it if its assumption fails.
-- Investigate up to three plausible causes at once, and accept an answer on its evidence, not its arrival order.
-- Give each subagent a distinct question or change. Repeat an assignment only for a selected pattern that needs competing
-  attempts.
-- If one result alone blocks progress and a narrower answer is enough, hand off only the narrower question without
-  redoing the delegated unit.
-- Never speculate with edits.
-- Run the same checks as the default; fast mode authorizes no review or rework.
-
 ## Routing
 
 Route each handed-off unit by task, preserving any roles the workflow specifies.
 
-1. For investigation or analysis, launch parallel read-only `scout` calls, one question per scout.
-   Synthesize the conclusions yourself.
-2. For a non-trivial code change, settle any shared interface, then split the change into disjoint write scopes and
+1. For an investigation or analysis whose answers you need to decide, split work or answer the user, launch parallel
+   read-only `scout` calls, one question per scout. Synthesize the conclusions yourself.
+2. If the cause of a defect is unknown, give one `implementer` the investigation, the fix and its check, with a read
+   scope wide enough to find the cause and a write scope.
+3. For a non-trivial code change, settle any shared interface, then split the change into disjoint write scopes and
    give each to an `implementer` with the local checks to run. Collect the changes and check results.
    Do not start code review or rework unless the user, the task or another invoked skill asks for it.
-3. For a small edit or non-code change, give each unit to an `implementer` with its verification command.
-4. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
+4. For a small edit or non-code change, give each unit to an `implementer` with its verification command.
+5. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
    Request results and any unrun checks. Authorize no source edits.
-5. For a requested review or independent verification, give a `reviewer` the material, its revision and the criteria,
+6. For a requested review or independent verification, give a `reviewer` the material, its revision and the criteria,
    and coordinate the review under its rules.
-6. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
+7. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
    the outcomes and the constraints only; leave out repository paths, code and rules.
-7. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
-8. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
+8. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
+9. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
 
 ## Boundaries
 

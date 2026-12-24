@@ -1,4 +1,4 @@
-"""The ``orchestrate`` skill: the orchestration stance plus modes, dispatch, a roster, routing and host checks.
+"""The ``orchestrate`` skill: the orchestration stance plus dispatch, a roster, routing and host checks.
 
 The manifest cannot deploy one source twice, so the skill carries its own copy of the stance and this test holds
 it byte-identical to the stance document.
@@ -6,6 +6,7 @@ it byte-identical to the stance document.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -42,46 +43,41 @@ def test_the_skill_carries_the_stance_document_byte_identically() -> None:
     assert skill[skill.index(b"## Who orchestrates") : skill.index(b"\n## Roster")] == carried
 
 
-def test_only_the_fast_forms_select_fast_mode() -> None:
-    skill = _skill()
-    mode = _section(skill, "Mode")
-    assert_rule(mode, "start with exactly `fast:`", "remove", "before reading the rest as the task")
-    assert_rule(mode, "only `fast` or `fast:`", "fast mode", "task already under discussion")
-    assert_rule(mode, "no task is under discussion", "ask for one", "start nothing")
-    assert_rule(mode, "otherwise", "default", "every word as the task", "`fast refresh is broken`")
-    assert_rule(mode, "unrelated", "model-speed setting")
-    assert_rule(mode, "parent agent", "active workflow", "override either mode")
-    assert skill.index("\n## Mode\n") < skill.index("\n## Who orchestrates\n")
+def test_no_mode_or_mode_syntax_remains() -> None:
+    text = _skill().lower().replace("failure modes", "")
+    assert not re.search(r"\bfast\b|\bmodes?\b", text)
 
 
-def test_the_description_tells_the_user_what_fast_costs_and_keeps() -> None:
+def test_the_description_is_plain_and_explicit_only() -> None:
     description = yaml.safe_load(_skill().split("---\n", 2)[1])["description"]
     assert_rule(
         description,
-        "`fast:`",
-        "only `fast`",
-        "finish sooner",
-        "more subagents and tokens",
-        "same checks",
-        "no added review",
-        "use only when the user explicitly invokes /orchestrate",
+        "coordinates subagents for the current task or a supplied task",
+        "use only when the user explicitly invokes /orchestrate with or without a task",
     )
+    assert "`" not in description
 
 
-def test_both_modes_split_before_deep_reading_and_dispatch_together() -> None:
+def test_outside_limits_win_and_a_missing_task_starts_nothing() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(dispatch, "limits from a parent agent or the active workflow", "override")
+    assert_rule(dispatch, "no task is given or under discussion", "ask for one", "start nothing")
+
+
+def test_the_task_is_split_before_deep_reading_and_dispatched_together() -> None:
     dispatch = _section(_skill(), "Dispatch")
     assert_rule(dispatch, "at most three quick lookups", "split the task into units", "before deeper reading")
     assert_rule(dispatch, "unit", "one question or one change", "its own finish condition")
-    assert_rule(dispatch, "in one line", "the mode", "starting now", "a limit removed")
+    assert_rule(dispatch, "in one line", "starting now", "a limit removed")
     assert_rule(dispatch, "all ready handoffs in one message", "host's limit", "queue the rest")
     assert dispatch.index("quick lookups") < dispatch.index("all ready handoffs")
 
 
 @pytest.mark.contract(ROUTING)
-def test_the_default_hands_off_every_unit_of_hands_on_work() -> None:
+def test_the_coordinator_hands_off_every_unit_of_hands_on_work() -> None:
     dispatch = _section(_skill(), "Dispatch")
     assert_rule(dispatch, "hand off every unit of hands-on work", "exploration, edits, tests and research")
-    assert_rule(dispatch, "hand off every unit", "whatever its size", "each step of a chain", "in order")
+    assert_rule(dispatch, "hand off every unit", "whatever its size", "remaining steps of a chain in order")
     assert_rule(dispatch, "in doubt", "hand it off")
 
 
@@ -131,28 +127,37 @@ def test_the_coordinator_takes_no_hands_on_unit_while_subagents_run() -> None:
     assert_rule(dispatch, "results conflict", "both claims", "evidence")
 
 
-def test_fast_mode_starts_more_subagents_in_one_separable_section() -> None:
+@pytest.mark.contract(ROUTING)
+def test_steps_without_a_coordinator_decision_are_one_unit() -> None:
     skill = _skill()
-    fast = _section(skill, "Fast mode")
-    assert_rule(fast, "only in fast mode")
-    assert_rule(fast, "free subagent slots filled", "while distinct useful work remains")
-    assert_rule(fast, "large investigations", "separable changes", "finer", "joining the parts is quick")
-    assert_rule(fast, "read-only work", "expect to need", "one step ahead", "drop it if its assumption fails")
-    assert_rule(fast, "up to three plausible causes", "evidence", "not its arrival order")
-    assert_rule(fast, "distinct question or change", "repeat an assignment only", "competing attempts")
     assert_rule(
-        fast, "alone blocks progress", "hand off only the narrower question", "without redoing the delegated unit"
+        _section(skill, "Dispatch"),
+        "need no decision of yours between them",
+        "finding a cause, fixing it and running its check",
+        "one unit for one subagent",
+        "do not split them into a `scout` and then an `implementer`",
     )
-    assert_rule(fast, "never speculate with edits")
-    assert "extra" not in fast
-    rest = skill.replace(fast, "")
-    for only_fast in ("slots filled", "one step ahead", "plausible causes", "narrower question", "distinct question"):
-        assert only_fast not in rest, only_fast
+    routing = _section(skill, "Routing")
+    assert_rule(
+        routing,
+        "cause of a defect is unknown",
+        "one `implementer`",
+        "the investigation, the fix and its check",
+        "read scope wide enough to find the cause",
+        "write scope",
+    )
+    assert_rule(routing, "`scout`", "whose answers you need", "decide", "split")
 
 
-@pytest.mark.contract(REVIEW_TIMING)
-def test_fast_mode_keeps_the_checks_and_authorizes_no_review() -> None:
-    assert_rule(_section(_skill(), "Fast mode"), "same checks", "authorizes no review or rework")
+def test_a_request_for_broader_delegation_starts_more_distinct_subagents() -> None:
+    assert_rule(
+        _section(_skill(), "Dispatch"),
+        "user asks for more active or broader delegation",
+        "finer",
+        "more subagents up to the host's limit",
+        "distinct assignment",
+        "unless a selected pattern needs competing attempts",
+    )
 
 
 @pytest.mark.contract(ROUTING)

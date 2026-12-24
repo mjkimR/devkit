@@ -1,7 +1,7 @@
 ---
 id: SPEC-orchestrate-fast
-title: Active delegation in orchestrate and a fast mode
-summary: The orchestrate skill hands off all hands-on work by default, before deep reading, and offers an explicit fast mode that starts more subagents at once to finish sooner.
+title: Active delegation in orchestrate
+summary: The orchestrate skill hands off all hands-on work before deep reading, keeps steps that need no coordinator decision in one unit and has no modes.
 status: in-progress
 created: 2026-12-24
 related_capabilities: [CAP-DIST-essential-bundle]
@@ -9,14 +9,17 @@ related_usecases: []
 workflow: sdd-spec-feature
 ---
 
-# [SPEC-orchestrate-fast] Active delegation in orchestrate and a fast mode
+# [SPEC-orchestrate-fast] Active delegation in orchestrate
 
 ## 1. Problem Statement & Motivation
 
 A user who invokes `orchestrate` expects the coordinator to delegate actively. Up to v0.2.1 the skill had no exception
 for inline work. A later change let the coordinator keep small work, with no recorded reason. The skill also does not
 say when to split or what the coordinator does meanwhile. Coordinators therefore read deeply first, hand off late and
-do hands-on work themselves. A user who prefers a shorter wait over token cost has no way to ask for it.
+do hands-on work themselves.
+
+Splitting too finely also costs time. When the coordinator hands an investigation, its fix and the check to different
+subagents in turn, it re-examines the result between the steps.
 
 The skill also compares the worktree around each read-only assignment, which adds a step per subagent when several run
 together.
@@ -25,14 +28,14 @@ together.
 
 - **US-1**: As a user, I want `orchestrate` to hand off all hands-on work early so that independent parts run together
   and the coordinator's context stays free for the plan and decisions.
-- **US-2**: As a user, I want to ask for a faster finish explicitly so that I accept more subagents and tokens only
-  when time matters.
-- **US-3**: As a user, I want the same checks and no unrequested review in either mode so that speed changes neither
-  the scope nor the reliability of the result.
+- **US-2**: As a user, I want one subagent to carry steps that need no decision between them so that handoffs do not
+  slow the task down.
+- **US-3**: As a user, I want to ask for broader delegation in plain words so that I need no mode or syntax.
+- **US-4**: As a user, I want no unrequested review so that active delegation does not widen the scope of my task.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: Numbered levels, a thorough mode and any other mode.
+1. **Scope Excluded**: Modes, levels and any mode syntax in the arguments.
 2. **Scope Excluded**: Worktree fan-out that accepts merge conflicts, and concurrent writers on one file.
 3. **Scope Excluded**: Changes to the stance document, the pattern files or the SDD and adaptive workflows that read
    them.
@@ -40,36 +43,37 @@ together.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] Mode selection
-- **Given** the arguments of an `orchestrate` invocation
-- **When** they start with exactly `fast:` or consist only of `fast`
-- **Then** fast mode applies to the text after `fast:`, or to the task already under discussion when no text follows
-  `fast` or `fast:`
+### [AC-01] Task selection
+- **Given** an `orchestrate` invocation
+- **When** its arguments contain text
+- **Then** every word is the task
 
-When a task is needed and none is under discussion, the coordinator asks for one and starts nothing.
+Without arguments the task under discussion applies. When there is none, the coordinator asks for a task and starts
+nothing.
 
-The mode word is removed before the remaining text is read as the task. The skill states that the mode is unrelated to
-any host model-speed setting.
+### [AC-02] Unit size
+- **Given** steps that need no decision of the coordinator between them, such as finding a cause, fixing it and running
+  its check
+- **When** the coordinator splits the task
+- **Then** one subagent receives them as one unit, not a `scout` followed by an `implementer`
 
-### [AC-02] Ordinary task text keeps the default
-- **Given** arguments that begin with the word "fast" but match neither form, such as `fast refresh is broken`
-- **When** the skill selects a mode
-- **Then** the default applies and every word is the task
+For a defect with an unknown cause, one `implementer` receives the investigation, the fix and its check, with a read
+scope wide enough to find the cause and a write scope. A `scout` receives a question whose answer the coordinator needs
+to decide, split work or answer the user. The remaining steps of a chain are handed off in order.
 
-### [AC-03] Description of the choice
+### [AC-03] Plain description
 - **Given** the skill's `description`
 - **When** a user reads it in a skill listing
-- **Then** it states how to select fast mode, that it finishes sooner by using more subagents and tokens, and that it
-  runs the same checks and adds no review
+- **Then** it states what the skill does and that only an explicit invocation starts it, and describes no argument syntax
 
-### [AC-04] Dispatch in both modes
+### [AC-04] Dispatch
 - **Given** a task with more than one unit, a unit being one question or change with its own finish condition
-- **When** the coordinator starts it in either mode
-- **Then** it makes at most three quick lookups, splits the task before deeper reading, states the mode, what is
-  starting and anything a limit removed in one line, and sends all ready handoffs in one message up to the host limit
+- **When** the coordinator starts it
+- **Then** it makes at most three quick lookups, splits the task before deeper reading, states what is starting and
+  anything a limit removed in one line, and sends all ready handoffs in one message up to the host limit
 
-The coordinator hands off every unit of exploration, edits, tests and research, whatever its size, and each step of a
-chain in order. In doubt it hands the unit off. The coordinator's own actions are only these:
+The coordinator hands off every unit of exploration, edits, tests and research, whatever its size. In doubt
+it hands the unit off. The coordinator's own actions are only these:
 
 - the plan, decisions, integration of results with the required worktree comparisons, and talking to the user
 - the at most three quick lookups before the first dispatch
@@ -82,25 +86,16 @@ While subagents run, the coordinator prepares the next handoffs and integrates a
 hands-on unit of its own. A dependent unit starts when its own inputs arrive. Conflicting results reach the user as
 both claims with their evidence.
 
-### [AC-05] Fast mode additions
-- **Given** fast mode
+### [AC-05] Broader delegation on request
+- **Given** a user who asks for more active or broader delegation
 - **When** the coordinator dispatches work
-- **Then** it follows the same hand-off rule and keeps the host's free subagent slots filled while distinct useful work
-  remains
+- **Then** it splits independent work finer and starts more subagents up to the host's limit, each with a distinct
+  assignment unless a selected pattern needs competing attempts
 
-It splits large investigations and separable changes finer when joining the parts is quick, starts probably needed
-read-only work one step ahead and drops it if its assumption fails, and investigates at most three plausible causes at
-once. It accepts answers on evidence instead of arrival order.
-
-Each subagent receives a distinct question or change, and an assignment repeats only for a selected pattern that needs
-competing attempts. When one result alone blocks progress and a narrower answer is enough, the coordinator hands off
-only the narrower question. No subagent makes a speculative edit, and no file gets a second writer.
-
-### [AC-06] Checks and review stay the same
-- **Given** either mode
+### [AC-06] Repair and review
+- **Given** an orchestrated task
 - **When** implementation finishes
-- **Then** the checks are the same and no code review or rework starts unless the user, the task or another invoked
-  skill asks for it
+- **Then** no code review or rework starts unless the user, the task or another invoked skill asks for it
 
 A requested review or independent verification goes to a `reviewer` with the material, its revision and the criteria.
 A failed required check gets one repair handoff with the failure output; this is unfinished work, not rework. When the
@@ -120,11 +115,11 @@ running.
 - **Given** the changed skill
 - **When** its carried stance is compared with the stance document
 - **Then** both are byte-identical, and the skill states that limits from a parent agent or the active workflow
-  override either mode
+  override its dispatch steps
 
 ## 5. Assumptions
 
 - A batch ends when none of its kind, readers or writers, is running, because rolling dispatch can
   start a subagent before an earlier one returns.
-- The host limit and the rule against repeated assignments bound the number of subagents; no count cap is needed.
-- The fast rules can be dropped after a timing experiment, so they occupy one section of their own.
+- The host limit and the rule that assignments are distinct bound the number of subagents; no count cap is needed.
+- A user who finds the delegation too slow asks for more in plain words, so no argument syntax is needed.
