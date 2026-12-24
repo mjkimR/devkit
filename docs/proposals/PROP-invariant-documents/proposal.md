@@ -1,7 +1,7 @@
 ---
 id: PROP-invariant-documents
 title: Collect behavior rules in invariant documents
-summary: "Add an INV document kind that owns every behavior rule of one subject, narrow capabilities to purpose, scope and interface commitments, and keep formal verification optional."
+summary: "Add an INV document kind that owns every behavior rule of one subject, narrow capabilities to purpose, scope and interface commitments, and check subjects with states by a TLA+ model."
 status: draft                         # draft | reviewing | accepted
 created_at: 2026-12-24
 target_area: capabilities/documents/
@@ -39,13 +39,17 @@ Two trials wrote such rules down exactly and searched their states. Each found a
 
 Much of that result came from collecting and restating the rules, and less from the search.
 
-**Hypothesis**: If one document owns every behavior rule of a subject, authors and agents find missing and conflicting
-rules that they miss across several capabilities. The collected document has this value without a formal tool.
+A later trial collected the request ownership rules and modelled them in TLA+. Collecting them exposed cases the sources
+leave open and places where they disagree (`MAT-invariant-documents-trial`). The model reported every gap that a
+hand-written table had shown, and further ones (`MAT-invariant-model-trial`).
+
+**Hypothesis**: If one document owns every behavior rule of a subject and a model must give each combination of state and
+event an outcome, missing and conflicting rules are found by a check and not by a reader's attention.
 
 ## 2. Technical Spike Questions
 
-Planning answers Q1 to Q3 with a draft of the request ownership document in this proposal's `materials/`, before any
-code changes.
+`MAT-invariant-documents-trial` answers Q1 to Q3 for request ownership: sorting is reliable, `docs/` grows, and agents
+answer about equally well. Q4 to Q9 stay open for Planning.
 
 - **Q1**: Does the sorting question in section 3 place sentences reliably? Let two agents sort the same sentences
   independently and compare. Record every disagreement and the wording that settles it.
@@ -57,10 +61,13 @@ code changes.
   ADRs and completed specs cite old IDs. Compare a rule-level alias with rewriting current citations only.
 - **Q5**: How does an agent working on one capability load the rules it follows? Compare listing the IDs with having
   `devkit docs show` print the followed rules.
-- **Q6**: How does a document show that a model or enumeration ran on an older rule text? Compare a recorded digest of
-  the rules with a review instruction.
+- **Q6**: How does a document show that a model ran on an older rule text? Compare a recorded digest of the rules with a
+  review instruction.
 - **Q7**: Where is the line to `domain/`, which also describes lifecycles? The starting point is that a domain document
   says what a state means and an invariant document says which changes are allowed.
+- **Q8**: How does a project run its models? Compare a `devkit` command, a pytest helper and a CI step. Settle where the
+  checker comes from, how its version is pinned and what happens where Java is missing.
+- **Q9**: Where does a model live? The starting point is beside its invariant document.
 
 ## 3. Proposed Design & Impact
 
@@ -108,28 +115,40 @@ If a moved subject leaves a capability with only purpose and scope, merge it int
 
 1. The subject, its shared state and what it leaves out.
 2. Numbered rules in the existing EARS form, each with the ID `<INV ID>#<slug>`.
-3. If the subject has states, a table of states against events. Each cell cites a rule or says why the event cannot
-   occur. An empty cell is a gap to settle before the document becomes `active`.
-4. How far the rules were checked.
+3. For each rule, how it is checked: model, `devkit rules check`, test or review.
+4. If the subject has states, the path of its TLA+ model. A table of states and events is generated from the model on
+   demand and never written by hand.
 
-### Checking levels
+### Checks
 
-| Level | Work | Applies to |
-| --- | --- | --- |
-| Collected | Rules in one place, state and event table reviewed | Every invariant document |
-| Light | Tests linked to rules, enumeration of condition combinations | Rules that code can confirm |
-| Formal | A model checked with a tool such as TLA+ | Subjects that meet the condition below |
+| What is checked | How |
+| --- | --- |
+| States, order, concurrent sessions, interruption and missing decisions | TLA+ model |
+| Format and required fields visible in the files | `devkit rules check` |
+| Whether the commands follow the rules | pytest |
+| Whether a person decided, and whether the model means what the rules say | Review |
 
-Formal checking is a choice for a subject whose failure is costly and that has at least one of these properties:
+A subject with states gets a model by default. The model has two parts:
 
-- Several tasks or sessions change the same state.
-- Work resumes or rolls back after an interruption.
-- The possible orders are too many to review by hand.
-- Gaps in its rules have already caused repeated problems.
+- **Decisions**: every combination of state and event has an outcome and names the rules that decide it. The check fails
+  on a missing, undecided or conflicting combination.
+- **Behavior**: sessions, interruptions and retries over time, for subjects where several sessions change the state or
+  work resumes after an interruption.
 
-The tool follows from the nature of the rules. The rule text stays the owner, and a model is evidence about it. Each
-document states its level and names the rules a check left out, so collected rules are not taken for verified ones. Test
-links stay computed (`ADR-computed-rule-status`) and are not copied into the document.
+The user settles each undecided combination. An agent does not fill it with a plausible rule.
+
+The rule text stays the owner, and the model is evidence about it. A passing model proves neither that it matches the
+text nor that the code follows it. A separate reviewer therefore compares model and text, and tests derived from the
+model's transitions run the real commands. Each result states its bounds.
+
+Lean is no default. Consider it for a pure function whose failure is costly and for which property tests are too weak.
+
+### Moving a subject
+
+1. Collect the rules and keep a list of every difference from the sources.
+2. Judge each difference by its effect: it decides an open case, exposes a disagreement or is a mistake.
+3. Correct the mistakes. The user decides the open cases and disagreements.
+4. A separate reviewer compares the corrected rules with the sources.
 
 ### Changes
 
@@ -141,18 +160,18 @@ links stay computed (`ADR-computed-rule-status`) and are not copied into the doc
 - A check that each ID in `invariants:` resolves. Whether a sentence is a behavior rule stays a review question.
 - The first subject of this repository, request ownership, moved out of its current places.
 
-Consuming projects get the kind with the `docs` bundle and need no external tool. A project that writes no invariant
-document sees no change.
+Consuming projects get the kind with the `docs` bundle. Only a project that keeps a model needs Java and the TLA+ checker.
+A project that writes no invariant document sees no change.
 
 ### Size
 
-Three dependent waves: the kind with rule IDs and evidence, the writing guidance with the ownership split, and the
-request ownership subject.
+Three dependent waves: the kind with rule IDs and evidence, the writing guidance with the ownership split and the model
+checks, and the request ownership subject with its model.
 
 ### Non-goals
 
-- **A formal tool in devkit.** No TLA+, Alloy, Z3 or Lean dependency, runner or result format. Propose an optional
-  extension when a subject meets the condition above and its project wants the check to run repeatedly.
+- **The checker inside a devkit package.** No wheel ships `tla2tools.jar` or requires Java.
+- **Alloy, Z3 or Lean support.** Propose it when a subject needs what TLA+ and tests cannot check.
 - **Moving every capability rule.** The repository has 1125 of them.
 - **Invariant documents under a capability.** Shared rules would have no single place, and gaps between features would
   stay outside every document.
@@ -162,13 +181,13 @@ request ownership subject.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Record results for Q1 to Q3 and settle Q4 to Q7 before acceptance. Stop before adding the kind if one of these holds:
+Settle Q4 to Q9 before acceptance. Stop before adding the kind if one of these holds:
 
 - The two agents keep disagreeing on the sorting question after its wording is revised.
-- The collected document adds text without removing the statements it should replace.
+- The statements that a collected document replaces cannot be removed.
 - Agents answer less accurately with the draft than with the current documents.
 
-In that case keep the state and event table as guidance in `capability-writing` and leave ownership unchanged.
+In that case keep the model beside the capabilities, citing their rule IDs, and leave ownership unchanged.
 
 After delivery, review the first three subjects. Count the gaps found while collecting them, the rules that later
 appeared outside their document and the capabilities that had to merge. If collecting finds no gaps and rules keep
