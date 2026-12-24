@@ -1,6 +1,6 @@
 schema = 1
 name = "development"
-version = "0.2.2"
+version = "0.3.0"
 default_preset = "core"
 auto_select = false
 
