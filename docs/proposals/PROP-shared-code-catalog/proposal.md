@@ -88,16 +88,29 @@ preserving separate implementations where the contracts differ.
 | Q6 | `code-sweep` names no command. If the repository's agent guide documents a way to publish shared code, it proposes an entry in that form. Otherwise it proposes only the consolidation. |
 | Q7 | The correct kind puts all 12 frontend symbols into the first three. Final choices were already correct without it. |
 
-Both stop conditions of section 4 apply. The first keeps only the sweep changes. The second keeps the guidance too and omits the
-command and markers. Three directions remain:
+The user then rejected search as the way to find shared code, because its result depends on the query.
+`MAT-shared-code-catalog-map-trial` tests a grouped map instead, and `MAT-shared-code-catalog-moonshot` holds independent designs.
 
-| Direction | Contents | Evidence |
-| --- | --- | --- |
-| Guidance and sweep (recommended) | Search and decision table in the existing overlap sections of both workflows, limited to code symbols. Three sweep edits: look for owners outside the selected roots, list every caller of a consolidation, label a duplicate written after its owner. | Guidance: 3 of 3 against 0 of 3 for the copied helper. Sweep edits: untested. |
-| Sweep only | The three sweep edits | Untested. The sweep already found the copied helper after the fact. |
-| Full catalog | Section 3 as written | No replay failed in a way that it would have prevented. |
+- An agent that read the marked functions grouped by topic chose the correct one first in 24 of 24 tasks. It avoided all ten
+  misleading functions and recognized 13 of 14 tasks without a match.
+- With all functions in the index, search placed the correct one first in 15 of 24 tasks with markers and 11 without. The markers
+  therefore stay, and Q3 does not justify removing them.
+- A binding rule to move a private helper to a shared owner first removed the new copy in 9 of 9 runs. It did so with every way
+  of finding code, so that task shows no advantage of the map.
+- A check for equal functions found all seven known copies of `revision`.
 
-Section 3 describes the full catalog until the direction is decided. Planning then rewrites it with its size and boundaries.
+The proposed direction replaces the search command:
+
+| Part | Function |
+| --- | --- |
+| Marker | As in section 3, with a topic and no `kind` filter |
+| Map | `devkit shared map --for <path>` prints every visible marked symbol by topic, then the names of the other functions of the target package by file. It takes no query. |
+| Planning | Read the map once per plan and record `use`, `extend` or `separate` per behavior |
+| Move first | `extend` of a private helper moves it to a shared owner before the feature work, without a local copy |
+| Copy check | A rule reports a function equal to an existing one before commit, with a reasoned exception |
+
+The copy check changes a non-goal of section 3. A map beyond one readable page, a frontend map and a helper that the plan never
+lists are untested. Section 3 describes the earlier search design until the direction is accepted.
 
 ## 3. Proposed Design & Impact
 
