@@ -1,7 +1,7 @@
 ---
 id: MAT-request-ownership-rules
 title: Draft of the request ownership rules
-summary: "Trial draft of an invariant document: the rules that decide which published record owns a backlog request, with the states, events and open gaps. It is no contract; the capabilities stay in force."
+summary: "Trial draft of an invariant document: the rules that decide which published record owns a backlog request, after the user settled the open cases. It is no contract; the capabilities stay in force."
 created_at: 2026-12-24
 ---
 
@@ -9,8 +9,8 @@ created_at: 2026-12-24
 
 This is the draft of `INV-request-ownership` that `MAT-invariant-documents-trial` describes and that
 `MAT-invariant-model-trial` models. It is trial evidence and binds nobody: the rules in the capabilities and the
-`shared-backlog` instruction stay in force. IDs of the form `INV-request-ownership#<slug>` name the rules below. Some
-rules decide cases that the sources leave open, and the user has not confirmed them.
+`shared-backlog` instruction stay in force. IDs of the form `INV-request-ownership#<slug>` name the rules below. The user
+confirmed on 2026-12-24 how the open cases are decided.
 
 ## Subject
 
@@ -20,12 +20,12 @@ ref owns it and which task may work on it. The Host changes that owner for the u
 | State | What the published ref holds |
 | --- | --- |
 | `Queued` | A neutral proposal. No task has the request. |
-| `Draft` | A proposal bound to SDD, adopted from a neutral request or created as a formal draft. |
+| `Draft` | A proposal bound to SDD, adopted from a neutral request or created as a formal draft. It waits until a published `plan-<slug>` branch claims it. |
 | `Active` | An Adaptive workspace whose task is working. |
 | `Paused` | An Adaptive workspace whose task is on hold. |
 | `Completed` | An Adaptive workspace with a verified outcome. |
-| `Returned` | An ended attempt. A fresh `Queued` successor holds the remaining scope. |
-| `Disposed` | No record. The request was dropped, split, replaced or done as a session. |
+| `Returned` | An ended attempt. A fresh `Queued` successor holds the remaining scope, unless the user dropped the work. |
+| `Disposed` | No record. The untaken request was dropped, split, replaced or done as a session. |
 | `Conflicting` | Records that contradict each other or name no single owner. |
 
 A prepared change that is not published is a candidate. A candidate is no state: the published one still applies.
@@ -56,28 +56,40 @@ Other documents own these neighbours:
    apply any history exemption, even if it is marked completed.
 6. **No invented owner**: A fix MUST NOT invent a binding or a state.
 7. **Reading claims nothing**: Listing and capturing requests MUST NOT convey ownership or start a workflow.
+8. **Approved repair**: WHILE a record is conflicting, the Host MUST only read and report it and keep its dependents
+   blocked. The Host proposes a repair with its evidence and MUST apply it only after the user's approval. If the
+   evidence shows that an attempt ended, a repair MAY correct its links, identities and markers but MUST keep it ended.
+9. **Disputed end**: IF the evidence leaves open whether an attempt ended, THEN the user MUST decide that from the
+   evidence before a repair. Finding that it never ended is no reopening. An attempt whose successor was published
+   MUST stay ended.
 
 ### Waiting in the backlog
 
-1. **Capture**: WHEN the user defers work under either approach, the Host MUST save the request and its rationale in a
-   neutral proposal without selecting a task, a workflow or an estimate.
+1. **Capture**: WHEN the user defers work that has no record yet, the Host MUST save the request and its rationale in
+   a neutral proposal without selecting a task, a workflow or an estimate.
 2. **Queue on decision**: The Host MUST leave an incidental idea as a note until the user decides to queue it.
 3. **Immediate work**: WHEN work starts at once, the Host MAY omit both the request and the workspace.
 4. **No expiry**: WHEN a request ages or its milestone closes, the Host MUST retain it until an authorized transfer or
    disposition.
 5. **Unclaimed before change**: WHEN changing a neutral request, the Host MUST first verify that its published source
    is unclaimed and that no competing branch exists.
+6. **Take before work**: WHILE a request is `Queued`, the Host MUST NOT work on it or complete it before it is taken.
 
 ### Publishing a change
 
-1. **Single publication**: WHEN ownership changes, the Host MUST publish one validated change conditional on the
-   observed integration tip or through equivalent serialized checks.
+1. **Single publication**: WHEN a change alters the owner, the state or the text of a request, the Host MUST publish
+   one validated change conditional on the observed integration tip or through equivalent serialized checks. For a
+   draft the condition also covers its plan branch as observed, in one atomic step, and a claim meets the same
+   condition. New feedback needs no such condition.
 2. **Provisional candidate**: WHILE a change is unpublished, the Host MUST treat it as provisional and start neither
    delivery nor Planning from it.
 3. **No forced ref**: The Host MUST NOT force a ref.
 4. **Other checkouts**: The Host MUST leave other checkouts untouched.
 5. **Last valid owner**: IF a decision, reference, open follow-up or recovery fact lacks a verified durable
    destination, or a needed edit exceeds the Host's authority, THEN the Host MUST retain the last valid owner.
+6. **Landing check**: WHEN landing work, the Host MUST check at the tip it merges onto that the attempt is still open,
+   and repeat the check if the tip moves. IF the attempt has ended, THEN the Host MUST keep the work unlanded and
+   report it. A merge without conflicts does not show that the attempt is open.
 
 ### Taking a request
 
@@ -97,6 +109,15 @@ Other documents own these neighbours:
    conflicting record, THEN it MUST leave that record unchanged: the operation refuses, cleanup skips it. Rewriting
    references in a live record is allowed.
 8. **Standalone workspace**: WHERE a workspace takes no queued request, it MAY omit pickup evidence.
+9. **Draft claim**: A formal draft is claimed by the task that first publishes its `plan-<slug>` branch where every
+   clone can see it, and only WHILE that branch exists. Adoption records its task but claims nothing, and that record
+   does not conflict with a later claim by another task. Once the branch is gone, any task may claim the draft. A
+   draft MUST NOT return to `Queued`: a postponed draft stays a draft, and abandoned work is rejected. Postponing alone
+   keeps the claim.
+10. **Leftover branch**: IF a `plan-<slug>` branch exists while the published ref holds no formal proposal or spec for
+    it, THEN the Host MUST report it. The task that published the branch MAY remove it. In a session of another task, or
+    if that task cannot be established, the Host MUST remove it only after the user's approval. The removal is
+    conditional on the integration tip and the branch as observed.
 
 ### Continuing or retrying
 
@@ -104,45 +125,62 @@ Other documents own these neighbours:
    default changed.
 2. **Resume match**: WHEN resuming an `Active` or `Paused` workspace, the Host MUST first match its project, original
    task, source and assignments, and its checkpoint if one survives.
-3. **Retry reuses**: WHEN a retry finds a published match on original ID, source revision, project and task, the Host
-   MUST reuse that result once. For an edit, pause, resume, ending or disposition, the match is its published state
-   and commit.
-4. **Retry rebuilds**: WHEN a retry finds no published match and the source or the task's own workspace still owns the
-   request, the Host MUST rebuild its own change from the observed tip.
-5. **Competing claim**: IF another task holds the published claim, THEN the Host MUST report that owner and stop.
+3. **Retry reuses**: WHEN a retry finds its own change in the published history, the Host MUST reuse that result and
+   MUST NOT apply the change again, even if later changes followed. The change is recognized by an identifier that
+   survives rewritten commits, never by the commit hash alone.
+4. **Retry rebuilds**: WHEN a retry does not find its own change and the rules still allow it at the observed tip, the
+   Host MUST rebuild it from that tip. A change counts as not found only if the complete history would show it.
+   Otherwise the Host reports and stops.
+5. **Competing claim**: IF another task holds the published claim, THEN the Host MUST report that owner and stop,
+   except for a change under `INV-request-ownership#ordered-change`.
 6. **Unknown outcome**: IF a retry can establish neither the source, a claim nor a published disposition, THEN the
    Host MUST preserve both candidates, report the gap and stop.
 7. **Pause keeps the claim**: WHEN pausing, the Host MUST retain the workspace and its task.
+8. **Reported refusal**: IF a retry neither reuses nor rebuilds its change, THEN the Host MUST report the published
+   state, or that it cannot be read, and stop.
+9. **Ordered change**: WHEN the user orders a pause, a return, a drop or a session reclassification in a session of
+   another task, the Host MUST show the current owner and obtain one confirmation before it applies the change. Work,
+   landing and completion stay with the owning task. Another task takes over Adaptive work only by a return and a
+   fresh pickup.
+10. **Resume before work**: WHILE a workspace is `Paused`, the Host MUST NOT work on it, land its work or complete it
+    before a published resume. Local work is judged by the ref that the session last read, landing and completion by
+    the integration tip.
+11. **Sessions of one task**: Several sessions of the owning task MAY work at once.
+    `INV-request-ownership#landing-check` decides whose work still counts.
 
 ### What moves with a request
 
-1. **Request content**: WHEN moving or returning a request, the Host MUST carry its text, choices and remaining scope
-   into the successor or its linked notes.
-2. **Outgoing prerequisites**: WHEN moving or returning a request, the Host MUST carry its namespace and outgoing
-   prerequisites and compare the resolved targets before publication.
+1. **Request content**: WHEN moving a request or returning it with a successor, the Host MUST carry its text, choices
+   and remaining scope into the successor or its linked notes.
+2. **Outgoing prerequisites**: WHEN moving a request or returning it with a successor, the Host MUST carry its
+   namespace and outgoing prerequisites and compare the resolved targets before publication.
 3. **Incoming prerequisites**: WHEN moving, returning or deleting a request, the Host MUST apply the user's
    disposition of each live incoming prerequisite in the same change.
 4. **Explicit waiver**: WHEN editing, moving, returning or deleting a request, the Host MUST remove a prerequisite
    only on the user's explicit waiver. Correcting a malformed reference is no removal.
-5. **Projected graph**: WHEN moving or returning a request, the Host MUST validate the projected prerequisite graph
-   across namespaces.
+5. **Projected graph**: WHEN moving a request or returning it with a successor, the Host MUST validate the projected
+   prerequisite graph across namespaces.
 6. **Open feedback**: WHEN moving, returning or deleting a request, the Host MUST move its open feedback exactly once
-   with IDs, observations and status intact, to the month-level backlog if there is no successor.
+   with IDs, observations and status intact, to the month-level backlog if there is no successor. Feedback that
+   arrives after the record is gone goes there too.
 7. **Milestone membership**: The Host MUST count only proposals as milestone members. A workspace keeps its former
    placement as evidence.
-8. **Placement on return**: WHEN returning a request, the Host MUST carry its priority and its milestone placement if
-   still valid.
+8. **Placement on return**: WHEN returning a request with a successor, the Host MUST carry its priority and its
+   milestone placement if still valid.
 9. **Origin is history**: The origin fields of pickup evidence and the return links MUST NOT act as an alias, a live
    reference, a prerequisite, a replacement for one or proof of completion. Lookup of a former request follows them.
    The outcome and verification in the same file are completion evidence under
    `INV-request-ownership#completion-proof`.
+10. **Fixed original**: WHILE a request is taken, the Host MUST leave the request text in the pickup evidence
+    unchanged, apart from rewritten references. Its owning task records a change of scope in the workspace on the
+    user's decision.
 
 ### Ending an attempt
 
-1. **Explicit return**: WHEN the user returns unfinished work, the Host MUST end the attempt as `returned` and keep
-   it.
-2. **One successor**: WHEN an attempt is returned, the Host MUST publish one fresh neutral request for the remaining
-   scope, with a new ID and links in both directions.
+1. **Explicit return**: The Host MUST return unfinished work only on the user's decision. It ends the attempt as
+   `returned` and keeps it.
+2. **One successor**: WHEN an attempt is returned and the user has not dropped the work, the Host MUST publish one
+   fresh neutral request for the remaining scope, with a new ID and links in both directions.
 3. **No reopening**: The Host MUST NOT reopen a returned or completed attempt. IF its outcome later proves wrong, THEN
    the follow-up MUST run as new work that links the attempt.
 4. **Returned is inactive**: A returned attempt MUST NOT satisfy a prerequisite, be recommended or count as work in
@@ -157,44 +195,20 @@ Other documents own these neighbours:
 9. **Absence is no delivery**: Transfer, removal, deletion, former placement and an empty milestone MUST NOT count as
    delivery.
 10. **Unchanged history**: Later operations MUST leave completed and returned attempts unchanged except for live
-    feedback, determined separately on each snapshot they read.
+    feedback and an approved repair, determined separately on each snapshot they read.
 11. **Reserved identities**: IDs and aliases of retained attempts MUST stay reserved in every namespace.
-12. **Authorized disposition**: The Host MUST drop, split or replace a request only on the user's decision.
+12. **Authorized disposition**: The Host MUST drop, split or replace a request only on the user's decision. A split or
+    replacement applies to an untaken request.
 13. **Session reclassification**: WHEN the user decides at pickup that a formal draft (`status: draft`) is `session`
     work and it meets the conditions of `ADR-delivery-classification`, the Host MUST delete it in one base commit and
     do the work under a new slug. Any other draft keeps its route. Neutral requests, proposals in review or accepted
     and spec Units are excluded.
-
-## States and events
-
-`gap` marks a combination that no existing rule decides.
-
-| State | A new task takes it | Its task resumes or retries | A second session of its task works on it | Pause | Return | Complete | Edit | Drop, split or replace |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Queued` | `INV-request-ownership#fresh-task` → `Active` by `INV-request-ownership#adaptive-pickup` or `Draft` by `INV-request-ownership#sdd-pickup` | published edit: `INV-request-ownership#retry-reuses`; otherwise: `INV-request-ownership#retry-rebuilds` | cannot occur: no task has it | cannot occur: no task has it | cannot occur: no attempt exists | cannot occur: no attempt exists | `INV-request-ownership#unclaimed-before-change` → `Queued` | `INV-request-ownership#authorized-disposition` → `Disposed` |
-| `Draft` | held by another task: `INV-request-ownership#competing-claim`; held by none: out of scope: Planning rules | resume: `INV-request-ownership#original-task`; retry: `INV-request-ownership#retry-reuses` | out of scope: SDD branch rules | cannot occur: `paused` exists for Adaptive only | `gap` | out of scope: completion follows handoff | out of scope: Planning rules | `INV-request-ownership#session-reclassification` → `Disposed`; otherwise out of scope: Planning rules |
-| `Active` | `INV-request-ownership#competing-claim` | resume: `INV-request-ownership#resume-match` → `Active`; retry: `INV-request-ownership#retry-reuses` | `gap` | `INV-request-ownership#pause-keeps-the-claim` → `Paused` | `INV-request-ownership#explicit-return` → `Returned` | `INV-request-ownership#retained-outcome` → `Completed` | another task: `INV-request-ownership#competing-claim`; its own task: out of scope: `CAP-DLV-adaptive-development` | `gap` |
-| `Paused` | `INV-request-ownership#competing-claim` | resume: `INV-request-ownership#resume-match` → `Active`; retry: `INV-request-ownership#retry-reuses` | `gap` | cannot occur: already paused | `INV-request-ownership#explicit-return` → `Returned` | `gap` | another task: `INV-request-ownership#competing-claim`; its own task: out of scope: `CAP-DLV-adaptive-development` | `gap` |
-| `Completed` | refused: `INV-request-ownership#unchanged-history` | resume refused: `INV-request-ownership#no-reopening`; retry of the ending: `INV-request-ownership#retry-reuses` | refused: `INV-request-ownership#unchanged-history` | refused: `INV-request-ownership#no-reopening` | refused: `INV-request-ownership#no-reopening` | cannot occur: already completed | refused: `INV-request-ownership#unchanged-history` | refused: `INV-request-ownership#unchanged-history` |
-| `Returned` | refused: `INV-request-ownership#unchanged-history`; take the successor | resume refused: `INV-request-ownership#no-reopening`; retry of the ending: `INV-request-ownership#retry-reuses` | refused: `INV-request-ownership#unchanged-history` | refused: `INV-request-ownership#no-reopening` | cannot occur: already returned | refused: `INV-request-ownership#no-reopening` | refused: `INV-request-ownership#unchanged-history` | refused: `INV-request-ownership#unchanged-history` |
-| `Disposed` | cannot occur: no record to take | `INV-request-ownership#retry-reuses`: the published disposition stands | cannot occur: no attempt exists | cannot occur: no record exists | cannot occur: no record exists | cannot occur: no record exists | cannot occur: no record exists | cannot occur: no record exists |
-| `Conflicting` | refused: `INV-request-ownership#conflicting-evidence` | refused: `INV-request-ownership#conflicting-evidence` | refused: `INV-request-ownership#conflicting-evidence` | refused: `INV-request-ownership#conflicting-evidence` | refused: `INV-request-ownership#conflicting-evidence` | refused: `INV-request-ownership#conflicting-evidence` | `gap` | refused: `INV-request-ownership#conflicting-evidence` |
-
-Every published change also follows `INV-request-ownership#single-publication`. The gaps are:
-
-- **Second session**: No rule says whether two sessions of the owning task may work at once, or how a running one learns of
-  an ending before it resumes or publishes.
-- **Return of a formal draft**: `INV-request-ownership#explicit-return` names no approach, but only an Adaptive
-  workspace can be `returned`.
-- **Finish while paused**: No rule says whether the task must resume first.
-- **Drop of owned work**: The `adaptive-dev` skill ends a task only on completion or return, while the shared backlog
-  instruction allows a drop without naming a state. No rule says whether the user must return the workspace first.
-- **Repair of a conflict**: No rule says who may restore an owner, or from which evidence.
+14. **Drop of taken work**: WHEN the user drops taken Adaptive work, the Host MUST end the attempt as `returned`,
+    record the reason and publish no successor.
+15. **Ways out**: Taken Adaptive work stops only by pause, completion, return or drop. A deferral without a return is
+    a pause. A split or a replacement first needs a return or a drop. Doing the work as a session first needs a drop.
 
 ## Checks
 
-| Level | Scope | Left out |
-| --- | --- | --- |
-| Collected | Rules gathered from their sources; the table reviewed by hand | Every rule: none was enumerated or model checked on this text |
-
-`MAT-invariant-documents-evidence` reports an earlier search on other wording. It is no evidence for this text.
+`request-ownership-model/` holds the TLA+ model of these rules. TLC prints the outcome of each state and event from
+`Decisions.tla`, so this document keeps no such table. `MAT-invariant-model-trial` records the results.
