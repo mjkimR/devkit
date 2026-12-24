@@ -1,0 +1,20 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T05:23:18.163196Z'
+status: completed
+summary: 'Final design reviewed: AC-01 to AC-08 confirmed as instruction text, one P3. Loosened checks with valid reasons: reader and non-native writer comparison once per batch (AC-07); the inline-work assertion is replaced by stricter hand-off and closed-list assertions.'
+findings:
+- issue: The before snapshot is undefined when a non-native writer joins a running batch of native writers.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:136
+  failure_condition: An implementer starts by rolling dispatch while a role-worker with allowed outputs is running.
+  suggested_action: Record the state before the first non-native writer of a batch starts.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test essential 203 passed; just test-affected 248 passed
+  lint: PASS just lint-check and devkit rules check --ci
+diff_scope:
+  base: 79dc0ff13764d660efefbb2792d120e634224b51
+  head: 801806c96da84cf33561a0211dcca98093075eef
