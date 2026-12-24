@@ -45,3 +45,34 @@ def test_the_fix_stage_points_to_the_cause_rule() -> None:
     reference = raw("skills/spec-specify/references/bugfix.md")
     section = reference[reference.index("## Stage `fix-verify`") :]
     assert_rule(section, "before editing", "**Cause before fix**", "`Evidence contract`")
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        (
+            "adjacent",
+            "characterized scope",
+            "contract",
+            "stay unchanged",
+            "(scope extension: <reason>)",
+            "`Write boundaries`",
+        ),
+        ("characterized scope changes", "devkit workflow return --unit <dir> --to characterize"),
+        ("contract change", "denied or not adjacent", "problem for the host"),
+    ],
+    ids=["extend", "characterize", "host"],
+)
+@pytest.mark.contract(f"{CAPABILITY}#fault-repaired-at-its-origin")
+def test_the_fix_stage_routes_an_origin_outside_the_boundary(route: tuple[str, ...]) -> None:
+    reference = raw("skills/spec-specify/references/bugfix.md")
+    section = reference[reference.index("## Stage `fix-verify`") :]
+    assert_rule(section, "should never exist", "origin lies outside", "`_Boundary:`", "never guard against the symptom")
+    assert_rule(section, *route)
+
+
+@pytest.mark.contract(f"{CAPABILITY}#matching-faults-follow-scope")
+def test_a_matching_fault_does_not_extend_the_boundary() -> None:
+    reference = raw("skills/spec-specify/references/bugfix.md")
+    section = reference[reference.index("## Stage `fix-verify`") :]
+    assert_rule(section, "same fault elsewhere", "report", "do not extend")

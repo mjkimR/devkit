@@ -1,0 +1,24 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T04:30:27.857395Z'
+status: completed
+review: review-01.yaml
+summary: 'The implementer verified both fixes: the lead sentence, AC-01 and the capability rule carry the condition that the state should never exist, and the route points to the write boundaries and sends denied files to the Host.'
+findings:
+- issue: The ban on guarding applies to every origin outside the boundary, while the canonical rule bans a guard only when the failing state should never exist.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/references/bugfix.md:42
+  failure_condition: A legitimate state is produced outside the boundary and crashes code inside it; the text forbids the correct handling there.
+  suggested_action: Carry the condition into the lead sentence, the test and AC-01.
+  resolution: resolved
+  severity: P2
+- issue: The extension route neither defines adjacent nor points to its definition, and omits the denied classes.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/references/bugfix.md:44
+  failure_condition: The origin is in an adjacent but denied file; the text directs a write that review must report as P1.
+  suggested_action: Point to Write boundaries of the development-worker subagent and route a denied file to the Host.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS just test-affected 2917, just test-e2e development 108
+  lint: PASS just lint-check, just check and devkit rules check

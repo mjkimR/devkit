@@ -30,6 +30,7 @@ def test_a_review_verifies_and_names_a_loosened_check(asset: str, record: str) -
         "exclusion",
         "disabled or downgraded rule",
         "suppression",
+        "removed, skipped or weakened test",
         "verify its reason",
         "name the change",
         record,

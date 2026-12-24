@@ -354,8 +354,8 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
 95. **Adaptive context**: The Host and roles MUST load the common context and `.devkit/managed/development/context/adaptive-dev.md` once per context before Adaptive work and after context loss. Inspection alone grants no SDD authority.
 96. **Legacy identity refusal**: The former `incubation` name MUST NOT be accepted as a bundle (`SELECTION_INVALID`) or approach (`DEVELOPMENT_CONFIG_INVALID`). The kernel MUST NOT read `.devkit/incubation.md` as a fallback.
 97. **Loosened checks verified**: WHEN a reviewed diff loosens a check (a raised limit, a new exclusion, a disabled or
-    downgraded rule, a suppression), the `reviewer` MUST verify its reason and name the change in its return, and
-    report a loosening whose reason it cannot verify as a finding. Test:
+    downgraded rule, a suppression, a removed, skipped or weakened test), the `reviewer` MUST verify its reason and name
+    the change in its return, and report a loosening whose reason it cannot verify as a finding. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
 
 ## 4. Interfaces and Data Contracts
