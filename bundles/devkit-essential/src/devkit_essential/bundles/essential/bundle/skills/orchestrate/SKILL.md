@@ -76,18 +76,21 @@ Follow these steps in both modes.
 
 1. Make at most three quick lookups, then split the task into units before deeper reading.
    A unit is one question or one change with its own finish condition.
-2. Hand off every unit of hands-on work: exploration, edits, tests and research. Hand off a unit whatever its size,
-   and each step of a chain in order. In doubt, hand it off.
+2. Except for the actions in step 3, hand off every unit of hands-on work: exploration, edits, tests and research.
+   Hand off a unit whatever its size, and each step of a chain in order. In doubt, hand it off.
 3. Do only the following yourself:
    - Make the plan and decisions, integrate results with the comparisons in Boundaries, and talk to the user.
    - Make the quick lookups in step 1.
    - Do a single trivial action whose brief would take longer than the action, unless the workflow requires delegation
      or independent verification. Several trivial actions in a row are one unit: hand them off together.
 4. Tell the user in one line the mode, what is starting now and anything a limit removed.
-5. Send all ready handoffs in one message, up to the host's limit, and queue the rest.
+5. Record the state that Boundaries compares, then send all ready handoffs in one message, up to the host's limit, and
+   queue the rest.
 6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
 7. Start each dependent unit when its own inputs arrive, not when every subagent is done.
 8. If results conflict, show the user both claims and their evidence.
+9. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
+   user in your final reply.
 
 ## Fast mode
 
@@ -114,7 +117,7 @@ Route each handed-off unit by task, preserving any roles the workflow specifies.
    give each to an `implementer` with the local checks to run. Collect the changes and check results.
    Do not start code review or rework unless the user, the task or another invoked skill asks for it.
    Coordinate a requested review under its rules.
-3. For a small edit or non-code change, assign each independent change to an `implementer` with its verification command.
+3. For a small edit or non-code change, give each unit to an `implementer` with its verification command.
 4. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
    Request results and any unrun checks. Authorize no source edits.
 5. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
@@ -144,4 +147,3 @@ Route each handed-off unit by task, preserving any roles the workflow specifies.
   Tell the `role-worker` or `reviewer` to read it first.
 - If a generic subagent this skill routes to is not available on the host, stop that delegation and report the
   missing subagent to the user; never substitute another subagent type.
-- Report unfinished work and each decision left to the user in your final reply.
