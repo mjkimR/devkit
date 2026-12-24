@@ -40,8 +40,10 @@ The limit removes most of the benefit of a lead for a task with several independ
 ### [AC-02] Shared worktree safety
 - **Given** writing subagents running together in a lead's worktree
 - **When** the lead briefs and collects them
-- **Then** each has its exact write paths, stages and commits nothing and runs no command that writes outside its paths
-- **And** once they stop, the lead compares actual changed paths with assigned paths before it runs the combined checks
+- **Then** each has its exact write paths, stages and commits nothing, runs no command that writes outside its paths and
+  checks only its own paths
+- **And** the lead writes nothing while they run
+- **And** once they stop, the lead confirms that HEAD and the index are unchanged and compares actual changed paths with assigned paths before it runs the combined checks
   or commits
 
 ### [AC-03] Host writers unchanged

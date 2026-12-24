@@ -1,0 +1,37 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T11:57:48.294350Z'
+status: completed
+summary: 'Independent check: all six targets changed as described; one P1, two P2 and one P3 on completeness.'
+findings:
+- issue: The capability and use case state a commit order that the guidance does not instruct.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:377
+  failure_condition: A lead that follows its role file commits before the comparison, against the MUST rule.
+  suggested_action: Fix the guidance.
+  resolution: open
+  severity: P1
+- issue: ADR-spec-worktree-orchestrator still says nested adaptive writers keep separate worktrees and is not a target.
+  evidence: docs/decisions/2026-12/20261207-spec-worktree-orchestrator.md:35
+  failure_condition: A reader concludes that a lead's subagents need separate worktrees.
+  suggested_action: Supersede the clause in part and list the file.
+  resolution: open
+  severity: P2
+- issue: The change lets the lead write while its subagents write, which the isolation decision forbids and no rule states.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/adaptive/roles/lead.md:33
+  failure_condition: A lead edits an unassigned file while its subagents run.
+  suggested_action: Restore that the lead writes nothing while a writing subagent runs, also in the rule.
+  resolution: open
+  severity: P2
+- issue: The capability names no owning decision for a lead's shared worktree.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:50
+  failure_condition: A reader does not find the decision behind the two lead rules.
+  suggested_action: Name ADR-lead-shared-worktree there.
+  resolution: open
+  severity: P3
+checks:
+  tests: SKIP not run by the reviewer
+diff_scope:
+  base: 4c74d7b6afac0d747c354b8e0e22d94fb5223b57
+  head: f919e6d8701dbd84e47da921db613d057c41dcb5

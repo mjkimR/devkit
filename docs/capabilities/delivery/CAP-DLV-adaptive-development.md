@@ -48,7 +48,7 @@ and `ADR-adaptive-check-tiers` owns the task, batch, gate and landing tiers and 
 `CAP-DLV-adaptive-development#independent-installation`, `CAP-DLV-adaptive-development#governing-documents` and
 `CAP-DLV-adaptive-development#batch-current-state-documents`. `ADR-coordinator-led-adaptive-delegation` owns active
 delegation without a fixed team; `ADR-worktree-isolated-parallel-workers` owns isolated writers and aggregate
-verification.
+verification, and `ADR-lead-shared-worktree` owns the worktree a lead shares with its subagents.
 
 The Host finishes a requested action with its usual checks. For a delegated outcome it assesses representative
 usage across attempts and reports what remains unmet (`ADR-adaptive-goal-completion`).
@@ -375,8 +375,9 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
 101. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
      that request with the task and apply it on resume until the task ends or the user withdraws it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 102. **Lead worktree safety**: WHILE writing subagents share a lead's worktree, each MUST have its exact write paths,
-     stage and commit nothing and run no command that writes outside those paths. The lead MUST compare the actual
-     changed paths with the assigned paths after they stop, before the combined checks and any commit. Test:
+     stage and commit nothing, run no command that writes outside those paths and check only its own paths, and the lead
+     MUST write nothing. After they stop, the lead MUST confirm that HEAD and the index are unchanged and compare the
+     actual changed paths with the assigned paths before the combined checks and any commit. Test:
      `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 
 ## 4. Interfaces and Data Contracts

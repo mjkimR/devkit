@@ -30,10 +30,12 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 4. Tell each subagent that you stand in for the Host: it returns to you and reports conflicts to you.
 5. If the brief is read-only, start only read-only subagents and write nothing.
 6. Run independent parts together in your worktree, writing parts included when their write paths are disjoint. Settle any interface they share first, and run parts that share a file in sequence. For example, run one `implementer` on `src/parser/` beside another on `src/export/`.
-7. Give each writing subagent its exact write paths. Tell it to stage and commit nothing, and to run no command that writes outside those paths, such as a repository-wide formatter. Write no path a running subagent owns.
-8. Check each return against its brief. Once the writing subagents that ran together have stopped, compare the actual changed paths with their assigned paths. Repair a failure within the brief's repair bound.
-9. While no writing subagent runs, run the task-tier checks the brief lists on the combined result and fix in-scope findings until they pass; report a check that cannot run as unverified.
-10. Wait for every subagent you started before you return.
+7. Give each writing subagent its exact write paths. Tell it to stage and commit nothing, and to run no command that writes outside those paths, such as a repository-wide formatter. Limit its checks to its own paths, and have it report a failure outside them instead of fixing or retrying it.
+8. Before each group of writing subagents, record HEAD, `git status` and `git diff`. Write nothing yourself while any of them runs.
+9. Once the whole group has stopped, confirm that HEAD and the index are unchanged. Compare the actual changed paths with the assigned paths, and each subagent's reported paths with its own. Report a write outside them as a failure.
+10. Check each return against its brief and repair a failure within the brief's repair bound. Commit only after the comparison in step 9 and while no writing subagent runs.
+11. While no writing subagent runs, run the task-tier checks the brief lists on the combined result and fix in-scope findings until they pass; report a check that cannot run as unverified.
+12. Wait for every subagent you started before you return.
 
 ## Return
 

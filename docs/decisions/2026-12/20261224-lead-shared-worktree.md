@@ -5,7 +5,7 @@ summary: "For an adaptive lead with several independent edits, we run its writin
 status: accepted
 created_at: 2026-12-24
 proposal: SPEC-lead-parallel-writers
-supersedes: [ADR-worktree-isolated-parallel-workers, ADR-leads-on-request]
+supersedes: [ADR-worktree-isolated-parallel-workers, ADR-leads-on-request, ADR-spec-worktree-orchestrator]
 ---
 
 # [ADR-lead-shared-worktree] A lead's writers share its worktree on disjoint paths
@@ -33,11 +33,13 @@ writers. A user asks for leads to gain parallel work, and serial edits to unrela
 
 ## 4. Decision Outcome
 
-We share the lead's worktree, because disjoint paths and a single committer remove both causes of interference.
+We share the lead's worktree, because a single committer protects the index and HEAD, and disjoint paths with a later
+comparison limit cross-writes.
 
 - A lead runs writing subagents together when their paths are disjoint, and in sequence when they share a file. →
   `CAP-DLV-adaptive-development#lead-writers` (SHOULD, MUST)
-- Its subagents stage and commit nothing, and the lead compares actual with assigned paths once they stop. →
+- Its subagents stage and commit nothing, and the lead writes nothing while they run. Once they stop, the lead checks
+  HEAD and the index and compares actual with assigned paths before it commits. →
   `CAP-DLV-adaptive-development#lead-worktree-safety` (MUST)
 - Writers that the Host starts keep separate worktrees, because the boundary audit reads one worktree per task. →
   `CAP-DLV-adaptive-development#writer-isolation` (MUST)
@@ -46,11 +48,14 @@ Supersedes in part `ADR-worktree-isolated-parallel-workers`: the clause "Each co
 
 Supersedes in part `ADR-leads-on-request`: the clause "An adaptive lead runs its writers one at a time, because it owns one worktree" only.
 
+Supersedes in part `ADR-spec-worktree-orchestrator`: the clause "`ADR-worktree-isolated-parallel-workers` retains its separate-worktree decision for independent adaptive writers, including nested adaptive writers" for the subagents of a lead only.
+
 ## 5. Consequences
 
 - **Positive**: A task with several independent edits finishes in parallel under one lead.
 - **Negative / Risks**: A subagent's own check can see another part half done, so the lead's combined checks after all
-  writers stop decide. The comparison finds a write outside the assigned paths but does not prevent it.
+  writers stop decide. The comparison finds a write outside the combined assigned paths but does not prevent it.
+  It cannot tell which subagent wrote a path, so an unreported write into a sibling's file passes.
 
 ## 6. Confirmation
 

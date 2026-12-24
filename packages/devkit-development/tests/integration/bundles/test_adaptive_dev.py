@@ -272,9 +272,17 @@ def test_a_lead_runs_disjoint_writers_together_in_its_worktree() -> None:
         lead, "independent parts together in your worktree", "writing parts included", "write paths are disjoint"
     )
     assert_rule(lead, "parts that share a file in sequence", "settle any interface they share first")
+    assert_rule(lead, "wait for every subagent you started")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#lead-worktree-safety")
+def test_a_lead_protects_the_worktree_its_writers_share() -> None:
+    lead = (BUNDLE / "adaptive/roles/lead.md").read_text()
     assert_rule(lead, "exact write paths", "stage and commit nothing", "no command that writes outside those paths")
-    assert_rule(lead, "write no path a running subagent owns")
-    assert_rule(lead, "ran together have stopped", "actual changed paths with their assigned paths")
+    assert_rule(lead, "limit its checks to its own paths", "report a failure outside them")
+    assert_rule(lead, "before each group", "record HEAD, `git status` and `git diff`", "write nothing yourself while")
+    assert_rule(lead, "whole group has stopped", "HEAD and the index are unchanged", "actual changed paths")
+    assert_rule(lead, "commit only after the comparison", "while no writing subagent runs")
     assert_rule(lead, "while no writing subagent runs", "task-tier checks", "combined result")
     assert_rule(lead, "wait for every subagent you started")
     assert (BUNDLE / "adaptive/roles/../../skills/adaptive-dev/references/delegation.md").is_file()

@@ -8,6 +8,8 @@ targets:
     resolution: modified
   - file: docs/decisions/2026-11/20261106-worktree-isolated-parallel-workers.md
     resolution: modified
+  - file: docs/decisions/2026-12/20261207-spec-worktree-orchestrator.md
+    resolution: modified
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
     resolution: modified
   - file: docs/usecases/delivery/UC-advance-an-idea.md
@@ -28,8 +30,8 @@ formal_docs:
 | AC-02 | `#lead-worktree-safety` |
 | AC-03 | `#writer-isolation`, `#lead-authority` |
 
-- `ADR-lead-shared-worktree` supersedes in part one clause of `ADR-worktree-isolated-parallel-workers` and one of
-  `ADR-leads-on-request`.
+- `ADR-lead-shared-worktree` supersedes in part one clause each of `ADR-worktree-isolated-parallel-workers`,
+  `ADR-leads-on-request` and `ADR-spec-worktree-orchestrator`.
 - `UC-advance-an-idea` changes extensions 5b3 and 5b7 and Scenario 26.
 - The existing entrypoints cover the changed role and reference files. No planned rule, source feedback or deferred work
   applies.
