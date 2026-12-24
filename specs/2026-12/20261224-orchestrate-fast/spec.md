@@ -2,7 +2,7 @@
 id: SPEC-orchestrate-fast
 title: Active delegation in orchestrate
 summary: The orchestrate skill hands off all hands-on work before deep reading, keeps steps that need no coordinator decision in one unit and has no modes.
-status: in-progress
+status: completed
 created: 2026-12-24
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []

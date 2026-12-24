@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-orchestrate-fast
-status: pending
+status: resolved
 targets:
   - file: docs/decisions/2026-12/20261224-active-orchestrate-delegation.md
     resolution: modified

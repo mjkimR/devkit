@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T05:52:08.275116Z'
+status: completed
+summary: 'Final mode-free design: AC-01 to AC-08 confirmed as instruction text, one P2 and two P3. Loosened checks with valid reasons: comparison once per batch for readers and non-native writers (AC-07); the inline-work assertion is replaced by stricter ones.'
+findings:
+- issue: A diagnosis-only request matches both the scout route and the implementer route that edits code.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:99
+  failure_condition: The user only asks why something fails.
+  suggested_action: Condition the route on a defect that needs fixing.
+  resolution: open
+  severity: P2
+- issue: The one-unit rule does not say that the steps depend on each other.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:73
+  failure_condition: Two independent edits also need no decision between them.
+  suggested_action: Say dependent steps.
+  resolution: open
+  severity: P3
+- issue: The repair step dropped the precondition that the check belongs to a change.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:87
+  failure_condition: The user only asks to run tests and one fails.
+  suggested_action: Say a required check of a change.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS test_orchestrate_skill.py 22 passed
+  lint: SKIP not rerun; the Host reports PASS at bc11d4cc56f60bb7f0c8a58aaef781856aba9c22
+diff_scope:
+  base: 79dc0ff13764d660efefbb2792d120e634224b51
+  head: bc11d4cc56f60bb7f0c8a58aaef781856aba9c22
