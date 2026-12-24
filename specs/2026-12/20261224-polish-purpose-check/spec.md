@@ -2,9 +2,9 @@
 id: SPEC-polish-purpose-check
 title: Check a polished skill against its purpose
 summary: The polish skill reports when an agent can follow a skill without giving the user its intended result, or keeps work the skill assigns to a subagent.
-status: planned
+status: in-progress
 created: 2026-12-24
-related_capabilities: []
+related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
 workflow: sdd-spec-feature
 ---

@@ -359,7 +359,9 @@ def test_polish_reports_a_skill_that_can_miss_its_purpose() -> None:
         "behavior proposal",
     )
     assert_rule(checklist, "assigned to a subagent", "main agent", "when to hand it off", "missing trigger")
-    assert_rule((skill / "roles/critic.md").read_text(), "`Purpose: met`", "`Purpose: at risk`", "even without findings")
+    assert_rule(
+        (skill / "roles/critic.md").read_text(), "`Purpose: met`", "`Purpose: at risk`", "even without findings"
+    )
     report = _skill("polish-skill")
     assert_rule(report, "`Purpose: met / at risk`", "reason", "even when the outcome is clean")
 
