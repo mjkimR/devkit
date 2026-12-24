@@ -1,0 +1,22 @@
+---
+id: TASKS-orchestrate-fast
+spec: SPEC-orchestrate-fast
+plan: PLAN-orchestrate-fast
+---
+
+# Task Breakdown: `SPEC-orchestrate-fast` Balanced orchestrate default and a fast mode
+
+## Phase 1: Implementation
+
+- [ ] **Task 1.1**: Add mode selection, the dispatch behavior of both modes and per-batch reader comparison to the
+  skill, with failing contract tests first
+  - **_Boundary**: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md`, `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08_
+  - **Verification**: `just test essential`
+
+## Phase 2: Verification
+
+- [ ] **Task 2.1**: Verify the complete change
+  - **_Boundary**: `specs/2026-12/20261224-orchestrate-fast/`
+  - _Requirements: AC-06, AC-08_
+  - **Verification**: `just lint`, `just check`, `just test-affected` and `uv run devkit rules check --phase hygiene bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md`
