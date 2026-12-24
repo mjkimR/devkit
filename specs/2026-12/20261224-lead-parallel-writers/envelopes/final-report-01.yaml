@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T12:04:49.067425Z'
+status: completed
+summary: An adaptive lead runs writing subagents together in its one worktree on disjoint paths. They commit nothing, and the lead checks HEAD, the index and the changed paths after they stop, before it commits. Writers the Host starts keep separate worktrees. Whether live agents follow the guidance is untested.
+findings: []
+checks:
+  tests: 'PASS at 43dc77c31: just test-affected 2927 passed, e2e tier 108 passed'
+  build: PASS devkit-development wheel at 43dc77c31
+  lint: PASS lint-check, pyright and rules check --ci at 43dc77c31
+diff_scope:
+  base: 4c74d7b6afac0d747c354b8e0e22d94fb5223b57
+  head: 8869638cf1496149d166a8b07001d334d36bd11a
+activity_effort: medium

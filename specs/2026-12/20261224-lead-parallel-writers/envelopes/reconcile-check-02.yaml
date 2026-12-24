@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T12:04:37.743535Z'
+status: completed
+summary: Independent round 2; closes reconcile-check-01. All four findings are resolved, no new finding, and all seven targets match the full diff.
+findings: []
+unverified_areas:
+- Whether live agents follow the guidance
+checks:
+  tests: SKIP not run by the reviewer
+diff_scope:
+  base: 4c74d7b6afac0d747c354b8e0e22d94fb5223b57
+  head: 43dc77c311024668eb1cd499a83668a701b10da9

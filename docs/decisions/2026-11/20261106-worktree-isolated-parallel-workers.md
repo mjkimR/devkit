@@ -9,6 +9,8 @@ created_at: 2026-11-06
 
 # [ADR-worktree-isolated-parallel-workers] Separate worktrees for concurrent adaptive writers
 
+Superseded in part by `ADR-lead-shared-worktree`: the clause "Each concurrent writing agent, including a second-level child, owns a separate worktree and an explicit write boundary" for the subagents of a lead only.
+
 ## 1. Context & Problem Statement
 
 Concurrent writers in one checkout share files, index and HEAD even when their nominal file sets are disjoint.
