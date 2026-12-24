@@ -1,0 +1,52 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T12:14:20.905216Z'
+status: completed
+review: challenger-01.yaml
+summary: The user chose the full map direction, and the redesign settles the four findings left open.
+findings:
+- issue: 'Both stop conditions of section 4 are met and prescribe different outcomes: only the sweep changes, or the guidance too.'
+  evidence: proposal.md:271-273, 277-278; trial table with 2 of 2 in every process
+  failure_condition: The user accepts the decision table believing that the pre-registered condition selected it.
+  suggested_action: 'Decision needed: sweep changes only, or sweep changes plus the decision table as a stated exception. State which condition takes precedence. Recommended: sweep changes only.'
+  resolution: resolved
+  severity: P2
+- issue: The Q3 result omits the duplicate that recurred, and no other process was tried on it.
+  evidence: proposal.md:85; revision copied in runs L1 to L3; consolidated by 869ca7499
+  failure_condition: A reader takes Q3 as proof that a planning step cannot help.
+  suggested_action: Reword Q3 and run the full-size task with the table and no catalog.
+  resolution: resolved
+  severity: P2
+- issue: The column about edited shared frontend symbols is read as support for the decision table.
+  evidence: The table and the catalog came together in the K runs; the UserSelector edits fix real gaps of the fixture; only the backend query change alters every caller.
+  failure_condition: The table is kept for this reason and planners work around defects of a shared component at each call site.
+  suggested_action: Call the column descriptive and name which edits changed behavior for existing callers.
+  resolution: resolved
+  severity: P2
+- issue: The table defaults to separate in doubt, while the overlap guidance of both workflows prefers one owner or no default.
+  evidence: proposal.md:231; adaptive-dev references/discovery.md, Check for overlap; spec references/direction-axes.md
+  failure_condition: A planner reads both texts and gets opposite defaults.
+  suggested_action: If the table is kept, add it to the existing overlap sections, limit it to code symbols and state which text governs.
+  resolution: resolved
+  severity: P2
+- issue: Section 3 does not specify a reduced version, and its sweep bullets depend on markers and conflict with the Q6 answer.
+  evidence: proposal.md:92, 222, 246, 250; CAP-DIST-essential-bundle#self-contained-skills
+  failure_condition: A reduced version is accepted and the handoff carries marker rules, an oversized scope and a sweep instruction that names an unavailable tool.
+  suggested_action: Rewrite section 3, size and boundaries for the chosen direction before acceptance.
+  resolution: resolved
+  severity: P2
+- issue: Two sweep bullets assume knowledge that a sweep does not have.
+  evidence: proposal.md:247-248; CAP-DLV-maintenance-sweep#exit-without-application; code-sweep references/cleanup.md
+  failure_condition: The sweep claims completion of work it did not do or keeps state between runs.
+  suggested_action: 'Reduce them to three edits in cleanup.md: owners outside the selected roots, every caller listed in a consolidation finding, and a label for a duplicate written after its owner.'
+  resolution: resolved
+  severity: P2
+- issue: The committed material does not hold the instructions of each replay process.
+  evidence: trial.md:11-12; the data file has only markers and tasks
+  failure_condition: Someone reopens the decision and cannot rerun the processes.
+  suggested_action: Add the instruction of each process to the data file.
+  resolution: resolved
+  severity: P3
+checks: {}
