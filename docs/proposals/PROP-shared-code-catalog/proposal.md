@@ -43,7 +43,7 @@ only its assigned paths, so a local copy is easier than an extraction. An import
   public `check_page` in the same package with a different limit rule and no recorded reason.
 
 The measured problem is small. Git execution, frontmatter parsing and file replacement already have widely used
-owners. The solution stays proportionate: no blocking check and no maintained register.
+owners. The solution stays proportionate: no check that blocks duplicated code and no maintained register.
 
 **Hypothesis**: If planning searches a small catalog derived from source and writes the result into the implementer
 brief, later development reuses consolidated code without an owner's reminder. The brief makes reuse happen. The catalog
@@ -52,17 +52,18 @@ makes the search cheap and shows which candidate is the official one.
 ## 2. Technical Spike Questions
 
 - **Q1**: How does a search report that nothing fits? In the trial, the correct function scored as low as 0.197 while an
-  unrelated query scored up to 0.496, so one similarity floor cannot separate them. Compare a floor on descriptions
-  with `use` text, a lexical and dense agreement condition, and showing candidates with their `not` line and no verdict.
-- **Q2**: Does indexing the `use` text raise the rank of the correct function, and does leaving out the `not` text avoid
-  hits for the excluded situation? Use queries written by someone who has not read the descriptions.
+  unrelated query scored up to 0.496, so one similarity floor cannot separate them. Compare a floor on summaries
+  with `USE_WHEN` text, a lexical and dense agreement condition, and showing candidates with their `NOT_WHEN` line and no verdict.
+- **Q2**: Does indexing the `USE_WHEN` text raise the rank of the correct function, and does indexing the `NOT_WHEN` text raise it for
+  the excluded situation, as the design assumes? Use queries written by someone who has not read the descriptions.
 - **Q3**: Does a `use` entry in the brief change what an implementer writes? Replay the file replacement case of
   `299d41f63` from its parent commit with the original brief, with one search instruction and with the `use` entry.
 - **Q4**: Which package owns the feature and its configuration? The starting point is a `devkit-agt` feature that reads
   `[tool.shared]` and calls `devkit_dist.features.search`. `devkit-dist` refuses unknown top-level keys, so a
   `[shared]` table needs a change of its schema.
-- **Q5**: How does the scanner attach a marker to a symbol in languages other than Python? Reporting the marker's
-  `path:line` and the next nonblank line is the fallback when the language is unknown.
+- **Q5**: How does the rule compare the name in `SHARED` with the definition in languages other than Python? The search
+  needs no parser, because the marker names the symbol. The starting point is a word match on the next nonblank line
+  that is neither a comment nor a decorator.
 - **Q6**: How can the self-contained `code-sweep` skill propose registrations? `CAP-DIST-essential-bundle#self-contained-skills`
   forbids naming a tool that the bundle or host does not provide.
 
@@ -73,15 +74,43 @@ makes the search cheap and shows which candidate is the official one.
 The source comment is the only record of a catalog entry. It moves and disappears with the function.
 
 ```python
-# devkit:shared Validate list paging arguments
-#   use: a command takes --limit/--offset and limit 0 means "all"
-#   not: the command caps the limit or rejects 0
+# [SHARED: check_page summary="Validate list paging arguments"]
+# [USE_WHEN: "adding --limit and --offset to a listing command that can return every item"]
+# [NOT_WHEN: "adding a listing command that must cap the page size"]
 def check_page(limit: int, offset: int, *, item: str = "item") -> None:
 ```
 
-- The first line describes the behavior, `use` the situation it serves and `not` the situation it does not serve.
+The marker uses the one-line grammar of devkit's text output (`ARCH-08-1-agent-output`): `[KIND: value key="free text"]`
+with free text as a JSON string.
+
+| Line | Required | Content | Searched |
+| --- | --- | --- | --- |
+| `SHARED` | Yes | The symbol name and a `summary` of the behavior | Yes |
+| `USE_WHEN` | Yes | When to use the function: the situation it serves | Yes |
+| `NOT_WHEN` | Yes | When to write separate code: the situation it does not serve | No, shown with the result only |
+
+- The three lines stand in this order, directly above the definition and its decorators, in the comment syntax of the
+  language. Each statement ends on its own line.
+- `NOT_WHEN` stays out of the index, because its words would raise the function for the situation it excludes.
 - The text is English, because the embedding model reads only English (`CAP-SRCH-document-search`).
-- Parameters and return values stay in the docstring. The marker holds no caller count.
+- `USE_WHEN` and `NOT_WHEN` name the work in progress and start with a verb in the `-ing` form: "saving a file that
+  another process may read". A planner who has never seen the function must be able to answer "am I doing this?".
+- Neither line describes the function. "Limit 0 means all items" is behavior and belongs in the docstring, with the
+  parameters, the return value and the way to call it.
+- The marker holds no caller count.
+- Plain `WHEN` is unavailable, because devkit reserves it for advisories on stderr (`ARCH-08-1-agent-output`).
+
+A project rule checks the marker through `devkit rules check`:
+
+| Condition | Severity |
+| --- | --- |
+| A line is missing, repeated, out of order, unterminated or has an unknown key | error |
+| The name differs from the definition below it, for example after a rename | error |
+| Two visible entries carry the same symbol name | warning |
+| The marker lies outside the registered paths | warning |
+
+The two errors are decidable without judgment. Without them a typing mistake or a rename would silently drop the function
+from the search. No check decides whether a function deserves a marker.
 
 A function qualifies only if both conditions hold:
 
@@ -111,7 +140,7 @@ for = "packages/devkit-docs"
 | Code inside one feature | No | Nobody through the catalog |
 
 - When a second feature needs feature code, move it to the package's shared location and register it there.
-- A marker outside the registered paths is left out of the results and reported as a warning. It refuses no commit.
+- A marker outside the registered paths is left out of the results. Its warning refuses no commit.
 - An unmarked function inside a registered path stays unpublished.
 
 ### Command
@@ -120,11 +149,24 @@ for = "packages/devkit-docs"
 
 - It ranks with the existing `devkit_dist.features.search`. `auto` uses hybrid ranking when the `search` extra is
   installed and lexical ranking otherwise.
-- It returns three to five candidates with `path#symbol`, description, `use` and `not`. The trial placed the correct
+- It returns three to five candidates with `path`, `line`, `summary`, `USE_WHEN` and `NOT_WHEN`. The trial placed the correct
   function first for 4 of 10 queries and in the first three for 9, so one result is not enough.
 - Without the extra it says that the ranking is lexical. The lexical ranking placed 5 of 10 in the first three.
-- `devkit shared list --for <path>` shows every visible entry. Planning drops it if the search answers the same need
-  (`ADR-cli-leaf-pruning`).
+- `devkit shared list --for <path>` prints one line per visible entry with symbol, `line` and `summary`, grouped by source file.
+  The file path is the group, so the marker carries no category.
+
+```text
+[SHARED: check_page path=packages/devkit-docs/src/devkit_docs/utils/paging.py line=15 summary="Validate list paging arguments"]
+[USE_WHEN: "adding --limit and --offset to a listing command that can return every item"]
+[NOT_WHEN: "adding a listing command that must cap the page size"]
+```
+
+`line` is the line of the `SHARED` comment, so reading from there shows the marker, the signature and the docstring. The
+scan computes it on every call. A brief names `path#symbol` instead, because an edit above the function moves the line.
+
+The planner searches first and stops when a candidate fits. It reads the list only when no candidate clearly fits, to
+confirm that nothing does. Browsing groups before every search is no required step. Planning drops `list` if Q1 gives
+the search a reliable "nothing fits" answer (`ADR-cli-leaf-pruning`).
 
 ### Decision in planning
 
@@ -159,14 +201,14 @@ The sweep still writes only its report (`ADR-code-sweep-coverage`). The change t
 
 ### Size
 
-Three dependent waves: the scanner, configuration and command; the guidance that calls it; the first markers and
+Three dependent waves: the scanner, marker rule, configuration and command; the guidance that calls it; the first markers and
 registered paths of this repository. They ship together, because a catalog without a planning step has no reader and
 a planning step without entries finds nothing.
 
 ### Non-goals
 
 - **A YAML or generated catalog file.** It goes stale between sweeps, and parallel tasks collide on it.
-- **A clone detector, blocking rule or hook.** Reconsider if later sweeps keep finding duplicates of marked functions.
+- **A clone detector, a rule that blocks duplicated code or a hook.** Reconsider if later sweeps keep finding duplicates of marked functions.
 - **A reuse check in code review.** It costs a repository search per new function. A small change without a plan can
   therefore still add a duplicate that waits for the next sweep. Reconsider if such duplicates recur.
 - **Korean queries.** They need another embedding model. The trial found neither of two.
