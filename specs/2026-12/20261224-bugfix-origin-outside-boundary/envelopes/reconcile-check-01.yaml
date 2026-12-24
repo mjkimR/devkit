@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T04:30:57.050821Z'
+status: completed
+summary: Verified both modified capabilities and the waived use case against the diff.
+findings: []
+assumptions:
+- 'Self-verification at medium effort: two rules in one area change and the independent code review compared them with the text'
+checks:
+  coverage: PASS every changed bundle statement maps to a rule with a counted test
+diff_scope:
+  base: 212005237db0cae0a2d3eb098295d770314ade3e
+  head: e99a08c777c719e81fb80ba6848af693d709213d
