@@ -410,6 +410,17 @@ sequence.
     existing SDD checks and behavior.
 
 41. **Neutral pickup**: WHEN taking an unclaimed request, the Host MUST resolve one fresh task from the current default or explicit entry before binding. Resume and retry reuse the original task. Capture and lookup start no workflow. SDD attachment and cleanup exclude neutral proposals and Adaptive workspaces.
+42. **Cause before fix**: WHEN a bugfix has its reproduction, the implementer MUST confirm the cause with runtime
+    evidence before writing the fix, or state in the `green` envelope or the session report what remains uncertain.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
+43. **Fault repaired at its origin**: IF the state behind a defect should never exist, THEN the implementer MUST fix
+    what produces it instead of guarding against it.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
+44. **Loosened checks verified**: WHEN a diff under `spec-review` loosens a check (a raised limit, a new exclusion, a
+    disabled or downgraded rule, a suppression), the reviewer MUST verify its reason and name the change in the
+    envelope summary or session report, and report a loosening whose reason it cannot verify as a finding. The rule
+    applies at every effort.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 

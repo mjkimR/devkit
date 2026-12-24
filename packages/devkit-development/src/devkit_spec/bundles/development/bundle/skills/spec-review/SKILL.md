@@ -12,6 +12,9 @@ so the envelope's `--head` names it; state any included uncommitted changes in `
 
 - Never weaken, delete or rewrite tests or acceptance criteria to make a check pass; record the limitation as a
   finding, and a needed contract change as a problem for the Host.
+- If the diff loosens a check (a raised limit, a new exclusion, a disabled or downgraded rule, a suppression), verify its
+  reason against the code or contract and name the change in the summary, or in the report of a `session`. Report a
+  loosening whose reason you cannot verify as a finding.
 - At `activity-effort` medium and high the `code-reviewer` role runs this skill through `spec-delegate`; at low, the
   Developer does unless concurrent emulated-host leaf writes contributed. In that case commission an independent
   whole-spec `code-reviewer` over the actual range. Keep reconciliation under its own effort policy. Each finding carries `evidence`, a `failure_condition` and a `severity` of `P1`, `P2` or `P3` at every
