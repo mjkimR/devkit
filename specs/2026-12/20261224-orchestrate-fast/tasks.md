@@ -8,7 +8,7 @@ plan: PLAN-orchestrate-fast
 
 ## Phase 1: Implementation
 
-- [ ] **Task 1.1**: Add mode selection, the dispatch behavior of both modes and per-batch reader comparison to the
+- [x] **Task 1.1**: Add mode selection, the dispatch behavior of both modes and per-batch reader comparison to the
   skill, with failing contract tests first
   - **_Boundary**: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md`, `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08_

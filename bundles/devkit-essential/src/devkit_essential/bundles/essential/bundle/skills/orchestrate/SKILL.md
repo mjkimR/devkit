@@ -1,9 +1,17 @@
 ---
 name: orchestrate
-description: Coordinates subagents for the current task or a supplied task. Use only when the user explicitly invokes /orchestrate with or without a task.
+description: "Coordinates subagents for the current task or a supplied task. Start the arguments with `fast:`, or pass only `fast`, to finish sooner by using more subagents and tokens, with the same checks and no added review. Use only when the user explicitly invokes /orchestrate with or without a task."
 ---
 
 # Orchestrate
+
+## Mode
+
+- If the arguments start with exactly `fast:`, run in fast mode and remove `fast:` before reading the rest as the task.
+- If the arguments are only `fast`, run in fast mode on the task already under discussion.
+- Otherwise run at the default and read every word as the task: `fast refresh is broken` is a task.
+- The mode is unrelated to any host model-speed setting.
+- Limits from a parent agent or the active workflow override either mode.
 
 ## Who orchestrates
 
@@ -62,18 +70,48 @@ decision the user needs to make.
 - `role-worker`: carries out a bounded assignment, following the supplied role file when present.
 - `moonshot`: designs ambitious alternatives from a repository-free brief alone.
 
+## Dispatch
+
+Follow these steps in both modes.
+
+1. Make at most three quick lookups, then split the task into units before deeper reading.
+   A unit is one question or one change with its own finish condition.
+2. Hand off each unit that can overlap other work and clearly takes longer than briefing a subagent and reading its
+   result.
+3. Tell the user in one line the mode, what is starting now and anything a limit removed.
+4. Send all ready handoffs in one message, up to the host's limit, and queue the rest.
+5. Then work on a remaining unit, never one already handed out.
+   If the host blocks you while subagents run, hand that unit off too.
+6. Start each dependent unit when its own inputs arrive, not when every subagent is done.
+7. If results conflict, show the user both claims and their evidence.
+
+## Fast mode
+
+Apply these additions to Dispatch only in fast mode.
+
+- Hand off any unit that can overlap other work and is expected to bring the finish forward, even slightly.
+- Split the longest investigation when joining its parts is quick.
+- Start read-only work you expect to need one step ahead, and drop it if its assumption fails.
+- Investigate up to three plausible causes at once, and accept an answer on its evidence, not its arrival order.
+- Keep only a short unit for yourself, so you use arriving results at once.
+- If one result alone blocks progress and a narrower answer is enough, answer the narrower question without redoing
+  the delegated unit.
+- Never speculate with edits, and never add a second writer to a file.
+- Start no more extra subagents than there are necessary units.
+- Run the same checks as the default; fast mode authorizes no review or rework.
+
 ## Routing
 
-For a single local check or small edit fully specified in the current context, work inline if briefing
-would duplicate the work and the workflow requires neither delegation nor independent verification.
-Otherwise route by task, preserving any roles the workflow specifies.
+Work inline on a single small unit or a strict chain if the workflow requires neither delegation nor independent
+verification, because briefing would duplicate the work.
+Route each handed-off unit by task, preserving any roles the workflow specifies.
 
 1. For investigation or analysis, launch parallel read-only `scout` calls for independent questions.
-   Sequence dependent questions and synthesize the conclusions yourself.
-2. For a non-trivial code change, split it into disjoint write scopes and give each to an
-   `implementer` with the local checks to run. Collect the changes and check results.
-   Do not start code review or rework just because implementation finished.
-   If the task or another invoked skill requests review, coordinate it under its rules.
+   Synthesize the conclusions yourself.
+2. For a non-trivial code change, settle any shared interface, then split the change into disjoint write scopes and
+   give each to an `implementer` with the local checks to run. Collect the changes and check results.
+   Do not start code review or rework unless the user, the task or another invoked skill asks for it.
+   Coordinate a requested review under its rules.
 3. For a small edit or non-code change, assign each independent change to an `implementer` with its verification command.
 4. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
    Request results and any unrun checks. Authorize no source edits.
@@ -84,14 +122,15 @@ Otherwise route by task, preserving any roles the workflow specifies.
 
 ## Boundaries
 
-- Name each writer's assigned paths in its prompt. Keep concurrent write scopes disjoint.
+- Name each writer's assigned paths in its prompt. Give each file one owner at a time, including yourself.
 - Ask each writer for actual changed paths, check results and any checks it could not run.
 - If the host's subagent status is not `native` (emulated or unverified), record `git rev-parse HEAD`,
   `git status` and `git diff` before and after every writer. If HEAD moves, inspect the revision changes
   with `git diff <before> <after>` even when the worktree is clean.
   Compare committed changes, pre-existing edits, staged changes (`git diff --cached`) and untracked file contents
   within authorized read scope with each writer's reported paths and assigned scope.
-- On every host, compare the worktree, index and HEAD before and after a `reviewer` or `scout` assignment.
+- On every host, compare the worktree, index and HEAD once before and once after each batch of concurrent `scout` or
+  `reviewer` assignments, not around each one. A batch ends when no reader is running.
   Include pre-existing edits and authorized untracked contents as for writers.
   If comparison is unavailable, report the unverified boundary.
 - For readers and writers sharing a worktree, account for authorized concurrent edits.
