@@ -5,7 +5,7 @@ summary: "For users with several independent tasks, we let orchestrate and adapt
 status: accepted
 created_at: 2026-12-24
 proposal: SPEC-with-lead-delegation
-supersedes: [ADR-adaptive-kernel-recast]
+supersedes: [ADR-adaptive-kernel-recast, ADR-adaptive-trial-selection]
 ---
 
 # [ADR-leads-on-request] One lead per independent task on request
@@ -15,7 +15,8 @@ supersedes: [ADR-adaptive-kernel-recast]
 The main agent can run independent tasks together, but it briefs and collects every investigation, edit and check of
 each task itself. With several tasks its context fills with their inner steps. `orchestrate` allows a `role-worker` to
 delegate further without saying when. `ADR-adaptive-kernel-recast` forbids it for `adaptive-dev`, because no consumer
-used the earlier role leads.
+used the earlier role leads. `ADR-adaptive-trial-selection` coordinates trials directly, because a lead per trial
+needed new authority.
 
 ## 2. Decision Drivers
 
@@ -45,10 +46,14 @@ We adopt leads on request, because the user controls the cost and both skills sh
 - `adaptive-dev` gains a sixth kernel role, `lead`. → `CAP-DLV-adaptive-development#kernel-selection` (MUST)
 - The Host records a lead that writes and its subagents as one boundary and keeps review and integration. →
   `CAP-DLV-adaptive-development#lead-authority` (MUST)
+- A competing trial can have its own lead on request. The Host still sets the common inputs, and independent
+  comparison still precedes selection. → `CAP-DLV-adaptive-development#independent-comparison` (MUST)
 - An adaptive lead runs its writers one at a time, because it owns one worktree. →
   `CAP-DLV-adaptive-development#lead-writers` (MUST)
 
 Supersedes in part `ADR-adaptive-kernel-recast`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" for a lead the user asks for and its subagents only.
+
+Supersedes in part `ADR-adaptive-trial-selection`: the clause "The Host coordinates bounded trials directly because local follow-ups fit the assigned scope" for leads the user asks for only.
 
 ## 5. Consequences
 

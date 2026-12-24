@@ -329,6 +329,7 @@ def test_leads_fall_back_to_direct_assignment_with_a_notice() -> None:
 def test_a_lead_and_its_subagents_are_compared_as_one_writer() -> None:
     boundaries = _section(_skill(), "Boundaries")
     assert_rule(boundaries, "a lead and its subagents as one writer", "assigned paths are the lead's")
+    assert_rule(boundaries, "lead and its subagents", "not `native`", "may start a writer whose status is not")
     assert_rule(boundaries, "combined changed paths")
 
 

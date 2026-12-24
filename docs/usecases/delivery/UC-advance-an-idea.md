@@ -63,7 +63,7 @@ entrypoints:
 - **5b3.** Concurrent writers: the Host creates each writer's separate worktree through `uv run devkit worktree start|status|finish`, or through the project's documented Git procedure where that lifecycle cannot be used, and assigns exclusive ownership; parents wait before writing in child-owned checkouts. If isolation is unavailable, writers run serially; resumes at step 6.
 - **5b4.** Incompatible overlay or unavailable registered invocation: the Host reports the gap, rejects expanded permissions and selects compatible direct execution or explicitly labelled emulation; resumes at step 5.
 - **5b6.** Governing documents: before partitioning a multi-writer build, the coordinator finds the documents that govern the goal and names them in each assignment by ID or absolute path, or `none`. An assignee treats them as constraints and returns a conflict to the Host instead of resolving it; resumes at step 5.
-- **5b7.** The user asks for leads, as in `with lead`: the Host starts one `lead` for each independent task, all together where their write scopes are disjoint. Each lead dispatches subagents for the parts of its task and returns one result to the Host, which checks it as one writer (`CAP-DLV-adaptive-development#leads-on-request`). A task with no parts worth separate subagents gets a direct role; resumes at step 6.
+- **5b7.** The user asks for leads, as in `with lead`: the Host starts one `lead` for each independent task, together where their write scopes are disjoint and in sequence where they overlap. Each lead dispatches subagents for the parts of its task and returns one result to the Host, which checks it as one writer (`CAP-DLV-adaptive-development#leads-on-request`). If a task has no parts worth separate subagents, or a subagent cannot start another, the Host says so in one line and uses a direct role; resumes at step 6.
 - **5c.** Failed or out-of-scope role result: `uv run devkit adaptive boundary audit` exits with `ADAPTIVE_BOUNDARY_VIOLATION` or a task-tier check fails; the agent reports actual partial state, rejects the return as completion evidence and returns the task for bounded repair under a new boundary snapshot; resumes at step 4 without discarding another actor's work.
 - **5d.** Goal too large for one batch: the Host decomposes it into dependency-ordered batches and success outcomes, records the sequence pointer in In flight, plans and lands each batch through the batch tier, carries settled interfaces and open issues into the remaining plan, and has the last batch's reviewer check each outcome against the combined tree; working notes stay in an ignored scratchpad that no command reads (`CAP-DLV-adaptive-development`); resumes at step 6 per batch and at step 7 after the last.
 - **5e.** When the method is uncertain, the Host seeks upstream evidence within authority. If observation cannot settle the choice, it tests a local prediction. For one trial, the Host compares the change directly against the verified baseline on the same workload and conditions without a separate trial reviewer. At the trial bound it ends that test and keeps the strongest verified result. It returns to step 4 for a distinct useful investigation within limits or proceeds to step 6.
@@ -90,7 +90,7 @@ entrypoints:
 ## 5. Acceptance Criteria (Given / When / Then)
 
 Rules: approach inspection, inactive entry, unreadable policy, adaptive task continuity, unfinished task evidence and context ownership conflict, refusal preservation, extension use; adaptive next action, outcome evidence, comparable gains, revised measure, goal pursuit, outcome checkpoint and outcome report; bounded evidence; goal-bound iteration;
-coordinator-led delegation, hub-only collaboration, role boundaries and assignment brief; task and batch check tiers
+coordinator-led delegation, hub-only collaboration, leads on request, lead authority, lead writers and lead request continuity, role boundaries and assignment brief; task and batch check tiers
 and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection, competing trials, independent comparison, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives, optional choice links, dependent choices, possible matches, review limits and read-only impact review; voluntary
 adoption; batch current-state documents; planned direction documents and upkeep; batch sequences and the Host
 scratchpad.
@@ -294,6 +294,15 @@ scratchpad.
 - **Given**: an immediate experiment has no directory and a different queued transfer is paused
 - **When**: the user returns only the paused request
 - **Then**: one fresh request points to the retained attempt and the experiment needs no queue record
+
+### Scenario 26: Run independent tasks under leads
+
+- **Covers**: 5b7, 3a
+- **Given**: a cache experiment and a login fix with disjoint write scopes, and a one-line typo.
+- **When**: the owner requests `/adaptive-dev with lead` for all three.
+- **Then**: two leads run at the same time in separate worktrees, each with one boundary record, and the Host says that
+  the typo goes to a direct role. The Host receives one result per lead and reviews the combined batch itself.
+  After a pause and resume, later independent tasks of the request still get leads.
 
 ### Scenario: One explicit task leaves the project default intact
 

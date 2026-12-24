@@ -360,8 +360,10 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
     the change in its return, and report a loosening whose reason it cannot verify as a finding. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
 98. **Leads on request**: WHEN the user asks for leads, as in `with lead`, the Host MUST dispatch one `lead` for each
-    independent task, all together up to the host's limit, and dispatch direct roles where a task has no parts worth
-    separate subagents or nesting is unavailable. Without that request the Host MUST start no lead. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    independent task, together up to the host's limit where write scopes are disjoint and in sequence where they
+    overlap. Where a task has no parts worth separate subagents or nesting is unavailable, the Host MUST say so in one
+    line and dispatch a direct role. Without that request the Host MUST start no lead. Test:
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 99. **Lead authority**: A lead MUST delegate only parts of its one task inside its recorded scope, start no other lead
     and forbid its subagents to delegate. WHEN the task writes, the Host MUST record the lead and its subagents as one
     boundary; a lead whose task writes nothing gets no record and starts only read-only subagents. The Host MUST keep the

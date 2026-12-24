@@ -9,6 +9,8 @@ created_at: 2026-12-18
 
 # [ADR-adaptive-trial-selection] Compare adaptive trials before integration
 
+Superseded in part by `ADR-leads-on-request`: the clause "The Host coordinates bounded trials directly because local follow-ups fit the assigned scope" for leads the user asks for only.
+
 ## 1. Context & Problem Statement
 
 Several writers can improve a build independently. A trial can look fastest by skipping a required

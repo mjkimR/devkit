@@ -6,6 +6,8 @@ targets:
     resolution: modified
   - file: docs/decisions/2026-12/20261210-adaptive-kernel-recast.md
     resolution: modified
+  - file: docs/decisions/2026-12/20261218-adaptive-trial-selection.md
+    resolution: modified
   - file: docs/capabilities/distribution/CAP-DIST-essential-bundle.md
     resolution: modified
   - file: docs/capabilities/distribution/CAP-DIST-agent-projections.md
@@ -48,7 +50,8 @@ formal_docs:
 | AC-07 | `CAP-DLV-adaptive-development#lead-authority`, `CAP-DLV-adaptive-development#lead-writers` |
 | AC-08 | `CAP-DLV-adaptive-development#lead-request-continuity` |
 
-- `ADR-leads-on-request` supersedes one clause of `ADR-adaptive-kernel-recast` in part.
+- `ADR-leads-on-request` supersedes in part one clause of `ADR-adaptive-kernel-recast` and one of
+  `ADR-adaptive-trial-selection`, both only for leads the user asks for.
 - `CAP-DIST-essential-bundle#plain-invocation` holds: a request for leads is plain words, not syntax.
 - `ARCH-04-delivery-strategy` is unaffected: the SDD chain of Host, activity worker and leaf overrides a request for
   leads.

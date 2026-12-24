@@ -1,0 +1,36 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T11:31:47.334809Z'
+status: completed
+summary: 'Independent reconcile check: all review-01 findings are resolved; one P1 and three P2 findings on the Living Spec.'
+findings:
+- issue: The change allows one lead per competing trial, but ADR-adaptive-trial-selection still decides direct coordination and is neither superseded nor a target.
+  evidence: docs/decisions/2026-12/20261218-adaptive-trial-selection.md:35
+  failure_condition: A reader of the accepted ADR treats a requested lead per trial as a violation.
+  suggested_action: Supersede that clause in part for leads the user asks for, and add the target.
+  resolution: open
+  severity: P1
+- issue: The lead attribution rule omits that a lead counts as not native when it may start a writer that is not.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:290
+  failure_condition: On Claude Code a native lead runs an emulated implementer, and the rules require no comparison.
+  suggested_action: State the condition in the rule and assert it in its test.
+  resolution: open
+  severity: P2
+- issue: The adaptive leads-on-request rule omits the fallback notice and the sequence for overlapping write scopes.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:360
+  failure_condition: A reader of the rule alone falls back silently or runs overlapping leads together.
+  suggested_action: State both in the rule and in extension 5b7.
+  resolution: open
+  severity: P2
+- issue: Use case extension 5b7 has no acceptance scenario and the rule list names no lead rule.
+  evidence: docs/usecases/delivery/UC-advance-an-idea.md:66
+  failure_condition: No observable example shows concurrent leads, the fallback or a resumed request.
+  suggested_action: Add a scenario and name the lead rules.
+  resolution: open
+  severity: P2
+checks: {}
+diff_scope:
+  base: d156b423e4d7701090ff9df81d2e6db50bea91b4
+  head: a71a0e2e11d4636d1b73746f9f05ccd37dcaacf8

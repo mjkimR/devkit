@@ -288,7 +288,8 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     subagent, THEN the stance MUST direct the coordinator to say so in one line and assign that work directly.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 51. **Lead attribution**: WHEN comparing a batch, `orchestrate` MUST direct the coordinator to treat a lead and its
-    subagents as one writer whose assigned paths are the lead's.
+    subagents as one writer whose assigned paths are the lead's, and as not `native` when the lead may start a writer
+    whose status is not `native`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 52. **Lead dispatch bounds**: The orchestration stance MUST direct a lead to give subagents that run together disjoint
     write boundaries, run overlapping parts in sequence and allow one repair of a failed check before it stops that

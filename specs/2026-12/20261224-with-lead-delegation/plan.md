@@ -10,6 +10,8 @@ spec: SPEC-with-lead-delegation
 - `ADR-adaptive-kernel-recast` decides that roles never delegate and that no role lead exists, restated in
   `CAP-DLV-adaptive-development#hub-only-collaboration` (MUST NOT). A new ADR, `ADR-leads-on-request`, supersedes that
   clause in part.
+- `ADR-adaptive-trial-selection` decides that the Host coordinates trials directly. `ADR-leads-on-request` supersedes
+  that clause for requested leads and keeps independent comparison.
 - `ADR-active-orchestrate-delegation` rules out modes and argument syntax. A request for leads is plain words, like its
   request for broader delegation, so the decision holds.
 - `ARCH-04-delivery-strategy` limits SDD chains to Host, activity worker and leaf. The stance states that a workflow's
