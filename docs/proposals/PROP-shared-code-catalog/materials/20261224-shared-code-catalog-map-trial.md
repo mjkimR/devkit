@@ -38,6 +38,21 @@ One agent per map read the whole map and the 48 Python task texts, and named the
 - The name map led to `changed_paths` and `set_field` for tasks that their contracts exclude. `NOT_WHEN` prevented both in the
   topic map.
 
+### Opening the map in steps
+
+A third agent saw only a first screen with the topics and their function names. For each task it named the topics it would open.
+Token counts come from the tokenizer of the embedding model and are approximate.
+
+| Tasks | Needed topic opened | Topics opened per task | Mean tokens per task, first screen included |
+| --- | ---: | ---: | ---: |
+| 24 with a fitting function | 24 | 1.0 | 890 |
+| 10 with a misleading function | 8 | 0.8 | 792 |
+| 14 without a match | Not applicable | 0.07 | 325 |
+
+The first screen takes about 270 tokens, the whole map about 3240 and the function names of the target package about 550. For
+the two misleading functions whose topic stayed closed, the correct answer is not to use them. The agent did not choose
+functions in this step.
+
 ## 3. Removing the copy
 
 The full-size task of the first trial ran again with a stricter table. If the behavior exists but may not be imported, the

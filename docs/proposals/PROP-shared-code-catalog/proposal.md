@@ -104,8 +104,8 @@ The proposed direction replaces the search command:
 | Part | Function |
 | --- | --- |
 | Marker | As in section 3, with a topic and no `kind` filter |
-| Map | `devkit shared map --for <path>` prints every visible marked symbol by topic, then the names of the other functions of the target package by file. It takes no query. |
-| Planning | Read the map once per plan and record `use`, `extend` or `separate` per behavior |
+| Map | `devkit shared map --for <path>` first prints the topics with the names of their marked symbols, and the names of the other functions of the target package by file. `--topic <name>` prints the summary, `USE_WHEN` and `NOT_WHEN` of one topic. It takes no query. |
+| Planning | Read the first screen once per plan, open the topics the plan touches and record `use`, `extend` or `separate` per behavior |
 | Move first | `extend` of a private helper moves it to a shared owner before the feature work, without a local copy |
 | Copy check | A rule reports a function equal to an existing one before commit, with a reasoned exception |
 
