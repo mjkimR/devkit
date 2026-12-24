@@ -1,0 +1,33 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T11:37:19.167781Z'
+status: needs_input
+summary: Planning ran the trials for Q1 to Q3, Q5 and Q7 and settled Q4 and Q6. One question on the direction is open. Moonshot was not used because the open choice is how much of the design to keep.
+findings: []
+checks:
+  rules: PASS devkit rules check on the proposal and its materials
+diff_scope:
+  base: ''
+  head: 9ab89ba41488496a595b207d2b2973b791b5844b
+questions:
+- id: q1
+  title: Direction of the shared code proposal
+  prompt: Which part of the proposal goes to Development?
+  context: Every process found the correct shared symbol, so the catalog improved nothing. With a search instruction and the decision table, 3 of 3 briefs named a helper copied from a sibling feature and proposed a shared owner first. Without them 0 of 3 did. The sweep edits are untested. The answer decides the rewrite of section 3, its size and its boundaries.
+  options:
+  - id: guidance
+    description: Keep the search and decision table in the planning guidance plus three code-sweep edits. Drop markers, rule, paths and command.
+    recommended: true
+  - id: sweep
+    description: Keep only the three code-sweep edits.
+    recommended: false
+  - id: catalog
+    description: Keep the full catalog as section 3 describes it, without evidence that it improves reuse.
+    recommended: false
+  - id: reject
+    description: Reject the proposal and delete the draft.
+    recommended: false
+  allow_note: true
+activity_effort: medium
