@@ -1,7 +1,7 @@
 ---
 id: PROP-shared-code-catalog
 title: Find and reuse shared code through source markers and hybrid search
-summary: Mark shared functions in source, publish them from registered paths through a scoped hybrid search command, and decide use, extend or separate in planning, so that later development reuses consolidated code.
+summary: Find shared symbols by task and consumer path, optionally filter by kind and tell the implementer which symbols to use or extend and when to write separate code.
 status: draft                         # draft | reviewing | accepted
 created_at: 2026-12-24
 target_area: harness/
@@ -29,25 +29,24 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-`code-sweep` finds duplicated code, and a later change consolidates it. No development stage then tells an agent that
-the consolidated code exists. The guidance compares reuse only when it settles a product direction
-(`packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`).
-The plan, task, implementer brief and review guidance ask nobody to look for existing code. An implementer may edit
-only its assigned paths, so a local copy is easier than an extraction. An import needs no edit outside those paths.
+`code-sweep` finds duplicated code, and a later change consolidates it. Adaptive discovery already compares paths to the
+same outcome (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/discovery.md:21-25`).
+The missing step is to find a concrete symbol and pass it to the implementer before editing. The same problem arises
+when a design system publishes a standard component before a second feature needs it.
 
 `MAT-shared-code-catalog-evidence` records two verified cases:
 
 - Commit `299d41f63` holds one feature that calls `atomic_write_text` and another that writes a temporary file and
   replaces the target itself. The plan said "atomically" and named no function.
-- `SPEC-code-cleanup` created `devkit_docs.utils.paging.check_page`. The follow-up of a later sweep made a second
-  public `check_page` in the same package with a different limit rule and no recorded reason.
+- `SPEC-code-cleanup` created `devkit_docs.utils.paging.check_page`. Commit `4f1477468` made the graph feature's
+  existing validator public under the same name. Its different limit rule gives the trial a case where separation is correct.
 
 The measured problem is small. Git execution, frontmatter parsing and file replacement already have widely used
 owners. The solution stays proportionate: no check that blocks duplicated code and no maintained register.
 
-**Hypothesis**: If planning searches a small catalog derived from source and writes the result into the implementer
-brief, later development reuses consolidated code without an owner's reminder. The brief makes reuse happen. The catalog
-makes the search cheap and shows which candidate is the official one.
+**Hypothesis**: Given the same task, a planner with a scoped catalog finds more suitable shared symbols than a planner
+with a general instruction to search the repository. Passing the choice in the brief increases correct reuse while
+preserving separate implementations where the contracts differ.
 
 ## 2. Technical Spike Questions
 
@@ -56,47 +55,66 @@ makes the search cheap and shows which candidate is the official one.
   with `USE_WHEN` text, a lexical and dense agreement condition, and showing candidates with their `NOT_WHEN` line and no verdict.
 - **Q2**: Does indexing the `USE_WHEN` text raise the rank of the correct function, and does indexing the `NOT_WHEN` text raise it for
   the excluded situation, as the design assumes? Use queries written by someone who has not read the descriptions.
-- **Q3**: Does a `use` entry in the brief change what an implementer writes? Replay the file replacement case of
-  `299d41f63` from its parent commit with the original brief, with one search instruction and with the `use` entry.
+- **Q3**: Does the catalog improve reuse beyond a search instruction? Replay file replacement from the parent of
+  `299d41f63`, capped graph paging and the frontend cases in Q7. Compare independent runs with the original process,
+  a repository search instruction, catalog search and a supplied correct decision. Only the last run gets the answer.
+  Record discovery before editing, the brief decision, the implementation and the time spent searching. Check byte
+  encoding and file permissions for replacement. Reject the unrestricted paging helper for capped queries.
 - **Q4**: Which package owns the feature and its configuration? The starting point is a `devkit-agt` feature that reads
   `[tool.shared]` and calls `devkit_dist.features.search`. `devkit-dist` refuses unknown top-level keys, so a
   `[shared]` table needs a change of its schema.
-- **Q5**: How does the rule compare the name in `SHARED` with the definition in languages other than Python? The search
-  needs no parser, because the marker names the symbol. The starting point is a word match on the next nonblank line
-  that is neither a comment nor a decorator.
+- **Q5**: Which declaration forms allow reliable name checks? Test Python definitions and decorators, TypeScript
+  exports, arrow functions and multiline declarations. Try a word match on the first declaration line. Check for
+  false matches on references to a renamed symbol. Report a mismatch only when the declared name can be identified.
 - **Q6**: How can the self-contained `code-sweep` skill propose registrations? `CAP-DIST-essential-bundle#self-contained-skills`
   forbids naming a tool that the bundle or host does not provide.
+- **Q7**: Does filtering help when several kinds serve the same task? Build a small frontend fixture with a standard
+  `UserSelector`, a `useUserSearch` hook and a `fetchUsers` function. Include similar candidates for team search,
+  multi-user selection and profile lookup so the visible set exceeds five. Test a standard picker and a custom layout
+  that needs only the hook. Compare top-three results and final choices with and without a kind filter in both ranking
+  modes. Omit symbol names from the tasks. Verify that a backend consumer cannot see frontend-only entries.
 
 ## 3. Proposed Design & Impact
 
 ### Marker
 
-The source comment is the only record of a catalog entry. It moves and disappears with the function.
+The source comment is the only record of a catalog entry. It moves and disappears with the named declaration.
 
 ```python
-# [SHARED: check_page summary="Validate list paging arguments"]
+# [SHARED: check_page kind=function summary="Validate list paging arguments"]
 # [USE_WHEN: "adding --limit and --offset to a listing command that can return every item"]
 # [NOT_WHEN: "adding a listing command that must cap the page size"]
 def check_page(limit: int, offset: int, *, item: str = "item") -> None:
 ```
 
-The marker uses the one-line grammar of devkit's text output (`ARCH-08-1-agent-output`): `[KIND: value key="free text"]`
-with free text as a JSON string.
+The same marker can describe a component in a registered frontend directory.
+
+```tsx
+// [SHARED: UserSelector kind=component summary="Search for and select one user"]
+// [USE_WHEN: "adding a single-user picker with the standard layout"]
+// [NOT_WHEN: "building a custom layout that needs only the search state"]
+export function UserSelector(props: UserSelectorProps) {
+```
+
+The marker follows the one-line grammar of `ARCH-08-1-agent-output`. Free text is a JSON string.
 
 | Line | Required | Content | Searched |
 | --- | --- | --- | --- |
-| `SHARED` | Yes | The symbol name and a `summary` of the behavior | Yes |
-| `USE_WHEN` | Yes | When to use the function: the situation it serves | Yes |
-| `NOT_WHEN` | Yes | When to write separate code: the situation it does not serve | No, shown with the result only |
+| `SHARED` | Yes | Symbol name, optional `kind` and required `summary` | Name and summary |
+| `USE_WHEN` | Yes | The task the symbol serves | Yes |
+| `NOT_WHEN` | Yes | The situation the symbol excludes | No, shown with the result only |
+
+Use `kind` for the role a consumer needs. A React function that renders a picker can carry `kind=component`.
+Suggested values are `function`, `class`, `component`, `hook`, `type` and `constant`. Projects can use their own
+labels such as `composable` without registering them. An omitted kind stays unspecified.
 
 - The three lines stand in this order, directly above the definition and its decorators, in the comment syntax of the
   language. Each statement ends on its own line.
-- `NOT_WHEN` stays out of the index, because its words would raise the function for the situation it excludes.
+- `NOT_WHEN` stays out of the index to avoid promoting a symbol for the situation it excludes.
 - The text is English, because the embedding model reads only English (`CAP-SRCH-document-search`).
 - `USE_WHEN` and `NOT_WHEN` name the work in progress and start with a verb in the `-ing` form: "saving a file that
-  another process may read". A planner who has never seen the function must be able to answer "am I doing this?".
-- Neither line describes the function. "Limit 0 means all items" is behavior and belongs in the docstring, with the
-  parameters, the return value and the way to call it.
+  another process may read". A planner who has never seen the symbol must be able to answer "am I doing this?".
+- Keep contract details such as "Limit 0 means all items" in the symbol's documentation.
 - The marker holds no caller count.
 - Plain `WHEN` is unavailable, because devkit reserves it for advisories on stderr (`ARCH-08-1-agent-output`).
 
@@ -105,20 +123,22 @@ A project rule checks the marker through `devkit rules check`:
 | Condition | Severity |
 | --- | --- |
 | A line is missing, repeated, out of order, unterminated or has an unknown key | error |
-| The name differs from the definition below it, for example after a rename | error |
+| The marker name differs from a declaration name the rule can identify | error |
 | Two visible entries carry the same symbol name | warning |
 | The marker lies outside the registered paths | warning |
 
-The two errors are decidable without judgment. Without them a typing mistake or a rename would silently drop the function
-from the search. No check decides whether a function deserves a marker.
+The rule catches malformed markers and stale names. The author decides whether a symbol deserves a marker.
 
-A function qualifies only if both conditions hold:
+A symbol qualifies through either route.
 
-1. At least two areas import it. An area is a feature or a package. Tests and files of the same feature do not count.
-2. An agent unaware of it would plausibly write it again, and a different version would cause a named problem.
+1. **Observed reuse.** At least two distinct features or packages import it outside tests. An agent unaware of it
+   would plausibly write it again, and a different version would cause a named problem.
+2. **Project standard.** An existing project decision or published interface designates it for a specific use.
+   A design system's standard picker qualifies before a second consumer exists. Cite the basis in the change that
+   adds the marker. Anticipated reuse alone is insufficient.
 
-In doubt, leave the function unmarked. The first condition alone keeps 45 of 71 public functions in this repository,
-including internal plumbing. A one-line body does not disqualify a function: `atomic_write_text` has one.
+In doubt, leave the symbol unmarked. The import count alone kept 45 of 71 public functions in the Python sample
+(`MAT-shared-code-catalog-evidence`, section 2), including internal plumbing.
 
 ### Registered paths and scope
 
@@ -137,63 +157,76 @@ for = "packages/devkit-docs"
 | --- | --- | --- |
 | Repository-wide module | Yes, without `for` | Every task |
 | Shared code of one package | Yes, with `for` | Tasks that work below the `for` path |
-| Code inside one feature | No | Nobody through the catalog |
+| Explicitly shared symbols owned by a feature | Yes, with `for` | Tasks under the declared consumer path |
 
-- When a second feature needs feature code, move it to the package's shared location and register it there.
+- Register the existing owner. For example, a project can publish `frontend/src/ui` with `for = "frontend"`.
+  Visibility grants no permission to import across a dependency boundary.
 - A marker outside the registered paths is left out of the results. Its warning refuses no commit.
-- An unmarked function inside a registered path stays unpublished.
+- An unmarked symbol inside a registered path stays unpublished.
 
 ### Command
 
-`devkit shared search "<English query>" --for <path>` scans the registered paths on every call and keeps no register.
+`devkit shared search "<English query>" --for <path> [--kind <label>]` scans the registered paths on every call.
+
+`--for` identifies the consumer path. By default all visible symbols compete together, including those without a kind.
+If supplied, `--kind` selects exact matches within that scope before ranking or limiting results. It never widens the
+scope. The label has no ranking weight.
+
+```sh
+devkit shared search "select a user from a searchable list" --for frontend/
+devkit shared search "manage user search state" --for frontend/ --kind hook
+devkit shared list --for frontend/ --kind component
+```
 
 - It ranks with the existing `devkit_dist.features.search`. `auto` uses hybrid ranking when the `search` extra is
   installed and lexical ranking otherwise.
-- It returns three to five candidates with `path`, `line`, `summary`, `USE_WHEN` and `NOT_WHEN`. The trial placed the correct
-  function first for 4 of 10 queries and in the first three for 9, so one result is not enough.
+- Each result carries the symbol, `kind` when declared, `path`, `line`, `summary`, `USE_WHEN` and `NOT_WHEN`.
+  Show up to five candidates. In the Python trial, hybrid ranking placed the expected function first for 4 of 10
+  queries and in the first three for 9. Q7 tests whether this carries over to frontend symbols.
 - Without the extra it says that the ranking is lexical. The lexical ranking placed 5 of 10 in the first three.
-- `devkit shared list --for <path>` prints one line per visible entry with symbol, `line` and `summary`, grouped by source file.
-  The file path is the group, so the marker carries no category.
+- `devkit shared list --for <path> [--kind <label>]` applies the same filters. It groups entries by source file and
+  prints one line per symbol with its declared kind if present, `line` and `summary`.
 
 ```text
-[SHARED: check_page path=packages/devkit-docs/src/devkit_docs/utils/paging.py line=15 summary="Validate list paging arguments"]
+[SHARED: check_page kind=function path=packages/devkit-docs/src/devkit_docs/utils/paging.py line=15 summary="Validate list paging arguments"]
 [USE_WHEN: "adding --limit and --offset to a listing command that can return every item"]
 [NOT_WHEN: "adding a listing command that must cap the page size"]
 ```
 
-`line` is the line of the `SHARED` comment, so reading from there shows the marker, the signature and the docstring. The
+`line` is the line of the `SHARED` comment, so reading from there shows the marker and the declaration. The
 scan computes it on every call. A brief names `path#symbol` instead, because an edit above the function moves the line.
 
-The planner searches first and stops when a candidate fits. It reads the list only when no candidate clearly fits, to
-confirm that nothing does. Browsing groups before every search is no required step. Planning drops `list` if Q1 gives
-the search a reliable "nothing fits" answer (`ADR-cli-leaf-pruning`).
+The planner checks the candidate's contract and the allowed dependency direction before choosing it. If no candidate
+fits, inspect the visible list without a kind filter. A custom layout can still reuse a search hook even when no
+component fits. Planning drops `list` if Q1 gives the search a reliable "nothing fits" answer (`ADR-cli-leaf-pruning`).
 
 ### Decision in planning
 
-The planner searches once, only when the change introduces behavior that is dangerous to vary: file replacement,
-locking, parsing, process execution, input validation or paging. It writes one decision per behavior into the brief.
+Search once per behavior when variation risks an inconsistent contract or the project provides a standard for the
+task. Examples include file replacement, locking, parsing, process execution, validation, paging and a design system's
+picker. Start across kinds unless the task requires a specific role. Record one decision per behavior in the brief.
 
 | Order | Situation | Decision |
 | --- | --- | --- |
-| 1 | The function fits as it is | `use` |
+| 1 | The symbol fits as it is | `use` |
 | 2 | The behavior fits and only the input or output form differs | `use`, with the conversion at the call site |
 | 3 | The purpose is the same and no existing caller changes behavior | `extend`, as a separate earlier task |
 | 4 | Anything else, or doubt | `separate`, with the reason |
 
 A new option that switches between two behaviors indicates a different purpose and leads to `separate`.
 
-The implementer follows the brief and runs no search. If the function does not fit, the implementer changes the decision
-to `separate` and reports the reason. It never extends a shared function on its own. The guidance states:
+The implementer follows the brief and runs no search. If the symbol does not fit, the implementer changes the decision
+to `separate` and reports the reason. It never extends a shared symbol on its own.
 
 > Search results are candidates. Writing separate code is a normal result. Do not change a requirement, pass a
-> meaningless value or hide an error to fit a shared function. Give separate code a different name and record why.
+> meaningless value or hide an error to fit a shared symbol. Give separate code a different name and record why.
 
 The SDD and Adaptive planning and implementer guidance carry the same decisions.
 
 ### Code sweep
 
 - Before proposing a consolidation, look for an existing owner outside the sweep scope too.
-- Propose adding a marker to a qualifying function and removing one that no longer qualifies.
+- Propose adding a marker to a qualifying symbol. Before proposing removal, check both qualification routes.
 - Count a consolidation as finished only when every caller has moved or the report names the reason for each that stays.
 - Separate duplicates written after their owner existed from first occurrences. The first count shows whether this works.
 
@@ -208,17 +241,21 @@ a planning step without entries finds nothing.
 ### Non-goals
 
 - **A YAML or generated catalog file.** It goes stale between sweeps, and parallel tasks collide on it.
-- **A clone detector, a rule that blocks duplicated code or a hook.** Reconsider if later sweeps keep finding duplicates of marked functions.
-- **A reuse check in code review.** It costs a repository search per new function. A small change without a plan can
+- **A kind registry, hierarchy or per-kind index.** The first version filters a single catalog of named declarations.
+  Standalone assets and patterns spanning multiple files remain outside it.
+- **A clone detector, a rule that blocks duplicated code or a Git hook.** Reconsider if later sweeps keep finding duplicates of marked symbols.
+- **A reuse check in code review.** It costs a repository search per new symbol. A small change without a plan can
   therefore still add a duplicate that waits for the next sweep. Reconsider if such duplicates recur.
 - **Korean queries.** They need another embedding model. The trial found neither of two.
 - **Markers in `extensions/devkit-dispatch`.**
 
 ## 4. Lifecycle & Retirement Criteria
 
-Accept when Q1 to Q3 have recorded results and Q4 to Q6 have a settled answer. If Q3 shows no difference between the
-original brief and the `use` entry, drop the hypothesis and keep only the code sweep changes.
+Record results for Q1 to Q3 and Q7 and settle Q4 to Q6 before acceptance. If the supplied decision fails to improve
+correct reuse over the original process, keep only the sweep changes. If a general search instruction works as well
+as the catalog at comparable cost, keep the guidance and omit the command and markers.
 
-After delivery, the next code sweep reports two numbers: duplicates written after their marked owner existed, and planning
-runs whose search returned no usable entry. If no planning run used a catalog entry by then, remove the command and the
-markers and keep the planning decision table.
+After delivery, sample available plans and briefs at the next sweep. Count confirmed reuse opportunities, uses and
+duplicates introduced after publication. Distinguish missed searches, unsuccessful searches and justified separation.
+Treat missing records as unknown. If no opportunity arose, defer judgment. If repeated confirmed opportunities yield
+no reuse, retire the command and markers and keep the planning decision table.
