@@ -20,9 +20,10 @@ class TaskChangesUseCase(BaseUseCase):
     ``record.worktree`` the task worktree) and what that worktree changed since: ``committed`` paths of
     ``record.head..HEAD`` (none when HEAD does not descend from it, see ``descendant``), ``uncommitted`` paths (both
     names of a rename, untracked included, an unchanged dirty-at-assignment path excluded) and ``changed``, both
-    sorted. A path that another recorded task of the same worktree changed inside its own scope is left out of these and
-    listed under that task in ``others``, unless the scope of ``task`` covers it too. ``notices`` holds an ``ADAPTIVE_BOUNDARY_RECORD_INVALID`` warning for each other unparseable record, which
-    the caller reports before continuing.
+    sorted. A path that another recorded task of the same worktree changed inside its own scope is left out of these
+    and listed under that task in ``others``, unless the scope of ``task`` covers it too. ``notices`` holds an
+    ``ADAPTIVE_BOUNDARY_RECORD_INVALID`` warning for each other unparseable record, which the caller reports before
+    continuing.
 
     Raises ``ArgumentError`` for a malformed task ID, ``ADAPTIVE_BOUNDARY_UNKNOWN`` (exit ``1``) without a record,
     ``ADAPTIVE_BOUNDARY_RECORD_INVALID`` (exit ``1``) when the task's record cannot be parsed,

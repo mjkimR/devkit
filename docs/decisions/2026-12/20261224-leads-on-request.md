@@ -12,6 +12,8 @@ supersedes: [ADR-adaptive-kernel-recast, ADR-adaptive-trial-selection]
 
 Superseded in part by `ADR-lead-shared-worktree`: the clause "An adaptive lead runs its writers one at a time, because it owns one worktree" only.
 
+Superseded in part by `ADR-adaptive-host-discretion`: the adaptive clauses on a lead's single boundary record, the Host's retained review, serial writers, the three-tier limit and independent comparison for adaptive development only; leads on request and every `orchestrate` clause remain in force.
+
 ## 1. Context & Problem Statement
 
 The main agent can run independent tasks together, but it briefs and collects every investigation, edit and check of
@@ -48,12 +50,10 @@ We adopt leads on request, because the user controls the cost and both skills sh
 - `adaptive-dev` gains a sixth kernel role, `lead`. → `CAP-DLV-adaptive-development#kernel-selection` (MUST)
 - Its role file joins the five kernel overlays at their location under `adaptive/roles/`. →
   `CAP-DIST-agent-projections#bundle-role-files` (MUST)
-- The Host records a lead that writes and its subagents as one boundary and keeps review and integration. →
-  `CAP-DLV-adaptive-development#lead-authority` (MUST)
+- The Host records a lead that writes and its subagents as one boundary and keeps review and integration.
 - A competing trial can have its own lead on request. The Host still sets the common inputs, and independent
-  comparison still precedes selection. → `CAP-DLV-adaptive-development#independent-comparison` (MUST)
-- An adaptive lead runs its writers one at a time, because it owns one worktree. →
-  `CAP-DLV-adaptive-development#lead-writers` (MUST)
+  comparison still precedes selection.
+- An adaptive lead runs its writers one at a time, because it owns one worktree.
 
 Supersedes in part `ADR-adaptive-kernel-recast`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" for a lead the user asks for and its subagents only.
 

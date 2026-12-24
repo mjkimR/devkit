@@ -2,15 +2,14 @@
 id: ADR-lead-shared-worktree
 title: A lead's writers share its worktree on disjoint paths
 summary: "For an adaptive lead with several independent edits, we run its writing subagents together in one worktree on disjoint paths, to keep implementation parallel, accepting that path limits rest on briefs and a later comparison."
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-host-discretion
 created_at: 2026-12-24
 proposal: SPEC-lead-parallel-writers
 supersedes: [ADR-worktree-isolated-parallel-workers, ADR-leads-on-request, ADR-spec-worktree-orchestrator]
 ---
 
 # [ADR-lead-shared-worktree] A lead's writers share its worktree on disjoint paths
-
-Superseded in part by `ADR-adaptive-shared-worktree`: the clause "Writers that the Host starts keep separate worktrees, because the boundary audit reads one worktree per task" only.
 
 ## 1. Context & Problem Statement
 
@@ -38,13 +37,10 @@ writers. A user asks for leads to gain parallel work, and serial edits to unrela
 We share the lead's worktree, because a single committer protects the index and HEAD, and disjoint paths with a later
 comparison limit cross-writes.
 
-- A lead runs writing subagents together when their paths are disjoint, and in sequence when they share a file. →
-  `CAP-DLV-adaptive-development#lead-writers` (SHOULD, MUST)
+- A lead runs writing subagents together when their paths are disjoint, and in sequence when they share a file.
 - Its subagents stage and commit nothing, and the lead writes nothing while they run. Once they stop, the lead checks
-  HEAD and the index and compares actual with assigned paths before it commits. →
-  `CAP-DLV-adaptive-development#lead-worktree-safety` (MUST)
-- Writers that the Host starts keep separate worktrees, because the boundary audit reads one worktree per task. →
-  `CAP-DLV-adaptive-development#writer-isolation` (MUST)
+  HEAD and the index and compares actual with assigned paths before it commits.
+- Writers that the Host starts keep separate worktrees, because the boundary audit reads one worktree per task.
 
 Supersedes in part `ADR-worktree-isolated-parallel-workers`: the clause "Each concurrent writing agent, including a second-level child, owns a separate worktree and an explicit write boundary" for the subagents of a lead only.
 

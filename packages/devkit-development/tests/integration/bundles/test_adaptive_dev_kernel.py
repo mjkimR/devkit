@@ -117,220 +117,115 @@ def test_entry_resolves_extensions_reads_entry_documents_and_follows_routes() ->
 def test_named_gates_run_on_demand_only() -> None:
     """AC-17: named gates on demand through `plan --tier gate:<name>`."""
     gate = "`uv run devkit adaptive plan --tier gate:<name> --paths <path>...`"
-    assert_rule((REFERENCES / "extensions.md").read_text(), "on demand", gate, "never run a gate per task")
-    assert_rule((REFERENCES / "tiers.md").read_text(), "route or your judgment", "never per task", gate)
+    assert_rule((REFERENCES / "extensions.md").read_text(), "on demand", gate)
+    assert_rule((REFERENCES / "tiers.md").read_text(), "route or your judgment", gate)
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#assignment-brief")
-def test_assignment_brief_is_recorded_before_dispatch_and_cleared_on_join() -> None:
-    """AC-17: the brief's fields, `boundary snapshot` before dispatch and `boundary clear` on join or drop."""
+def _delegation(heading: str) -> str:
+    return (REFERENCES / "delegation.md").read_text().split(f"## {heading}", 1)[1].split("\n## ", 1)[0]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#host-discretion")
+def test_the_host_chooses_any_orchestration() -> None:
     delegation = (REFERENCES / "delegation.md").read_text()
-    brief = delegation.split("## Assignment brief", 1)[1].split("\n## ", 1)[0]
-    for field in (
-        "one owner role",
-        "literal write scope",
-        "commit authority",
-        "dependency or `none`",
-        "task-tier checks",
-        "governing documents",
-        "completion evidence",
-        "expected integration",
-        "Host-only",
-        "repair bound",
-    ):
-        assert field in brief, field
-    assert_rule(
-        delegation,
-        "before dispatch",
-        "`uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`",
-        "`uv run devkit adaptive boundary check`",
-        "`ADAPTIVE_SCOPE_OVERLAP`",
-    )
-    assert_rule(delegation, "`uv run devkit adaptive boundary clear --task <id>`", "joins the batch", "is dropped")
-    assert_rule(
-        delegation,
-        "before you merge the base",
-        "`uv run devkit adaptive boundary audit --task <id>`",
-        "only when it passes",
-        "`uv run devkit adaptive boundary snapshot --task <id> --replace`",
-        "keeps the recorded scope, worktree and commit authority",
-    )
-    merge = next(line for line in delegation.splitlines() if "before you merge the base" in line.lower())
-    assert "--scope" not in merge and "--commit" not in merge and "--worktree" not in merge
+    assert_rule(delegation, "whatever orchestration you judge best", "pattern", "number and kind of subagents")
+    assert_rule(delegation, "no role, sequence, team", "record or worktree is required")
+    patterns = _delegation("Choose a pattern")
+    for pattern in ("Parallel implementers", "Leads", "Competing attempts", "Scouts", "Builder and verifier"):
+        assert f"**{pattern}**" in patterns
+    assert_rule(_delegation("Aids"), "arrange separate ones when that helps")
+    assert_rule((REFERENCES / "tiers.md").read_text(), "you decide what to check, when and who checks it")
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#one-writer-per-file",
+    "CAP-DLV-adaptive-development#one-committer-per-shared-worktree",
+    "CAP-DLV-adaptive-development#unfinished-work-kept",
+    "CAP-DLV-adaptive-development#role-boundaries",
+)
+def test_the_fixed_limits_are_exactly_four() -> None:
+    """ADR-adaptive-host-discretion: a further limit needs a decision that names the loss it prevents."""
+    limits = _delegation("Limits")
+    assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
+    assert_rule(limits, "only one agent at a time edit a given file in a worktree", "in sequence", "its own worktree")
+    assert_rule(limits, "several agents write in one worktree", "only one commit there", "others have stopped")
+    assert_rule(limits, "unfinished work", "never reset or overwrite")
+    assert_rule(limits, "no authority you lack", "goal, constraints and permissions")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#role-boundaries")
+def test_a_brief_carries_what_an_agent_needs() -> None:
+    brief = _delegation("Brief")
+    assert_rule(brief, "the goal", "what to return")
+    assert_rule(brief, "paths it may edit", "whether it may commit")
+    assert_rule(brief, "whether it may start subagents or talk to other agents")
+    assert_rule(brief, "checks to run", "governing documents", "user constraints", "agreed interface")
+    assert_rule(brief, "repository-wide", "formatter", "report a failure outside them")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#kernel-roles")
 def test_delegation_names_the_kernel_role_file_and_lists_extension_overlays() -> None:
-    delegation = (REFERENCES / "delegation.md").read_text()
-    assert_rule(delegation, "generic subagent", "`subagent:`", "`role-worker`", "`implementer`", "`reviewer`")
-    assert_rule(delegation, "kernel role file", "role file", "`.devkit/managed/development/adaptive/roles/<role>.md`")
-    assert_rule(delegation, "list in the brief", "every extension overlay", "`extends`", "after the kernel role file")
-    assert_rule(delegation, "generic subagent is unavailable", "never fall back")
+    roles = _delegation("Roles")
+    assert_rule(roles, "kernel role", "generic subagent", "`subagent:`", "absolute form", "`file` path")
+    assert_rule(roles, "extension overlays", "`extends`", "after the role file")
+    assert_rule(roles, "subagent type is unavailable", "another way", "say what changed")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#hub-only-collaboration")
-def test_delegation_keeps_collaboration_hub_only() -> None:
-    delegation = (REFERENCES / "delegation.md").read_text()
-    assert_rule(delegation, "never delegate", "never address one another", "returns only to the host")
-    assert_rule(delegation, "another task's output", "`needs_input`", "dispatch the producing task first")
-    assert_rule((SKILL / "SKILL.md").read_text(), "returns only to the host", "never delegates")
+def test_boundary_records_are_an_aid_with_stated_limits() -> None:
+    aids = _delegation("Aids")
+    for command in ("boundary snapshot", "boundary check", "boundary audit", "boundary clear"):
+        assert command in aids
+    assert_rule(aids, "audit all of them before you commit or clear any", "clear finished records first")
+    assert_rule(aids, "cannot tell which writer edited a path", "your own edits")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#leads-on-request")
-def test_leads_start_only_on_request_one_per_independent_task() -> None:
-    skill = (SKILL / "SKILL.md").read_text()
-    assert_rule(skill, "leads only when the user asks for them", "`with lead`")
-    assert_rule(skill, "user asked for leads", "(references/delegation.md#leads)", "every independent task")
-    leads = (REFERENCES / "delegation.md").read_text().split("## Leads", 1)[1].split("\n## ", 1)[0]
-    assert_rule(leads, "only when the user asks for them", "`with lead`")
-    assert_rule(leads, "one `lead` for each independent task", "together", "host's limit", "write scopes overlap")
-    assert_rule(leads, "no parts worth separate subagents", "cannot start a subagent from a subagent", "in one line")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#lead-authority")
-def test_the_host_records_and_checks_a_lead_as_one_writer() -> None:
-    leads = (REFERENCES / "delegation.md").read_text().split("## Leads", 1)[1].split("\n## ", 1)[0]
-    assert_rule(
-        leads, "writing-task brief", "one `boundary snapshot`", "every write of the task", "no record of their own"
-    )
-    assert_rule(leads, "(#worktrees)", "if it shares one", "other tasks' scopes")
-    assert_rule(
-        leads, "task writes nothing", "read-only brief", "without a worktree or snapshot", "only read-only subagents"
-    )
-    assert_rule(leads, "starts no other lead", "subagents never delegate or commit")
-    assert_rule(leads, "disjoint write paths run together in its worktree", "share a file run in sequence")
-    assert_rule(leads, "task tier on its whole result", "never replaces the batch `reviewer` pass")
-    assert_rule(leads, "stop a lead", "subagents stopped too", "before you release its scope")
-    context = _text("context/adaptive-dev.md")
-    assert_rule(
-        context, "only a `lead`", "when the user asks for leads", "stands in for the host", "no other host authority"
-    )
+def test_a_request_for_leads_starts_one_per_independent_task() -> None:
+    patterns = _delegation("Choose a pattern")
+    assert_rule(patterns, "names a pattern, use it", "`with lead`", "one lead for each independent task", "together")
+    assert_rule(patterns, "a `lead` that splits it and runs its own subagents")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#lead-request-continuity")
 def test_a_request_for_leads_survives_a_checkpoint() -> None:
     assert_rule((REFERENCES / "current-context.md").read_text(), "a request for leads", "beside the matching task")
-    assert_rule((REFERENCES / "delegation.md").read_text(), "request holds until the task ends", "withdraws it")
+    assert_rule((REFERENCES / "delegation.md").read_text(), "keep that request until the task ends", "withdraws it")
 
 
-def _worktrees() -> str:
-    return (REFERENCES / "delegation.md").read_text().split("## Worktrees", 1)[1].split("\n## ", 1)[0]
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#writer-isolation")
-def test_the_host_arranges_separate_worktrees_by_judgment() -> None:
-    assert_rule(_worktrees(), "separate worktrees when you judge", "sharing would disturb the work", "for example")
-    assert_rule(_worktrees(), "`uv run devkit worktree start|status|finish`", "documented Git procedure")
-    delegation = (REFERENCES / "delegation.md").read_text()
-    assert_rule(delegation, "shared glue", "only after the tasks it touches return")
-    assert_rule(delegation, "emulated host", "claim no native isolation")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#shared-worktree")
-def test_the_host_runs_disjoint_writers_together_in_one_worktree() -> None:
-    assert_rule(_worktrees(), "disjoint write scopes together", "host's limit", "the one checkout you work in")
-    assert_rule(_worktrees(), "tasks that share a file in sequence")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#shared-worktree-safety")
-def test_the_host_protects_the_worktree_its_writers_share() -> None:
-    shared = _worktrees()
-    assert_rule(shared, "stage and commit nothing", "no command that writes outside its scope")
-    assert_rule(shared, "commit nothing until all of them have stopped")
-    assert_rule(shared, "report a failure outside its scope")
-    assert_rule(shared, "start another writer", "disjoint scope", "after its own `boundary snapshot`")
-    assert_rule(shared, "edit there yourself", "record a boundary for your paths")
-    _assert_in_order(
-        shared, ("all of them have stopped", "task tier for each", "all audits pass", "shared formatters", "commit")
-    )
-    assert_rule(shared, "cannot tell which writer edited a path", "compare the paths each writer reports")
+@pytest.mark.contract("CAP-DLV-adaptive-development#verified-landing")
+def test_only_the_projects_required_verification_binds_landing() -> None:
     tiers = (REFERENCES / "tiers.md").read_text()
-    assert_rule(tiers, "(delegation.md#worktrees)", "all of them have stopped", "before you commit or clear any")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#task-check-tier")
-def test_task_tier_audits_runs_task_checks_and_rules_check() -> None:
-    """AC-17: the task tier (`boundary audit`, `plan --tier task` checks, rules check on changed documents)."""
-    tiers = (REFERENCES / "tiers.md").read_text()
-    task = tiers.split("## Task tier", 1)[1].split("\n## ", 1)[0]
-    _assert_in_order(
-        task,
-        (
-            "`uv run devkit adaptive boundary audit --task <id>`",
-            "`uv run devkit adaptive plan --tier task --task <id>`",
-            "`uv run devkit rules check <path>...`",
-            "`uv run devkit adaptive boundary clear --task <id>`",
-        ),
-    )
-    assert_rule(task, "changed documents")
-    assert_rule(task, "bounded repair", "not repaired never joins the batch")
-    assert_rule((SKILL / "SKILL.md").read_text(), "`references/tiers.md`", "when a task returns")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-check-tier")
-def test_batch_tier_runs_its_steps_in_order() -> None:
-    """AC-17: complete verification and batch checks, one reviewer pass, documenter, context update, checks."""
-    tiers = (REFERENCES / "tiers.md").read_text()
-    batch = tiers.split("## Batch tier", 1)[1].split("\n## ", 1)[0]
-    _assert_in_order(
-        batch,
-        (
-            "complete verification",
-            "`uv run devkit adaptive plan --tier batch --base <batch base>`",
-            "one independent `reviewer` pass over the combined diff",
-            "`documenter` task under its own `boundary snapshot`",
-            "current-context update",
-            "`uv run devkit rules check <path>...` on the changed documents",
-            "project-defined document checks",
-            "`uv run devkit adaptive context check`",
-            "landing",
-        ),
-    )
-    assert_rule(batch, "`ADAPTIVE_PROJECT_CHECK_MISSING`", "complete verification yourself")
-    assert_rule(
-        tiers, "batch is the set of tasks that land together", "your judgment", "no tier has a pre-declared red"
-    )
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#green-batch-landing")
-def test_batch_lands_green_except_a_user_authorized_base_failure() -> None:
-    """AC-17: green landing with the user-authorized base-failure exception."""
-    tiers = (REFERENCES / "tiers.md").read_text()
-    assert_rule(tiers, "a batch lands only green")
-    assert_rule(tiers, "bounded repair task scoped to the failure", "new `boundary snapshot`")
-    assert_rule(tiers, "non-document paths", "rerun the batch tier from step 1")
-    assert_rule(tiers, "confined to documents or the current-context record", "document checks", "`context check`")
-    assert_rule(
-        tiers, "reproduces on the batch base", "the user authorizes landing", '"open questions and limitations"'
-    )
-    assert_rule(tiers, "reproduces on the batch base", "base-repair task")
-    exception = "except for a user-authorized failure reproduced on the batch base"
-    assert_rule((SKILL / "SKILL.md").read_text(), "lands only green", exception)
-    assert_rule(_text("context/adaptive-dev.md"), "lands only after its batch tier passes", exception)
+    must = tiers.split("## What must hold before landing", 1)[1].split("\n## ", 1)[0]
+    assert_rule(must, "verification the project itself requires passes", "exact content you land")
+    assert_rule(must, "exists on the base", "user accepts that failure", "report it")
+    assert_rule(tiers, "`uv run devkit adaptive plan --tier batch --base <base>`", "declared")
+    assert_rule(tiers, "`ADAPTIVE_PROJECT_CHECK_MISSING`", "complete verification")
+    assert_rule(tiers, "independent `reviewer`", "several writers contributed or the change is risky")
+    assert "Good defaults:" in tiers
+    assert_rule(_text("context/adaptive-dev.md"), "verification the project requires", "failure the user accepted")
+    assert_rule((SKILL / "SKILL.md").read_text(), "`references/tiers.md`", "before landing")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#truthful-verification")
 def test_combined_pass_is_never_inferred_from_task_passes() -> None:
     tiers = (REFERENCES / "tiers.md").read_text()
-    assert_rule(tiers, "exact checked commit", "commands", "outcomes", "unreached scope", "never infer a combined pass")
+    assert_rule(tiers, "commit you checked", "commands", "outcomes", "stayed unverified", "never infer a combined pass")
     assert_rule((BUNDLE / "context/adaptive-dev.md").read_text(), "unverified")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-recovery")
-def test_failure_and_interruption_collect_roles_and_preserve_worktrees() -> None:
-    tiers = (REFERENCES / "tiers.md").read_text()
-    recovery = tiers.split("## Failure and interruption", 1)[1]
-    assert_rule(recovery, "stop or collect running roles", "before releasing ownership")
-    assert_rule(recovery, "preserve active, dirty or unmerged worktrees", "separate authority")
-    assert_rule(recovery, "failure checkpoint", "`uv run devkit adaptive boundary list`")
+@pytest.mark.contract("CAP-DLV-adaptive-development#interruption-recovery")
+def test_failure_and_interruption_collect_agents_and_preserve_work() -> None:
+    recovery = (REFERENCES / "tiers.md").read_text().split("## Failure and interruption", 1)[1]
+    assert_rule(recovery, "stop or collect the running agents", "dirty and unmerged work", "user agrees to drop it")
+    assert_rule(recovery, "later session", "`uv run devkit adaptive boundary list`")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#current-context-record")
 def test_current_context_is_host_written_with_headings_source_and_in_flight_facts() -> None:
     """AC-17: the current-context headings and `Source:` line; In flight facts; resume with `context check`."""
     context = (REFERENCES / "current-context.md").read_text()
-    assert_rule(context, "only the host writes it", "roles return evidence or drafts")
-    assert_rule(context, "batch is complete", "before it lands", "before pausing", "failure checkpoint")
+    assert_rule(context, "the host writes it", "roles return evidence or drafts")
+    assert_rule(context, "before pausing or handing off", "failure checkpoint", "landed work changes")
     assert_rule(context, "`source: <commit>` line", "last work commit")
     assert_rule(context, *(f"`{heading}`" for heading in KERNEL_HEADINGS), "extension headings")
     assert_rule(
@@ -359,10 +254,11 @@ def test_backlog_pickup_and_checkpoint_recovery_follow_the_shared_procedure() ->
     assert_rule(entry, "before starting delivery", "skip both queue and workspace")
     assert_rule(entry, "completion or explicit return", "first publish the transition")
     context = (REFERENCES / "current-context.md").read_text()
-    recovery = context.split("## Verify recovery\n")[1].split("## Resume\n")[0]
-    assert_rule(recovery, "previous usable version in Git", "active and paused", "extension content", "inline")
-    assert_rule(recovery, "fresh checkout", "supporting files", "before replacing supplemental detail")
-    assert_rule(recovery, "broken link", "restore those facts", "concurrent changes")
+    links = context.split("## Replace detail with links\n")[1].split("## Resume\n")[0]
+    assert_rule(links, "previous usable version in Git", "other tasks' entries")
+    assert_rule(links, "paused or unfinished task", "inline")
+    assert_rule(links, "open its destination", "confirm that it holds the fact")
+    assert_rule(links, "broken link", "restore the detail", "concurrent changes")
     assert_rule(context, "working assumptions", "alternatives", "when to reopen")
     assert_rule(context, "shared assumption", "link each dependent choice")
     assert_rule(context, "replacement", "explain why")
@@ -390,130 +286,38 @@ def _sequence() -> str:
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#batch-sequence")
-def test_batch_sequence_runs_large_goals_as_dependency_ordered_green_batches() -> None:
-    """SPEC-adaptive-staged-work AC-01, AC-02: the trigger signals, decomposition and per-batch plan and landing."""
+def test_batch_sequence_lands_large_goals_in_working_steps() -> None:
     sequence = _sequence()
-    assert_rule(
-        sequence,
-        "later work depends on what earlier work settles",
-        "writers or diff",
-        "one batch tier",
-        "fits one batch runs as one batch",
-        "dependency alone does not force a sequence",
-    )
-    assert_rule(sequence, "success outcomes", "checkable against the combined tree")
-    assert_rule(sequence, "dependency-ordered batches", "interfaces it must settle")
-    assert_rule(sequence, "sequence base", "first batch starts from")
-    assert_rule(
-        sequence,
-        "plan the batch before dispatching its tasks",
-        "unchanged batch tier",
-        "`uv run devkit adaptive plan --tier batch --base <batch base>`",
-        "land the batch green before planning the next",
-    )
-    assert_rule(
-        (SKILL / "SKILL.md").read_text(),
-        "`references/batch-sequence.md`",
-        "when",
-        "too large for one batch",
-        "resuming",
-    )
-    assert_rule((REFERENCES / "tiers.md").read_text(), "`batch-sequence.md`", "tiers unchanged")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#sequence-handoff")
-def test_batch_sequence_carries_settled_interfaces_and_open_issues_forward() -> None:
-    """SPEC-adaptive-staged-work AC-03."""
-    sequence = _sequence()
-    assert_rule(
-        sequence, "after each landing", "interfaces the batch settled", "open issues", "remaining batches", "revise"
-    )
-    assert_rule(sequence, "interface that outlives its batch", "`documents.md`")
-    assert_rule(
-        sequence, "open issue that outlives its batch", '"open questions and limitations"', "own current-context update"
-    )
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#whole-sequence-review")
-def test_last_batch_reviewer_checks_each_success_outcome() -> None:
-    """SPEC-adaptive-staged-work AC-04: the whole-sequence review is the last batch's reviewer pass."""
-    sequence = _sequence()
-    assert_rule(
-        sequence,
-        "last batch",
-        "`reviewer` pass",
-        "each success outcome against the combined tree",
-        "diff from the sequence base for orientation",
-        "did not make out of scope",
-        "not an extra pass or landing",
-    )
-    assert_rule(sequence, "unmet outcome", "green landing", "goal change", "user's direction")
-    assert_rule(
-        (REFERENCES / "tiers.md").read_text(), "last batch's `reviewer` pass", "success outcomes", "sequence base"
-    )
+    assert_rule(sequence, "too large to integrate and check well in one go", "you can land it in steps")
+    assert_rule(sequence, "observable results", "finished goal must show")
+    assert_rule(sequence, "start independent work of a later step whenever it is useful")
+    assert_rule(sequence, "each step in a working state", "revise the remaining plan")
+    assert_rule(sequence, "at the end", "every result", "combined tree")
+    assert_rule((SKILL / "SKILL.md").read_text(), "`references/batch-sequence.md`", "too large", "resuming")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#sequence-pointer")
 def test_sequence_pointer_is_one_in_place_in_flight_entry() -> None:
-    """SPEC-adaptive-staged-work AC-05: sequence progress needs only current context and Git."""
     sequence = _sequence()
     assert_rule(
-        sequence,
-        "one sequence pointer entry",
-        "`in flight`",
-        "sequence goal (including its checkable success outcomes)",
-        "base commit",
-        "batches completed through the record's `source:` commit",
-        "remaining batches",
-        "next batch",
+        sequence, "one pointer", "`in flight`", "goal with its results", "base commit", "finished and remaining"
     )
-    assert_rule(sequence, "rewrite the entry in place", "never append")
-    assert_rule(
-        sequence,
-        "last batch's update",
-        "drops the entry",
-        "failure checkpoint or pause",
-        "before that landing succeeds restores",
-    )
-    assert_rule(sequence, "on resume", "confirm from git", "landed", "needs only current context and git")
+    assert_rule(sequence, "rewrite it in place", "drop it at the end")
+    assert_rule(sequence, "on resume", "confirm from git what actually landed")
     context = (REFERENCES / "current-context.md").read_text()
     assert_rule(context, "sequence pointer", "`in flight`", "in place", "adds no heading")
     assert_rule(context, "sequence pointer", "confirm from git", "landed", "no resume source")
-    assert_rule(
-        TEMPLATE.read_text(),
-        "sequence pointer",
-        "sequence goal (including its checkable success outcomes)",
-        "base commit",
-        "`source:`",
-        "in place",
-        "last batch",
-    )
+    assert_rule(TEMPLATE.read_text(), "sequence pointer", "goal with its results", "base commit", "in place")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#host-scratchpad")
 def test_scratchpad_is_an_ignored_run_directory_the_user_removes() -> None:
-    """SPEC-adaptive-staged-work AC-06: path, ignore check first, never committed or deleted automatically."""
     sequence = _sequence()
     assert "mktemp -d .devkit/transient/adaptive/run-XXXXXX" in sequence
-    assert_rule(sequence, "`git check-ignore`", "`git ls-files`", "write no scratchpad", "never edit ignore rules")
+    assert_rule(sequence, "`run` is empty", "your own context", "instead of editing ignore rules")
     assert sequence.index("git check-ignore --no-index") < sequence.index("mkdir -p .devkit/transient/adaptive")
     assert sequence.index("git ls-files -- .devkit/transient/adaptive") < sequence.index("mktemp -d")
-    assert_rule(sequence, "prints nothing", "create no directory", "write no scratchpad")
-    assert_rule(sequence, "never commit the scratchpad", "never delete it automatically", "user removes the directory")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#scratchpad-non-authority")
-def test_scratchpad_is_never_authority_or_a_resume_source() -> None:
-    """SPEC-adaptive-staged-work AC-06."""
-    sequence = _sequence()
-    assert_rule(sequence, "free-form")
-    assert_rule(
-        sequence,
-        "no command reads the scratchpad",
-        "never pass it to a role as authority",
-        "rely on it for resume",
-        "current context and git win",
-    )
+    assert_rule(sequence, "never commit the notes", "removal to the user", "current context or git, trust those")
 
 
 def test_batch_sequence_adds_no_kernel_command_or_state() -> None:
@@ -566,114 +370,28 @@ def test_outcome_work_continues_within_actual_limits_and_reports_the_gap() -> No
     assert_rule(entry, "original request", "remaining gap", "why work stopped", "another attempt")
 
 
-@pytest.mark.contract(
-    "CAP-DLV-adaptive-development#candidate-selection", "CAP-DLV-adaptive-development#independent-comparison"
-)
-def test_trial_review_depends_on_the_decision_even_during_convergence() -> None:
+@pytest.mark.contract("CAP-DLV-adaptive-development#candidate-selection")
+def test_candidates_are_compared_with_the_verified_baseline() -> None:
     evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
-    assert_rule(evidence, "single trial", "Host compares", "verified baseline", "no separate trial reviewer")
-    assert_rule(evidence, "same decision", "independent reproduction", "serially", "only one finalist")
-    assert_rule(evidence, "pending selection", "competing trials")
-    assert_rule(evidence, "both paths", "task and project checks", "representative usage", "independent batch review")
+    assert_rule(evidence, "verified baseline", "same workload and conditions", "you decide who compares")
     assert_rule(evidence, "skipped required work", "failure")
     assert_rule(evidence, "eligible incumbent", "tie", "inconclusive comparison")
-    steering = (REFERENCES / "steering.md").read_text()
-    assert_rule(steering, "single trial", "Host comparison", "competing trials", "independently", "only one")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#competing-trials", "CAP-DLV-adaptive-development#common-comparison")
-def test_competing_trials_are_conditional_and_bounded_before_dispatch() -> None:
-    for route in ("delegation", "evidence-and-iteration", "tiers"):
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#competing-trials", "CAP-DLV-adaptive-development#selection-fallback"
+)
+def test_competing_trials_are_comparable_and_free_in_arrangement() -> None:
+    for route in ("delegation", "evidence-and-iteration"):
         assert "(competing-trials.md)" in (REFERENCES / f"{route}.md").read_text()
     trials = (REFERENCES / "competing-trials.md").read_text()
-    _assert_in_order(
-        trials,
-        (
-            "distinct hypotheses",
-            "independent verification fits",
-            "ordinary path",
-            "common source tree",
-            "workload",
-            "environment",
-            "required checks",
-            "ranking and tie rule",
-            "effort limit",
-            "reserve capacity",
-            "smallest probe",
-            "assign writers directly",
-            "local follow-up",
-            "return dependency, scope, budget and selection decisions to the Host",
-            "disjoint scopes",
-            "prefer a separate worktree",
-            "in sequence",
-            "serialize overlapping scopes",
-        ),
-    )
-
-
-@pytest.mark.contract(
-    "CAP-DLV-adaptive-development#trial-redirection", "CAP-DLV-adaptive-development#overlapping-trials"
-)
-def test_trial_returns_are_checked_and_preserved_before_reassignment() -> None:
-    tiers = (REFERENCES / "tiers.md").read_text()
-    _assert_in_order(
-        tiers, ("every writing return", "losing trial", "before integrating or dropping", "boundary clear")
-    )
-    _assert_in_order(
-        (REFERENCES / "competing-trials.md").read_text(),
-        (
-            "before its next probe",
-            "reconcile actual edits",
-            "uncertain ownership intact",
-            "stopped or returned",
-            "task tier",
-            "including losers",
-            "bounded repair",
-            "base, exact contents and check evidence",
-            "drop the exploratory assignment",
-            "boundary clear",
-            "same starting tree",
-            "fresh brief",
-            "boundary snapshot",
-            "boundary check",
-            "before dispatch",
-            "counterexample",
-        ),
-    )
-
-
-@pytest.mark.contract(
-    "CAP-DLV-adaptive-development#independent-comparison",
-    "CAP-DLV-adaptive-development#selection-fallback",
-    "CAP-DLV-adaptive-development#reapplied-winner",
-)
-def test_independent_comparison_precedes_integration_and_combined_review() -> None:
-    _assert_in_order(
-        (REFERENCES / "competing-trials.md").read_text(),
-        (
-            "fresh read-only `reviewer`",
-            "independent of all authors",
-            "exact baseline and each finalist",
-            "independent reproduction",
-            "actual test list",
-            "compatibility",
-            "failure case",
-            "authorized probe outputs",
-            "incomplete workloads",
-            "repeat the affected comparison",
-            "combination as a distinct candidate",
-            "eligible incumbent",
-            "last verified result",
-            "report the gap",
-            "fresh bounded writing task",
-            "repeat the task tier",
-            "match the contents",
-            "refresh independent reproduction",
-            "integrate only the verified selection",
-            "batch tier",
-            "separate independent combined review",
-        ),
-    )
+    assert_rule(trials, "distinct hypotheses", "ordinary path")
+    assert_rule(trials, "same starting source, workload, environment and required checks", "decide beforehand")
+    assert_rule(trials, "smallest probe", "stop a ruled-out trial early")
+    assert_rule(trials, "edit the same files", "separate worktrees", "one after another")
+    assert_rule(trials, "exact contents", "skipped required work does not count")
+    assert_rule(trials, "matters or is close", "other than the author")
+    assert_rule(trials, "last verified result", "report the gap")
 
 
 def test_steering_routes_only_active_work_and_keeps_convergence_across_resume() -> None:
@@ -695,14 +413,13 @@ def test_steering_routes_only_active_work_and_keeps_convergence_across_resume() 
     assert_rule(
         guide, "defer only the expansion", "block selection, integration and completion", "constraint still applies"
     )
-    assert_rule(guide, "unstarted batches", "ownership", "losing trials")
-    assert_rule(guide, "existing finalists", "independently", "last verified result")
-    assert_rule(guide, "bounded repair", "verified fallback", "green landing")
+    assert_rule(guide, "unstarted batches", "losing trials")
+    assert_rule(guide, "keep the last verified result on a tie")
+    assert_rule(guide, "verified fallback")
+    assert_rule(guide, "asks to continue exploring", "`/steer resume` or in plain words")
     assert_rule(guide, "unmet outcomes", "unattempted batches", "shortfall")
     context = (REFERENCES / "current-context.md").read_text()
-    assert_rule(
-        context, "restore", "constraints and mode", "before redispatch", "preserves convergence", "/steer resume"
-    )
+    assert_rule(context, "restore", "constraints and mode", "before you plan or delegate", "preserves convergence")
     evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
     assert_rule(evidence, "unmet outcome", "observation", "when to stop", "skip the branch", "reopen")
 

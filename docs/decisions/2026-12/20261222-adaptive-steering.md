@@ -9,6 +9,8 @@ proposal: SPEC-adaptive-steering
 
 # [ADR-adaptive-steering] Keep steering with the active adaptive Host
 
+Superseded in part by `ADR-adaptive-host-discretion`: the clause "Independent comparison stays in force" only.
+
 ## 1. Context & Problem Statement
 
 A suggestion can open a fresh experiment while useful work is running. A user who wants
@@ -30,7 +32,7 @@ a partial result needs a way to end exploration while preserving checks and unfi
 
 - Only the active adaptive Host applies steering. → `CAP-DLV-adaptive-development#steering-scope` (MUST).
 - The user can narrow remaining work to finishing. → `CAP-DLV-adaptive-development#convergence` (MUST).
-- Independent comparison stays in force. → `CAP-DLV-adaptive-development#independent-comparison` (MUST).
+- Independent comparison stays in force.
 
 ## 5. Consequences
 

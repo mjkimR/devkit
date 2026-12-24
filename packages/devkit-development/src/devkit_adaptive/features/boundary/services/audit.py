@@ -51,15 +51,14 @@ def changes(tree: Path, record: BoundaryRecord) -> TaskChanges:
 
 
 def without_others(found: TaskChanges, siblings: Iterable[TaskChanges]) -> TaskChanges:
-    """``found`` without the paths another task of the same worktree accounts for: its scope covers the path, it
-    changed the path since its own snapshot and the scope of ``found`` does not cover it. A path changed before the
-    other task was recorded therefore stays with ``found``. Git cannot tell who wrote a path."""
+    """``found`` without the paths another task of the same worktree accounts for (``_accounts_for``) and that the
+    scope of ``found`` does not cover, listed by task in ``others``. Git cannot tell who wrote a path."""
     others = []
     for sibling in siblings:
         paths = tuple(
             path
             for path in found.changed
-            if path in sibling.changed and covered(sibling.record.scope, path) and not covered(found.record.scope, path)
+            if not covered(found.record.scope, path) and _accounts_for(sibling, found, path)
         )
         if paths:
             others.append((sibling.record.task, paths))
@@ -75,6 +74,17 @@ def without_others(found: TaskChanges, siblings: Iterable[TaskChanges]) -> TaskC
         dirty_at_assign_changed=kept(found.dirty_at_assign_changed),
         others=tuple(others),
     )
+
+
+def _accounts_for(sibling: TaskChanges, found: TaskChanges, path: str) -> bool:
+    """Whether ``path`` lies in the sibling's scope and changed since the sibling's own snapshot: it differs from that
+    snapshot now, or the earlier recorded sibling had changed it when ``found`` was recorded and has undone it since.
+    A path changed before the sibling was recorded stays with ``found``."""
+    if not covered(sibling.record.scope, path):
+        return False
+    if path in sibling.changed:
+        return True
+    return path in found.dirty_at_assign_changed and sibling.record.recorded_at <= found.record.recorded_at
 
 
 def findings(found: TaskChanges, hub_only: tuple[str, ...]) -> list[Finding]:

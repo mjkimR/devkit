@@ -37,7 +37,7 @@ entrypoints:
 2. The Host obtains the adaptive task choice for that request and retains its origin (`CAP-DLV-adaptive-development`).
 3. The Host checks current facts against the working source and follows the applicable extension routes (`CAP-DLV-adaptive-development`, `CAP-DLV-adaptive-kernel`).
 4. The agent chooses a check that represents the request and identifies the next action from missing evidence (`CAP-DLV-adaptive-development`).
-5. The agent acts within the agreed goal, authority and resource limits, delegating useful separable work (`CAP-DLV-adaptive-development`).
+5. The agent acts within the agreed goal, authority and resource limits, alone or with the orchestration it judges best (`CAP-DLV-adaptive-development`).
 6. The agent verifies the retained version through representative use against the constraints and applicable project checks (`CAP-DLV-adaptive-development`).
 7. The agent retains current facts at applicable checkpoints and reports how the verified result compares with the original request (`CAP-DLV-adaptive-development`).
 
@@ -57,25 +57,25 @@ entrypoints:
 - **4b.** For an informal idea, the Host keeps the plan. For `/steer`, it verifies the active adaptive task and input before applying the control (`CAP-DLV-adaptive-development#steering-scope`). Invalid input leaves work unchanged. A stop routes directly to 7b.
 - **4c.** If no answer to a probe would change the next action, the Host skips it and continues independent work. It revisits the choice when new evidence changes the decision. On request or when evidence challenges a premise, the Host reports which choices depend on it and how far the evidence reaches (`CAP-DLV-adaptive-development#dependent-choices`). It continues authorized work at step 5 or reports at step 7 when review alone was requested.
 - **5a.** If the goal, constraints or authority must change for an action, the Host holds that action for explicit direction. It returns to step 4 for independent work or proceeds to step 7 when blocked.
-- **5b.** The Host validates continuation in the assignment checkout and passes the original task, project and goal. The agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records its boundary with `uv run devkit adaptive boundary snapshot` before dispatch, runs the task tier on the return, checks actual paths and evidence and folds it into current choices; resumes at step 6.
-- **5b5.** Shared interface: if delegated deliverables depend on an unsettled interface, the coordinator assigns its owner and resolves it before concurrent dependent writes or sequences them. It supplies the agreed identity to dependent assignments and reassesses them if it changes. An interface that outlives its assignment is first recorded as a planned capability rule or in a `status: planned` document; that rule or document ID and source identity then identify it; resumes at step 5.
-- **5b1.** A role needs another task's output: the role addresses no other role and returns `needs_input` to the Host, which dispatches or sequences the dependency and re-dispatches the role. No role delegates except a lead under 5b7; resumes at step 5.
-- **5b3.** Concurrent writers that the Host starts: the Host runs writers with disjoint scopes together in one worktree, each with its own boundary record and no commit authority, and may add another while they run. Once all have stopped it audits every task, runs shared generators and commits the combined result (`CAP-DLV-adaptive-development#shared-worktree-safety`). Where sharing would disturb the work, the Host arranges a separate worktree through `uv run devkit worktree start|status|finish`, or through the project's documented Git procedure where that lifecycle cannot be used; resumes at step 6.
-- **5b4.** Incompatible overlay or unavailable registered invocation: the Host reports the gap, rejects expanded permissions and selects compatible direct execution or explicitly labelled emulation; resumes at step 5.
-- **5b6.** Governing documents: before partitioning a multi-writer build, the coordinator finds the documents that govern the goal and names them in each assignment by ID or absolute path, or `none`. An assignee treats them as constraints and returns a conflict to the Host instead of resolving it; resumes at step 5.
-- **5b7.** The user asks for leads, as in `with lead`: the Host starts one `lead` for each independent task, together where their write scopes are disjoint and in sequence where they overlap. Each lead dispatches subagents for the parts of its task, writers with disjoint paths together in its worktree, and returns one result to the Host, which checks it as one writer (`CAP-DLV-adaptive-development#leads-on-request`). If a task has no parts worth separate subagents, or a subagent cannot start another, the Host says so in one line and uses a direct role; resumes at step 6.
-- **5c.** Failed or out-of-scope role result: `uv run devkit adaptive boundary audit` exits with `ADAPTIVE_BOUNDARY_VIOLATION` or a task-tier check fails; the agent reports actual partial state, rejects the return as completion evidence and returns the task for bounded repair under a new boundary snapshot; resumes at step 4 without discarding another actor's work.
-- **5d.** Goal too large for one batch: the Host decomposes it into dependency-ordered batches and success outcomes, records the sequence pointer in In flight, plans and lands each batch through the batch tier, carries settled interfaces and open issues into the remaining plan, and has the last batch's reviewer check each outcome against the combined tree; working notes stay in an ignored scratchpad that no command reads (`CAP-DLV-adaptive-development`); resumes at step 6 per batch and at step 7 after the last.
-- **5e.** When the method is uncertain, the Host seeks upstream evidence within authority. If observation cannot settle the choice, it tests a local prediction. For one trial, the Host compares the change directly against the verified baseline on the same workload and conditions without a separate trial reviewer. At the trial bound it ends that test and keeps the strongest verified result. It returns to step 4 for a distinct useful investigation within limits or proceeds to step 6.
-- **5f.** When competing trials can change the choice within the available effort, the Host sets common inputs and reserves verification capacity. It checks and preserves every writing return, then has a fresh reviewer reproduce the baseline and finalists before choosing a result, even if only one finalist remains. Only the verified selection proceeds to step 6 (`CAP-DLV-adaptive-development#independent-comparison`).
-- **5f1.** For overlapping scopes, or trials whose edits would change each other's results without a separate worktree, the Host runs writers in sequence from the same verified state. If the first candidate wins after release, the Host checks a fresh application against the artifact and renews independent verification before step 6 (`CAP-DLV-adaptive-development#reapplied-winner`).
+- **5b.** The Host delegates work: it picks a pattern and passes each agent the goal, the applicable constraints, the paths a writer may edit and the original task (`CAP-DLV-adaptive-development#host-discretion`, `CAP-DLV-adaptive-development#role-boundaries`). It may record a writer's scope with `uv run devkit adaptive boundary snapshot`. It checks each return against the actual change and folds it into current choices; resumes at step 6.
+- **5b5.** Shared interface: if parallel tasks depend on an unsettled interface, the Host settles it first or orders the tasks, and names the agreed version to each. An interface that outlives the work may become a planned capability rule or a `status: planned` document; resumes at step 5.
+- **5b1.** An agent needs another task's output: it returns `needs_input` naming that output, or gets it the way its brief allows, and the Host supplies it or orders the tasks; resumes at step 5.
+- **5b3.** Several writers run: they edit different files, together in one worktree or in separate ones as the Host judges. Tasks that share a file run in sequence or in separate worktrees (`CAP-DLV-adaptive-development#one-writer-per-file`). In a shared worktree one agent commits after the others stop (`CAP-DLV-adaptive-development#one-committer-per-shared-worktree`); resumes at step 6.
+- **5b4.** Incompatible overlay or unavailable subagent: the Host rejects expanded permissions, does the work another way and says what changed; resumes at step 5.
+- **5b6.** Governing documents: before splitting work, the Host finds the documents that govern the goal and names them to each agent they constrain. An agent returns a conflict to the Host instead of resolving it; resumes at step 5.
+- **5b7.** Leads: the Host gives a task to a `lead`, which splits it, runs its own subagents and returns one result. When the user asks for leads, as in `with lead`, each independent task gets one and the leads run together (`CAP-DLV-adaptive-development#leads-on-request`); resumes at step 6.
+- **5c.** Failed or out-of-scope result: a check fails, or `uv run devkit adaptive boundary audit` exits with `ADAPTIVE_BOUNDARY_VIOLATION`. The Host does not count the return as finished and has it repaired without discarding another agent's work; resumes at step 4.
+- **5d.** Goal too large to land in one go: the Host lands it in steps, each in a working state, keeps the sequence pointer in In flight, revises the remaining plan and checks the goal's results on the combined tree at the end (`CAP-DLV-adaptive-development#batch-sequence`); resumes at step 6 per step and at step 7 after the last.
+- **5e.** When the method is uncertain, the Host seeks upstream evidence within authority. If observation cannot settle the choice, it tests a local prediction. It compares the change with the verified baseline on the same workload and conditions. At the trial bound it ends that test and keeps the strongest verified result. It returns to step 4 for a distinct useful investigation within limits or proceeds to step 6.
+- **5f.** When competing trials can change the choice within the available effort, the Host gives them common inputs, runs them in the arrangement it judges best and checks each finalist on its exact contents, by another agent when the choice matters or is close. Only a verified selection proceeds to step 6 (`CAP-DLV-adaptive-development#competing-trials`).
+- **5f1.** Trials edit the same files: they run in separate worktrees or in sequence from the same start. If a dropped trial wins, the Host applies it again and checks the exact result.
 - **5f2.** If no candidate qualifies, the Host preserves the last verified result and identifies the missing evidence. It returns to step 4 for useful authorized work or reports the gap at step 7.
-- **5g.** During convergence the Host freezes new experiments and unstarted batches, preserves writer returns, applies 5e or 5f to existing results and proceeds to step 6. It reports deferred ideas as notes at step 7.
-- **6a.** Failed retained or combined behavior: the Host routes reproducing evidence to the responsible writer for bounded repair, repeats combined checks and reports an unresolved result at the stop condition; resumes at step 6.
+- **5g.** During convergence the Host freezes new experiments and unstarted batches, keeps results that may be needed, applies 5e or 5f to existing results and proceeds to step 6. It reports deferred ideas as notes at step 7.
+- **6a.** Failed retained or combined behavior: the Host has it repaired with the reproducing evidence, repeats the affected checks and reports an unresolved result at the stop condition; resumes at step 6.
 - **6a1.** Probe fails before valid product execution: the agent classifies a harness or environment cause only on evidence, otherwise keeps the cause unknown and product behavior unverified; resumes at step 6 after a valid probe is available.
 - **6a2.** Identical repair attempts produce no new diagnostic evidence: the agent changes strategy at the applicable bound, or reports an unresolved blocker when the needed next action is unavailable; resumes at step 6 or proceeds to step 7.
 - **6b.** Missing verification evidence stays unverified. The agent returns to step 4 for available checks or reports the gap at step 7.
-- **6c.** Batch complete: before landing, the Host gives a `documenter` task the batch plan's document targets and uncovered paths, and it updates the current-state documents the subject warrants, describing current state and writing nothing for a discarded experiment; where the result delivers a planned capability rule or a `status: planned` document, it removes the marker or sets the document `active` in that integration, and dropped direction is removed or retired; the batch tier then runs `uv run devkit rules check` on changed documents, any project-defined document checks and `uv run devkit adaptive context check`; an unavailable document check is reported as unverified; resumes at step 6.
+- **6c.** Work ready to land: the project's required verification passes on the exact content, or the user accepts the failure (`CAP-DLV-adaptive-development#verified-landing`). The Host adds the reviews and checks it judges useful. Where retained behavior, structure or choices changed, it updates the documents that describe them or has a `documenter` do it, removes the marker of a delivered planned rule or sets a delivered planned document `active`, and runs `uv run devkit rules check` on changed documents. An unavailable check is reported as unverified; resumes at step 6.
 - **6d.** If the verified result falls short, the Host revisits invalidated choices and returns to step 4 while useful work remains within actual limits and the active mode. Otherwise it reports the shortfall at step 7.
 - **7b.** Failure/interruption: the Host collects or stops children, preserves dirty/unmerged results and active ownership, and records the unfinished task, goal, project, source identity, failed checks, active assignment boundaries and the next recovery action in the In flight section of current context before cleanup; the use case pauses.
 - **7d.** If another writer owns the update or current facts could be lost, the Host defers the write until ownership and content agree, then returns to step 7.
@@ -90,9 +90,8 @@ entrypoints:
 ## 5. Acceptance Criteria (Given / When / Then)
 
 Rules: approach inspection, inactive entry, unreadable policy, adaptive task continuity, unfinished task evidence and context ownership conflict, refusal preservation, extension use; adaptive next action, outcome evidence, comparable gains, revised measure, goal pursuit, outcome checkpoint and outcome report; bounded evidence; goal-bound iteration;
-coordinator-led delegation, hub-only collaboration, leads on request, lead authority, lead writers, lead worktree safety and lead request continuity, role boundaries and assignment brief; task and batch check tiers
-and green batch landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, trial limit, method revision, candidate selection, competing trials, independent comparison, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives, optional choice links, dependent choices, possible matches, review limits and read-only impact review; voluntary
-adoption; batch current-state documents; planned direction documents and upkeep; batch sequences and the Host
+Host discretion, one writer per file, one committer per shared worktree, unfinished work kept, role boundaries, leads on request and lead request continuity; verified landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, method revision, candidate selection, competing trials, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives, optional choice links, dependent choices, possible matches, review limits and read-only impact review; voluntary
+adoption; current-state documents; planned direction documents and upkeep; batch sequences and the Host
 scratchpad.
 
 ### Scenario 1: Start an adaptive task under SDD
@@ -132,7 +131,7 @@ scratchpad.
 - **Covers**: 5b, 5c
 - **Given** a task boundary recorded with `uv run devkit adaptive boundary snapshot` and a returned task worktree containing a change outside its scope,
 - **When** the Host runs `uv run devkit adaptive boundary audit --task <id>`,
-- **Then** it exits `1` with `ADAPTIVE_BOUNDARY_VIOLATION` reporting the out-of-scope path, and the task returns for bounded repair under a new snapshot instead of joining the batch.
+- **Then** it exits `1` with `ADAPTIVE_BOUNDARY_VIOLATION` reporting the out-of-scope path, and the Host has the change repaired before it counts the task as finished.
 
 ### Scenario 6: Report verification truthfully
 
@@ -155,12 +154,12 @@ scratchpad.
 - **When**: the agent recovers current facts.
 - **Then**: it reads that material as evidence and neither invokes nor suggests a research entry.
 
-### Scenario 9: Isolate writers and check their aggregate
+### Scenario 9: Check the combined result of several writers
 
 - **Covers**: 5b3, 5b4, 6a, 7b
 - **Given**: two separable writing assignments and a shared product constraint.
-- **When**: isolated workers pass locally but their combined result fails or work is interrupted.
-- **Then**: the Host retains exact source-specific outcomes, routes bounded repair and preserves dirty/unmerged checkpoints; no worker pass substitutes for combined or applicable landed-target verification.
+- **When**: each worker passes its own checks but their combined result fails or work is interrupted.
+- **Then**: the Host retains exact source-specific outcomes, has the defect repaired and preserves dirty/unmerged checkpoints; no worker pass substitutes for combined or applicable landed-target verification.
 
 ### Scenario 10: Diagnose a failed probe and preserve recovery
 
@@ -173,8 +172,8 @@ scratchpad.
 
 - **Covers**: 5b5
 - **Given**: two disjoint writing assignments depend on an unsettled API.
-- **When**: the coordinator prepares their handoffs.
-- **Then**: it assigns the API owner, resolves the interface or sequences the work, and supplies its identity to dependents; an API that outlives the assignments is recorded as a planned capability rule or a `status: planned` document, never as agreed prose in an `active` document.
+- **When**: the Host prepares them.
+- **Then**: it settles the interface first or orders the work, and names the agreed version to both; it never records the unbuilt API as agreed prose in an `active` document.
 
 ### Scenario 12: Link a multi-writer build to project documents
 
@@ -188,14 +187,14 @@ scratchpad.
 - **Covers**: 5b1
 - **Given**: a delegated implementer task that needs an interface another task owns.
 - **When**: the implementer reaches the dependency.
-- **Then**: it returns `needs_input` to the Host without contacting the other role, and the Host sequences or supplies the interface before re-dispatching it.
+- **Then**: with a brief that allows no other contact, it returns `needs_input` naming the interface, and the Host supplies it or orders the tasks.
 
 ### Scenario 14: Run a large goal as a batch sequence
 
 - **Covers**: 5d, 3c
 - **Given**: a goal whose later work depends on an interface earlier work settles.
 - **When**: the Host runs it as a batch sequence and its context is lost after the first batch lands.
-- **Then**: each batch landed green; current context names the sequence base, the batches completed through its `Source:` commit and the remaining batches; the resumed Host confirms the landing from Git and continues with the next batch without the scratchpad; and the last reviewer pass checks each success outcome against the combined tree.
+- **Then**: each step landed in a working state; current context names the base commit, the finished and remaining steps; the resumed Host confirms the landing from Git and continues without the scratchpad; and at the end the goal's results are checked on the combined tree.
 
 ### Resume from current context
 
@@ -250,14 +249,14 @@ scratchpad.
 | E4 · 3a, 5e | The nested exception still matters on resume | Source and environment are checked | Skip the disproved approach while conditions hold. Reopen it when a changed implementation addresses the counterexample and repeat the check. |
 | E5 · 6b, 6d, 7 | No useful trial fits remaining resources | Usage is blocked or the best result misses the goal | Identify the actual retained version if any, observed result, blocker or gap and evidence needed to continue. |
 | E6 · 4–6 | A clear label correction | The intended text and location are known | Apply and verify it directly without a trial or research detour. |
-| E7 · 5e, 5g, 6 | A single cache change against a verified build | The owner requests convergence | The Host compares both builds directly under identical conditions without a trial reviewer. Check actual usage and review the combined batch independently. |
+| E7 · 5e, 5g, 6 | A single cache change against a verified build | The owner requests convergence | The Host compares both builds under identical conditions and checks actual usage. |
 
 ### Scenario 21: Choose among competing build changes
 
 | Covers | Given | When | Then |
 | --- | --- | --- | --- |
-| PE1 · 5b3, 5f | Three independent writers in separate worktrees | A scheduling race corrupts a clean build | Stop before another probe, check and preserve the return, then redirect effort to a cold-cache challenge under a fresh assignment. |
-| PE2 · 5f, 6, 6a | A faster build passes scoped checks | Independent reproduction shows a required test missing | Exclude it. Check only the verified selection in the combined tree with a separate review. A combined regression holds landing. |
+| PE1 · 5b3, 5f | Three independent writers | A scheduling race corrupts a clean build | Stop the trial before another probe, keep what may be needed and redirect the effort to a cold-cache challenge. |
+| PE2 · 5f, 6, 6a | A faster build passes scoped checks | Its exact contents skip a required test | Exclude it. Check the selection again in the combined tree. A failure of the required verification holds landing. |
 | PE3 · 5f, 5f2 | The base changes or two candidates are combined | Earlier comparisons no longer apply | Repeat the affected comparison on common inputs. If evaluation is unavailable or all fail, preserve the verified result and report the gap. |
 | PE4 · 3a, 5f1, 7b | No isolation and an interrupted dirty edit | Ownership is uncertain | Preserve the work and boundary, reconcile current context against actual edits and reject stale evidence before resuming serially. Wait if the same start cannot be verified. |
 | PE4b · 5f1, 6 | Two eligible edits need one path | The first result wins after its checks, preservation and release allowed the second assignment to pass the overlap check | Reapply the first in a fresh task from the verified start. Repeat task checks, match the exact artifact and obtain fresh independent evidence before integration. |
@@ -298,23 +297,20 @@ scratchpad.
 ### Scenario 26: Run independent tasks under leads
 
 - **Covers**: 5b7, 3a
-- **Given**: a cache experiment and a login fix with disjoint write scopes, and a one-line typo.
-- **When**: the owner requests `/adaptive-dev with lead` for all three.
-- **Then**: two leads run at the same time, each with one boundary record and in a separate worktree because each commits
-  its own steps, and the Host says that the typo goes to a direct role. The cache lead runs two implementers on separate directories together and compares
-  their changes with their assigned paths before it commits. The Host receives one result per lead and runs the batch tier, with an
-  independent `reviewer` pass, on the combined result.
+- **Given**: a cache experiment and a login fix that edit different files.
+- **When**: the owner requests `/adaptive-dev with lead` for both.
+- **Then**: two leads run at the same time and each splits its own task. The cache lead runs two implementers on separate
+  directories together. The Host receives one result per lead and checks the combined result.
   After a pause and resume, later independent tasks of the request still get leads.
 
 ### Scenario 27: Run disjoint implementers in one worktree
 
-- **Covers**: 5b3
-- **Given**: a parser fix in `src/parser/` and an export fix in `src/export/`, with no shared interface.
-- **When**: the Host starts both implementers without a request for leads.
-- **Then**: both run at the same time in the Host's checkout and neither commits. After both stop, the audit of each
-  task lists the other's paths under the other task and reports no finding. The Host commits the combined result after
-  both task tiers pass.
-- **And**: a third fix that also edits `src/parser/` starts only after the parser fix returns.
+- **Covers**: 5b, 5b3
+- **Given**: a parser fix in `src/parser/`, an export fix in `src/export/` and a second parser fix.
+- **When**: the Host works on all three without a request for leads.
+- **Then**: the parser and export fixes run at the same time in one checkout, and the second parser fix follows the first
+  or runs in its own worktree. The Host commits the shared checkout after its writers stop, with only the checks and
+  reviews it judged useful beyond the project's required verification.
 
 ### Scenario: One explicit task leaves the project default intact
 

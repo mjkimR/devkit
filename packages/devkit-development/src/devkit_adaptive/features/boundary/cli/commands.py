@@ -173,7 +173,7 @@ def snapshot_cmd(
 @FORMAT_OPTION
 @BOUNDARY
 def check_cmd(workspace_root: str | None, output_format: str) -> None:
-    """Report every pair of recorded task scopes that overlap on whole path segments; exit 1 when any does."""
+    """Report the task scopes recorded in one worktree that overlap on whole path segments; exit 1 when any does."""
     _emit(CheckBoundariesUseCase().execute(resolve_root(workspace_root)), output_format, _print_check)
 
 

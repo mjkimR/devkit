@@ -2,7 +2,8 @@
 id: ADR-coordinator-led-adaptive-delegation
 title: Coordinator-led delegation without fixed child depth or budget
 summary: "For adaptive development, we make the coordinator actively delegate useful work and remove fixed nesting and child-budget rules, retaining assignment authority checks."
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-host-discretion
 created_at: 2026-11-13
 spec: SPEC-adaptive-orchestration
 supersedes: [ADR-skill-local-swarm-roles]
@@ -32,7 +33,7 @@ child-budget handoff duplicate execution restrictions while the assignment recor
 ## 4. Decision Outcome
 
 - The coordinator actively delegates useful separable work and owns integration and final validation.
-  → `CAP-DLV-adaptive-development#coordinator-led-delegation` (SHOULD).
+  → `CAP-DLV-adaptive-development#host-discretion` (SHOULD).
 - Fixed nesting depth and child-budget requirements are removed from entry guidance, role payloads and swarm contracts.
   → `CAP-DLV-adaptive-development#role-boundaries` (MUST).
 - Assignment recording permits deeper parent chains and excludes their ancestors from overlap checks, preserving

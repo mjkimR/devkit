@@ -3,15 +3,14 @@ id: ADR-worktree-isolated-parallel-workers
 title: Separate worktrees for concurrent adaptive writers
 summary: "For concurrent adaptive writers, we use one worktree per writer with bounded ownership and combined-result checks, to avoid same-checkout interference, accepting setup cost and remaining merge conflicts."
 proposal: SPEC-adaptive-swarm-development
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-host-discretion
 created_at: 2026-11-06
 ---
 
 # [ADR-worktree-isolated-parallel-workers] Separate worktrees for concurrent adaptive writers
 
 Superseded in part by `ADR-lead-shared-worktree`: the clause "Each concurrent writing agent, including a second-level child, owns a separate worktree and an explicit write boundary" for the subagents of a lead only.
-
-Superseded in part by `ADR-adaptive-shared-worktree`: the clauses "Each concurrent writing agent, including a second-level child, owns a separate worktree and an explicit write boundary" and "Missing permission or tooling causes serialized work rather than automatic installation or host-setting changes" as requirements on worktrees; explicit write boundaries stay.
 
 ## 1. Context & Problem Statement
 
@@ -49,9 +48,8 @@ The choice is separate worktrees for concurrent writers, with serialized executi
 - Cleanup waits for active writers and preserves dirty worktrees and unmerged results until retained or separately
   authorized for removal.
 
-`CAP-DLV-adaptive-development#truthful-verification`, `CAP-DLV-adaptive-development#current-context-record`,
-`CAP-DLV-adaptive-development#writer-isolation` and `CAP-DLV-adaptive-development#batch-recovery` and `UC-advance-an-idea`
-extensions 5b3, 6a and 7b restate isolation, combined verification and recovery. Separate worktrees reduce
+`CAP-DLV-adaptive-development#truthful-verification`, `CAP-DLV-adaptive-development#current-context-record` and
+`CAP-DLV-adaptive-development#interruption-recovery` restate verification and recovery. Separate worktrees reduce
 same-checkout interference; they do not guarantee native path confinement, a compilable checkout, conflict-free merges
 or isolation of databases, ports, caches and other external test resources.
 

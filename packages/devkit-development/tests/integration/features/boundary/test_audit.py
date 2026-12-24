@@ -244,3 +244,16 @@ def test_another_worktree_or_an_overlapping_scope_takes_nothing(repo, linked, ru
     assert kinds(document) == [("outside-scope", "notes.txt")]
     assert document["changed_paths"]["uncommitted"] == ["notes.txt", "src/a"]
     assert document["other_tasks"] == []
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#shared-worktree-attribution")
+def test_a_task_started_later_is_not_blamed_when_a_running_task_undoes_its_edit(repo, run):
+    run("snapshot", "--task", "one", "--scope", "src")
+    (repo / "src/tmp").write_text("one, for now\n")
+    (repo / "src/a").write_text("one, for now\n")
+    run("snapshot", "--task", "two", "--scope", "notes.txt")
+    (repo / "src/tmp").unlink()
+    git(repo, "checkout", "--", "src/a")
+    document = run("audit", "--task", "two").document
+    assert document["findings"] == []
+    assert document["other_tasks"] == [{"task": "one", "paths": ["src/a", "src/tmp"]}]

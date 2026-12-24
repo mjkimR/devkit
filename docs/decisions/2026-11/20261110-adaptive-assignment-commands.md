@@ -73,8 +73,8 @@ group and no runtime service, scheduler or process runner.
 - Recording is the Host's standard delegation step and never a gate. The commands ship in the same wheel as the
   guidance, so the guidance states the steps without an availability condition. When a command cannot record (an
   unsupported repository, an unwritable or unreadable ledger, a denied write), the Host keeps the manual board and
-  diff reading and reports the assignments as unrecorded. → `CAP-DLV-adaptive-development#role-boundaries` and
-  `CAP-DLV-adaptive-development#assignment-brief` (SHOULD).
+  diff reading and reports the assignments as unrecorded. → `CAP-DLV-adaptive-development#role-boundaries`
+  (SHOULD).
 - Recording validates the governing documents an assignment names (`ADR-adaptive-requires-document-system`).
   → `CAP-DLV-adaptive-assignments` §3 (MUST).
 - The Host keeps these judgments: whether a returned result meets its goal, whether a recorded check outcome is

@@ -14,6 +14,8 @@ Superseded in part by `ADR-paired-development-installation`: the kernel bundle i
 
 Superseded in part by `ADR-leads-on-request`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" for a lead the user asks for and its subagents only.
 
+Superseded in part by `ADR-adaptive-host-discretion`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" and the reviewer check in "Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command" only.
+
 ## 1. Context & Problem Statement
 
 The only adaptive-development consumer installs no `adaptive-dev` asset and runs its delivery on a domain bundle
@@ -52,7 +54,7 @@ Chosen: the kernel recast, because it gives orchestration one owner and removes 
   of the docs bundle's generic subagents; each narrows the assignment.
   → `CAP-DLV-adaptive-development#kernel-roles` (MUST).
 - Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child
-  budget exists. → `CAP-DLV-adaptive-development#hub-only-collaboration` (MUST).
+  budget exists.
 - The assignment ledger, its event log, lock, close state and governing-ID validation are removed; its scope services
   are trimmed into the ledger-free `devkit adaptive boundary` group, whose per-task records under the common Git
   directory hold scope and commit authority and are no ledger.

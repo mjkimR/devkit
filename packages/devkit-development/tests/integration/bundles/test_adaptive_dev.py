@@ -203,17 +203,8 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
     guidance = (BUNDLE / "guidance/development-pointer.md").read_text()
     assert len(guidance.encode()) <= 300 and len(guidance.splitlines()) == 1
     assert "config show" not in guidance
-    brief = (tmp_path / ".agents/skills/adaptive-dev/references/delegation.md").read_text().split("Example brief")[1]
-    assert_rule(
-        brief,
-        "<project>",
-        "goal",
-        "parser-fix",
-        '"task_id":"build-7"',
-        '"approach":"adaptive-dev"',
-        '"origin":"/adaptive-dev"',
-    )
-    assert_rule(brief, "return missing or inconsistent evidence", "before acting")
+    brief = (tmp_path / ".agents/skills/adaptive-dev/references/delegation.md").read_text().split("## Brief")[1]
+    assert_rule(brief, "example", "`<project>`", "edit only", "another writer edits", "return the changed paths")
     assert not (tmp_path / ".devkit/adaptive-dev.md").exists()
     assert not (tmp_path / "docs").exists()
     assert not (tmp_path / "specs").exists()
@@ -241,58 +232,27 @@ def test_kernel_role_file_names_its_generic_base_and_reads_overlays_after_itself
     assert_rule(text, "narrows the assignment only", "no tool, write or Git authority")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#hub-only-collaboration")
+@pytest.mark.contract("CAP-DLV-adaptive-development#host-discretion")
 @pytest.mark.parametrize("role", [role for role in KERNEL_ROLES if role != "lead"])
-def test_kernel_roles_return_only_to_the_host_and_never_delegate(role: str) -> None:
+def test_kernel_roles_leave_delegation_and_contact_to_the_brief(role: str) -> None:
     text = (BUNDLE / f"adaptive/roles/{role}.md").read_text()
-    assert_rule(text, "return only to the host", "never delegate", "never address another role")
+    assert_rule(text, "return to the agent that started you", "delegate or contact another role only where the brief")
     assert_rule(text, "another task's output", "`needs_input`")
-    assert_rule(text, "leave `.devkit/adaptive-dev.md` to the host")
+    assert_rule(text, "unless the brief hands it over", "leave `.devkit/adaptive-dev.md` to the host")
 
 
-@pytest.mark.contract(
-    "CAP-DLV-adaptive-development#hub-only-collaboration", "CAP-DLV-adaptive-development#lead-authority"
-)
-def test_a_lead_delegates_one_tier_further_without_host_authority() -> None:
+@pytest.mark.contract("CAP-DLV-adaptive-development#host-discretion")
+def test_a_lead_chooses_its_own_orchestration_within_its_paths() -> None:
     lead = (BUNDLE / "adaptive/roles/lead.md").read_text()
-    assert_rule(lead, "return only to the host", "never address another role", "except the subagents you start")
-    assert_rule(lead, "start no other lead", "each subagent never to delegate")
-    assert_rule(lead, "another task's output", "`needs_input`")
-    assert_rule(
-        lead, "leave `.devkit/adaptive-dev.md` to the host", "`boundary` records", "batch review", "integration"
-    )
-    assert_rule(lead, "every write", "your subagents'", "literal write scope", "assigned worktree")
-    assert_rule(lead, "commit only when the brief grants commit authority")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#lead-writers")
-def test_a_lead_runs_disjoint_writers_together_in_its_worktree() -> None:
-    lead = (BUNDLE / "adaptive/roles/lead.md").read_text()
-    assert_rule(
-        lead, "independent parts together in your worktree", "writing parts included", "write paths are disjoint"
-    )
-    assert_rule(lead, "parts that share a file in sequence", "settle any interface they share first")
-    assert_rule(lead, "wait for every subagent you started")
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#lead-worktree-safety")
-def test_a_lead_protects_the_worktree_its_writers_share() -> None:
-    lead = (BUNDLE / "adaptive/roles/lead.md").read_text()
-    assert_rule(lead, "exact write paths", "stage and commit nothing", "no command that writes outside those paths")
-    assert_rule(lead, "limit its checks to its own paths", "report a failure outside them")
-    assert_rule(lead, "before each group", "record HEAD, `git status` and `git diff`", "write nothing yourself while")
-    assert_rule(lead, "whole group has stopped", "HEAD and the index are unchanged", "actual changed paths")
-    assert_rule(lead, "leaving out the scopes the brief names for other tasks")
-    assert_rule(lead, "commit only after the comparison", "while no writing subagent runs")
-    assert_rule(lead, "while no writing subagent runs", "task-tier checks", "combined result")
-    assert_rule(lead, "wait for every subagent you started")
+    assert_rule(lead, "every write", "your subagents'", "paths the brief assigns", "stop and report")
+    assert_rule(lead, "commit only when the brief allows it")
+    assert_rule(lead, "choose the pattern, the subagents and their number", "whose limits bind you too")
+    assert "`../../skills/adaptive-dev/references/delegation.md`" in lead
     assert (BUNDLE / "adaptive/roles/../../skills/adaptive-dev/references/delegation.md").is_file()
-    assert_rule(
-        lead,
-        "`../../skills/adaptive-dev/references/delegation.md`",
-        "without its continuation check and `boundary` commands",
-    )
-    assert_rule(lead, "brief is read-only", "only read-only subagents", "write nothing")
+    assert_rule(lead, "compare the actual changes", "assigned paths", "other tasks in the worktree")
+    assert_rule(lead, "checks the brief lists on the combined result")
+    assert_rule(lead, "wait for every subagent you started")
+    assert "start no other lead" not in lead.lower()
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#role-boundaries")
@@ -317,34 +277,15 @@ def test_reviewer_checks_returns_against_governing_documents_and_overlays() -> N
     assert_rule(reviewer, "unproven concern", "hypothesis")
     planner = (BUNDLE / "adaptive/roles/planner.md").read_text()
     assert_rule(planner, "governing documents", "report a partition that conflicts")
-    assert_rule(planner, "one owner role", "literal write scope", "commit authority", "`none`", "completion evidence")
+    assert_rule(planner, "suitable role", "paths it edits", "`none`", "completion evidence")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#coordinator-led-delegation")
-def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
-    base_stance = "`.devkit/managed/essential/orchestration.md`"
-    assert_rule(
-        (BUNDLE / "context/adaptive-dev.md").read_text(),
-        base_stance,
-        "host",
-        "decomposition",
-        "coordination",
-        "integration",
-        "final validation",
-        "delegate separable work",
-    )
-    assert_rule(
-        (SKILL / "SKILL.md").read_text(),
-        base_stance,
-        "planning",
-        "research",
-        "implementation",
-        "verification",
-        "`references/delegation.md`",
-        "before dispatching",
-        "host",
-    )
-    assert_rule((SKILL / "references/delegation.md").read_text(), "no action requires every role", "fixed team")
+@pytest.mark.contract("CAP-DLV-adaptive-development#host-discretion")
+def test_no_adaptive_text_fixes_the_orchestration() -> None:
+    context = (BUNDLE / "context/adaptive-dev.md").read_text()
+    assert_rule(context, "whatever orchestration you judge best", "only fixed limits", "`references/delegation.md`")
+    assert_rule(context, "`.devkit/managed/essential/orchestration.md` is stricter", "follow this approach")
+    assert_rule((SKILL / "SKILL.md").read_text(), "you are the host", "choose the orchestration", "only fixed limits")
     for path in _adaptive_files():
         text = path.read_text()
         for removed_clause in (
@@ -354,6 +295,17 @@ def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
             "role leads",
             "devkit adaptive assignment",
             "swarm-",
+            # ADR-adaptive-host-discretion: requirements on how the Host works stay retired.
+            "Hub-only",
+            "never delegate",
+            "Never delegate",
+            "its own worktree and one",
+            "serialize writers",
+            "lands only green",
+            "one independent `reviewer` pass",
+            "Only `/steer resume`",
+            "fresh checkout",
+            "never fall back",
         ):
             assert removed_clause not in text, (path, removed_clause)
 
@@ -465,17 +417,7 @@ def test_entry_checks_task_before_product_work() -> None:
     )
     assert_rule(text, "refusal", "product files", "context", "configuration", "index", "branches", "history")
     assert_rule(text, "retire the ID", "failed final check", "cannot reactivate")
-    brief = (SKILL / "references/delegation.md").read_text()
-    assert_rule(
-        brief,
-        "assignment checkout",
-        "unchanged",
-        "task_id",
-        "origin",
-        "working source",
-        "before acting",
-        "separate assignment ID",
-    )
+    assert_rule((SKILL / "references/delegation.md").read_text(), "unchanged `task`", "task_id", "approach", "origin")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#one-name")

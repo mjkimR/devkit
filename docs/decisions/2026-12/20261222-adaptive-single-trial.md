@@ -2,7 +2,8 @@
 id: ADR-adaptive-single-trial
 title: Let the Host evaluate a single adaptive trial
 summary: "For one candidate against a verified baseline, we assign comparison to the Host to avoid a redundant reviewer handoff, accepting that independent review occurs at the batch boundary."
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-host-discretion
 created_at: 2026-12-22
 proposal: SPEC-adaptive-single-trial
 ---
@@ -28,8 +29,8 @@ competing approaches. Counting only the finalists obscures which decision the Ho
 ## 4. Decision Outcome
 
 - The Host compares one change directly against the verified result. → `CAP-DLV-adaptive-development#candidate-selection` (MUST).
-- Competing approaches still need independent reproduction after elimination. → `CAP-DLV-adaptive-development#independent-comparison` (MUST).
-- Independent review still covers the combined tree. → `CAP-DLV-adaptive-development#batch-check-tier` (MUST).
+- Competing approaches still need independent reproduction after elimination.
+- Independent review still covers the combined tree.
 
 ## 5. Consequences
 

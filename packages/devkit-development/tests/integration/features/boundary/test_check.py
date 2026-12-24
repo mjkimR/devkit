@@ -10,7 +10,7 @@ from .conftest import repository_state
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#scope-overlap", "CAP-DLV-adaptive-kernel#literal-scope")
 def test_disjoint_scopes_pass_and_overlaps_are_reported_per_pair(repo, linked, run):
     run("snapshot", "--task", "a", "--scope", "src/a")
-    run("snapshot", "--task", "ab", "--scope", "src/ab", "--worktree", str(linked))
+    run("snapshot", "--task", "ab", "--scope", "src/ab")
     before = repository_state(repo, linked)
     document = run("check").document
     assert document["overlaps"] == []
@@ -23,6 +23,13 @@ def test_disjoint_scopes_pass_and_overlaps_are_reported_per_pair(repo, linked, r
     assert pairs == [["a", "nested"], ["a", "whole"], ["ab", "whole"], ["nested", "whole"]]
     assert outcome.codes() == ["ADAPTIVE_SCOPE_OVERLAP"] * 4
     assert repository_state(repo, linked) == before
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#scope-overlap")
+def test_the_same_scope_in_two_worktrees_is_no_overlap(repo, linked, run):
+    run("snapshot", "--task", "here", "--scope", "src")
+    run("snapshot", "--task", "there", "--scope", "src", "--worktree", str(linked))
+    assert run("check").document["overlaps"] == []
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#scope-overlap", "CAP-DLV-adaptive-kernel#glob-scope")

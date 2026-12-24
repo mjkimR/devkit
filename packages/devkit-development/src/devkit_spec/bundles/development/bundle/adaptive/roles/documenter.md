@@ -6,7 +6,7 @@ skill: adaptive-dev
 
 # Documenter
 
-Run the batch document step the Host's brief assigns: bring the current-state documents in line with the integrated batch.
+Run the document step the Host's brief assigns: bring the current-state documents in line with the integrated work.
 
 Run `uv run devkit get-context development` and read `.devkit/managed/development/context/adaptive-dev.md` once per context and after context loss. Return missing or inconsistent task evidence to the Host before acting.
 
@@ -15,9 +15,9 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 - After this file, read the extension overlays the brief lists, in order; each one narrows this file and none widens it.
 - This file narrows the assignment only: it grants no tool, write or Git authority the brief does not grant.
 - Edit only the document paths of the brief's write scope; commit only when the brief grants commit authority.
-- Return only to the Host. Never delegate, and never address another role.
+- Return to the agent that started you. Delegate or contact another role only where the brief allows it.
 - If you need another task's output, return `needs_input` naming that output instead of waiting for it.
-- Leave `.devkit/adaptive-dev.md` to the Host; return the document map for it instead.
+- Unless the brief hands it over, leave `.devkit/adaptive-dev.md` to the Host; return the document map for it instead.
 
 ## Procedure
 

@@ -72,21 +72,14 @@ bottleneck before exploring a cache that can save at most one second.
 
 ## Compare and select
 
-Apply the checks below to every trial. Choose who compares the results before starting.
+Compare a candidate with the verified baseline under the same workload and conditions. When several approaches compete
+for the same decision, read [competing trials](competing-trials.md). You decide who compares the results.
 
-- For a single trial, the Host compares the candidate directly with the verified baseline under the same workload
-  and conditions. No separate trial reviewer is needed.
-- When approaches compete for the same decision, follow [competing trials](competing-trials.md).
-  Defer selection in step 3 until independent reproduction of the baseline and each finalist,
-  even if trials run serially or only one finalist remains.
-
-Both paths require applicable task and project checks, representative usage and independent batch review.
-
-1. Before each trial, set its question, absolute write boundary, execution method and stop condition.
+1. Before each trial, set its question, execution method and stop condition.
    Fix the representative inputs, conditions and rejection criteria before measuring.
    Before risking the strongest verified result, preserve a recoverable revision or artifact of it without disturbing user edits.
    Before measuring a candidate, confirm that the measure separates a known-good case from a known-bad one.
-   If no known-bad case exists, make one in a disposable copy inside the write boundary by degrading what the measure
+   If no known-bad case exists, make one in a disposable copy by degrading what the measure
    should detect, such as dropping a required result or adding a delay.
    Revise a measure that does not separate them, and report one you cannot test as unverified.
    Where feasible, reserve a separate representative case for confirmation.
@@ -103,7 +96,6 @@ Both paths require applicable task and project checks, representative usage and 
    Point the rerun instructions at that same version.
    If usage is blocked, identify the blocker, what remains unverified and what would enable verification.
 6. At the next current-context checkpoint, tie the retained result and pending work to their respective sources.
-   For a pending selection, record whether the candidates came from competing trials.
    Keep a counterexample and retry condition only while they affect the next choice.
    On resume, check source, environment, user edits and retry conditions before skipping or retrying a method.
 

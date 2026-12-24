@@ -3,7 +3,8 @@ id: ADR-adaptive-trial-selection
 title: Compare adaptive trials before integration
 summary: "For competing adaptive trials, we use bounded direct assignments and independent comparison before integration to prevent incomparable results from entering the batch, accepting a separate verification cost."
 proposal: SPEC-adaptive-parallel-exploration
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-host-discretion
 created_at: 2026-12-18
 ---
 
@@ -34,11 +35,8 @@ have been dropped.
 ## 4. Decision Outcome
 
 - The Host coordinates bounded trials directly because local follow-ups fit the assigned scope.
-  → `CAP-DLV-adaptive-development#hub-only-collaboration` (MUST).
 - The Host sets common inputs and protects the verification budget.
-  → `CAP-DLV-adaptive-development#common-comparison` (MUST).
 - Independent reproduction precedes selection so an incomplete workload cannot win on speed.
-  → `CAP-DLV-adaptive-development#independent-comparison` (MUST).
 - If no candidate qualifies, the last verified result stands.
   → `CAP-DLV-adaptive-development#selection-fallback` (MUST).
 

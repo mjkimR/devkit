@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-adaptive-doc-first-direction] Doc-first direction in adaptive development
 
+Superseded in part by `ADR-adaptive-host-discretion`: clause 2 as a requirement; recording a shared interface that outlives its assignment stays available.
+
 ## 1. Context & Problem Statement
 
 `ADR-planned-direction-placement` clause 9 leaves adaptive development without planned markers: its documenter writes

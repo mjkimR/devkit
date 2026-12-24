@@ -21,14 +21,14 @@ entrypoints:
 The four `devkit adaptive` command groups give the `/adaptive-dev` coordinator mechanical facts it would otherwise
 judge by hand: `extensions` resolves what domain bundles and the project add to the kernel, `plan` lists the checks,
 roles and document targets of one verification tier, `boundary` records each delegated task's dispatch boundary and
-audits its return, and `context` checks the structure and freshness of `.devkit/adaptive-dev.md`. The coordinator
-still dispatches every role, runs every check and decides every landing (`CAP-DLV-adaptive-development`).
+audits its return, and `context` checks the structure and freshness of `.devkit/adaptive-dev.md`. The Host
+decides which of them it uses (`CAP-DLV-adaptive-development#host-discretion`).
 
 A domain bundle extends the kernel through one declared extension file, never by editing kernel assets. This
 capability owns the behavior of that contract; `DESIGN-adaptive-extension-schema` owns the extension, record and plan
 file formats. `ADR-adaptive-kernel-recast` owns the kernel and the ledger-free boundary group,
-`ADR-adaptive-extension-points` owns the extension file and its merge, and `ADR-adaptive-check-tiers` owns the task,
-batch, gate and landing tiers whose inputs `plan` lists. Paired installation follows
+`ADR-adaptive-extension-points` owns the extension file and its merge, and `ADR-adaptive-host-discretion` owns the
+optional use of `boundary` and `plan` and the tier names. Paired installation follows
 `CAP-DLV-adaptive-development#independent-installation`.
 
 Kernel role files resolve below `.devkit/managed/development/adaptive/roles/` with local overrides first. SDD workflow roles occupy the sibling `roles/` directory (`DESIGN-adaptive-extension-schema`).
@@ -96,8 +96,8 @@ Kernel role files resolve below `.devkit/managed/development/adaptive/roles/` wi
     `boundary audit` and `plan --task` MUST warn `ADAPTIVE_BOUNDARY_RECORD_INVALID` naming its task and continue with
     the other records; when it is the record of the task `audit` or `plan --task` names, the command fails with the
     same code and exit `1`, and `boundary clear` removes it with the warning.
-12. **Scope overlap**: `devkit adaptive boundary check` MUST report every pair of recorded task scopes that overlap
-    with `ADAPTIVE_SCOPE_OVERLAP`.
+12. **Scope overlap**: `devkit adaptive boundary check` MUST report every pair of tasks recorded in one worktree whose
+    scopes overlap with `ADAPTIVE_SCOPE_OVERLAP`; the same scope in two worktrees is no overlap.
 13. **Boundary audit**: `devkit adaptive boundary audit --task <id>` MUST report, from the recorded snapshot, changed
     paths outside the scope, changed `boundary.hub_only` paths, commits without commit authority, changed
     dirty-at-assignment files and a HEAD that does not descend from the recorded HEAD, and exit `1` with
@@ -136,8 +136,8 @@ Kernel role files resolve below `.devkit/managed/development/adaptive/roles/` wi
     kept.
 23. **Shared worktree attribution**: WHERE another recorded task names the same worktree, `boundary audit` and
     `plan --task` MUST leave out each changed path that only the other task's scope covers and that changed since that
-    task's own snapshot. `boundary audit` MUST list those paths under that task. A path changed before the other task
-    was recorded, or covered by no scope, stays a finding. Tests:
+    task's own snapshot, and `boundary audit` MUST list those paths under that task. A path changed before the other
+    task was recorded, or covered by no scope, stays a finding. Tests:
     `packages/devkit-development/tests/integration/features/boundary/test_audit.py` and
     `packages/devkit-development/tests/integration/features/plan/test_task_plan.py`.
 
@@ -157,7 +157,7 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 | `devkit adaptive extensions check` | `[--bundle <dir>] [--resolve-commands]` | Every validation finding of one run and `[EXTENSIONS: result=pass\|fail sources=… findings=…]`; exit `0` when none |
 | `devkit adaptive plan` | `--tier task\|batch\|gate:<name>`, exactly one of `--paths <path>` (repeatable), `--base <rev>`, `--task <id>`; `[--bundle <dir>]` | Matching checks, each with its mapped `argv` and, outside `--paths`, its `env`; the tier's roles (`task`: none; `batch`: `reviewer` and `documenter` with their overlays; `gate:<name>`: the gate's roles); for `batch`, `documents` (each changed path with its owning documents) and `uncovered` |
 | `devkit adaptive boundary snapshot` | `--task <id> [--scope <entry>...] [--commit\|--no-commit] [--worktree <path>] [--replace]`; `--scope` unless `--replace` keeps a record | The recorded snapshot |
-| `devkit adaptive boundary check` | none | Each overlapping pair of recorded scopes |
+| `devkit adaptive boundary check` | none | Each overlapping pair of scopes recorded in one worktree |
 | `devkit adaptive boundary audit` | `--task <id>` | Each finding with its kind: `outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant`; each other task of the worktree with the paths left to it |
 | `devkit adaptive boundary list` | none | Each recorded task with scope, worktree, HEAD and dirty state |
 | `devkit adaptive boundary clear` | `--task <id>` | The removed task |
@@ -194,7 +194,7 @@ package base error (`CAP-ADV-agent-advisory-protocol`).
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, `1` | `boundary snapshot` of a recorded task without `--replace` |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task |
 | `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, `1` for the named task's own record in `boundary audit` and `plan --task` | A boundary record cannot be parsed; the command continues with the others, and `boundary snapshot --replace` replaces the task's own record from its arguments |
-| `ADAPTIVE_SCOPE_OVERLAP` | finding, `1` | `boundary check`: two recorded scopes overlap |
+| `ADAPTIVE_SCOPE_OVERLAP` | finding, `1` | `boundary check`: two scopes recorded in one worktree overlap |
 | `ADAPTIVE_BOUNDARY_VIOLATION` | finding, `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included |
 | `ADAPTIVE_CONTEXT_INVALID` | finding, `1` | `context check`: the record, its H1 title, the `Source:` line or a kernel or extension heading is missing, or the `Source:` value is not a hexadecimal commit ID |
 | `ADAPTIVE_CONTEXT_STALE` | warning | `context check`: work after `Source` changed paths other than the record, or the hexadecimal `Source` resolves to no commit or is not an ancestor of HEAD |
@@ -205,7 +205,8 @@ Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` an
 
 - Ignored files and writes outside the task worktree are not observed by `boundary audit`.
 - Git does not record who wrote a path, so `boundary audit` cannot tell when a task edits a path inside the scope of
-  another recorded task of the same worktree.
+  another recorded task of the same worktree, the record of a finished task included. A `snapshot --replace` renews the
+  time the record compares, so an earlier edit that undid another task's path may move to that task.
 - A changed submodule counts as its one path.
 - A selected bundle without an extension contributes nothing; a missing receipt without `--bundle` resolves only the
   project configuration; a missing `[tool.devkit-adaptive]` table is empty.
