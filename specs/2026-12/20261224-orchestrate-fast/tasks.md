@@ -4,7 +4,7 @@ spec: SPEC-orchestrate-fast
 plan: PLAN-orchestrate-fast
 ---
 
-# Task Breakdown: `SPEC-orchestrate-fast` Balanced orchestrate default and a fast mode
+# Task Breakdown: `SPEC-orchestrate-fast` Active delegation in orchestrate and a fast mode
 
 ## Phase 1: Implementation
 

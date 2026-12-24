@@ -3,7 +3,7 @@ id: PLAN-orchestrate-fast
 spec: SPEC-orchestrate-fast
 ---
 
-# Technical Plan: `SPEC-orchestrate-fast` Balanced orchestrate default and a fast mode
+# Technical Plan: `SPEC-orchestrate-fast` Active delegation in orchestrate and a fast mode
 
 ## 1. Constitution & Invariant Review
 
@@ -31,10 +31,14 @@ Due in the Living Spec stage, not in build:
 
 | Destination | Change |
 | --- | --- |
-| New ADR | The balanced default and the single `fast` mode, with levels, a thorough mode and conflict-accepting worktree fan-out as rejected options |
-| `CAP-DIST-essential-bundle#orchestrate-routing` | The reader comparison runs once before and once after each batch; a large unit or a large step of a chain is handed off; inline work covers only a small unit or a chain of small steps |
+| New ADR | The restored active delegation, its reason and the single `fast` mode; rejected options are the inline exception, a balanced default, levels, a thorough mode and conflict-accepting worktree fan-out |
+| `CAP-DIST-essential-bundle#orchestrate-routing` | The reader comparison runs once before and once after each batch; every unit of hands-on work is handed off; the closed list of the coordinator's own actions replaces the inline exception; each scout gets one question |
 | `CAP-DIST-essential-bundle`, new rules | Mode selection, dispatch in both modes and the fast mode additions, each citing its test |
 | `bundles/devkit-essential/README.md` | How to invoke `fast:` and `fast`, and what the mode costs |
+
+The ADR must record that active delegation is restored and why. Up to v0.2.1 the skill had no inline exception. Commit
+`4e1aee5cb` added one on 2026-12-22 with no recorded reason, against the driver of aggressive parallel delegation in
+`ADR-orchestration-stance-as-docs-skill`, section 2. The user asked for the original behavior back.
 
 The new tests of mode selection and dispatch carry no contract marker until those rules exist; the Living Spec stage
 adds the markers with the rules.
@@ -45,7 +49,7 @@ adds the markers with the rules.
 | --- | --- |
 | `description` | How to select fast mode and its trade-off |
 | `## Mode`, before the stance | Selection, removal of the mode word and precedence of outside limits |
-| `## Dispatch`, after the roster | Behavior in both modes, including the only statement of what stays inline |
+| `## Dispatch`, after the roster | Behavior in both modes, including the only list of what the coordinator does itself |
 | `## Fast mode` | Everything only fast mode adds |
 | `## Routing` | Which subagent takes a handed-off unit; no unrequested review |
 | `## Boundaries` | One owner per file; reader comparison per batch; writer checks as before |
@@ -65,8 +69,8 @@ description and the word for the mode in the opening line. Dispatch, Routing and
 ## 5. Error Handling & Edge Cases
 
 - The host starts fewer subagents than are ready: queue the rest and name what the limit removed.
-- The host blocks the coordinator while subagents run: hand off the unit the coordinator would have kept.
-- A result alone blocks progress in fast mode: answer a sufficient narrower question without redoing the delegated
+- The host blocks the coordinator while subagents run: nothing is lost, because it holds no hands-on unit.
+- A result alone blocks progress in fast mode: hand off a sufficient narrower question without redoing the delegated
   unit, which keeps the stance's rule to wait for delegated results.
 - A batch comparison finds a change: it cannot name one reader, so the existing rule on uncertain attribution applies.
 
@@ -74,8 +78,9 @@ description and the word for the mode in the opening line. Dispatch, Routing and
 
 - `test_orchestrate_skill.py` covers AC-01 to AC-08. Write its new assertions first and watch them fail.
 - The reader comparison assertion changes from around each assignment to once around each batch, because AC-07 changes
-  that contract. The inline assertion moves from Routing to Dispatch, which now decides alone what is handed off. The
-  other existing assertions stay as they are or gain tokens.
+  that contract. The inline assertion gives way to assertions of the hand-off rule and the closed list, and to a
+  search of the whole skill for wording that keeps other work with the coordinator. The other existing assertions
+  stay as they are or gain tokens.
 - The existing essential suites cover packaging, size, self-containment and explicit invocation.
 - Run `just lint`, `just check`, `just test-affected` and
   `uv run devkit rules check --phase hygiene` on the skill.

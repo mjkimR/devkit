@@ -76,40 +76,38 @@ Follow these steps in both modes.
 
 1. Make at most three quick lookups, then split the task into units before deeper reading.
    A unit is one question or one change with its own finish condition.
-2. Hand off each large unit, one that clearly takes longer than briefing a subagent and reading its result, even when
-   nothing overlaps it, to keep its exploration out of your context. Hand off the large steps of a chain in order.
-   Work inline only on a small unit or a chain of small steps, and only if the workflow requires neither delegation nor
-   independent verification.
-3. Tell the user in one line the mode, what is starting now and anything a limit removed.
-4. Send all ready handoffs in one message, up to the host's limit, and queue the rest.
-5. Then work on a remaining unit, never one already handed out.
-   If the host blocks you while subagents run, hand that unit off too.
-6. Start each dependent unit when its own inputs arrive, not when every subagent is done.
-7. If results conflict, show the user both claims and their evidence.
+2. Hand off every unit of hands-on work: exploration, edits, tests and research. Hand off a unit whatever its size,
+   and each step of a chain in order. In doubt, hand it off.
+3. Do only the following yourself:
+   - Make the plan and decisions, integrate results with the comparisons in Boundaries, and talk to the user.
+   - Make the quick lookups in step 1.
+   - Do a single trivial action whose brief would take longer than the action, unless the workflow requires delegation
+     or independent verification. Several trivial actions in a row are one unit: hand them off together.
+4. Tell the user in one line the mode, what is starting now and anything a limit removed.
+5. Send all ready handoffs in one message, up to the host's limit, and queue the rest.
+6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
+7. Start each dependent unit when its own inputs arrive, not when every subagent is done.
+8. If results conflict, show the user both claims and their evidence.
 
 ## Fast mode
 
 Apply these additions to Dispatch only in fast mode.
 
-- Hand off any unit that can overlap other work and is expected to bring the finish forward, even slightly.
-- Split the longest investigation when joining its parts is quick.
+- Keep the host's free subagent slots filled while distinct useful work remains.
+- Split large investigations and separable changes finer when joining the parts is quick.
 - Start read-only work you expect to need one step ahead, and drop it if its assumption fails.
 - Investigate up to three plausible causes at once, and accept an answer on its evidence, not its arrival order.
-- Keep only a short unit for yourself, so you use arriving results at once.
-- If one result alone blocks progress and a narrower answer is enough, answer the narrower question without redoing
-  the delegated unit.
+- Give each subagent a distinct question or change; never start one that repeats another's assignment.
+- If one result alone blocks progress and a narrower answer is enough, hand off only the narrower question without
+  redoing the delegated unit.
 - Never speculate with edits.
-- A subagent is extra if it runs only because fast mode is on: a step-ahead start, a finer split or an investigation
-  of an additional cause.
-- Start no more extra subagents than units the default would hand off, except that one uncertain cause may always use
-  up to three investigations in total.
 - Run the same checks as the default; fast mode authorizes no review or rework.
 
 ## Routing
 
 Route each handed-off unit by task, preserving any roles the workflow specifies.
 
-1. For investigation or analysis, launch parallel read-only `scout` calls for independent questions.
+1. For investigation or analysis, launch parallel read-only `scout` calls, one question per scout.
    Synthesize the conclusions yourself.
 2. For a non-trivial code change, settle any shared interface, then split the change into disjoint write scopes and
    give each to an `implementer` with the local checks to run. Collect the changes and check results.

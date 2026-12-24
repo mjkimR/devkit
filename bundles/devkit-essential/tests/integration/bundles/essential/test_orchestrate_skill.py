@@ -77,54 +77,77 @@ def test_both_modes_split_before_deep_reading_and_dispatch_together() -> None:
 
 
 @pytest.mark.contract(ROUTING)
-def test_dispatch_alone_decides_which_units_stay_inline() -> None:
+def test_the_default_hands_off_every_unit_of_hands_on_work() -> None:
+    dispatch = _section(_skill(), "Dispatch")
+    assert_rule(dispatch, "hand off every unit of hands-on work", "exploration, edits, tests and research")
+    assert_rule(dispatch, "hand off every unit", "whatever its size", "each step of a chain", "in order")
+    assert_rule(dispatch, "in doubt", "hand it off")
+
+
+@pytest.mark.contract(ROUTING)
+def test_the_coordinator_does_only_a_closed_list_itself() -> None:
     skill = _skill()
     dispatch = _section(skill, "Dispatch")
+    assert_rule(dispatch, "do only the following yourself")
+    own = [line for line in dispatch.splitlines() if line.startswith("   - ")]
+    assert len(own) == 3, own
+    assert_rule(dispatch, "plan and decisions", "integrate results", "talk to the user")
+    assert_rule(dispatch, "quick lookups in step 1")
     assert_rule(
         dispatch,
-        "hand off each large unit",
-        "clearly takes longer than briefing a subagent",
-        "even when nothing overlaps it",
-        "out of your context",
-        "large steps of a chain in order",
+        "single trivial action",
+        "brief would take longer than the action",
+        "unless the workflow requires delegation or independent verification",
     )
-    assert_rule(
-        dispatch,
+    assert_rule(dispatch, "several trivial actions in a row", "one unit", "together")
+    for loophole in (
         "inline",
-        "only on a small unit or a chain of small steps",
-        "workflow requires neither delegation nor independent verification",
-    )
-    assert "strict chain" not in skill
-    assert "inline" not in skill.replace(dispatch, "")
+        "small unit",
+        "short unit",
+        "large unit",
+        "remaining unit",
+        "strict chain",
+        "small steps",
+        "for yourself",
+        "overlaps it",
+    ):
+        assert loophole not in skill.lower(), loophole
+    allowed = ("Do only the following yourself", "Synthesize the conclusions yourself", "one owner at a time")
+    for line in skill.splitlines():
+        assert "yourself" not in line or any(phrase in line for phrase in allowed), line
 
 
-def test_the_coordinator_keeps_working_without_duplicating_a_handoff() -> None:
+def test_the_coordinator_takes_no_hands_on_unit_while_subagents_run() -> None:
     dispatch = _section(_skill(), "Dispatch")
-    assert_rule(dispatch, "work on a remaining unit", "never one already handed out")
-    assert_rule(dispatch, "host blocks you while subagents run", "hand that unit off too")
+    assert_rule(
+        dispatch,
+        "while subagents run",
+        "prepare the next handoffs",
+        "integrate arriving results",
+        "take on no hands-on unit",
+    )
     assert_rule(dispatch, "dependent unit", "its own inputs arrive", "not when every subagent is done")
     assert_rule(dispatch, "results conflict", "both claims", "evidence")
 
 
-def test_fast_mode_adds_bounded_handoffs_in_one_separable_section() -> None:
+def test_fast_mode_starts_more_subagents_in_one_separable_section() -> None:
     skill = _skill()
     fast = _section(skill, "Fast mode")
     assert_rule(fast, "only in fast mode")
-    assert_rule(fast, "hand off any unit", "overlap other work", "bring the finish forward", "even slightly")
-    assert_rule(fast, "split the longest investigation", "joining its parts is quick")
-    assert_rule(fast, "read-only work", "one step ahead", "drop it if its assumption fails")
+    assert_rule(fast, "free subagent slots filled", "while distinct useful work remains")
+    assert_rule(fast, "large investigations", "separable changes", "finer", "joining the parts is quick")
+    assert_rule(fast, "read-only work", "expect to need", "one step ahead", "drop it if its assumption fails")
     assert_rule(fast, "up to three plausible causes", "evidence", "not its arrival order")
-    assert_rule(fast, "keep only a short unit")
-    assert_rule(fast, "alone blocks progress", "narrower question", "without redoing the delegated unit")
-    assert_rule(fast, "never speculate with edits")
-    assert_rule(fast, "extra", "only because fast mode is on", "step-ahead start", "finer split", "additional cause")
     assert_rule(
-        fast,
-        "no more extra subagents than units the default would hand off",
-        "one uncertain cause may always use up to three investigations in total",
+        fast, "each subagent a distinct question or change", "never start one that repeats another's assignment"
     )
+    assert_rule(
+        fast, "alone blocks progress", "hand off only the narrower question", "without redoing the delegated unit"
+    )
+    assert_rule(fast, "never speculate with edits")
+    assert "extra" not in fast
     rest = skill.replace(fast, "")
-    for only_fast in ("even slightly", "one step ahead", "plausible causes", "narrower question", "extra subagents"):
+    for only_fast in ("slots filled", "one step ahead", "plausible causes", "narrower question", "distinct question"):
         assert only_fast not in rest, only_fast
 
 
@@ -150,7 +173,7 @@ def test_the_roster_names_the_five_generic_subagents() -> None:
 @pytest.mark.contract(ROUTING)
 def test_routing_sends_each_task_type_to_its_subagent() -> None:
     routing = _section(_skill(), "Routing")
-    assert_rule(routing, "investigation", "parallel read-only `scout` calls")
+    assert_rule(routing, "investigation", "parallel read-only `scout` calls", "one question per scout")
     assert_rule(
         routing,
         "non-trivial code change",
