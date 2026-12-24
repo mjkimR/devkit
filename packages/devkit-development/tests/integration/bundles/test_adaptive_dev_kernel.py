@@ -191,7 +191,10 @@ def test_leads_start_only_on_request_one_per_independent_task() -> None:
 def test_the_host_records_and_checks_a_lead_as_one_writer() -> None:
     leads = (REFERENCES / "delegation.md").read_text().split("## Leads", 1)[1].split("\n## ", 1)[0]
     assert_rule(
-        leads, "its own worktree", "one `boundary snapshot`", "every write of its task", "no record of their own"
+        leads, "its own worktree", "one `boundary snapshot`", "every write of the task", "no record of their own"
+    )
+    assert_rule(
+        leads, "task writes nothing", "read-only brief", "without a worktree or snapshot", "only read-only subagents"
     )
     assert_rule(leads, "starts no other lead", "subagents never delegate", "one at a time")
     assert_rule(leads, "task tier on its whole result", "never replaces the batch `reviewer` pass")

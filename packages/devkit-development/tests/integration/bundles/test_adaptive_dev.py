@@ -271,7 +271,12 @@ def test_a_lead_runs_readers_together_and_writers_one_at_a_time() -> None:
     assert_rule(lead, "read-only subagents together", "writing subagents one at a time", "write nothing while one runs")
     assert_rule(lead, "wait for every subagent you started")
     assert (BUNDLE / "adaptive/roles/../../skills/adaptive-dev/references/delegation.md").is_file()
-    assert_rule(lead, "`../../skills/adaptive-dev/references/delegation.md`", "without its `boundary` commands")
+    assert_rule(
+        lead,
+        "`../../skills/adaptive-dev/references/delegation.md`",
+        "without its continuation check and `boundary` commands",
+    )
+    assert_rule(lead, "brief is read-only", "only read-only subagents", "write nothing")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#role-boundaries")

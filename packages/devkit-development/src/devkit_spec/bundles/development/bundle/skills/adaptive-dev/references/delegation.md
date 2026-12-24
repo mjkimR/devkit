@@ -46,7 +46,7 @@ Give every writing task one brief with:
 - the expected integration: how and when the result joins the batch;
 - an optional repair bound for equivalent repair attempts; without one, the Host applies the no-progress guidance of `references/evidence-and-iteration.md` (Failure probes and repair).
 
-Give a read-only task (`planner`, `clarifier`, `reviewer`) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
+Give a read-only task (`planner`, `clarifier`, `reviewer` or a `lead` whose task writes nothing) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
 
 Before dispatch of a writing task, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`.
 Run `uv run devkit adaptive boundary check` before dispatch.
@@ -79,10 +79,11 @@ Example brief for an `implementer`:
 Use leads only when the user asks for them, as in `with lead`. The request holds until the task ends or the user withdraws it.
 
 1. Dispatch one `lead` for each independent task and start the leads together, up to the host's limit. Sequence tasks whose write scopes overlap.
-2. Give each lead a writing-task brief, its own worktree and one `boundary snapshot` whose scope covers every write of its task. Its subagents get no record of their own.
+2. If the task writes, give its lead a writing-task brief, its own worktree and one `boundary snapshot` whose scope covers every write of the task. Its subagents get no record of their own.
+   If the task writes nothing, such as comparing three libraries, give its lead a read-only brief without a worktree or snapshot and allow only read-only subagents.
 3. State in the brief that the lead splits its task and dispatches the parts, that it starts no other lead, that its subagents never delegate, and that its writing subagents run one at a time.
 4. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one line and dispatch a direct role.
-5. When a lead returns, run the task tier on its whole result. A review inside the lead's task never replaces the batch `reviewer` pass.
+5. When a writing lead returns, run the task tier on its whole result. A review inside the lead's task never replaces the batch `reviewer` pass.
 6. If you stop a lead, confirm that its subagents stopped too before you release its scope.
 
 Example: for "with lead: try a cache, try batching the writes and fix the login bug", dispatch three concurrent leads when their scopes are disjoint. If both trials edit `src/store/`, run those two in sequence and the login fix beside them.

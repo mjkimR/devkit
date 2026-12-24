@@ -34,6 +34,7 @@ REPAIR = "CAP-DIST-essential-bundle#bounded-repair"
 LEADS = "CAP-DIST-essential-bundle#leads-on-request"
 LEAD_DEPTH = "CAP-DIST-essential-bundle#lead-depth"
 LEAD_FALLBACK = "CAP-DIST-essential-bundle#lead-fallback"
+LEAD_BOUNDS = "CAP-DIST-essential-bundle#lead-dispatch-bounds"
 LEAD_ATTRIBUTION = "CAP-DIST-essential-bundle#lead-attribution"
 
 
@@ -329,3 +330,10 @@ def test_a_lead_and_its_subagents_are_compared_as_one_writer() -> None:
     boundaries = _section(_skill(), "Boundaries")
     assert_rule(boundaries, "a lead and its subagents as one writer", "assigned paths are the lead's")
     assert_rule(boundaries, "combined changed paths")
+
+
+@pytest.mark.contract(LEAD_BOUNDS)
+def test_a_lead_keeps_its_writers_apart_and_bounds_repair() -> None:
+    leads = _section(STANCE.read_text(), "Leads")
+    assert_rule(leads, "runs together get disjoint write boundaries", "overlapping parts run in sequence")
+    assert_rule(leads, "check of a part fails", "one repair", "stops that part and reports it")

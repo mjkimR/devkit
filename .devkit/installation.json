@@ -1294,7 +1294,7 @@
     },
     ".agents/agents/role-worker.md": {
       "mode": 420,
-      "sha256": "7e12eac38b1fc003038d7c8ae2c3227e83b3b2dfedd74fece1f6536323ae9752"
+      "sha256": "94fc366df4a1b2486b3c424f69eb1d274bf8aca913010903557aff7b9ff31a60"
     },
     ".agents/agents/scout.md": {
       "mode": 420,
@@ -1326,7 +1326,7 @@
     },
     ".agents/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "18874843b898d3c784e61dd0e1b83eb13eff5a23a8ee3b0af254494514b5557a"
+      "sha256": "a7a4391153822a8b6ad316805172671542dd119f5c2cb972bf037566a3bcc271"
     },
     ".agents/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -1774,7 +1774,7 @@
     },
     ".claude/agents/role-worker.md": {
       "mode": 420,
-      "sha256": "fa947b24a6f442fe98a466f6743be68880fea3de7ba3354f0dcac6c74ef2d49c"
+      "sha256": "4ad3305e403404da68ab8b9ae792bfce9c3bad3fe6b6bb75b4e9d242ec8b268f"
     },
     ".claude/agents/scout.md": {
       "mode": 420,
@@ -1806,7 +1806,7 @@
     },
     ".claude/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "18874843b898d3c784e61dd0e1b83eb13eff5a23a8ee3b0af254494514b5557a"
+      "sha256": "a7a4391153822a8b6ad316805172671542dd119f5c2cb972bf037566a3bcc271"
     },
     ".claude/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -2230,7 +2230,7 @@
     },
     ".codex/agents/role-worker.toml": {
       "mode": 420,
-      "sha256": "1b796d8857c2442aa64a2f42e96799b216b83ea79580f95c8d82db57a1a6dd71"
+      "sha256": "43ec0d5c376efe045007460d3e83c155b7a03ad070309e40825e1d35da1a492a"
     },
     ".codex/agents/scout.toml": {
       "mode": 420,
@@ -2482,7 +2482,7 @@
     },
     ".devkit/managed/development/adaptive/roles/lead.md": {
       "mode": 420,
-      "sha256": "cfcb8215c9f66fdd40692f6b3ab5b332366d65ad3af9839c793285480332cb1b"
+      "sha256": "1bcc71ce31d5bf0b0577d18d180a59d66ecb60a3dc6a96d0124beb3279c29897"
     },
     ".devkit/managed/development/adaptive/roles/planner.md": {
       "mode": 420,
@@ -2650,7 +2650,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "18874843b898d3c784e61dd0e1b83eb13eff5a23a8ee3b0af254494514b5557a"
+      "sha256": "a7a4391153822a8b6ad316805172671542dd119f5c2cb972bf037566a3bcc271"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -3290,7 +3290,7 @@
     },
     ".devkit/managed/essential/orchestration.md": {
       "mode": 420,
-      "sha256": "a31203f5b473e7f6d83cf143367fbfbafa15c487bb2038f60f6664a18c48e326"
+      "sha256": "bfa547b02e39869618a6f42253e94b1aa05bb17c70b691c45f1e4322cfd1f7f8"
     },
     ".devkit/managed/essential/orchestration/best-of-n.md": {
       "mode": 420,
@@ -3326,7 +3326,7 @@
     },
     ".devkit/managed/essential/subagents/role-worker.md": {
       "mode": 420,
-      "sha256": "9a2ea2a3920cc9716d11f739de83ec84b75ed3fda6aedc4ca15e2dbae660cdd0"
+      "sha256": "b4ed95f83cda88255dc652257ea2b3d167df94491161fd79545c517cf8036c6b"
     },
     ".devkit/managed/essential/subagents/scout.md": {
       "mode": 420,

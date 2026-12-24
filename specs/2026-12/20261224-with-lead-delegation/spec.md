@@ -2,10 +2,10 @@
 id: SPEC-with-lead-delegation
 title: Leads on request
 summary: When the user asks for leads, orchestrate and adaptive-dev run one lead per independent task at the same time, and each lead delegates the parts of its task one tier further.
-status: planned
+status: in-progress
 created: 2026-12-24
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-agent-projections, CAP-DLV-adaptive-development, CAP-DLV-adaptive-kernel]
-related_usecases: [UC-extend-adaptive-development]
+related_usecases: [UC-advance-an-idea, UC-extend-adaptive-development]
 workflow: sdd-spec-feature
 ---
 
@@ -53,6 +53,7 @@ investigation, edit and check of each task itself. Its context fills with the in
 - **When** it delegates
 - **Then** its subagents never delegate, it starts no other lead, and it returns only to the agent that started it
 - **And** a workflow that sets a lower delegation limit overrides the request
+- **And** subagents that a lead runs together never share a file to modify
 
 ### [AC-04] Fallback
 - **Given** a request for leads
@@ -73,7 +74,8 @@ investigation, edit and check of each task itself. Its context fills with the in
 ### [AC-07] Adaptive ownership
 - **Given** an adaptive lead
 - **When** the Host dispatches it
-- **Then** the lead has one worktree and one boundary record covering its subagents' writes
+- **Then** a lead whose task writes has one worktree and one boundary record covering its subagents' writes
+- **And** a lead whose task writes nothing gets neither and starts only read-only subagents
 - **And** it runs its writing subagents one at a time and its read-only subagents together
 - **And** the Host keeps current context, the task tier, the independent batch review and integration
 

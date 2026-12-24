@@ -363,7 +363,8 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
     independent task, all together up to the host's limit, and dispatch direct roles where a task has no parts worth
     separate subagents or nesting is unavailable. Without that request the Host MUST start no lead. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 99. **Lead authority**: A lead MUST delegate only parts of its one task inside its recorded scope, start no other lead
-    and forbid its subagents to delegate. The Host MUST record a lead and its subagents as one boundary and keep the
+    and forbid its subagents to delegate. WHEN the task writes, the Host MUST record the lead and its subagents as one
+    boundary; a lead whose task writes nothing gets no record and starts only read-only subagents. The Host MUST keep the
     current context, the task tier, the batch review and integration. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 100. **Lead writers**: WHILE a lead's writing subagent runs, the lead MUST start no other writer and write nothing in
      that worktree. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.

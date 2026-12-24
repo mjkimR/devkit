@@ -164,7 +164,7 @@ Roles that run on one generic subagent share its model level (§3): the four spe
    payload names; and `implementer` edits only its assigned paths and never delegates.
    `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 5. **Bundle role files**: WHERE a bundle specializes a generic subagent, it MUST ship each role file as a managed
-   document at `.devkit/managed/<bundle>/roles/<role>.md`. The five Adaptive kernel overlays alone use
+   document at `.devkit/managed/<bundle>/roles/<role>.md`. The six Adaptive kernel overlays alone use
    `.devkit/managed/development/adaptive/roles/<role>.md` with overrides at
    `.devkit/overrides/development/adaptive/roles/<role>.md`, outside workflow discovery.
    In either location the frontmatter names `role`, `subagent` (a generic
