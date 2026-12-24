@@ -2,7 +2,7 @@
 id: PROP-shared-code-catalog
 title: Find and reuse shared code through source markers and hybrid search
 summary: Find shared symbols by task and consumer path, optionally filter by kind and tell the implementer which symbols to use or extend and when to write separate code.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                         # draft | reviewing | accepted
 created_at: 2026-12-24
 target_area: harness/
 namespace: global
