@@ -12,14 +12,15 @@ of `sdd-spec-bugfix`), keeping its frontmatter. A bugfix bundle has none yet: cr
 ## Rules
 
 - Each task yields one result that can be verified on its own; keep code and its tests in one task.
+  Exception: if a behavior-preserving change lacks tests that pin the current behavior, write them in a task of their
+  own, completed before the change.
 - `_Boundary:` estimates the paths the task touches; use literal files or narrow directory prefixes, never globs.
   A Development worker may later add a recorded `(scope extension: <reason>)` entry to a `_Boundary:`. Name expected
   `docs/` paths initially. Use `(sync output)` boundary notes only on sequential lists. In a wave graph, record orchestrator-owned tracked sync outputs in the handoff.
 - `_Requirements: AC-01, AC-02_` on a child line indented two spaces links the scenarios the task serves; a task
   covers every `[AC-NN]`.
 - Tasks hold implementation and verification only. Review, Living Spec sync and a bugfix's envelopes are stage
-  evidence; the reproduction test is a task. Tests that pin current behavior before a behavior-preserving change are
-  a task of their own, completed before the change.
+  evidence; the reproduction test is a task.
 - Exception: if a task's tests carry `@pytest.mark.contract` markers naming a rule that exists only as a
   `target-docs.md` draft, write that draft into its owner capability document in the same task and name that document
   in its `_Boundary:`; otherwise each marker warns `DOCS_RULE_UNRESOLVED` until `spec-sync` and fails collection under

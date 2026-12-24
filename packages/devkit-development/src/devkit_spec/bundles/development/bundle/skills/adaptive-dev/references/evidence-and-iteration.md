@@ -84,10 +84,12 @@ Both paths require applicable task and project checks, representative usage and 
 
 1. Before each trial, set its question, absolute write boundary, execution method and stop condition.
    Fix the representative inputs, conditions and rejection criteria before measuring.
-   Before relying on the measure, confirm that it separates a known-good case from a known-bad one, made by breaking
-   the required behavior if none exists. Revise a measure that does not, and report one you cannot test as unconfirmed.
-   Where feasible, reserve a separate representative case for confirmation.
    Before risking the strongest verified result, preserve a recoverable revision or artifact of it without disturbing user edits.
+   Before measuring a candidate, confirm that the measure separates a known-good case from a known-bad one.
+   If no known-bad case exists, make one in a disposable copy inside the write boundary by degrading what the measure
+   should detect, such as dropping a required result or adding a delay.
+   Revise a measure that does not separate them, and report one you cannot test as unverified.
+   Where feasible, reserve a separate representative case for confirmation.
 2. Apply the representative check above to the candidate and the strongest verified result against the original target.
    Check complete outputs before timing.
    Count skipped required work as a failure and include displaced costs such as building an index.
@@ -113,8 +115,11 @@ Reject faster pruning that drops it. Reopen that approach when it accounts for c
 1. Select normal-path, failure and integration probes from the changed behavior and the consequence of failure; for stateful work, assess malformed input, duplicate execution, cancellation/resume, stale state and partial failure where relevant.
 2. Keep probes within existing authority, with no production writes. Record each expected signal with the step 8 evidence; mark unavailable probes unverified.
 3. If a probe fails before valid product execution, call it a harness or environment failure only when evidence supports that, else keep the cause unknown. Product behavior stays unverified until a valid product probe passes, including after a harness fix.
-4. Before another repair, compare the symptom, causal hypothesis, attempted change and new evidence. Keep a task brief's own repair bound; without one, after two consecutive attempts show the same symptom without materially new diagnostic evidence, change strategy before another equivalent attempt: write down the premise the failed attempts share and make an observation that would differ if it were false.
+4. Before another repair, compare the symptom, causal hypothesis, attempted change and new evidence.
+   Keep a task brief's own repair bound.
+   Without one, after two consecutive attempts show the same symptom without materially new diagnostic evidence, change strategy before another equivalent attempt:
+   write down the premise the failed attempts share, then make an observation that would differ if it were false.
 5. Evidence is material when it changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure; the same output repeated is not progress.
 6. Continue safe, useful diagnosis within authority; when the necessary action is unavailable, report the blocker and next action. The strategy-change trigger neither caps authorized work nor marks completion. Rerun affected checks before claiming the original behavior passed.
 
-Example: a fixture fails twice to start with the same import error; inspect its environment or import path before another equivalent run, preserve the failure and keep the product probe unverified until it executes.
+Example: a fixture fails twice to start with the same import error; both runs assume it uses the project's environment, so print its interpreter and import path before another equivalent run, preserve the failure and keep the product probe unverified until it executes.

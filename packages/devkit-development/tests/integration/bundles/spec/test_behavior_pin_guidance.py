@@ -11,7 +11,7 @@ def test_a_behavior_preserving_plan_pins_the_current_behavior_first() -> None:
         raw("skills/spec-plan/SKILL.md"),
         "behavior-preserving change",
         "name the tests that pin the current behavior",
-        "plan writing any missing ones as the first task",
+        "plan writing any missing ones in a task completed before the change",
         "type checks and lint do not pin behavior",
     )
 
@@ -19,7 +19,7 @@ def test_a_behavior_preserving_plan_pins_the_current_behavior_first() -> None:
 def test_pinning_tests_are_a_task_before_the_change() -> None:
     assert_rule(
         raw("skills/spec-tasks/SKILL.md"),
-        "tests that pin current behavior",
+        "lacks tests that pin the current behavior",
         "a task of their own",
         "completed before the change",
     )

@@ -36,9 +36,11 @@ devkit workflow envelope new --unit <dir> --kind red --stage reproduce \
 
 ## Stage `fix-verify`
 
-Before editing, confirm the cause by **Cause before fix** in the workflow's `Evidence contract`. Fix within the task's
-`_Boundary:`, then verify resolution under the same conditions and preservation over the
-declared paths:
+Before editing, confirm the cause by **Cause before fix** in the `Evidence contract` section of the workflow file (`path`
+in `devkit workflow show sdd-spec-bugfix --format json`).
+
+Fix within the task's `_Boundary:`, then verify resolution under the same conditions and preservation over the declared
+paths:
 
 ```bash
 devkit workflow envelope new --unit <dir> --kind green --stage fix-verify \
@@ -48,6 +50,6 @@ devkit workflow envelope new --unit <dir> --kind green --stage fix-verify \
   --base <ref> --head $(git rev-parse HEAD)
 ```
 
-- Without automated evidence, state the remaining uncertainty with `--unverified "<what remains unconfirmed>"`.
+- If the cause is unconfirmed or there is no automated evidence, state the remaining uncertainty with `--unverified "<what remains unconfirmed>"`.
 - If the fix needs a contract change or a design choice outside the agreed intent, raise a problem for the Host and
   state whether the reproduction evidence still holds.

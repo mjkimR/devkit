@@ -62,8 +62,8 @@ named frontend checks), the linters, and `devkit rules check --staged` (staged) 
 `devkit rules check --ci --base <ref>` (committed branch). A delegated reviewer reruns only missing or stale checks.
 
 If the diff loosens a check (a raised limit, a new exclusion, a disabled or downgraded rule, a suppression), verify its
-reason against the code or contract and name the change in the summary, or in the report of a `session`. Report a
-loosening whose reason you cannot verify as a finding.
+reason against the code or contract. Name the change in the summary, or in the report of a `session`, also when its
+reason holds. Report a loosening whose reason you cannot verify as a finding.
 
 ### Step 4: Drift
 
@@ -82,7 +82,7 @@ For a spec Unit, record all findings:
 
 ```bash
 devkit workflow envelope review --unit <dir> --stage review-refine \
-  --status completed --summary "<scenarios confirmed and by what>" \
+  --status completed --summary "<scenarios confirmed and by what>; <each loosened check and its reason, if any>" \
   --check tests="PASS <command and count>" --check lint="PASS devkit rules check --staged" \
   --base <ref> --head $(git rev-parse HEAD) --findings-file - <<'EOF'
 - issue: "<what was found>"

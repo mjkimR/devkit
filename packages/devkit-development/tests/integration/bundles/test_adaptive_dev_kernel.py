@@ -659,5 +659,8 @@ def test_a_strategy_change_starts_from_the_premise_the_failed_attempts_share() -
 def test_a_trial_confirms_that_its_measure_discriminates() -> None:
     evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
     assert_rule(
-        evidence, "before relying on the measure", "separates a known-good case from a known-bad one", "unconfirmed"
+        evidence,
+        "before measuring a candidate",
+        "separates a known-good case from a known-bad one",
+        "cannot test as unverified",
     )
