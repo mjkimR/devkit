@@ -1,0 +1,40 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T06:16:18.233799Z'
+status: completed
+review: review-01.yaml
+summary: 'All five findings are resolved at 192d3fd38. Two fresh reviewers that were not told the known defects ran the new critique: the orchestrate text of 79dc0ff13 returned at risk, naming the missing first handoff trigger and the judgment-based inline exception; the current text returned met and accepted its bounded exception. just test-affected 263 passed; lint, type and hygiene checks clean.'
+findings:
+- issue: The report does not say which verdict applies after two critiques or how it follows from the proposals.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/polish-skill/SKILL.md:115
+  failure_condition: The first critique returns at risk and the second returns met.
+  suggested_action: Tie the verdict to open purpose proposals of either round.
+  resolution: resolved
+  severity: P2
+- issue: The bypass check has no test for a legitimate exception.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/polish-skill/references/review-checklist.md:99
+  failure_condition: A skill states a bounded, intended exception.
+  suggested_action: Accept explicit bounded exceptions and stated limits.
+  resolution: resolved
+  severity: P2
+- issue: The planned critique of the old orchestrate text has no recorded result.
+  evidence: specs/2026-12/20261224-polish-purpose-check/plan.md:30
+  failure_condition: Nothing shows that a critic finds the known defects.
+  suggested_action: Run a blind critique and record it.
+  resolution: resolved
+  severity: P2
+- issue: The capability rule requires a verdict on runs that end before a critique.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:272
+  failure_condition: The skill has several jobs or the reviewer is missing.
+  suggested_action: Report that the purpose was not checked.
+  resolution: resolved
+  severity: P3
+- issue: The task boundary omits the changed capability document.
+  evidence: specs/2026-12/20261224-polish-purpose-check/tasks.md:13
+  failure_condition: A boundary comparison shows an unexplained write.
+  suggested_action: Add the path.
+  resolution: resolved
+  severity: P3
+checks: {}

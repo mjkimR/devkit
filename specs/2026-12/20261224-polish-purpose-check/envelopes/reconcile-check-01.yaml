@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T06:16:24.113299Z'
+status: completed
+summary: 'Self-verified by the Host under the reconcile skip conditions: one contract in one package is affected and rule 47 matches the checklist, the critic return and the report text; the independent review compared an earlier wording of the same rule.'
+findings: []
+checks:
+  tests: PASS just test-affected 263 passed
+diff_scope:
+  base: caaec4b516f10860c4d3171b3827f542169e077f
+  head: 192d3fd38f55c4915c96eb4a3df27b1c0f113da4
