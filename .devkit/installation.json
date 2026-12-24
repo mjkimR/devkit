@@ -1605,7 +1605,7 @@
     },
     ".agents/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
-      "sha256": "c33985a0e7b0739b59406e4e9387c5caae9c0256be37491a271e3ab36c836fb2"
+      "sha256": "e9cb6ebf238d9d7541be700f0a0fc8823add187f973dec5edfce2305af6ec2e8"
     },
     ".agents/skills/spec-specify/references/feature.md": {
       "mode": 420,
@@ -2061,7 +2061,7 @@
     },
     ".claude/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
-      "sha256": "c33985a0e7b0739b59406e4e9387c5caae9c0256be37491a271e3ab36c836fb2"
+      "sha256": "e9cb6ebf238d9d7541be700f0a0fc8823add187f973dec5edfce2305af6ec2e8"
     },
     ".claude/skills/spec-specify/references/feature.md": {
       "mode": 420,
@@ -2789,7 +2789,7 @@
     },
     ".devkit/managed/development/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
-      "sha256": "c33985a0e7b0739b59406e4e9387c5caae9c0256be37491a271e3ab36c836fb2"
+      "sha256": "e9cb6ebf238d9d7541be700f0a0fc8823add187f973dec5edfce2305af6ec2e8"
     },
     ".devkit/managed/development/skills/spec-specify/references/feature.md": {
       "mode": 420,

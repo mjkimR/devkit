@@ -50,9 +50,16 @@ def test_the_fix_stage_points_to_the_cause_rule() -> None:
 @pytest.mark.parametrize(
     "route",
     [
-        ("adjacent", "characterized scope", "contract", "stay unchanged", "(scope extension: <reason>)"),
+        (
+            "adjacent",
+            "characterized scope",
+            "contract",
+            "stay unchanged",
+            "(scope extension: <reason>)",
+            "`Write boundaries`",
+        ),
         ("characterized scope changes", "devkit workflow return --unit <dir> --to characterize"),
-        ("contract change", "not adjacent", "problem for the host"),
+        ("contract change", "denied or not adjacent", "problem for the host"),
     ],
     ids=["extend", "characterize", "host"],
 )
@@ -60,7 +67,7 @@ def test_the_fix_stage_points_to_the_cause_rule() -> None:
 def test_the_fix_stage_routes_an_origin_outside_the_boundary(route: tuple[str, ...]) -> None:
     reference = raw("skills/spec-specify/references/bugfix.md")
     section = reference[reference.index("## Stage `fix-verify`") :]
-    assert_rule(section, "origin lies outside", "`_Boundary:`", "never guard against the symptom")
+    assert_rule(section, "should never exist", "origin lies outside", "`_Boundary:`", "never guard against the symptom")
     assert_rule(section, *route)
 
 

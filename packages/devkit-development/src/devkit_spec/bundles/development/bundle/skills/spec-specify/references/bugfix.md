@@ -39,12 +39,14 @@ devkit workflow envelope new --unit <dir> --kind red --stage reproduce \
 Before editing, confirm the cause by **Cause before fix** in the `Evidence contract` section of the workflow file (`path`
 in `devkit workflow show sdd-spec-bugfix --format json`).
 
-If the confirmed origin lies outside the task's `_Boundary:`, never guard against the symptom inside it:
+If the failing state should never exist and its confirmed origin lies outside the task's `_Boundary:`, never guard
+against the symptom inside it:
 
 - If an adjacent file is enough and the characterized scope and the contract stay unchanged, add that file to
-  `_Boundary:` with `(scope extension: <reason>)` and fix the origin.
+  `_Boundary:` with `(scope extension: <reason>)` and fix the origin. `Write boundaries` in
+  `.devkit/managed/development/subagents/development-worker.md` defines adjacent and denied files.
 - If the characterized scope changes, run `devkit workflow return --unit <dir> --to characterize`.
-- If the fix needs a contract change or a file that is not adjacent, raise a problem for the Host.
+- If the fix needs a contract change or a file that is denied or not adjacent, raise a problem for the Host.
 
 If the same fault elsewhere lies outside the task's scope, report it; do not extend `_Boundary:` for it.
 
