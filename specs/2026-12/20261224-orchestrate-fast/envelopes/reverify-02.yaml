@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T05:23:34.948132Z'
+status: completed
+review: review-02.yaml
+summary: 'The Host fixed the finding and checked the diff: the record is taken before the first non-native writer of a batch starts. just test essential, lint and hygiene checks pass.'
+findings:
+- issue: The before snapshot is undefined when a non-native writer joins a running batch of native writers.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:136
+  failure_condition: An implementer starts by rolling dispatch while a role-worker with allowed outputs is running.
+  suggested_action: Record the state before the first non-native writer of a batch starts.
+  resolution: resolved
+  severity: P3
+checks: {}

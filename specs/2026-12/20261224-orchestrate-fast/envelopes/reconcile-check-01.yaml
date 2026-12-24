@@ -1,0 +1,49 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T05:52:08.771230Z'
+status: completed
+summary: 'Independent reconcile check: the Living Spec matches the skill, with two P2 and four P3 findings.'
+findings:
+- issue: The ADR does not say which text each timing row measured and understates the rejected mode.
+  evidence: docs/decisions/2026-12/20261224-active-orchestrate-delegation.md:44
+  failure_condition: A reader takes the table as measurements of the accepted behavior.
+  suggested_action: Label the rows by skill text and give the actual reason.
+  resolution: open
+  severity: P2
+- issue: The distinction between a repair and rework has no owning rule.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:266
+  failure_condition: A failed check after implementation meets rule 34 and rule 46 without a reconciling statement.
+  suggested_action: State it in rule 46.
+  resolution: open
+  severity: P2
+- issue: Rule 41 is stricter than the skill.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:242
+  failure_condition: The coordinator answers the user while a scout runs.
+  suggested_action: Say take on no hands-on unit.
+  resolution: open
+  severity: P3
+- issue: The test for rule 43 rejects only mode words.
+  evidence: bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py:56
+  failure_condition: A level or argument section is added to the skill.
+  suggested_action: Reject level and argument syntax too.
+  resolution: open
+  severity: P3
+- issue: The reason for rejecting worktree fan-out omits serial integration and late semantic conflicts.
+  evidence: docs/decisions/2026-12/20261224-active-orchestrate-delegation.md:41
+  failure_condition: A later proposal answers only textual conflicts.
+  suggested_action: State both reasons.
+  resolution: open
+  severity: P3
+- issue: The claim that the earlier commit recorded no reason is too strong.
+  evidence: docs/decisions/2026-12/20261224-active-orchestrate-delegation.md:15
+  failure_condition: A reader finds the condition in the commit.
+  suggested_action: Name the condition the commit gave.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS test_orchestrate_skill.py 22 passed
+diff_scope:
+  base: 79dc0ff13764d660efefbb2792d120e634224b51
+  head: bc11d4cc56f60bb7f0c8a58aaef781856aba9c22

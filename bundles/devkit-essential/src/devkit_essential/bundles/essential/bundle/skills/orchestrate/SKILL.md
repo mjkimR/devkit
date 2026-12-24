@@ -62,36 +62,68 @@ decision the user needs to make.
 - `role-worker`: carries out a bounded assignment, following the supplied role file when present.
 - `moonshot`: designs ambitious alternatives from a repository-free brief alone.
 
+## Dispatch
+
+Limits from a parent agent or the active workflow override these steps.
+If the user asks for more active or broader delegation, split independent work finer and start more subagents up to the
+host's limit, each with a distinct assignment unless a selected pattern needs competing attempts.
+
+1. If no task is given or under discussion, ask for one and start nothing. Otherwise make at most three quick lookups,
+   then split the task into units before deeper reading. A unit is one question or one change with its own finish
+   condition. Dependent steps that need no decision of yours between them, such as finding a cause, fixing it and
+   running its check, are one unit for one subagent; do not split them into a `scout` and then an `implementer`.
+2. Except for the actions in step 3, hand off every unit of hands-on work: exploration, edits, tests and research.
+   Hand off a unit whatever its size, and the remaining steps of a chain in order. In doubt, hand it off.
+3. Do only the following yourself:
+   - Make the plan and decisions, integrate results with the comparisons in Boundaries, and talk to the user.
+   - Make the quick lookups in step 1.
+   - Do a single trivial action whose brief would take longer than the action, unless the workflow requires delegation
+     or independent verification. Several trivial actions in a row are one unit: hand them off together.
+4. Tell the user in one line what is starting now and anything a limit removed.
+5. Record the state that Boundaries compares, then send all ready handoffs in one message, up to the host's limit, and
+   queue the rest.
+6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
+7. Start each dependent unit when its own inputs arrive, not when every subagent is done.
+8. If a required check of a change fails, hand off one repair with the failure output. It is unfinished work, not rework.
+   If the check fails again, stop that unit and report it.
+9. If results conflict, show the user both claims and their evidence.
+10. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
+    user in your final reply.
+
 ## Routing
 
-For a single local check or small edit fully specified in the current context, work inline if briefing
-would duplicate the work and the workflow requires neither delegation nor independent verification.
-Otherwise route by task, preserving any roles the workflow specifies.
+Route each handed-off unit by task, preserving any roles the workflow specifies.
 
-1. For investigation or analysis, launch parallel read-only `scout` calls for independent questions.
-   Sequence dependent questions and synthesize the conclusions yourself.
-2. For a non-trivial code change, split it into disjoint write scopes and give each to an
-   `implementer` with the local checks to run. Collect the changes and check results.
-   Do not start code review or rework just because implementation finished.
-   If the task or another invoked skill requests review, coordinate it under its rules.
-3. For a small edit or non-code change, assign each independent change to an `implementer` with its verification command.
-4. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
+1. For an investigation or analysis whose answers you need to decide, split work or answer the user, launch parallel
+   read-only `scout` calls, one question per scout. Synthesize the conclusions yourself.
+2. If a defect needs fixing and its cause is unknown, give one `implementer` the investigation, the fix and its
+   check, with a read scope wide enough to find the cause and a write scope.
+3. For a non-trivial code change, settle any shared interface, then split the change into disjoint write scopes and
+   give each to an `implementer` with the local checks to run. Collect the changes and check results.
+   Do not start code review or rework unless the user, the task or another invoked skill asks for it.
+4. For a small edit or non-code change, give each unit to an `implementer` with its verification command.
+5. For standalone tests, give a `role-worker` the exact command, working directory and allowed outputs.
    Request results and any unrun checks. Authorize no source edits.
-5. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
+6. For a requested review or independent verification, give a `reviewer` the material, its revision and the criteria,
+   and coordinate the review under its rules.
+7. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
    the outcomes and the constraints only; leave out repository paths, code and rules.
-6. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
-7. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
+8. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
+9. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
 
 ## Boundaries
 
-- Name each writer's assigned paths in its prompt. Keep concurrent write scopes disjoint.
+- Name each writer's assigned paths in its prompt. Give each file one owner at a time, including yourself.
 - Ask each writer for actual changed paths, check results and any checks it could not run.
-- If the host's subagent status is not `native` (emulated or unverified), record `git rev-parse HEAD`,
-  `git status` and `git diff` before and after every writer. If HEAD moves, inspect the revision changes
-  with `git diff <before> <after>` even when the worktree is clean.
+- If a writer's subagent definition does not state `Host projection: native.`, its status is not `native` (emulated or
+  unverified). Record `git rev-parse HEAD`, `git status` and `git diff` once before and once after each batch of
+  concurrent writers that includes one: before its first such writer starts, even if other writers are already
+  running, and after the batch ends. A batch ends when no writer is running.
+  If HEAD moves, inspect the revision changes with `git diff <before> <after>` even when the worktree is clean.
   Compare committed changes, pre-existing edits, staged changes (`git diff --cached`) and untracked file contents
-  within authorized read scope with each writer's reported paths and assigned scope.
-- On every host, compare the worktree, index and HEAD before and after a `reviewer` or `scout` assignment.
+  within authorized read scope with the writers' combined reported paths and assigned scopes.
+- On every host, compare the worktree, index and HEAD once before and once after each batch of concurrent `scout` or
+  `reviewer` assignments, not around each one. A batch ends when no reader is running.
   Include pre-existing edits and authorized untracked contents as for writers.
   If comparison is unavailable, report the unverified boundary.
 - For readers and writers sharing a worktree, account for authorized concurrent edits.
@@ -103,4 +135,3 @@ Otherwise route by task, preserving any roles the workflow specifies.
   Tell the `role-worker` or `reviewer` to read it first.
 - If a generic subagent this skill routes to is not available on the host, stop that delegation and report the
   missing subagent to the user; never substitute another subagent type.
-- Report unfinished work and each decision left to the user in your final reply.

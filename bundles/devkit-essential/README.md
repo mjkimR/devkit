@@ -53,10 +53,24 @@ method can skip the pattern files.
 The standalone `orchestrate` skill carries matching files in its own `orchestration/` directory.
 Keep the two sets identical when editing a pattern.
 
+## Delegate a task
+
+With the skills preset installed, `$orchestrate` hands the hands-on work of a task to subagents and keeps the plan,
+the decisions and the integration of results.
+
+> $orchestrate Fix the failing parser test and update its documentation.
+
+Without a task it uses the one under discussion, or asks for one. It has no modes or options. To start more subagents,
+say so in plain words:
+
+> $orchestrate Compare these three storage options. Delegate as broadly as you can.
+
+One subagent finds the cause of a defect, fixes it and runs the check. A failed check gets one repair before the
+coordinator stops that part and reports it. A very small task can take longer than without the skill.
+
 ## Review and fix code
 
-With the skills preset installed, `$orchestrate` coordinates work and collects checks.
-It starts no code review on its own. Invoke `$review-triage` when the change is ready.
+`$orchestrate` collects check results but starts no code review on its own. Invoke `$review-triage` when the change is ready.
 
 > $review-triage Review the working-tree diff.
 
