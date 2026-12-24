@@ -4,7 +4,7 @@ generated: true
 # Glossary
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 <!-- handbook:generated page -->
@@ -52,6 +52,9 @@ The terms of devkit as its documents use them, from the Living Spec glossary.
 | Term | Definition | Owner |
 | :--- | :--- | :--- |
 | **Development approach** | A choice of `sdd` or `adaptive-dev`. The shared project value supplies the default. A task inherits it or takes an explicit choice for one request through completion, including retries, batches and delegation across checkouts. A Unit or batch does not identify the request. The choice grants no publication authority. | `CAP-DIST-sync-and-transactions` |
+| **Neutral request** | A queued proposal with no delivery task or selected approach. | `CAP-DLV-backlog-and-milestones` |
+| **Adaptive workspace** | A dated spec anchor and optional notes for one Adaptive attempt, distinct from the project checkpoint. | `CAP-DLV-adaptive-development` |
+| **Pickup evidence** | The retained origin, source revision, task and file destinations that connect a request to its new owner. | `DESIGN-proposal-handoff` |
 | **Adaptive development** | The development approach (`adaptive-dev`) that iterates a product through clarification, research, implementation and usage verification without per-change SDD records, and may remain a project's approach; SDD adoption is the explicit `sdd-baseline` procedure. Excludes SDD Units, envelopes and immutable experiment history. | `CAP-DLV-adaptive-development` |
 | **Adaptive-dev current context** | Mutable current product facts the Host writes to resume adaptive development, under a `Source:` line naming the last work commit described and the fixed headings Goal and intended usage, Retained decisions and current choices, Documents, Run and verify, In flight, Open questions and limitations and Next useful action, followed by extension headings; excludes SDD Units/envelopes, transcripts and immutable experiment history. | `CAP-DLV-adaptive-development` |
 | **Adaptive extension** | What a selected domain bundle's extension file and the project's `[tool.devkit-adaptive]` table add to the adaptive-dev kernel: domain roles, kernel role overlays, tier checks, named gates, Host-only paths, ignored document paths, entry routes and current-context headings; excludes edits to kernel assets. | `CAP-DLV-adaptive-kernel` |

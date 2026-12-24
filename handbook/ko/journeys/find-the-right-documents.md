@@ -7,13 +7,13 @@ sources:
   CAP-DOCS-namespaces: null
   UC-find-the-right-documents: null
 title: 필요한 문서 찾기
-translated_from: en/journeys/find-the-right-documents.md@8083eb4110202c52
+translated_from: en/journeys/find-the-right-documents.md@21db62d3c24796a6
 ---
 
 # 필요한 문서 찾기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -64,16 +64,19 @@ uv run devkit docs refs ADR-repository-viewer --supersedes --direction in
 
 - 등록된 패키지 안에서 `list`와 `search`는 해당 네임스페이스와 전역 문서를 포함합니다.
   다른 패키지에 미치는 영향까지 보려면 `--all-namespaces`를 사용합니다. `resolve`와 `refs`는 항상 저장소 전체를 조회합니다.
-- 폐기한 문서, 대체된 결정, 완료한 명세 번들과 그 밖의 종결된 기록을 보려면 `--history`를 추가합니다.
-  이력 문서도 ID로 직접 조회할 수 있습니다.
+- 폐기한 문서, 대체된 결정, 완료한 명세 번들, 반환된 적응형 개발(Adaptive development) 시도와 그 밖의 종결된 기록을
+  보려면 `--history`를 추가합니다. 이력 문서도 ID로 직접 조회할 수 있습니다.
+- 요청을 인수한 뒤 원래 제안 ID를 조회할 수 없으면 `specs/` 아래의 `pickup.yaml` 파일에서 그 ID를 찾습니다.
+  시도 사이의 반환 링크를 따라가면 현재 담당 문서를 찾을 수 있습니다. `resolve`와 `refs`는 이 기록을 따라가지 않습니다.
+  링크가 빠졌거나 담당 문서가 둘 이상이면 소유 관계가 확인되지 않은 것으로 봅니다.
 - `DOCS_RULE_UNRESOLVED`가 나오면 기능 ID만 조회해 현재 규칙 이름을 확인합니다.
   `DOCS_ID_UNRESOLVED`가 나오면 의도로 검색합니다. ID나 규칙이 중복되면 표시된 위치를 확인하고 중복을 해소한 뒤 대상을 선택합니다.
 
 ## 출처
 
-- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/documents/UC-find-the-right-documents.md) (영어 원문)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
-- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/decisions/2026-11/20261102-repository-viewer.md) (영어 원문)
+- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/documents/UC-find-the-right-documents.md) (영어 원문)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
+- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/decisions/2026-11/20261102-repository-viewer.md) (영어 원문)

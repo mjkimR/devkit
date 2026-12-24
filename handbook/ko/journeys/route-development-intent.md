@@ -9,13 +9,13 @@ sources:
   CAP-WT-task-worktrees: null
   UC-route-development-intent: null
 title: 개발 요청 라우팅하기
-translated_from: en/journeys/route-development-intent.md@598f746d45babea3
+translated_from: en/journeys/route-development-intent.md@33e213fb104cd892
 ---
 
 # 개발 요청 라우팅하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -27,7 +27,8 @@ translated_from: en/journeys/route-development-intent.md@598f746d45babea3
 
 Host는 `uv run devkit config task-approach`로 개발 방식을 한 번 정하고 작업 ID, 개발 방식과 선택 근거를 함께 보관합니다.
 기본값이 바뀌어도 후속 작업은 처음 정한 방식을 따릅니다. 원래 작업을 식별할 수 없다면 근거를 복구한 뒤 재개합니다.
-SDD를 사용할 때는 `devkit-spec` 설치 여부와 `spec`, `docs` 자산의 동기화 상태를 확인합니다.
+SDD를 사용할 때는 `devkit-development` 설치 여부와 `development`, `docs` 자산의 동기화 상태를 확인합니다.
+이어서 `uv run devkit get-context development`로 공통 지침을 불러오고 `.devkit/managed/development/context/sdd.md`를 읽습니다.
 
 ## 워크플로(Workflow) 선택하기
 
@@ -64,18 +65,31 @@ Host는 `uv run devkit spec policy --task-context "$context"`로 정책을 확�
 
 ## 나중에 할 작업 등록하기
 
-미룬 작업은 저장소에 제안 초안으로 남깁니다. 진행 중인 작업이 없으면 `/spec-next`가 선행 조건을 확인하고 시작할 수 있는 초안을 추천합니다.
+작업을 미루면 Host가 요청과 그 이유를 저장소에 중립 요청(Neutral request)으로 저장합니다.
+아직 작업이나 개발 방식이 정해지지 않은 상태이므로 SDD와 적응형 개발(Adaptive development)이 하나의 백로그를 함께 사용합니다.
+다시 검토할 조건을 정했다면 그 조건이 충족될 때까지 요청을 보류합니다.
+제안 계획에 쓸 정식 초안도 같은 백로그에서 대기합니다.
+`uv run devkit docs list proposal spec --all-namespaces -n 0`을 실행하면 작업을 인수하지 않고 요청, 초안과 스펙을 조회할 수 있습니다.
+
+진행 중인 작업이 없으면 `/spec-next`가 선행 조건을 확인하고 시작할 수 있는 요청이나 초안을 추천합니다.
+진행 중이거나 일시 중지된 적응형 작업은 원래 작업으로 이어 갑니다.
+
+요청을 인수할 때 Host는 현재 기본값이나 사용자가 명시한 진입점에 따라 개발 방식을 한 번 정합니다.
+개발을 시작하기 전에 인수 내용을 하나의 변경으로 게시합니다. 다른 사람이 먼저 인수했다면 담당자를 알리고 멈춥니다.
+적응형 개발로 인수하면 [작업 공간을 만들고](advance-an-idea.md#대기-중인-요청을-인수하거나-되돌리기),
+SDD로 인수하면 [요청을 정식 초안으로 바꿉니다](plan-and-hand-off-a-proposal.md#초안부터-리뷰까지).
+
 작업 종류가 섞여 있거나 목표별로 검증, 배포와 롤백을 따로 할 수 있으면 Host가 분할을 제안하고 사용자가 결정합니다.
 예를 들어 파서 결함 수정과 독립적인 검색 기능은 초안 두 개로 나눌 수 있습니다.
 롤백 단위가 하나인 마이그레이션은 여러 작업 묶음(Task wave)에 걸쳐도 한 제안으로 유지할 수 있습니다.
 
 ## 출처
 
-- [UC-route-development-intent](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-route-development-intent.md) (영어 원문)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)
-- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [UC-route-development-intent](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-route-development-intent.md) (영어 원문)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)
+- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)

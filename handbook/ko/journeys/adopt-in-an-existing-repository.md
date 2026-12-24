@@ -6,13 +6,13 @@ sources:
   UC-adopt-in-an-existing-repository: null
   UC-adopt-sdd-from-adaptive-development: null
 title: 기존 저장소에 devkit 도입하기
-translated_from: en/journeys/adopt-in-an-existing-repository.md@6ae066a1a421f67b
+translated_from: en/journeys/adopt-in-an-existing-repository.md@7975c244619bc6db
 ---
 
 # 기존 저장소에 devkit 도입하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -21,10 +21,10 @@ translated_from: en/journeys/adopt-in-an-existing-repository.md@6ae066a1a421f67b
 
 ## 1. 설치하고 프로젝트 명령 확인하기
 
-`uv`로 관리하는 프로젝트에서 [설치 가이드](https://github.com/mjkimR/devkit/blob/v0.2.2/guides/INSTALL_GUIDE.md) (영어 원문)의 `devkit-spec` 절차를 따릅니다. 하네스와 `devkit-docs`가 함께 설치됩니다. 패키지의 설치 출처를 통일합니다.
+`uv`로 관리하는 프로젝트에서 [설치 가이드](https://github.com/mjkimR/devkit/blob/v0.3.0/guides/INSTALL_GUIDE.md) (영어 원문)의 `devkit-development` 절차를 따릅니다. 하네스와 `devkit-docs`가 함께 설치됩니다. 패키지의 설치 출처를 통일합니다. 프로젝트에 이미 `devkit-spec`이나 `devkit-adaptive`가 있다면 먼저 [통합 패키지 업그레이드 가이드](https://github.com/mjkimR/devkit/blob/v0.3.0/guides/install/paired-development.md) (영어 원문)를 따릅니다.
 
 ```sh
-uv run devkit sync
+uv run devkit add development
 uv run devkit status --bundles
 uv run devkit sync --check
 uv run devkit config show
@@ -33,7 +33,7 @@ uv run devkit docs --version
 uv run devkit rules check
 ```
 
-공유 설정의 개발 방식(Development approach)이 `sdd`인지 확인합니다. `spec`과 `docs`가 모두 선택되어 있고 현재 체크아웃이 선택 결과와 일치하는지 확인합니다. 기본 동기화는 `spec`과 `docs`의 핵심 프리셋(Preset)을 배포하고 루트 `AGENTS.md`에 지침을 추가합니다. 기존 문서는 그대로 유지됩니다. 기본 문서 중 빠진 파일을 생성하려면 `uv run devkit add docs:docs-skeleton`을 사용합니다.
+공유 설정의 개발 방식(Development approach)이 `sdd`인지 확인합니다. `development`와 `docs`가 모두 선택되어 있고 현재 체크아웃이 선택 결과와 일치하는지 확인합니다. `docs`의 핵심 프리셋(Preset)은 기본으로 선택되지만 `development`는 `add` 명령으로 직접 선택해야 합니다. `development` 번들은 `/spec`과 `/adaptive-dev` 진입점을 함께 배포하고 루트 `AGENTS.md`에 지침 한 줄을 추가합니다. `uv run devkit spec --version`은 `devkit-development`의 버전을 `devkit-spec`이라는 이름으로 출력합니다. 기존 문서는 그대로 유지됩니다. 기본 문서 중 빠진 파일을 생성하려면 `uv run devkit add docs:docs-skeleton`을 사용합니다.
 
 ## 2. 기존 자료 분리하기
 
@@ -43,12 +43,12 @@ uv run devkit rules check
 
 ## 3. 기준 상태 검증하기
 
-`uv run devkit rules check`를 다시 실행하고 파일 이동과 내용 수정을 분리해 검토합니다. 검사가 통과하면 [새 요청을 spec 스킬로 처리합니다](route-development-intent.md). 각 영역에서 작업할 때 유용한 기존 내용을 해당 문서로 옮깁니다.
+`uv run devkit rules check`를 다시 실행하고 파일 이동과 내용 수정을 분리해 검토합니다. 검사가 통과하면 [SDD 요청을 spec 스킬로 처리합니다](route-development-intent.md). 각 영역에서 작업할 때 유용한 기존 내용을 해당 문서로 옮깁니다.
 
 ## 출처
 
-- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/harness/UC-adopt-in-an-existing-repository.md) (영어 원문)
-- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
-- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
+- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/harness/UC-adopt-in-an-existing-repository.md) (영어 원문)
+- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)

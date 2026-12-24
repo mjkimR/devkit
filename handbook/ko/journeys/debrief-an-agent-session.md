@@ -3,13 +3,13 @@ sources:
   CAP-DLV-pilot-debrief: null
   UC-debrief-an-agent-session: null
 title: 에이전트 세션 회고하기
-translated_from: en/journeys/debrief-an-agent-session.md@e50af235781af8dc
+translated_from: en/journeys/debrief-an-agent-session.md@353c9a1fb703f6a4
 ---
 
 # 에이전트 세션 회고하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -36,5 +36,5 @@ Git이 경로를 무시하고 추적하지 않을 때만 `.devkit/transient/pilo
 
 ## 출처
 
-- [UC-debrief-an-agent-session](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-debrief-an-agent-session.md) (영어 원문)
-- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md) (영어 원문)
+- [UC-debrief-an-agent-session](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-debrief-an-agent-session.md) (영어 원문)
+- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md) (영어 원문)

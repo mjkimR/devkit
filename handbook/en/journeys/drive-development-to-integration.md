@@ -1,17 +1,17 @@
 ---
 sources:
-  CAP-DLV-delivery-workflows: add4b30e63c2da9de4df0668b2708e8b7dd952ca
-  CAP-DLV-project-policy: e0b778c37877dfb38c658fcb38676995fb698db2
-  CAP-DLV-workflow-envelopes: 02b74f19afef4c57f968db5301b55d3fecbe6ea2
-  CAP-INT-mcp-services: 4495a216b4144fc961d4ea878ca0d7c3808dd314
-  UC-drive-development-to-integration: 2c259d0af89df462022bb26dfaf2d81c20135a28
+  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
+  CAP-DLV-project-policy: e5492926f23dd543a038e9c30bccae3d6e666a9c
+  CAP-DLV-workflow-envelopes: ed392f96b1a03c4d80bf4892a2f4c8a8e024759b
+  CAP-INT-mcp-services: 44f0843cee5cf6b14f2af083b7f233643e230310
+  UC-drive-development-to-integration: f2810a36be3cc4932d5f191b97c9c0b2fbd919a5
 title: Drive development to integration
 ---
 
 # Drive development to integration
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -25,6 +25,13 @@ On the activity branch, run `uv run devkit workflow next --unit <dir>` with the 
 State the effort and why it fits. Write the spec, plan and task boundaries before implementation.
 For a bugfix, characterize existing behavior and reproduce the failure before verifying the fix.
 
+Confirm the cause of a defect with runtime evidence before writing the fix, or report what remains uncertain.
+If the faulty state should never exist, repair what produces it instead of guarding against it. When that origin
+lies outside the task's boundary, record a scope extension if an adjacent, permitted file is enough and the
+characterized scope and contract stay the same. Return to `characterize` if the scope changes. Otherwise report
+a problem to the Host. Revert every change made for a hypothesis that the evidence refutes. Search for the same
+fault elsewhere, fix matches within the task's scope and report the others.
+
 If the task list defines waves, assign disjoint writes, then check the combined tree before releasing dependents.
 Only admitted test failures can cross a non-final wave boundary. The last wave needs a current `green` handoff.
 Preserve unexpected edits and pause dependent work until the discrepancy is resolved.
@@ -36,6 +43,9 @@ and resolve `reconcile.md`. A documented self-check can replace the initial reco
 all affected contracts agree with the diff and no cross-component impact or interpretation remains open.
 At `high`, use bounded independent review rounds. At `low`, self-review is usually enough,
 but concurrent edits under emulated host controls still require independent code review.
+
+At every effort, the reviewer verifies the reason for any loosened check, such as a raised limit or a skipped test,
+and names the change in the review result. A reason that cannot be verified becomes a finding.
 
 If reviewers divide the work by lens, every lens must finish on the same revision range for the review to count.
 A `needs_input` result puts the review on hold. If the range changes, wait for all reviewers to stop and
@@ -67,8 +77,8 @@ selection for that group. An earlier pass covers only its tested revision.
 
 ## Sources
 
-- [UC-drive-development-to-integration](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-drive-development-to-integration.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/integration/CAP-INT-mcp-services.md)
+- [UC-drive-development-to-integration](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-drive-development-to-integration.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/integration/CAP-INT-mcp-services.md)

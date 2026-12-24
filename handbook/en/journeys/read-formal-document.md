@@ -8,7 +8,7 @@ title: Read a formal document
 # Read a formal document
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -28,5 +28,5 @@ Changing repositories cancels pending reads.
 
 ## Sources
 
-- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/viewer/UC-read-formal-document.md)
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)
+- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/viewer/UC-read-formal-document.md)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)

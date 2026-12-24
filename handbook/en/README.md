@@ -1,21 +1,21 @@
 ---
 sources:
-  ARCH-01-introduction-and-goals: 6e2e955557d46ddb8e4162489611f271b18513a0
+  ARCH-01-introduction-and-goals: d9400dd13b6f9c3d206bdacadd72a4659a1d2b21
   ARCH-03-context: da101a47ee997b3705720a96951abc661301ea62
-  ARCH-05-1-containers: 03f378f54aae3483c29b0ad4e3003e1494543403
-  CAP-DIST-content-packages: 32123818e6153302168cdab83e4b7ecbce4cc1c0
-  CAP-DIST-sync-and-transactions: 35839dbb52be9ee0c4bf288b46c7669f2cfbd5cd
-  CAP-DLV-adaptive-development: 679286604a1da860ca389dfc544d262609c0e042
-  CAP-DLV-delivery-workflows: add4b30e63c2da9de4df0668b2708e8b7dd952ca
+  ARCH-05-1-containers: 35176ba8a36d4b8eb5d5752243e5496418a88feb
+  CAP-DIST-content-packages: 9c89b21fdfc9723177eb2de22c786d0467069db6
+  CAP-DIST-sync-and-transactions: 8d3dcc27372c84a5957c48e4449a7bc1e0e15931
+  CAP-DLV-adaptive-development: 6ea997298493339e10854c4083cc7bac51830c2f
+  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
   CAP-DLV-release-handbook: c1a06e94c66b2be876f1bd4a94571441ca0df523
-  CAP-DLV-sdd-baseline-adoption: 13a49ca1f1c122eb654b8e90a148a94d743cb1d2
+  CAP-DLV-sdd-baseline-adoption: 43b32954acce7b806165f60c2dfbd75daa5ce0f4
 title: devkit handbook
 ---
 
 # devkit handbook
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 devkit gives coding agents such as Codex, Claude Code and Antigravity a shared set of instructions and checks.
@@ -37,14 +37,16 @@ You choose the tools a repository needs and decide which actions require your ap
 run `uv run devkit sync` to deploy the project’s bundles. The harness in `devkit-agt` adds checks, workflows,
 Git hooks and worktrees. With `devkit-docs`, the agent can look up the project’s Living Spec under `docs/`.
 
-The shared `[development]` table in `.devkit/config.toml` sets the default for new tasks.
-Installing packages or syncing bundles leaves the default in place. To choose a different approach for
-[one task](concepts.md#which-development-approach-applies), start your request with `/spec` or `/adaptive-dev`.
+The optional `devkit-development` wheel supplies two development approaches together. After installing it, run
+`uv run devkit add development` to deploy the bundle that contains both. The shared `[development]` table in
+`.devkit/config.toml` sets the default for new tasks. Installing the wheel or selecting the bundle leaves that
+default in place. To choose a different approach for [one task](concepts.md#which-development-approach-applies),
+start your request with `/spec` or `/adaptive-dev`.
 
-- **Spec-driven development** (`sdd`, the default) uses `devkit-spec`. The agent takes a request through the
-  workflow that fits it. Start with [Route a development request](journeys/route-development-intent.md).
-- **Adaptive development** (`adaptive-dev`) uses the opt-in bundle from `devkit-adaptive`. The agent advances
-  one product goal at a time and keeps the context needed to resume. Start with [Advance an idea](journeys/advance-an-idea.md).
+- **Spec-driven development** (`sdd`, the default) takes a request through the workflow that fits it.
+  Start with [Route a development request](journeys/route-development-intent.md).
+- **Adaptive development** (`adaptive-dev`) advances one product goal at a time and keeps the context needed to
+  resume. Start with [Advance an idea](journeys/advance-an-idea.md).
   You can stay with this approach or [adopt SDD](journeys/adopt-sdd-from-adaptive-development.md) after checking the product.
 
 ## Journeys
@@ -114,12 +116,12 @@ Installing packages or syncing bundles leaves the default in place. To choose a 
 
 ## Sources
 
-- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-01-introduction-and-goals.md)
-- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-03-context.md)
-- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-05-1-containers.md)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-content-packages.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-release-handbook.md)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
+- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-01-introduction-and-goals.md)
+- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-03-context.md)
+- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-05-1-containers.md)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-content-packages.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-release-handbook.md)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)

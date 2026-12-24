@@ -8,7 +8,7 @@ title: Execute an isolated command
 # Execute an isolated command
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -34,5 +34,5 @@ Replace `just lint-check` with your project's command. Use the ID returned by `s
 
 ## Sources
 
-- [UC-execute-an-isolated-command](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/harness/UC-execute-an-isolated-command.md)
-- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-isolated-execution.md)
+- [UC-execute-an-isolated-command](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/harness/UC-execute-an-isolated-command.md)
+- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-isolated-execution.md)

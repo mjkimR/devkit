@@ -3,13 +3,13 @@ sources:
   CAP-DLV-uiux-improvement: null
   UC-improve-an-interface-and-user-flow: null
 title: 인터페이스와 사용 흐름 개선하기
-translated_from: en/journeys/improve-an-interface-and-user-flow.md@2c0b53c2fc82c27e
+translated_from: en/journeys/improve-an-interface-and-user-flow.md@e934ea11bd4824f3
 ---
 
 # 인터페이스와 사용 흐름 개선하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -39,5 +39,5 @@ Impeccable 사용 여부를 정하지 않았다면 에이전트는 처음 질문
 
 ## 출처
 
-- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md) (영어 원문)
-- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)
+- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md) (영어 원문)
+- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)

@@ -10,13 +10,13 @@ sources:
   CAP-DIST-sync-and-transactions: null
   CAP-DIST-workspace-ownership: null
 title: 배포
-translated_from: en/areas/distribution.md@a6b53131abc7b738
+translated_from: en/areas/distribution.md@494f4b49cc7ed10b
 ---
 
 # 배포
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -36,9 +36,20 @@ uv run devkit add advisory:python
 
 번들의 `bundle.toml`은 자산을 프리셋(Preset)으로 묶습니다. 예를 들어 마지막 명령은 Python 어드바이저리 가이드와 규칙을 선택에 추가하고 동기화합니다. 자동 선택된 번들은 직접 선택하기 전까지 기본 프리셋을 따릅니다. `add`는 실제로 선택한 프리셋 이름을 기록합니다. 패키지를 제거하기 전에 이 패키지에서 배포한 번들마다 `uv run devkit remove <bundle>`을 실행합니다. 이 단계를 건너뛰면 동기화는 배포된 파일을 보호하기 위해 `SELECTION_INVALID`를 보고합니다.
 
+SDD와 적응형 개발(Adaptive development)을 쓰려면 `devkit-development`를 설치합니다. 설치하면 `devkit spec`과 `devkit adaptive` 명령 그룹을 바로 쓸 수 있습니다. `development` 번들은 직접 추가하기 전까지 선택되지 않습니다.
+
+```sh
+uv run devkit add development --dry-run
+uv run devkit add development
+```
+
+두 프리셋 모두 두 가지 개발 방식을 함께 배포하며, 번들을 선택해도 프로젝트의 [기본 개발 방식](delivery.md)은 그대로 유지됩니다. 번들을 제거해도 패키지를 제거하기 전까지는 명령을 계속 쓸 수 있습니다.
+
+프로젝트에서 `devkit-spec`이나 `devkit-adaptive`를 쓰고 있다면 패키지를 교체하기 전에 [통합 개발 패키지로 옮기기](https://github.com/mjkimR/devkit/blob/v0.3.0/guides/install/paired-development.md)(영어 원문)를 따릅니다. 패키지 교체와 각 동기화가 따로 적용되므로 격리된 사본에서 업그레이드를 먼저 연습합니다. 사용하지 않기로 한 설정, 직접 수정한 관리 파일, 오버라이드 충돌은 실제 프로젝트를 바꾸기 전에 해결합니다.
+
 ## 에이전트가 자산을 찾는 위치 정하기
 
-`agents` 설정으로 호스트별 프로젝션(Projections)을 지정합니다. 예를 들어 Codex는 프로젝트 스킬을 `.agents/skills/`에서, 서브에이전트를 `.codex/agents/`에서 읽습니다. docs, spec, adaptive 또는 catalog를 설치하면 `essential:subagents` 프리셋이 따라옵니다. 이 프리셋은 `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`과 프로젝트의 작업 조율 지침을 제공합니다. 기존에 이 역할을 `docs`에서 설정했다면 `docs:scout` 같은 키를 `essential:scout`으로 바꾸고 해당 오버라이드를 `.devkit/overrides/docs/subagents/`에서 `.devkit/overrides/essential/subagents/`로 옮깁니다.
+`agents` 설정으로 호스트별 프로젝션(Projections)을 지정합니다. 예를 들어 Codex는 프로젝트 스킬을 `.agents/skills/`에서, 서브에이전트를 `.codex/agents/`에서 읽습니다. docs, development 또는 catalog를 설치하면 `essential:subagents` 프리셋이 따라옵니다. 이 프리셋은 `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`과 프로젝트의 작업 조율 지침을 제공합니다. 기존에 이 역할을 `docs`에서 설정했다면 `docs:scout` 같은 키를 `essential:scout`으로 바꾸고 해당 오버라이드를 `.devkit/overrides/docs/subagents/`에서 `.devkit/overrides/essential/subagents/`로 옮깁니다.
 
 협업 패턴을 고르려면 `.devkit/managed/essential/orchestration.md`를 엽니다. 작업에 패턴이 지정되어 있다면 순차 작업이라도 해당 파일만 읽습니다. 예를 들어 독립 검증에는 `.devkit/managed/essential/orchestration/builder-verifier.md`를 사용합니다. 각 작업자에게는 담당할 일만 전달합니다. 패턴이 필요 없는 단순 작업에서는 이 파일들을 건너뛰어도 됩니다.
 
@@ -53,6 +64,8 @@ devkit status --global
 ```
 
 이렇게 하면 사용자가 직접 호출하는 스킬 일곱 개를 선택합니다. 작업 조율에는 `orchestrate`, 대안 비교에는 `decision-brief`, 유지보수 항목을 찾을 때는 [`code-sweep`](../journeys/run-a-maintenance-sweep.md)을 사용합니다. 코드 리뷰 결과를 분류할 때는 `review-triage`, 스킬 개선에는 `polish-skill`, 작업 회고에는 `retro`, 제품 평가에는 `product-review`를 사용합니다.
+
+`/orchestrate <task>`는 작업을 일찍 나누어 탐색, 수정, 테스트를 서브에이전트에 맡기고, 주 에이전트는 계획과 결정, 결과 종합을 맡습니다. 원인을 찾아 고치고 확인하는 일은 한 서브에이전트가 이어서 처리합니다. 리뷰는 사용자나 작업, 함께 호출한 다른 스킬이 요구할 때만 시작합니다. 작업을 더 많은 서브에이전트에 나누고 싶으면 평소 말로 요청합니다. 아주 작은 작업은 이 방식이 오히려 더 오래 걸릴 수 있습니다.
 
 프로젝트에서 자동 선택되는 번들도 전역에서는 명시적으로 선택해야 합니다. 독립 실행이 가능한 전역 설치 대상 스킬과 서브에이전트, 초기 파일로 배포하지 않는 문서를 설치할 수 있습니다. 상태는 `~/.config/devkit/`에 저장합니다. 호스트 신뢰 설정, 권한, 프로젝트 지침은 그대로 유지됩니다. 전역 사본이 우선 적용될 수 있으므로 프로젝트에서 같은 스킬을 중복 선택하지 마세요. 프로젝트에 `GLOBAL_SKILL_OVERLAP` 알림이 표시되면 두 설치 기록에 공통으로 있는 스킬 이름을 확인할 수 있습니다.
 
@@ -74,16 +87,16 @@ devkit status --global
 
 루트 `AGENTS.md`의 컨텍스트 로드 지침을 따릅니다. 예를 들어 `uv run devkit get-context docs`가 보여 주는 지침 헤더와 스티어링 문서(Steering document) 목록에서 필요한 파일을 엽니다. 컨텍스트를 잃으면 필수 지침을 다시 불러옵니다.
 
-가끔 쓰는 절차는 `uv run devkit playbook search "adopt existing documents"`로 찾습니다. `uv run devkit playbook get <bundle>/<playbook>`으로 본문을 읽고 `context.required`를 확인합니다. 실행하려면 요청에 플레이북 이름을 명시하거나 진입 스킬의 제안을 수락합니다.
+가끔 쓰는 절차는 `uv run devkit playbook search "adopt existing documents"`로 찾습니다. `uv run devkit playbook get <bundle>/<playbook>`으로 본문을 읽고 `context.required`를 확인합니다. 예를 들어 `development` 번들을 선택하면 `development/sdd-baseline`을 쓸 수 있습니다. 실행하려면 요청에 플레이북 이름을 명시하거나 진입 스킬의 제안을 수락합니다.
 
 ## 출처
 
-- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-agent-projections.md) (영어 원문)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
-- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-essential-bundle.md) (영어 원문)
-- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-global-scope.md) (영어 원문)
-- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md) (영어 원문)
-- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-manifest-spec.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
-- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)
+- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-agent-projections.md) (영어 원문)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
+- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-essential-bundle.md) (영어 원문)
+- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-global-scope.md) (영어 원문)
+- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md) (영어 원문)
+- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-manifest-spec.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)

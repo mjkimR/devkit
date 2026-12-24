@@ -1,7 +1,7 @@
 ---
 sources:
-  CAP-DLV-deep-research: 302376bed07528e98d35fac20615c3f79f8755d7
-  CAP-HARN-agent-guidance: 8d921bfabf5bbce0c87e5cc36ea1204d47b43c3b
+  CAP-DLV-deep-research: abdecf11e18e8a7f4e41064149a173f2332b45fa
+  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
   UC-research-an-idea-and-shape-a-roadmap: 2dd3c6ab9d8b0fedf0a5a2d25a6ceac4e8677d02
 title: Research an idea and shape a roadmap
 ---
@@ -9,7 +9,7 @@ title: Research an idea and shape a roadmap
 # Research an idea and shape a roadmap
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -54,6 +54,6 @@ When useful, the coordinator can prepare a bounded safe request for a user-opera
 
 ## Sources
 
-- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md)
-- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-deep-research.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md)
+- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-deep-research.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)

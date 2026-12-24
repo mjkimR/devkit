@@ -6,13 +6,13 @@ sources:
   CAP-DIST-workspace-ownership: null
   UC-snapshot-bundle-sources: null
 title: 번들 소스를 로컬로 도입하고 갱신하기
-translated_from: en/journeys/snapshot-bundle-sources.md@5318983b57b4f2c6
+translated_from: en/journeys/snapshot-bundle-sources.md@27ff92bc7de56077
 ---
 
 # 번들 소스를 로컬로 도입하고 갱신하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -44,8 +44,8 @@ uv run devkit bundle refresh tools/local-content --source SOURCE --expect CURREN
 
 ## 출처
 
-- [UC-snapshot-bundle-sources](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/distribution/UC-snapshot-bundle-sources.md) (영어 원문)
-- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md) (영어 원문)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
-- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [UC-snapshot-bundle-sources](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/distribution/UC-snapshot-bundle-sources.md) (영어 원문)
+- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md) (영어 원문)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
+- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)

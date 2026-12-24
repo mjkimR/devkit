@@ -4,20 +4,20 @@ sources:
   CAP-DLV-adaptive-kernel: null
   UC-extend-adaptive-development: null
 title: 도메인 번들로 적응형 개발 확장하기
-translated_from: en/journeys/extend-adaptive-development.md@59e773533bf45dfe
+translated_from: en/journeys/extend-adaptive-development.md@7553eddea9f15928
 ---
 
 # 도메인 번들로 적응형 개발 확장하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
 
 게임 프로젝트에서는 엔진 변경을 반영하기 전에 플레이 테스트가 필요할 수 있습니다. 이 검토를 적응형 확장(Adaptive extension)에
-담으면 여러 프로젝트가 `adaptive-dev`와 도메인 번들을 함께 선택해 재사용할 수 있습니다. 번들을 시험하고 사용하는
-환경에 `devkit-adaptive`를 설치합니다.
+담으면 여러 프로젝트가 `development`와 도메인 번들을 함께 선택해 재사용할 수 있습니다. 번들을 시험하고 사용하는
+환경에 `devkit-development`를 설치합니다.
 
 ## 동기화 전에 번들 검사하기
 
@@ -46,6 +46,6 @@ translated_from: en/journeys/extend-adaptive-development.md@59e773533bf45dfe
 
 ## 출처
 
-- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-extend-adaptive-development.md) (영어 원문)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-extend-adaptive-development.md) (영어 원문)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)

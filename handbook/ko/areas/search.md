@@ -4,13 +4,13 @@ sources:
   CAP-DOCS-document-search: null
   CAP-SRCH-document-search: null
 title: 검색
-translated_from: en/areas/search.md@b7cc2993b6f85885
+translated_from: en/areas/search.md@04543a544fc53a06
 ---
 
 # 검색
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -42,7 +42,7 @@ uv run devkit playbook search "review open feedback" --limit 3
 | `hybrid` | 두 결과의 순위를 Reciprocal Rank Fusion 방식으로 결합합니다. |
 
 `dense`와 `hybrid`의 기본 유사도 하한은 `0.35`입니다. 프로젝트의 기존 의존성에 `search` extra를 추가합니다.
-문서 검색이라면 `devkit-docs[search]`나 `devkit-spec[search]`를 사용합니다.
+문서 검색이라면 `devkit-docs[search]`나 `devkit-development[search]`를 사용합니다.
 모델이 필요한 모드를 직접 지정하면 의존성이 없을 때 실패합니다. 모델이 잘못되면 `auto`에서도 `SEARCH_MODEL_INVALID`가 발생합니다.
 모델을 불러오지 않고 검색하려면 `--mode lexical`을 지정합니다.
 
@@ -54,6 +54,6 @@ uv run devkit playbook search "review open feedback" --limit 3
 
 ## 출처
 
-- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/search/CAP-SRCH-document-search.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
+- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/search/CAP-SRCH-document-search.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)

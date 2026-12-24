@@ -9,13 +9,13 @@ sources:
   CAP-DOCS-namespaces: null
   CAP-DOCS-volatile-remarks: null
 title: 문서
-translated_from: en/areas/documents.md@fd1c0ea1e66a1e64
+translated_from: en/areas/documents.md@5c226c2067bda36d
 ---
 
 # 문서
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -48,6 +48,8 @@ Interactions 표의 Trigger 셀 끝에 ` {item:files}`를 붙입니다.
 인덱스는 `docs/`와 `specs/` 아래에서 프런트매터에 유효한 `id`가 있는 마크다운 파일을 찾습니다.
 조정 기록은 `reconcile_id`를 사용합니다. README, 템플릿, 점으로 시작하는 디렉터리, 심볼릭 링크와 메모 저장소는 제외합니다.
 파일 형식에 문제가 있으면 `DOCS_DOCUMENT_INVALID` 경고를 내고 다른 문서는 계속 제공합니다.
+읽을 수는 있지만 기록이 서로 충돌하는 백로그 요청이나 적응형 작업 공간(Adaptive workspace)에도 같은 경고가 나올 수 있습니다.
+이런 문서는 찾아서 고칠 수 있도록 인덱스에 남겨 둡니다.
 
 관계 필드나 인라인 코드 하나에 전체 ID를 적습니다. ID를 바꿀 때는 접두사가 같은 기존 ID를 `aliases`에
 별칭(Alias)으로 남깁니다. ID와 별칭은 저장소 전체에서 고유해야 합니다. 모노레포에서는
@@ -57,7 +59,11 @@ Interactions 표의 Trigger 셀 끝에 ` {item:files}`를 붙입니다.
 
 `active`인 기능 문서는 현재 동작을 설명합니다. `[partial]` 규칙은 명시된 범위에서만 적용됩니다.
 `[planned]` 표시를 붙인 계획된 규칙(Planned rule)이나 `status: planned`인 문서는 앞으로 구현할 방향을 나타냅니다.
-이 표시만으로 작업을 배정하지는 않습니다.
+이 표시만으로 작업을 배정하지는 않습니다. `approach: unassigned`와 `status: queued`가 있는 제안은
+아직 개발 방식을 정하지 않은 [백로그](delivery.md) 요청입니다.
+
+목록과 검색에서는 완료된 명세 번들과 반환된 적응형 개발 시도를 제외합니다. 여기에 남은 미해결 피드백은 계속 표시합니다.
+지난 작업까지 보려면 `devkit docs list`나 `devkit docs search`에 `--history`를 추가합니다.
 
 Living Spec 문서를 폐기할 때는 상태를 `retired`로 바꾸면서 해당 문서 루트 보관소(Docs-root archive)인
 `_archive/` 아래로 옮깁니다. 나머지 경로와 ID, 별칭은 유지합니다. 지원 파일도 상위 문서와 함께 옮기고 링크를 고칩니다.
@@ -89,11 +95,11 @@ uv run devkit docs evidence CAP-DOCS-document-model --status unlinked
 
 ## 출처
 
-- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-docs-bundle.md) (영어 원문)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
-- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md) (영어 원문)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
-- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md) (영어 원문)
+- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-docs-bundle.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md) (영어 원문)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
+- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md) (영어 원문)

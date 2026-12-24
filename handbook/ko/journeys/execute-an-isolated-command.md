@@ -3,13 +3,13 @@ sources:
   CAP-HARN-isolated-execution: null
   UC-execute-an-isolated-command: null
 title: 격리된 명령 실행하기
-translated_from: en/journeys/execute-an-isolated-command.md@bf217756da8a7a06
+translated_from: en/journeys/execute-an-isolated-command.md@119dd6959ffe7e97
 ---
 
 # 격리된 명령 실행하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -35,5 +35,5 @@ uv run devkit exec wait <run-id> --clean
 
 ## 출처
 
-- [UC-execute-an-isolated-command](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/harness/UC-execute-an-isolated-command.md) (영어 원문)
-- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)
+- [UC-execute-an-isolated-command](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/harness/UC-execute-an-isolated-command.md) (영어 원문)
+- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)

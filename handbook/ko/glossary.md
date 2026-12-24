@@ -4,7 +4,7 @@ generated: true
 # 용어집
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 <!-- handbook:generated page -->
@@ -52,6 +52,9 @@ devkit 문서가 쓰는 용어이며 Living Spec 용어집에서 생성됩니다
 | 용어 | 번역어 | 정의 | 출처 |
 | :--- | :--- | :--- | :--- |
 | **Development approach** | 개발 방식 | A choice of `sdd` or `adaptive-dev`. The shared project value supplies the default. A task inherits it or takes an explicit choice for one request through completion, including retries, batches and delegation across checkouts. A Unit or batch does not identify the request. The choice grants no publication authority. | `CAP-DIST-sync-and-transactions` |
+| **Neutral request** | 중립 요청 | A queued proposal with no delivery task or selected approach. | `CAP-DLV-backlog-and-milestones` |
+| **Adaptive workspace** | 적응형 작업 공간 | A dated spec anchor and optional notes for one Adaptive attempt, distinct from the project checkpoint. | `CAP-DLV-adaptive-development` |
+| **Pickup evidence** | 인수 근거 | The retained origin, source revision, task and file destinations that connect a request to its new owner. | `DESIGN-proposal-handoff` |
 | **Adaptive development** | 적응형 개발 | The development approach (`adaptive-dev`) that iterates a product through clarification, research, implementation and usage verification without per-change SDD records, and may remain a project's approach; SDD adoption is the explicit `sdd-baseline` procedure. Excludes SDD Units, envelopes and immutable experiment history. | `CAP-DLV-adaptive-development` |
 | **Adaptive-dev current context** | 적응형 개발 현재 컨텍스트 | Mutable current product facts the Host writes to resume adaptive development, under a `Source:` line naming the last work commit described and the fixed headings Goal and intended usage, Retained decisions and current choices, Documents, Run and verify, In flight, Open questions and limitations and Next useful action, followed by extension headings; excludes SDD Units/envelopes, transcripts and immutable experiment history. | `CAP-DLV-adaptive-development` |
 | **Adaptive extension** | 적응형 확장 | What a selected domain bundle's extension file and the project's `[tool.devkit-adaptive]` table add to the adaptive-dev kernel: domain roles, kernel role overlays, tier checks, named gates, Host-only paths, ignored document paths, entry routes and current-context headings; excludes edits to kernel assets. | `CAP-DLV-adaptive-kernel` |

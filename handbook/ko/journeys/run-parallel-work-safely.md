@@ -5,13 +5,13 @@ sources:
   CAP-WT-task-worktrees: null
   UC-run-parallel-work-safely: null
 title: 병렬 작업 안전하게 실행하기
-translated_from: en/journeys/run-parallel-work-safely.md@8088e37f36057c9e
+translated_from: en/journeys/run-parallel-work-safely.md@9a307709881a76c3
 ---
 
 # 병렬 작업 안전하게 실행하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -21,7 +21,7 @@ translated_from: en/journeys/run-parallel-work-safely.md@8088e37f36057c9e
 
 ## 활동 비교하기
 
-1. `devkit-spec`이 설치되어 있으면 작업별로 해당 작업의 재개용 JSON을 `context`에 담아
+1. `devkit-development`가 설치되어 있으면 작업별로 해당 작업의 재개용 JSON을 `context`에 담아
    `uv run devkit spec policy --task-context "$context"`로 정책을 확인합니다.
    각 활동에 별도의 [작업 워크트리(Task worktree)](../areas/worktree.md)를 배정합니다.
    베이스의 초안은 `plan-*` 또는 `dev-*` 출처가 생기면 관찰할 수 있습니다.
@@ -42,7 +42,7 @@ translated_from: en/journeys/run-parallel-work-safely.md@8088e37f36057c9e
 
 ## 출처
 
-- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/collaboration/UC-run-parallel-work-safely.md) (영어 원문)
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)
+- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/collaboration/UC-run-parallel-work-safely.md) (영어 원문)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md) (영어 원문)

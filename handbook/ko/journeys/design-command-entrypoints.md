@@ -3,13 +3,13 @@ sources:
   CAP-HARN-command-design: null
   UC-design-command-entrypoints: null
 title: 필요한 명령 진입점 설계하기
-translated_from: en/journeys/design-command-entrypoints.md@e13d3b18e0de45a0
+translated_from: en/journeys/design-command-entrypoints.md@855e73d3b27ad98a
 ---
 
 # 필요한 명령 진입점 설계하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -30,5 +30,5 @@ Python CLI 구현은 [에이전트 우선 CLI 도구 키트](../areas/cli.md)를
 
 ## 출처
 
-- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
-- [UC-design-command-entrypoints](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/harness/UC-design-command-entrypoints.md) (영어 원문)
+- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
+- [UC-design-command-entrypoints](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/harness/UC-design-command-entrypoints.md) (영어 원문)

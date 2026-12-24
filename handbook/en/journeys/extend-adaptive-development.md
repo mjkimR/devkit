@@ -1,22 +1,22 @@
 ---
 sources:
-  CAP-DLV-adaptive-development: 679286604a1da860ca389dfc544d262609c0e042
-  CAP-DLV-adaptive-kernel: 0628f0493714132bebb3a1721d72546c41275a33
-  UC-extend-adaptive-development: 8ac199b8f00c82fd21e22f95d6f440bc522543c5
+  CAP-DLV-adaptive-development: 6ea997298493339e10854c4083cc7bac51830c2f
+  CAP-DLV-adaptive-kernel: a167fa7113dfb365b26f6693cbe6d773279a2871
+  UC-extend-adaptive-development: bee52f00d6e8a525f294e7a004fac6648a93ba61
 title: Extend adaptive development with a domain bundle
 ---
 
 # Extend adaptive development with a domain bundle
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
 
 A game project might need a playtest before it accepts changes to its engine. Put that review in an adaptive
-extension so projects can reuse it by selecting your domain bundle alongside `adaptive-dev`. Install
-`devkit-adaptive` where you test and use the bundle.
+extension so projects can reuse it by selecting your domain bundle alongside `development`. Install
+`devkit-development` where you test and use the bundle.
 
 ## Check the bundle before syncing
 
@@ -45,6 +45,6 @@ work commit's hexadecimal ID on the `Source:` line.
 
 ## Sources
 
-- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-extend-adaptive-development.md)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-extend-adaptive-development.md)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)

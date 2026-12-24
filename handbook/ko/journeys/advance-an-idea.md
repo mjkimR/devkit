@@ -6,13 +6,13 @@ sources:
   CAP-HARN-agent-guidance: null
   UC-advance-an-idea: null
 title: 아이디어 발전시키기
-translated_from: en/journeys/advance-an-idea.md@e7dfd88a1983fa20
+translated_from: en/journeys/advance-an-idea.md@6766ec9a56eb30c9
 ---
 
 # 아이디어 발전시키기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -23,7 +23,9 @@ translated_from: en/journeys/advance-an-idea.md@e7dfd88a1983fa20
 
 ## 시작하기 전에
 
-`devkit-adaptive`를 설치하고 `uv run devkit add adaptive-dev`로 번들을 선택합니다.
+`devkit-development`를 설치하고 `uv run devkit add development`로 번들을 선택합니다.
+프로젝트에 이미 `devkit-spec`이나 `devkit-adaptive`가 있다면 먼저 [업그레이드 안내](../areas/distribution.md#프로젝트-번들-선택하기)를 따릅니다.
+이 번들은 `/adaptive-dev`와 `/spec` 진입점을 함께 제공합니다.
 프로젝트 기본값이 `sdd`여도 새 요청 하나에 `/adaptive-dev`를 사용할 수 있습니다.
 일반 요청에 적응형 개발을 기본으로 적용하려면 `.devkit/config.toml`에 다음과 같이 설정합니다.
 
@@ -56,6 +58,10 @@ Host는 검증된 버전을 보존하고 판단에 도움이 되는 가장 저�
 동점이거나 근거가 불충분하면 기준을 충족하는 기존 버전을 유지합니다.
 Host는 채택한 버전에서 대표적인 사용자 흐름을 확인하고 검증하지 못한 부분을 보고합니다.
 
+근거가 어떤 가정과 어긋나거나 사용자가 그 가정의 영향을 물으면 Host는 해당 가정에 명시적으로 연결된 현재 선택을 보고합니다.
+확인한 자료와 해소하지 못한 참조를 밝히고, 관련 가능성만 있는 항목은 따로 표시합니다.
+이 검토만으로는 결정, 기록이나 작업 상태가 바뀌지 않습니다.
+
 ## 작업 검증하기
 
 Host는 `planner`, `clarifier`, `implementer`, `reviewer`, `documenter` 역할을 활용할 수 있습니다.
@@ -71,6 +77,19 @@ Host는 위임할 때마다 작업 경계를 기록하고, 편집 결과를 받�
 각 배치가 검사를 통과하고 반영되면 Host가 다음 배치를 계획합니다. 마지막 리뷰에서는 전체 결과가 원래 목표를 충족하는지 확인합니다.
 재개할 때는 Host가 `In flight`의 진행 기록과 Git을 대조해 어디까지 반영됐는지 확인합니다.
 
+## 대기 중인 요청을 인수하거나 되돌리기
+
+바로 진행하는 실험에는 대기 요청도 작업 공간도 필요하지 않습니다.
+[대기 중인 요청](route-development-intent.md#나중에-할-작업-등록하기)을 적응형 작업으로 인수하면 Host는
+`specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`에 적응형 작업 공간(Adaptive workspace)을 게시하고 같은 변경에서 기존 제안을 삭제해 대기열에서 내립니다.
+옆에 있는 `pickup.yaml`에는 원래 요청, 소스 리비전과 작업 정보를 담은 인수 근거(Pickup evidence)를 남깁니다.
+작업 공간에는 메모와 선택을 적거나 본문을 비워 둘 수 있습니다.
+
+작업을 일시 중지했다가 나중에 같은 작업으로 재개할 수 있습니다. 대기열로 되돌리면 Host는 기존 시도를 이력으로 보존하고
+남은 범위를 담은 새 요청 하나를 만듭니다. 그 요청을 인수하면 새 작업이 시작됩니다.
+인수한 작업을 완료로 표시하기 전에 Host는 결과와 검증 내용을 작업 공간에 기록합니다.
+따라서 현재 컨텍스트가 교체되어도 기록이 남습니다. 근거가 불충분하면 작업은 미완료 상태로 유지합니다.
+
 ## 다음 세션에서 이어 가기
 
 `.devkit/adaptive-dev.md`의 적응형 개발 현재 컨텍스트(Adaptive-dev current context)는 Host만 갱신합니다.
@@ -82,8 +101,8 @@ Host는 위임할 때마다 작업 경계를 기록하고, 편집 결과를 받�
 
 ## 출처
 
-- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-advance-an-idea.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-advance-an-idea.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)

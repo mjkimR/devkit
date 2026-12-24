@@ -1,7 +1,7 @@
 ---
 sources:
   CAP-GOV-evaluation-lifecycle: d8dbaa871872b092d3251d2383eb360ddd603e63
-  CAP-WT-task-worktrees: 5a9c5159d231ce6feadbb6e1ce00c7687a1e1367
+  CAP-WT-task-worktrees: 81b3708b63b131ece97b7a43189300a8d709ea34
   UC-resolve-stale-activity-branches: b19fb4071f1680f2fa080aab2b6f4b7a7d22741c
 title: Resolve stale activity branches
 ---
@@ -9,7 +9,7 @@ title: Resolve stale activity branches
 # Resolve stale activity branches
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -46,6 +46,6 @@ look for `merged=no discarded=yes`.
 
 ## Sources
 
-- [UC-resolve-stale-activity-branches](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-resolve-stale-activity-branches.md)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
-- [CAP-GOV-evaluation-lifecycle](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md)
+- [UC-resolve-stale-activity-branches](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-resolve-stale-activity-branches.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [CAP-GOV-evaluation-lifecycle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md)

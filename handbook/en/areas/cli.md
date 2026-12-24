@@ -1,6 +1,6 @@
 ---
 sources:
-  ARCH-05-3-command-plugins: 2e6a021de26dfa8f425ec14f75eb92b132a7a069
+  ARCH-05-3-command-plugins: ac21c6772ca7a3a8e11971cfd65624afc8485be6
   ARCH-08-1-agent-output: 2b2baaab9067f27b211e688778862e6e8e6dd458
   CAP-ADV-agent-advisory-protocol: fcd93e0b6391f829e0833add2b1201bbcf0e419b
   CAP-CLI-agent-cli-toolkit: 2def4faf9510ba7a98fbe5904341ad55281142ca
@@ -10,7 +10,7 @@ title: Agent-first CLI toolkit
 # Agent-first CLI toolkit
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -57,7 +57,7 @@ For your own tool, select `uv run devkit add cli-tool` from `devkit-catalog`. Th
 
 ## Sources
 
-- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-05-3-command-plugins.md)
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md)
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
-- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md)
+- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-05-3-command-plugins.md)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
+- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md)

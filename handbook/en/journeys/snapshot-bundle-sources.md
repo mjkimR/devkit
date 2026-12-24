@@ -1,8 +1,8 @@
 ---
 sources:
-  CAP-DIST-content-packages: 32123818e6153302168cdab83e4b7ecbce4cc1c0
+  CAP-DIST-content-packages: 9c89b21fdfc9723177eb2de22c786d0467069db6
   CAP-DIST-in-repo-bundles: 165950f278aa87d4cede01b8b7d8144f68f8c135
-  CAP-DIST-sync-and-transactions: 35839dbb52be9ee0c4bf288b46c7669f2cfbd5cd
+  CAP-DIST-sync-and-transactions: 8d3dcc27372c84a5957c48e4449a7bc1e0e15931
   CAP-DIST-workspace-ownership: 0c6798099c9efc13c7177ad8e68175abec151dec
   UC-snapshot-bundle-sources: be2a579c482919ed08f25457afdb82f94d72774d
 title: Adopt and refresh bundle sources locally
@@ -11,7 +11,7 @@ title: Adopt and refresh bundle sources locally
 # Adopt and refresh bundle sources locally
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -43,8 +43,8 @@ The first command previews changes without writing. After review, substitute `cu
 
 ## Sources
 
-- [UC-snapshot-bundle-sources](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/distribution/UC-snapshot-bundle-sources.md)
-- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-content-packages.md)
-- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [UC-snapshot-bundle-sources](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/distribution/UC-snapshot-bundle-sources.md)
+- [CAP-DIST-in-repo-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-content-packages.md)
+- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)

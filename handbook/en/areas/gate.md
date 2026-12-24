@@ -1,14 +1,14 @@
 ---
 sources:
   CAP-GATE-commit-gates: 6dcf25e2cbd00c5f24cee377edf6fc5f627b70bf
-  UC-keep-the-living-spec-consistent: b226e249b3124dc7f9461f1089511ad9c8d4b924
+  UC-keep-the-living-spec-consistent: 049e946bbce1217af398f750a93075f3be7e678e
 title: Commit gates
 ---
 
 # Commit gates
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.2.2` at source commit `51ea5f162788`, generated 2026-12-22. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -138,6 +138,6 @@ at `900` so it sees the final message.
 
 ## Sources
 
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/gate/CAP-GATE-commit-gates.md)
-- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)
-- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/development/reference/gate.md)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)
+- [Gate reference](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/development/reference/gate.md)

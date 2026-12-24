@@ -4,18 +4,18 @@ sources:
   CAP-HARN-agent-guidance: null
   UC-adopt-sdd-from-adaptive-development: null
 title: 적응형 개발에서 SDD 도입하기
-translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@28139cda446895c5
+translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@d63949bf7cd43fdd
 ---
 
 # 적응형 개발에서 SDD 도입하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
 
-명세 주도 개발(SDD)을 프로젝트 기본값으로 정하려면 에이전트에게 `spec/sdd-baseline` 실행을 요청합니다.
+명세 주도 개발(SDD)을 프로젝트 기본값으로 정하려면 에이전트에게 `development/sdd-baseline` 실행을 요청합니다.
 새 작업 하나에만 적용하려면 [`/spec <intent>`로 SDD를 선택합니다](route-development-intent.md).
 프로젝트에 맞는 동안은 적응형 개발(Adaptive development)을 계속해도 됩니다. 이미 SDD를 쓴다면
 [문서와 구현을 대조](run-a-maintenance-sweep.md)하거나 [기존 저장소 도입 안내](adopt-in-an-existing-repository.md)를 따릅니다.
@@ -23,7 +23,7 @@ translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@28139cda4468
 ## 유지할 범위 정하기
 
 1. `uv run devkit config show`로 실제 개발 방식(Development approach)을 확인합니다. 에이전트가 기준 커밋과
-   미커밋 변경을 확인합니다. 누락된 spec 자산을 설치해도 개발 방식은 `adaptive-dev`로 유지됩니다.
+   미커밋 변경을 확인합니다. 누락된 development 자산을 설치해도 개발 방식은 `adaptive-dev`로 유지됩니다.
 2. 유지할 동작과 구조, 결정을 정합니다. 에이전트가 코드와 현재 문서를 대조하고 `.devkit/adaptive-dev.md`가 있으면
    참고합니다. 이전 실험의 이력을 추측해 채우지 않고 합의한 범위의 문서를 바로잡습니다.
 3. 프로젝트 검사를 실행하고 대표적인 사용자 흐름을 직접 확인합니다. 보고서에서 각 유지 항목을 구현, 문서,
@@ -44,6 +44,6 @@ translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@28139cda4468
 
 ## 출처
 
-- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md) (영어 원문)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md) (영어 원문)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)

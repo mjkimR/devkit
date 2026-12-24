@@ -5,13 +5,13 @@ sources:
   CAP-ADV-agent-advisory-protocol: null
   CAP-CLI-agent-cli-toolkit: null
 title: 에이전트 우선 CLI 도구 키트
-translated_from: en/areas/cli.md@2c3e1214a0509f8e
+translated_from: en/areas/cli.md@11bd2c80767300a8
 ---
 
 # 에이전트 우선 CLI 도구 키트
 
 <!-- handbook:provenance -->
-> 소스 커밋 `51ea5f162788` 기준 devkit `v0.2.2` 스냅숏이며 2026-12-22에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -58,7 +58,7 @@ def count(paths: tuple[str, ...], output_format: str) -> None:
 
 ## 출처
 
-- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-05-3-command-plugins.md) (영어 원문)
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md) (영어 원문)
-- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.2.2/docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md) (영어 원문)
+- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-05-3-command-plugins.md) (영어 원문)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md) (영어 원문)
+- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md) (영어 원문)
