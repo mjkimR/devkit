@@ -1,0 +1,44 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T12:04:37.446555Z'
+status: completed
+review: review-01.yaml
+summary: Fixed by the implementer; the same independent reviewer confirmed all five findings resolved at 43dc77c31 with no new finding.
+findings:
+- issue: No loaded text tells the lead to hold its commit until the writers stop and the path comparison is done.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/adaptive/roles/lead.md:34
+  failure_condition: The lead commits one part while another writer is still editing, and captures or disturbs unfinished files.
+  suggested_action: Commit only after the comparison and while no writing subagent runs, and pin it in the test.
+  resolution: resolved
+  severity: P1
+- issue: The lead takes no baseline and never checks that HEAD and the index are unchanged.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/adaptive/roles/lead.md:34
+  failure_condition: A subagent commits despite the instruction and its paths vanish from the comparison.
+  suggested_action: Record HEAD, status and diff before each group of writers and compare them afterwards.
+  resolution: resolved
+  severity: P2
+- issue: The lead is not told how to limit a subagent's own checks in a shared, changing tree.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/adaptive/roles/lead.md:33
+  failure_condition: A package-wide check fails on a sibling's unfinished code and the subagent distorts its own part or fails.
+  suggested_action: Limit each concurrent writer to checks of its own paths and have it report other failures.
+  resolution: resolved
+  severity: P2
+- issue: The ADR overstates what the comparison detects, because a write in a sibling's paths passes it.
+  evidence: docs/decisions/2026-12/20261224-lead-shared-worktree.md:36
+  failure_condition: One subagent edits a file assigned to another and the combined comparison passes.
+  suggested_action: State the attribution limit and compare each reported path with its assignment.
+  resolution: resolved
+  severity: P3
+- issue: The commit half of AC-02 is not pinned and lead-worktree-safety has no contract marker.
+  evidence: packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py:268
+  failure_condition: Someone removes the safety text and no linked test fails.
+  suggested_action: Split the test and add the marker.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: 'PASS at 43dc77c31: 2927 affected passed, e2e tier 108 passed'
+diff_scope:
+  base: 4c74d7b6afac0d747c354b8e0e22d94fb5223b57
+  head: 43dc77c311024668eb1cd499a83668a701b10da9

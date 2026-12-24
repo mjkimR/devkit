@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-lead-parallel-writers
-status: pending
+status: resolved
 targets:
   - file: docs/decisions/2026-12/20261224-lead-shared-worktree.md
     resolution: modified

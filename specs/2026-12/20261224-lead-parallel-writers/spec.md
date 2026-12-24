@@ -2,7 +2,7 @@
 id: SPEC-lead-parallel-writers
 title: Concurrent writers inside a lead
 summary: An adaptive lead runs writing subagents together in its one worktree when their write paths are disjoint, instead of one at a time.
-status: in-progress
+status: completed
 created: 2026-12-24
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: [UC-advance-an-idea]
