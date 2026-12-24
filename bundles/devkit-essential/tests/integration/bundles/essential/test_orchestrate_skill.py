@@ -138,9 +138,7 @@ def test_fast_mode_starts_more_subagents_in_one_separable_section() -> None:
     assert_rule(fast, "large investigations", "separable changes", "finer", "joining the parts is quick")
     assert_rule(fast, "read-only work", "expect to need", "one step ahead", "drop it if its assumption fails")
     assert_rule(fast, "up to three plausible causes", "evidence", "not its arrival order")
-    assert_rule(
-        fast, "each subagent a distinct question or change", "never start one that repeats another's assignment"
-    )
+    assert_rule(fast, "distinct question or change", "repeat an assignment only", "competing attempts")
     assert_rule(
         fast, "alone blocks progress", "hand off only the narrower question", "without redoing the delegated unit"
     )

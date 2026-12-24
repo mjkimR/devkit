@@ -90,9 +90,9 @@ It splits large investigations and separable changes finer when joining the part
 read-only work one step ahead and drops it if its assumption fails, and investigates at most three plausible causes at
 once. It accepts answers on evidence instead of arrival order.
 
-Each subagent receives a distinct question or change, and none repeats another's assignment. When one result alone
-blocks progress and a narrower answer is enough, the coordinator hands off only the narrower question. No subagent
-makes a speculative edit, and no file gets a second writer.
+Each subagent receives a distinct question or change, and an assignment repeats only for a selected pattern that needs
+competing attempts. When one result alone blocks progress and a narrower answer is enough, the coordinator hands off
+only the narrower question. No subagent makes a speculative edit, and no file gets a second writer.
 
 ### [AC-06] Checks and review stay the same
 - **Given** either mode

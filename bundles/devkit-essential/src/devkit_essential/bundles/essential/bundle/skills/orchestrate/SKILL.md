@@ -97,7 +97,8 @@ Apply these additions to Dispatch only in fast mode.
 - Split large investigations and separable changes finer when joining the parts is quick.
 - Start read-only work you expect to need one step ahead, and drop it if its assumption fails.
 - Investigate up to three plausible causes at once, and accept an answer on its evidence, not its arrival order.
-- Give each subagent a distinct question or change; never start one that repeats another's assignment.
+- Give each subagent a distinct question or change. Repeat an assignment only for a selected pattern that needs competing
+  attempts.
 - If one result alone blocks progress and a narrower answer is enough, hand off only the narrower question without
   redoing the delegated unit.
 - Never speculate with edits.
