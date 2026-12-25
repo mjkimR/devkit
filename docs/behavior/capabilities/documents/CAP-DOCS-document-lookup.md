@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines ID lookup, citation paths, UX matrices, Git comparisons and read-only Cypher, decision supersession, document browsing, area rollups and active-work and blockers overlays."
+summary: "Defines ID and scoped choice lookup, citations, UX matrices, Git comparisons and read-only Cypher, decision supersession, browsing, area rollups and active-work and blockers overlays."
 area: documents
 status: active
 usecases:

@@ -227,7 +227,8 @@ def load_documents(root: Path, commit: str) -> Documents:
         if sha not in texts:
             continue
         local = re.sub(r"^docs/packages/[^/]+/", "docs/", path)
-        local = re.sub(r"^docs/(?:_archive/)?(?:system/(?=designs/|domain/)|reference/(?=operations/))", "docs/", local)
+        local = re.sub(r"^docs/_archive/(?=(?:system/)?(?:designs|domain)/|(?:reference/)?operations/)", "docs/", local)
+        local = re.sub(r"^docs/(?:system/(?=designs/|domain/)|reference/(?=operations/))", "docs/", local)
         bundle = re.match(r"^docs/designs/[^/]+/DESIGN-[^/]+/(.+)$", local)
         if bundle and bundle[1] != "design.md":
             continue

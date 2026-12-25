@@ -703,7 +703,13 @@ def test_the_guide_documents_the_quick_references_and_the_decision_record_fix() 
     guide = (Path(__file__).parents[1] / "guide.md").read_text()
     assert "never rewrites an alias reference in an ADR or PADR" not in guide
     assert "`quick_references`" in guide
-    for default in ("docs/development/**/*.md", "guides/**/*.md", "packages/*/README.md", "tools/*/README.md"):
+    for default in (
+        "docs/reference/development/**/*.md",
+        "docs/development/**/*.md",
+        "guides/**/*.md",
+        "packages/*/README.md",
+        "tools/*/README.md",
+    ):
         assert f"`{default}`" in guide, default
 
 

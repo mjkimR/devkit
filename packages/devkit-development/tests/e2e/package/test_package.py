@@ -145,17 +145,17 @@ def test_the_docs_skeleton_is_opt_in_and_passes_the_rules(tmp_path: Path) -> Non
     assert not (tmp_path / "docs").exists()
     added = _devkit("add", "docs:docs-skeleton", "-w", str(tmp_path))
     assert added.returncode == 0, added.stderr
-    assert (tmp_path / "docs/architecture/ARCH-01-introduction-and-goals.md").is_file()
-    assert (tmp_path / "docs/steering/glossary.yaml").is_file()
+    assert (tmp_path / "docs/system/architecture/ARCH-01-introduction-and-goals.md").is_file()
+    assert (tmp_path / "docs/reference/background/glossary.yaml").is_file()
     assert (
         "| Term | Definition | Owner | Avoid | Code identifiers |"
-        in (tmp_path / "docs/steering/glossary.md").read_text()
+        in (tmp_path / "docs/reference/background/glossary.md").read_text()
     )
     index = DocumentIndex.load(tmp_path)
     assert not index.problems, index.problems
-    for source in (bundle_text.DOCS / "seed/docs/architecture").glob("ARCH-*.md"):
-        assert index.resolve(source.stem).path == f"docs/architecture/{source.name}"
-    existing = tmp_path / "docs/architecture/ARCH-01-introduction-and-goals.md"
+    for source in (bundle_text.DOCS / "seed/docs/system/architecture").glob("ARCH-*.md"):
+        assert index.resolve(source.stem).path == f"docs/system/architecture/{source.name}"
+    existing = tmp_path / "docs/system/architecture/ARCH-01-introduction-and-goals.md"
     customized = existing.read_text(encoding="utf-8") + "\nProject-owned content.\n"
     existing.write_text(customized, encoding="utf-8")
     synced = _devkit("sync", "-w", str(tmp_path))
@@ -171,6 +171,6 @@ def test_roadmap_template_and_guidance_are_packaged() -> None:
     selection = bundle_text.text("skills/spec-next/references/next-work.md")
     assert "--decomposed-from" in backlog and "[milestone completion](milestone-completion.md)" in backlog
     assert "all namespaces and history" in selection
-    assert "complete milestone set" in selection and "_archive/roadmap/" in selection
+    assert "complete milestone set" in selection and "_archive/work/roadmap/" in selection
     assert "ls-tree -r --name-only <sha>" in selection and "show <sha>:<path>" in selection
     assert not (bundle_text.DOCS / "skills/spec/references/roadmap-catalog.md").exists()

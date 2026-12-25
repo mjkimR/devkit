@@ -3172,7 +3172,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "868bb9f60507c49a2f5bc95795f0feb161af2034d5744603c5838548faa93229"
+      "sha256": "88b1b608fed9ca9306d2eb786fe391f617cde72267d5680f58a943815c42d40c"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -3180,7 +3180,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "77e887b3677fde79b928c820e1daab4275b7e108ff712bbd5bdf6395c5ffab6b"
+      "sha256": "e57da9e0d58de86220bb1e7ed8f4ee4515f28720f29fb42bd94a37ddf62a214e"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,

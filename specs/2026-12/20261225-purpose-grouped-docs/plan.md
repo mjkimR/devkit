@@ -77,3 +77,22 @@ Pin current IDs and physical paths, exercise legacy and grouped readers on fixtu
 the switched tree, links, sync and recovery. Compare query outputs to the independent trial key.
 Run `just lint-check`, `just check`, `just test-affected`, affected E2E, Viewer frontend checks,
 `uv run devkit sync --check` and `uv run devkit rules check`. Rerun affected checks after repairs.
+
+## Implementation evidence
+
+The source snapshot was a5c8bae08 after promotion. A rehearsal on a separate copy and the live
+inventory each preserved 476 indexed owners with their aliases, statuses, areas and namespaces.
+The 859 tracked files under docs map one to one. The root guide stays in place. A conflicting old
+file refused selection without changing either copy. Isolating that file restored grouped selection.
+The delivery examples route a project value to direction, a glossary term to background, the
+transferred rule to the invariant, the interface to its capability, the adopted rationale to records
+and the open proposal to work. Score independent first choices separately from passage retrieval.
+
+One implementation choice preserves immutable evidence links. The rule evaluator exposes a
+relocation supplied by the docs rule. Missing and conflicting targets remain errors. The Viewer
+resolves the same suffix from the selected source without creating an identity index on Files open.
+A raw Markdown client on a newer branch can still encounter old paths in historical spec bundles.
+The original revision retains their literal targets.
+
+The approval and status of `PROP-invariant-documents` are unchanged. This change reserves the path.
+The Host retained responsibility for the pending proposal's pre-promotion location correction.

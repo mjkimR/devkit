@@ -25,7 +25,7 @@ plan: PLAN-purpose-grouped-docs
   - **Verification**: `uv run devkit sync --check` and `uv run devkit rules check`
 
 ## Phase 4. Verify recovery and selection
-- [ ] **Task 4**: Compare the trial key, migration recovery, installed behavior, affected checks and E2E.
+- [x] **Task 4**: Compare the trial key, migration recovery, installed behavior, affected checks and E2E.
   - **_Boundary**: `packages/devkit-docs/tests/`, `packages/devkit-development/tests/`, `packages/devkit-dist/tests/`, `extensions/`, `tests/`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06_
   - **Verification**: `just test-affected --tier all`, `just lint-check` and `just check`

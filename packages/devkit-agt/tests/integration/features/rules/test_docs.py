@@ -9,8 +9,8 @@ from typing import Any
 import pytest
 
 DOCS = Path(__file__).parents[6] / "docs"
-AUTHORING = "capabilities/governance/CAP-GOV-rule-authoring.md"
-REFERENCE = "development/reference/rules-library.md"
+AUTHORING = "behavior/capabilities/governance/CAP-GOV-rule-authoring.md"
+REFERENCE = "reference/development/reference/rules-library.md"
 _BLOCK = re.compile(r"```python\n(.*?)```", re.DOTALL)
 
 

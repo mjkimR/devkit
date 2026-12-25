@@ -31,4 +31,4 @@ def test_help_names_every_composed_flag() -> None:
 
 
 def test_proposal_help_names_planning() -> None:  # SPEC-rename-incubation-to-adaptive-dev AC-07
-    assert "Plan proposals in docs/proposals/ and hand approved ones off to spec bundles." in _help("proposal")
+    assert "Plan proposals in docs/work/proposals/ and hand approved ones off to spec bundles." in _help("proposal")

@@ -175,7 +175,7 @@ def _echo_composed(kind: str, slug: str, result: dict[str, Any], effects: bool, 
 
 @click.group(name="proposal")
 def proposal_group() -> None:
-    """Plan proposals and hand approved ones off to spec bundles."""
+    """Plan proposals in docs/work/proposals/ and hand approved ones off to spec bundles."""
 
 
 @proposal_group.command(name="new")
