@@ -30,7 +30,7 @@ devkit workflow envelope new --unit <dir> --kind reconcile-check --stage living-
   --summary "round 1; closes reconcile-check-01; implementer rechecked the whole reflection after wording fixes; the resolved empty-result finding stays cited by reconcile-check-01" \
   --base <base-sha> --head <checked-sha> --findings-file - <<'YAML'
 - issue: "The example could also show a second optional arrangement"
-  evidence: "docs/capabilities/<area>/CAP-<AREA>-<slug>.md:55"
+  evidence: "docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md:55"
   failure_condition: "The reader seeks another illustrative arrangement"
   suggested_action: "Add another non-normative example"
   severity: P3

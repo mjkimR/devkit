@@ -41,6 +41,7 @@ from devkit_spec.base.errors import (
     SpecWriteError,
     SpecWrongBranchError,
 )
+from devkit_spec.base.units import PROPOSAL_ROOTS
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import require_development_branch
 from devkit_spec.features.proposals.services.body import CarriedProposal, ensure_ac_ids
@@ -423,7 +424,12 @@ def create_spec(
     taken = [d.path for document_id in (f"SPEC-{slug}", f"PROP-{slug}") for d in index.declares(document_id)]
     taken += [
         path.relative_to(root).as_posix()
-        for path in (bundle_dir(root, slug), single_file(root, slug), directory)
+        for path in (
+            bundle_dir(root, slug),
+            single_file(root, slug),
+            *(root / prefix / f"PROP-{slug}" for prefix in PROPOSAL_ROOTS),
+            directory,
+        )
         if path.exists()
     ]
     if taken:

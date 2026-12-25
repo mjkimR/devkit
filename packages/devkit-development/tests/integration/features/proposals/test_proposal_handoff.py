@@ -49,7 +49,10 @@ SPEC = f"specs/{MONTH}/{STAMP}"
 def _new(
     root: Path, slug: str, *, title: str | None = None, target_area: str | None = None, with_target_docs: bool = False
 ) -> Path:
-    """A scaffolded bundle; returns its proposal.md."""
+    """A scaffolded bundle in a legacy project with links using the original relative depths."""
+    background = root / "docs/steering"
+    background.mkdir(parents=True, exist_ok=True)
+    (background / "project.md").touch()
     created = CreateProposalUseCase().execute(
         root, slug, title=title, target_area=target_area, with_target_docs=with_target_docs, today=TODAY
     )

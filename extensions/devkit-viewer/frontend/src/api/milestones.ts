@@ -11,7 +11,7 @@ const safePath = (path: string) =>
 // `docs/packages/<name>/`.
 export const isMilestonePath = (path: string) =>
 	safePath(path) &&
-	/^docs\/(?:packages\/[^/]+\/)?(?:roadmap\/(?:_archive\/)?|_archive\/roadmap\/)MS-[^/]+\.md$/.test(
+	/^docs\/(?:packages\/[^/]+\/)?(?:roadmap\/(?:_archive\/)?|_archive\/roadmap\/|(?:_archive\/)?work\/roadmap\/)MS-[^/]+\.md$/.test(
 		path
 	);
 
@@ -48,6 +48,7 @@ export async function discoverMilestonePaths(
 		for (const pkg of await list('docs/packages'))
 			if (pkg.type === 'tree') docsRoots.push([pkg.path, await list(pkg.path)]);
 	const paths: string[] = [];
+	const workEntries: TreeItem[] = [];
 	for (const [root, rootEntries] of docsRoots) {
 		const entries: TreeItem[] = [];
 		if (hasTree(rootEntries, `${root}/roadmap`)) {
@@ -56,15 +57,26 @@ export async function discoverMilestonePaths(
 			if (hasTree(roadmap, `${root}/roadmap/_archive`))
 				entries.push(...(await list(`${root}/roadmap/_archive`)));
 		}
+		if (hasTree(rootEntries, `${root}/work`)) {
+			const work = await list(`${root}/work`);
+			if (root === 'docs') workEntries.push(...work);
+			if (hasTree(work, `${root}/work/roadmap`))
+				entries.push(...(await list(`${root}/work/roadmap`)));
+		}
 		if (hasTree(rootEntries, `${root}/_archive`)) {
 			const archive = await list(`${root}/_archive`);
+			if (
+				hasTree(archive, `${root}/_archive/work`) &&
+				hasTree(await list(`${root}/_archive/work`), `${root}/_archive/work/roadmap`)
+			)
+				entries.push(...(await list(`${root}/_archive/work/roadmap`)));
 			if (hasTree(archive, `${root}/_archive/roadmap`))
 				entries.push(...(await list(`${root}/_archive/roadmap`)));
 		}
 		for (const item of entries)
 			if (item.type === 'blob' && isMilestonePath(item.path)) paths.push(item.path);
 	}
-	return { paths: [...new Set(paths)].sort(), errors, docsEntries: docs };
+	return { paths: [...new Set(paths)].sort(), errors, docsEntries: [...docs, ...workEntries] };
 }
 
 /** The discovered milestone bodies, read with six continuous workers. */

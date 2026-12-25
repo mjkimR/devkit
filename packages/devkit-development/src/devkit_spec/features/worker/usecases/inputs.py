@@ -11,7 +11,8 @@ from devkit_agt.features.worktree import BASE_KEY, UNIT_KEY, branch_marker, loca
 from devkit_core.base.errors import ArgumentError
 from devkit_core.core import GitError, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
-from devkit_docs.base.layout import PROPOSAL_FILE
+from devkit_dist.base.docs_layout import grouped_path, previous_path, select_grouped
+from devkit_docs.base.layout import PROPOSAL_FILE, is_proposal_anchor
 
 from devkit_spec.base.axes import PROPOSAL_WORKFLOW, SPEC_WORKFLOW_PREFIX
 from devkit_spec.base.branches import is_activity_branch
@@ -82,6 +83,10 @@ def derive_unit(root: Path, tip: str, branch: str | None) -> tuple[str, str]:
     marked = branch_marker(root, branch, UNIT_KEY)
     if marked:
         unit = unit_path(root, marked)
+        if is_proposal_anchor(f"{unit}/{PROPOSAL_FILE}"):
+            paths = files(root, tip, "docs")
+            grouped = select_grouped(path.removeprefix("docs/") for path in paths)
+            unit = grouped_path(unit) if grouped else previous_path(unit)
         if not files(root, tip, unit):
             raise WorkerUnitUnresolvedError(f"Marked unit {unit} is absent at HEAD")
         return unit, "branch.devkitUnit"
@@ -153,7 +158,10 @@ def derive_scope(root: Path, tip: str, unit: str, base: str) -> list[dict[str, A
             if p.strip().lower() not in NOT_APPLICABLE
         )
     parts = PurePosixPath(unit).parts
-    entries.append({"path": str(PurePosixPath(*parts[:-3], "docs", "materials", *parts[-2:])), "source": "materials"})
+    docs = PurePosixPath(*parts[:-3], "docs").as_posix() + "/"
+    grouped = select_grouped(p.removeprefix(docs) for p in paths if p.startswith(docs))
+    materials = grouped_path("docs/materials") if grouped else "docs/materials"
+    entries.append({"path": str(PurePosixPath(*parts[:-3], materials, *parts[-2:])), "source": "materials"})
     reconcile = f"{unit}/reconcile.md"
     if reconcile in paths:
         for target in parse_targets(read(root, tip, reconcile), reconcile):

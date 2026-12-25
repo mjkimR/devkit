@@ -153,7 +153,7 @@ class WorkingTreeReader:
         if section == "milestones":
             paths = self._milestone_paths(errors)
         else:
-            roots = ["docs/proposals"] if section == "proposals" else ["docs", "specs"]
+            roots = ["docs/proposals", "docs/work/proposals"] if section == "proposals" else ["docs", "specs"]
             for root in roots:
                 if not (self.root / root).exists():
                     continue
@@ -164,7 +164,7 @@ class WorkingTreeReader:
                             f"{item.path}/proposal.md"
                             for item in entries
                             if item.type == "tree"
-                            and re.fullmatch(r"docs/proposals/PROP-[^/]+", item.path)
+                            and re.fullmatch(r"docs/(?:work/)?proposals/PROP-[^/]+", item.path)
                             and not (self.root / item.path / "proposal.md").is_symlink()
                             and (self.root / item.path / "proposal.md").is_file()
                         )
@@ -217,14 +217,21 @@ class WorkingTreeReader:
                 found += roadmap
                 if has(roadmap, "_archive"):
                     found += listing(f"{root}/roadmap/_archive")
-            if has(entries, "_archive") and has(listing(f"{root}/_archive"), "roadmap"):
-                found += listing(f"{root}/_archive/roadmap")
+            if has(entries, "work") and has(listing(f"{root}/work"), "roadmap"):
+                found += listing(f"{root}/work/roadmap")
+            if has(entries, "_archive"):
+                archived = listing(f"{root}/_archive")
+                if has(archived, "roadmap"):
+                    found += listing(f"{root}/_archive/roadmap")
+                if has(archived, "work") and has(listing(f"{root}/_archive/work"), "roadmap"):
+                    found += listing(f"{root}/_archive/work/roadmap")
             paths.extend(
                 item.path
                 for item in found
                 if item.type == "blob"
                 and re.fullmatch(
-                    r"docs/(?:packages/[^/]+/)?(?:roadmap/(?:_archive/)?|_archive/roadmap/)MS-[^/]+\.md", item.path
+                    r"docs/(?:packages/[^/]+/)?(?:roadmap/(?:_archive/)?|_archive/roadmap/|(?:_archive/)?work/roadmap/)MS-[^/]+\.md",
+                    item.path,
                 )
             )
         return paths

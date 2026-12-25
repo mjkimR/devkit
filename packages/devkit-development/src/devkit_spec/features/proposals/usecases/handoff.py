@@ -9,7 +9,7 @@ path it would create), then:
    ``sdd-spec-<task_kind>`` (the proposal's ``task_kind``, default ``feature``). A spec bound to ``sdd-spec-bugfix``
    gets ``spec.md`` only, with the proposal's target area and boundaries in its carried notes;
 2. copies ``target-docs.md`` into the spec bundle;
-3. promotes each ``decisions/PADR-<slug>.md`` to ``docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` as an accepted
+3. promotes each ``decisions/PADR-<slug>.md`` to ``docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` as an accepted
    ``ADR-<slug>`` (its frontmatter, ``summary`` included, is kept, except the scaffold's unchanged commented
    ``supersedes`` line), and writes one "Superseded in part by ``ADR-<slug>``: <statement text>" line below the heading of
    each ADR its ``supersedes`` names that is not ``superseded`` and does not carry the pointer yet
@@ -17,7 +17,7 @@ path it would create), then:
    The pointer repeats the partial-supersession statement verbatim. A target that does not resolve to one ADR is left
    to ``RULE-document-reference``;
 4. moves open proposal ``feedback/*.md`` into the spec feedback directory; settled feedback follows generic extras.
-   Moves ``materials/`` to ``docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`` when it holds a file other than
+   Moves ``materials/`` to ``docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`` when it holds a file other than
    operating-system junk (``JUNK_FILES``), together with every other file of the bundle that steps 1 to 3 do not
    carry (``notes.md``, a non-PADR file in ``decisions/``; junk aside), at its path relative to the bundle. Symbolic
    links are moved as links, never followed. When that directory already exists, the materials are merged into it
@@ -40,7 +40,7 @@ A legacy proposal or PADR whose slug starts with a number (``PROP-2024-budget``)
 breaks ``RULE-id-convention``. A failure of any kind in steps 1 to 4 removes what they wrote, restores the ADRs step 3 edited, moves what they moved
 back and keeps the proposal; a directory still holding something that could not be moved back is kept and reported.
 Across file systems step 4 copies and removes the sources only after every write succeeded. A single-file proposal
-``docs/proposals/PROP-<slug>.md`` gets the plain skeleton (its body is not carried) and has no PADRs, materials or
+``docs/work/proposals/PROP-<slug>.md`` gets the plain skeleton (its body is not carried) and has no PADRs, materials or
 blueprint.
 """
 
@@ -68,6 +68,7 @@ from devkit_agt.features.workflow import (
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate, parse
 from devkit_core.core.logs import get_logger
+from devkit_dist.base.docs_layout import docs_directory
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
 from devkit_docs.features.documents import DocumentIndex, parse_document
@@ -487,7 +488,7 @@ def handoff_proposal(
         decisions = _plan_decisions(root, bundle / DECISIONS, month, stamp)
         targets += [decision.target for decision in decisions]
         records = _unit_records(bundle)
-        preserved = root / "docs" / MATERIALS / month / f"{stamp}-{slug}"
+        preserved = root / "docs" / docs_directory(root / "docs", MATERIALS) / month / f"{stamp}-{slug}"
         feedback = plan_open_feedback(root, bundle, target_dir)
         extras = _plan_extras(
             root, bundle, decisions, records + [source for source, _ in feedback], preserved, move_materials
@@ -775,6 +776,7 @@ def _plan_decisions(root: Path, decisions_dir: Path, month: str, stamp: str) -> 
         return match.group().removeprefix("P")
 
     planned = []
+    records = root / "docs" / docs_directory(root / "docs", DECISIONS) / month
     for padr, adr_slug, original, rel, padr_id in sources:
         promoted = _PADR.sub(promote_id, original)
         promoted = _drop_supersedes_placeholder(_accept_status(promoted))
@@ -782,7 +784,7 @@ def _plan_decisions(root: Path, decisions_dir: Path, month: str, stamp: str) -> 
             new = parse_document(rel, promoted)
         except FrontmatterError as exc:
             raise ProposalInvalidError(f"{rel}: {exc.message}", target_files=[rel]) from exc
-        target = root / "docs" / DECISIONS / month / f"{stamp}-{adr_slug}.md"
+        target = records / f"{stamp}-{adr_slug}.md"
         planned.append(
             _Decision(
                 padr=padr,

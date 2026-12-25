@@ -1,6 +1,6 @@
 """``RULE-proposal-boundaries``: a proposal's ``target_area`` and ``boundaries.owns`` name existing paths.
 
-Checks every proposal anchor (``docs/proposals/PROP-<slug>/proposal.md`` or ``docs/proposals/PROP-<slug>.md``) whose
+Checks every proposal anchor (``docs/work/proposals/PROP-<slug>/proposal.md`` or ``docs/work/proposals/PROP-<slug>.md``) whose
 ``status`` is ``draft``, ``reviewing`` or ``accepted`` (``ADR-proposal-boundaries-name-existing-paths``):
 
 - ``target_area`` (optional) is a string, ``boundaries`` a mapping and ``boundaries.owns`` a list of strings;
@@ -25,6 +25,7 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
 from devkit_core.core.yaml import safe_compose
+from devkit_dist.base.docs_layout import grouped_path
 from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.base.layout import unnamespaced
 from devkit_docs.features.documents import Document
@@ -82,7 +83,7 @@ class ProposalBoundariesRule(BaseRule):
         namespace = document.frontmatter.get("namespace")
         docs_root = docs_roots.get(namespace) if isinstance(namespace, str) else None
         roots = ["", *([f"{docs_root}/"] if docs_root else []), "docs/"]
-        areas = [*([f"{docs_root}/capabilities/"] if docs_root else []), "docs/capabilities/"]
+        areas = [area for base in roots[1:] for area in (base + "capabilities/", grouped_path(base + "capabilities/"))]
         candidates = [*roots, *areas]
         found: list[Violation] = []
 

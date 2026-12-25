@@ -11,7 +11,7 @@
 ## Indexed materials
 
 1. For a new material, run `uv run devkit docs resolve MAT-<slug>` and check
-   `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` is absent. `DOCS_ID_UNRESOLVED` establishes the missing ID;
+   `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` is absent. `DOCS_ID_UNRESOLVED` establishes the missing ID;
    another lookup error leaves verification incomplete. Choose another slug if the ID or directory exists.
 2. Create `<YYYYMMDD>-<slug>.md` there with frontmatter `id: MAT-<slug>` and `created_at`, H1
    `# [MAT-<slug>] <title>` and relative links to any retained supporting notes.

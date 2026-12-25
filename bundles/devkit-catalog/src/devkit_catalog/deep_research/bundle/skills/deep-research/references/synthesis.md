@@ -4,7 +4,7 @@
 2. When the user names a `partial` material to resume the same investigation, update that index in place.
    Never rewrite a `complete` material. Start a new investigation citing it for later research.
 3. Only for a new investigation, choose a slug for which `uv run devkit docs resolve MAT-<slug>` finds no document
-   and `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` is absent. Otherwise choose another slug.
+   and `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` is absent. Otherwise choose another slug.
    Create the directory and index `<YYYYMMDD>-<slug>.md` with frontmatter `id: MAT-<slug>` and `created_at`,
    and H1 `# [MAT-<slug>] <title>`. Never overwrite an existing material.
 4. Put other retained notes beside the index and link them from it by relative path.

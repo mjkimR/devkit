@@ -1,7 +1,7 @@
 """The ``devkit.context_documents`` provider: a namespace's mirror of a bundle's context document directory.
 
 ``devkit get-context <bundle>`` lists the Markdown files of the directory a bundle's manifest declares (the ``docs``
-bundle declares ``docs/steering``). devkit-dist reads no ``[tool.docs]`` table, so it asks the installed providers
+bundle declares ``docs/reference/background``). devkit-dist reads no ``[tool.docs]`` table, so it asks the installed providers
 which further directories to list for the working directory, and which to mention
 (``ADR-namespace-steering-directories``). This provider answers for a ``docs/``-rooted declared directory:
 
@@ -9,7 +9,7 @@ which further directories to list for the working directory, and which to mentio
   (``namespaces.detect``: its docs root, else the deepest source path containing it);
 - to mention, the mirrors of the other registered namespaces (every one when the working directory selects none).
 
-Nothing is returned without registered namespaces or for a directory outside ``docs/``. devkit-dist drops the
+The previous project background is included even without a registry. Nothing is returned outside ``docs/``. devkit-dist drops the
 mentioned directories that do not exist and lists each returned directory with its own read rules. A malformed
 registry raises ``DocsConfigError``, which devkit-dist reports as a ``CONTEXT_DOCUMENTS_EXTENSION_FAILED`` warning.
 """
@@ -17,6 +17,8 @@ registry raises ``DocsConfigError``, which devkit-dist reports as a ``CONTEXT_DO
 from __future__ import annotations
 
 from pathlib import Path
+
+from devkit_dist.base.docs_layout import docs_directory
 
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
@@ -38,9 +40,15 @@ def provide(root: Path, working: Path, directory: str) -> tuple[list[str], list[
     """The namespace directories to list and to mention for ``directory`` when an agent works in ``working``."""
     namespaces = read_docs_config(root).namespaces
     mirrors = [(namespace.name, mirrored) for namespace in namespaces if (mirrored := mirror(namespace, directory))]
+    extra: list[str] = []
+    if directory == "docs/reference/background":
+        project = f"docs/{docs_directory(root / DOCS, 'steering')}"
+        if project != directory:
+            extra.append(project)
+        mirrors = [(item.name, f"{item.docs}/{docs_directory(root / item.docs, 'steering')}") for item in namespaces]
     if not mirrors:
-        return [], []
+        return extra, []
     selected = detect(namespaces, root, working)
     listed = [mirrored for name, mirrored in mirrors if name == selected]
     mentioned = [mirrored for name, mirrored in mirrors if name != selected]
-    return listed, mentioned
+    return extra + listed, mentioned

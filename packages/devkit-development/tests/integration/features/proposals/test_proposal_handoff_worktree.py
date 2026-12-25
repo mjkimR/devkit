@@ -46,7 +46,7 @@ def test_a_handoff_in_another_tasks_worktree_is_refused_before_writing(repo: Pat
     branch = "- (detached HEAD)" if detached else "other-task"
     assert f"in the worktree of branch {branch}; it runs on branch dev-{SLUG}" in result.stderr
     assert f"devkit worktree start dev-{SLUG}" in result.stderr
-    assert (linked / f"docs/proposals/PROP-{SLUG}/proposal.md").is_file() and not (linked / "specs").exists()
+    assert (linked / f"docs/work/proposals/PROP-{SLUG}/proposal.md").is_file() and not (linked / "specs").exists()
 
     result = CliRunner().invoke(
         devkit_cli, ["spec", "proposal", "handoff", SLUG, "--format", "json", "-w", str(linked)]

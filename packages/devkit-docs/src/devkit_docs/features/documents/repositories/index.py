@@ -37,6 +37,8 @@ from pathlib import Path
 
 from devkit.advisory import AdvisoryError
 from devkit_core.core import FrontmatterError, require_libyaml
+from devkit_dist.base.docs_layout import previous_path, select_grouped
+from devkit_dist.base.errors import ConfigError
 
 from devkit_docs.base.errors import (
     DocumentInvalidWarning,
@@ -257,6 +259,7 @@ class DocumentIndex:
             if files is None
             else ((path, path.relative_to(index.root).as_posix()) for path in files)
         )
+        layouts: dict[str, list[str]] = {}
         anchors: list[tuple[Document, str]] = []
         companions: dict[str, set[str]] = {}
         for path, relative in items:
@@ -265,8 +268,11 @@ class DocumentIndex:
                 companions.setdefault(bundle, set()).add(f"{directory}/{name}")
             if not is_document_path(relative):
                 continue
+            if relative.startswith("docs/"):
+                local = unnamespaced(relative).removeprefix("docs/")
+                layouts.setdefault(relative.removesuffix(local).rstrip("/"), []).append(local)
             parent, _, name = relative.rpartition("/")
-            if parent.startswith("specs/") or unnamespaced(parent).startswith("docs/proposals/"):
+            if parent.startswith("specs/") or previous_path(unnamespaced(parent)).startswith("docs/proposals/"):
                 companions.setdefault(parent, set()).add(name)
             try:
                 text = read(path)
@@ -283,6 +289,11 @@ class DocumentIndex:
                     anchors.append((document, text if document.status == "queued" else ""))
         if memo is not None:
             memo.save()
+        for directory, paths in layouts.items():
+            try:
+                select_grouped(paths, root=directory)
+            except ConfigError as exc:
+                index.problems.append(DocumentInvalidWarning(exc.message, target_files=exc.target_files, fix=exc.fix))
         index.documents.sort(key=lambda document: document.path)
         history = set()
         for document, text in anchors:

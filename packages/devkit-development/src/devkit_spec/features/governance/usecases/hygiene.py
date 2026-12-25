@@ -25,7 +25,6 @@ from devkit_agt.features.rules import workflow_ids
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
 from devkit_dist.features.project import read_development_approach
-from devkit_docs.base.layout import PROPOSALS
 
 from devkit_spec.base.axes import is_sdd_owned
 from devkit_spec.base.errors import (
@@ -37,17 +36,16 @@ from devkit_spec.base.errors import (
     PlannedMalformedNotice,
     ProposalRejectedPendingWarning,
 )
+from devkit_spec.base.units import PROPOSAL_ROOTS
 
 if TYPE_CHECKING:
     from devkit_docs.features.documents import Document
 
 
 def _anchors(root: Path) -> list[Path]:
-    directory = root / PROPOSALS
-    if not directory.is_dir():
-        return []
-    bundles = [path / "proposal.md" for path in directory.glob("PROP-*") if path.is_dir()]
-    singles = [path for path in directory.glob("PROP-*.md") if path.is_file()]
+    bases = [root / prefix for prefix in PROPOSAL_ROOTS]
+    bundles = [path / "proposal.md" for directory in bases for path in directory.glob("PROP-*") if path.is_dir()]
+    singles = [path for directory in bases for path in directory.glob("PROP-*.md") if path.is_file()]
     return sorted(path for path in [*bundles, *singles] if path.is_file())
 
 

@@ -217,6 +217,23 @@ def test_derive_reports_an_archived_counterpart_that_is_no_document(workspace: P
     ]
 
 
+@pytest.mark.parametrize("archive", ["", "_archive/"])
+def test_historical_target_resolves_only_one_physical_owner(workspace: Path, write: Write, archive: str) -> None:
+    fixture(write)
+    destination = f"docs/{archive}behavior/capabilities/x/CAP-X-one.md"
+    _move(workspace, CAP, destination)
+    bundle = replace(load_bundle(workspace, BUNDLE), targets=(Target(CAP, "modified"),))
+    before = _bundle_bytes(workspace)
+    pairs, skipped = derive(workspace, bundle, documents(workspace))
+    assert {pair.doc_path for pair in pairs} == {destination}
+    assert not [skip for skip in skipped if skip.kind == "target"]
+    write(CAP, "---\nid: CAP-X-competitor\n---\n")
+    pairs, skipped = derive(workspace, bundle, documents(workspace))
+    assert not pairs
+    assert {skip.value for skip in skipped if skip.reason == "conflicting-documents"} == {CAP, destination}
+    assert _bundle_bytes(workspace) == before
+
+
 def _pair(code: str, spec: str, **fields: object) -> Pair:
     defaults: dict[str, object] = {"doc": "D", "doc_path": "docs/capabilities/x/D.md", "state": State.NEW}
     return Pair(code=code, spec=spec, exists=True, **(defaults | fields))  # type: ignore[arg-type]

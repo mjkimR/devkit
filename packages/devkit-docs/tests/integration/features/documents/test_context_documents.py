@@ -11,6 +11,8 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 import pytest
+from devkit_dist.base.docs_layout import docs_directory
+from devkit_dist.base.errors import ConfigError
 from docs_support.types import Write
 
 from devkit_docs.base.errors import DocsConfigError
@@ -163,11 +165,13 @@ def test_the_root_lists_the_global_directory_and_names_every_namespace(project: 
 
 
 def test_a_malformed_registry_degrades_to_the_root_directory_with_a_warning(project: Path) -> None:
+    (project / "docs/reference").mkdir()
+    (project / "docs/steering").rename(project / "docs/reference/background")
     (project / ".devkit/config.toml").write_text('[[tool.docs.namespaces]]\nname = "global"\npath = "x"\n')
     result = _devkit(project, "get-context", "docs", cwd=project / "packages/api")
     assert result.returncode == 0, result.stdout + result.stderr
     context = json.loads(result.stdout)
-    assert _names(context, project) == sorted(f"docs/steering/topic-{n}.md" for n in range(10))
+    assert _names(context, project) == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
     assert context["documents_elsewhere"] == []
     [notice] = context["notices"]
     assert notice["code"] == "CONTEXT_DOCUMENTS_EXTENSION_FAILED"
@@ -186,3 +190,56 @@ def test_optional_namespace_registers_are_listed_with_global_registers(project: 
     assert "docs/steering/glossary.md" in names and f"{API}/glossary.md" in names
     assert "docs/steering/ux-objects.md" in names and f"{API}/ux-objects.md" in names
     assert not any(name.startswith(WEB) or name.endswith(".yaml") for name in names)
+
+
+def test_background_is_selected_at_each_root(monorepo: Path, write: Write) -> None:
+    directory = "docs/reference/background"
+    assert docs_directory(monorepo / "docs", "steering") == "reference/background"
+    write("docs/steering/custom.md", "prior")
+    write("docs/packages/api/reference/background/new.md", "grouped")
+    write("docs/packages/web/steering/other.md", "prior")
+    assert provide(monorepo, monorepo / "packages/api", directory) == (
+        ["docs/steering", "docs/packages/api/reference/background"],
+        [WEB],
+    )
+    write("docs/reference/background/other.md", "grouped")
+    with pytest.raises(ConfigError, match="Conflicting document layouts"):
+        provide(monorepo, monorepo, directory)
+
+
+def test_background_without_registry(workspace: Path, write: Write) -> None:
+    write("docs/steering/custom.md", "prior")
+    assert provide(workspace, workspace, "docs/reference/background") == (["docs/steering"], [])
+
+
+def test_conflicting_root_reports_both_layouts_in_strict_context(project: Path) -> None:
+    grouped = project / "docs/reference/background"
+    grouped.mkdir(parents=True)
+    (grouped / "other.md").write_text(_steering("Other", "Grouped"))
+    result = _devkit(project, "get-context", "docs", "--strict")
+    assert result.returncode == 1
+    [notice] = json.loads(result.stdout)["notices"]
+    assert notice["code"] == "CONTEXT_DOCUMENTS_EXTENSION_FAILED"
+    assert "steering/topic-" in notice["message"]
+    assert "reference/background/other.md" in notice["message"]
+
+
+def test_mixed_index_reports_root_and_preserves_diagnostic_rows(workspace: Path, write: Write) -> None:
+    from devkit_docs.features.documents import DocumentIndex
+
+    old = "docs/packages/web/steering/custom.md"
+    new = "docs/packages/web/behavior/capabilities/a/CAP-A-test.md"
+    write(old, "A prior note.")
+    write(new, "---\nid: CAP-A-test\n---\n")
+    write("docs/reference/background/note.md", "A global note.")
+    index = DocumentIndex.load(workspace)
+    assert index.resolve("CAP-A-test").path == new
+    assert [list(issue.target_files) for issue in index.problems] == [[old, new]]
+
+
+def test_package_root_does_not_follow_a_symlinked_parent(workspace: Path) -> None:
+    package_dir = workspace / "docs/packages"
+    package_dir.parent.mkdir(exist_ok=True)
+    package_dir.symlink_to(workspace, target_is_directory=True)
+    with pytest.raises(ConfigError, match="Unsafe document root"):
+        docs_directory(package_dir / "web", "capabilities")

@@ -175,7 +175,7 @@ def _echo_composed(kind: str, slug: str, result: dict[str, Any], effects: bool, 
 
 @click.group(name="proposal")
 def proposal_group() -> None:
-    """Plan proposals in docs/proposals/ and hand approved ones off to spec bundles."""
+    """Plan proposals and hand approved ones off to spec bundles."""
 
 
 @proposal_group.command(name="new")
@@ -253,7 +253,7 @@ def new_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Scaffold the proposal bundle docs/proposals/PROP-<SLUG>/, or add target-docs.md to it (--with-target-docs)."""
+    """Scaffold the proposal bundle PROP-<SLUG>/, or add target-docs.md to it (--with-target-docs)."""
     created = CreateProposalUseCase().execute(
         resolve_root(workspace_root),
         slug,
@@ -577,7 +577,7 @@ def handoff_cmd(
 @FORMAT_OPTION
 @boundary
 def prune_cmd(slug: str | None, workspace_root: str | None, output_format: str) -> None:
-    """Remove the empty docs/proposals/PROP-<SLUG>/ directories a merged handoff left (all of them without SLUG).
+    """Remove the empty PROP-<SLUG>/ directories a merged handoff left (all of them without SLUG).
 
     Run it in the base checkout after `devkit worktree finish`; a directory holding any file is kept.
     """

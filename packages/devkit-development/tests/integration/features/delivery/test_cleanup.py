@@ -71,12 +71,12 @@ def _context(repo: Path, worktree: Path, *, branch: str = "dev-s") -> Integratio
     return IntegrationContext(finish=plan)
 
 
-def _commit_handoff(repo: Path) -> None:
+def _commit_handoff(repo: Path, unit: str = "docs/proposals/PROP-s") -> None:
     """Retain committed proposal provenance after its tracked files have been handed off."""
-    write(repo, "docs/proposals/PROP-s/proposal.md", "proposal\n")
-    git(repo, "add", "docs/proposals/PROP-s/proposal.md")
+    write(repo, f"{unit}/proposal.md", "proposal\n")
+    git(repo, "add", f"{unit}/proposal.md")
     git(repo, "commit", "-q", "-m", "proposal")
-    git(repo, "rm", "-q", "docs/proposals/PROP-s/proposal.md")
+    git(repo, "rm", "-q", f"{unit}/proposal.md")
     git(repo, "commit", "-q", "-m", "handoff")
 
 
@@ -413,17 +413,20 @@ def test_a_base_checkout_token_without_its_record_plans_no_scope_target(tmp_path
 
 
 @pytest.mark.parametrize("proposal_side", ["source", "target"])
-def test_pinned_proposal_history_survives_handoff_prune_and_revalidation(tmp_path: Path, proposal_side: str) -> None:
+@pytest.mark.parametrize("unit", ["docs/proposals/PROP-s", "docs/work/proposals/PROP-s"])
+def test_pinned_proposal_history_survives_handoff_prune_and_revalidation(
+    tmp_path: Path, proposal_side: str, unit: str
+) -> None:
     repo = make_repo(tmp_path / "repo")
     (repo / ".devkit/managed/development").mkdir(parents=True)
     finished = tmp_path / "wt-s"
     git(repo, "worktree", "add", "-q", "-b", "dev-s", str(finished))
-    _commit_handoff(finished if proposal_side == "source" else repo)
+    _commit_handoff(finished if proposal_side == "source" else repo, unit)
     context = _context(repo, finished)
     context = replace(context, finish=replace(context.finish, source_sha=git(finished, "rev-parse", "HEAD")))
-    directory = repo / "docs/proposals/PROP-s/decisions"
+    directory = repo / unit / "decisions"
     directory.mkdir(parents=True)
-    expected = (CleanupTarget(KIND_PROPOSAL, "docs/proposals/PROP-s", context.finish.source_sha),)
+    expected = (CleanupTarget(KIND_PROPOSAL, unit, context.finish.source_sha),)
     assert integration_plan(context) == expected
     integration_validate(context, expected)
     first = integration_run(context, _finish_result(context), expected)

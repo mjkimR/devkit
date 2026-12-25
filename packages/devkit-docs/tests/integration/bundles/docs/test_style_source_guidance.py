@@ -26,4 +26,4 @@ def test_style_source_fallback_is_conditional_project_owned_and_scoped() -> None
         "before writing it",
         "fallback grants no additional write authority",
     )
-    assert not (BUNDLE / "seed/docs/steering/visual-style.md").exists()
+    assert not (BUNDLE / "seed/docs/reference/background/visual-style.md").exists()

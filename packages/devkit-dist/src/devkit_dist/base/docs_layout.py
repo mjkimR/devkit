@@ -49,6 +49,9 @@ def previous_path(path: str) -> str:
     return root + "/".join([old, *parts[2:]]) if root and old else path
 
 
+# [SHARED: grouped_path topic=documents summary="Map a previous physical kind prefix to its grouped counterpart"]
+# [USE_WHEN: "matching a historical relocation or mapping a known prior path to the grouped layout"]
+# [NOT_WHEN: "selecting the layout of a root that may still contain previous paths"]
 def grouped_path(path: str) -> str:
     """The grouped counterpart of a previous docs path."""
     root, relative = _split(path)
@@ -58,13 +61,29 @@ def grouped_path(path: str) -> str:
     return root + GROUPED[first] + slash + suffix
 
 
-def select_grouped(paths: Iterable[str]) -> bool:
+# [SHARED: select_grouped topic=documents summary="Determine layout from one root's revision-relative paths"]
+# [USE_WHEN: "reading layout evidence from a pinned tree or a bounded set of scanned paths"]
+# [NOT_WHEN: "selecting a current writer directory with docs_directory"]
+def select_grouped(paths: Iterable[str], *, root: str = "") -> bool:
     """Choose on paths relative to one docs root in one revision. Empty roots start grouped."""
     old = new = ""
     for path in paths:
         relative = path.removeprefix("_archive/")
         parts = relative.split("/", 2)
-        if len(parts) >= 3 and "/".join(parts[:2]) in _PREVIOUS.keys() | _DIRECTION:
+        pair = "/".join(parts[:2])
+        if path != relative and _PREVIOUS.get(pair, parts[0]) not in {
+            "capabilities",
+            "usecases",
+            "ux",
+            "architecture",
+            "designs",
+            "domain",
+            "operations",
+            "roadmap",
+            "invariants",
+        }:
+            continue
+        if len(parts) >= 3 and (pair in _PREVIOUS or pair in _DIRECTION):
             new = new or path
         elif (
             len(parts) >= 2
@@ -73,6 +92,8 @@ def select_grouped(paths: Iterable[str]) -> bool:
         ):
             old = old or path
         if old and new:
+            if root:
+                old, new = f"{root}/{old}", f"{root}/{new}"
             raise ConfigError(
                 f"Conflicting document layouts at {old} and {new}",
                 target_files=[old, new],
@@ -82,8 +103,10 @@ def select_grouped(paths: Iterable[str]) -> bool:
 
 
 def _content(root: Path) -> Iterable[str]:
-    if root.is_symlink():
-        raise ConfigError(f"Unsafe document root {root}", fix="Replace the symlink with a directory")
+    ancestors = (root.parent.parent, root.parent, root) if root.parent.name == "packages" else (root,)
+    for parent in ancestors:
+        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            raise ConfigError(f"Unsafe document root {parent}", fix="Replace the conflicting entry with a directory")
     if not root.exists():
         return
     prefixes = set(GROUPED) | {key.split("/")[0] for key in _PREVIOUS} | {"_archive"}
@@ -94,8 +117,11 @@ def _content(root: Path) -> Iterable[str]:
         while pending:
             entry = pending.pop()
             if entry.is_symlink():
-                raise ConfigError(f"Unsafe document path {entry}", fix="Reconcile the symlink before writing")
-            if entry.is_dir():
+                relative = entry.relative_to(root).as_posix().removeprefix("_archive/")
+                if "/" not in relative or relative in _PREVIOUS or relative in _DIRECTION:
+                    raise ConfigError(f"Unsafe document path {entry}", fix="Reconcile the symlink before writing")
+                yield entry.relative_to(root).as_posix()
+            elif entry.is_dir():
                 pending.extend(entry.iterdir())
             else:
                 yield entry.relative_to(root).as_posix()
@@ -106,4 +132,11 @@ def _content(root: Path) -> Iterable[str]:
 # [NOT_WHEN: "matching paths in a pinned tree or scanning competing locations"]
 def docs_directory(root: Path, kind: str) -> str:
     """Return a relative prefix. Pass the physical docs root, including packages/name when applicable."""
-    return GROUPED.get(kind, kind) if select_grouped(_content(root)) else kind
+    return GROUPED.get(kind, kind) if select_grouped(_content(root), root=root.as_posix()) else kind
+
+
+def check_seed_layout(root: Path, targets: Iterable[str]) -> None:
+    """Compare the intended seed selection against the current files, independently of old receipts."""
+    from itertools import chain
+
+    select_grouped(chain(_content(root), (name.removeprefix("docs/") for name in targets)), root=root.as_posix())

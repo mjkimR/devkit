@@ -359,3 +359,13 @@ def tree_without_unreadable(root: Path, unreadable: Path) -> dict[str, tuple[int
         )
         result[path.relative_to(root).as_posix()] = (metadata.st_mode, metadata.st_mtime_ns, value)
     return result
+
+
+def test_grouped_context_and_competing_sources(tmp_path: Path) -> None:
+    root, source = repository(tmp_path, "docs/decisions/materials/impeccable")
+    assert run(root).returncode == 0
+    assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
+    (root / "docs/materials/impeccable").mkdir(parents=True)
+    before = tree(root)
+    assert run(root).returncode == 2
+    assert tree(root) == before

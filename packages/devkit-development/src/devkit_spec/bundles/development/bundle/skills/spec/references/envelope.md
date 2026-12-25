@@ -67,7 +67,7 @@ Every envelope of a Unit (`spec` and `proposal` depth) is a file under its direc
 
 ```
 specs/<YYYY-MM>/<YYYYMMDD>-<slug>/envelopes/<kind>-<NN>.yaml
-docs/proposals/PROP-<slug>/envelopes/<kind>-<NN>.yaml
+docs/work/proposals/PROP-<slug>/envelopes/<kind>-<NN>.yaml
 ```
 
 - `kind` is `scout | challenger | review | reverify | reconcile-check | worker | answer | resolution | final-report`, or a kind a workflow check names (`red`, `green`, `feedback`); `devkit workflow envelope --help` lists the kinds with their own command, and `new --kind` writes the rest. `NN` is a per-kind sequence: the highest is current, and every write takes the next number.

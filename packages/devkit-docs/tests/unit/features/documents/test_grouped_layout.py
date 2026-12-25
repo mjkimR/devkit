@@ -1,9 +1,7 @@
 """Grouped path grammar and root selection."""
 
-from pathlib import Path
-
 import pytest
-from devkit_dist.base.docs_layout import docs_directory, grouped_path, previous_path, select_grouped
+from devkit_dist.base.docs_layout import grouped_path, previous_path, select_grouped
 from devkit_dist.base.errors import ConfigError
 
 from devkit_docs.base.layout import anchor_of, is_proposal_anchor
@@ -29,12 +27,7 @@ def test_grouped_archive() -> None:
     assert archive_counterpart(path.replace("work", "system")) is None
 
 
-def test_selection(tmp_path: Path) -> None:
-    (tmp_path / "decisions").mkdir()
-    (tmp_path / "steering").mkdir()
-    assert docs_directory(tmp_path, "steering") == "reference/background"
-    (tmp_path / "steering" / "custom.md").touch()
-    assert docs_directory(tmp_path, "proposals") == "proposals"
+def test_pinned_selection() -> None:
     assert select_grouped(["decisions/records/2026-12/x.md", "packages/web/steering/y.md"])
     assert not select_grouped(["decisions/2026-12/x.md"])
     with pytest.raises(ConfigError, match=r"steering/x.*_archive/work/roadmap"):

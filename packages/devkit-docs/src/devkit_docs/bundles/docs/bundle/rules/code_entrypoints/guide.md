@@ -8,7 +8,7 @@ documents that own a path), not a complete list of the implementation and not pr
 document. The rule keeps every declared path alive, so an agent following an entrypoint never lands on nothing.
 
 - **Phase and severity**: `linter`, `error`.
-- **What is checked**: capabilities (`CAP-`) and use cases (`UC-`) under `docs/capabilities/`, `docs/usecases/` and the
+- **What is checked**: capabilities (`CAP-`) and use cases (`UC-`) under `docs/behavior/capabilities/`, `docs/behavior/usecases/` and the
   same directories of a namespace docs root `docs/packages/<name>/`, when they declare `entrypoints`. An omitted
   field and an empty list pass.
 - **Path contract**: files or directories, relative to the workspace root and written with `/`, whatever the
@@ -61,4 +61,4 @@ entrypoints:
 
 ## Formal roles
 
-Canonical DESIGN bundle anchors (`designs/<area>/DESIGN-<slug>/design.md`) optionally declare the same safe existing workspace-relative paths as capabilities/use cases. Role README and support paths, bundle support Markdown included, do not qualify; DOMAIN/OPS declarations fail format checks. Retired documents, DESIGN anchors included, still receive liveness and snapshot source-deletion checks. Remove or replace obsolete declarations in the source deletion change.
+Canonical DESIGN bundle anchors (`system/designs/<area>/DESIGN-<slug>/design.md`) optionally declare the same safe existing workspace-relative paths as capabilities/use cases. Role README and support paths, bundle support Markdown included, do not qualify; DOMAIN/OPS declarations fail format checks. Retired documents, DESIGN anchors included, still receive liveness and snapshot source-deletion checks. Remove or replace obsolete declarations in the source deletion change.

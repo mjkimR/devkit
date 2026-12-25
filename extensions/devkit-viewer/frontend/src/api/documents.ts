@@ -1,6 +1,13 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { ID_SOURCE, ID_PATTERN, documentId, identityResolver, isArtifactPath } from './identity';
+import {
+	ID_SOURCE,
+	ID_PATTERN,
+	documentId,
+	identityResolver,
+	isArtifactPath,
+	normalizedStatus
+} from './identity';
 import { visibleLines } from './markdown';
 import { parseFrontmatter } from './frontmatter';
 import {
@@ -189,9 +196,53 @@ export function resolvePath(origin: string, href: string) {
 	return { path: parts.join('/'), fragment };
 }
 
+/** Only dated spec work outside feedback can retain a historical materials link. */
+export function evidenceAnchor(origin: string, path: string) {
+	if (!path.startsWith('docs/materials/')) return;
+	const bundle = origin.match(/^(specs\/\d{4}-\d{2}\/(?!feedback\/)[^/]+\/)(?!feedback\/)/);
+	if (bundle) return bundle[1] + 'spec.md';
+}
+
+function historical(spec: RepositoryDocument) {
+	return ['completed', 'returned'].includes(normalizedStatus(spec.meta.status));
+}
+
+function evidencePath(path: string, files: { path: string }[]) {
+	if (files.some((file) => file.path === path)) return path;
+	const moved = path.replace(/^docs\/materials\//, 'docs/decisions/materials/');
+	return files.filter((file) => file.path === moved).length === 1 ? moved : path;
+}
+
+/** Files without formal context have no index. Read only the owning spec and tree metadata on demand. */
+export async function unindexedEvidence(
+	source: FileSource,
+	signal: AbortSignal,
+	origin: RepositoryDocument,
+	anchor: string,
+	path: string
+) {
+	try {
+		let spec = origin;
+		if (anchor !== origin.path) {
+			const blob = await source.blob(anchor, signal);
+			spec = parseBlob(anchor, blob.content, blob.encoding);
+		}
+		if (!historical(spec)) return path;
+		const { items } = await source.treeRecursive('docs', signal);
+		return evidencePath(
+			path,
+			items.filter((item) => item.type === 'blob')
+		);
+	} catch {
+		// Without a complete lookup, let the ordinary read report the written path.
+		return path;
+	}
+}
+
 export function renderDocument(
 	doc: RepositoryDocument,
-	documents: RepositoryDocument[]
+	documents: RepositoryDocument[],
+	files: { path: string }[] = documents
 ): RenderedDocument {
 	const wrapper = document.createElement('div');
 	// Sanitize in DOMPurify's inert document before assigning HTML: relative images must never hit the viewer origin.
@@ -255,11 +306,21 @@ export function renderDocument(
 		node.dataset.originPath = doc.path;
 		node.dataset.fragment = fragment;
 	}
+	function linkedDocument(path: string) {
+		const direct = documents.find((d) => d.path === path);
+		const anchor = evidenceAnchor(doc.path, path);
+		if (direct || !anchor) return direct;
+		const specs = documents.filter((d) => d.path === anchor);
+		if (specs.length !== 1 || !historical(specs[0])) return;
+		const moved = evidencePath(path, files);
+		const targets = documents.filter((d) => d.path === moved);
+		if (targets.length === 1) return targets[0];
+	}
 	for (const a of wrapper.querySelectorAll<HTMLAnchorElement>('a[href]')) {
 		const href = a.getAttribute('href')!;
 		const byReference = byId.get(href) ?? byId.get(href.replace(/^\[|\]$/g, ''));
 		const resolved = resolvePath(doc.path, href);
-		const target = byReference ?? (resolved && documents.find((d) => d.path === resolved.path));
+		const target = byReference ?? (resolved && linkedDocument(resolved.path));
 		if (target && !isArtifactPath(target.path))
 			linkNode(a, target, byReference ? '' : resolved!.fragment);
 		else if (ID_PATTERN.test(href)) {

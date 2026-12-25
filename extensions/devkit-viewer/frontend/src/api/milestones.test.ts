@@ -359,3 +359,14 @@ describe('namespace milestone discovery', () => {
 		]);
 	});
 });
+
+it('reads grouped archive, package and proposal anchors at their physical locations', async () => {
+	const grouped = {
+		'docs/work/roadmap/MS-example.md': header('MS-example'),
+		'docs/packages/app/_archive/work/roadmap/MS-old.md': header('MS-old', 'done'),
+		'docs/work/proposals/PROP-one/proposal.md': header('PROP-one', 'draft')
+	};
+	const result = await loadRoadmapDocuments(fixture(grouped), 'main', signal());
+	expect(result.errors).toEqual([]);
+	expect(result.documents.map((d) => d.path)).toEqual(Object.keys(grouped).sort());
+});

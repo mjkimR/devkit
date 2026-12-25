@@ -28,7 +28,7 @@ def _meta(path: Path) -> dict[str, object]:
 def test_proposal_and_spec_record_the_namespace(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", CONFIG)
     proposal = workspace / CreateProposalUseCase().execute(workspace, "a", namespace="api", today=TODAY).path
-    assert "target_area: capabilities/<area>/\nnamespace: api\npriority: high" in proposal.read_text()
+    assert "target_area: behavior/capabilities/<area>/\nnamespace: api\npriority: high" in proposal.read_text()
     assert _meta(workspace / CreateProposalUseCase().execute(workspace, "b", namespace="global", today=TODAY).path)[
         "namespace"
     ] == ("global")
@@ -51,7 +51,7 @@ def test_unknown_namespace_is_an_argument_error(workspace: Path, write: Write) -
     with pytest.raises(ArgumentError) as raised:
         create_spec(workspace, "b", namespace="web", day=TODAY)
     assert raised.value.target_files == ("--namespace",) and "global, api" in str(raised.value.advisory.fix)
-    assert not (workspace / "docs/proposals").exists() and not (workspace / "specs").exists()
+    assert not (workspace / "docs/work/proposals").exists() and not (workspace / "specs").exists()
 
 
 def test_global_needs_no_registry(workspace: Path, write: Write) -> None:
@@ -66,7 +66,7 @@ def test_cli_namespace_option(workspace: Path, write: Write) -> None:
     runner = CliRunner()
     result = runner.invoke(devkit_cli, ["spec", "proposal", "new", "a", "--namespace", "api", "-w", str(workspace)])
     assert result.exit_code == 0, result.output
-    assert _meta(workspace / "docs/proposals/PROP-a/proposal.md")["namespace"] == "api"
+    assert _meta(workspace / "docs/work/proposals/PROP-a/proposal.md")["namespace"] == "api"
     result = runner.invoke(
         devkit_cli, ["spec", "new", "b", "--namespace", "web", "--format", "json", "-w", str(workspace)]
     )
@@ -97,7 +97,7 @@ def test_handoff_refuses_an_unknown_namespace(workspace: Path, write: Write, val
     accept(proposal, f"\nnamespace: {value}")
     with pytest.raises(ProposalInvalidError) as raised:
         handoff_proposal(workspace, "a", today=TODAY)
-    assert raised.value.target_files == ("docs/proposals/PROP-a/proposal.md",)
+    assert raised.value.target_files == ("docs/work/proposals/PROP-a/proposal.md",)
     assert "global, api" in str(raised.value.advisory.fix)
     assert proposal.is_file() and not (workspace / "specs").exists()
 
@@ -129,7 +129,7 @@ def test_new_bundles_take_the_namespace_of_the_current_directory(
     monkeypatch.chdir(workspace / "docs/packages/api")
     lines = _new(workspace, "proposal", "new", "throttle")
     assert lines[0].startswith("[PROPOSAL: PROP-throttle ") and lines[0].endswith(" namespace=api]")
-    proposal = workspace / "docs/proposals/PROP-throttle/proposal.md"
+    proposal = workspace / "docs/work/proposals/PROP-throttle/proposal.md"
     assert _meta(proposal)["namespace"] == "api"
     accept(proposal)
     handoff_proposal(workspace, "throttle", today=TODAY)
@@ -147,7 +147,7 @@ def test_outside_every_package_the_bundle_stays_global(
     assert "namespace" not in _meta(spec_dir(workspace, "a") / "spec.md")
     created = json.loads("\n".join(_new(workspace, "proposal", "new", "b", "--format", "json")))
     assert created["namespace"] == "global"
-    assert "namespace" not in _meta(workspace / "docs/proposals/PROP-b/proposal.md")
+    assert "namespace" not in _meta(workspace / "docs/work/proposals/PROP-b/proposal.md")
 
 
 def test_without_registered_namespaces_nothing_is_reported(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -167,7 +167,7 @@ def test_an_explicit_namespace_wins_over_the_current_directory(
     )
     assert _meta(spec_dir(workspace, "a") / "spec.md")["namespace"] == "global"
     assert _new(workspace, "proposal", "new", "b", "--namespace", "global")[0].endswith(" namespace=global]")
-    assert _meta(workspace / "docs/proposals/PROP-b/proposal.md")["namespace"] == "global"
+    assert _meta(workspace / "docs/work/proposals/PROP-b/proposal.md")["namespace"] == "global"
     result = CliRunner().invoke(
         devkit_cli, ["spec", "new", "c", "--namespace", "web", "--date", TODAY.isoformat(), "-w", str(workspace)]
     )

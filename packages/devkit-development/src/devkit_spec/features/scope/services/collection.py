@@ -10,6 +10,7 @@ from typing import Any
 
 from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
+from devkit_dist.base.docs_layout import previous_path
 from devkit_docs.utils.paths import covers
 
 from devkit_spec.base.errors import ScopeCollectionFailedError, ScopeCollectionPartialWarning, ScopeTimeoutError
@@ -296,7 +297,11 @@ class Collector:
         missing = ["live-declarations"] if fallback else []
         record = candidate.record
         if record is None:
-            matches = [r for r in self.records if r.spec == unit and r.namespace == self.namespace]
+            matches = [
+                r
+                for r in self.records
+                if previous_path(r.spec) == previous_path(unit) and r.namespace == self.namespace
+            ]
             if len(matches) == 1:
                 record = matches[0]
         base_ref, base_source = select_base(root, candidate, self.options.base, record, deadline)
@@ -379,16 +384,16 @@ class Collector:
         for observation in self.observations:
             if observation.task_key and observation.provenance["source"] != "snapshot":
                 namespace, _, unit = json.loads(observation.task_key)
-                live.setdefault((namespace, unit), set()).add(observation.task_key)
+                live.setdefault((namespace, previous_path(unit)), set()).add(observation.task_key)
         for key in self.inactive_keys:
             namespace, _, unit = json.loads(key)
-            live.setdefault((namespace, unit), set()).add(key)
+            live.setdefault((namespace, previous_path(unit)), set()).add(key)
         active_keys = {o.task_key for o in self.observations if o.provenance["source"] != "snapshot"}
         live_keys = {
             o.task_key for o in self.observations if o.provenance["source"] != "snapshot" and not o.missing_layers
         }
         uncertain_units = {
-            (record.namespace, record.spec)
+            (record.namespace, previous_path(record.spec))
             for candidate in self.candidates
             if candidate.source_id.startswith("worktree:")
             and candidate.task_key is None
@@ -399,7 +404,7 @@ class Collector:
         for observation in self.observations:
             if observation.provenance["source"] != "snapshot":
                 continue
-            binding = (observation.provenance["namespace"], observation.provenance["unit"])
+            binding = (observation.provenance["namespace"], previous_path(observation.provenance["unit"]))
             identities = live.get(binding, set())
             if len(identities) == 1:
                 observation.task_key = next(iter(identities))
@@ -424,7 +429,7 @@ class Collector:
         for observation in self.observations:
             if observation.task_key:
                 namespace, identity, unit = json.loads(observation.task_key)
-                units.setdefault((namespace, identity), set()).add(unit)
+                units.setdefault((namespace, identity), set()).add(previous_path(unit))
         duplicates = {key for key, paths in units.items() if len(paths) > 1}
         for observation in self.observations:
             if observation.task_key:

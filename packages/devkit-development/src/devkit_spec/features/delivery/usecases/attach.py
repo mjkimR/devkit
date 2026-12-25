@@ -6,11 +6,11 @@ devkit calls ``attach_check(root, branch, unit, tip)`` before ``devkit worktree 
 checks only the branch name and that the directory exists at ``tip``; which unit belongs to which activity is
 spec-driven knowledge, so it is checked here (``CAP-DLV-delivery-workflows``):
 
-- ``plan-<slug>``: the proposal bundle ``docs/proposals/PROP-<slug>`` bound to ``sdd-proposal``, neither
+- ``plan-<slug>``: the proposal bundle ``docs/work/proposals/PROP-<slug>`` bound to ``sdd-proposal``, neither
   ``rejected`` (a legacy rejected proposal is never resumed; the rejection procedure removes it) nor marked
   ``needs_decompose`` (Backlog splits it first); its advisory ``size`` is never read;
 - ``dev-<slug>``: the spec bundle ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>`` bound to an ``sdd-spec-*`` workflow, or,
-  before Development's first step handed it off, the accepted proposal bundle ``docs/proposals/PROP-<slug>``.
+  before Development's first step handed it off, the accepted proposal bundle ``docs/work/proposals/PROP-<slug>``.
 
 The files are read at ``tip`` through Git, since no worktree may exist yet. Each mismatch is a reason to refuse
 (``WORKTREE_ATTACH_REFUSED``); a Git failure other than a missing file propagates, and devkit refuses then too
@@ -83,13 +83,15 @@ def attach_check(root: Path, branch: str, unit: str, tip: str) -> list[str]:
     activity, _, slug = branch.partition("-")
     if activity == "plan":
         if proposal is None:
-            return [f"{unit} is not a proposal bundle docs/proposals/PROP-<slug>; a plan- branch carries a proposal"]
+            return [
+                f"{unit} is not a proposal bundle docs/work/proposals/PROP-<slug>; a plan- branch carries a proposal"
+            ]
         match, expected = proposal, f"bound to {PROPOSAL_WORKFLOW}"
     elif activity == "dev":
         if spec is None and proposal is None:
             return [
                 f"{unit} is neither a spec bundle specs/<YYYY-MM>/<YYYYMMDD>-<slug> nor a proposal bundle"
-                " docs/proposals/PROP-<slug>; a dev- branch carries a spec, or the accepted proposal before its handoff"
+                " docs/work/proposals/PROP-<slug>; a dev- branch carries a spec, or the accepted proposal before its handoff"
             ]
         match = spec or proposal
         expected = (

@@ -87,6 +87,19 @@ def _adopt(root: Path) -> None:
     CreateProposalUseCase().execute(root, "cancel", from_queue=True, task_kind="feature", task_context=CONTEXT)
 
 
+def test_queued_owner_and_milestone_survive_a_grouped_move(queued: Path) -> None:
+    (queued / "docs/work").mkdir()
+    for kind in ("proposals", "roadmap"):
+        (queued / "docs" / kind).rename(queued / "docs/work" / kind)
+    source = _commit(queued)
+    write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
+    _adopt(queued)
+    bundle = queued / "docs/work/proposals/PROP-cancel"
+    assert yaml.safe_load((bundle / "materials/pickup.yaml").read_text())["source"] == source
+    assert "workflow: sdd-proposal" in (bundle / "proposal.md").read_text()
+    assert not (queued / BUNDLE).exists()
+
+
 def test_cli_adopts_the_same_bundle_with_recoverable_evidence(queued: Path) -> None:
     before = _files(queued)
     source = git(queued, "rev-parse", "HEAD")

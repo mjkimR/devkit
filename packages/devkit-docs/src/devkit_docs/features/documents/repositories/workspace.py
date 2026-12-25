@@ -7,6 +7,7 @@ from pathlib import Path
 
 from devkit_core.core import is_safe_relpath, run_git
 from devkit_core.core.git import run_git_result
+from devkit_dist.base.docs_layout import grouped_path
 
 from devkit_docs.base.layout import PROPOSAL_FILE
 from devkit_docs.features.documents.models.model import Document
@@ -47,7 +48,7 @@ def proposal_paths(spec: Document) -> list[str]:
     namespace = spec.frontmatter.get("namespace", GLOBAL)
     if namespace != GLOBAL:
         paths.append(f"docs/packages/{namespace}/{bundle}")
-    return paths
+    return paths + [grouped_path(path) for path in paths]
 
 
 def has_adaptive_pickup(root: Path, spec: Document) -> bool:
@@ -75,7 +76,15 @@ def standalone(root: Path, spec: Document) -> bool:
     pickup = spec.path.rpartition("/")[0] + "/pickup.yaml"
     proposal = f"proposals/PROP-{spec.id.removeprefix('SPEC-')}/{PROPOSAL_FILE}"
     history = ("--no-lazy-fetch", "log", "-1", "--format=%H", "HEAD", "--")
-    return not run_git(root, *history, pickup, f"docs/{proposal}", f"docs/packages/*/{proposal}")
+    return not run_git(
+        root,
+        *history,
+        pickup,
+        f"docs/{proposal}",
+        f"docs/packages/*/{proposal}",
+        f"docs/work/{proposal}",
+        f"docs/packages/*/work/{proposal}",
+    )
 
 
 def retained_proposal(root: Path, spec: Document, source: str) -> tuple[str, str, set[str]] | None:

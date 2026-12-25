@@ -5,5 +5,5 @@ outside the document index. ``models`` hold the remark, its file format and its 
 docs roots, the scan, the anchor files and the locked atomic writes; ``services`` the anchor digests, the ID
 resolution and the non-blocking signals; ``usecases`` the ``add``, ``list`` and ``renew`` operations and the public
 area read (``usecases.area``); ``cli.commands`` the ``devkit docs remarks`` group. No module reads Git.
-Contract: ``CAP-DOCS-volatile-remarks`` (``docs/capabilities/documents/``).
+Contract: ``CAP-DOCS-volatile-remarks`` (``docs/behavior/capabilities/documents/``).
 """

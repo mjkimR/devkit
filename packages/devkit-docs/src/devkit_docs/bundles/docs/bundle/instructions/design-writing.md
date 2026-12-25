@@ -7,7 +7,7 @@ description: Read before writing or editing designs/ under a docs root. Defines 
 
 1. Read `living-spec-writing.md` "Responsibility and design navigation" for the steps all formal documents share,
    and start from `../templates/design.md`.
-2. Write the bundle at `docs/designs/<area>/DESIGN-<slug>/design.md`, or the same path under a registered package
+2. Write the bundle at `docs/system/designs/<area>/DESIGN-<slug>/design.md`, or the same path under a registered package
    docs root.
 3. Open with a lead paragraph stating the problem the mechanism solves.
 4. Explain implementation mechanisms and examples under topic headings named for what they explain; cite existing

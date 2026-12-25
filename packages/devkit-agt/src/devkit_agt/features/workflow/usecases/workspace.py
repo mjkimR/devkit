@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from devkit_dist.base.docs_layout import docs_directory
 from devkit_dist.features.project.repositories.project import find_project_root
 from devkit_dist.features.project.repositories.receipt import Receipt, load_receipt
 
@@ -221,7 +222,11 @@ class Workspace:
         if doc.layout is None:
             return self.layout
         if doc.layout not in self._layouts:
-            self._layouts[doc.layout] = doc.layout.apply(self.layout)
+            layout = doc.layout.apply(self.layout)
+            if layout.work_dir == "docs/work/proposals":
+                selected = docs_directory(self.root / "docs", "proposals")
+                layout = replace(layout, work_dir=f"docs/{selected}")
+            self._layouts[doc.layout] = layout
         return self._layouts[doc.layout]
 
     def anchor_for(self, doc: WorkflowDocument) -> str:

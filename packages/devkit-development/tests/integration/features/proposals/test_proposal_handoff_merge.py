@@ -25,6 +25,9 @@ def _dest(slug: str) -> str:
 
 
 def _new(root: Path, slug: str) -> Path:
+    # Keep existing material merge fixtures at their original relative link depth.
+    (root / "docs/steering").mkdir(parents=True, exist_ok=True)
+    (root / "docs/steering/project.md").touch()
     """A scaffolded, accepted bundle with one PADR; returns its directory."""
     created = CreateProposalUseCase().execute(root, slug, today=TODAY)
     CreateProposalDecisionUseCase().execute(root, slug, f"Pick {slug}")

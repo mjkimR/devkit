@@ -1,8 +1,8 @@
 """Derivation: join a bundle's ``_Boundary`` code paths with its reconciled core-eligible documents.
 
 Document side: each ``reconcile.md`` target that is not ``waived`` and is entrypoint-bearing (``paths``) binds the
-indexed document at its written path or, when none is there, at that path's counterpart across the archive boundary
-(either direction); each bound document counts once per bundle, at its physical path. Bundle files are never rewritten.
+unique indexed document across both layouts and their archives. Each owner counts once per bundle at its physical path.
+Bundle files are never rewritten.
 Code side: each authored ``_Boundary`` path outside ``docs/`` and ``specs/``, once per bundle; managed outputs
 are skipped using installation ownership. One
 under another candidate of the same bundle is folded into the shortest such ancestor. Every (document, code) pair
@@ -18,6 +18,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from devkit_dist.base.docs_layout import grouped_path, previous_path
 from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.base.layout import FEEDBACK
 from devkit_docs.features.documents import Document, archive_counterpart
@@ -96,12 +97,18 @@ def derive(root: Path, bundle: Bundle, documents: Mapping[str, Document]) -> tup
             skip(Reason.WAIVED)
         elif not entrypoint_bearing(file):
             skip(Reason.NOT_ENTRYPOINT_BEARING)
-        elif (bound := _bound_document(root, file, documents)) is None:
-            skip(Reason.NOT_A_DOCUMENT if _present_file(root, file) else Reason.MISSING_DOC)
-        elif bound not in seen_docs:
-            seen_docs.add(bound)
-            document = documents[bound]
-            docs.append(_Doc(document.id, bound, declared_entrypoints(document)))
+        else:
+            present = _target_files(root, file, documents)
+            if len(present) > 1:
+                for path in present:
+                    skip(Reason.CONFLICTING_DOCUMENTS, path)
+            elif not present:
+                skip(Reason.MISSING_DOC)
+            elif (bound := present[0]) not in documents:
+                skip(Reason.NOT_A_DOCUMENT)
+            elif (document := documents[bound]).id not in seen_docs:
+                seen_docs.add(document.id)
+                docs.append(_Doc(document.id, bound, declared_entrypoints(document)))
 
     managed = load_managed_outputs(root)
     candidates: list[_Candidate] = []
@@ -136,15 +143,11 @@ def derive(root: Path, bundle: Bundle, documents: Mapping[str, Document]) -> tup
     return sort_pairs(pairs), skipped
 
 
-def _bound_document(root: Path, file: str, documents: Mapping[str, Document]) -> str | None:
-    """The indexed document path a target binds: ``file`` itself; when no file exists there, its archive counterpart;
-    else none."""
-    if file in documents:
-        return file
-    if (root / file).exists():
-        return None
-    counterpart = archive_counterpart(file)
-    return counterpart if counterpart is not None and counterpart in documents else None
+def _target_files(root: Path, file: str, documents: Mapping[str, Document]) -> list[str]:
+    """Inspect exact paths only. A competing file, even without metadata, prevents automatic binding."""
+    paths = {file, previous_path(file), grouped_path(file)}
+    counterparts = {other for path in paths if (other := archive_counterpart(path)) is not None}
+    return sorted(path for path in paths | counterparts if path in documents or (root / path).is_file())
 
 
 def _fold(candidates: list[_Candidate]) -> None:
@@ -364,12 +367,3 @@ def exclude(pairs: Sequence[Pair], excludes: Sequence[str]) -> tuple[list[Pair],
         else:
             kept.append(pair)
     return kept, skipped
-
-
-def _present_file(root: Path, file: str) -> bool:
-    """Whether a file stands where the target binds: at ``file`` itself, or when nothing exists there, at its
-    archive counterpart."""
-    if (root / file).exists():
-        return (root / file).is_file()
-    counterpart = archive_counterpart(file)
-    return counterpart is not None and (root / counterpart).is_file()

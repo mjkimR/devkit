@@ -10,7 +10,7 @@ The result names the activity branch (``branch``: ``plan-<slug>`` or ``dev-<slug
 prefix, which names the proposal. A project that deploys the ``development`` bundle then needs two cleanups the merge cannot
 do:
 
-- ``docs/proposals/PROP-<slug>/``: a handoff deleted the proposal in the worktree; the merge removed its tracked
+- ``docs/work/proposals/PROP-<slug>/``: a handoff deleted the proposal in the worktree; the merge removed its tracked
   files here but leaves the empty directories (``PruneProposalsUseCase``);
 - the task's work scope record: its worktree is gone, so the record is stale (``CAP-COLL-work-scope-registry``).
   Only the records of the finished worktree are removed, at the revision read here, as ``scope sweep --apply``
@@ -49,7 +49,7 @@ from devkit_docs.features.documents.services.workspace import classify_workspace
 
 from devkit_spec.base.axes import is_sdd_owned
 from devkit_spec.base.errors import PostFinishCleanupNotice, ProposalCleanupWarning, SpecError
-from devkit_spec.base.units import is_spec_dir, proposal_unit
+from devkit_spec.base.units import PROPOSAL_ROOTS, is_spec_dir
 from devkit_spec.features.proposals.usecases.prune import PruneProposalsUseCase
 from devkit_spec.features.proposals.usecases.scaffold import require_slug
 from devkit_spec.features.scope.models.model import Verdict
@@ -72,19 +72,21 @@ def _cleanup_enabled(base: Path, slug: str, tip: str | None = None) -> bool:
     slug = _prune_slug(slug)
     if not slug:
         return installed
-    proposal = f"{proposal_unit(slug)}/proposal.md"
+    proposals = [f"{prefix}/PROP-{slug}/proposal.md" for prefix in PROPOSAL_ROOTS]
     if tip is None:
         paths = [p.relative_to(base).as_posix() for p in base.glob(f"specs/*/*-{slug}/spec.md")]
-        if (base / proposal).exists():
-            paths.append(proposal)
-        paths.extend(p.relative_to(base).as_posix() for p in base.glob(f"docs/packages/*/{proposal[5:]}"))
+        for proposal in proposals:
+            if (base / proposal).exists():
+                paths.append(proposal)
+            paths.extend(p.relative_to(base).as_posix() for p in base.glob(f"docs/packages/*/{proposal[5:]}"))
     else:
-        raw = run_git(base, "ls-tree", "-rz", "--name-only", tip, "--", "specs", proposal_unit(slug), "docs/packages")
+        bundles = [f"{prefix}/PROP-{slug}" for prefix in PROPOSAL_ROOTS]
+        raw = run_git(base, "ls-tree", "-rz", "--name-only", tip, "--", "specs", *bundles, "docs/packages")
         paths = raw.decode("utf-8", errors="surrogateescape").split("\0")
     anchors = [
         path
         for path in paths
-        if unnamespaced(path) == proposal
+        if unnamespaced(path) in proposals
         or (path.endswith("/spec.md") and path.count("/") == 3 and is_spec_dir(PurePosixPath(path).parent.name, slug))
     ]
     for path in anchors:
@@ -109,14 +111,19 @@ def _prune_slug(slug: str) -> str:
         return ""
 
 
-def _prune_step(base: Path, slug: str) -> tuple[bool, list[str | AdvisoryError]]:
+def _prune_step(
+    base: Path, slug: str, approved: tuple[str, ...] | None = None
+) -> tuple[bool, list[str | AdvisoryError]]:
     lines: list[str | AdvisoryError] = []
     try:
-        pruned = PruneProposalsUseCase().execute(base, slug)
+        pruned = PruneProposalsUseCase().execute(base, slug, approved=approved)
     except SpecError:  # a slug that cannot name a proposal has none to prune
         pruned = []
     except OSError as exc:  # a directory that cannot be listed or removed: report it and still sweep
-        target = proposal_unit(slug)
+        target = next(
+            (f"{p}/PROP-{slug}" for p in PROPOSAL_ROOTS if (base / p / f"PROP-{slug}").is_dir()),
+            f"{PROPOSAL_ROOTS[-1]}/PROP-{slug}",
+        )
         lines.append(
             ProposalCleanupWarning(
                 f"the empty proposal directories of {target} could not be pruned: {exc}",
@@ -170,11 +177,23 @@ def _proposal_targets(context: IntegrationContext) -> tuple[CleanupTarget, ...]:
     slug = _prune_slug(slug_of(plan.branch))
     if not slug:
         return ()
-    identity = proposal_unit(slug)
-    history = run_git(
-        Path(plan.base), "log", "-1", "--full-history", "--format=%H", plan.source_sha, plan.target_sha, "--", identity
-    )
-    return (CleanupTarget(KIND_PROPOSAL, identity, plan.source_sha),) if history.strip() else ()
+    targets = []
+    for prefix in PROPOSAL_ROOTS:
+        identity = f"{prefix}/PROP-{slug}"
+        history = run_git(
+            Path(plan.base),
+            "log",
+            "-1",
+            "--full-history",
+            "--format=%H",
+            plan.source_sha,
+            plan.target_sha,
+            "--",
+            identity,
+        )
+        if history.strip():
+            targets.append(CleanupTarget(KIND_PROPOSAL, identity, plan.source_sha))
+    return tuple(targets)
 
 
 def _parse_targets(
@@ -325,7 +344,9 @@ class _Cleanup:
         done = True
         items: list[str | AdvisoryError] = []
         if prune_targets:
-            prune_ok, prune_items = _prune_step(base, slug_of(context.finish.branch))
+            prune_ok, prune_items = _prune_step(
+                base, slug_of(context.finish.branch), tuple(target.identity for target in prune_targets)
+            )
             done = done and prune_ok
             items.extend(prune_items)
         try:

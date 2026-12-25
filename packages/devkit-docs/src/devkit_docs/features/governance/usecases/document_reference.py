@@ -17,12 +17,12 @@ typed role relation fields on indexed materials:
   (handoff removes the proposal, so the pair is an unfinished handoff or a reused slug);
 - identity checks over every targeted document, materials and completed specs included: a malformed ``aliases``
   field, and an alias that another document declares as its ID or that several documents declare;
-- in the ID-free steering files (the Markdown files directly in ``docs/steering/`` or in a registered namespace's
-  ``docs/packages/<name>/steering/``, other than ``README.md``), every backtick-quoted ID must resolve and must not be
+- in the ID-free steering files (the Markdown files directly in ``docs/reference/background/`` or in a registered namespace's
+  ``docs/packages/<name>/reference/background/``, other than ``README.md``), every backtick-quoted ID must resolve and must not be
   an alias, and the Owner cells of the five-column tables of the root and registered namespace ``steering/glossary.md`` files likewise; neither
   is added to the reference graph;
 - in the quick references (the ID-free Markdown files the ``quick_references`` setting matches, by default
-  ``docs/development/``, ``guides/`` and the package and tool READMEs), every backtick-quoted ID must resolve, and one
+  ``docs/reference/development/``, ``guides/`` and the package and tool READMEs), every backtick-quoted ID must resolve, and one
   written with an alias is fixable; they are not added to the reference graph either;
 - a rule citation (``<CAP ID>#<fragment>``, ``ADR-rule-references``) whose fragment is not a valid slug or whose
   slug the resolved capability declares no rule for, in current documents, steering files and quick references; in
@@ -46,6 +46,7 @@ from dataclasses import dataclass, field
 
 from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation, match_path, validate_pattern
 from devkit_agt.features.rules.services.builtins import BaseRule
+from devkit_dist.base.docs_layout import grouped_path
 
 from devkit_docs.features.documents import Document, DocumentIndex, Reference, is_id, relation_prefixes
 from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_rule_slug
@@ -63,12 +64,19 @@ from devkit_docs.features.governance import (
     reportable,
     workspace_problems,
 )
+from devkit_docs.features.governance.services.documents import require_layout
 
 RULE_ID = "RULE-document-reference"
 _CITED = re.compile(rf"(?<!`)`({ID_SOURCE})`(?!`)")
 _CITED_RULE = re.compile(rf"(?<!`)`{CITATION_SOURCE}`(?!`)")
 # The repository's ID-free quick references: developer references, installation guides and package READMEs.
-QUICK_REFERENCES = ("docs/development/**/*.md", "guides/**/*.md", "packages/*/README.md", "tools/*/README.md")
+QUICK_REFERENCES = (
+    "docs/reference/development/**/*.md",
+    "docs/development/**/*.md",
+    "guides/**/*.md",
+    "packages/*/README.md",
+    "tools/*/README.md",
+)
 # The relation fields a spec material (``is_material``) may carry and that are checked in it.
 _ROLE_FIELDS = frozenset({"related_designs", "related_domains", "related_operations"})
 type Add = Callable[..., None]
@@ -138,6 +146,17 @@ class DocumentReferenceRule(BaseRule):
             guide="guide.md",
             related=("docs:living-spec-writing",),
         )
+
+    @staticmethod
+    def relocated_markdown_target(ctx: RuleContext, source: str, target: str) -> str | None:
+        """Preserve original dated evidence links in completed or returned work outside feedback."""
+        if (
+            source.startswith("specs/")
+            and target.startswith("docs/materials/")
+            and document_index(ctx).is_historical_path(source)
+        ):
+            return grouped_path(target)
+        return None
 
     def validate_settings(self, settings: DocumentReferenceSettings) -> None:
         for pattern in settings.quick_references:
@@ -547,6 +566,7 @@ class DocumentReferenceRule(BaseRule):
         return found
 
     def fix(self, ctx: RuleContext) -> list[str]:
+        require_layout(ctx)
         index = document_index(ctx)
         invalid = workspace_problems(ctx)
         changed: list[str] = []
@@ -634,7 +654,7 @@ def _rewrite_owners(text: str, index: DocumentIndex) -> str:
 
 def _steering_directories(ctx: RuleContext) -> list[str]:
     """``docs/steering`` and the steering directory of every registered namespace."""
-    return [f"{root}/steering" for root in docs_roots(namespaces(ctx))]
+    return [f"{root}/{kind}" for root in docs_roots(namespaces(ctx)) for kind in ("steering", "reference/background")]
 
 
 def _is_steering(path: str, directories: Sequence[str]) -> bool:

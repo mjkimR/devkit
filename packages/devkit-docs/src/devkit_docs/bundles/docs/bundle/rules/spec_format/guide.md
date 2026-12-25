@@ -8,13 +8,13 @@ be indexed, searched or referenced. The rule checks that the fields are present,
 Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-convention`.
 
 - **Phase and severity**: `linter`, `error`.
-- **What is checked**: the targeted Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`,
-  `docs/architecture/`, `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/` and `docs/roadmap/`,
+- **What is checked**: the targeted Markdown files under `docs/behavior/capabilities/`, `docs/behavior/usecases/`, `docs/behavior/ux/`,
+  `docs/system/architecture/`, `docs/system/designs/`, `docs/system/domain/`, `docs/reference/operations/`, `docs/work/proposals/` and `docs/work/roadmap/`,
   and under the same directories (except `proposals/`) of each namespace docs root (`docs/packages/<name>/`,
   registered in `[[tool.docs.namespaces]]`), and under those Living Spec and roadmap directories of every docs root's
   `_archive/`, checked as their logical directory, even when they declare no ID. Architecture documents get the
   frontmatter, `id`, `title` and status checks, not the formal role checks. Milestones
-  (`roadmap/` and `_archive/roadmap/` of `docs/` and of a registered `docs/packages/<name>/`, and the legacy
+  (`work/roadmap/` and `_archive/work/roadmap/` of `docs/` and of a registered `docs/packages/<name>/`, and the legacy
   `roadmap/_archive/`) also need
   `created_at` and a lifecycle `status`; `done` and `dropped` milestones are history, checked only when named as
   explicit targets.
@@ -33,8 +33,8 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
   Current anchors are checked when targeted, a completed spec or valid returned Adaptive attempt only
   when named as an explicit target; a run that targets `.devkit/config.toml` checks every current anchor not matched
   by `[rules] exclude`, since a change to the registry can invalidate them.
-- **The `planning_effort` and `dev_effort` fields**: checked in proposal anchors (`docs/proposals/PROP-<slug>/proposal.md`
-  and `docs/proposals/PROP-<slug>.md`) when present; each must be one of `low`, `medium` or `high`.
+- **The `planning_effort` and `dev_effort` fields**: checked in proposal anchors (`docs/work/proposals/PROP-<slug>/proposal.md`
+  and `docs/work/proposals/PROP-<slug>.md`) when present; each must be one of `low`, `medium` or `high`.
 
 ## 2. Cause of Violation
 
@@ -73,7 +73,7 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
   The path derives the ID from the file stem, except a design bundle's `<area>/DESIGN-<slug>/design.md`
   (`DESIGN-<slug>`, also the default title), a bundle's `PROP-<slug>/proposal.md` (`PROP-<slug>`),
   `target-docs.md` (`PROP-<slug>-target`) and `feedback/<name>.md` (`FB-<name>`). Any other file under
-  `docs/proposals/` than these, `PROP-<slug>.md` and `decisions/PADR-<name>.md` derives no ID: its missing `id` is
+  `docs/work/proposals/` than these, `PROP-<slug>.md` and `decisions/PADR-<name>.md` derives no ID: its missing `id` is
   reported without a fix and set by hand.
 
   It never touches a malformed block, a field of the wrong type, any other invalid status or a file that is not
@@ -101,7 +101,7 @@ removes a file from every rule.
 
 ## 6. Examples
 
-A capability (`docs/capabilities/<area>/CAP-<AREA>-<slug>.md`):
+A capability (`docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md`):
 
 ```yaml
 ---
@@ -114,7 +114,7 @@ usecases:
 ---
 ```
 
-A use case (`docs/usecases/<area>/UC-<slug>.md`):
+A use case (`docs/behavior/usecases/<area>/UC-<slug>.md`):
 
 ```yaml
 ---

@@ -96,6 +96,23 @@ def _run(root: Path) -> dict[str, list[dict[str, object]]]:
     return module.active_work(root, DocumentIndex.load(root).documents)
 
 
+def test_pinned_grouped_proposal_uses_its_own_capability_area(repo: Path) -> None:
+    git(repo, "checkout", "-qb", "plan-grouped")
+    (repo / "docs/behavior").mkdir()
+    (repo / "docs/work").mkdir()
+    (repo / "docs/capabilities").rename(repo / "docs/behavior/capabilities")
+    (repo / "docs/proposals").rename(repo / "docs/work/proposals")
+    path = "docs/work/proposals/PROP-grouped/proposal.md"
+    write(repo, path, _proposal("grouped", "reviewing", ("a/CAP-A-x.md",)))
+    _commit(repo, "group by purpose")
+    git(repo, "checkout", "-q", "main")
+    result = _run(repo)
+    assert result["skipped"] == []
+    assert ("PROP-grouped", "reviewing", "plan-grouped", (("docs/behavior/capabilities/a/CAP-A-x.md", "owns"),)) in (
+        _summary(result)
+    )
+
+
 def _summary(result: dict[str, list[dict[str, object]]]) -> list[tuple[object, ...]]:
     return [
         (item["id"], item["status"], item["ref"], tuple((p["path"], p["via"]) for p in item["paths"]))  # type: ignore[index, union-attr]

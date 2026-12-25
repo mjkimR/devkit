@@ -251,8 +251,8 @@ Only run these checks with a document runtime that includes the graph commands. 
 Run `uv run devkit docs graph paths ID --direction in` with the ID of an existing document. In a Git project,
 `uv run devkit docs graph changes --staged` lists the staged citation changes. It writes no file, and an empty change
 list is valid. The rules decide link validity. See
-[following a citation](../docs/development/reference/docs.md#follow-a-citation) and
-[UX matrix examples](../docs/development/reference/docs.md#trace-an-action-to-its-source).
+[following a citation](../docs/reference/development/reference/docs.md#follow-a-citation) and
+[UX matrix examples](../docs/reference/development/reference/docs.md#trace-an-action-to-its-source).
 
 When Cypher was requested, test the engine itself. An empty repository can return zero rows.
 
@@ -314,7 +314,7 @@ upgrade below. Projects using neither can keep development absent.
   `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`
   ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it). A user-global skill of the
   same name can shadow the project copy, so first make the check in
-  [`CAP-DIST-essential-bundle`](../docs/capabilities/distribution/CAP-DIST-essential-bundle.md).
+  [`CAP-DIST-essential-bundle`](../docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md).
 - Upgrading across 0.2.0: the moved packages' Git URLs change their `subdirectory=` path
   ([0.2.0 path migration](#020-path-migration)). Re-declare each requirement whose path changed with the new path.
 - For a project with the retired MCP server, include these manual cleanup steps in the upgrade plan.
@@ -408,7 +408,7 @@ never a bare package name), then run `devkit add --global <bundle>[:<preset>]` (
 writes `~/.config/devkit/` and each host's user asset directories (`~/.claude/skills/`, `~/.agents/skills/`,
 `~/.gemini/config/skills/` and their agent directories) and nothing in a repository. Only assets a bundle marks
 `global_eligible` qualify; `GLOBAL_ASSET_INELIGIBLE` names the rest, so offer another preset instead. Check it with
-`devkit status --global`; the [distribution reference](../docs/development/reference/distribution.md#user-global-scope)
+`devkit status --global`; the [distribution reference](../docs/reference/development/reference/distribution.md#user-global-scope)
 has the details. Never move or delete an existing link or file under those directories yourself: report the paths a
 `WORKSPACE_UNSAFE` or `SYNC_CONFLICT` names.
 

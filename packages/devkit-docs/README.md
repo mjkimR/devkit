@@ -32,7 +32,7 @@ Run `uv run devkit docs refs ID --direction in` to see which documents cite one.
 `uv run devkit docs graph paths ID --direction in` for further hops, citation counts and the cited rules. Run
 `uv run devkit docs graph changes --staged` to review the commit index against HEAD. Omit `--staged` for working changes.
 `uv run devkit docs graph detail HANDLE` opens the source lines of any listed hop, route or change. See
-[the docs reference](../../docs/development/reference/docs.md#follow-a-citation).
+[the docs reference](../../docs/reference/development/reference/docs.md#follow-a-citation).
 Only `graph query` requires the optional `graph` extra and extension-enabled SQLite 3.45 or newer. Read
 `uv run devkit docs graph schema` before writing a statement.
 
@@ -70,7 +70,7 @@ just test docs
 
 ## Documentation
 
-- Reference: [devkit_docs](../../docs/development/reference/docs.md) (commands, plugin, configuration, codes, entry
+- Reference: [devkit_docs](../../docs/reference/development/reference/docs.md) (commands, plugin, configuration, codes, entry
   points, document placement, bundle and subagents).
 - Capabilities: `CAP-DOCS-document-model`, `CAP-DOCS-document-lookup`, `CAP-DOCS-contract-evidence`,
   `CAP-DOCS-volatile-remarks`, `CAP-DOCS-namespaces`, `CAP-DOCS-docs-bundle`, `CAP-DIST-agent-projections`.

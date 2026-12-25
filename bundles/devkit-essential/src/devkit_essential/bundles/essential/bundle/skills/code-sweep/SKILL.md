@@ -54,7 +54,7 @@ Before Start, read and follow the [run protocol](references/run-protocol.md) for
    - with tests selected, the aims that change a tests finding (responsiveness, resource budget, tolerated late
      failure detection); read everything else from the repository;
    - the report path, if the repository has no materials location (a documented directory for working materials,
-     such as `docs/materials/`).
+     such as `docs/decisions/materials/`).
 
    In an unattended run, do not wait and choose nothing for the user. Settle each unanswered item as follows:
    - areas, scope or a needed report path: end the run before step 3 and skip sections 2 to 5. Name the missing

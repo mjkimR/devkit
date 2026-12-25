@@ -43,7 +43,7 @@ class CheckBacklogUseCase(BaseUseCase):
         anchor = proposal_anchor(root, slug)
         rel = anchor.relative_to(root).as_posix()
         if not anchor.is_file():
-            missing = f"{proposal_unit(slug)}/proposal.md"
+            missing = f"{proposal_unit(root, slug)}/proposal.md"
             raise ProposalNotFoundError(
                 f"PROP-{slug} has no proposal: neither {missing} nor {rel} exists", target_files=[missing]
             )

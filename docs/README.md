@@ -4,24 +4,51 @@ This project manages its documentation based on **Spec-Driven Development (SDD)*
 
 ---
 
+## Where to file a delivery choice
+
+Put shared project values in `direction/steering/` and area values in `direction/steering/<area>/`.
+Keep a feature's intent under `direction/intents/<area>/`. File an adopted rationale under
+`decisions/records/` and an open proposal under `work/proposals/`.
+
+| Statement | Edit here |
+| --- | --- |
+| A delivery command's interface promise | Keep the interface in `behavior/capabilities/delivery/` and link the governing subject. |
+| A delivery rule before transfer | Edit its owning capability in the same directory. |
+| The rule after transfer | Edit only `direction/invariants/delivery/INV-<slug>.md`. Keep its model in the adjacent `INV-<slug>/model/`. |
+| How the command works | Explain the mechanism in `system/designs/delivery/`. |
+| What a term means | Edit `reference/background/glossary.md`. |
+
+A design or glossary cannot change the interface. Reserve the invariant path until the project supports that kind.
+
+For a small fix, compare `CAP-DLV-adaptive-development#host-discretion` with
+`CAP-DIST-essential-bundle#active-delegation` and `CAP-DIST-essential-bundle#unit-size`.
+A host with subagents running explicit orchestration delegates dependent diagnosis, edit and test steps as one
+unit. Adaptive leaves the choice to the Host. Check the exceptions and basis at the source.
+
+```sh
+uv run devkit docs choices --subject delegation --namespace global --text
+```
+
+For an installed tree, follow [the upgrade procedure](reference/development/reference/docs.md#switch-an-installed-root).
+
 ## 1. Documentation Directory Map
 
 | Directory | Focus Area | Description |
 | :--- | :--- | :--- |
-| **`architecture/`** | System Architecture | System blueprints (C4 L1-L3, runtime sequences, deployment infrastructure, cross-cutting concepts) |
-| **`capabilities/`** | System Capabilities (Living Spec) | Permanent functional capabilities and contracts partitioned by area (`CAP-<AREA>-<slug>`) |
-| **`decisions/`** | Architecture Decisions (ADR) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
-| **`usecases/`** | Use Cases | How each actor reaches a goal: main success scenario, extensions, postconditions, acceptance criteria (`UC-<slug>`) |
-| **`ux/`** | UX Documents | What a person sees and operates: one screen, modal or panel per document, linked from the use case steps it serves (`UX-<slug>`) |
-| **`designs/`** | Implementation Design | Formal DESIGN IDs for mechanisms, worked examples and datasheets, one bundle per design (`<area>/DESIGN-<slug>/design.md`); parent-owned support lives in the bundle, and independent details are peer bundles |
-| **`domain/`** | Domain Models | Formal DOMAIN IDs for concepts, identities, relationships and lifecycles (`<area>/DOMAIN-<slug>.md`; support under `<ID>/artifacts/`) |
-| **`operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |
-| **`roadmap/`** | Milestones | Planned and active milestone themes (`MS-<slug>.md`); see `roadmap/README.md` |
-| **`_archive/`** | Archive | Retired Living Spec documents and done or dropped milestones, kept resolvable under the same kind directories (`_archive/capabilities/...`, `_archive/roadmap/...`) |
-| **`materials/`** | Reference & Spikes | Technical spikes, benchmarks, external libraries, competitor analysis reports |
-| **`proposals/`** | Proposals | Pre-spec proposals that plan uncertain work (`PROP-<slug>`) |
-| **`development/`** | Development & Collaboration | Local environment setup, Git workflow, commit/PR conventions, CI/CD pipelines, and CLI/API quick references in `development/reference/` |
-| **`steering/`** | Steering Documents | Project-wide background read on demand, one ID-free file per topic with `title` and `summary` frontmatter: `glossary.md` (ubiquitous terminology), `ux-objects.md` (UX object register) and `glossary.yaml` (search synonyms); `devkit get-context docs` lists each `.md` file's title and summary |
+| **`system/architecture/`** | System Architecture | System blueprints (C4 L1-L3, runtime sequences, deployment infrastructure, cross-cutting concepts) |
+| **`behavior/capabilities/`** | System Capabilities (Living Spec) | Permanent functional capabilities and contracts partitioned by area (`CAP-<AREA>-<slug>`) |
+| **`decisions/records/`** | Architecture Decisions (ADR) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
+| **`behavior/usecases/`** | Use Cases | How each actor reaches a goal: main success scenario, extensions, postconditions, acceptance criteria (`UC-<slug>`) |
+| **`behavior/ux/`** | UX Documents | What a person sees and operates: one screen, modal or panel per document, linked from the use case steps it serves (`UX-<slug>`) |
+| **`system/designs/`** | Implementation Design | Formal DESIGN IDs for mechanisms, worked examples and datasheets, one bundle per design (`<area>/DESIGN-<slug>/design.md`); parent-owned support lives in the bundle, and independent details are peer bundles |
+| **`system/domain/`** | Domain Models | Formal DOMAIN IDs for concepts, identities, relationships and lifecycles (`<area>/DOMAIN-<slug>.md`; support under `<ID>/artifacts/`) |
+| **`reference/operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |
+| **`work/roadmap/`** | Milestones | Planned and active milestone themes (`MS-<slug>.md`); see `work/roadmap/README.md` |
+| **`_archive/`** | Archive | Retired Living Spec documents and done or dropped milestones, kept resolvable under the same kind directories (`_archive/behavior/capabilities/...`, `_archive/work/roadmap/...`) |
+| **`decisions/materials/`** | Reference & Spikes | Technical spikes, benchmarks, external libraries, competitor analysis reports |
+| **`work/proposals/`** | Proposals | Pre-spec proposals that plan uncertain work (`PROP-<slug>`) |
+| **`reference/development/`** | Development & Collaboration | Local environment setup, Git workflow, commit/PR conventions, CI/CD pipelines, and CLI/API quick references in `reference/development/reference/` |
+| **`reference/background/`** | Background | Project-wide background read on demand, one ID-free file per topic with `title` and `summary` frontmatter: `glossary.md` (ubiquitous terminology), `ux-objects.md` (UX object register) and `glossary.yaml` (search synonyms); `devkit get-context docs` lists each `.md` file's title and summary |
 
 ---
 
@@ -29,7 +56,7 @@ This project manages its documentation based on **Spec-Driven Development (SDD)*
 
 1. **Orthogonal M:N Relationship Between Capabilities and Use Cases**:
    - A use case may traverse multiple functional capability areas.
-   - `capabilities/` and `usecases/` cross-reference each other via Markdown Frontmatter (`usecases:` and `capabilities:`).
+   - `behavior/capabilities/` and `behavior/usecases/` cross-reference each other via Markdown Frontmatter (`usecases:` and `capabilities:`).
 2. **Separation of Durable Backbone (`docs/`) and Ephemeral Task Specs (`specs/`)**:
    - `docs/` is the permanent Living Spec maintained throughout the system lifecycle.
    - Sprint/ticket task specifications reside in `specs/`; completed bundles remain in place as work history.
@@ -50,9 +77,9 @@ This project manages its documentation based on **Spec-Driven Development (SDD)*
 
 ## 4. Finding Module Documentation
 
-- Behavior and contracts: `capabilities/<area>/CAP-<AREA>-<slug>.md`.
-- Component structure, dependencies, and runtime flows: `architecture/ARCH-*.md`.
-- CLI usage, configuration, error codes, and library examples: [Module References](development/reference/README.md).
+- Behavior and contracts: `behavior/capabilities/<area>/CAP-<AREA>-<slug>.md`.
+- Component structure, dependencies, and runtime flows: `system/architecture/ARCH-*.md`.
+- CLI usage, configuration, error codes, and library examples: [Module References](reference/development/reference/README.md).
 
 Module references point to the durable capability and architecture documents; maintain each contract there once.
 Refer to ID-bearing documents by full ID; use ordinary links for quick references and other documents without IDs.

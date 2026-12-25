@@ -41,6 +41,15 @@ def _anchor(workflow: str, status: str = "draft") -> str:
     return f"---\nid: X\nstatus: {status}\nworkflow: {workflow}\n---\n# x\n"
 
 
+def test_attach_checks_a_grouped_proposal_at_its_exact_committed_depth(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    unit = "docs/work/proposals/PROP-login"
+    deeper = "docs/work/proposals/nested/PROP-login"
+    tip = _commit(root, "plan-login", {f"{path}/proposal.md": _anchor("sdd-proposal") for path in (unit, deeper)})
+    assert not attach_check(root, "plan-login", unit, tip)
+    assert attach_check(root, "plan-login", deeper, tip)
+
+
 def test_a_plan_branch_carries_its_proposal_bound_to_sdd_proposal(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     tip = _commit(root, "plan-login", {f"{PROPOSAL}/proposal.md": _anchor("sdd-proposal")})

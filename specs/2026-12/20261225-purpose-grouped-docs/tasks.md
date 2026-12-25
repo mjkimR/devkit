@@ -13,13 +13,13 @@ plan: PLAN-purpose-grouped-docs
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit`
 
 ## Phase 2. Prepare readers
-- [ ] **Task 2**: Exercise readers, work transitions, selection and refusal before moving files.
+- [x] **Task 2**: Exercise readers, work transitions, selection and refusal before moving files.
   - **_Boundary**: `packages/devkit-docs/`, `packages/devkit-development/`, `packages/devkit-dist/`, `packages/devkit-agt/`, `libs/`, `extensions/`, `scripts/`, `tools/devkit-dev/`, `tests/`, `models/`, `bundles/`
   - _Requirements: AC-02, AC-03, AC-04, AC-05_
   - **Verification**: `just test-affected`
 
 ## Phase 3. Switch live paths
-- [ ] **Task 3**: Switch mapped owners with their links, selected seeds, guidance, patterns and consumers.
+- [x] **Task 3**: Switch mapped owners with their links, selected seeds, guidance, patterns and consumers.
   - **_Boundary**: `docs/`, `packages/devkit-docs/`, `packages/devkit-development/`, `packages/devkit-dist/`, `packages/devkit-agt/`, `extensions/`, `bundles/`, `libs/`, `models/`, `scripts/`, `tools/devkit-dev/`, `tests/`, `guides/`, `.devkit/config.toml`, `.devkit/installation.json`, `AGENTS.md`, `README.md`
   - _Requirements: AC-01, AC-02, AC-03, AC-06_
   - **Verification**: `uv run devkit sync --check` and `uv run devkit rules check`

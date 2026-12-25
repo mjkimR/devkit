@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from devkit_dist.base.docs_layout import previous_path
+
 from devkit_docs.base.layout import PROPOSALS, bundle_of, is_proposal_anchor, is_spec_anchor, unnamespaced
 from devkit_docs.features.documents.models.ids import Kind
 
@@ -171,5 +173,5 @@ def is_unit_anchor(document: Document) -> bool:
     return (
         document.kind is Kind.PROPOSAL
         and is_proposal_anchor(path)
-        and (bundle_of(path) is not None or document.path == f"{PROPOSALS}/{document.id}.md")
+        and (bundle_of(path) is not None or previous_path(document.path) == f"{PROPOSALS}/{document.id}.md")
     )

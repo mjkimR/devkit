@@ -7,16 +7,13 @@ from pathlib import Path
 from typing import Protocol, Self
 
 from devkit_core.base.errors import ArgumentError
+from devkit_dist.base.docs_layout import docs_directory, grouped_path, select_grouped
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import PROPOSAL_FILE, PROPOSALS
 
-PROPOSAL_UNIT = re.compile(r"(?:.+/)?docs/proposals/PROP-(?P<slug>[^/]+)")
+PROPOSAL_UNIT = re.compile(r"(?:.+/)?docs/(?:work/)?proposals/PROP-(?P<slug>[^/]+)")
 SPEC_UNIT = re.compile(r"(?:.+/)?specs/\d{4}-\d{2}/\d{8}-(?P<slug>[^/]+)")
-
-
-def proposal_unit(slug: str) -> str:
-    """The proposal bundle directory of ``slug``: ``docs/proposals/PROP-<slug>``."""
-    return f"{PROPOSALS}/PROP-{slug}"
+PROPOSAL_ROOTS = (PROPOSALS, grouped_path(PROPOSALS))
 
 
 class TreePath(Protocol):
@@ -24,20 +21,40 @@ class TreePath(Protocol):
 
     def __truediv__(self, value: str, /) -> Self: ...
     def is_dir(self) -> bool: ...
+    def is_file(self) -> bool: ...
+
+
+# [SHARED: proposal_unit topic=documents summary="Find the physical proposal directory of a slug"]
+# [USE_WHEN: "selecting a proposal directory for a checkout or source reader"]
+# [NOT_WHEN: "looking for competing or abandoned directories in both layouts"]
+def proposal_unit(root: TreePath, slug: str) -> str:
+    """Select the checkout's layout before writes. Source readers only inspect their own tree."""
+    if isinstance(root, Path):
+        directory = f"docs/{docs_directory(root / 'docs', 'proposals')}"
+    else:
+        # ReaderPath also wraps a checkout for scope collection. Empty leftovers cannot select its layout.
+        paths = (
+            path.removeprefix("docs/")
+            for prefix in PROPOSAL_ROOTS
+            for path in (f"{prefix}/PROP-{slug}/{PROPOSAL_FILE}", f"{prefix}/PROP-{slug}.md")
+            if (root / path).is_file()
+        )
+        directory = grouped_path(PROPOSALS) if select_grouped(paths) else PROPOSALS
+    return f"{directory}/PROP-{slug}"
 
 
 # [SHARED: proposal_anchor topic=documents summary="Locate the main file of a proposal, bundle or single file"]
 # [USE_WHEN: "opening a proposal by its slug"]
 # [NOT_WHEN: "locating a file inside a spec bundle"]
 def proposal_anchor[P: TreePath](root: P, slug: str) -> P:
-    """The anchor file of proposal ``slug`` under ``root``: ``docs/proposals/PROP-<slug>/proposal.md`` when that
-    bundle directory exists, else the single file ``docs/proposals/PROP-<slug>.md``.
+    """The selected proposal bundle's ``proposal.md`` or, without its directory, the single-file proposal.
 
     The anchor is not checked for existence: each caller raises its own not-found error. A bundle anchor is named
     ``proposal.md`` (``PROPOSAL_FILE``), a single-file one never is.
     """
-    bundle = root / proposal_unit(slug)
-    return bundle / PROPOSAL_FILE if bundle.is_dir() else root / f"{proposal_unit(slug)}.md"
+    unit = proposal_unit(root, slug)
+    bundle = root / unit
+    return bundle / PROPOSAL_FILE if bundle.is_dir() else root / f"{unit}.md"
 
 
 def spec_bundle_dir(root: Path, value: str) -> str:

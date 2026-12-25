@@ -15,7 +15,7 @@ boundaries:                           # declared scope impact (owns) and exclude
   owns:                               # existing paths (RULE-proposal-boundaries); a path to create: its nearest existing parent
     - capabilities/<area>/
   excludes:                           # a document ID rename owns, never excludes, the ADRs, PADRs and specs/**/feedback/ files citing the old ID: devkit rules fix rewrites them
-    - docs/decisions/
+    - docs/decisions/records/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 planning_effort: medium               # low | medium | high: Planning activity-effort hint
 dev_effort: medium                    # low | medium | high: Development activity-effort hint

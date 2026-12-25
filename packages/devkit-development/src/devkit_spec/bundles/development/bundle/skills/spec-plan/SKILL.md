@@ -12,8 +12,8 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 ## Procedure
 
 1. **Invariants**: check the design against accepted ADRs (`devkit docs search "<topic>" --kind decision`),
-   `docs/architecture/` and the capabilities it touches (`devkit docs refs <CAP-ID> --direction in`). If an
-   architectural invariant must change, propose an ADR (`docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
+   `docs/system/architecture/` and the capabilities it touches (`devkit docs refs <CAP-ID> --direction in`). If an
+   architectural invariant must change, propose an ADR (`docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
    `.devkit/managed/docs/templates/decision.md`). Read planned rules and `status: planned` documents as the
    SDD context's Living Spec and Scope section directs.
 2. **Choices**: inside the agreed intent, take the recommended option and record its reason. Outside it, raise a
@@ -28,7 +28,7 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
    Assess design, domain and operations against the actual change. For each responsibility record affected IDs
    or a prospective canonical destination, changed statements, source identity, one statement owner, maintenance
    action and verification; give a bounded source-based reason when unaffected. Back each unaffected-architecture
-   claim by searching `docs/architecture/` for the changed mechanism's terms and checking every normative line
+   claim by searching `docs/system/architecture/` for the changed mechanism's terms and checking every normative line
    found, not only the one you cite. Select only useful owner/detail links, with no fixed layer order or empty
    document requirement. Read the core role writing instruction before authoring; it owns identity, relations,
    artifacts and entrypoint eligibility.

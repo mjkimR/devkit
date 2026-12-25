@@ -389,7 +389,7 @@ def test_generation_writes_manifest_provenance_and_generated_pages(script, handb
     }
     readme = (handbook / "handbook/en/README.md").read_text()
     assert f"devkit `v0.2.0` at source commit `{head[:12]}`, generated {DATE}" in readme
-    assert f"[`UC-ship-a-change`](https://github.com/{REPOSITORY}/blob/v0.2.0/docs/usecases/" in readme
+    assert f"[`UC-ship-a-change`](https://github.com/{REPOSITORY}/blob/v0.2.0/docs/behavior/usecases/" in readme
     assert "- [Decisions](decisions.md)" in readme
     assert "(영어 원문)" in (handbook / "handbook/ko/README.md").read_text()
     decisions = (handbook / "handbook/en/decisions.md").read_text()

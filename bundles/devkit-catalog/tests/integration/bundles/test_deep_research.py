@@ -200,7 +200,10 @@ def test_retention_contract_and_no_commit_are_stated() -> None:  # AC-07
     synthesis = (SKILL.parent / "references/synthesis.md").read_text()
     workspace = (SKILL.parent / "references/workspace.md").read_text()
     assert_rule(
-        synthesis, "`uv run devkit docs resolve MAT-<slug>`", "`docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`", "absent"
+        synthesis,
+        "`uv run devkit docs resolve MAT-<slug>`",
+        "`docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`",
+        "absent",
     )
     assert_rule(synthesis, "`<YYYYMMDD>-<slug>.md`", "`id: MAT-<slug>`", "`created_at`")
     assert_rule(synthesis, "`Status:`", "`complete`", "`partial`", "open questions", "next investigation")

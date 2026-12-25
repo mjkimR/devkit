@@ -44,7 +44,7 @@ def test_the_decomposer_runs_from_backlog_only_and_the_host_verifies_and_applies
         ("`triage`", "`decomposer`", "read-only", "no envelope", "applies only what the user decides"),
         ("before", "checkout is clean", "`git status --porcelain` empty"),
         ("after", "`git status --porcelain` is still empty", "`spec-delegate` step 4"),
-        ("before applying a split", "`git diff <head> -- docs/proposals/prop-<slug>` is empty"),
+        ("before applying a split", "`git diff <head> -- docs/work/proposals/prop-<slug>` is empty"),
         ("every existing id", "resolves with `devkit docs resolve`"),
         ("proposed child or milestone slug", "must not resolve"),
         ("never assign the parent's open feedback to a child",),
@@ -145,7 +145,11 @@ def test_spec_next_eligibility_reads_no_size_but_keeps_its_order() -> None:
     work = raw("skills/spec-next/references/next-work.md")
     assert_rule(work, "snapshot frontmatter", "membership", "ordering fields", "both kinds of `depends_on`")
     assert_rule(
-        work, "complete milestone set", "`docs/packages/<name>/`", "`_archive/roadmap/`", "before filtering history"
+        work,
+        "complete milestone set",
+        "`docs/packages/<name>/`",
+        "`_archive/work/roadmap/`",
+        "before filtering history",
     )
     assert_rule(work, "eligible", "no true `needs_decompose`", "at any `size`")
     assert "`size` absent or" not in work

@@ -48,7 +48,7 @@ def test_list_shows_a_draft_in_planning_as_reviewing_without_writing(tmp_path: P
         "origin/plan-remote",
     )
     assert shown["PROP-idle"]["status"] == "draft" and "planning_branch" not in shown["PROP-idle"]
-    assert "status: draft" in (root / "docs/proposals/PROP-local/proposal.md").read_text()  # the base is unchanged
+    assert "status: draft" in (root / "docs/work/proposals/PROP-local/proposal.md").read_text()  # the base is unchanged
     text = CliRunner().invoke(devkit_cli, ["docs", "list", "proposal", "--status", "reviewing", "-w", str(root)])
     assert (
         "PROP-local" in text.stdout and "planning_branch=plan-local" in text.stdout and "PROP-idle" not in text.stdout
@@ -92,7 +92,7 @@ def test_backlog_changes_only_a_draft_without_a_planning_branch(tmp_path: Path) 
         )
     missing = CliRunner().invoke(devkit_cli, ["spec", "proposal", "check", "nothing", "-w", str(root)])
     assert missing.exit_code == 2 and "SPEC_PROPOSAL_NOT_FOUND" in missing.stderr
-    assert "[TARGET] docs/proposals/PROP-nothing/proposal.md" in missing.stderr
+    assert "[TARGET] docs/work/proposals/PROP-nothing/proposal.md" in missing.stderr
 
 
 @pytest.mark.contract(
@@ -107,7 +107,7 @@ def test_a_padr_of_a_proposal_in_planning_is_written_on_its_branch_only(tmp_path
         )
         error = json.loads(refused.stdout)["error"]
         assert refused.exit_code == 2 and error["code"] == "SPEC_PROPOSAL_IN_PLANNING" and branch in error["message"]
-        assert not (root / f"docs/proposals/PROP-{slug}/decisions/PADR-pick.md").exists()
+        assert not (root / f"docs/work/proposals/PROP-{slug}/decisions/PADR-pick.md").exists()
     idle = CliRunner().invoke(devkit_cli, ["spec", "proposal", "padr", "idle", "Keep", "-w", str(root)])
     assert idle.exit_code == 0 and idle.stdout.startswith("[PADR: PADR-keep ")  # no Planning branch: Backlog may
     git(root, "switch", "-q", "plan-local")
@@ -119,7 +119,7 @@ def test_a_padr_of_a_proposal_in_planning_is_written_on_its_branch_only(tmp_path
 def test_decomposition_recovery_is_specific_and_preserves_source(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     for slug in ("local", "remote", "done"):
-        parent = root / f"docs/proposals/PROP-{slug}/proposal.md"
+        parent = root / f"docs/work/proposals/PROP-{slug}/proposal.md"
         before = parent.read_bytes()
         result = CliRunner().invoke(
             devkit_cli,
@@ -138,7 +138,7 @@ def test_decomposition_recovery_is_specific_and_preserves_source(tmp_path: Path)
             assert instruction in result.stderr
         assert "Change it on" not in result.stderr
         assert parent.read_bytes() == before
-        assert not (root / "docs/proposals/PROP-child").exists()
+        assert not (root / "docs/work/proposals/PROP-child").exists()
     generic = CliRunner().invoke(devkit_cli, ["spec", "proposal", "check", "local", "-w", str(root)])
     assert "Change it on plan-local" in generic.stderr
     # Returning to draft alone is insufficient; only removing the Planning blocker releases Backlog.
@@ -147,4 +147,4 @@ def test_decomposition_recovery_is_specific_and_preserves_source(tmp_path: Path)
         devkit_cli, ["spec", "proposal", "new", "child", "--decomposed-from", "PROP-local", "-w", str(root)]
     )
     assert created.exit_code == 0, created.output
-    assert "decomposed_from: PROP-local" in (root / "docs/proposals/PROP-child/proposal.md").read_text()
+    assert "decomposed_from: PROP-local" in (root / "docs/work/proposals/PROP-child/proposal.md").read_text()

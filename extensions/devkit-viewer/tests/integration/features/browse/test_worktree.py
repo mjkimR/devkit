@@ -161,7 +161,9 @@ def test_dashboard_lists_a_milestone_core_accepts(repo: Path) -> None:
     }
 
 
-@pytest.mark.parametrize("archive", ["docs/_archive/roadmap", "docs/roadmap/_archive"])
+@pytest.mark.parametrize(
+    "archive", ["docs/_archive/roadmap", "docs/roadmap/_archive", "docs/packages/app/_archive/work/roadmap"]
+)
 @pytest.mark.parametrize("status", ["done", "dropped"])
 def test_dashboard_archive_and_nested_detail(repo: Path, status: str, archive: str) -> None:
     path = f"{archive}/MS-{status}.md"

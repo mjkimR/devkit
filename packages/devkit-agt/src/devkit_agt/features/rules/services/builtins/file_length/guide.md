@@ -34,7 +34,7 @@ consolidated_max_bytes = 65536 # Optional; omitted keeps ordinary budgets.
 
 # Capabilities retain complete interface and failure contracts.
 [[rules.settings.RULE-file-length.overrides]]
-path = "docs/capabilities/**"
+path = "docs/behavior/capabilities/**"
 max_bytes = 65536
 ```
 

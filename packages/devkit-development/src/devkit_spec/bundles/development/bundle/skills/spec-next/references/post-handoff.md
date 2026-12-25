@@ -31,7 +31,7 @@ Review every unresolved link or rewritten reference the handoff reports (`SPEC_P
 The handoff also rewrites a sibling draft's `depends_on` and ID references to the handed-off proposal, even when the
 sibling is in its own Planning: a skipped `depends_on` would dangle once `dev-<slug>` lands. When the sibling's
 Planning merges into the base first, merging the base into `dev-<slug>` conflicts in
-`docs/proposals/PROP-<other>/`. Settle those conflicts with the base-merge recovery of the `spec-integrate` skill
+`docs/work/proposals/PROP-<other>/`. Settle those conflicts with the base-merge recovery of the `spec-integrate` skill
 (`references/recovery.md`): `devkit spec proposal settle-conflicts` keeps the other side of each ID-only rewrite, and
 `devkit rules fix` then rewrites each citation the reference rule reports as `PROP-<slug> was handed off` to
 `SPEC-<slug>`.

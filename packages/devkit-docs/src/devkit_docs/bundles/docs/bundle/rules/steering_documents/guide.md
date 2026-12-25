@@ -2,13 +2,13 @@
 
 ## 1. Overview
 
-`docs/steering/` holds project-wide background that applies to every piece of work but is neither a contract nor
+`docs/reference/background/` holds project-wide background that applies to every piece of work but is neither a contract nor
 evidence: the glossary, the product's purpose, a tone or style guide, a domain overview. One Markdown file covers one
 topic; behavior goes in capabilities and evidence in materials. `devkit get-context docs` lists each file's `title` and `summary` in every agent context, and an agent reads a
 body before a decision its summary covers. This rule keeps that always-loaded list short and readable.
 
 - **Phase and severity**: `linter`, `error`.
-- **What is checked**: the files under the root `docs/steering/` and under `docs/packages/<name>/steering/` of each
+- **What is checked**: the files under the root `docs/reference/background/` and under `docs/packages/<name>/reference/background/` of each
   namespace registered in `[[tool.docs.namespaces]]`, one directory at a time: a directory is checked when at least
   one of its files is targeted, and `max_files` counts each directory on its own. A namespace steering directory
   follows the root contract, including optional `glossary.md`, `glossary.yaml` and `ux-objects.md` registers.
@@ -20,12 +20,12 @@ body before a decision its summary covers. This rule keeps that always-loaded li
 ## 2. Cause of Violation
 
 Each finding is reported at the file, on the line of the key concerned or line 1. A message names the directory it
-concerns: `docs/steering/` below reads `docs/packages/<name>/steering/` in a namespace steering directory.
+concerns: `docs/reference/background/` below reads `docs/packages/<name>/reference/background/` in a namespace steering directory.
 
-- A file in a subdirectory: `steering documents live directly in docs/steering/, not in <dir>/`.
-- A file that is neither Markdown nor `glossary.yaml`: `docs/steering/ holds only Markdown files and glossary.yaml`.
+- A file in a subdirectory: `steering documents live directly in docs/reference/background/, not in <dir>/`.
+- A file that is neither Markdown nor `glossary.yaml`: `docs/reference/background/ holds only Markdown files and glossary.yaml`.
 - A legacy `docs/packages/<name>/glossary.md`, at line 1: `the namespace glossary belongs in
-  docs/packages/<name>/steering/glossary.md`. Move or merge the content into the canonical file with title and
+  docs/packages/<name>/reference/background/glossary.md`. Move or merge the content into the canonical file with title and
   English summary frontmatter; no automatic move is performed.
 - A file that is not UTF-8: `steering document must be UTF-8`. `devkit get-context` would list it with null values.
 - Frontmatter that does not parse: `steering document frontmatter is invalid: <detail>`.
@@ -38,7 +38,7 @@ concerns: `docs/steering/` below reads `docs/packages/<name>/steering/` in a nam
 - A summary longer than `max_summary_length`: `summary has <n> characters (<max> at most)`.
 - A body (the text after the frontmatter) larger than `max_body_bytes`: `body has <n> bytes; at most <max> are
   allowed`, at the first body line.
-- More than `max_files` Markdown files in one directory: `docs/steering/ has <n> Markdown files; at most <max> are
+- More than `max_files` Markdown files in one directory: `docs/reference/background/ has <n> Markdown files; at most <max> are
   allowed`, on each file beyond the limit in sorted order. It is reported whenever any file of that directory is
   targeted, so the commit that adds a file is refused even when the new file sorts first.
 

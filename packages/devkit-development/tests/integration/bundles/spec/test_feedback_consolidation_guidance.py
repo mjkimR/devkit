@@ -79,14 +79,16 @@ def test_collection_selects_terminal_feedback_under_specs_and_reports_exclusions
         ("fails `uv run devkit rules check <file>`", "unknown status"),
     ):
         assert_rule(step, *item)
-    assert_rule(step, "`docs/materials/`", "stays as written")
+    assert_rule(step, "`docs/decisions/materials/`", "stays as written")
     assert_rule(step, "existing resolved `fb-consolidated-...` records", "other statuses stay in place")
 
 
 # AC-07
 def test_grouping_and_the_record_shape() -> None:
     group = _section("## Step 2: Group")
-    assert_rule(group, "capability area", "`docs/capabilities/<area>/`", "`other`", "misgrouped entry is accepted")
+    assert_rule(
+        group, "capability area", "`docs/behavior/capabilities/<area>/`", "`other`", "misgrouped entry is accepted"
+    )
     assert_rule(group, "one group per area and status")
     assert_rule(group, "resolved items for deletion without a record or alias", "every alias")
     assert_rule(group, "group map", "before writing")

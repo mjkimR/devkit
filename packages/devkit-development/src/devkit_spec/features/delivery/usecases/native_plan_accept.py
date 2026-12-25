@@ -120,7 +120,6 @@ class _Acceptance:
     def __init__(self, root: Path, slug: str, mode: str = "accept_and_handoff", *, task_context: str | None = None):
         self.root, self.slug = root, slug
         self.task_context = task_context
-        self.unit = proposal_unit(slug)
         self.requested_mode = mode
         self.mode, self.effort = mode, DEFAULT_EFFORT
         self.actor = "user"
@@ -132,6 +131,7 @@ class _Acceptance:
     def preview(self, context: IntegrationContext) -> Readiness:
         plan = context.finish
         self.source = Path(plan.path)
+        self.unit = proposal_unit(self.source, self.slug)
         require_sdd(self.source, task_context=self.task_context)
         require_formal(self.source, self.source / self.unit / "proposal.md")
         meta = parse((self.source / self.unit / "proposal.md").read_text()).data or {}

@@ -512,6 +512,17 @@ def test_malformed_envelope_is_failed_check(repo: Path) -> None:
     assert result["checks"]["envelopes"]["result"]["errors"][0]["code"] == "ENVELOPE_INVALID"
 
 
+def test_worker_resumes_grouped_proposal_from_previous_marker(repo: Path) -> None:
+    git(repo, "checkout", "-qb", "plan-example")
+    git(repo, "config", "branch.plan-example.devkitUnit", "docs/proposals/PROP-example")
+    proposal = "docs/work/proposals/PROP-example"
+    write(repo, f"{proposal}/proposal.md", "---\nid: PROP-example\nworkflow: sdd-proposal\nstatus: draft\n---\n")
+    write(repo, f"{proposal}/envelopes/worker-01.yaml", "kind: worker\nstage: plan\nstatus: completed\n")
+    returned = commit(repo)
+    result = inspect(repo, base=returned, runner=passed)
+    assert result["scope"] == [{"path": proposal, "source": "unit"}]
+
+
 def test_planning_scope_is_only_proposal(repo: Path) -> None:
     git(repo, "checkout", "-qb", "plan-example")
     git(repo, "config", "branch.plan-example.devkitBase", "main")

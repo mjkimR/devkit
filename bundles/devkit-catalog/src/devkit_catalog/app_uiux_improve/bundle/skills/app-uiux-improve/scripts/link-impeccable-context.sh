@@ -35,7 +35,7 @@ elif [ "${1#-}" != "${1-}" ]; then
     fail LINK_ARGUMENT_INVALID FIX_INPUT
 fi
 [ "$#" -le 1 ] || fail LINK_ARGUMENT_INVALID FIX_INPUT
-source_arg=${1-docs/materials/impeccable}
+source_arg=${1-docs/decisions/materials/impeccable}
 [ -n "$source_arg" ] || fail LINK_SOURCE_INVALID FIX_SOURCE
 
 # Sentinels preserve every path byte, including trailing newline bytes.
@@ -46,6 +46,10 @@ cd -P "$root" 2>/dev/null || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=$(pwd -P && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=${root%x}
 root=${root%"$newline"}
+if [ "$#" -eq 0 ] && [ -d "$root/docs/materials/impeccable" ]; then
+    [ ! -e "$root/$source_arg" ] && [ ! -L "$root/$source_arg" ] || fail LINK_SOURCE_INVALID FIX_SOURCE
+    source_arg=docs/materials/impeccable
+fi
 setting=$(git config --bool core.symlinks 2>/dev/null)
 [ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
 case "$source_arg" in

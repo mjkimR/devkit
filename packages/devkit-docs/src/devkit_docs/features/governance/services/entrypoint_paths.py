@@ -7,7 +7,7 @@ colon (drive), a glob character (``*?[]``), NUL or a line break is invalid. Path
 case-sensitively: ``src/a`` covers ``src/a/b.py`` but not ``src/ab``.
 
 The kinds whose table row allows ``entrypoints`` carry them: capability and use case documents under
-``docs/capabilities/`` or ``docs/usecases/``, and design bundle anchors ``docs/designs/<area>/DESIGN-<slug>/design.md``
+``docs/behavior/capabilities/`` or ``docs/behavior/usecases/``, and design bundle anchors ``docs/system/designs/<area>/DESIGN-<slug>/design.md``
 (the kind's ``area-bundle`` layout), and the same paths under a namespace's docs root ``docs/packages/<name>/`` and
 under the archive of either root (``<root>/_archive/``), judged on the logical path. Their paths stay
 workspace-relative, never package-relative.

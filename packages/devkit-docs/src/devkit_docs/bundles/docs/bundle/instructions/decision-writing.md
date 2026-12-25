@@ -1,6 +1,6 @@
 ---
 name: decision-writing
-description: Read before writing or editing an ADR (docs/decisions/) or a proposal's PADR. Defines when a decision warrants one, the Y-statement summary, context, options, outcome clauses with their restatement trace, consequences, the Confirmation section and supersession.
+description: Read before writing or editing an ADR (docs/decisions/records/) or a proposal's PADR. Defines when a decision warrants one, the Y-statement summary, context, options, outcome clauses with their restatement trace, consequences, the Confirmation section and supersession.
 ---
 
 # Decision Writing

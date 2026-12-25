@@ -1,7 +1,7 @@
 """``RULE-traceability-link``: use cases and capabilities link each other in both directions.
 
-A use case (a document under ``docs/usecases/``) lists the capabilities it needs in ``capabilities``; a capability
-(under ``docs/capabilities/``) lists the use cases it serves in ``usecases``. The relation is M:N and must be recorded
+A use case (a document under ``docs/behavior/usecases/``) lists the capabilities it needs in ``capabilities``; a capability
+(under ``docs/behavior/capabilities/``) lists the use cases it serves in ``usecases``. The relation is M:N and must be recorded
 on both sides by exact ID: when a use case lists a capability that does not list the use case back, or a capability
 lists a use case that does not list it back, the document missing the reverse link is reported. When that document
 is not reported (the run does not target it), the one-sided link is reported on the referencing document instead, so
@@ -18,7 +18,7 @@ Links resolve through ``DocumentIndex.canonical``: a link written with an alias 
 link to it, in both directions, so the fix never adds the canonical ID beside an alias (``RULE-document-reference``
 rewrites the alias).
 
-Use cases and capabilities of a namespace docs root (``docs/packages/<name>/usecases/``, ``.../capabilities/``)
+Use cases and capabilities of a namespace docs root (``docs/packages/<name>/behavior/usecases/``, ``.../capabilities/``)
 are checked as the global ones, and links cross namespaces freely: IDs are repository-wide. A document in a docs
 root's archive (``<root>/_archive/usecases/``, ``.../capabilities/``) is judged by its logical path, as in place.
 """
@@ -46,6 +46,7 @@ from devkit_docs.features.documents import (
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.services.namespaces import living_path
 from devkit_docs.features.governance import FIX_COMMAND, document_index, is_material, namespaces, reportable
+from devkit_docs.features.governance.services.documents import require_layout
 
 RULE_ID = "RULE-traceability-link"
 # The pair of kinds this rule links (their directories come from the kind table), and the field of each side that
@@ -156,6 +157,7 @@ class TraceabilityLinkRule(BaseRule):
         return found
 
     def fix(self, ctx: RuleContext) -> list[str]:
+        require_layout(ctx)
         index = document_index(ctx)
         additions: dict[str, dict[str, list[str]]] = {}
         for gap in _gaps(index, namespaces(ctx)):

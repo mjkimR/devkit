@@ -1,6 +1,6 @@
 ---
 name: spec-sync
-description: Reconcile a completed spec into the Living Spec (docs/capabilities/, docs/usecases/) and its reconcile.md record.
+description: Reconcile a completed spec into the Living Spec (docs/behavior/capabilities/, docs/behavior/usecases/) and its reconcile.md record.
 ---
 
 # spec-sync: Living Specification Reconciliation Workflow
@@ -17,8 +17,8 @@ The `spec` skill's references own the record and verification rules this skill a
 
 1. **Impact**: find affected documents from `spec.md` and the diff (`devkit docs refs <ID> --direction in`,
    `devkit docs search "<topic>"`). Update or create capabilities, use cases (templates in
-   `.devkit/managed/docs/templates/`) and `docs/architecture/`; if the change did introduce or rename a domain term,
-   update the owning `docs/steering/glossary.md` or `docs/packages/<name>/steering/glossary.md` where it exists.
+   `.devkit/managed/docs/templates/`) and `docs/system/architecture/`; if the change did introduce or rename a domain term,
+   update the owning `docs/reference/background/glossary.md` or `docs/packages/<name>/reference/background/glossary.md` where it exists.
    Add no index tables to directory `README.md` files.
    - Assess design, domain and operations against the implemented diff. For each affected role record the affected
      IDs or statements, their source identity (the code paths or artifacts the document describes), owner, action
@@ -56,9 +56,9 @@ The `spec` skill's references own the record and verification rules this skill a
    reconcile_id: REC-<slug>
    status: pending            # pending | resolved
    targets:
-     - file: docs/capabilities/<area>/CAP-<AREA>-<slug>.md
+     - file: docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md
        resolution: modified   # modified | waived (waived requires rationale:)
-     - file: docs/usecases/<area>/UC-<slug>.md
+     - file: docs/behavior/usecases/<area>/UC-<slug>.md
        resolution: waived
        rationale: "The change renames an internal helper; no step, extension or postcondition changes."
    related_designs: [DESIGN-<slug>]   # affected IDs created, changed or retired by the change
@@ -76,8 +76,8 @@ The `spec` skill's references own the record and verification rules this skill a
    in a changed support file, open its destination and confirm it exists: formal reference rules do not check these
    links.
 
-   Every written UX document, changed use case and modified root or namespace `steering/ux-objects.md` is a target;
-   every drafted screen has a `docs/ux/` target.
+   Every written UX document, changed use case and modified root or namespace `reference/background/ux-objects.md` is a target;
+   every drafted screen has a `docs/behavior/ux/` target.
 3. **Deferred work and source feedback**: apply the
    [Deferred Work Handoff](../spec/references/completion.md#deferred-work-handoff) and
    [source feedback](../spec/references/source-feedback.md); record destinations and resolutions in `reconcile.md`.

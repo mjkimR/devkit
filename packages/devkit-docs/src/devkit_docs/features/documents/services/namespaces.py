@@ -5,9 +5,9 @@ repository-wide. Every document belongs to one namespace:
 
 - a document under ``docs/packages/<name>/`` belongs to ``<name>``;
 - the files of a spec bundle (``specs/<YYYY-MM>/<bundle>/...``) or a proposal bundle
-  (``docs/proposals/PROP-<slug>/...``) belong to the namespace their ``spec.md`` or ``proposal.md`` names in its
+  (``docs/work/proposals/PROP-<slug>/...``) belong to the namespace their ``spec.md`` or ``proposal.md`` names in its
   ``namespace`` frontmatter field, so a bundle keeps its package wherever the work happens; a single-file proposal
-  (``docs/proposals/PROP-<slug>.md``) belongs to the namespace its own ``namespace`` field names (``base.layout``
+  (``docs/work/proposals/PROP-<slug>.md``) belongs to the namespace its own ``namespace`` field names (``base.layout``
   ``anchor_of``);
 - everything else is ``global``.
 
@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from devkit_core.base.errors import ArgumentError
+from devkit_dist.base.docs_layout import previous_path
 
 from devkit_docs.base.layout import anchor_of, unnamespaced
 from devkit_docs.features.documents import Document, DocumentIndex
@@ -120,6 +121,7 @@ def living_path(path: str, *, namespaces: Sequence[Namespace] | None, logical: b
     """
     if logical:
         path = logical_path(path)
+    path = previous_path(path)
     parts = path.split("/")
     if namespaces is not None and len(parts) > 2 and parts[2] not in {namespace.name for namespace in namespaces}:
         return path

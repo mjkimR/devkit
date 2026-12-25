@@ -2,7 +2,7 @@
 id: UX-<slug>
 title: Element Title (what the person sees, e.g., Sign-in Screen)
 summary: "One or two English sentences: which element this is and the task a person completes on it"   # required, English; quote it, it may contain ": "
-area: <area>              # Must match parent directory docs/ux/<area>/
+area: <area>              # Must match parent directory docs/behavior/ux/<area>/
 element: screen           # screen | modal | panel
 status: planned  # planned | active | retired
 usecases:                 # the use cases whose steps cite this element; each is named by a Step cell below

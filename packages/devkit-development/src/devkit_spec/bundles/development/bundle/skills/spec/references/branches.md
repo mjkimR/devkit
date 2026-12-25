@@ -20,7 +20,7 @@ Resuming after a stop, switching an activity's mode and handing an inline-Planne
 devkit worktree start <branch> --existing-branch <branch|remote/branch> --unit <dir>
 ```
 
-- `<dir>` on `plan-<slug>` is `docs/proposals/PROP-<slug>`; on `dev-<slug>` the spec bundle, or the accepted proposal before handoff. The run continues from the stage `devkit workflow next --unit <dir>` names.
+- `<dir>` on `plan-<slug>` is `docs/work/proposals/PROP-<slug>`; on `dev-<slug>` the spec bundle, or the accepted proposal before handoff. The run continues from the stage `devkit workflow next --unit <dir>` names.
 - Fetch first to see a branch made elsewhere. Synchronize a behind or diverged branch with the user, never by reset.
 - Continue a branch only once its earlier run ended.
 - To cite by ID a document added to the base after the branch started, merge the base into the branch first; otherwise name its slug without the ID prefix.
@@ -34,5 +34,5 @@ From `devkit worktree status`:
 
 Report each `[STALE_BRANCH: ...]` from `devkit worktree status --stale` with both paths, taking neither unasked:
 
-- **Resume** with the printed `--existing-branch` command. When its unit is `-`: `plan-<slug>` → `docs/proposals/PROP-<slug>`; `dev-<slug>` → the spec bundle whose path matches `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` exactly in `git ls-tree -r --name-only <branch> -- specs` (`-login` never matches `...-user-login`), else the accepted proposal.
+- **Resume** with the printed `--existing-branch` command. When its unit is `-`: `plan-<slug>` → `docs/work/proposals/PROP-<slug>`; `dev-<slug>` → the spec bundle whose path matches `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` exactly in `git ls-tree -r --name-only <branch> -- specs` (`-login` never matches `...-user-login`), else the accepted proposal.
 - **Discard**, once the user decides: close its pull request, run the printed `--discard` command, and for an accepted proposal follow a [close](depth-and-close.md).

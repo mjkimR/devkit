@@ -13,7 +13,7 @@ Read for requested context-link setup or read-only link inspection. Run this ski
 /.impeccable
 ```
 
-1. Use an existing tracked source. Default source is `docs/materials/impeccable`; pass another in-worktree directory
+1. Use an existing tracked source. Default source is `docs/decisions/materials/impeccable`; pass another in-worktree directory
    explicitly. Source context remains consumer-owned; the helper neither creates content nor installs source-side
    ignores or stages files. Linking `.impeccable` does not ignore runtime output through its tracked source path;
    leave retention policy with the consumer.

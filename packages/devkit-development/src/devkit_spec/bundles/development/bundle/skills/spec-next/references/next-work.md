@@ -16,13 +16,13 @@ Recommend without selecting a task, starting work, accepting a proposal or activ
 
 1. Use only the [base snapshot](#base-snapshot) for all namespaces and history.
    - Read namespace registrations from `[[tool.docs.namespaces]]` in the snapshot's `.devkit/config.toml` if present.
-   - Collect all proposal anchors under `docs/proposals/` and spec anchors under `specs/`, including rejected
+   - Collect all proposal anchors under `docs/work/proposals/` and spec anchors under `specs/`, including rejected
      proposals and completed specs. Keep each draft's `namespace` (default global) in the recommendation.
    - Apply the ownership checks from `shared-backlog` in `devkit get-context docs` to these inputs.
      For active or paused Adaptive work recommend continuation with original evidence instead of idle selection.
      Exclude returned attempts and rank their queued successors on their own merits.
-   - In `docs/` and every registered `docs/packages/<name>/`, resolve the complete milestone set from `roadmap/`,
-     `_archive/roadmap/` and legacy `roadmap/_archive/` before filtering history.
+   - In `docs/` and every registered `docs/packages/<name>/`, resolve the complete milestone set from `work/roadmap/`,
+     `_archive/work/roadmap/` and legacy `roadmap/_archive/` before filtering history.
    - Read status, membership, `needs_decompose`, ordering fields and both kinds of `depends_on` from snapshot
      frontmatter. A milestone is ready only when every prerequisite ID resolves to a done or dropped milestone.
 2. Apply the [direct unit prerequisite procedure](#direct-unit-prerequisite-procedure) to every candidate, including

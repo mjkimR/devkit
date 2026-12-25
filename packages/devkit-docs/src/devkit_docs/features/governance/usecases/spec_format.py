@@ -2,8 +2,8 @@
 ``title`` and ``status``.
 
 Checks every document file (``documents.is_document_path``) under the directory of each kind whose ``format_scope``
-is not ``none`` (``docs/capabilities/``, ``docs/usecases/``, ``docs/ux/``, ``docs/architecture/``, ``docs/designs/``,
-``docs/domain/``, ``docs/operations/``, ``docs/proposals/`` and ``docs/roadmap/``), and under the same Living Spec and
+is not ``none`` (``docs/behavior/capabilities/``, ``docs/behavior/usecases/``, ``docs/behavior/ux/``, ``docs/system/architecture/``, ``docs/system/designs/``,
+``docs/system/domain/``, ``docs/reference/operations/``, ``docs/work/proposals/`` and ``docs/work/roadmap/``), and under the same Living Spec and
 roadmap directories of every namespace docs root (``docs/packages/<name>/``, registered in
 ``[[tool.docs.namespaces]]``), and under the archive of each of these docs roots (``<root>/_archive/<directory>/``
 for each such directory that is archivable, ``CAP-DOCS-document-model#logical-path``) with the checks and exclusions
@@ -26,17 +26,17 @@ fields of an existing block with the same values, adding ``created_at`` when nei
 bundle anchor ``<area>/DESIGN-<slug>/design.md`` (the bundle directory name, also the default title), of a single-file
 proposal ``PROP-<slug>.md`` or a PADR ``PROP-<slug>/decisions/PADR-<name>.md`` (the stem), of a bundle's
 ``proposal.md`` (``PROP-<slug>``) and of its ``target-docs.md`` (``PROP-<slug>-target``); any other file under
-``docs/proposals/`` derives none, so its missing ``id`` is reported but not fixed (the fix still fills the other
+``docs/work/proposals/`` derives none, so its missing ``id`` is reported but not fixed (the fix still fills the other
 fields). It never touches a file the check accepts, a malformed block or a field of the wrong type. Done/dropped milestone documents are history and checked only when explicitly targeted.
 Formal role support (``role_artifacts.support_of``: every file of a design bundle but its anchor, every file under a
 domain or operations ``<ID>/artifacts/``) is out of scope, valid or not: ``RULE-id-convention`` checks it, and the
 fix never gives it an ID.
 
-The ``namespace`` field of a bundle anchor (``docs/proposals/PROP-<slug>/proposal.md``, a single-file proposal
-``docs/proposals/PROP-<slug>.md`` or ``specs/<month>/<bundle>/spec.md``), when present, must be a string naming ``global`` or a registered namespace; it is not fixable. Anchors are
+The ``namespace`` field of a bundle anchor (``docs/work/proposals/PROP-<slug>/proposal.md``, a single-file proposal
+``docs/work/proposals/PROP-<slug>.md`` or ``specs/<month>/<bundle>/spec.md``), when present, must be a string naming ``global`` or a registered namespace; it is not fixable. Anchors are
 reported as the other rules report documents (a completed spec only when explicitly targeted), except that a run
 targeting ``.devkit/config.toml`` checks every current anchor, because a change to the registry can invalidate them.
-On a proposal anchor (``docs/proposals/PROP-<slug>/proposal.md`` or ``docs/proposals/PROP-<slug>.md``), the optional
+On a proposal anchor (``docs/work/proposals/PROP-<slug>/proposal.md`` or ``docs/work/proposals/PROP-<slug>.md``), the optional
 ``planning_effort`` and ``dev_effort`` hint fields, when present, must each be a string in ``low | medium | high``
 (not fixable).
 """
@@ -54,6 +54,7 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation, m
 from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import BOM, load_header, locate, scalar
+from devkit_dist.base.docs_layout import grouped_path, previous_path
 from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 
 from devkit_docs.base.layout import (
@@ -95,6 +96,7 @@ from devkit_docs.features.governance import (
     reportable,
     workspace_problems,
 )
+from devkit_docs.features.governance.services.documents import require_layout
 from devkit_docs.features.governance.services.role_artifacts import ROLE_KINDS, role_row, support_of
 
 RULE_ID = "RULE-spec-format"
@@ -164,6 +166,7 @@ def _derived_id(path: str, registered: tuple[Namespace, ...] = ()) -> str | None
     their stems, ``PROP-<slug>/proposal.md`` ``PROP-<slug>`` and ``PROP-<slug>/target-docs.md``
     ``PROP-<slug>-target``; any other file there derives none."""
     stem = Path(path).stem
+    path = previous_path(path)
     if not path.startswith(f"{PROPOSALS}/"):
         return _bundle_name(path, registered) or stem
     parts = path.removeprefix(f"{PROPOSALS}/").split("/")
@@ -358,7 +361,9 @@ def _scope(ctx: RuleContext, registered: tuple[Namespace, ...]) -> list[str]:
     root = ctx.workspace_root
     paths: list[str] = []
     historical = document_index(ctx).historical
-    for directory in _directories(registered):
+    for directory in dict.fromkeys(
+        prefix for item in _directories(registered) for prefix in (item, grouped_path(item))
+    ):
         if not (root / directory).is_dir():
             continue
         for path in ctx.cache.find_files(root / directory, extensions=(".md",)):
@@ -477,6 +482,7 @@ class SpecFormatRule(BaseRule):
         return found
 
     def fix(self, ctx: RuleContext) -> list[str]:
+        require_layout(ctx)
         changed: list[str] = []
         today = date.today().isoformat()
         registered = namespaces(ctx)

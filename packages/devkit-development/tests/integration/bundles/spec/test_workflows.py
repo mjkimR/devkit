@@ -160,7 +160,7 @@ def test_a_proposal_unit_is_a_proposal_bundle(synced_template: Path, tmp_path: P
     shutil.copytree(synced_template, synced)
     created = _devkit("workflow", "new", "idea", "--workflow", "sdd-proposal", "-w", str(synced))
     assert created.returncode == 0, created.stderr
-    unit = synced / "docs/proposals/PROP-idea"
+    unit = synced / "docs/work/proposals/PROP-idea"
     assert (unit / "proposal.md").is_file(), created.stdout
 
     step = _devkit("workflow", "next", "--unit", str(unit), "-w", str(synced))
@@ -290,7 +290,7 @@ def test_the_living_spec_stage_requires_the_reconcile_check(workflow: str) -> No
 def test_proposal_sweep_controls_plan_accept(synced_template: Path, tmp_path: Path, case: str) -> None:
     root = tmp_path / "project"
     shutil.copytree(synced_template, root)
-    unit = "docs/proposals/PROP-sweep"
+    unit = "docs/work/proposals/PROP-sweep"
 
     def run(*args: str) -> subprocess.CompletedProcess[str]:
         result = _devkit(*args, "-w", str(root))

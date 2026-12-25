@@ -7,8 +7,8 @@ Rejection discards the Planning branch. Never merge a rejected proposal's `plan-
 Run these steps in this order. A draft without a Planning branch takes the same commit and skips steps 2-4.
 
 1. While `plan-<slug>` still exists, write the Backlog commit. It:
-   1. writes a rejection ADR under `docs/decisions/` only when the rejection is a lasting decision expected to come up again (a direction deliberately not taken), restating the decision and reason and naming the proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
-   2. copies research still useful into that ADR's evidence or a `docs/materials/` document;
+   1. writes a rejection ADR under `docs/decisions/records/` only when the rejection is a lasting decision expected to come up again (a direction deliberately not taken), restating the decision and reason and naming the proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
+   2. copies research still useful into that ADR's evidence or a `docs/decisions/materials/` document;
    3. moves the open proposal feedback per [feedback retirement](feedback-retirement.md);
    4. applies the prerequisite disposition ([backlog](backlog.md)) to every incoming `depends_on` edge;
    5. deletes the base's draft of the proposal directory;

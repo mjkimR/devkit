@@ -32,7 +32,7 @@ it('pins delivered Kind rows and preserves the immutable Planning pin', () => {
 	}
 	const historical = readFileSync(
 		new URL(
-			root + 'docs/materials/2026-11/20261116-design-document-viewer/core-contract.md',
+			root + 'docs/decisions/materials/2026-11/20261116-design-document-viewer/core-contract.md',
 			import.meta.url
 		)
 	);
@@ -145,6 +145,7 @@ describe('archived formal documents classify by logical path and read at physica
 		for (const path of [
 			'docs/_archive/packages/pkg/designs/a/DESIGN-x/design.md',
 			'docs/_archive/decisions/ADR-old.md',
+			'docs/_archive/decisions/records/ADR-old.md',
 			'docs/roadmap/_archive/MS-old.md'
 		])
 			expect(localDocsPath(path)).toBe(path);
@@ -155,8 +156,16 @@ describe('archived formal documents classify by logical path and read at physica
 		expect(namespaceOf(outside)).toBe('global');
 		expect(formalArea(outside)).toBe('');
 		expect(isArtifactPath('docs/_archive/packages/pkg/designs/a/DESIGN-x/notes.md')).toBe(false);
-		expect(localDocsPath('docs/packages/pkg/_archive/roadmap/MS-x.md')).toBe(
+		expect(localDocsPath('docs/packages/pkg/_archive/work/roadmap/MS-x.md')).toBe(
 			'docs/roadmap/MS-x.md'
 		);
 	});
+});
+
+it('classifies only matching grouped archive pairs', () => {
+	expect(localDocsPath('docs/packages/mobile/_archive/system/domain/a/DOMAIN-x.md')).toBe(
+		'docs/domain/a/DOMAIN-x.md'
+	);
+	expect(isArtifactPath('docs/reference/operations/OPS-x/artifacts/a.md')).toBe(true);
+	expect(isArtifactPath('docs/_archive/behavior/designs/a/DESIGN-x/support.md')).toBe(false);
 });

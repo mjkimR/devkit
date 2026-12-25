@@ -22,7 +22,13 @@ const ARCHIVED =
  * derive support roots and namespaces from the physical `doc.path`.
  */
 export const localDocsPath = (path: string) =>
-	path.replace(/^docs\/packages\/[^/]+\//, 'docs/').replace(ARCHIVED, 'docs/$1/');
+	path
+		.replace(/^docs\/packages\/[^/]+\//, 'docs/')
+		.replace(
+			/^docs\/(_archive\/)?(?:behavior\/(?=capabilities\/|usecases\/|ux\/)|system\/(?=architecture\/|designs\/|domain\/)|reference\/(?=operations\/)|work\/(?=roadmap\/))/,
+			'docs/$1'
+		)
+		.replace(ARCHIVED, 'docs/$1/');
 export const isArtifactPath = (path: string) => {
 	const local = localDocsPath(path);
 	const bundle = local.match(/^docs\/designs\/[^/]+\/DESIGN-[^/]+\/(.+)$/);
@@ -101,7 +107,7 @@ export function identityResolver(documents: RepositoryDocument[]) {
 // [USE_WHEN: "selecting proposals from the repository tree"]
 // [NOT_WHEN: "selecting the other files of a proposal bundle"]
 export const isProposalPath = (path: string) =>
-	/^docs\/proposals\/PROP-[^/]+\/proposal\.md$/.test(path);
+	/^docs\/(?:work\/)?proposals\/PROP-[^/]+\/proposal\.md$/.test(path);
 /** A feedback record under `docs/` or `specs/`: a Markdown file in a `feedback/` directory, not its README. */
 // [SHARED: isFeedbackPath topic=viewer summary="Tell whether a path is a feedback record"]
 // [USE_WHEN: "selecting or counting feedback records from the repository tree"]

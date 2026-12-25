@@ -28,6 +28,14 @@ class DocumentInvalidWarning(DocsError):
     fix = "Correct the file's frontmatter (devkit's frontmatter grammar; id, reconcile_id and status are strings)"
 
 
+class ChoicesIncompleteWarning(DocsError):
+    """A declaration, passage or decision basis could not be established during choice selection."""
+
+    code = "DOCS_CHOICES_INCOMPLETE"
+    level = Level.WARNING
+    fix = "Repair the declaration or restore its source, then rerun the query"
+
+
 class UnresolvedIdError(DocsError):
     """A document ID given to a command names no document (``INPUT_ERROR``)."""
 

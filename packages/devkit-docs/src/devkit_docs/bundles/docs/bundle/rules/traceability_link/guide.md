@@ -3,13 +3,13 @@
 ## 1. Overview
 
 Use cases and capabilities have an M:N relationship recorded on both sides by exact document ID. A use case
-(`docs/usecases/<area>/UC-<slug>.md`) lists its capabilities in `capabilities`; a capability
-(`docs/capabilities/<area>/CAP-<AREA>-<slug>.md`) lists its use cases in `usecases`. Paths and partial IDs never match.
+(`docs/behavior/usecases/<area>/UC-<slug>.md`) lists its capabilities in `capabilities`; a capability
+(`docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md`) lists its use cases in `usecases`. Paths and partial IDs never match.
 Both sides are kept so an agent reading either document sees the whole relation without a reverse search.
 
 - **Phase and severity**: `linter`, `error`.
-- **What is checked**: use cases and capabilities under `docs/usecases/` and `docs/capabilities/` and under the same
-  directories of each package registered in `[[tool.docs.namespaces]]` (`docs/packages/<name>/usecases/`,
+- **What is checked**: use cases and capabilities under `docs/behavior/usecases/` and `docs/behavior/capabilities/` and under the same
+  directories of each package registered in `[[tool.docs.namespaces]]` (`docs/packages/<name>/behavior/usecases/`,
   `.../capabilities/`); links may cross packages, since IDs are repository-wide. Materials are not checked.
 - **Targeting**: the document missing the reverse link is reported when the run targets it. When it does not (a commit
   that changes only the use case, say), the one-sided link is reported on the document that declares it instead, so a
@@ -35,7 +35,7 @@ Missing targets, duplicate IDs, wrong ID kinds and malformed fields are reported
   the end of the header) when it is absent and keeping a flow `[...]` or block list in its style. It respects
   `--dry-run`, is idempotent, and never guesses: a link is fixed only when both IDs are declared by exactly one
   document and the field is absent or a list, and only in the documents the run targets. When the run targets only
-  the source, name the target document: `devkit rules fix docs/capabilities/<area>/CAP-<AREA>-<slug>.md`.
+  the source, name the target document: `devkit rules fix docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md`.
 - **By hand**: add the source ID to the target's list, or remove the one-sided link when the relation does not hold.
 - **Related**: whether a use case and a capability belong together is a judgment the rule cannot make; read the
   `docs:living-spec-writing` instruction (Completed Specs and Traceability) before removing a link or adding one the
@@ -53,13 +53,13 @@ removes a file from every rule.
 ## 6. Example
 
 ```yaml
-# docs/usecases/billing/UC-pay-invoice.md
+# docs/behavior/usecases/billing/UC-pay-invoice.md
 capabilities:
   - CAP-BILLING-invoices
 ```
 
 ```yaml
-# docs/capabilities/billing/CAP-BILLING-invoices.md
+# docs/behavior/capabilities/billing/CAP-BILLING-invoices.md
 usecases:
   - UC-pay-invoice
 ```

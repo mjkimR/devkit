@@ -144,7 +144,7 @@ def prepare(root: Path, slug: str, effort: str | None = None, *, task_context: s
             target_files=paths[:20],
         )
     head = run_git(position.base, "rev-parse", "HEAD").decode().strip()
-    unit = proposal_unit(slug)
+    unit = proposal_unit(position.base, slug)
     rel = f"{unit}/proposal.md"
     mode = run_git_text(position.base, "ls-tree", head, "--", rel).split()
     if not mode or mode[0] not in {"100644", "100755"}:
@@ -251,7 +251,7 @@ class HandoffUseCase(BaseUseCase):
         if prepare(self.root, preview.slug, **context) != preview:
             raise HandoffStaleError(
                 "the base, accepted plan or policy changed after review",
-                target_files=[f"{proposal_unit(preview.slug)}/{PROPOSAL_FILE}"],
+                target_files=[f"{proposal_unit(self.root, preview.slug)}/{PROPOSAL_FILE}"],
             )
         position = locate(self.root)
         try:

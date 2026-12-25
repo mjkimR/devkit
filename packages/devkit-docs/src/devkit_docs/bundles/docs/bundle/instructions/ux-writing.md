@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: Read before writing or editing a UX document (docs/ux/) or a Screens draft. Defines one element per document, its purpose, content tree, states and interactions, step citations, surfaces beyond pages and forms, contrasting candidates, the UX object register and what stays with the project.
+description: Read before writing or editing a UX document (docs/behavior/ux/) or a Screens draft. Defines one element per document, its purpose, content tree, states and interactions, step citations, surfaces beyond pages and forms, contrasting candidates, the UX object register and what stays with the project.
 ---
 
 # UX Writing
@@ -94,12 +94,12 @@ Use `--matrix step-element` to see which steps they serve.
 
 ## Objects and the register
 
-- Name every object by its glossary term (`docs/steering/glossary.md` plus the selected registered namespace's
-  `docs/packages/<name>/steering/glossary.md`). Labels use the use case's and the glossary's terms.
+- Name every object by its glossary term (`docs/reference/background/glossary.md` plus the selected registered namespace's
+  `docs/packages/<name>/reference/background/glossary.md`). Labels use the use case's and the glossary's terms.
 - The representations and calls to action of each object per role live in one steering file,
-  `docs/steering/ux-objects.md` (frontmatter `title` and `summary`, no `id`). Create it with the project's first UX
+  `docs/reference/background/ux-objects.md` (frontmatter `title` and `summary`, no `id`). Create it with the project's first UX
   document that needs shared object rows; nothing seeds it, so a project without an interface never carries it.
-- For namespace UX, read the root register together with `docs/packages/<name>/steering/ux-objects.md` when it exists.
+- For namespace UX, read the root register together with `docs/packages/<name>/reference/background/ux-objects.md` when it exists.
 - Write namespace-specific object rows in that namespace register; keep shared object rows in the root register.
 - Create a namespace register only when local rows are needed; never copy the root register into every namespace.
 - Review representations and calls to action against both registers; the UX link and coverage rules do not parse
@@ -115,7 +115,7 @@ Use `--matrix step-element` to see which steps they serve.
 - If no style source exists and the change decides visual style, draft one shared project-owned style source
   within the agreed task/document scope and cite it from the Screens drafts and UX documents.
 - If that source is steering background, follow `living-spec-writing` for its location, title and summary;
-  for example, a project may choose `docs/steering/visual-style.md` when that path is authorized.
+  for example, a project may choose `docs/reference/background/visual-style.md` when that path is authorized.
 - Use the project's existing style-source convention; no fixed filename or seeded file is required.
 - If the needed style-source path is outside the authorized write scope, record the needed path for the scope
   owner before writing it; the fallback grants no additional write authority.
@@ -128,4 +128,4 @@ Use `--matrix step-element` to see which steps they serve.
   task splits, not variations of one layout) and give them to the user with a recommendation.
 - Draft screens before code in the UX template's shape, with the use case step citations and register rows they need.
 - In a draft, an ID the change creates (a new UX, UC or CAP ID) is plain text; existing IDs stay code spans.
-- Keep retained screens in `docs/ux/`, their citations in the use cases and their object rows in the register.
+- Keep retained screens in `docs/behavior/ux/`, their citations in the use cases and their object rows in the register.

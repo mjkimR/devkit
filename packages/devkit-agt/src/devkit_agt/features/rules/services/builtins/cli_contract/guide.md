@@ -52,7 +52,7 @@ There is no autofix: deciding whether to change the citation requires that compa
 
 ```toml
 [rules.settings.RULE-cli-contract]
-exclude = ["docs/decisions/**", "docs/proposals/**"]   # Markdown files not checked (default: none)
+exclude = ["docs/decisions/records/**", "docs/work/proposals/**"]   # Markdown files not checked (default: none)
 unchecked_commands = ["spec"]                          # command paths below devkit not checked (default: none)
 ```
 

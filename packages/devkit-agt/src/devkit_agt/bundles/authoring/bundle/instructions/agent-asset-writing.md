@@ -71,7 +71,7 @@ assets, and write a rule with its reason instead of citing the authoring reposit
   `PROP-`, `MS-`, `MAT-`, `FB-` and the others), even when the rule comes from one.
 - Cite a document ID only when a bundle seeds that document into the consuming project.
 - Name consumer documents and example IDs only as placeholders or examples that name no real document
-  (`docs/decisions/`, `ADR-example`, `CAP-<AREA>-<slug>`).
+  (`docs/decisions/records/`, `ADR-example`, `CAP-<AREA>-<slug>`).
 
 ## Completion
 

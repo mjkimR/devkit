@@ -1,6 +1,6 @@
 """The document layout and frontmatter vocabulary of delivery documents that the document layer validates.
 
-Proposal bundles live under ``docs/proposals/PROP-<slug>/`` with their ``proposal.md`` and optional
+Proposal bundles live under ``docs/work/proposals/PROP-<slug>/`` with their ``proposal.md`` and optional
 ``target-docs.md``; a scaffolded document keeps ``SKELETON_MARKER`` until it is written. A proposal's effort hints
 take one of ``EFFORTS``. The delivery process (devkit-development) builds on these names; it owns what they mean for its
 workflow.
@@ -9,13 +9,13 @@ The bundle and anchor path grammar of delivery units, on workspace-relative path
 
 - a spec bundle is ``specs/<month>/<bundle>/`` (any ``<bundle>`` but ``feedback``, which holds month-level
   feedback), anchored by its ``spec.md``;
-- a proposal bundle is ``docs/proposals/PROP-<slug>/``, anchored by its ``proposal.md``; a single-file proposal
-  ``docs/proposals/PROP-<slug>.md`` is its own anchor and lies in no bundle.
+- a proposal bundle is ``docs/work/proposals/PROP-<slug>/``, anchored by its ``proposal.md``; a single-file proposal
+  ``docs/work/proposals/PROP-<slug>.md`` is its own anchor and lies in no bundle.
 
 ``bundle_of`` and ``anchor_of`` map a path inside a unit to its bundle directory and anchor; ``is_spec_anchor`` and
 ``is_proposal_anchor`` accept an anchor at its exact depth only. They read the global roots; a namespace's docs root
 ``docs/packages/<name>/`` mirrors ``docs/``, and ``unnamespaced`` maps a path under it to the global path it mirrors,
-for a caller that also accepts namespaced proposals (``docs/packages/<name>/proposals/PROP-<slug>/proposal.md``).
+for a caller that also accepts namespaced proposals (``docs/packages/<name>/work/proposals/PROP-<slug>/proposal.md``).
 """
 
 PROPOSALS = "docs/proposals"

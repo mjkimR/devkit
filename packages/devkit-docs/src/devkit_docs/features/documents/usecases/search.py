@@ -13,7 +13,7 @@ The policy on top of the generic ranking:
 - **Pinning**: a query equal to a document's ID, an alias, its workspace-relative path or file name
   (case-insensitive) puts that document first, whatever the ranking. A bundle anchor's file name (``design.md``,
   the ``layout_anchor`` of an ``area-bundle`` kind) is shared by every bundle of the kind and pins none.
-- **Glossary expansion**: global and selected registered namespace ``steering/glossary.yaml`` files (optional; ``terms: [{primary, synonyms: [...]}]``) adds a term's
+- **Glossary expansion**: global and selected registered namespace background glossary files (optional; ``terms: [{primary, synonyms: [...]}]``) adds a term's
   whole synonym cluster to the query when the query contains any of its terms, compared as ``tokenize`` words.
   Terms of different clusters with the same words (``C++`` and ``C#`` both tokenize to ``c``) expand to both
   clusters merged, so no cluster is lost.
@@ -31,6 +31,7 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.yaml import safe_load
+from devkit_dist.base.docs_layout import docs_directory
 from devkit_dist.features.search import SearchDocument, SearchIndex, SearchMode, tokenize
 
 from devkit_docs.base.errors import GlossaryInvalidError
@@ -60,13 +61,15 @@ class SpecSearchResult:
     hits: list[SpecHit]
 
 
-def load_glossary(root: Path, paths: Sequence[str] = (GLOSSARY_PATH,)) -> dict[tuple[str, ...], list[str]]:
+def load_glossary(root: Path, paths: Sequence[str] | None = None) -> dict[tuple[str, ...], list[str]]:
     """Merge synonym files in the supplied order; missing files contribute no terms.
 
     The default is the global register. The search use case supplies its registered namespace selection.
     Token collisions union clusters, preserving the first occurrence of each term.
     """
     index: dict[tuple[str, ...], list[str]] = {}
+    if paths is None:
+        paths = (f"docs/{docs_directory(root / 'docs', 'steering')}/glossary.yaml",)
     for relative in paths:
         path = root / relative
         if not path.is_file():
@@ -165,7 +168,7 @@ def search_documents(
     limit: int = DEFAULT_LIMIT,
     min_similarity: float = DEFAULT_MIN_SIMILARITY,
     accept: Callable[[Document], bool] | None = None,
-    glossary_paths: Sequence[str] = (GLOSSARY_PATH,),
+    glossary_paths: Sequence[str] | None = None,
 ) -> SpecSearchResult:
     """Rank the documents of ``index`` for ``query`` under the document search policy; ``limit`` ``0`` returns all.
 
@@ -227,9 +230,9 @@ class SearchDocumentsUseCase(BaseUseCase):
             min_similarity=min_similarity,
             accept=scope.accepts,
             glossary_paths=[
-                GLOSSARY_PATH,
+                f"docs/{docs_directory(root / 'docs', 'steering')}/glossary.yaml",
                 *(
-                    f"{item.docs}/steering/glossary.yaml"
+                    f"{item.docs}/{docs_directory(root / item.docs, 'steering')}/glossary.yaml"
                     for item in sorted(scope.namespaces, key=lambda item: item.name)
                     if scope.selection.matches(item.name)
                 ),

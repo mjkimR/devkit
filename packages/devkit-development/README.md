@@ -90,7 +90,7 @@ just smoke
 
 ## Documentation
 
-- [SDD reference](../../docs/development/reference/spec.md) and [Adaptive reference](../../docs/development/reference/adaptive.md)
+- [SDD reference](../../docs/reference/development/reference/spec.md) and [Adaptive reference](../../docs/reference/development/reference/adaptive.md)
 - SDD contracts include `CAP-HARN-command-mount`, `CAP-HARN-agent-guidance`, `CAP-DLV-proposal-planning`,
   `CAP-DLV-proposal-handoff`, `CAP-DLV-delivery-workflows`, `CAP-DLV-project-policy`,
   `CAP-DLV-sdd-baseline-adoption`, `CAP-COLL-work-scope-registry` and `CAP-DOCS-document-model`.
@@ -99,4 +99,4 @@ just smoke
 - See `ARCH-05-2-components`, `ADR-paired-development-installation`, `ADR-document-system` and
   `ADR-adaptive-kernel-recast`. Bundle snapshots exclude this runtime package
   (`BUNDLE_SNAPSHOT_UNSUPPORTED`, `CAP-DIST-in-repo-bundles`).
-- [Repository documentation](../../docs/README.md) and [contributor setup](../../docs/development/setup.md)
+- [Repository documentation](../../docs/README.md) and [contributor setup](../../docs/reference/development/setup.md)

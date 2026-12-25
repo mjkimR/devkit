@@ -2,16 +2,16 @@
 
 Checks the identifier targets:
 
-- ADRs at ``docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` (``ADR-<slug>``);
+- ADRs at ``docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` (``ADR-<slug>``);
 - spec bundle files at ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md`` (``SPEC-``, ``PLAN-``,
   ``TASKS-``, ``REC-<slug>``; a reconcile file declares ``reconcile_id``);
 - feedback at ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<slug>.md`` or
   ``specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`` (``FB-<slug>``);
-- Living Spec documents, whose ID is the file stem: ``docs/capabilities/<area>/CAP-<AREA>-<slug>.md``,
-  ``docs/usecases/<area>/UC-<slug>.md``, ``docs/ux/<area>/UX-<slug>.md``, ``docs/domain/<area>/DOMAIN-<slug>.md``
-  (each with ``area: <area>``), ``docs/architecture/ARCH-[<NN>[-<n>]-]<slug>.md`` (``NN`` an arc42 chapter other
-  than 09 and 12) and ``docs/operations/OPS-<slug>.md``; a design is the bundle directory
-  ``docs/designs/<area>/DESIGN-<slug>/`` whose ``design.md`` anchor declares the directory name as its ID and
+- Living Spec documents, whose ID is the file stem: ``docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md``,
+  ``docs/behavior/usecases/<area>/UC-<slug>.md``, ``docs/behavior/ux/<area>/UX-<slug>.md``, ``docs/system/domain/<area>/DOMAIN-<slug>.md``
+  (each with ``area: <area>``), ``docs/system/architecture/ARCH-[<NN>[-<n>]-]<slug>.md`` (``NN`` an arc42 chapter other
+  than 09 and 12) and ``docs/reference/operations/OPS-<slug>.md``; a design is the bundle directory
+  ``docs/system/designs/<area>/DESIGN-<slug>/`` whose ``design.md`` anchor declares the directory name as its ID and
   ``area: <area>``. The formal role grammars (design, domain, operations) follow the kind table's layout.
 
 Formal role support (``role_artifacts``) is checked by path: every other file of a design bundle, at any depth, is
@@ -27,7 +27,7 @@ token other than the ID (fixable; in a spec bundle file the token may follow a l
 tasks or reconcile heading may also name its ``SPEC-<slug>``; an ID later in the heading is a reference, never the
 document's own), in any target but a spec bundle file (feedback included, in a bundle or not) a first H1 that does
 not open with an ID token but names one of the document's own kind (``# Capability [CAP-X-old] Title``; reported, not
-fixed), and an ADR, spec or Living Spec ID that another target's path also derives. Every Markdown file under ``docs/`` (except ``docs/materials/`` and the remark
+fixed), and an ADR, spec or Living Spec ID that another target's path also derives. Every Markdown file under ``docs/`` (except ``docs/decisions/materials/`` and the remark
 stores) and ``specs/`` is reported for a date- or number-based reference (``ADR-0006``,
 ``SPEC-20261006``, ``UC-010``, ``CAP-HARN-007``, ``ARCH-06``) in its frontmatter or prose; code, HTML comments and
 escapes are skipped, link labels and targets are not.
@@ -39,10 +39,10 @@ and never rewrites a reference; it skips completed spec bundles, their feedback 
 run names any).
 
 A namespace docs root (``docs/packages/<name>/``, registered in ``[[tool.docs.namespaces]]``) holds Living Spec
-documents under the same conventions: ``docs/packages/<name>/capabilities/<area>/CAP-<AREA>-<slug>.md`` is checked as
-``docs/capabilities/<area>/CAP-<AREA>-<slug>.md``, and so on. IDs stay repository-wide, so a slug a package shares
+documents under the same conventions: ``docs/packages/<name>/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md`` is checked as
+``docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md``, and so on. IDs stay repository-wide, so a slug a package shares
 with ``docs/`` or another package is a duplicate. A package's ``materials/`` directory is skipped like
-``docs/materials/``.
+``docs/decisions/materials/``.
 
 Each docs root's archive (``<root>/_archive/``, ``CAP-DOCS-document-model#logical-path``) holds retired Living Spec
 documents under their kind directories. A file under ``<root>/_archive/<directory>/`` for a Living Spec directory is a
@@ -77,6 +77,7 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation, m
 from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import FrontmatterBlock, locate, set_field, trailing_comment
+from devkit_dist.base.docs_layout import grouped_path, previous_path
 
 from devkit_docs.features.documents import (
     ARCHIVE,
@@ -109,6 +110,7 @@ from devkit_docs.features.governance import (
     namespaces,
     workspace_problems,
 )
+from devkit_docs.features.governance.services.documents import require_layout
 from devkit_docs.features.governance.services.role_artifacts import (
     BUNDLE_STRAY,
     ROLE_KINDS,
@@ -272,7 +274,7 @@ def _stem(path: str) -> str:
 
 
 def _decision(path: str) -> _Target:
-    parts = path.split("/")
+    parts = previous_path(path).split("/")
     if len(parts) != 4:
         issue = "ADR must be stored at docs/decisions/{YYYY-MM}/{YYYYMMDD}-{slug}.md"
         return _Target(path, Kind.DECISION, path_issue=issue)
@@ -281,7 +283,7 @@ def _decision(path: str) -> _Target:
 
 
 def _spec_file(path: str, prefix: str) -> _Target:
-    parts = path.split("/")
+    parts = previous_path(path).split("/")
     field = "reconcile_id" if prefix == "REC" else "id"
     if len(parts) != 4:
         issue = f"Change Spec must be stored at specs/{{YYYY-MM}}/{{YYYYMMDD}}-{{slug}}/{parts[-1]}"
@@ -292,7 +294,7 @@ def _spec_file(path: str, prefix: str) -> _Target:
 
 
 def _feedback(path: str) -> _Target:
-    parts = path.split("/")
+    parts = previous_path(path).split("/")
     name = _stem(path)
     slug, issue = "", ""
     proposal = len(parts) == 5 and parts[:2] == ["docs", "proposals"] and parts[3] == "feedback"
@@ -456,6 +458,8 @@ def _milestone(path: str, docs_root: str, status: str | None, registered: tuple[
         expected = f"{docs_root}/{ARCHIVE}/roadmap/{stem}.md"
     elif status in MILESTONE_CURRENT_STATUSES:
         expected = f"{docs_root}/roadmap/{stem}.md"
+    if previous_path(path) != path:
+        expected = grouped_path(expected)
     placement = "" if expected == path else expected
     return _Target(
         path,
@@ -488,17 +492,17 @@ def _targets(ctx: RuleContext) -> list[_Target]:
     """Every identifier target of the workspace, whatever the run targets, so duplicates are seen across it."""
     targets: list[_Target] = []
     for path in _markdown(ctx, "docs/decisions"):
-        if not path.endswith("/README.md"):
+        if not path.endswith("/README.md") and not path.startswith("docs/decisions/materials/"):
             targets.append(_decision(path))
     for path in _markdown(ctx, "specs"):
-        parts = path.split("/")
+        parts = previous_path(path).split("/")
         if len(parts) >= 2 and parts[-2] == "feedback":
             if parts[-1] != "README.md":
                 targets.append(_feedback(path))
         elif parts[-1] in _SPEC_FILES:
             targets.append(_spec_file(path, _SPEC_FILES[parts[-1]]))
-    for path in _markdown(ctx, "docs/proposals"):
-        parts = path.split("/")
+    for path in _markdown(ctx, "docs/proposals") + _markdown(ctx, "docs/work/proposals"):
+        parts = previous_path(path).split("/")
         if len(parts) >= 5 and parts[3] == "feedback" and not path.endswith("/README.md"):
             targets.append(_feedback(path))
     registered = namespaces(ctx)
@@ -507,7 +511,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
     }
     for docs_root in docs_roots(registered):
         for base in (docs_root, f"{docs_root}/{ARCHIVE}"):
-            for path in _markdown(ctx, f"{base}/roadmap"):
+            for path in _markdown(ctx, f"{base}/roadmap") + _markdown(ctx, f"{base}/work/roadmap"):
                 if is_document_file(Path(path).name):
                     targets.append(_milestone(path, docs_root, milestone_status.get(path), registered))
     statuses = {d.path: living_status(d.status) for d in document_index(ctx).documents}
@@ -516,13 +520,22 @@ def _targets(ctx: RuleContext) -> list[_Target]:
             for row in definitions():
                 if not row.living_spec:
                     continue
-                for path in _markdown(ctx, f"{base}/{row.directory}"):
+                for path in (
+                    item
+                    for name in dict.fromkeys((row.directory, row.grouped_directory))
+                    for item in _markdown(ctx, f"{base}/{name}")
+                ):
                     artifact, problem = artifact_state(ctx, path, registered)
                     if artifact:
                         if problem:
                             targets.append(_support_target(path, row.kind, problem, registered))
                     elif not path.endswith("/README.md"):
-                        target = _living_spec(path, row.kind, base, registered)
+                        target = _living_spec(
+                            path,
+                            row.kind,
+                            base if previous_path(path) == path else base + "/" + row.grouped_directory.split("/")[0],
+                            registered,
+                        )
                         status = statuses.get(path)
                         placement = _placement(path, status)
                         if placement:
@@ -531,7 +544,11 @@ def _targets(ctx: RuleContext) -> list[_Target]:
     # Binary support needs an owner too; do not read its contents or pretend it has an ID.
     for docs_root in docs_roots(registered):
         for row, base in ((row, base) for row in role_rows() for base in (docs_root, f"{docs_root}/{ARCHIVE}")):
-            for candidate in ctx.cache.find_files(ctx.workspace_root / base / row.directory, extensions=None):
+            for candidate in (
+                item
+                for name in dict.fromkeys((row.directory, row.grouped_directory))
+                for item in ctx.cache.find_files(ctx.workspace_root / base / name, extensions=None)
+            ):
                 path = ctx.cache.relative_name(candidate)
                 if path.endswith(".md"):
                     continue
@@ -854,6 +871,7 @@ class IdConventionRule(BaseRule):
         )
 
     def fix(self, ctx: RuleContext) -> list[str]:
+        require_layout(ctx)
         index = document_index(ctx)
         invalid = workspace_problems(ctx)
         changed: list[str] = []

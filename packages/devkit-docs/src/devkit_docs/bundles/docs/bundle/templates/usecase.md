@@ -2,7 +2,7 @@
 id: UC-<slug>
 title: Use Case Title (the goal as a verb phrase, e.g., Integrate a Verified Branch)
 summary: "One or two English sentences: which actor achieves what goal through this use case"   # required, English; quote it, it may contain ": "
-area: <area>              # Must match parent directory docs/usecases/<area>/
+area: <area>              # Must match parent directory docs/behavior/usecases/<area>/
 primary_actor: <role>     # actor pursuing the goal, e.g., AI coding agent, operator or reviewer
 supporting_actors: []     # actors the system calls on during the use case: subagents, a human approver, external systems
 status: planned  # planned | active | retired

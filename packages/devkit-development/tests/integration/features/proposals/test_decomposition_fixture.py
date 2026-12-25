@@ -63,7 +63,7 @@ def _repo(tmp_path: Path) -> Path:
         later.read_text(encoding="utf-8").replace("status: draft", "status: draft\ndepends_on: [PROP-wide]", 1),
         encoding="utf-8",
     )
-    write(root, "docs/proposals/PROP-wide/feedback/wide-observation.md", FEEDBACK)
+    write(root, "docs/work/proposals/PROP-wide/feedback/wide-observation.md", FEEDBACK)
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "backlog")
     return root
@@ -75,7 +75,7 @@ def test_a_split_keeps_provenance_rewires_the_edge_and_retires_the_feedback(tmp_
     incoming = json.loads(_docs(root, "refs", "PROP-wide", "--direction", "in", "-n", "0", "--format", "json").stdout)
     assert "PROP-later" in json.dumps(incoming)
 
-    taken = root / "docs/proposals/PROP-taken/proposal.md"
+    taken = root / "docs/work/proposals/PROP-taken/proposal.md"
     before = taken.read_bytes()
     collision = _spec(root, "proposal", "new", "taken", "--decomposed-from", "PROP-wide", "--format", "json")
     assert collision.exit_code == 2 and json.loads(collision.stdout)["error"]["code"] == "SPEC_PROPOSAL_EXISTS"
@@ -84,18 +84,18 @@ def test_a_split_keeps_provenance_rewires_the_edge_and_retires_the_feedback(tmp_
     for child in ("wide-core", "wide-viewer"):
         created = _spec(root, "proposal", "new", child, "--decomposed-from", "PROP-wide")
         assert created.exit_code == 0, created.output
-        assert _meta(root / f"docs/proposals/PROP-{child}/proposal.md")["decomposed_from"] == "PROP-wide"
+        assert _meta(root / f"docs/work/proposals/PROP-{child}/proposal.md")["decomposed_from"] == "PROP-wide"
 
     # Edges to children are written after the children exist, in the same Backlog change.
-    later = root / "docs/proposals/PROP-later/proposal.md"
+    later = root / "docs/work/proposals/PROP-later/proposal.md"
     later.write_text(later.read_text(encoding="utf-8").replace("[PROP-wide]", "[PROP-wide-core]", 1), encoding="utf-8")
     # Feedback retirement: the open file moves whole, once, with its ID and status; the parent is deleted.
-    source = root / "docs/proposals/PROP-wide/feedback/wide-observation.md"
+    source = root / "docs/work/proposals/PROP-wide/feedback/wide-observation.md"
     target = root / "specs/2026-10/feedback/20261026-wide-observation.md"
     target.parent.mkdir(parents=True)
     source.rename(target)
-    git(root, "rm", "-q", "-r", "docs/proposals/PROP-wide")
-    shutil.rmtree(root / "docs/proposals/PROP-wide", ignore_errors=True)  # a directory git rm left, if any
+    git(root, "rm", "-q", "-r", "docs/work/proposals/PROP-wide")
+    shutil.rmtree(root / "docs/work/proposals/PROP-wide", ignore_errors=True)  # a directory git rm left, if any
 
     # The document index, not the edited files, shows the result: the edge resolves to the child alone.
     outgoing = json.loads(_docs(root, "refs", "PROP-later", "-n", "0", "--format", "json").stdout)
@@ -117,6 +117,6 @@ def test_a_split_keeps_provenance_rewires_the_edge_and_retires_the_feedback(tmp_
     ]
     resolved = _docs(root, "resolve", "FB-wide-observation")
     assert resolved.exit_code == 0 and "specs/2026-10/feedback/20261026-wide-observation.md" in resolved.stdout
-    assert not (root / "docs/proposals/PROP-wide").exists()
+    assert not (root / "docs/work/proposals/PROP-wide").exists()
     for child in ("wide-core", "wide-viewer"):  # provenance survives the parent's deletion
-        assert _meta(root / f"docs/proposals/PROP-{child}/proposal.md")["decomposed_from"] == "PROP-wide"
+        assert _meta(root / f"docs/work/proposals/PROP-{child}/proposal.md")["decomposed_from"] == "PROP-wide"

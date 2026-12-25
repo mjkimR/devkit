@@ -416,3 +416,19 @@ def test_cli_envelope_new_authoring_and_check(workspace: Path, tmp_path: Path) -
     assert "[ENVELOPE_ERROR" not in broken.stdout and "(ENVELOPE_INVALID) missing required key kind" in broken.stderr
     assert "(ENVELOPE_INVALID)" in broken.stderr and f"[TARGET] {unit}/envelopes/review-02.yaml" in broken.stderr
     assert "[OK:" not in broken.output
+
+
+@pytest.mark.parametrize("prior", [True, False])
+def test_grouped_proposal_definition_uses_existing_layout(two_layouts: Path, prior: bool) -> None:
+    project = two_layouts
+    (project / ".devkit/workflows/plan-proposal.md").write_text(
+        PROPOSAL.replace("docs/proposals", "docs/work/proposals")
+    )
+    if prior:
+        (project / "docs/steering").mkdir(parents=True)
+        (project / "docs/steering/context.md").touch()
+    expected = "docs/proposals/search" if prior else "docs/work/proposals/search"
+    result = _run("new", "-w", str(project), "search", "--workflow", "plan-proposal")
+    assert result.exit_code == 0, result.output
+    assert (project / expected / "proposal.md").is_file()
+    assert expected in _run("list", "-w", str(project)).output

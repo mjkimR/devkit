@@ -25,7 +25,7 @@
 7. In `.devkit/adaptive-dev.md`, map each retained behavior, structure or choice to its document ID, or its path where it has no ID, or mark it `undocumented`. Link the document, never copy its content; keep `undocumented` entries, since they show a later SDD adoption which retained items lack a document.
 8. Add no per-change record, SDD Unit, approval or envelope for document work.
 
-Example map: `shared list editing: CAP-<AREA>-<slug>`, `storage boundary: docs/architecture/storage.md`, `last-write-wins merge: undocumented`.
+Example map: `shared list editing: CAP-<AREA>-<slug>`, `storage boundary: docs/system/architecture/storage.md`, `last-write-wins merge: undocumented`.
 
 ## Formal responsibility and maintenance
 

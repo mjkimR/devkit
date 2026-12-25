@@ -14,6 +14,7 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import dirty_paths, run_git
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.yaml import safe_load
+from devkit_dist.base.docs_layout import grouped_path, select_grouped
 from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.usecases.configuration import approval_language
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
@@ -29,7 +30,6 @@ from devkit_spec.base.errors import (
     ReportSourceNotHeadError,
     ReportWrongCheckoutError,
 )
-from devkit_spec.base.units import proposal_unit
 from devkit_spec.features.policy.repositories.branches import SLUG_LIMIT
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -96,14 +96,17 @@ def _read(path: str, unit: str) -> bool:
 
 def source(root: Path, slug: str, sha: str) -> Source:
     check_arguments(slug, sha)
-    unit = f"{proposal_unit(slug)}/"
-    anchor = unit + "proposal.md"
+    unit = f"docs/proposals/PROP-{slug}/"
     try:
         if run_git(root, "rev-parse", "HEAD").decode().strip() != sha:
             raise ReportSourceNotHeadError(
                 f"--source-sha {sha[:12]} is not the current commit of this checkout",
                 fix=f"Pass the current committed SHA, or omit --source-sha: `{_command(slug)}`",
             )
+        paths = run_git(root, "ls-tree", "-rz", "--name-only", sha, "--", "docs").decode("utf-8", "surrogateescape")
+        if select_grouped(p.removeprefix("docs/") for p in paths.split("\0")):
+            unit = grouped_path(unit)
+        anchor = unit + "proposal.md"
         entries = run_git(root, "ls-tree", "-r", "-z", sha, "--", unit).split(b"\0")
         if not any(entries):
             raise ProposalNotFoundError(

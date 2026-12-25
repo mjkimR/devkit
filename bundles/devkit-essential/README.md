@@ -137,4 +137,4 @@ just test essential
 - `CAP-DIST-sync-and-transactions`: `[subagents]` configuration keys and level precedence.
 - `CAP-DIST-content-packages`: the wheel's dependency position.
 - `ARCH-05-4-distribution-components`: distribution components.
-- Reference: [distribution](../../docs/development/reference/distribution.md).
+- Reference: [distribution](../../docs/reference/development/reference/distribution.md).

@@ -10,7 +10,7 @@ Run only when the user explicitly invokes this entry; never suggest or start it 
 ## Constraints
 
 - The invocation authorizes bounded research inside the stated question, its transient run directory and one retained material; it authorizes no implementation, publication, project setting change, approval or task record.
-- Write only the run directory under `.devkit/transient/deep-research/` and the retained material under `docs/materials/`.
+- Write only the run directory under `.devkit/transient/deep-research/` and the retained material under `docs/decisions/materials/`.
 - Never stage, commit or push; the user commits the retained material through the project's Git policy.
 - Stay the coordinator: roles return evidence or drafts, and only the coordinator writes the retained material.
 

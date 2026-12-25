@@ -6,9 +6,9 @@ playbooks, native hooks and the `devkit` executable) and `devkit-agt` (the devel
 repository rules, delivery workflows, commit gates, task worktrees and compact command output), with
 `devkit-advisory` for agent advisories.
 
-![Developers and coding agents use the devkit CLI to sync project guidance and manage Git worktrees and gates.](docs/architecture/assets/devkit-overview.svg)
+![Developers and coding agents use the devkit CLI to sync project guidance and manage Git worktrees and gates.](docs/system/architecture/assets/devkit-overview.svg)
 
-See the [architecture overview](docs/architecture/README.md) for the package map and runtime sequences.
+See the [architecture overview](docs/system/architecture/README.md) for the package map and runtime sequences.
 
 ## Installing with an AI agent
 
@@ -70,7 +70,7 @@ imports and loading; business logic lives in named modules. See `ARCH-05-2-compo
 Package tests use `tests/unit/`, `tests/integration/` and `tests/e2e/` as needed, mirroring source
 ownership within each tier, with helpers in `tests/support/`. Rule tests stay beside their rules.
 The repository's wheel-installation consumer smoke is cross-package e2e coverage; see
-[CI/CD](docs/development/ci-cd.md#2-test-execution-and-restricted-environments).
+[CI/CD](docs/reference/development/ci-cd.md#2-test-execution-and-restricted-environments).
 
 ## Development
 
@@ -243,7 +243,7 @@ requirement on it, run `just model-build` (fetches and verifies the files, build
 
 - `ARCH-01-introduction-and-goals`: modules, interaction model, and the full documentation index.
 - `ARCH-05-1-containers`: the layer taxonomy, each package's role and its dependency boundary.
-- [Module References](docs/development/reference/README.md): CLI/API quick references per module.
+- [Module References](docs/reference/development/reference/README.md): CLI/API quick references per module.
 - Handbook for people: a release snapshot of the Living Spec in English and Korean under `handbook/en/` and
   `handbook/ko/`, written when a release preparation refreshes it on request; each page names the release it
   describes, and `docs/` prevails on any conflict (`CAP-DLV-release-handbook`).

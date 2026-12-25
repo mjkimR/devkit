@@ -6,6 +6,7 @@ import re
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
+from devkit_dist.base.docs_layout import previous_path
 from devkit_docs.features.documents import TERMINAL_STATUSES, Kind, body_references, definition, parse_document
 from devkit_docs.features.documents.services.workspace import classify_workspace
 
@@ -98,7 +99,7 @@ def _disposition(before: Tree, after: Tree, proposal: str, action: str, retired:
             continue
         data = doc.frontmatter
         if (
-            path == f"docs/proposals/{doc.id}/proposal.md"
+            previous_path(path) == f"docs/proposals/{doc.id}/proposal.md"
             and doc.id.startswith("PROP-")
             and data.get("status") == "draft"
             and data.get("workflow") == PROPOSAL_WORKFLOW
@@ -123,14 +124,15 @@ def _disposition(before: Tree, after: Tree, proposal: str, action: str, retired:
     return not (children or replacements)
 
 
-def retirement_matches(before: Tree, after: Tree, source: dict[str, Any], declaration: list[str]) -> bool:
+def retirement_matches(
+    before: Tree, after: Tree, source: dict[str, Any], declaration: list[str], directory: str
+) -> bool:
     action, proposal, *exceptions = declaration
     status = source.get("status")
     if not isinstance(status, str) or action not in _ALLOWED.get(status, ()):
         return False
     if exceptions and action != "reject":
         return False
-    directory = f"docs/proposals/{proposal}"
     retired = {proposal}
     aliases = source.get("aliases", [])
     if not isinstance(aliases, list) or not all(isinstance(alias, str) for alias in aliases):

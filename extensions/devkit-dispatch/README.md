@@ -19,7 +19,7 @@ through the `devkit.commands` entry point. Boundary: nothing outside `extensions
 | `orchestrate-codex` bundle | User-invoked skill that calls `devkit codex` through the global tool's executable |
 
 Every command takes `--format text|json`; options, sentinel lines, error codes, environment variables and the state
-directory are in the [dispatch reference](../../docs/development/reference/dispatch.md).
+directory are in the [dispatch reference](../../docs/reference/development/reference/dispatch.md).
 
 ## Install and Quick Start
 
@@ -68,7 +68,7 @@ without the Node runtime. The alpha does not install, update or authenticate an 
 
 3. In `~/.config/devkit/dispatch.toml`, set `bin_dirs` to absolute trusted directories containing
    Node, the npm bin link, the adapters and underlying executables. Replace both example paths.
-   See the [dispatch reference](../../docs/development/reference/dispatch.md) for model profiles,
+   See the [dispatch reference](../../docs/reference/development/reference/dispatch.md) for model profiles,
    presets, JSON jobs, status, stop and exact resume.
 
    ```toml
@@ -107,5 +107,5 @@ cancellation and session continuity depend on the adapter and provider.
 - Capabilities include `CAP-DLV-agent-dispatch` and `CAP-DLV-codex-dispatch`. See `ADR-dispatch-acpx-runtime`.
 - Architecture: `ARCH-05-1-containers`, `ARCH-05-3-command-plugins`, `ARCH-07-deployment`.
 - Decision: `ADR-global-tool-dispatch-invocation`.
-- Reference: [dispatch](../../docs/development/reference/dispatch.md).
+- Reference: [dispatch](../../docs/reference/development/reference/dispatch.md).
 - Development approach: `CAP-DLV-project-policy`.

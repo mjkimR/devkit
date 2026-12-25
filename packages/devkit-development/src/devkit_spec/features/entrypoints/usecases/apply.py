@@ -21,6 +21,7 @@ from pathlib import Path
 import yaml
 from devkit_core.core import FrontmatterError, atomic_write_text
 from devkit_core.core.frontmatter import locate, parse
+from devkit_dist.base.docs_layout import docs_directory
 from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.utils.paths import covers, normalize
 
@@ -61,6 +62,14 @@ def apply(root: Path, pairs: Sequence[Pair], only: set[str] | None = None) -> Ap
     for pair in pairs:
         if only is None or pair.doc_path in only:
             by_doc.setdefault(pair.doc_path, []).append(pair)
+    # Select each touched root once before the first replacement.
+    doc_roots = {
+        root.joinpath(*parts[:3]) if parts[:2] == ["docs", "packages"] else root / "docs"
+        for path in by_doc
+        if (parts := path.split("/"))[0] == "docs"
+    }
+    for docs in sorted(doc_roots):
+        docs_directory(docs, "capabilities")
     for doc_path in sorted(by_doc):
         additions: list[str] = []
         for pair in by_doc[doc_path]:

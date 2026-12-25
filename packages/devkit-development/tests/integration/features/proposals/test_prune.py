@@ -29,6 +29,16 @@ def test_a_slug_prunes_one_proposal(workspace: Path) -> None:
     assert (workspace / "docs/proposals/PROP-b").is_dir()
 
 
+def test_prune_only_approved_physical_home(workspace: Path) -> None:
+    previous = "docs/proposals/PROP-a"
+    grouped = "docs/work/proposals/PROP-a"
+    for unit in (previous, grouped):
+        (workspace / unit).mkdir(parents=True)
+    assert PruneProposalsUseCase().execute(workspace, "a", approved=(grouped,)) == [grouped]
+    assert (workspace / previous).is_dir()
+    assert not (workspace / grouped).exists()
+
+
 def test_cli(workspace: Path) -> None:
     (workspace / "docs/proposals/PROP-a/materials").mkdir(parents=True)
 

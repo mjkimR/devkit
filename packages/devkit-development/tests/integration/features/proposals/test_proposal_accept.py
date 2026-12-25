@@ -25,7 +25,7 @@ from devkit_spec.features.proposals.usecases import accept as accept_module
 PROPOSAL_DEFINITION = (
     Path(devkit_spec.__file__).parent / "bundles" / "development" / "bundle" / "workflows" / "sdd-proposal.md"
 ).read_text(encoding="utf-8")
-UNIT = "docs/proposals/PROP-{slug}"
+UNIT = "docs/work/proposals/PROP-{slug}"
 SWEPT = """kind: feedback
 stage: collect-feedback
 workflow: sdd-proposal
@@ -90,8 +90,8 @@ def _snapshot(root: Path, slug: str) -> dict[str, bytes]:
 
 
 def _proposals(root: Path) -> dict[str, bytes | None]:
-    """Every entry under ``docs/proposals``: file bytes, ``None`` for a directory, so a created unit shows too."""
-    tree = root / "docs/proposals"
+    """Every entry under ``docs/work/proposals``: file bytes, ``None`` for a directory, so a created unit shows too."""
+    tree = root / "docs/work/proposals"
     return {
         path.relative_to(tree).as_posix(): path.read_bytes() if path.is_file() else None
         for path in sorted(tree.rglob("*"))
@@ -285,7 +285,7 @@ def test_a_refusal_of_the_workflow_restores_the_status(tmp_path: Path) -> None:
     error = _error(_accept(root, "small", "--direct", "--note", "settled", "--format", "json"))
 
     assert error["code"] == "SPEC_PROPOSAL_GATE_NOT_OPEN"
-    assert error["mode"] == "INTERACTION" and error["target_files"] == ["docs/proposals/PROP-small/proposal.md"]
+    assert error["mode"] == "INTERACTION" and error["target_files"] == ["docs/work/proposals/PROP-small/proposal.md"]
     assert any("envelope-check-pass(feedback swept)" in line for line in error["details"])
     assert proposal.read_bytes() == before and _plan_accepts(root, "small") == []
 
@@ -408,7 +408,7 @@ def test_forms_the_command_does_not_accept(tmp_path: Path, case: str) -> None:
         AcceptProposalUseCase().execute(root, "small", by="user", note="settled", direct=True)
     elif case == "single-file":
         slug = "solo"
-        write(root, "docs/proposals/PROP-solo.md", "---\nid: PROP-solo\nstatus: draft\n---\n\n# Solo\n")
+        write(root, "docs/work/proposals/PROP-solo.md", "---\nid: PROP-solo\nstatus: draft\n---\n\n# Solo\n")
     else:
         _edit(proposal, "workflow: sdd-proposal\n", "")
     # The whole Backlog, so the single-file case guards PROP-solo itself and no unit is created beside it.

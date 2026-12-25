@@ -5,7 +5,7 @@ The path contract (normalization, ``covers``/``overlaps``, which documents carry
 (``devkit_docs.utils.paths`` and ``devkit_docs.features.governance.services.entrypoint_paths``; ``RULE-code-entrypoints``
 checks it). ``bundle`` reads a spec bundle's declarations, ``derive`` joins them into document-code pairs and ``apply``
 writes chosen pairs into frontmatter.
-Libraries never print: ``devkit spec entrypoints derive`` renders the results. Contract: ``CAP-TRACE-code-entrypoints`` (``docs/capabilities/traceability/``).
+Libraries never print: ``devkit spec entrypoints derive`` renders the results. Contract: ``CAP-TRACE-code-entrypoints`` (``docs/behavior/capabilities/traceability/``).
 """
 
 from devkit_spec.features.entrypoints.models.derive import Pair, Reason, Skipped, State

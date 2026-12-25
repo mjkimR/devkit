@@ -10,11 +10,10 @@ spec: SPEC-purpose-grouped-docs
 `ADR-purpose-grouped-docs` replaces the placement clauses it lists. Retain authority under
 `ADR-human-decision-authority` and package eligibility under `CAP-DOCS-namespaces`.
 At a5c8bae08 the accepted `PROP-invariant-documents` has no delivered kind or separate development
-branch. Apply the layout-first correction to its location and archive clauses before delivery,
+branch. Apply the layout-first correction to its location and archive clauses before delivery.
 The Host retains its handoff and will reconcile the location through the proposal procedure before
 promotion. Confirm `direction/invariants/<area>/`, adjacent `INV-<slug>/model/` and the grouped archive
-in that delivery plan and review,
-keeping its acceptance record. The handoff added a decision and preserved evidence, leaving
+in that delivery plan and review. Retain its acceptance record. The handoff added a decision and preserved evidence, leaving
 859 tracked docs files and this single active spec. Refresh the map against that tip.
 
 ## 2. Architecture Overview & Impact
@@ -39,6 +38,11 @@ independent components in parallel inside each step. No new dependency edge.
   `models/parse.py#body_references` for citations, `models/supersession.py#supersedes_ids`
   for predecessors and `utils/paging.py#page` and `utils/paging.py#check_page` for paging.
   Separate adoption parsing since a citation grants no applicability.
+
+Use `repositories/index.py#DocumentIndex.is_historical_path` and
+`packages/devkit-dist/src/devkit_dist/base/docs_layout.py#grouped_path` to resolve immutable independent
+evidence links. Extend the Markdown check with a bundle-provided relocation so document model knowledge
+stays in the docs bundle. Keep the same check for missing destinations and live links.
 
 ## 3. Component & Interface Design
 

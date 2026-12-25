@@ -2,7 +2,7 @@
 
 An ID starts with one of the prefixes below, a dash, then a letter or digit
 followed by letters, digits, ``_`` and ``-``. Path and naming conventions per
-kind (``CAP-<AREA>-<slug>`` under ``docs/capabilities/<area>/``, dated
+kind (``CAP-<AREA>-<slug>`` under ``docs/behavior/capabilities/<area>/``, dated
 partitions for decisions and specs) are checked by the rules, not here: the
 index accepts any well-formed ID wherever it is declared. ``Kind`` and the facts of each
 kind live in ``kinds``.

@@ -25,6 +25,7 @@ class Reason(StrEnum):
     WAIVED = "waived"
     NOT_ENTRYPOINT_BEARING = "not-entrypoint-bearing"
     MISSING_DOC = "missing-doc"
+    CONFLICTING_DOCUMENTS = "conflicting-documents"
     NOT_A_DOCUMENT = "not-a-document"
     INPUT_MISSING = "input-missing"
     INVALID_INPUT = "invalid-input"

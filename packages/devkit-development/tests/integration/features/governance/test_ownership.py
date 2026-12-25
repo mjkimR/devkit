@@ -57,6 +57,21 @@ def repo(tmp_path):
     return tmp_path
 
 
+@pytest.mark.parametrize("strip_binding", [False, True])
+def test_grouped_move_retains_the_same_formal_owner(repo, strip_binding):
+    _proposal(repo)
+    base = _commit(repo)
+    destination = repo / "docs/work/proposals/PROP-api"
+    destination.parent.mkdir(parents=True)
+    (repo / PROP).rename(destination)
+    if strip_binding:
+        write(repo, "docs/work/proposals/PROP-api/proposal.md", "---\nid: PROP-api\nstatus: draft\n---\n")
+    expected = [ANCHOR] if strip_binding else []
+    assert _check(repo) == expected
+    _commit(repo)
+    assert _check(repo, base) == expected
+
+
 def _decision(workflow, note):
     return (
         "request: gate:plan-accept\nkind: approve\naction: accept\nstage: direction-handoff\nby: user\n"

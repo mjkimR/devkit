@@ -14,7 +14,7 @@ also its layer, which `RULE-cli-tool-layers` checks imports against.
   `utils` and `features` are allowed; in `features/` only feature
   directories (and `__init__.py`); in `features/<feature>/` only `__init__`, `cli`, `mcp`, `usecases`, `services`,
   `repositories`, `models`, `errors` and `utils`. Each may be a module or a directory.
-- **Not checked**: what a layer directory contains (`usecases/run.py`, `services/scan/...` are free), files outside a
+- **Not checked**: what a layer directory contains (`behavior/usecases/run.py`, `services/scan/...` are free), files outside a
   `src/<package>/` (a single-file `src/<module>.py`, a file directly in a nested `src/`), and file contents.
 - **Not supported**: namespace packages (`src/<namespace>/<package>/`): the first directory below `src` is the
   package.

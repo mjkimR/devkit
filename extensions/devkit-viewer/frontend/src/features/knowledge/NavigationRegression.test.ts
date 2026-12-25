@@ -164,3 +164,32 @@ it('Files supporting SVG links preserve the view fragment and dispose the base p
 		vi.mocked(URL.revokeObjectURL).mock.calls.filter(([url]) => url === 'blob:direct-image-2')
 	).toHaveLength(1);
 });
+
+it('opens moved evidence from Specs and from an unindexed Files sibling in the same checkout', async () => {
+	const bundle = 'specs/2026-11/20261116-example/';
+	const suffix = '2026-11/20261116-example/support.md';
+	const target = 'docs/decisions/materials/' + suffix;
+	const link = `[Evidence](../../../docs/materials/${suffix}#details)`;
+	const source = repository({
+		'docs/start.md': `[Plan](../${bundle}plan.md)`,
+		[bundle + 'spec.md']: '---\nid: SPEC-example\nstatus: completed\n---\n# Example\n\n' + link,
+		[bundle + 'plan.md']: link,
+		[target]: '# Evidence\n\n## Details'
+	});
+	const view = render(SddViewer, { dataSource: source });
+	await openFile('docs/start.md');
+	await fireEvent.click(await screen.findByRole('link', { name: 'Plan' }));
+	await fireEvent.click(await screen.findByRole('link', { name: 'Evidence' }));
+	await waitFor(() => expect(scrolled).toContain(documentAnchor(target) + '--details'));
+	expect(source.blob.mock.calls.map(([path]) => path)).toEqual([
+		'docs/start.md',
+		bundle + 'plan.md',
+		bundle + 'spec.md',
+		target
+	]);
+	view.unmount();
+	const options = props(source, bundle + 'spec.md');
+	render(KnowledgeViews, options);
+	await fireEvent.click(await screen.findByRole('link', { name: 'Evidence' }));
+	expect(options.onOpen).toHaveBeenCalledWith(target);
+});

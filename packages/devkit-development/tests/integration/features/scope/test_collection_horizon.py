@@ -77,6 +77,22 @@ def pair(data: dict[str, Any], a: str, b: str) -> dict[str, Any]:
     return next(p for p in data["pairs"] if {p["a"], p["b"]} == {f"refs/heads/{a}", f"refs/heads/{b}"})
 
 
+def test_grouped_branch_resumes_with_a_prior_layout_marker(repo: Path) -> None:
+    git(repo, "checkout", "-qb", "plan-moved")
+    (repo / "docs/behavior").mkdir()
+    (repo / "docs/capabilities").rename(repo / "docs/behavior/capabilities")
+    unit = "docs/work/proposals/PROP-moved"
+    write(repo, f"{unit}/proposal.md", "---\nid: PROP-moved\nstatus: reviewing\n---\n")
+    write(repo, f"{unit}/target-docs.md", "---\ntargets:\n  - file: docs/behavior/capabilities/x/CAP-X-a.md\n---\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "move proposal")
+    git(repo, "config", "branch.plan-moved.devkitUnit", "docs/proposals/PROP-moved")
+    git(repo, "checkout", "-q", "main")
+    report = collect(repo)
+    assert observation(report, "plan-moved")["provenance"]["unit"] == unit
+    assert not problems(report, "plan-moved")
+
+
 def observation(data: dict[str, Any], branch: str) -> dict[str, Any]:
     return next(o for o in data["observations"] if o["observation_id"] == f"refs/heads/{branch}")
 

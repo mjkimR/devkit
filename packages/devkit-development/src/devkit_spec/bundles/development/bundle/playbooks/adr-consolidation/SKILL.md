@@ -34,7 +34,7 @@ the groups.
 
 ## Step 2: Write each replacement
 
-Write `docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, dated today, from `.devkit/managed/docs/templates/decision.md`:
+Write `docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, dated today, from `.devkit/managed/docs/templates/decision.md`:
 
 - Frontmatter: `status: accepted`, `created_at` today, `aliases:` every member ID and every alias a member declared;
   no `proposal`. Write no `supersedes` unless a member partially superseded an ADR kept outside the run; then read
@@ -54,7 +54,7 @@ Write `docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, dated today, from `.devki
    [kept ADRs](references/kept-adrs.md). When a replacement takes over either side of a partial supersession,
    keep the statement and one reciprocal pointer equal in source text, code spans included, after collapsing
    whitespace.
-2. Replace a retired ID in a `docs/steering/glossary.md` Owner by hand; `devkit rules fix` does not rewrite Owners.
+2. Replace a retired ID in a `docs/reference/background/glossary.md` Owner by hand; `devkit rules fix` does not rewrite Owners.
 3. In each replacement's Confirmation section, correct every path, test and rule ID that no longer exists; write
    "Review only" when no check exists.
 4. Fidelity review: compare each replacement with its members (`git show <base>:<path>`) and their incoming
@@ -65,7 +65,7 @@ Write `docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, dated today, from `.devki
 
 - `uv run devkit rules check` exits `0`.
 - `uv run devkit docs resolve <ID>` prints the replacement with `alias=<ID>` for every deleted ID
-  (`git diff --no-renames --name-only --diff-filter=D <base> -- docs/decisions/`), and no remaining `supersedes` or
+  (`git diff --no-renames --name-only --diff-filter=D <base> -- docs/decisions/records/`), and no remaining `supersedes` or
   `superseded_by` names one.
 - One commit holds the replacements, deletions and rewrites; its body and the report to the user carry the group
   map, the check and fidelity results and any ADR left out with the reason.

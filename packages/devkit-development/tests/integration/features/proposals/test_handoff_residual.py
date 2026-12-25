@@ -25,26 +25,26 @@ def test_handoff_reports_reference_definitions_and_examples_without_editing(
     workspace: Path, write: Write, output: str
 ) -> None:
     _accepted(workspace)
-    target = "proposals/PROP-link-probe/proposal.md#heading"
+    target = "work/proposals/PROP-link-probe/proposal.md#heading"
     text = (
         f'[yes]: <{target}> "Title"\n'
         "~~~md\n"
         f"[example]({target})\n"
-        "[also]: proposals/PROP-link-probe/materials/notes.md\n"
+        "[also]: work/proposals/PROP-link-probe/materials/notes.md\n"
         "~~~\n"
-        "[other]: proposals/PROP-link-probe-more/proposal.md\n"
+        "[other]: work/proposals/PROP-link-probe-more/proposal.md\n"
         f"[url]: https://example.com/{target}\n"
         f"<!-- [ignored]: {target} -->\n"
     )
     path = write("docs/refs.md", text)
-    sibling = write("docs/proposals/PROP-other/materials/one.md", "[own]: ../proposal.md\n")
+    sibling = write("docs/work/proposals/PROP-other/materials/one.md", "[own]: ../proposal.md\n")
 
     result = CliRunner().invoke(
         devkit_cli, ["spec", "proposal", "handoff", "link-probe", "-w", str(workspace), "--format", output]
     )
 
     assert result.exit_code == 0, result.output
-    expected = [(1, target), (3, target), (4, "proposals/PROP-link-probe/materials/notes.md")]
+    expected = [(1, target), (3, target), (4, "work/proposals/PROP-link-probe/materials/notes.md")]
     if output == "json":
         payload = json.loads(result.stdout)
         assert payload["unresolved"] == [
@@ -66,13 +66,13 @@ def test_handoff_reports_reference_definitions_and_examples_without_editing(
 @pytest.mark.parametrize("merge", [False, True])
 def test_materials_use_their_own_origins_even_in_a_merge(workspace: Path, write: Write, merge: bool) -> None:
     _accepted(workspace)
-    dest = f"docs/materials/{MONTH}/{STAMP}-link-probe"
+    dest = f"docs/decisions/materials/{MONTH}/{STAMP}-link-probe"
     text = "[old]: ../proposal.md#heading\n[still valid]: nested/two.md#section\n"
-    write("docs/proposals/PROP-link-probe/materials/one.md", text)
-    write("docs/proposals/PROP-link-probe/materials/nested/two.md", "[old]:\n  <../../proposal.md?q#frag>\n")
+    write("docs/work/proposals/PROP-link-probe/materials/one.md", text)
+    write("docs/work/proposals/PROP-link-probe/materials/nested/two.md", "[old]:\n  <../../proposal.md?q#frag>\n")
     if merge:
         write(f"{dest}/existing.md", text)
-    write("docs/proposals/PROP-link-probe/notes.md", "[old]: proposal.md\n")
+    write("docs/work/proposals/PROP-link-probe/notes.md", "[old]: proposal.md\n")
 
     result = handoff_proposal(workspace, "link-probe", today=TODAY)
 
@@ -91,11 +91,11 @@ def test_feedback_stays_current_but_completed_history_is_excluded(workspace: Pat
     _accepted(workspace)
     done = "specs/2026-09/20260901-done"
     write(f"{done}/spec.md", "---\nid: SPEC-done\nstatus: completed\n---\n")
-    target = "docs/proposals/./PROP-link%2Dprobe/proposal.md"
+    target = "docs/work/proposals/./PROP-link%2Dprobe/proposal.md"
     write(f"{done}/plan.md", f"[old]: ../../../{target}\n")
     write(f"{done}/feedback/open.md", f"[old]: ../../../../{target}\n")
     write(
-        "docs/proposals/PROP-link-probe/feedback/open.md",
+        "docs/work/proposals/PROP-link-probe/feedback/open.md",
         "---\nid: FB-open\ntitle: Question\nstatus: open\ncreated_at: 2026-10-01\n---\n[old]: ../proposal.md\n",
     )
 
@@ -110,7 +110,7 @@ def test_feedback_stays_current_but_completed_history_is_excluded(workspace: Pat
 @pytest.mark.contract("CAP-DLV-proposal-handoff#rewriting")
 def test_reference_containers_and_multiline_labels_report_destination_lines(workspace: Path, write: Write) -> None:
     _accepted(workspace)
-    target = "proposals/PROP-link-probe/proposal.md"
+    target = "work/proposals/PROP-link-probe/proposal.md"
     text = (
         f"> [quoted]: {target}\n\n"
         f"- [listed]: {target}\n\n"
@@ -133,7 +133,7 @@ def test_reference_containers_and_multiline_labels_report_destination_lines(work
 @pytest.mark.contract("CAP-DLV-proposal-handoff#rewriting")
 def test_continued_titles_and_fenced_links_report_destination_lines(workspace: Path, write: Write) -> None:
     _accepted(workspace)
-    target = "proposals/PROP-link-probe/proposal.md"
+    target = "work/proposals/PROP-link-probe/proposal.md"
     text = (
         f'[bare]: {target} "first\nsecond"\n'
         f"[angle]: <{target}> 'first\nsecond'\n"

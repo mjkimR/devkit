@@ -35,6 +35,7 @@ from pathlib import Path
 from devkit_agt.features.rules import RuleContext
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
+from devkit_dist.base.docs_layout import docs_directory
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
@@ -111,6 +112,13 @@ def field_line(text: str, key: str) -> int:
 def namespaces(ctx: RuleContext) -> tuple[Namespace, ...]:
     """The document namespaces of the run's workspace; raises ``DocsConfigError`` for a malformed ``[tool.docs]``."""
     return read_docs_config(ctx.workspace_root).namespaces
+
+
+def require_layout(ctx: RuleContext) -> None:
+    """Refuse a dependent fix before choosing between competing homes."""
+    for name in ("docs", *(item.docs for item in namespaces(ctx))):
+        if not ctx.has_targets or any(path.startswith(name + "/") for path in ctx.changed_files):
+            docs_directory(ctx.workspace_root / name, "steering")
 
 
 def explicitly_targeted(ctx: RuleContext, path: str) -> bool:

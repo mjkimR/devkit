@@ -15,10 +15,10 @@ schema and the receipt format, and runs no repository rules, commit gates or del
 ## Provides
 
 - Commands: `devkit sync`, `add`, `remove`, `status`, `config`, `get-context`, `playbook`, `override`, `bundle` and
-  `host hook` ([distribution reference](../../docs/development/reference/distribution.md)); `devkit add --global`
+  `host hook` ([distribution reference](../../docs/reference/development/reference/distribution.md)); `devkit add --global`
   deploys global-eligible assets once per home directory (`CAP-DIST-global-scope`).
 - Built-in bundles: `devkit` and `advisory` (auto-selected) and opt-in `git-commits`
-  ([gate reference](../../docs/development/reference/gate.md#built-in-git-commits-bundle)).
+  ([gate reference](../../docs/reference/development/reference/gate.md#built-in-git-commits-bundle)).
 - In a distribution-only installation, harness command names answer `HARNESS_COMMAND_UNAVAILABLE` and deployed
   rule, gate or workflow assets warn `HARNESS_ENGINE_MISSING` (`ARCH-05-3-command-plugins`).
 
@@ -56,5 +56,5 @@ uv run devkit add <bundle>    # selects any other bundle
   `CAP-DIST-agent-projections`, `CAP-DIST-manifest-spec`, `CAP-DIST-global-scope`, `CAP-SRCH-document-search`;
   development approach policy: `CAP-DLV-project-policy`.
 - Architecture: `ARCH-05-4-distribution-components`, `ARCH-05-3-command-plugins`, `ARCH-07-deployment`.
-- Reference: [distribution](../../docs/development/reference/distribution.md),
-  [host](../../docs/development/reference/host.md), [search](../../docs/development/reference/search.md).
+- Reference: [distribution](../../docs/reference/development/reference/distribution.md),
+  [host](../../docs/reference/development/reference/host.md), [search](../../docs/reference/development/reference/search.md).

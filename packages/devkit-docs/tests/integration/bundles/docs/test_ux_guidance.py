@@ -24,9 +24,9 @@ def test_the_template_carries_the_element_links_and_sections() -> None:
 
 def test_the_seed_holds_the_ux_directory_but_no_register() -> None:
     seed = BUNDLE / "seed/docs"
-    assert (seed / "ux/README.md").is_file()
-    assert not (seed / "steering/ux-objects.md").exists()
-    assert "| **`ux/`** | UX Documents |" in raw("seed/docs/README.md")
+    assert (seed / "behavior/ux/README.md").is_file()
+    assert not (seed / "reference/background/ux-objects.md").exists()
+    assert "| **`behavior/ux/`** | UX Documents |" in raw("seed/docs/README.md")
     assert "templates/{capability,usecase,ux,decision,milestone,design,domain,operations,reference}.md" in text(
         BUNDLE / "AGENTS.md"
     )
@@ -38,9 +38,9 @@ def test_ux_writing_is_a_core_instruction_with_the_agreed_rules() -> None:
     guide = raw("instructions/ux-writing.md")
     assert_rule(guide, "two or three", "contrasting candidates", "recommendation")
     assert_rule(guide, "never", "character-cell layout")
-    assert_rule(guide, "every object", "glossary term", "`docs/steering/glossary.md`")
-    assert "`docs/steering/ux-objects.md`" in guide
-    assert_rule(guide, "`docs/steering/ux-objects.md`", "first UX document", "nothing seeds")
+    assert_rule(guide, "every object", "glossary term", "`docs/reference/background/glossary.md`")
+    assert "`docs/reference/background/ux-objects.md`" in guide
+    assert_rule(guide, "`docs/reference/background/ux-objects.md`", "first UX document", "nothing seeds")
     assert_rule(guide, "visual style", "steering style files", "never restate")
     assert_rule(guide, "medium", "wireframe", "mock-up", "screenshot", "project's")
     assert_rule(guide, "use case steps", "cite", "screens", "`usecase-writing`")

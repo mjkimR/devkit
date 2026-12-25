@@ -11,6 +11,7 @@ from devkit_agt.features.rules.models.markdown import extract_links
 from devkit_core.core import FrontmatterError, GitError, atomic_write_text, is_safe_relpath, run_git, run_git_text
 from devkit_core.core.frontmatter import parse, set_field
 from devkit_core.core.git import run_git_result
+from devkit_dist.base.docs_layout import grouped_path, previous_path
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.services.workspace import classify_workspace, neutral_sections
@@ -31,15 +32,20 @@ def require_formal(root: Path, anchor: Path) -> None:
         )
     if (root / ".git").exists():
         try:
-            blob = run_git_result(
-                root, "--no-lazy-fetch", "rev-parse", "-q", "--verify", f"HEAD:{path}", ok_returncodes=(0, 1)
-            )
-            if blob.returncode == 1:
+            matches = []
+            for candidate in sorted({path, previous_path(path), grouped_path(path)}):
+                blob = run_git_result(
+                    root, "--no-lazy-fetch", "rev-parse", "-q", "--verify", f"HEAD:{candidate}", ok_returncodes=(0, 1)
+                )
+                if blob.returncode == 0:
+                    matches.append((candidate, blob.stdout.decode().strip()))
+            if not matches:
                 return  # A new proposal may have no committed predecessor.
-            committed = run_git(root, "--no-lazy-fetch", "cat-file", "blob", blob.stdout.decode().strip()).decode()
-        except (GitError, UnicodeError) as exc:
+            [(prior_path, oid)] = matches
+            committed = run_git(root, "--no-lazy-fetch", "cat-file", "blob", oid).decode()
+        except (GitError, ValueError) as exc:
             raise ProposalInvalidError(f"{path}: cannot verify committed ownership", target_files=[path]) from exc
-        prior = classify_workspace(root, path, text=committed, files=())
+        prior = classify_workspace(root, prior_path, text=committed, files=())
         if prior.kind != "formal":
             raise ProposalInvalidError(
                 f"{path}: the committed source has no verified formal ownership",
@@ -80,10 +86,15 @@ def _history(root: Path, source: str, path: str) -> str:
     """Reject stripped formal bindings. A project's original commit survives relocation and cloning."""
     if run_git_text(root, "rev-parse", "--is-shallow-repository") != "false":
         raise ProposalInvalidError("Queue adoption requires the source history", target_files=[path])
-    changes = run_git_text(root, "--no-lazy-fetch", "log", "--format=%H", source, "--", path)
+    paths = sorted({path, previous_path(path), grouped_path(path)})
+    changes = run_git_text(root, "--no-lazy-fetch", "log", "--format=%H", source, "--", *paths)
     for revision in changes.splitlines()[1:]:
-        text = run_git(root, "--no-lazy-fetch", "show", f"{revision}:{path}").decode()
-        if classify_workspace(root, path, text=text, files=()).kind != "neutral":
+        names = run_git(root, "--no-lazy-fetch", "ls-tree", "-rz", "--name-only", revision, "--", *paths)
+        prior = names.decode().rstrip("\0").split("\0")
+        if len(prior) != 1 or not prior[0]:
+            raise ProposalInvalidError(f"{path} has ambiguous history at {revision}", target_files=paths)
+        text = run_git(root, "--no-lazy-fetch", "show", f"{revision}:{prior[0]}").decode()
+        if classify_workspace(root, prior[0], text=text, files=()).kind != "neutral":
             raise ProposalInvalidError(f"{path} has conflicting prior ownership at {revision}", target_files=[path])
     return run_git_text(root, "--no-lazy-fetch", "rev-list", "--first-parent", "--max-parents=0", source)
 

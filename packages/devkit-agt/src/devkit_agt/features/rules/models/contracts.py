@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 import os
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -133,6 +133,7 @@ class RuleContext:
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.snapshot = snapshot
+        self.markdown_relocations: tuple[Callable[[RuleContext, str, str], str | None], ...] = ()
         self.changes = MappingProxyType(dict(changes or {}))
         self.change_base = change_base
         self.change_available = change_available

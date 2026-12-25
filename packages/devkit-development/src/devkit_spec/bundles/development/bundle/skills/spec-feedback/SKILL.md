@@ -42,7 +42,7 @@ One observation, one file, committed with the work. Capture writes `status: open
 
    If no hit is the same observation, continue with step 3.
 3. Write the file where the work is, `<name>` kebab-case and unused (`devkit docs resolve FB-<name>` finds nothing):
-   - Proposal Planning: `docs/proposals/PROP-<slug>/feedback/<name>.md`.
+   - Proposal Planning: `docs/work/proposals/PROP-<slug>/feedback/<name>.md`.
    - Spec Unit work: `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<name>.md` in the current spec bundle.
    - Otherwise: `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<name>.md`, today's date.
 4. Fill it from the [feedback template](references/template.md):
