@@ -1,0 +1,27 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:08:20.494333Z'
+status: completed
+review: review-13.yaml
+summary: Resolved review-13 findings 1 and 2 together. Setup checks the requested source before directory lookup and compares existing directories by filesystem identity. The original probes and retained tree snapshots verify refusal and the manual remedy. Resolution-07 calls for a fresh independent round.
+findings:
+- issue: 'recurs: review-12.yaml #1; Explicit setup bypasses the conflict check when the grouped source itself is a symlink.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:71-80,160,218 compares resolved and literal paths. Probe test_order.py:27 saw implicit exit 2 and explicit LINK_CLEAN exit 0 with a new link and changed excludes. test_previous.py:18 reproduced the writes through a symlink at the old source.
+  failure_condition: Both source directories contain PRODUCT.md. The grouped directory links to an in-worktree directory and the caller names the grouped default explicitly. A symlink at the previous source also permits selecting it directly.
+  suggested_action: Check requested default and previous paths and physical destinations before mutation. Cover symlinks at both source directories and preserve independent custom sources and read-only inspection.
+  resolution: resolved
+  severity: P1
+- issue: Explicit setup omits the manual move instruction when only the old source exists.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:62-64,71,79-80 requires the directory before checking old files. Probe test_order.py:28 saw exit 2 with only LINK_SOURCE_INVALID and FIX_SOURCE.
+  failure_condition: The old source contains PRODUCT.md. The grouped directory is absent and setup receives the explicit grouped path.
+  suggested_action: Check explicit default spellings before requiring the grouped directory. Assert the old path, manual remedy and unchanged tree for relative and absolute arguments.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS at 5470728f4. All three failing probe cases and three new regressions turned green. 54 passed across the probes, context link and skill tests.
+  lint: PASS just lint-check, just check and uv run devkit sync --check
+diff_scope:
+  base: 2a972fe171e184e25b10c8f21b376de16446a593
+  head: 5470728f484b677df067b5bc242db49c290e0121
