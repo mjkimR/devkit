@@ -1,0 +1,11 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: Keep the D grouping and scoped choices. Correct the pre-merge implementation
+  to use only D for live projects and packages. Owners move external repositories
+  manually. Preserve historical lookup and overwrite protection. Remove ongoing legacy
+  layout support and review against these clarified acceptance criteria.
+by: user
+at: '2026-12-25T10:57:34.500828Z'
