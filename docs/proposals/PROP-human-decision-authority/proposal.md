@@ -2,7 +2,7 @@
 id: PROP-human-decision-authority
 title: Identify who can change a commitment
 summary: "Distinguish project and package values from background. Show who may change each commitment and what limits that authority, wherever the rule lives."
-status: reviewing
+status: accepted
 created_at: 2026-12-25
 target_area: capabilities/documents/
 priority: high
