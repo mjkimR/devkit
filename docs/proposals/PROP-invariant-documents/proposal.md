@@ -48,27 +48,20 @@ event an outcome, missing and conflicting rules are found by a check and not by 
 
 ## 2. Technical Spike Questions
 
-`MAT-invariant-documents-trial` answers Q1 to Q3 for request ownership: sorting is reliable, `docs/` grows, and agents
-answer about equally well. `MAT-invariant-planning-options` compares the options for Q4 to Q9. Q4 follows from
-`ADR-capability-rule-ids`: citations are rewritten and no rule alias is added. Q5 to Q9 wait for the user's decision.
+All nine questions are answered. `MAT-invariant-documents-trial` holds the evidence for Q1 to Q3 and
+`MAT-invariant-planning-options` the compared options for Q4 to Q9.
 
-- **Q1**: Does the sorting question in section 3 place sentences reliably? Let two agents sort the same sentences
-  independently and compare. Record every disagreement and the wording that settles it.
-- **Q2**: Do the sources get shorter? List each normative sentence that the draft replaces in the capabilities, the
-  `shared-backlog` instruction and `DESIGN-proposal-handoff`, and what remains there.
-- **Q3**: Do agents find the applicable rules at least as well? Ask the same questions with the current documents and with
-  the draft, and compare correct answers and documents read.
-- **Q4**: What happens to citations of a moved rule? A rule ID changes with its document and keeps no alias. Accepted
-  ADRs and completed specs cite old IDs. Compare a rule-level alias with rewriting current citations only.
-- **Q5**: How does an agent working on one capability load the rules it follows? Compare listing the IDs with having
-  `devkit docs show` print the followed rules.
-- **Q6**: How does a document show that a model ran on an older rule text? Compare a recorded digest of the rules with a
-  review instruction.
-- **Q7**: Where is the line to `domain/`, which also describes lifecycles? The starting point is that a domain document
-  says what a state means and an invariant document says which changes are allowed.
-- **Q8**: How does a project run its models? Compare a `devkit` command, a pytest helper and a CI step. Settle where the
-  checker comes from, how its version is pinned and what happens where Java is missing.
-- **Q9**: Where does a model live? The starting point is beside its invariant document.
+| Question | Answer |
+| --- | --- |
+| Q1: Does the sorting question place sentences reliably? | Yes for request ownership: two agents agreed on 91.5% of 352 statements |
+| Q2: Do the sources get shorter? | They lose 813 words, but `docs/` grows by 1,541 with the new document |
+| Q3: Do agents find the rules at least as well? | About equally well |
+| Q4: What happens to citations of a moved rule? | Current citations change with the move. `ADR-capability-rule-ids` allows no rule alias |
+| Q5: How does an agent load the followed rules? | `devkit docs show` names each followed document with path and rule count (user) |
+| Q6: How does a stale model show? | `devkit rules check` fails and names the changed rules until the model has passed again (user) |
+| Q7: Where is the line to `domain/`? | Domain documents own meanings, invariant documents own allowed changes (user) |
+| Q8: How does a project run its models? | By a `devkit` command with a checker that the project supplies, v1.7.4 at first (user) |
+| Q9: Where does a model live? | In `INV-<slug>/model/` beside the document (user) |
 
 ## 3. Proposed Design & Impact
 
@@ -117,8 +110,8 @@ If a moved subject leaves a capability with only purpose and scope, merge it int
 1. The subject, its shared state and what it leaves out.
 2. Numbered rules in the existing EARS form, each with the ID `<INV ID>#<slug>`.
 3. For each rule, how it is checked: model, `devkit rules check`, test or review.
-4. If the subject has states, the path of its TLA+ model. A table of states and events is generated from the model on
-   demand and never written by hand.
+4. If the subject has states, a TLA+ model in `INV-<slug>/model/`. No table of states and events is written by hand; the
+   model prints one.
 
 ### Checks
 
@@ -159,10 +152,24 @@ Lean is no default. Consider it for a pure function whose failure is costly and 
   row for observable behavior splits between the two kinds.
 - The capability template and the `capability-writing` instruction.
 - A check that each ID in `invariants:` resolves. Whether a sentence is a behavior rule stays a review question.
+- The command that runs a model, the record it writes and the check that compares the record with the rules.
 - The first subject of this repository, request ownership, moved out of its current places.
 
 Consuming projects get the kind with the `docs` bundle. Only a project that keeps a model needs Java and the TLA+ checker.
 A project that writes no invariant document sees no change.
+
+### Planning decisions
+
+- **Checker pin in the configuration.** One entry in `.devkit/config.toml` names path, version and SHA-256 for all models of
+  a project, not one per model. A changed pin makes every record stale.
+- **The record covers model files too.** Digests of the rules alone would let a changed model pass without a run.
+- **An expected failure names its invariant.** Otherwise a configuration that fails for another reason counts as correct.
+- **`INV` slugs start with a word**, as for other formal documents, so `INV-1001` is no valid document ID.
+- **No `entrypoints` on invariant documents.** Code belongs to the capabilities that follow them; a single rule may carry
+  its own `Entrypoints:` line.
+- **`RULE-capability-rule-ids` and `CAP_RULE` keep their names.** Projects and scripts use them.
+- **New drafted rules that the commands do not follow yet land as `[planned]`.** This proposal moves request ownership and
+  fixes no command.
 
 ### Size
 
@@ -182,7 +189,7 @@ checks, and the request ownership subject with its model.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Settle Q4 to Q9 before acceptance. Stop before adding the kind if one of these holds:
+Stop before adding the kind if one of these holds:
 
 - The two agents keep disagreeing on the sorting question after its wording is revised.
 - The statements that a collected document replaces cannot be removed.
