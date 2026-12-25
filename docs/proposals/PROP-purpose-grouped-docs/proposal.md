@@ -2,7 +2,7 @@
 id: PROP-purpose-grouped-docs
 title: Group documents by purpose and find decisions by subject
 summary: "Group project and package documents by purpose, keeping kind and area within each group. Find the decisions that apply to a subject across those groups without duplicating rules."
-status: draft
+status: reviewing
 created_at: 2026-12-25
 target_area: capabilities/documents/
 priority: high
