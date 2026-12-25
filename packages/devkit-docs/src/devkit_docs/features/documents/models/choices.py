@@ -16,12 +16,14 @@ _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
 
 @dataclass(frozen=True)
 class Passage:
-    owner: str
-    start: int
-    end: int
+    # Identity within a snapshot is physical. A heading and a rule may name the same text.
+    path: str
+    offset: int
     text: str
-    status: str
-    offset: int  # Absolute character offset in the normalized source.
+    owner: str = field(compare=False)
+    start: int = field(compare=False)
+    end: int = field(compare=False)
+    status: str = field(compare=False)
 
 
 @dataclass
@@ -95,10 +97,10 @@ class Source:
             if block.fields.keys() & {"Subject", "Choice", "Applies", "Owning area"}
         ]
 
-    def _ranges(self, slug: str) -> Iterator[tuple[int, int, str]]:
+    def _ranges(self, slug: str) -> Iterator[tuple[int, int]]:
         for rule in self.rules:
             if rule.slug == slug:
-                yield rule.line, rule.end_line, rule.marker or self.status
+                yield rule.line, rule.end_line
         for position, (line, name) in enumerate(self.headings):
             if name == slug:
                 following = [number for number, _ in self.headings[position + 1 : position + 2]]
@@ -108,7 +110,29 @@ class Source:
                     start += 1
                 while end >= start and not self.lines[end - 1].strip():
                     end -= 1
-                yield start, end, self.status
+                yield start, end
+
+    def _owner_status(self, fragment: str, start: int, end: int) -> tuple[str, str]:
+        """Use the containing rule after narrowing. Never give mixed evidence a single status."""
+        statuses = set()
+        cursor = start
+        for rule in self.rules:
+            if rule.end_line < start or rule.line > end:
+                continue
+            status = "planned" if self.status == "planned" else rule.marker or self.status
+            if rule.line <= start and end <= rule.end_line:
+                if fragment != "#" + rule.slug and len(list(self._ranges(rule.slug))) != 1:
+                    raise ValueError(f"ambiguous rule owner {self.name}#{rule.slug}")
+                return f"{self.name}#{rule.slug}", status
+            if any(line.strip() for line in self.lines[cursor - 1 : rule.line - 1]):
+                statuses.add(self.status)
+            statuses.add(status)
+            cursor = rule.end_line + 1
+        if any(line.strip() for line in self.lines[cursor - 1 : end]):
+            statuses.add(self.status)
+        if len(statuses) > 1:
+            raise ValueError(f"mixed statuses in {self.name}{fragment}, narrow to one clause")
+        return self.name + fragment, next(iter(statuses), self.status)
 
     def passage(self, locator: str) -> Passage:
         """A single rule or heading body, optionally narrowed to an exact unique clause."""
@@ -117,7 +141,7 @@ class Source:
         spans = list(self._ranges(slug))
         if not fragment.startswith("#") or not is_rule_slug(slug) or len(spans) != 1:
             raise ValueError(f"missing or ambiguous passage {self.name}{fragment}")
-        start, end, status = spans[0]
+        start, end = spans[0]
         text = "\n".join(self.lines[start - 1 : end])
         if not text or (narrow and (not clause or text.count(clause) != 1)):
             raise ValueError(f"empty passage or ambiguous clause {self.name}{fragment}")
@@ -127,6 +151,5 @@ class Source:
             start += text[: text.index(clause)].count("\n")
             end = start
             text = clause
-        return Passage(
-            self.name + fragment, start, end, text, "planned" if self.status == "planned" else status, offset
-        )
+        owner, status = self._owner_status(fragment, start, end)
+        return Passage(self.path, offset, text, owner, start, end, status)

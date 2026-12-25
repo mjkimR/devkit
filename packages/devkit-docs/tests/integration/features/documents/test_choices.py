@@ -591,3 +591,137 @@ def test_shared_refinement_expands_per_project_adoption(workspace: Path, write: 
     assert [(r["source_scope"], r["applicable_scope"]) for r in result["items"]] == [
         (source, mode) for source in ["global", "mobile"] for mode in ["mobile/adaptive", "mobile/explicit"]
     ]
+
+
+@pytest.mark.parametrize("link", ["", "#host", "#authority"])
+@pytest.mark.parametrize("scope,basis", [("all", "Disputed."), ("all", "Same."), ("adaptive", "Same.")])
+def test_nested_clause_has_one_physical_identity(
+    workspace: Path, write: Write, link: str, scope: str, basis: str
+) -> None:
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Subject: acting\nOwning area: none\nScope: adaptive\nChoice: #host | Host chooses.\nBasis: Same.\n\n"
+            f"Subject: acting\nScope: {scope}\nChoice: #authority | Host chooses.\nBasis: {basis}\n\n"
+            "## Authority\n\nIntro.\n\n1. **Host**: Host chooses.",
+        ),
+    )
+    write(f"{FEATURE}/delivery/{EXPLICIT}.md", _doc(EXPLICIT, f"Scope: adaptive\nApplies: {ADAPTIVE}{link}"))
+    duplicate = scope == "adaptive"
+    conflict = basis == "Disputed."
+    result = _json(workspace, "--owner", EXPLICIT, "--strict", code=int(duplicate or conflict))
+    assert [r["owner"] for r in result["items"]] == ([] if duplicate else [ADAPTIVE + "#host"])
+    if duplicate or conflict:
+        reason = "duplicate declaration" if duplicate else "conflicting"
+        assert any(reason in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize("fragment", ["#authority", "#host"])
+@pytest.mark.parametrize("status", ["active", "partial", "planned"])
+def test_rule_status_survives_direct_and_derived_selection(
+    workspace: Path, write: Write, fragment: str, status: str
+) -> None:
+    marker = "" if status == "active" else f"[{status}] "
+    locator = fragment + " | Host chooses."
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            f"Subject: acting\nOwning area: none\nScope: adaptive\nChoice: {locator}\nBasis: Original.\n\n"
+            f"## Authority\n\nIntro.\n\n1. **Host**: {marker}Host chooses.",
+        ),
+    )
+    write(
+        f"{FEATURE}/delivery/{EXPLICIT}.md",
+        _doc(
+            EXPLICIT,
+            "Subject: result\nOwning area: none\nScope: explicit\nChoice: #result\nBasis: derived\n"
+            f"Premise: {ADAPTIVE}{locator}\nReasoning: It follows.\n\n1. **Result**: Host may choose.",
+        ),
+    )
+    derived = _json(workspace, "--owner", EXPLICIT, "--strict", code=int(status == "planned"))
+    assert bool(derived["items"]) == (status != "planned")
+    if status == "planned":
+        assert "planned premise" in derived["notices"][0]["message"]
+    (row,) = _json(workspace, "--owner", ADAPTIVE, "--strict")["items"]
+    assert (row["owner"], row["status"]) == (ADAPTIVE + "#host", status)
+
+
+@pytest.mark.parametrize("other", ["Intro.", "1. **Current**: Always."])
+def test_mixed_heading_requires_a_narrow_choice(workspace: Path, write: Write, other: str) -> None:
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Subject: acting\nOwning area: none\nScope: adaptive\nChoice: #authority\nBasis: Original.\n\n"
+            f"## Authority\n\n{other}\n\n2. **Host**: [planned] Host chooses.",
+        ),
+    )
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
+    assert not result["items"] and "mixed" in result["notices"][0]["message"]
+
+
+@pytest.mark.parametrize("target", ["#value", "#missing"])
+@pytest.mark.parametrize("mode", ["explicit", "all"])
+def test_only_explicit_consumers_of_valid_refinements(workspace: Path, write: Write, target: str, mode: str) -> None:
+    _trial(write, 0)
+    write("docs/packages/mobile/" + STEERING, P.replace("#value", target).replace("Scope: explicit", f"Scope: {mode}"))
+    for feature in ("CAP-APP-mobile", "CAP-APP-other", "CAP-APP-third"):
+        adoption = "" if feature == "CAP-APP-other" else "\nApplies: mobile/steering/delegation#review"
+        write(
+            f"docs/packages/mobile/behavior/capabilities/app/{feature}.md",
+            _doc(feature, "Scope: explicit\nApplies: global/delegation" + adoption),
+        )
+    result = _json(
+        workspace, "--subject", "delegation", "--namespace", "mobile", "--strict", code=int(target == "#missing")
+    )
+    consumers = {
+        (c["source_scope"], c["owner"]) for c in result["consumers"] if c["applicable_scope"] == "mobile/explicit"
+    }
+    expected = {("global", "CAP-APP-mobile"), ("global", "CAP-APP-other"), ("global", "CAP-APP-third")}
+    if target == "#value":
+        expected.update({("mobile", "CAP-APP-mobile"), ("mobile", "CAP-APP-third")})
+    assert consumers == expected
+
+
+@pytest.mark.parametrize("adopt", ["host", "authority"])
+@pytest.mark.parametrize("refine", ["host", "authority"])
+def test_rule_and_written_heading_identify_the_same_adopted_parent(
+    workspace: Path, write: Write, adopt: str, refine: str
+) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Subject: delegation\nOwning area: none\nScope: explicit\nChoice: #authority | Host chooses.\n"
+            "Basis: Original.\n\n## Authority\n\n1. **Host**: Host chooses.",
+        ),
+    )
+    write(
+        "docs/packages/mobile/" + STEERING,
+        P.replace("global/steering/delegation#value", f"{ADAPTIVE}#{refine}"),
+    )
+    write(
+        "docs/packages/mobile/behavior/capabilities/app/CAP-APP-mobile.md",
+        _doc(
+            "CAP-APP-mobile",
+            f"Scope: explicit\nApplies: {ADAPTIVE}#{adopt}\nApplies: mobile/steering/delegation#review",
+        ),
+    )
+    result = _json(workspace, "--owner", "CAP-APP-mobile", "--namespace", "mobile", "--strict")
+    assert [r["owner"] for r in result["items"]] == [ADAPTIVE + "#host", "mobile/steering/delegation#review"]
+
+
+def test_heading_cannot_create_an_ambiguous_rule_owner(workspace: Path, write: Write) -> None:
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Subject: acting\nOwning area: none\nScope: adaptive\nChoice: #authority | Host chooses.\nBasis: Source.\n\n"
+            "## Authority\n\n1. **Host**: Host chooses.\n2. **Host**: Other.",
+        ),
+    )
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
+    assert not result["items"] and "ambiguous" in result["notices"][0]["message"]

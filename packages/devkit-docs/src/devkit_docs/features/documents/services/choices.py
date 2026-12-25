@@ -17,6 +17,7 @@ from devkit_docs.features.documents.services.traces import resolve_target
 
 type Subject = tuple[str, str]
 type Entry = tuple[Source, Declaration]
+type Adoptions = dict[str, set[tuple[str, str]]]  # Applicability -> (originating feature, selected fragment)
 
 
 @dataclass(frozen=True)
@@ -66,7 +67,7 @@ class ChoiceReader:
         self.areas: dict[Subject, list[Entry]] = defaultdict(list)
         self.successors: dict[str, list[str]] = defaultdict(list)
         self.problems: dict[str, ChoicesIncompleteWarning] = {}
-        self.reached: dict[tuple[str, int], set[str]] = defaultdict(set)
+        self.reached: dict[tuple[str, int], Adoptions] = defaultdict(lambda: defaultdict(set))
         self.rows: set[Choice] = set()
         self.consumers: set[Consumer] = set()
         for source in sources:
@@ -227,6 +228,16 @@ class ChoiceReader:
             if block.problem:
                 self.warn(f"{item.path}:{block.line}", block.problem)
 
+    @staticmethod
+    def _matches(item: Source, locator: str, fragment: str) -> bool:
+        """Accept the declared fragment and the canonical rule returned for the same clause."""
+        if not fragment or locator.partition(" | ")[0] == "#" + fragment:
+            return True
+        try:
+            return item.passage(locator).owner == f"{item.name}#{fragment}"
+        except ValueError:
+            return False  # Diagnose a broken locator only when its declaration is selected.
+
     def _links(
         self,
         source: Source,
@@ -255,7 +266,7 @@ class ChoiceReader:
             (item, block, fragment)
             for block in item.declarations
             if block.scope in {"all", mode}
-            and (not fragment or any(c.partition(" | ")[0] == "#" + fragment for c in block.fields.get("Choice", [])))
+            and (not fragment or any(self._matches(item, c, fragment) for c in block.fields.get("Choice", [])))
         ]
         if not matches:
             raise ValueError(f"missing or incompatible adoption {target} in {mode}")
@@ -266,7 +277,7 @@ class ChoiceReader:
                     item.passage(locator)
                     for _, block, _ in matches
                     for locator in block.fields.get("Choice", [])
-                    if locator.partition(" | ")[0] == "#" + fragment
+                    if self._matches(item, locator, fragment)
                 }
             )
             != 1
@@ -280,6 +291,7 @@ class ChoiceReader:
         block: Declaration,
         mode: str,
         applicability: str,
+        consumer: str,
         fragment: str,
         route: frozenset[tuple[str, int]],
         selected: set[Choice],
@@ -306,14 +318,14 @@ class ChoiceReader:
                 self.warn(where, str(exc))
             return
         if relevant and "Refines" in block.fields:
-            self.reached[identity].add(applicability)
+            self.reached[identity][applicability].add((consumer, fragment))
             if "Choice" not in block.fields:
                 self.warn(where, "missing local Choice for refinement")
         if relevant and key[1]:
             self._check_subject(key)
         # A refinement is admitted only after verifying its exact adopted project target.
         for locator in () if not relevant or "Refines" in block.fields else block.fields.get("Choice", []):
-            if fragment and locator.partition(" | ")[0] != "#" + fragment:
+            if not self._matches(item, locator, fragment):
                 continue
             try:
                 selected.add(self._choice(item, block, locator, applicability))
@@ -338,7 +350,25 @@ class ChoiceReader:
                     self.warn(where, str(exc))
                 continue
             for other, declaration, slug in links:
-                self._walk(other, declaration, mode, applicability, slug, route | {identity}, selected, seeds)
+                self._walk(other, declaration, mode, applicability, consumer, slug, route | {identity}, selected, seeds)
+
+    def _refines(self, row: Choice, target: str) -> bool:
+        name, _, fragment = target.partition("#")
+        if not fragment or self.index.canonical_id(name) != row.passage.owner.partition("#")[0]:
+            return False
+        mode = row.applicable_scope.split("/", 1)[1]
+        try:
+            owner = self.resolve(name)
+            candidates = {
+                owner.passage(locator)
+                for block in owner.declarations
+                if block.scope in {"all", mode} and block.one("Subject") == row.subject
+                for locator in block.fields.get("Choice", [])
+                if self._matches(owner, locator, fragment)
+            }
+        except ValueError:
+            return False
+        return candidates == {row.passage}
 
     def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject]) -> None:
         """Add package refinements only to the exact project clause in its adopted mode."""
@@ -351,9 +381,7 @@ class ChoiceReader:
                     continue
                 where = f"{item.path}:{block.line}"
                 target = block.one("Refines")
-                name, _, fragment = target.partition("#")
-                canonical = self.index.canonical_id(name) + "#" + fragment
-                reached = self.reached.get((item.path, block.line), set())
+                reached = self.reached.get((item.path, block.line), {})
                 adopted: dict[str, list[Choice]] = defaultdict(list)
                 for row in self.rows:
                     if (
@@ -361,7 +389,7 @@ class ChoiceReader:
                         and row.source_scope == GLOBAL
                         and row.applicable_scope.startswith(root + "/")
                         and block.scope in {"all", row.applicable_scope.split("/", 1)[1]}
-                        and row.passage.owner == canonical
+                        and self._refines(row, target)
                     ):
                         adopted[row.applicable_scope].append(row)
                 if not requested and not reached and not adopted:
@@ -370,7 +398,7 @@ class ChoiceReader:
                 if "Choice" not in block.fields:
                     self.warn(where, "missing local Choice for refinement")
                     continue
-                for applicability in sorted(reached | adopted.keys() or {f"{root}/{block.scope}"}):
+                for applicability in sorted(reached.keys() | adopted.keys() or {f"{root}/{block.scope}"}):
                     parents = adopted[applicability]
                     if block.problem or len(parents) != 1 or not block.one("Within"):
                         self.warn(
@@ -384,6 +412,9 @@ class ChoiceReader:
                             if parents[0].passage.status == "planned" and local.passage.status != "planned":
                                 raise ValueError(f"current refinement of planned {target}")
                             self.rows.add(local)
+                            for consumer, fragment in reached.get(applicability, ()):
+                                if self._matches(item, locator, fragment):
+                                    self.consumers.add(Consumer(subject, root, applicability, consumer))
                         except ValueError as exc:
                             self.warn(where, str(exc))
 
@@ -434,7 +465,17 @@ class ChoiceReader:
                     mode = block.scope
                     applicability = f"{item.namespace}/{mode}"
                     selected: set[Choice] = set()
-                    self._walk(item, block, mode, applicability, "", frozenset(), selected, None if direct else seeds)
+                    self._walk(
+                        item,
+                        block,
+                        mode,
+                        applicability,
+                        item.name,
+                        "",
+                        frozenset(),
+                        selected,
+                        None if direct else seeds,
+                    )
                     for row in selected:
                         self.rows.add(row)
                         self.consumers.add(Consumer(row.subject, row.source_scope, applicability, item.name))
