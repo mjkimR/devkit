@@ -1,7 +1,7 @@
 ---
 id: UC-find-the-right-documents
 title: Find the Right Documents
-summary: "An AI coding agent finds the Living Spec documents relevant to a task, by exact ID, by reference, by owned code path or by meaning, within the right monorepo package, before it changes anything."
+summary: "An AI coding agent finds the Living Spec documents relevant to a task, by ID, subject, reference, code path or meaning, within the right monorepo package, before it changes anything."
 area: documents
 primary_actor: AI coding agent
 supporting_actors: []
@@ -25,7 +25,7 @@ created_at: 2026-10-13
   matter
 - **Scope**: `devkit docs resolve`, `refs` (with `--supersedes` for decisions), `graph`, `list`, `choices` and `search` over the document index
 - **Trigger**: the agent starts or continues development work holding one handle: an ID quoted in a task or a review,
-  a code path it is about to change, a free-text description of the intent, or a document it already has open
+  a feature, subject, area, package, code path, a free-text description of the intent, or a document it already has open
 - **Preconditions**: the project has devkit-docs installed and the `docs` bundle selected; the Living Spec documents may be
   written in any language and spread over several packages of a monorepo
 
@@ -47,10 +47,6 @@ created_at: 2026-10-13
 
 ## 3. Extensions
 
-- **1. Subject or feature known.** The agent requests applicable choices. The system returns scoped
-  passages separately from consumers. For an incomplete selection the agent checks the reported source
-  before relying on it. Resume at step 5 (`CAP-DOCS-document-lookup#choice-selection`).
-
 - **1a.** The agent knows only the intent: it searches by meaning; the system ranks the current documents by ID and
   English summary, and by title, area and body lexically, optionally filtering design/domain/operations for an
   implementation/conceptual/operational question, and pins a document whose ID, alias, path or file name
@@ -68,6 +64,12 @@ created_at: 2026-10-13
   refuses with `ARGUMENT_INVALID`, listing the valid names; resumes at 1d.
 - **1f.** The desired Living Spec document is retired: the agent includes history or selects its retired status when
   browsing; its direct ID and aliases still resolve; resumes at step 2 (`CAP-DOCS-document-lookup`).
+- **1g.** The agent knows a feature, subject, area or package. It asks for the choices that apply.
+  The system lists the applicable passages and their consumers separately. The agent resumes at step 5
+  with the sources and their limits (`CAP-DOCS-document-lookup#choice-selection`).
+- **1h.** A source or relationship in 1g cannot be verified. The system reports
+  `DOCS_CHOICES_INCOMPLETE` and returns the usable passages. The agent checks the reported
+  declaration before relying on it and retries 1g (`CAP-DOCS-document-lookup#partial-selection`).
 - **2a.** No document declares the ID: the system reports the resolved IDs first, then fails with
   `DOCS_ID_UNRESOLVED`; the agent searches by meaning; resumes at 1a.
 - **2b.** Several documents declare the ID: the system fails with `DOCS_ID_DUPLICATE` and lists them; the use case
@@ -96,9 +98,12 @@ created_at: 2026-10-13
   the documents linked to them; historical documents (completed spec bundles, done or dropped milestones and
   terminal-status feedback, decisions, proposals and role documents) stayed out of the results unless the agent asked for history or
   named their status, and `list` reported how many it left out (`hidden=` with a `[HISTORY_CMD: ...]` line).
-- **Minimal guarantee**: every lookup reads only and changes no file; a file the index cannot read is left out with a
-  `DOCS_DOCUMENT_INVALID` warning while every other document stays usable; an unresolved or duplicated ID is reported
-  by code, never guessed.
+- For scoped choices, the agent can distinguish project commitments from package refinements and
+  planned direction. A partial selection identifies the gap and preserves independently usable results.
+- **Minimal guarantee**: every lookup reads only and changes no file. The index omits unreadable
+  files with `DOCS_DOCUMENT_INVALID`. A scoped choice lookup reports a visible source problem as
+  `DOCS_CHOICES_INCOMPLETE`. Other documents stay usable. The system reports unresolved or
+  duplicated IDs by code.
 
 ---
 
@@ -179,7 +184,17 @@ created_at: 2026-10-13
 
 ### Scenario 12. Compare delegation scopes
 
+- **Covers** 1g
 - **Given** Adaptive development and explicit orchestration cover the same small fix
 - **When** the agent asks for delegation choices in the global namespace
 - **Then** the result separates Host discretion from the explicit delegation and unit size rules
   and leaves writing rules out of the subject.
+
+### Scenario 13. Check a package refinement
+
+- **Covers** 1g and 1h
+- **Given** two features in one package and mode, one adopting a project choice and the other
+  adopting only a local refinement of that choice
+- **When** the agent requests the subject
+- **Then** the project choice remains visible and the result identifies the missing adoption.
+  The second feature appears as a local consumer only after it also adopts the project choice.

@@ -54,7 +54,9 @@ An owner can be a canonical ID, alias or scoped direction record. Namespace sele
 
 Declare the source in one paragraph of consecutive lines outside code. Leave a blank line between
 declarations. A stable record key is the file stem. Moving its area keeps that key.
-A narrow choice can select a unique literal clause with `Choice: #fragment | exact clause`.
+Use `Choice: #fragment | exact clause` to narrow a heading or rule to one unique literal clause.
+For a heading spanning different statuses, select one clause at a time. A clause inside a rule
+requires a valid, unique rule ID and carries that rule's status.
 
 ```text
 Subject: delegation
@@ -69,12 +71,28 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
 - At a consumer, use `Applies: global/delegation` for a subject or
   `Applies: global/intent/delegation#coordinator` for a specific passage. Declare the applicable
   scope or place the adoption under its named heading. A citation alone adopts nothing.
+  For a project choice in a package area, check which feature adopts the exact linked passage.
+  For `DOCS_CHOICES_INCOMPLETE`, check the reported declaration even when its `Subject` is
+  missing. Follow its `Applies` and `Refines` links. Check the reported files for duplicate
+  IDs and aliases. A package can adopt its own choices and project choices. Repair the
+  scope or target and retry.
 - To explain a package refinement, link to the exact adopted choice with `Refines: CAP-ID#rule`
-  and state the remaining discretion in `Within`. For a consequence use `Basis: derived`,
+  and state the remaining discretion in `Within`. Each feature that adopts the refinement also
+  needs the project passage in the same mode. Another feature's link cannot supply it.
+- For a consequence use `Basis: derived`,
   one or more `Premise: CAP-ID#rule | exact premise` lines and a `Reasoning` line.
+  Check the basis of each premise in turn. Quote the exact text, including its spacing.
+  Whitespace between supported clauses needs no separate proof. A failed premise leaves its
+  conclusion out of the result.
 - JSON returns `items`, `consumers`, `total`, `limit`, `offset` and `notices`.
   Each item carries `subject`, `source_scope`, `applicable_scope`, `owner`, `path`,
   `start_line`, `end_line`, `basis`, `status` and `source_link`.
+  `source_scope` names the source root, for example `global`. `applicable_scope` pairs the root
+  and mode, for example `mobile/explicit`. A direction record uses `root/steering/key` or
+  `root/intent/key` as its owner key. A passage adds the fragment, as in
+  `global/steering/delegation#value`. The source link appends `#L<start>-L<end>` to the path.
+  Each consumer carries `subject`, `source_scope`, `applicable_scope` and the feature ID in `owner`.
+  Paging limits passages and leaves the consumer list complete.
   Add `--text` for the exact passage. Text mode prints `CHOICE`, `CONSUMER` and `PAGE` records.
   Invalid arguments exit 2. Incomplete results exit 0, or 1 under `--strict`.
 
