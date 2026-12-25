@@ -77,7 +77,7 @@ table that names the owners is a capability rule.
 
 - Good: a reader or a model can check one document for missing and conflicting rules.
 - Good: a project without invariant documents changes nothing in its documents.
-- Bad: if the settled rules enter the `shared-backlog` instruction (proposed), agents in every project with the docs bundle
+- Bad: the `shared-backlog` instruction gains the settled rules (user), so agents in every project with the docs bundle
   follow them, also without an invariant document.
 - Bad: `INV-` becomes a document prefix in every project. A code span such as `INV-1001` stays plain text, because an ID
   needs a letter in its first word. A code span such as `INV-ACME-7` is reported as an unresolved ID.
@@ -86,7 +86,7 @@ table that names the owners is a capability rule.
 - Bad: moving a subject costs a review against every source. Eight of 54 rules differed from their sources in the trial.
 - Bad: bundle text may not cite a project's documents, so an instruction that states the same rules stays a second place. In
   the trial this holds for 79 of 210 rules. A review compares both when either changes.
-- Follow-up: after three subjects, or six months after delivery if that comes first (proposed), compare the gaps found with the rules that appeared outside their document. If no gap
+- Follow-up: after three subjects, or six months after delivery if that comes first (user), compare the gaps found with the rules that appeared outside their document. If no gap
   was found and rules keep appearing in both kinds, retire the kind.
 
 ## 6. Confirmation

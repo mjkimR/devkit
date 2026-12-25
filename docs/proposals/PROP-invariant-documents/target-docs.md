@@ -498,7 +498,7 @@ text that agents follow:
 | Result | Rules | How they land |
 | --- | --- | --- |
 | Current: a command or a text does it | 44 | Active |
-| The instruction lacks it or says something else | 23 | Active together with the change of `shared-backlog` below, otherwise `[planned]` |
+| The instruction lacks it or says something else | 23 | Active together with the change of `shared-backlog` below |
 
 No rule needs a changed command.
 
@@ -506,7 +506,7 @@ If a settled rule contradicts a live one, the live text also moves, as the activ
 `[planned]` rule that replaces it under its own name. No live rule disappears with the move. The model represents the
 settled text, planned rules included.
 
-**Identifier of a change** (proposed, waits for the user). `retry-reuses` needs an identifier that survives rewritten commits.
+**Identifier of a change** (user). `retry-reuses` needs an identifier that survives rewritten commits.
 
 - The Host creates one fresh ID for each published change of a request and writes it into the commit message as the trailer
   `Request-Change: <id>`. A rebuilt change keeps the ID, and a squash keeps the line.
@@ -520,7 +520,7 @@ settled text, planned rules included.
 follows them. The pickup evidence keeps its present fields. The model assumes that a candidate survives and does not cover
 the last case. A test in a throwaway repository showed that this repository's commit hook keeps the trailer.
 
-**The `shared-backlog` instruction** (proposed, waits for the user). Bundle text may not cite this repository's documents, so
+**The `shared-backlog` instruction** (user). Bundle text may not cite this repository's documents, so
 the instruction keeps its own statements. The last wave adds the 23 rules and the trailer. The instruction ships with the docs bundle, so
 every project that installs it gets the changed procedure, also without an invariant document. The release notes name
 both. `AGENTS.md` of this repository tells an editor of the instruction to compare it with the invariant document.

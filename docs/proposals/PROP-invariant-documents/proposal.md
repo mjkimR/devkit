@@ -159,11 +159,11 @@ Lean is no default. Consider it for a pure function whose failure is costly and 
 
 Consuming projects get the kind with the `docs` bundle. Only a project that keeps a model needs Java and the TLA+ checker.
 A project that writes no invariant document keeps its documents and
-checks as they are. If the `shared-backlog` instruction gains the settled rules (proposed), its agents follow them too.
+checks as they are. Its agents follow the settled rules too, because the `shared-backlog` instruction states them.
 
 ### Planning decisions
 
-- **Checker pin in the configuration.** One entry in `.devkit/config.toml` names path, version and SHA-256 for all models of
+- **Checker pin in the configuration** (user). One entry in `.devkit/config.toml` names path, version and SHA-256 for all models of
   a project, not one per model. A changed pin makes every record stale.
 - **The record binds one run.** It covers the modelled rules, the subject section, the model files, the configuration list
   and the checker, and holds one digest over all of them. Two branches that each ran the model therefore need a new run after
@@ -180,9 +180,9 @@ checks as they are. If the `shared-backlog` instruction gains the settled rules 
 - **No live rule disappears.** 44 of the 67 rules are current. The instruction lacks 23 or states them differently, and no
   rule needs a changed command (`MAT-request-ownership-current-state`). If a settled rule contradicts a live one, both stand in the document, the
   settled one as `[planned]`. This proposal fixes no command.
-- **The `shared-backlog` instruction gains the 23 rules** (proposed). Agents follow the instruction and not the document, so
+- **The `shared-backlog` instruction gains the 23 rules** (user). Agents follow the instruction and not the document, so
   the rules have no effect without it.
-- **A published change of a request carries a commit trailer** `Request-Change: <id>`, by which a retry finds it (proposed). The present
+- **A published change of a request carries a commit trailer** `Request-Change: <id>`, by which a retry finds it (user). The present
   match on proposal, revision, project and task cannot tell two pauses of one task apart.
 - **The settled cases get their own decision record**, `PADR-request-ownership-cases`, so their reasons do not stay in trial
   materials.
@@ -218,10 +218,10 @@ The trial answers the three criteria for request ownership:
 | Criterion | Result |
 | --- | --- |
 | Agents disagree on the sorting question | Not met: 91.5% agreement |
-| Replaced statements cannot be removed | Not met for this repository's documents. Met for shipped bundle text: 79 of 210 rules stay there, as before this proposal. Proposed reading: shipped text does not count, because it may not cite a project's documents |
+| Replaced statements cannot be removed | Not met for this repository's documents. Met for shipped bundle text: 79 of 210 rules stay there, as before this proposal. Shipped text does not count, because it may not cite a project's documents (user) |
 | Agents answer less accurately | Not met: scores are about equal |
 
 After delivery, review the first three subjects, or whatever exists six months after delivery if that comes first
-(proposed). Count the gaps found while collecting them, the rules that later
+(user). Count the gaps found while collecting them, the rules that later
 appeared outside their document and the capabilities that had to merge. If collecting finds no gaps and rules keep
 appearing in both kinds, return the rules to their capabilities and retire the kind.

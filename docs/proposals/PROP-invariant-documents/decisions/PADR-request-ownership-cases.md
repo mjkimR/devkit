@@ -40,16 +40,16 @@ tasks own one request, a retry undoes a later change or finished work lands on a
 ## 4. Decision Outcome
 
 Chosen: the selected column. The published ref decides each case, because sessions and clones share nothing else (second
-driver). The user confirmed them, except the condition on a published successor in clause 8: it follows from the
-first driver. INV-request-ownership (planned) states them as rules.
+driver). The user confirmed them, except two clauses that follow from others: the condition on a published successor in
+clause 8 follows from the first driver, and the first commit of a claim in clause 4 from the trailer in clause 2. INV-request-ownership (planned) states them as rules.
 
 1. Several sessions of the owning task may work at once. Work lands only if the attempt is open at the tip it merges onto.
 2. A retry reuses its change if the history shows its identifier. It rebuilds the change if the complete history shows that
    it is missing and the rules still allow it at the observed tip. Otherwise it reports. The identifier is a commit trailer
-   (proposed). A retry that has lost its own candidate never rebuilds.
+   (user). A retry that has lost its own candidate never rebuilds.
 3. A paused workspace is resumed before work, landing or completion.
 4. A formal draft is claimed by its published plan branch and only while the branch exists. The
-   branch starts with a commit of its own that names the task (proposed). A draft never returns to the
+   branch starts with a commit of its own that names the task, because the trailer needs a commit to stand in. A draft never returns to the
    queue, and postponing it keeps the claim.
 5. A user may order a pause, a return, a drop or a session reclassification from another task's session after one
    confirmation that shows the owner. Work, landing and completion stay with the owning task.
