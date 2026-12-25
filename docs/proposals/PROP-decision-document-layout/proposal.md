@@ -67,11 +67,14 @@ an illustrative package. `MAT-decision-document-layout-moonshot` records the ind
 
 ### Planning decisions
 
-The reading costs tie. Prefer **subject folders** for the question “what governs delegation?” A person can inspect the two direction files in one directory. Grouping by kind puts
+The reading costs tie. The browsing preference remains open. Prefer **subject folders** for the question “what governs delegation?” A person can inspect the two direction files in one directory. Grouping by kind puts
 all values together for a project-wide audit but requires switching directories for this task.
 Keeping the old `steering/` name for background would give a reader looking for Steering two
 plausible destinations. Choose `background/` so each name has one meaning. The comparison
 excludes migration cost.
+
+A generated Markdown index would support browsing directly in a repository. Prefer a query for
+fresh passage links without regenerating a tracked page after each edit. This entry choice remains open.
 
 Use the same structure under `docs/` and a registered `docs/packages/<name>/`. The following tree illustrates both scopes.
 

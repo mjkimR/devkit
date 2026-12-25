@@ -79,6 +79,13 @@ No new formal document kind or archive policy is required for locating an option
    matching passage without loading sibling decisions, background bodies or the full index into
    the agent context.
 
+### `CAP-DOCS-docs-bundle`
+
+1. **Legacy directory selection**: WHILE a selected root has only a legacy `steering/` directory,
+   the readers MUST use that directory for background until the project moves its contents.
+2. **Mixed backgrounds**: IF both background locations hold files in a selected root, THEN the
+   readers MUST report the conflict and name both paths for manual reconciliation.
+
 ### `CAP-DOCS-document-search`
 
 1. **Background synonyms**: Replaces **Glossary expansion**. Search MUST expand from the optional
@@ -101,7 +108,7 @@ Preserve every condition, formal assessment, evidence and review requirement of
 
 Extend `UC-find-the-right-documents` with the cases from `MAT-decision-layout-trials`.
 The docs reference owns syntax. Add the interface to `CAP-DOCS-document-lookup` and selection
-to `CAP-DOCS-namespaces`. Proposed examples:
+to `CAP-DOCS-namespaces`. The following examples illustrate the proposed interface.
 
 ```text
 uv run devkit docs choices --owner CAP-DLV-adaptive-development --namespace global
@@ -136,11 +143,29 @@ query returns 0. Bad arguments return 2. An incomplete query returns the usable 
 with source and remedy, failing under `--strict`. Add diagnostics to the docs reference.
 Verify kind, scope and alias behavior before and after moves and for both output formats.
 
+### Selection examples for Development
+
+Use the same evidence as `MAT-decision-layout-trials`. For each feature, read its own clauses first.
+An explicitly scoped subject link admits the shared value S. Link I only from the explicit
+orchestration branch. For example, the example adoption `Applies: global/delegation` identifies a
+subject, while `Applies: global/delegation/intent#coordinator` identifies a particular passage.
+A subject link alone admits only subject-wide choices. A package can cite that project passage as
+the parent of its own addition. A scoped link on an owner is enough. Build reverse navigation
+from it without maintaining a reciprocal list.
+
+Take the current rule and its exact trace when that resolves the governing passage. For a mixed
+rule, use an owner's explicit subheading or a unique phrase from the clause as a narrower locator.
+Keep natural-language judgments with the reviewer. Return an
+unresolved candidate when the protection boundary requires reading free text. Show a fully
+superseded decision only as history. If a partial replacement cannot be tied to one clause,
+retain both locations as unresolved. A choice explicitly scoped to one reader must never be
+promoted to a shared value because another reader links the same subject.
+
 ## 3. Ownership and verification
 
 - **Design.** Keep traversal in the existing documents feature. Derive owner identity and passage
   ranges from the inputs above without a persisted register. The source owns this mechanism.
-  Exercise the nine rows of `MAT-decision-layout-trials`, aliases, duplicate links, retirement,
+  Exercise the twelve rows of `MAT-decision-layout-trials`, aliases, duplicate links, retirement,
   stale fragments and a discretionary sibling. No new feature dependency.
 - **Domain.** The glossary owns the distinction between background and direction. Preserve the
   separate authority decision. Repair the glossary references of `DOMAIN-feedback-lifecycle` and
@@ -160,7 +185,7 @@ Test a registered package, a sibling and an unregistered directory. Include a pa
 source-directory detection, explicit selection, all namespaces, invalid synonyms and no glossary.
 
 - `CAP-DOCS-docs-bundle` owns the declared context directory, skeleton, templates and writing
-  guidance. Switch the manifest (`bundle.toml:6`) and seed destinations. Keep the generic provider
+  guidance. Switch the manifest (`bundle.toml:6`) and seed destinations. Keep generic directory mirroring in the provider
   (`context_documents.py:37-46`) and verify `CAP-DIST-context-and-playbooks` listing and hints.
   Update its path sort example. Keep summaries bounded and direction lookup on demand.
 - Update `search.py:40,232` and `document_reference.py:391-442,635-647`. In
@@ -178,3 +203,18 @@ source-directory detection, explicit selection, all namespaces, invalid synonyms
   legacy tree before seeding or switching readers. Keep the old tree readable pending explicit
   migration and refuse a mixed destination until reconciled. Exercise failure and rollback from
   the same fixture baseline. No automatic rewrite of installed projects or historical snapshots.
+
+### Upgrade cases
+
+1. On a fresh install use the new skeleton. With an existing project, inspect the old directory
+   before the first sync selecting the relocated skeleton. Move it explicitly first or leave
+   `docs:docs-skeleton` unselected until migration. A selected preset can otherwise seed a second
+   glossary because the target is absent (`CAP-DIST-workspace-ownership`, seeded files).
+   Test both routes and an upgrade where a prior sync already created a collision.
+2. For each root with only legacy files, the docs provider contributes that root's actual path
+   when the declared background directory is absent. Use the same per-root selection for
+   synonyms, register readers and rule checks. Preserve normal selection in another root even
+   when one package still uses the old location.
+3. A mixed tree is a migration conflict. Report both physical paths for manual reconciliation.
+   Preserve both copies, make no scope or completeness claim and never silently combine terms.
+   Check context warnings, selected-file search diagnostics and a repair followed by a clean read.

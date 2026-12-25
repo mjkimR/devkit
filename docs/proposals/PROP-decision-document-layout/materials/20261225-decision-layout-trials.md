@@ -48,35 +48,54 @@ subject layout or `direction/steering/cost.md` in the kind layout.
 
 ## In-memory trial and replay
 
-Set the answer key from the intended scopes before following links. Use the marked source passages only.
-Adaptive follows delegation (S, A) and concurrent writing (W). Explicit orchestration follows delegation
-(S, I, O, U). Mobile adopts explicit orchestration and adds P. Web has no addition.
-For the third consumer, add a second Adaptive client with one adoption link.
-Move the explicit feature to a new area called collaboration. Keep the subject homes fixed.
-The table counts distinct source files consulted and the words delivered to a reader,
-excluding identical routing metadata. These are passage budgets, not measurements of a working CLI,
-model tokens or user search time.
+Use two independent inputs. The owner declares the subject and where the passage applies.
+A feature declares the subjects it follows. These are fixture facts, independent of folder name.
 
-| Entry | Expected and reached passages in each tree | Files / words by kind | Files / words by subject |
-| --- | --- | ---: | ---: |
-| Adaptive feature or delivery area before move, including writing | S A W | 3 / 89 | 3 / 89 |
-| Writing invariant or writing subject | W | 1 / 35 | 1 / 35 |
-| Explicit feature or distribution area before move | S I O U | 3 / 163 | 3 / 163 |
-| Global delegation subject, grouped by applicability | S A I O U | 4 / 210 | 4 / 210 |
-| Mobile adoption | S I O U P | 4 / 172 | 4 / 172 |
-| Web adoption | S I O U | 3 / 163 | 3 / 163 |
-| Third consumer | S A W | 3 / 89 | 3 / 89 |
-| Collaboration area after move | S I O U | 3 / 163 | 3 / 163 |
-| Distribution area after move | empty | 0 / 0 | 0 / 0 |
+| Owner passages | Subject | Applicability |
+| --- | --- | --- |
+| S | delegation | Every adopter |
+| A | delegation | Adaptive only |
+| I, O, U | delegation | Explicit orchestration only |
+| W | writing | Every adopter |
+| P | delegation | Mobile addition to explicit orchestration only |
 
-Reproduce by taking `len(" ".join(source.splitlines()[start-1:end]).split())` per rule,
-and `len(passage.split())` for S, I and P. I ran an in-memory comparison of two path maps against the nine expected passage sets.
-For each row, follow only the stated adoptions,
-union the passage keys, count unique host files and sum each key once. In the live capability
-arrangement W shares A's file, reducing the two Adaptive rows to two files with unchanged words.
-At both roots and in both trees the exercise gave zero missed owners, wrong scopes or copied
-statements. S remains once even across two consumers. A move changes the area result and leaves
-the feature result intact. A new adopter inherits no other package's additions.
+Adaptive follows delegation and writing. Explicit orchestration follows delegation. Mobile and
+web adopt the explicit feature. Add a third client of Adaptive with one adoption and move the
+explicit feature from distribution to collaboration. Both subjects stay in delivery.
+
+For a feature, take the subjects from its links and retain passages whose scope matches its
+mode and package, including shared choices. For a subject include every mode within the selected
+namespace. For an area take the union of its features and subjects it owns, grouping by mode.
+The table counts distinct files and whitespace words in matching passages, excluding identical
+routing metadata. These are passage budgets, not measurements of a working CLI or user search time.
+
+Run each case in each layout with three arrangements. First keep all behavior in capabilities.
+Then transfer W. Finally also transfer the complete fixture delegation rules A, O and U to a
+single delegation invariant with their owner scopes intact. Both features then follow that
+same invariant. This tests the accepted placement without assuming its implementation.
+Both layouts gave the same results. Each file count cell follows the three arrangements in order.
+
+| Entry | Expected and reached | Files by kind | Files by subject | Words |
+| --- | --- | --- | --- | ---: |
+| Adaptive feature | S A W | 2 / 3 / 3 | 2 / 3 / 3 | 89 |
+| Delivery area before move | S A W I O U | 4 / 5 / 4 | 4 / 5 / 4 | 245 |
+| Writing subject | W | 1 / 1 / 1 | 1 / 1 / 1 | 35 |
+| Explicit feature | S I O U | 3 / 3 / 3 | 3 / 3 / 3 | 163 |
+| Distribution area before move | S I O U | 3 / 3 / 3 | 3 / 3 / 3 | 163 |
+| Global delegation subject | S A I O U | 4 / 4 / 3 | 4 / 4 / 3 | 210 |
+| Mobile adoption | S I O U P | 4 / 4 / 4 | 4 / 4 / 4 | 172 |
+| Web adoption | S I O U | 3 / 3 / 3 | 3 / 3 / 3 | 163 |
+| Third consumer | S A W | 2 / 3 / 3 | 2 / 3 / 3 | 89 |
+| Collaboration area after move | S I O U | 3 / 3 / 3 | 3 / 3 / 3 | 163 |
+| Distribution area after move | empty | 0 / 0 / 0 | 0 / 0 / 0 | 0 |
+| Delivery area after move | S A W I O U | 4 / 5 / 4 | 4 / 5 / 4 | 245 |
+
+Reproduce by taking `len(" ".join(source.splitlines()[start-1:end]).split())` per rule
+and `len(passage.split())` for S, I and P. Union the passage keys for each row, count
+distinct owner files and sum each key once. In 72 in-memory comparisons there were no
+missed owners or scope errors. No statement was copied. Removing I's scope gave 12 partial
+results across both modes, three arrangements and two layouts. Both modes reported I as a
+gap. Adaptive returned S A W and explicit returned S O U. Neither inherited the other mode.
 
 The projected query makes reading cost equal. Without the query, a reader in delivery/delegation who
 wants both direction files visits one containing directory by subject and two by kind.
