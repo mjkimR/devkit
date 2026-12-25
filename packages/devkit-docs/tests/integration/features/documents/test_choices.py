@@ -1226,3 +1226,104 @@ def test_malformed_direction_names_an_explicit_target(workspace: Path, write: Wr
     data = _json(workspace, "--area", "delivery", "--namespace", "mobile", "--strict", code=1)
     assert [row["owner"] for row in data["items"]] == [_PARENT]
     assert not data["consumers"] and any("Scope" in n["message"] for n in data["notices"])
+
+
+_REVERSE = [("--subject", "delegation"), ("--area", "delivery")]
+_PACKAGES = (
+    '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n'
+    '[[tool.docs.namespaces]]\nname="web"\npath="apps/web"\n'
+)
+
+
+@pytest.mark.parametrize("link", ["mobile/delegation", "mobile/steering/delegation#value"])
+def test_visible_cross_package_conflict(workspace: Path, write: Write, link: str) -> None:
+    write(".devkit/config.toml", _PACKAGES)
+    write("docs/packages/mobile/" + STEERING, S)
+    path = _MOBILE.replace("/mobile/", "/web/") + "/CAP-APP-a.md"
+    write(path, _doc("CAP-APP-a", f"Scope: explicit\nApplies: {link}"))
+    for seed in [*_REVERSE, ("--owner", "CAP-APP-a")]:
+        data = _json(workspace, *seed, "--all-namespaces", "--strict", code=1)
+        assert any(path + ":4" in n["message"] and link in n["message"] for n in data["notices"])
+        assert not data["consumers"]
+        expected = [] if seed[0] == "--owner" else [("mobile/steering/delegation#value", "mobile/all")]
+        assert [(r["owner"], r["applicable_scope"]) for r in data["items"]] == expected
+    for namespace in ["mobile", "web"]:
+        data = _json(workspace, "--subject", "delegation", "--namespace", namespace, "--strict")
+        assert not data["notices"] and not data["consumers"]
+        assert len(data["items"]) == int(namespace == "mobile")
+    assert not _json(workspace, "--subject", "unrelated", "--all-namespaces", "--strict")["notices"]
+
+
+@pytest.mark.parametrize("duplicate", [True, False])
+def test_duplicate_identity_on_an_adoption(workspace: Path, write: Write, duplicate: bool) -> None:
+    write(".devkit/config.toml", _PACKAGES)
+    write("docs/" + STEERING, S)
+    paths = [f"{_MOBILE}/CAP-APP-a.md", _MOBILE.replace("/app", "/other") + "/CAP-APP-a.md"]
+    for path in paths if duplicate else paths[:1]:
+        write(path, _doc("CAP-APP-a", "Scope: explicit\nApplies: global/delegation"))
+    for seed in [*_REVERSE, ("--owner", "CAP-APP-a")]:
+        data = _json(workspace, *seed, "--namespace", "mobile", "--strict", code=int(duplicate))
+        if duplicate:
+            assert any(all(p in n["message"] for p in paths) for n in data["notices"])
+        expected = [] if duplicate and seed[0] == "--owner" else ["global/all" if duplicate else "mobile/explicit"]
+        assert [r["applicable_scope"] for r in data["items"]] == expected
+        assert [c["owner"] for c in data["consumers"]] == ([] if duplicate else ["CAP-APP-a"])
+    assert not _json(workspace, "--subject", "unrelated", "--namespace", "mobile", "--strict")["notices"]
+    assert not _json(workspace, "--subject", "delegation", "--namespace", "web", "--strict")["notices"]
+
+
+@pytest.mark.parametrize("target", ["CAP-APP-old#value", "CAP-APP-old"])
+@pytest.mark.parametrize("case", ["collision", "unique", "canonical", "different", "sibling", "transitive"])
+def test_reverse_alias_candidates(workspace: Path, write: Write, target: str, case: str) -> None:
+    write("docs/" + STEERING, S)
+    names = ["CAP-APP-p", "CAP-APP-q"]
+    paths = [f"{FEATURE}/app/{name}.md" for name in names]
+    for name, path in zip(names, paths, strict=True):
+        alias = "" if case == "unique" and name == names[1] else "aliases: [CAP-APP-old]\n"
+        body = "Subject: delegation\nScope: explicit\nChoice: #value\nBasis: Observation.\n\n1. **Value**: Observe."
+        if case == "different" and name == names[1]:
+            body = body.replace("delegation", "different\nOwning area: none")
+        write(path, _doc(name, body, alias))
+    if case == "canonical":
+        write(
+            f"{FEATURE}/app/CAP-APP-old.md",
+            _doc("CAP-APP-old", S.replace("delegation", "different").replace("delivery", "none")),
+        )
+    if case == "transitive":
+        write(f"{FEATURE}/app/CAP-APP-b.md", _doc("CAP-APP-b", f"Scope: explicit\nApplies: {target}"))
+        target = "CAP-APP-b"
+    extra = "\nApplies: global/delegation" if case == "sibling" else ""
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", f"Scope: explicit\nApplies: {target}{extra}"))
+    ambiguous = case not in {"unique", "canonical"}
+    for seed in _REVERSE:
+        data = _json(workspace, *seed, "--strict", code=int(ambiguous))
+        if ambiguous:
+            assert any(all(p in n["message"] for p in paths) for n in data["notices"])
+        expected = names[:1] if case == "different" else names
+        assert {r["owner"] for r in data["items"]} == {_PARENT, *(name + "#value" for name in expected)}
+        credited = ["CAP-APP-a"] if case in {"unique", "sibling"} else []
+        assert [c["owner"] for c in data["consumers"]] == credited + expected
+    if ambiguous:
+        direct = _json(workspace, "--owner", "CAP-APP-a", "--strict", code=1)
+        assert any("CAP-APP-old" in n["message"] for n in direct["notices"])
+    assert not _json(workspace, "--subject", "unrelated", "--strict")["notices"]
+
+
+@pytest.mark.parametrize("fragment", ["value", "absent"])
+def test_ambiguous_alias_only_traces_visible_candidates(workspace: Path, write: Write, fragment: str) -> None:
+    write(".devkit/config.toml", _PACKAGES)
+    for package in ("mobile", "web"):
+        name = "CAP-APP-" + package
+        path = _MOBILE.replace("/mobile/", f"/{package}/") + f"/{name}.md"
+        write(path, _doc(name, S, "aliases: [CAP-APP-old]\n"))
+    body = "Scope: explicit\nApplies: CAP-APP-old#" + fragment
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", body))
+    for scope, matches in [
+        (("--namespace", "mobile"), ["CAP-APP-mobile"]),
+        (("--all-namespaces",), ["CAP-APP-mobile", "CAP-APP-web"]),
+    ]:
+        data = _json(workspace, "--subject", "delegation", *scope, "--strict", code=1)
+        assert any("CAP-APP-a.md:4" in n["message"] for n in data["notices"])
+        assert [c["owner"] for c in data["consumers"]] == matches
+    hidden = _json(workspace, "--subject", "delegation", "--namespace", "global", "--strict")
+    assert not hidden["items"] and not hidden["notices"]

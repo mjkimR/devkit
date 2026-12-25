@@ -1,0 +1,12 @@
+kind: resolution
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:29:46.489827Z'
+status: completed
+summary: Host-directed fresh round 10. At 48ce59602 eight strict subject and area requests missed warnings for three identity and scope failures. Trace visible declarations through ambiguous owners and duplicate consumers before rejecting invalid routes. Preserve independently valid passages and give no credit for an invalid link.
+findings: []
+assumptions:
+- Reuse repositories/index.py#DocumentIndex.declares and the canonical ID index. Keep services/choices.py#ChoiceReader._declared_owners separate from resolve because a diagnostic can identify more than one visible source. Only a valid adoption grants applicability.
+checks: {}
+resolves: worker-06.yaml

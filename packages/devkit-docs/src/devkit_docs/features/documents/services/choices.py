@@ -84,6 +84,7 @@ class ChoiceReader:
     def __init__(self, index: DocumentIndex, texts: dict[str, str], sources: list[Source]) -> None:
         self.index = index
         self.texts = texts
+        self.visible = {item.path: item for item in sources}
         self.owners: dict[str, list[Source]] = defaultdict(list)
         self.subjects: dict[Subject, list[Entry]] = defaultdict(list)
         self.areas: dict[Subject, list[Entry]] = defaultdict(list)
@@ -278,53 +279,51 @@ class ChoiceReader:
             if not fragment or any(self._matches(item, c, fragment) for c in block.fields.get("Choice", []))
         ]
 
-    def _reaches(self, source: Source, targets: list[str], mode: str, seeds: set[Subject]) -> bool:
-        """Trace declared targets for diagnostics only. A broken edge cannot grant adoption."""
-        pending = [(source.namespace, target) for target in targets if target]
+    def _declared_owners(self, name: str) -> list[Source]:
+        """Visible candidates for diagnostics, including conflicts. Declared IDs take precedence."""
+        declared = self.index.by_id.get(name) or self.index.declares(name)
+        if declared:
+            return [self.visible[doc.path] for doc in declared if doc.path in self.visible]
+        return self.owners.get(name, [])  # Direction records need no index entry.
+
+    def _reaches(self, targets: list[str], mode: str, seeds: set[Subject]) -> bool:
+        """Trace visible declarations for diagnostics only. Only _links can grant adoption."""
+        pending = list(targets)
         seen = set()
         while pending:
-            namespace, target = pending.pop()
-            if (namespace, target) in seen:
+            target = pending.pop()
+            if not target or target in seen:
                 continue
-            seen.add((namespace, target))
+            seen.add(target)
             name, marker, fragment = target.partition("#")
+            entries: list[Entry] = []
             if name.count("/") == 1:
                 root, subject = name.split("/")
-                if root not in {GLOBAL, namespace}:
-                    continue
                 if (root, subject) in seeds:
                     return True
                 entries = [
                     (item, block) for item, block in self.subjects.get((root, subject), []) if block.scope == "all"
                 ]
             else:
-                try:
-                    item = self.resolve(name)
-                except ValueError:
+                owners = self._declared_owners(name)
+                for item in owners:
+                    candidates = self._candidates(item, fragment)
+                    # A wrong mode can still identify a broken target.
+                    compatible = [b for b in candidates if b.scope in {"all", mode}] if is_rule_slug(mode) else []
+                    entries.extend((item, b) for b in compatible or candidates)
+                if marker and (not fragment or not entries):
+                    # Do not guess a subject for a broken fragment on a multi-subject owner.
+                    for item in owners:
+                        subjects = {v for b in item.declarations for v in b.fields.get("Subject", [])}
+                        if len(subjects) == 1 and (item.namespace, next(iter(subjects))) in seeds:
+                            return True
                     continue
-                if item.namespace not in {GLOBAL, namespace}:
-                    continue
-                candidates = self._candidates(item, fragment)
-                if marker and (not fragment or not candidates):
-                    # A broken fragment still identifies a single-subject owner.
-                    keys = {(item.namespace, value) for b in item.declarations for value in b.fields.get("Subject", [])}
-                    if len(keys) == 1 and keys & seeds:
-                        return True
-                    continue
-                # A wrong mode still identifies a broken target. If the mode is
-                # unknown, no candidate can be excluded on that basis.
-                compatible = [b for b in candidates if b.scope in {"all", mode}] if is_rule_slug(mode) else []
-                entries = [(item, b) for b in compatible or candidates]
             for item, block in entries:
                 if any((item.namespace, value) in seeds for value in block.fields.get("Subject", [])):
                     return True
                 if not fragment:
-                    pending.extend(
-                        (item.namespace, link)
-                        for key in ("Applies", "Refines")
-                        for link in block.fields.get(key, [])
-                        if link
-                    )
+                    for key in ("Applies", "Refines"):
+                        pending.extend(block.fields.get(key, []))
         return False
 
     def _links(
@@ -384,9 +383,15 @@ class ChoiceReader:
         identity = item.path, block.line
         local = any((item.namespace, value) in (seeds or ()) for value in block.fields.get("Subject", []))
         relevant = seeds is None or local
-        if seeds and not local and (identity in route or block.problem):
+        try:
+            self.resolve(item.name)
+        except ValueError as exc:
+            identity_problem = str(exc)
+        else:
+            identity_problem = ""
+        if seeds and not local and (identity in route or block.problem or identity_problem):
             targets = block.fields.get("Refines", []) + ([] if fragment else block.fields.get("Applies", []))
-            relevant = self._reaches(item, targets, adoption.mode, seeds)
+            relevant = self._reaches(targets, adoption.mode, seeds)
         if identity in route:
             if relevant:
                 self.warn(where, "cyclic adoption")
@@ -397,11 +402,9 @@ class ChoiceReader:
             # The scope governs every edge. Other malformed fields leave independent links usable.
             if not is_rule_slug(block.scope):
                 return
-        try:
-            self.resolve(item.name)
-        except ValueError as exc:
+        if identity_problem:
             if relevant:
-                self.warn(where, str(exc))
+                self.warn(where, identity_problem)
             return
         adoption.add(item, block, fragment)
         if fragment:
@@ -412,7 +415,7 @@ class ChoiceReader:
             try:
                 links = self._links(item, target, adoption.mode, seeds)
             except ValueError as exc:
-                if local or seeds is None or self._reaches(item, [target], adoption.mode, seeds):
+                if local or seeds is None or self._reaches([target], adoption.mode, seeds):
                     self.warn(where, str(exc))
                 continue
             for other, declaration, slug in links:
@@ -549,7 +552,7 @@ class ChoiceReader:
                         if not block.problem:
                             continue
                         targets = block.fields.get("Refines", []) + block.fields.get("Applies", [])
-                        if direct or (seeds and self._reaches(item, targets, block.scope, seeds)):
+                        if direct or (seeds and self._reaches(targets, block.scope, seeds)):
                             self.warn(f"{item.path}:{block.line}", block.problem)
                     continue
                 if target and target.feature and target is not item:
