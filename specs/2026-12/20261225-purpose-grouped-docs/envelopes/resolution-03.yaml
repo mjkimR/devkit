@@ -1,0 +1,12 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:40:31.264842Z'
+status: completed
+summary: Host-directed fresh round 7 follows this distinct remedy for review-06 findings 1–2. Collect all actual adoptions per originating feature and mode before projecting selected subjects. Validate each displayed passage and each recursive premise through the same exact project-target, discretion, status and basis checks. Both P1 failures reproduced before the repair. All 171 choices cases now pass.
+findings: []
+assumptions:
+- Reuse models/choices.py#Source.claims and Source.validate. Keep services/choices.py#Adoption local to the reader because citation parsing does not determine feature applicability.
+checks: {}
+resolves: worker-03.yaml

@@ -6,7 +6,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
-from devkit_docs.features.documents.models.choices import Declaration, Passage, Source
+from devkit_docs.features.documents.models.choices import Declaration, Location, Passage, Source
 from devkit_docs.features.documents.models.ids import is_rule_slug
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.parse import body_references
@@ -17,7 +17,29 @@ from devkit_docs.features.documents.services.traces import resolve_target
 
 type Subject = tuple[str, str]
 type Entry = tuple[Source, Declaration]
-type Adoptions = dict[str, set[tuple[str, str]]]  # Applicability -> (originating feature, selected fragment)
+type Identity = tuple[str, int]
+type Route = frozenset[Identity]
+
+
+@dataclass
+class Adoption:
+    """All positive links from one feature in one mode, including links outside a query."""
+
+    consumer: str
+    root: str
+    mode: str
+    fragments: dict[Identity, set[str]] = field(default_factory=lambda: defaultdict(set))
+    entries: list[Entry] = field(default_factory=list)
+
+    @property
+    def applicability(self) -> str:
+        return f"{self.root}/{self.mode}"
+
+    def add(self, item: Source, block: Declaration, fragment: str) -> None:
+        key = item.path, block.line
+        if key not in self.fragments:
+            self.entries.append((item, block))
+        self.fragments[key].add(fragment)
 
 
 @dataclass(frozen=True)
@@ -67,8 +89,6 @@ class ChoiceReader:
         self.areas: dict[Subject, list[Entry]] = defaultdict(list)
         self.successors: dict[str, list[str]] = defaultdict(list)
         self.problems: dict[str, ChoicesIncompleteWarning] = {}
-        self.reached: dict[tuple[str, int], Adoptions] = defaultdict(lambda: defaultdict(set))
-        self.adopters: dict[Choice, set[str]] = defaultdict(set)
         self.rows: set[Choice] = set()
         self.consumers: set[Consumer] = set()
         for source in sources:
@@ -139,12 +159,7 @@ class ChoiceReader:
             links.append(f"{newer.path}#L{statements[0].line}")
         return ", ".join(links)
 
-    def _basis(
-        self, source: Source, block: Declaration, passage: Passage, route: frozenset[tuple[str, int]] = frozenset()
-    ) -> str:
-        identity = source.path, block.line
-        if identity in route:
-            raise ValueError(f"cyclic premise for {passage.owner}")
+    def _basis(self, source: Source, block: Declaration, passage: Passage, adoption: Adoption, route: Route) -> str:
         basis = block.one("Basis")
         links = [f"{source.path}#L{block.line}"]
         citations = []
@@ -170,15 +185,21 @@ class ChoiceReader:
                 if fact.status == "planned" and passage.status != "planned":
                     raise ValueError(f"planned premise {name} cannot establish current choices")
                 # A cited clause may itself be derived. Check that chain against the very same text.
-                for origin, location in owner.claims():
-                    if not any(fact.extent.overlaps(span) for span in location.candidates):
-                        continue
+                claims = [
+                    (origin, location)
+                    for origin, location in owner.claims()
+                    if any(fact.extent.overlaps(span) for span in location.candidates)
+                ]
+                applicable = [
+                    (origin, location)
+                    for origin, location in claims
+                    if origin.scope in {"all", adoption.mode} or not is_rule_slug(origin.scope)
+                ]
+                # A fact can be cited across modes. Its basis must still hold, and a
+                # refinement always needs an adopted parent in the consumer's mode.
+                for origin, location in applicable or claims:
                     try:
-                        if origin.problem:
-                            raise ValueError(origin.problem)
-                        claimed = owner.validate(location)
-                        self._check_declaration(owner, origin, claimed)
-                        self._basis(owner, origin, claimed, route | {identity})
+                        self._choice(owner, origin, location, adoption, route)
                     except ValueError as exc:
                         raise ValueError(f"invalid premise at {owner.path}:{origin.line}: {exc}") from exc
                 links.append(f"{premise} ({owner.path}#L{fact.start})")
@@ -187,11 +208,37 @@ class ChoiceReader:
             links.extend([block.one("Refines"), block.one("Within")])
         return " / ".join([basis, *links])
 
-    def _choice(self, source: Source, block: Declaration, locator: str, applicability: str) -> Choice:
-        passage = source.passage(locator)
+    def _choice(
+        self, source: Source, block: Declaration, location: Location, adoption: Adoption, route: Route = frozenset()
+    ) -> tuple[Choice, Choice | None]:
+        """Validate one passage, whether displayed, cited as a premise or required as a parent."""
+        identity = source.path, block.line
+        if identity in route:
+            raise ValueError(f"cyclic premise for {source.name}{location.fragment}")
+        self.resolve(source.name)
+        if block.problem:
+            raise ValueError(block.problem)
+        passage = source.validate(location)
         self._check_declaration(source, block, passage)
-        basis = self._basis(source, block, passage)
-        return Choice(block.one("Subject"), source.namespace, applicability, passage, source.path, basis)
+        path = route | {identity}
+        parent = None
+        if "Refines" in block.fields:
+            target = block.one("Refines")
+            if not block.one("Within"):
+                raise ValueError(f"missing discretion (Within) for {target}")
+            matches, ambiguous = self._parents(source, block, adoption)
+            if not matches:
+                raise ValueError(f"{adoption.consumer} has no adoption of {target} in {adoption.applicability}")
+            if ambiguous:
+                raise ValueError(f"ambiguous refinement target {target} in {adoption.applicability}")
+            for owner, origin, candidate in matches:
+                parent, _ = self._choice(owner, origin, candidate, adoption, path)
+                if parent.passage.status == "planned" and passage.status != "planned":
+                    raise ValueError(f"current refinement of planned {target}")
+        basis = self._basis(source, block, passage, adoption, path)
+        return Choice(
+            block.one("Subject"), source.namespace, adoption.applicability, passage, source.path, basis
+        ), parent
 
     def _check_declaration(self, source: Source, block: Declaration, passage: Passage) -> None:
         declarations = [
@@ -288,17 +335,13 @@ class ChoiceReader:
         self,
         item: Source,
         block: Declaration,
-        mode: str,
-        applicability: str,
-        consumer: str,
+        adoption: Adoption,
         fragment: str,
-        route: frozenset[tuple[str, int]],
-        selected: set[Choice],
+        route: Route,
         seeds: set[Subject] | None,
     ) -> None:
         where = f"{item.path}:{block.line}"
         identity = item.path, block.line
-        key = item.namespace, block.one("Subject")
         relevant = seeds is None or any((item.namespace, value) in seeds for value in block.fields.get("Subject", []))
         if identity in route:
             if relevant:
@@ -316,132 +359,115 @@ class ChoiceReader:
             if relevant:
                 self.warn(where, str(exc))
             return
-        if relevant and "Refines" in block.fields:
-            self.reached[identity][applicability].add((consumer, fragment))
-            if "Choice" not in block.fields:
-                self.warn(where, "missing local Choice for refinement")
-        if relevant and key[1]:
-            self._check_subject(key)
-        # A refinement is admitted only after verifying its exact adopted project target.
-        for locator in () if not relevant or "Refines" in block.fields else block.fields.get("Choice", []):
-            if not self._matches(item, locator, fragment):
-                continue
-            try:
-                selected.add(self._choice(item, block, locator, applicability))
-            except ValueError as exc:
-                self.warn(where, str(exc))
+        adoption.add(item, block, fragment)
         if fragment:
             return
         for target in dict.fromkeys(block.fields.get("Applies", [])):
             try:
-                links = self._links(item, target, mode, seeds)
+                links = self._links(item, target, adoption.mode, seeds)
             except ValueError as exc:
                 name = self.index.canonical_id(target.partition("#")[0])
                 if (
                     relevant
                     or tuple(name.split("/")) in (seeds or ())
                     or any(
-                        (item.namespace, b.one("Subject")) in (seeds or ())
-                        for item in self.owners.get(name, [])
-                        for b in item.declarations
+                        (other.namespace, b.one("Subject")) in (seeds or ())
+                        for other in self.owners.get(name, [])
+                        for b in other.declarations
                     )
                 ):
                     self.warn(where, str(exc))
                 continue
             for other, declaration, slug in links:
-                self._walk(other, declaration, mode, applicability, consumer, slug, route | {identity}, selected, seeds)
+                self._walk(other, declaration, adoption, slug, route | {identity}, seeds)
 
-    def _parents(self, root: str, subject: str, block: Declaration) -> dict[str, Choice | None]:
-        """Find relevant adoptions first. A non-unique target remains relevant but has no usable parent."""
-        target = block.one("Refines")
-        name, _, fragment = target.partition("#")
-        if not fragment:
-            return {}
+    def _parents(
+        self, item: Source, block: Declaration, adoption: Adoption
+    ) -> tuple[list[tuple[Source, Declaration, Location]], bool]:
+        """Match the exact physical claim, keeping ambiguity distinct from a disjoint adoption."""
+        name, _, fragment = block.one("Refines").partition("#")
+        if not fragment or item.namespace == GLOBAL or item.namespace != adoption.root:
+            return [], False
         try:
             owner = self.resolve(name)
         except ValueError:
-            return {}
-        if owner.namespace != GLOBAL:
-            return {}
-        adopted: dict[str, list[Choice]] = defaultdict(list)
-        for row in self.adopters:
-            mode = row.applicable_scope.split("/", 1)[1]
-            if (
-                row.subject == subject
-                and row.path == owner.path
-                and row.applicable_scope.startswith(root + "/")
-                and block.scope in {"all", mode}
-            ):
-                adopted[row.applicable_scope].append(row)
-        parents = {}
-        for applicability, rows in adopted.items():
-            mode = applicability.split("/", 1)[1]
-            candidates = set()
-            invalid = False
-            for declaration, location in owner.claims():
-                if declaration.scope not in {"all", mode} or declaration.one("Subject") != subject:
+            return [], False
+        if owner.namespace != GLOBAL or block.scope not in {"all", adoption.mode}:
+            return [], False
+        candidates = set()
+        matches = []
+        invalid = False
+        for origin, location in owner.claims():
+            if origin.scope not in {"all", adoption.mode} or origin.one("Subject") != block.one("Subject"):
+                continue
+            try:
+                passage = owner.validate(location)
+            except ValueError:
+                if location.fragment == "#" + fragment:
+                    invalid = True
+                    candidates.update(location.candidates)
+                continue
+            if location.fragment != "#" + fragment and passage.owner != f"{owner.name}#{fragment}":
+                continue
+            candidates.add(passage.extent)
+            fragments = adoption.fragments.get((owner.path, origin.line), set())
+            if any(not f or location.fragment == "#" + f or passage.owner == f"{owner.name}#{f}" for f in fragments):
+                matches.append((owner, origin, location))
+        return matches, invalid or len(candidates) != 1
+
+    def _display(self, row: Choice, consumer: str) -> None:
+        self.rows.add(row)
+        if consumer:
+            self.consumers.add(Consumer(row.subject, row.source_scope, row.applicable_scope, consumer))
+
+    def _project(self, adoption: Adoption, seeds: set[Subject] | None, checked: set[Identity]) -> None:
+        """Choose rows only after every declaration of this feature and mode has contributed its edges."""
+        for item, block in adoption.entries:
+            key = item.namespace, block.one("Subject")
+            if seeds is not None and key not in seeds:
+                continue
+            if key[1]:
+                self._check_subject(key)
+            if "Refines" in block.fields:
+                continue
+            fragments = adoption.fragments[item.path, block.line]
+            for locator in block.fields.get("Choice", []):
+                if not any(self._matches(item, locator, fragment) for fragment in fragments):
                     continue
                 try:
-                    passage = owner.validate(location)
-                except ValueError:
-                    if location.fragment == "#" + fragment:
-                        invalid = True
-                        candidates.update(location.candidates)
-                    continue
-                if location.fragment == "#" + fragment or passage.owner == f"{owner.name}#{fragment}":
-                    candidates.add(passage.extent)
-            matches = [row for row in rows if row.passage.extent in candidates]
-            if matches:
-                parents[applicability] = matches[0] if len(candidates) == 1 and not invalid else None
-        return parents
+                    row, _ = self._choice(item, block, item.locate(locator), adoption)
+                    self._display(row, adoption.consumer)
+                except ValueError as exc:
+                    self.warn(f"{item.path}:{block.line}", str(exc))
 
-    def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject]) -> None:
-        """Add package refinements only to the exact project clause in its adopted mode."""
         for (root, subject), records in self.subjects.items():
-            if root == GLOBAL or (namespace and namespace != root):
+            if root != adoption.root or root == GLOBAL:
                 continue
-            requested = full or (root, subject) in seeds
+            local = seeds is None or (root, subject) in seeds
+            if not local and (GLOBAL, subject) not in (seeds or ()):
+                continue
             for item, block in records:
                 if "Refines" not in block.fields:
                     continue
-                where = f"{item.path}:{block.line}"
-                target = block.one("Refines")
-                reached = self.reached.get((item.path, block.line), {})
-                adopted = self._parents(root, subject, block)
-                if not requested and not reached and not adopted:
+                identity = item.path, block.line
+                reached = adoption.fragments.get(identity, set())
+                parents, _ = self._parents(item, block, adoption)
+                if not (local and reached) and not parents:
                     continue
+                checked.add(identity)
                 self._check_subject((root, subject))
+                where = f"{item.path}:{block.line}"
                 if "Choice" not in block.fields:
                     self.warn(where, "missing local Choice for refinement")
-                    continue
-                for applicability in sorted(reached.keys() | adopted.keys() or {f"{root}/{block.scope}"}):
-                    parent = adopted.get(applicability)
-                    if applicability in adopted and parent is None:
-                        self.warn(where, f"ambiguous refinement target {target} in {applicability}")
-                        continue
-                    if block.problem or parent is None or not block.one("Within"):
-                        self.warn(
-                            where, f"incompatible local scope or missing discretion for {target} in {applicability}"
-                        )
-                        continue
-                    eligible = []
-                    for consumer, fragment in sorted(reached.get(applicability, ())):
-                        if consumer in self.adopters[parent]:
-                            eligible.append((consumer, fragment))
-                        else:
-                            self.warn(where, f"{consumer} has no adoption of {target} in {applicability}")
-                    for locator in block.fields.get("Choice", []):
-                        try:
-                            self.resolve(item.name)
-                            local = self._choice(item, block, locator, applicability)
-                            if parent.passage.status == "planned" and local.passage.status != "planned":
-                                raise ValueError(f"current refinement of planned {target}")
-                            self.rows.add(local)
-                            for consumer, fragment in eligible:
-                                if self._matches(item, locator, fragment):
-                                    self.consumers.add(Consumer(subject, root, applicability, consumer))
-                        except ValueError as exc:
-                            self.warn(where, str(exc))
+                for locator in block.fields.get("Choice", []):
+                    try:
+                        row, parent = self._choice(item, block, item.locate(locator), adoption)
+                        explicit = any(self._matches(item, locator, fragment) for fragment in reached)
+                        self._display(row, adoption.consumer if explicit else "")
+                        if parent:
+                            self._display(parent, adoption.consumer)
+                    except ValueError as exc:
+                        self.warn(where, str(exc))
 
     def select(
         self,
@@ -475,6 +501,7 @@ class ChoiceReader:
                 if area != "none" and any(b.one("Owning area") == area for _, b in entries)
             }
         package_only = not (owner or subject or area) and namespace not in {None, GLOBAL}
+        checked: set[Identity] = set()
         for records in self.owners.values():
             for item in records:
                 if not item.feature or (target and target.feature and target is not item):
@@ -486,25 +513,13 @@ class ChoiceReader:
                 direct = (not subject and not area and (not target or target.feature)) or (area and item.area == area)
                 if not direct and not seeds:
                     continue
+                adoptions: dict[str, Adoption] = {}
                 for block in item.declarations:
                     mode = block.scope
-                    applicability = f"{item.namespace}/{mode}"
-                    selected: set[Choice] = set()
-                    self._walk(
-                        item,
-                        block,
-                        mode,
-                        applicability,
-                        item.name,
-                        "",
-                        frozenset(),
-                        selected,
-                        None if direct else seeds,
-                    )
-                    for row in selected:
-                        self.adopters[row].add(item.name)
-                        self.rows.add(row)
-                        self.consumers.add(Consumer(row.subject, row.source_scope, applicability, item.name))
+                    adoption = adoptions.setdefault(mode, Adoption(item.name, item.namespace, mode))
+                    self._walk(item, block, adoption, "", frozenset(), None if direct else seeds)
+                for adoption in adoptions.values():
+                    self._project(adoption, None if direct else seeds, checked)
 
         # A narrow owner remains discoverable even if nobody has adopted it yet.
         # A shared passage already expanded per mode must not acquire an extra "all" row.
@@ -518,16 +533,27 @@ class ChoiceReader:
                     continue
                 self._check_subject(key)
                 for item, block in records:
-                    if item.feature or "Refines" in block.fields:
+                    if "Refines" in block.fields:
+                        if (item.path, block.line) not in checked:
+                            self.warn(
+                                f"{item.path}:{block.line}",
+                                f"incompatible local scope or missing adoption for {block.one('Refines')} in {item.namespace}/{block.scope}",
+                            )
+                        continue
+                    if item.feature:
                         continue
                     for locator in block.fields.get("Choice", []):
                         try:
-                            self.resolve(item.name)
-                            if block.problem:
-                                raise ValueError(block.problem)
-                            row = self._choice(item, block, locator, f"{item.namespace}/{block.scope}")
-                            if block.scope != "all" or not any(r.passage == row.passage for r in self.rows):
-                                self.rows.add(row)
+                            passage = item.passage(locator)
+                            if any(
+                                r.subject == key[1]
+                                and r.passage == passage
+                                and (block.scope == "all" or r.applicable_scope == f"{item.namespace}/{block.scope}")
+                                for r in self.rows
+                            ):
+                                continue
+                            standalone = Adoption("", item.namespace, block.scope)
+                            row, _ = self._choice(item, block, item.locate(locator), standalone)
+                            self.rows.add(row)
                         except ValueError as exc:
                             self.warn(f"{item.path}:{block.line}", str(exc))
-        self._refinements(namespace, full=not (owner or area or subject), seeds=seeds)

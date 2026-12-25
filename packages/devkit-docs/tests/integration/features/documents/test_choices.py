@@ -854,3 +854,131 @@ def test_each_refinement_consumer_needs_its_parent(
     assert consumers == expected
     assert any("CAP-APP-a" in n["message"] and "#value" in n["message"] for n in result["notices"])
     assert any(r["source_scope"] == "mobile" for r in result["items"])
+
+
+_MOBILE = "docs/packages/mobile/behavior/capabilities/app"
+_LOCAL = "mobile/steering/delegation#review"
+_PARENT = "global/steering/delegation#value"
+_RESULT = """Subject: second
+Owning area: none
+Scope: explicit
+Choice: #result
+Basis: derived
+Premise: mobile/steering/delegation#review | Ask reviewer.
+Reasoning: Requesting review follows.
+
+1. **Result**: Start review."""
+
+
+def _mobile_graph(write: Write, project: str = S, local: str = P) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/" + STEERING, project)
+    write("docs/packages/mobile/" + STEERING, local.replace(PASSAGES["P"], "Ask reviewer."))
+
+
+@pytest.mark.parametrize("area", ["none", "delivery"])
+@pytest.mark.parametrize("parent", [_PARENT, "global/delegation", ""])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_package_area_uses_exact_adoption_before_filtering(
+    workspace: Path, write: Write, area: str, parent: str, reverse: bool
+) -> None:
+    _mobile_graph(write, S.replace("area: delivery", f"area: {area}"), P.replace("area: none", "area: delivery"))
+    links = [_LOCAL, parent] if reverse else [parent, _LOCAL]
+    body = "Scope: explicit" + "".join(f"\nApplies: {link}" for link in links if link)
+    # This same feature also adopts an unrelated, broken subject.
+    body += "\n\nSubject: other\nOwning area: none\nScope: explicit\nChoice: #absent\nBasis: Unrelated."
+    write(f"{_MOBILE}/CAP-APP-a.md", _doc("CAP-APP-a", body))
+    for seed in (("--area", "delivery"), ("--subject", "delegation")):
+        data = _json(workspace, *seed, "--namespace", "mobile", "--strict", code=int(not parent))
+        if parent:
+            assert [(r["owner"], r["applicable_scope"]) for r in data["items"]] == [
+                (_PARENT, "mobile/explicit"),
+                (_LOCAL, "mobile/explicit"),
+            ]
+            assert [(c["source_scope"], c["owner"]) for c in data["consumers"]] == [
+                ("global", "CAP-APP-a"),
+                ("mobile", "CAP-APP-a"),
+            ]
+            assert not data["notices"]
+        else:
+            assert not data["consumers"] and all(r["owner"] != _LOCAL for r in data["items"])
+            assert any(_PARENT in n["message"] for n in data["notices"])
+
+
+@pytest.mark.parametrize("seed", [("--owner", "CAP-APP-b"), ("--subject", "second"), (), ("--area", "app")])
+@pytest.mark.parametrize("fault", ["", "missing", "within", "scope", "planned", "parent-basis", "cycle"])
+def test_refinement_proof_uses_direct_validation(
+    workspace: Path, write: Write, seed: tuple[str, ...], fault: str
+) -> None:
+    local = P
+    project = S
+    if fault == "missing":
+        local = local.replace("#value", "#absent")
+    elif fault == "within":
+        local = "\n".join(line for line in local.splitlines() if not line.startswith("Within:"))
+    elif fault == "scope":
+        local = local.replace("Scope: explicit", "Scope: adaptive")
+    elif fault == "planned":
+        project = "---\nstatus: planned\n---\n" + S
+    elif fault == "parent-basis":
+        project = project.replace("Preserve choice in each mode.", "derived")
+    elif fault == "cycle":
+        local = local.replace("Mobile addition", "derived\nPremise: CAP-APP-b#result | Start review.\nReasoning: Loop.")
+    _mobile_graph(write, project, local)
+    links = f"Scope: explicit\nApplies: {_PARENT}\nApplies: {_LOCAL}"
+    write(f"{_MOBILE}/CAP-APP-b.md", _doc("CAP-APP-b", links + "\n\n" + _RESULT))
+    data = _json(workspace, *seed, "--namespace", "mobile", "--strict", code=int(bool(fault)))
+    proof_only = seed == ("--subject", "second")
+    expected = [] if proof_only or fault == "parent-basis" else [_PARENT]
+    if not fault:
+        if not proof_only:
+            expected.append(_LOCAL)
+        expected.append("CAP-APP-b#result")
+    assert [r["owner"] for r in data["items"]] == expected
+    assert len(data["consumers"]) == len(expected)
+    assert bool(data["notices"]) == bool(fault)
+    if fault:
+        assert any("premise" in n["message"] for n in data["notices"])
+
+
+@pytest.mark.parametrize("other", ["feature", "mode", "clause", "valid"])
+@pytest.mark.parametrize("nested", [True, False])
+def test_refinement_proof_is_specific_to_feature_mode_and_clause(
+    workspace: Path, write: Write, other: str, nested: bool
+) -> None:
+    parent = "CAP-APP-old#host"
+    local = P.replace(_PARENT, parent).replace("Scope: explicit", "Scope: all")
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/packages/mobile/" + STEERING, local.replace(PASSAGES["P"], "Ask reviewer."))
+    write(
+        f"{FEATURE}/app/CAP-APP-p.md",
+        _doc(
+            "CAP-APP-p",
+            "Subject: delegation\nOwning area: none\nScope: all\nChoice: #authority | Host chooses.\n"
+            "Choice: #sibling\nBasis: Source.\n\n## Authority\n\n1. **Host**: Host chooses. Extra.\n"
+            "2. **Sibling**: Other.",
+            "aliases: [CAP-APP-old]\n",
+        ),
+    )
+    links = f"Scope: explicit\nApplies: {_LOCAL}\n"
+    if other == "feature":
+        write(f"{_MOBILE}/CAP-APP-a.md", _doc("CAP-APP-a", f"Scope: explicit\nApplies: {parent}"))
+    elif other == "mode":
+        links += f"\nScope: adaptive\nApplies: {parent}"
+    elif other == "clause":
+        links += "Applies: CAP-APP-p#sibling"
+    else:
+        links += "Applies: CAP-APP-p#authority"
+    result = _RESULT
+    if nested:
+        write(
+            "docs/packages/mobile/direction/steering/middle.md",
+            _RESULT.replace("second", "middle").replace("1. **Result**: Start review.", "## Result\nStart review."),
+        )
+        result = _RESULT.replace(f"{_LOCAL} | Ask reviewer.", "mobile/steering/middle#result | Start review.")
+    write(f"{_MOBILE}/CAP-APP-b.md", _doc("CAP-APP-b", result + "\n\n" + links))
+    data = _json(workspace, "--subject", "second", "--namespace", "mobile", "--strict", code=int(other != "valid"))
+    assert [r["owner"] for r in data["items"]] == (["CAP-APP-b#result"] if other == "valid" else [])
+    assert [c["owner"] for c in data["consumers"]] == (["CAP-APP-b"] if other == "valid" else [])
+    if other != "valid":
+        assert any(parent in n["message"] for n in data["notices"])
