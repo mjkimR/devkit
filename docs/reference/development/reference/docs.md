@@ -76,6 +76,9 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
   missing. Follow its `Applies` and `Refines` links. Check the reported files for duplicate
   IDs and aliases. A package can adopt its own choices and project choices. Repair the
   scope or target and retry.
+- In capability and use case frontmatter, `invariants: [INV-example]` adopts each listed
+  target in every declared mode. Without a declaration it applies in mode `all`.
+  `DESIGN-choice-identity` explains how overlapping locators identify one passage.
 - To explain a package refinement, link to the exact adopted choice with `Refines: CAP-ID#rule`
   and state the remaining discretion in `Within`. Each feature that adopts the refinement also
   needs the project passage in the same mode. Another feature's link cannot supply it.
@@ -255,6 +258,8 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
+| `DOCS_DOCUMENT_INVALID` | warning | A root mixes layouts. The index retains usable documents and names both paths. | Compare the reported files and reconcile the root manually before writing. |
+| `CONFIG_INVALID` | error | Search needs a glossary directory in a root that mixes layouts. | Reconcile both reported paths into one layout and repeat the query. |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, authority trace, source, target, clause or local scope is missing, ambiguous or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
 | `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's capabilities; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<CAP ID>#<slug>` |
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
@@ -312,6 +317,11 @@ under `documents_elsewhere`. It also provides the `devkit.hygiene` extensions `d
 ## Switch an installed root
 
 Use one coordinated upgrade per physical root, including each registered package separately.
+If a root mixes layouts, `docs list` keeps usable rows and warns with both paths.
+Search needs one layout for each selected glossary directory. A conflict there stops
+search with `CONFIG_INVALID` and exit 2 even without `--strict`. Reconcile the two paths
+manually on a copy before retrying.
+
 No sync or fixer performs the migration. Older clients can still create obsolete paths.
 
 1. Inventory writers and automation. Keep them on the previous tree until all can read both layouts.

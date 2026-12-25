@@ -3180,6 +3180,8 @@ targets:
     resolution: modified
   - file: docs/system/designs/distribution/DESIGN-distribution-file-directory-replacement/design.md
     resolution: modified
+  - file: docs/system/designs/documents/DESIGN-choice-identity/design.md
+    resolution: modified
   - file: docs/system/designs/documents/DESIGN-document-graph-refresh/design.md
     resolution: modified
   - file: docs/system/designs/documents/DESIGN-document-interactions/design.md
@@ -3462,6 +3464,7 @@ targets:
     resolution: modified
 related_designs:
   - DESIGN-adaptive-extension-schema
+  - DESIGN-choice-identity
   - DESIGN-dispatch-state
   - DESIGN-distribution-file-directory-replacement
   - DESIGN-document-graph-refresh
@@ -3490,8 +3493,9 @@ related_operations:
 The comparison starts at 8f5f780da. The promotion at a5c8bae08 took the proposal out of the
 catalog, kept its decision and six evidence files and opened the dated spec. Its approvals remain
 at that revision. The temporary ungrouped evidence and decision paths existed only between
-commits. The 1,729 targets compare the branch endpoints. It covers the 1,703 blueprint targets and the
-additional paths present after handoff.
+commits. The 1,730 targets compare the branch endpoints.
+The first comparison covered 1,729 paths, including all 1,703 blueprint targets.
+The added `DESIGN-choice-identity` is outside the relocated handoff inventory.
 
 Each removed path under the mapping in `ADR-purpose-grouped-docs` has one replacement with
 the entire remaining suffix. This also pairs every formal anchor with its support. The comparison
@@ -3511,7 +3515,9 @@ same key. It cannot predict a population success rate. Planned direction and his
 - `CAP-DOCS-document-model`, `CAP-DOCS-namespaces` and `CAP-DOCS-docs-bundle` own placement,
   visibility and installed roots. The shared selector reads physical evidence, including archives,
   per root. `CAP-DIST-sync-and-transactions` owns opt-in skeleton preflight. Rehearsing a mixed
-  root left both files intact. Isolating the competing copy restored the selected destination.
+  root left both files intact. With an old glossary and a grouped capability, listing retained
+  the capability and warned, exiting 0 or 1 under strict mode. Search exited 2 with
+  `CONFIG_INVALID` in both modes as recorded in `CAP-DOCS-document-search`. Isolating the competing copy restored the selected destination.
 - `CAP-DOCS-document-lookup` and `UC-find-the-right-documents` own passage retrieval. The query
   keeps sources distinct by applicability, shows evidence, warns about detectable omissions and
   lists reverse consumers separately. A missing declaration still needs independent review.
@@ -3548,7 +3554,10 @@ same key. It cannot predict a population success rate. Planned direction and his
 
 ## Formal owners
 
-- Design. `DESIGN-document-graph-refresh` owns current and pinned index refresh.
+- Design. `DESIGN-choice-identity` explains the owner keys, typed adoptions and passage spans
+  in the documents feature's choices repository, model and reader. The heading and rule
+  example checks both locators against one physical clause.
+  `DESIGN-document-graph-refresh` owns current and pinned index refresh.
   In the documents graph inputs repository, regular supporting files now contribute sorted
   layout paths after the content digests. The design records both inputs to the identity.
   `DESIGN-document-interactions` now uses occurrence `1397e8c9d40343ade639cf8da47db88b`
@@ -3570,9 +3579,10 @@ same key. It cannot predict a population success rate. Planned direction and his
 ## Delivery boundaries
 
 The CLI and use case for choices are the new reading starts in `CAP-DOCS-document-lookup`.
-The file query for the use case returns that capability. The derivation returned 1,710 candidate pairs across
-114 documents. The package roots, tests, shared directories and configuration files do not
-identify more specific entrypoints. Existing entrypoints cover the other operations. A move alone changes no reading start.
+The file query for the use case returns that capability. The derivation proposed broad paths
+for the relocated documents. The package roots, tests, shared directories and configuration
+files do not identify more specific entrypoints. The choice design names the three implementation
+files. Existing entrypoints cover the other operations. A move alone changes no reading start.
 
 This change delivers no marked future rule. `MS-human-decisions` and `MS-oss-agent-dispatch`
 remain planned. The first also requires Intent and Invariant delivery. Dispatch tooling stays

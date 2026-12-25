@@ -309,6 +309,9 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
    or explicit area-free applicability per root.
 
 These placement rules reserve direction paths. They register no additional indexed kind and transfer no rule.
+If one root contains both layouts, the index keeps eligible documents and reports
+`DOCS_DOCUMENT_INVALID` with both paths. Selecting a directory for a glossary requires one
+layout (`CAP-DOCS-document-search#glossary-expansion`).
 Background and glossary files confer no authority. For an unmigrated root, substitute the previous prefixes
 in `CAP-DOCS-docs-bundle` throughout the placement and archive rules.
 
@@ -657,7 +660,7 @@ otherwise); a rule marker yields no reference (`CAP-DOCS-document-model#marker-l
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read as UTF-8 or has malformed frontmatter (including a non-string `id`, `reconcile_id` or `status`); it is left out of the index. Returned under `notices`; exit `0`, `1` under `--strict`. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
+| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | If one root mixes previous and grouped layouts, the index names both conflicting paths and keeps usable documents. A file under `docs/` or `specs/` cannot be read as UTF-8 or has malformed frontmatter (including a non-string `id`, `reconcile_id` or `status`); it is left out of the index. Returned under `notices`; exit `0`, `1` under `--strict`. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `YAML_BINDING_UNAVAILABLE` | `ERROR` (execution failure) | `YamlBindingUnavailableError` | A YAML read starts without PyYAML's `CSafeLoader`; exit `2` before parsing or memo reuse, and never as `DOCS_DOCUMENT_INVALID`. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID, or (no document declaring it as its ID) the alias; `[TARGET]` lists them. |

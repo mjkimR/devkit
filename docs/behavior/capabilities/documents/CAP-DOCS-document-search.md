@@ -53,7 +53,9 @@ expansion. Going from a known ID to its path stays `devkit docs resolve` (`CAP-D
    through the shared `devkit_core.core.yaml` LibYAML safe parser (`ADR-namespace-steering-registers`). Explicit or
    detected namespace selection includes global and that namespace; `--namespace global` reads only global;
    all-namespace selection reads global and all registered namespace files. Unselected and unregistered files MUST
-   NOT affect expansion or errors. Missing files contribute no terms. Terms and query are
+   NOT affect expansion or errors. Select the layout of each required root separately. The previous
+   layout uses `steering/glossary.yaml`. IF a required root mixes layouts, THEN search MUST fail with
+   `CONFIG_INVALID` before reading the glossary, even without `--strict`. Missing files contribute no terms. Terms and query are
    compared as the words of devkit's `tokenize` (casefolded, split on `-`, `_`, `.` and other non-word characters,
    Latin accents dropped), so `Work_Scope` matches the term `work-scope` and `cafe` the term `café`. When the query
    contains every word of a term of a cluster, consecutively and in order, the whole cluster (`primary` plus
@@ -126,6 +128,7 @@ The same optional file shape applies at `docs/packages/<name>/reference/backgrou
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
+| `CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_dist.base.errors.ConfigError` | The project or a selected namespace mixes layouts, so search cannot select its glossary directory. Reconcile both reported paths into one layout. |
 | `DOCS_GLOSSARY_INVALID` | `ERROR` (`INPUT_ERROR`) | `GlossaryInvalidError` | A selected global or registered namespace `reference/background/glossary.yaml` cannot be read or is not `terms: [{primary, synonyms}]`; target and fix name that actual file. Exit `2`. |
 | `YAML_BINDING_UNAVAILABLE` | `ERROR` (execution failure) | `YamlBindingUnavailableError` | PyYAML has no usable LibYAML binding when a YAML read begins; exit `2`, before glossary validation. |
 
