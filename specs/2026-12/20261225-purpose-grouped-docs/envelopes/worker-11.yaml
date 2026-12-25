@@ -1,0 +1,33 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:37:06.249410Z'
+status: failed
+summary: Resolved worker-10 and review-15. Tracked .devkit/installation.json (sync output). Reviewed 1731 targets, 1704 blueprint paths, 859 handoff files, 239 links, 41 draft rules and 476 owners plus two additions. Host-directed round 6 found one new P1 in review-16. Independent real Git replay confirmed it and a direct setup variant. Reconciliation, feedback and final reporting remain pending.
+findings:
+- issue: Grouped inspection accepts a redirect through the invalid previous source when that source is itself a symlink.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:75-81 tests for any redirect on the previous branch without establishing its direction. scratch/purpose-grouped-docs/d11-review16/test_order.py:26-43, test_order[True-True], returned [0, 0, 2, 2] at fba758442 versus [2, 2, 2, 2] at f76726627 for implicit grouped inspection, explicit grouped inspection, old inspection and setup. Both grouped checks now report LINK_CLEAN. CAP-DLV-uiux-improvement §4.1 lines 281-284 invalidates the previous source. AC-02 and CAP-DOCS-docs-bundle#root-selection require grouped live reads.
+  failure_condition: The only PRODUCT.md lives in docs/materials/context. docs/materials/impeccable links to context, docs/decisions/materials/impeccable links to ../../materials/impeccable, and the root link names docs/materials/context/PRODUCT.md. The grouped lookup depends directly on the invalid previous source and terminates under the previous materials prefix. This is a default lookup through the exact old source, not an independent custom source.
+  suggested_action: Reject a grouped redirect back through the previous source into the previous materials tree. Preserve the forward redirect and shared-docs controls. Add the inverse chained case to test_inspection_distinguishes_the_direction_of_a_context_redirect, checking both grouped inspections, old inspection, setup refusal and unchanged bytes.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation used absolute worktree paths, scoped Git operations, fresh reviewer and identical HEAD, tree and real index snapshots. No outside project reads reported. Host retains the invariant placement correction.
+unverified_areas:
+- No browser tool. One-reader filing trial. Historical Markdown links can be stale in a newer checkout. Review-16 remains open.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --tier all -- --basetemp <fresh pytest directory> -n 6 --tb=short -rf at 74106aa1830c097e15ec9265e03931d54c0244e6 selected full mode with E2E. 10880 passed, 24 skipped in 429.67s. Pinned Git 2.56.1 passed under isolated HOME.
+  lint: PASS just lint-check, just check, uv run devkit sync --check on the 74106aa18 repair. uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 on fba758442 tree e4c6684e0f7d with only reverify-14 added. 26 clean rules.
+  build: PASS Viewer install, lint, check, 278 tests and build at 75d91ecf090a9228a94d2447c421c3b297ef495f. Inputs unchanged.
+  probes: FAIL 44 helper tests and seven prior probes passed. Review-16 failed one of four probes. All five real Git cases in scratch/purpose-grouped-docs/test_d11_previous_materials.py failed, including setup creating PRODUCT.md and changing .git/info/exclude through a direct grouped redirect to docs/materials/context.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: d46dc3c25322b223842870c5f997567af98677b4
+problem:
+  cause: Host-directed round 6 ends with review-16 finding 1 open. Grouped inspection follows a symlink through the old source to its sibling under docs/materials. A direct grouped link to that sibling allows setup writes even if the previous impeccable name is absent.
+  attempts:
+  - Checked grouped identity, logical request and a redirect below docs on the previous branch. This fixes valid grouped aliases and a shared docs symlink, but a redirect on the old branch does not prove that the terminal directory lies outside the previous materials prefix.
+  recovery: For every candidate matching the grouped default by identity, compare its physical directory with the materials subtree below physical docs before inspection or setup, even if the old impeccable entry is absent. Reject that subtree with a manual remedy. Preserve old spelling refusal, valid grouped aliases, shared docs links and unrelated custom sources. Add real Git direct and chained redirect tests and seek fresh Host-directed review.
+activity_effort: high
