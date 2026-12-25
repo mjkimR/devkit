@@ -68,8 +68,6 @@ esac
 if [ "$mode" = link ] && { [ ! -d "$candidate" ] || [ "$candidate" -ef "$default_source" ]; }; then
     check_previous_source
 fi
-setting=$(git config --bool core.symlinks 2>/dev/null)
-[ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
 source=$(CDPATH= cd -P "$candidate" 2>/dev/null && pwd -P && printf x) || fail LINK_SOURCE_INVALID FIX_SOURCE
 source=${source%x}
 source=${source%"$newline"}
@@ -111,6 +109,8 @@ if [ "$candidate" -ef "$default_source" ]; then
             ;;
     esac
 fi
+setting=$(git config --bool core.symlinks 2>/dev/null)
+[ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
 metadata=$(git rev-parse --absolute-git-dir 2>/dev/null && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 metadata=${metadata%x}
 metadata=${metadata%"$newline"}

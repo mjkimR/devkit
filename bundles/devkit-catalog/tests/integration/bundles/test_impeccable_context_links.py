@@ -441,6 +441,24 @@ def test_competing_default_precedes_other_setup_failures(tmp_path: Path, failure
         assert tree(tmp_path) == before
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper", "CAP-DOCS-docs-bundle#conflicting-roots")
+@pytest.mark.parametrize("location", ["steering/context", "packages/demo/_archive/steering/context"])
+def test_redirect_into_previous_prefix_precedes_disabled_symlinks(tmp_path: Path, location: str) -> None:
+    root, source = repository(tmp_path, f"docs/{location}")
+    grouped = root / "docs/decisions/materials/impeccable"
+    grouped.parent.mkdir(parents=True)
+    grouped.symlink_to(source, target_is_directory=True)
+    (root / "alias").symlink_to(grouped, target_is_directory=True)
+    git(root, "config", "core.symlinks", "false")
+    before = tree(root)
+    for args in ((), (str(grouped),), ("alias",)):
+        for mode in ((), ("--check",)):
+            result = run(root, *mode, *args)
+            assert result.returncode == 2 and "code=LINK_SOURCE_INVALID exit=2 action=FIX_SOURCE" in result.stdout
+            assert f"from docs/{location} manually to docs/decisions/materials/impeccable" in result.stderr
+            assert tree(root) == before
+
+
 def test_unrelated_custom_source_is_independent_of_previous_default(tmp_path: Path) -> None:
     root, source = repository(tmp_path, "context")
     previous = root / "docs/materials/impeccable"

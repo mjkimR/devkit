@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:17:56.525506Z'
+status: completed
+summary: 'Host-directed high round 10 (review-20) follows review-19. Check Git symlink support after source validation so direct redirects into old prefixes report the old path and manual move. Retain the competing-source and explicit previous-name checks, entry checks and path matrix. Reuse test_impeccable_context_links.py#repository, #git, #run and #tree. Two failing integration cases and nine failing Git probes before the change. All 186 cases passed after it.'
+findings: []
+checks: {}
+resolves: worker-14.yaml
