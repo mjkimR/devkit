@@ -58,6 +58,8 @@ targets:
    with that meaning.
 6. **Local additions**: WHEN a package narrows or supplements a project choice, its author MUST
    link the local passage to its project owner while keeping the addition in the package.
+7. **Subject area**: Authors MUST designate one source for the owning area or explicit
+   area-free scope of each subject within a root, using its invariant after transfer.
 
 Use the file stem as the direction record key. Resolve subject membership from the owning
 record's declared subject or subjects, independently of the key and applicable scope.
@@ -89,16 +91,42 @@ No new formal document kind or archive policy is required for locating an option
 
 ### `CAP-DOCS-docs-bundle`
 
-1. **Legacy directory selection**: WHILE a selected root has only a legacy `steering/` directory,
-   the readers MUST use that directory for background until the project moves its contents.
+1. **Legacy directory selection**: WHILE only `steering/` holds background files at a root,
+   authors and readers MUST use that directory for background until explicit migration.
 2. **Mixed backgrounds**: IF both background locations hold files in a selected root, THEN the
    readers MUST report the conflict and name both paths for manual reconciliation.
+3. **Conflicting writes**: IF both locations hold files at one root, THEN register writers
+   MUST refuse to modify either copy until the owner reconciles them.
+4. **Register destination**: WHEN creating or updating a register, scaffold and reflection
+   writers MUST use the same physical directory that the readers select for that root.
+
+Apply selection independently to every root. Treat an empty destination as unused.
+If only the legacy location contains content, select it. Otherwise select
+`background/` unless both locations hold content, in which case the conflict rules apply.
+
+### `CAP-DOCS-namespaces`
+
+1. **Background provider**: WHEN the declared directory is `docs/background`, the docs
+   provider MUST include a selected legacy project directory in its listing even when
+   no namespace is registered or selected.
+2. **Background mirrors**: WHEN the declared directory is `docs/background`, the docs
+   provider MUST use the physical background directory selected independently at each
+   registered root for the existing list and mention routes.
+
+Amend §4.5 to limit the existing no-namespace and mirror clauses to ordinary declarations.
+For background, distribution still lists the declared project directory. The provider
+supplies the legacy project path only when selected, plus the selected package path and
+other package hints. A conflict in the selected roots raises a provider failure naming
+both paths. Verify the existing `CONTEXT_DOCUMENTS_EXTENSION_FAILED` warning and strict
+exit. The declared directory may still appear in that partial result. Resolve the conflict
+before using it. Keep the existing malformed-registry and path safety rules.
 
 ### `CAP-DOCS-document-search`
 
 1. **Background synonyms**: Replaces **Glossary expansion**. Search MUST expand from the optional
    `background/glossary.yaml` in the project and selected registered roots with the existing
-   root-first selection, namespace order, tokenization, cluster union, parser and error behavior.
+   root-first selection, namespace order, tokenization, cluster union, parser and error behavior
+   using the selected legacy path until explicit migration.
 
 Preserve `CAP-DOCS-document-search#glossary-expansion` in full with the path substitution,
 including selected-file diagnostics and errors for unavailable YAML bindings. Update examples.
@@ -107,10 +135,11 @@ including selected-file diagnostics and errors for unavailable YAML bindings. Up
 
 1. **Reflection with relocated registers**: Replaces **Living Spec before `dev-integration`**.
    Before the integration gate the workflow MUST require the complete reflection, reconciliation
-   and completed anchor with applicable glossary and UX rows in the owning root's `background/`.
+   and completed anchor with applicable glossary and UX rows in the owning root's selected background directory.
 
 Preserve every condition, formal assessment, evidence and review requirement of
-`CAP-DLV-delivery-workflows#living-spec-before-dev-integration`. Change only the two register paths.
+`CAP-DLV-delivery-workflows#living-spec-before-dev-integration`. Change only the two register
+destinations, including the legacy fallback.
 
 ## 2. Discovery and examples
 
@@ -127,10 +156,13 @@ uv run devkit docs choices --namespace mobile
 
 Use at most one seed. A package alone lists choices in its scope. Inherit list selection,
 pagination and text/JSON conventions. Keep each package group distinct in an all-namespace view.
-Resolve IDs globally before applying visibility. For adoption, select a package's own and applicable project choices.
-Ordinary cross-package references remain valid and confer no adoption. A project-wide value applies to every covered package. An adoption limited
+Resolve IDs globally before applying visibility. For adoption, select a package's own
+choices and applicable project choices.
+Ordinary cross-package references remain valid and confer no adoption.
+A project-wide value applies to every covered package. An adoption limited
 to one feature follows that feature only. For area lookup, union features in that area with
-subjects owned there and label the route. For a subject, group its choices by applicability.
+subjects owned there and label the route. Use the subject owner described
+below. The area query is distinct from the existing document rollup. For a subject, group its choices by applicability.
 Use exact subject keys within each root. A local namesake cannot shadow a project owner.
 
 Within `devkit-docs` reuse the document index, rule extents, namespace selection, current outcome
@@ -146,12 +178,34 @@ candidate. Do not infer protection from a keyword, ordinary mention or folder na
 Show the owning location, applicable feature and package, basis, lifecycle and optional passage
 from the same snapshot. Expose stable owner or scoped record identity, source path and
 range, subject, applicability and diagnostics in JSON for reuse by the Viewer. The
-query owns selection. Add no separate index or Viewer screen. Sort by subject, scope, owner and passage before paging. Report unresolved
+query owns selection. Add no separate index or Viewer screen.
+Sort by subject, scope, owner and passage before paging. Report unresolved
 references, multiple homes, cycles, conflicting scope, omitted files and partial supersession
 whose extent needs judgment. Distinguish “no declared matches” from a coverage claim. A complete
 query returns 0. Bad arguments return 2. An incomplete query returns the usable rows and a warning
 with source and remedy, failing under `--strict`. Add diagnostics to the docs reference.
 Verify kind, scope and alias behavior before and after moves and for both output formats.
+
+### Subject ownership for area lookup
+
+Before transfer, designate a single existing owner passage in each area-scoped subject.
+For example, the shared Steering passage S can declare `Subject: delegation` and
+`Owning area: delivery` even though the value applies across areas. For writing, the
+W passage in the Adaptive capability carries the declaration. Other records link to
+the subject key. Only the designated owner declares the area. A genuinely area-free
+subject declares that explicitly and reaches areas through consumers alone.
+
+On transfer, move that declaration to the invariant owning the subject. Use its existing
+area field and remove the prior declaration in the same change. The Steering value and
+its subject link stay in place. Never infer ownership from the areas of consumers or
+other Intents. A missing declaration, multiple owners or a conflict produces an incomplete
+result naming the candidates and any known source of the unresolved link.
+
+Replay `MAT-decision-layout-trials` with S and W as the initial owners. Transfer writing,
+then delegation. Before and after moving the explicit feature, delivery reaches S A W I O U.
+Only the feature route moves from distribution to collaboration. Drop the delegation
+declaration and then duplicate it with distribution as the area. Both variants must flag
+incomplete area coverage without silently assigning the subject to either consumer.
 
 ### Selection examples for Development
 
@@ -199,7 +253,7 @@ source-directory detection, explicit selection, all namespaces, invalid synonyms
 
 - `CAP-DOCS-docs-bundle` owns the declared context directory, skeleton, templates and writing
   guidance. Switch the manifest (`bundle.toml:6`) and seed destinations. Keep generic directory mirroring in the provider
-  (`context_documents.py:37-46`) and verify `CAP-DIST-context-and-playbooks` listing and hints.
+  (`context_documents.py:37-46`) for other declarations and verify `CAP-DIST-context-and-playbooks` listing and hints.
   Update its path sort example. Keep summaries bounded and direction lookup on demand.
 - Update `search.py:40,232` and `document_reference.py:391-442,635-647`. In
   `CAP-GOV-spec-rules` and `CAP-DOCS-namespaces` update the background path, checks, glossary
@@ -225,9 +279,15 @@ source-directory detection, explicit selection, all namespaces, invalid synonyms
    glossary because the target is absent (`CAP-DIST-workspace-ownership`, seeded files).
    Test both routes and an upgrade where a prior sync already created a collision.
 2. For each root with only legacy files, the docs provider contributes that root's actual path
-   when the declared background directory is absent. Use the same per-root selection for
-   synonyms, register readers and rule checks. Preserve normal selection in another root even
-   when one package still uses the old location.
+   when the declared background directory holds no files. Use the same per-root selection for
+   synonyms, register reads and writes, scaffold hints, reflection and rule checks.
+   Preserve normal selection in another root even when one package still uses the old location.
 3. A mixed tree is a migration conflict. Report both physical paths for manual reconciliation.
    Preserve both copies, make no scope or completeness claim and never silently combine terms.
-   Check context warnings, selected-file search diagnostics and a repair followed by a clean read.
+   Check context warnings, selected-file search diagnostics and a refused write with both
+   copies unchanged. Verify a clean read after repair.
+4. Without any registered package, read a legacy project with the skeleton disabled.
+   Add a term and update the UX register. Check that context lists both summaries,
+   reflection reads the same files and no second tree appears. Repeat with a legacy
+   package and current project. Test the selected and mentioned package paths and an
+   unrelated directory declaration. After migration, repeat against the new location.

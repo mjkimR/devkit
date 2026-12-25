@@ -50,12 +50,16 @@ whole owners to answer a narrow question.
   → `CAP-DOCS-document-model` the **Background at each docs root** draft (MUST).
 - The query derives applicable passages from owners and scoped adoption.
   → `CAP-DOCS-document-lookup` the **Choice selection** draft (MUST).
+- Context includes the selected legacy project path even without registered packages.
+  → `CAP-DOCS-namespaces` the **Background provider** draft (MUST).
+- Register writes follow the same directory selection as reads during migration.
+  → `CAP-DOCS-docs-bundle` the **Register destination** draft (MUST).
 - Search reads synonyms from the same scoped background directories.
   → `CAP-DOCS-document-search` the **Background synonyms** draft (MUST).
 
 Supersedes in part `ADR-steering-documents`: the project background directory name, glossary paths and docs context directory declaration.
 
-Supersedes in part `ADR-namespace-steering-directories`: the package background directory name and its mirrored paths.
+Supersedes in part `ADR-namespace-steering-directories`: the package background directory name, mirrored paths and provider selection for background, including the empty namespace case.
 
 Supersedes in part `ADR-namespace-steering-registers`: the directory paths for glossary, synonyms and UX registers at either root.
 

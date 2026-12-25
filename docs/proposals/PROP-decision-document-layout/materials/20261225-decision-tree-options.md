@@ -16,7 +16,7 @@ reduces the choices at the root. Neither makes an adoption link redundant.
 
 At `68dcde875140bc309de72988cfdc38b6372ea3b5`, `git ls-tree -r --name-only 68dcde875:docs`
 lists 852 tracked files. Group by the first path component. Counts include guides, evidence
-and support files. A directory count here counts files recursively, including its README.
+and support files. Each directory total includes its entire subtree.
 
 | Responsibility | Existing entries and file counts | What stays together |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ owner. These observations measure neither navigation frequency nor the number of
 
 ## Four ways to organize the tree
 
-**Current plus minimal additions.** Keep ID-free background in `steering/`.
+**Current layout with minimal additions.** Keep ID-free background in `steering/`.
 Use citations in existing documents for direction. This adds no directory, but an ordinary
 mention cannot distinguish adoption from explanation. A scoped query could improve this
 baseline too. It would still leave the name Steering serving two purposes.
@@ -135,7 +135,8 @@ A and B the same 163 passage words for explicit orchestration and 172 with mobil
 With the same passage selection C and D would read the same words. This is a projection.
 No CLI timing or user study was run. D narrows the first choice but adds a directory to
 each capability path. C concentrates one subject while an audit across all areas needs a
-query or traversal. B groups all 33 delivery capability files under one path prefix.
+query or traversal. B scopes all 26 current delivery capabilities with `capabilities/delivery/`.
+The seven under `_archive/capabilities/delivery/` fall outside that prefix.
 `PROP-invariant-documents` uses this boundary alongside documents and governance.
 
 ## Recommendation and reversal conditions
@@ -156,7 +157,7 @@ C and D illustrate the cost of changing the current placement contracts. Neither
 authorizes a move. Under the selected design, retain `ADR-docs-root-archive-placement`,
 `ADR-area-scoped-design-bundles` and the accepted invariant home in
 `PROP-invariant-documents`. Keep design support beside its anchor, domain and operations support under
-`<ID>/artifacts/` beside the parent, and independent material in its own bundle.
+`<ID>/artifacts/` beside the parent, and independent material under its own ID.
 Move parent-owned support on retirement and repair live links. Keep the namespace rules of `CAP-DOCS-namespaces`.
 The checkout contains no registered package corpus. Mobile is illustrative. Mirror the
 eligible document kinds at a registered root. Keep proposals in the project proposal
