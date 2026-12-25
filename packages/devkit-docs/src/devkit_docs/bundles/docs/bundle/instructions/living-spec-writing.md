@@ -27,7 +27,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   by the same steps.
 - Rewrite changed behavior or decisions in place. Cite the source ID (ADR, MAT, SPEC) where reasons matter.
   Omit dated headings, correction notes and history sections.
-- Keep checklists and task lists in the selected approach's work records.
+- Keep temporary checklists and task lists in the selected approach's work records.
 
 ## Decision Placement
 

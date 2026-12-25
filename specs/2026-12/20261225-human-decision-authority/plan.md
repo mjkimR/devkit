@@ -50,7 +50,7 @@ relevant selected E2E. Compare each restatement and trace with the instruction a
 
 The existing 12,288-byte instruction budget required tightening the surrounding guidance.
 Kept the routing table, retirement, reference and glossary contracts and checked the result
-with all 61 docs bundle integration tests. The delivered file measures 12,017 bytes.
+with all 61 docs bundle integration tests. The delivered file measures 12,027 bytes.
 
 The first reader followed the owner link for pause and return. A matching owning task
 can resume a pause after checking its evidence, a conflicting checkpoint blocks it and a
