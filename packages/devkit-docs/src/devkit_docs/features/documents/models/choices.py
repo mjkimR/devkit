@@ -15,15 +15,46 @@ _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
 
 
 @dataclass(frozen=True)
-class Passage:
+class Extent:
     # Identity within a snapshot is physical. A heading and a rule may name the same text.
     path: str
     offset: int
     text: str
-    owner: str = field(compare=False)
     start: int = field(compare=False)
     end: int = field(compare=False)
+
+    def overlaps(self, other: Extent) -> bool:
+        return (
+            self.path == other.path
+            and self.offset < other.offset + len(other.text)
+            and other.offset < self.offset + len(self.text)
+        )
+
+
+@dataclass(frozen=True)
+class Location:
+    fragment: str
+    candidates: tuple[Extent, ...]
+    problem: str
+
+
+@dataclass(frozen=True)
+class Passage:
+    extent: Extent
+    owner: str = field(compare=False)
     status: str = field(compare=False)
+
+    @property
+    def text(self) -> str:
+        return self.extent.text
+
+    @property
+    def start(self) -> int:
+        return self.extent.start
+
+    @property
+    def end(self) -> int:
+        return self.extent.end
 
 
 @dataclass
@@ -121,7 +152,9 @@ class Source:
                 continue
             status = "planned" if self.status == "planned" else rule.marker or self.status
             if rule.line <= start and end <= rule.end_line:
-                if fragment != "#" + rule.slug and len(list(self._ranges(rule.slug))) != 1:
+                if not is_rule_slug(rule.slug):
+                    raise ValueError(f"invalid rule owner at {self.path}:{rule.line}")
+                if len(list(self._ranges(rule.slug))) != 1:
                     raise ValueError(f"ambiguous rule owner {self.name}#{rule.slug}")
                 return f"{self.name}#{rule.slug}", status
             if any(line.strip() for line in self.lines[cursor - 1 : rule.line - 1]):
@@ -134,22 +167,44 @@ class Source:
             raise ValueError(f"mixed statuses in {self.name}{fragment}, narrow to one clause")
         return self.name + fragment, next(iter(statuses), self.status)
 
+    def locate(self, locator: str) -> Location:
+        """Retain every possible physical match, including overlapping occurrences in ambiguous claims."""
+        prefix, narrow, suffix = locator.partition("|")
+        fragment = prefix.strip()
+        clause = suffix.removeprefix(" ")
+        slug = fragment.removeprefix("#")
+        spans = list(self._ranges(slug)) if is_rule_slug(slug) else []
+        candidates = []
+        for start, end in spans:
+            text = "\n".join(self.lines[start - 1 : end])
+            offset = sum(len(line) + 1 for line in self.lines[: start - 1])
+            if narrow and clause:
+                position = text.find(clause)
+                while position != -1:
+                    line = start + text.count("\n", 0, position)
+                    candidates.append(Extent(self.path, offset + position, clause, line, line))
+                    position = text.find(clause, position + 1)
+            elif text:
+                candidates.append(Extent(self.path, offset, text, start, end))
+        problem = ""
+        if not fragment.startswith("#") or len(spans) != 1:
+            problem = f"missing or ambiguous passage {self.name}{fragment}"
+        elif len(candidates) != 1 or (narrow and (not clause or not locator.startswith(fragment + " | "))):
+            problem = f"empty passage or ambiguous clause {self.name}{fragment}"
+        return Location(fragment, tuple(candidates), problem)
+
+    def claims(self) -> Iterator[tuple[Declaration, Location]]:
+        for block in self.declarations:
+            for locator in block.fields.get("Choice", []):
+                yield block, self.locate(locator)
+
+    def validate(self, location: Location) -> Passage:
+        if location.problem:
+            raise ValueError(location.problem)
+        (extent,) = location.candidates
+        owner, status = self._owner_status(location.fragment, extent.start, extent.end)
+        return Passage(extent, owner, status)
+
     def passage(self, locator: str) -> Passage:
         """A single rule or heading body, optionally narrowed to an exact unique clause."""
-        fragment, narrow, clause = locator.partition(" | ")
-        slug = fragment.removeprefix("#")
-        spans = list(self._ranges(slug))
-        if not fragment.startswith("#") or not is_rule_slug(slug) or len(spans) != 1:
-            raise ValueError(f"missing or ambiguous passage {self.name}{fragment}")
-        start, end = spans[0]
-        text = "\n".join(self.lines[start - 1 : end])
-        if not text or (narrow and (not clause or text.count(clause) != 1)):
-            raise ValueError(f"empty passage or ambiguous clause {self.name}{fragment}")
-        offset = sum(len(line) + 1 for line in self.lines[: start - 1])
-        if narrow:
-            offset += text.index(clause)
-            start += text[: text.index(clause)].count("\n")
-            end = start
-            text = clause
-        owner, status = self._owner_status(fragment, start, end)
-        return Passage(self.path, offset, text, owner, start, end, status)
+        return self.validate(self.locate(locator))

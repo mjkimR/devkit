@@ -68,6 +68,7 @@ class ChoiceReader:
         self.successors: dict[str, list[str]] = defaultdict(list)
         self.problems: dict[str, ChoicesIncompleteWarning] = {}
         self.reached: dict[tuple[str, int], Adoptions] = defaultdict(lambda: defaultdict(set))
+        self.adopters: dict[Choice, set[str]] = defaultdict(set)
         self.rows: set[Choice] = set()
         self.consumers: set[Consumer] = set()
         for source in sources:
@@ -138,18 +139,6 @@ class ChoiceReader:
             links.append(f"{newer.path}#L{statements[0].line}")
         return ", ".join(links)
 
-    @staticmethod
-    def _claims(source: Source) -> list[tuple[Declaration, Passage]]:
-        """Compare resolved passages. Selection reports an invalid locator at its own declaration."""
-        claims = []
-        for block in source.declarations:
-            for locator in block.fields.get("Choice", []):
-                try:
-                    claims.append((block, source.passage(locator)))
-                except ValueError:
-                    continue
-        return claims
-
     def _basis(
         self, source: Source, block: Declaration, passage: Passage, route: frozenset[tuple[str, int]] = frozenset()
     ) -> str:
@@ -181,13 +170,17 @@ class ChoiceReader:
                 if fact.status == "planned" and passage.status != "planned":
                     raise ValueError(f"planned premise {name} cannot establish current choices")
                 # A cited clause may itself be derived. Check that chain against the very same text.
-                for origin, claimed in self._claims(owner):
-                    if fact.offset < claimed.offset + len(claimed.text) and claimed.offset < fact.offset + len(
-                        fact.text
-                    ):
+                for origin, location in owner.claims():
+                    if not any(fact.extent.overlaps(span) for span in location.candidates):
+                        continue
+                    try:
                         if origin.problem:
-                            raise ValueError(f"invalid premise {premise}: {origin.problem}")
+                            raise ValueError(origin.problem)
+                        claimed = owner.validate(location)
+                        self._check_declaration(owner, origin, claimed)
                         self._basis(owner, origin, claimed, route | {identity})
+                    except ValueError as exc:
+                        raise ValueError(f"invalid premise at {owner.path}:{origin.line}: {exc}") from exc
                 links.append(f"{premise} ({owner.path}#L{fact.start})")
             links.append(block.one("Reasoning"))
         if "Refines" in block.fields:
@@ -196,9 +189,17 @@ class ChoiceReader:
 
     def _choice(self, source: Source, block: Declaration, locator: str, applicability: str) -> Choice:
         passage = source.passage(locator)
-        subject = block.one("Subject")
+        self._check_declaration(source, block, passage)
+        basis = self._basis(source, block, passage)
+        return Choice(block.one("Subject"), source.namespace, applicability, passage, source.path, basis)
+
+    def _check_declaration(self, source: Source, block: Declaration, passage: Passage) -> None:
         declarations = [
-            entry for entry, claim in self._claims(source) if entry.one("Subject") == subject and claim == passage
+            entry
+            for entry, location in source.claims()
+            if entry.one("Subject") == block.one("Subject")
+            and not location.problem
+            and location.candidates == (passage.extent,)
         ]
         if sum(entry.scope == block.scope for entry in declarations) != 1:
             raise ValueError(f"duplicate declaration for {passage.owner} in {block.scope}")
@@ -212,8 +213,6 @@ class ChoiceReader:
             for entry in declarations
         ):
             self.warn(f"{source.path}:{block.line}", f"conflicting overlapping bases for {passage.owner}")
-        basis = self._basis(source, block, passage)
-        return Choice(subject, source.namespace, applicability, passage, source.path, basis)
 
     def _check_subject(self, key: Subject) -> None:
         records = self.subjects[key]
@@ -352,23 +351,49 @@ class ChoiceReader:
             for other, declaration, slug in links:
                 self._walk(other, declaration, mode, applicability, consumer, slug, route | {identity}, selected, seeds)
 
-    def _refines(self, row: Choice, target: str) -> bool:
+    def _parents(self, root: str, subject: str, block: Declaration) -> dict[str, Choice | None]:
+        """Find relevant adoptions first. A non-unique target remains relevant but has no usable parent."""
+        target = block.one("Refines")
         name, _, fragment = target.partition("#")
-        if not fragment or self.index.canonical_id(name) != row.passage.owner.partition("#")[0]:
-            return False
-        mode = row.applicable_scope.split("/", 1)[1]
+        if not fragment:
+            return {}
         try:
             owner = self.resolve(name)
-            candidates = {
-                owner.passage(locator)
-                for block in owner.declarations
-                if block.scope in {"all", mode} and block.one("Subject") == row.subject
-                for locator in block.fields.get("Choice", [])
-                if self._matches(owner, locator, fragment)
-            }
         except ValueError:
-            return False
-        return candidates == {row.passage}
+            return {}
+        if owner.namespace != GLOBAL:
+            return {}
+        adopted: dict[str, list[Choice]] = defaultdict(list)
+        for row in self.adopters:
+            mode = row.applicable_scope.split("/", 1)[1]
+            if (
+                row.subject == subject
+                and row.path == owner.path
+                and row.applicable_scope.startswith(root + "/")
+                and block.scope in {"all", mode}
+            ):
+                adopted[row.applicable_scope].append(row)
+        parents = {}
+        for applicability, rows in adopted.items():
+            mode = applicability.split("/", 1)[1]
+            candidates = set()
+            invalid = False
+            for declaration, location in owner.claims():
+                if declaration.scope not in {"all", mode} or declaration.one("Subject") != subject:
+                    continue
+                try:
+                    passage = owner.validate(location)
+                except ValueError:
+                    if location.fragment == "#" + fragment:
+                        invalid = True
+                        candidates.update(location.candidates)
+                    continue
+                if location.fragment == "#" + fragment or passage.owner == f"{owner.name}#{fragment}":
+                    candidates.add(passage.extent)
+            matches = [row for row in rows if row.passage.extent in candidates]
+            if matches:
+                parents[applicability] = matches[0] if len(candidates) == 1 and not invalid else None
+        return parents
 
     def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject]) -> None:
         """Add package refinements only to the exact project clause in its adopted mode."""
@@ -382,16 +407,7 @@ class ChoiceReader:
                 where = f"{item.path}:{block.line}"
                 target = block.one("Refines")
                 reached = self.reached.get((item.path, block.line), {})
-                adopted: dict[str, list[Choice]] = defaultdict(list)
-                for row in self.rows:
-                    if (
-                        row.subject == subject
-                        and row.source_scope == GLOBAL
-                        and row.applicable_scope.startswith(root + "/")
-                        and block.scope in {"all", row.applicable_scope.split("/", 1)[1]}
-                        and self._refines(row, target)
-                    ):
-                        adopted[row.applicable_scope].append(row)
+                adopted = self._parents(root, subject, block)
                 if not requested and not reached and not adopted:
                     continue
                 self._check_subject((root, subject))
@@ -399,20 +415,29 @@ class ChoiceReader:
                     self.warn(where, "missing local Choice for refinement")
                     continue
                 for applicability in sorted(reached.keys() | adopted.keys() or {f"{root}/{block.scope}"}):
-                    parents = adopted[applicability]
-                    if block.problem or len(parents) != 1 or not block.one("Within"):
+                    parent = adopted.get(applicability)
+                    if applicability in adopted and parent is None:
+                        self.warn(where, f"ambiguous refinement target {target} in {applicability}")
+                        continue
+                    if block.problem or parent is None or not block.one("Within"):
                         self.warn(
                             where, f"incompatible local scope or missing discretion for {target} in {applicability}"
                         )
                         continue
+                    eligible = []
+                    for consumer, fragment in sorted(reached.get(applicability, ())):
+                        if consumer in self.adopters[parent]:
+                            eligible.append((consumer, fragment))
+                        else:
+                            self.warn(where, f"{consumer} has no adoption of {target} in {applicability}")
                     for locator in block.fields.get("Choice", []):
                         try:
                             self.resolve(item.name)
                             local = self._choice(item, block, locator, applicability)
-                            if parents[0].passage.status == "planned" and local.passage.status != "planned":
+                            if parent.passage.status == "planned" and local.passage.status != "planned":
                                 raise ValueError(f"current refinement of planned {target}")
                             self.rows.add(local)
-                            for consumer, fragment in reached.get(applicability, ()):
+                            for consumer, fragment in eligible:
                                 if self._matches(item, locator, fragment):
                                     self.consumers.add(Consumer(subject, root, applicability, consumer))
                         except ValueError as exc:
@@ -477,6 +502,7 @@ class ChoiceReader:
                         None if direct else seeds,
                     )
                     for row in selected:
+                        self.adopters[row].add(item.name)
                         self.rows.add(row)
                         self.consumers.add(Consumer(row.subject, row.source_scope, applicability, item.name))
 

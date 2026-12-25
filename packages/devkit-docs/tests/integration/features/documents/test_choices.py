@@ -725,3 +725,132 @@ def test_heading_cannot_create_an_ambiguous_rule_owner(workspace: Path, write: W
     )
     result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
     assert not result["items"] and "ambiguous" in result["notices"][0]["message"]
+
+
+@pytest.mark.parametrize(
+    "claim, extra, premise, valid",
+    [
+        ("#authority |", "", "Host chooses.", False),
+        ("#authority |", "", "Adjacent.", True),
+        ("#authority | Host chooses.", "## Authority\n\nOther.", "Host chooses.", False),
+        ("#authority | Host chooses.", "## Authority\n\nOther.", "Everyone follows.", True),
+        ("#authority | Host chooses.\nScope: explicit", "", "Host chooses.", False),
+        ("#authority | Host chooses.\nScope: explicit", "", "Everyone follows.", True),
+        ("#authority", "2. **Review**: [planned] Reviewing.", "Host chooses.", False),
+        ("#authority", "2. **Review**: [planned] Reviewing.", "Adjacent.", True),
+        ("#authority", "## Authority\n\nOther.", "Host chooses.", False),
+        ("#authority | Host chooses.", "2. **Second**: Host chooses.", "Host chooses.", False),
+        ("#authority | Host chooses.", "2. **Second**: Host chooses.", "Adjacent.", True),
+        ("#authority | Host chooses.", "2. **Second**: Host chooses.", "Everyone follows.", True),
+        ("#authority | Host chooses.", "", "Everyone follows.", True),
+    ],
+)
+def test_rejected_claim_preserves_overlap(
+    workspace: Path, write: Write, claim: str, extra: str, premise: str, valid: bool
+) -> None:
+    write(
+        f"{FEATURE}/app/CAP-APP-a.md",
+        _doc(
+            "CAP-APP-a",
+            f"Subject: first\nOwning area: none\nScope: explicit\nChoice: {claim}\nBasis: derived\n"
+            "Premise: CAP-APP-b#result | User agrees.\nReasoning: Because B.\n\n"
+            f"## Authority\n\n1. **Host**: Host chooses. Everyone follows.\n{extra}\n\n## Other\n\nAdjacent.",
+            "aliases: [CAP-APP-old]\n",
+        ),
+    )
+    fragment = "other" if premise == "Adjacent." else "host"
+    write(
+        f"{FEATURE}/app/CAP-APP-b.md",
+        _doc(
+            "CAP-APP-b",
+            "Subject: second\nOwning area: none\nScope: explicit\nChoice: #result\nBasis: derived\n"
+            f"Premise: CAP-APP-old#{fragment} | {premise}\nReasoning: Because A.\n\n1. **Result**: User agrees.",
+        ),
+    )
+    result = _json(workspace, "--owner", "CAP-APP-b", "--strict", code=int(not valid))
+    assert [r["owner"] for r in result["items"]] == (["CAP-APP-b#result"] if valid else [])
+    if not valid:
+        reason = "Scope" if "\nScope" in claim else "authority"
+        assert any("CAP-APP-a" in n["message"] and reason in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize("name", ["**Host**{#bad_slug}", "**!!!**", "**!!!**{#host}"])
+def test_containing_rule_requires_usable_id(workspace: Path, write: Write, name: str) -> None:
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Subject: acting\nOwning area: none\nScope: adaptive\nChoice: #authority | Host chooses.\n"
+            "Choice: #other\nBasis: Source.\n\n"
+            f"## Authority\n\n1. {name}: [planned] Host chooses.\n2. **Other**: Other.",
+        ),
+    )
+    valid = name.endswith("{#host}")
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=int(not valid))
+    assert [r["owner"] for r in result["items"]] == ([ADAPTIVE + "#host"] if valid else []) + [ADAPTIVE + "#other"]
+    if not valid:
+        assert any("rule" in n["message"] and ADAPTIVE in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize("mode", ["explicit", "all", "adaptive"])
+@pytest.mark.parametrize("refines", ["CAP-APP-p#host", "CAP-APP-old#host", "CAP-APP-p#other"])
+def test_ambiguous_parent_relevance(workspace: Path, write: Write, mode: str, refines: str) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write(
+        f"{FEATURE}/app/CAP-APP-p.md",
+        _doc(
+            "CAP-APP-p",
+            "Subject: delegation\nOwning area: none\nScope: explicit\nChoice: #host | Host chooses.\n"
+            "Choice: #host | Lead observes.\nBasis: Source.\n\n1. **Host**: Host chooses. Lead observes.",
+            "aliases: [CAP-APP-old]\n",
+        ),
+    )
+    write(
+        "docs/packages/mobile/behavior/capabilities/app/CAP-APP-a.md",
+        _doc("CAP-APP-a", "Scope: explicit\nApplies: CAP-APP-p"),
+    )
+    write(
+        "docs/packages/mobile/" + STEERING,
+        P.replace("global/steering/delegation#value", refines).replace("Scope: explicit", f"Scope: {mode}"),
+    )
+    ambiguous = mode != "adaptive" and refines.endswith("#host")
+    result = _json(
+        workspace, "--owner", "CAP-APP-a", "--namespace", "mobile", "--text", "--strict", code=int(ambiguous)
+    )
+    assert [row["text"] for row in result["items"]] == ["Host chooses.", "Lead observes."]
+    if ambiguous:
+        assert any(refines in n["message"] and "ambiguous" in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize("mode", ["explicit", "all"])
+@pytest.mark.parametrize("both", [False, True])
+@pytest.mark.parametrize("other_parent", [False, True])
+def test_each_refinement_consumer_needs_its_parent(
+    workspace: Path, write: Write, mode: str, both: bool, other_parent: bool
+) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/" + STEERING, S)
+    write("docs/packages/mobile/" + STEERING, P.replace("Scope: explicit", f"Scope: {mode}"))
+    local = "\nApplies: mobile/steering/delegation#review"
+    parent = "\nApplies: global/steering/delegation#value"
+    sibling = ""
+    if other_parent:
+        write("docs/direction/intents/delivery/delegation.md", INTENT)
+        sibling = "\nApplies: global/intent/delegation#coordinator"
+    links = {"CAP-APP-a": local + sibling, "CAP-APP-b": parent}
+    if both:
+        links["CAP-APP-c"] = local + parent
+    for feature, targets in links.items():
+        write(
+            f"docs/packages/mobile/behavior/capabilities/app/{feature}.md", _doc(feature, "Scope: explicit" + targets)
+        )
+    result = _json(workspace, "--subject", "delegation", "--namespace", "mobile", "--strict", code=1)
+    consumers = {(c["source_scope"], c["owner"]) for c in result["consumers"]}
+    expected = {("global", "CAP-APP-b")}
+    if other_parent:
+        expected.add(("global", "CAP-APP-a"))
+    if both:
+        expected.update({("mobile", "CAP-APP-c"), ("global", "CAP-APP-c")})
+    assert consumers == expected
+    assert any("CAP-APP-a" in n["message"] and "#value" in n["message"] for n in result["notices"])
+    assert any(r["source_scope"] == "mobile" for r in result["items"])
