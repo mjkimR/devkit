@@ -988,6 +988,11 @@ def test_refinement_proof_is_specific_to_feature_mode_and_clause(
 @pytest.mark.parametrize(
     "preferred, other, premise, issue",
     [
+        ("First.\nChoice: #host | Second.", "First. Second.", "First. Second.", ""),
+        ("Second.\nChoice: #host | First.", "First. Second.", "First. Second.", ""),
+        ("First.\nChoice: #host | Secon", "First. Second.", "First. Second.", "cyclic"),
+        ("First.\nChoice: #host | Second.", "First. Second.", "First.", ""),
+        ("First.\nChoice: #host | Second.", "First. Second.", "Second.", ""),
         ("First.", "Second.", "First. Second.", "cyclic"),
         ("First.", "Second.", "First.", ""),
         ("First.", "Second.", "Second.", "cyclic"),
@@ -1108,3 +1113,116 @@ def test_one_empty_link_keeps_other_passages(workspace: Path, write: Write, fiel
     data = _json(workspace, "--owner", "CAP-APP-a", "--strict", code=1)
     assert [row["owner"] for row in data["items"]] == [_PARENT, "CAP-APP-a#review"]
     assert any(field[:-1] in notice["message"] for notice in data["notices"])
+
+
+@pytest.mark.parametrize("gap", ["  ", "\t", " \t ", " / ", " and "])
+def test_only_significant_gaps_require_alternative_evidence(workspace: Path, write: Write, gap: str) -> None:
+    text = f"First.{gap}Second."
+    source = (
+        "Subject: delegation\nScope: explicit\nChoice: #host | First.\nChoice: #host | Second.\nBasis: Observation.\n\n"
+        f"Subject: delegation\nOwning area: none\nScope: adaptive\nChoice: #host | {text}\nBasis: derived\n"
+        f"Premise: CAP-APP-b#result | Start review.\nReasoning: Depends on review.\n\n1. **Host**: {text}"
+    )
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", source))
+    target = f"CAP-APP-a#host | {text}"
+    write(f"{FEATURE}/app/CAP-APP-b.md", _doc("CAP-APP-b", _RESULT.replace(f"{_LOCAL} | Ask reviewer.", target)))
+    data = _json(workspace, "--owner", "CAP-APP-b", "--strict", code=int(bool(gap.strip())))
+    if gap.strip():
+        assert not data["items"] and any("cyclic" in n["message"] for n in data["notices"])
+    else:
+        assert target in data["items"][0]["basis"]
+
+
+@pytest.mark.parametrize("target", ["global/delegation", _PARENT])
+@pytest.mark.parametrize(
+    "scope, extra, issue",
+    [
+        ("bad mode", "", "Scope"),
+        ("explicit", "Applies:", "Applies"),
+        ("explicit", f"Refines: {_PARENT}\nWithin: Ask first.", "Choice"),
+        ("explicit", "Applies: global/unknown", ""),
+        ("explicit", "", ""),
+    ],
+)
+def test_reverse_queries_check_the_declared_target(
+    workspace: Path, write: Write, target: str, scope: str, extra: str, issue: str
+) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/" + STEERING, S)
+    write(f"{_MOBILE}/CAP-APP-a.md", _doc("CAP-APP-a", f"Scope: {scope}\nApplies: {target}\n{extra}"))
+    for seed in [("--subject", "delegation"), ("--area", "delivery"), ("--owner", "global/steering/delegation")]:
+        data = _json(workspace, *seed, "--namespace", "mobile", "--strict", code=int(bool(issue)))
+        expected = "global/all" if issue == "Scope" else "mobile/explicit"
+        assert [(r["owner"], r["applicable_scope"]) for r in data["items"]] == [(_PARENT, expected)]
+        assert [c["owner"] for c in data["consumers"]] == ([] if issue == "Scope" else ["CAP-APP-a"])
+        if issue:
+            assert any(issue in n["message"] and "CAP-APP-a.md:4" in n["message"] for n in data["notices"])
+    clean = _json(workspace, "--subject", "unrelated", "--namespace", "mobile", "--strict")
+    assert not clean["items"] and not clean["notices"]
+    global_only = _json(workspace, "--subject", "delegation", "--namespace", "global", "--strict")
+    assert not global_only["consumers"] and not global_only["notices"]
+
+
+@pytest.mark.parametrize(
+    "link, issue",
+    [
+        ("Scope: bad mode\nApplies: CAP-APP-old#host", "Scope"),
+        ("Scope: explicit\nApplies: CAP-APP-old#host", "incompatible"),
+        ("Scope: explicit\nApplies: CAP-APP-old#other", ""),
+        ("Scope: bad mode\nApplies: CAP-APP-old#other", ""),
+        ("Scope: explicit\nApplies: CAP-APP-old", ""),
+        ("Scope: explicit\nRefines: CAP-APP-old#host", "Choice"),
+        ("Scope: bad mode\nApplies: CAP-APP-old#unknown", ""),
+        ("Scope: bad mode\nApplies: global/delegation#", "Scope"),
+        ("Scope: explicit\nApplies: global/delegation#", "fragment"),
+        ("Scope: bad mode\nBasis: CAP-APP-old#host\nApplies: global/unrelated", ""),
+    ],
+)
+def test_reverse_diagnostics_respect_fragments_and_modes(workspace: Path, write: Write, link: str, issue: str) -> None:
+    body = (
+        "Subject: delegation\nOwning area: delivery\nScope: adaptive\nChoice: #host\nBasis: Observation.\n\n"
+        "Subject: separate\nOwning area: none\nScope: explicit\nChoice: #other\nBasis: Observation.\n\n"
+        "1. **Host**: Ask first.\n2. **Other**: Independent."
+    )
+    write(f"{FEATURE}/app/CAP-APP-p.md", _doc("CAP-APP-p", body, "aliases: [CAP-APP-old]\n"))
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", link))
+    data = _json(workspace, "--area", "delivery", "--strict", code=int(bool(issue)))
+    assert [r["owner"] for r in data["items"]] == ["CAP-APP-p#host"]
+    assert [c["owner"] for c in data["consumers"]] == ["CAP-APP-p"]
+    if issue:
+        assert any(issue in n["message"] and "CAP-APP-a.md:4" in n["message"] for n in data["notices"])
+
+
+@pytest.mark.parametrize("cycle", [True, False])
+@pytest.mark.parametrize("scope", ["bad mode", "explicit"])
+def test_reverse_diagnostics_through_forward_adoptions(workspace: Path, write: Write, cycle: bool, scope: str) -> None:
+    write("docs/" + STEERING, S)
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", f"Scope: {scope}\nApplies: CAP-APP-old\nApplies:"))
+    body = "Scope: explicit\nApplies: global/delegation" + ("\nApplies: CAP-APP-old" if cycle else "")
+    write(f"{FEATURE}/app/CAP-APP-b.md", _doc("CAP-APP-b", body, "aliases: [CAP-APP-old]\n"))
+    data = _json(workspace, "--subject", "delegation", "--strict", code=1)
+    assert [r["owner"] for r in data["items"]] == [_PARENT]
+    assert [c["owner"] for c in data["consumers"]] == (
+        ["CAP-APP-b"] if scope == "bad mode" else ["CAP-APP-a", "CAP-APP-b"]
+    )
+    assert any("CAP-APP-a.md:4" in n["message"] for n in data["notices"])
+    assert any("cyclic adoption" in n["message"] for n in data["notices"]) == cycle
+    clean = _json(workspace, "--subject", "unrelated", "--strict")
+    assert not clean["items"] and not clean["notices"]
+
+
+@pytest.mark.parametrize("target", ["global/steering/delegation#absent", "global/steering/delegation#"])
+def test_broken_fragment_keeps_an_unambiguous_subject_diagnostic(workspace: Path, write: Write, target: str) -> None:
+    write("docs/" + STEERING, S)
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", f"Scope: explicit\nApplies: {target}"))
+    data = _json(workspace, "--subject", "delegation", "--strict", code=1)
+    assert [row["owner"] for row in data["items"]] == [_PARENT]
+    assert not data["consumers"] and any(target in n["message"] for n in data["notices"])
+
+
+@pytest.mark.parametrize("relation", ["Refines", "Applies"])
+def test_malformed_direction_names_an_explicit_target(workspace: Path, write: Write, relation: str) -> None:
+    _mobile_graph(write, local=f"Scope: bad mode\n{relation}: {_PARENT}")
+    data = _json(workspace, "--area", "delivery", "--namespace", "mobile", "--strict", code=1)
+    assert [row["owner"] for row in data["items"]] == [_PARENT]
+    assert not data["consumers"] and any("Scope" in n["message"] for n in data["notices"])

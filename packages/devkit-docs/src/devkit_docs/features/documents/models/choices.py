@@ -212,7 +212,8 @@ class Source:
 
     def premise_claims(self, fact: Extent, mode: str) -> Iterator[tuple[Declaration, Location]]:
         """Prefer the consuming mode only where its claims cover the quoted text."""
-        remaining = [(fact.offset, fact.offset + len(fact.text))]
+        # Keep physical offsets. Whitespace between independent claims needs no proof.
+        remaining = [(fact.offset + m.start(), fact.offset + m.end()) for m in re.finditer(r"\S+", fact.text)]
         alternatives = []
         for block, location in self.claims():
             spans = [span for span in location.candidates if fact.overlaps(span)]

@@ -271,6 +271,62 @@ class ChoiceReader:
         except ValueError:
             return False  # Diagnose a broken locator only when its declaration is selected.
 
+    def _candidates(self, item: Source, fragment: str) -> list[Declaration]:
+        return [
+            block
+            for block in item.declarations
+            if not fragment or any(self._matches(item, c, fragment) for c in block.fields.get("Choice", []))
+        ]
+
+    def _reaches(self, source: Source, targets: list[str], mode: str, seeds: set[Subject]) -> bool:
+        """Trace declared targets for diagnostics only. A broken edge cannot grant adoption."""
+        pending = [(source.namespace, target) for target in targets if target]
+        seen = set()
+        while pending:
+            namespace, target = pending.pop()
+            if (namespace, target) in seen:
+                continue
+            seen.add((namespace, target))
+            name, marker, fragment = target.partition("#")
+            if name.count("/") == 1:
+                root, subject = name.split("/")
+                if root not in {GLOBAL, namespace}:
+                    continue
+                if (root, subject) in seeds:
+                    return True
+                entries = [
+                    (item, block) for item, block in self.subjects.get((root, subject), []) if block.scope == "all"
+                ]
+            else:
+                try:
+                    item = self.resolve(name)
+                except ValueError:
+                    continue
+                if item.namespace not in {GLOBAL, namespace}:
+                    continue
+                candidates = self._candidates(item, fragment)
+                if marker and (not fragment or not candidates):
+                    # A broken fragment still identifies a single-subject owner.
+                    keys = {(item.namespace, value) for b in item.declarations for value in b.fields.get("Subject", [])}
+                    if len(keys) == 1 and keys & seeds:
+                        return True
+                    continue
+                # A wrong mode still identifies a broken target. If the mode is
+                # unknown, no candidate can be excluded on that basis.
+                compatible = [b for b in candidates if b.scope in {"all", mode}] if is_rule_slug(mode) else []
+                entries = [(item, b) for b in compatible or candidates]
+            for item, block in entries:
+                if any((item.namespace, value) in seeds for value in block.fields.get("Subject", [])):
+                    return True
+                if not fragment:
+                    pending.extend(
+                        (item.namespace, link)
+                        for key in ("Applies", "Refines")
+                        for link in block.fields.get(key, [])
+                        if link
+                    )
+        return False
+
     def _links(
         self,
         source: Source,
@@ -296,10 +352,7 @@ class ChoiceReader:
         if item.namespace not in {GLOBAL, source.namespace}:
             raise ValueError(f"out-of-scope owner {target}")
         matches = [
-            (item, block, fragment)
-            for block in item.declarations
-            if block.scope in {"all", mode}
-            and (not fragment or any(self._matches(item, c, fragment) for c in block.fields.get("Choice", [])))
+            (item, block, fragment) for block in self._candidates(item, fragment) if block.scope in {"all", mode}
         ]
         if not matches:
             raise ValueError(f"missing or incompatible adoption {target} in {mode}")
@@ -329,7 +382,11 @@ class ChoiceReader:
     ) -> None:
         where = f"{item.path}:{block.line}"
         identity = item.path, block.line
-        relevant = seeds is None or any((item.namespace, value) in seeds for value in block.fields.get("Subject", []))
+        local = any((item.namespace, value) in (seeds or ()) for value in block.fields.get("Subject", []))
+        relevant = seeds is None or local
+        if seeds and not local and (identity in route or block.problem):
+            targets = block.fields.get("Refines", []) + ([] if fragment else block.fields.get("Applies", []))
+            relevant = self._reaches(item, targets, adoption.mode, seeds)
         if identity in route:
             if relevant:
                 self.warn(where, "cyclic adoption")
@@ -355,16 +412,7 @@ class ChoiceReader:
             try:
                 links = self._links(item, target, adoption.mode, seeds)
             except ValueError as exc:
-                name = self.index.canonical_id(target.partition("#")[0])
-                if (
-                    relevant
-                    or tuple(name.split("/")) in (seeds or ())
-                    or any(
-                        (other.namespace, b.one("Subject")) in (seeds or ())
-                        for other in self.owners.get(name, [])
-                        for b in other.declarations
-                    )
-                ):
+                if local or seeds is None or self._reaches(item, [target], adoption.mode, seeds):
                     self.warn(where, str(exc))
                 continue
             for other, declaration, slug in links:
@@ -494,12 +542,15 @@ class ChoiceReader:
             for item in records:
                 if not item.feature:
                     # A directly selected direction record can lack a usable subject entirely.
-                    if item is target or (
+                    direct = item is target or (
                         not (owner or area or subject) and (not package_only or item.namespace == namespace)
-                    ):
-                        for block in item.declarations:
-                            if block.problem:
-                                self.warn(f"{item.path}:{block.line}", block.problem)
+                    )
+                    for block in item.declarations:
+                        if not block.problem:
+                            continue
+                        targets = block.fields.get("Refines", []) + block.fields.get("Applies", [])
+                        if direct or (seeds and self._reaches(item, targets, block.scope, seeds)):
+                            self.warn(f"{item.path}:{block.line}", block.problem)
                     continue
                 if target and target.feature and target is not item:
                     continue
