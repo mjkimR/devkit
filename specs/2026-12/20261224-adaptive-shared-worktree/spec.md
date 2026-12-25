@@ -2,7 +2,7 @@
 id: SPEC-adaptive-shared-worktree
 title: Host discretion over adaptive orchestration
 summary: The adaptive Host chooses its own patterns, subagents, worktrees and checks within four fixed limits, conflicting decisions are retired, and the boundary commands audit tasks of one worktree apart.
-status: in_progress
+status: completed
 created: 2026-12-24
 related_capabilities: [CAP-DLV-adaptive-development, CAP-DLV-adaptive-kernel]
 related_usecases: [UC-advance-an-idea, UC-extend-adaptive-development]
