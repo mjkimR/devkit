@@ -45,3 +45,22 @@ Check the delivered copy with `uv run devkit sync --check` and the existing docs
 integration tests. Run `uv run devkit rules check`, `just lint-check`, `just check` and
 `just test-affected --base 21cc0853ff34be869074d91f9ae23621a1ee2b6d`, including any
 relevant selected E2E. Compare each restatement and trace with the instruction at reconciliation.
+
+## Implementation notes
+
+The existing 12,288-byte instruction budget required tightening the surrounding guidance.
+Kept the routing table, retirement, reference and glossary contracts and checked the result
+with all 61 docs bundle integration tests. The delivered file measures 12,017 bytes.
+
+The first reader followed the owner link for pause and return. A matching owning task
+can resume a pause after checking its evidence, a conflicting checkpoint blocks it and a
+published return requires fresh pickup. The trial adds publication before work and qualifies
+the checkpoint check if one survives. With either owner, a validated successor leaves no
+room for another open owner. Without decisive evidence, refer the dispute and preserve the
+records. Neither the inference nor a passing model permits repair or removing confirmation.
+
+The package can choose 20 MiB within 30 MiB, but 40 MiB exceeds its grant. A local preference
+cannot justify a subscription. Retain the free option while referring payment, renewal and
+cancellation to the project owner. A capped, nonrenewing exception expires with one recovery.
+Only explicit lasting authority can change later defaults or remove the direct option after
+two delegations. Independent reversible work can continue in all cases.

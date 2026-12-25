@@ -7,42 +7,61 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Current State and History
 
-- Give every capability, use case, UX, architecture, design, domain and operations document one `status`:
-  `planned` (it describes behavior or structure not built yet), `active` (it describes the current state) or
-  `retired` (it no longer applies and is kept as history), in lower case.
-- In an `active` document, describe current behavior. Write behavior that is not built yet only as a planned
-  capability rule (`capability-writing`) or as a separate `status: planned` document; never as future-tense prose,
-  "not implemented" notes or open-item lists.
-- Keep the body of an `active` use case, UX, architecture, design, domain or operations document to the current state
-  only; no check verifies this, so review it. Write a future design of such a document as a separate `planned`
-  document or in a proposal or spec.
-- In a `planned` document, describe the intended state. When the work that builds it lands, set it `active`.
-- Inside a work unit, keep drafts of new use cases, UX documents and other non-capability documents in its
-  `target-docs.md` or `spec.md`, not in `docs/`; write a `status: planned` document in `docs/` only when designing
-  ahead outside a work unit (Doc-first authoring).
-- To retire a document, set `status: retired` and keep the document: its ID stays resolvable, and default list,
-  search and evidence hide it. In the same commit, move it to its docs root's archive:
-  1. Take the destination `<docs-root>/_archive/<kind-directory>/<remainder>`, where `<docs-root>` is `docs/` or
-     `docs/packages/<name>/` and `<remainder>` is the path below the kind directory. Move a design as its whole
-     `DESIGN-<slug>/` bundle, and a domain or operations document with its `<ID>/artifacts/` subtree.
+- Give capabilities, use cases, UX, architecture, designs, domain and operations one lowercase `status`.
+- In `active` documents state only current behavior or structure. Review this yourself.
+- Describe unbuilt behavior only in a `[planned]` capability rule (`capability-writing`) or a separate
+  `status: planned` document. Omit future-tense prose, open issues and "not implemented" notes.
+- Keep work unit drafts in `target-docs.md` or `spec.md`. Reserve planned documents in `docs/` for
+  Doc-first authoring outside work units. Set them `active` when built.
+- To retire a document, keep it with `status: retired`. Its ID still resolves but default lists, search
+  and evidence hide it. In the same commit move it to its docs root's archive:
+  1. Use `<docs-root>/_archive/<kind-directory>/<remainder>`, preserving the path below the kind directory.
+     Use the document's root (`docs/` or `docs/packages/<name>/`). Move a whole `DESIGN-<slug>/` bundle
+     or include the domain or operations file's `<ID>/artifacts/` subtree.
   2. If the destination exists, stop without moving. Otherwise create its parent directory and run
      `git mv <source> <destination>`.
-  3. Repair the relative links of current files that cross the moved boundary, in both directions; leave completed
-     spec bundles, done and dropped milestones and materials as written. Fix links to source files by hand.
-  4. Run `devkit rules check` and fix what `RULE-id-convention` and `RULE-markdown-link` report until it passes.
-- To restore a retired document, set `status: planned` or `active` and move it back out of the archive by the same
-  steps.
-- When behavior or a decision changes, rewrite the affected statements in `docs/` in place, citing the source ID
-  (ADR, MAT, SPEC) where the reason matters. Add no dated headings, correction notes ("changed from X to Y") or
-  history sections.
-- Keep temporary checklists and task lists in the selected approach's work records, not `docs/`.
+  3. Repair the relative links that cross the moved boundary in both directions. Leave completed specs,
+     done and dropped milestones and materials intact. Fix source links by hand.
+  4. Run `devkit rules check` and fix `RULE-id-convention` and `RULE-markdown-link` findings until it passes.
+- To restore a retired document, set `status: planned` or `active` and move it back out of the archive
+  by the same steps.
+- Rewrite changed behavior or decisions in place. Cite the source ID (ADR, MAT, SPEC) where reasons matter.
+  Omit dated headings, correction notes and history sections.
+- Keep checklists and task lists in the selected approach's work records.
 
 ## Decision Placement
 
-- Record decisions and their rationale in ADRs; other documents link the ADR by ID instead of repeating its reasoning.
-- Keep decisions and ADR references out of always-loaded guidance (constitutions, guidance blocks), because document work
-  searches related decisions. Exception: a minimum operational rule an agent needs before it can search, when its absence
-  causes a named failure.
+- Record decisions and reasons in ADRs. Link by ID elsewhere.
+- Keep decisions and ADR links out of always-loaded guidance (constitutions, guidance blocks).
+  Include only a minimum operational rule needed before decision search to avoid a named failure.
+
+## Who can change a commitment?
+
+- For a Steering value, state who sets the priority, its scope, precedence and delegated risk and cost.
+  Background summaries, glossaries and UX registers can point to a decision but grant no authority.
+- Check the project grant before applying a package restriction. A package can narrow a delegated
+  budget, never a protected freedom.
+- Assess each commitment regardless of document kind or location. Where the basis is unclear,
+  explain the choice, delegated limit or premise at the statement's owner. A full decision ID and clause
+  or a stable reference to explicit human instructions can suffice. No label is required.
+- Compare cumulative effects since the last applicable human decision. Preserve protected outcomes
+  and freedoms unless the responsible person explicitly authorized that effect and extent.
+  A standing decision can suffice. Approving delegation twice leaves a protected option to act directly.
+  Gate policy and passing models grant no consent.
+- Choose or revise reversible means within the task, commitments and delegated exposure.
+- Show why a consequence follows and reassess it when premises change. If each open attempt owns
+  the request exclusively, a validated successor owning it proves the previous attempt ended.
+  This grants no repair rights.
+  A person's requirement to confirm transfers is separate because silent transfers also allow one owner.
+- If evidence conflicts or falls short, preserve the commitment and continue independent work.
+  Refer only the unresolved effect to the responsible person with limits, affected parties,
+  costs including renewals and reversal options.
+- Record and apply one-off exceptions only for the approved task, effect and duration. For one recovery,
+  record payer, cap, expiry and teardown with the task. A nonrenewing charge does not lift the next
+  recovery's no-charge limit or make spent funds reversible.
+- Only when explicit authorization covers future work, revise the governing choice and affected contracts
+  at their owners under the project's revision procedure (see `decision-writing`). Keep any required ADR even for
+  a one-off exception to a MUST.
 
 ## Responsibility and design navigation
 
@@ -67,22 +86,19 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   | Executable recovery steps and permissions | The existing instruction, playbook, advisory or executable owner |
   | Contributor development activity | Development guide |
 
-- Keep domain meaning, implementation design and operational composition distinct without a fixed authoring order.
-- If transferring a normative statement, replace its previous normative restatement in the same change and name
-  the receiving owner; otherwise use a concise non-normative summary citing the owner.
-- Keep usage examples in the README or guide that teaches the task. Link to the capability for guarantees and
-  to the reference page for exact syntax.
-- Choose content by responsibility, never by length or numerical detail.
+- Keep domain meaning, implementation design and operations distinct with no fixed authoring order.
+- On transfer, move a subject's rules with their bases, replace the old normative text in the same change,
+  name the receiving owner and repair references. Elsewhere use a brief summary citing the owner.
+- Put usage examples in the README or guide. Link the capability for guarantees and reference for syntax.
+- Choose by responsibility regardless of length or numerical detail.
 
-For a design, domain or operations document, read `design-writing.md`, `domain-writing.md` or
-`operations-writing.md` and start from the matching template in `../templates/`; all three share these steps:
+For design, domain or operations, read the corresponding `design-writing.md`, `domain-writing.md` or
+`operations-writing.md` and use its template in `../templates/`.
 
-1. Before writing, settle the one reader question the document answers; if the content answers none, drop it, and
-   if it answers several, split it into documents that each answer one.
-2. Open with an unheaded lead paragraph under the H1, with at most one sentence phrased as a question and no
-   question section or label.
-3. Link related documents by full ID in the body or in typed `related_*` lists, only where useful; require no
-   reciprocal links, whole-layer reading or reading order. Keep `aliases` for same-prefix identity, never relations.
+1. Settle one reader question before writing. Split multiple questions and drop documents with none.
+2. Open under the H1 with an unheaded lead containing at most one question. Omit question labels and sections.
+3. Use full-ID links or typed `related_*` lists where useful. Require no reciprocal links, whole-layer
+   reading or reading order. Reserve `aliases` for same-prefix identity.
 4. Give independently maintained Markdown detail its own formal peer ID; give parent-owned support no ID, link it
    from the parent and name the parent in it. Regenerate a support artifact only when its actual source changed.
    Before moving or removing a support file, inspect its other users; keep every retained artifact under one live
@@ -98,21 +114,20 @@ For a design, domain or operations document, read `design-writing.md`, `domain-w
 
 ## Completed Specs and Traceability
 
-- For each capability a use case relies on, link both ways by full ID in YAML `capabilities:` and `usecases:`.
-  Keep the documents separate.
+- Link each use case and the capabilities it relies on both ways by full ID in YAML `capabilities:`
+  and `usecases:`. Keep the documents separate.
 
 ## Summaries
 
-- Write `summary` as one or two double-quoted English sentences stating the subject and its boundary, and rewrite it
-  when the contract changes; `devkit rules explain RULE-document-summary` gives what it states and why it is quoted.
+- State subject and boundary in one or two double-quoted English sentences in `summary`.
+  Revise it on contract changes. See `devkit rules explain RULE-document-summary`.
 
 ## References
 
-- If unsure whether a reference takes a full ID, an exact field ID or an ordinary link, run
-  `devkit rules explain RULE-document-reference`.
-- To rename a document whose ID derives from its path, move the file, set the new ID and keep the old ID in `aliases`
-  on every file whose ID derives from the moved path; follow the selected approach when renaming accepted decisions.
-  Then run `devkit rules fix` to move current references to the new ID.
+- For full IDs, field IDs and ordinary links, see `devkit rules explain RULE-document-reference`.
+- To rename a document with a path-derived ID, move it, update the ID and keep the old one in
+  `aliases` on each renamed file. Follow the selected approach for accepted decisions.
+  Run `devkit rules fix` to update current references.
 
 ## Steering documents
 
