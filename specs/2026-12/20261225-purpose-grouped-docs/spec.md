@@ -5,203 +5,74 @@ summary: Group project and package documents by purpose, keeping kind and area w
 status: planned
 created: 2026-12-25
 supersedes: PROP-decision-document-layout
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-docs-bundle, CAP-DOCS-document-lookup, CAP-DOCS-namespaces, CAP-DIST-sync-and-transactions]
+related_usecases: [UC-find-the-right-documents]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-purpose-grouped-docs] Group documents by purpose and find decisions by subject
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-purpose-grouped-docs on 2026-12-25.
-- **Preserved Materials**: `docs/materials/2026-12/20261225-purpose-grouped-docs`
-- Target Docs Blueprint: `PROP-purpose-grouped-docs-target` (Living Spec targets for this plan and reconcile.md)
-
-### 1. Background & Hypothesis
-
-A contributor deciding who may handle a small fix needs the applicable commitments. A contributor
-filing the rationale for that choice needs to know where to write. The first question crosses kinds.
-The second starts with the purpose of the document.
-
-**Hypothesis.** Grouping by purpose reduces wrong first choices when browsing or filing a document.
-One scoped lookup can still return the same applicable passages after a feature moves to another area.
-Test these claims separately. A shorter list of root directories adds a step to many paths.
-
-The user chose a variant of D in `MAT-decision-tree-options` for fresh Planning. Place invariant
-documents in `direction/invariants/`, changing the example in that study. Retain the on-demand
-lookup from B. Exclude migration cost only when ranking layouts. Budget and verify the migration
-for installed projects as well as this repository. `MAT-purpose-layout-predecessor` links the earlier
-proposal, review evidence and decision. Its approval covers B alone.
+Filing a promise needs one destination. Finding every commitment that applies to a feature can span
+several destinations. Follow the placement and scope decisions in `ADR-purpose-grouped-docs` and the
+upgrade and trial cases of `PROP-purpose-grouped-docs-target`. The handoff
+preserved `MAT-purpose-grouped-trials`. The filing comparison there leaves the accuracy benefit unproved.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Group documents by purpose and find decisions by subject so that system capabilities are extended.
+- US-1. As a maintainer I can file a rule, background, evidence or work at one canonical location.
+- US-2. As an installed project owner I can upgrade readers before moving a root and safely resume work.
+- US-3. As a contributor following `UC-find-the-right-documents` I can read the choices that apply to one
+  feature, subject, area or package with their sources and limits.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded**. No invariant kind implementation or rule transfer, change to authority or delegation,
+new Viewer screen, required index, rewrite of prior approvals, release handbooks or completed specs.
+`PROP-feature-intent` owns Intent semantics. `PROP-decision-context` owns assignment-specific delivery.
+`PROP-orchestration-intent` owns the paired feature records.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] One owner after relocation
+- **Given** the handoff tip, project, package and archive fixtures and the blueprint placement table
+- **When** each eligible document and its support move with their remaining suffix and live links
+- **Then** every source has one destination, with zero ID, alias, scope, status or live target losses.
+  Keep remarks, root README and dated workspaces in place. Reserve `direction/invariants/<area>/`.
 
-## 5. Carried Proposal Notes
+### [AC-02] Installed compatibility
+- **Given** a fresh, legacy, grouped or mixed project and independently selected packages
+- **When** context, registers, skeleton, rules, work creation or fixes select a root
+- **Then** fresh writes use grouped paths and existing roots retain their layout until explicit migration.
+  Incompatible skeleton selection reports `SYNC_CONFLICT` before any write, including dry run.
+  Mixed roots identify both sources and block dependent writes. Context reports
+  `CONTEXT_DOCUMENTS_EXTENSION_FAILED` with a nonzero strict exit.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Discovery and resume
+- **Given** both layout generations, wrong-depth anchors, history and pinned trees
+- **When** discovery, search, evidence, Viewer, release tooling, work scope and proposal and milestone
+  transitions run on each revision
+- **Then** each eligible owner resolves once at its physical path, malformed anchors resolve zero times,
+  and the same live work resumes. Historical reconcile targets bind only a unique eligible equivalent.
 
-### 2. Technical Spike Questions
+### [AC-04] Passage selection
+- **Given** the independent expectations in `MAT-purpose-grouped-trials` and the ownership transfer fixtures
+- **When** `devkit docs choices` follows declared links from an owner, subject, area or explicit package selection
+- **Then** JSON and text return each expected passage once per applicability, with zero extra rows,
+  exact optional text, source lines, scope, status and basis. Keep reverse consumers separate.
+  Match all 36 trials and the 245-word distinct passage ceiling for delivery.
 
-1. Give fresh readers the same tasks under B and the selected D. Where do they file a project
-   value, a glossary term, a rule, an interface promise, a rationale and an open proposal?
-   Count wrong destinations, backtracks and directories opened. Which group boundaries need examples?
-2. Can an agent distinguish a declared adoption from an incidental mention? Replay
-   `MAT-decision-layout-trials` for Adaptive development, explicit orchestration and a package
-   addition. Compare exact passages, applicability and words read with an independently prepared
-   answer. The trial measured A and B. It gives no observed result for D.
-3. Which paths identify a document, a write boundary or a workflow Unit? Inventory literals,
-   depth tests, templates and generated paths. How will old clients, pinned Git trees and a package
-   still using the previous layout behave during an upgrade?
-4. Can a fresh checkout locate and resume work throughout the move, including the migration's own
-   records? Rehearse interrupted sync, a conflicting destination and a branch created before the move.
-   Establish which operations can continue and which require reconciliation before writing.
+### [AC-05] Bounded failures
+- **Given** malformed options, an incomplete declaration, ambiguous target, cycle, unsupported implication,
+  incompatible refinement or a missing adoption
+- **When** the reader selects choices
+- **Then** argument errors exit 2. Detectable gaps preserve usable rows with `DOCS_CHOICES_INCOMPLETE`,
+  exit 0 or strict exit 1, naming the location, reason and remedy. Detect an omitted adoption by
+  independent comparison. Empty complete results exit 0.
 
-### 3. Proposed Design & Impact
-
-#### Planning decisions
-
-The user selected the grouped tree with invariant documents under direction.
-`ADR-purpose-grouped-docs` records the placement clauses to replace.
-`PROP-purpose-grouped-docs-target` holds the rule drafts, path map, upgrade cases and
-reader checks. The lookup tests whether the layout remains usable across groups.
-
-I compared a minimal change, B and the selected D on recurring costs. The minimal change
-retains two uses for Steering. B preserves short paths. D keeps a stable set of purposes
-when kinds grow and retains area boundaries. The choice accepts the extra directory depth.
-The user excluded migration costs from this ranking. They matter to delivery because a
-published reader can write a second owner. Use high effort for the upgrade.
-
-`MAT-purpose-grouped-trials` reports two misses per reader and ten versus fourteen
-directory descents. The filing hypothesis remains unproved. Include the transferred rule
-and its capability interface side by side in the entry guide. The scoped fixture matched
-all 36 cases. Verify the actual query against the fixture during Development.
-
-Keep one source per statement. A directory confers no permission. For the same small fix
-Adaptive leaves delegation to the Host, while explicit orchestration delegates a diagnosis,
-edit and test unit on a capable host. Preserve the existing exceptions. An implication
-needs its premises and reasoning. No authority tags are required.
-
-Prefer layout first and serialize shared path changes. Preserve the accepted invariant
-decision history. Reconcile its location with the delivery owner before either ordering
-produces incompatible writes. Leave optional remarks at their existing non-document path.
-Limit changes to project configuration to moved path patterns and to the installation
-receipt to sync output.
-
-#### Where each document belongs
-
-```text
-docs/
-  README.md
-  direction/{steering,intents,invariants}/
-  behavior/{capabilities,usecases,ux}/
-  system/{architecture,designs,domain}/
-  reference/{background,development,operations}/
-  decisions/{records,materials}/
-  work/{roadmap,proposals}/
-  _archive/<group>/<kind>/...
-  packages/<name>/...
-```
-
-Keep area directories inside area-specific kinds and date directories inside dated kinds.
-Keep shared Steering values at the kind root and area-specific ones in their area. Move descriptive
-background, including the glossary, synonyms and UX register, from `steering/` to
-`reference/background/`. Keep design bundles, diagrams and parent-owned artifacts with their owners.
-Keep a proposal's evidence in its bundle until handoff. Keep independent research under
-`decisions/materials/`. Account for optional stores such as `CAP-DOCS-volatile-remarks` explicitly
-when inventorying a consuming project.
-
-Mirror eligible kinds and the archive under each registered package root. For example, a done package
-milestone moves to `docs/packages/mobile/_archive/work/roadmap/`. Keep project proposal bundles under
-`docs/work/proposals/` with their namespace metadata (`CAP-DOCS-namespaces`, lines 58–69).
-Leave dated workspaces and history under `specs/`. Keep every ID, alias, scope and status across a move.
-Repair live relative links and fragments in both directions. Preserve historical evidence at its source revision.
-
-#### One owner per statement
-
-Apply `ADR-human-decision-authority` and `CAP-DOCS-documentation-ownership` at the passage.
-A human choice, a delegated means and a consequence derived from stated premises can share one rule
-in one invariant document. Keep all behavior rules of a transferred subject together. A directory
-grants no authority. A package may narrow a delegated choice only within the project grant.
-
-`PROP-invariant-documents` remains accepted. Its lines 73–84 place invariant documents beside
-capabilities. Reconcile that placement explicitly in the Planning blueprint and proposed decision,
-including the affected path contracts, templates and checks. Reserve
-`direction/invariants/<area>/` in each eligible root. If the kind has shipped, relocate each document
-with its model and verify the evidence links. If it has not, carry the placement correction to its
-delivery owner before implementation. Neither handoff depends on the other. Read each behavior rule
-from its capability until its subject transfers, then from its invariant document. Keep interface
-commitments with the capability.
-
-#### Find a subject across groups
-
-Offer one read-only query over current owners and declared links. From a feature follow its own
-choices and adopted subjects. From a subject show its consumers separately. A reverse citation
-cannot import a consumer's other choices. Resolve aliases before deduplication and keep distinct
-applicability. Return structured results the Viewer can reuse with subject, source and applicable
-scopes, owner ID or scoped file, passage range, governing basis and source link. Return exact text
-on demand. Report ambiguous targets, missing evidence and local conflicts at their sources.
-A broken link is detectable. An omitted adoption needs independent review.
-
-#### Bootstrap and migration
-
-Plan four dependent waves. Each needs a verified result before the next can use it. The same
-path must identify one owner for lookup, editing, review and recovery. Moving files independently
-of their readers risks losing the very work records needed to repair a failed migration.
-
-1. **Map the baseline.** Pin the source tree. Inventory every root, live work branch, archived
-   document, support file, incoming link, alias and boundary. Map destinations and compare resolved
-   targets. Include logical archive paths and exact anchor depths
-   (`packages/devkit-docs/src/devkit_docs/features/documents/models/archive.py:40-73` and
-   `packages/devkit-docs/src/devkit_docs/base/layout.py:49-83`).
-2. **Prepare readers before moving files.** Exercise both layouts on copies. Cover discovery,
-   context, search, references, evidence, checks and fixes, scaffolding, seeds, sync and register
-   writes. Verify per-root selection before seeding to prevent duplicate glossaries
-   (`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml:6` and
-   `packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py:40,232`).
-   Test a fresh install, an unmigrated project and packages at different stages. Refuse ambiguous
-   writes and report both paths. Preserve project content pending explicit migration.
-3. **Switch live paths together.** Recheck the baseline before moving. Update authoring guidance,
-   public examples, tests, affected-test selection and workflow readers. Rehearse backlog pickup,
-   Planning, handoff, feedback transfer, resume and milestone reopening against the same candidate.
-   Check Unit discovery (`packages/devkit-development/src/devkit_spec/base/units.py:13-40`),
-   Viewer roadmap discovery
-   (`extensions/devkit-viewer/src/devkit_viewer/features/browse/repositories/worktree.py:213-227`)
-   and release handbook inputs (`scripts/handbook.py:45-46,229-233`). Read older glossary and support
-   paths at pinned revisions. Preserve released handbooks and completed snapshots.
-4. **Verify recovery and selection.** From a clean checkout compare discovery, graph, ownership,
-   search expansion, context and release output against the baseline. Run the lookup trials after
-   adding a consumer, splitting a subject and moving an area. Interrupt the move and prove rollback
-   before recommending the upgrade.
-
-Limit changes outside the document and delivery packages to affected consumers, guidance, paths
-and tests. Treat the installed layout as an external contract.
-
-### 4. Lifecycle & Retirement Criteria
-
-Require one destination per source, no lost work or broken live links, every expected passage once
-per applicable scope and no unrelated package choices. Inject a missing adoption and compare the
-reverse view with the expected consumers. Revisit grouping if readers repeatedly misfile documents.
-
-On collision, stale input or unresolved ownership, preserve both sources and stop the affected move.
-After a failed switch restore the matched readers, files, links and work records from the pinned
-baseline. Verify the same work can resume and a retry creates no second owner.
-
-**Scope excluded.** No invariant kind implementation, rule transfer, change to authority or
-delegation policy, mandatory index, new Viewer screen or rewrite of historical snapshots.
-`PROP-feature-intent` owns Intent semantics. `PROP-decision-context` owns assignment-specific
-delivery. `PROP-orchestration-intent` owns the paired feature records.
-
+### [AC-06] Safe switch
+- **Given** a conflicting destination, stale source, interrupted switch or an already migrated root
+- **When** the owner checks source identity and resumes from the matched snapshot
+- **Then** zero competing files are overwritten, original bytes remain recoverable and repeating a
+  successful move creates zero additional owners. Verify the filing guide separately from selection.

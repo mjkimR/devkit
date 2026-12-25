@@ -2,38 +2,71 @@
 id: PLAN-purpose-grouped-docs
 spec: SPEC-purpose-grouped-docs
 ---
-<!-- devkit:skeleton -->
 
-# Technical Plan: `SPEC-purpose-grouped-docs` Group documents by purpose and find decisions by subject
+# Technical Plan for `SPEC-purpose-grouped-docs`
 
-## 1. Architecture Overview & Impact
-- Target Area: capabilities/documents/
-- Target Docs Blueprint: `PROP-purpose-grouped-docs-target` (Living Spec targets for this plan and reconcile.md)
+## 1. Constitution & Invariant Review
 
-## 2. Component Breakdown & Interface Contracts
+`ADR-purpose-grouped-docs` replaces the placement clauses it lists. Retain authority under
+`ADR-human-decision-authority` and package eligibility under `CAP-DOCS-namespaces`.
+At a5c8bae08 the accepted `PROP-invariant-documents` has no delivered kind or separate development
+branch. Apply the layout-first correction to its location and archive clauses before delivery,
+keeping its acceptance record. The handoff added a decision and preserved evidence, leaving
+859 tracked docs files and this single active spec. Refresh the map against that tip.
 
-### Planned Boundaries:
-- `docs/`
-- `packages/devkit-docs/`
-- `packages/devkit-development/`
-- `packages/devkit-dist/`
-- `packages/devkit-agt/`
-- `extensions/`
-- `bundles/`
-- `libs/`
-- `models/`
-- `scripts/`
-- `tools/devkit-dev/`
-- `tests/`
-- `guides/`
-- `.devkit/config.toml`
-- `.devkit/installation.json`
-- `AGENTS.md`
-- `README.md`
+## 2. Architecture Overview & Impact
 
-### Excluded Boundaries:
-- `specs/`
-- `handbook/`
+Use four ordered steps with a sequential checklist. The root selector, installed bundle, live move
+and governance checks share paths and generated outputs. Serialize these changes and exercise
+independent components in parallel inside each step. No new dependency edge.
 
-## 3. Verification & Test Plan
-- <commands and checks that verify the acceptance criteria>
+- US-1, AC-01. Extend `packages/devkit-docs/src/devkit_docs/base/layout.py#is_proposal_anchor`
+  and its peers for both exact depths. Extend documents `models/kinds.py#definition` and
+  `models/archive.py#logical_path` with one group map. Keep physical paths for I/O and output.
+  Separate layout evidence from identity so unknown files cannot be silently claimed.
+- US-2, AC-02, AC-03, AC-06. Select per physical root and revision. Distribution checks actual
+  seed destinations before writes without importing docs. Use the shared layout in document and
+  development consumers and retain physical work anchors in `DESIGN-proposal-handoff`.
+  Check graph refresh with `DESIGN-document-graph-refresh`. Repair glossary links in
+  `DOMAIN-feedback-lifecycle` and `DOMAIN-override-lifecycle` without changing lifecycle events.
+  Verify search routes in `OPS-search-mode-and-model-routing` since only glossary paths move.
+  Update architecture, Viewer classifiers, handbook inputs, delivery assets and affected selectors
+  listed in the blueprint. Keep the same screens, source revisions and existing release snapshots.
+- US-3, AC-04, AC-05. Use documents `repositories/index.py#is_document_path` for eligibility,
+  `models/parse.py#body_references` for citations, `models/supersession.py#supersedes_ids`
+  for predecessors and `utils/paging.py#page` and `utils/paging.py#check_page` for paging.
+  Separate adoption parsing since a citation grants no applicability.
+
+## 3. Component & Interface Design
+
+```text
+current files -> documents use case -> scoped passages -> CLI
+devkit docs choices [--owner ID | --subject KEY | --area AREA]
+  [--namespace NAME | --all-namespaces] [--text] [--format json] [--limit N] [--offset N]
+```
+
+`CAP-DOCS-document-lookup` owns the subject, source and applicable scopes, canonical owner, path,
+inclusive lines, basis, status, source link and optional text. Sort by subject, scopes, owner and
+passage before paging. Use explicit namespace selection without a seed. The command reference owns
+flags and diagnostics. Use the existing advisory boundary.
+
+## 4. Storage & State Management
+
+Follow the placement table and declaration syntax of `PROP-purpose-grouped-docs-target`.
+Keep one physical source. Snapshot the tracked endpoints before moving and compare identities.
+For installed projects use a documented explicit switch with a pinned recovery copy.
+For this repository move only after preparing compatible readers. Refresh the selected skeleton
+and receipt with sync. Keep past decisions and work evidence tied to their original source.
+
+## 5. Error Handling & Edge Cases
+
+Observe both decision layouts by full path. Exclude package subtrees, remarks and empty directories.
+Report competing homes and stop writes. Treat partial ownership as a warning under AC-05.
+Keep a human review for absent links, authority and the filing exercise.
+
+## 6. Verification & Test Plan
+
+Pin current IDs and physical paths, exercise legacy and grouped readers on fixtures, then verify
+the switched tree, links, sync and recovery. Compare query outputs to the independent trial key.
+Run `just lint-check`, `just check`, `just test-affected`, affected E2E, Viewer frontend checks,
+`uv run devkit sync --check` and `uv run devkit rules check`. Rerun affected checks after repairs.
