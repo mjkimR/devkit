@@ -1,0 +1,46 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T14:43:36.357193Z'
+status: completed
+review: challenger-03.yaml
+summary: All six findings are folded. The author verified the cited commits and the fixes.
+findings:
+- issue: The criterion "its name and place already lead to it" contradicts the proposal's own evidence.
+  evidence: atomic_write_text has an obvious name and place, yet commit 299d41f63 wrote it again.
+  failure_condition: An owner like atomic_write_text stays unmarked and is written again.
+  suggested_action: Leave unmarked only if the next author would edit the file that already holds it.
+  resolution: resolved
+  severity: P1
+- issue: The doubt rule of the two routes conflicts with the table for consolidated symbols.
+  evidence: proposal.md, marker section
+  failure_condition: A symbol that only the table marks counts as not qualified, and doubt is settled against the goal.
+  suggested_action: State that the table replaces the routes and decide doubt by where the copies came from.
+  resolution: resolved
+  severity: P2
+- issue: A small task without a plan loads none of the files that link to the criteria.
+  evidence: target-docs.md section 4; workflows/sdd-session-feature.md
+  failure_condition: A session applies a sweep finding without seeing the marker decision.
+  suggested_action: Link from context/sdd.md too.
+  resolution: resolved
+  severity: P2
+- issue: The recorded decision cannot be found later for a session.
+  evidence: A session writes no report file.
+  failure_condition: At the retirement review nobody can tell a missing decision from a wrong one.
+  suggested_action: Record it in the commit message, and in the plan if there is one.
+  resolution: resolved
+  severity: P2
+- issue: A copy replaced by an existing owner is not clearly covered.
+  evidence: Commit 3e66e5e6f moved registrations onto the existing atomic_write_bytes.
+  failure_condition: The strongest sign of an overlooked owner leads to no decision.
+  suggested_action: Say new or existing symbol.
+  resolution: resolved
+  severity: P2
+- issue: The review of earlier consolidations names no sources.
+  evidence: A search for sweep misses the commits of 2026-11-11.
+  failure_condition: The third wave misses the largest group or has no end.
+  suggested_action: Name the commits and specs.
+  resolution: resolved
+  severity: P2
+checks: {}

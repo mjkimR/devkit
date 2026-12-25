@@ -1,0 +1,14 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T14:43:30.434841Z'
+status: completed
+summary: A change that consolidates duplicates now decides whether to mark the owner and records why. The user chose a recorded decision over a mandatory marker. No question is open. dev_effort stays medium.
+findings: []
+checks:
+  rules: PASS devkit rules check on the proposal
+diff_scope:
+  base: ''
+  head: 535ce3b3cc887083b0bc3c8edcc4187e19d41740
+activity_effort: medium
