@@ -47,7 +47,7 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 
 Repository roadmaps keep `MS-<slug>.md` at the milestone's docs root (global `docs/` or a registered namespace's
 `docs/packages/<name>/`): in its `work/roadmap/` for planned/active milestones and in its `_archive/work/roadmap/` for
-done/dropped history; `--milestone` accepts a milestone at either root, the legacy `roadmap/_archive/` included.
+done/dropped history. `--milestone` accepts a milestone at either grouped root.
 Close, drop and reopen combine their existing user decision, applicable assertions or disposition and the movement in
 one commit; identities stay unchanged. Handoff does not carry milestone metadata into specs, and historical SPEC
 metadata is ignored. Direct specs have no milestone creation option. The Backlog and spec-next skills own lifecycle

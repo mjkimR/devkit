@@ -6,6 +6,7 @@ import {
 	documentId,
 	identityResolver,
 	isArtifactPath,
+	isPreviousPath,
 	normalizedStatus
 } from './identity';
 import { visibleLines } from './markdown';
@@ -135,7 +136,7 @@ export async function indexDocuments(
 		source,
 		signal,
 		['docs', 'specs'],
-		(item) => item.name.endsWith('.md') && !isArtifactPath(item.path)
+		(item) => item.name.endsWith('.md') && !isPreviousPath(item.path) && !isArtifactPath(item.path)
 	);
 	if (!signal.aborted && !result.errors.length)
 		cacheResult(source, branch, 'documents', result, generation);

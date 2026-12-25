@@ -42,14 +42,14 @@ it('pins delivered Kind rows and preserves the immutable Planning pin', () => {
 });
 
 describe.each(['docs', 'docs/packages/registered'])('%s bundle projection', (root) => {
-	const parent = `${root}/designs/alpha/DESIGN-parent/design.md`;
+	const parent = `${root}/system/designs/alpha/DESIGN-parent/design.md`;
 	const support = [
 		'notes.md',
 		'README.md',
 		'examples/deep/table.csv',
 		'image.png',
 		'DESIGN-nested/design.md'
-	].map((p) => `${root}/designs/alpha/DESIGN-parent/${p}`);
+	].map((p) => `${root}/system/designs/alpha/DESIGN-parent/${p}`);
 	it(
 		'keeps every non-anchor file outside the identity registry, including stray IDs, nested anchors and orphans',
 		{
@@ -61,9 +61,12 @@ describe.each(['docs', 'docs/packages/registered'])('%s bundle projection', (roo
 		() => {
 			for (const path of support) expect(isArtifactPath(path)).toBe(true);
 			expect(isArtifactPath(parent)).toBe(false);
-			const documents = [parent, ...support, `${root}/designs/beta/DESIGN-orphan/stray.md`].map(
-				(path, i) =>
-					parseBlob(path, `---\nid: ${i ? 'CAP-X-fake' : 'DESIGN-parent'}\n---\n# Example`, 'utf-8')
+			const documents = [
+				parent,
+				...support,
+				`${root}/system/designs/beta/DESIGN-orphan/stray.md`
+			].map((path, i) =>
+				parseBlob(path, `---\nid: ${i ? 'CAP-X-fake' : 'DESIGN-parent'}\n---\n# Example`, 'utf-8')
 			);
 			expect(identityResolver(documents).resolve('CAP-X-fake').document).toBeNull();
 			expect(identityResolver(documents).resolve('DESIGN-parent').document?.path).toBe(parent);
@@ -107,19 +110,21 @@ describe('archived formal documents classify by logical path and read at physica
 		['docs', 'global'],
 		['docs/packages/pkg', 'pkg']
 	])('%s/_archive projects onto its logical path', { tags }, (root, namespace) => {
-		const anchor = `${root}/_archive/designs/a/DESIGN-x/design.md`;
-		const support = `${root}/_archive/designs/a/DESIGN-x/notes.md`;
-		const domain = `${root}/_archive/domain/b/DOMAIN-y/artifacts/model.md`;
-		expect(localDocsPath(anchor)).toBe('docs/designs/a/DESIGN-x/design.md');
-		expect(localDocsPath(support)).toBe('docs/designs/a/DESIGN-x/notes.md');
-		expect(localDocsPath(domain)).toBe('docs/domain/b/DOMAIN-y/artifacts/model.md');
+		const anchor = `${root}/_archive/system/designs/a/DESIGN-x/design.md`;
+		const support = `${root}/_archive/system/designs/a/DESIGN-x/notes.md`;
+		const domain = `${root}/_archive/system/domain/b/DOMAIN-y/artifacts/model.md`;
+		expect(localDocsPath(anchor)).toBe('docs/system/designs/a/DESIGN-x/design.md');
+		expect(localDocsPath(support)).toBe('docs/system/designs/a/DESIGN-x/notes.md');
+		expect(localDocsPath(domain)).toBe('docs/system/domain/b/DOMAIN-y/artifacts/model.md');
 		expect(isArtifactPath(anchor)).toBe(false);
 		expect(isArtifactPath(support)).toBe(true);
 		expect(isArtifactPath(domain)).toBe(true);
 		const design = archived(anchor, 'DESIGN-x');
 		expect(formalArea(design)).toBe('a');
-		expect(formalArea(archived(`${root}/_archive/domain/b/DOMAIN-y.md`, 'DOMAIN-y'))).toBe('b');
-		expect(supportRoot(design)).toBe(`${root}/_archive/designs/a/DESIGN-x/`);
+		expect(formalArea(archived(`${root}/_archive/system/domain/b/DOMAIN-y.md`, 'DOMAIN-y'))).toBe(
+			'b'
+		);
+		expect(supportRoot(design)).toBe(`${root}/_archive/system/designs/a/DESIGN-x/`);
 		expect(namespaceOf(design)).toBe(namespace);
 		const resolver = identityResolver([design, archived(support, 'CAP-X-fake')]);
 		expect(resolver.resolve('DESIGN-x').document?.path).toBe(anchor);
@@ -127,14 +132,14 @@ describe('archived formal documents classify by logical path and read at physica
 	});
 	// The eight archivable directories of devkit-docs `archivable_directories()`; change both together.
 	it.each([
-		'capabilities',
-		'usecases',
-		'ux',
-		'architecture',
-		'designs',
-		'domain',
-		'operations',
-		'roadmap'
+		'behavior/capabilities',
+		'behavior/usecases',
+		'behavior/ux',
+		'system/architecture',
+		'system/designs',
+		'system/domain',
+		'reference/operations',
+		'work/roadmap'
 	])('maps the archivable directory %s at both roots', { tags }, (directory) => {
 		expect(localDocsPath(`docs/_archive/${directory}/a/X.md`)).toBe(`docs/${directory}/a/X.md`);
 		expect(localDocsPath(`docs/packages/pkg/_archive/${directory}/a/X.md`)).toBe(
@@ -146,26 +151,46 @@ describe('archived formal documents classify by logical path and read at physica
 			'docs/_archive/packages/pkg/designs/a/DESIGN-x/design.md',
 			'docs/_archive/decisions/ADR-old.md',
 			'docs/_archive/decisions/records/ADR-old.md',
-			'docs/roadmap/_archive/MS-old.md'
+			'docs/work/roadmap/_archive/MS-old.md'
 		])
 			expect(localDocsPath(path)).toBe(path);
-		expect(localDocsPath('docs/packages/pkg/roadmap/_archive/MS-old.md')).toBe(
-			'docs/roadmap/_archive/MS-old.md'
+		expect(localDocsPath('docs/packages/pkg/work/roadmap/_archive/MS-old.md')).toBe(
+			'docs/work/roadmap/_archive/MS-old.md'
 		);
 		const outside = archived('docs/_archive/packages/pkg/designs/a/DESIGN-x/design.md', 'DESIGN-x');
 		expect(namespaceOf(outside)).toBe('global');
 		expect(formalArea(outside)).toBe('');
 		expect(isArtifactPath('docs/_archive/packages/pkg/designs/a/DESIGN-x/notes.md')).toBe(false);
 		expect(localDocsPath('docs/packages/pkg/_archive/work/roadmap/MS-x.md')).toBe(
-			'docs/roadmap/MS-x.md'
+			'docs/work/roadmap/MS-x.md'
 		);
 	});
 });
 
 it('classifies only matching grouped archive pairs', () => {
 	expect(localDocsPath('docs/packages/mobile/_archive/system/domain/a/DOMAIN-x.md')).toBe(
-		'docs/domain/a/DOMAIN-x.md'
+		'docs/system/domain/a/DOMAIN-x.md'
 	);
 	expect(isArtifactPath('docs/reference/operations/OPS-x/artifacts/a.md')).toBe(true);
 	expect(isArtifactPath('docs/_archive/behavior/designs/a/DESIGN-x/support.md')).toBe(false);
+});
+
+it('keeps previous project and package owners out of the document index', async () => {
+	const paths = [
+		'docs/designs/alpha/DESIGN-parent/design.md',
+		'docs/packages/app/_archive/roadmap/MS-old.md',
+		'docs/work/roadmap/_archive/MS-old.md',
+		'docs/proposals/PROP-old/proposal.md',
+		'docs/packages/app/capabilities/a/CAP-A-x.md',
+		'docs/behavior/capabilities/a/CAP-A-x.md'
+	];
+	const source = testSource({
+		treeRecursive: vi.fn(async () => ({
+			items: paths.map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }))
+		})),
+		blob: vi.fn(async (path) => ({ path, content: '---\nid: CAP-A-x\n---\n', encoding: 'utf-8' }))
+	});
+	const { documents } = await indexDocuments(source, 'main', new AbortController().signal);
+	expect(documents.map((doc) => doc.path)).toEqual([paths.at(-1)]);
+	expect(source.blob).toHaveBeenCalledTimes(1);
 });

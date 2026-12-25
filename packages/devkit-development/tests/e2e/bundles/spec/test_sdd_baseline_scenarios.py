@@ -106,7 +106,7 @@ def _retain_product(root: Path) -> None:
     exercise.configure("adaptive-dev")
     exercise.write("app.py", APP)
     exercise.write("checks/check_notes.py", CHECK)
-    exercise.write("docs/capabilities/app/CAP-APP-notes.md", DOC)
+    exercise.write("docs/behavior/capabilities/app/CAP-APP-notes.md", DOC)
     exercise.write(
         ".devkit/adaptive-dev.md",
         "# Current product\nGoal: local notes. Retained choice: JSON file.\n"
@@ -200,19 +200,19 @@ def test_formal_baseline_coverage_gaps_and_source_invalidation(tmp_path: Path, b
         return path
 
     domain = role(
-        "domain/notes/DOMAIN-note-identity.md",
+        "system/domain/notes/DOMAIN-note-identity.md",
         "DOMAIN-note-identity",
         "A note is an ordered retained text value.",
         area="notes",
     )
     design = role(
-        "designs/notes/DESIGN-json-notes/design.md",
+        "system/designs/notes/DESIGN-json-notes/design.md",
         "DESIGN-json-notes",
         "The app uses json.loads and json.dumps for local storage.",
         area="notes",
     )
     operations = role(
-        "operations/OPS-normal-notes.md",
+        "reference/operations/OPS-normal-notes.md",
         "OPS-normal-notes",
         "After add, observe list against the same store; existing behavior belongs to its capability.",
     )

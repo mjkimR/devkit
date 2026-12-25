@@ -25,11 +25,18 @@ def _doc(document_id: str, title: str, body: str = "", status: str = "active") -
 
 @pytest.fixture
 def docs(workspace: Path, write: Write) -> Path:
-    write("docs/capabilities/core/CAP-CORE-search.md", _doc("CAP-CORE-search", "Document search", "Ranks documents.\n"))
     write(
-        "docs/usecases/core/UC-find-docs.md", _doc("UC-find-docs", "Find documents", "As an agent I look up specs.\n")
+        "docs/behavior/capabilities/core/CAP-CORE-search.md",
+        _doc("CAP-CORE-search", "Document search", "Ranks documents.\n"),
     )
-    write("docs/decisions/2026-10/20261001-cache.md", _doc("ADR-cache", "Cache derived data", "Vectors are cached.\n"))
+    write(
+        "docs/behavior/usecases/core/UC-find-docs.md",
+        _doc("UC-find-docs", "Find documents", "As an agent I look up specs.\n"),
+    )
+    write(
+        "docs/decisions/records/2026-10/20261001-cache.md",
+        _doc("ADR-cache", "Cache derived data", "Vectors are cached.\n"),
+    )
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", "Old search work", status="completed"))
     return workspace
 
@@ -47,7 +54,7 @@ def test_lexical_ranking_uses_metadata_and_body(docs: Path) -> None:
 
 @pytest.mark.contract("CAP-DOCS-document-search#pinning")
 def test_exact_id_path_and_file_name_are_pinned_first(docs: Path) -> None:
-    for query in ("ADR-cache", "adr-cache", "docs/decisions/2026-10/20261001-cache.md", "20261001-cache.md"):
+    for query in ("ADR-cache", "adr-cache", "docs/decisions/records/2026-10/20261001-cache.md", "20261001-cache.md"):
         result = search_documents(DocumentIndex.load(docs), query, mode=SearchMode.LEXICAL)
         assert result.hits[0].document.id == "ADR-cache" and result.hits[0].pinned and result.hits[0].score is None
 
@@ -69,7 +76,7 @@ def test_feedback_of_a_completed_bundle_is_found_without_history(docs: Path, wri
 
 @pytest.mark.contract("CAP-DOCS-document-search#glossary-expansion")
 def test_glossary_expands_the_query(docs: Path, write: Write) -> None:
-    write("docs/steering/glossary.yaml", "terms:\n  - primary: cache\n    synonyms: [캐시, derived data]\n")
+    write("docs/reference/background/glossary.yaml", "terms:\n  - primary: cache\n    synonyms: [캐시, derived data]\n")
     glossary = load_glossary(docs)
     assert expand_query("캐시 정책", glossary) == "캐시 정책 cache derived data"
     assert expand_query("derived  DATA", glossary) == "derived  DATA cache 캐시"
@@ -79,7 +86,10 @@ def test_glossary_expands_the_query(docs: Path, write: Write) -> None:
 
 @pytest.mark.contract("CAP-DOCS-document-search#glossary-expansion")
 def test_glossary_terms_match_as_tokenized_words(docs: Path, write: Write) -> None:
-    write("docs/steering/glossary.yaml", "terms:\n  - primary: work-scope\n    synonyms: [café, scope_registry]\n")
+    write(
+        "docs/reference/background/glossary.yaml",
+        "terms:\n  - primary: work-scope\n    synonyms: [café, scope_registry]\n",
+    )
     glossary = load_glossary(docs)
     assert expand_query("Work Scope overlap", glossary) == "Work Scope overlap café scope_registry"
     assert expand_query("cafe", glossary) == "cafe work-scope scope_registry"
@@ -90,7 +100,7 @@ def test_glossary_terms_match_as_tokenized_words(docs: Path, write: Write) -> No
 @pytest.mark.contract("CAP-DOCS-document-search#glossary-expansion")
 def test_glossary_terms_with_the_same_words_merge_their_clusters(docs: Path, write: Write) -> None:
     write(
-        "docs/steering/glossary.yaml",
+        "docs/reference/background/glossary.yaml",
         "terms:\n  - primary: C++\n    synonyms: [cpp]\n  - primary: C#\n    synonyms: [csharp, cpp]\n",
     )
     glossary = load_glossary(docs)
@@ -105,7 +115,7 @@ def test_glossary_terms_with_the_same_words_merge_their_clusters(docs: Path, wri
     "text", ["terms: x\n", "terms:\n  - synonyms: [a]\n", "terms:\n  - primary: a\n    synonyms: b\n", ": :\n"]
 )
 def test_malformed_glossary(docs: Path, write: Write, text: str) -> None:
-    write("docs/steering/glossary.yaml", text)
+    write("docs/reference/background/glossary.yaml", text)
     with pytest.raises(GlossaryInvalidError):
         load_glossary(docs)
 
@@ -113,12 +123,14 @@ def test_malformed_glossary(docs: Path, write: Write, text: str) -> None:
 def test_the_glossary_is_read_from_the_steering_directory_only(docs: Path, write: Write) -> None:
     write("docs/glossary.yaml", "terms:\n  - primary: cache\n    synonyms: [derived data]\n")
     assert load_glossary(docs) == {}
-    write("docs/steering/glossary.yaml", "terms: x\n")
+    write("docs/reference/background/glossary.yaml", "terms: x\n")
     with pytest.raises(GlossaryInvalidError) as raised:
         load_glossary(docs)
     error = raised.value
-    assert "docs/steering/glossary.yaml" in str(error) and "docs/steering/glossary.yaml" in (error.fix or "")
-    assert tuple(error.target_files) == ("docs/steering/glossary.yaml",)
+    assert "docs/reference/background/glossary.yaml" in str(error) and "docs/reference/background/glossary.yaml" in (
+        error.fix or ""
+    )
+    assert tuple(error.target_files) == ("docs/reference/background/glossary.yaml",)
 
 
 def _search(root: Path, *args: str) -> Result:
@@ -132,7 +144,7 @@ def test_cli_text(docs: Path) -> None:
     assert lines[0] == "[SEARCH: query=ADR-cache mode=lexical count=1]"
     assert lines[1] == (
         "[HIT: ADR-cache score=- pinned=yes kind=decision status=active"
-        ' path=docs/decisions/2026-10/20261001-cache.md title="Cache derived data"]'
+        ' path=docs/decisions/records/2026-10/20261001-cache.md title="Cache derived data"]'
     )
 
 
@@ -178,7 +190,7 @@ def test_cli_keeps_a_non_blank_query(docs: Path) -> None:
 @pytest.mark.contract("CAP-DOCS-document-search#pinning")
 def test_exact_alias_is_pinned_first(docs: Path, write: Write) -> None:
     write(
-        "docs/decisions/2026-10/20261001-cache.md",
+        "docs/decisions/records/2026-10/20261001-cache.md",
         "---\nid: ADR-cache\ntitle: Cache\nstatus: active\naliases: [ADR-store]\n---\n",
     )
     result = search_documents(DocumentIndex.load(docs), "ADR-store", mode=SearchMode.LEXICAL)
@@ -244,7 +256,7 @@ def test_min_similarity_drops_the_dense_tail_with_a_035_default(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     for name in ("near", "close", "far"):
-        write(f"docs/capabilities/core/CAP-CORE-{name}.md", _doc(f"CAP-CORE-{name}", name.title()))
+        write(f"docs/behavior/capabilities/core/CAP-CORE-{name}.md", _doc(f"CAP-CORE-{name}", name.title()))
     monkeypatch.setattr(_LOAD_EMBEDDER, lambda name: _Embedder())
     assert DEFAULT_MIN_SIMILARITY == 0.35
 

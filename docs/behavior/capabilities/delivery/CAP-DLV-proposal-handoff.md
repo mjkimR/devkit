@@ -220,7 +220,8 @@ already uses it, so the IDs of a carried section are unique.
 
 Determine returned history on each input tree. Leave those files unchanged except live feedback. Keep their identities in collision checks.
 
-Every Markdown file under `docs/` and `specs/` is scanned, except the proposal itself, directories starting with `.`,
+Before writing, handoff checks the project and each package in its rewrite scan for old files
+(`CAP-DOCS-docs-bundle#conflicting-writes`). Every Markdown file under `docs/` and `specs/` is scanned, except the proposal itself, directories starting with `.`,
 symbolic links, the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`, whose files change only by an
 authored edit or `devkit docs remarks` (`CAP-DOCS-volatile-remarks#authored-resolution`), and the files of completed
 spec bundles and valid returned Adaptive attempts, which record the proposal as it was; their `feedback/` is scanned,

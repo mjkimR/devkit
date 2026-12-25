@@ -252,8 +252,8 @@ sequence numbers are forbidden (they collide across parallel branches).
    `CAP-DOCS-document-model#archive-directories`, THEN the rule MUST report a non-fixable path issue naming the
    archive and its archivable directories.
 3. **Milestone placement errors**: IF a done or dropped milestone violates
-   `CAP-DOCS-document-model#milestone-archive-placement`, which includes a milestone still at the legacy
-   `<docs-root>/roadmap/_archive/`, or two milestone files declare one ID, THEN `RULE-id-convention` MUST report a
+   `CAP-DOCS-document-model#milestone-archive-placement`, including a milestone nested under
+   `<docs-root>/work/roadmap/_archive/`, or two milestone files declare one ID, THEN `RULE-id-convention` MUST report a
    non-fixable error whenever the file is among the run's targets (every file in a whole-workspace run), although the
    milestone is historical: an exception to the explicit-targeting clause of
    `CAP-DOCS-document-model#historical-documents`, as `RULE-spec-lifecycle` is. A placement remediation names

@@ -54,7 +54,7 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation, m
 from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import BOM, load_header, locate, scalar
-from devkit_dist.base.docs_layout import grouped_path, previous_path
+from devkit_dist.base.docs_layout import previous_path
 from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 
 from devkit_docs.base.layout import (
@@ -142,8 +142,8 @@ def _blank(value: Any) -> bool:
 
 def _bundle_name(path: str, registered: tuple[Namespace, ...]) -> str | None:
     """The bundle directory name of the anchor of an ``area-bundle`` kind at ``path``
-    (``<root>/designs/<area>/DESIGN-<slug>/design.md``), or ``None`` for any other path."""
-    local = living_path(path, namespaces=registered).split("/")
+    (``<root>/system/designs/<area>/DESIGN-<slug>/design.md``), or ``None`` for any other path."""
+    local = previous_path(living_path(path, namespaces=registered)).split("/")
     if len(local) != 5 or local[0] != "docs":
         return None
     for row in definitions():
@@ -162,11 +162,10 @@ def _derived_id(path: str, registered: tuple[Namespace, ...] = ()) -> str | None
     """The ID the workspace-relative ``path`` of a checked file requires, or ``None`` when its path derives none.
 
     A capability or use case declares its file stem, a bundle anchor (``designs/<area>/DESIGN-<slug>/design.md``) its
-    bundle directory name. Under ``docs/proposals/``: ``PROP-<slug>.md`` and ``PROP-<slug>/decisions/PADR-<name>.md``
+    bundle directory name. Under ``docs/work/proposals/``: ``PROP-<slug>.md`` and ``PROP-<slug>/decisions/PADR-<name>.md``
     their stems, ``PROP-<slug>/proposal.md`` ``PROP-<slug>`` and ``PROP-<slug>/target-docs.md``
     ``PROP-<slug>-target``; any other file there derives none."""
     stem = Path(path).stem
-    path = previous_path(path)
     if not path.startswith(f"{PROPOSALS}/"):
         return _bundle_name(path, registered) or stem
     parts = path.removeprefix(f"{PROPOSALS}/").split("/")
@@ -209,7 +208,7 @@ def _problems(ctx: RuleContext, path: str, registered: tuple[Namespace, ...]) ->
             )
         elif not isinstance(value, str):
             problems.append(_Problem(f"frontmatter field '{name}' must be a string", REMEDIATION[name]))
-    local = living_path(path, namespaces=registered).split("/")
+    local = previous_path(living_path(path, namespaces=registered)).split("/")
     row = by_prefix(str(data.get("id", "")))
     located = role_row(local[1]) if len(local) > 1 and local[0] == "docs" else None
     located_living = _living_row(local)
@@ -259,7 +258,7 @@ def _problems(ctx: RuleContext, path: str, registered: tuple[Namespace, ...]) ->
                     line=field_line(ctx.cache.read_text(path), field),
                 )
             )
-    if living_path(path, namespaces=registered).startswith("docs/roadmap/"):
+    if living_path(path, namespaces=registered).startswith("docs/work/roadmap/"):
         status = data.get("status")
         if isinstance(status, str) and status.strip() and status not in MILESTONE_STATUSES:
             problems.append(
@@ -313,7 +312,7 @@ def _status_target(ctx: RuleContext, path: str, registered: tuple[Namespace, ...
     if data is None:
         return None
     row = by_prefix(str(data.get("id", "")))
-    if _living_row(living_path(path, namespaces=registered).split("/")) is None and not (
+    if _living_row(previous_path(living_path(path, namespaces=registered)).split("/")) is None and not (
         row is not None and row.living_spec
     ):
         return None
@@ -344,14 +343,14 @@ def _directories(registered: tuple[Namespace, ...]) -> list[str]:
     archivable directory is followed by its counterpart in that docs root's archive (``<root>/_archive/<directory>``).
     """
     rows = [row for row in definitions() if row.format_scope is not FormatScope.NONE]
-    every_root = [row.directory for row in rows if row.format_scope is FormatScope.EVERY_ROOT]
+    every_root = [row.grouped_directory for row in rows if row.format_scope is FormatScope.EVERY_ROOT]
     archivable = set(archivable_directories())
 
     def with_archive(root: str, name: str) -> list[str]:
         return [f"{root}/{name}", *([f"{root}/{ARCHIVE}/{name}"] if name in archivable else [])]
 
     return [
-        *(path for row in rows for path in with_archive("docs", row.directory)),
+        *(path for row in rows for path in with_archive("docs", row.grouped_directory)),
         *(path for namespace in registered for name in every_root for path in with_archive(namespace.docs, name)),
     ]
 
@@ -361,9 +360,7 @@ def _scope(ctx: RuleContext, registered: tuple[Namespace, ...]) -> list[str]:
     root = ctx.workspace_root
     paths: list[str] = []
     historical = document_index(ctx).historical
-    for directory in dict.fromkeys(
-        prefix for item in _directories(registered) for prefix in (item, grouped_path(item))
-    ):
+    for directory in _directories(registered):
         if not (root / directory).is_dir():
             continue
         for path in ctx.cache.find_files(root / directory, extensions=(".md",)):

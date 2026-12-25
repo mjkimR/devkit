@@ -15,7 +15,9 @@ def _capability(body: str, document_id: str = "CAP-A-x") -> str:
     return f"---\nid: {document_id}\nstatus: active\n---\n{body}"
 
 
-def _document(body: str, path: str = "docs/capabilities/a/CAP-A-x.md", document_id: str = "CAP-A-x") -> Document:
+def _document(
+    body: str, path: str = "docs/behavior/capabilities/a/CAP-A-x.md", document_id: str = "CAP-A-x"
+) -> Document:
     document = parse_document(path, _capability(body, document_id))
     assert document is not None
     return document
@@ -85,7 +87,7 @@ def test_text_elsewhere_is_never_a_marker(body: str) -> None:
 
 @pytest.mark.contract("CAP-DOCS-document-model#marker-lookalikes")
 def test_other_document_kinds_have_no_markers() -> None:
-    document = _document("1. **A**: [planned] text\n", "docs/usecases/a/UC-a.md", "UC-a")
+    document = _document("1. **A**: [planned] text\n", "docs/behavior/usecases/a/UC-a.md", "UC-a")
     assert document.rules == ()
 
 
@@ -133,12 +135,12 @@ def test_markers_round_trip_through_the_memo() -> None:
         "1. **A**: [planned] text\n2. **B**: [partial: x] text\n3. **C**: [partial] y\n"
         "4. **D**: [planned: PROP-x] cites `UC-b`\n"
     )
-    document = parse_document("docs/capabilities/a/CAP-A-x.md", text)
+    document = parse_document("docs/behavior/capabilities/a/CAP-A-x.md", text)
     assert document is not None
     entry = json.loads(json.dumps(encode_entry(digest(text), document)))
     assert [len(rule) for rule in entry[2][-1]] == [7, 7, 7, 7]
     assert [len(reference) for reference in entry[2][3]] == [9]
-    restored = decode_entry("docs/capabilities/a/CAP-A-x.md", entry)
+    restored = decode_entry("docs/behavior/capabilities/a/CAP-A-x.md", entry)
     assert restored == document
     assert isinstance(restored, Document)
     assert [(r.marker, r.malformed) for r in restored.rules] == [

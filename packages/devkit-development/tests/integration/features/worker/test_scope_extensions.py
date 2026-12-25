@@ -133,7 +133,7 @@ def test_latest_record_wins_and_metadata_change_needs_new_record(repo: Path) -> 
     [
         ".devkit/owned.md",
         ".agents/skills/example.md",
-        "docs/architecture/contract.md",
+        "docs/system/architecture/contract.md",
         "specs/2026-11/20261104-other/spec.md",
         "src/bundle/rules/example/rule.py",
         ".github/workflows/ci.yml",
@@ -157,7 +157,7 @@ def test_protected_extension_fails_even_inside_derived_scope(repo: Path, path: s
 
 
 @pytest.mark.parametrize(
-    "path", ["docs/development/reference/core.md", "packages/example/README.md", "guides/INSTALL_GUIDE.md"]
+    "path", ["docs/reference/development/reference/core.md", "packages/example/README.md", "guides/INSTALL_GUIDE.md"]
 )
 def test_derived_reference_extension_passes(repo: Path, path: str) -> None:
     tasks(repo, path=path, reason="restates devkit_core.core.memo")

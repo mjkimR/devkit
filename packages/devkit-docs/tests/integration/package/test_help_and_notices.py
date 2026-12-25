@@ -23,7 +23,7 @@ def test_help_names_every_kind() -> None:
 
 @pytest.mark.contract("CAP-DOCS-document-lookup#warnings-and-notices")
 def test_a_failed_refs_lookup_keeps_the_collected_warnings(workspace: Path, write: Write) -> None:
-    write("docs/capabilities/core/CAP-CORE-bad.md", "---\nid: [unclosed\n---\n")
+    write("docs/behavior/capabilities/core/CAP-CORE-bad.md", "---\nid: [unclosed\n---\n")
     result = CliRunner().invoke(devkit_cli, ["docs", "refs", "NOPE", "-w", str(workspace), "--format", "json"])
     assert result.exit_code == 2
     document = json.loads(result.stdout)

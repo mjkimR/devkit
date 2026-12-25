@@ -100,7 +100,9 @@ def namespace_resolver(index: DocumentIndex, namespaces: Sequence[Namespace]) ->
         for namespace in namespaces:
             if covers(namespace.docs, document.path):
                 return namespace.name
-        anchor_path = anchor_of(document.path)
+        anchor_path = anchor_of(document.layout_path)
+        if anchor_path and document.path != document.layout_path:
+            anchor_path = previous_path(anchor_path)
         anchor = by_path.get(anchor_path) if anchor_path else None
         declared = anchor.frontmatter.get("namespace") if anchor else None
         return declared if isinstance(declared, str) and declared in names else GLOBAL
@@ -110,8 +112,8 @@ def namespace_resolver(index: DocumentIndex, namespaces: Sequence[Namespace]) ->
 
 def living_path(path: str, *, namespaces: Sequence[Namespace] | None, logical: bool = True) -> str:
     """The logical path of ``path`` (``models.archive.logical_path``), with ``docs/packages/<name>/X`` as the global
-    ``docs/X`` it mirrors; any other path unchanged. ``docs/packages/<name>/_archive/capabilities/a/CAP-A-x.md`` thus
-    reads as ``docs/capabilities/a/CAP-A-x.md``, the path whose layout the rules judge.
+    ``docs/X`` it mirrors; any other path unchanged. ``docs/packages/<name>/_archive/behavior/capabilities/a/CAP-A-x.md`` thus
+    reads as ``docs/behavior/capabilities/a/CAP-A-x.md``, the path whose layout the rules judge.
 
     ``namespaces`` limits the namespace mapping to their docs roots: the rules pass the registered namespaces, so an
     unregistered ``docs/packages/<name>/`` stays a plain directory of ``docs/``. ``None`` maps every
@@ -121,7 +123,6 @@ def living_path(path: str, *, namespaces: Sequence[Namespace] | None, logical: b
     """
     if logical:
         path = logical_path(path)
-    path = previous_path(path)
     parts = path.split("/")
     if namespaces is not None and len(parts) > 2 and parts[2] not in {namespace.name for namespace in namespaces}:
         return path

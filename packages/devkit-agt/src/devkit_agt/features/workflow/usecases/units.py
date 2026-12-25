@@ -62,6 +62,7 @@ class CreateUnitUseCase(BaseUseCase):
         layout = ws.layout_for(doc)
         anchor = ws.anchor_for(doc)
         rel = layout.new_unit(slug, day)
+        ws.require_unit_write(ws.root / rel)
         unit_dir = _unit_dir(ws, layout, rel)
         exists = UnitExistsError(
             f"unit already exists: {rel.as_posix()}",

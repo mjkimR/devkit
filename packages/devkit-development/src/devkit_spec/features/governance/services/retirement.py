@@ -6,7 +6,7 @@ import re
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
-from devkit_dist.base.docs_layout import previous_path
+from devkit_docs.base.layout import PROPOSALS
 from devkit_docs.features.documents import TERMINAL_STATUSES, Kind, body_references, definition, parse_document
 from devkit_docs.features.documents.services.workspace import classify_workspace
 
@@ -99,7 +99,7 @@ def _disposition(before: Tree, after: Tree, proposal: str, action: str, retired:
             continue
         data = doc.frontmatter
         if (
-            previous_path(path) == f"docs/proposals/{doc.id}/proposal.md"
+            path == f"{PROPOSALS}/{doc.id}/proposal.md"
             and doc.id.startswith("PROP-")
             and data.get("status") == "draft"
             and data.get("workflow") == PROPOSAL_WORKFLOW

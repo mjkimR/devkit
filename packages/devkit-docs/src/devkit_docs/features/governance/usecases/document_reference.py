@@ -19,7 +19,7 @@ typed role relation fields on indexed materials:
   field, and an alias that another document declares as its ID or that several documents declare;
 - in the ID-free steering files (the Markdown files directly in ``docs/reference/background/`` or in a registered namespace's
   ``docs/packages/<name>/reference/background/``, other than ``README.md``), every backtick-quoted ID must resolve and must not be
-  an alias, and the Owner cells of the five-column tables of the root and registered namespace ``steering/glossary.md`` files likewise; neither
+  an alias, and the Owner cells of the five-column tables of the root and registered namespace ``reference/background/glossary.md`` files likewise; neither
   is added to the reference graph;
 - in the quick references (the ID-free Markdown files the ``quick_references`` setting matches, by default
   ``docs/reference/development/``, ``guides/`` and the package and tool READMEs), every backtick-quoted ID must resolve, and one
@@ -72,7 +72,6 @@ _CITED_RULE = re.compile(rf"(?<!`)`{CITATION_SOURCE}`(?!`)")
 # The repository's ID-free quick references: developer references, installation guides and package READMEs.
 QUICK_REFERENCES = (
     "docs/reference/development/**/*.md",
-    "docs/development/**/*.md",
     "guides/**/*.md",
     "packages/*/README.md",
     "tools/*/README.md",
@@ -509,7 +508,13 @@ class DocumentReferenceRule(BaseRule):
         paths: list[str] = []
         for file in ctx.cache.find_files(ctx.workspace_root, extensions=(".md",)):
             path = ctx.relative_path(file)
-            if path is None or path in indexed or _is_steering(path, steering) or not ctx.is_file_targeted(path):
+            if (
+                path is None
+                or grouped_path(path) != path
+                or path in indexed
+                or _is_steering(path, steering)
+                or not ctx.is_file_targeted(path)
+            ):
                 continue
             settings: DocumentReferenceSettings = ctx.settings(self, path)
             if any(match_path(pattern, path) for pattern in settings.quick_references) and (
@@ -653,8 +658,8 @@ def _rewrite_owners(text: str, index: DocumentIndex) -> str:
 
 
 def _steering_directories(ctx: RuleContext) -> list[str]:
-    """``docs/steering`` and the steering directory of every registered namespace."""
-    return [f"{root}/{kind}" for root in docs_roots(namespaces(ctx)) for kind in ("steering", "reference/background")]
+    """``docs/reference/background`` and the steering directory of every registered namespace."""
+    return [f"{root}/reference/background" for root in docs_roots(namespaces(ctx))]
 
 
 def _is_steering(path: str, directories: Sequence[str]) -> bool:

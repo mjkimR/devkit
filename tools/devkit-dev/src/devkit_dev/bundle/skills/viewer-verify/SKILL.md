@@ -47,8 +47,8 @@ Paths are those of the fixture. When a change alters an entry's behavior, update
 
 | Feature | Action | Correct result |
 | --- | --- | --- |
-| Section link | Files → `designs` → `DESIGN-a.md` → "Peer section" | Breadcrumb ends in `DESIGN-b.md`, the "Details" heading is at the top of the reading area, the header and explorer stay in place |
-| Failed read | Files → `designs` → `DESIGN-a.md` → "Missing file" | Breadcrumb ends in `gone/missing.md`, a red message names that path and `HTTP 404`, the explorer lists no file of `designs`. The console shows the 404 responses |
+| Section link | Files → `system` → `designs` → `DESIGN-a.md` → "Peer section" | Breadcrumb ends in `DESIGN-b.md`, the "Details" heading is at the top of the reading area, the header and explorer stay in place |
+| Failed read | Files → `system` → `designs` → `DESIGN-a.md` → "Missing file" | Breadcrumb ends in `gone/missing.md`, a red message names that path and `HTTP 404`, the explorer lists no file of `designs`. The console shows the 404 responses |
 | Dashboard refresh | Open Dashboard, change `title` in `docs/work/roadmap/MS-example.md`, click Refresh | The milestone card shows the new title without a page reload |
 
 The fixture has no `specs/`, so the Document context panel reports `specs: HTTP 404`; this is expected.

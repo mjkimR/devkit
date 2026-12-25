@@ -31,7 +31,7 @@ plan: PLAN-purpose-grouped-docs
   - **Verification**: `just test-affected --tier all`, `just lint-check` and `just check`
 
 ## Phase 5. Apply the returned installation contract
-- [ ] **Task 5**: Keep grouped paths alone in live documents, work, Viewer and seeds. Test old and mixed write refusal, grouped retries and history. Reflect the revised contract.
-  - **_Boundary**: `packages/devkit-docs/`, `packages/devkit-development/`, `packages/devkit-dist/`, `packages/devkit-agt/`, `extensions/`, `bundles/`, `scripts/`, `tools/devkit-dev/`, `libs/`, `models/`, `tests/`, `docs/`, `guides/`, `README.md`, `AGENTS.md`, `.devkit/config.toml`, `.devkit/installation.json`
+- [x] **Task 5**: Keep grouped paths alone in live documents, work, Viewer and seeds. Test old and mixed write refusal, grouped retries and history. Reflect the revised contract.
+  - **_Boundary**: `packages/devkit-docs/`, `packages/devkit-development/`, `packages/devkit-dist/`, `packages/devkit-agt/`, `extensions/`, `bundles/`, `scripts/`, `tools/devkit-dev/`, `libs/`, `models/`, `tests/`, `docs/`, `guides/`, `README.md`, `AGENTS.md`, `.devkit/config.toml`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06_
   - **Verification**: `just test-affected --tier all`, `just lint-check`, `just check`, Viewer suite, sync and governance checks.

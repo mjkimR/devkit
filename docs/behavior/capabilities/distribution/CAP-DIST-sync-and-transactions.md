@@ -397,10 +397,10 @@ Every mutating command follows these steps:
 
 1. **Pre-flight**: computes the desired inventory, the seeded files whose targets are absent and the guidance
    block; checks ownership and collisions on disk before writing a byte
-   (`CAP-DIST-workspace-ownership`). If the intended docs skeleton introduces a second layout, pre-flight
-   MUST refuse with `SYNC_CONFLICT` before writing, including for checks and dry runs. Identify both paths and
-   direct the owner to deselect the skeleton or migrate first. Prior receipt entries alone do not select a
-   layout. The result
+   (`CAP-DIST-workspace-ownership`). If the selected docs skeleton targets a project with previous document
+   files, pre-flight MUST refuse with `SYNC_CONFLICT` before writing, including for checks and dry runs.
+   Name the old path and direct the owner to move files manually or deselect the skeleton.
+   Prior receipt entries alone do not trigger refusal. The result
    lists every planned write under `actions` (`create`, `update` or `remove` per path, `seed` for a seeded file,
    `AGENTS.md` included, and `.devkit/config.toml` when a selection command creates or changes it; a dry run renders
    that edit and lists it without writing it).

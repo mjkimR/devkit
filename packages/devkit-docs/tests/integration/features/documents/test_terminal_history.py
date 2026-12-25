@@ -32,10 +32,10 @@ def _ids(result: Result) -> list[str]:
 def settled(workspace: Path, write: Write) -> Path:
     for status in FEEDBACK:
         write(f"specs/2026-10/feedback/20261026-{status}.md", _doc(f"FB-{status}", status=status, title="Slow sync"))
-    write("docs/decisions/2026-10/20261026-kept.md", _doc("ADR-kept", status="accepted"))
-    write("docs/decisions/2026-10/20261026-old.md", _doc("ADR-old", status="Superseded"))
-    write("docs/proposals/PROP-live/proposal.md", _doc("PROP-live", status="draft"))
-    write("docs/proposals/PROP-no/proposal.md", _doc("PROP-no", status="rejected"))
+    write("docs/decisions/records/2026-10/20261026-kept.md", _doc("ADR-kept", status="accepted"))
+    write("docs/decisions/records/2026-10/20261026-old.md", _doc("ADR-old", status="Superseded"))
+    write("docs/work/proposals/PROP-live/proposal.md", _doc("PROP-live", status="draft"))
+    write("docs/work/proposals/PROP-no/proposal.md", _doc("PROP-no", status="rejected"))
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", status="completed"))
     return workspace
 
@@ -129,10 +129,14 @@ def test_terminal_documents_stay_out_of_the_rules_history(settled: Path) -> None
 @pytest.fixture
 def retired_living(workspace: Path, write: Write) -> Path:
     for status, suffix in (("active", "kept"), ("retired", "old"), ('" Retired "', "gone")):
-        write(f"docs/capabilities/a/CAP-A-{suffix}.md", _doc(f"CAP-A-{suffix}", status=status, title="Slow sync"))
-        write(f"docs/usecases/a/UC-{suffix}.md", _doc(f"UC-{suffix}", status=status, title="Slow sync"))
-        write(f"docs/ux/a/UX-{suffix}.md", _doc(f"UX-{suffix}", status=status, title="Slow sync"))
-        write(f"docs/architecture/ARCH-01-{suffix}.md", _doc(f"ARCH-01-{suffix}", status=status, title="Slow sync"))
+        write(
+            f"docs/behavior/capabilities/a/CAP-A-{suffix}.md", _doc(f"CAP-A-{suffix}", status=status, title="Slow sync")
+        )
+        write(f"docs/behavior/usecases/a/UC-{suffix}.md", _doc(f"UC-{suffix}", status=status, title="Slow sync"))
+        write(f"docs/behavior/ux/a/UX-{suffix}.md", _doc(f"UX-{suffix}", status=status, title="Slow sync"))
+        write(
+            f"docs/system/architecture/ARCH-01-{suffix}.md", _doc(f"ARCH-01-{suffix}", status=status, title="Slow sync")
+        )
     return workspace
 
 
@@ -164,7 +168,7 @@ def test_retired_living_spec_documents_stay_queryable_and_out_of_default_evidenc
 
     for suffix, status in (("kept", "active"), ("old", "retired")):
         write(
-            f"docs/capabilities/a/CAP-A-{suffix}.md",
+            f"docs/behavior/capabilities/a/CAP-A-{suffix}.md",
             _doc(f"CAP-A-{suffix}", status=status, title="Slow sync", usecases=f"[UC-{suffix}]")
             + "\n## 3. Rules\n\n1. **Sync**: the sync rule.\n",
         )
@@ -187,25 +191,25 @@ def test_retired_living_spec_documents_stay_queryable_and_out_of_default_evidenc
 def test_only_completed_spec_bundles_mark_their_directory_as_history(settled: Path, write: Write) -> None:
     write("specs/2026-10/20261001-done/plan.md", _doc("PLAN-done", status="draft"))
     write("specs/2026-10/20261001-done/feedback/slow.md", _doc("FB-slow", status="open"))
-    write("docs/_archive/roadmap/MS-old.md", _doc("MS-old", status="done"))
-    write("docs/_archive/roadmap/MS-back.md", _doc("MS-back", status="active"))
-    write("docs/roadmap/MS-left.md", _doc("MS-left", status="dropped"))
-    write("docs/roadmap/MS-live.md", _doc("MS-live", status="active"))
-    write("docs/packages/api/_archive/roadmap/MS-api.md", _doc("MS-api", status="done"))
+    write("docs/_archive/work/roadmap/MS-old.md", _doc("MS-old", status="done"))
+    write("docs/_archive/work/roadmap/MS-back.md", _doc("MS-back", status="active"))
+    write("docs/work/roadmap/MS-left.md", _doc("MS-left", status="dropped"))
+    write("docs/work/roadmap/MS-live.md", _doc("MS-live", status="active"))
+    write("docs/packages/api/_archive/work/roadmap/MS-api.md", _doc("MS-api", status="done"))
     index = DocumentIndex.load(settled)
     history = [
         "specs/2026-10/20261001-done/plan.md",
         "specs/2026-10/20261001-done/notes.txt",
-        "docs/_archive/roadmap/MS-old.md",
-        "docs/roadmap/MS-left.md",
-        "docs/packages/api/_archive/roadmap/MS-api.md",
+        "docs/_archive/work/roadmap/MS-old.md",
+        "docs/work/roadmap/MS-left.md",
+        "docs/packages/api/_archive/work/roadmap/MS-api.md",
     ]
     current = [
         "specs/2026-10/20261001-done/feedback/slow.md",
-        "docs/_archive/roadmap/MS-back.md",
-        "docs/roadmap/MS-live.md",
-        "docs/packages/api/capabilities/a/CAP-A-x.md",
-        "docs/packages/api/_archive/roadmap/MS-next.md",
+        "docs/_archive/work/roadmap/MS-back.md",
+        "docs/work/roadmap/MS-live.md",
+        "docs/packages/api/behavior/capabilities/a/CAP-A-x.md",
+        "docs/packages/api/_archive/work/roadmap/MS-next.md",
     ]
     assert [path for path in history if not index.is_historical_path(path)] == []
     assert [path for path in current if index.is_historical_path(path)] == []

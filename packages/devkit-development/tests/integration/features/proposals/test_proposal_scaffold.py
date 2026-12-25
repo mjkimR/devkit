@@ -40,31 +40,35 @@ def test_clean_slug(raw: str, slug: str) -> None:
 
 
 def test_mixed_layout_refuses_proposal_or_spec_before_creation(workspace: Path, write: Write) -> None:
-    write("docs/steering/background.md", "Legacy context")
-    write("docs/behavior/ux/README.md", "Grouped context")
+    old = write("docs/steering/background.md", "Legacy context")
+    current = write("docs/behavior/ux/README.md", "Grouped context")
     with pytest.raises(ConfigError) as raised:
         CreateProposalUseCase().execute(workspace, "new")
-    assert set(raised.value.target_files) == {
-        str(workspace / "docs/steering/background.md"),
-        str(workspace / "docs/behavior/ux/README.md"),
-    }
-    assert raised.value.fix
+    assert raised.value.target_files == (str(old),)
+    assert "manually" in str(raised.value.fix)
     with pytest.raises(ConfigError):
         create_spec(workspace, "new")
+    assert old.read_bytes() == b"Legacy context" and current.read_bytes() == b"Grouped context"
     assert not (workspace / "docs/work").exists()
-    assert not (workspace / "docs/proposals").exists()
+    assert not (workspace / "docs/work/proposals").exists()
     assert not (workspace / "specs").exists()
 
 
-def test_project_and_package_choose_independent_layouts(workspace: Path, write: Write) -> None:
+def test_package_must_be_moved_manually_before_scaffolding(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "api"\npath = "services/api"\n')
     (workspace / "services/api").mkdir(parents=True)
-    write("docs/packages/api/steering/notes.md", "Legacy package")
+    old = write("docs/packages/api/steering/notes.md", "Legacy package")
+    with pytest.raises(ConfigError):
+        CreateProposalUseCase().execute(workspace, "new", namespace="api", with_target_docs=True)
+    assert old.read_bytes() == b"Legacy package" and not (workspace / "docs/work").exists()
+    target_path = workspace / "docs/packages/api/reference/background/notes.md"
+    target_path.parent.mkdir(parents=True)
+    old.rename(target_path)
     created = CreateProposalUseCase().execute(workspace, "new", namespace="api", with_target_docs=True)
     assert created.dir == "docs/work/proposals/PROP-new"
     target = (workspace / created.dir / "target-docs.md").read_text()
     assert "docs/reference/background/ux-objects.md" in target
-    assert "docs/packages/<name>/steering/ux-objects.md" in target
+    assert "docs/packages/<name>/reference/background/ux-objects.md" in target
 
 
 def test_create_proposal_bundle(workspace: Path) -> None:
@@ -236,7 +240,7 @@ def test_new_documents_get_slugs_the_id_convention_accepts(workspace: Path) -> N
 )
 def test_slug_conflicts_with_an_existing_spec(workspace: Path, write: Write) -> None:
     write("specs/2026-09/20260901-demo/spec.md", "---\nid: SPEC-demo\nstatus: completed\n---\n")
-    write("docs/capabilities/broken.md", "---\nid: [unterminated\n")  # an unrelated broken document
+    write("docs/behavior/capabilities/broken.md", "---\nid: [unterminated\n")  # an unrelated broken document
     with pytest.raises(ProposalSlugConflictError) as raised:
         CreateProposalUseCase().execute(workspace, "demo")
     assert raised.value.target_files == ("specs/2026-09/20260901-demo/spec.md",)
@@ -400,7 +404,7 @@ def test_with_target_docs_adds_the_blueprint_to_an_existing_bundle(workspace: Pa
     target = after.pop("target-docs.md").decode("utf-8")
     assert after == before
     # The creation template, titled from proposal.md.
-    assert target == scaffold._target_docs(workspace, "fast-engine", "Fast: Engine", TODAY.isoformat(), "")
+    assert target == scaffold._target_docs("fast-engine", "Fast: Engine", TODAY.isoformat())
 
 
 def test_with_target_docs_reports_the_namespace_of_the_existing_bundle(workspace: Path, write: Write) -> None:

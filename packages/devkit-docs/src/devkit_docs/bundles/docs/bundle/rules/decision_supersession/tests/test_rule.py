@@ -7,8 +7,8 @@ from devkit_agt.features.rules import Violation, match_path
 from devkit_agt.features.rules.services.testing import check, evaluate, load_rule, opened_files
 
 RULE = load_rule(__file__)
-OLD = "docs/decisions/old.md"
-NEW = "docs/decisions/new.md"
+OLD = "docs/decisions/records/old.md"
+NEW = "docs/decisions/records/new.md"
 
 
 def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
@@ -24,7 +24,7 @@ def test_valid_whole_and_partial_replacements(tmp_path: Path) -> None:
     files = {
         OLD: _doc("ADR-old", "superseded_by: ADR-new\n", status="superseded"),
         NEW: _doc("ADR-new", "supersedes: [ADR-old, ADR-partial]\n", "Supersedes in part `ADR-partial`: retries.\n"),
-        "docs/decisions/partial.md": _doc("ADR-partial", body="Superseded in part by `ADR-new`: retries.\n"),
+        "docs/decisions/records/partial.md": _doc("ADR-partial", body="Superseded in part by `ADR-new`: retries.\n"),
     }
     assert check(RULE, tmp_path, files) == []
 
@@ -34,7 +34,7 @@ def test_a_comment_after_a_partial_statement_is_not_its_text(tmp_path: Path) -> 
         NEW: _doc(
             "ADR-new", "supersedes: ADR-partial\n", "Supersedes in part `ADR-partial`: retries.\n<!-- note -->\n"
         ),
-        "docs/decisions/partial.md": _doc("ADR-partial", body="Superseded in part by `ADR-new`: retries.\n"),
+        "docs/decisions/records/partial.md": _doc("ADR-partial", body="Superseded in part by `ADR-new`: retries.\n"),
     }
     assert check(RULE, tmp_path, files) == []
 
@@ -143,7 +143,7 @@ def test_aliases_on_both_sides_resolve_canonically(tmp_path: Path) -> None:
 def test_ambiguous_aliases_are_not_guessed(tmp_path: Path) -> None:
     files = {
         OLD: _doc("ADR-old", "aliases: [ADR-retired]\n"),
-        "docs/decisions/other.md": _doc("ADR-other", "aliases: [ADR-retired]\n"),
+        "docs/decisions/records/other.md": _doc("ADR-other", "aliases: [ADR-retired]\n"),
         NEW: _doc("ADR-new", "supersedes: ADR-retired\n"),
     }
     assert [v.file for v in check(RULE, tmp_path, files)] == [NEW]
@@ -155,7 +155,7 @@ def test_masked_examples_and_padrs_are_outside_scope(tmp_path: Path) -> None:
     body = f"```markdown\n{pointer}\n```\n\n    {pointer}\n\n<!-- {pointer} -->\n\n~~{pointer}~~\n"
     files = {
         OLD: _doc("ADR-old", body=body),
-        "docs/proposals/p/decision.md": _doc("PADR-draft", "supersedes: ADR-missing\n"),
+        "docs/work/proposals/p/decision.md": _doc("PADR-draft", "supersedes: ADR-missing\n"),
     }
     assert check(RULE, tmp_path, files) == []
 
@@ -194,7 +194,7 @@ def test_historical_partial_pointer_survives_later_whole_replacement(tmp_path: P
             "ADR-old", "superseded_by: ADR-final\n", "Superseded in part by `ADR-new`: retries.\n", status="superseded"
         ),
         NEW: _doc("ADR-new", "supersedes: ADR-old\n"),
-        "docs/decisions/final.md": _doc("ADR-final", "supersedes: ADR-old\n"),
+        "docs/decisions/records/final.md": _doc("ADR-final", "supersedes: ADR-old\n"),
     }
     assert check(RULE, tmp_path, files) == []
     files[NEW] = _doc("ADR-new")
@@ -204,7 +204,7 @@ def test_historical_partial_pointer_survives_later_whole_replacement(tmp_path: P
 @pytest.mark.contract("CAP-GOV-spec-rules#evaluation-boundaries", "CAP-GOV-spec-rules#materials")
 def test_root_and_nested_materials_are_free_form(tmp_path: Path) -> None:
     files = {
-        "docs/materials/example.md": _doc("ADR-example", status="superseded"),
+        "docs/decisions/materials/example.md": _doc("ADR-example", status="superseded"),
         "specs/x/materials/example.md": _doc("ADR-nested", "supersedes: ADR-missing\n"),
     }
     assert check(RULE, tmp_path, files) == []
@@ -213,7 +213,7 @@ def test_root_and_nested_materials_are_free_form(tmp_path: Path) -> None:
 @pytest.mark.parametrize("kind", ["ADR", "PADR"])
 @pytest.mark.contract("CAP-GOV-spec-rules#statement-presence")
 def test_missing_statement_and_padr_pointer_exemption(tmp_path: Path, kind: str) -> None:
-    path = NEW if kind == "ADR" else "docs/proposals/p/decisions/PADR-new.md"
+    path = NEW if kind == "ADR" else "docs/work/proposals/p/decisions/PADR-new.md"
     name = f"{kind}-new"
     files = {
         OLD: _doc("ADR-old", body=f"Superseded in part by `{name}`: retries.\n"),
@@ -263,7 +263,7 @@ def test_pointer_text_targeting_and_source_comparison(tmp_path: Path, targets: l
 
 @pytest.mark.contract("CAP-GOV-spec-rules#statement-presence")
 def test_frontmatter_statement_does_not_satisfy_padr_body(tmp_path: Path) -> None:
-    path = "docs/proposals/p/decisions/PADR-new.md"
+    path = "docs/work/proposals/p/decisions/PADR-new.md"
     files = {
         OLD: _doc("ADR-old"),
         path: _doc("PADR-new", "supersedes: ADR-old\nsummary: |\n  Supersedes in part `ADR-old`: retries.\n"),

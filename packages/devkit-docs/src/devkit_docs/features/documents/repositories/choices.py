@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from devkit_core.core.frontmatter import parse
-from devkit_dist.base.docs_layout import previous_path
 
 from devkit_docs.base.layout import unnamespaced
 from devkit_docs.features.documents.models.choices import Declaration, Source
@@ -29,7 +28,7 @@ def snapshot(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
 
 
 def location(path: str) -> tuple[str, list[str]]:
-    mirrored = unnamespaced(previous_path(path))
+    mirrored = unnamespaced(path)
     namespace = path.split("/")[2] if path.startswith("docs/packages/") else GLOBAL
     return namespace, mirrored.split("/")[1:]
 
@@ -44,13 +43,13 @@ def source(path: str, text: str, document: Document | None) -> Source | None:
     feature = False
     rules = ()
     match parts:
-        case ["capabilities" | "usecases", area, _] if document and document.id == stem:
+        case ["behavior", "capabilities" | "usecases", area, _] if document and document.id == stem:
             name, feature, rules = document.id, True, document.rules
         case ["direction", "steering", _] | ["direction", "steering", _, _]:
             name, area = f"{namespace}/steering/{stem}", ""
         case ["direction", "intents", _, _]:
             name, area = f"{namespace}/intent/{stem}", ""
-        case ["invariants", area, _] if stem.startswith("INV-"):
+        case ["direction", "invariants", area, _] if stem.startswith("INV-"):
             name = stem
             rules, _ = rules_with_markers(text)
         case _:

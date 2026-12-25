@@ -58,7 +58,7 @@ def write_project(root: Path, *, capabilities: bool = True) -> Path:
     (root / ".devkit").mkdir(parents=True, exist_ok=True)
     if capabilities:
         for area, name, text in (("a", "CAP-A-x", CAP_A), ("b", "CAP-B-y", CAP_B)):
-            target = root / "docs" / "capabilities" / area / f"{name}.md"
+            target = root / "docs" / "behavior/capabilities" / area / f"{name}.md"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8")
     return root
@@ -104,11 +104,11 @@ CAP_S = textwrap.dedent(
 )
 
 STATUS_FILES = {
-    "docs/capabilities/s/CAP-S-z.md": CAP_S,
-    "docs/decisions/ADR-a.md": "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n",
-    "docs/decisions/ADR-c.md": "---\nid: ADR-c\nstatus: superseded\n---\n# [ADR-c] C\n",
-    "docs/proposals/PROP-x/proposal.md": "---\nid: PROP-x\nstatus: accepted\n---\n# [PROP-x] X\n",
-    "docs/proposals/PROP-x/decisions/PADR-b.md": "---\nid: PADR-b\nstatus: accepted\n---\n# B\n",
+    "docs/behavior/capabilities/s/CAP-S-z.md": CAP_S,
+    "docs/decisions/records/ADR-a.md": "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n",
+    "docs/decisions/records/ADR-c.md": "---\nid: ADR-c\nstatus: superseded\n---\n# [ADR-c] C\n",
+    "docs/work/proposals/PROP-x/proposal.md": "---\nid: PROP-x\nstatus: accepted\n---\n# [PROP-x] X\n",
+    "docs/work/proposals/PROP-x/decisions/PADR-b.md": "---\nid: PADR-b\nstatus: accepted\n---\n# B\n",
     "src/z.py": "",
 }
 

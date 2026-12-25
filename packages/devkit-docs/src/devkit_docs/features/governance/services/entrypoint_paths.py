@@ -31,20 +31,20 @@ def entrypoint_bearing(path: str) -> bool:
     ``<directory>/<area>/<PREFIX>-<slug>/<layout_anchor>``.
 
     Every ``docs/packages/<name>/`` counts, registered as a namespace or not, so callers need no configuration; an
-    archived path counts by its logical path (``docs/_archive/capabilities/...`` as ``docs/capabilities/...``).
+    archived path counts by its logical path (``docs/_archive/behavior/capabilities/...`` as ``docs/behavior/capabilities/...``).
     """
     living = living_path(path, namespaces=None)
     for row in definitions():
-        if not row.entrypoints or not living.startswith(f"docs/{row.directory}/"):
+        if not row.entrypoints or not living.startswith(f"docs/{row.grouped_directory}/"):
             continue
         if not row.bundled:
             return living.endswith(".md")
-        parts = living.split("/")
+        parts = living.removeprefix(f"docs/{row.grouped_directory}/").split("/")
         return (
-            len(parts) == 5
-            and parts[4] == row.layout_anchor
-            and parts[3].startswith(f"{row.prefix}-")
-            and is_word_led_slug(parts[3].removeprefix(f"{row.prefix}-"))
+            len(parts) == 3
+            and parts[2] == row.layout_anchor
+            and parts[1].startswith(f"{row.prefix}-")
+            and is_word_led_slug(parts[1].removeprefix(f"{row.prefix}-"))
         )
     return False
 

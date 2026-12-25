@@ -51,8 +51,8 @@ def _uc(*steps: str) -> str:
     ],
 )
 def test_global_cells(tmp_path: Path, cell: str, reason: str | None, valid: bool) -> None:
-    path = "docs/ux/account/UX-nav.md"
-    index = _index(tmp_path, {path: _ux(cell), "docs/usecases/account/UC-sign-in.md": _uc("Opens the page.")})
+    path = "docs/behavior/ux/account/UX-nav.md"
+    index = _index(tmp_path, {path: _ux(cell), "docs/behavior/usecases/account/UC-sign-in.md": _uc("Opens the page.")})
     document = next(d for d in index.documents if d.path == path)
     (row,) = ux_document(index, document, (tmp_path / path).read_text(encoding="utf-8")).rows
     assert (row.global_reason, row.step_valid) == (reason, valid)
@@ -70,7 +70,7 @@ def test_global_cells(tmp_path: Path, cell: str, reason: str | None, valid: bool
     ],
 )
 def test_off_screen_steps(tmp_path: Path, step: str, reason: str | None) -> None:
-    path = "docs/usecases/account/UC-sign-in.md"
+    path = "docs/behavior/usecases/account/UC-sign-in.md"
     index = _index(tmp_path, {path: _uc(step)})
     document = next(d for d in index.documents if d.path == path)
     (parsed,) = use_case(index, document, (tmp_path / path).read_text(encoding="utf-8")).steps

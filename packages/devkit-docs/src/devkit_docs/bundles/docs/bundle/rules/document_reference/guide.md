@@ -126,7 +126,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 
 | Setting | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `quick_references` | list of path patterns | `docs/reference/development/**/*.md`, `docs/development/**/*.md`, `guides/**/*.md`, `packages/*/README.md`, `tools/*/README.md` | The ID-free Markdown files whose cited IDs are checked, in the `**` grammar of `[rules] exclude`; `[]` turns the check off. An invalid pattern fails the run with `RULES_SETTINGS_INVALID`. |
+| `quick_references` | list of path patterns | `docs/reference/development/**/*.md`, `guides/**/*.md`, `packages/*/README.md`, `tools/*/README.md` | The ID-free Markdown files whose cited IDs are checked, in the `**` grammar of `[rules] exclude`; `[]` turns the check off. An invalid pattern fails the run with `RULES_SETTINGS_INVALID`. |
 
 ## 5. Exceptions
 

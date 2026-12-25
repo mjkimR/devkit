@@ -18,7 +18,7 @@ from docs_support.types import Write
 
 from devkit_docs.features.evidence.usecases.area import AreaRollup, AreaRollupUseCase
 
-X = "docs/capabilities/a/CAP-A-x.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
 ANCHOR = "src/a.py"
 ANCHOR_TEXT = "print('a')\n"
 NAMESPACES = '[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n'
@@ -63,7 +63,7 @@ def _remark(kind: str = "caveat", anchors: tuple[tuple[str, str], ...] = (), ren
 @pytest.fixture
 def project(workspace: Path, write: Write) -> Path:
     write(X, _doc("CAP-A-x", "area: a\n", "\n## 3. Rules\n\n1. **First**: the first rule.\n"))
-    write("docs/operations/OPS-o.md", _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"))
+    write("docs/reference/operations/OPS-o.md", _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"))
     write(ANCHOR, ANCHOR_TEXT)
     return workspace
 

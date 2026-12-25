@@ -254,6 +254,7 @@ def apply_handoff(plan: HandoffPlan, *, when: date | None = None, by: str = "") 
     # A link can change between planning and applying, even if the unit path is unchanged.
     exclusions = plan.binding_exclusions
     if plan._workspace is not None:
+        plan._workspace.require_unit_write(unit.dir)
         exclusions = plan._workspace.binding_exclusions(unit.anchor, plan.source, unit_dir=unit.dir)
     text = plan._read_anchor(exclusions)
     written: Decision | None = None

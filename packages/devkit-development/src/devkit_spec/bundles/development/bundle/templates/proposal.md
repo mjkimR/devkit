@@ -4,7 +4,7 @@ title: Proposal Title (e.g., Pre-action Hook Context Advisor)
 summary: "One or two English sentences: what this proposal changes and why"   # required, English; quote it, it may contain ": "
 status: draft                         # draft | reviewing | accepted
 created_at: YYYY-MM-DD
-target_area: capabilities/<area>/      # Target capability area on graduation: an existing area, docs-root or repository path (e.g., governance/)
+target_area: behavior/capabilities/<area>/      # Target capability area on graduation: an existing area, docs-root or repository path (e.g., governance/)
 priority: high                        # critical | high | medium | low (estimated priority)
 size: M                               # advisory estimate, gates nothing; anyone may revise it: S | M | L | XL
 # S: one wave with one leaf. M: one wave. L: two or three dependent waves. XL: four or more dependent waves,
@@ -13,7 +13,7 @@ size: M                               # advisory estimate, gates nothing; anyone
 # depends_on: [PROP-foundation, SPEC-parser] # exact prerequisite anchors; omit when empty
 boundaries:                           # declared scope impact (owns) and excluded scope (excludes), carried to the spec
   owns:                               # existing paths (RULE-proposal-boundaries); a path to create: its nearest existing parent
-    - capabilities/<area>/
+    - behavior/capabilities/<area>/
   excludes:                           # a document ID rename owns, never excludes, the ADRs, PADRs and specs/**/feedback/ files citing the old ID: devkit rules fix rewrites them
     - docs/decisions/records/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>

@@ -109,7 +109,7 @@ def test_show_merges_kernel_fixture_and_project(make_project, run):
     assert document["boundary"]["hub_only"] == [
         "engine.project",
         "uv.lock",
-        "docs/materials/*/status.md",
+        "docs/decisions/materials/*/status.md",
         "pyproject.toml",
     ]
     assert document["docs"]["ignore"] == ["assets"]

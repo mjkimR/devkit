@@ -43,7 +43,7 @@ def _source(tmp_path: Path, declaration: str) -> Path:
     return source
 
 
-def _project(tmp_path: Path, declaration: str = 'context_documents = "docs/steering"') -> Path:
+def _project(tmp_path: Path, declaration: str = 'context_documents = "docs/reference/background"') -> Path:
     target = tmp_path / "consumer"
     target.mkdir(parents=True)
     update_config(target, presets={"team": ["all"]})
@@ -76,10 +76,14 @@ def _entry(name: str, provider: Callable[..., object]) -> SimpleNamespace:
 def _namespaces(tmp_path: Path) -> Path:
     """The AC-05 fixture: the declared directory, an ``api`` mirror, a ``web`` mirror with a README, no ``gone``."""
     target = _project(tmp_path)
-    for rel, title in [("docs/steering/a", "A"), ("docs/steering/b", "B"), ("docs/packages/api/steering/z", "Z")]:
+    for rel, title in [
+        ("docs/reference/background/a", "A"),
+        ("docs/reference/background/b", "B"),
+        ("docs/packages/api/reference/background/z", "Z"),
+    ]:
         (target / f"{rel}.md").parent.mkdir(parents=True, exist_ok=True)
         (target / f"{rel}.md").write_text(_doc(title, f"Scope of {title}."))
-    web = target / "docs/packages/web/steering"
+    web = target / "docs/packages/web/reference/background"
     web.mkdir(parents=True)
     for name in ["c", "d", "README"]:
         (web / f"{name}.md").write_text(_doc(name.upper()))
@@ -88,7 +92,10 @@ def _namespaces(tmp_path: Path) -> Path:
 
 
 def _mirrors(root: Path, working: Path, directory: str) -> tuple[list[str], list[str]]:
-    return ["docs/packages/api/steering"], ["docs/packages/web/steering", "docs/packages/gone/steering"]
+    return ["docs/packages/api/reference/background"], [
+        "docs/packages/web/reference/background",
+        "docs/packages/gone/reference/background",
+    ]
 
 
 def _invoke(*args: str) -> Any:
@@ -100,7 +107,10 @@ def _paths(documents: list[dict[str, Any]], root: Path) -> list[str]:
 
 
 def test_the_manifest_field_follows_the_seeded_target_grammar(tmp_path: Path) -> None:
-    assert load_bundle(_source(tmp_path, 'context_documents = "docs/steering"')).context_documents == "docs/steering"
+    assert (
+        load_bundle(_source(tmp_path, 'context_documents = "docs/reference/background"')).context_documents
+        == "docs/reference/background"
+    )
     assert load_bundle(_source(tmp_path, "")).context_documents is None
 
 
@@ -115,7 +125,7 @@ def test_an_invalid_declaration_is_bundle_invalid(tmp_path: Path, value: str) ->
 
 def test_documents_lists_the_markdown_files_directly_in_the_directory(tmp_path: Path) -> None:
     target = _project(tmp_path)
-    steering = target / "docs/steering"
+    steering = target / "docs/reference/background"
     (steering / "sub").mkdir(parents=True)
     (steering / "b.md").write_text(_doc("B", "Second scope."))
     (steering / "a.md").write_text(_doc("A", "First scope."))
@@ -133,8 +143,8 @@ def test_documents_lists_the_markdown_files_directly_in_the_directory(tmp_path: 
 
 def test_documents_is_empty_when_undeclared_or_absent(tmp_path: Path) -> None:
     undeclared = _project(tmp_path / "one", "")
-    (undeclared / "docs/steering").mkdir(parents=True)
-    (undeclared / "docs/steering/a.md").write_text(_doc())
+    (undeclared / "docs/reference/background").mkdir(parents=True)
+    (undeclared / "docs/reference/background/a.md").write_text(_doc())
     assert _documents(undeclared) == []
     assert _documents(_project(tmp_path / "two")) == []
 
@@ -144,20 +154,21 @@ def test_a_symlinked_directory_is_not_listed(tmp_path: Path) -> None:
     real = tmp_path / "elsewhere"
     real.mkdir()
     (real / "a.md").write_text(_doc())
-    (target / "docs").mkdir()
-    (target / "docs/steering").symlink_to(real, target_is_directory=True)
+    (target / "docs/reference").mkdir(parents=True)
+    (target / "docs/reference/background").symlink_to(real, target_is_directory=True)
     assert _documents(target) == []
-    (target / "docs/steering").unlink()
+    (target / "docs/reference/background").unlink()
+    (target / "docs/reference").rmdir()
     (target / "docs").rmdir()
     (target / "docs").symlink_to(tmp_path / "linked-docs", target_is_directory=True)
-    (tmp_path / "linked-docs/steering").mkdir(parents=True)
-    (tmp_path / "linked-docs/steering/a.md").write_text(_doc())
+    (tmp_path / "linked-docs/reference/background").mkdir(parents=True)
+    (tmp_path / "linked-docs/reference/background/a.md").write_text(_doc())
     assert _documents(target) == []
 
 
 def test_symlinked_and_non_regular_entries_are_skipped(tmp_path: Path) -> None:
     target = _project(tmp_path)
-    steering = target / "docs/steering"
+    steering = target / "docs/reference/background"
     steering.mkdir(parents=True)
     (tmp_path / "outside.md").write_text(_doc())
     (steering / "link.md").symlink_to(tmp_path / "outside.md")
@@ -198,8 +209,8 @@ def test_symlinked_and_non_regular_entries_are_skipped(tmp_path: Path) -> None:
 )
 def test_an_unreadable_value_is_null(tmp_path: Path, content: bytes, expected: tuple[str | None, str | None]) -> None:
     target = _project(tmp_path)
-    (target / "docs/steering").mkdir(parents=True)
-    (target / "docs/steering/a.md").write_bytes(content)
+    (target / "docs/reference/background").mkdir(parents=True)
+    (target / "docs/reference/background/a.md").write_bytes(content)
     [document] = _documents(target)
     assert (document["title"], document["summary"]) == expected
 
@@ -208,8 +219,8 @@ def test_an_unreadable_file_is_listed_with_nulls(tmp_path: Path) -> None:
     if os.geteuid() == 0:
         pytest.skip("root reads files regardless of permissions")
     target = _project(tmp_path)
-    (target / "docs/steering").mkdir(parents=True)
-    locked = target / "docs/steering/a.md"
+    (target / "docs/reference/background").mkdir(parents=True)
+    locked = target / "docs/reference/background/a.md"
     locked.write_text(_doc())
     locked.chmod(0)
     try:
@@ -220,7 +231,7 @@ def test_an_unreadable_file_is_listed_with_nulls(tmp_path: Path) -> None:
 
 def test_the_list_stays_bounded_at_the_default_caps(tmp_path: Path) -> None:
     target = _project(tmp_path)
-    steering = target / "docs/steering"
+    steering = target / "docs/reference/background"
     steering.mkdir(parents=True)
     for number in range(10):  # RULE-steering-documents defaults: max_files 10, max_summary_length 300
         (steering / f"topic-{number}.md").write_text(_doc("t" * 60, "s" * 300))
@@ -234,11 +245,11 @@ def test_two_listed_directories_stay_bounded_at_the_default_caps(
     tmp_path: Path, providers: list[SimpleNamespace]
 ) -> None:
     target = _project(tmp_path)
-    for rel in ["docs/steering", "docs/packages/api/steering"]:
+    for rel in ["docs/reference/background", "docs/packages/api/reference/background"]:
         (target / rel).mkdir(parents=True)
         for number in range(10):
             (target / rel / f"topic-{number}.md").write_text(_doc("t" * 60, "s" * 300))
-    providers.append(_entry("docs", lambda root, working, directory: (["docs/packages/api/steering"], [])))
+    providers.append(_entry("docs", lambda root, working, directory: (["docs/packages/api/reference/background"], [])))
     documents = _documents(target)
     assert len(documents) == 20
     size = len(json.dumps(documents).encode()) - sum(len(json.dumps(item["path"])) for item in documents)
@@ -254,11 +265,11 @@ def test_provider_directories_are_merged_and_the_mentioned_ones_counted(
     assert result.exit_code == 0, result.output
     data = json.loads(result.stdout)
     assert data["documents"] == [
-        {"path": str(target / "docs/packages/api/steering/z.md"), "title": "Z", "summary": "Scope of Z."},
-        {"path": str(target / "docs/steering/a.md"), "title": "A", "summary": "Scope of A."},
-        {"path": str(target / "docs/steering/b.md"), "title": "B", "summary": "Scope of B."},
+        {"path": str(target / "docs/packages/api/reference/background/z.md"), "title": "Z", "summary": "Scope of Z."},
+        {"path": str(target / "docs/reference/background/a.md"), "title": "A", "summary": "Scope of A."},
+        {"path": str(target / "docs/reference/background/b.md"), "title": "B", "summary": "Scope of B."},
     ]
-    assert data["documents_elsewhere"] == [{"path": str(target / "docs/packages/web/steering"), "files": 2}]
+    assert data["documents_elsewhere"] == [{"path": str(target / "docs/packages/web/reference/background"), "files": 2}]
     assert data["notices"] == [] and result.stderr == ""
 
 
@@ -270,18 +281,26 @@ def test_a_listed_directory_is_not_mentioned_and_duplicates_collapse(
         _entry(
             "docs",
             lambda root, working, directory: (
-                ["docs/packages/api/steering", "docs/steering", "docs/packages/api/steering"],
-                ["docs/packages/api/steering", "docs/steering", "docs/packages/web/steering"],
+                [
+                    "docs/packages/api/reference/background",
+                    "docs/reference/background",
+                    "docs/packages/api/reference/background",
+                ],
+                [
+                    "docs/packages/api/reference/background",
+                    "docs/reference/background",
+                    "docs/packages/web/reference/background",
+                ],
             ),
         )
     )
     data = GetContext().execute(target, "team").to_dict()
     assert _paths(data["documents"], target) == [
-        "docs/packages/api/steering/z.md",
-        "docs/steering/a.md",
-        "docs/steering/b.md",
+        "docs/packages/api/reference/background/z.md",
+        "docs/reference/background/a.md",
+        "docs/reference/background/b.md",
     ]
-    assert data["documents_elsewhere"] == [{"path": str(target / "docs/packages/web/steering"), "files": 2}]
+    assert data["documents_elsewhere"] == [{"path": str(target / "docs/packages/web/reference/background"), "files": 2}]
 
 
 def test_without_a_provider_the_declared_directory_alone_is_listed(
@@ -289,7 +308,7 @@ def test_without_a_provider_the_declared_directory_alone_is_listed(
 ) -> None:
     target = _namespaces(tmp_path)
     data = GetContext().execute(target, "team").to_dict()
-    assert _paths(data["documents"], target) == ["docs/steering/a.md", "docs/steering/b.md"]
+    assert _paths(data["documents"], target) == ["docs/reference/background/a.md", "docs/reference/background/b.md"]
     assert data["documents_elsewhere"] == [] and data["notices"] == []
 
 
@@ -315,14 +334,16 @@ def test_the_working_directory_reaches_the_provider(
     assert _invoke("-w", str(target)).exit_code == 0
     GetContext().execute(target / "packages", "team")
     assert calls == [
-        (target, target / "packages/api", "docs/steering"),
-        (target, target / "packages/api", "docs/steering"),
-        (target, target, "docs/steering"),
-        (target, target, "docs/steering"),
+        (target, target / "packages/api", "docs/reference/background"),
+        (target, target / "packages/api", "docs/reference/background"),
+        (target, target, "docs/reference/background"),
+        (target, target, "docs/reference/background"),
     ]
 
 
-@pytest.mark.parametrize("value", ["..", "docs/steering/a.md", "packages/missing"], ids=["outside", "file", "missing"])
+@pytest.mark.parametrize(
+    "value", ["..", "docs/reference/background/a.md", "packages/missing"], ids=["outside", "file", "missing"]
+)
 def test_an_invalid_for_is_an_argument_error_before_any_provider_runs(
     tmp_path: Path, providers: list[SimpleNamespace], monkeypatch: pytest.MonkeyPatch, value: str
 ) -> None:
@@ -343,8 +364,8 @@ def test_an_invalid_for_is_an_argument_error_before_any_provider_runs(
     [
         lambda root, working, directory: (_ for _ in ()).throw(RuntimeError("registry broken")),
         lambda root, working, directory: (["../up"], []),
-        lambda root, working, directory: ["docs/packages/api/steering"],
-        lambda root, working, directory: ("docs/packages/api/steering", []),
+        lambda root, working, directory: ["docs/packages/api/reference/background"],
+        lambda root, working, directory: ("docs/packages/api/reference/background", []),
         lambda root, working, directory: ([], [42]),
         lambda root, working, directory: sys.exit(3),
     ],
@@ -358,7 +379,7 @@ def test_a_failing_provider_degrades_to_the_declared_directory_with_a_warning(
     result = _invoke("--workspace-root", str(target))
     assert result.exit_code == 0, result.output
     data = json.loads(result.stdout)
-    assert _paths(data["documents"], target) == ["docs/steering/a.md", "docs/steering/b.md"]
+    assert _paths(data["documents"], target) == ["docs/reference/background/a.md", "docs/reference/background/b.md"]
     assert data["documents_elsewhere"] == []
     [notice] = data["notices"]
     assert notice["code"] == "CONTEXT_DOCUMENTS_EXTENSION_FAILED" and notice["level"] == "WARNING"
@@ -379,11 +400,11 @@ def test_an_entry_point_that_does_not_load_is_a_warning(tmp_path: Path, provider
     providers.append(_entry("docs", _mirrors))
     data = GetContext().execute(target, "team").to_dict()
     assert _paths(data["documents"], target) == [
-        "docs/packages/api/steering/z.md",
-        "docs/steering/a.md",
-        "docs/steering/b.md",
+        "docs/packages/api/reference/background/z.md",
+        "docs/reference/background/a.md",
+        "docs/reference/background/b.md",
     ]
-    assert data["documents_elsewhere"] == [{"path": str(target / "docs/packages/web/steering"), "files": 2}]
+    assert data["documents_elsewhere"] == [{"path": str(target / "docs/packages/web/reference/background"), "files": 2}]
     [notice] = data["notices"]
     assert notice["code"] == "CONTEXT_DOCUMENTS_EXTENSION_FAILED"
     assert notice["message"] == "context documents extension broken failed: no module named pkg"
@@ -399,6 +420,6 @@ def test_failing_provider_discovery_degrades_to_the_declared_directory(
 
     monkeypatch.setattr(context_documents.metadata, "entry_points", broken)
     data = GetContext().execute(target, "team").to_dict()
-    assert _paths(data["documents"], target) == ["docs/steering/a.md", "docs/steering/b.md"]
+    assert _paths(data["documents"], target) == ["docs/reference/background/a.md", "docs/reference/background/b.md"]
     [notice] = data["notices"]
     assert notice["code"] == "CONTEXT_DOCUMENTS_EXTENSION_FAILED"

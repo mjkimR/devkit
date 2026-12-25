@@ -51,8 +51,8 @@ INDEX = EvidenceIndex(4, {**_counted("CAP-P-p"), **_counted("CAP-Q-q")})
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = write_project(tmp_path / "project")
-    write_file(root, "docs/capabilities/a/CAP-P-p.md", _capability("CAP-P-p", "' Planned '"))
-    write_file(root, "docs/capabilities/a/CAP-Q-q.md", _capability("CAP-Q-q", "active"))
+    write_file(root, "docs/behavior/capabilities/a/CAP-P-p.md", _capability("CAP-P-p", "' Planned '"))
+    write_file(root, "docs/behavior/capabilities/a/CAP-Q-q.md", _capability("CAP-Q-q", "active"))
     record_runs(monkeypatch, INDEX, output="4 tests collected")
     return root
 

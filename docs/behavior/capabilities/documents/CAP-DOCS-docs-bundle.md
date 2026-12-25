@@ -94,21 +94,19 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 
 ### 3.3 Installed layout
 
-1. **Root selection**: Readers and writers MUST select one layout per physical docs root and revision.
-   A fresh root uses purpose groups. A populated root keeps its previous layout until explicit migration.
-   `ADR-purpose-grouped-docs`
-2. **Conflicting roots**: IF one root shows conflicting layouts, THEN readers MUST report both locations
-   and the manual reconciliation needed before depending on that result.
-3. **Conflicting writes**: IF a required root is ambiguous, THEN writers MUST refuse dependent changes
-   before writing.
-4. **Register destination**: WHEN seeding or editing registers, writers MUST use the layout selected for reads.
+1. **Root selection**: Readers and writers MUST use the grouped paths of
+   `CAP-DOCS-document-model#purpose-groups` in every live project and package. `ADR-grouped-docs-only`
+2. **Conflicting roots**: IF a required root contains files under a previous kind prefix, THEN
+   the write preflight MUST name an old path and direct the owner to move it manually.
+3. **Conflicting writes**: IF previous files remain, alone or alongside grouped files, THEN
+   writers MUST refuse dependent changes before writing. `CAP-DIST-sync-and-transactions#pre-flight`
+4. **Register destination**: WHEN seeding or editing registers, writers MUST use `reference/background/`
+   under the owning docs root.
 
-Inspect populated kind prefixes and eligible archive pairs. Exclude empty directories, root README,
-remarks and separate package roots. In the previous layout a kind is directly under the docs root,
-background is `steering/`, records are `decisions/<YYYY-MM>/` and independent materials are `materials/`.
-A bare decisions directory selects neither layout. For the grouped placement see
-`CAP-DOCS-document-model#purpose-groups`. An incompatible skeleton triggers
-`CAP-DIST-sync-and-transactions#pre-flight`. Older binaries cannot enforce this condition.
+Check project and package roots independently. Previous prefixes include archived kind directories,
+`steering/`, dated `decisions/<YYYY-MM>/` and `materials/`. Ignore empty directories, root README,
+remarks and other roots. A bare decisions directory contains no record. Historical evidence and
+pinned release inputs keep their source paths.
 
 ## 4. Interfaces & Data Contracts
 

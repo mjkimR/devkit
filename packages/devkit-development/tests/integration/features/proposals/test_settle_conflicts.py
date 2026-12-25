@@ -86,9 +86,9 @@ def proposal(slug: str, cites: str, body: str = "") -> str:
     )
 
 
-A = "docs/proposals/PROP-a/proposal.md"
-B = "docs/proposals/PROP-b/proposal.md"
-C = "docs/proposals/PROP-c/proposal.md"
+A = "docs/work/proposals/PROP-a/proposal.md"
+B = "docs/work/proposals/PROP-b/proposal.md"
+C = "docs/work/proposals/PROP-c/proposal.md"
 SPEC_A = "specs/2026-12/20261204-a/spec.md"
 SPEC_B = "specs/2026-12/20261204-b/spec.md"
 
@@ -139,7 +139,7 @@ def test_modify_delete_yields_to_the_deletion_both_ways(merge: Merge) -> None:
 @pytest.mark.contract("CAP-DLV-proposal-handoff#id-only-conflicts")
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settled-result")
 def test_an_id_rewrite_yields_to_a_real_edit_either_way(merge: Merge) -> None:
-    d = "docs/proposals/PROP-d/proposal.md"
+    d = "docs/work/proposals/PROP-d/proposal.md"
     ancestor = {C: proposal("c", "PROP-a"), d: proposal("d", "PROP-b")}
     root = merge(
         dict(ancestor),
@@ -167,7 +167,7 @@ def test_an_id_rewrite_yields_to_a_real_edit_either_way(merge: Merge) -> None:
 
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settled-result")
 def test_crossing_rewrites_on_an_adr_line_keep_the_base_side(merge: Merge) -> None:
-    adr = "docs/decisions/2026-12/20261203-evidence.md"
+    adr = "docs/decisions/records/2026-12/20261203-evidence.md"
     text = "---\nid: ADR-evidence\ntitle: Evidence\nstatus: accepted\n---\n\n# [ADR-evidence] Evidence\n\nSee `PROP-a` and `PROP-b`.\n"
     root = merge(
         {adr: text},
@@ -183,11 +183,11 @@ def test_crossing_rewrites_on_an_adr_line_keep_the_base_side(merge: Merge) -> No
 @pytest.mark.contract("CAP-DLV-proposal-handoff#id-only-conflicts")
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_other_conflicts_stay_unmerged_with_their_reason(merge: Merge) -> None:
-    cap = "docs/capabilities/x/CAP-X-x.md"
-    padr = "docs/proposals/PROP-p/proposal.md"
-    undeclared = "docs/proposals/PROP-u/proposal.md"
-    broken = "docs/usecases/broken.md"
-    latin = "docs/usecases/latin.md"
+    cap = "docs/behavior/capabilities/x/CAP-X-x.md"
+    padr = "docs/work/proposals/PROP-p/proposal.md"
+    undeclared = "docs/work/proposals/PROP-u/proposal.md"
+    broken = "docs/behavior/usecases/broken.md"
+    latin = "docs/behavior/usecases/latin.md"
     added = "docs/added.md"
     text_file = "docs/notes.txt"
     outside = "packages/pkg/README.md"
@@ -243,11 +243,11 @@ def test_other_conflicts_stay_unmerged_with_their_reason(merge: Merge) -> None:
         f"[SETTLED: {feedback} kept=base result=content]",
         f"[UNSETTLED: {added} reason=no-base]",
         f"[UNSETTLED: {cap} reason=content]",
+        f"[UNSETTLED: {broken} reason=unreadable]",
+        f"[UNSETTLED: {latin} reason=unreadable]",
         f"[UNSETTLED: {text_file} reason=not-markdown]",
         f"[UNSETTLED: {padr} reason=content]",
         f"[UNSETTLED: {undeclared} reason=content]",
-        f"[UNSETTLED: {broken} reason=unreadable]",
-        f"[UNSETTLED: {latin} reason=unreadable]",
         f"[UNSETTLED: {outside} reason=outside-scan]",
         f"[UNSETTLED: {completed} reason=outside-scan]",
         "[CONFLICTS: settled=1 unsettled=9]",
@@ -320,8 +320,8 @@ def test_adaptive_attempt_is_not_evidence_of_a_formal_id_rewrite(merge: Merge) -
 
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_json_output(merge: Merge) -> None:
-    cap = "docs/capabilities/x/CAP-X-x.md"
-    adr = "docs/decisions/2026-12/20261203-e.md"
+    cap = "docs/behavior/capabilities/x/CAP-X-x.md"
+    adr = "docs/decisions/records/2026-12/20261203-e.md"
     text = "---\nid: ADR-e\n---\n\nSee [PROP-a].\n"
     root = merge(
         {cap: "One.\n", adr: text},
@@ -338,7 +338,7 @@ def test_json_output(merge: Merge) -> None:
 
 
 def test_a_rename_is_left_as_a_conflict_type(merge: Merge) -> None:
-    old, new = "docs/proposals/PROP-r/proposal.md", "docs/proposals/PROP-r/renamed.md"
+    old, new = "docs/work/proposals/PROP-r/proposal.md", "docs/work/proposals/PROP-r/renamed.md"
     text = proposal("r", "PROP-a", "".join(f"Line {n} of a long enough body.\n" for n in range(20)))
     root = merge(
         {old: text},

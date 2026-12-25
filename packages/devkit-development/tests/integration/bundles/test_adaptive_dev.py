@@ -321,7 +321,7 @@ def test_reselection_preserves_project_owned_context_and_settings(tmp_path: Path
     context = tmp_path / ".devkit/adaptive-dev.md"
     context.write_bytes(b"# Household list\nCurrent decision: keep offline use.\nUnverified: two-user merge.\n")
     expected = context.read_bytes()
-    roadmap = tmp_path / "docs/materials/initial-roadmap.md"
+    roadmap = tmp_path / "docs/decisions/materials/initial-roadmap.md"
     roadmap.parent.mkdir(parents=True)
     roadmap.write_text("# Proposed roadmap\nUnknown: shared edit frequency.\n")
     expected_roadmap = roadmap.read_bytes()

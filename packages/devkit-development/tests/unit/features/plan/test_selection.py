@@ -108,22 +108,22 @@ def test_project_check_missing_only_counts_project_batch_checks():
 
 
 def test_document_targets():
-    owner = Owner("CAP-A", "docs/capabilities/a/CAP-A.md")
+    owner = Owner("CAP-A", "docs/behavior/capabilities/a/CAP-A.md")
     changed = [
         ".devkit/adaptive-dev.md",
         "assets/x.png",
-        "docs/capabilities/a/CAP-A.md",
+        "docs/behavior/capabilities/a/CAP-A.md",
         "src/a/b.py",
         "src/c.py",
         "assets-other/y",
     ]
 
     documents, uncovered = document_targets(
-        changed, {"src/a/b.py": [owner], "src/c.py": []}, ["assets"], ["docs/capabilities/a/CAP-A.md"]
+        changed, {"src/a/b.py": [owner], "src/c.py": []}, ["assets"], ["docs/behavior/capabilities/a/CAP-A.md"]
     )
 
     assert [item.to_dict() for item in documents] == [
-        {"path": "src/a/b.py", "owners": [{"id": "CAP-A", "path": "docs/capabilities/a/CAP-A.md"}]}
+        {"path": "src/a/b.py", "owners": [{"id": "CAP-A", "path": "docs/behavior/capabilities/a/CAP-A.md"}]}
     ]
     assert uncovered == ("src/c.py", "assets-other/y")
 

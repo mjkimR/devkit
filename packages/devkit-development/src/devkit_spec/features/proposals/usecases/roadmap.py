@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from devkit_core.core import ArgumentError
-from devkit_dist.base.docs_layout import docs_directory
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.features.documents import DocumentIndex, living_status, milestone_path_valid
 from devkit_docs.features.documents.models.ids import Kind
@@ -27,7 +27,6 @@ def milestone_id(root: Path, value: str | None) -> str | None:
         or not milestone_path_valid(
             living_path(found[0].path, namespaces=registered, logical=False),
             living_status(found[0].status),
-            legacy=True,
         )
     ):
         raise ArgumentError(
@@ -38,7 +37,7 @@ def milestone_id(root: Path, value: str | None) -> str | None:
     # A package milestone can be an input to a global proposal. Validate that root independently.
     parts = Path(found[0].path).parts
     if parts[:2] == ("docs", "packages"):
-        docs_directory(root.joinpath(*parts[:3]), "roadmap")
+        check_docs_root(root.joinpath(*parts[:3]))
     return found[0].id
 
 

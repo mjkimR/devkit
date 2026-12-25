@@ -1,10 +1,9 @@
-"""Grouped path grammar and root selection."""
+"""Grouped path grammar and live ownership."""
 
-import pytest
-from devkit_dist.base.docs_layout import grouped_path, previous_path, select_grouped
-from devkit_dist.base.errors import ConfigError
+from devkit_dist.base.docs_layout import grouped_path, previous_path
 
 from devkit_docs.base.layout import anchor_of, is_proposal_anchor
+from devkit_docs.features.documents import is_document_path
 from devkit_docs.features.documents.models.archive import archive_counterpart, logical_path
 
 
@@ -27,8 +26,8 @@ def test_grouped_archive() -> None:
     assert archive_counterpart(path.replace("work", "system")) is None
 
 
-def test_pinned_selection() -> None:
-    assert select_grouped(["decisions/records/2026-12/x.md", "packages/web/steering/y.md"])
-    assert not select_grouped(["decisions/2026-12/x.md"])
-    with pytest.raises(ConfigError, match=r"steering/x.*_archive/work/roadmap"):
-        select_grouped(["steering/x", "_archive/work/roadmap/MS-x.md"])
+def test_old_anchors_and_archives_are_not_live() -> None:
+    assert not is_proposal_anchor("docs/proposals/PROP-example.md")
+    assert anchor_of("docs/proposals/PROP-example/proposal.md") is None
+    assert archive_counterpart("docs/_archive/roadmap/MS-example.md") is None
+    assert not is_document_path("docs/work/roadmap/_archive/MS-example.md")

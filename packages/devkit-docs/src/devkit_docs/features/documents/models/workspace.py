@@ -9,9 +9,15 @@ from datetime import date
 from typing import Literal
 
 from devkit_agt.features.rules.models.markdown import LineKind, scan
-from devkit_dist.base.docs_layout import previous_path
 
-from devkit_docs.base.layout import DEV_EFFORT, PLANNING_EFFORT, is_spec_anchor, unnamespaced
+from devkit_docs.base.layout import (
+    DEV_EFFORT,
+    PLANNING_EFFORT,
+    PROPOSALS,
+    is_proposal_anchor,
+    is_spec_anchor,
+    unnamespaced,
+)
 from devkit_docs.features.documents.models.ids import Kind, is_id, is_word_led_slug
 from devkit_docs.features.documents.models.model import Document
 from devkit_docs.features.documents.models.namespace import NAMESPACE_NAME
@@ -56,8 +62,7 @@ def workflow_record_path(path: str) -> bool:
     bundle, _, directory = anchor.rpartition("/")
     if not reserved_record(f"{directory}/{name}"):
         return False
-    local = previous_path(unnamespaced(bundle))
-    return is_spec_anchor(f"{bundle}/spec.md") or (local.startswith("docs/proposals/PROP-") and local.count("/") == 2)
+    return is_spec_anchor(f"{bundle}/spec.md") or is_proposal_anchor(f"{unnamespaced(bundle)}/proposal.md")
 
 
 def _spec_path(path: str, slug: str) -> bool:
@@ -131,11 +136,11 @@ def classify(document: Document, text: str, companions: Iterable[str]) -> Worksp
         links = data.get("links", [])
         if not isinstance(links, list) or not all(isinstance(link, str) and link.strip() for link in links):
             return Workspace("invalid", "links must be a list of references")
-        expected = f"docs/proposals/{document.id}/proposal.md"
-        if document.kind is not Kind.PROPOSAL or previous_path(unnamespaced(document.path)) != expected:
+        expected = f"{PROPOSALS}/{document.id}/proposal.md"
+        if document.kind is not Kind.PROPOSAL or unnamespaced(document.layout_path) != expected:
             return Workspace("invalid", "expected matching proposal bundle")
         if (
-            previous_path(document.path) != expected
+            document.layout_path != expected
             and "namespace" in data
             and data["namespace"] != document.path.split("/")[2]
         ):

@@ -1,6 +1,6 @@
 """Command-line plumbing shared by every ``devkit`` command group: the ``devkit_cli`` toolkit configured for devkit.
 
-The agent-first output contract (``docs/architecture/ARCH-08-1-agent-output.md``) is implemented once, in
+The agent-first output contract (``ARCH-08-1-agent-output``) is implemented once, in
 ``devkit_cli``; this module binds it to devkit and adds what only devkit's commands share:
 
 - ``BOUNDARY`` (``boundary``): ``devkit_cli.Boundary`` with the ``devkit`` logger hierarchy and the ``DEVKIT_``

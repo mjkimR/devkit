@@ -5,12 +5,12 @@ import type { RepositoryDataSource } from '../../api/repository';
 import { testSource } from '../../testing/source';
 
 const checkout: Record<string, string> = {
-	'docs/proposals/PROP-a/proposal.md':
+	'docs/work/proposals/PROP-a/proposal.md':
 		'---\nid: PROP-a\ntitle: Checkout A\nstatus: draft\n---\n# A\nBody from the checkout.\n',
-	'docs/proposals/PROP-a/materials/notes.md': '# Checkout notes\nTracked material.\n',
-	'docs/proposals/PROP-a/decisions/PADR-a.md':
+	'docs/work/proposals/PROP-a/materials/notes.md': '# Checkout notes\nTracked material.\n',
+	'docs/work/proposals/PROP-a/decisions/PADR-a.md':
 		'---\nid: PADR-a\ntitle: Proposed decision\nstatus: draft\n---\n# Proposed decision\n',
-	'docs/proposals/PROP-b/proposal.md':
+	'docs/work/proposals/PROP-b/proposal.md':
 		'---\nid: PROP-b\ntitle: Checkout B\nstatus: draft\n---\n# Checkout B\n'
 };
 
@@ -72,7 +72,7 @@ describe('KnowledgeViews checkout proposals', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'materials/notes.md' }));
 		await screen.findByText('Tracked material.');
 		expect(source.blob).toHaveBeenCalledWith(
-			'docs/proposals/PROP-a/materials/notes.md',
+			'docs/work/proposals/PROP-a/materials/notes.md',
 			expect.anything()
 		);
 
@@ -88,7 +88,7 @@ describe('KnowledgeViews checkout proposals', () => {
 	});
 
 	it('opens a requested checkout proposal', async () => {
-		render(KnowledgeViews, props(repository(), 'docs/proposals/PROP-b/proposal.md'));
+		render(KnowledgeViews, props(repository(), 'docs/work/proposals/PROP-b/proposal.md'));
 		await expectCheckoutB();
 	});
 
@@ -103,14 +103,14 @@ describe('KnowledgeViews checkout proposals', () => {
 	});
 
 	it('names an ambiguous requested ID unavailable without opening either bundle', async () => {
-		checkout['docs/proposals/PROP-c/proposal.md'] =
+		checkout['docs/work/proposals/PROP-c/proposal.md'] =
 			'---\nid: PROP-b\ntitle: Duplicate B\nstatus: draft\n---\n# Duplicate\n';
 		try {
 			render(KnowledgeViews, props(repository(), 'PROP-b'));
 			expect(await screen.findByText('PROP-b — unavailable (ambiguous)')).toBeTruthy();
 			expect(document.querySelector('.bundle-header h1')).toBeNull();
 		} finally {
-			delete checkout['docs/proposals/PROP-c/proposal.md'];
+			delete checkout['docs/work/proposals/PROP-c/proposal.md'];
 		}
 	});
 });

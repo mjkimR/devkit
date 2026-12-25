@@ -1384,7 +1384,7 @@
     },
     ".agents/skills/app-uiux-improve/references/context-links.md": {
       "mode": 420,
-      "sha256": "c5a29f14984157a70a3089b310fa181acc9f8b9869e38b861d9434409f7c1ef3"
+      "sha256": "94e66c686a137145b58d107bc9d0eeb949f29fb6983c4bbf298c55b11528c25f"
     },
     ".agents/skills/app-uiux-improve/references/design-guidance.md": {
       "mode": 420,
@@ -1420,7 +1420,7 @@
     },
     ".agents/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "8ddd060c2a0f39306ac304d97f5ddbaa465f61e3906b07f27a85db51482f6fd8"
+      "sha256": "9799e5058e60795fe490f6cfdf60e1085f78e2c2118a11269b30eecbe06dcb81"
     },
     ".agents/skills/deep-research/SKILL.md": {
       "mode": 420,
@@ -1556,7 +1556,7 @@
     },
     ".agents/skills/spec-next/references/next-work.md": {
       "mode": 420,
-      "sha256": "70974f71669e37a5859bbd88a5dd898b963ef3b49e6868c2c3eb811d388e2d10"
+      "sha256": "7ace8dfa9752f538d6a3ed719282116a916159919fb2040de234e3026e81562e"
     },
     ".agents/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
@@ -1664,7 +1664,7 @@
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "d10ac1baa81010fd2667955b7f79da55b8c92ab3256b423b06428120c8db44a6"
+      "sha256": "1faa67443f2fef39714e574c6a06e31764590a3426480489e5536c3a36d2b543"
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1712,7 +1712,7 @@
     },
     ".agents/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "1301de494ab19d673d2fd07c7231a359efdbe55a6303f713ee62bf7ab62a3c42"
+      "sha256": "4b59ea2ef5eb2ff63aa51df95946289f7744c082608033456862ae12cca8a4f2"
     },
     ".agents/skills/spec/references/planning-folding.md": {
       "mode": 420,
@@ -1760,11 +1760,11 @@
     },
     ".agents/skills/viewer-verify/SKILL.md": {
       "mode": 420,
-      "sha256": "4b61dc296efa2e85c3f0d4d136ae458b841c994d8e852a1e541fa3b8d88740a3"
+      "sha256": "6cb307c7c7783903b73efb3427f893288d1d0ac5cd403fa6242dbae299f4135a"
     },
     ".agents/skills/viewer-verify/scripts/fixture.sh": {
       "mode": 420,
-      "sha256": "8b1f956565e8aaf5a299b4e23f88e4a900a96c0395ff36f042957d9c81412557"
+      "sha256": "d476f6434aa7c6570896f13994fbac39519553400d339bfda161bc8ab80e1233"
     },
     ".claude/agents/decomposer.md": {
       "mode": 420,
@@ -1860,7 +1860,7 @@
     },
     ".claude/skills/app-uiux-improve/references/context-links.md": {
       "mode": 420,
-      "sha256": "c5a29f14984157a70a3089b310fa181acc9f8b9869e38b861d9434409f7c1ef3"
+      "sha256": "94e66c686a137145b58d107bc9d0eeb949f29fb6983c4bbf298c55b11528c25f"
     },
     ".claude/skills/app-uiux-improve/references/design-guidance.md": {
       "mode": 420,
@@ -1896,7 +1896,7 @@
     },
     ".claude/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "8ddd060c2a0f39306ac304d97f5ddbaa465f61e3906b07f27a85db51482f6fd8"
+      "sha256": "9799e5058e60795fe490f6cfdf60e1085f78e2c2118a11269b30eecbe06dcb81"
     },
     ".claude/skills/deep-research/SKILL.md": {
       "mode": 420,
@@ -2016,7 +2016,7 @@
     },
     ".claude/skills/spec-next/references/next-work.md": {
       "mode": 420,
-      "sha256": "70974f71669e37a5859bbd88a5dd898b963ef3b49e6868c2c3eb811d388e2d10"
+      "sha256": "7ace8dfa9752f538d6a3ed719282116a916159919fb2040de234e3026e81562e"
     },
     ".claude/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
@@ -2120,7 +2120,7 @@
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "d10ac1baa81010fd2667955b7f79da55b8c92ab3256b423b06428120c8db44a6"
+      "sha256": "1faa67443f2fef39714e574c6a06e31764590a3426480489e5536c3a36d2b543"
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2168,7 +2168,7 @@
     },
     ".claude/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "1301de494ab19d673d2fd07c7231a359efdbe55a6303f713ee62bf7ab62a3c42"
+      "sha256": "4b59ea2ef5eb2ff63aa51df95946289f7744c082608033456862ae12cca8a4f2"
     },
     ".claude/skills/spec/references/planning-folding.md": {
       "mode": 420,
@@ -2216,11 +2216,11 @@
     },
     ".claude/skills/viewer-verify/SKILL.md": {
       "mode": 420,
-      "sha256": "4b61dc296efa2e85c3f0d4d136ae458b841c994d8e852a1e541fa3b8d88740a3"
+      "sha256": "6cb307c7c7783903b73efb3427f893288d1d0ac5cd403fa6242dbae299f4135a"
     },
     ".claude/skills/viewer-verify/scripts/fixture.sh": {
       "mode": 420,
-      "sha256": "8b1f956565e8aaf5a299b4e23f88e4a900a96c0395ff36f042957d9c81412557"
+      "sha256": "d476f6434aa7c6570896f13994fbac39519553400d339bfda161bc8ab80e1233"
     },
     ".codex/agents/decomposer.toml": {
       "mode": 420,
@@ -2320,7 +2320,7 @@
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/context-links.md": {
       "mode": 420,
-      "sha256": "c5a29f14984157a70a3089b310fa181acc9f8b9869e38b861d9434409f7c1ef3"
+      "sha256": "94e66c686a137145b58d107bc9d0eeb949f29fb6983c4bbf298c55b11528c25f"
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/design-guidance.md": {
       "mode": 420,
@@ -2356,7 +2356,7 @@
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "8ddd060c2a0f39306ac304d97f5ddbaa465f61e3906b07f27a85db51482f6fd8"
+      "sha256": "9799e5058e60795fe490f6cfdf60e1085f78e2c2118a11269b30eecbe06dcb81"
     },
     ".devkit/managed/authoring/bundle.toml": {
       "mode": 420,
@@ -2596,7 +2596,7 @@
     },
     ".devkit/managed/development/rules/proposal_boundaries/guide.md": {
       "mode": 420,
-      "sha256": "f54d77647cbce4d699bcbcdd7224d0a0d09aa309076ee12f26ca614f3f5950eb"
+      "sha256": "b3024a85134a0afe46259beabdd2ad538db5a60f029b9d526a5c82892498e6e8"
     },
     ".devkit/managed/development/rules/proposal_boundaries/rule.py": {
       "mode": 420,
@@ -2604,7 +2604,7 @@
     },
     ".devkit/managed/development/rules/proposal_boundaries/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "0adf406be10d37f183af3694164cedebc72d8095d831c865908229441d47e6bf"
+      "sha256": "5ef9303c31b501e10fd81e5e4872225b57a21ab71c6fdff93cc43f7f3a1e811c"
     },
     ".devkit/managed/development/rules/reconcile_contract/guide.md": {
       "mode": 420,
@@ -2752,7 +2752,7 @@
     },
     ".devkit/managed/development/skills/spec-next/references/next-work.md": {
       "mode": 420,
-      "sha256": "70974f71669e37a5859bbd88a5dd898b963ef3b49e6868c2c3eb811d388e2d10"
+      "sha256": "7ace8dfa9752f538d6a3ed719282116a916159919fb2040de234e3026e81562e"
     },
     ".devkit/managed/development/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
@@ -2856,7 +2856,7 @@
     },
     ".devkit/managed/development/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "d10ac1baa81010fd2667955b7f79da55b8c92ab3256b423b06428120c8db44a6"
+      "sha256": "1faa67443f2fef39714e574c6a06e31764590a3426480489e5536c3a36d2b543"
     },
     ".devkit/managed/development/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2904,7 +2904,7 @@
     },
     ".devkit/managed/development/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "1301de494ab19d673d2fd07c7231a359efdbe55a6303f713ee62bf7ab62a3c42"
+      "sha256": "4b59ea2ef5eb2ff63aa51df95946289f7744c082608033456862ae12cca8a4f2"
     },
     ".devkit/managed/development/skills/spec/references/planning-folding.md": {
       "mode": 420,
@@ -2972,7 +2972,7 @@
     },
     ".devkit/managed/development/templates/proposal.md": {
       "mode": 420,
-      "sha256": "ba35b3cf7f6649e616327ff05b1525836a512d01925383f8eee37ed4d5193d3d"
+      "sha256": "028c3bf9d7812d605d37228366fe6dc0bc931835cc0ac4f61fcd3a034d56273c"
     },
     ".devkit/managed/development/workflows/sdd-proposal.md": {
       "mode": 420,
@@ -3044,11 +3044,11 @@
     },
     ".devkit/managed/devkit-dev/skills/viewer-verify/SKILL.md": {
       "mode": 420,
-      "sha256": "4b61dc296efa2e85c3f0d4d136ae458b841c994d8e852a1e541fa3b8d88740a3"
+      "sha256": "6cb307c7c7783903b73efb3427f893288d1d0ac5cd403fa6242dbae299f4135a"
     },
     ".devkit/managed/devkit-dev/skills/viewer-verify/scripts/fixture.sh": {
       "mode": 420,
-      "sha256": "8b1f956565e8aaf5a299b4e23f88e4a900a96c0395ff36f042957d9c81412557"
+      "sha256": "d476f6434aa7c6570896f13994fbac39519553400d339bfda161bc8ab80e1233"
     },
     ".devkit/managed/devkit/AGENTS.md": {
       "mode": 420,
@@ -3072,7 +3072,7 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "f61834a1e9ad69781cecbc152b60f7ea24a871c779d517a676f879844232b37b"
+      "sha256": "9b432ad2d0ac0534b0da4e4e8bebca3b1fd60312e23fa406de2b2b30ed9267ec"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
@@ -3144,7 +3144,7 @@
     },
     ".devkit/managed/docs/rules/capability_rule_ids/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "42fb71d992a3e2491f1d38b87c61f4bb7909dbc2b0332c4de378bf27859cdf80"
+      "sha256": "709c38e94aced49e8de2fbf1264fad1aa18b26589301a96930a6c1e83fa4bb16"
     },
     ".devkit/managed/docs/rules/code_entrypoints/guide.md": {
       "mode": 420,
@@ -3156,7 +3156,7 @@
     },
     ".devkit/managed/docs/rules/code_entrypoints/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "b1e102d1bb7bdfdbc048b8140edbd82970898b91181b15d4014d4f549290bfde"
+      "sha256": "f9fd48ab08b21152c17531c8f66aa4fdc74f7e1da6d953f9721b7c2bdd9d48cd"
     },
     ".devkit/managed/docs/rules/decision_supersession/guide.md": {
       "mode": 420,
@@ -3168,11 +3168,11 @@
     },
     ".devkit/managed/docs/rules/decision_supersession/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "f714f5b05b3440172aec70b07169e634435e30c83f2a2f3d29c769e7570f3b42"
+      "sha256": "5b722e983edff496bed7817eb6a3f5a6335a443b490a8a3c078ddd7c8da626b1"
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "88b1b608fed9ca9306d2eb786fe391f617cde72267d5680f58a943815c42d40c"
+      "sha256": "868bb9f60507c49a2f5bc95795f0feb161af2034d5744603c5838548faa93229"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -3180,7 +3180,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "e57da9e0d58de86220bb1e7ed8f4ee4515f28720f29fb42bd94a37ddf62a214e"
+      "sha256": "465ca0b447b5fb72cfc405aba396de0ec9d30b3dc03dbd9addfd75e5dc07edba"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
@@ -3192,11 +3192,11 @@
     },
     ".devkit/managed/docs/rules/document_summary/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "9313d21582e8de0829b4ccbbcb25bccf41ee55bbc332f12d34280c26a8705a21"
+      "sha256": "55e9d57f90391662397ac5d9ee8d6164fc8646d0348954c7a3b2eb9536c7bdc2"
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "8407750a5f6f90b9f8f097f231cec08e2053d48000d6f4e05bcbe4c38714aa45"
+      "sha256": "9226a61dde32f397ab0cfe0dbd96670eede1d44b6d53fb4d6279c18500dcb3a6"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -3204,11 +3204,11 @@
     },
     ".devkit/managed/docs/rules/id_convention/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "fc8e038353b12ec23d307e9c6c49751215ba7a103bb9a675029b6476389b9556"
+      "sha256": "8b2c08f37521f2d26b160f4261983054fd12a91e832d3272c5a5513a20b0588a"
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
-      "sha256": "b6205f9b1a9ac190898e181963a5cf5e73d6264509d3bd098ad01b716a1b86b2"
+      "sha256": "192cad30d9c13ed7419790b6966c17b38a79a60c01c78b5d07be40546ea24a00"
     },
     ".devkit/managed/docs/rules/spec_format/rule.py": {
       "mode": 420,
@@ -3216,7 +3216,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "374bd056d2946cfa561869dfbb121a7a6d6b48e9c85f0ab8082c4482271e3c2d"
+      "sha256": "cd29ed841594e08d8400f07743df040145a4438005453cea7c3010bba3c95378"
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
@@ -3228,7 +3228,7 @@
     },
     ".devkit/managed/docs/rules/steering_documents/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "313fdc0b5178ccc0d8c75732bf56833219019fe9ecfe54969ea028ce06946694"
+      "sha256": "e4fbfbac4b68c692de47e25a1f7d8215431f63f7a47f51c80cf449c15b9be538"
     },
     ".devkit/managed/docs/rules/traceability_link/guide.md": {
       "mode": 420,
@@ -3240,7 +3240,7 @@
     },
     ".devkit/managed/docs/rules/traceability_link/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "e5aab1a5a2e4de66f1de463872372da80393aae6bd0ca947a6c28ddaa13102f4"
+      "sha256": "6d131f09b5d8337b84d44689238954edb4c51927d966cd2b5960a5b88785d327"
     },
     ".devkit/managed/docs/rules/ux_coverage/guide.md": {
       "mode": 420,
@@ -3252,7 +3252,7 @@
     },
     ".devkit/managed/docs/rules/ux_coverage/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "aa1319c5d1da03ca274af990c2835d4ba807a15010f1373cf8bfb897dd6c8319"
+      "sha256": "92e9a645aa664210c4886c931badd8f0be51248c11a5b40618f05fe99c9a7432"
     },
     ".devkit/managed/docs/rules/ux_links/guide.md": {
       "mode": 420,
@@ -3264,7 +3264,7 @@
     },
     ".devkit/managed/docs/rules/ux_links/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "449b3fbe6acf03b7c6ca2092c0b1f66914b4ad7466491b6801baa84db5b9b3c0"
+      "sha256": "8c1ae365b1220ed9317d18fe1e1d26551d5d953c09028c0f8a876df7bb2b146e"
     },
     ".devkit/managed/docs/templates/adaptive-spec.md": {
       "mode": 420,

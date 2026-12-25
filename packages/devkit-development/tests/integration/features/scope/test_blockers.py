@@ -14,9 +14,9 @@ from spec_support.scope import git, write
 from devkit_spec.features.scope.repositories.source import TreeReader
 from devkit_spec.features.scope.services import blockers as module
 
-X = "docs/capabilities/a/CAP-A-x.md"
-Y = "docs/capabilities/a/CAP-A-y.md"
-UNIT = "docs/proposals/PROP-q"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
+Y = "docs/behavior/capabilities/a/CAP-A-y.md"
+UNIT = "docs/work/proposals/PROP-q"
 HEAD = "6bbf88f55d836b675600389f2784041d35232535"
 
 

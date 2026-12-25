@@ -54,11 +54,11 @@ inside it, is reported with the expected physical path across the archive bounda
 An indexed document under ``<root>/_archive/`` outside the archivable directories (``docs/_archive/decisions/...``,
 ``docs/_archive/packages/<name>/...``) is misplaced under the archive.
 
-Milestones (``CAP-DOCS-document-model#milestone-archive-placement``) are read from each docs root's ``roadmap/``
-(direct files and the legacy ``roadmap/_archive/``) and ``_archive/roadmap/``. A done or dropped milestone outside
-``<root>/_archive/roadmap/`` and a planned or active one under either archive keep their other checks and are reported,
-never fixed, with the expected physical path (``<root>/_archive/roadmap/MS-<slug>.md`` or
-``<root>/roadmap/MS-<slug>.md``); any other location is a path issue. A milestone's placement, path and duplicate-ID
+Milestones (``CAP-DOCS-document-model#milestone-archive-placement``) are read from each docs root's ``work/roadmap/``
+and ``_archive/work/roadmap/``. A nested archive is a path issue only. A done or dropped milestone outside
+``<root>/_archive/work/roadmap/`` and a planned or active one under the archive keep their other checks and are reported,
+never fixed, with the expected physical path (``<root>/_archive/work/roadmap/MS-<slug>.md`` or
+``<root>/work/roadmap/MS-<slug>.md``); any other location is a path issue. A milestone's placement, path and duplicate-ID
 findings are reported whenever the file is among the run's targets, though it is historical
 (``CAP-GOV-spec-rules#milestone-placement-errors``); its other findings, like every historical file's, only when the
 run names it.
@@ -149,14 +149,14 @@ _PATH_REMEDIATIONS = {
     Kind.SPEC: _DATED_REMEDIATION,
     Kind.FEEDBACK: _DATED_REMEDIATION,
     Kind.MILESTONE: (
-        f"Rename or move the file to MS-{{slug}}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a registered"
-        f" namespace for planned/active, or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/ for"
+        f"Rename or move the file to MS-{{slug}}.md under docs/work/roadmap/ or docs/packages/<name>/work/roadmap/ of a registered"
+        f" namespace for planned/active, or under docs/_archive/work/roadmap/ or docs/packages/<name>/_archive/work/roadmap/ for"
         f" done/dropped (the ID is the file stem), then run `{FIX_COMMAND}`"
     ),
 }
 _MILESTONE_PATH_ISSUE = (
-    "Milestone needs a word-led slug at MS-{slug}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a"
-    " registered namespace (planned/active), or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/"
+    "Milestone needs a word-led slug at MS-{slug}.md under docs/work/roadmap/ or docs/packages/<name>/work/roadmap/ of a"
+    " registered namespace (planned/active), or under docs/_archive/work/roadmap/ or docs/packages/<name>/_archive/work/roadmap/"
     " (done/dropped)"
 )
 _LIVING_REMEDIATION = (
@@ -276,7 +276,7 @@ def _stem(path: str) -> str:
 def _decision(path: str) -> _Target:
     parts = previous_path(path).split("/")
     if len(parts) != 4:
-        issue = "ADR must be stored at docs/decisions/{YYYY-MM}/{YYYYMMDD}-{slug}.md"
+        issue = "ADR must be stored at docs/decisions/records/{YYYY-MM}/{YYYYMMDD}-{slug}.md"
         return _Target(path, Kind.DECISION, path_issue=issue)
     slug, issue = _dated(parts[2], _stem(path))
     return _Target(path, Kind.DECISION, slug=slug, expected_id="" if issue else f"ADR-{slug}", path_issue=issue)
@@ -318,7 +318,7 @@ def _feedback(path: str) -> _Target:
         issue = (
             "Feedback must be stored at specs/{YYYY-MM}/{YYYYMMDD}-{slug}/feedback/{slug}.md"
             " or specs/{YYYY-MM}/feedback/{YYYYMMDD}-{slug}.md"
-            " or docs/proposals/PROP-{slug}/feedback/{slug}.md"
+            " or docs/work/proposals/PROP-{slug}/feedback/{slug}.md"
         )
     expected = "" if issue else f"FB-{slug}"
     return _Target(path, Kind.FEEDBACK, slug=slug, expected_id=expected, path_issue=issue)
@@ -419,7 +419,7 @@ def _living_spec(path: str, kind: Kind, docs_root: str, registered: tuple[Namesp
     grammar = _LIVING_GRAMMARS.get(kind)
     if grammar is None:
         raise KindTableError(f"Living Spec kind {kind} has no path grammar in {RULE_ID}")
-    parts = living_path(path, namespaces=registered).split("/")
+    parts = previous_path(living_path(path, namespaces=registered)).split("/")
     area_scoped = definition(kind).area_scoped
 
     def target(**fields: str) -> _Target:
@@ -447,19 +447,27 @@ def _placement(path: str, status: str | None) -> str:
 def _milestone(path: str, docs_root: str, status: str | None, registered: tuple[Namespace, ...]) -> _Target:
     """The target of a milestone under ``docs_root``: a path issue off the milestone layout, else its ID and, when
     its location disagrees with its status, the expected physical path (``#milestone-archive-placement``); the legacy
-    ``<root>/roadmap/_archive/`` is on the layout but never the expected path."""
+    ``<root>/work/roadmap/_archive/`` has no live owner."""
     stem = _stem(path)
     slug = stem.removeprefix("MS-")
     physical = living_path(path, namespaces=registered, logical=False)
-    if not milestone_path_valid(physical, legacy=True):
+    if physical.startswith("docs/work/roadmap/_archive/"):
+        return _Target(
+            path,
+            Kind.MILESTONE,
+            path_issue="milestone is under the previous archive",
+            remediation=(
+                f"Move it manually to {docs_root}/_archive/work/roadmap/{stem}.md for done/dropped "
+                f"or {docs_root}/work/roadmap/{stem}.md for planned/active without overwriting existing files"
+            ),
+        )
+    if not milestone_path_valid(physical):
         return _Target(path, Kind.MILESTONE, slug=slug, path_issue=_MILESTONE_PATH_ISSUE)
     expected = path
     if status in MILESTONE_ARCHIVED_STATUSES:
-        expected = f"{docs_root}/{ARCHIVE}/roadmap/{stem}.md"
+        expected = f"{docs_root}/{ARCHIVE}/work/roadmap/{stem}.md"
     elif status in MILESTONE_CURRENT_STATUSES:
-        expected = f"{docs_root}/roadmap/{stem}.md"
-    if previous_path(path) != path:
-        expected = grouped_path(expected)
+        expected = f"{docs_root}/work/roadmap/{stem}.md"
     placement = "" if expected == path else expected
     return _Target(
         path,
@@ -491,8 +499,8 @@ def _markdown(ctx: RuleContext, directory: str) -> list[str]:
 def _targets(ctx: RuleContext) -> list[_Target]:
     """Every identifier target of the workspace, whatever the run targets, so duplicates are seen across it."""
     targets: list[_Target] = []
-    for path in _markdown(ctx, "docs/decisions"):
-        if not path.endswith("/README.md") and not path.startswith("docs/decisions/materials/"):
+    for path in _markdown(ctx, "docs/decisions/records"):
+        if not path.endswith("/README.md"):
             targets.append(_decision(path))
     for path in _markdown(ctx, "specs"):
         parts = previous_path(path).split("/")
@@ -501,7 +509,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
                 targets.append(_feedback(path))
         elif parts[-1] in _SPEC_FILES:
             targets.append(_spec_file(path, _SPEC_FILES[parts[-1]]))
-    for path in _markdown(ctx, "docs/proposals") + _markdown(ctx, "docs/work/proposals"):
+    for path in _markdown(ctx, "docs/work/proposals"):
         parts = previous_path(path).split("/")
         if len(parts) >= 5 and parts[3] == "feedback" and not path.endswith("/README.md"):
             targets.append(_feedback(path))
@@ -511,7 +519,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
     }
     for docs_root in docs_roots(registered):
         for base in (docs_root, f"{docs_root}/{ARCHIVE}"):
-            for path in _markdown(ctx, f"{base}/roadmap") + _markdown(ctx, f"{base}/work/roadmap"):
+            for path in _markdown(ctx, f"{base}/work/roadmap"):
                 if is_document_file(Path(path).name):
                     targets.append(_milestone(path, docs_root, milestone_status.get(path), registered))
     statuses = {d.path: living_status(d.status) for d in document_index(ctx).documents}
@@ -520,11 +528,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
             for row in definitions():
                 if not row.living_spec:
                     continue
-                for path in (
-                    item
-                    for name in dict.fromkeys((row.directory, row.grouped_directory))
-                    for item in _markdown(ctx, f"{base}/{name}")
-                ):
+                for path in _markdown(ctx, f"{base}/{row.grouped_directory}"):
                     artifact, problem = artifact_state(ctx, path, registered)
                     if artifact:
                         if problem:
@@ -533,7 +537,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
                         target = _living_spec(
                             path,
                             row.kind,
-                            base if previous_path(path) == path else base + "/" + row.grouped_directory.split("/")[0],
+                            f"{base}/{row.grouped_directory}".rsplit("/", 1)[0],
                             registered,
                         )
                         status = statuses.get(path)
@@ -544,11 +548,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
     # Binary support needs an owner too; do not read its contents or pretend it has an ID.
     for docs_root in docs_roots(registered):
         for row, base in ((row, base) for row in role_rows() for base in (docs_root, f"{docs_root}/{ARCHIVE}")):
-            for candidate in (
-                item
-                for name in dict.fromkeys((row.directory, row.grouped_directory))
-                for item in ctx.cache.find_files(ctx.workspace_root / base / name, extensions=None)
-            ):
+            for candidate in ctx.cache.find_files(ctx.workspace_root / base / row.grouped_directory, extensions=None):
                 path = ctx.cache.relative_name(candidate)
                 if path.endswith(".md"):
                     continue
@@ -586,7 +586,9 @@ def _reference_files(ctx: RuleContext) -> list[str]:
     files = [
         path
         for path in _markdown(ctx, "docs")
-        if not living_path(path, namespaces=registered).startswith("docs/materials/") and not in_remark_store(path)
+        if grouped_path(path) == path
+        and not living_path(path, namespaces=registered).startswith("docs/decisions/materials/")
+        and not in_remark_store(path)
     ]
     return files + _markdown(ctx, "specs")
 

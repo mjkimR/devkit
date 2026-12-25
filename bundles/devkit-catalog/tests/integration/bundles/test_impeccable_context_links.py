@@ -22,7 +22,7 @@ def git(root: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(root), *args], text=True, stderr=subprocess.PIPE).strip()
 
 
-def repository(tmp_path: Path, source_name: str = "docs/materials/impeccable") -> tuple[Path, Path]:
+def repository(tmp_path: Path, source_name: str = "docs/decisions/materials/impeccable") -> tuple[Path, Path]:
     root = tmp_path / "repo with spaces"
     root.mkdir()
     git(root, "init", "-q")
@@ -72,7 +72,7 @@ def test_links_are_relative_idempotent_and_checked_without_writes(tmp_path: Path
     assert "code=LINK_CLEAN exit=0" in first.stdout
     for entry in ENTRIES:
         assert (root / entry).is_symlink()
-        assert os.readlink(root / entry) == f"docs/materials/impeccable/{entry}"
+        assert os.readlink(root / entry) == f"docs/decisions/materials/impeccable/{entry}"
         assert (root / entry).resolve() == source / entry
         assert f"[CONTEXT_LINK: {entry} code=LINK_CREATED action=NONE]" in first.stdout
     exclude = root / ".git/info/exclude"
@@ -187,8 +187,8 @@ def test_linked_worktree_links_its_own_source_and_shared_exclude(tmp_path: Path)
     # This fixture's worktree lifecycle is local Git only, without devkit or hooks.
     result = run(linked / "docs")
     assert result.returncode == 0, result
-    assert os.readlink(linked / "PRODUCT.md") == "docs/materials/impeccable/PRODUCT.md"
-    assert (linked / "PRODUCT.md").resolve() == linked / "docs/materials/impeccable/PRODUCT.md"
+    assert os.readlink(linked / "PRODUCT.md") == "docs/decisions/materials/impeccable/PRODUCT.md"
+    assert (linked / "PRODUCT.md").resolve() == linked / "docs/decisions/materials/impeccable/PRODUCT.md"
     assert not (root / "PRODUCT.md").exists()
     assert (root / ".git/info/exclude").read_bytes().endswith(PATTERNS)
 
@@ -366,6 +366,13 @@ def test_grouped_context_and_competing_sources(tmp_path: Path) -> None:
     assert run(root).returncode == 0
     assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
     (root / "docs/materials/impeccable").mkdir(parents=True)
+    before = tree(root)
+    assert run(root).returncode == 2
+    assert tree(root) == before
+
+
+def test_previous_context_is_not_the_default_source(tmp_path: Path) -> None:
+    root, _ = repository(tmp_path, "docs/materials/impeccable")
     before = tree(root)
     assert run(root).returncode == 2
     assert tree(root) == before

@@ -33,7 +33,7 @@ def require_formal(root: Path, anchor: Path) -> None:
     if (root / ".git").exists():
         try:
             matches = []
-            for candidate in sorted({path, previous_path(path), grouped_path(path)}):
+            for candidate in sorted({path, previous_path(path)}):
                 blob = run_git_result(
                     root, "--no-lazy-fetch", "rev-parse", "-q", "--verify", f"HEAD:{candidate}", ok_returncodes=(0, 1)
                 )
@@ -45,7 +45,7 @@ def require_formal(root: Path, anchor: Path) -> None:
             committed = run_git(root, "--no-lazy-fetch", "cat-file", "blob", oid).decode()
         except (GitError, ValueError) as exc:
             raise ProposalInvalidError(f"{path}: cannot verify committed ownership", target_files=[path]) from exc
-        prior = classify_workspace(root, prior_path, text=committed, files=())
+        prior = classify_workspace(root, grouped_path(prior_path), text=committed, files=())
         if prior.kind != "formal":
             raise ProposalInvalidError(
                 f"{path}: the committed source has no verified formal ownership",
@@ -86,7 +86,7 @@ def _history(root: Path, source: str, path: str) -> str:
     """Reject stripped formal bindings. A project's original commit survives relocation and cloning."""
     if run_git_text(root, "rev-parse", "--is-shallow-repository") != "false":
         raise ProposalInvalidError("Queue adoption requires the source history", target_files=[path])
-    paths = sorted({path, previous_path(path), grouped_path(path)})
+    paths = sorted({path, previous_path(path)})
     changes = run_git_text(root, "--no-lazy-fetch", "log", "--format=%H", source, "--", *paths)
     for revision in changes.splitlines()[1:]:
         names = run_git(root, "--no-lazy-fetch", "ls-tree", "-rz", "--name-only", revision, "--", *paths)
@@ -94,7 +94,7 @@ def _history(root: Path, source: str, path: str) -> str:
         if len(prior) != 1 or not prior[0]:
             raise ProposalInvalidError(f"{path} has ambiguous history at {revision}", target_files=paths)
         text = run_git(root, "--no-lazy-fetch", "show", f"{revision}:{prior[0]}").decode()
-        if classify_workspace(root, prior[0], text=text, files=()).kind != "neutral":
+        if classify_workspace(root, grouped_path(prior[0]), text=text, files=()).kind != "neutral":
             raise ProposalInvalidError(f"{path} has conflicting prior ownership at {revision}", target_files=[path])
     return run_git_text(root, "--no-lazy-fetch", "rev-list", "--first-parent", "--max-parents=0", source)
 

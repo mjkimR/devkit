@@ -360,12 +360,12 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
     current = consumer.root / ".devkit/adaptive-dev.md"
     current.write_bytes(b"# Current facts\nGoal: household list\nUnverified: offline merge\n")
     expected_context = current.read_bytes()
-    roadmap = consumer.root / "docs/materials/discovery-roadmap.md"
+    roadmap = consumer.root / "docs/decisions/materials/discovery-roadmap.md"
     roadmap.parent.mkdir(parents=True, exist_ok=True)
     roadmap.write_text("# Proposed roadmap\nInvestigate offline collaboration before implementation.\n")
     expected_roadmap = roadmap.read_bytes()
     assert "shared-backlog" in instructions
-    queued = consumer.root / "docs/proposals/PROP-cancel/proposal.md"
+    queued = consumer.root / "docs/work/proposals/PROP-cancel/proposal.md"
     queued.parent.mkdir(parents=True)
     queued.write_text(
         "---\nid: PROP-cancel\ntitle: Cancel imports\nsummary: Allow cancellation during a long import.\n"
@@ -435,7 +435,7 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     config.write_text(config.read_text() + PROJECT_EXTENSION)
     consumer.write("roles/repo-documenter.md", "# Repository documenter overlay\n")
     consumer.write("notes/release.md", "# Release\n")
-    consumer.write("docs/capabilities/core/CAP-CORE-engine.md", OWNER)
+    consumer.write("docs/behavior/capabilities/core/CAP-CORE-engine.md", OWNER)
     for path in ("src/engine/physics.py", "src/other.py", "scenes/main.tscn", "assets/sprite.png"):
         consumer.write(path, "base\n")
     consumer.git("add", "-A")
@@ -474,7 +474,7 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     assert shown["boundary"]["hub_only"] == [
         "engine.project",
         "uv.lock",
-        "docs/materials/*/status.md",
+        "docs/decisions/materials/*/status.md",
         "pyproject.toml",
     ]
     assert shown["docs"]["ignore"] == ["assets"]
@@ -497,8 +497,10 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     assert _codes(overlap) == ["ADAPTIVE_SCOPE_OVERLAP"]
     assert consumer.adaptive("boundary", "clear", "--task", "src-work")["cleared"] == "src-work"
     # A pattern scope is recorded as written (schema 2) and compared exactly: no overlap with src/engine.
-    notes = consumer.adaptive("boundary", "snapshot", "--task", "notes-work", "--scope", "docs/materials/*/notes.md")
-    assert (notes["boundary"]["schema"], notes["boundary"]["scope"]) == (2, ["docs/materials/*/notes.md"])
+    notes = consumer.adaptive(
+        "boundary", "snapshot", "--task", "notes-work", "--scope", "docs/decisions/materials/*/notes.md"
+    )
+    assert (notes["boundary"]["schema"], notes["boundary"]["scope"]) == (2, ["docs/decisions/materials/*/notes.md"])
     assert consumer.adaptive("boundary", "check")["overlaps"] == []
     assert consumer.adaptive("boundary", "clear", "--task", "notes-work")["cleared"] == "notes-work"
     listed = consumer.adaptive("boundary", "list")["boundaries"]
@@ -515,16 +517,16 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     assert shared["other_tasks"] == [{"task": "other-work", "paths": ["src/other.py"]}]
     consumer.adaptive("boundary", "clear", "--task", "other-work")
     consumer.write("engine.project", "hub\n")
-    consumer.write("docs/materials/m1/status.md", "host\n")
+    consumer.write("docs/decisions/materials/m1/status.md", "host\n")
     violated = consumer.adaptive("boundary", "audit", "--task", "engine-work", expected=1)
     assert _codes(violated) == ["ADAPTIVE_BOUNDARY_VIOLATION"]
     assert {(finding["path"], finding["kind"]) for finding in violated["findings"]} >= {
         ("src/other.py", "outside-scope"),
         ("engine.project", "hub-only"),
-        ("docs/materials/m1/status.md", "hub-only"),
+        ("docs/decisions/materials/m1/status.md", "hub-only"),
     }
     (consumer.root / "engine.project").unlink()
-    (consumer.root / "docs/materials/m1/status.md").unlink()
+    (consumer.root / "docs/decisions/materials/m1/status.md").unlink()
     consumer.git("checkout", "--", "src/other.py")
 
     # plan --tier task --task: the matching domain checks with their environment, runnable as printed.
@@ -566,7 +568,7 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     assert batch["documents"] == [
         {
             "path": "src/engine/physics.py",
-            "owners": [{"id": "CAP-CORE-engine", "path": "docs/capabilities/core/CAP-CORE-engine.md"}],
+            "owners": [{"id": "CAP-CORE-engine", "path": "docs/behavior/capabilities/core/CAP-CORE-engine.md"}],
         }
     ]
     assert batch["uncovered"] == ["tools/build.py"]

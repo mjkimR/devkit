@@ -26,11 +26,11 @@ def _doc(document_id: str, summary: str | None = None, status: str = "active", b
 @pytest.mark.parametrize(
     "path",
     [
-        "docs/capabilities/core/CAP-CORE-a.md",
-        "docs/usecases/core/UC-a.md",
-        "docs/decisions/2026-10/20261001-a.md",
-        "docs/architecture/ARCH-03-context.md",
-        "docs/proposals/PROP-a/proposal.md",
+        "docs/behavior/capabilities/core/CAP-CORE-a.md",
+        "docs/behavior/usecases/core/UC-a.md",
+        "docs/decisions/records/2026-10/20261001-a.md",
+        "docs/system/architecture/ARCH-03-context.md",
+        "docs/work/proposals/PROP-a/proposal.md",
         "specs/2026-10/20261001-a/spec.md",
     ],
 )
@@ -60,8 +60,8 @@ def test_optional_kinds_and_skeletons(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-a/spec.md": _doc("SPEC-a", body="<!-- devkit:skeleton -->\n"),
         "specs/2026-10/20261001-a/plan.md": _doc("PLAN-a"),
-        "docs/materials/MAT-a.md": _doc("MAT-a", "자료"),
-        "docs/proposals/PROP-a/decisions/PADR-a.md": _doc("PADR-a"),
+        "docs/decisions/materials/MAT-a.md": _doc("MAT-a", "자료"),
+        "docs/work/proposals/PROP-a/decisions/PADR-a.md": _doc("PADR-a"),
     }
     assert check(RULE, tmp_path, files) == []
 
@@ -77,8 +77,8 @@ def test_optional_kinds_and_skeletons(tmp_path: Path) -> None:
 )
 @pytest.mark.contract("CAP-DOCS-document-model#summary")
 def test_malformed_summaries(tmp_path: Path, summary: str, message: str) -> None:
-    files = {"docs/capabilities/core/CAP-CORE-a.md": _doc("CAP-CORE-a", summary)}
-    assert _found(check(RULE, tmp_path, files)) == [("docs/capabilities/core/CAP-CORE-a.md", 4, message)]
+    files = {"docs/behavior/capabilities/core/CAP-CORE-a.md": _doc("CAP-CORE-a", summary)}
+    assert _found(check(RULE, tmp_path, files)) == [("docs/behavior/capabilities/core/CAP-CORE-a.md", 4, message)]
 
 
 def test_latin_accents_digits_and_symbols_are_english_enough() -> None:
@@ -86,7 +86,7 @@ def test_latin_accents_digits_and_symbols_are_english_enough() -> None:
 
 
 def test_length_limit(tmp_path: Path) -> None:
-    files = {"docs/capabilities/core/CAP-CORE-a.md": _doc("CAP-CORE-a", "x" * 301)}
+    files = {"docs/behavior/capabilities/core/CAP-CORE-a.md": _doc("CAP-CORE-a", "x" * 301)}
     assert [m for _, _, m in _found(check(RULE, tmp_path, files))] == [
         "summary has 301 characters; keep it to one or two sentences (300 at most)"
     ]
@@ -95,16 +95,16 @@ def test_length_limit(tmp_path: Path) -> None:
 def test_history_and_targets(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-done/spec.md": _doc("SPEC-done", status="completed"),
-        "docs/capabilities/core/CAP-CORE-a.md": _doc("CAP-CORE-a"),
-        "docs/capabilities/core/CAP-CORE-b.md": _doc("CAP-CORE-b"),
+        "docs/behavior/capabilities/core/CAP-CORE-a.md": _doc("CAP-CORE-a"),
+        "docs/behavior/capabilities/core/CAP-CORE-b.md": _doc("CAP-CORE-b"),
     }
     assert [f for f, _, _ in _found(check(RULE, tmp_path, files))] == [
-        "docs/capabilities/core/CAP-CORE-a.md",
-        "docs/capabilities/core/CAP-CORE-b.md",
+        "docs/behavior/capabilities/core/CAP-CORE-a.md",
+        "docs/behavior/capabilities/core/CAP-CORE-b.md",
     ]
-    assert [f for f, _, _ in _found(check(RULE, tmp_path, targets=["docs/capabilities/core/CAP-CORE-b.md"]))] == [
-        "docs/capabilities/core/CAP-CORE-b.md"
-    ]
+    assert [
+        f for f, _, _ in _found(check(RULE, tmp_path, targets=["docs/behavior/capabilities/core/CAP-CORE-b.md"]))
+    ] == ["docs/behavior/capabilities/core/CAP-CORE-b.md"]
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#summary")
@@ -112,10 +112,10 @@ def test_milestone_summary_required_and_history_targeting(tmp_path: Path) -> Non
     from devkit_agt.features.rules.services.testing import check
 
     files = {
-        "docs/roadmap/MS-a.md": "---\nid: MS-a\nstatus: active\n---\n",
-        "docs/roadmap/MS-old.md": "---\nid: MS-old\nstatus: done\n---\n",
+        "docs/work/roadmap/MS-a.md": "---\nid: MS-a\nstatus: active\n---\n",
+        "docs/work/roadmap/MS-old.md": "---\nid: MS-old\nstatus: done\n---\n",
     }
-    assert _found(check(RULE, tmp_path, files)) == [("docs/roadmap/MS-a.md", 1, "MS-a has no summary")]
-    assert _found(check(RULE, tmp_path, targets=["docs/roadmap/MS-old.md"])) == [
-        ("docs/roadmap/MS-old.md", 1, "MS-old has no summary")
+    assert _found(check(RULE, tmp_path, files)) == [("docs/work/roadmap/MS-a.md", 1, "MS-a has no summary")]
+    assert _found(check(RULE, tmp_path, targets=["docs/work/roadmap/MS-old.md"])) == [
+        ("docs/work/roadmap/MS-old.md", 1, "MS-old has no summary")
     ]

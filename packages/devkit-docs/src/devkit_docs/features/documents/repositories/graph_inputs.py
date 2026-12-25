@@ -13,6 +13,7 @@ from devkit.advisory import Actor, AdvisoryError, Retry
 from devkit_agt.features.rules import commit_index
 from devkit_core.core import GitError, run_git
 from devkit_core.core.git import run_git_result
+from devkit_dist.base.docs_layout import grouped_path
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
 from devkit_docs.features.documents.models.namespace import Namespace
@@ -21,7 +22,7 @@ from devkit_docs.features.documents.repositories.config import captured_docs_con
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
     DocumentIndex,
-    in_remark_store,
+    in_live_store,
     is_document_path,
 )
 
@@ -33,7 +34,7 @@ class Snapshot:
     identity: str
     files: dict[str, str]
     config: str | None
-    layout_paths: tuple[str, ...] = ()
+    pinned: bool = False
 
 
 def load(root: Path, snapshot: Snapshot) -> tuple[DocumentIndex, tuple[Namespace, ...]]:
@@ -43,14 +44,15 @@ def load(root: Path, snapshot: Snapshot) -> tuple[DocumentIndex, tuple[Namespace
     index = DocumentIndex.load(
         root,
         # The capture preserves walk order for diagnostics and duplicate declarations.
-        files=(root / path for path in (*snapshot.files, *snapshot.layout_paths)),
+        files=(root / path for path in snapshot.files),
         read=lambda path: snapshot.files[path.relative_to(root).as_posix()],
         namespace_names={entry.name for entry in namespaces},
+        pinned=snapshot.pinned,
     )
     return index, tuple(namespaces)
 
 
-def _snapshot(source: str, contents: dict[str, bytes], layout: tuple[str, ...] = ()) -> Snapshot:
+def _snapshot(source: str, contents: dict[str, bytes], *, pinned: bool = False) -> Snapshot:
     """Hash the exact bytes and supply files in the ordinary walk's files-before-subdirectories order."""
     digest = sha256(source.encode())
     files: dict[str, str] = {}
@@ -62,9 +64,7 @@ def _snapshot(source: str, contents: dict[str, bytes], layout: tuple[str, ...] =
         except UnicodeDecodeError as exc:
             raise ValueError(f"{path} is not UTF-8") from exc
     config = files.pop(_CONFIG, None)
-    for name in sorted(layout):
-        digest.update(b"\0layout\0" + name.encode())
-    return Snapshot(digest.hexdigest(), files, config, tuple(sorted(layout)))
+    return Snapshot(digest.hexdigest(), files, config, pinned)
 
 
 def _blobs(root: Path, entries: dict[str, bytes]) -> dict[str, bytes]:
@@ -85,7 +85,7 @@ def _blobs(root: Path, entries: dict[str, bytes]) -> dict[str, bytes]:
     return contents
 
 
-def _entries(listing: bytes, layout: list[str], *, staged: bool) -> dict[str, bytes]:
+def _entries(listing: bytes, *, staged: bool) -> dict[str, bytes]:
     entries: dict[str, bytes] = {}
     if not listing:
         return entries
@@ -102,10 +102,9 @@ def _entries(listing: bytes, layout: list[str], *, staged: bool) -> dict[str, by
         if mode not in (b"100644", b"100755"):
             continue
         path = os.fsdecode(raw_path)
-        if path == _CONFIG or is_document_path(path) or workflow_record_path(path):
+        layout = path if staged else grouped_path(path)
+        if path == _CONFIG or is_document_path(layout) or workflow_record_path(layout):
             entries[path] = oid
-        elif path.startswith("docs/") and not in_remark_store(path) and "/." not in path:
-            layout.append(path)
     return entries
 
 
@@ -125,9 +124,8 @@ def _head(root: Path, commit: str | None) -> Snapshot:
     if commit is None:
         return _snapshot("unborn", {})
     listing = run_git(root, "ls-tree", "-r", "-z", commit, "--", *SOURCE_DIRECTORIES, _CONFIG)
-    layout: list[str] = []
-    entries = _entries(listing, layout, staged=False)
-    return _snapshot(commit, _blobs(root, entries), tuple(layout))
+    entries = _entries(listing, staged=False)
+    return _snapshot(commit, _blobs(root, entries), pinned=True)
 
 
 def _staged(root: Path, commit: str | None) -> Snapshot:
@@ -138,8 +136,7 @@ def _staged(root: Path, commit: str | None) -> Snapshot:
         selected = os.fsdecode(run_git(root, "rev-parse", "--git-path", "index").removesuffix(b"\n"))
     if selected is not None:
         (root / selected).stat()
-    layout: list[str] = []
-    entries = _entries(run_git(root, "ls-files", "--stage", "-z", index=index), layout, staged=True)
+    entries = _entries(run_git(root, "ls-files", "--stage", "-z", index=index), staged=True)
     # Intent-to-add has the same stage and object ID as a real empty file. Compare Git's two
     # interpretations including status: a tracked file removed and added back with -N
     # appears as a modification in one and a deletion in the other.
@@ -148,7 +145,7 @@ def _staged(root: Path, commit: str | None) -> Snapshot:
     visible = run_git(root, *diff, "--ita-visible-in-index", *base, index=index)
     if visible != run_git(root, *diff, "--ita-invisible-in-index", *base, index=index):
         raise ValueError("stage or remove intent-to-add entries")
-    return _snapshot("index", _blobs(root, entries), tuple(layout))
+    return _snapshot("index", _blobs(root, entries))
 
 
 def _optional_mode(path: Path) -> int:
@@ -160,7 +157,6 @@ def _optional_mode(path: Path) -> int:
 
 def _working(root: Path) -> Snapshot:
     contents: dict[str, bytes] = {}
-    layout: list[str] = []
     config = root / _CONFIG
     if stat.S_ISDIR(_optional_mode(config.parent)) and stat.S_ISREG(_optional_mode(config)):
         contents[_CONFIG] = config.read_bytes()
@@ -173,13 +169,11 @@ def _working(root: Path) -> Snapshot:
                     continue
                 relative = f"{directory}/{child.name}"
                 mode = child.stat(follow_symlinks=False).st_mode
-                if stat.S_ISDIR(mode) and not in_remark_store(relative + "/"):
+                if stat.S_ISDIR(mode) and in_live_store(relative):
                     pending.append(relative)
                 elif stat.S_ISREG(mode) and (is_document_path(relative) or workflow_record_path(relative)):
                     contents[relative] = Path(child.path).read_bytes()
-                elif stat.S_ISREG(mode) and relative.startswith("docs/"):
-                    layout.append(relative)
-    return _snapshot("working", contents, tuple(layout))
+    return _snapshot("working", contents)
 
 
 def capture(root: Path, staged: bool) -> tuple[Snapshot, Snapshot]:

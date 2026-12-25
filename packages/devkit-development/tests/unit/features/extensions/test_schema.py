@@ -58,7 +58,7 @@ def test_fixture_extension_parses_without_findings():
     assert [gate.name for gate in contribution.gates] == ["playtest", "milestone"]
     assert contribution.gates[0].checks[0].tier == "gate:playtest"
     assert contribution.routes[2] == Route("frame re-examination", "fixture-domain", None, "frame-review")
-    assert contribution.hub_only == ("engine.project", "uv.lock", "docs/materials/*/status.md")
+    assert contribution.hub_only == ("engine.project", "uv.lock", "docs/decisions/materials/*/status.md")
     assert contribution.docs_ignore == ("assets",)
     assert contribution.entry_read == ("references/phases.md",)
     assert contribution.headings == ("Play evidence index", "Pilot branches")
@@ -154,10 +154,13 @@ def test_prefixes_are_normalized_and_deduplicated():
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
 def test_hub_only_keeps_patterns_beside_normalized_prefixes():
-    data = {"schema": 2, "boundary": {"hub_only": ["docs/materials/*/status.md", "uv.lock/", "**/*.lock/", "*.lock"]}}
+    data = {
+        "schema": 2,
+        "boundary": {"hub_only": ["docs/decisions/materials/*/status.md", "uv.lock/", "**/*.lock/", "*.lock"]},
+    }
     contribution, findings = parse(data, BUNDLE)
     assert findings == []
-    assert contribution.hub_only == ("docs/materials/*/status.md", "uv.lock", "**/*.lock", "*.lock")
+    assert contribution.hub_only == ("docs/decisions/materials/*/status.md", "uv.lock", "**/*.lock", "*.lock")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")

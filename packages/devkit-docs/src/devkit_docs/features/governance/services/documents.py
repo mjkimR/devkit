@@ -35,7 +35,7 @@ from pathlib import Path
 from devkit_agt.features.rules import RuleContext
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
-from devkit_dist.base.docs_layout import docs_directory
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
@@ -53,9 +53,7 @@ def _source_files(ctx: RuleContext) -> list[Path]:
         path
         for directory in SOURCE_DIRECTORIES
         if (root / directory).is_dir()
-        for path in ctx.cache.find_files(
-            root / directory, extensions=None if directory == "docs" else (".md", ".yaml", ".yml")
-        )
+        for path in ctx.cache.find_files(root / directory, extensions=(".md", ".yaml", ".yml"))
     ]
 
 
@@ -117,10 +115,17 @@ def namespaces(ctx: RuleContext) -> tuple[Namespace, ...]:
 
 
 def require_layout(ctx: RuleContext) -> None:
-    """Refuse a dependent fix before choosing between competing homes."""
-    for name in ("docs", *(item.docs for item in namespaces(ctx))):
-        if not ctx.has_targets or any(path.startswith(name + "/") for path in ctx.changed_files):
-            docs_directory(ctx.workspace_root / name, "steering")
+    """Check only the roots a fix may write, treating each package independently."""
+    roots = {"docs", *(item.docs for item in namespaces(ctx))}
+    if ctx.has_targets:
+        selected = set()
+        for path in ctx.changed_files:
+            if path.startswith("docs/"):
+                parts = path.split("/", 3)
+                selected.add("/".join(parts[:3]) if len(parts) == 4 and parts[1] == "packages" else "docs")
+        roots &= selected
+    for name in sorted(roots):
+        check_docs_root(ctx.workspace_root / name)
 
 
 def explicitly_targeted(ctx: RuleContext, path: str) -> bool:
@@ -136,5 +141,5 @@ def reportable(ctx: RuleContext, index: DocumentIndex, document: Document) -> bo
 
 
 def is_material(document: Document) -> bool:
-    """Free-form materials (``docs/materials/``, any ``/materials/`` directory) follow no authoring convention."""
-    return document.path.startswith("docs/materials/") or "/materials/" in document.path
+    """Free-form materials (``docs/decisions/materials/``, any ``/materials/`` directory) follow no authoring convention."""
+    return "/materials/" in document.path

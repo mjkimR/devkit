@@ -49,7 +49,7 @@ from devkit_docs.features.documents.services.workspace import classify_workspace
 
 from devkit_spec.base.axes import is_sdd_owned
 from devkit_spec.base.errors import PostFinishCleanupNotice, ProposalCleanupWarning, SpecError
-from devkit_spec.base.units import PROPOSAL_ROOTS, is_spec_dir
+from devkit_spec.base.units import is_spec_dir, proposal_unit
 from devkit_spec.features.proposals.usecases.prune import PruneProposalsUseCase
 from devkit_spec.features.proposals.usecases.scaffold import require_slug
 from devkit_spec.features.scope.models.model import Verdict
@@ -72,21 +72,20 @@ def _cleanup_enabled(base: Path, slug: str, tip: str | None = None) -> bool:
     slug = _prune_slug(slug)
     if not slug:
         return installed
-    proposals = [f"{prefix}/PROP-{slug}/proposal.md" for prefix in PROPOSAL_ROOTS]
+    bundle = proposal_unit(slug)
+    proposal = f"{bundle}/proposal.md"
     if tip is None:
         paths = [p.relative_to(base).as_posix() for p in base.glob(f"specs/*/*-{slug}/spec.md")]
-        for proposal in proposals:
-            if (base / proposal).exists():
-                paths.append(proposal)
-            paths.extend(p.relative_to(base).as_posix() for p in base.glob(f"docs/packages/*/{proposal[5:]}"))
+        if (base / proposal).exists():
+            paths.append(proposal)
+        paths.extend(p.relative_to(base).as_posix() for p in base.glob(f"docs/packages/*/{proposal[5:]}"))
     else:
-        bundles = [f"{prefix}/PROP-{slug}" for prefix in PROPOSAL_ROOTS]
-        raw = run_git(base, "ls-tree", "-rz", "--name-only", tip, "--", "specs", *bundles, "docs/packages")
+        raw = run_git(base, "ls-tree", "-rz", "--name-only", tip, "--", "specs", bundle, "docs/packages")
         paths = raw.decode("utf-8", errors="surrogateescape").split("\0")
     anchors = [
         path
         for path in paths
-        if unnamespaced(path) in proposals
+        if unnamespaced(path) == proposal
         or (path.endswith("/spec.md") and path.count("/") == 3 and is_spec_dir(PurePosixPath(path).parent.name, slug))
     ]
     for path in anchors:
@@ -120,10 +119,7 @@ def _prune_step(
     except SpecError:  # a slug that cannot name a proposal has none to prune
         pruned = []
     except OSError as exc:  # a directory that cannot be listed or removed: report it and still sweep
-        target = next(
-            (f"{p}/PROP-{slug}" for p in PROPOSAL_ROOTS if (base / p / f"PROP-{slug}").is_dir()),
-            f"{PROPOSAL_ROOTS[-1]}/PROP-{slug}",
-        )
+        target = proposal_unit(slug)
         lines.append(
             ProposalCleanupWarning(
                 f"the empty proposal directories of {target} could not be pruned: {exc}",
@@ -177,23 +173,19 @@ def _proposal_targets(context: IntegrationContext) -> tuple[CleanupTarget, ...]:
     slug = _prune_slug(slug_of(plan.branch))
     if not slug:
         return ()
-    targets = []
-    for prefix in PROPOSAL_ROOTS:
-        identity = f"{prefix}/PROP-{slug}"
-        history = run_git(
-            Path(plan.base),
-            "log",
-            "-1",
-            "--full-history",
-            "--format=%H",
-            plan.source_sha,
-            plan.target_sha,
-            "--",
-            identity,
-        )
-        if history.strip():
-            targets.append(CleanupTarget(KIND_PROPOSAL, identity, plan.source_sha))
-    return tuple(targets)
+    identity = proposal_unit(slug)
+    history = run_git(
+        Path(plan.base),
+        "log",
+        "-1",
+        "--full-history",
+        "--format=%H",
+        plan.source_sha,
+        plan.target_sha,
+        "--",
+        identity,
+    )
+    return (CleanupTarget(KIND_PROPOSAL, identity, plan.source_sha),) if history.strip() else ()
 
 
 def _parse_targets(

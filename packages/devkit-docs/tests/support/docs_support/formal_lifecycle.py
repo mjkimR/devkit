@@ -19,6 +19,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from devkit_dist.base.docs_layout import GROUPED
 
 SDD = "sdd"
 ADAPTIVE = "adaptive-dev"
@@ -34,7 +35,7 @@ HISTORY_TEXT = '---\nid: SPEC-history\nsummary: "Retained historical delivery."\
 def home(root: str, directory: str, identifier: str, area: str = AREA) -> str:
     """The ID-named directory that moves with its document: a DESIGN bundle, or a DOMAIN/OPS support parent."""
     scope = f"/{area}" if directory in AREA_DIRECTORIES else ""
-    return f"{root}/{directory}{scope}/{identifier}"
+    return f"{root}/{GROUPED[directory]}{scope}/{identifier}"
 
 
 def canonical(root: str, directory: str, identifier: str, area: str = AREA) -> str:

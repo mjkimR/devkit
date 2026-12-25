@@ -54,8 +54,8 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 it('Files preserves same/peer encoded fragments and raw anchors without reloading same-path content', async () => {
-	const a = 'docs/designs/DESIGN-a.md',
-		b = 'docs/designs/DESIGN-b.md';
+	const a = 'docs/system/designs/DESIGN-a.md',
+		b = 'docs/system/designs/DESIGN-b.md';
 	const source = repository({
 		[a]: page('DESIGN-a', '[Within](#details)\n\n[Peer](DESIGN-b.md#peer%20details)\n\n## Details'),
 		[b]: page(
@@ -128,7 +128,7 @@ it.each([false, true])(
 	}
 );
 it('same-artifact fragments scroll without a second blob read or new document history', async () => {
-	const path = 'docs/designs/DESIGN-a/artifacts/example.md';
+	const path = 'docs/system/designs/DESIGN-a/artifacts/example.md';
 	const source = repository({ [path]: '# Example\n\n[Second](#second)\n\n## Second' });
 	render(SddViewer, { dataSource: source });
 	await openFile(path);
@@ -141,8 +141,8 @@ it('same-artifact fragments scroll without a second blob read or new document hi
 	expect(source.treeRecursive).not.toHaveBeenCalled();
 });
 it('Files supporting SVG links preserve the view fragment and dispose the base preview URL exactly once', async () => {
-	const parent = 'docs/designs/DESIGN-a.md',
-		path = 'docs/designs/DESIGN-a/artifacts/figure.svg';
+	const parent = 'docs/system/designs/DESIGN-a.md',
+		path = 'docs/system/designs/DESIGN-a/artifacts/figure.svg';
 	const source = repository({
 		[parent]: '# Parent\n\n[Figure](DESIGN-a/artifacts/figure.svg#named%20view)',
 		[path]:

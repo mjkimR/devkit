@@ -45,7 +45,7 @@ def root(tmp_path: Path) -> Path:
 
 def _of(root: Path, slug: str) -> RuleEntrypoints:
     (rule,) = (rule for rule in rules_with_markers(TEXT)[0] if rule.slug == slug)
-    return rule_entrypoints(root, TEXT, rule, f"CAP-A-x#{slug}", "docs/capabilities/a/CAP-A-x.md")
+    return rule_entrypoints(root, TEXT, rule, f"CAP-A-x#{slug}", "docs/behavior/capabilities/a/CAP-A-x.md")
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#rule-entrypoints")
@@ -66,7 +66,9 @@ def test_every_bad_item_is_left_out_with_a_warning(root: Path) -> None:
     assert "not a literal workspace-relative path" in messages[2]
     assert "not a literal workspace-relative path" in messages[3]
     assert "not a code span" in messages[4]
-    assert {tuple(warning.target_files) for warning in found.invalid} == {("docs/capabilities/a/CAP-A-x.md:6",)}
+    assert {tuple(warning.target_files) for warning in found.invalid} == {
+        ("docs/behavior/capabilities/a/CAP-A-x.md:6",)
+    }
 
 
 @pytest.mark.parametrize("slug", ["fenced", "commented", "spanned", "without"])

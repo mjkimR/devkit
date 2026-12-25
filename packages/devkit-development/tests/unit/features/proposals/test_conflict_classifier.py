@@ -7,7 +7,7 @@ import pytest
 from devkit_spec.features.proposals.services.conflicts import SideState, decide, normalize, scan_reason, side_state
 
 DECLARED = {"SPEC-a", "SPEC-b"}
-PATH = "docs/proposals/PROP-x/proposal.md"
+PATH = "docs/work/proposals/PROP-x/proposal.md"
 BASE = (
     "---\nid: PROP-x\nstatus: draft\ndepends_on:\n  - PROP-a\n---\n\n# [PROP-x] X\n\n"
     "After [PROP-a] and `PROP-b`; see `PADR-y`.\n\n```text\nPROP-a in code\n```\n"
@@ -69,7 +69,7 @@ def test_decide(task: SideState, base: SideState, expected: tuple[str | None, st
 @pytest.mark.parametrize(
     ("path", "expected"),
     [
-        ("docs/proposals/PROP-x/proposal.md", None),
+        ("docs/work/proposals/PROP-x/proposal.md", None),
         ("specs/2026-12/20261204-x/spec.md", None),
         ("specs/2026-01/20260101-old/feedback/FB-x.md", None),
         ("specs/2026-01/20260101-old/spec.md", "outside-scan"),

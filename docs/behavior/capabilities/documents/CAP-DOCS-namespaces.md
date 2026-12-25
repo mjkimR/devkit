@@ -81,11 +81,10 @@ Every document belongs to exactly one namespace:
 5. Identity stays global: `resolve`, `refs` and the reference rules MUST ignore namespaces. Agents SHOULD use
    `--all-namespaces` to see cross-package impact.
 
-6. **Background provider**: WHEN the declaration is `docs/reference/background` and the project uses the
-   previous layout, the provider MUST also list `docs/steering` even with no namespace registry.
-7. **Package background**: WHEN listing or mentioning package background, the provider MUST choose the
-   directory independently for each registered docs root. A conflict fails the provider and produces
-   `CONTEXT_DOCUMENTS_EXTENSION_FAILED`. The declared project directory can still appear in partial output.
+6. **Background provider**: The docs bundle MUST declare `docs/reference/background` for project
+   context, including projects without registered namespaces.
+7. **Package background**: WHEN listing or mentioning package background, the provider MUST mirror
+   the declaration at `docs/packages/<name>/reference/background` for each registered namespace.
 
 ### 3.4 Rules
 

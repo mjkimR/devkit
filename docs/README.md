@@ -29,7 +29,7 @@ unit. Adaptive leaves the choice to the Host. Check the exceptions and basis at 
 uv run devkit docs choices --subject delegation --namespace global --text
 ```
 
-For an installed tree, follow [the upgrade procedure](reference/development/reference/docs.md#switch-an-installed-root).
+Move existing files manually to the grouped paths above. Compare occupied destinations before moving files.
 
 ## 1. Documentation Directory Map
 

@@ -30,9 +30,9 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse, scalar
-from devkit_dist.base.docs_layout import GROUPED, docs_directory
+from devkit_dist.base.docs_layout import GROUPED, check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
-from devkit_docs.base.layout import EFFORTS, PROPOSAL_FILE, TARGET_DOCS
+from devkit_docs.base.layout import EFFORTS, PROPOSAL_FILE, PROPOSALS, TARGET_DOCS
 from devkit_docs.features.documents import MILESTONE_ARCHIVED_STATUSES, DocumentIndex
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.repositories.config import read_docs_config
@@ -54,7 +54,7 @@ from devkit_spec.base.errors import (
     ProposalWorkflowError,
     SpecError,
 )
-from devkit_spec.base.units import PROPOSAL_ROOTS, proposal_anchor, proposal_unit
+from devkit_spec.base.units import proposal_anchor, proposal_unit
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import SLUG_LIMIT, planning_branch_elsewhere
 from devkit_spec.features.proposals.services.adoption import prepare_adoption, require_formal
@@ -242,11 +242,11 @@ def require_summary(summary: str | None) -> str | None:
 
 
 def bundle_dir(root: Path, slug: str) -> Path:
-    return root / proposal_unit(root, slug)
+    return root / proposal_unit(slug)
 
 
 def single_file(root: Path, slug: str) -> Path:
-    return root / f"{proposal_unit(root, slug)}.md"
+    return root / f"{proposal_unit(slug)}.md"
 
 
 def check_spec_conflict(index: DocumentIndex, slug: str) -> None:
@@ -299,7 +299,6 @@ class CreatedProposal:
 
 
 def _proposal(
-    root: Path,
     slug: str,
     title: str,
     area: str,
@@ -345,7 +344,7 @@ size: M                               # advisory estimate, gates nothing: S | M 
   owns:
     - {scalar(area)}
   excludes:
-    - docs/{docs_directory(root / "docs", DECISIONS)}/
+    - docs/{GROUPED[DECISIONS]}/
 {task_kind_line}
 {supersedes_line}{decompose_line}---
 
@@ -378,13 +377,7 @@ size: M                               # advisory estimate, gates nothing: S | M 
 """
 
 
-def _target_docs(root: Path, slug: str, title: str, created: str, namespace: str) -> str:
-    grouped = docs_directory(root / "docs", "proposals") == GROUPED["proposals"]
-    layout = GROUPED if grouped else {}
-    background = layout.get("steering", "steering")
-    package_background = background
-    if namespace and namespace != GLOBAL and namespace in known_namespaces(root):
-        package_background = docs_directory(root / "docs/packages" / namespace, "steering")
+def _target_docs(slug: str, title: str, created: str) -> str:
     return f"""---
 id: PROP-{slug}-target
 title: Target Living Spec Structure for PROP-{slug}
@@ -402,7 +395,7 @@ This document defines the target blueprint of the Living Spec changes proposal P
 
 ---
 
-## 1. System Capabilities Plan (docs/{layout.get("capabilities", "capabilities")}/)
+## 1. System Capabilities Plan (docs/{GROUPED["capabilities"]}/)
 
 <Write each capability rule the proposal adds or changes as a rule draft here, a change under a different bold name
 whose first sentence is Replaces **<current name>**., plus removed rules, new, renamed or retired documents, scope,
@@ -411,26 +404,26 @@ Development.>
 
 ---
 
-## 2. Use Cases Plan (docs/{layout.get("usecases", "usecases")}/)
+## 2. Use Cases Plan (docs/{GROUPED["usecases"]}/)
 
 <Specify new or modified UC documents, their scenarios and updated acceptance criteria.>
 
-### Screens (docs/{layout.get("ux", "ux")}/)
+### Screens (docs/{GROUPED["ux"]}/)
 
 <Only when the proposal changes what a person sees: one draft per screen, modal or panel in the ux template's shape
-(ux-writing), with the use case step citations and root docs/{background}/ux-objects.md or namespace
-  docs/packages/<name>/{package_background}/ux-objects.md rows they need; read both registers for namespace UX. Write IDs this proposal
+(ux-writing), with the use case step citations and root docs/{GROUPED["steering"]}/ux-objects.md or namespace
+  docs/packages/<name>/{GROUPED["steering"]}/ux-objects.md rows they need; read both registers for namespace UX. Write IDs this proposal
 creates as plain text. Drop this subsection otherwise.>
 
 ---
 
-## 3. Architecture & Decision Impact (docs/{layout.get("architecture", "architecture")}/ & docs/{layout.get("decisions", "decisions")}/)
+## 3. Architecture & Decision Impact (docs/{GROUPED["architecture"]}/ & docs/{GROUPED["decisions"]}/)
 
 <Specify impacted ARCH documents and candidate ADRs (PADRs).>
 
 ---
 
-## 4. Development Conventions & Governance (docs/{layout.get("development", "development")}/ & .devkit/)
+## 4. Development Conventions & Governance (docs/{GROUPED["development"]}/ & .devkit/)
 
 <Specify new rules, workflows, skills, or CLI changes.>
 
@@ -528,7 +521,7 @@ def _require_not_in_planning(root: Path, slug: str, what: str) -> None:
         f"PROP-{slug} is in Planning on {branch}; {what} is written on that branch only",
         target_files=[rel],
         fix=f"Run it in the checkout of {branch} ({DEVKIT} worktree start plan-{slug} --existing-branch {branch}"
-        f" --unit {proposal_unit(root, slug)} attaches one), or wait until that branch is merged and removed",
+        f" --unit {proposal_unit(slug)} attaches one), or wait until that branch is merged and removed",
     )
 
 
@@ -579,9 +572,9 @@ def _add_target_docs(root: Path, slug: str, given: list[str], today: date | None
     meta = _existing_meta(root, proposal)
     namespace = _text(meta, "namespace") or (GLOBAL if read_docs_config(root).namespaces else None)
     planning, dev = _text(meta, "planning_effort"), _text(meta, "dev_effort")
-    text = _target_docs(
-        root, slug, _text(meta, "title") or slug, (today or date.today()).isoformat(), _text(meta, "namespace")
-    )
+    if namespace and namespace != GLOBAL and namespace in known_namespaces(root):
+        check_docs_root(root / "docs/packages" / namespace)
+    text = _target_docs(slug, _text(meta, "title") or slug, (today or date.today()).isoformat())
     from devkit_spec.features.proposals.usecases.specs import roll_back
 
     try:
@@ -654,6 +647,7 @@ class CreateProposalUseCase(BaseUseCase):
         root = root.resolve()
         original = slug
         slug = new_slug(slug)
+        check_docs_root(root / "docs")
         bundle = bundle_dir(root, slug)
         proposal = bundle / PROPOSAL_FILE
         if from_queue or (with_target_docs and proposal.is_file()):
@@ -681,16 +675,12 @@ class CreateProposalUseCase(BaseUseCase):
                     "--from-queue requires --task-context and --task-kind feature or bugfix without creation options",
                     target_files=given or ["--task-context" if continuation is None else "--task-kind"],
                 )
-        alternate = sorted(
-            path
-            for prefix in PROPOSAL_ROOTS
-            for path in root.glob(f"docs/packages/*/{prefix.removeprefix('docs/')}/PROP-{slug}/{PROPOSAL_FILE}")
-        )
+        alternate = sorted(root.glob(f"docs/packages/*/{PROPOSALS.removeprefix('docs/')}/PROP-{slug}/{PROPOSAL_FILE}"))
         if alternate:
             raise ProposalExistsError(
                 f"PROP-{slug} has a package-local anchor outside the formal proposal layout",
                 target_files=[path.relative_to(root).as_posix() for path in alternate],
-                fix=f"Resolve ownership before pickup. Formal proposals use {proposal_unit(root, slug)} with namespace metadata",
+                fix=f"Resolve ownership before pickup. Formal proposals use {proposal_unit(slug)} with namespace metadata",
             )
         index = None
         adoption = None
@@ -727,14 +717,11 @@ class CreateProposalUseCase(BaseUseCase):
         replaced = _supersedes(supersedes, slug)
         _check_superseded(root, replaced)
         title = (title or "").strip() or slug
-        area_root = root / "docs/packages" / namespace if namespace and namespace != GLOBAL else root / "docs"
-        area = (target_area or "").strip() or f"{docs_directory(area_root, 'capabilities')}/<area>/"
+        if namespace and namespace != GLOBAL:
+            check_docs_root(root / "docs/packages" / namespace)
+        area = (target_area or "").strip() or f"{GROUPED['capabilities']}/<area>/"
         area = area if area.endswith("/") else area + "/"
-        for existing in (
-            bundle,
-            single_file(root, slug),
-            *(root / prefix / f"PROP-{slug}" for prefix in PROPOSAL_ROOTS),
-        ):
+        for existing in (bundle, single_file(root, slug)):
             if from_queue and existing == bundle:
                 continue
             if existing.exists():
@@ -768,7 +755,6 @@ class CreateProposalUseCase(BaseUseCase):
         else:
             written: list[Path] = []
             text = _proposal(
-                root,
                 slug,
                 title,
                 area,
@@ -783,7 +769,7 @@ class CreateProposalUseCase(BaseUseCase):
                 decomposed_from=decomposed_from,
                 needs_decompose=needs_decompose,
             )
-            blueprint = _target_docs(root, slug, title, created, namespace or "") if target_docs else ""
+            blueprint = _target_docs(slug, title, created) if target_docs else ""
             check_generated_binding(root, proposal, text, binding)
             try:
                 make_dirs(bundle, written)
@@ -868,6 +854,7 @@ class CreateProposalDecisionUseCase(BaseUseCase):
                 " title as it is",
                 limit=None,
             )
+        check_docs_root(root / "docs")
         bundle = bundle_dir(root, slug)
         if not bundle.is_dir():
             rel = bundle.relative_to(root).as_posix()

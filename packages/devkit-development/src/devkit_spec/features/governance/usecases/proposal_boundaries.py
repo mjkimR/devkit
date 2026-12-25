@@ -8,7 +8,7 @@ Checks every proposal anchor (``docs/work/proposals/PROP-<slug>/proposal.md`` or
 - every other entry is a literal repository-relative path (``devkit_spec.features.entrypoints.normalize``) that resolves,
   tried in order, relative to the repository root, to the proposal's namespace docs root (``docs/packages/<name>/``,
   when ``namespace`` names a registered namespace), to ``docs/``, then as a capability area under the namespace's and
-  the global ``capabilities/``. A trailing ``/`` requires a directory. A snapshot run (``check --staged``, ``--ci``)
+  the global ``behavior/capabilities/``. A trailing ``/`` requires a directory. A snapshot run (``check --staged``, ``--ci``)
   resolves in the snapshot's tree.
 
 ``boundaries.excludes`` is not checked. A warning, not fixable: the rule cannot know the intended area. Reported for
@@ -25,7 +25,6 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
 from devkit_core.core.yaml import safe_compose
-from devkit_dist.base.docs_layout import grouped_path
 from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.base.layout import unnamespaced
 from devkit_docs.features.documents import Document
@@ -83,7 +82,7 @@ class ProposalBoundariesRule(BaseRule):
         namespace = document.frontmatter.get("namespace")
         docs_root = docs_roots.get(namespace) if isinstance(namespace, str) else None
         roots = ["", *([f"{docs_root}/"] if docs_root else []), "docs/"]
-        areas = [area for base in roots[1:] for area in (base + "capabilities/", grouped_path(base + "capabilities/"))]
+        areas = [base + "behavior/capabilities/" for base in roots[1:]]
         candidates = [*roots, *areas]
         found: list[Violation] = []
 

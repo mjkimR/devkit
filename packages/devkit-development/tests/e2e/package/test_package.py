@@ -108,7 +108,7 @@ def test_devkit_add_deploys_the_pair_and_its_rules_run(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     for entry in ("spec", "adaptive-dev", "steer"):
         assert (deployed / "skills" / entry / "SKILL.md").is_file()
-    doc = tmp_path / "docs/capabilities/core/CAP-CORE-a.md"
+    doc = tmp_path / "docs/behavior/capabilities/core/CAP-CORE-a.md"
     doc.parent.mkdir(parents=True)
     doc.write_text("---\nid: CAP-CORE-a\nstatus: active\n---\nSee `UC-missing`.\n", encoding="utf-8")
     check = _devkit("rules", "check", "-w", str(tmp_path))

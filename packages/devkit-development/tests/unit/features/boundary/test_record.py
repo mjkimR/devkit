@@ -35,7 +35,7 @@ def test_round_trip():
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot", "CAP-DLV-adaptive-kernel#glob-scope")
 def test_a_pattern_scope_is_schema_2_and_a_literal_scope_stays_schema_1():
-    scope = ["docs/materials/*/status.md", "src"]
+    scope = ["docs/decisions/materials/*/status.md", "src"]
     record = BoundaryRecord.from_dict(data(schema=2, scope=scope), "engine")
     assert record.schema == 2
     assert record.to_dict() == data(schema=2, scope=scope)

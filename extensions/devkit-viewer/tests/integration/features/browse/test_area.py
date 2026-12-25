@@ -35,15 +35,15 @@ def _doc(document_id: str, status: str = "active", header: str = "", body: str =
 
 FILES = {
     ".devkit/config.toml": CONFIG,
-    "docs/capabilities/a/CAP-A-x.md": _doc(
+    "docs/behavior/capabilities/a/CAP-A-x.md": _doc(
         "CAP-A-x", header="area: a\nentrypoints: [src/x.py]\n", body="\n## 3. Rules\n\n1. **First**: the first rule.\n"
     ),
-    "docs/usecases/a/UC-a-u.md": _doc("UC-a-u", header="area: a\n"),
-    "docs/decisions/ADR-d.md": _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"),
-    "docs/operations/OPS-o.md": _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"),
-    "docs/capabilities/beta/CAP-B-y.md": _doc("CAP-B-y", header="area: Beta\n"),
-    "docs/capabilities/old/CAP-OLD-r.md": _doc("CAP-OLD-r", "retired", header="area: Old\n"),
-    "docs/packages/pkg/capabilities/p/CAP-P-p.md": _doc("CAP-P-p", header="area: Pkg\n"),
+    "docs/behavior/usecases/a/UC-a-u.md": _doc("UC-a-u", header="area: a\n"),
+    "docs/decisions/records/ADR-d.md": _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"),
+    "docs/reference/operations/OPS-o.md": _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"),
+    "docs/behavior/capabilities/beta/CAP-B-y.md": _doc("CAP-B-y", header="area: Beta\n"),
+    "docs/behavior/capabilities/old/CAP-OLD-r.md": _doc("CAP-OLD-r", "retired", header="area: Old\n"),
+    "docs/packages/pkg/behavior/capabilities/p/CAP-P-p.md": _doc("CAP-P-p", header="area: Pkg\n"),
 }
 AREAS = ["a", "Beta", "Old", "Pkg"]
 
@@ -186,7 +186,7 @@ def test_area_requests_leave_a_stale_memo_byte_identical(
     docs.AreaListUseCase().execute(root, all_namespaces=True)
     before = _transient(root)
     assert "docs/document-index.json" in before
-    (root / "docs/usecases/a/UC-a-u.md").write_text(_doc("UC-a-u", header="area: A2\n"), encoding="utf-8")
+    (root / "docs/behavior/usecases/a/UC-a-u.md").write_text(_doc("UC-a-u", header="area: A2\n"), encoding="utf-8")
     from devkit_docs.features.documents.repositories import index
 
     index._parsed.clear()
@@ -211,7 +211,7 @@ def test_unknown_area_keeps_the_rollup_code_and_message(server: ViewerServer, do
 
 
 def _others_answer(server: ViewerServer) -> None:
-    for path in ("info", "tree?path=docs", "blob?path=docs/decisions/ADR-d.md"):
+    for path in ("info", "tree?path=docs", "blob?path=docs/decisions/records/ADR-d.md"):
         assert request(server, f"/api/repos/alpha/{path}").status == 200, path
 
 
@@ -259,7 +259,7 @@ def test_a_missing_yaml_binding_is_unavailable_with_its_code(
     from devkit_core.base.errors import YamlBindingUnavailableError
 
     def refuse(*_args: object, **_kwargs: object) -> object:
-        raise YamlBindingUnavailableError("docs/capabilities/a/CAP-A-x.md")
+        raise YamlBindingUnavailableError("docs/behavior/capabilities/a/CAP-A-x.md")
 
     monkeypatch.setattr(docs, "_load", refuse)
     for path in ("areas", "area?name=a"):

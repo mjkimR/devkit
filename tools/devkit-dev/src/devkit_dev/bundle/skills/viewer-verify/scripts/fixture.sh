@@ -7,10 +7,10 @@ if [[ -e $dir ]]; then
     echo "error: $dir already exists; name a new directory" >&2
     exit 2
 fi
-mkdir -p "$dir/.devkit" "$dir/docs/designs" "$dir/docs/roadmap"
+mkdir -p "$dir/.devkit" "$dir/docs/system/designs" "$dir/docs/work/roadmap"
 touch "$dir/.devkit/config.toml"
 
-cat >"$dir/docs/designs/DESIGN-a.md" <<'DOC'
+cat >"$dir/docs/system/designs/DESIGN-a.md" <<'DOC'
 ---
 id: DESIGN-a
 title: Design A
@@ -39,9 +39,9 @@ DOC
     for i in {1..60}; do printf 'Paragraph %s before the section.\n\n' "$i"; done
     printf '## Details\n\n'
     for i in {1..60}; do printf 'Paragraph %s of the section.\n\n' "$i"; done
-} >"$dir/docs/designs/DESIGN-b.md"
+} >"$dir/docs/system/designs/DESIGN-b.md"
 
-cat >"$dir/docs/roadmap/MS-example.md" <<'DOC'
+cat >"$dir/docs/work/roadmap/MS-example.md" <<'DOC'
 ---
 id: MS-example
 title: Example milestone

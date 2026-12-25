@@ -31,14 +31,14 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.yaml import safe_load
-from devkit_dist.base.docs_layout import docs_directory
+from devkit_dist.base.docs_layout import GROUPED
 from devkit_dist.features.search import SearchDocument, SearchIndex, SearchMode, tokenize
 
 from devkit_docs.base.errors import GlossaryInvalidError
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, definition
 from devkit_docs.features.documents.usecases.browse import NamespaceScope
 
-GLOSSARY_PATH = "docs/steering/glossary.yaml"
+GLOSSARY_PATH = f"docs/{GROUPED['steering']}/glossary.yaml"
 DEFAULT_LIMIT = 10
 # The similarity floor of devkit's playbook search: keeps the hybrid gain, drops the long tail.
 DEFAULT_MIN_SIMILARITY = 0.35
@@ -69,7 +69,7 @@ def load_glossary(root: Path, paths: Sequence[str] | None = None) -> dict[tuple[
     """
     index: dict[tuple[str, ...], list[str]] = {}
     if paths is None:
-        paths = (f"docs/{docs_directory(root / 'docs', 'steering')}/glossary.yaml",)
+        paths = (GLOSSARY_PATH,)
     for relative in paths:
         path = root / relative
         if not path.is_file():
@@ -230,9 +230,9 @@ class SearchDocumentsUseCase(BaseUseCase):
             min_similarity=min_similarity,
             accept=scope.accepts,
             glossary_paths=[
-                f"docs/{docs_directory(root / 'docs', 'steering')}/glossary.yaml",
+                GLOSSARY_PATH,
                 *(
-                    f"{item.docs}/{docs_directory(root / item.docs, 'steering')}/glossary.yaml"
+                    f"{item.docs}/{GROUPED['steering']}/glossary.yaml"
                     for item in sorted(scope.namespaces, key=lambda item: item.name)
                     if scope.selection.matches(item.name)
                 ),

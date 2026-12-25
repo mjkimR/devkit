@@ -11,7 +11,7 @@ from devkit_agt.features.rules.services.testing import check, load_rule
 from devkit_docs.features.documents import DocumentIndex, use_case
 
 RULE = load_rule(__file__)
-UC = "docs/usecases/account/UC-sign-in.md"
+UC = "docs/behavior/usecases/account/UC-sign-in.md"
 HEADER = (
     "| Trigger | Step | From | To | Target | Capability | Feedback |\n| --- | --- | --- | --- | --- | --- | --- |\n"
 )
@@ -49,7 +49,7 @@ def ux(
 
 
 def path(slug: str) -> str:
-    return f"docs/ux/account/UX-{slug}.md"
+    return f"docs/behavior/ux/account/UX-{slug}.md"
 
 
 def found(violations: list[Violation]) -> list[tuple[str, str]]:
@@ -128,14 +128,14 @@ def test_a_target_that_is_not_a_ux_document(tmp_path: Path) -> None:
 )
 def test_step_cells_and_usecases_agree_with_the_steps(tmp_path: Path, login: str, message: str) -> None:
     other = usecase(["The person opens the page."], slug="other")
-    files = {**two_screens(), path("login"): login, "docs/usecases/account/UC-other.md": other}
+    files = {**two_screens(), path("login"): login, "docs/behavior/usecases/account/UC-other.md": other}
     assert (path("login"), message) in found(check(RULE, tmp_path, files))
 
 
 def test_a_citing_step_needs_the_reverse_usecases_entry(tmp_path: Path) -> None:
     files = {
         **two_screens(),
-        "docs/usecases/account/UC-other.md": usecase(["The person opens `UX-login`."], slug="other"),
+        "docs/behavior/usecases/account/UC-other.md": usecase(["The person opens `UX-login`."], slug="other"),
     }
     assert (path("login"), "UC-other step 1 cites UX-login, whose usecases does not list UC-other") in found(
         check(RULE, tmp_path, files)
@@ -222,7 +222,7 @@ def test_a_report_lands_where_the_run_looks(tmp_path: Path) -> None:
     assert [(v.file, v.line, v.message) for v in on_usecase] == [
         (UC, usecase_line(tmp_path, "2. The system"), f"{message} ({path('login')})")
     ]
-    assert check(RULE, tmp_path, targets=["docs/ux/account/UX-done.md"]) == []
+    assert check(RULE, tmp_path, targets=["docs/behavior/ux/account/UX-done.md"]) == []
     files[path("login")] = ux("login", [("`UC-sign-in` 1", "`UX-done`"), ("`UC-sign-in` 1", "home")], element="page")
     assert len(check(RULE, tmp_path, files)) == 2
     assert check(RULE, tmp_path, targets=[UC]) == []  # a finding about the UX document alone
@@ -325,7 +325,7 @@ def test_a_global_classification_is_a_valid_step_cell_and_bypasses_nothing(tmp_p
             element="panel",
             usecases=("UC-sign-in", "UC-other"),
         ),
-        "docs/usecases/account/UC-other.md": usecase(["The person opens the page."], slug="other"),
+        "docs/behavior/usecases/account/UC-other.md": usecase(["The person opens the page."], slug="other"),
     }
     violations = check(RULE, tmp_path, files)
     assert found(violations) == [
@@ -370,7 +370,11 @@ def test_a_surface_without_a_task_flow_passes(tmp_path: Path) -> None:
         arena.replace("UX-arena", "UX-pause").replace("Arena", "Pause").replace("element: screen", "element: modal")
         + "| Press Resume | global: a pause control that belongs to no task | paused | playing | close | | Resumes |\n"
     )
-    files = {"docs/ux/play/UX-arena.md": arena, "docs/ux/play/UX-hud.md": hud, "docs/ux/play/UX-pause.md": pause}
+    files = {
+        "docs/behavior/ux/play/UX-arena.md": arena,
+        "docs/behavior/ux/play/UX-hud.md": hud,
+        "docs/behavior/ux/play/UX-pause.md": pause,
+    }
     assert check(RULE, tmp_path, files) == []
 
 
@@ -398,7 +402,7 @@ def test_agreement_reports_follow_the_statuses(
         path("login"): _status(
             ux("login", [("`UC-sign-in` 1", ""), ("`UC-sign-in` 7", "")], usecases=("UC-sign-in",)), screen_status
         ),
-        "docs/usecases/account/UC-other.md": other,
+        "docs/behavior/usecases/account/UC-other.md": other,
     }
     messages = {message for _, message in found(check(RULE, tmp_path, files))}
     agreement = {"Step names UC-sign-in 1, which does not cite UX-login"}

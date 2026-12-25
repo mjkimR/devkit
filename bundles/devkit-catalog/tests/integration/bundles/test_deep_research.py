@@ -266,7 +266,7 @@ def test_explicit_research_routes_requested_drafts_after_comparison() -> None:
 @pytest.mark.contract("CAP-DLV-deep-research#material-preservation")
 def test_reselection_preserves_retained_material(tmp_path: Path) -> None:
     update_config(tmp_path, agents=["codex"], presets={"deep-research": ["core"]})
-    material = tmp_path / "docs/materials/2026-10/20261030-reading/20261030-reading.md"
+    material = tmp_path / "docs/decisions/materials/2026-10/20261030-reading/20261030-reading.md"
     material.parent.mkdir(parents=True)
     material.write_text("---\nid: MAT-reading\n---\n\n# [MAT-reading] Reading\n\nStatus: partial\n")
     expected = material.read_bytes()
@@ -429,7 +429,7 @@ def test_discovery_upgrade_preserves_research_override_and_material(tmp_path: Pa
     shutil.copytree(SKILL.parent, override)
     custom = override / "roles/research-investigator.md"
     custom.write_text(custom.read_text() + "\nPreserve this consumer's evidence vocabulary.\n")
-    material = consumer / "docs/materials/retained.md"
+    material = consumer / "docs/decisions/materials/retained.md"
     material.parent.mkdir(parents=True)
     material.write_text("Retained consumer evidence.\n")
     sync_project(consumer, _installed(legacy))

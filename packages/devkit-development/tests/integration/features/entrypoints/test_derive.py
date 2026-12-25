@@ -26,12 +26,12 @@ def _find(pairs: list[Pair], doc: str, code: str) -> Pair | None:
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
 def test_entrypoint_bearing() -> None:
-    assert entrypoint_bearing("docs/capabilities/x/CAP-X-a.md")
-    assert entrypoint_bearing("docs/usecases/x/UC-a.md")
-    assert entrypoint_bearing("docs/packages/api/capabilities/core/CAP-CORE-a.md")
+    assert entrypoint_bearing("docs/behavior/capabilities/x/CAP-X-a.md")
+    assert entrypoint_bearing("docs/behavior/usecases/x/UC-a.md")
+    assert entrypoint_bearing("docs/packages/api/behavior/capabilities/core/CAP-CORE-a.md")
     assert not entrypoint_bearing("docs/decisions/ADR-x.md")
     assert not entrypoint_bearing("docs/packages/api/decisions/ADR-x.md")
-    assert not entrypoint_bearing("docs/capabilities/x/notes.txt")
+    assert not entrypoint_bearing("docs/behavior/capabilities/x/notes.txt")
 
 
 def test_load_bundle_parses_boundaries(workspace: Path, write: Write) -> None:
@@ -41,7 +41,7 @@ def test_load_bundle_parses_boundaries(workspace: Path, write: Write) -> None:
     assert len(bundle.targets) == 4
     assert [task.values for task in bundle.tasks] == [
         ["src/pkg/", "src/pkg/sub/c.go", "src/declared/a.go"],
-        ["docs/capabilities/", "N/A", "src/**/*.go", "src/missing.go"],
+        ["docs/behavior/capabilities/", "N/A", "src/**/*.go", "src/missing.go"],
     ]
     assert [task.title for task in bundle.tasks] == ["**Task 1**: engine", "**Task 2**: docs"]
 
@@ -99,8 +99,8 @@ def test_derive_states_folding_and_skips(workspace: Path, write: Write) -> None:
     assert missing is not None and not missing.exists and missing.task == 2
     assert {item.value: str(item.reason) for item in skipped} == {
         "docs/decisions/ADR-x.md": "not-entrypoint-bearing",
-        "docs/capabilities/x/CAP-X-gone.md": "waived",
-        "docs/capabilities/": "excluded-tree",
+        "docs/behavior/capabilities/x/CAP-X-gone.md": "waived",
+        "docs/behavior/capabilities/": "excluded-tree",
         "N/A": "not-a-path",
         "src/**/*.go": "invalid-path",
     }
@@ -111,25 +111,25 @@ def test_derive_states_folding_and_skips(workspace: Path, write: Write) -> None:
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#reconcile-document-side")
 def test_derive_reports_targets_that_are_not_documents(workspace: Path, write: Write) -> None:
     fixture(write)
-    write("docs/capabilities/x/CAP-X-noid.md", "---\ntitle: no id\n---\n")
+    write("docs/behavior/capabilities/x/CAP-X-noid.md", "---\ntitle: no id\n---\n")
     bundle = load_bundle(workspace, BUNDLE)
     targets = (
-        Target("docs/capabilities/x/CAP-X-noid.md", "modified"),
-        Target("docs/capabilities/x/CAP-X-absent.md", "modified"),
+        Target("docs/behavior/capabilities/x/CAP-X-noid.md", "modified"),
+        Target("docs/behavior/capabilities/x/CAP-X-absent.md", "modified"),
         Target(f"./{CAP}", "modified"),
         Target(CAP, "modified"),
     )
     pairs, skipped = derive(workspace, replace(bundle, targets=targets), documents(workspace))
     assert [(item.value, str(item.reason)) for item in skipped if item.kind == "target"] == [
-        ("docs/capabilities/x/CAP-X-noid.md", "not-a-document"),
-        ("docs/capabilities/x/CAP-X-absent.md", "missing-doc"),
+        ("docs/behavior/capabilities/x/CAP-X-noid.md", "not-a-document"),
+        ("docs/behavior/capabilities/x/CAP-X-absent.md", "missing-doc"),
     ]
     assert {pair.doc_path for pair in pairs} == {CAP}
 
 
 def test_package_targets_carry_entrypoints(workspace: Path, write: Write) -> None:
     fixture(write)
-    target = "docs/packages/a/capabilities/core/CAP-CORE-alpha.md"
+    target = "docs/packages/a/behavior/capabilities/core/CAP-CORE-alpha.md"
     write(target, "---\nid: CAP-CORE-alpha\nstatus: active\n---\n")
     bundle = load_bundle(workspace, BUNDLE)
     bundle = replace(bundle, targets=(Target(target, "modified"),))
@@ -138,7 +138,7 @@ def test_package_targets_carry_entrypoints(workspace: Path, write: Write) -> Non
     assert _find(pairs, "CAP-CORE-alpha", "src/pkg") is not None
 
 
-ARCHIVED_CAP = "docs/_archive/capabilities/x/CAP-X-one.md"
+ARCHIVED_CAP = "docs/_archive/behavior/capabilities/x/CAP-X-one.md"
 RECONCILE_SIDE = "CAP-TRACE-code-entrypoints#reconcile-document-side"
 
 
@@ -185,8 +185,8 @@ def test_derive_binds_a_returned_document_from_its_archive_path(workspace: Path,
 @pytest.mark.contract(RECONCILE_SIDE)
 def test_derive_binds_an_archived_namespace_document(workspace: Path, write: Write) -> None:
     fixture(write)
-    target = "docs/packages/a/capabilities/core/CAP-CORE-alpha.md"
-    archived = "docs/packages/a/_archive/capabilities/core/CAP-CORE-alpha.md"
+    target = "docs/packages/a/behavior/capabilities/core/CAP-CORE-alpha.md"
+    archived = "docs/packages/a/_archive/behavior/capabilities/core/CAP-CORE-alpha.md"
     write(archived, "---\nid: CAP-CORE-alpha\nstatus: active\n---\n")
     bundle = load_bundle(workspace, BUNDLE)
     pairs, _ = derive(workspace, replace(bundle, targets=(Target(target, "modified"),)), documents(workspace))
@@ -197,7 +197,7 @@ def test_derive_binds_an_archived_namespace_document(workspace: Path, write: Wri
 @pytest.mark.contract(RECONCILE_SIDE)
 def test_derive_reports_a_target_absent_on_both_sides(workspace: Path, write: Write) -> None:
     fixture(write)
-    absent = "docs/capabilities/x/CAP-X-absent.md"
+    absent = "docs/behavior/capabilities/x/CAP-X-absent.md"
     bundle = load_bundle(workspace, BUNDLE)
     pairs, skipped = derive(workspace, replace(bundle, targets=(Target(absent, "modified"),)), documents(workspace))
     assert pairs == []
@@ -207,8 +207,8 @@ def test_derive_reports_a_target_absent_on_both_sides(workspace: Path, write: Wr
 @pytest.mark.contract(RECONCILE_SIDE)
 def test_derive_reports_an_archived_counterpart_that_is_no_document(workspace: Path, write: Write) -> None:
     fixture(write)
-    written = "docs/capabilities/x/CAP-X-broken.md"
-    write("docs/_archive/capabilities/x/CAP-X-broken.md", "no frontmatter\n")
+    written = "docs/behavior/capabilities/x/CAP-X-broken.md"
+    write("docs/_archive/behavior/capabilities/x/CAP-X-broken.md", "no frontmatter\n")
     bundle = load_bundle(workspace, BUNDLE)
     pairs, skipped = derive(workspace, replace(bundle, targets=(Target(written, "modified"),)), documents(workspace))
     assert pairs == []
@@ -221,21 +221,25 @@ def test_derive_reports_an_archived_counterpart_that_is_no_document(workspace: P
 def test_historical_target_resolves_only_one_physical_owner(workspace: Path, write: Write, archive: str) -> None:
     fixture(write)
     destination = f"docs/{archive}behavior/capabilities/x/CAP-X-one.md"
-    _move(workspace, CAP, destination)
-    bundle = replace(load_bundle(workspace, BUNDLE), targets=(Target(CAP, "modified"),))
+    if archive:
+        _move(workspace, CAP, destination)
+    old = "docs/capabilities/x/CAP-X-one.md"
+    write(old, "---\nid: CAP-X-old\n---\n")
+    bundle = replace(load_bundle(workspace, BUNDLE), targets=(Target(old, "modified"),))
     before = _bundle_bytes(workspace)
     pairs, skipped = derive(workspace, bundle, documents(workspace))
     assert {pair.doc_path for pair in pairs} == {destination}
     assert not [skip for skip in skipped if skip.kind == "target"]
-    write(CAP, "---\nid: CAP-X-competitor\n---\n")
+    other = CAP if archive else "docs/_archive/behavior/capabilities/x/CAP-X-one.md"
+    write(other, "---\nid: CAP-X-competitor\n---\n")
     pairs, skipped = derive(workspace, bundle, documents(workspace))
     assert not pairs
-    assert {skip.value for skip in skipped if skip.reason == "conflicting-documents"} == {CAP, destination}
+    assert {skip.value for skip in skipped if skip.reason == "conflicting-documents"} == {other, destination}
     assert _bundle_bytes(workspace) == before
 
 
 def _pair(code: str, spec: str, **fields: object) -> Pair:
-    defaults: dict[str, object] = {"doc": "D", "doc_path": "docs/capabilities/x/D.md", "state": State.NEW}
+    defaults: dict[str, object] = {"doc": "D", "doc_path": "docs/behavior/capabilities/x/D.md", "state": State.NEW}
     return Pair(code=code, spec=spec, exists=True, **(defaults | fields))  # type: ignore[arg-type]
 
 
@@ -300,7 +304,7 @@ def test_adopt_nested_selectors(workspace: Path, write: Write) -> None:
     ]
     write(CAP, "---\nid: CAP-X-one\nstatus: active\nentrypoints:\n  - src/pkg/\n---\n")
     nested = adopt_nested_selectors(
-        workspace, aggregated, ["src/pkg/a.go"], {"docs/capabilities/x/D.md": documents(workspace)[CAP]}
+        workspace, aggregated, ["src/pkg/a.go"], {"docs/behavior/capabilities/x/D.md": documents(workspace)[CAP]}
     )
     adopted_pair = next(pair for pair in nested if pair.code == "src/pkg/a.go")
     assert (adopted_pair.count, adopted_pair.specs, adopted_pair.state) == (2, ("SPEC-1", "SPEC-2"), State.DECLARED)

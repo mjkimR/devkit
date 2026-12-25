@@ -20,7 +20,9 @@ def _capability(body: str, document_id: str = "CAP-A-x") -> str:
     return f"---\nid: {document_id}\nstatus: active\n---\n{body}"
 
 
-def _rules(body: str, path: str = "docs/capabilities/a/CAP-A-x.md", document_id: str = "CAP-A-x") -> list[Rule]:
+def _rules(
+    body: str, path: str = "docs/behavior/capabilities/a/CAP-A-x.md", document_id: str = "CAP-A-x"
+) -> list[Rule]:
     document = parse_document(path, _capability(body, document_id))
     assert document is not None
     return list(document.rules)
@@ -106,7 +108,7 @@ def test_only_column_0_numbered_items_with_a_leading_bold_span_are_rules() -> No
 
 @pytest.mark.contract("CAP-DOCS-document-model#rule-population")
 def test_other_kinds_have_no_rules() -> None:
-    document = parse_document("docs/usecases/a/UC-a.md", _capability("1. **Step**: text\n", "UC-a"))
+    document = parse_document("docs/behavior/usecases/a/UC-a.md", _capability("1. **Step**: text\n", "UC-a"))
     assert document is not None and document.rules == ()
 
 
@@ -192,7 +194,7 @@ def test_a_fenced_heading_inside_a_rule_does_not_end_it() -> None:
 
 def _references(body: str) -> list[tuple[str, str | None, bool, str, str | None]]:
     text = _capability(body)
-    document = parse_document("docs/capabilities/a/CAP-A-x.md", text)
+    document = parse_document("docs/behavior/capabilities/a/CAP-A-x.md", text)
     assert document is not None
     return [
         (
@@ -241,6 +243,6 @@ def test_a_citation_of_the_own_document_on_its_heading_is_kept() -> None:
 
 
 def test_the_reference_json_carries_the_rule() -> None:
-    document = parse_document("docs/capabilities/a/CAP-A-x.md", _capability("`CAP-A-y#a` `UC-a`\n"))
+    document = parse_document("docs/behavior/capabilities/a/CAP-A-x.md", _capability("`CAP-A-y#a` `UC-a`\n"))
     assert document is not None
     assert [ref.to_dict()["rule"] for ref in document.references] == ["a", None]

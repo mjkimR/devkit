@@ -26,7 +26,7 @@ describe.each([
 	[
 		'repository blobs',
 		(text: string) => {
-			const doc = parseBlob('docs/decisions/ADR-demo.md', text, 'utf-8');
+			const doc = parseBlob('docs/decisions/records/ADR-demo.md', text, 'utf-8');
 			return { meta: doc.meta, body: doc.body };
 		}
 	],
@@ -70,11 +70,11 @@ describe('renderDocument ID references', () => {
 
 	it('links prose references with every current ID prefix', () => {
 		const targets = [
-			doc('docs/usecases/a/UC-a.md', 'UC-a'),
+			doc('docs/behavior/usecases/a/UC-a.md', 'UC-a'),
 			doc('specs/feedback/b.md', 'FB-b'),
-			doc('docs/roadmap/MS-c.md', 'MS-c'),
-			doc('docs/ux/a/UX-d.md', 'UX-d'),
-			doc('docs/decisions/2026-10/20261001-e.md', 'ADR-e')
+			doc('docs/work/roadmap/MS-c.md', 'MS-c'),
+			doc('docs/behavior/ux/a/UX-d.md', 'UX-d'),
+			doc('docs/decisions/records/2026-10/20261001-e.md', 'ADR-e')
 		];
 		const page = doc(
 			'docs/page.md',
@@ -85,11 +85,11 @@ describe('renderDocument ID references', () => {
 		wrapper.innerHTML = renderDocument(page, [page, ...targets]).html;
 		const anchors = [...wrapper.querySelectorAll('a')];
 		expect(anchors.map((a) => [a.textContent, a.dataset.docPath])).toEqual([
-			['[UC-a]', 'docs/usecases/a/UC-a.md'],
+			['[UC-a]', 'docs/behavior/usecases/a/UC-a.md'],
 			['[FB-b]', 'specs/feedback/b.md'],
-			['[MS-c]', 'docs/roadmap/MS-c.md'],
-			['[UX-d]', 'docs/ux/a/UX-d.md'],
-			['[ADR-e]', 'docs/decisions/2026-10/20261001-e.md']
+			['[MS-c]', 'docs/work/roadmap/MS-c.md'],
+			['[UX-d]', 'docs/behavior/ux/a/UX-d.md'],
+			['[ADR-e]', 'docs/decisions/records/2026-10/20261001-e.md']
 		]);
 	});
 
@@ -134,27 +134,23 @@ describe('indexDocuments', () => {
 	});
 });
 
-it.each(['docs/_archive/roadmap/MS-history.md', 'docs/roadmap/_archive/MS-history.md'])(
-	'retains archived milestone path %s in ID links and deep-link anchors',
-	(path) => {
-		const target = parseBlob(
-			path,
-			'---\nid: MS-history\nstatus: done\n---\n# [MS-history] History\n',
-			'utf-8'
-		);
-		const origin = parseBlob(
-			'docs/page.md',
-			'---\nid: CAP-P-page\n---\nSee `MS-history`.',
-			'utf-8'
-		);
-		const wrapper = document.createElement('div');
-		wrapper.innerHTML = renderDocument(origin, [origin, target]).html;
-		const link = wrapper.querySelector('a')!;
-		expect(link.dataset.docPath).toBe(path);
-		expect(link.getAttribute('href')).toBe(`#${documentAnchor(path)}`);
-		expect(decodeURIComponent(documentAnchor(path).slice(4))).toBe(path);
-	}
-);
+it.each([
+	'docs/_archive/work/roadmap/MS-history.md',
+	'docs/packages/app/_archive/work/roadmap/MS-history.md'
+])('retains archived milestone path %s in ID links and deep-link anchors', (path) => {
+	const target = parseBlob(
+		path,
+		'---\nid: MS-history\nstatus: done\n---\n# [MS-history] History\n',
+		'utf-8'
+	);
+	const origin = parseBlob('docs/page.md', '---\nid: CAP-P-page\n---\nSee `MS-history`.', 'utf-8');
+	const wrapper = document.createElement('div');
+	wrapper.innerHTML = renderDocument(origin, [origin, target]).html;
+	const link = wrapper.querySelector('a')!;
+	expect(link.dataset.docPath).toBe(path);
+	expect(link.getAttribute('href')).toBe(`#${documentAnchor(path)}`);
+	expect(decodeURIComponent(documentAnchor(path).slice(4))).toBe(path);
+});
 
 describe('historical evidence links', () => {
 	const bundle = 'specs/2026-11/20261116-example/';

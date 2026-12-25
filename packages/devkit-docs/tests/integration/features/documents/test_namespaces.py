@@ -76,7 +76,7 @@ def test_detect(workspace: Path) -> None:
     assert detect(namespaces, workspace, workspace) is None
     assert detect(namespaces, workspace, workspace / "services/api/src") == "api"
     assert detect(namespaces, workspace, workspace / "services/api/admin/x") == "api-admin"
-    assert detect(namespaces, workspace, workspace / "docs/packages/web/capabilities") == "web"
+    assert detect(namespaces, workspace, workspace / "docs/packages/web/behavior/capabilities") == "web"
     assert detect(namespaces, workspace, workspace / "services/apix") is None
     assert detect(namespaces, workspace, workspace.parent) is None
 
@@ -103,15 +103,15 @@ def test_selection_matches() -> None:
 
 
 def test_namespace_of_documents(workspace: Path, write: Write) -> None:
-    write("docs/packages/api/capabilities/core/CAP-API-x.md", _doc("CAP-API-x"))
-    write("docs/capabilities/core/CAP-CORE-y.md", _doc("CAP-CORE-y"))
+    write("docs/packages/api/behavior/capabilities/core/CAP-API-x.md", _doc("CAP-API-x"))
+    write("docs/behavior/capabilities/core/CAP-CORE-y.md", _doc("CAP-CORE-y"))
     write("specs/2026-10/20261001-a/spec.md", _doc("SPEC-a", "namespace: web\n"))
     write("specs/2026-10/20261001-a/plan.md", _doc("PLAN-a"))
     write("specs/2026-10/20261001-b/spec.md", _doc("SPEC-b", "namespace: nope\n"))
-    write("docs/proposals/PROP-c/proposal.md", _doc("PROP-c", "namespace: api\n"))
-    write("docs/proposals/PROP-c/decisions/PADR-c.md", _doc("PADR-c"))
-    write("docs/proposals/PROP-d.md", _doc("PROP-d", "namespace: api\n"))
-    write("docs/proposals/PROP-e.md", _doc("PROP-e", "namespace: nope\n"))
+    write("docs/work/proposals/PROP-c/proposal.md", _doc("PROP-c", "namespace: api\n"))
+    write("docs/work/proposals/PROP-c/decisions/PADR-c.md", _doc("PADR-c"))
+    write("docs/work/proposals/PROP-d.md", _doc("PROP-d", "namespace: api\n"))
+    write("docs/work/proposals/PROP-e.md", _doc("PROP-e", "namespace: nope\n"))
     index = DocumentIndex.load(workspace)
     namespace_of = namespace_resolver(index, (API, WEB))
     assert {document.id: namespace_of(document) for document in index.documents} == {
@@ -128,12 +128,12 @@ def test_namespace_of_documents(workspace: Path, write: Write) -> None:
 
 
 def test_living_path_and_roots() -> None:
-    cap = "docs/packages/api/capabilities/core/CAP-API-x.md"
-    assert living_path(cap, namespaces=(API,)) == "docs/capabilities/core/CAP-API-x.md"
-    assert living_path("docs/capabilities/x.md", namespaces=(API,)) == "docs/capabilities/x.md"
+    cap = "docs/packages/api/behavior/capabilities/core/CAP-API-x.md"
+    assert living_path(cap, namespaces=(API,)) == "docs/behavior/capabilities/core/CAP-API-x.md"
+    assert living_path("docs/behavior/capabilities/x.md", namespaces=(API,)) == "docs/behavior/capabilities/x.md"
     # Registered namespaces only, unless no configuration is given.
     assert living_path(cap, namespaces=(WEB,)) == cap
-    assert living_path(cap, namespaces=None) == "docs/capabilities/core/CAP-API-x.md"
+    assert living_path(cap, namespaces=None) == "docs/behavior/capabilities/core/CAP-API-x.md"
     assert living_path("docs/packages/api", namespaces=None) == "docs/packages/api"
     assert living_path("docs/packages/api/x.md", namespaces=(API,)) == "docs/x.md"
     assert docs_roots((API, WEB)) == ["docs", "docs/packages/api", "docs/packages/web"]
@@ -142,9 +142,13 @@ def test_living_path_and_roots() -> None:
 @pytest.fixture
 def monorepo(workspace: Path, write: Write) -> Path:
     write(".devkit/config.toml", CONFIG)
-    write("docs/packages/api/capabilities/core/CAP-API-search.md", _doc("CAP-API-search", "title: API search\n"))
-    write("docs/packages/web/capabilities/core/CAP-WEB-search.md", _doc("CAP-WEB-search", "title: Web search\n"))
-    write("docs/capabilities/core/CAP-CORE-search.md", _doc("CAP-CORE-search", "title: Core search\n"))
+    write(
+        "docs/packages/api/behavior/capabilities/core/CAP-API-search.md", _doc("CAP-API-search", "title: API search\n")
+    )
+    write(
+        "docs/packages/web/behavior/capabilities/core/CAP-WEB-search.md", _doc("CAP-WEB-search", "title: Web search\n")
+    )
+    write("docs/behavior/capabilities/core/CAP-CORE-search.md", _doc("CAP-CORE-search", "title: Core search\n"))
     (workspace / "services/api/src").mkdir(parents=True)
     return workspace
 
@@ -177,9 +181,9 @@ def test_list_milestones_follows_the_current_directory(
     def milestone(document_id: str) -> str:
         return f"---\nid: {document_id}\nstatus: planned\ntitle: {document_id}\n---\n"
 
-    write("docs/packages/api/roadmap/MS-api-launch.md", milestone("MS-api-launch"))
-    write("docs/packages/web/roadmap/MS-web-launch.md", milestone("MS-web-launch"))
-    write("docs/roadmap/MS-foundation.md", milestone("MS-foundation"))
+    write("docs/packages/api/work/roadmap/MS-api-launch.md", milestone("MS-api-launch"))
+    write("docs/packages/web/work/roadmap/MS-web-launch.md", milestone("MS-web-launch"))
+    write("docs/work/roadmap/MS-foundation.md", milestone("MS-foundation"))
 
     def listed(*args: str) -> dict[str, str]:
         result = _docs(monorepo, "list", "milestone", *args, "--format", "json")
@@ -214,8 +218,8 @@ def test_search_follows_the_namespace(monorepo: Path, monkeypatch: pytest.Monkey
 
 def test_rejected_proposal_feedback_is_discoverable_with_namespace(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", CONFIG)
-    anchor = "docs/proposals/PROP-review/proposal.md"
-    feedback = "docs/proposals/PROP-review/feedback/observed.md"
+    anchor = "docs/work/proposals/PROP-review/proposal.md"
+    feedback = "docs/work/proposals/PROP-review/feedback/observed.md"
     write(anchor, _doc("PROP-review", "namespace: api\n").replace("active", "rejected"))
     write(feedback, _doc("FB-observed", "title: Observation\n").replace("active", "open") + "`PROP-review`\n")
     result = _docs(workspace, "list", "feedback", "--namespace", "api", "--format", "json")
@@ -232,10 +236,10 @@ def test_rejected_proposal_feedback_is_discoverable_with_namespace(workspace: Pa
 def test_identity_commands_find_a_document_of_another_namespace(
     monorepo: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    write("docs/packages/api/usecases/core/UC-api-x.md", _doc("UC-api-x") + "Uses `CAP-WEB-search`.\n")
-    write("docs/packages/web/decisions/ADR-web-old.md", _doc("ADR-web-old").replace("active", "accepted"))
+    write("docs/packages/api/behavior/usecases/core/UC-api-x.md", _doc("UC-api-x") + "Uses `CAP-WEB-search`.\n")
+    write("docs/packages/web/decisions/records/ADR-web-old.md", _doc("ADR-web-old").replace("active", "accepted"))
     write(
-        "docs/packages/web/decisions/ADR-web-new.md",
+        "docs/packages/web/decisions/records/ADR-web-new.md",
         _doc("ADR-web-new", "supersedes: ADR-web-old\n").replace("active", "accepted"),
     )
     monkeypatch.chdir(monorepo / "services/api/src")

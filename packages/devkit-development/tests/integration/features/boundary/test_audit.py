@@ -160,16 +160,16 @@ def test_a_pattern_scope_covers_matching_paths_and_everything_below(repo, run):
 def test_a_pattern_hub_only_entry_reports_each_matching_change(repo, run):
     (repo / ".devkit").mkdir()
     (repo / ".devkit/config.toml").write_text(
-        '[tool.devkit-adaptive.boundary]\nhub_only = ["docs/materials/*/status.md"]\n'
+        '[tool.devkit-adaptive.boundary]\nhub_only = ["docs/decisions/materials/*/status.md"]\n'
     )
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "hub pattern")
     run("snapshot", "--task", "t1", "--scope", ".")
-    (repo / "docs/materials/m1").mkdir(parents=True)
-    (repo / "docs/materials/m1/status.md").write_text("host\n")
-    (repo / "docs/materials/m1/notes.md").write_text("task\n")
+    (repo / "docs/decisions/materials/m1").mkdir(parents=True)
+    (repo / "docs/decisions/materials/m1/status.md").write_text("host\n")
+    (repo / "docs/decisions/materials/m1/notes.md").write_text("task\n")
     outcome = run("audit", "--task", "t1", expected=1)
-    assert kinds(outcome.document) == [("hub-only", "docs/materials/m1/status.md")]
+    assert kinds(outcome.document) == [("hub-only", "docs/decisions/materials/m1/status.md")]
     assert outcome.codes() == ["ADAPTIVE_BOUNDARY_VIOLATION"]
 
 

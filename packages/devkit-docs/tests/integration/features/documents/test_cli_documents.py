@@ -22,10 +22,17 @@ def _docs(*args: str, workspace: Path) -> Result:
 @pytest.fixture
 def docs(workspace: Path, write: Write) -> Path:
     write(
-        "docs/capabilities/core/CAP-CORE-a.md", _doc("CAP-CORE-a", "`UC-b` `UC-gone`\n", status="active", area="core")
+        "docs/behavior/capabilities/core/CAP-CORE-a.md",
+        _doc("CAP-CORE-a", "`UC-b` `UC-gone`\n", status="active", area="core"),
     )
-    write("docs/usecases/core/UC-b.md", _doc("UC-b", "`CAP-CORE-a`\n", status="active", title="Usecase B", area="core"))
-    write("docs/usecases/ops/UC-c.md", _doc("UC-c", "`CAP-CORE-a`\n", status="proposed", title="Usecase C", area="ops"))
+    write(
+        "docs/behavior/usecases/core/UC-b.md",
+        _doc("UC-b", "`CAP-CORE-a`\n", status="active", title="Usecase B", area="core"),
+    )
+    write(
+        "docs/behavior/usecases/ops/UC-c.md",
+        _doc("UC-c", "`CAP-CORE-a`\n", status="proposed", title="Usecase C", area="ops"),
+    )
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", status="completed"))
     write("specs/2026-10/20261002-open/spec.md", _doc("SPEC-open", status="draft", title="Open"))
     write("specs/2026-10/20261002-open/tasks.md", "- [x] one\n- [ ] two\n")
@@ -37,7 +44,7 @@ def test_resolve(docs: Path) -> None:
     result = _docs("resolve", "UC-b", "SPEC-open", workspace=docs)
     assert result.exit_code == 0
     assert result.stdout.splitlines() == [
-        "[DOCUMENT: UC-b kind=usecase status=active path=docs/usecases/core/UC-b.md]",
+        "[DOCUMENT: UC-b kind=usecase status=active path=docs/behavior/usecases/core/UC-b.md]",
         "[DOCUMENT: SPEC-open kind=spec status=draft path=specs/2026-10/20261002-open/spec.md]",
     ]
 
@@ -69,7 +76,7 @@ def test_refs_out_marks_dangling_references(docs: Path) -> None:
     result = _docs("refs", "CAP-CORE-a", workspace=docs)
     assert result.exit_code == 0
     assert result.stdout.splitlines() == [
-        "[REF: UC-b path=docs/usecases/core/UC-b.md status=active fields=body count=1]",
+        "[REF: UC-b path=docs/behavior/usecases/core/UC-b.md status=active fields=body count=1]",
         "[REF: UC-gone path=- status=- fields=body count=1]",
         "[PAGE: total=2 offset=0 limit=20 count=2 next=-]",
     ]
@@ -296,11 +303,11 @@ def test_invalid_documents_are_warnings(docs: Path, write: Write) -> None:
 @pytest.mark.contract("CAP-DOCS-document-lookup#filters")
 def test_list_by_entrypoint_overlap(workspace: Path, write: Write) -> None:
     write(
-        "docs/capabilities/core/CAP-CORE-a.md",
+        "docs/behavior/capabilities/core/CAP-CORE-a.md",
         _doc("CAP-CORE-a", status="active", entrypoints="[src/app/search/, src/cli.py]"),
     )
-    write("docs/usecases/core/UC-b.md", _doc("UC-b", status="active", entrypoints="[src/app/search/rank.py]"))
-    write("docs/usecases/core/UC-c.md", _doc("UC-c", status="active"))
+    write("docs/behavior/usecases/core/UC-b.md", _doc("UC-b", status="active", entrypoints="[src/app/search/rank.py]"))
+    write("docs/behavior/usecases/core/UC-c.md", _doc("UC-c", status="active"))
 
     def ids(path: str) -> list[str]:
         return [
@@ -326,7 +333,7 @@ def _feedback(write: Write, name: str, **fields: str) -> None:
 @pytest.fixture
 def feedback(workspace: Path, write: Write) -> Path:
     write(
-        "docs/capabilities/core/CAP-CORE-a.md",
+        "docs/behavior/capabilities/core/CAP-CORE-a.md",
         _doc("CAP-CORE-a", status="open", usecases="[UC-x, UC-y]"),
     )
     _feedback(write, "a", severity="critical", scope="upstream", target='"devkit docs list"', recurring="true")
@@ -435,7 +442,7 @@ def test_feedback_with_unknown_owner_remains_discoverable(feedback: Path, write:
 @pytest.mark.contract("CAP-DOCS-document-lookup#line-fields")
 def test_proposal_lines_and_records_carry_task_kind_and_effort_hints(workspace: Path, write: Write) -> None:
     write(
-        "docs/proposals/PROP-a/proposal.md",
+        "docs/work/proposals/PROP-a/proposal.md",
         _doc(
             "PROP-a",
             status="draft",
@@ -446,16 +453,16 @@ def test_proposal_lines_and_records_carry_task_kind_and_effort_hints(workspace: 
         ),
     )
     write(
-        "docs/proposals/PROP-b/proposal.md",
+        "docs/work/proposals/PROP-b/proposal.md",
         _doc("PROP-b", status="accepted", title="Beta"),
     )
-    write("docs/capabilities/core/CAP-CORE-a.md", _doc("CAP-CORE-a", status="active", title="Cap"))
+    write("docs/behavior/capabilities/core/CAP-CORE-a.md", _doc("CAP-CORE-a", status="active", title="Cap"))
 
     lines = _docs("list", "proposal", workspace=workspace).stdout.splitlines()
     assert lines[:2] == [
-        "[DOCUMENT: PROP-a kind=proposal status=draft path=docs/proposals/PROP-a/proposal.md "
+        "[DOCUMENT: PROP-a kind=proposal status=draft path=docs/work/proposals/PROP-a/proposal.md "
         "task_kind=feature planning_effort=low dev_effort=high title=Alpha]",
-        "[DOCUMENT: PROP-b kind=proposal status=accepted path=docs/proposals/PROP-b/proposal.md "
+        "[DOCUMENT: PROP-b kind=proposal status=accepted path=docs/work/proposals/PROP-b/proposal.md "
         "task_kind=- planning_effort=- dev_effort=- title=Beta]",
     ]
     records = {
@@ -482,9 +489,12 @@ def test_feedback_resolution_status_filter(docs: Path, write: Write, status: str
 
 @pytest.fixture
 def aliased(workspace: Path, write: Write) -> Path:
-    write("docs/capabilities/core/CAP-CORE-new.md", _doc("CAP-CORE-new", status="active", aliases="[CAP-CORE-old]"))
-    write("docs/usecases/core/UC-r.md", _doc("UC-r", "`CAP-CORE-old` and `CAP-CORE-new`\n", status="active"))
-    write("docs/usecases/core/UC-s.md", _doc("UC-s", "`CAP-CORE-old`\n", status="active"))
+    write(
+        "docs/behavior/capabilities/core/CAP-CORE-new.md",
+        _doc("CAP-CORE-new", status="active", aliases="[CAP-CORE-old]"),
+    )
+    write("docs/behavior/usecases/core/UC-r.md", _doc("UC-r", "`CAP-CORE-old` and `CAP-CORE-new`\n", status="active"))
+    write("docs/behavior/usecases/core/UC-s.md", _doc("UC-s", "`CAP-CORE-old`\n", status="active"))
     return workspace
 
 
@@ -494,7 +504,7 @@ def aliased(workspace: Path, write: Write) -> Path:
 def test_resolve_an_alias(aliased: Path) -> None:
     result = _docs("resolve", "CAP-CORE-old", "CAP-CORE-new", workspace=aliased)
     assert result.exit_code == 0 and result.stderr == ""
-    path = "docs/capabilities/core/CAP-CORE-new.md"
+    path = "docs/behavior/capabilities/core/CAP-CORE-new.md"
     assert result.stdout.splitlines() == [
         f"[DOCUMENT: CAP-CORE-new kind=capability status=active path={path} alias=CAP-CORE-old]",
         f"[DOCUMENT: CAP-CORE-new kind=capability status=active path={path}]",
@@ -515,7 +525,7 @@ def test_refs_with_aliases(aliased: Path) -> None:
     outgoing = _docs("refs", "UC-r", "--format", "json", workspace=aliased)
     items = json.loads(outgoing.stdout)["items"]
     assert [(item["id"], item["path"], len(item["references"])) for item in items] == [
-        ("CAP-CORE-new", "docs/capabilities/core/CAP-CORE-new.md", 2)
+        ("CAP-CORE-new", "docs/behavior/capabilities/core/CAP-CORE-new.md", 2)
     ]
     by_alias = _docs("refs", "CAP-CORE-old", "--direction", "in", "--format", "json", workspace=aliased)
     assert json.loads(by_alias.stdout)["id"] == "CAP-CORE-new"
@@ -528,9 +538,9 @@ def test_refs_with_aliases(aliased: Path) -> None:
     "CAP-DOCS-document-lookup#source-text",
 )
 def test_refs_supersedes_both_directions_alias_and_json(workspace: Path, write: Write) -> None:
-    write("docs/decisions/old.md", _doc("ADR-old", status="accepted"))
+    write("docs/decisions/records/old.md", _doc("ADR-old", status="accepted"))
     write(
-        "docs/decisions/middle.md",
+        "docs/decisions/records/middle.md",
         _doc(
             "ADR-middle",
             "Supersedes in part `ADR-old`: the `fast` mode.\n",
@@ -540,19 +550,19 @@ def test_refs_supersedes_both_directions_alias_and_json(workspace: Path, write: 
         ),
     )
     write(
-        "docs/decisions/new.md",
+        "docs/decisions/records/new.md",
         _doc("ADR-new", "Supersedes in part `ADR-middle`: retries.\n", supersedes="ADR-middle", status="accepted"),
     )
     outgoing = _docs("refs", "ADR-alias", "--supersedes", workspace=workspace)
     assert outgoing.exit_code == 0, outgoing.output
     assert outgoing.stdout.splitlines() == [
-        '[REF: ADR-old path=docs/decisions/old.md status=accepted scope=partial line=7 text="the `fast` mode."]',
+        '[REF: ADR-old path=docs/decisions/records/old.md status=accepted scope=partial line=7 text="the `fast` mode."]',
         "[PAGE: total=1 offset=0 limit=20 count=1 next=-]",
     ]
     incoming = _docs("refs", "ADR-alias", "--supersedes", "--direction", "in", workspace=workspace)
     assert incoming.exit_code == 0, incoming.output
     assert incoming.stdout.splitlines()[0] == (
-        "[REF: ADR-new path=docs/decisions/new.md status=accepted scope=partial line=6 text=retries.]"
+        "[REF: ADR-new path=docs/decisions/records/new.md status=accepted scope=partial line=6 text=retries.]"
     )
     data = json.loads(_docs("refs", "ADR-alias", "--supersedes", "--format", "json", workspace=workspace).stdout)
     assert {key: data[key] for key in ("id", "direction", "supersedes", "total", "offset", "limit", "notices")} == {
@@ -567,28 +577,28 @@ def test_refs_supersedes_both_directions_alias_and_json(workspace: Path, write: 
     assert data["items"] == [
         {
             "id": "ADR-old",
-            "path": "docs/decisions/old.md",
+            "path": "docs/decisions/records/old.md",
             "status": "accepted",
             "scope": "partial",
             "line": 7,
             "text": "the `fast` mode.",
         }
     ]
-    write("docs/decisions/old.md", _doc("ADR-old", status="superseded", superseded_by="ADR-alias"))
+    write("docs/decisions/records/old.md", _doc("ADR-old", status="superseded", superseded_by="ADR-alias"))
     assert "scope=whole" in _docs("refs", "ADR-middle", "--supersedes", workspace=workspace).stdout
     assert "scope=whole" in _docs("refs", "ADR-old", "--supersedes", "--direction", "in", workspace=workspace).stdout
 
 
 @pytest.mark.contract("CAP-DOCS-document-lookup#both-directions", "CAP-DOCS-document-lookup#source-text")
 def test_refs_supersedes_pages_and_marks_an_unresolved_entry(workspace: Path, write: Write) -> None:
-    write("docs/decisions/a.md", _doc("ADR-a", status="accepted"))
-    write("docs/decisions/b.md", _doc("ADR-b", status="accepted"))
-    write("docs/decisions/new.md", _doc("ADR-new", supersedes="[ADR-b, ADR-gone, ADR-a]", status="accepted"))
+    write("docs/decisions/records/a.md", _doc("ADR-a", status="accepted"))
+    write("docs/decisions/records/b.md", _doc("ADR-b", status="accepted"))
+    write("docs/decisions/records/new.md", _doc("ADR-new", supersedes="[ADR-b, ADR-gone, ADR-a]", status="accepted"))
     first = _docs("refs", "ADR-new", "--supersedes", "--limit", "2", workspace=workspace)
     assert first.exit_code == 0, first.output
     assert first.stdout.splitlines() == [
-        "[REF: ADR-a path=docs/decisions/a.md status=accepted scope=partial line=- text=-]",
-        "[REF: ADR-b path=docs/decisions/b.md status=accepted scope=partial line=- text=-]",
+        "[REF: ADR-a path=docs/decisions/records/a.md status=accepted scope=partial line=- text=-]",
+        "[REF: ADR-b path=docs/decisions/records/b.md status=accepted scope=partial line=- text=-]",
         "[PAGE: total=3 offset=0 limit=2 count=2 next=2]",
         f"[NEXT_CMD: uv run devkit docs refs ADR-new --supersedes --direction out -w {workspace} --limit 2 --offset 2]",
     ]
@@ -620,7 +630,7 @@ def test_refs_without_supersedes_is_unchanged_by_the_flag(docs: Path) -> None:
     result = _docs("refs", "CAP-CORE-a", workspace=docs)
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[REF: UC-b path=docs/usecases/core/UC-b.md status=active fields=body count=1]",
+        "[REF: UC-b path=docs/behavior/usecases/core/UC-b.md status=active fields=body count=1]",
         "[REF: UC-gone path=- status=- fields=body count=1]",
         "[PAGE: total=2 offset=0 limit=20 count=2 next=-]",
     ]

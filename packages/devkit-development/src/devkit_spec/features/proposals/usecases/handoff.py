@@ -68,7 +68,7 @@ from devkit_agt.features.workflow import (
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate, parse
 from devkit_core.core.logs import get_logger
-from devkit_dist.base.docs_layout import docs_directory
+from devkit_dist.base.docs_layout import GROUPED, check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
 from devkit_docs.features.documents import DocumentIndex, parse_document
@@ -424,6 +424,13 @@ def handoff_proposal(
     root = root.resolve()
     slug = require_slug(slug)
     _check_worktree(root, slug)
+    check_docs_root(root / "docs")
+    # Link rewriting spans all physical packages. Check them before the first move.
+    packages = root / "docs/packages"
+    if not packages.is_symlink() and packages.is_dir():
+        for package in sorted(packages.iterdir()):
+            if not package.name.startswith(".") and not package.is_symlink() and package.is_dir():
+                check_docs_root(package)
     day = today or date.today()
     bundle, single = bundle_dir(root, slug), single_file(root, slug)
     proposal_path = proposal_anchor(root, slug)
@@ -488,7 +495,7 @@ def handoff_proposal(
         decisions = _plan_decisions(root, bundle / DECISIONS, month, stamp)
         targets += [decision.target for decision in decisions]
         records = _unit_records(bundle)
-        preserved = root / "docs" / docs_directory(root / "docs", MATERIALS) / month / f"{stamp}-{slug}"
+        preserved = root / "docs" / GROUPED[MATERIALS] / month / f"{stamp}-{slug}"
         feedback = plan_open_feedback(root, bundle, target_dir)
         extras = _plan_extras(
             root, bundle, decisions, records + [source for source, _ in feedback], preserved, move_materials
@@ -776,7 +783,7 @@ def _plan_decisions(root: Path, decisions_dir: Path, month: str, stamp: str) -> 
         return match.group().removeprefix("P")
 
     planned = []
-    records = root / "docs" / docs_directory(root / "docs", DECISIONS) / month
+    records = root / "docs" / GROUPED[DECISIONS] / month
     for padr, adr_slug, original, rel, padr_id in sources:
         promoted = _PADR.sub(promote_id, original)
         promoted = _drop_supersedes_placeholder(_accept_status(promoted))

@@ -184,7 +184,7 @@ def from_proposal(root: InputPath, slug: str) -> ScopeSet:
 
     Raises ``ProposalNotFoundError`` when no bundle or single-file proposal has the slug.
     """
-    unit = proposal_unit(root, slug)
+    unit = proposal_unit(slug)
     anchor = proposal_anchor(root, slug)
     if not anchor.is_file():
         # A bundle directory without proposal.md still falls back to the single-file proposal.

@@ -64,11 +64,11 @@ def _index(invalid: tuple[InvalidLink, ...] = ()) -> EvidenceIndex:
 
 def _project(root: Path, *, review: bool = False) -> Path:
     write_project(root, capabilities=False)
-    write_file(root, "docs/capabilities/a/CAP-A-x.md", CAP_A)
-    write_file(root, "docs/capabilities/b/CAP-B-y.md", CAP_B)
+    write_file(root, "docs/behavior/capabilities/a/CAP-A-x.md", CAP_A)
+    write_file(root, "docs/behavior/capabilities/b/CAP-B-y.md", CAP_B)
     write_file(root, "specs/2026-12/20261201-b/spec.md", "---\nid: SPEC-b\nstatus: planned\n---\n# [SPEC-b] B\n")
     if review:
-        write_file(root, "docs/capabilities/r/CAP-R-r.md", CAP_R)
+        write_file(root, "docs/behavior/capabilities/r/CAP-R-r.md", CAP_R)
     return root
 
 

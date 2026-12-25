@@ -81,8 +81,8 @@ Run `just lint-check`, `just check`, `just test-affected`, affected E2E, Viewer 
 
 The source snapshot was a5c8bae08 after promotion. A rehearsal on a separate copy and the live
 inventory each preserved 476 indexed owners with their aliases, statuses, areas and namespaces.
-The 859 tracked files under docs map one to one. The root guide stays in place. A conflicting old
-file refused selection without changing either copy. Isolating that file restored grouped selection.
+The 859 tracked files under docs map one to one. The root guide stays in place. In the original test a conflicting old
+file refused selection. On the returned contract it blocks writes alone. Grouped readers ignore it.
 The delivery examples route a project value to direction, a glossary term to background, the
 transferred rule to the invariant, the interface to its capability, the adopted rationale to records
 and the open proposal to work. Score independent first choices separately from passage retrieval.
@@ -103,7 +103,7 @@ AC-02, AC-03 and AC-06. The accepted range through worker-07 remains evidence fo
 relocations and passage selection. Recheck the manual switch on this tip. Keep the original
 inventory as historical evidence. The Host retains the invariant proposal correction.
 
-- Replace layout selection in `packages/devkit-dist/src/devkit_dist/base/docs_layout.py#docs_directory`
+- Replace layout selection in `packages/devkit-dist/src/devkit_dist/base/docs_layout.py#check_docs_root`
   with a grouped destination and a bounded precondition on previous prefixes. Keep
   `#grouped_path` and `#previous_path` for historical equivalence. Grouped paths need no election.
 - Use `packages/devkit-docs/src/devkit_docs/base/layout.py#PROPOSALS` for live anchors.

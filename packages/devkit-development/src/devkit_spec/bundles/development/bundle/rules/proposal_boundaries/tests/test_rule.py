@@ -11,10 +11,10 @@ RULE = load_rule(__file__)
 CONFIG = ".devkit/config.toml"
 EXISTING = {
     "packages/a/x.py": "",
-    "docs/steering/glossary.md": "# Glossary\n",
-    "docs/capabilities/delivery/CAP-DLV-a.md": "---\nid: CAP-DLV-a\n---\n",
-    "docs/usecases/delivery/UC-a.md": "---\nid: UC-a\n---\n",
-    "docs/packages/api/capabilities/core/CAP-CORE-a.md": "---\nid: CAP-CORE-a\n---\n",
+    "docs/reference/background/glossary.md": "# Glossary\n",
+    "docs/behavior/capabilities/delivery/CAP-DLV-a.md": "---\nid: CAP-DLV-a\n---\n",
+    "docs/behavior/usecases/delivery/UC-a.md": "---\nid: UC-a\n---\n",
+    "docs/packages/api/behavior/capabilities/core/CAP-CORE-a.md": "---\nid: CAP-CORE-a\n---\n",
     CONFIG: '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n',
 }
 
@@ -29,7 +29,7 @@ def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
 
 
 def test_only_valid_queue_skips_formal_boundaries(tmp_path: Path) -> None:
-    anchor = "docs/proposals/PROP-x/proposal.md"
+    anchor = "docs/work/proposals/PROP-x/proposal.md"
     extra = "approach: unassigned\nsummary: Test contract\ncreated_at: 2026-12-18\n"
     neutral = _proposal("queued", "missing", " []", extra) + "## Request\nAPI\n## Rationale\nReuse\n"
     assert check(RULE, tmp_path, {anchor: neutral}) == []
@@ -39,13 +39,15 @@ def test_only_valid_queue_skips_formal_boundaries(tmp_path: Path) -> None:
 
 # AC-08
 def test_entries_that_resolve_pass(tmp_path: Path) -> None:
-    owns = "\n    - packages/a/\n    - capabilities/delivery/\n    - usecases/delivery\n    - delivery/\n    - docs/steering/glossary.md\n    - ./packages/a/x.py"
+    owns = "\n    - packages/a/\n    - behavior/capabilities/delivery/\n    - behavior/usecases/delivery\n    - delivery/\n    - docs/reference/background/glossary.md\n    - ./packages/a/x.py"
     files = {
         **EXISTING,
-        "docs/proposals/PROP-x/proposal.md": _proposal("reviewing", "delivery/", owns),
-        "docs/proposals/PROP-y.md": _proposal("draft", "capabilities/delivery/", " []").replace("PROP-x", "PROP-y"),
-        "docs/proposals/PROP-z/proposal.md": _proposal(
-            "accepted", "core/", "\n    - core/\n    - capabilities/core/", extra="namespace: api\n"
+        "docs/work/proposals/PROP-x/proposal.md": _proposal("reviewing", "delivery/", owns),
+        "docs/work/proposals/PROP-y.md": _proposal("draft", "behavior/capabilities/delivery/", " []").replace(
+            "PROP-x", "PROP-y"
+        ),
+        "docs/work/proposals/PROP-z/proposal.md": _proposal(
+            "accepted", "core/", "\n    - core/\n    - behavior/capabilities/core/", extra="namespace: api\n"
         ).replace("PROP-x", "PROP-z"),
     }
     assert check(RULE, tmp_path, files) == []
@@ -53,12 +55,12 @@ def test_entries_that_resolve_pass(tmp_path: Path) -> None:
 
 # AC-09
 def test_missing_placeholder_invalid_and_malformed_entries_are_warnings(tmp_path: Path) -> None:
-    owns = "\n    - core/\n    - /abs\n    - src/*\n    - docs/steering/glossary.md/\n    - 42\n    - delivery/"
-    anchor = "docs/proposals/PROP-x/proposal.md"
-    other = "docs/proposals/PROP-w/proposal.md"
+    owns = "\n    - core/\n    - /abs\n    - src/*\n    - docs/reference/background/glossary.md/\n    - 42\n    - delivery/"
+    anchor = "docs/work/proposals/PROP-x/proposal.md"
+    other = "docs/work/proposals/PROP-w/proposal.md"
     files = {
         **EXISTING,
-        anchor: _proposal("draft", "capabilities/<area>/", owns),
+        anchor: _proposal("draft", "behavior/capabilities/<area>/", owns),
         other: "---\nid: PROP-w\ntitle: W\nstatus: draft\ntarget_area: 7\nboundaries:\n  owns: delivery/\n---\n",
     }
     violations = check(RULE, tmp_path, files)
@@ -66,7 +68,7 @@ def test_missing_placeholder_invalid_and_malformed_entries_are_warnings(tmp_path
     assert _found(violations) == [
         (other, 5, "target_area must be a path string"),
         (other, 7, "boundaries.owns must be a list of path strings"),
-        (anchor, 5, "target_area entry 'capabilities/<area>/' is the template placeholder; name the area"),
+        (anchor, 5, "target_area entry 'behavior/capabilities/<area>/' is the template placeholder; name the area"),
         (
             anchor,
             8,
@@ -78,7 +80,7 @@ def test_missing_placeholder_invalid_and_malformed_entries_are_warnings(tmp_path
         (
             anchor,
             11,
-            "boundaries.owns entry 'docs/steering/glossary.md/' names no existing directory (repository path, docs-root path"
+            "boundaries.owns entry 'docs/reference/background/glossary.md/' names no existing directory (repository path, docs-root path"
             " or capability area)",
         ),
         (anchor, 12, "boundaries.owns must contain only path strings"),
@@ -86,7 +88,7 @@ def test_missing_placeholder_invalid_and_malformed_entries_are_warnings(tmp_path
 
 
 def test_a_missing_file_entry_and_a_non_mapping_boundaries(tmp_path: Path) -> None:
-    anchor = "docs/proposals/PROP-x.md"
+    anchor = "docs/work/proposals/PROP-x.md"
     files = {
         anchor: "---\nid: PROP-x\ntitle: X\nstatus: reviewing\ntarget_area: docs/missing.md\nboundaries: [a]\n---\n",
     }
@@ -103,7 +105,7 @@ def test_a_missing_file_entry_and_a_non_mapping_boundaries(tmp_path: Path) -> No
 
 # SPEC-layout-feedback-followups AC-02
 def test_a_missing_top_level_directory_still_warns_and_the_remediation_names_the_convention(tmp_path: Path) -> None:
-    anchor = "docs/proposals/PROP-x/proposal.md"
+    anchor = "docs/work/proposals/PROP-x/proposal.md"
     files = {**EXISTING, anchor: _proposal("draft", None, "\n    - packages/a/\n    - libs/")}
     violations = check(RULE, tmp_path, files)
     assert _found(violations) == [
@@ -120,24 +122,24 @@ def test_a_missing_top_level_directory_still_warns_and_the_remediation_names_the
 
 
 def test_an_unregistered_namespace_falls_back_to_the_global_docs_root(tmp_path: Path) -> None:
-    anchor = "docs/proposals/PROP-x/proposal.md"
+    anchor = "docs/work/proposals/PROP-x/proposal.md"
     files = {**EXISTING, anchor: _proposal("draft", None, "\n    - core/", extra="namespace: web\n")}
     assert [line for _, line, _ in _found(check(RULE, tmp_path, files))] == [8]
 
 
 # AC-10
 def test_only_current_targeted_proposals_are_checked(tmp_path: Path) -> None:
-    accepted = "docs/proposals/PROP-a/proposal.md"
+    accepted = "docs/work/proposals/PROP-a/proposal.md"
     files = {
         **EXISTING,
         accepted: _proposal("accepted", None, "\n    - missing/").replace("PROP-x", "PROP-a"),
-        "docs/proposals/PROP-r/proposal.md": _proposal("rejected", None, "\n    - missing/").replace(
+        "docs/work/proposals/PROP-r/proposal.md": _proposal("rejected", None, "\n    - missing/").replace(
             "PROP-x", "PROP-r"
         ),
-        "docs/proposals/PROP-a/decisions/PADR-a.md": "---\nid: PADR-a\nstatus: draft\ntarget_area: missing/\n---\n",
-        "docs/proposals/PROP-a/target-docs.md": "---\nid: PROP-a-target\nstatus: draft\ntarget_area: missing/\n---\n",
+        "docs/work/proposals/PROP-a/decisions/PADR-a.md": "---\nid: PADR-a\nstatus: draft\ntarget_area: missing/\n---\n",
+        "docs/work/proposals/PROP-a/target-docs.md": "---\nid: PROP-a-target\nstatus: draft\ntarget_area: missing/\n---\n",
     }
     assert [file for file, _, _ in _found(check(RULE, tmp_path, files))] == [accepted]
-    targeted = check(RULE, tmp_path, targets=["docs/capabilities/delivery/CAP-DLV-a.md"])
+    targeted = check(RULE, tmp_path, targets=["docs/behavior/capabilities/delivery/CAP-DLV-a.md"])
     assert targeted == []
     assert [file for file, _, _ in _found(check(RULE, tmp_path, targets=[accepted]))] == [accepted]

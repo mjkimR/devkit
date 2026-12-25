@@ -12,8 +12,8 @@ from docs_support.types import Write
 from devkit_docs.features.documents import DocumentIndex, collect_active_work
 from devkit_docs.features.documents.models.active_work import provider_result
 
-X = "docs/capabilities/a/CAP-A-x.md"
-Y = "docs/capabilities/a/CAP-A-y.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
+Y = "docs/behavior/capabilities/a/CAP-A-y.md"
 
 
 def _doc(identifier: str) -> str:
@@ -36,7 +36,9 @@ def test_items_attach_by_exact_indexed_path_in_order(index: DocumentIndex, monke
     def first(root: Path, documents: list[object]) -> object:
         seen.append((root, len(documents)))
         return returning(
-            item("SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"), ("docs/capabilities/a/", "targets")),
+            item(
+                "SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"), ("docs/behavior/capabilities/a/", "targets")
+            ),
             item("PROP-c", "proposal", "accepted", None, ("docs/nowhere.md", "owns"), (X, "owns")),
             item("PROP-f", "proposal", "accepted", None, (f"{X}#first", "targets")),
         )(root, documents)

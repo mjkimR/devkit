@@ -7,7 +7,7 @@ import pytest
 from devkit_docs.features.documents.services.workspace import classify_workspace, neutral_sections
 
 _SPEC = "specs/2026-12/20261222-cancel/spec.md"
-_PROPOSAL = "docs/proposals/PROP-cancel/proposal.md"
+_PROPOSAL = "docs/work/proposals/PROP-cancel/proposal.md"
 _HEADER = "---\nid: SPEC-cancel\ntitle: Cancel import\napproach: adaptive-dev\nstatus: active\n---\n"
 _QUEUED = """---
 id: PROP-cancel
@@ -75,7 +75,7 @@ def test_conflicting_snapshot_artifact(companion: str) -> None:
         (_PROPOSAL, _QUEUED.replace("queued", "draft")),
         (_PROPOSAL, _QUEUED.replace("Imports take too long.", "<!-- later -->")),
         (_PROPOSAL, _QUEUED.replace("created_at: 2026-12-22", "")),
-        ("docs/proposals/PROP-cancel.md", _QUEUED),
+        ("docs/work/proposals/PROP-cancel.md", _QUEUED),
     ],
 )
 def test_ambiguous_claim_is_never_formal_or_lightweight(path: str, text: str) -> None:
@@ -86,6 +86,6 @@ def test_neutral_and_legacy_routes() -> None:
     assert neutral_sections(_QUEUED) == {"Request": "Cancel import.", "Rationale": "Imports take too long."}
     assert classify_workspace(Path(), _PROPOSAL, text=_QUEUED, files=[]).kind == "neutral"
     legacy = _QUEUED.replace("approach: unassigned", "").replace("queued", "draft")
-    assert classify_workspace(Path(), "docs/proposals/PROP-cancel.md", text=legacy, files=[]).kind == "formal"
+    assert classify_workspace(Path(), "docs/work/proposals/PROP-cancel.md", text=legacy, files=[]).kind == "formal"
     spec = _HEADER.replace("approach: adaptive-dev", "") + "approach: adaptive-dev"
     assert classify_workspace(Path(), _SPEC, text=spec, files=[]).kind == "formal"

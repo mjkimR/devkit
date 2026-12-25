@@ -28,6 +28,7 @@ from devkit_agt.features.workflow import Binding, write_binding
 from devkit_core.core import remove_empty_tree
 from devkit_core.core.frontmatter import locate, scalar
 from devkit_core.core.logs import get_logger
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import SKELETON_MARKER
 from devkit_docs.features.documents import DocumentIndex
@@ -41,7 +42,6 @@ from devkit_spec.base.errors import (
     SpecWriteError,
     SpecWrongBranchError,
 )
-from devkit_spec.base.units import PROPOSAL_ROOTS
 from devkit_spec.features.policy import require_sdd
 from devkit_spec.features.policy.repositories.branches import require_development_branch
 from devkit_spec.features.proposals.services.body import CarriedProposal, ensure_ac_ids
@@ -417,6 +417,9 @@ def create_spec(
     slug = new_slug(slug.strip().removeprefix("SPEC-"), error=SpecSlugError)
     require_development_branch(root, slug, "devkit spec new", SpecWrongBranchError)
     namespace, reported = bundle_namespace(root, namespace, cwd)
+    check_docs_root(root / "docs")
+    if namespace and namespace != "global":
+        check_docs_root(root / "docs/packages" / namespace)
     summary = require_summary(summary)
     day = day or date.today()
     directory = spec_dir(root, slug, day)
@@ -424,12 +427,7 @@ def create_spec(
     taken = [d.path for document_id in (f"SPEC-{slug}", f"PROP-{slug}") for d in index.declares(document_id)]
     taken += [
         path.relative_to(root).as_posix()
-        for path in (
-            bundle_dir(root, slug),
-            single_file(root, slug),
-            *(root / prefix / f"PROP-{slug}" for prefix in PROPOSAL_ROOTS),
-            directory,
-        )
+        for path in (bundle_dir(root, slug), single_file(root, slug), directory)
         if path.exists()
     ]
     if taken:

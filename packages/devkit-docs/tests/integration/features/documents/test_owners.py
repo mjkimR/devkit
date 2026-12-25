@@ -31,11 +31,14 @@ def _ids(result: OwnersResult) -> dict[str, list[str]]:
 @pytest.fixture
 def owned(workspace: Path, write: Write) -> Path:
     write(
-        "docs/capabilities/core/CAP-CORE-a.md", _doc("CAP-CORE-a", status="active", entrypoints="[src/a, src/cli.py]")
+        "docs/behavior/capabilities/core/CAP-CORE-a.md",
+        _doc("CAP-CORE-a", status="active", entrypoints="[src/a, src/cli.py]"),
     )
-    write("docs/usecases/core/UC-b.md", _doc("UC-b", status="active", entrypoints="[src/a/b.py]"))
-    write("docs/usecases/core/UC-c.md", _doc("UC-c", status="active"))
-    write("docs/capabilities/core/CAP-CORE-old.md", _doc("CAP-CORE-old", status="retired", entrypoints="[src/a]"))
+    write("docs/behavior/usecases/core/UC-b.md", _doc("UC-b", status="active", entrypoints="[src/a/b.py]"))
+    write("docs/behavior/usecases/core/UC-c.md", _doc("UC-c", status="active"))
+    write(
+        "docs/behavior/capabilities/core/CAP-CORE-old.md", _doc("CAP-CORE-old", status="retired", entrypoints="[src/a]")
+    )
     return workspace
 
 
@@ -76,9 +79,13 @@ def test_invalid_paths_raise_before_reading(owned: Path, invalid: str) -> None:
 
 def test_namespace_selection(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch) -> None:
     write(".devkit/config.toml", CONFIG)
-    write("docs/capabilities/core/CAP-CORE-g.md", _doc("CAP-CORE-g", status="active", entrypoints="[lib]"))
-    write("docs/packages/api/capabilities/CAP-API-a.md", _doc("CAP-API-a", status="active", entrypoints="[lib]"))
-    write("docs/packages/web/capabilities/CAP-WEB-a.md", _doc("CAP-WEB-a", status="active", entrypoints="[lib]"))
+    write("docs/behavior/capabilities/core/CAP-CORE-g.md", _doc("CAP-CORE-g", status="active", entrypoints="[lib]"))
+    write(
+        "docs/packages/api/behavior/capabilities/CAP-API-a.md", _doc("CAP-API-a", status="active", entrypoints="[lib]")
+    )
+    write(
+        "docs/packages/web/behavior/capabilities/CAP-WEB-a.md", _doc("CAP-WEB-a", status="active", entrypoints="[lib]")
+    )
     owners = EntrypointOwnersUseCase()
     assert _ids(owners.execute(workspace, ["lib/x.py"], namespace="api")) == {"lib/x.py": ["CAP-API-a", "CAP-CORE-g"]}
     assert _ids(owners.execute(workspace, ["lib/x.py"], namespace="global")) == {"lib/x.py": ["CAP-CORE-g"]}
@@ -108,10 +115,18 @@ def _listed(root: Path, *options: str) -> list[str]:
 @pytest.mark.contract("CAP-DOCS-document-lookup#entrypoint-owner-query")
 def test_list_file_calls_the_owner_use_case(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch) -> None:
     write(".devkit/config.toml", CONFIG)
-    write("docs/capabilities/core/CAP-CORE-g.md", _doc("CAP-CORE-g", status="active", entrypoints="[lib]"))
-    write("docs/packages/api/capabilities/CAP-API-a.md", _doc("CAP-API-a", status="active", entrypoints="[lib/x.py]"))
-    write("docs/packages/web/capabilities/CAP-WEB-a.md", _doc("CAP-WEB-a", status="active", entrypoints="[lib, app]"))
-    write("docs/capabilities/core/CAP-CORE-old.md", _doc("CAP-CORE-old", status="retired", entrypoints="[lib]"))
+    write("docs/behavior/capabilities/core/CAP-CORE-g.md", _doc("CAP-CORE-g", status="active", entrypoints="[lib]"))
+    write(
+        "docs/packages/api/behavior/capabilities/CAP-API-a.md",
+        _doc("CAP-API-a", status="active", entrypoints="[lib/x.py]"),
+    )
+    write(
+        "docs/packages/web/behavior/capabilities/CAP-WEB-a.md",
+        _doc("CAP-WEB-a", status="active", entrypoints="[lib, app]"),
+    )
+    write(
+        "docs/behavior/capabilities/core/CAP-CORE-old.md", _doc("CAP-CORE-old", status="retired", entrypoints="[lib]")
+    )
     select = EntrypointOwnersUseCase.select
     calls: list[tuple[list[str], bool]] = []
 

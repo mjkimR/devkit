@@ -19,7 +19,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from devkit_dist.base.docs_layout import docs_directory
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.features.project.repositories.project import find_project_root
 from devkit_dist.features.project.repositories.receipt import Receipt, load_receipt
 
@@ -32,6 +32,7 @@ from devkit_agt.features.workflow.models.errors import (
     AnchorMismatchError,
     DefinitionProblem,
     GivenInvalidError,
+    LayoutError,
     UnitNotFoundError,
     WorkflowError,
     WorkflowInvalidError,
@@ -169,7 +170,18 @@ class Workspace:
 
     def unit_path(self, unit: str | Path) -> Path:
         path = Path(unit)
-        return (path if path.is_absolute() else self.root / path).resolve()
+        resolved = (path if path.is_absolute() else self.root / path).resolve()
+        if resolved.is_relative_to(self.root / "docs/proposals"):
+            raise LayoutError(
+                "Old proposal directory docs/proposals",
+                fix="Move proposals manually to docs/work/proposals without overwriting",
+            )
+        return resolved
+
+    def require_unit_write(self, unit_dir: Path) -> None:
+        """Guard proposal writes without making listing or evaluation depend on old files."""
+        if unit_dir.is_relative_to(self.root / "docs/work/proposals"):
+            check_docs_root(self.root / "docs")
 
     # -- sources -------------------------------------------------------------
 
@@ -220,14 +232,16 @@ class Workspace:
     def layout_for(self, doc: WorkflowDocument) -> TemplateLayout:
         """The project layout with the keys the definition overrides (built once per distinct layout)."""
         if doc.layout is None:
-            return self.layout
-        if doc.layout not in self._layouts:
-            layout = doc.layout.apply(self.layout)
-            if layout.work_dir == "docs/work/proposals":
-                selected = docs_directory(self.root / "docs", "proposals")
-                layout = replace(layout, work_dir=f"docs/{selected}")
-            self._layouts[doc.layout] = layout
-        return self._layouts[doc.layout]
+            layout = self.layout
+        else:
+            if doc.layout not in self._layouts:
+                self._layouts[doc.layout] = doc.layout.apply(self.layout)
+            layout = self._layouts[doc.layout]
+        if layout.work_dir == "docs/proposals":
+            raise LayoutError(
+                "Old proposal directory docs/proposals", fix="Set the workflow directory to docs/work/proposals"
+            )
+        return layout
 
     def anchor_for(self, doc: WorkflowDocument) -> str:
         return doc.anchor(self.config.anchor)
@@ -561,6 +575,7 @@ class Workspace:
         ref = self.resolve_unit(unit, workflow, anchor=anchor)
         self.require_bindable(ref.doc, workflow)
         binding = Binding(ref.doc.id, ref.binding.history)
+        self.require_unit_write(ref.dir)
         write_binding(ref.anchor_path, Binding(binding.workflow))
         return replace(ref, binding=binding)
 

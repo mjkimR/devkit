@@ -1,7 +1,7 @@
 """Derivation: join a bundle's ``_Boundary`` code paths with its reconciled core-eligible documents.
 
 Document side: each ``reconcile.md`` target that is not ``waived`` and is entrypoint-bearing (``paths``) binds the
-unique indexed document across both layouts and their archives. Each owner counts once per bundle at its physical path.
+unique grouped owner or its archive, even for historical paths. Each owner counts once per bundle at its physical path.
 Bundle files are never rewritten.
 Code side: each authored ``_Boundary`` path outside ``docs/`` and ``specs/``, once per bundle; managed outputs
 are skipped using installation ownership. One
@@ -18,7 +18,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from devkit_dist.base.docs_layout import grouped_path, previous_path
+from devkit_dist.base.docs_layout import grouped_path
 from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.base.layout import FEEDBACK
 from devkit_docs.features.documents import Document, archive_counterpart
@@ -88,7 +88,7 @@ def derive(root: Path, bundle: Bundle, documents: Mapping[str, Document]) -> tup
         written = target.file.strip()
         if not written:
             continue
-        file = posixpath.normpath(written)
+        file = grouped_path(posixpath.normpath(written))
 
         def skip(reason: Reason, value: str = written) -> None:
             skipped.append(Skipped(SkipKind.TARGET, value, reason, spec=bundle.spec_id))
@@ -145,9 +145,9 @@ def derive(root: Path, bundle: Bundle, documents: Mapping[str, Document]) -> tup
 
 def _target_files(root: Path, file: str, documents: Mapping[str, Document]) -> list[str]:
     """Inspect exact paths only. A competing file, even without metadata, prevents automatic binding."""
-    paths = {file, previous_path(file), grouped_path(file)}
-    counterparts = {other for path in paths if (other := archive_counterpart(path)) is not None}
-    return sorted(path for path in paths | counterparts if path in documents or (root / path).is_file())
+    return [
+        path for path in (file, archive_counterpart(file)) if path and (path in documents or (root / path).is_file())
+    ]
 
 
 def _fold(candidates: list[_Candidate]) -> None:

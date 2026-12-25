@@ -18,7 +18,7 @@ The bundle and anchor path grammar of delivery units, on workspace-relative path
 for a caller that also accepts namespaced proposals (``docs/packages/<name>/work/proposals/PROP-<slug>/proposal.md``).
 """
 
-PROPOSALS = "docs/proposals"
+PROPOSALS = "docs/work/proposals"
 PROPOSAL_FILE = "proposal.md"
 PROPOSAL_PREFIX = "PROP-"
 TARGET_DOCS = "target-docs.md"
@@ -33,7 +33,7 @@ EFFORTS = ("low", "medium", "high")
 PLANNING_EFFORT = "planning_effort"
 DEV_EFFORT = "dev_effort"
 
-_PROPOSAL_ROOTS = (PROPOSALS.split("/"), ["docs", "work", "proposals"])
+_PROPOSAL_PARTS = PROPOSALS.split("/")
 _PACKAGES_PARTS = PACKAGES_DIR.split("/")
 
 
@@ -47,17 +47,16 @@ def unnamespaced(path: str) -> str:
 
 
 def bundle_of(path: str) -> str | None:
-    """The bundle directory holding ``path``: ``specs/<month>/<bundle>`` or ``docs/proposals/PROP-<slug>``; ``None``
+    """The bundle directory holding ``path``: ``specs/<month>/<bundle>`` or ``docs/work/proposals/PROP-<slug>``; ``None``
     for a path in no bundle (a single-file proposal, month-level spec feedback, anything else)."""
     parts = path.split("/")
     if len(parts) < 4:
         return None
     if parts[0] == SPECS and parts[2] != FEEDBACK:
         return "/".join(parts[:3])
-    for prefix in _PROPOSAL_ROOTS:
-        n = len(prefix)
-        if len(parts) > n + 1 and parts[:n] == prefix and parts[n].startswith(PROPOSAL_PREFIX):
-            return "/".join(parts[: n + 1])
+    n = len(_PROPOSAL_PARTS)
+    if len(parts) > n + 1 and parts[:n] == _PROPOSAL_PARTS and parts[n].startswith(PROPOSAL_PREFIX):
+        return "/".join(parts[: n + 1])
     return None
 
 
@@ -77,13 +76,10 @@ def is_spec_anchor(path: str) -> bool:
 
 
 def is_proposal_anchor(path: str) -> bool:
-    """Whether ``path`` is a proposal anchor: ``docs/proposals/PROP-<slug>/proposal.md`` or a single-file proposal
-    ``docs/proposals/PROP-<slug>.md``."""
+    """Whether ``path`` is a proposal anchor: ``docs/work/proposals/PROP-<slug>/proposal.md`` or a single-file proposal
+    ``docs/work/proposals/PROP-<slug>.md``."""
     parts = path.split("/")
-    for prefix in _PROPOSAL_ROOTS:
-        n = len(prefix)
-        if parts[:n] == prefix and len(parts) > n and parts[n].startswith(PROPOSAL_PREFIX):
-            return (len(parts) == n + 1 and parts[n].endswith(".md")) or (
-                len(parts) == n + 2 and parts[n + 1] == PROPOSAL_FILE
-            )
-    return False
+    n = len(_PROPOSAL_PARTS)
+    if parts[:n] != _PROPOSAL_PARTS or len(parts) <= n or not parts[n].startswith(PROPOSAL_PREFIX):
+        return False
+    return (len(parts) == n + 1 and parts[n].endswith(".md")) or (len(parts) == n + 2 and parts[n + 1] == PROPOSAL_FILE)

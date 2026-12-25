@@ -151,17 +151,22 @@ _CAPABILITY = "---\nid: CAP-X-ghost\nstatus: active\n---\n# Ghost\n"
 def test_remark_stores_are_never_indexed(workspace: Path, write: Write) -> None:
     write("docs/remarks/alpha/x.md", _CAPABILITY)
     write("docs/packages/pkg/remarks/alpha/y.md", "---\nid: [unclosed\n---\n")
-    write("docs/packages/pkg/capabilities/z.md", _doc("CAP-P-z"))
+    write("docs/packages/pkg/behavior/capabilities/z.md", _doc("CAP-P-z"))
     write("docs/a.md", _doc("CAP-A-a"))
     remarks = ["docs/remarks/alpha/x.md", "docs/packages/pkg/remarks/alpha/y.md"]
     for index in (
         DocumentIndex.load(workspace),
         DocumentIndex.load(
             workspace,
-            files=[workspace / path for path in (*remarks, "docs/a.md", "docs/packages/pkg/capabilities/z.md")],
+            files=[
+                workspace / path for path in (*remarks, "docs/a.md", "docs/packages/pkg/behavior/capabilities/z.md")
+            ],
         ),
     ):
-        assert [document.path for document in index.documents] == ["docs/a.md", "docs/packages/pkg/capabilities/z.md"]
+        assert [document.path for document in index.documents] == [
+            "docs/a.md",
+            "docs/packages/pkg/behavior/capabilities/z.md",
+        ]
         assert "CAP-X-ghost" not in index.by_id
         assert not [problem for problem in index.problems if set(problem.target_files) & set(remarks)]
         assert index.problems == []
@@ -172,7 +177,7 @@ def test_remark_stores_are_never_indexed(workspace: Path, write: Write) -> None:
     [
         ("docs/remarks/a/x.md", True),
         ("docs/packages/p/remarks/a/x.md", True),
-        ("docs/capabilities/remarks/x.md", False),
+        ("docs/behavior/capabilities/remarks/x.md", False),
         ("docs/remarksx/a.md", False),
         ("specs/remarks/a.md", False),
     ],

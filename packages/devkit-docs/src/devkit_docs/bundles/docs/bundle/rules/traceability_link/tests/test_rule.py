@@ -9,8 +9,8 @@ from devkit_agt.features.rules import Autofixable, RuleContext, Violation
 from devkit_agt.features.rules.services.testing import check, load_rule, write_files
 
 RULE = load_rule(__file__)
-USECASE = "docs/usecases/governance/UC-test-usecase.md"
-CAP = "docs/capabilities/governance/CAP-TEST-contract.md"
+USECASE = "docs/behavior/usecases/governance/UC-test-usecase.md"
+CAP = "docs/behavior/capabilities/governance/CAP-TEST-contract.md"
 
 
 def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
@@ -32,9 +32,9 @@ def _one_sided(root: Path, cap_header: str = "usecases: []\n") -> Path:
         root,
         {
             USECASE: _doc("UC-test-usecase", "capabilities:\n  - CAP-TEST-contract\n"),
-            "docs/usecases/README.md": "# Use Cases\n",
-            "docs/usecases/delivery/UC-other.md": _doc("UC-other", "capabilities:\n  - CAP-OTHER-contract\n"),
-            "docs/capabilities/governance/CAP-OTHER-contract.md": _doc(
+            "docs/behavior/usecases/README.md": "# Use Cases\n",
+            "docs/behavior/usecases/delivery/UC-other.md": _doc("UC-other", "capabilities:\n  - CAP-OTHER-contract\n"),
+            "docs/behavior/capabilities/governance/CAP-OTHER-contract.md": _doc(
                 "CAP-OTHER-contract", "usecases:\n  - UC-other\n"
             ),
             CAP: _doc("CAP-TEST-contract", cap_header),
@@ -65,33 +65,39 @@ def test_missing_reverse_link_is_reported_and_fixed(tmp_path: Path) -> None:
 
 def test_missing_reverse_capability_link(tmp_path: Path) -> None:
     files = {
-        "docs/capabilities/a/CAP-A-one.md": _doc("CAP-A-one", "usecases: [UC-one, UC-two]\n"),
-        "docs/usecases/a/UC-one.md": _doc("UC-one", "capabilities:\n  - CAP-A-zero\n"),
-        "docs/usecases/a/UC-two.md": _doc("UC-two"),
-        "docs/capabilities/a/CAP-A-zero.md": _doc("CAP-A-zero", "usecases:\n  - UC-one\n"),
+        "docs/behavior/capabilities/a/CAP-A-one.md": _doc("CAP-A-one", "usecases: [UC-one, UC-two]\n"),
+        "docs/behavior/usecases/a/UC-one.md": _doc("UC-one", "capabilities:\n  - CAP-A-zero\n"),
+        "docs/behavior/usecases/a/UC-two.md": _doc("UC-two"),
+        "docs/behavior/capabilities/a/CAP-A-zero.md": _doc("CAP-A-zero", "usecases:\n  - UC-one\n"),
     }
     assert [(f, m) for f, _, m in _found(check(RULE, tmp_path, files))] == [
         (
-            "docs/usecases/a/UC-one.md",
-            "UC-one is missing the reverse capability link to CAP-A-one (docs/capabilities/a/CAP-A-one.md)",
+            "docs/behavior/usecases/a/UC-one.md",
+            "UC-one is missing the reverse capability link to CAP-A-one (docs/behavior/capabilities/a/CAP-A-one.md)",
         ),
         (
-            "docs/usecases/a/UC-two.md",
-            "UC-two is missing the reverse capability link to CAP-A-one (docs/capabilities/a/CAP-A-one.md)",
+            "docs/behavior/usecases/a/UC-two.md",
+            "UC-two is missing the reverse capability link to CAP-A-one (docs/behavior/capabilities/a/CAP-A-one.md)",
         ),
     ]
     assert _found(check(RULE, tmp_path, fix=True)) == []
-    assert "capabilities:\n  - CAP-A-zero\n  - CAP-A-one\n---" in (tmp_path / "docs/usecases/a/UC-one.md").read_text()
-    assert "status: active\ncapabilities:\n  - CAP-A-one\n---" in (tmp_path / "docs/usecases/a/UC-two.md").read_text()
+    assert (
+        "capabilities:\n  - CAP-A-zero\n  - CAP-A-one\n---"
+        in (tmp_path / "docs/behavior/usecases/a/UC-one.md").read_text()
+    )
+    assert (
+        "status: active\ncapabilities:\n  - CAP-A-one\n---"
+        in (tmp_path / "docs/behavior/usecases/a/UC-two.md").read_text()
+    )
 
 
 def test_fix_keeps_list_style(tmp_path: Path) -> None:
-    cap = "docs/capabilities/a/CAP-A-one.md"
+    cap = "docs/behavior/capabilities/a/CAP-A-one.md"
     files = {
-        "docs/usecases/a/UC-one.md": _doc("UC-one", "capabilities: [CAP-A-one]\n"),
-        "docs/usecases/a/UC-two.md": _doc("UC-two", "capabilities: [CAP-A-one]\n"),
+        "docs/behavior/usecases/a/UC-one.md": _doc("UC-one", "capabilities: [CAP-A-one]\n"),
+        "docs/behavior/usecases/a/UC-two.md": _doc("UC-two", "capabilities: [CAP-A-one]\n"),
         cap: _doc("CAP-A-one", "usecases:\n- 'UC-zero'  # first\ntitle: x\n"),
-        "docs/usecases/a/UC-zero.md": _doc("UC-zero", 'capabilities: ["CAP-A-one"]\n'),
+        "docs/behavior/usecases/a/UC-zero.md": _doc("UC-zero", 'capabilities: ["CAP-A-one"]\n'),
     }
     assert _found(check(RULE, tmp_path, files, fix=True)) == []
     assert "usecases:\n- 'UC-zero'  # first\n- UC-one\n- UC-two\ntitle: x\n" in (tmp_path / cap).read_text()
@@ -125,17 +131,19 @@ def test_fix_refuses_alias_changes_to_other_fields(tmp_path: Path) -> None:
 
 def test_exact_ids_only(tmp_path: Path) -> None:
     files = {
-        "docs/usecases/a/UC-one.md": _doc("UC-one", "capabilities: [CAP-A-one]\n"),
-        "docs/capabilities/a/CAP-A-one.md": _doc("CAP-A-one", "usecases: [UC-one-extra, docs/usecases/a/UC-one.md]\n"),
+        "docs/behavior/usecases/a/UC-one.md": _doc("UC-one", "capabilities: [CAP-A-one]\n"),
+        "docs/behavior/capabilities/a/CAP-A-one.md": _doc(
+            "CAP-A-one", "usecases: [UC-one-extra, docs/behavior/usecases/a/UC-one.md]\n"
+        ),
     }
     assert len(_found(check(RULE, tmp_path, files))) == 1
 
 
 def test_ambiguous_ids_are_not_fixed(tmp_path: Path) -> None:
-    first = "docs/capabilities/test/CAP-TEST-one.md"
-    second = "docs/capabilities/other/CAP-TEST-one.md"
+    first = "docs/behavior/capabilities/test/CAP-TEST-one.md"
+    second = "docs/behavior/capabilities/other/CAP-TEST-one.md"
     files = {
-        "docs/usecases/test/UC-one.md": "---\nid: UC-one\ncapabilities: [CAP-TEST-one]\n---\n",
+        "docs/behavior/usecases/test/UC-one.md": "---\nid: UC-one\ncapabilities: [CAP-TEST-one]\n---\n",
         first: "---\nid: CAP-TEST-one\nusecases: []\n---\n",
         second: "---\nid: CAP-TEST-one\nusecases: []\n---\n",
     }
@@ -145,9 +153,9 @@ def test_ambiguous_ids_are_not_fixed(tmp_path: Path) -> None:
 
 
 def test_malformed_field_is_not_fixed(tmp_path: Path) -> None:
-    cap = "docs/capabilities/a/CAP-A-one.md"
+    cap = "docs/behavior/capabilities/a/CAP-A-one.md"
     files = {
-        "docs/usecases/a/UC-one.md": _doc("UC-one", "capabilities: [CAP-A-one]\n"),
+        "docs/behavior/usecases/a/UC-one.md": _doc("UC-one", "capabilities: [CAP-A-one]\n"),
         cap: _doc("CAP-A-one", "usecases: UC-zero\n"),
     }
     violations = check(RULE, tmp_path, files, fix=True)
@@ -168,21 +176,21 @@ def test_targeting(tmp_path: Path) -> None:
     ]
     assert f"devkit rules fix {CAP}" in violations[0].remediation and not violations[0].fixable
     assert "usecases: []" in cap.read_text()
-    assert check(RULE, tmp_path, targets=["docs/capabilities/governance/CAP-OTHER-contract.md"]) == []
+    assert check(RULE, tmp_path, targets=["docs/behavior/capabilities/governance/CAP-OTHER-contract.md"]) == []
 
 
 @pytest.mark.contract("CAP-GOV-spec-rules#materials")
 def test_materials_are_skipped(tmp_path: Path) -> None:
     files = {
-        "docs/usecases/materials/UC-m.md": _doc("UC-m", "capabilities: [CAP-A-one]\n"),
-        "docs/capabilities/a/CAP-A-one.md": _doc("CAP-A-one"),
+        "docs/behavior/usecases/materials/UC-m.md": _doc("UC-m", "capabilities: [CAP-A-one]\n"),
+        "docs/behavior/capabilities/a/CAP-A-one.md": _doc("CAP-A-one"),
     }
     assert check(RULE, tmp_path, files) == []
 
 
 def test_namespace_documents_link_like_global_ones(tmp_path: Path) -> None:
-    usecase = "docs/packages/api/usecases/auth/UC-api-login.md"
-    cap = "docs/packages/api/capabilities/auth/CAP-API-login.md"
+    usecase = "docs/packages/api/behavior/usecases/auth/UC-api-login.md"
+    cap = "docs/packages/api/behavior/capabilities/auth/CAP-API-login.md"
     files = {
         usecase: _doc("UC-api-login", "capabilities:\n  - CAP-API-login\n  - CAP-TEST-contract\n"),
         cap: _doc("CAP-API-login", "usecases: []\n"),
@@ -198,7 +206,7 @@ def test_namespace_documents_link_like_global_ones(tmp_path: Path) -> None:
 
 
 def test_links_written_with_an_alias_count_without_a_duplicate_fix(tmp_path: Path) -> None:
-    other = "docs/usecases/governance/UC-other.md"
+    other = "docs/behavior/usecases/governance/UC-other.md"
     files = {
         USECASE: _doc("UC-test-usecase", "aliases: [UC-old-usecase]\ncapabilities:\n  - CAP-TEST-contract\n"),
         CAP: _doc("CAP-TEST-contract", "aliases: [CAP-TEST-old]\nusecases:\n  - UC-old-usecase\n"),
@@ -235,8 +243,8 @@ def test_a_link_with_a_retired_end_needs_no_reverse_link(
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
 @pytest.mark.contract("CAP-DOCS-document-model#logical-path")
 def test_an_archived_pair_is_judged_as_in_place(tmp_path: Path, root: str) -> None:
-    usecase = f"{root}/_archive/usecases/governance/UC-test-usecase.md"
-    capability = f"{root}/_archive/capabilities/governance/CAP-TEST-contract.md"
+    usecase = f"{root}/_archive/behavior/usecases/governance/UC-test-usecase.md"
+    capability = f"{root}/_archive/behavior/capabilities/governance/CAP-TEST-contract.md"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         usecase: _doc("UC-test-usecase", "capabilities:\n  - CAP-TEST-contract\n"),

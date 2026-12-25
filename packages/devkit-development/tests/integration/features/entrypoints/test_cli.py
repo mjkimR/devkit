@@ -9,8 +9,8 @@ from devkit_dist.cli import cli as devkit_cli
 from spec_support.entrypoints import managed_receipt
 from spec_support.types import Write
 
-CAP = "docs/capabilities/x/CAP-X-one.md"
-USECASE = "docs/usecases/x/UC-two.md"
+CAP = "docs/behavior/capabilities/x/CAP-X-one.md"
+USECASE = "docs/behavior/usecases/x/UC-two.md"
 
 
 def _derive(workspace: Path, *args: str) -> Result:
@@ -50,7 +50,7 @@ def test_single_bundle(bundles: Path) -> None:
     result = _derive(bundles, "--spec", "specs/2026-10/20261001-one")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[CANDIDATES: CAP-X-one path=docs/capabilities/x/CAP-X-one.md new=src/pkg missing=- folded=- declared=-]",
+        "[CANDIDATES: CAP-X-one path=docs/behavior/capabilities/x/CAP-X-one.md new=src/pkg missing=- folded=- declared=-]",
         # Skipped inputs are counted per reason by default; --skipped lists them.
         "[SKIPPED_COUNT: not-a-path kind=boundary count=1]",
         "[PAGE: total=1 offset=0 limit=20 count=1 next=-]",
@@ -92,7 +92,7 @@ def test_all_aggregates_and_skips_bundles(bundles: Path) -> None:
     assert result.exit_code == 0, result.output
     lines = result.stdout.splitlines()
     assert (
-        "[CANDIDATES: CAP-X-one path=docs/capabilities/x/CAP-X-one.md new=src/other(1),src/pkg(2) missing=- folded=- declared=-]"
+        "[CANDIDATES: CAP-X-one path=docs/behavior/capabilities/x/CAP-X-one.md new=src/other(1),src/pkg(2) missing=- folded=- declared=-]"
         in lines
     )
     assert "UC-two" not in result.stdout
@@ -104,8 +104,9 @@ def test_all_aggregates_and_skips_bundles(bundles: Path) -> None:
     assert payload["errors"] == [] and payload["notices"] == []
 
     result = _derive(bundles, "--all", "--status", "Draft")
-    assert "[CANDIDATES: UC-two path=docs/usecases/x/UC-two.md new=src/other(1) missing=- folded=- declared=-]" in (
-        result.stdout.splitlines()
+    assert (
+        "[CANDIDATES: UC-two path=docs/behavior/usecases/x/UC-two.md new=src/other(1) missing=- folded=- declared=-]"
+        in (result.stdout.splitlines())
     )
 
 
@@ -178,7 +179,7 @@ def test_file_code_under_a_directory_candidate_is_applied(bundles: Path) -> None
     result = _derive(bundles, *args)
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[CANDIDATES: CAP-X-one path=docs/capabilities/x/CAP-X-one.md new=src/pkg/b.go missing=- folded=- declared=-]",
+        "[CANDIDATES: CAP-X-one path=docs/behavior/capabilities/x/CAP-X-one.md new=src/pkg/b.go missing=- folded=- declared=-]",
         "[SKIPPED_COUNT: not-a-path kind=boundary count=1]",
         f"[APPLIED: CAP-X-one path={CAP} added=src/pkg/b.go]",
         "[PAGE: total=1 offset=0 limit=20 count=1 next=-]",
@@ -225,7 +226,7 @@ def test_apply_failure_is_reported_after_the_result(bundles: Path, write: Write)
 
 
 def test_invalid_documents_are_warnings(bundles: Path, write: Write) -> None:
-    write("docs/usecases/x/UC-broken.md", "---\nid: [\n---\n")
+    write("docs/behavior/usecases/x/UC-broken.md", "---\nid: [\n---\n")
     result = _derive(bundles, "--spec", "specs/2026-10/20261001-one")
     assert result.exit_code == 0
     assert "(DOCS_DOCUMENT_INVALID)" in result.stderr
@@ -254,14 +255,14 @@ def test_derive_directory_code_folds_and_applies(bundles: Path, write: Write) ->
     bare_res = _derive(bundles, "--spec", "specs/2026-10/20261010-files", "--code", "src/sub")
     assert bare_res.exit_code == 0
     assert (
-        "[CANDIDATES: CAP-X-one path=docs/capabilities/x/CAP-X-one.md new=src/sub/one.go,src/sub/two.go missing=- folded=- declared=-]"
+        "[CANDIDATES: CAP-X-one path=docs/behavior/capabilities/x/CAP-X-one.md new=src/sub/one.go,src/sub/two.go missing=- folded=- declared=-]"
         in bare_res.stdout
     )
 
     dir_res = _derive(bundles, "--spec", "specs/2026-10/20261010-files", "--code", "src/sub/")
     assert dir_res.exit_code == 0
     assert (
-        "[CANDIDATES: CAP-X-one path=docs/capabilities/x/CAP-X-one.md new=src/sub missing=- folded=src/sub/one.go,src/sub/two.go declared=-]"
+        "[CANDIDATES: CAP-X-one path=docs/behavior/capabilities/x/CAP-X-one.md new=src/sub missing=- folded=src/sub/one.go,src/sub/two.go declared=-]"
         in dir_res.stdout
     )
 

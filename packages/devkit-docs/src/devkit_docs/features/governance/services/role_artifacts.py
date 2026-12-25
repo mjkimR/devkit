@@ -23,6 +23,7 @@ from dataclasses import dataclass
 
 from devkit_agt.features.rules import RuleContext
 from devkit_core.core import FrontmatterError
+from devkit_dist.base.docs_layout import grouped_path, previous_path
 
 from devkit_docs.features.documents import Kind, KindDefinition, KindTableError, definition
 from devkit_docs.features.documents.models.ids import is_word_led_slug
@@ -71,7 +72,9 @@ class Support:
 def _located(path: str, registered: tuple[Namespace, ...]) -> tuple[KindDefinition, list[str], list[str], int] | None:
     """The role row of ``path``, its parts under ``docs/`` (``living_path``), its own parts and the index of its role
     directory in them; ``None`` outside a role directory."""
-    parts = living_path(path, namespaces=registered).split("/")
+    if grouped_path(path) != path:
+        return None
+    parts = previous_path(living_path(path, namespaces=registered)).split("/")
     row = role_row(parts[1]) if len(parts) > 1 and parts[0] == "docs" else None
     if row is None:
         return None

@@ -8,7 +8,7 @@ from devkit_docs.features.documents import DocumentIndex, Kind, use_case
 
 ROOT = next(parent for parent in Path(__file__).resolve().parents if (parent / "docs/behavior/usecases").is_dir())
 
-USECASE = "docs/usecases/account/UC-sign-in.md"
+USECASE = "docs/behavior/usecases/account/UC-sign-in.md"
 LIST = "UX-account-list"
 FORM = "UX-sign-in-form"
 
@@ -50,8 +50,8 @@ status: active
 def _fixture(tmp_path: Path) -> DocumentIndex:
     files = {
         USECASE: SIGN_IN,
-        f"docs/ux/account/{LIST}.md": _ux(LIST),
-        f"docs/ux/account/{FORM}.md": _ux(FORM),
+        f"docs/behavior/ux/account/{LIST}.md": _ux(LIST),
+        f"docs/behavior/ux/account/{FORM}.md": _ux(FORM),
     }
     for path, text in files.items():
         target = tmp_path / path

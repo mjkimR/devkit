@@ -21,13 +21,13 @@ Snapshot = dict[str, tuple[str, bytes, int]]
 
 
 def _dest(slug: str) -> str:
-    return f"docs/materials/{MONTH}/{STAMP}-{slug}"
+    return f"docs/decisions/materials/{MONTH}/{STAMP}-{slug}"
 
 
 def _new(root: Path, slug: str) -> Path:
     # Keep existing material merge fixtures at their original relative link depth.
-    (root / "docs/steering").mkdir(parents=True, exist_ok=True)
-    (root / "docs/steering/project.md").touch()
+    (root / "docs/reference/background").mkdir(parents=True, exist_ok=True)
+    (root / "docs/reference/background/project.md").touch()
     """A scaffolded, accepted bundle with one PADR; returns its directory."""
     created = CreateProposalUseCase().execute(root, slug, today=TODAY)
     CreateProposalDecisionUseCase().execute(root, slug, f"Pick {slug}")
@@ -65,10 +65,10 @@ def test_merges_disjoint_materials_into_an_existing_directory(workspace: Path, w
     dest = workspace / _dest("disjoint")
     write(f"{_dest('disjoint')}/bench.json", '{"ms": 12}\n')
     write(f"{_dest('disjoint')}/nested/run-1.txt", "run 1\n")
-    write("docs/proposals/PROP-disjoint/materials/design.md", "# Design\n")
-    write("docs/proposals/PROP-disjoint/materials/nested/run-2.txt", "run 2\n")
-    write("docs/proposals/PROP-disjoint/materials/fresh/deep/d.txt", "deep\n")
-    write("docs/proposals/PROP-disjoint/notes.md", "# Notes\n")
+    write("docs/work/proposals/PROP-disjoint/materials/design.md", "# Design\n")
+    write("docs/work/proposals/PROP-disjoint/materials/nested/run-2.txt", "run 2\n")
+    write("docs/work/proposals/PROP-disjoint/materials/fresh/deep/d.txt", "deep\n")
+    write("docs/work/proposals/PROP-disjoint/notes.md", "# Notes\n")
     before = _snapshot(dest)
 
     result = handoff_proposal(workspace, "disjoint", today=TODAY)
@@ -82,12 +82,12 @@ def test_merges_disjoint_materials_into_an_existing_directory(workspace: Path, w
     assert (dest / "fresh/deep/d.txt").read_text(encoding="utf-8") == "deep\n"
     assert (dest / "notes.md").read_text(encoding="utf-8") == "# Notes\n"
     assert not bundle.exists()
-    assert (workspace / f"docs/decisions/{MONTH}/{STAMP}-pick-disjoint.md").is_file()
+    assert (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-disjoint.md").is_file()
 
 
 def test_without_an_existing_directory_nothing_is_merged(workspace: Path, write: Write) -> None:
     _new(workspace, "fresh")
-    write("docs/proposals/PROP-fresh/materials/a.md", "# a\n")
+    write("docs/work/proposals/PROP-fresh/materials/a.md", "# a\n")
     result = handoff_proposal(workspace, "fresh", today=TODAY)
     assert result.materials == _dest("fresh")
     assert result.materials_merged is False and result.dropped_duplicates == []
@@ -98,10 +98,13 @@ def test_drops_byte_identical_duplicates_and_keeps_the_destination_copy(workspac
     _new(workspace, "dups")
     write(f"{_dest('dups')}/same.md", "# Same\n")
     write(f"{_dest('dups')}/notes.md", "# Notes\n")
-    write("docs/proposals/PROP-dups/materials/same.md", "# Same\n")
-    write("docs/proposals/PROP-dups/materials/other.md", "# Other\n")
-    write("docs/proposals/PROP-dups/notes.md", "# Notes\n")  # a carried extra identical to a pre-existing file
-    write("docs/usecases/UC-a.md", "---\nid: UC-a\n---\n[same](../proposals/PROP-dups/materials/same.md)\n")
+    write("docs/work/proposals/PROP-dups/materials/same.md", "# Same\n")
+    write("docs/work/proposals/PROP-dups/materials/other.md", "# Other\n")
+    write("docs/work/proposals/PROP-dups/notes.md", "# Notes\n")  # a carried extra identical to a pre-existing file
+    write(
+        "docs/behavior/usecases/UC-a.md",
+        "---\nid: UC-a\n---\n[same](../../work/proposals/PROP-dups/materials/same.md)\n",
+    )
     dest = workspace / _dest("dups")
     before = _snapshot(dest)
 
@@ -112,40 +115,40 @@ def test_drops_byte_identical_duplicates_and_keeps_the_destination_copy(workspac
     assert _kept(before, _snapshot(dest))
     assert (dest / "other.md").is_file()
     # A link to the dropped copy reaches the kept one.
-    use_case = (workspace / "docs/usecases/UC-a.md").read_text(encoding="utf-8")
-    assert f"[same](../materials/{MONTH}/{STAMP}-dups/same.md)" in use_case
+    use_case = (workspace / "docs/behavior/usecases/UC-a.md").read_text(encoding="utf-8")
+    assert f"[same](../../decisions/materials/{MONTH}/{STAMP}-dups/same.md)" in use_case
 
 
 def _different_content(root: Path, write: Write) -> tuple[str, str]:
     write(f"{_dest('clash')}/a.md", "theirs\n")
-    write("docs/proposals/PROP-clash/materials/a.md", "ours\n")
+    write("docs/work/proposals/PROP-clash/materials/a.md", "ours\n")
     return "materials/a.md", "a.md"
 
 
 def _directory_onto_file(root: Path, write: Write) -> tuple[str, str]:
     write(f"{_dest('clash')}/sub", "a file\n")
-    write("docs/proposals/PROP-clash/materials/sub/x.md", "# x\n")
+    write("docs/work/proposals/PROP-clash/materials/sub/x.md", "# x\n")
     return "materials/sub", "sub"
 
 
 def _file_onto_directory(root: Path, write: Write) -> tuple[str, str]:
     write(f"{_dest('clash')}/a.md/inner.txt", "inner\n")
-    write("docs/proposals/PROP-clash/materials/a.md", "ours\n")
+    write("docs/work/proposals/PROP-clash/materials/a.md", "ours\n")
     return "materials/a.md", "a.md"
 
 
 def _equal_links(root: Path, write: Write) -> tuple[str, str]:
     write(f"{_dest('clash')}/target.md", "t\n")
-    write("docs/proposals/PROP-clash/materials/target-copy.md", "t\n")
+    write("docs/work/proposals/PROP-clash/materials/target-copy.md", "t\n")
     (root / _dest("clash") / "a.md").symlink_to("target.md")
-    (root / "docs/proposals/PROP-clash/materials/a.md").symlink_to("target.md")
+    (root / "docs/work/proposals/PROP-clash/materials/a.md").symlink_to("target.md")
     return "materials/a.md", "a.md"
 
 
 def _source_link(root: Path, write: Write) -> tuple[str, str]:
     write(f"{_dest('clash')}/a.md", "t\n")
-    write("docs/proposals/PROP-clash/materials/t.md", "t\n")
-    (root / "docs/proposals/PROP-clash/materials/a.md").symlink_to("t.md")
+    write("docs/work/proposals/PROP-clash/materials/t.md", "t\n")
+    (root / "docs/work/proposals/PROP-clash/materials/a.md").symlink_to("t.md")
     return "materials/a.md", "a.md"
 
 
@@ -153,33 +156,33 @@ def _link_above_a_planned_path(root: Path, write: Write) -> tuple[str, str]:
     write("docs/elsewhere/keep.md", "keep\n")
     (root / _dest("clash")).mkdir(parents=True)
     (root / _dest("clash") / "sub").symlink_to(root / "docs/elsewhere", target_is_directory=True)
-    write("docs/proposals/PROP-clash/materials/sub/x.md", "# x\n")
+    write("docs/work/proposals/PROP-clash/materials/sub/x.md", "# x\n")
     return "materials/sub", "sub"
 
 
 def _destination_is_a_link(root: Path, write: Write) -> tuple[str, str]:
     write("docs/elsewhere/keep.md", "keep\n")
-    (root / f"docs/materials/{MONTH}").mkdir(parents=True)
+    (root / f"docs/decisions/materials/{MONTH}").mkdir(parents=True)
     (root / _dest("clash")).symlink_to(root / "docs/elsewhere", target_is_directory=True)
-    write("docs/proposals/PROP-clash/materials/x.md", "# x\n")
+    write("docs/work/proposals/PROP-clash/materials/x.md", "# x\n")
     return "materials", ""
 
 
 def _destination_is_a_file(root: Path, write: Write) -> tuple[str, str]:
     write(_dest("clash"), "a file\n")
-    write("docs/proposals/PROP-clash/materials/x.md", "# x\n")
+    write("docs/work/proposals/PROP-clash/materials/x.md", "# x\n")
     return "materials", ""
 
 
 def _extra_with_different_content(root: Path, write: Write) -> tuple[str, str]:
     write(f"{_dest('clash')}/notes.md", "theirs\n")
-    write("docs/proposals/PROP-clash/notes.md", "ours\n")
+    write("docs/work/proposals/PROP-clash/notes.md", "ours\n")
     return "notes.md", "notes.md"
 
 
 def _extra_below_a_file(root: Path, write: Write) -> tuple[str, str]:
     write(f"{_dest('clash')}/decisions", "a file\n")
-    write("docs/proposals/PROP-clash/decisions/sketch.txt", "sketch\n")
+    write("docs/work/proposals/PROP-clash/decisions/sketch.txt", "sketch\n")
     return "decisions/sketch.txt", "decisions"
 
 
@@ -187,14 +190,14 @@ def _extra_below_a_link(root: Path, write: Write) -> tuple[str, str]:
     write("docs/elsewhere/keep.md", "keep\n")
     (root / _dest("clash")).mkdir(parents=True)
     (root / _dest("clash") / "decisions").symlink_to(root / "docs/elsewhere", target_is_directory=True)
-    write("docs/proposals/PROP-clash/decisions/sketch.txt", "sketch\n")
+    write("docs/work/proposals/PROP-clash/decisions/sketch.txt", "sketch\n")
     return "decisions/sketch.txt", "decisions"
 
 
 def _non_regular(root: Path, write: Write) -> tuple[str, str]:
     (root / _dest("clash")).mkdir(parents=True)
     os.mkfifo(root / _dest("clash") / "a.md")
-    write("docs/proposals/PROP-clash/materials/a.md", "ours\n")
+    write("docs/work/proposals/PROP-clash/materials/a.md", "ours\n")
     return "materials/a.md", "a.md"
 
 
@@ -226,14 +229,14 @@ def test_refuses_a_conflict_before_writing_anything(
     bundle = _new(workspace, "clash")
     source, destination = arrange(workspace, write)
     dest = workspace / _dest("clash")
-    trees = [bundle, workspace / f"docs/materials/{MONTH}", workspace / "docs/elsewhere"]
+    trees = [bundle, workspace / f"docs/decisions/materials/{MONTH}", workspace / "docs/elsewhere"]
     before = [_snapshot(tree) for tree in trees]
 
     with pytest.raises(ProposalTargetExistsError) as raised:
         handoff_proposal(workspace, "clash", today=TODAY)
 
     error = raised.value
-    source_rel = f"docs/proposals/PROP-clash/{source}"
+    source_rel = f"docs/work/proposals/PROP-clash/{source}"
     destination_rel = (dest / destination).relative_to(workspace).as_posix() if destination else _dest("clash")
     assert error.code == "SPEC_PROPOSAL_TARGET_EXISTS"
     # A merge conflict is a data collision the user resolves: INTERACTION, not the BLOCKED guardrail.
@@ -249,7 +252,7 @@ def test_refuses_a_conflict_before_writing_anything(
     else:  # the dated path itself is no directory: the fix renames it aside, keeping its content
         assert error.fix.startswith(f"Rename {destination_rel} aside ({kind}: it is not a real directory)")
     assert [_snapshot(tree) for tree in trees] == before
-    assert not (workspace / "specs").exists() and not (workspace / "docs/decisions").exists()
+    assert not (workspace / "specs").exists() and not (workspace / "docs/decisions/records").exists()
 
 
 def test_an_unreadable_file_is_refused_before_writing(
@@ -257,7 +260,7 @@ def test_an_unreadable_file_is_refused_before_writing(
 ) -> None:
     bundle = _new(workspace, "unreadable")
     write(f"{_dest('unreadable')}/a.md", "same\n")
-    write("docs/proposals/PROP-unreadable/materials/a.md", "same\n")
+    write("docs/work/proposals/PROP-unreadable/materials/a.md", "same\n")
 
     def cmp(*_: object, **__: object) -> bool:
         raise PermissionError(13, "Permission denied")
@@ -266,7 +269,7 @@ def test_an_unreadable_file_is_refused_before_writing(
     with pytest.raises(ProposalInvalidError) as raised:
         handoff_proposal(workspace, "unreadable", today=TODAY)
     assert raised.value.target_files == (
-        "docs/proposals/PROP-unreadable/materials/a.md",
+        "docs/work/proposals/PROP-unreadable/materials/a.md",
         f"{_dest('unreadable')}/a.md",
     )
     assert raised.value.fix == "Make both files in [TARGET] readable, then rerun the handoff"
@@ -277,25 +280,25 @@ def test_reports_every_conflict_and_names_the_first_in_the_fix(workspace: Path, 
     _new(workspace, "many")
     write(f"{_dest('many')}/b.md", "theirs\n")
     write(f"{_dest('many')}/a.md", "theirs\n")
-    write("docs/proposals/PROP-many/materials/a.md", "ours\n")
-    write("docs/proposals/PROP-many/materials/b.md", "ours\n")
+    write("docs/work/proposals/PROP-many/materials/a.md", "ours\n")
+    write("docs/work/proposals/PROP-many/materials/b.md", "ours\n")
     with pytest.raises(ProposalTargetExistsError) as raised:
         handoff_proposal(workspace, "many", today=TODAY)
     error = raised.value
     assert error.target_files == (f"{_dest('many')}/a.md", f"{_dest('many')}/b.md")
     assert error.details == (
-        f"docs/proposals/PROP-many/materials/a.md -> {_dest('many')}/a.md: different-content",
-        f"docs/proposals/PROP-many/materials/b.md -> {_dest('many')}/b.md: different-content",
+        f"docs/work/proposals/PROP-many/materials/a.md -> {_dest('many')}/a.md: different-content",
+        f"docs/work/proposals/PROP-many/materials/b.md -> {_dest('many')}/b.md: different-content",
     )
     assert error.fix is not None
-    assert f"Reconcile docs/proposals/PROP-many/materials/a.md with the existing {_dest('many')}/a.md" in error.fix
+    assert f"Reconcile docs/work/proposals/PROP-many/materials/a.md with the existing {_dest('many')}/a.md" in error.fix
     assert "reconcile each other conflict in [DETAIL] the same way" in error.fix
 
 
 def test_a_reconciled_conflict_hands_off_on_the_rerun(workspace: Path, write: Write) -> None:
     bundle = _new(workspace, "again")
     write(f"{_dest('again')}/a.md", "theirs\n")
-    write("docs/proposals/PROP-again/materials/a.md", "ours\n")
+    write("docs/work/proposals/PROP-again/materials/a.md", "ours\n")
     with pytest.raises(ProposalTargetExistsError):
         handoff_proposal(workspace, "again", today=TODAY)
     (bundle / "materials/a.md").rename(bundle / "materials/a-proposal.md")
@@ -310,10 +313,10 @@ def test_ignores_junk_on_both_sides(workspace: Path, write: Write) -> None:
     _new(workspace, "junk")
     for name in (".DS_Store", "sub/Thumbs.db", "desktop.ini"):
         write(f"{_dest('junk')}/{name}", "theirs\n")
-        write(f"docs/proposals/PROP-junk/materials/{name}", "ours\n")
-    write("docs/proposals/PROP-junk/materials/real.md", "# real\n")
-    write("docs/proposals/PROP-junk/materials/only-junk/.DS_Store", "ours\n")
-    write("docs/proposals/PROP-junk/.DS_Store", "ours\n")
+        write(f"docs/work/proposals/PROP-junk/materials/{name}", "ours\n")
+    write("docs/work/proposals/PROP-junk/materials/real.md", "# real\n")
+    write("docs/work/proposals/PROP-junk/materials/only-junk/.DS_Store", "ours\n")
+    write("docs/work/proposals/PROP-junk/.DS_Store", "ours\n")
     dest = workspace / _dest("junk")
     before = _snapshot(dest)
 
@@ -323,7 +326,7 @@ def test_ignores_junk_on_both_sides(workspace: Path, write: Write) -> None:
     after = _snapshot(dest)
     assert _kept(before, after)
     assert set(after) - set(before) == {"real.md"}
-    assert not (workspace / "docs/proposals/PROP-junk").exists()
+    assert not (workspace / "docs/work/proposals/PROP-junk").exists()
 
 
 def _fail_on_call(number: int, real: Callable[..., None]) -> Callable[..., None]:
@@ -343,10 +346,10 @@ def _merge_bundle(workspace: Path, write: Write, slug: str) -> tuple[Path, Path]
     bundle = _new(workspace, slug)
     write(f"{_dest(slug)}/bench.json", "{}\n")
     write(f"{_dest(slug)}/nested/run-1.txt", "run 1\n")
-    write(f"docs/proposals/PROP-{slug}/materials/design.md", "# Design\n")
-    write(f"docs/proposals/PROP-{slug}/materials/nested/run-2.txt", "run 2\n")
-    write(f"docs/proposals/PROP-{slug}/materials/fresh/f.txt", "f\n")
-    write(f"docs/proposals/PROP-{slug}/notes.md", "# Notes\n")
+    write(f"docs/work/proposals/PROP-{slug}/materials/design.md", "# Design\n")
+    write(f"docs/work/proposals/PROP-{slug}/materials/nested/run-2.txt", "run 2\n")
+    write(f"docs/work/proposals/PROP-{slug}/materials/fresh/f.txt", "f\n")
+    write(f"docs/work/proposals/PROP-{slug}/notes.md", "# Notes\n")
     return bundle, workspace / _dest(slug)
 
 
@@ -413,25 +416,25 @@ def test_links_of_pre_existing_files_resolve_from_where_they_are(workspace: Path
     _new(workspace, "links")
     dest = _dest("links")
     write(f"{dest}/bench.json", "{}\n")
-    write(f"docs/materials/{MONTH}/month.md", "# Month\n")
+    write(f"docs/decisions/materials/{MONTH}/month.md", "# Month\n")
     # From the proposal's materials/ (the same depth), ../month.md would point into the proposal.
     write(
         f"{dest}/index.md",
-        "# Index\n[bench](bench.json) [month](../month.md) [proposal](../../../proposals/PROP-links/proposal.md)\n",
+        "# Index\n[bench](bench.json) [month](../month.md) [proposal](../../../../work/proposals/PROP-links/proposal.md)\n",
     )
     write(f"{dest}/nested/keep.md", "# Keep\n")
-    write("docs/proposals/PROP-links/materials/design.md", "# Design\n[up](../proposal.md) [notes](../notes.md)\n")
-    write("docs/proposals/PROP-links/materials/nested/n.md", "[up](../../proposal.md)\n")
-    write("docs/proposals/PROP-links/materials/deep/d.md", "[up](../../proposal.md)\n")
-    write("docs/proposals/PROP-links/notes.md", "# Notes\n")
+    write("docs/work/proposals/PROP-links/materials/design.md", "# Design\n[up](../proposal.md) [notes](../notes.md)\n")
+    write("docs/work/proposals/PROP-links/materials/nested/n.md", "[up](../../proposal.md)\n")
+    write("docs/work/proposals/PROP-links/materials/deep/d.md", "[up](../../proposal.md)\n")
+    write("docs/work/proposals/PROP-links/notes.md", "# Notes\n")
 
     result = handoff_proposal(workspace, "links", today=TODAY)
 
     spec = f"specs/{MONTH}/{STAMP}-links/spec.md"
     index = (workspace / dest / "index.md").read_text(encoding="utf-8")
-    assert index == f"# Index\n[bench](bench.json) [month](../month.md) [proposal](../../../../{spec})\n"
+    assert index == f"# Index\n[bench](bench.json) [month](../month.md) [proposal](../../../../../{spec})\n"
     design = (workspace / dest / "design.md").read_text(encoding="utf-8")
-    assert design == f"# Design\n[up](../../../../{spec}) [notes](notes.md)\n"
-    assert (workspace / dest / "nested/n.md").read_text(encoding="utf-8") == f"[up](../../../../../{spec})\n"
-    assert (workspace / dest / "deep/d.md").read_text(encoding="utf-8") == f"[up](../../../../../{spec})\n"
+    assert design == f"# Design\n[up](../../../../../{spec}) [notes](notes.md)\n"
+    assert (workspace / dest / "nested/n.md").read_text(encoding="utf-8") == f"[up](../../../../../../{spec})\n"
+    assert (workspace / dest / "deep/d.md").read_text(encoding="utf-8") == f"[up](../../../../../../{spec})\n"
     assert result.unresolved == []

@@ -7,9 +7,9 @@ import { openFile } from './testing/files';
 import { testSource } from './testing/source';
 
 const checkout: Record<string, string> = {
-	'docs/proposals/PROP-a/proposal.md':
+	'docs/work/proposals/PROP-a/proposal.md':
 		'---\nid: PROP-a\ntitle: Checkout A\nstatus: draft\n---\n# A\n',
-	'docs/proposals/PROP-b/proposal.md':
+	'docs/work/proposals/PROP-b/proposal.md':
 		'---\nid: PROP-b\ntitle: Checkout B\nstatus: draft\n---\n# B\n'
 };
 function repository(): RepositoryDataSource {
@@ -188,7 +188,7 @@ describe('Files index trigger', () => {
 			'---\nid: ADR-old\ntitle: Old decision\nstatus: accepted\n---\n# Old body',
 		'docs/decisions/new.md':
 			'---\nid: ADR-new\ntitle: New decision\nstatus: accepted\nsupersedes: ADR-old\n---\n# New body\n\nSee [ADR-old].',
-		'docs/designs/DESIGN-x.md':
+		'docs/system/designs/DESIGN-x.md':
 			'---\nid: DESIGN-x\ntitle: Design X\nstatus: active\n---\n# Design body\n\nSee [ADR-old].',
 		'docs/plain.md': '# Ordinary body'
 	};
@@ -219,7 +219,7 @@ describe('Files index trigger', () => {
 			expect(source.treeRecursive).not.toHaveBeenCalled();
 			expect(screen.queryByText(/Supersedes|Superseded by|Proposed supersession/)).toBeNull();
 			expect(screen.queryByRole('link', { name: /ADR-old/ })).toBeNull();
-			await openFile('docs/designs/DESIGN-x.md');
+			await openFile('docs/system/designs/DESIGN-x.md');
 			await screen.findByRole('link', { name: '[ADR-old]' });
 			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
 			await fireEvent.click(screen.getByRole('button', { name: /Raw/ }));
@@ -330,7 +330,7 @@ describe(
 	{ tags: ['CAP-VIEW-repository-viewer#area-navigation'] },
 	() => {
 		const files: Record<string, string> = {
-			'docs/capabilities/CAP-x.md':
+			'docs/behavior/capabilities/CAP-x.md':
 				'---\nid: CAP-x\ntitle: Contract X\nstatus: active\n---\n# Contract X body\n'
 		};
 		function areaSource() {
@@ -359,7 +359,7 @@ describe(
 						{
 							id: 'CAP-x',
 							status: 'active',
-							path: 'docs/capabilities/CAP-x.md',
+							path: 'docs/behavior/capabilities/CAP-x.md',
 							rules: 2,
 							planned: 0,
 							partial: 0,
@@ -384,7 +384,9 @@ describe(
 			expect(screen.getByRole('button', { name: 'Files' }).getAttribute('aria-pressed')).toBe(
 				'true'
 			);
-			expect(source.blob.mock.calls.map(([path]) => path)).toContain('docs/capabilities/CAP-x.md');
+			expect(source.blob.mock.calls.map(([path]) => path)).toContain(
+				'docs/behavior/capabilities/CAP-x.md'
+			);
 			expect(source.area).toHaveBeenCalledTimes(1);
 			await fireEvent.click(screen.getByRole('button', { name: 'Back to area viewer' }));
 			expect(screen.getByRole('button', { name: 'Areas' }).getAttribute('aria-pressed')).toBe(
@@ -400,7 +402,7 @@ describe(
 		it('shows no Back to area control for a document opened from Files', async () => {
 			const source = areaSource();
 			render(SddViewer, { dataSource: source, repoId: 'repo' });
-			await openFile('docs/capabilities/CAP-x.md');
+			await openFile('docs/behavior/capabilities/CAP-x.md');
 			await screen.findByRole('heading', { name: 'Contract X body' });
 			expect(screen.queryByRole('button', { name: /Back to area/ })).toBeNull();
 		});

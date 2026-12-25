@@ -21,7 +21,7 @@ from devkit_docs.features.documents.usecases.search import metadata, search_docu
 _BUNDLE = "specs/2026-12/20261222-cancel"
 _PATH = f"{_BUNDLE}/spec.md"
 _ADAPTIVE = "---\nid: SPEC-cancel\ntitle: Cancel import\napproach: adaptive-dev\nstatus: returned\n---\n"
-_PROPOSAL = "docs/proposals/PROP-cancel/proposal.md"
+_PROPOSAL = "docs/work/proposals/PROP-cancel/proposal.md"
 _QUEUED = """---
 id: PROP-cancel
 title: Cancel import
@@ -140,8 +140,9 @@ def test_missing_approach_does_not_release_a_transfer(repo: Path) -> None:
     assert not dependency_ready(DocumentIndex.load(repo), "SPEC-cancel")
 
 
-def test_transferred_completion_requires_original_request_and_reachable_verification(repo: Path) -> None:
-    proposal = write_file(repo, _PROPOSAL, _QUEUED)
+@pytest.mark.parametrize("original", [_PROPOSAL, "docs/proposals/PROP-cancel/proposal.md"])
+def test_transferred_completion_requires_original_request_and_reachable_verification(repo: Path, original: str) -> None:
+    proposal = write_file(repo, original, _QUEUED)
     source = _commit(repo)
     proposal.unlink()
     write_file(repo, _PATH, _ADAPTIVE.replace("returned", "completed"))

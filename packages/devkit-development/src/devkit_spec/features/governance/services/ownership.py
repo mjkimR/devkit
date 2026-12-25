@@ -17,12 +17,11 @@ from devkit_core.core.frontmatter import parse
 from devkit_core.core.git import run_git_result
 from devkit_core.core.yaml import safe_load
 from devkit_dist.base.docs_layout import grouped_path, previous_path
-from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
+from devkit_docs.base.layout import PROPOSALS, is_proposal_anchor, is_spec_anchor, unnamespaced
 from devkit_docs.features.documents.services.workspace import classify_workspace
 from devkit_docs.features.governance import document_index
 
 from devkit_spec.base.axes import DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS, is_sdd_owned, spec_workflow
-from devkit_spec.base.units import PROPOSAL_ROOTS
 from devkit_spec.features.governance.services.retirement import retirement_matches
 
 PROPOSAL = re.compile(r"docs/(?:work/)?proposals/(PROP-([a-z0-9]+(?:-[a-z0-9]+)*))/proposal\.md")
@@ -151,7 +150,7 @@ def removed_proposals(snapshot: Snapshot) -> set[str]:
     if snapshot.mode != "ci":
         return set()
     result = set()
-    paths_to_check = [f"{prefix}/*/proposal.md" for prefix in PROPOSAL_ROOTS]
+    paths_to_check = [f"{prefix}/*/proposal.md" for prefix in (PROPOSALS, previous_path(PROPOSALS))]
     for entry in _deletions(snapshot, _head(snapshot), *paths_to_check):
         commit, *parents = entry.split()
         for parent in parents:
@@ -298,8 +297,8 @@ def verified_removal(snapshot: Snapshot, anchor: str) -> bool:
         ):
             return False
         # A layout move retains exactly the same formal owner in the deletion commit and final snapshot.
-        other = previous_path(anchor) if previous_path(anchor) != anchor else grouped_path(anchor)
-        if other in after.files:
+        other = grouped_path(anchor)
+        if other != anchor and other in after.files:
             if other in before.files:
                 return False
             for tree in (after, Tree(snapshot.root, snapshot.tree)):

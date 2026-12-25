@@ -271,9 +271,7 @@ never load `devkit-docs`.
 
 - **Discovery**: The dashboard and roadmap MUST discover `docs/work/roadmap/MS-*.md`, `docs/_archive/work/roadmap/MS-*.md`,
   `docs/packages/<name>/work/roadmap/MS-*.md` and `docs/packages/<name>/_archive/work/roadmap/MS-*.md`, with one nonempty
-  package-directory segment, and the legacy `docs/roadmap/_archive/MS-*.md` and
-  `docs/packages/<name>/roadmap/_archive/MS-*.md`, so that an upgraded project whose milestones have not moved loses
-  none (`ADR-docs-root-archive-placement`).
+  package-directory segment. Skip old prefixes in both routes.
   Check: `tests/integration/features/browse/test_namespace_roadmap.py` and
   `frontend/src/api/milestones.test.ts`.
 - **Registration independence**: Discovery MUST use structural paths without reading namespace registration;

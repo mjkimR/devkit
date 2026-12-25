@@ -69,11 +69,6 @@ DATA: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         # The scratch-cleanup guidance test reads the delivery roles capability by path.
-        "docs/capabilities/delivery/",
-        ("packages/devkit-development/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py",),
-    ),
-    (
-        # The scratch-cleanup guidance test reads the delivery roles capability by path.
         "docs/behavior/capabilities/delivery/",
         ("packages/devkit-development/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py",),
     ),
@@ -90,10 +85,6 @@ DATA: tuple[tuple[str, tuple[str, ...]], ...] = (
         ),
     ),
     ("specs/", (CITATION_TESTS,)),
-    (
-        "docs/usecases/",
-        ("packages/devkit-docs/tests/integration/features/governance/test_ux_repository_usecases.py",),
-    ),
     (
         "docs/behavior/usecases/",
         ("packages/devkit-docs/tests/integration/features/governance/test_ux_repository_usecases.py",),

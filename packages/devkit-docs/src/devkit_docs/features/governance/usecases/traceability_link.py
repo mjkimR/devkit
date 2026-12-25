@@ -86,8 +86,8 @@ def _retired(document: Document) -> bool:
 def _gaps(index: DocumentIndex, registered: tuple[Namespace, ...]) -> list[_Gap]:
     """Every one-sided link, use cases before capabilities, each reported once per target document."""
     current = [(d, living_path(d.path, namespaces=registered)) for d in index.documents if not is_material(d)]
-    usecases_directory = f"docs/{definition(Kind.USECASE).directory}/"
-    capabilities_directory = f"docs/{definition(Kind.CAPABILITY).directory}/"
+    usecases_directory = f"docs/{definition(Kind.USECASE).grouped_directory}/"
+    capabilities_directory = f"docs/{definition(Kind.CAPABILITY).grouped_directory}/"
     usecases = [d for d, path in current if path.startswith(usecases_directory)]
     capabilities = [d for d, path in current if path.startswith(capabilities_directory)]
     gaps: list[_Gap] = []

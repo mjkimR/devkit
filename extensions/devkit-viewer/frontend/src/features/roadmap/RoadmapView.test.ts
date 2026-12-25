@@ -4,15 +4,15 @@ import RoadmapView from './RoadmapView.svelte';
 import { testSource } from '../../testing/source';
 
 const main: Record<string, string> = {
-	'docs/_archive/roadmap/MS-old.md':
+	'docs/_archive/work/roadmap/MS-old.md':
 		'---\nid: MS-old\ntitle: Archived milestone\nstatus: done\n---\n# Historical detail\n',
-	'docs/roadmap/MS-b.md': '---\nid: MS-b\ntitle: Main milestone\nstatus: active\n---\n# B\n',
+	'docs/work/roadmap/MS-b.md': '---\nid: MS-b\ntitle: Main milestone\nstatus: active\n---\n# B\n',
 	'specs/2026-10/20261019-s/spec.md':
 		'---\nid: SPEC-s\ntitle: Done on main\nstatus: completed\nmilestone: MS-b\n---\n# S\n'
 };
 const planX: Record<string, string> = {
-	'docs/roadmap/MS-b.md': '---\nid: MS-b\ntitle: Stale copy\nstatus: planned\n---\n# B\n',
-	'docs/proposals/PROP-x/proposal.md':
+	'docs/work/roadmap/MS-b.md': '---\nid: MS-b\ntitle: Stale copy\nstatus: planned\n---\n# B\n',
+	'docs/work/proposals/PROP-x/proposal.md':
 		'---\nid: PROP-x\ntitle: In planning\nstatus: reviewing\nmilestone: MS-b\n---\n# X\n'
 };
 
@@ -54,7 +54,7 @@ describe('RoadmapView', () => {
 		expect(screen.getAllByRole('button', { name: 'View raw' })).toHaveLength(1);
 		expect(screen.queryByText(/🌿/)).toBeNull();
 		await fireEvent.click(screen.getByRole('button', { name: 'In planning' }));
-		expect(onOpen).toHaveBeenCalledWith('docs/proposals/PROP-x/proposal.md');
+		expect(onOpen).toHaveBeenCalledWith('docs/work/proposals/PROP-x/proposal.md');
 	});
 	it('reuses roadmap results when the tab is reopened', async () => {
 		const reads: string[] = [];
@@ -80,5 +80,5 @@ it('opens an archived milestone from the history control using its retained path
 	await fireEvent.click(
 		screen.getByText('Archived milestone').closest('li')!.querySelector('button')!
 	);
-	expect(onOpen).toHaveBeenCalledWith('docs/_archive/roadmap/MS-old.md');
+	expect(onOpen).toHaveBeenCalledWith('docs/_archive/work/roadmap/MS-old.md');
 });

@@ -12,8 +12,8 @@ from devkit_dist.cli import cli as devkit_cli
 from docs_support.active_work import install, item, returning
 from docs_support.types import Write
 
-X = "docs/capabilities/a/CAP-A-x.md"
-OLD = "docs/capabilities/a/CAP-A-old.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
+OLD = "docs/behavior/capabilities/a/CAP-A-old.md"
 
 
 def _doc(identifier: str, status: str = "active") -> str:
@@ -23,8 +23,8 @@ def _doc(identifier: str, status: str = "active") -> str:
 @pytest.fixture
 def project(workspace: Path, write: Write) -> Path:
     write(X, _doc("CAP-A-x"))
-    write("docs/capabilities/a/CAP-A-y.md", _doc("CAP-A-y"))
-    write("docs/capabilities/a/CAP-A-z.md", _doc("CAP-A-z"))
+    write("docs/behavior/capabilities/a/CAP-A-y.md", _doc("CAP-A-y"))
+    write("docs/behavior/capabilities/a/CAP-A-z.md", _doc("CAP-A-z"))
     write(OLD, _doc("CAP-A-w", "retired"))
     return workspace
 
@@ -39,7 +39,14 @@ def test_list_keeps_documents_under_change_and_adds_their_work(project: Path, mo
         monkeypatch,
         spec=returning(
             item("SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile")),
-            item("PROP-c", "proposal", "accepted", None, (X, "targets"), ("docs/capabilities/a/CAP-A-z.md", "owns")),
+            item(
+                "PROP-c",
+                "proposal",
+                "accepted",
+                None,
+                (X, "targets"),
+                ("docs/behavior/capabilities/a/CAP-A-z.md", "owns"),
+            ),
             item("SPEC-o", "spec", "planned", None, (OLD, "targets")),
         ),
     )

@@ -29,8 +29,8 @@ def batch(repo):
     write(repo, "src/engine/physics.py", "changed\n")
     write(
         repo,
-        "docs/capabilities/core/CAP-CORE-engine.md",
-        (repo / "docs/capabilities/core/CAP-CORE-engine.md").read_text() + "\nMore.\n",
+        "docs/behavior/capabilities/core/CAP-CORE-engine.md",
+        (repo / "docs/behavior/capabilities/core/CAP-CORE-engine.md").read_text() + "\nMore.\n",
     )
     git(repo, "commit", "-qam", "work")
     write(repo, "src/other.py", "uncommitted\n")
@@ -54,7 +54,7 @@ def test_batch_lists_checks_roles_and_document_targets(repo, batch, run):
     assert document["changed"] == [
         ".devkit/adaptive-dev.md",
         "assets/new.png",
-        "docs/capabilities/core/CAP-CORE-engine.md",
+        "docs/behavior/capabilities/core/CAP-CORE-engine.md",
         "src/engine/physics.py",
         "src/other.py",
     ]
@@ -71,7 +71,7 @@ def test_batch_lists_checks_roles_and_document_targets(repo, batch, run):
     assert document["documents"] == [
         {
             "path": "src/engine/physics.py",
-            "owners": [{"id": "CAP-CORE-engine", "path": "docs/capabilities/core/CAP-CORE-engine.md"}],
+            "owners": [{"id": "CAP-CORE-engine", "path": "docs/behavior/capabilities/core/CAP-CORE-engine.md"}],
         }
     ]
     # assets/ is ignored, the changed document is indexed and the current-context record is never a target.
@@ -94,7 +94,7 @@ def test_batch_text_output(repo, batch, run):
         "file=.devkit/managed/development/adaptive/roles/documenter.md]",
     ]
     assert lines[5] == (
-        "[DOCUMENT: src/engine/physics.py owners=CAP-CORE-engine files=docs/capabilities/core/CAP-CORE-engine.md]"
+        "[DOCUMENT: src/engine/physics.py owners=CAP-CORE-engine files=docs/behavior/capabilities/core/CAP-CORE-engine.md]"
     )
     assert lines[6] == "[UNCOVERED: src/other.py]"
     assert lines[7].startswith("[PLAN: tier=batch input=base task=- ")
@@ -138,7 +138,7 @@ def test_batch_deleted_documents_are_documents(repo, run):
     write(repo, "docs/.hidden.md", "---\nid: ADR-hidden\n---\n")
     write(
         repo,
-        "docs/capabilities/core/CAP-CORE-index.md",
+        "docs/behavior/capabilities/core/CAP-CORE-index.md",
         "---\nid: CAP-CORE-index\nstatus: active\nentrypoints: [docs/adr/ADR-old.md]\n---\n\n# Index\n",
     )
     git(repo, "add", ".")

@@ -28,12 +28,12 @@ it(
 		const view = render(SupportingArtifact, {
 			source: selected(read),
 			branch: 'feature',
-			path: 'docs/proposals/PROP-one/materials/data.csv',
+			path: 'docs/work/proposals/PROP-one/materials/data.csv',
 			sourceLabel: 'feature one'
 		});
 		await screen.findByText('SELECTED DATA');
 		expect(read).toHaveBeenCalledWith(
-			'docs/proposals/PROP-one/materials/data.csv',
+			'docs/work/proposals/PROP-one/materials/data.csv',
 			expect.anything()
 		);
 		await view.rerender({
@@ -41,7 +41,7 @@ it(
 				throw new Error('Selected source unavailable');
 			}),
 			branch: 'feature',
-			path: 'docs/proposals/PROP-one/materials/data.csv'
+			path: 'docs/work/proposals/PROP-one/materials/data.csv'
 		});
 		await screen.findByText(/File unavailable:.*Selected source unavailable/);
 	}
@@ -160,7 +160,7 @@ it(
 				'# Example\n\n```mermaid\ngraph TD\nA-->B\n```\n\n[More](more.csv#row%202)'
 			),
 			branch: 'main',
-			path: 'docs/designs/DESIGN-x/artifacts/example.md',
+			path: 'docs/system/designs/DESIGN-x/artifacts/example.md',
 			diagrams,
 			onOpen
 		});
@@ -168,7 +168,7 @@ it(
 		expect(document.querySelector('.language-mermaid')?.textContent).toContain('A-->B');
 		expect(diagrams).toHaveBeenCalledOnce();
 		await fireEvent.click(screen.getByRole('link', { name: 'More' }));
-		expect(onOpen).toHaveBeenCalledWith('docs/designs/DESIGN-x/artifacts/more.csv', 'row 2');
+		expect(onOpen).toHaveBeenCalledWith('docs/system/designs/DESIGN-x/artifacts/more.csv', 'row 2');
 		await fireEvent.click(screen.getByRole('button', { name: 'View raw' }));
 		expect(document.querySelector('pre')?.textContent).toContain('```mermaid');
 		await fireEvent.click(screen.getByRole('button', { name: 'Rendered' }));
@@ -182,7 +182,7 @@ it(
 		render(SupportingArtifact, {
 			source: repository('---\nid: [broken\n---\nExample'),
 			branch: 'main',
-			path: 'docs/designs/DESIGN-x/artifacts/example.md'
+			path: 'docs/system/designs/DESIGN-x/artifacts/example.md'
 		});
 		await screen.findByText(/Markdown preview unavailable/);
 		expect(screen.getByRole('link', { name: 'Download file' })).toBeTruthy();

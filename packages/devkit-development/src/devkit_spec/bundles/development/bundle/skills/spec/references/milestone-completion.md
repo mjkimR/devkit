@@ -36,11 +36,11 @@ Direct proposal work: pending
 
 - Semantic scope changes reset both completion assertions to pending; normal handoff does not, nor does a wording or format correction that keeps the meaning.
 - To extend a `done` milestone, on the user's decision reopen it to `active` (Backlog Milestones, Reopen) or put the new scope in another milestone. Merging into a broader theme milestone is not such an extension: the theme's own assertions decide its close.
-- Closing an unchanged `done` milestone writes nothing. A `dropped` milestone is no close candidate. Existing `done` records stay as they are unless merged or an exact content-preserving relocation batch is approved.
+- Closing an unchanged `done` milestone writes nothing. A `dropped` milestone is no close candidate. Existing `done` records stay as they are unless merged.
 
 ## Placement, drop and retained history
 
 - Drop: present unsettled members and dependent milestones with the concrete reassignment, clearing or rejection. On the user's decision, record that disposition, set dropped and move into `<docs-root>/_archive/work/roadmap/` in one Backlog commit. Drop does not create or confirm either completion assertion. An unchanged archived drop writes nothing.
 - The close/drop/reopen candidate includes its file movement; reuse approval for those exact effects, with no extra archive-only gate. Recheck source and destination immediately before applying; a destination collision stops the operation without overwriting. Otherwise create the destination's parent directory, run `git mv` and repair the relative links of current files that cross the moved boundary, all in the same commit. A changed candidate needs a fresh decision.
-- For an existing-history relocation batch (done or dropped milestones still at the legacy `<docs-root>/roadmap/_archive/`), present the exact source/destination files under `<docs-root>/_archive/work/roadmap/` and their current contents. Reuse the user's authority for that exact unchanged batch and move only those milestone files by the same move steps (destination check, parent directory, `git mv`, same-commit link repair of current files), comparing the moved files' bytes before/after. Keep absent historical assertions absent; invent no status or evidence.
+- Keep absent historical assertions absent. Invent no status or evidence.
 - A merge (Backlog Milestones) works from either supported location; merged IDs stay as theme aliases.

@@ -9,7 +9,7 @@ from devkit_agt.features.rules import Violation
 from devkit_agt.features.rules.services.testing import check, load_rule
 
 RULE = load_rule(__file__)
-CAP = "docs/capabilities/a/CAP-A-x.md"
+CAP = "docs/behavior/capabilities/a/CAP-A-x.md"
 
 
 def _found(violations: list[Violation]) -> list[tuple[str, int, str, bool]]:
@@ -104,8 +104,8 @@ def test_unique_slugs_bullets_nested_and_unnamed_items_pass(tmp_path: Path) -> N
 def test_the_same_slug_in_two_capabilities_and_other_kinds_pass(tmp_path: Path) -> None:
     files = {
         CAP: _capability("1. **Same**: a\n"),
-        "docs/capabilities/a/CAP-A-y.md": _capability("1. **Same**: b\n", "CAP-A-y"),
-        "docs/usecases/a/UC-a.md": _capability("1. **Step**: a\n2. **Step**: b\n", "UC-a"),
+        "docs/behavior/capabilities/a/CAP-A-y.md": _capability("1. **Same**: b\n", "CAP-A-y"),
+        "docs/behavior/usecases/a/UC-a.md": _capability("1. **Step**: a\n2. **Step**: b\n", "UC-a"),
     }
     assert check(RULE, tmp_path, files) == []
 

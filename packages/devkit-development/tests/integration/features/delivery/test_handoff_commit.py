@@ -75,9 +75,9 @@ def test_excluded_projection_cannot_start_a_worktree(base: Path, case: str, tmp_
     if case == "dependency":
         # Simulate a legacy base committed before dependency validation was installed.
         _hook(base, tmp_path, "pre-commit", "#!/bin/sh\nexit 0\n")
-        proposal = base / "docs/proposals/PROP-idea/proposal.md"
+        proposal = base / "docs/work/proposals/PROP-idea/proposal.md"
         proposal.write_text(proposal.read_text().replace("status: accepted", "status: accepted\ndepends_on: 42"))
-        git(base, "add", "docs/proposals/PROP-idea/proposal.md")
+        git(base, "add", "docs/work/proposals/PROP-idea/proposal.md")
     else:
         if case == "anchor":
             text = text.replace("anchor: spec.md", "anchor: other.md")
@@ -116,12 +116,12 @@ def test_a_completed_handoff_is_one_clean_child_of_the_reviewed_base(base: Path,
     assert git(worktree, "log", "-1", "--format=%s") == SUBJECT
     assert git(worktree, "status", "--porcelain", "--untracked-files=all") == ""
     changed = git(worktree, "diff", "--name-only", "--no-renames", reviewed, head).splitlines()
-    assert "docs/proposals/PROP-idea/proposal.md" in changed
+    assert "docs/work/proposals/PROP-idea/proposal.md" in changed
     assert any(path.startswith("specs/") and path.endswith("/spec.md") for path in changed)
 
 
 def test_translated_alias_collision_refuses_before_creating_worktree(base: Path) -> None:
-    anchor = base / "docs/proposals/PROP-idea/proposal.md"
+    anchor = base / "docs/work/proposals/PROP-idea/proposal.md"
     anchor.write_text(anchor.read_text().replace("id: PROP-idea", "id: PROP-idea\naliases: [PROP-earlier]", 1))
     history = base / "specs/2026-12/20261201-earlier/spec.md"
     history.parent.mkdir(parents=True)
@@ -189,7 +189,7 @@ def test_a_refused_commit_stops_with_the_dirty_paths_and_keeps_the_writes(
     assert "(SPEC_HANDOFF_COMMIT_REFUSED)" in result.stderr and "[ACTION] INPUT_ERROR" in result.stderr
     assert "[DETAIL] RULE-example refused the staged tree" in result.stderr
     target = next(line for line in result.stderr.splitlines() if line.startswith("[TARGET] "))
-    assert "docs/proposals/PROP-idea/proposal.md" in target and "/spec.md" in target
+    assert "docs/work/proposals/PROP-idea/proposal.md" in target and "/spec.md" in target
     worktree = _worktree(base)
     assert git(worktree, "rev-parse", "HEAD") == reviewed
     status = git(worktree, "status", "--porcelain", "--untracked-files=all").splitlines()

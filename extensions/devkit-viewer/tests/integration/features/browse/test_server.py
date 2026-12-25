@@ -241,8 +241,8 @@ def test_planning_endpoint_is_removed_and_source_is_ignored(server: ViewerServer
     root = server.repositories["alpha"].root
     worktree = tmp_path / "alpha-plan-x"
     git(root, "worktree", "add", "-q", str(worktree), "plan-x")
-    (worktree / "docs/proposals/PROP-x").mkdir(parents=True)
-    (worktree / "docs/proposals/PROP-x/proposal.md").write_text("---\nid: PROP-x\n---\n# x\n")
+    (worktree / "docs/work/proposals/PROP-x").mkdir(parents=True)
+    (worktree / "docs/work/proposals/PROP-x/proposal.md").write_text("---\nid: PROP-x\n---\n# x\n")
 
     response = request(server, "/api/repos/alpha/planning-proposals")
     assert response.status == 404
@@ -254,7 +254,9 @@ def test_planning_endpoint_is_removed_and_source_is_ignored(server: ViewerServer
     tree = request(server, "/api/repos/alpha/tree?path=docs&source=worktree:plan-x")
     assert tree.status == 200
     assert {item["path"] for item in tree.json()["items"]} == {"docs/a.md", "docs/sub"}
-    proposal = request(server, "/api/repos/alpha/blob?path=docs/proposals/PROP-x/proposal.md&source=worktree:plan-x")
+    proposal = request(
+        server, "/api/repos/alpha/blob?path=docs/work/proposals/PROP-x/proposal.md&source=worktree:plan-x"
+    )
     assert proposal.status == 404
     assert proposal.json()["error"]["code"] == "VIEWER_PATH_NOT_FOUND"
 
@@ -285,14 +287,18 @@ def test_recursive_metadata_endpoint_includes_descendants(server: ViewerServer) 
 
 def test_dashboard_metadata_endpoint(server: ViewerServer) -> None:
     repo = server.repositories["alpha"].root
-    folder = repo / "docs/roadmap"
-    folder.mkdir()
+    folder = repo / "docs/work/roadmap"
+    folder.mkdir(parents=True)
     (folder / "MS-a.md").write_text("---\nid: MS-a\nstatus: active\n---\nprivate body\n")
     response = request(server, "/api/repos/alpha/dashboard-list?path=milestones")
     assert response.status == 200
     assert response.json() == {
         "items": [
-            {"path": "docs/roadmap/MS-a.md", "content": "---\nid: MS-a\nstatus: active\n---\n", "encoding": "utf-8"}
+            {
+                "path": "docs/work/roadmap/MS-a.md",
+                "content": "---\nid: MS-a\nstatus: active\n---\n",
+                "encoding": "utf-8",
+            }
         ],
         "errors": [],
     }
@@ -313,7 +319,7 @@ def test_http_formal_documents_and_artifacts_preserve_bytes_and_missing_paths(se
     registry.write_text(
         registry.read_text() + '\n[[tool.docs.namespaces]]\nname = "registered"\npath = "packages/registered"\n'
     )
-    area_root = f"{docs_root}/designs/distribution"
+    area_root = f"{docs_root}/system/designs/distribution"
     parent = f"{area_root}/{prefix}-http/design.md"
     support = f"{area_root}/{prefix}-http/examples"
     files = {

@@ -29,8 +29,6 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.base.errors import FrontmatterError
 from devkit_core.core import frontmatter
-from devkit_dist.base.docs_layout import GROUPED, select_grouped
-from devkit_dist.base.errors import ConfigError
 
 from devkit_docs.features.documents.services.namespaces import docs_roots
 from devkit_docs.features.governance import field_line, namespaces
@@ -73,46 +71,27 @@ class SteeringDocumentsRule(BaseRule):
         found: list[Violation] = []
         for root in docs_roots(namespaces(ctx)):
             found.extend(self._directory(ctx, root))
-            found.extend(self._directory(ctx, root, "reference/background"))
-            directory = ctx.workspace_root / root
-            files = ctx.cache.find_files(directory, extensions=None)
             legacy = f"{root}/glossary.md"
-            legacy_target = root != "docs" and ctx.is_file_targeted(legacy) and ctx.workspace_root / legacy in files
-            try:
-                grouped = select_grouped((file.relative_to(directory).as_posix() for file in files), root=root)
-            except ConfigError as exc:
-                affected = next((file for file in exc.target_files if ctx.is_file_targeted(file)), None)
-                if legacy_target:
-                    affected = legacy
-                if affected:
-                    found.append(
-                        Violation(
-                            rule_id=self.id,
-                            file=affected,
-                            line=1,
-                            message=exc.message,
-                            remediation=exc.fix or "Reconcile both document layouts",
-                        )
-                    )
-                continue
-            destination = GROUPED["steering"] if grouped else "steering"
-            if legacy_target:
+            if (
+                root != "docs"
+                and ctx.is_file_targeted(legacy)
+                and ctx.workspace_root / legacy in ctx.cache.find_files(ctx.workspace_root / root, extensions=(".md",))
+            ):
                 found.append(
                     Violation(
                         rule_id=self.id,
                         file=legacy,
                         line=1,
-                        message=f"the namespace glossary belongs in {root}/{destination}/glossary.md",
-                        remediation=f"Move or merge the glossary into {root}/{destination}/glossary.md; "
+                        message=f"the namespace glossary belongs in {root}/reference/background/glossary.md",
+                        remediation=f"Move or merge the glossary into {root}/reference/background/glossary.md; "
                         "keep title and an English summary in its frontmatter",
                     )
                 )
         return found
 
-    def _directory(self, ctx: RuleContext, root: str, kind: str = "steering") -> list[Violation]:
-        """The findings of one steering directory, ``<root>/steering``: the root ``docs/steering`` or a registered
-        namespace's ``docs/packages/<name>/steering``; targeting and the ``max_files`` cap apply to it alone."""
-        directory = f"{root}/{kind}"
+    def _directory(self, ctx: RuleContext, root: str) -> list[Violation]:
+        """Targeting and the file cap apply independently to each background directory."""
+        directory = f"{root}/reference/background"
         files = [
             relative
             for path in ctx.cache.find_files(ctx.workspace_root / directory, extensions=None)

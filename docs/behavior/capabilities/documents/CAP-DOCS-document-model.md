@@ -176,13 +176,11 @@ or erase a prior binding. See `DESIGN-document-graph-refresh`.
 A milestone belongs to one docs root: `docs/` or a registered namespace's `docs/packages/<name>/`
 (`ADR-namespace-milestone-roots`). Planned and active milestones use `<docs-root>/work/roadmap/MS-<slug>.md`. Done and
 dropped milestones use `<docs-root>/_archive/work/roadmap/MS-<slug>.md`, with the same filename, ID and aliases
-(`CAP-DOCS-document-model#milestone-archive-placement`, `ADR-docs-root-archive-placement`). A done or dropped
-milestone still at the legacy `<docs-root>/roadmap/_archive/MS-<slug>.md` stays indexed and discoverable, and is
-reported as misplaced (`CAP-GOV-spec-rules#milestone-placement-errors`). Close, drop and reopen move the milestone
+(`CAP-DOCS-document-model#milestone-archive-placement`, `ADR-docs-root-archive-placement`). Close, drop and reopen move the milestone
 across the archive boundary in the commit that changes its status; a destination collision stops without writing
 (`CAP-DLV-backlog-and-milestones`). A done or dropped milestone's history marker covers only its own file. Other nesting
 stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`. Placement creates no new
-status or registry. The index MUST retain misplaced milestones so governance can report their placement. Lookup,
+status or registry. The index MUST retain milestones with a status mismatch at either grouped location. Lookup,
 alias, reference and status-derived history semantics are the same at every location.
 Checks: `RULE-id-convention`, `test_milestones.py`.
 
@@ -309,11 +307,8 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
    or explicit area-free applicability per root.
 
 These placement rules reserve direction paths. They register no additional indexed kind and transfer no rule.
-If one root contains both layouts, the index keeps eligible documents and reports
-`DOCS_DOCUMENT_INVALID` with both paths. Selecting a directory for a glossary requires one
-layout (`CAP-DOCS-document-search#glossary-expansion`).
-Background and glossary files confer no authority. For an unmigrated root, substitute the previous prefixes
-in `CAP-DOCS-docs-bundle` throughout the placement and archive rules.
+The live index excludes prior kind directories. Old files cannot own IDs, shadow grouped documents
+or contribute glossary terms. Background and glossary files confer no authority.
 
 ### 3.2 IDs and Kinds
 
@@ -660,7 +655,7 @@ otherwise); a rule marker yields no reference (`CAP-DOCS-document-model#marker-l
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | If one root mixes previous and grouped layouts, the index names both conflicting paths and keeps usable documents. A file under `docs/` or `specs/` cannot be read as UTF-8 or has malformed frontmatter (including a non-string `id`, `reconcile_id` or `status`); it is left out of the index. Returned under `notices`; exit `0`, `1` under `--strict`. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
+| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read as UTF-8 or has malformed frontmatter (including a non-string `id`, `reconcile_id` or `status`); it is left out of the index. Returned under `notices`; exit `0`, `1` under `--strict`. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `YAML_BINDING_UNAVAILABLE` | `ERROR` (execution failure) | `YamlBindingUnavailableError` | A YAML read starts without PyYAML's `CSafeLoader`; exit `2` before parsing or memo reuse, and never as `DOCS_DOCUMENT_INVALID`. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID, or (no document declaring it as its ID) the alias; `[TARGET]` lists them. |

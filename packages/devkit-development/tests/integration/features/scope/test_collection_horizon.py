@@ -14,9 +14,9 @@ from spec_support.scope import git, write
 from devkit_spec.features.scope.models.observation import CollectionOptions
 from devkit_spec.features.scope.usecases.collection import CollectScopesUseCase
 
-CAP_A = "docs/capabilities/x/CAP-X-a.md"
-CAP_B = "docs/capabilities/x/CAP-X-b.md"
-CAP_NEW = "docs/capabilities/x/CAP-X-new.md"
+CAP_A = "docs/behavior/capabilities/x/CAP-X-a.md"
+CAP_B = "docs/behavior/capabilities/x/CAP-X-b.md"
+CAP_NEW = "docs/behavior/capabilities/x/CAP-X-new.md"
 
 
 @pytest.fixture
@@ -34,9 +34,9 @@ def repo(tmp_path: Path) -> Path:
 
 
 def proposal(root: Path, slug: str, *targets: str, status: str = "reviewing") -> None:
-    write(root, f"docs/proposals/PROP-{slug}/proposal.md", f"---\nid: PROP-{slug}\nstatus: {status}\n---\n")
+    write(root, f"docs/work/proposals/PROP-{slug}/proposal.md", f"---\nid: PROP-{slug}\nstatus: {status}\n---\n")
     lines = "".join(f"  - file: {target}\n" for target in targets)
-    write(root, f"docs/proposals/PROP-{slug}/target-docs.md", f"---\ntargets:\n{lines}---\n")
+    write(root, f"docs/work/proposals/PROP-{slug}/target-docs.md", f"---\ntargets:\n{lines}---\n")
 
 
 def planning(root: Path, slug: str, *targets: str, extra: dict[str, str] | None = None) -> None:
@@ -77,10 +77,8 @@ def pair(data: dict[str, Any], a: str, b: str) -> dict[str, Any]:
     return next(p for p in data["pairs"] if {p["a"], p["b"]} == {f"refs/heads/{a}", f"refs/heads/{b}"})
 
 
-def test_grouped_branch_resumes_with_a_prior_layout_marker(repo: Path) -> None:
+def test_grouped_branch_refuses_a_prior_layout_marker(repo: Path) -> None:
     git(repo, "checkout", "-qb", "plan-moved")
-    (repo / "docs/behavior").mkdir()
-    (repo / "docs/capabilities").rename(repo / "docs/behavior/capabilities")
     unit = "docs/work/proposals/PROP-moved"
     write(repo, f"{unit}/proposal.md", "---\nid: PROP-moved\nstatus: reviewing\n---\n")
     write(repo, f"{unit}/target-docs.md", "---\ntargets:\n  - file: docs/behavior/capabilities/x/CAP-X-a.md\n---\n")
@@ -88,6 +86,9 @@ def test_grouped_branch_resumes_with_a_prior_layout_marker(repo: Path) -> None:
     git(repo, "commit", "-qm", "move proposal")
     git(repo, "config", "branch.plan-moved.devkitUnit", "docs/proposals/PROP-moved")
     git(repo, "checkout", "-q", "main")
+    report = collect(repo)
+    assert problems(report, "plan-moved")
+    git(repo, "config", "branch.plan-moved.devkitUnit", unit)
     report = collect(repo)
     assert observation(report, "plan-moved")["provenance"]["unit"] == unit
     assert not problems(report, "plan-moved")
@@ -115,7 +116,7 @@ def test_ac01_disjoint_planning_writes_with_future_overlap_stay_informational(re
     }  # fmt: skip
     assert all(set(p) == {"a", "b", "docs", "code", "unresolved", "current", "future"} for p in data["pairs"])
     observed = {p["path"] for o in data["observations"] for p in o["scope"]["observed"]}
-    assert {"docs/proposals/PROP-a/proposal.md", "docs/proposals/PROP-b/proposal.md"} <= observed
+    assert {"docs/work/proposals/PROP-a/proposal.md", "docs/work/proposals/PROP-b/proposal.md"} <= observed
     assert pair(data, "plan-a", "plan-b")["future"] >= 1
     assert problems(data, "plan-b")[0]["inputs"] == ["planned-doc"]
     text = invoke(repo, "--base", "main")
@@ -173,7 +174,7 @@ def test_ac04_handed_off_proposal_on_a_dev_ref_is_current(repo: Path) -> None:
     development(repo, "d", "`src/shared.py`")
     data = collect(repo, base="main")
     handed = observation(data, "dev-h")
-    assert handed["provenance"]["unit"] == "docs/proposals/PROP-h"
+    assert handed["provenance"]["unit"] == "docs/work/proposals/PROP-h"
     found = pair(data, "dev-d", "dev-h")
     assert found["code"] and all(e["horizon"] == "current" for e in found["code"])
     assert found["current"] == len(found["code"]) and found["future"] == 0
@@ -182,7 +183,7 @@ def test_ac04_handed_off_proposal_on_a_dev_ref_is_current(repo: Path) -> None:
 
 @pytest.mark.contract("CAP-COLL-work-scope-registry#unknown-is-not-no-overlap")
 def test_ac05_coverage_gap_names_its_unresolved_inputs(repo: Path) -> None:
-    development(repo, "d", "`src/shared.py`, `docs/capabilities/x/`", reconcile=False)
+    development(repo, "d", "`src/shared.py`, `docs/behavior/capabilities/x/`", reconcile=False)
     result = invoke(repo, "--base", "main", "--format", "json")
     data = json.loads(result.stdout)
     assert data["coverage"]["status"] == "partial"

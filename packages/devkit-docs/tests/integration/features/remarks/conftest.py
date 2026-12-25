@@ -14,7 +14,7 @@ from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from docs_support.types import Write
 
-CAP = "docs/capabilities/x/CAP-X-alpha.md"
+CAP = "docs/behavior/capabilities/x/CAP-X-alpha.md"
 ANCHOR = "src/a.py"
 ANCHOR_TEXT = "print('a')\n"
 NAMESPACE_CONFIG = '[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n'

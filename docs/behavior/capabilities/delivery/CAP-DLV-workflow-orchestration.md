@@ -25,8 +25,8 @@ A multi-stage delivery procedure (for example `sdd-spec-feature`: `intent`, `spe
 
 The engine is a library with a thin CLI on top and uses `devkit_core`, distribution project support, `devkit.advisory` and `devkit_agt.features.rules`; the module map is in [the reference](../../../reference/development/reference/workflow.md#structure).
 
-A definition declaring `docs/work/proposals` selects the proposal directory for the project's layout
-under `CAP-DOCS-docs-bundle#root-selection` before creating or listing a Unit. Other templates keep their
+A proposal definition uses `docs/work/proposals` for creation and listing.
+Apply `CAP-DOCS-docs-bundle#conflicting-writes` before creating a proposal. Other templates keep their
 declared directories.
 
 ## 2. Work Units and Layout

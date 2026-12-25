@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
 from pathlib import Path
 
 from devkit_dist.base.errors import ConfigError
@@ -25,7 +24,6 @@ GROUPED = {
     "invariants": "direction/invariants",
 }
 _PREVIOUS = {value: key for key, value in GROUPED.items()}
-_DIRECTION = {"direction/steering", "direction/intents"}
 
 
 def _split(path: str) -> tuple[str, str]:
@@ -51,7 +49,7 @@ def previous_path(path: str) -> str:
 
 # [SHARED: grouped_path topic=documents summary="Map a previous physical kind prefix to its grouped counterpart"]
 # [USE_WHEN: "matching a historical relocation or mapping a known prior path to the grouped layout"]
-# [NOT_WHEN: "selecting the layout of a root that may still contain previous paths"]
+# [NOT_WHEN: "preparing a write to a live docs root"]
 def grouped_path(path: str) -> str:
     """The grouped counterpart of a previous docs path."""
     root, relative = _split(path)
@@ -61,82 +59,54 @@ def grouped_path(path: str) -> str:
     return root + GROUPED[first] + slash + suffix
 
 
-# [SHARED: select_grouped topic=documents summary="Determine layout from one root's revision-relative paths"]
-# [USE_WHEN: "reading layout evidence from a pinned tree or a bounded set of scanned paths"]
-# [NOT_WHEN: "selecting a current writer directory with docs_directory"]
-def select_grouped(paths: Iterable[str], *, root: str = "") -> bool:
-    """Choose on paths relative to one docs root in one revision. Empty roots start grouped."""
-    old = new = ""
-    for path in paths:
-        relative = path.removeprefix("_archive/")
-        parts = relative.split("/", 2)
-        pair = "/".join(parts[:2])
-        if path != relative and _PREVIOUS.get(pair, parts[0]) not in {
-            "capabilities",
-            "usecases",
-            "ux",
-            "architecture",
-            "designs",
-            "domain",
-            "operations",
-            "roadmap",
-            "invariants",
-        }:
-            continue
-        if len(parts) >= 3 and (pair in _PREVIOUS or pair in _DIRECTION):
-            new = new or path
-        elif (
-            len(parts) >= 2
-            and parts[0] in GROUPED
-            and (parts[0] != "decisions" or re.fullmatch(r"[0-9]{4}-[0-9]{2}", parts[1]))
-        ):
-            old = old or path
-        if old and new:
-            if root:
-                old, new = f"{root}/{old}", f"{root}/{new}"
-            raise ConfigError(
-                f"Conflicting document layouts at {old} and {new}",
-                target_files=[old, new],
-                fix="Reconcile these paths manually in one layout before writing",
-            )
-    return not old
+def _first_file(path: Path) -> Path | None:
+    """Empty leftovers are harmless. Never follow a link while checking previous locations."""
+    if path.is_symlink():
+        return path
+    if not path.is_dir():
+        return path if path.exists() else None
+    for child in sorted(path.iterdir()):
+        if (found := _first_file(child)) is not None:
+            return found
+    return None
 
 
-def _content(root: Path) -> Iterable[str]:
-    ancestors = (root.parent.parent, root.parent, root) if root.parent.name == "packages" else (root,)
-    for parent in ancestors:
-        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
-            raise ConfigError(f"Unsafe document root {parent}", fix="Replace the conflicting entry with a directory")
-    if not root.exists():
-        return
-    prefixes = set(GROUPED) | {key.split("/")[0] for key in _PREVIOUS} | {"_archive"}
-    for item in root.iterdir():
-        if item.name not in prefixes:
-            continue
-        pending = [item]
-        while pending:
-            entry = pending.pop()
-            if entry.is_symlink():
-                relative = entry.relative_to(root).as_posix().removeprefix("_archive/")
-                if "/" not in relative or relative in _PREVIOUS or relative in _DIRECTION:
-                    raise ConfigError(f"Unsafe document path {entry}", fix="Reconcile the symlink before writing")
-                yield entry.relative_to(root).as_posix()
-            elif entry.is_dir():
-                pending.extend(entry.iterdir())
+def _directory(path: Path) -> None:
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise ConfigError(f"Unsafe document path {path}", fix="Replace the conflicting entry with a directory")
+
+
+# [SHARED: check_docs_root topic=documents summary="Refuse document writes when a project or package still has old files"]
+# [USE_WHEN: "preparing a dependent document write in one physical docs root"]
+# [NOT_WHEN: "reading documents or matching paths in a pinned tree"]
+def check_docs_root(root: Path) -> None:
+    """Check the old kind prefixes only. Never descend into current documents or other roots."""
+    if root.parent.name == "packages":
+        _directory(root.parent.parent)
+        _directory(root.parent)
+    _directory(root)
+    archive = root / "_archive"
+    _directory(archive)
+    for group in sorted({path.split("/")[0] for path in GROUPED.values()}):
+        _directory(root / group)
+    for directory in GROUPED.values():
+        _directory(root / directory)
+    previous = [root / "work/roadmap/_archive"]
+    for base in (root, archive):
+        previous.extend(base / kind for kind in GROUPED if kind != "decisions")
+        decisions = base / "decisions"
+        _directory(decisions)
+        if decisions.is_dir():
+            previous.extend(path for path in decisions.iterdir() if re.fullmatch(r"[0-9]{4}-[0-9]{2}", path.name))
+    for prefix in sorted(previous):
+        if (file := _first_file(prefix)) is not None:
+            relative = file.relative_to(root).as_posix()
+            if relative.startswith(("roadmap/_archive/", "work/roadmap/_archive/")):
+                target = root / "_archive/work/roadmap" / relative.split("_archive/", 1)[1]
             else:
-                yield entry.relative_to(root).as_posix()
-
-
-# [SHARED: docs_directory topic=documents summary="Select the physical kind directory of one docs root"]
-# [USE_WHEN: "selecting a docs writer or a background provider destination in the current checkout"]
-# [NOT_WHEN: "matching paths in a pinned tree or scanning competing locations"]
-def docs_directory(root: Path, kind: str) -> str:
-    """Return a relative prefix. Pass the physical docs root, including packages/name when applicable."""
-    return GROUPED.get(kind, kind) if select_grouped(_content(root), root=root.as_posix()) else kind
-
-
-def check_seed_layout(root: Path, targets: Iterable[str]) -> None:
-    """Compare the intended seed selection against the current files, independently of old receipts."""
-    from itertools import chain
-
-    select_grouped(chain(_content(root), (name.removeprefix("docs/") for name in targets)), root=root.as_posix())
+                target = root / grouped_path("docs/" + relative).removeprefix("docs/")
+            raise ConfigError(
+                f"Old document path {file}",
+                target_files=[str(file)],
+                fix=f"Move it manually to {target} without overwriting existing files, then retry",
+            )

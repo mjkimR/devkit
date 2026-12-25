@@ -93,7 +93,7 @@ def test_deleted_only_in_index_and_detail_pages(project: Path) -> None:
 
 
 def test_prerequisite_transition_precedes_ordinary_edits(project: Path) -> None:
-    anchor = "docs/proposals/PROP-a/"
+    anchor = "docs/work/proposals/PROP-a/"
     write_file(project, anchor + "proposal.md", "---\nid: PROP-a\ndepends_on: [PROP-target]\n---\n")
     target = write_file(project, anchor + "target-docs.md", "---\nid: PROP-target\n---\n")
     _commit(project)
@@ -206,9 +206,9 @@ def test_every_handle_opens_alone_across_two_namespaces(project: Path) -> None:
             "| --- | --- | --- | --- | --- | --- | --- |\n"
             f"| Open | global: menu | ready | busy | `UX-{name}` | `CAP-DOCS-document-model` | Shown |\n"
         )
-        write_file(project, f"docs/packages/{name}/ux/UX-{name}.md", screen)
+        write_file(project, f"docs/packages/{name}/behavior/ux/UX-{name}.md", screen)
         old = f"---\nid: ADR-{name}\nstatus: superseded\n---\n`UX-{name}`\n"
-        write_file(project, f"docs/packages/{name}/decisions/ADR-{name}.md", old)
+        write_file(project, f"docs/packages/{name}/decisions/records/ADR-{name}.md", old)
 
     def handles(*args: str) -> set[str]:
         data = json.loads(_run(project, *args[1:], command=args[0]))

@@ -116,7 +116,7 @@ def test_records_alone_create_no_materials_directory(workspace: Path) -> None:
     accept(proposal)
     result = handoff_proposal(workspace, "bare", today=TODAY)
     assert result.materials is None
-    assert not (workspace / "docs/materials").exists()
+    assert not (workspace / "docs/decisions/materials").exists()
     assert len(result.dropped_records) == 2
 
 

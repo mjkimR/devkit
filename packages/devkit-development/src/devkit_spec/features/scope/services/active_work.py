@@ -33,7 +33,6 @@ from typing import Any
 
 from devkit_core.core import FrontmatterError, GitError
 from devkit_core.core.frontmatter import parse
-from devkit_dist.base.docs_layout import grouped_path, select_grouped
 from devkit_dist.base.errors import ConfigError
 from devkit_docs.base.errors import DocsConfigError, EntrypointsPathError
 from devkit_docs.base.layout import TARGET_DOCS
@@ -55,7 +54,7 @@ BUDGET_SECONDS = 5.0
 ACTIVE_PROPOSAL = frozenset({"reviewing", "accepted"})
 COMPLETED = "completed"
 PROPOSAL, SPEC = "proposal", "spec"
-CHECKOUT_PROPOSAL = re.compile(r"docs/(?:work/)?proposals/PROP-(?P<slug>[^/]+?)(?:/proposal)?\.md")
+CHECKOUT_PROPOSAL = re.compile(r"docs/work/proposals/PROP-(?P<slug>[^/]+?)(?:/proposal)?\.md")
 CHECKOUT_SPEC = re.compile(r"specs/\d{4}-\d{2}/(?P<dir>\d{8}-(?P<slug>[^/]+))/spec\.md")
 _UNREADABLE = (
     ConfigError,
@@ -264,11 +263,6 @@ def _branch(root: Path, name: str, sha: str, deadline: Deadline, roots: dict[str
     reader = TreeReader(root, sha, deadline, ReadBudget())
     source = _Source(name, name, reader=reader)
     tree = ReaderPath(reader)
-    select_grouped(
-        path.removeprefix("docs/")
-        for path, kind in reader.entries.items()
-        if path.startswith("docs/") and kind == "blob"
-    )
     anchor = proposal_anchor(tree, slug)
     if anchor.is_file():
         text = anchor.read_text(encoding="utf-8")
@@ -276,7 +270,7 @@ def _branch(root: Path, name: str, sha: str, deadline: Deadline, roots: dict[str
         source.holdings[(PROPOSAL, slug)] = _Holding(
             _id(meta, f"PROP-{slug}"),
             _status(meta),
-            proposal_unit(tree, slug),
+            proposal_unit(slug),
             meta,
             tree,
             classify_workspace(root, anchor.relative, text=text, files=reader.entries),
@@ -385,11 +379,7 @@ def _owned(holding: _Holding, entry: object) -> str | None:
     except EntrypointsPathError:
         return None
     namespace = [f"{holding.docs_root}/"] if holding.docs_root else []
-    areas = [
-        area
-        for base in [*namespace, "docs/"]
-        for area in (base + "capabilities/", grouped_path(base + "capabilities/"))
-    ]
+    areas = [base + "behavior/capabilities/" for base in [*namespace, "docs/"]]
     for prefix in ["", *namespace, "docs/", *areas]:
         candidate = f"{prefix}{path}"
         node = holding.root / candidate

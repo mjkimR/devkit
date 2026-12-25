@@ -7,7 +7,6 @@ from typing import Any
 
 from devkit_agt.features.workflow.services.envelope import Envelopes
 from devkit_core.core.frontmatter import parse
-from devkit_dist.base.docs_layout import previous_path
 
 from devkit_spec.base.errors import WorkerScopeUnresolvedError
 from devkit_spec.features.entrypoints.repositories.bundle import parse_acceptance_ids, parse_boundaries
@@ -18,7 +17,7 @@ def protected(path: str) -> bool:
     parts = PurePosixPath(path).parts
     return (
         parts[0] in {".devkit", ".agents", ".claude", ".codex", ".github", "specs"}
-        or previous_path(path).startswith(("docs/proposals/", "docs/architecture/"))
+        or path.startswith(("docs/work/proposals/", "docs/system/architecture/"))
         or "rules" in parts
         or parts[-1] in {"AGENTS.md", "CLAUDE.md", "pyproject.toml", "package.json", "uv.lock", "package-lock.json"}
     )

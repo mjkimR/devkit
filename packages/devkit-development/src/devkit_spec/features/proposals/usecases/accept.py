@@ -40,6 +40,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.axes import DEFAULT_TASK_KIND, TASK_KINDS
@@ -276,6 +277,7 @@ class AcceptProposalUseCase(BaseUseCase):
             )
         root = root.resolve()
         slug = require_slug(slug.strip().removeprefix("PROP-"))
+        check_docs_root(root / "docs")
         path = proposal_anchor(root, slug)
         if path.name != PROPOSAL_FILE:
             if path.is_file():

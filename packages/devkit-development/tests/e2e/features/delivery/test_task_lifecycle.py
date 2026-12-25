@@ -16,7 +16,7 @@ from spec_support.scope import git, write
 
 from devkit_spec.features.proposals import SKELETON_MARKER
 
-PROP = "docs/proposals/PROP-api"
+PROP = "docs/work/proposals/PROP-api"
 CONFIG = ".devkit/config.toml"
 
 

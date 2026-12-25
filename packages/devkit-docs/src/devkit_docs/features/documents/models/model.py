@@ -5,8 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from devkit_dist.base.docs_layout import previous_path
-
 from devkit_docs.base.layout import PROPOSALS, bundle_of, is_proposal_anchor, is_spec_anchor, unnamespaced
 from devkit_docs.features.documents.models.ids import Kind
 
@@ -131,6 +129,11 @@ class Document:
     rules: tuple[Rule, ...] = ()
 
     @property
+    def layout_path(self) -> str:
+        """The path used to recognize an anchor, projected only for pinned historical documents."""
+        return self.path
+
+    @property
     def status(self) -> str:
         return _text(self.frontmatter.get("status"))
 
@@ -165,13 +168,13 @@ def _text(value: object) -> str:
 
 def is_unit_anchor(document: Document) -> bool:
     """A proposal or spec anchor (``base.layout``), excluding target blueprints and other bundle files: a proposal
-    bundle's ``proposal.md`` under ``docs/proposals/`` or a namespace's ``docs/packages/<name>/proposals/``, and a
+    bundle's ``proposal.md`` under ``docs/work/proposals/`` or a namespace's ``docs/packages/<name>/work/proposals/``, and a
     global single-file proposal only when its file stem is its ID."""
     if document.kind is Kind.SPEC:
         return is_spec_anchor(document.path)
-    path = unnamespaced(document.path)
+    path = unnamespaced(document.layout_path)
     return (
         document.kind is Kind.PROPOSAL
         and is_proposal_anchor(path)
-        and (bundle_of(path) is not None or previous_path(document.path) == f"{PROPOSALS}/{document.id}.md")
+        and (bundle_of(path) is not None or document.layout_path == f"{PROPOSALS}/{document.id}.md")
     )

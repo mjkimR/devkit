@@ -9,7 +9,6 @@ from typing import Any
 
 from devkit_core.core import GitError
 from devkit_core.core.frontmatter import parse
-from devkit_dist.base.docs_layout import previous_path
 from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.base.layout import PROPOSAL_FILE, is_proposal_anchor
 from devkit_docs.utils.paths import normalize
@@ -57,7 +56,7 @@ def identify(
             raise ValueError("identity-ambiguous")
         slug = match[1]
         # Exact ``<date>-<slug>`` only: ``dev-cleanup`` never claims ``20261001-hook-cleanup``.
-        bundle = proposal_unit(ReaderPath(reader), slug)
+        bundle = proposal_unit(slug)
         if isinstance(reader, TreeReader):
             paths = list(reader.entries)
         else:
@@ -82,9 +81,6 @@ def identify(
             raise ValueError("identity-ambiguous")
         unit = units[0]
     proposal = is_proposal_anchor(f"{unit}/{PROPOSAL_FILE}")
-    if proposal:
-        # An exact layout move preserves the branch and registered slug, even with an older path marker.
-        unit = proposal_unit(ReaderPath(reader), unit.rsplit("PROP-", 1)[1])
     anchor = f"{unit}/{PROPOSAL_FILE if proposal else 'spec.md'}"
     meta = parse(reader.read(anchor)).data or {}
     if "approach" in meta:
@@ -100,7 +96,7 @@ def identify(
             raise ValueError("identity-ambiguous")
         if candidate.branch.startswith(PLANNING_PREFIX) and not proposal:
             raise ValueError("identity-ambiguous")
-    if candidate.record is not None and previous_path(candidate.record.spec) != previous_path(unit):
+    if candidate.record is not None and candidate.record.spec != unit:
         raise ValueError("identity-ambiguous")
     return unit, meta
 

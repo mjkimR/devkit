@@ -50,8 +50,8 @@ def test_normalize_refuses_empty_or_outside_entries(tmp_path: Path, value):
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
 def test_normalize_keeps_patterns_as_written(tmp_path: Path):
     root = tmp_path.resolve()
-    assert normalize(root, ["docs/materials/*/status.md", "src/", "a?", "[x]", "src/*/", "src/*"]) == [
-        "docs/materials/*/status.md",
+    assert normalize(root, ["docs/decisions/materials/*/status.md", "src/", "a?", "[x]", "src/*/", "src/*"]) == [
+        "docs/decisions/materials/*/status.md",
         "src",
         "a?",
         "[x]",

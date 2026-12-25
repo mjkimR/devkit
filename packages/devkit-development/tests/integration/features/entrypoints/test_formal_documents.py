@@ -28,31 +28,31 @@ def test_design_alias_selection_apply_body_and_ineligible_targets(tmp_path: Path
     write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="api"\npath="packages/api"\n')
     body = "# [DESIGN-mechanism] Mechanism\n\nRetained body with two spaces.  \n"
     path = write(
-        f"{docs_root}/designs/core/DESIGN-mechanism/design.md",
+        f"{docs_root}/system/designs/core/DESIGN-mechanism/design.md",
         '---\nid: DESIGN-mechanism\ntitle: Mechanism\nsummary: "Local mechanism."\nstatus: active\narea: core\n'
         "aliases: [DESIGN-former]\n---\n" + body,
     )
     write("src/mechanism/model.py", "MODE = 1\n")
     write("src/unrelated.py", "UNRELATED = True\n")
     metadata = write(
-        f"{docs_root}/designs/core/DESIGN-wording/design.md",
+        f"{docs_root}/system/designs/core/DESIGN-wording/design.md",
         '---\nid: DESIGN-wording\ntitle: Wording\nsummary: "Existing wording only."\nstatus: active\narea: core\n---\n'
         "# [DESIGN-wording] Wording\nRetained metadata-only body.\n",
     )
     metadata_before = metadata.read_bytes()
     targets = [path.relative_to(tmp_path).as_posix(), metadata.relative_to(tmp_path).as_posix()]
     for document, name in [
-        ("domain/core/DOMAIN-concept.md", "DOMAIN-concept"),
-        ("operations/OPS-diagnosis.md", "OPS-diagnosis"),
+        ("system/domain/core/DOMAIN-concept.md", "DOMAIN-concept"),
+        ("reference/operations/OPS-diagnosis.md", "OPS-diagnosis"),
     ]:
         targets.append(write(f"{docs_root}/{document}", f"---\nid: {name}\n---\n").relative_to(tmp_path).as_posix())
     ineligible = {
-        "designs/README.md": "# Designs\n",
-        "designs/core/DESIGN-mechanism/README.md": "# Mechanism bundle\n",
-        "designs/core/DESIGN-mechanism/example.md": "# Example\nDESIGN-mechanism\n",
-        "designs/core/DESIGN-mechanism/examples/nested.md": "# Nested example\nDESIGN-mechanism\n",
-        "designs/core/DESIGN-mechanism/data.csv": "a,b\n",
-        "domain/core/DOMAIN-concept/artifacts/example.md": "# Example\nDOMAIN-concept\n",
+        "system/designs/README.md": "# Designs\n",
+        "system/designs/core/DESIGN-mechanism/README.md": "# Mechanism bundle\n",
+        "system/designs/core/DESIGN-mechanism/example.md": "# Example\nDESIGN-mechanism\n",
+        "system/designs/core/DESIGN-mechanism/examples/nested.md": "# Nested example\nDESIGN-mechanism\n",
+        "system/designs/core/DESIGN-mechanism/data.csv": "a,b\n",
+        "system/domain/core/DOMAIN-concept/artifacts/example.md": "# Example\nDOMAIN-concept\n",
     }
     for relative, text in ineligible.items():
         targets.append(write(f"{docs_root}/{relative}", text).relative_to(tmp_path).as_posix())

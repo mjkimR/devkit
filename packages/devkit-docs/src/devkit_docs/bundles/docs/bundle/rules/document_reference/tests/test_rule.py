@@ -77,12 +77,12 @@ def test_duplicates_and_shared_proposal_slugs(tmp_path: Path) -> None:
     files = {
         "docs/a.md": _doc("UC-dup"),
         "docs/b.md": _doc("UC-dup"),
-        "docs/proposals/x/proposal.md": _doc("PROP-x"),
+        "docs/work/proposals/x/proposal.md": _doc("PROP-x"),
         "specs/2026-10/20261001-x/spec.md": _doc("SPEC-x"),
     }
     assert _found(check(RULE, tmp_path, files)) == [
         (
-            "docs/proposals/x/proposal.md",
+            "docs/work/proposals/x/proposal.md",
             1,
             "PROP-x shares its slug with SPEC-x (specs/2026-10/20261001-x/spec.md); a proposal and a spec cannot share"
             " a slug",
@@ -127,7 +127,7 @@ def test_internal_path_links_must_be_ids(tmp_path: Path) -> None:
 def test_history_and_materials_are_skipped_unless_targeted(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-done/spec.md": _doc("SPEC-done", "`UC-gone` [UC-x]\n", status="completed"),
-        "docs/materials/m.md": _doc("MAT-m", "`UC-gone`\n"),
+        "docs/decisions/materials/m.md": _doc("MAT-m", "`UC-gone`\n"),
     }
     assert check(RULE, tmp_path, files) == []
     targeted = _found(check(RULE, tmp_path, targets=["specs/2026-10/20261001-done/spec.md"]))
@@ -142,50 +142,52 @@ def test_only_targets_are_reported(tmp_path: Path) -> None:
 
 def test_milestone_cycles_are_seen_through_untargeted_nodes(tmp_path: Path) -> None:
     files = {
-        "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-b]\n"),
-        "docs/roadmap/MS-b.md": _doc("MS-b", header="depends_on: [MS-a]\n"),
-        "docs/proposals/PROP-x/proposal.md": _doc("PROP-x", header="milestone: MS-a\n"),
+        "docs/work/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-b]\n"),
+        "docs/work/roadmap/MS-b.md": _doc("MS-b", header="depends_on: [MS-a]\n"),
+        "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x", header="milestone: MS-a\n"),
     }
-    found = check(RULE, tmp_path, files, targets=["docs/roadmap/MS-a.md"])
+    found = check(RULE, tmp_path, files, targets=["docs/work/roadmap/MS-a.md"])
     assert len(found) == 1 and "dependency cycle includes MS-a" in found[0].message
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#provenance")
 def test_milestone_wrong_kind_and_historical_origins(tmp_path: Path) -> None:
     files = {
-        "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [PROP-x]\n"),
-        "docs/proposals/PROP-x/proposal.md": _doc(
+        "docs/work/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [PROP-x]\n"),
+        "docs/work/proposals/PROP-x/proposal.md": _doc(
             "PROP-x", header="milestone: PROP-x\ndecomposed_from: PROP-deleted\n"
         ),
     }
     # The deleted decomposed_from origin is historical provenance: it yields no finding.
     assert _found(check(RULE, tmp_path, files)) == [
-        ("docs/proposals/PROP-x/proposal.md", 4, "milestone takes MS- IDs, got PROP-x"),
-        ("docs/roadmap/MS-a.md", 4, "depends_on takes MS- IDs, got PROP-x"),
+        ("docs/work/proposals/PROP-x/proposal.md", 4, "milestone takes MS- IDs, got PROP-x"),
+        ("docs/work/roadmap/MS-a.md", 4, "depends_on takes MS- IDs, got PROP-x"),
     ]
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#provenance")
 def test_self_cycle_and_wrong_provenance_shape(tmp_path: Path) -> None:
     files = {
-        "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-a]\n"),
-        "docs/proposals/PROP-x/proposal.md": _doc("PROP-x", header="supersedes: MS-a\n"),
+        "docs/work/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-a]\n"),
+        "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x", header="supersedes: MS-a\n"),
     }
     assert _found(check(RULE, tmp_path, files)) == [
-        ("docs/proposals/PROP-x/proposal.md", 4, "supersedes takes PROP- IDs, got 'MS-a'"),
-        ("docs/roadmap/MS-a.md", 1, "milestone dependency cycle includes MS-a"),
+        ("docs/work/proposals/PROP-x/proposal.md", 4, "supersedes takes PROP- IDs, got 'MS-a'"),
+        ("docs/work/roadmap/MS-a.md", 1, "milestone dependency cycle includes MS-a"),
     ]
 
 
 def test_decision_supersedes_names_an_accepted_adr_without_a_violation(tmp_path: Path) -> None:
     # SPEC-partial-adr-supersession: on a decision, supersedes is metadata; a partly replaced ADR stays accepted.
     files = {
-        "docs/decisions/2026-10/20261001-old.md": _doc(
+        "docs/decisions/records/2026-10/20261001-old.md": _doc(
             "ADR-old", "Superseded in part by `ADR-new`: its storage clause.\n", status="accepted"
         ),
-        "docs/decisions/2026-10/20261002-new.md": _doc("ADR-new", header="supersedes: [ADR-old]\n", status="accepted"),
-        "docs/proposals/PROP-x/proposal.md": _doc("PROP-x", status="draft"),
-        "docs/proposals/PROP-x/decisions/PADR-next.md": _doc(
+        "docs/decisions/records/2026-10/20261002-new.md": _doc(
+            "ADR-new", header="supersedes: [ADR-old]\n", status="accepted"
+        ),
+        "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x", status="draft"),
+        "docs/work/proposals/PROP-x/decisions/PADR-next.md": _doc(
             "PADR-next", header="proposal: PROP-x\nsupersedes: ADR-old\n", status="draft"
         ),
     }
@@ -209,22 +211,30 @@ def test_glossary_owner_resolution_without_indexing_or_autofix(tmp_path: Path) -
         "| three | definition | | | |\n"
     )
     files = {
-        "docs/steering/glossary.md": glossary,
+        "docs/reference/background/glossary.md": glossary,
         "docs/a.md": _doc("CAP-A-valid"),
         "docs/b.md": _doc("UC-duplicate"),
         "docs/c.md": _doc("UC-duplicate"),
     }
-    found = check(RULE, tmp_path, files, targets=["docs/steering/glossary.md"])
+    found = check(RULE, tmp_path, files, targets=["docs/reference/background/glossary.md"])
     assert _found(found) == [
-        ("docs/steering/glossary.md", 3, "no document has the ID ADR-missing"),
-        ("docs/steering/glossary.md", 4, "UC-duplicate is declared by 2 documents: docs/b.md, docs/c.md"),
+        ("docs/reference/background/glossary.md", 3, "no document has the ID ADR-missing"),
+        ("docs/reference/background/glossary.md", 4, "UC-duplicate is declared by 2 documents: docs/b.md, docs/c.md"),
     ]
     assert all(not v.fixable for v in found)
-    assert all(d.path != "docs/steering/glossary.md" for d in DocumentIndex.load(tmp_path).documents)
-    assert _found(check(RULE, tmp_path, targets=["docs/steering/glossary.md"], fix=True)) == _found(found)
-    assert (tmp_path / "docs/steering/glossary.md").read_text() == glossary
+    assert all(d.path != "docs/reference/background/glossary.md" for d in DocumentIndex.load(tmp_path).documents)
+    assert _found(check(RULE, tmp_path, targets=["docs/reference/background/glossary.md"], fix=True)) == _found(found)
+    assert (tmp_path / "docs/reference/background/glossary.md").read_text() == glossary
     assert check(RULE, tmp_path, targets=["docs/a.md"]) == []
-    assert check(RULE, tmp_path, targets=["docs/steering/glossary.md"], exclude=["docs/steering/glossary.md"]) == []
+    assert (
+        check(
+            RULE,
+            tmp_path,
+            targets=["docs/reference/background/glossary.md"],
+            exclude=["docs/reference/background/glossary.md"],
+        )
+        == []
+    )
 
 
 def test_glossary_only_visible_owner_cells_in_recognized_tables(tmp_path: Path) -> None:
@@ -252,7 +262,7 @@ def test_glossary_only_visible_owner_cells_in_recognized_tables(tmp_path: Path) 
         RULE,
         tmp_path,
         {
-            "docs/steering/glossary.md": text,
+            "docs/reference/background/glossary.md": text,
             "docs/a.md": _doc("CAP-A-valid"),
             "docs/other.md": _GLOSSARY_HEADER + ignored_row,
             "docs/packages/example/glossary.md": _GLOSSARY_HEADER + ignored_row,
@@ -261,20 +271,20 @@ def test_glossary_only_visible_owner_cells_in_recognized_tables(tmp_path: Path) 
     assert _owners(found) == []
     # Outside Owner cells, the steering pass reports each visible backticked ID once, in the steering glossary only.
     assert {(file, line) for file, line, _ in _found(found)} == {
-        ("docs/steering/glossary.md", 3),
-        ("docs/steering/glossary.md", 19),
-        ("docs/steering/glossary.md", 26),
-        ("docs/steering/glossary.md", 29),
+        ("docs/reference/background/glossary.md", 3),
+        ("docs/reference/background/glossary.md", 19),
+        ("docs/reference/background/glossary.md", 26),
+        ("docs/reference/background/glossary.md", 29),
     }
 
 
 def test_glossary_table_state_ends_at_blank_or_fence(tmp_path: Path) -> None:
     row = "| term | definition | `ADR-missing` | | |\n"
     text = _GLOSSARY_HEADER + "\n" + row + "\n" + _GLOSSARY_HEADER + "```\nexample\n```\n" + row
-    assert _owners(check(RULE, tmp_path, {"docs/steering/glossary.md": text})) == []
-    assert _owners(check(RULE, tmp_path, {"docs/steering/glossary.md": text + "\n" + _GLOSSARY_HEADER + row})) == [
-        ("docs/steering/glossary.md", 15, "no document has the ID ADR-missing")
-    ]
+    assert _owners(check(RULE, tmp_path, {"docs/reference/background/glossary.md": text})) == []
+    assert _owners(
+        check(RULE, tmp_path, {"docs/reference/background/glossary.md": text + "\n" + _GLOSSARY_HEADER + row})
+    ) == [("docs/reference/background/glossary.md", 15, "no document has the ID ADR-missing")]
 
 
 def test_glossary_uses_staged_snapshot_contents(tmp_path: Path) -> None:
@@ -295,17 +305,17 @@ def test_glossary_uses_staged_snapshot_contents(tmp_path: Path) -> None:
 
     git("init", "-q")
     git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-qm", "init")
-    (root / "docs/steering").mkdir(parents=True)
-    glossary = root / "docs/steering/glossary.md"
+    (root / "docs/reference/background").mkdir(parents=True)
+    glossary = root / "docs/reference/background/glossary.md"
     glossary.write_text(_GLOSSARY_HEADER + "| term | definition | `ADR-missing` | | |\n")
-    git("add", "docs/steering/glossary.md")
+    git("add", "docs/reference/background/glossary.md")
     glossary.write_text(_GLOSSARY_HEADER + "| term | definition | | | |\n")
     snapshot = git_snapshot(root, staged=True)
     materialized = tmp_path / "snapshot"
     materialize_snapshot(snapshot, materialized)
     assert check(RULE, root) == []
     assert _found(check(RULE, materialized, targets=list(snapshot.changed))) == [
-        ("docs/steering/glossary.md", 3, "no document has the ID ADR-missing")
+        ("docs/reference/background/glossary.md", 3, "no document has the ID ADR-missing")
     ]
 
 
@@ -318,11 +328,11 @@ def test_glossary_compact_empty_cells_keep_owner_and_following_rows(tmp_path: Pa
         + "| term | definition |\n"
         + "| term | definition | `ADR-extra` | | | ignored surplus |\n"
     )
-    assert _found(check(RULE, tmp_path, {"docs/steering/glossary.md": text})) == [
-        ("docs/steering/glossary.md", 3, "no document has the ID ADR-missing"),
-        ("docs/steering/glossary.md", 4, "no document has the ID ADR-next"),
-        ("docs/steering/glossary.md", 5, "no document has the ID ADR-no-border"),
-        ("docs/steering/glossary.md", 7, "no document has the ID ADR-extra"),
+    assert _found(check(RULE, tmp_path, {"docs/reference/background/glossary.md": text})) == [
+        ("docs/reference/background/glossary.md", 3, "no document has the ID ADR-missing"),
+        ("docs/reference/background/glossary.md", 4, "no document has the ID ADR-next"),
+        ("docs/reference/background/glossary.md", 5, "no document has the ID ADR-no-border"),
+        ("docs/reference/background/glossary.md", 7, "no document has the ID ADR-extra"),
     ]
 
 
@@ -378,7 +388,7 @@ def test_alias_fixes_preserve_yaml_anchors(tmp_path: Path, value: str, field: st
 
 @pytest.mark.parametrize("value", ["SPEC-old", "'SPEC-old'", '"SPEC-old"'])
 def test_alias_fixes_preserve_anchors_shared_by_scalar_and_list_fields(tmp_path: Path, value: str) -> None:
-    path = "docs/proposals/PROP-idea/proposal.md"
+    path = "docs/work/proposals/PROP-idea/proposal.md"
     files = {
         "specs/2026-10/20261001-new/spec.md": _aliased("SPEC-current-long", "SPEC-old"),
         path: _doc("PROP-idea", header=f"spec: &shared {value}\ndepends_on: [*shared]\n", status="draft"),
@@ -395,7 +405,7 @@ def test_alias_references_in_history_stay(tmp_path: Path) -> None:
     files = {
         "docs/new.md": _aliased("UC-new", "UC-old"),
         "specs/2026-10/20261001-done/spec.md": _doc("SPEC-done", "`UC-old`\n", status="completed"),
-        "docs/roadmap/MS-done.md": _doc("MS-done", "`UC-old`\n", status="done"),
+        "docs/work/roadmap/MS-done.md": _doc("MS-done", "`UC-old`\n", status="done"),
     }
     assert check(RULE, tmp_path, files) == []
     check(RULE, tmp_path, fix=True)
@@ -406,17 +416,17 @@ def test_alias_references_in_history_stay(tmp_path: Path) -> None:
 def test_alias_references_in_decision_records_are_fixed(tmp_path: Path) -> None:
     files = {
         "docs/new.md": _aliased("UC-new", "UC-old"),
-        "docs/decisions/2026-10/20261001-x.md": _doc("ADR-x", "`UC-old`\n", status="accepted"),
-        "docs/proposals/PROP-p/decisions/PADR-p.md": _doc("PADR-p", "`UC-old`\n", status="draft"),
-        "docs/proposals/PROP-p/proposal.md": _doc("PROP-p", status="draft"),
+        "docs/decisions/records/2026-10/20261001-x.md": _doc("ADR-x", "`UC-old`\n", status="accepted"),
+        "docs/work/proposals/PROP-p/decisions/PADR-p.md": _doc("PADR-p", "`UC-old`\n", status="draft"),
+        "docs/work/proposals/PROP-p/proposal.md": _doc("PROP-p", status="draft"),
     }
     assert {(v.file, v.fixable) for v in check(RULE, tmp_path, files)} == {
-        ("docs/decisions/2026-10/20261001-x.md", True),
-        ("docs/proposals/PROP-p/decisions/PADR-p.md", True),
+        ("docs/decisions/records/2026-10/20261001-x.md", True),
+        ("docs/work/proposals/PROP-p/decisions/PADR-p.md", True),
     }
     check(RULE, tmp_path, fix=True)
-    assert (tmp_path / "docs/decisions/2026-10/20261001-x.md").read_text().endswith("`UC-new`\n")
-    assert (tmp_path / "docs/proposals/PROP-p/decisions/PADR-p.md").read_text().endswith("`UC-new`\n")
+    assert (tmp_path / "docs/decisions/records/2026-10/20261001-x.md").read_text().endswith("`UC-new`\n")
+    assert (tmp_path / "docs/work/proposals/PROP-p/decisions/PADR-p.md").read_text().endswith("`UC-new`\n")
     assert check(RULE, tmp_path) == []
 
 
@@ -431,31 +441,35 @@ def test_relation_field_typing_is_kept_for_aliases(tmp_path: Path) -> None:
 @pytest.mark.contract("CAP-DOCS-document-model#shape", "CAP-DOCS-document-model#canonical-mapping")
 def test_alias_shape_and_collisions_are_identity_checks(tmp_path: Path) -> None:
     files = {
-        "docs/materials/m.md": _aliased("MAT-m", "MAT-old, CAP-A-x", "`UC-gone` `MAT-old`\n"),
-        "docs/materials/n.md": _aliased("MAT-n", "MAT-old"),
+        "docs/decisions/materials/m.md": _aliased("MAT-m", "MAT-old, CAP-A-x", "`UC-gone` `MAT-old`\n"),
+        "docs/decisions/materials/n.md": _aliased("MAT-n", "MAT-old"),
         "docs/a.md": _aliased("CAP-A-a", "CAP-A-b"),
         "docs/b.md": _doc("CAP-A-b"),
         "docs/ref.md": _doc("UC-r", "`MAT-old`\n"),
     }
     found = _found(check(RULE, tmp_path, files))
-    assert ("docs/materials/m.md", 4, "alias CAP-A-x must have the document's own prefix MAT-") in found
-    collision = "alias MAT-old collides: it is declared by docs/materials/m.md, docs/materials/n.md"
-    assert ("docs/materials/m.md", 1, collision) in found and ("docs/materials/n.md", 1, collision) in found
+    assert ("docs/decisions/materials/m.md", 4, "alias CAP-A-x must have the document's own prefix MAT-") in found
+    collision = "alias MAT-old collides: it is declared by docs/decisions/materials/m.md, docs/decisions/materials/n.md"
+    assert ("docs/decisions/materials/m.md", 1, collision) in found and (
+        "docs/decisions/materials/n.md",
+        1,
+        collision,
+    ) in found
     shadowed = "alias CAP-A-b collides: it is declared by docs/b.md, docs/a.md"
     assert ("docs/a.md", 1, shadowed) in found and ("docs/b.md", 1, shadowed) in found
     assert (
         "docs/ref.md",
         5,
-        "MAT-old is an alias declared by 2 documents: docs/materials/m.md, docs/materials/n.md",
+        "MAT-old is an alias declared by 2 documents: docs/decisions/materials/m.md, docs/decisions/materials/n.md",
     ) in found
     # References written inside materials are not checked.
-    assert not any(file.startswith("docs/materials/") and "UC-gone" in message for file, _, message in found)
+    assert not any(file.startswith("docs/decisions/materials/") and "UC-gone" in message for file, _, message in found)
     check(RULE, tmp_path, fix=True)
     assert (tmp_path / "docs/ref.md").read_text() == files["docs/ref.md"]
 
 
 def test_reference_to_a_material_alias_is_fixed(tmp_path: Path) -> None:
-    files = {"docs/materials/m.md": _aliased("MAT-m", "MAT-old"), "docs/ref.md": _doc("UC-r", "`MAT-old`\n")}
+    files = {"docs/decisions/materials/m.md": _aliased("MAT-m", "MAT-old"), "docs/ref.md": _doc("UC-r", "`MAT-old`\n")}
     assert [v.message for v in check(RULE, tmp_path, files)] == ["MAT-old is an alias of MAT-m; reference `MAT-m`"]
     check(RULE, tmp_path, fix=True)
     assert (tmp_path / "docs/ref.md").read_text().endswith("`MAT-m`\n")
@@ -463,23 +477,25 @@ def test_reference_to_a_material_alias_is_fixed(tmp_path: Path) -> None:
 
 def test_glossary_owner_naming_an_alias_is_fixed(tmp_path: Path) -> None:
     glossary = _GLOSSARY_HEADER + "| one | definition | `CAP-A-old` | | |\n"
-    files = {"docs/steering/glossary.md": glossary, "docs/a.md": _aliased("CAP-A-new", "CAP-A-old")}
-    found = check(RULE, tmp_path, files, targets=["docs/steering/glossary.md"])
+    files = {"docs/reference/background/glossary.md": glossary, "docs/a.md": _aliased("CAP-A-new", "CAP-A-old")}
+    found = check(RULE, tmp_path, files, targets=["docs/reference/background/glossary.md"])
     assert _found(found) == [
-        ("docs/steering/glossary.md", 3, "Owner CAP-A-old is an alias of CAP-A-new; name `CAP-A-new`")
+        ("docs/reference/background/glossary.md", 3, "Owner CAP-A-old is an alias of CAP-A-new; name `CAP-A-new`")
     ]
     assert found[0].fixable
-    check(RULE, tmp_path, targets=["docs/steering/glossary.md"], fix=True)
-    assert (tmp_path / "docs/steering/glossary.md").read_text() == glossary.replace("CAP-A-old", "CAP-A-new")
+    check(RULE, tmp_path, targets=["docs/reference/background/glossary.md"], fix=True)
+    assert (tmp_path / "docs/reference/background/glossary.md").read_text() == glossary.replace(
+        "CAP-A-old", "CAP-A-new"
+    )
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#canonical-mapping")
 def test_cycles_through_aliases(tmp_path: Path) -> None:
     files = {
-        "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-b-old]\n"),
-        "docs/roadmap/MS-b.md": _aliased("MS-b", "MS-b-old", header="depends_on: [MS-a]\n"),
-        "docs/proposals/PROP-x/proposal.md": _doc("PROP-x", header="depends_on: [PROP-y-old]\n", status="draft"),
-        "docs/proposals/PROP-y/proposal.md": _aliased("PROP-y", "PROP-y-old", header="depends_on: [PROP-x]\n"),
+        "docs/work/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-b-old]\n"),
+        "docs/work/roadmap/MS-b.md": _aliased("MS-b", "MS-b-old", header="depends_on: [MS-a]\n"),
+        "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x", header="depends_on: [PROP-y-old]\n", status="draft"),
+        "docs/work/proposals/PROP-y/proposal.md": _aliased("PROP-y", "PROP-y-old", header="depends_on: [PROP-x]\n"),
     }
     messages = [v.message for v in check(RULE, tmp_path, files)]
     assert "milestone dependency cycle includes MS-a" in messages
@@ -504,9 +520,9 @@ def test_handed_off_proposal_in_targeted_history_is_accepted(tmp_path: Path) -> 
     files = {
         "specs/2026-10/20261002-x/spec.md": _doc("SPEC-x", "", "proposal: PROP-x\n"),
         done: _doc("SPEC-done", "Integrates before `PROP-x`.\n", "depends_on: [PROP-x]\n", status="completed"),
-        "docs/roadmap/MS-done.md": _doc("MS-done", "`PROP-x`\n", status="done"),
+        "docs/work/roadmap/MS-done.md": _doc("MS-done", "`PROP-x`\n", status="done"),
     }
-    targets = [done, "docs/roadmap/MS-done.md"]
+    targets = [done, "docs/work/roadmap/MS-done.md"]
     assert check(RULE, tmp_path, files, targets=targets) == []
     check(RULE, tmp_path, targets=targets, fix=True)
     for name, text in files.items():
@@ -538,11 +554,11 @@ def test_unknown_proposal_in_targeted_history_stays_an_error(tmp_path: Path) -> 
 def test_proposal_beside_a_spec_alias_shares_its_slug(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-new/spec.md": _aliased("SPEC-new", "SPEC-old"),
-        "docs/proposals/PROP-old/proposal.md": _doc("PROP-old", status="draft"),
+        "docs/work/proposals/PROP-old/proposal.md": _doc("PROP-old", status="draft"),
     }
     assert _found(check(RULE, tmp_path, files)) == [
         (
-            "docs/proposals/PROP-old/proposal.md",
+            "docs/work/proposals/PROP-old/proposal.md",
             1,
             "PROP-old shares its slug with SPEC-old (specs/2026-10/20261001-new/spec.md); a proposal and a spec cannot"
             " share a slug",
@@ -565,37 +581,37 @@ def test_ids_cited_in_steering_files_resolve_with_alias_fixes_without_edges(tmp_
     )
     glossary = _GLOSSARY_HEADER + "| one | definition | `CAP-A-gone` | | |\n\nProse `CAP-A-gone`.\n"
     files = {
-        "docs/steering/product.md": product,
-        "docs/steering/glossary.md": glossary,
-        "docs/steering/README.md": "`CAP-A-readme`\n",
-        "docs/steering/sub/a.md": "`CAP-A-nested`\n",
+        "docs/reference/background/product.md": product,
+        "docs/reference/background/glossary.md": glossary,
+        "docs/reference/background/README.md": "`CAP-A-readme`\n",
+        "docs/reference/background/sub/a.md": "`CAP-A-nested`\n",
         "docs/a.md": _aliased("CAP-A-new", "CAP-A-old"),
     }
     found = check(RULE, tmp_path, files)
     assert sorted(_found(found)) == [
-        ("docs/steering/glossary.md", 3, "no document has the ID CAP-A-gone"),
-        ("docs/steering/glossary.md", 5, "no document has the ID CAP-A-gone"),
-        ("docs/steering/product.md", 5, "CAP-A-old is an alias of CAP-A-new; name `CAP-A-new`"),
-        ("docs/steering/product.md", 5, "no document has the ID CAP-A-missing"),
+        ("docs/reference/background/glossary.md", 3, "no document has the ID CAP-A-gone"),
+        ("docs/reference/background/glossary.md", 5, "no document has the ID CAP-A-gone"),
+        ("docs/reference/background/product.md", 5, "CAP-A-old is an alias of CAP-A-new; name `CAP-A-new`"),
+        ("docs/reference/background/product.md", 5, "no document has the ID CAP-A-missing"),
     ]
     assert sum(v.fixable for v in found) == 1
     check(RULE, tmp_path, fix=True)
-    assert (tmp_path / "docs/steering/product.md").read_text() == product.replace("CAP-A-old", "CAP-A-new")
+    assert (tmp_path / "docs/reference/background/product.md").read_text() == product.replace("CAP-A-old", "CAP-A-new")
     index = DocumentIndex.load(tmp_path)
-    assert all(not d.path.startswith("docs/steering/") for d in index.documents)
+    assert all(not d.path.startswith("docs/reference/background/") for d in index.documents)
     assert check(RULE, tmp_path, targets=["docs/a.md"]) == []
 
 
 def test_ids_cited_in_a_namespace_steering_file_resolve_with_alias_fixes(tmp_path: Path) -> None:
     from devkit_docs.features.documents import DocumentIndex
 
-    steering = "docs/packages/api/steering/product.md"
+    steering = "docs/packages/api/reference/background/product.md"
     product = "---\ntitle: Product\nsummary: Read before naming a feature.\n---\nSee `CAP-A-old` and `CAP-A-missing`.\n"
     files = {
         ".devkit/config.toml": '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n',
         steering: product,
-        "docs/packages/api/steering/README.md": "`CAP-A-readme`\n",
-        "docs/packages/other/steering/product.md": "`CAP-A-unregistered`\n",
+        "docs/packages/api/reference/background/README.md": "`CAP-A-readme`\n",
+        "docs/packages/other/reference/background/product.md": "`CAP-A-unregistered`\n",
         "docs/a.md": _aliased("CAP-A-one", "CAP-A-old"),
     }
     found = check(RULE, tmp_path, files, targets=[steering])
@@ -611,10 +627,10 @@ def test_ids_cited_in_a_namespace_steering_file_resolve_with_alias_fixes(tmp_pat
         (steering, 5, "no document has the ID CAP-A-missing")
     ]
     assert (tmp_path / steering).read_text() == product.replace("CAP-A-old", "CAP-A-one")
-    assert check(RULE, tmp_path, targets=["docs/packages/other/steering/product.md"]) == []
+    assert check(RULE, tmp_path, targets=["docs/packages/other/reference/background/product.md"]) == []
 
 
-_QUICK = ("docs/development/x.md", "guides/install/y.md", "packages/p/README.md", "tools/t/README.md")
+_QUICK = ("docs/reference/development/x.md", "guides/install/y.md", "packages/p/README.md", "tools/t/README.md")
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#renaming")
@@ -658,15 +674,15 @@ def test_only_visible_citations_of_unindexed_quick_references_are_checked(tmp_pa
         "<!-- `UC-comment` -->\n\n```\n`UC-fenced`\n```\n\n    `UC-indented`\n"
     )
     files = {
-        "docs/development/masked.md": masked,
+        "docs/reference/development/masked.md": masked,
         "README.md": "`UC-root`\n",
         "packages/p/docs/README.md": "`UC-nested`\n",
         "examples/README.md": "`UC-example`\n",
-        "docs/development/indexed.md": _doc("CAP-A-indexed", "`UC-indexed`\n"),
+        "docs/reference/development/indexed.md": _doc("CAP-A-indexed", "`UC-indexed`\n"),
     }
     # The ID-bearing file is checked once, as an indexed document.
     assert _found(check(RULE, tmp_path, files)) == [
-        ("docs/development/indexed.md", 5, "no document has the ID UC-indexed")
+        ("docs/reference/development/indexed.md", 5, "no document has the ID UC-indexed")
     ]
 
 
@@ -705,7 +721,7 @@ def test_the_guide_documents_the_quick_references_and_the_decision_record_fix() 
     assert "`quick_references`" in guide
     for default in (
         "docs/reference/development/**/*.md",
-        "docs/development/**/*.md",
+        "docs/reference/development/**/*.md",
         "guides/**/*.md",
         "packages/*/README.md",
         "tools/*/README.md",
@@ -752,12 +768,12 @@ def test_owner_alias_fixes_preserve_table_spans_and_delimiters(tmp_path: Path, l
         + leading
         + " short | definition | [CAP-A-old]\n"
     )
-    files = {"docs/steering/glossary.md": glossary, "docs/a.md": _aliased("CAP-A-longer", "CAP-A-old")}
+    files = {"docs/reference/background/glossary.md": glossary, "docs/a.md": _aliased("CAP-A-longer", "CAP-A-old")}
     check(RULE, tmp_path, files, fix=True)
     expected = glossary.replace("  [CAP-A-old] and `CAP-A-old`  ", "  [CAP-A-longer] and `CAP-A-longer`  ").replace(
         "definition | [CAP-A-old]\n", "definition | [CAP-A-longer]\n"
     )
-    assert (tmp_path / "docs/steering/glossary.md").read_text() == expected
+    assert (tmp_path / "docs/reference/background/glossary.md").read_text() == expected
     assert _found(check(RULE, tmp_path)) == []
     assert check(RULE, tmp_path, fix=True) == []
 
@@ -765,17 +781,24 @@ def test_owner_alias_fixes_preserve_table_spans_and_delimiters(tmp_path: Path, l
 def test_steering_fixes_keep_masking_targeting_and_uncertain_references(tmp_path: Path) -> None:
     body = "`CAP-A-old` [CAP-A-old] `CAP-A-missing` `CAP-A-shared`\n<!-- `CAP-A-old` -->\n```\n`CAP-A-old`\n```\n"
     files = {
-        "docs/steering/a.md": body,
-        "docs/steering/b.md": body,
+        "docs/reference/background/a.md": body,
+        "docs/reference/background/b.md": body,
         "docs/a.md": _aliased("CAP-A-new", "CAP-A-old, CAP-A-shared"),
         "docs/b.md": _aliased("CAP-A-other", "CAP-A-shared"),
     }
-    check(RULE, tmp_path, files, targets=["docs/steering/a.md"], exclude=["docs/steering/a.md"], fix=True)
-    assert (tmp_path / "docs/steering/a.md").read_text() == body
-    check(RULE, tmp_path, targets=["docs/steering/a.md"], fix=True)
-    assert (tmp_path / "docs/steering/a.md").read_text() == body.replace("`CAP-A-old`", "`CAP-A-new`", 1)
-    assert (tmp_path / "docs/steering/b.md").read_text() == body
-    assert all(not v.fixable for v in check(RULE, tmp_path, targets=["docs/steering/a.md"]))
+    check(
+        RULE,
+        tmp_path,
+        files,
+        targets=["docs/reference/background/a.md"],
+        exclude=["docs/reference/background/a.md"],
+        fix=True,
+    )
+    assert (tmp_path / "docs/reference/background/a.md").read_text() == body
+    check(RULE, tmp_path, targets=["docs/reference/background/a.md"], fix=True)
+    assert (tmp_path / "docs/reference/background/a.md").read_text() == body.replace("`CAP-A-old`", "`CAP-A-new`", 1)
+    assert (tmp_path / "docs/reference/background/b.md").read_text() == body
+    assert all(not v.fixable for v in check(RULE, tmp_path, targets=["docs/reference/background/a.md"]))
 
 
 def test_bracket_owner_alias_fixes_respect_masking_and_uncertainty(tmp_path: Path) -> None:
@@ -790,22 +813,26 @@ def test_bracket_owner_alias_fixes_respect_masking_and_uncertainty(tmp_path: Pat
         + "| code | definition | [CAP-A-old] | | |\n```\n"
     )
     files = {
-        "docs/steering/glossary.md": glossary,
+        "docs/reference/background/glossary.md": glossary,
         "docs/a.md": _aliased("CAP-A-new", "CAP-A-old, CAP-A-shared"),
         "docs/b.md": _aliased("CAP-A-other", "CAP-A-shared"),
     }
     check(RULE, tmp_path, files, fix=True)
-    assert (tmp_path / "docs/steering/glossary.md").read_text() == glossary.replace("[CAP-A-old]", "[CAP-A-new]", 1)
+    assert (tmp_path / "docs/reference/background/glossary.md").read_text() == glossary.replace(
+        "[CAP-A-old]", "[CAP-A-new]", 1
+    )
 
 
 @pytest.mark.parametrize("first", ["`term`", "~~term~~", "`code with spaces`"])
 def test_masked_first_cell_without_outer_pipe_does_not_shift_owner(tmp_path: Path, first: str) -> None:
     glossary = _GLOSSARY_HEADER + first + " | definition | [CAP-A-old] | [CAP-A-old] | code\n"
-    files = {"docs/steering/glossary.md": glossary, "docs/a.md": _aliased("CAP-A-new", "CAP-A-old")}
+    files = {"docs/reference/background/glossary.md": glossary, "docs/a.md": _aliased("CAP-A-new", "CAP-A-old")}
     found = check(RULE, tmp_path, files)
     assert len(found) == 1 and found[0].fixable
     check(RULE, tmp_path, fix=True)
-    assert (tmp_path / "docs/steering/glossary.md").read_text() == glossary.replace("[CAP-A-old]", "[CAP-A-new]", 1)
+    assert (tmp_path / "docs/reference/background/glossary.md").read_text() == glossary.replace(
+        "[CAP-A-old]", "[CAP-A-new]", 1
+    )
     assert check(RULE, tmp_path, fix=True) == []
 
 
@@ -813,27 +840,27 @@ def test_masked_first_cell_without_outer_pipe_does_not_shift_owner(tmp_path: Pat
 def test_cross_namespace_milestone_dependency_resolves(tmp_path: Path) -> None:
     files = {
         ".devkit/config.toml": '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n',
-        "docs/roadmap/MS-g.md": _doc("MS-g", header="depends_on: [MS-x]\n"),
-        "docs/packages/api/roadmap/MS-x.md": _doc("MS-x"),
+        "docs/work/roadmap/MS-g.md": _doc("MS-g", header="depends_on: [MS-x]\n"),
+        "docs/packages/api/work/roadmap/MS-x.md": _doc("MS-x"),
     }
     assert check(RULE, tmp_path, files) == []
 
 
 def test_namespace_glossary_owners_are_checked_and_fixed(tmp_path: Path) -> None:
-    path = "docs/packages/api/steering/glossary.md"
+    path = "docs/packages/api/reference/background/glossary.md"
     row = _GLOSSARY_HEADER + "| one | definition | [CAP-A-old] | | |\n"
     files = {
         ".devkit/config.toml": '[[tool.docs.namespaces]]\nname = "api"\npath = "services/api"\n',
         path: row,
-        "docs/steering/glossary.md": _GLOSSARY_HEADER + "| one | definition | `CAP-A-missing` | | |\n",
-        "docs/packages/api/steering/product.md": "\n\n`CAP-A-missing`\n",
+        "docs/reference/background/glossary.md": _GLOSSARY_HEADER + "| one | definition | `CAP-A-missing` | | |\n",
+        "docs/packages/api/reference/background/product.md": "\n\n`CAP-A-missing`\n",
         "docs/a.md": _doc("CAP-A-new", header="aliases: [CAP-A-old]\n"),
     }
     found = check(RULE, tmp_path, files)
     assert [(v.file, v.line, v.message, v.fixable) for v in found] == [
-        ("docs/steering/glossary.md", 3, "no document has the ID CAP-A-missing", False),
+        ("docs/reference/background/glossary.md", 3, "no document has the ID CAP-A-missing", False),
         (path, 3, "Owner CAP-A-old is an alias of CAP-A-new; name `CAP-A-new`", True),
-        ("docs/packages/api/steering/product.md", 3, "no document has the ID CAP-A-missing", False),
+        ("docs/packages/api/reference/background/product.md", 3, "no document has the ID CAP-A-missing", False),
     ]
     fixed = check(RULE, tmp_path, targets=[path], fix=True)
     assert not _found(fixed)
@@ -845,8 +872,8 @@ _RULED = "1. **Some Rule**: text\n2. **Other**: text\n"
 
 def _rule_files(citations: str) -> dict[str, str]:
     return {
-        "docs/capabilities/a/CAP-A-x.md": _doc("CAP-A-x", _RULED, "aliases: [CAP-A-old]\n"),
-        "docs/usecases/a/UC-a.md": _doc("UC-a", citations),
+        "docs/behavior/capabilities/a/CAP-A-x.md": _doc("CAP-A-x", _RULED, "aliases: [CAP-A-old]\n"),
+        "docs/behavior/usecases/a/UC-a.md": _doc("UC-a", citations),
     }
 
 
@@ -857,7 +884,7 @@ def test_rule_citations_of_declared_slugs_pass(tmp_path: Path) -> None:
 @pytest.mark.contract("CAP-DOCS-document-model#explicit-rule-id", "CAP-DOCS-document-model#rule-citations")
 def test_a_citation_of_an_explicit_rule_id_passes_and_its_name_is_no_rule(tmp_path: Path) -> None:
     files = _rule_files("`CAP-A-x#equipment-upgrade` `CAP-A-x#pinned` `CAP-A-x#named`\n")
-    files["docs/capabilities/a/CAP-A-x.md"] = _doc(
+    files["docs/behavior/capabilities/a/CAP-A-x.md"] = _doc(
         "CAP-A-x", "1. **장비 강화** {#equipment-upgrade}: text\n2. **Named** {#pinned}: text\n"
     )
     assert [(v.line, v.message) for v in check(RULE, tmp_path, files)] == [(5, "CAP-A-x declares no rule named")]
@@ -867,7 +894,9 @@ def test_a_citation_of_an_explicit_rule_id_passes_and_its_name_is_no_rule(tmp_pa
 def test_invalid_and_undeclared_fragments_are_reported_in_documents(tmp_path: Path) -> None:
     files = _rule_files("`CAP-A-x#missing` `CAP-A-x#Bad Name` `CAP-A-x#` `CAP-A-gone#a` `CAP-A-old#some-rule`\n")
     assert [
-        (v.line, v.message, v.fixable) for v in check(RULE, tmp_path, files) if v.file == "docs/usecases/a/UC-a.md"
+        (v.line, v.message, v.fixable)
+        for v in check(RULE, tmp_path, files)
+        if v.file == "docs/behavior/usecases/a/UC-a.md"
     ] == [
         (5, "CAP-A-x declares no rule missing", False),
         (5, "rule citation CAP-A-x#Bad Name has no valid slug ([a-z0-9] words joined by '-')", False),
@@ -881,7 +910,7 @@ def test_invalid_and_undeclared_fragments_are_reported_in_documents(tmp_path: Pa
 def test_stale_rule_citations_in_history_are_not_reported(tmp_path: Path) -> None:
     files = _rule_files("")
     files["specs/2026-10/20261001-done/spec.md"] = _doc("SPEC-done", "`CAP-A-x#missing`\n", status="completed")
-    files["docs/materials/m.md"] = _doc("MAT-m", "`CAP-A-x#missing`\n")
+    files["docs/decisions/materials/m.md"] = _doc("MAT-m", "`CAP-A-x#missing`\n")
     assert check(RULE, tmp_path, files) == []
     assert check(RULE, tmp_path, targets=["specs/2026-10/20261001-done/spec.md"]) == []
 
@@ -889,13 +918,15 @@ def test_stale_rule_citations_in_history_are_not_reported(tmp_path: Path) -> Non
 def test_rule_citations_in_steering_files_and_quick_references_are_checked(tmp_path: Path) -> None:
     files = _rule_files("")
     text = "See `CAP-A-x#some-rule`, `CAP-A-x#missing` and `CAP-A-x#Bad Name`.\n"
-    files["docs/steering/product.md"] = "---\ntitle: Product\nsummary: Read before naming a feature.\n---\n" + text
+    files["docs/reference/background/product.md"] = (
+        "---\ntitle: Product\nsummary: Read before naming a feature.\n---\n" + text
+    )
     files["guides/a.md"] = text
     found = sorted((v.file, v.line, v.column, v.message) for v in check(RULE, tmp_path, files))
     assert found == [
-        ("docs/steering/product.md", 5, 26, "CAP-A-x declares no rule missing"),
+        ("docs/reference/background/product.md", 5, 26, "CAP-A-x declares no rule missing"),
         (
-            "docs/steering/product.md",
+            "docs/reference/background/product.md",
             5,
             48,
             "rule citation CAP-A-x#Bad Name has no valid slug ([a-z0-9] words joined by '-')",
@@ -927,9 +958,9 @@ def test_a_bracket_rule_citation_is_converted_whole(tmp_path: Path) -> None:
     }
     check(RULE, tmp_path, fix=True)
     expected = _doc("UC-a", "`CAP-A-x#some-rule` and `CAP-A-x#other` stay `CAP-A-x#some-rule`.\n")
-    assert (tmp_path / "docs/usecases/a/UC-a.md").read_text() == expected
+    assert (tmp_path / "docs/behavior/usecases/a/UC-a.md").read_text() == expected
     assert check(RULE, tmp_path, fix=True) == []
-    assert (tmp_path / "docs/usecases/a/UC-a.md").read_text() == expected
+    assert (tmp_path / "docs/behavior/usecases/a/UC-a.md").read_text() == expected
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#marker-lookalikes", "CAP-GOV-spec-rules#planned-rule-notices")
@@ -937,9 +968,9 @@ def test_marker_text_is_never_reported_and_never_rewritten(tmp_path: Path) -> No
     """A marker yields no reference, so neither the check nor its fix touches the IDs a legacy marker names, missing,
     aliased or handed off."""
     files = {
-        "docs/proposals/PROP-live/proposal.md": _doc("PROP-live", "", "aliases: [PROP-old]\n", status="accepted"),
+        "docs/work/proposals/PROP-live/proposal.md": _doc("PROP-live", "", "aliases: [PROP-old]\n", status="accepted"),
         "specs/2026-10/20261001-done/spec.md": _doc("SPEC-done", "", "proposal: PROP-done\n", status="planned"),
-        "docs/capabilities/a/CAP-A-a.md": _doc(
+        "docs/behavior/capabilities/a/CAP-A-a.md": _doc(
             "CAP-A-a",
             "1. **Gone**: [planned: PROP-gone] text\n"
             "2. **Aliased**: [planned: PROP-old] text\n"
@@ -949,6 +980,6 @@ def test_marker_text_is_never_reported_and_never_rewritten(tmp_path: Path) -> No
         ),
     }
     assert _found(check(RULE, tmp_path, files)) == []
-    before = (tmp_path / "docs/capabilities/a/CAP-A-a.md").read_text()
+    before = (tmp_path / "docs/behavior/capabilities/a/CAP-A-a.md").read_text()
     assert check(RULE, tmp_path, fix=True) == []
-    assert (tmp_path / "docs/capabilities/a/CAP-A-a.md").read_text() == before
+    assert (tmp_path / "docs/behavior/capabilities/a/CAP-A-a.md").read_text() == before

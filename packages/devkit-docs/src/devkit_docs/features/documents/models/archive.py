@@ -1,8 +1,7 @@
 """The docs-root archive and the logical path (``CAP-DOCS-document-model``, ``ADR-docs-root-archive-placement``).
 
 A docs root is ``docs`` or a namespace's ``docs/packages/<name>``; its archive is ``<root>/_archive/``. The archivable
-directories are the Living Spec kind directories and the milestone directory of the kind table (``capabilities``,
-``usecases``, ``ux``, ``architecture``, ``designs``, ``domain``, ``operations`` and ``roadmap``).
+directories are the grouped Living Spec and milestone directories of the kind table.
 
 The *logical path* of ``<root>/_archive/<directory>/<rest>``, for an archivable ``<directory>``, is
 ``<root>/<directory>/<rest>``; every other path is its own logical path. Layout, kind directory, area, bundle and
@@ -23,7 +22,9 @@ _PACKAGES = "packages"
 def archivable_directories() -> tuple[str, ...]:
     """The directories an archive may hold, in kind-table order: each Living Spec kind's and the milestone's."""
     return tuple(
-        row.directory for row in definitions() if row.directory and (row.living_spec or row.kind is Kind.MILESTONE)
+        row.grouped_directory
+        for row in definitions()
+        if row.directory and (row.living_spec or row.kind is Kind.MILESTONE)
     )
 
 
@@ -41,11 +42,10 @@ def _eligible(parts: list[str]) -> bool:
     for row in definitions():
         if not row.directory or not (row.living_spec or row.kind is Kind.MILESTONE):
             continue
-        for prefix in (row.directory, row.grouped_directory):
-            segments = prefix.split("/")
-            size = len(segments)
-            if len(parts) > size and parts[:size] == segments and parts[size] != ARCHIVE:
-                return True
+        segments = row.grouped_directory.split("/")
+        size = len(segments)
+        if len(parts) > size and parts[:size] == segments and parts[size] != ARCHIVE:
+            return True
     return False
 
 
@@ -76,7 +76,7 @@ def logical_path(path: str) -> str:
 def archive_counterpart(path: str) -> str | None:
     """The path across the archive boundary: an archived path's logical path, or the archived path of a path under
     an archivable directory of a docs root; ``None`` for any other path, the legacy milestone archive
-    ``<root>/roadmap/_archive/`` included."""
+    ``<root>/work/roadmap/_archive/`` included."""
     parts = path.split("/")
     if _archived(parts):
         return logical_path(path)

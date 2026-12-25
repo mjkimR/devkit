@@ -52,7 +52,7 @@ def _complete_feature_spec(
     write(wt, "src/app.py", "VALUE = 2\n")
     write(
         wt,
-        "docs/capabilities/delivery/CAP-DLV-sample.md",
+        "docs/behavior/capabilities/delivery/CAP-DLV-sample.md",
         "---\nid: CAP-DLV-sample\ntitle: Sample\nsummary: Sample capability.\nstatus: active\narea: delivery\ncreated: 2026-10-01\nupdated: 2026-10-17\n---\n\n# [CAP-DLV-sample] Sample\n\n## 1. Overview\nSample capability updated.\n",
     )
     for rel, text in (extra or {}).items():
@@ -60,7 +60,7 @@ def _complete_feature_spec(
     write(
         wt,
         f"{unit}/reconcile.md",
-        f"---\nreconcile_id: REC-{slug}\nspec: SPEC-{slug}\nstatus: resolved\ntargets:\n  - file: docs/capabilities/delivery/CAP-DLV-sample.md\n    resolution: modified\n---\n\n# Reconcile\n\nUpdated sample capability.\n",
+        f"---\nreconcile_id: REC-{slug}\nspec: SPEC-{slug}\nstatus: resolved\ntargets:\n  - file: docs/behavior/capabilities/delivery/CAP-DLV-sample.md\n    resolution: modified\n---\n\n# Reconcile\n\nUpdated sample capability.\n",
     )
     git(wt, "add", "-A")
     git(wt, "commit", "-q", "-m", "feat: implement feature")
@@ -138,13 +138,13 @@ def _complete_feature_spec(
 
 def _proposal_to_handoff(repo: Path) -> None:
     """Seed committed proposal files that the development branch will remove in its handoff commit."""
-    write(repo, "docs/proposals/PROP-feat/decisions/note.txt", "planning material\n")
-    git(repo, "add", "docs/proposals/PROP-feat")
+    write(repo, "docs/work/proposals/PROP-feat/decisions/note.txt", "planning material\n")
+    git(repo, "add", "docs/work/proposals/PROP-feat")
     git(repo, "commit", "-q", "-m", "record proposal material")
 
 
 FEATURE_UNIT = "specs/2026-10/20261017-feat"
-CITED = "docs/capabilities/delivery/CAP-DLV-cited.md"
+CITED = "docs/behavior/capabilities/delivery/CAP-DLV-cited.md"
 CITED_TEXT = (
     "---\nid: CAP-DLV-cited\ntitle: Cited\nsummary: Cited capability.\nstatus: active\narea: delivery\n"
     "created: 2026-10-01\nupdated: 2026-10-01\n---\n\n# [CAP-DLV-cited] Cited\n\n## 1. Overview\nCited.\n"
@@ -182,8 +182,8 @@ def _build_feature_seed(base: Path, synced_template: Path, variant: str) -> Path
         _commit_base(repo, CITED, CITED_TEXT)
     wt = _start_worktree(repo, "dev-feat", base / "wt-feat")
     if proposal:
-        git(wt, "rm", "-q", "-r", "docs/proposals/PROP-feat")
-    extra = {"docs/capabilities/delivery/CAP-DLV-sample.md": CITING_SAMPLE} if variant == "cited" else None
+        git(wt, "rm", "-q", "-r", "docs/work/proposals/PROP-feat")
+    extra = {"docs/behavior/capabilities/delivery/CAP-DLV-sample.md": CITING_SAMPLE} if variant == "cited" else None
     assert _complete_feature_spec(wt, "feat", extra=extra) == FEATURE_UNIT
     git(repo, "worktree", "remove", "--force", str(wt))
     return repo
@@ -237,7 +237,7 @@ def test_integration_service_end_to_end_approval_cleanup_and_no_network(
         for scope in request.cleanup
         for t in scope.targets
         if t.kind == "proposal-prune"
-    ] == [("proposal-prune", "docs/proposals/PROP-feat", request.context.finish.source_sha)]
+    ] == [("proposal-prune", "docs/work/proposals/PROP-feat", request.context.finish.source_sha)]
     assert wt.is_dir()
     assert "SPEC-feat" in _scope_tasks(repo)
 
@@ -251,7 +251,7 @@ def test_integration_service_end_to_end_approval_cleanup_and_no_network(
     assert completed.steps["post_finish"] == "completed"
     assert completed.cleanup_steps == {"spec": "completed"}
     assert not wt.exists()
-    assert not (repo / "docs/proposals/PROP-feat").exists()
+    assert not (repo / "docs/work/proposals/PROP-feat").exists()
     assert "SPEC-feat" not in _scope_tasks(repo)
 
 
@@ -295,7 +295,7 @@ def test_integration_service_respects_delete_branch_false_and_pull_request_requi
 @pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing")
 def test_integration_service_reports_partial_post_finish(tmp_path: Path, feature_seed: Callable[[str], Path]) -> None:
     repo, wt = _feature_case(feature_seed("proposal"), tmp_path, tmp_path / "wt-feat")
-    locked = repo / "docs/proposals/PROP-feat/decisions/locked"
+    locked = repo / "docs/work/proposals/PROP-feat/decisions/locked"
     locked.mkdir(parents=True)
     unit = FEATURE_UNIT
     assert RegisterScopeUseCase().execute(open_session(wt), unit).record.task_id == "SPEC-feat"
@@ -315,7 +315,7 @@ def test_integration_service_reports_partial_post_finish(tmp_path: Path, feature
     # Scope record was still swept even though proposal prune failed.
     assert "SPEC-feat" not in _scope_tasks(repo)
 
-    assert (repo / "docs/proposals/PROP-feat").exists()
+    assert (repo / "docs/work/proposals/PROP-feat").exists()
     assert partial.verification == "pending"
 
 
@@ -427,8 +427,8 @@ def test_handoff_approval_creates_development_and_returns_selected_effort(accept
     worktree = Path(result["worktree"]["path"])
     assert git(worktree, "branch", "--show-current") == "dev-idea"
     assert (worktree / result["handoff"]["dir"] / "spec.md").is_file()
-    assert (repo / "docs/proposals/PROP-idea/proposal.md").is_file()
-    assert not (worktree / "docs/proposals/PROP-idea").exists()
+    assert (repo / "docs/work/proposals/PROP-idea/proposal.md").is_file()
+    assert not (worktree / "docs/work/proposals/PROP-idea").exists()
 
 
 def test_handoff_changed_base_requires_fresh_review_before_creating_worktree(accepted_handoff_base, monkeypatch):
@@ -490,7 +490,7 @@ def test_handoff_stage_off_cannot_replace_required_plan_approvals(accepted_hando
     from devkit_spec.features.delivery.usecases.native_handoff import prepare
 
     repo = accepted_handoff_base
-    for record in (repo / "docs/proposals/PROP-idea/decisions").glob("*-gate-plan-*.yaml"):
+    for record in (repo / "docs/work/proposals/PROP-idea/decisions").glob("*-gate-plan-*.yaml"):
         record.unlink()
     config = repo / ".devkit/config.toml"
     config.write_text(config.read_text() + '\n[workflow.stages]\nintent-proposal = "off"\ndirection-handoff = "off"\n')
@@ -510,7 +510,7 @@ def test_a_handoff_of_an_unaccepted_proposal_names_the_composed_acceptance(accep
     from devkit_spec.features.delivery.usecases.native_handoff import prepare
 
     repo = accepted_handoff_base
-    anchor = repo / "docs/proposals/PROP-idea/proposal.md"
+    anchor = repo / "docs/work/proposals/PROP-idea/proposal.md"
     anchor.write_text(anchor.read_text().replace("status: accepted", "status: reviewing"))
     git(repo, "commit", "-q", "--no-verify", "-am", "return the proposal to review")
     with pytest.raises(HandoffNotReadyError) as caught:

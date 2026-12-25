@@ -10,12 +10,11 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: the targeted Markdown files under `docs/behavior/capabilities/`, `docs/behavior/usecases/`, `docs/behavior/ux/`,
   `docs/system/architecture/`, `docs/system/designs/`, `docs/system/domain/`, `docs/reference/operations/`, `docs/work/proposals/` and `docs/work/roadmap/`,
-  and under the same directories (except `proposals/`) of each namespace docs root (`docs/packages/<name>/`,
+  and under the same directories (except `work/proposals/`) of each namespace docs root (`docs/packages/<name>/`,
   registered in `[[tool.docs.namespaces]]`), and under those Living Spec and roadmap directories of every docs root's
   `_archive/`, checked as their logical directory, even when they declare no ID. Architecture documents get the
   frontmatter, `id`, `title` and status checks, not the formal role checks. Milestones
-  (`work/roadmap/` and `_archive/work/roadmap/` of `docs/` and of a registered `docs/packages/<name>/`, and the legacy
-  `roadmap/_archive/`) also need
+  (`work/roadmap/` and `_archive/work/roadmap/` of `docs/` and of a registered `docs/packages/<name>/`) also need
   `created_at` and a lifecycle `status`; `done` and `dropped` milestones are history, checked only when named as
   explicit targets.
 - **What is not**: `README.md`, templates (`*-template.md`, `*_template.md`), files and directories starting with

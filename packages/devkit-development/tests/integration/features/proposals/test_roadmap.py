@@ -9,6 +9,7 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_core.core import ArgumentError
 from devkit_core.core.frontmatter import parse
+from devkit_dist.base.errors import ConfigError
 from devkit_dist.cli import cli
 from spec_support.proposals import TODAY, accept
 
@@ -17,7 +18,7 @@ from devkit_spec.features.proposals import CreateProposalUseCase, create_spec, h
 
 
 def milestone(root: Path) -> None:
-    path = root / "docs/roadmap/MS-foundation.md"
+    path = root / "docs/work/roadmap/MS-foundation.md"
     path.parent.mkdir(parents=True)
     path.write_text("---\nid: MS-foundation\nstatus: planned\n---\n")
 
@@ -46,7 +47,7 @@ def test_invalid_milestone_never_creates_bundle(workspace: Path, value: str) -> 
     with pytest.raises(ArgumentError):
         CreateProposalUseCase().execute(workspace, "child", milestone=value)
     assert "milestone" not in inspect.signature(create_spec).parameters
-    assert not (workspace / "docs/proposals/PROP-child").exists()
+    assert not (workspace / "docs/work/proposals/PROP-child").exists()
     assert not (workspace / "specs").exists()
 
 
@@ -71,7 +72,7 @@ def test_cli_and_handoff_preserve_provenance(workspace: Path) -> None:
         ],
     )
     assert result.exit_code == 0, result.output
-    anchor = workspace / "docs/proposals/PROP-child/proposal.md"
+    anchor = workspace / "docs/work/proposals/PROP-child/proposal.md"
     accept(anchor, "\nsupersedes: PROP-retired")
     handed = handoff_proposal(workspace, "child", today=TODAY)
     data = parse((workspace / handed.dir / "spec.md").read_text()).data
@@ -105,7 +106,7 @@ def test_decomposition_rejects_noneditable_parent(workspace: Path) -> None:
     accept(parent)
     with pytest.raises(ProposalInPlanningError):
         CreateProposalUseCase().execute(workspace, "child", decomposed_from="PROP-parent")
-    assert not (workspace / "docs/proposals/PROP-child").exists()
+    assert not (workspace / "docs/work/proposals/PROP-child").exists()
 
 
 def test_decomposition_rejects_planning_branch(workspace: Path) -> None:
@@ -137,10 +138,12 @@ def test_decomposition_rejects_planning_branch(workspace: Path) -> None:
 def test_milestone_membership_notices_preserve_milestone(workspace: Path, status: str, alias: bool) -> None:
     milestone(workspace)
     path = workspace / (
-        "docs/_archive/roadmap/MS-foundation.md" if status in {"done", "dropped"} else "docs/roadmap/MS-foundation.md"
+        "docs/_archive/work/roadmap/MS-foundation.md"
+        if status in {"done", "dropped"}
+        else "docs/work/roadmap/MS-foundation.md"
     )
     if status in {"done", "dropped"}:
-        (workspace / "docs/roadmap/MS-foundation.md").unlink()
+        (workspace / "docs/work/roadmap/MS-foundation.md").unlink()
         path.parent.mkdir(parents=True)
     path.write_text(
         f"---\nid: MS-foundation\naliases: [MS-old]\nstatus: {status}\n"
@@ -164,10 +167,12 @@ def test_milestone_membership_notices_preserve_milestone(workspace: Path, status
 def test_inactive_milestone_cli_notice_is_nonblocking_under_strict(workspace: Path, format: str, status: str) -> None:
     milestone(workspace)
     path = workspace / (
-        "docs/_archive/roadmap/MS-foundation.md" if status in {"done", "dropped"} else "docs/roadmap/MS-foundation.md"
+        "docs/_archive/work/roadmap/MS-foundation.md"
+        if status in {"done", "dropped"}
+        else "docs/work/roadmap/MS-foundation.md"
     )
     if status in {"done", "dropped"}:
-        (workspace / "docs/roadmap/MS-foundation.md").unlink()
+        (workspace / "docs/work/roadmap/MS-foundation.md").unlink()
         path.parent.mkdir(parents=True)
     path.write_text(f"---\nid: MS-foundation\nstatus: {status}\n---\n")
     result = CliRunner().invoke(
@@ -200,17 +205,17 @@ def test_inactive_milestone_cli_notice_is_nonblocking_under_strict(workspace: Pa
 @pytest.mark.parametrize(
     ("location", "status"),
     [
-        ("docs/roadmap", "done"),
-        ("docs/roadmap/_archive", "active"),
-        ("docs/_archive/roadmap", "planned"),
-        ("docs/roadmap/nested", "done"),
-        ("docs/roadmap/_archive/year", "dropped"),
-        ("docs/_archive/roadmap/year", "dropped"),
-        ("docs/packages/api/roadmap", "done"),
-        ("docs/packages/api/roadmap/_archive", "active"),
-        ("docs/packages/api/_archive/roadmap", "active"),
-        ("docs/packages/web/roadmap", "active"),
-        ("docs/packages/web/_archive/roadmap", "done"),
+        ("docs/work/roadmap", "done"),
+        ("docs/work/roadmap/_archive", "active"),
+        ("docs/_archive/work/roadmap", "planned"),
+        ("docs/work/roadmap/nested", "done"),
+        ("docs/work/roadmap/_archive/year", "dropped"),
+        ("docs/_archive/work/roadmap/year", "dropped"),
+        ("docs/packages/api/work/roadmap", "done"),
+        ("docs/packages/api/work/roadmap/_archive", "active"),
+        ("docs/packages/api/_archive/work/roadmap", "active"),
+        ("docs/packages/web/work/roadmap", "active"),
+        ("docs/packages/web/_archive/work/roadmap", "done"),
     ],
 )
 def test_invalid_milestone_placement_never_writes(workspace: Path, location: str, status: str) -> None:
@@ -218,41 +223,55 @@ def test_invalid_milestone_placement_never_writes(workspace: Path, location: str
     path = workspace / location / "MS-foundation.md"
     path.parent.mkdir(parents=True)
     path.write_text(f"---\nid: MS-foundation\nstatus: {status}\n---\n")
+    if location.startswith("docs/work/roadmap/_archive"):
+        with pytest.raises(ConfigError, match="Old document path"):
+            CreateProposalUseCase().execute(workspace, "member", milestone="MS-foundation")
+        assert not (workspace / "docs/work/proposals").exists()
+        return
     with pytest.raises(ArgumentError) as raised:
         CreateProposalUseCase().execute(workspace, "member", milestone="MS-foundation")
     assert "global or a namespace roadmap root" in str(raised.value)
     assert "docs list milestone --all-namespaces" in str(raised.value.advisory.fix)
-    assert not (workspace / "docs/proposals").exists()
+    assert not (workspace / "docs/work/proposals").exists()
 
 
 @pytest.mark.parametrize("from_package_dir", [False, True])
 @pytest.mark.parametrize(
     ("milestone_id", "location"),
-    [("MS-api-launch", "docs/packages/api/roadmap"), ("MS-foundation", "docs/roadmap")],
+    [("MS-api-launch", "docs/packages/api/work/roadmap"), ("MS-foundation", "docs/work/roadmap")],
 )
 def test_namespace_milestone_accepted_at_either_root(
     workspace: Path, monkeypatch: pytest.MonkeyPatch, from_package_dir: bool, milestone_id: str, location: str
 ) -> None:
     register_api(workspace)
     milestone(workspace)
-    namespace_milestone(workspace, "docs/packages/api/roadmap", "active")
+    namespace_milestone(workspace, "docs/packages/api/work/roadmap", "active")
     path = workspace / location / f"{milestone_id}.md"
     before = path.read_bytes()
     if from_package_dir:
         monkeypatch.chdir(workspace / "services/api")
     result = new_member(workspace, milestone_id)
     assert result.exit_code == 0, result.output
-    data = parse((workspace / "docs/proposals/PROP-member/proposal.md").read_text()).data
+    data = parse((workspace / "docs/work/proposals/PROP-member/proposal.md").read_text()).data
     assert data is not None and data["milestone"] == milestone_id
     assert path.read_bytes() == before
 
 
-@pytest.mark.parametrize("archive", ["docs/packages/api/_archive/roadmap", "docs/packages/api/roadmap/_archive"])
+@pytest.mark.parametrize(
+    "archive", ["docs/packages/api/_archive/work/roadmap", "docs/packages/api/work/roadmap/_archive"]
+)
 @pytest.mark.parametrize("status", ["done", "dropped"])
 def test_archived_namespace_milestone_notice_preserves_milestone(workspace: Path, status: str, archive: str) -> None:
     register_api(workspace)
     path = namespace_milestone(workspace, archive, status)
     before = path.read_bytes()
+    if archive.endswith("/_archive"):
+        with pytest.raises(ArgumentError):
+            CreateProposalUseCase().execute(workspace, "member", milestone="MS-api-launch")
+        assert path.read_bytes() == before and not (workspace / "docs/work/proposals").exists()
+        target = workspace / "docs/packages/api/_archive/work/roadmap" / path.name
+        target.parent.mkdir(parents=True)
+        path = path.rename(target)
     result = CreateProposalUseCase().execute(workspace, "member", milestone="MS-api-launch")
     data = parse((workspace / result.path).read_text()).data
     assert data is not None and data["milestone"] == "MS-api-launch"
@@ -265,10 +284,10 @@ def test_archived_namespace_milestone_notice_preserves_milestone(workspace: Path
 @pytest.mark.parametrize(
     ("location", "status"),
     [
-        ("docs/packages/api/roadmap", "done"),
-        ("docs/packages/api/roadmap/_archive", "active"),
-        ("docs/packages/api/_archive/roadmap", "planned"),
-        ("docs/packages/web/roadmap", "active"),
+        ("docs/packages/api/work/roadmap", "done"),
+        ("docs/packages/api/work/roadmap/_archive", "active"),
+        ("docs/packages/api/_archive/work/roadmap", "planned"),
+        ("docs/packages/web/work/roadmap", "active"),
     ],
 )
 def test_invalid_namespace_placement_fails_cli_before_writes(workspace: Path, location: str, status: str) -> None:
@@ -279,54 +298,55 @@ def test_invalid_namespace_placement_fails_cli_before_writes(workspace: Path, lo
     assert "(ARGUMENT_INVALID)" in result.stderr
     assert "global or a namespace roadmap root" in result.stderr
     assert "docs list milestone --all-namespaces" in result.stderr
-    assert not (workspace / "docs/proposals").exists()
+    assert not (workspace / "docs/work/proposals").exists()
 
 
 def test_duplicate_milestone_identity_never_writes(workspace: Path) -> None:
     milestone(workspace)
-    path = workspace / "docs/_archive/roadmap/MS-foundation.md"
+    path = workspace / "docs/_archive/work/roadmap/MS-foundation.md"
     path.parent.mkdir(parents=True)
     path.write_text("---\nid: MS-foundation\nstatus: done\n---\n")
     with pytest.raises(ArgumentError):
         CreateProposalUseCase().execute(workspace, "member", milestone="MS-foundation")
-    assert not (workspace / "docs/proposals").exists()
+    assert not (workspace / "docs/work/proposals").exists()
 
 
 @pytest.mark.parametrize("alias_owner", ["root", "archive"])
 @pytest.mark.parametrize("status", ["done", "dropped"])
 def test_alias_to_duplicate_canonical_milestone_never_writes(workspace: Path, alias_owner: str, status: str) -> None:
-    for owner, directory, state in [("root", "docs/roadmap", "active"), ("archive", "docs/_archive/roadmap", status)]:
+    for owner, directory, state in [
+        ("root", "docs/work/roadmap", "active"),
+        ("archive", "docs/_archive/work/roadmap", status),
+    ]:
         path = workspace / directory / "MS-foundation.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         alias = "aliases: [MS-unique]\n" if owner == alias_owner else ""
         path.write_text(f"---\nid: MS-foundation\nstatus: {state}\n{alias}---\n")
     with pytest.raises(ArgumentError):
         CreateProposalUseCase().execute(workspace, "member", milestone="MS-unique")
-    assert not (workspace / "docs/proposals").exists()
+    assert not (workspace / "docs/work/proposals").exists()
 
 
-_SIX = {
-    "docs/roadmap/MS-root-live.md": "active",
-    "docs/_archive/roadmap/MS-root-done.md": "done",
-    "docs/roadmap/_archive/MS-root-legacy.md": "dropped",
-    "docs/packages/pkg/roadmap/MS-pkg-live.md": "planned",
-    "docs/packages/pkg/_archive/roadmap/MS-pkg-done.md": "done",
-    "docs/packages/pkg/roadmap/_archive/MS-pkg-legacy.md": "done",
+_GROUPED = {
+    "docs/work/roadmap/MS-root-live.md": "active",
+    "docs/_archive/work/roadmap/MS-root-done.md": "done",
+    "docs/packages/pkg/work/roadmap/MS-pkg-live.md": "planned",
+    "docs/packages/pkg/_archive/work/roadmap/MS-pkg-done.md": "done",
 }
 
 
-@pytest.mark.parametrize("path", list(_SIX))
+@pytest.mark.parametrize("path", list(_GROUPED))
 @pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
 def test_milestone_option_accepts_every_location(workspace: Path, path: str) -> None:
     (workspace / ".devkit/config.toml").write_text('[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n')
-    for location, status in _SIX.items():
+    for location, status in _GROUPED.items():
         target = workspace / location
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(f"---\nid: {target.stem}\nstatus: {status}\n---\n")
     before = (workspace / path).read_bytes()
     result = new_member(workspace, Path(path).stem)
     assert result.exit_code == 0, result.output
-    data = parse((workspace / "docs/proposals/PROP-member/proposal.md").read_text()).data
+    data = parse((workspace / "docs/work/proposals/PROP-member/proposal.md").read_text()).data
     assert data is not None and data["milestone"] == Path(path).stem
     assert (workspace / path).read_bytes() == before
 
@@ -334,7 +354,7 @@ def test_milestone_option_accepts_every_location(workspace: Path, path: str) -> 
 @pytest.mark.parametrize("status", ["Done", " DROPPED "])
 @pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
 def test_milestone_option_compares_the_status_as_the_rules_do(workspace: Path, status: str) -> None:
-    target = workspace / "docs/_archive/roadmap/MS-old.md"
+    target = workspace / "docs/_archive/work/roadmap/MS-old.md"
     target.parent.mkdir(parents=True)
     target.write_text(f"---\nid: MS-old\nstatus: {status}\n---\n")
     result = new_member(workspace, "MS-old")

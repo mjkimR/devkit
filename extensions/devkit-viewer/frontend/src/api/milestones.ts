@@ -7,13 +7,9 @@ const safePath = (path: string) =>
 	!path
 		.split('/')
 		.some((part) => !part || part === '.' || part === '..' || part.toLowerCase() === '.git');
-// A docs root's `roadmap/`, its `_archive/roadmap/` and the legacy `roadmap/_archive/`, for `docs/` and each
-// `docs/packages/<name>/`.
 export const isMilestonePath = (path: string) =>
 	safePath(path) &&
-	/^docs\/(?:packages\/[^/]+\/)?(?:roadmap\/(?:_archive\/)?|_archive\/roadmap\/|(?:_archive\/)?work\/roadmap\/)MS-[^/]+\.md$/.test(
-		path
-	);
+	/^docs\/(?:packages\/[^/]+\/)?(?:_archive\/)?work\/roadmap\/MS-[^/]+\.md$/.test(path);
 
 /** Shallow structural discovery of the roadmap tab. */
 export async function discoverMilestonePaths(
@@ -51,12 +47,6 @@ export async function discoverMilestonePaths(
 	const workEntries: TreeItem[] = [];
 	for (const [root, rootEntries] of docsRoots) {
 		const entries: TreeItem[] = [];
-		if (hasTree(rootEntries, `${root}/roadmap`)) {
-			const roadmap = await list(`${root}/roadmap`);
-			entries.push(...roadmap);
-			if (hasTree(roadmap, `${root}/roadmap/_archive`))
-				entries.push(...(await list(`${root}/roadmap/_archive`)));
-		}
 		if (hasTree(rootEntries, `${root}/work`)) {
 			const work = await list(`${root}/work`);
 			if (root === 'docs') workEntries.push(...work);
@@ -70,13 +60,11 @@ export async function discoverMilestonePaths(
 				hasTree(await list(`${root}/_archive/work`), `${root}/_archive/work/roadmap`)
 			)
 				entries.push(...(await list(`${root}/_archive/work/roadmap`)));
-			if (hasTree(archive, `${root}/_archive/roadmap`))
-				entries.push(...(await list(`${root}/_archive/roadmap`)));
 		}
 		for (const item of entries)
 			if (item.type === 'blob' && isMilestonePath(item.path)) paths.push(item.path);
 	}
-	return { paths: [...new Set(paths)].sort(), errors, docsEntries: [...docs, ...workEntries] };
+	return { paths: [...new Set(paths)].sort(), errors, docsEntries: workEntries };
 }
 
 /** The discovered milestone bodies, read with six continuous workers. */

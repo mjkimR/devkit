@@ -42,7 +42,7 @@ The ID is the file stem:
 | Capability | `docs/behavior/capabilities/{area}/CAP-{AREA}-{slug}.md` | `{AREA}` upper-case letters and digits; `area: {area}` |
 | Use case | `docs/behavior/usecases/{area}/UC-{slug}.md` | `area: {area}`; only `README.md` directly under `docs/behavior/usecases/` |
 | Architecture | `docs/system/architecture/ARCH-{slug}.md` or `ARCH-{NN}[-{n}]-{slug}.md` | `{NN}` an arc42 chapter, `{n}` a sub-document (1-9) |
-| Milestone | `MS-{slug}.md` under `docs/work/roadmap/` or `docs/packages/<name>/work/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/work/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/work/roadmap/` is misplaced; a done/dropped milestone at the legacy `roadmap/_archive/` or left in `work/roadmap/` is reported whenever it is among the run's targets |
+| Milestone | `MS-{slug}.md` under `docs/work/roadmap/` or `docs/packages/<name>/work/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/work/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/work/roadmap/` is misplaced; a milestone in `work/roadmap/_archive/` is misplaced and excluded from the index |
 
 The first segment of `{slug}` must contain a letter: `CAP-HARN-001-foo` and `UC-010-bar` are sequence numbers.
 `{NN}` is an arc42 chapter `01`-`11` in arc42's order (`05-1` containers, `05-2` components), except `09` (decisions
@@ -68,10 +68,10 @@ without `_archive/`, so it gets the findings and fixes of the same file in place
   feedback name inside a bundle, a slug whose first segment is a date or sequence number, chapter 09 or 12, a
   capability or use case outside an area directory, a milestone outside the roadmap root and the archive's
   `work/roadmap/` of `docs/` and every registered `docs/packages/<name>/`): `Invalid partition path: <what the path must
-  be>`. Nothing else is reported for the file until it is moved; a misplaced milestone stays indexed.
+  be>`. Nothing else is reported for the file until it is moved.
 - A location that disagrees with the status (not fixable, reported in addition to the file's other findings):
   `Status "<status>" requires the archive: expected <path>` for a retired document or a done or dropped milestone
-  (also one left at the legacy `roadmap/_archive/`), or `Status "<status>" requires a location outside the
+  or `Status "<status>" requires a location outside the
   archive: expected <path>` for a planned or active one.
 - An indexed document under an archive outside its archivable directories (not fixable): `Invalid partition path:
   document is misplaced under the archive <archive>/, which holds only ...`.

@@ -129,7 +129,8 @@ joins them.
    candidate of the same bundle is folded into the shortest such ancestor (`folded_into`).
 4. **Reconcile document side**: Every `reconcile.md` target (the shape `RULE-reconcile-contract` checks: `targets` of
    `file` and `resolution`) MUST be a document unless its resolution is `waived` or it is not entrypoint-bearing.
-   - Derivation MUST compare the target, its equivalent in the other layout and both archive counterparts.
+   - Derivation MUST map a historical target to its grouped path and compare the grouped archive counterpart.
+     Ignore files at previous locations when deriving the owner. An apply operation checks its root before writing.
      Bind a unique eligible document. Report competing files as `conflicting-documents` for manual repair.
      Keep the suffix below the kind, adding or removing only the docs-root `_archive/` segment for a counterpart
      (`ADR-purpose-grouped-docs`).

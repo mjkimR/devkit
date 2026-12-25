@@ -9,10 +9,10 @@ from devkit_agt.features.rules import Severity, Violation
 from devkit_agt.features.rules.services.testing import check, load_rule
 
 RULE = load_rule(__file__)
-UC = "docs/usecases/account/UC-sign-in.md"
-LOGIN = "docs/ux/account/UX-login.md"
-NAV = "docs/ux/account/UX-nav.md"
-OTHER = "docs/ux/account/UX-other.md"
+UC = "docs/behavior/usecases/account/UC-sign-in.md"
+LOGIN = "docs/behavior/ux/account/UX-login.md"
+NAV = "docs/behavior/ux/account/UX-nav.md"
+OTHER = "docs/behavior/ux/account/UX-other.md"
 HEADER = (
     "| Trigger | Step | From | To | Target | Capability | Feedback |\n| --- | --- | --- | --- | --- | --- | --- |\n"
 )
@@ -74,7 +74,7 @@ def test_uncovered_steps_and_stepless_interactions_are_warnings(tmp_path: Path) 
 
 def test_a_use_case_no_ux_document_lists_is_not_reported(tmp_path: Path) -> None:
     files = {UC: _usecase("Opens the page."), LOGIN: _ux("login", "`UC-sign-in` 1", usecases="  - UC-other\n")}
-    files["docs/usecases/account/UC-other.md"] = _usecase("x").replace("UC-sign-in", "UC-other")
+    files["docs/behavior/usecases/account/UC-other.md"] = _usecase("x").replace("UC-sign-in", "UC-other")
     assert [v.file for v in check(RULE, tmp_path, files, targets=[UC])] == []
 
 
@@ -184,9 +184,9 @@ def test_a_surface_without_a_task_flow_passes(tmp_path: Path) -> None:
     )
     files = {
         UC: _usecase("Opens the page."),
-        "docs/ux/play/UX-arena.md": arena,
-        "docs/ux/play/UX-hud.md": hud,
-        "docs/ux/play/UX-pause.md": pause,
+        "docs/behavior/ux/play/UX-arena.md": arena,
+        "docs/behavior/ux/play/UX-hud.md": hud,
+        "docs/behavior/ux/play/UX-pause.md": pause,
     }
     assert check(RULE, tmp_path, files) == []
 

@@ -14,10 +14,10 @@ from devkit_agt.features.rules import (
     relocate_links,
 )
 
-BUNDLE = "docs/proposals/PROP-linked"
+BUNDLE = "docs/work/proposals/PROP-linked"
 SPEC = "specs/2026-10/20261014-linked"
-ADR = "docs/decisions/2026-10/20261014-pick-engine.md"
-MATERIALS = "docs/materials/2026-10/20261014-linked"
+ADR = "docs/decisions/records/2026-10/20261014-pick-engine.md"
+MATERIALS = "docs/decisions/materials/2026-10/20261014-linked"
 
 
 def _write(root: Path, rel: str, text: str) -> Path:
@@ -46,52 +46,52 @@ def _bundle_relocation(root: Path) -> LinkRelocation:
 def test_links_into_a_moved_bundle_follow_it(tmp_path: Path) -> None:
     other = _write(
         tmp_path,
-        "docs/proposals/PROP-other/proposal.md",
+        "docs/work/proposals/PROP-other/proposal.md",
         "# Other\n"
         "See [prop](../PROP-linked/proposal.md), [blueprint](../PROP-linked/target-docs.md), "
         "[padr](../PROP-linked/decisions/PADR-pick-engine.md), [mat](../PROP-linked/materials/survey.md), "
         "[dir](../PROP-linked/).\n"
         "Ambiguous: [decisions](../PROP-linked/decisions/) and [missing](../PROP-linked/materials/absent/x.md).\n"
         "Keep: [ext](https://example.com/PROP-linked/proposal.md) [anchor](#top) "
-        "[abs](/docs/proposals/PROP-linked/proposal.md) [query](?x)\n"
+        "[abs](/docs/work/proposals/PROP-linked/proposal.md) [query](?x)\n"
         "```md\n[code](../PROP-linked/proposal.md)\n```\n",
     )
-    note = _write(tmp_path, "specs/note.md", "[p](../docs/proposals/PROP-linked/proposal.md)\n")
-    untouched = _write(tmp_path, "docs/untouched.md", "[cap](capabilities/CAP-X.md)\n")
+    note = _write(tmp_path, "specs/note.md", "[p](../docs/work/proposals/PROP-linked/proposal.md)\n")
+    untouched = _write(tmp_path, "docs/untouched.md", "[cap](behavior/capabilities/CAP-X.md)\n")
 
     report = relocate_links(tmp_path, [other, note, untouched], _bundle_relocation(tmp_path))
 
-    assert report.files == ["docs/proposals/PROP-other/proposal.md", "specs/note.md"]
+    assert report.files == ["docs/work/proposals/PROP-other/proposal.md", "specs/note.md"]
     assert report.unresolved == [
         UnresolvedLink(
-            "docs/proposals/PROP-other/proposal.md", 3, "../PROP-linked/decisions/", UnresolvedReason.UNMAPPED
+            "docs/work/proposals/PROP-other/proposal.md", 3, "../PROP-linked/decisions/", UnresolvedReason.UNMAPPED
         )
     ]
     assert report.unresolved[0].to_dict() == {
-        "path": "docs/proposals/PROP-other/proposal.md",
+        "path": "docs/work/proposals/PROP-other/proposal.md",
         "line": 3,
         "target": "../PROP-linked/decisions/",
         "reason": "unmapped",
     }
     got = other.read_text(encoding="utf-8")
-    assert f"[prop](../../../{SPEC}/spec.md)" in got
-    assert f"[blueprint](../../../{SPEC}/target-docs.md)" in got
-    assert "[padr](../../decisions/2026-10/20261014-pick-engine.md)" in got
-    assert "[mat](../../materials/2026-10/20261014-linked/survey.md)" in got
-    assert f"[dir](../../../{SPEC}/)" in got  # the trailing slash is kept
+    assert f"[prop](../../../../{SPEC}/spec.md)" in got
+    assert f"[blueprint](../../../../{SPEC}/target-docs.md)" in got
+    assert "[padr](../../../decisions/records/2026-10/20261014-pick-engine.md)" in got
+    assert "[mat](../../../decisions/materials/2026-10/20261014-linked/survey.md)" in got
+    assert f"[dir](../../../../{SPEC}/)" in got  # the trailing slash is kept
     assert "[decisions](../PROP-linked/decisions/)" in got
     # A link beneath a moved directory follows it, whether or not the file exists.
-    assert "[missing](../../materials/2026-10/20261014-linked/absent/x.md)" in got
+    assert "[missing](../../../decisions/materials/2026-10/20261014-linked/absent/x.md)" in got
     assert (
         "Keep: [ext](https://example.com/PROP-linked/proposal.md) [anchor](#top) "
-        "[abs](/docs/proposals/PROP-linked/proposal.md) [query](?x)\n" in got
+        "[abs](/docs/work/proposals/PROP-linked/proposal.md) [query](?x)\n" in got
     )
     assert "```md\n[code](../PROP-linked/proposal.md)\n```" in got
     assert note.read_text(encoding="utf-8") == "[p](2026-10/20261014-linked/spec.md)\n"
-    assert untouched.read_text(encoding="utf-8") == "[cap](capabilities/CAP-X.md)\n"
+    assert untouched.read_text(encoding="utf-8") == "[cap](behavior/capabilities/CAP-X.md)\n"
     rewritten = {(r.path, r.line, r.old): r.new for r in report.rewritten}
     assert (
-        rewritten[("specs/note.md", 1, "../docs/proposals/PROP-linked/proposal.md")]
+        rewritten[("specs/note.md", 1, "../docs/work/proposals/PROP-linked/proposal.md")]
         == "2026-10/20261014-linked/spec.md"
     )
     assert len(rewritten) == 7
@@ -104,47 +104,49 @@ def test_links_into_a_moved_bundle_follow_it(tmp_path: Path) -> None:
 
 
 def test_moved_files_keep_their_targets_from_the_new_location(tmp_path: Path) -> None:
-    _write(tmp_path, "docs/capabilities/lifecycle/CAP-X.md", "# cap\n")
+    _write(tmp_path, "docs/behavior/capabilities/lifecycle/CAP-X.md", "# cap\n")
     survey = _write(
         tmp_path,
         f"{MATERIALS}/survey.md",
         "# Survey\n"
         "[back](../proposal.md) [padr](../decisions/PADR-pick-engine.md#sec) "
-        "[cap](../../../capabilities/lifecycle/CAP-X.md)\n"
+        "[cap](../../../../behavior/capabilities/lifecycle/CAP-X.md)\n"
         "[dirlink](../) [sibling](./notes.md)\n",
     )
     spec = _write(
         tmp_path,
         f"{SPEC}/spec.md",
-        "Intro [CAP-X](../../capabilities/lifecycle/CAP-X.md). See [notes](materials/notes.md) "
+        "Intro [CAP-X](../../../behavior/capabilities/lifecycle/CAP-X.md). See [notes](materials/notes.md) "
         "and [self](proposal.md?plain).\n",
     )
 
     report = relocate_links(tmp_path, [survey, spec], _bundle_relocation(tmp_path))
 
     material = survey.read_text(encoding="utf-8")
-    assert f"[back](../../../../{SPEC}/spec.md)" in material
-    assert "[padr](../../../decisions/2026-10/20261014-pick-engine.md#sec)" in material
-    assert "[cap](../../../capabilities/lifecycle/CAP-X.md)" in material  # the same target, the same spelling
-    assert f"[dirlink](../../../../{SPEC}/)" in material
+    assert f"[back](../../../../../{SPEC}/spec.md)" in material
+    assert "[padr](../../../records/2026-10/20261014-pick-engine.md#sec)" in material
+    assert (
+        "[cap](../../../../behavior/capabilities/lifecycle/CAP-X.md)" in material
+    )  # the same target, the same spelling
+    assert f"[dirlink](../../../../../{SPEC}/)" in material
     assert "[sibling](./notes.md)" in material  # the author's spelling is kept
     assert spec.read_text(encoding="utf-8") == (
-        "Intro [CAP-X](../../../docs/capabilities/lifecycle/CAP-X.md). "
-        "See [notes](../../../docs/materials/2026-10/20261014-linked/notes.md) and [self](spec.md?plain).\n"
+        "Intro [CAP-X](../../../docs/behavior/capabilities/lifecycle/CAP-X.md). "
+        "See [notes](../../../docs/decisions/materials/2026-10/20261014-linked/notes.md) and [self](spec.md?plain).\n"
     )
     assert report.files == [f"{MATERIALS}/survey.md", f"{SPEC}/spec.md"] and report.unresolved == []
 
 
 def test_a_file_written_as_another_file_resolves_from_it(tmp_path: Path) -> None:
-    bundle = tmp_path / "docs/proposals/PROP-adr-links"
-    adr_a = tmp_path / "docs/decisions/2026-10/20261014-pick-a.md"
-    adr_b = tmp_path / "docs/decisions/2026-10/20261014-pick-b.md"
+    bundle = tmp_path / "docs/work/proposals/PROP-adr-links"
+    adr_a = tmp_path / "docs/decisions/records/2026-10/20261014-pick-a.md"
+    adr_b = tmp_path / "docs/decisions/records/2026-10/20261014-pick-b.md"
     spec = tmp_path / "specs/2026-10/20261014-adr-links/spec.md"
-    _write(tmp_path, "docs/capabilities/x/CAP-X.md", "# cap\n")
+    _write(tmp_path, "docs/behavior/capabilities/x/CAP-X.md", "# cap\n")
     _write(
         tmp_path,
         adr_a.relative_to(tmp_path).as_posix(),
-        "[cap](../../../capabilities/x/CAP-X.md) [b](PADR-pick-b.md) [p](../proposal.md)\n",
+        "[cap](../../../../behavior/capabilities/x/CAP-X.md) [b](PADR-pick-b.md) [p](../proposal.md)\n",
     )
     relocation = LinkRelocation(
         files={
@@ -159,25 +161,25 @@ def test_a_file_written_as_another_file_resolves_from_it(tmp_path: Path) -> None
     report = relocate_links(tmp_path, [adr_a], relocation)
 
     assert adr_a.read_text(encoding="utf-8") == (
-        "[cap](../../capabilities/x/CAP-X.md) [b](20261014-pick-b.md) [p](../../../specs/2026-10/20261014-adr-links/spec.md)\n"
+        "[cap](../../../behavior/capabilities/x/CAP-X.md) [b](20261014-pick-b.md) [p](../../../../specs/2026-10/20261014-adr-links/spec.md)\n"
     )
     assert [(r.old, r.new) for r in report.rewritten] == [
-        ("../../../capabilities/x/CAP-X.md", "../../capabilities/x/CAP-X.md"),
+        ("../../../../behavior/capabilities/x/CAP-X.md", "../../../behavior/capabilities/x/CAP-X.md"),
         ("PADR-pick-b.md", "20261014-pick-b.md"),
-        ("../proposal.md", "../../../specs/2026-10/20261014-adr-links/spec.md"),
+        ("../proposal.md", "../../../../specs/2026-10/20261014-adr-links/spec.md"),
     ]
 
 
 def test_carried_files_and_links_to_them(tmp_path: Path) -> None:
-    bundle = tmp_path / "docs/proposals/PROP-relative"
-    materials = tmp_path / "docs/materials/2026-10/20261014-relative"
+    bundle = tmp_path / "docs/work/proposals/PROP-relative"
+    materials = tmp_path / "docs/decisions/materials/2026-10/20261014-relative"
     spec = tmp_path / "specs/2026-10/20261014-relative/spec.md"
     notes = _write(
         tmp_path,
-        "docs/materials/2026-10/20261014-relative/notes.md",
+        "docs/decisions/materials/2026-10/20261014-relative/notes.md",
         "# Notes\n[back](proposal.md) [mat](materials/a.md)\n",
     )
-    readme = _write(tmp_path, "docs/README.md", "[notes](proposals/PROP-relative/notes.md)\n")
+    readme = _write(tmp_path, "docs/README.md", "[notes](work/proposals/PROP-relative/notes.md)\n")
     relocation = LinkRelocation(
         files={bundle / "proposal.md": spec, bundle / "notes.md": materials / "notes.md"},
         directories={bundle / "materials": materials},
@@ -190,22 +192,24 @@ def test_carried_files_and_links_to_them(tmp_path: Path) -> None:
 
     assert (
         notes.read_text(encoding="utf-8")
-        == "# Notes\n[back](../../../../specs/2026-10/20261014-relative/spec.md) [mat](a.md)\n"
+        == "# Notes\n[back](../../../../../specs/2026-10/20261014-relative/spec.md) [mat](a.md)\n"
     )
-    assert readme.read_text(encoding="utf-8") == "[notes](materials/2026-10/20261014-relative/notes.md)\n"
+    assert readme.read_text(encoding="utf-8") == "[notes](decisions/materials/2026-10/20261014-relative/notes.md)\n"
     assert report.unresolved == []
 
 
 def test_a_moved_single_file(tmp_path: Path) -> None:
-    single = tmp_path / "docs/proposals/PROP-single.md"
-    usecase = _write(tmp_path, "docs/usecases/UC-a.md", "---\nid: UC-a\n---\n[s](../proposals/PROP-single.md#why)\n")
+    single = tmp_path / "docs/work/proposals/PROP-single.md"
+    usecase = _write(
+        tmp_path, "docs/behavior/usecases/UC-a.md", "---\nid: UC-a\n---\n[s](../../work/proposals/PROP-single.md#why)\n"
+    )
     relocation = LinkRelocation(files={single: tmp_path / "specs/2026-10/20261014-single/spec.md"}, removed=[single])
     report = relocate_links(tmp_path, [usecase], relocation)
     assert (
         usecase.read_text(encoding="utf-8")
-        == "---\nid: UC-a\n---\n[s](../../specs/2026-10/20261014-single/spec.md#why)\n"
+        == "---\nid: UC-a\n---\n[s](../../../specs/2026-10/20261014-single/spec.md#why)\n"
     )
-    assert [(r.path, r.line) for r in report.rewritten] == [("docs/usecases/UC-a.md", 4)]
+    assert [(r.path, r.line) for r in report.rewritten] == [("docs/behavior/usecases/UC-a.md", 4)]
 
 
 def test_relative_paths_resolve_against_the_root_and_the_deepest_directory_wins(tmp_path: Path) -> None:

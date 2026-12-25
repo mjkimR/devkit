@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-purpose-grouped-docs
-status: resolved
+status: pending
 targets:
   - file: docs/README.md
     resolution: modified
@@ -2002,6 +2002,8 @@ targets:
     resolution: modified
   - file: docs/decisions/records/2026-12/20261225-function-copy-check.md
     resolution: modified
+  - file: docs/decisions/records/2026-12/20261225-grouped-docs-only.md
+    resolution: modified
   - file: docs/decisions/records/2026-12/20261225-human-decision-authority.md
     resolution: modified
   - file: docs/decisions/records/2026-12/20261225-orchestrate-fewer-limits.md
@@ -3493,9 +3495,9 @@ related_operations:
 The comparison starts at 8f5f780da. The promotion at a5c8bae08 took the proposal out of the
 catalog, kept its decision and six evidence files and opened the dated spec. Its approvals remain
 at that revision. The temporary ungrouped evidence and decision paths existed only between
-commits. The 1,730 targets compare the branch endpoints.
+commits. The 1,731 targets compare the branch endpoints.
 The first comparison covered 1,729 paths, including all 1,703 blueprint targets.
-The added `DESIGN-choice-identity` is outside the relocated handoff inventory.
+The added `DESIGN-choice-identity` and `ADR-grouped-docs-only` are outside the relocated handoff inventory.
 
 Each removed path under the mapping in `ADR-purpose-grouped-docs` has one replacement with
 the entire remaining suffix. This also pairs every formal anchor with its support. The comparison
@@ -3513,11 +3515,12 @@ same key. It cannot predict a population success rate. Planned direction and his
 ## Current contracts
 
 - `CAP-DOCS-document-model`, `CAP-DOCS-namespaces` and `CAP-DOCS-docs-bundle` own placement,
-  visibility and installed roots. The shared selector reads physical evidence, including archives,
-  per root. `CAP-DIST-sync-and-transactions` owns opt-in skeleton preflight. Rehearsing a mixed
-  root left both files intact. With an old glossary and a grouped capability, listing retained
-  the capability and warned, exiting 0 or 1 under strict mode. Search exited 2 with
-  `CONFIG_INVALID` in both modes as recorded in `CAP-DOCS-document-search`. Isolating the competing copy restored the selected destination.
+  visibility and installed roots. `ADR-grouped-docs-only` supersedes the installed layout clause.
+  The live index, context provider and `CAP-DOCS-document-search` use grouped files only.
+  The write preflight checks old prefixes independently in each required root.
+  Tests for `CAP-DIST-sync-and-transactions` exercise ordinary and locked skeleton planning
+  against old background, dated decisions and archived files, with and without a grouped copy.
+  Refusal preserves both copies. A retry after a manual move leaves customized files intact.
 - `CAP-DOCS-document-lookup` and `UC-find-the-right-documents` own passage retrieval. The query
   keeps sources distinct by applicability, shows evidence, warns about detectable omissions and
   lists reverse consumers separately. A missing declaration still needs independent review.
@@ -3558,8 +3561,8 @@ same key. It cannot predict a population success rate. Planned direction and his
   in the documents feature's choices repository, model and reader. The heading and rule
   example checks both locators against one physical clause.
   `DESIGN-document-graph-refresh` owns current and pinned index refresh.
-  In the documents graph inputs repository, regular supporting files now contribute sorted
-  layout paths after the content digests. The design records both inputs to the identity.
+  The graph inputs repository hashes eligible files, reserved records and configuration.
+  An unrelated file no longer changes the snapshot digest.
   `DESIGN-document-interactions` now uses occurrence `1397e8c9d40343ade639cf8da47db88b`
   from the grouped UX source. Graph paths for `UX-read-supporting-artifact` returned
   `m-ei-36d57a089c2585c5-9644fde0ff93c355`. Graph detail opened that handle.
@@ -3569,7 +3572,7 @@ same key. It cannot predict a population success rate. Planned direction and his
 - Domain. `DOMAIN-feedback-lifecycle` and `DOMAIN-override-lifecycle` resolve their glossary
   links at the background destination. `DOMAIN-delivery-relationships` and
   `DOMAIN-bundle-selection-and-installation` retain the identities and transitions the
-  workflow and distribution use cases implement. The selector changes only physical placement.
+  workflow and distribution use cases implement. Grouped paths change only physical placement.
 - Operations. `OPS-distribution-sync` routes the skeleton refusal from distribution sync to its
   existing owner. `OPS-search-mode-and-model-routing` still routes invalid glossary data to
   the search reference from the search use case. Hook dispatch, wave recovery and both historical

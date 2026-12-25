@@ -6,7 +6,7 @@ contains it (local landing is ``devkit integration integrate --route local``, wh
 ``merging`` outside any checkout), refusing instead of forcing at every step, and ``stale_branches`` reports branches nobody has moved for
 ``[worktree] stale_after``. SDD-agnostic: a methodology layer decides which tasks use a worktree
 and plugs in through the ``devkit.post_finish`` and ``devkit.attach_check``
-extension points. See ``docs/capabilities/worktree/CAP-WT-task-worktrees.md``.
+extension points. See ``docs/behavior/capabilities/worktree/CAP-WT-task-worktrees.md``.
 """
 
 from devkit_agt.features.worktree.models.config import WorktreeConfig

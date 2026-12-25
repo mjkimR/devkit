@@ -6,10 +6,10 @@ from spec_support.scope import git, write
 
 from devkit_spec.features.governance.usecases.spec_lifecycle import SpecLifecycleRule
 
-PROP = "docs/proposals/PROP-api"
+PROP = "docs/work/proposals/PROP-api"
 SPEC = "specs/2026-12/20261218-api"
 ANCHOR = PROP + "/proposal.md"
-OTHER = "docs/proposals/PROP-other"
+OTHER = "docs/work/proposals/PROP-other"
 MOVE = "specs/2026-12/feedback/20261218-latency.md"
 FEEDBACK = "---\nid: FB-latency\ntitle: Latency\nstatus: open\ncreated_at: 2026-10-01\n---\n"
 GATE = "/decisions/01-gate-plan-accept.yaml"
@@ -18,7 +18,7 @@ GATE = "/decisions/01-gate-plan-accept.yaml"
 def _proposal(repo, name="api", status="draft", extra=""):
     return write(
         repo,
-        f"docs/proposals/PROP-{name}/proposal.md",
+        f"docs/work/proposals/PROP-{name}/proposal.md",
         f'---\nid: PROP-{name}\nstatus: {status}\n"workflow": sdd-proposal\n{extra}---\n',
     )
 
@@ -59,14 +59,15 @@ def repo(tmp_path):
 
 @pytest.mark.parametrize("strip_binding", [False, True])
 def test_grouped_move_retains_the_same_formal_owner(repo, strip_binding):
-    _proposal(repo)
+    prior = repo / "docs/proposals/PROP-api"
+    prior.parent.mkdir(parents=True)
+    _proposal(repo).parent.rename(prior)
     base = _commit(repo)
     destination = repo / "docs/work/proposals/PROP-api"
-    destination.parent.mkdir(parents=True)
-    (repo / PROP).rename(destination)
+    prior.rename(destination)
     if strip_binding:
         write(repo, "docs/work/proposals/PROP-api/proposal.md", "---\nid: PROP-api\nstatus: draft\n---\n")
-    expected = [ANCHOR] if strip_binding else []
+    expected = ["docs/proposals/PROP-api/proposal.md"] if strip_binding else []
     assert _check(repo) == expected
     _commit(repo)
     assert _check(repo, base) == expected
@@ -184,7 +185,7 @@ def test_disposition_requires_matching_evidence_in_each_snapshot(repo, status, a
     if action == "abandon":
         write(
             repo,
-            "docs/decisions/2026-12/20261218-reject.md",
+            "docs/decisions/records/2026-12/20261218-reject.md",
             "---\nid: ADR-reject\nstatus: accepted\n---\nReject ~~PROP-api~~\n",
         )
     assert _check(repo) == [ANCHOR]
@@ -372,7 +373,9 @@ def test_invalid_approval_cannot_transfer_ownership(repo, side, fault):
     assert (staged, _check(repo, base)) == ([ANCHOR], [ANCHOR])
 
 
-@pytest.mark.parametrize("folder", ["docs/materials", "docs/proposals/PROP-other/materials", "docs/guide"])
+@pytest.mark.parametrize(
+    "folder", ["docs/decisions/materials", "docs/work/proposals/PROP-other/materials", "docs/guide"]
+)
 def test_retirement_ignores_only_free_form_material_prose(repo, folder):
     _proposal(repo)
     write(repo, f"{folder}/evidence.md", "See `PROP-api`.\n")

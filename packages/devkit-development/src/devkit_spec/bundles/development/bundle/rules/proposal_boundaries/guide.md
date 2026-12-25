@@ -73,7 +73,7 @@ No inline suppression. `[rules] exclude` removes a file from every rule.
 target_area: delivery/                       # a capability area
 boundaries:
   owns:
-    - capabilities/delivery/                 # docs-root path
+    - behavior/capabilities/delivery/                 # docs-root path
     - packages/devkit-development/src/devkit_spec/   # repository path
     - packages/devkit-development/src/devkit_spec/bundles/development/bundle/rules/   # parent of a rule folder the Development creates
   excludes: []

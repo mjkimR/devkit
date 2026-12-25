@@ -213,20 +213,46 @@ def test_intent_to_add_can_replace_a_tracked_file(repo: Path) -> None:
         capture(repo, True)
 
 
-def test_layout_evidence_is_captured_per_revision_without_loading_binary_support(repo: Path) -> None:
+def test_graph_ignores_unrelated_files_and_previous_locations(repo: Path) -> None:
     current = "docs/behavior/capabilities/app/CAP-A-one.md"
     previous = "docs/steering/glossary.yaml"
     path = repo / current
     path.parent.mkdir(parents=True)
     path.write_text("---\nid: CAP-A-one\n---\n")
     _commit(repo)
+    baseline = [capture(repo, staged)[1].identity for staged in (False, True)]
     register = repo / previous
     register.parent.mkdir()
     register.write_bytes(b"\xff")
     run_git(repo, "add", previous)
     for staged in (False, True):
-        head, candidate = capture(repo, staged)
+        with patch.object(os, "scandir", wraps=os.scandir) as scan:
+            head, candidate = capture(repo, staged)
+        assert register.parent not in [call.args[0] for call in scan.call_args_list]
         assert not graph_inputs.load(repo, head)[0].problems
         assert previous not in candidate.files
-        [conflict] = graph_inputs.load(repo, candidate)[0].problems
-        assert list(conflict.target_files) == [previous, current]
+        assert not graph_inputs.load(repo, candidate)[0].problems
+        assert candidate.identity == baseline[int(staged)]
+
+
+@pytest.mark.parametrize("staged", [False, True])
+def test_previous_paths_are_read_only_in_the_committed_baseline(repo: Path, staged: bool) -> None:
+    old = "docs/proposals/PROP-first/proposal.md"
+    current = "docs/work/proposals/PROP-first/proposal.md"
+    payload = "---\nid: PROP-first\nstatus: draft\ndepends_on: [PROP-other]\n---\n"
+    (repo / old).parent.mkdir(parents=True)
+    (repo / old).write_text(payload)
+    _commit(repo)
+    (repo / current).parent.mkdir(parents=True)
+    (repo / current).write_text(payload)
+    run_git(repo, "add", current)
+    head, candidate = capture(repo, staged)
+    for side, expected in ((head, old), (candidate, current)):
+        index, _ = graph_inputs.load(repo, side)
+        owner = index.resolve("PROP-first")
+        assert owner.path == expected
+        assert not owner.issues
+        assert index.workspaces[expected].kind == "formal"
+        [ref] = owner.references
+        assert (ref.path, ref.target) == (expected, "PROP-other")
+    assert old not in candidate.files

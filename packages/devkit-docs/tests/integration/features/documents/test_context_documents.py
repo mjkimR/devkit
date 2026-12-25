@@ -11,7 +11,7 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 import pytest
-from devkit_dist.base.docs_layout import docs_directory
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.errors import ConfigError
 from docs_support.types import Write
 
@@ -22,14 +22,14 @@ CONFIG = (
     '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n'
     '[[tool.docs.namespaces]]\nname = "web"\npath = "apps/web"\n'
 )
-API = "docs/packages/api/steering"
-WEB = "docs/packages/web/steering"
+API = "docs/packages/api/reference/background"
+WEB = "docs/packages/web/reference/background"
 
 
 @pytest.fixture
 def monorepo(workspace: Path, write: Write) -> Path:
     write(".devkit/config.toml", CONFIG)
-    for directory in ("docs/steering", API, WEB, "packages/api/src", "apps/web", "tools/other"):
+    for directory in ("docs/reference/background", API, WEB, "packages/api/src", "apps/web", "tools/other"):
         (workspace / directory).mkdir(parents=True, exist_ok=True)
     return workspace
 
@@ -48,28 +48,29 @@ def monorepo(workspace: Path, write: Write) -> Path:
 def test_the_working_directory_selects_the_namespace_to_list(
     monorepo: Path, working: str, expected: tuple[list[str], list[str]]
 ) -> None:
-    assert provide(monorepo, monorepo / working, "docs/steering") == expected
+    assert provide(monorepo, monorepo / working, "docs/reference/background") == expected
 
 
 def test_nothing_outside_docs_or_without_namespaces(monorepo: Path, workspace: Path, write: Write) -> None:
     assert provide(monorepo, monorepo / "packages/api", "guides") == ([], [])
     assert provide(monorepo, monorepo / "packages/api", "docs") == (["docs/packages/api"], ["docs/packages/web"])
     write(".devkit/config.toml", "")
-    assert provide(workspace, workspace / "packages/api", "docs/steering") == ([], [])
+    assert provide(workspace, workspace / "packages/api", "docs/reference/background") == ([], [])
 
 
 def test_a_malformed_registry_raises_docs_config_invalid(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "global"\npath = "x"\n')
     with pytest.raises(DocsConfigError):
-        provide(workspace, workspace, "docs/steering")
+        provide(workspace, workspace, "docs/reference/background")
 
 
 def test_mirror_follows_living_path() -> None:
     from devkit_docs.features.documents.models.namespace import Namespace
 
     api = Namespace("api", "packages/api")
-    assert mirror(api, "docs/steering") == API
+    assert mirror(api, "docs/reference/background") == API
     assert mirror(api, "docs") == "docs/packages/api"
+    assert mirror(api, "docs/steering") is None
     assert mirror(api, "guides") is None
     assert mirror(api, "docsx/steering") is None
 
@@ -107,9 +108,9 @@ def project(tmp_path: Path) -> Path:
     (root / ".devkit/config.toml").write_text(CONFIG)
     result = _devkit(root, "sync", "-w", str(root))
     assert result.returncode == 0, result.stdout + result.stderr
-    for directory in ("docs/steering", API, WEB, "packages/api", "apps/web"):
+    for directory in ("docs/reference/background", API, WEB, "packages/api", "apps/web"):
         (root / directory).mkdir(parents=True, exist_ok=True)
-    for directory in ("docs/steering", API, WEB):
+    for directory in ("docs/reference/background", API, WEB):
         # RULE-steering-documents defaults: max_files 10, max_summary_length 300
         for number in range(10):
             (root / directory / f"topic-{number}.md").write_text(_steering("t" * 60, "s" * 300))
@@ -146,7 +147,7 @@ def test_a_package_directory_and_for_list_that_package_beside_the_root(project: 
     assert from_package["documents_elsewhere"] == with_for["documents_elsewhere"]
     names = _names(from_package, project)
     assert names[:10] == sorted(f"{API}/topic-{n}.md" for n in range(10))
-    assert names[10:] == sorted(f"docs/steering/topic-{n}.md" for n in range(10))
+    assert names[10:] == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
     assert not any(name.startswith(WEB) for name in names)
     assert from_package["documents_elsewhere"] == [{"path": str(project / WEB), "files": 10}]
     assert from_package["notices"] == []
@@ -156,7 +157,7 @@ def test_a_package_directory_and_for_list_that_package_beside_the_root(project: 
 @pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_the_root_lists_the_global_directory_and_names_every_namespace(project: Path) -> None:
     context = _context(project)
-    assert _names(context, project) == sorted(f"docs/steering/topic-{n}.md" for n in range(10))
+    assert _names(context, project) == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
     assert context["documents_elsewhere"] == [
         {"path": str(project / API), "files": 10},
         {"path": str(project / WEB), "files": 10},
@@ -165,8 +166,6 @@ def test_the_root_lists_the_global_directory_and_names_every_namespace(project: 
 
 
 def test_a_malformed_registry_degrades_to_the_root_directory_with_a_warning(project: Path) -> None:
-    (project / "docs/reference").mkdir()
-    (project / "docs/steering").rename(project / "docs/reference/background")
     (project / ".devkit/config.toml").write_text('[[tool.docs.namespaces]]\nname = "global"\npath = "x"\n')
     result = _devkit(project, "get-context", "docs", cwd=project / "packages/api")
     assert result.returncode == 0, result.stdout + result.stderr
@@ -181,68 +180,64 @@ def test_a_malformed_registry_degrades_to_the_root_directory_with_a_warning(proj
 
 @pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_optional_namespace_registers_are_listed_with_global_registers(project: Path) -> None:
-    for directory in ("docs/steering", API, WEB):
+    for directory in ("docs/reference/background", API, WEB):
         for name in ("glossary.md", "ux-objects.md"):
             (project / directory / name).write_text(_steering(name, "Read before choosing vocabulary."))
         (project / directory / "glossary.yaml").write_text("terms: []\n")
     context = _context(project, "--for", "packages/api")
     names = _names(context, project)
-    assert "docs/steering/glossary.md" in names and f"{API}/glossary.md" in names
-    assert "docs/steering/ux-objects.md" in names and f"{API}/ux-objects.md" in names
+    assert "docs/reference/background/glossary.md" in names and f"{API}/glossary.md" in names
+    assert "docs/reference/background/ux-objects.md" in names and f"{API}/ux-objects.md" in names
     assert not any(name.startswith(WEB) or name.endswith(".yaml") for name in names)
 
 
 def test_background_is_selected_at_each_root(monorepo: Path, write: Write) -> None:
     directory = "docs/reference/background"
-    assert docs_directory(monorepo / "docs", "steering") == "reference/background"
+    check_docs_root(monorepo / "docs")
     write("docs/steering/custom.md", "prior")
     write("docs/packages/api/reference/background/new.md", "grouped")
     write("docs/packages/web/steering/other.md", "prior")
     assert provide(monorepo, monorepo / "packages/api", directory) == (
-        ["docs/steering", "docs/packages/api/reference/background"],
+        [API],
         [WEB],
     )
     write("docs/reference/background/other.md", "grouped")
-    with pytest.raises(ConfigError, match="Conflicting document layouts"):
-        provide(monorepo, monorepo, directory)
+    assert provide(monorepo, monorepo, directory) == ([], [API, WEB])
 
 
 def test_background_without_registry(workspace: Path, write: Write) -> None:
     write("docs/steering/custom.md", "prior")
-    assert provide(workspace, workspace, "docs/reference/background") == (["docs/steering"], [])
+    assert provide(workspace, workspace, "docs/reference/background") == ([], [])
 
 
-def test_conflicting_root_reports_both_layouts_in_strict_context(project: Path) -> None:
-    grouped = project / "docs/reference/background"
-    grouped.mkdir(parents=True)
-    (grouped / "other.md").write_text(_steering("Other", "Grouped"))
-    result = _devkit(project, "get-context", "docs", "--strict")
-    assert result.returncode == 1
-    [notice] = json.loads(result.stdout)["notices"]
-    assert notice["code"] == "CONTEXT_DOCUMENTS_EXTENSION_FAILED"
-    assert "steering/topic-" in notice["message"]
-    assert "reference/background/other.md" in notice["message"]
+def test_old_files_are_ignored_in_strict_context(project: Path) -> None:
+    previous = project / "docs/steering"
+    previous.mkdir()
+    (previous / "other.md").write_text(_steering("Other", "Prior"))
+    context = _context(project, "--strict")
+    assert not context["notices"]
+    assert _names(context, project) == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
 
 
-def test_mixed_index_reports_root_and_preserves_diagnostic_rows(workspace: Path, write: Write) -> None:
+def test_mixed_index_ignores_old_files_even_with_matching_ids(workspace: Path, write: Write) -> None:
     from devkit_docs.features.documents import DocumentIndex
 
     old = "docs/packages/web/steering/custom.md"
     new = "docs/packages/web/behavior/capabilities/a/CAP-A-test.md"
-    write(old, "A prior note.")
+    write(old, "---\nid: CAP-A-test\n---\n")
     write(new, "---\nid: CAP-A-test\n---\n")
     write("docs/reference/background/note.md", "A global note.")
     index = DocumentIndex.load(workspace)
     assert index.resolve("CAP-A-test").path == new
-    assert [list(issue.target_files) for issue in index.problems] == [[old, new]]
+    assert not index.problems
 
 
 def test_package_root_does_not_follow_a_symlinked_parent(workspace: Path) -> None:
     package_dir = workspace / "docs/packages"
     package_dir.parent.mkdir(exist_ok=True)
     package_dir.symlink_to(workspace, target_is_directory=True)
-    with pytest.raises(ConfigError, match="Unsafe document root"):
-        docs_directory(package_dir / "web", "capabilities")
+    with pytest.raises(ConfigError, match="Unsafe document path"):
+        check_docs_root(package_dir / "web")
 
 
 @pytest.mark.parametrize("path", ["docs/steering/glossary.yaml", "docs/materials/baseline.raw"])
@@ -260,4 +255,4 @@ def test_mixed_layout_nonindexed_paths_never_need_contents(workspace: Path, writ
     for files in (None, [new, old]):
         index = DocumentIndex.load(workspace, files=files, read=read)
         assert index.resolve("CAP-A-test").path == current
-        assert [list(issue.target_files) for issue in index.problems] == [[path, current]]
+        assert not index.problems

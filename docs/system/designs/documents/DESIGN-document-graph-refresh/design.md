@@ -32,11 +32,8 @@ This visits the files of each directory before its children. Start a SHA-256 dig
 commit ID, `unborn`, `index` or `working`. For each file append NUL, UTF-8 relative POSIX path,
 NUL and the 32 raw bytes of SHA-256 over file bytes.
 
-Other regular files under `docs/` supply layout evidence. Skip remark stores and paths with a
-dot-prefixed component. Sort the remaining relative POSIX paths as whole strings. After the file
-digests, append NUL, `layout`, NUL and the UTF-8 path for each one. For example, a glossary YAML
-file contributes its path without a content read. The lowercase hex result is the identity.
-Decode text as UTF-8 with universal newlines for both indexing and replacement statements.
+The lowercase hex digest identifies the snapshot. Paths of unrelated files and glossary YAML
+do not contribute to it. Decode text as UTF-8 with universal newlines for both indexing and replacement statements.
 
 Capture reserved decision and envelope YAML files (`.yaml` or `.yml`) and decision PADR Markdown
 under proposal and spec bundles on each side. Their paths can invalidate lightweight ownership even
@@ -46,6 +43,10 @@ the conflicting anchor as valid returned history. Use the namespace registration
 `pickup.yaml` supplies recovery evidence outside the graph.
 
 ## Projecting both sides
+
+Only the pinned commit can contain historical kind prefixes. Classify them by the grouped equivalent
+while keeping paths and citation locations at that commit. The working tree and staged index use
+grouped paths alone.
 
 Construct both indexes through supplied readers, each with the settings of its own capture. Derive the nodes including
 history and namespace, apply the view, then extract the citations of every visible source. A hidden endpoint drops its

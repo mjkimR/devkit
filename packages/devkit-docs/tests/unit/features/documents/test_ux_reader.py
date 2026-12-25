@@ -18,7 +18,7 @@ _TABLE = (
 
 
 def _screen(index: DocumentIndex, text: str) -> UxDocument:
-    document = parse_document("docs/ux/UX-files.md", text)
+    document = parse_document("docs/behavior/ux/UX-files.md", text)
     assert document is not None
     return ux_document(index, document, text)
 
@@ -29,7 +29,7 @@ def test_row_preserves_authored_evidence_and_normalizes_each_step(tmp_path: Path
         "---\nid: UC-read\naliases: [UC-open]\n---\n## 2. Main Success Scenario\n"
         "1. Open `UX-files`.\n   Read a file.\n## 3. Extensions\n- **\\*a.** Cancel.\n"
     )
-    document = parse_document("docs/usecases/UC-read.md", case)
+    document = parse_document("docs/behavior/usecases/UC-read.md", case)
     assert document is not None
     index.add(document)
     main, extension = use_case(index, document, case).steps

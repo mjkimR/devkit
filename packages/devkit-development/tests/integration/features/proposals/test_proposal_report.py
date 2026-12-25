@@ -20,7 +20,7 @@ def repo(tmp_path: Path) -> tuple[Path, str]:
     git(tmp_path, "init", "-b", "plan-example")
     git(tmp_path, "config", "user.email", "test@example.invalid")
     git(tmp_path, "config", "user.name", "Test")
-    unit = tmp_path / "docs/proposals/PROP-example"
+    unit = tmp_path / "docs/work/proposals/PROP-example"
     (unit / "decisions").mkdir(parents=True)
     (unit / "envelopes").mkdir()
     (unit / "proposal.md").write_text(
@@ -62,7 +62,7 @@ def test_accepted_base_and_wrong_branch(repo):
     git(root, "branch", "-m", "main")
     with pytest.raises(reports.ReportWrongCheckoutError):
         reports.template(root, "example", sha)
-    proposal = root / "docs/proposals/PROP-example/proposal.md"
+    proposal = root / "docs/work/proposals/PROP-example/proposal.md"
     proposal.write_text(proposal.read_text().replace("status: reviewing", "status: accepted"))
     git(root, "add", ".")
     git(root, "commit", "-m", "accepted")
@@ -75,7 +75,7 @@ def test_accepted_base_and_wrong_branch(repo):
 def test_source_skips_materials_it_does_not_read(repo, name):
     # A binary material or a non-ASCII file name is committed unit content the report never decodes.
     root, _sha = repo
-    materials = root / "docs/proposals/PROP-example/materials"
+    materials = root / "docs/work/proposals/PROP-example/materials"
     materials.mkdir()
     (materials / name).write_bytes(b"\x89PNG\r\n\x1a\n\xff\xfe")
     git(root, "add", ".")
@@ -86,7 +86,7 @@ def test_source_skips_materials_it_does_not_read(repo, name):
 
 def test_source_still_refuses_a_non_regular_material(repo):
     root, _sha = repo
-    materials = root / "docs/proposals/PROP-example/materials"
+    materials = root / "docs/work/proposals/PROP-example/materials"
     materials.mkdir()
     (materials / "한글-link.md").symlink_to("../proposal.md")
     git(root, "add", ".")
@@ -118,7 +118,7 @@ def test_report_refusals_have_their_own_codes_and_targets(repo):
     # The slug and SHA are checked before the checkout: a missing proposal is not reported as a dirty tree.
     missing = error("nope")
     assert missing["code"] == "SPEC_PROPOSAL_NOT_FOUND"
-    assert missing["advisory"]["target_files"] == ["docs/proposals/PROP-nope/proposal.md"]
+    assert missing["advisory"]["target_files"] == ["docs/work/proposals/PROP-nope/proposal.md"]
     short = error("example", "--source-sha", "deadbeef")
     assert short["code"] == "SPEC_REPORT_ARGUMENT_INVALID" and short["advisory"]["target_files"] == ["--source-sha"]
     assert error("Not_A_Slug")["code"] == "SPEC_REPORT_ARGUMENT_INVALID"

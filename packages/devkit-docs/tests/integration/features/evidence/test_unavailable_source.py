@@ -21,7 +21,7 @@ def runs(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
 
 def _project(tmp_path: Path, *entries: str) -> Path:
     project = source_project(tmp_path, *entries)
-    write_file(project, "docs/capabilities/a/CAP-A-x.md", CAP_A_PARTIAL)
+    write_file(project, "docs/behavior/capabilities/a/CAP-A-x.md", CAP_A_PARTIAL)
     return project
 
 

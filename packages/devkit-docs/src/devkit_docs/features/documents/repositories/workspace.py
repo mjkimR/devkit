@@ -7,9 +7,9 @@ from pathlib import Path
 
 from devkit_core.core import is_safe_relpath, run_git
 from devkit_core.core.git import run_git_result
-from devkit_dist.base.docs_layout import grouped_path
+from devkit_dist.base.docs_layout import previous_path
 
-from devkit_docs.base.layout import PROPOSAL_FILE
+from devkit_docs.base.layout import PROPOSAL_FILE, PROPOSALS
 from devkit_docs.features.documents.models.model import Document
 from devkit_docs.features.documents.models.namespace import GLOBAL
 
@@ -43,12 +43,12 @@ def evidence_file(bundle: Path, relative: str) -> Path | None:
 
 def proposal_paths(spec: Document) -> list[str]:
     """The former ID has a fixed slug, either global or under the original namespace."""
-    bundle = f"proposals/PROP-{spec.id.removeprefix('SPEC-')}"
-    paths = [f"docs/{bundle}"]
+    bundle = f"{PROPOSALS}/PROP-{spec.id.removeprefix('SPEC-')}"
+    paths = [bundle]
     namespace = spec.frontmatter.get("namespace", GLOBAL)
     if namespace != GLOBAL:
-        paths.append(f"docs/packages/{namespace}/{bundle}")
-    return paths + [grouped_path(path) for path in paths]
+        paths.append(f"docs/packages/{namespace}/{bundle.removeprefix('docs/')}")
+    return paths
 
 
 def has_adaptive_pickup(root: Path, spec: Document) -> bool:
@@ -91,6 +91,7 @@ def retained_proposal(root: Path, spec: Document, source: str) -> tuple[str, str
     """The unique proposal in the retained ancestor tree, including that tree's reserved records."""
     run_git(root, "--no-lazy-fetch", "merge-base", "--is-ancestor", source, "HEAD")
     paths = proposal_paths(spec)
+    paths += [previous_path(path) for path in paths]
     listing = run_git(root, "--no-lazy-fetch", "ls-tree", "-rz", "--name-only", source, "--", *paths)
     files = set(listing.decode().split("\0"))
     anchors = [f"{path}/{PROPOSAL_FILE}" for path in paths if f"{path}/{PROPOSAL_FILE}" in files]

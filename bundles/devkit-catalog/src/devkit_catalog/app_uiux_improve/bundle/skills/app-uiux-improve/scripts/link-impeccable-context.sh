@@ -47,8 +47,7 @@ root=$(pwd -P && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=${root%x}
 root=${root%"$newline"}
 if [ "$#" -eq 0 ] && [ -d "$root/docs/materials/impeccable" ]; then
-    [ ! -e "$root/$source_arg" ] && [ ! -L "$root/$source_arg" ] || fail LINK_SOURCE_INVALID FIX_SOURCE
-    source_arg=docs/materials/impeccable
+    fail LINK_SOURCE_INVALID FIX_SOURCE
 fi
 setting=$(git config --bool core.symlinks 2>/dev/null)
 [ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS

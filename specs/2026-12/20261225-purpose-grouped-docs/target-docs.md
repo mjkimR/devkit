@@ -999,6 +999,7 @@ targets:
   - file: docs/decisions/records/2026-12/20261224-leads-on-request.md
   - file: docs/decisions/records/2026-12/20261224-verify-loosened-checks.md
   - file: docs/decisions/records/2026-12/20261225-function-copy-check.md
+  - file: docs/decisions/records/2026-12/20261225-grouped-docs-only.md
   - file: docs/decisions/records/2026-12/20261225-human-decision-authority.md
   - file: docs/decisions/records/2026-12/20261225-orchestrate-fewer-limits.md
   - file: docs/decisions/records/2026-12/20261225-shared-code-map.md

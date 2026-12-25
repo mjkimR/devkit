@@ -48,7 +48,7 @@ def _reviewing(_root: Path, documents: Sequence[object]) -> Mapping[str, Mapping
 def test_an_overlay_replaces_the_shown_status_and_adds_fields(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    write("docs/capabilities/core/CAP-CORE-x.md", CAPABILITY)
+    write("docs/behavior/capabilities/core/CAP-CORE-x.md", CAPABILITY)
     _install(monkeypatch, a=_reviewing)
     text = _list(workspace)
     assert text.exit_code == 0, text.output
@@ -92,7 +92,7 @@ def test_an_overlay_replaces_the_shown_status_and_adds_fields(
 def test_a_broken_overlay_is_left_out_with_a_warning(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, overlay: Callable[..., object] | None
 ) -> None:
-    write("docs/capabilities/core/CAP-CORE-x.md", CAPABILITY)
+    write("docs/behavior/capabilities/core/CAP-CORE-x.md", CAPABILITY)
     _install(monkeypatch, a=overlay, b=_reviewing)
     result = _list(workspace, "--format", "json")
     assert result.exit_code == 0, result.output
@@ -104,7 +104,7 @@ def test_a_broken_overlay_is_left_out_with_a_warning(
 
 @pytest.mark.contract("CAP-DOCS-document-lookup#precedence", "CAP-DOCS-document-lookup#registration")
 def test_a_later_overlay_wins_a_field_both_set(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch) -> None:
-    write("docs/capabilities/core/CAP-CORE-x.md", CAPABILITY)
+    write("docs/behavior/capabilities/core/CAP-CORE-x.md", CAPABILITY)
     _install(monkeypatch, b=lambda _root, _documents: {"CAP-CORE-x": {"owner": "second"}}, a=_reviewing)
     record = json.loads(_list(workspace, "--format", "json").stdout)["documents"][0]
     assert record["owner"] == "second" and record["status"] == "reviewing"
@@ -114,7 +114,7 @@ def test_a_later_overlay_wins_a_field_both_set(workspace: Path, write: Write, mo
 def test_a_failed_overlay_is_a_warning_under_strict(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    write("docs/capabilities/core/CAP-CORE-x.md", CAPABILITY)
+    write("docs/behavior/capabilities/core/CAP-CORE-x.md", CAPABILITY)
     _install(monkeypatch, a=None)
     assert _list(workspace).exit_code == 0
     assert _list(workspace, "--strict").exit_code == 1
@@ -124,8 +124,8 @@ def test_a_failed_overlay_is_a_warning_under_strict(
 def test_an_overlay_writes_nothing_and_lookups_read_the_declared_status(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    write("docs/capabilities/core/CAP-CORE-x.md", CAPABILITY)
-    write("docs/usecases/core/UC-a.md", "---\nid: UC-a\ntitle: A\nstatus: active\n---\nUses `CAP-CORE-x`.\n")
+    write("docs/behavior/capabilities/core/CAP-CORE-x.md", CAPABILITY)
+    write("docs/behavior/usecases/core/UC-a.md", "---\nid: UC-a\ntitle: A\nstatus: active\n---\nUses `CAP-CORE-x`.\n")
     _install(monkeypatch, a=_reviewing)
     files = {path: path.read_bytes() for path in workspace.rglob("*") if path.is_file()}
 

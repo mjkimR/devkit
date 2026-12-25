@@ -50,11 +50,14 @@ def _doc(document_id: str, body: str = "", **fields: str) -> str:
 
 def _base(write: Write) -> None:
     write(
-        "docs/capabilities/core/CAP-CORE-a.md",
+        "docs/behavior/capabilities/core/CAP-CORE-a.md",
         _doc("CAP-CORE-a", "`UC-b` [UC-c] `UC-gone`\n\n1. **Some Rule**: `CAP-CORE-a#some-rule`\n", area="core"),
     )
-    write("docs/usecases/core/UC-b.md", _doc("UC-b", "`CAP-CORE-a`\n", title="B", area="core", aliases="[UC-old]"))
-    write("docs/usecases/ops/UC-c.md", _doc("UC-c", "`UC-old`\n", title="C", created="2026-10-22"))
+    write(
+        "docs/behavior/usecases/core/UC-b.md",
+        _doc("UC-b", "`CAP-CORE-a`\n", title="B", area="core", aliases="[UC-old]"),
+    )
+    write("docs/behavior/usecases/ops/UC-c.md", _doc("UC-c", "`UC-old`\n", title="C", created="2026-10-22"))
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done").replace("active", "completed"))
     write("specs/2026-10/20261001-done/plan.md", _doc("PLAN-done", "`SPEC-done`\n"))
     write("docs/guide.md", "# A guide without frontmatter\n")
@@ -141,11 +144,11 @@ def test_a_warm_memo_does_not_hide_a_missing_libyaml_binding(
 
 
 def _rename(root: Path) -> None:
-    (root / "docs/usecases/ops/UC-c.md").rename(root / "docs/usecases/ops/UC-c2.md")
+    (root / "docs/behavior/usecases/ops/UC-c.md").rename(root / "docs/behavior/usecases/ops/UC-c2.md")
 
 
 def _same_size_edit(root: Path) -> None:
-    path = root / "docs/usecases/core/UC-b.md"
+    path = root / "docs/behavior/usecases/core/UC-b.md"
     before = path.stat()
     path.write_text(path.read_text(encoding="utf-8").replace("title: B", "title: X"), encoding="utf-8")
     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
@@ -161,17 +164,21 @@ def _edit(path: str, old: str, new: str) -> Callable[[Path], None]:
 
 
 CHANGES: dict[str, Callable[[Path], object]] = {
-    "content edit": _edit("docs/capabilities/core/CAP-CORE-a.md", "`UC-gone`", "`UC-c` `UC-new`"),
+    "content edit": _edit("docs/behavior/capabilities/core/CAP-CORE-a.md", "`UC-gone`", "`UC-c` `UC-new`"),
     "same-size edit with mtime restored": _same_size_edit,
-    "new file": lambda root: (root / "docs/usecases/core/UC-new.md").write_text(_doc("UC-new"), encoding="utf-8"),
-    "deletion": lambda root: (root / "docs/usecases/ops/UC-c.md").unlink(),
+    "new file": lambda root: (root / "docs/behavior/usecases/core/UC-new.md").write_text(
+        _doc("UC-new"), encoding="utf-8"
+    ),
+    "deletion": lambda root: (root / "docs/behavior/usecases/ops/UC-c.md").unlink(),
     "rename": _rename,
-    "alias added": _edit("docs/usecases/ops/UC-c.md", "title: C", "aliases: [UC-older]\ntitle: C"),
-    "alias changed": _edit("docs/usecases/core/UC-b.md", "[UC-old]", "[UC-older]"),
-    "alias removed": _edit("docs/usecases/core/UC-b.md", "aliases: [UC-old]\n", ""),
-    "ID change": _edit("docs/usecases/ops/UC-c.md", "id: UC-c", "id: UC-d"),
-    "frontmatter malformed": _edit("docs/usecases/ops/UC-c.md", "title: C", "title: C\ntitle: again"),
-    "file turned non-UTF-8": lambda root: (root / "docs/usecases/ops/UC-c.md").write_bytes(b"---\nid: UC-c\xff\n---\n"),
+    "alias added": _edit("docs/behavior/usecases/ops/UC-c.md", "title: C", "aliases: [UC-older]\ntitle: C"),
+    "alias changed": _edit("docs/behavior/usecases/core/UC-b.md", "[UC-old]", "[UC-older]"),
+    "alias removed": _edit("docs/behavior/usecases/core/UC-b.md", "aliases: [UC-old]\n", ""),
+    "ID change": _edit("docs/behavior/usecases/ops/UC-c.md", "id: UC-c", "id: UC-d"),
+    "frontmatter malformed": _edit("docs/behavior/usecases/ops/UC-c.md", "title: C", "title: C\ntitle: again"),
+    "file turned non-UTF-8": lambda root: (root / "docs/behavior/usecases/ops/UC-c.md").write_bytes(
+        b"---\nid: UC-c\xff\n---\n"
+    ),
     "completion": _edit("specs/2026-10/20261001-done/spec.md", "completed", "draft"),
 }
 
@@ -192,12 +199,12 @@ def test_loads_after_a_change_equal_a_fresh_build(transient: Path, write: Write,
 
 def test_a_malformed_frontmatter_turned_back_reuses_nothing_stale(transient: Path, write: Write) -> None:
     _base(write)
-    path = transient / "docs/usecases/ops/UC-c.md"
+    path = transient / "docs/behavior/usecases/ops/UC-c.md"
     original = path.read_text(encoding="utf-8")
     _load(transient)
     path.write_text(original.replace("title: C", "title: C\ntitle: again"), encoding="utf-8")
     _assert_fresh(transient)
-    assert [p.target_files for p in _load(transient).problems] == [("docs/usecases/ops/UC-c.md",)]
+    assert [p.target_files for p in _load(transient).problems] == [("docs/behavior/usecases/ops/UC-c.md",)]
     path.write_text(original, encoding="utf-8")
     _assert_fresh(transient)
     assert _load(transient).problems == []
@@ -242,7 +249,7 @@ def test_a_branch_switch_and_back_equals_a_fresh_build(transient: Path, write: W
     CHANGES["content edit"](transient)
     CHANGES["ID change"](transient)
     CHANGES["deletion"](transient)
-    write("docs/usecases/core/UC-other.md", _doc("UC-other", "`UC-b`\n"))
+    write("docs/behavior/usecases/core/UC-other.md", _doc("UC-other", "`UC-b`\n"))
     _git(transient, "add", "-A")
     _git(transient, "commit", "-q", "-m", "other")
     _load(transient)
@@ -375,7 +382,7 @@ def _rewrite(change: Callable[[dict[str, Any]], None]) -> Callable[[Path], None]
 
 
 def _malformed_entry(stored: dict[str, Any]) -> None:
-    stored["entries"]["docs/usecases/core/UC-b.md"][2] = ["UC-b"]
+    stored["entries"]["docs/behavior/usecases/core/UC-b.md"][2] = ["UC-b"]
 
 
 CORRUPTIONS: dict[str, Callable[[Path], object]] = {
@@ -499,7 +506,7 @@ def _concurrent_loads(root: Path, count: int) -> tuple[list[tuple[Any, ...]], li
 def test_concurrent_loads_all_equal_a_fresh_build_and_leave_a_valid_memo(transient: Path, write: Write) -> None:
     _base(write)
     for round_ in range(3):
-        write(f"docs/usecases/core/UC-round{round_}.md", _doc(f"UC-round{round_}", "`UC-b`\n"))
+        write(f"docs/behavior/usecases/core/UC-round{round_}.md", _doc(f"UC-round{round_}", "`UC-b`\n"))
         expected = _view(_fresh(transient))
         views, errors = _concurrent_loads(transient, 8)
         assert errors == [] and views == [expected] * 8
@@ -544,11 +551,11 @@ def test_a_symbolic_link_on_the_way_is_not_followed(tmp_path: Path, link: str) -
 @pytest.mark.contract("CAP-DOCS-document-model#memo-writes")
 def test_an_unchanged_workspace_leaves_the_memo_untouched(transient: Path, write: Write) -> None:
     _base(write)
-    write("docs/usecases/core/UC-nan.md", _doc("UC-nan", weight=".nan"))
-    (transient / "docs/usecases/core/UC-binary.md").write_bytes(b"---\nid: UC-binary\xff\n---\n")
+    write("docs/behavior/usecases/core/UC-nan.md", _doc("UC-nan", weight=".nan"))
+    (transient / "docs/behavior/usecases/core/UC-binary.md").write_bytes(b"---\nid: UC-binary\xff\n---\n")
     _load(transient)
-    assert _memo(transient)["entries"]["docs/usecases/core/UC-nan.md"][1] == memo_module.UNSTORABLE
-    assert "docs/usecases/core/UC-binary.md" not in _memo(transient)["entries"]
+    assert _memo(transient)["entries"]["docs/behavior/usecases/core/UC-nan.md"][1] == memo_module.UNSTORABLE
+    assert "docs/behavior/usecases/core/UC-binary.md" not in _memo(transient)["entries"]
     before = ((transient / MEMO).read_bytes(), (transient / MEMO).stat().st_mtime_ns)
     for _ in range(2):
         index = _load(transient)
@@ -559,7 +566,7 @@ def test_an_unchanged_workspace_leaves_the_memo_untouched(transient: Path, write
 @pytest.mark.skipif(os.name != "posix" or os.geteuid() == 0, reason="needs POSIX permissions without root")
 def test_an_unreadable_file_is_no_change(transient: Path, write: Write) -> None:
     _base(write)
-    locked = write("docs/usecases/core/UC-locked.md", _doc("UC-locked"))
+    locked = write("docs/behavior/usecases/core/UC-locked.md", _doc("UC-locked"))
     locked.chmod(0o000)
     try:
         _load(transient)
@@ -583,7 +590,7 @@ def test_loads_with_a_supplied_list_or_reader_never_write(transient: Path, write
     parses.clear()
     _load(transient, files=files)
     _load(transient, read=lambda path: path.read_text(encoding="utf-8"))
-    assert parses == ["docs/capabilities/core/CAP-CORE-a.md"] * 2
+    assert parses == ["docs/behavior/capabilities/core/CAP-CORE-a.md"] * 2
     assert ((transient / MEMO).read_bytes(), (transient / MEMO).stat().st_mtime_ns) == before
 
 

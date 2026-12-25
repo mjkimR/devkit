@@ -30,9 +30,9 @@ TRACES = """\
 
 @pytest.fixture
 def index(workspace: Path, write: Write) -> DocumentIndex:
-    write("docs/capabilities/a/CAP-A-x.md", CAP.format(id="CAP-A-x", status="active", rules=RULES))
-    write("docs/capabilities/a/CAP-A-p.md", CAP.format(id="CAP-A-p", status="planned", rules=RULES))
-    write("docs/_archive/capabilities/a/CAP-A-r.md", CAP.format(id="CAP-A-r", status="retired", rules=RULES))
+    write("docs/behavior/capabilities/a/CAP-A-x.md", CAP.format(id="CAP-A-x", status="active", rules=RULES))
+    write("docs/behavior/capabilities/a/CAP-A-p.md", CAP.format(id="CAP-A-p", status="planned", rules=RULES))
+    write("docs/_archive/behavior/capabilities/a/CAP-A-r.md", CAP.format(id="CAP-A-r", status="retired", rules=RULES))
     return DocumentIndex.load(workspace)
 
 
@@ -69,7 +69,7 @@ def test_the_replacement_is_the_backticked_trace(index: DocumentIndex) -> None:
 @pytest.mark.contract("CAP-DOCS-document-model#trace-state", "CAP-DOCS-document-model#explicit-rule-id")
 def test_a_rule_with_an_explicit_id_is_found_by_its_name_and_reported_by_its_id(workspace: Path, write: Write) -> None:
     rules = "1. **장비 강화** {#equipment-upgrade}: one.\n2. **Named** {#pinned}: two.\n3. **보상**: no ID.\n"
-    write("docs/capabilities/a/CAP-A-k.md", CAP.format(id="CAP-A-k", status="active", rules=rules))
+    write("docs/behavior/capabilities/a/CAP-A-k.md", CAP.format(id="CAP-A-k", status="active", rules=rules))
     index = DocumentIndex.load(workspace)
     drafted, titled, by_fragment, by_derived, without_id = outcome_traces(
         "## Decision Outcome\n\n"
@@ -93,7 +93,7 @@ def test_a_rule_with_an_explicit_id_is_found_by_its_name_and_reported_by_its_id(
 @pytest.mark.contract("CAP-DOCS-document-model#trace-state")
 def test_a_name_matching_a_rule_whose_id_is_shared_stays_planned(workspace: Path, write: Write) -> None:
     rules = "1. **Foo bar**: one.\n2. **Foo-bar**: two.\n"
-    write("docs/capabilities/a/CAP-A-d.md", CAP.format(id="CAP-A-d", status="active", rules=rules))
+    write("docs/behavior/capabilities/a/CAP-A-d.md", CAP.format(id="CAP-A-d", status="active", rules=rules))
     index = DocumentIndex.load(workspace)
     (trace,) = outcome_traces("## Decision Outcome\n\n- D. → `CAP-A-d` the **Foo bar** draft (MUST)\n")
     assert trace_state(index, trace) == "planned"

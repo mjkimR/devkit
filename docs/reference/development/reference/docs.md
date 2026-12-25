@@ -258,8 +258,6 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
-| `DOCS_DOCUMENT_INVALID` | warning | A root mixes layouts. The index retains usable documents and names both paths. | Compare the reported files and reconcile the root manually before writing. |
-| `CONFIG_INVALID` | error | Search needs a glossary directory in a root that mixes layouts. | Reconcile both reported paths into one layout and repeat the query. |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, authority trace, source, target, clause or local scope is missing, ambiguous or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
 | `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's capabilities; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<CAP ID>#<slug>` |
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
@@ -294,9 +292,8 @@ under `documents_elsewhere`. It also provides the `devkit.hygiene` extensions `d
 ## Document placement
 
 - A milestone lives at one docs root, global `docs/` or a registered namespace's `docs/packages/<name>/`:
-  planned/active in its `work/roadmap/`, done/dropped in its `_archive/work/roadmap/`. A done or dropped milestone still at the
-  legacy `roadmap/_archive/` stays indexed and is reported as misplaced. The same IDs and aliases resolve in every
-  location; history visibility remains status-derived. Document rules report invalid placement without moving files
+  planned/active in its `work/roadmap/`, done/dropped in its `_archive/work/roadmap/`. IDs and aliases resolve in both
+  locations. History visibility remains status-derived. Document rules report invalid placement without moving files
   or changing lifecycle status.
 - The formal role kinds `design` (DESIGN), `domain` (DOMAIN) and `operations` (OPS) append to the public `Kind`
   values: a `system/designs/<AREA>/DESIGN-<slug>/design.md` bundle, `system/domain/<AREA>/DOMAIN-<slug>.md` or flat
@@ -314,50 +311,9 @@ under `documents_elsewhere`. It also provides the `devkit.hygiene` extensions `d
   optional safe existing workspace-relative `entrypoints` for source reading and reverse `--file` lookup; DOMAIN and
   OPS use body links instead.
 
-## Switch an installed root
-
-Use one coordinated upgrade per physical root, including each registered package separately.
-If a root mixes layouts, `docs list` keeps usable rows and warns with both paths.
-Search needs one layout for each selected glossary directory. A conflict there stops
-search with `CONFIG_INVALID` and exit 2 even without `--strict`. Reconcile the two paths
-manually on a copy before retrying.
-
-No sync or fixer performs the migration. Older clients can still create obsolete paths.
-
-1. Inventory writers and automation. Keep them on the previous tree until all can read both layouts.
-   Disable `docs-skeleton` on an existing ungrouped project before upgrading readers. If sync reports
-   `SYNC_CONFLICT`, deselect the skeleton or complete the move before retrying. Keep all project files.
-2. Pause writers. Pin the source revision and reader versions. Save configuration, receipts, live work
-   branches, approvals and untracked or ignored files separately. On a copy record IDs, aliases, status,
-   namespace, support files, path digests, links and fragments, task boundaries and work targets.
-   Repeat `devkit docs list --all-namespaces --history --limit 0` on both sides.
-3. Map every source by the table below, preserving the suffix. Apply the same mapping after a docs-root
-   `_archive/` for eligible kinds. Keep root README, `remarks/`, `specs/` and unrelated files in place.
-   Stop for unknown content within a moved prefix, unsafe links, case collisions, mixed evidence or an
-   occupied destination. Compare both files before manual reconciliation.
-4. Move each verified file into an absent destination on the copy. Carry whole bundles, including their
-   local materials, decisions and support. Repair relative links in both directions and active boundaries
-   and targets. Check moved remarks anchors against their source and obtain fresh verification if needed.
-   Keep historical paths and approvals tied to the original revision.
-5. Check the same IDs, scopes, links and open work with `devkit docs resolve`, `devkit docs refs`,
-   `devkit get-context docs`, `devkit rules check` and the applicable workflow commands. Verify
-   `devkit sync --dry-run` before reselecting the skeleton. Recheck the original tip and digests
-   immediately before publishing the reviewed switch as one change.
-6. On interruption preserve the candidate and original. Compare the published tip before retrying.
-   For a pending sync follow its journal recovery advisory. Restore the matched readers, files, links and
-   work records from the pinned copy if the switch failed. Keep intervening edits separately and refresh
-   the comparison before resuming. Once the grouped root verifies, skip further moves.
-
-| Previous | Destination |
-| --- | --- |
-| `steering/` | `reference/background/` |
-| `capabilities/`, `usecases/`, `ux/` | Same kind under `behavior/` |
-| `architecture/`, `designs/`, `domain/` | Same kind under `system/` |
-| `development/`, `operations/` | Same kind under `reference/` |
-| `decisions/<month>/` | `decisions/records/<month>/` |
-| `materials/` | `decisions/materials/` |
-| `roadmap/`, global `proposals/` | Same kind under `work/` |
-| `invariants/` where delivered | `direction/invariants/` with adjacent support |
+If old files remain in a project or package, move them manually to the grouped locations in
+`CAP-DOCS-document-model#purpose-groups`. Compare occupied destinations before moving anything.
+The skeleton and document writers refuse affected writes until the old files are gone.
 
 ## Bundle and subagents
 
