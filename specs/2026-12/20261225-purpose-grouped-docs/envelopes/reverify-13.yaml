@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:18:38.037197Z'
+status: completed
+review: review-14.yaml
+summary: Resolved review-14 findings 1 and 2 together. The logical and physical grouped paths agree when the previous name redirects to the real source. Missing setup candidates check for old files before lookup. A fresh Host-directed round 5 follows under resolution-08.
+findings:
+- issue: Read-only inspection rejects the grouped source when the previous path links to it.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:68-69 applies the previous-directory identity check in both modes. CAP-DLV-uiux-improvement §4.1 line 284 keeps grouped inspection available. scratch/purpose-grouped-docs/d9-review14/test_read.py:28 observed LINK_SOURCE_INVALID exit 2 for both implicit and explicit --check after a clean exit 0 before adding the old symlink.
+  failure_condition: A real grouped directory contains PRODUCT.md and the old path is a symlink to that directory. Setup correctly refuses, but --check on the grouped path also fails.
+  suggested_action: Distinguish a grouped request from an old request during read-only inspection when both name the same directory. Keep setup blocked and the old spelling invalid. Cover both implicit and explicit grouped inspection.
+  resolution: resolved
+  severity: P1
+- issue: 'recurs: review-13.yaml #2; Explicit setup still omits the manual move instruction for a grouped path containing a parent traversal.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:67-76 leaves .. unresolved and -ef cannot identify a missing final directory. scratch/purpose-grouped-docs/d9-review14/test_read.py:37 observed exit 2 with only LINK_SOURCE_INVALID and FIX_SOURCE. AC-02 and CAP-DLV-uiux-improvement §4.1 lines 281-283 require the previous path and manual remedy.
+  failure_condition: The old source contains PRODUCT.md. docs/decisions/materials exists but its impeccable child is absent. Setup receives docs/decisions/materials/../materials/impeccable.
+  suggested_action: Resolve the existing parent physically before comparing the missing final component to the default source. Preserve symlink semantics and test the remedy and unchanged tree for equivalent relative and absolute arguments.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- Full affected run in progress at 4f9005f7b.
+checks:
+  tests: PASS at 4f9005f7b. All 36 integration tests for the helper and all three review-14 probes passed. Before the fix the three probes and three new regressions failed.
+diff_scope:
+  base: bde6150d13a6ab7fa725423520731ca8f29b9267
+  head: 4f9005f7bfe9e4467dc41b6cdb5307d0b57d0374
