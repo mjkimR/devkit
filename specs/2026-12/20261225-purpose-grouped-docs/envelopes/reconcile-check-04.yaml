@@ -1,0 +1,23 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:37:42.698363Z'
+status: completed
+summary: round 4; closes reconcile-check-03; All three findings resolved. CAP-DOCS-namespaces preserves generic package context mirrors, DESIGN-choice-identity classifies grouped paths directly, and CAP-DLV-cli-and-output distinguishes old proposal paths from blocked grouped writes. All 1,731 reflection targets and 19 formal owners match the full comparison.
+findings: []
+assumptions:
+- The Host retains the invariant proposal placement correction before promotion. This change reserves direction/invariants without delivering an indexed invariant kind.
+- Isolation was emulated through explicit worktree-scoped reads, git -C and caller-owned before/after HEAD, index and tree comparisons. No outside project files were read. Authorized uv commands used the supplied runtime and cache. No writes, probes, staging or commits were performed.
+unverified_areas:
+- No independent browser session or test suite rerun. The caller owns the ongoing affected suite and final snapshot comparison.
+checks:
+  policy: PASS SDD continuation matched plan-purpose-grouped-docs-fc24c986. HEAD matched the assigned revision before and after review.
+  inventory: PASS All 10 round paths and 2,237 full paths matched the supplied inventories. All 1,731 targets were unique and marked modified. All 1,704 blueprint paths, 41 draft names and 19 formal owner IDs were present. The 859 handoff files mapped uniquely, with only DESIGN-choice-identity and ADR-grouped-docs-only added. All 239 local Markdown links resolved. The remaining match was a literal syntax example.
+  closure: 'PASS Reconcile-check-03 #1 resolved by docs_layout.py:68–77, context_documents.py:30–45 and test_context_documents.py:61–95 against CAP-DOCS-namespaces:162–172. For #2, DESIGN-choice-identity:22–38 matches repositories/choices.py:30–70. For #3, CAP-DLV-cli-and-output:76–89 matches workflow/usecases/workspace.py:171–197 and units.py:62–69.'
+  reflection: PASS Rechecked grouped discovery, glossary selection, sync preflight, workflow paths, pinned graph classification, historical entrypoint binding, Viewer discovery, release inputs and choice identity and ordering. No delivered rule or document remains marked planned.
+  lint: PASS git diff --check for the round and full comparison.
+  tests: SKIP Caller reported 85 focused tests, 148 preflight comparisons, eight provider-context comparisons, lint, type, sync and 26 CI rules passed at 70b95498bbe4a3edb5d39d913d915afce58445a6. Only review-21 changed afterward.
+diff_scope:
+  base: 9d8793d6424a787a6c5202eeeb13836b81a67bc1
+  head: 13cc5894dc171f301aa3cbc94ee030e0630f1d9f
