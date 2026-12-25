@@ -11,14 +11,13 @@ export const documentId = (doc: RepositoryDocument | null | undefined): string =
 			: typeof doc?.meta.reconcile_id === 'string'
 				? doc.meta.reconcile_id
 				: '';
+// Keep the full group and kind pairs in sync with devkit-docs' archivable_directories().
+const ARCHIVED =
+	/^docs\/_archive\/(behavior\/capabilities|behavior\/usecases|behavior\/ux|system\/architecture|system\/designs|system\/domain|reference\/operations|work\/roadmap)\//;
+
 /** Strip a package root and the archive marker only for an archivable group and kind. */
 export const localDocsPath = (path: string) =>
-	path
-		.replace(/^docs\/packages\/[^/]+\//, 'docs/')
-		.replace(
-			/^docs\/_archive\/(?=(?:behavior\/(?:capabilities|usecases|ux)|system\/(?:architecture|designs|domain)|reference\/operations|work\/roadmap)\/)/,
-			'docs/'
-		);
+	path.replace(/^docs\/packages\/[^/]+\//, 'docs/').replace(ARCHIVED, 'docs/$1/');
 
 /** Old files can be opened from Files but cannot own a document in the checkout. */
 export const isPreviousPath = (path: string) =>
