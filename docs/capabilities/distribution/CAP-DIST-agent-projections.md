@@ -175,14 +175,15 @@ Roles that run on one generic subagent share its model level (§3): the four spe
    on every host.
    `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 
-A role file is overridable like any managed document (`.devkit/overrides/<bundle>/roles/<role>.md`); host settings
-are overridden on the generic subagent (`.devkit/overrides/essential/subagents/<subagent>.md`). A project without
-the `essential` bundle receives no generic subagent; a skill that assigns one then stops that delegation and reports
-the cause (`CAP-DLV-deep-research`). A generic subagent's role key is `essential:<subagent>`: the `docs:<subagent>`
-role keys and `.devkit/overrides/docs/subagents/` overrides of releases that shipped it in the `docs` bundle map to
-`essential:<subagent>` and `.devkit/overrides/essential/subagents/` with no alias (`ADR-essential-delegation-package`).
-A user-global skill of the same name can shadow a projected `essential:skills` skill; `CAP-DIST-essential-bundle` states
-the check to make before selecting that preset.
+A role file is overridable like any managed document (`.devkit/overrides/<bundle>/roles/<role>.md`); host settings are
+overridden on the generic subagent (`.devkit/overrides/essential/subagents/<subagent>.md`). A project without the
+`essential` bundle receives no generic subagent; a skill that assigns one then stops that delegation and reports the
+cause (`CAP-DLV-deep-research`), except `orchestrate`, which replaces it
+(`CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate`). A generic subagent's role key is
+`essential:<subagent>`: the `docs:<subagent>` role keys and `.devkit/overrides/docs/subagents/` overrides of releases
+that shipped it in the `docs` bundle map to `essential:<subagent>` and `.devkit/overrides/essential/subagents/` with
+no alias (`ADR-essential-delegation-package`). A user-global skill of the same name can shadow a projected
+`essential:skills` skill; `CAP-DIST-essential-bundle` states the check to make before selecting that preset.
 
 ### Moonshot Subagent
 

@@ -29,8 +29,11 @@ If the active workflow limits delegation more tightly, its limits override this 
    return. Keep the write boundaries of concurrent leads disjoint.
 3. Tell each lead that it leads the task: it splits the task, dispatches the parts to subagents within its boundaries,
    then integrates and checks their results. Subagents it runs together get disjoint write boundaries, and overlapping
-   parts run in sequence. If a check of a part fails, the lead allows one repair, then stops that part and reports it.
-4. Tell each lead to return only to you, to start no other lead and to forbid its subagents to delegate.
+   parts run in sequence. If a check of a part fails, the lead has it repaired while each attempt narrows the
+   cause or leaves less broken. If an earlier failure returns or nothing improves, it changes the approach. If that
+   makes no progress either, it reports what stays broken.
+4. Tell each lead to return only to you. Unless deeper nesting clearly helps, tell it to start no other lead and to
+   keep its subagents from delegating.
 5. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one
    line and assign that work directly.
 
@@ -84,24 +87,27 @@ Limits from a parent agent or the active workflow override these steps.
 If the user asks for more active or broader delegation, split independent work finer and start more subagents up to the
 host's limit, each with a distinct assignment unless a selected pattern needs competing attempts.
 
-1. If no task is given or under discussion, ask for one and start nothing. Otherwise make at most three quick lookups,
-   then split the task into units before deeper reading. A unit is one question or one change with its own finish
-   condition. Dependent steps that need no decision of yours between them, such as finding a cause, fixing it and
-   running its check, are one unit for one subagent; do not split them into a `scout` and then an `implementer`.
+1. If no task is given or under discussion, ask for one and start nothing. Otherwise make only the quick lookups
+   you need to split it, then split the task into units before deeper reading. A unit is one question or one change
+   with its own finish condition. Dependent steps that need no decision of yours between them, such as finding a cause,
+   fixing it and running its check, are one unit for one subagent; do not split them into a `scout` and then an
+   `implementer`.
 2. Except for the actions in step 3, hand off every unit of hands-on work: exploration, edits, tests and research.
    Hand off a unit whatever its size, and the remaining steps of a chain in order. In doubt, hand it off.
-3. Do only the following yourself:
+3. Unless the host has no subagents, do only the following yourself:
    - Make the plan and decisions, integrate results with the comparisons in Boundaries, and talk to the user.
    - Make the quick lookups in step 1.
    - Do a single trivial action whose brief would take longer than the action, unless the workflow requires delegation
      or independent verification. Several trivial actions in a row are one unit: hand them off together.
 4. Tell the user in one line what is starting now and anything a limit removed.
-5. Record the state that Boundaries compares, then send all ready handoffs in one message, up to the host's limit, and
-   queue the rest.
+5. Note any state you will compare later (Boundaries), then send all ready handoffs in one message, up to the host's
+   limit, and queue the rest.
 6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
 7. Start each dependent unit when its own inputs arrive, not when every subagent is done.
-8. If a required check of a change fails, hand off one repair with the failure output. It is unfinished work, not rework.
-   If the check fails again, stop that unit and report it.
+8. If a required check of a change fails, hand off a repair with the failure output. It is unfinished work, not rework.
+   Continue while each attempt narrows the cause or leaves less broken. If an earlier failure returns or nothing
+   improves, change the approach. If that makes no progress either, stop and report what stays broken and what would
+   unblock it.
 9. If results conflict, show the user both claims and their evidence.
 10. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
     user in your final reply.
@@ -133,19 +139,18 @@ its task.
 
 - Name each writer's assigned paths in its prompt. Give each file one owner at a time, including yourself.
 - Ask each writer for actual changed paths, check results and any checks it could not run.
-- If a writer's subagent definition does not state `Host projection: native.`, its status is not `native` (emulated or
-  unverified). Record `git rev-parse HEAD`, `git status` and `git diff` once before and once after each batch of
-  concurrent writers that includes one: before its first such writer starts, even if other writers are already
-  running, and after the batch ends. A batch ends when no writer is running.
+- When writers finish, check the actual changes against their reported paths and assigned scopes in the way that fits.
+  A good default, above all when a writer's subagent definition does not state `Host projection: native.` (its status is
+  then not `native`: emulated or unverified), is to note `git rev-parse HEAD`, `git status` and `git diff` before the
+  first writer of a batch starts and to compare once after the batch. A batch ends when no writer is running.
   If HEAD moves, inspect the revision changes with `git diff <before> <after>` even when the worktree is clean.
-  Compare committed changes, pre-existing edits, staged changes (`git diff --cached`) and untracked file contents
-  within authorized read scope with the writers' combined reported paths and assigned scopes.
-- Treat a lead and its subagents as one writer whose assigned paths are the lead's. Its status is not `native` when it
-  may start a writer whose status is not. Ask the lead for the combined changed paths.
-- On every host, compare the worktree, index and HEAD once before and once after each batch of concurrent `scout` or
-  `reviewer` assignments, not around each one. A batch ends when no reader is running.
-  Include pre-existing edits and authorized untracked contents as for writers.
-  If comparison is unavailable, report the unverified boundary.
+  Include pre-existing edits, staged changes (`git diff --cached`) and untracked file contents within authorized read
+  scope.
+- In that comparison, treat a lead and its subagents as one writer whose assigned paths are the lead's. Its
+  status is not `native` when it may start a writer whose status is not. Ask the lead for the combined changed paths.
+- `scout` and `reviewer` assignments need no comparison of their own. If something suggests that one of them wrote, for
+  example an unexpected file, inspect `git log`, `git status` and `git diff` against the edits you know of and report
+  what you cannot attribute.
 - For readers and writers sharing a worktree, account for authorized concurrent edits.
   Report uncertain attribution separately. Preserve all edits and report a confirmed change by a worker
   outside its write scope as a failure.
@@ -153,5 +158,6 @@ its task.
   If its location is unknown, locate and verify the invoked skill first.
   Verify the role file exists and include its absolute path in the read boundary.
   Tell the `role-worker` or `reviewer` to read it first.
-- If a generic subagent this skill routes to is not available on the host, stop that delegation and report the
-  missing subagent to the user; never substitute another subagent type.
+- If a generic subagent this skill routes to is not available on the host, give the work to another available subagent
+  under the same boundaries and tell the user what changed. Claim no isolation or independence that the replacement
+  lacks. If the host has no subagents, do the work directly and say so.

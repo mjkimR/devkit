@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T02:28:33.308168Z'
+status: completed
+summary: Orchestrate continues repairs while they make progress, replaces a missing subagent and leaves lookups, comparisons and nesting depth to judgment. SDD is unchanged. Whether a coordinator judges progress well is untested.
+findings: []
+checks:
+  tests: 'PASS at 73f2eaba0: just test-affected 270 passed, no e2e test selected'
+  build: PASS devkit-essential wheel at 73f2eaba0
+  lint: PASS lint-check, pyright and rules check --ci at 73f2eaba0
+diff_scope:
+  base: 30597fa5b0c5d85753716aa488fc147e2bc1c42e
+  head: be3879694d7ff7af892fd4f909e5646b4a6605d0
+activity_effort: medium

@@ -9,6 +9,8 @@ proposal: SPEC-orchestrate-fast
 
 # [ADR-active-orchestrate-delegation] Active delegation as the only orchestrate behavior
 
+Superseded in part by `ADR-orchestrate-fewer-limits`: the clauses "Readers, and writers on a host without native projection, are compared once per concurrent batch" and "A failed required check of a change gets one repair" as fixed limits only; a repair stays unfinished work and not rework.
+
 ## 1. Context & Problem Statement
 
 `ADR-orchestration-stance-as-docs-skill` names aggressive parallel delegation and a lean main context as a driver. Up
@@ -77,7 +79,7 @@ the user to select.
 - Readers, and writers on a host without native projection, are compared once per concurrent batch. →
   `CAP-DIST-essential-bundle#batch-comparison` (MUST)
 - A failed required check of a change gets one repair, which counts as unfinished work and not as rework. →
-  `CAP-DIST-essential-bundle#bounded-repair` (MUST)
+  `CAP-DIST-essential-bundle#repair-of-failed-checks` (MUST)
 - Review and rework still start only on request. → `CAP-DIST-essential-bundle#review-timing` (MUST)
 
 ## 5. Consequences

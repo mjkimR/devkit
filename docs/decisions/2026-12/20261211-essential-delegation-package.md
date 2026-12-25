@@ -10,6 +10,8 @@ created_at: 2026-12-11
 
 # [ADR-essential-delegation-package] Generic delegation assets in a devkit-essential package
 
+Superseded in part by `ADR-orchestrate-fewer-limits`: the clause "An absent generic subagent still stops that delegation with a report; no consumer falls back to a host's general subagent" for `orchestrate` and the product review it coordinates only.
+
 ## 1. Context & Problem Statement
 
 `ADR-generic-subagents-in-docs-bundle` placed `role-worker`, `scout`, `reviewer` and `implementer` in the `docs`

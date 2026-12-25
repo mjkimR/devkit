@@ -24,8 +24,11 @@ If the active workflow limits delegation more tightly, its limits override this 
    return. Keep the write boundaries of concurrent leads disjoint.
 3. Tell each lead that it leads the task: it splits the task, dispatches the parts to subagents within its boundaries,
    then integrates and checks their results. Subagents it runs together get disjoint write boundaries, and overlapping
-   parts run in sequence. If a check of a part fails, the lead allows one repair, then stops that part and reports it.
-4. Tell each lead to return only to you, to start no other lead and to forbid its subagents to delegate.
+   parts run in sequence. If a check of a part fails, the lead has it repaired while each attempt narrows the
+   cause or leaves less broken. If an earlier failure returns or nothing improves, it changes the approach. If that
+   makes no progress either, it reports what stays broken.
+4. Tell each lead to return only to you. Unless deeper nesting clearly helps, tell it to start no other lead and to
+   keep its subagents from delegating.
 5. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one
    line and assign that work directly.
 

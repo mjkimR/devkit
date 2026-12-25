@@ -88,8 +88,9 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
    of the author and keep fixes separate from evidence collection.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 9. **Missing generic subagent in orchestrate**: IF a generic subagent the `orchestrate` skill routes to is not
-   available on the host, THEN the skill MUST direct the agent to stop that delegation and report the missing
-   subagent, and MUST NOT substitute another subagent type.
+   available on the host, THEN the skill MUST direct the agent to give the work to another available subagent under
+   the same boundaries, to tell the user what changed and to claim no isolation or independence the replacement lacks.
+   On a host without subagents it MUST direct the agent to work directly and say so.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 10. **Caller contract in descriptions**: Each generic subagent's `description` MUST state, in at most two sentences,
     when to select it and the brief inputs its caller supplies or withholds: `implementer` an assigned write scope and
@@ -195,9 +196,9 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py`.
 32. **Coordinated product review**: WHILE `orchestrate` coordinates a product review, WHEN the user requests
-    alternatives or the review reaches a major design fork, the coordinator MUST test the assumptions of
-    `moonshot` alternatives against `scout` evidence, giving `moonshot` only the goal, outcomes and constraints
-    and reporting unavailable roles without substitution.
+    alternatives or the review reaches a major design fork, the coordinator MUST test the assumptions of `moonshot`
+    alternatives against `scout` evidence, giving `moonshot` only the goal, outcomes and constraints and reporting an
+    unavailable role, its replacement and what the replacement lacks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py`.
 33. **Product review decision**: WHEN conducting a full review, `product-review` MUST compare the baseline,
     combined design and minimum option on the same typical task and consequential exception through recovery,
@@ -223,10 +224,10 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py` check deployed files,
     links and matching copies. Review covers selection and delegation.
 38. **Active delegation**: `orchestrate` MUST direct the coordinator to hand off every unit of exploration, edits,
-    tests and research whatever its size, to hand off when in doubt and to keep only these actions for itself
+    tests and research whatever its size, to hand off when in doubt and to keep only these actions for itself on a host with subagents
     (`ADR-active-orchestrate-delegation`):
     - the plan, decisions, integration of results and talking to the user
-    - at most three quick lookups before the first dispatch
+    - the quick lookups it needs to split the task
     - a single trivial action whose brief would take longer than the action, unless the workflow requires delegation or
       independent verification; several in a row are handed off together
 
@@ -253,18 +254,17 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 44. **Outside limits**: The `orchestrate` skill MUST state that limits from a parent agent or the active workflow
     override its dispatch steps.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-45. **Batch comparison**: `orchestrate` MUST direct the coordinator to compare the worktree, index and HEAD once before and
-    once after each batch of concurrent `scout` or `reviewer` assignments on every host, and each batch of concurrent
-    writers that includes one whose subagent definition does not state `Host projection: native.`
-    - The record for a writer batch precedes its first such writer, even if other writers are already running.
-    - A batch ends when none of its kind, readers or writers, is running.
-    - A writer batch is checked against the combined reported paths and assigned scopes, committed changes included.
-    - Uncertain attribution and an unavailable comparison are reported, and a confirmed change outside a write scope is
-      a failure.
-
+45. **Batch comparison**: WHEN a batch of concurrent writers ends, `orchestrate` MUST direct the coordinator to check
+    the actual changes against the reported paths and assigned scopes, and SHOULD recommend one comparison of
+    worktree, index and HEAD before and after the batch, above all for a writer whose subagent definition does not
+    state `Host projection: native.` Readers need no comparison; WHEN something suggests that one wrote, the
+    coordinator inspects the current state against the known edits. Uncertain attribution is reported, and a confirmed
+    change outside a write scope is a failure.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-46. **Bounded repair**: IF a required check of a change fails, THEN `orchestrate` MUST direct the coordinator to hand off
-    one repair with the failure output, and to stop the unit and report it when the check fails again. This repair is unfinished work, not the rework that **Review timing** limits.
+46. **Repair of failed checks**: IF a required check of a change fails, THEN `orchestrate` MUST direct the coordinator
+    to hand off a repair with the failure output and SHOULD recommend continuing while attempts make progress, then
+    changing the approach, and stopping with a report of what stays broken when that makes no progress either. This
+    repair is unfinished work, not the rework that **Review timing** limits.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 47. **Skill purpose check**: WHEN polishing a skill, the critic MUST state the result a user should observe from an
     ordinary request and report, as an unapplied proposal:
@@ -281,8 +281,9 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     coordinator to start one `role-worker` as the lead of each independent task, all together up to the host's limit.
     Without that request the coordinator assigns every task directly.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-49. **Lead depth**: The orchestration stance MUST direct a lead to return only to its coordinator, start no other lead
-    and forbid its subagents to delegate, and MUST let a tighter limit of the active workflow override the request.
+49. **Lead depth**: The orchestration stance MUST direct a lead to return only to its coordinator, SHOULD recommend
+    that it starts no other lead and that its subagents do not delegate unless deeper nesting clearly helps, and MUST
+    let a tighter limit of the active workflow override the request.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 50. **Lead fallback**: IF a task has no parts worth separate subagents or the host cannot start a subagent from a
     subagent, THEN the stance MUST direct the coordinator to say so in one line and assign that work directly.
@@ -292,8 +293,8 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     whose status is not `native`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 52. **Lead dispatch bounds**: The orchestration stance MUST direct a lead to give subagents that run together disjoint
-    write boundaries, run overlapping parts in sequence and allow one repair of a failed check before it stops that
-    part and reports it.
+    write boundaries and to run overlapping parts in sequence, and SHOULD recommend the same course for the repair of
+    a failed part as **Repair of failed checks**.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 
 ## 4. Interfaces and Data Contracts
@@ -311,7 +312,7 @@ distinct review concerns. The active workflow retains its permissions, roles and
 
 The bundle ships no root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.
 `[presets] essential = false` opts the bundle out; delegations that assign a generic subagent then stop with a report
-(`CAP-DIST-agent-projections`).
+(`CAP-DIST-agent-projections`), except in `orchestrate` (`CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate`).
 
 Role keys and host-setting overrides of the generic subagents moved with them, with no alias:
 
