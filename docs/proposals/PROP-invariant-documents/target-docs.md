@@ -502,19 +502,23 @@ text that agents follow:
 
 No rule needs a changed command.
 
-If a settled rule contradicts a live one, the live text also moves, as the active rule, and the settled text lands as a
-`[planned]` rule that replaces it under its own name. No live rule disappears with the move. The model represents the
-settled text, planned rules included.
+The 23 rules replace the live texts that they contradict, in the same change as `shared-backlog`. Only if Development's
+recheck finds a further contradiction does the live text move as the active rule, with the settled text as a `[planned]`
+rule that replaces it under its own name. No live rule disappears unnoticed. The model represents the settled text,
+planned rules included.
 
-**Identifier of a change** (user). `retry-reuses` needs an identifier that survives rewritten commits.
+**Identifier of a change**. `retry-reuses` needs an identifier that survives rewritten commits.
 
 - The Host creates one fresh ID for each published change of a request and writes it into the commit message as the trailer
-  `Request-Change: <id>`. A rebuilt change keeps the ID, and a squash keeps the line.
+  `Request-Change: <id>` (user). A rebuilt change keeps the ID, and a squash keeps the line.
 - A claim publishes its `plan-<slug>` branch with a first commit of its own that carries the trailer and names the task. Two
-  claims from the same base then differ, and Git rejects the second push.
+  claims from the same base then differ, and Git rejects the second push. A retry of a claim searches this branch.
 - A retry reads the ID from its surviving candidate commit and searches the whole message text of the published history.
 - If the candidate is gone or has no trailer, the change cannot be shown to be missing. The retry then never rebuilds. It
   reuses a pickup or return that `pickup.yaml` or `returned_to` proves to be its own, and otherwise reports and stops.
+
+The last three points follow from the trailer and from the confirmed case that a history too short to show a change is
+reported. `draft-claim`, `retry-reuses` and `retry-rebuilds` state them as rules.
 
 `shared-backlog` states these steps. `DESIGN-proposal-handoff` states the format, and its example of a lost acknowledgment
 follows them. The pickup evidence keeps its present fields. The model assumes that a candidate survives and does not cover
@@ -523,7 +527,8 @@ the last case. A test in a throwaway repository showed that this repository's co
 **The `shared-backlog` instruction** (user). Bundle text may not cite this repository's documents, so
 the instruction keeps its own statements. The last wave adds the 23 rules and the trailer. The instruction ships with the docs bundle, so
 every project that installs it gets the changed procedure, also without an invariant document. The release notes name
-both. `AGENTS.md` of this repository tells an editor of the instruction to compare it with the invariant document.
+both. `AGENTS.md` of this repository tells an editor of the instruction to compare it with the invariant document. The retry step
+in `proposals-catalog.md` of the `spec` skill restates the old match and changes in the same wave.
 
 ## 2. Use cases
 

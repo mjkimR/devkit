@@ -163,8 +163,8 @@ checks as they are. Its agents follow the settled rules too, because the `shared
 
 ### Planning decisions
 
-- **Checker pin in the configuration** (user). One entry in `.devkit/config.toml` names path, version and SHA-256 for all models of
-  a project, not one per model. A changed pin makes every record stale.
+- **Checker pin in the configuration** (user). One entry in `.devkit/config.toml` names version and SHA-256 for all models of
+  a project, not one per model. It also holds the path of the file. A changed pin makes every record stale.
 - **The record binds one run.** It covers the modelled rules, the subject section, the model files, the configuration list
   and the checker, and holds one digest over all of them. Two branches that each ran the model therefore need a new run after
   their merge.
@@ -177,9 +177,9 @@ checks as they are. Its agents follow the settled rules too, because the `shared
 - **No `entrypoints` on invariant documents.** Code belongs to the capabilities that follow them; a single rule may carry
   its own `Entrypoints:` line.
 - **`RULE-capability-rule-ids` and `CAP_RULE` keep their names.** Projects and scripts use them.
-- **No live rule disappears.** 44 of the 67 rules are current. The instruction lacks 23 or states them differently, and no
-  rule needs a changed command (`MAT-request-ownership-current-state`). If a settled rule contradicts a live one, both stand in the document, the
-  settled one as `[planned]`. This proposal fixes no command.
+- **The settled rules replace the live texts they contradict.** 44 of the 67 rules are current. The instruction lacks 23 or
+  states them differently, and these land as active rules in the same change as the instruction. No rule needs a changed
+  command (`MAT-request-ownership-current-state`), and this proposal fixes none.
 - **The `shared-backlog` instruction gains the 23 rules** (user). Agents follow the instruction and not the document, so
   the rules have no effect without it.
 - **A published change of a request carries a commit trailer** `Request-Change: <id>`, by which a retry finds it (user). The present

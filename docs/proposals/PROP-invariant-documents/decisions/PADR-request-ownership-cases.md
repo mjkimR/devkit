@@ -40,8 +40,10 @@ tasks own one request, a retry undoes a later change or finished work lands on a
 ## 4. Decision Outcome
 
 Chosen: the selected column. The published ref decides each case, because sessions and clones share nothing else (second
-driver). The user confirmed them, except two clauses that follow from others: the condition on a published successor in
-clause 8 follows from the first driver, and the first commit of a claim in clause 4 from the trailer in clause 2. INV-request-ownership (planned) states them as rules.
+driver). The user confirmed them, except three parts that follow from others. The condition on a published successor in
+clause 8 follows from the first driver. The first commit of a claim in clause 4 follows from the trailer in clause 2. That a
+retry without its candidate never rebuilds, in clause 2, follows from the confirmed case of a history too short to show a
+change. INV-request-ownership (planned) states them as rules.
 
 1. Several sessions of the owning task may work at once. Work lands only if the attempt is open at the tip it merges onto.
 2. A retry reuses its change if the history shows its identifier. It rebuilds the change if the complete history shows that

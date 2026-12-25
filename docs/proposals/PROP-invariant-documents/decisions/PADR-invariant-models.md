@@ -53,7 +53,7 @@ project-supplied checker keeps Java away from projects without models.
 2. A devkit command runs every configuration and compares it with its expected result, including the runs that must fail
    (user). → CAP-DOCS-invariant-models (planned).
 3. The project supplies and pins the checker file; devkit downloads nothing (user). One pin in `.devkit/config.toml` with
-   path, version and SHA-256 serves all models of a project (user). → CAP-DOCS-invariant-models (planned).
+   version and SHA-256 serves all models of a project (user); the same entry names the file's path. → CAP-DOCS-invariant-models (planned).
 4. A missing Java or checker is a failure (user). → CAP-DOCS-invariant-models (planned).
 5. Only a complete passing run writes the record: one digest over all inputs together and one for each input. The joint
    digest makes a merge of two separate runs fail until the model has run again. → CAP-DOCS-invariant-models (planned).
