@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:41:52.636145Z'
+status: completed
+review: review-16.yaml
+summary: Review-16 finding 1 resolved. The grouped source now rejects previous materials in project and package paths, including archives, before setup and inspection. The previous name cannot opt into grouped reads. Tests assert unchanged trees and cover both directions with a shared docs link. The change affects checks beyond the reported location and requires Host-directed round 7 under resolution-10.
+findings:
+- issue: Grouped inspection accepts a redirect through the invalid previous source when that source is itself a symlink.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:75-81 tests for any redirect on the previous branch without establishing its direction. scratch/purpose-grouped-docs/d11-review16/test_order.py:26-43, test_order[True-True], returned [0, 0, 2, 2] at fba758442 versus [2, 2, 2, 2] at f76726627 for implicit grouped inspection, explicit grouped inspection, old inspection and setup. Both grouped checks now report LINK_CLEAN. CAP-DLV-uiux-improvement §4.1 lines 281-284 invalidates the previous source. AC-02 and CAP-DOCS-docs-bundle#root-selection require grouped live reads.
+  failure_condition: The only PRODUCT.md lives in docs/materials/context. docs/materials/impeccable links to context, docs/decisions/materials/impeccable links to ../../materials/impeccable, and the root link names docs/materials/context/PRODUCT.md. The grouped lookup depends directly on the invalid previous source and terminates under the previous materials prefix. This is a default lookup through the exact old source, not an independent custom source.
+  suggested_action: Reject a grouped redirect back through the previous source into the previous materials tree. Preserve the forward redirect and shared-docs controls. Add the inverse chained case to test_inspection_distinguishes_the_direction_of_a_context_redirect, checking both grouped inspections, old inspection, setup refusal and unchanged bytes.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- Full affected suite running at 808c4a95a.
+checks:
+  tests: PASS at 808c4a95a2cd1df835f9f9b590e9ababc8af3d6c. Before the fix 12 new integration cases and five real Git probes failed. Afterward all 59 helper tests and 12 independent probes pass.
+diff_scope:
+  base: fba758442ff085a9a60b9ba59bf080dba9074e63
+  head: 808c4a95a2cd1df835f9f9b590e9ababc8af3d6c
