@@ -63,7 +63,7 @@ capabilities keeps adoption gradual.
 
 Supersedes in part `ADR-capability-rule-ids`: clauses 1 and 4, that only capability documents have rules and that a rule ID starts with a capability ID.
 
-Supersedes in part `ADR-rule-references`: clauses 1, 4 and 8, that only the `CAP` prefix takes a fragment, that only capabilities have rule records and that the rule ID check reads capability documents only.
+Supersedes in part `ADR-rule-references`: clauses 1 and 4 to 8, that only the `CAP` prefix takes a fragment and that rule records, `resolve`, `refs`, their errors and the rule ID check cover capability rules only.
 
 Supersedes in part `ADR-docs-root-archive-placement`: the clauses that list seven Living Spec kind directories and eight archivable directories; `invariants/` joins both lists.
 
@@ -77,6 +77,8 @@ table that names the owners is a capability rule.
 
 - Good: a reader or a model can check one document for missing and conflicting rules.
 - Good: a project without invariant documents changes nothing in its documents.
+- Bad: if the settled rules enter the `shared-backlog` instruction (proposed), agents in every project with the docs bundle
+  follow them, also without an invariant document.
 - Bad: `INV-` becomes a document prefix in every project. A code span such as `INV-1001` stays plain text, because an ID
   needs a letter in its first word. A code span such as `INV-ACME-7` is reported as an unresolved ID.
 - Bad: a frontend test source that declares its capabilities cannot link a rule of an invariant document.

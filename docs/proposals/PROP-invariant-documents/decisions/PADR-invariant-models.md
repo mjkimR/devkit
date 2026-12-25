@@ -56,13 +56,13 @@ project-supplied checker keeps Java away from projects without models.
    path, version and SHA-256 serves all models of a project (proposed). → CAP-DOCS-invariant-models (planned).
 4. A missing Java or checker is a failure (user). → CAP-DOCS-invariant-models (planned).
 5. Only a complete passing run writes the record: one digest over all inputs together and one for each input. The joint
-   digest makes a merge of two separate runs fail. → CAP-DOCS-invariant-models (planned).
+   digest makes a merge of two separate runs fail until the model has run again. → CAP-DOCS-invariant-models (planned).
 6. `devkit rules check` compares the record with the files and fails on a difference, without starting a program (user).
    → `CAP-GOV-spec-rules` the **Model freshness** draft (MUST).
 7. Model files live in `<INV ID>/model/` beside the document (user).
    → `CAP-DOCS-document-model` the **Invariant support** draft (MUST).
-8. The manifest sorts every rule ID by how it is checked: model, other check or review. A changed text needs a new run only
-   for a rule that the model covers; a new, removed or renamed rule always needs a changed manifest.
+8. The manifest names the rules that the model represents and those it does not. A rule in neither list is an error, so
+   nobody overlooks a new rule. Only a change to a represented rule needs a new run.
    → CAP-DOCS-invariant-models (planned).
 9. This repository starts with TLA+ v1.7.4, on which the trial's results rest (user).
 
@@ -71,6 +71,8 @@ project-supplied checker keeps Java away from projects without models.
 - Good: a rule of a modelled subject cannot change unnoticed.
 - Good: runs that must fail show that a property can fail at all.
 - Good: a rewritten ID of another document, a moved line break or a removed `[planned]` marker needs no run by itself.
+- Neutral: `ADR-opt-in-contract-links` stays in force. The lists say what a model represents and not how a rule is verified
+  otherwise; tests stay optional links.
 - Bad: if a rule changes only in which other document it cites, the check does not notice it.
 - Bad: an author who changes a modelled rule needs Java and the checker, also for a wording repair. The request ownership
   model takes about four minutes with five processes.

@@ -113,7 +113,7 @@ If a moved subject leaves a capability with only purpose and scope, merge it int
 1. The subject, its shared state and what it leaves out.
 2. Numbered rules in the existing EARS form, each with the ID `<INV ID>#<slug>`.
 3. If the subject has states, a TLA+ model in `INV-<slug>/model/`. No table of states and events is written by hand; the
-   model prints one. The model's manifest sorts each rule by how it is checked: model, other check or review.
+   model prints one. The model's manifest names the rules that the model represents and those it does not.
 
 ### Checks
 
@@ -158,14 +158,15 @@ Lean is no default. Consider it for a pure function whose failure is costly and 
 - The first subject of this repository, request ownership, moved out of its current places.
 
 Consuming projects get the kind with the `docs` bundle. Only a project that keeps a model needs Java and the TLA+ checker.
-A project that writes no invariant document sees no change.
+A project that writes no invariant document keeps its documents and
+checks as they are. If the `shared-backlog` instruction gains the settled rules (proposed), its agents follow them too.
 
 ### Planning decisions
 
 - **Checker pin in the configuration.** One entry in `.devkit/config.toml` names path, version and SHA-256 for all models of
   a project, not one per model. A changed pin makes every record stale.
-- **The record binds one run.** It covers the modelled rules, the subject section, the model files, the manifest and the
-  checker, and holds one digest over all of them. Two branches that each ran the model therefore need a new run after
+- **The record binds one run.** It covers the modelled rules, the subject section, the model files, the configuration list
+  and the checker, and holds one digest over all of them. Two branches that each ran the model therefore need a new run after
   their merge.
 - **Only modelled rules need a new run.** The manifest names them. A changed rule that no model covers cannot make a model
   stale, but a rule ID that the manifest does not list is an error.
@@ -176,10 +177,13 @@ A project that writes no invariant document sees no change.
 - **No `entrypoints` on invariant documents.** Code belongs to the capabilities that follow them; a single rule may carry
   its own `Entrypoints:` line.
 - **`RULE-capability-rule-ids` and `CAP_RULE` keep their names.** Projects and scripts use them.
-- **No live rule disappears.** If a settled rule differs from current behavior, the current text moves as the active rule and
-  the settled text lands as `[planned]`. This proposal moves request ownership and fixes no command.
-- **The `shared-backlog` instruction gains the settled Host rules** that it lacks (proposed). Agents follow the instruction
-  and not the document, so the rules have no effect without it.
+- **No live rule disappears.** 48 of the 67 rules are current, 18 lack only in the instruction, and 1 needs a changed
+  command (`MAT-request-ownership-current-state`). If a settled rule contradicts a live one, both stand in the document, the
+  settled one as `[planned]`. This proposal fixes no command.
+- **The `shared-backlog` instruction gains the 18 rules** (proposed). Agents follow the instruction and not the document, so
+  the rules have no effect without it.
+- **The settled cases get their own decision record**, `PADR-request-ownership-cases`, so their reasons do not stay in trial
+  materials.
 
 ### Size
 
