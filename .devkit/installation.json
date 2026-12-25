@@ -1420,7 +1420,7 @@
     },
     ".agents/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "a596a431561672ff900fb66274ed8d65d752ca07a0eb6dec73c846122654721f"
+      "sha256": "6d38ac21973b3128db53866c7dc9b769adf03ddf2fa16165cd731180367c22c6"
     },
     ".agents/skills/deep-research/SKILL.md": {
       "mode": 420,
@@ -1896,7 +1896,7 @@
     },
     ".claude/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "a596a431561672ff900fb66274ed8d65d752ca07a0eb6dec73c846122654721f"
+      "sha256": "6d38ac21973b3128db53866c7dc9b769adf03ddf2fa16165cd731180367c22c6"
     },
     ".claude/skills/deep-research/SKILL.md": {
       "mode": 420,
@@ -2356,7 +2356,7 @@
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "a596a431561672ff900fb66274ed8d65d752ca07a0eb6dec73c846122654721f"
+      "sha256": "6d38ac21973b3128db53866c7dc9b769adf03ddf2fa16165cd731180367c22c6"
     },
     ".devkit/managed/authoring/bundle.toml": {
       "mode": 420,

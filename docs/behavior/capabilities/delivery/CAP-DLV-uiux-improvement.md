@@ -278,6 +278,11 @@ control characters. Present `PRODUCT.md`/`DESIGN.md` entries must be regular unl
 and `core.symlinks=false` return exit 2 before mutation. Each link target is the normalized relative source plus its
 fixed entry name. Equivalent absolute or differently spelled existing targets are wrong targets.
 
+The previous source `docs/materials/impeccable` is invalid. If files remain there, setup with
+the default source returns `LINK_SOURCE_INVALID` and a manual move instruction before writing.
+This includes an explicit path resolving to the default source. Empty directories do not block setup.
+Read-only inspection of the grouped source and setup with an unrelated custom source remain available.
+
 Classification order is tracked root, absent source, absent root, root nonlink, dangling link, literal target.
 A tracked root stays tracked. Replaced regular files compare with `cmp`; matching directories compare with Git's
 read-only no-index diff, disabling external diff/textconv and mode differences. Comparison diagnostics/unsupported

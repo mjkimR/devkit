@@ -384,3 +384,36 @@ def test_previous_context_is_not_the_default_source(tmp_path: Path) -> None:
     before = tree(root)
     assert run(root).returncode == 2
     assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+@pytest.mark.parametrize("spelling", ["relative", "absolute", "alias", "previous"])
+def test_explicit_source_cannot_bypass_a_competing_copy(tmp_path: Path, spelling: str) -> None:
+    root, source = repository(tmp_path)
+    previous = root / "docs/materials/impeccable"
+    previous.mkdir(parents=True)
+    (previous / "PRODUCT.md").write_text("Competing product context.")
+    (root / "alias").symlink_to(source)
+    argument = {
+        "relative": str(source.relative_to(root)),
+        "absolute": str(source),
+        "alias": "alias",
+        "previous": str(previous),
+    }[spelling]
+    before = tree(root)
+    result = run(root, argument)
+    assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
+    assert "docs/materials/impeccable" in result.stderr and "manually" in result.stderr
+    assert tree(root) == before
+    previous.rename(root / "saved")
+    assert run(root, str(source)).returncode == 0
+    assert run(root, "--check", str(source)).returncode == 0
+
+
+def test_unrelated_custom_source_is_independent_of_previous_default(tmp_path: Path) -> None:
+    root, source = repository(tmp_path, "context")
+    previous = root / "docs/materials/impeccable"
+    previous.mkdir(parents=True)
+    (previous / "PRODUCT.md").write_text("Previous product context.")
+    assert run(root, str(source)).returncode == 0
+    assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"

@@ -35,7 +35,8 @@ elif [ "${1#-}" != "${1-}" ]; then
     fail LINK_ARGUMENT_INVALID FIX_INPUT
 fi
 [ "$#" -le 1 ] || fail LINK_ARGUMENT_INVALID FIX_INPUT
-source_arg=${1-docs/decisions/materials/impeccable}
+default_source=docs/decisions/materials/impeccable
+source_arg=${1-"$default_source"}
 [ -n "$source_arg" ] || fail LINK_SOURCE_INVALID FIX_SOURCE
 
 # Sentinels preserve every path byte, including trailing newline bytes.
@@ -47,11 +48,19 @@ root=$(pwd -P && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=${root%x}
 root=${root%"$newline"}
 previous=docs/materials/impeccable
-if [ "$mode" = link ] && [ "$#" -eq 0 ] && { [ -e "$previous" ] || [ -L "$previous" ]; }; then
-    if ! remaining=$(find "$previous" ! -type d -print) || [ -n "$remaining" ]; then
-        printf 'Move %s manually to %s without overwriting existing files, then retry.\n' "$previous" "$source_arg" >&2
-        fail LINK_SOURCE_INVALID FIX_SOURCE
+previous_source_error() {
+    printf 'Move %s manually to %s without overwriting existing files, then retry.\n' "$previous" "$default_source" >&2
+    fail LINK_SOURCE_INVALID FIX_SOURCE
+}
+check_previous_source() {
+    if [ -e "$previous" ] || [ -L "$previous" ]; then
+        if ! remaining=$(find "$previous" ! -type d -print) || [ -n "$remaining" ]; then
+            previous_source_error
+        fi
     fi
+}
+if [ "$mode" = link ] && [ "$#" -eq 0 ]; then
+    check_previous_source
 fi
 setting=$(git config --bool core.symlinks 2>/dev/null)
 [ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
@@ -66,6 +75,10 @@ case "$source" in
     "$root"/*) relative=${source#"$root"/} ;;
     *) fail LINK_SOURCE_INVALID FIX_SOURCE ;;
 esac
+[ "$relative" != "$previous" ] || previous_source_error
+if [ "$mode" = link ] && [ "$#" -ne 0 ] && [ "$relative" = "$default_source" ]; then
+    check_previous_source
+fi
 # These bytes cannot be represented by the one-line path inspection contract.
 case "$source" in *"$newline"*) fail LINK_SOURCE_INVALID FIX_SOURCE ;; esac
 if printf '%s' "$source" | LC_ALL=C grep '[[:cntrl:]]' >/dev/null 2>&1; then
