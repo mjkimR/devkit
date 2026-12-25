@@ -11,7 +11,8 @@ from devkit_adaptive.features.boundary.models.record import BoundaryRecord, Resu
 from devkit_adaptive.features.boundary.repositories import git
 from devkit_adaptive.features.boundary.repositories.records import Records
 from devkit_adaptive.features.boundary.services.audit import changes
-from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice, repository
+from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice
+from devkit_adaptive.features.extensions.repositories.worktree import repository
 
 
 def _observed(repo: Path, record: BoundaryRecord) -> dict[str, Any]:

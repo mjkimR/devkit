@@ -81,6 +81,7 @@ class HeavyImportsSettings:
     extra_heavy_modules: list[str] = field(default_factory=list)
 
 
+# [SEPARATE: bundles/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules/layers/rule.py#_is_type_checking reason="each rule folder is deployed and loaded on its own"]
 def _is_type_checking(test: ast.expr) -> bool:
     return (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or (
         isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"

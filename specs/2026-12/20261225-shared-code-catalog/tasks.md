@@ -26,7 +26,7 @@ plan: PLAN-shared-code-catalog
   - **_Boundary**: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/`
   - _Requirements: AC-12_
   - **Verification**: `uv run devkit sync --check`
-- [ ] **Task 6**: Merge the five groups of equal functions or give each a reason
+- [x] **Task 6**: Merge the five groups of equal functions or give each a reason
   - **_Boundary**: `packages/devkit-development/src/`, `packages/devkit-docs/src/`, `packages/devkit-agt/src/`, `packages/devkit-dist/src/`, `libs/devkit-core/src/`, `bundles/devkit-catalog/src/devkit_catalog/cli_tool/`
   - _Requirements: AC-13_
   - **Verification**: `uv run devkit rules check`

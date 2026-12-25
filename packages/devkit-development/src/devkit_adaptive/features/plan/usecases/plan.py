@@ -16,6 +16,7 @@ from devkit_docs.utils.paths import normalize
 
 from devkit_adaptive.base.errors import BoundaryViolation, ProjectCheckMissing
 from devkit_adaptive.features.boundary.usecases.changes import TaskChangesUseCase
+from devkit_adaptive.features.extensions.repositories.worktree import repository as work_tree
 from devkit_adaptive.features.extensions.usecases.resolve import ResolveExtensionsUseCase
 from devkit_adaptive.features.plan.models.plan import (
     BASE,
@@ -166,10 +167,10 @@ class PlanUseCase(BaseUseCase):
                     notices.append(head_not_descendant(request.task, changes.record.head, changes.head))
                 task, base, head, changed = request.task, changes.record.head, changes.head, changes.changed
                 key = request.task
-                repository = git.repository(root)
+                repository = work_tree(root)
             else:
                 assert request.base is not None
-                repository = git.repository(root)
+                repository = work_tree(root)
                 base, head = revision(repository, request.base), revision(repository, "HEAD")
                 changed = tuple(git.changes(repository, base, head))
                 key = f"batch-{base}"

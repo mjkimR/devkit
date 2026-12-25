@@ -68,6 +68,7 @@ def _template_target(source: Path, target: Path, root: Path) -> bool:
     return False
 
 
+# [SEPARATE: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py#in_remark_store reason="devkit-docs owns the store layout and devkit-agt may not depend on it; a devkit-docs test keeps both equal"]
 def in_remark_store(relative: str) -> bool:
     """Whether a workspace-relative POSIX path lies under a remark store: ``docs/remarks/`` or
     ``docs/packages/<name>/remarks/``.

@@ -12,20 +12,10 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from devkit_core.core import changed_paths, dirty_paths
-from devkit_dist.features.project.repositories.project import git_toplevel
 
-from devkit_adaptive.base.errors import RepositoryUnsupported
 from devkit_adaptive.utils.git import common_dir
 
 PLAN_DIRECTORY = ("devkit-adaptive", "plan")
-
-
-def repository(root: Path) -> Path:
-    """The top level of the Git work tree containing ``root``; ``ADAPTIVE_REPOSITORY_UNSUPPORTED`` outside Git."""
-    found = git_toplevel(root)
-    if found is None:
-        raise RepositoryUnsupported(f"workspace root is not a Git worktree: {root}")
-    return found.resolve()
 
 
 def changes(root: Path, base: str, head: str) -> list[str]:

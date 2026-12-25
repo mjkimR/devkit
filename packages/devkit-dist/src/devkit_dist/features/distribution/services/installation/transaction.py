@@ -61,6 +61,7 @@ def read_json(root: Path, name: str) -> dict | None:
     return value
 
 
+# [SEPARATE: libs/devkit-core/src/devkit_core/core/files.py#_fsync_directory reason="sharing it would widen the published interface of devkit-core for five lines"]
 def _fsync_directory(path: Path) -> None:
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
     try:

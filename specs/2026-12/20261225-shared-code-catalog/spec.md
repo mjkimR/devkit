@@ -2,7 +2,7 @@
 id: SPEC-shared-code-catalog
 title: Find and reuse shared code through source markers and a topic map
 summary: Show a planner the shared symbols by topic, move a private helper to a shared owner before reuse and report equal copies of a function before commit.
-status: planned
+status: in-progress
 created: 2026-12-25
 namespace: global
 related_capabilities: [CAP-DIST-content-packages, CAP-HARN-agent-guidance, CAP-HARN-command-mount, CAP-DLV-delivery-roles, CAP-DLV-adaptive-development, CAP-DLV-maintenance-sweep, CAP-GOV-rule-authoring]
