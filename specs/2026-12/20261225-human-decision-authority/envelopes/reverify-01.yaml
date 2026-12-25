@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T06:41:34.589187Z'
+status: completed
+review: review-01.yaml
+summary: Implementer checked 2cf037d25 against the original instruction. Only temporary checklists go to task records. The one-word repair passed all 61 bundle tests, hygiene, sync and byte comparison.
+findings:
+- issue: The shortened guidance sends reusable checklists to work records too.
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md:30 drops temporary from base line 38 while the guide still owns contributor development activity.
+  failure_condition: An author could move a reusable contributor checklist into a single task's records.
+  suggested_action: Restore temporary before checklists to keep the original scope.
+  resolution: resolved
+  severity: P3
+checks: {}
