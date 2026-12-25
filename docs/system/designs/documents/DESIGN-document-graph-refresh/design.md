@@ -30,7 +30,12 @@ An input manifest includes the eligible files under `docs/` and `specs/` and the
 `.devkit/config.toml` when present. Order by the list of directory components, then filename.
 This visits the files of each directory before its children. Start a SHA-256 digest with the UTF-8
 commit ID, `unborn`, `index` or `working`. For each file append NUL, UTF-8 relative POSIX path,
-NUL and the 32 raw bytes of SHA-256 over file bytes. The lowercase hex result is the identity.
+NUL and the 32 raw bytes of SHA-256 over file bytes.
+
+Other regular files under `docs/` supply layout evidence. Skip remark stores and paths with a
+dot-prefixed component. Sort the remaining relative POSIX paths as whole strings. After the file
+digests, append NUL, `layout`, NUL and the UTF-8 path for each one. For example, a glossary YAML
+file contributes its path without a content read. The lowercase hex result is the identity.
 Decode text as UTF-8 with universal newlines for both indexing and replacement statements.
 
 Capture reserved decision and envelope YAML files (`.yaml` or `.yml`) and decision PADR Markdown

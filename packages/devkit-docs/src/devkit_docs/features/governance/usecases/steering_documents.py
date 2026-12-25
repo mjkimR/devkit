@@ -76,10 +76,15 @@ class SteeringDocumentsRule(BaseRule):
             found.extend(self._directory(ctx, root, "reference/background"))
             directory = ctx.workspace_root / root
             files = ctx.cache.find_files(directory, extensions=None)
+            legacy = f"{root}/glossary.md"
+            legacy_target = root != "docs" and ctx.is_file_targeted(legacy) and ctx.workspace_root / legacy in files
             try:
                 grouped = select_grouped((file.relative_to(directory).as_posix() for file in files), root=root)
             except ConfigError as exc:
-                if affected := next((file for file in exc.target_files if ctx.is_file_targeted(file)), None):
+                affected = next((file for file in exc.target_files if ctx.is_file_targeted(file)), None)
+                if legacy_target:
+                    affected = legacy
+                if affected:
                     found.append(
                         Violation(
                             rule_id=self.id,
@@ -90,11 +95,8 @@ class SteeringDocumentsRule(BaseRule):
                         )
                     )
                 continue
-            if root == "docs":
-                continue
-            legacy = f"{root}/glossary.md"
             destination = GROUPED["steering"] if grouped else "steering"
-            if ctx.is_file_targeted(legacy) and ctx.workspace_root / legacy in files:
+            if legacy_target:
                 found.append(
                     Violation(
                         rule_id=self.id,

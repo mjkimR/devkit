@@ -282,3 +282,14 @@ def test_mixed_package_reports_both_routes_without_suggesting_a_move(tmp_path: P
     [conflict] = check(RULE, tmp_path, {".devkit/config.toml": _namespaces("api"), **dict.fromkeys(paths, "")})
     assert all(path in conflict.message for path in paths)
     assert not conflict.fixable
+
+
+def test_legacy_glossary_target_reports_conflicting_layouts(tmp_path: Path) -> None:
+    paths = ("docs/packages/api/steering/glossary.yaml", "docs/packages/api/reference/background/README.md")
+    legacy = "docs/packages/api/glossary.md"
+    files = {".devkit/config.toml": _namespaces("api"), legacy: _doc(), **dict.fromkeys(paths, "")}
+    [conflict] = check(RULE, tmp_path, files, targets=[legacy])
+    assert conflict.file == legacy
+    assert all(path in conflict.message for path in paths)
+    assert "reconcile" in conflict.remediation.lower()
+    assert not conflict.fixable

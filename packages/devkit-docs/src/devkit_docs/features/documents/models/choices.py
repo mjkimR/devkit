@@ -21,6 +21,7 @@ class Passage:
     end: int
     text: str
     status: str
+    offset: int  # Character offset within the rule or heading body.
 
 
 @dataclass
@@ -120,8 +121,11 @@ class Source:
         text = "\n".join(self.lines[start - 1 : end])
         if not text or (narrow and (not clause or text.count(clause) != 1)):
             raise ValueError(f"empty passage or ambiguous clause {self.name}{fragment}")
+        offset = text.index(clause) if narrow else 0
         if narrow:
-            start += text[: text.index(clause)].count("\n")
+            start += text[:offset].count("\n")
             end = start
             text = clause
-        return Passage(self.name + fragment, start, end, text, "planned" if self.status == "planned" else status)
+        return Passage(
+            self.name + fragment, start, end, text, "planned" if self.status == "planned" else status, offset
+        )

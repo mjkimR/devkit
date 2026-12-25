@@ -445,3 +445,51 @@ def test_package_owner_returns_adopted_project_clause_and_refinement(workspace: 
         "mobile/steering/delegation#review",
     }
     assert {r["applicable_scope"] for r in data["items"]} == {"mobile/explicit"}
+
+
+@pytest.mark.parametrize("basis", ["Preserve choice in each mode.", "Disputed."])
+def test_exact_overlapping_fragment_keeps_one_choice(workspace: Path, write: Write, basis: str) -> None:
+    write("docs/" + STEERING, S + f"\n\nSubject: delegation\nScope: adaptive\nChoice: #value\nBasis: {basis}\n")
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(ADAPTIVE, "Scope: adaptive\nApplies: global/steering/delegation#value"),
+    )
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=int(basis == "Disputed."))
+    assert [r["owner"] for r in result["items"]] == ["global/steering/delegation#value"]
+    if basis == "Disputed.":
+        assert any("conflicting" in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize(
+    "premise, overlaps",
+    [("Host chooses. Everyone follows.", True), ("chooses. Everyone", True), ("Everyone follows.", False)],
+)
+def test_derived_premise_checks_actual_overlap(workspace: Path, write: Write, premise: str, overlaps: bool) -> None:
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Subject: acting\nOwning area: none\nScope: adaptive\nChoice: #host | Host chooses.\nBasis: derived\n"
+            f"Premise: {ADAPTIVE}#host | {premise}\nReasoning: A follower implies a host.\n\n"
+            "1. **Host**: Host chooses. Everyone follows.",
+        ),
+    )
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=int(overlaps))
+    assert bool(result["items"]) is not overlaps
+    if overlaps:
+        assert any("cyclic" in n["message"] for n in result["notices"])
+
+
+def test_owner_diagnoses_its_own_invalid_refinement(workspace: Path, write: Write) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/" + STEERING, S)
+    write(
+        "docs/packages/mobile/behavior/capabilities/app/CAP-APP-mobile.md",
+        _doc(
+            "CAP-APP-mobile",
+            P.replace("#value", "#missing").replace("Scope: explicit", "Scope: explicit\nApplies: global/delegation"),
+        ),
+    )
+    result = _json(workspace, "--owner", "CAP-APP-mobile", "--namespace", "mobile", "--strict", code=1)
+    assert [r["owner"] for r in result["items"]] == ["global/steering/delegation#value"]
+    assert any("#missing" in n["message"] for n in result["notices"])

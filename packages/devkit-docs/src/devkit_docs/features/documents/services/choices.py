@@ -171,7 +171,9 @@ class ChoiceReader:
                         if locator.partition(" | ")[0] != "#" + fragment.partition(" | ")[0]:
                             continue
                         claimed = owner.passage(locator)
-                        if fact.text in claimed.text:
+                        if fact.offset < claimed.offset + len(claimed.text) and claimed.offset < fact.offset + len(
+                            fact.text
+                        ):
                             if origin.problem:
                                 raise ValueError(f"invalid premise {premise}: {origin.problem}")
                             self._basis(owner, origin, claimed, route | {identity})
@@ -252,10 +254,13 @@ class ChoiceReader:
             raise ValueError(f"missing or incompatible adoption {target} in {mode}")
         if (
             fragment
-            and sum(
-                c.partition(" | ")[0] == "#" + fragment
-                for _, block, _ in matches
-                for c in block.fields.get("Choice", [])
+            and len(
+                {
+                    item.passage(locator)
+                    for _, block, _ in matches
+                    for locator in block.fields.get("Choice", [])
+                    if locator.partition(" | ")[0] == "#" + fragment
+                }
             )
             != 1
         ):
@@ -322,14 +327,16 @@ class ChoiceReader:
             for other, declaration, slug in links:
                 self._walk(other, declaration, mode, applicability, slug, route | {identity}, selected, seeds)
 
-    def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject]) -> None:
+    def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject], direct_paths: set[str]) -> None:
         """Add package refinements only to the exact project clause in its adopted mode."""
         for (root, subject), records in self.subjects.items():
             if root == GLOBAL or (namespace and namespace != root):
                 continue
             requested = full or (root, subject) in seeds
-            if not requested and not any(
-                row.subject == subject and row.applicable_scope.startswith(root + "/") for row in self.rows
+            if (
+                not requested
+                and not any(item.path in direct_paths for item, _ in records)
+                and not any(row.subject == subject and row.applicable_scope.startswith(root + "/") for row in self.rows)
             ):
                 continue
             for item, block in records:
@@ -348,7 +355,7 @@ class ChoiceReader:
                     and row.applicable_scope == applicability
                     and row.passage.owner == canonical
                 ]
-                if not requested and not adopted:
+                if not requested and item.path not in direct_paths and not adopted:
                     continue
                 self._check_subject((root, subject))
                 if block.problem or len(adopted) != 1 or not block.one("Within"):
@@ -395,6 +402,7 @@ class ChoiceReader:
                 for key, entries in self.areas.items()
                 if area != "none" and any(b.one("Owning area") == area for _, b in entries)
             }
+        direct_paths: set[str] = set()
         package_only = not (owner or subject or area) and namespace not in {None, GLOBAL}
         for records in self.owners.values():
             for item in records:
@@ -405,7 +413,9 @@ class ChoiceReader:
                 if package_only and item.namespace != namespace:
                     continue
                 direct = (not subject and not area and (not target or target.feature)) or (area and item.area == area)
-                if not direct and not seeds:
+                if direct:
+                    direct_paths.add(item.path)
+                elif not seeds:
                     continue
                 for block in item.declarations:
                     mode = block.scope
@@ -440,4 +450,4 @@ class ChoiceReader:
                                 self.rows.add(row)
                         except ValueError as exc:
                             self.warn(f"{item.path}:{block.line}", str(exc))
-        self._refinements(namespace, full=not (owner or area or subject), seeds=seeds)
+        self._refinements(namespace, full=not (owner or area or subject), seeds=seeds, direct_paths=direct_paths)
