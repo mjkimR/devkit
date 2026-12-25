@@ -154,7 +154,7 @@ A check limits itself to touched files, or to lines added since the base, from t
 | Key | The task ID for `--task`; `batch-<full base commit ID>` for `--base` |
 | Encoding | UTF-8, one workspace-relative POSIX path per line, newline-terminated, sorted, no duplicates |
 | Content (`--base`) | Committed paths of base..HEAD without rename detection (both names of a rename) plus uncommitted and untracked paths (`CAP-DLV-adaptive-kernel#check-inputs`) |
-| Content (`--task`) | The changed paths of the boundary audit (`CAP-DLV-adaptive-kernel#boundary-audit`): uncommitted and untracked paths except a path dirty at assignment and unchanged since; a dirty-at-assignment path whose content changed, even when it is clean now; committed paths of recorded HEAD..HEAD only when HEAD descends from the recorded HEAD (`CAP-DLV-adaptive-kernel#check-inputs`) |
+| Content (`--task`) | The changed paths of the boundary audit (`CAP-DLV-adaptive-kernel#boundary-audit`): uncommitted and untracked paths except a path dirty at assignment and unchanged since; a dirty-at-assignment path whose content changed, even when it is clean now; committed paths of recorded HEAD..HEAD only when HEAD descends from the recorded HEAD (`CAP-DLV-adaptive-kernel#check-inputs`); paths left to another recorded task of the worktree are omitted (`CAP-DLV-adaptive-kernel#shared-worktree-attribution`) |
 | Lifetime | Rewritten by each `plan` run with the same key; never tracked |
 
 ```text

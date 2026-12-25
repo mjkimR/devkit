@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T15:28:10.410552Z'
+status: completed
+summary: The adaptive Host chooses its orchestration within four fixed limits. One decision states the direction, seven decisions are superseded in whole and ten in part. The boundary commands audit tasks of one worktree apart. Whether live agents choose well is untested.
+findings: []
+checks:
+  tests: 'PASS at e9d823460: just test-affected 2922 passed, e2e tier 108 passed; full range at c0cf80a1f: 3146 and 108 passed'
+  build: PASS devkit-essential and devkit-development wheels at c0cf80a1f
+  lint: PASS lint-check, pyright and rules check --ci at c0cf80a1f; ruff and rules check at e9d823460
+diff_scope:
+  base: c13c37e6684eb3851618bba4b5ca87a9551fc945
+  head: 5d6f64160770ab0d118ab0d6ef6387c3aa7fb8c1
+activity_effort: medium

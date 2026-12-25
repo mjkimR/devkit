@@ -1,105 +1,69 @@
 # Delegation
 
-## Choose and partition
+Reach the goal with whatever orchestration you judge best. You decide the pattern, the number and kind of subagents,
+how deep they nest, what they may do, where they work and how their results are checked. No role, sequence, team
+size, record or worktree is required.
 
-1. Work directly when a separate context adds no useful evidence; no action requires every role or a fixed team sequence.
-2. Pick a role from `uv run devkit adaptive extensions show`: `planner` for read-only partitioning, `clarifier` for product questions, `implementer` for a bounded change, `reviewer` for an independent review and `documenter` for the batch document step, or a domain role the extensions add. Pick `lead` only under [Leads](#leads).
-3. Partition by independently checkable deliverables and dependency edges, not file count or activity labels; give tasks that run together disjoint write scopes, or sequence them.
-4. For a task that depends on a shared interface, name the interface owner, agreed version and source or artifact identity; if the task worktree lacks that version, pass the contract as explicit input or defer the task. If the interface changes, reassess dependents before accepting their results.
+## Limits
 
-For competing trials, follow [competing trials](competing-trials.md) before dispatch and through selection.
+These are the only fixed limits. Each prevents a certain loss.
 
-## Choose the context
+1. Let only one agent at a time edit a given file in a worktree. Run tasks that share a file in sequence, or give each
+   its own worktree. For example, run one `implementer` on `src/parser/` beside another on `src/export/`.
+2. While several agents write in one worktree, let only one commit there, once the others have stopped.
+3. Keep other agents' and the user's unfinished work. Never reset or overwrite it to clear the way.
+4. Pass on no authority you lack: the user's goal, constraints and permissions bind every subagent.
 
-- If a lookup takes less effort than briefing a role, do it directly.
-- If a search would fill the Host's context with irrelevant output, delegate a bounded question and request the finding and its source location.
-- If several tasks need the same fact, verify it once per source version and include the evidence in each dependent brief.
-- For a follow-up on the same question or a repair within the same scope, resume the original agent if its evidence is current and the host supports resumption.
-- If resumption is unavailable, give a fresh agent the relevant source locations, prior attempts and open question.
-- For independent review, unrelated work or stale context, start fresh and verify against the current source.
+## Choose a pattern
 
-## Assignment brief
+Work directly when a separate context adds nothing. Otherwise combine these freely and change them as you learn:
 
-Before each dispatch or retry, run the entry's continuation check in the assignment checkout.
-Include the unchanged `task` (`task_id`, `approach`, `origin`), goal, project and working source in either brief.
-Tell the role to return missing or inconsistent evidence to the Host before acting.
-Use a separate assignment ID for `boundary snapshot --task` and keep its link to the request.
+- **Parallel implementers**: split independent edits by path and run them together in one worktree.
+- **Leads**: give a task to a `lead` that splits it and runs its own subagents.
+- **Competing attempts**: try several approaches and keep the best. Read [competing trials](competing-trials.md).
+- **Scouts**: ask bounded questions in parallel and take back conclusions with their sources.
+- **Builder and verifier**, **review lenses** or **council**: use independent eyes where a mistake would be costly.
 
-In both briefs, pass the applicable user constraints and active mode.
-During convergence, identify the results in scope for finishing and limit the assignment to that work.
+When the user names a pattern, use it. For `with lead`, start one lead for each independent task and run the leads
+together. Keep that request until the task ends or the user withdraws it.
 
-Include these constraints in both briefs:
-- Run `uv run devkit get-context development` and read `.devkit/managed/development/context/adaptive-dev.md` once per context and after context loss.
-- Follow governing documents and report conflicts to the Host.
-- Roles never delegate and never address one another. Each returns only to the Host. For a `lead`, replace this line with the limits in [Leads](#leads).
-- If another task's required output is missing from the brief, return `needs_input`.
+## Brief
 
-Give every writing task one brief with:
+Give each agent what it needs to finish without asking back:
 
-- one owner role and its role file (below);
-- the literal write scope, as repository-relative path prefixes, and the worktree; when a `boundary.hub_only` path that `uv run devkit adaptive extensions show` prints falls under the scope, name it as Host-only;
-- commit authority, granted or not;
-- the dependency or `none`;
-- the task-tier checks from `uv run devkit adaptive plan --tier task --paths <path>...` for the planned paths;
-- the governing documents by ID, by absolute path where a document has no ID, or `none`;
-- the source/base identity, permitted actions, stop condition, completion evidence and expected return fields;
-- the expected integration: how and when the result joins the batch;
-- an optional repair bound for equivalent repair attempts; without one, the Host applies the no-progress guidance of `references/evidence-and-iteration.md` (Failure probes and repair).
+- the goal, the material to read and what to return;
+- for a writer, the paths it may edit, any Host-only path among them and whether it may commit;
+- whether it may start subagents or talk to other agents, when it should. Nesting needs a `lead` or another agent that
+  can start subagents; `implementer` and `reviewer` cannot;
+- the checks to run, the governing documents and user constraints that apply, and any agreed interface it depends on;
+- the unchanged `task` (`task_id`, `approach`, `origin`).
 
-Give a read-only task (`planner`, `clarifier`, `reviewer` or a `lead` whose task writes nothing) one brief with the goal or question, the material to read, the source/base identity, the governing documents or `none`, read-only permitted actions with no write scope or commit authority, the stop condition and the expected return fields; it needs no `boundary snapshot`.
+In a shared worktree, also tell each writer to avoid commands that write outside its paths, such as a repository-wide
+formatter, and to report a failure outside them instead of fixing it.
 
-Before dispatch of a writing task, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`.
-Run `uv run devkit adaptive boundary check` before dispatch.
-On `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks, then repeat the check until it passes.
-Run `uv run devkit adaptive boundary clear --task <id>` when the task joins the batch or is dropped.
-Before you merge the base into a task worktree, run `uv run devkit adaptive boundary audit --task <id>`; merge only when it passes, then record the merged HEAD with `uv run devkit adaptive boundary snapshot --task <id> --replace`, which keeps the recorded scope, worktree and commit authority unless you restate them.
+Settle an interface before the tasks that depend on it write in parallel, or run them in order.
 
-Example brief for an `implementer`:
-- Read `<project>/.devkit/managed/development/adaptive/roles/implementer.md`. Extension overlays: `none`.
-- Project `<project>`, goal: preserve quoted fields in CSV imports. Assignment `parser-fix` for `{"task_id":"build-7","approach":"adaptive-dev","origin":"/adaptive-dev"}`.
-- Return missing or inconsistent evidence to the Host before acting.
-- Follow the governing document and report conflicts. Return only to the Host, without delegating or contacting peers.
-  If another task's required output is missing from the brief, return `needs_input`.
-- Fix the parser in `<project-parent>/app-wt-parser` at `<base-commit>`. Edit only `src/parser/` and `tests/parser/`. Commit granted.
-- Converging. Finish only the quoted-field fix in the existing parser. Preserve the CSV format.
-- Dependency `none`. Governing document `CAP-<AREA>-<slug>`. Run `parser-lint`.
-- Stop after the fix and check, or report a blocker. Return status, base/final commit, actual changed paths, check outcomes and unverified areas.
-- The Host integrates the change after the task tier passes.
+Example: "Fix quoted fields in the CSV parser in `<project>`. Edit only `src/parser/` and `tests/parser/`, commit
+nothing and run no repository-wide formatter: another writer edits `src/export/`. Run `parser-lint`. Return the changed
+paths, the check results and anything unverified."
 
-## Kernel roles
+## Roles
 
-1. Invoke a kernel role as the essential bundle's generic subagent its role file names in `subagent:` (`role-worker`, `implementer` or `reviewer`), through the host's registered-role mechanism, so its execution settings apply.
-2. Name the kernel role file as that subagent's role file: the absolute form of the `file` path `extensions show` prints, which is `.devkit/managed/development/adaptive/roles/<role>.md` or its project override.
-3. List in the brief, in the printed order, every extension overlay whose `extends` names that kernel role; the child reads them after the kernel role file.
-4. Invoke a domain role on the subagent `extensions show` prints for it as `base`; if it prints a `file` for that role, name the absolute form of that path in the brief as the subagent's role file.
-5. If the generic subagent is unavailable, stop that delegation and report the missing subagent; never fall back to another subagent type.
+1. Use a kernel role, a domain role that `uv run devkit adaptive extensions show` prints, a generic subagent or a plain prompt.
+2. For a kernel role, start the generic subagent its role file names in `subagent:` and name the absolute form of the `file` path that `extensions show` prints.
+   List the extension overlays whose `extends` names that role; the child reads them after the role file.
+3. For a domain role, start the subagent printed as `base` and name its printed `file`, if any.
+4. If a subagent type is unavailable, use another way to do the work and say what changed.
 
-## Leads
+## Aids
 
-Use leads only when the user asks for them, as in `with lead`. The request holds until the task ends or the user withdraws it.
+- **Worktrees**: the checkout you work in is the default. Arrange separate ones when that helps, for example when two
+  attempts edit the same files or an agent should commit its own steps. Create one with
+  `uv run devkit worktree start|status|finish` on a `dev-<slug>` branch, else by the project's Git procedure.
+- **Boundary records**: when several writers run, `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`
+  records a scope, `boundary check` finds overlaps within a worktree, `boundary audit --task <id>` finds edits outside the scope and `boundary clear --task <id>` removes the record.
+  An audit leaves out what another recorded task of the worktree changed inside its own scope, so audit all of them before you commit or clear any. Before a new round of writers, clear the records left from the last one.
+  Let a follow-up on the same paths continue under the returned task's record. An audit cannot tell which writer edited a path, and it also reports your own edits.
+- Check what an agent returns against the actual change before you rely on it.
 
-1. Dispatch one `lead` for each independent task and start the leads together, up to the host's limit. Sequence tasks whose write scopes overlap.
-2. If the task writes, give its lead a writing-task brief, its own worktree and one `boundary snapshot` whose scope covers every write of the task. Its subagents get no record of their own.
-   If the task writes nothing, such as comparing three libraries, give its lead a read-only brief without a worktree or snapshot and allow only read-only subagents.
-3. State in the brief that the lead splits its task and dispatches the parts, that it starts no other lead, that its subagents never delegate or commit, and that parts with disjoint write paths run together in its worktree while parts that share a file run in sequence.
-4. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one line and dispatch a direct role.
-5. When a writing lead returns, run the task tier on its whole result. A review inside the lead's task never replaces the batch `reviewer` pass.
-6. If you stop a lead, confirm that its subagents stopped too before you release its scope.
-
-Example: for "with lead: try a cache, try batching the writes and fix the login bug", dispatch three concurrent leads when their scopes are disjoint. If both trials edit `src/store/`, run those two in sequence and the login fix beside them.
-
-## Hub-only collaboration
-
-- On `needs_input` for another task's output, dispatch the producing task first.
-  Then dispatch the waiting task again with that output in its brief.
-- No role, a lead included, writes `.devkit/adaptive-dev.md` or integrates into the final target.
-
-## Writer isolation
-
-1. Give each concurrent writer you start its own worktree, source/base identity and exclusive write scope. A lead's subagents share the lead's worktree under [Leads](#leads). Create worktrees with `uv run devkit worktree start|status|finish` on a `dev-<slug>` branch where the harness is installed, else by the project's documented Git procedure; without either, or without permission, serialize writers.
-2. Write shared glue in a task's worktree only after that task returns.
-3. On an emulated host, compare actual source, index and HEAD before and after, report the substitute boundaries and claim no native isolation.
-4. Wait for each dispatched role and check its evidence against the brief. For writing tasks, verify actual changes and evidence with the task tier.
-   Reject out-of-scope writes or invented authority without resetting another actor's work.
-
-Pass no model or effort override when you dispatch a role; the project's subagent model policy applies. The caller's lifecycle decides required records: adaptive iteration requires no SDD envelope or per-change record, and role selection grants no product decision, commit authority or current-context write.
+Adaptive iteration requires no SDD envelope or per-change record.

@@ -9,6 +9,8 @@ created_at: 2026-12-10
 
 # [ADR-adaptive-extension-points] Extend the adaptive kernel through a declared extension file
 
+Superseded in part by `ADR-adaptive-host-discretion`: the statement in the worked example that the Host dispatches a domain subagent "under the same hub-only rule as a kernel role" only.
+
 ## 1. Context & Problem Statement
 
 Customization is a primary goal of the kernel: a domain bundle must plug in its own roles or overlays of kernel roles,

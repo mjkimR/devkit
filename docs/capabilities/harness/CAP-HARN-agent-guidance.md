@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "Agent guidance routes task instructions through SDD and coordinator-led adaptive development with active delegation, and keeps idea discovery and deep research outside development intake."
+summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake."
 area: harness
 status: active
 created_at: 2026-10-13

@@ -10,10 +10,9 @@ Adaptive development can stay the project's approach; product size or elapsed ti
 - Read a `[planned]` capability rule or a `status: planned` document as intended direction, never as live behavior; when a decision depends on whether behavior is live, check the code, the document's entrypoints (`uv run devkit docs list --file <path>` lists the documents that own a code path) or `uv run devkit docs show <ID>`.
 - Before you partition or write code that adds a function, class or component, or that merges copies of one, read `.devkit/managed/development/context/shared-code.md` once per agent context.
 - Keep independent build, lint, test and actual-usage checks; report skipped or unavailable evidence as unverified.
-- Keep decomposition, coordination, integration and final validation with the Host; before you delegate separable work, read the base stance `.devkit/managed/essential/orchestration.md`, and where it differs, follow this bundle's ownership and delegation rules.
+- As the Host, reach the user's goal with whatever orchestration you judge best: the pattern, the subagents and their depth, the worktrees and the checks are yours to choose. The only fixed limits are in the `adaptive-dev` skill's `references/delegation.md`; where `.devkit/managed/essential/orchestration.md` is stricter, follow this approach.
 - Decide implementation choices inside the agreed goal yourself; return changes to the goal or its constraints to the user.
-- Only the Host writes current facts to project-owned `.devkit/adaptive-dev.md`; roles return evidence, drafts or changes and never edit it.
-- Roles return only to the Host, never delegate and never address one another; a role that needs another task's output returns `needs_input`.
-- Only a `lead`, which the Host starts when the user asks for leads, delegates the parts of its one task. Toward its subagents it stands in for the Host as the recipient of returns and reports, and gains no other Host authority.
-- Record each writing task with `uv run devkit adaptive boundary snapshot` before dispatch and audit its return with `uv run devkit adaptive boundary audit`; a batch lands only after its batch tier passes, except for a user-authorized failure reproduced on the batch base.
+- The Host keeps current facts in project-owned `.devkit/adaptive-dev.md`; a role leaves that file alone unless its brief hands it over.
+- As a role, follow your brief: return to the agent that started you, and delegate or contact others only where the brief allows it.
+- Land only content that passed the verification the project requires, or with a failure the user accepted.
 - Use the project's ordinary Git and host permissions; no per-change SDD Unit, approval, envelope or immutable experiment history is required.

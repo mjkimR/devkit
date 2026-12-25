@@ -14,6 +14,8 @@ Superseded in part by `ADR-paired-development-installation`: the standalone Adap
 
 Superseded in part by `ADR-adaptive-kernel-recast`: the clause "Recording an assignment validates its governing documents" only.
 
+Superseded in part by `ADR-adaptive-host-discretion`: the clause that `ADR-worktree-isolated-parallel-workers` "stays in force unchanged" only.
+
 ## 1. Context & Problem Statement
 
 `ADR-adaptive-development-and-research` keeps adaptive development installable beside the document system without
@@ -64,10 +66,10 @@ the consumer declares side by side. The independence from `devkit-spec` in the s
   (`CAP-DLV-adaptive-development#governing-documents`).
 - The document system's kinds, destinations and checks are the default for adaptive documents. A project's own
   document conventions stay in force where it has them. → `CAP-DLV-adaptive-development#governing-documents` and
-  `CAP-DLV-adaptive-development#batch-current-state-documents`.
+  `CAP-DLV-adaptive-development#current-state-documents`.
 - A document is written only where its subject warrants one. No document tree is seeded for a project that has no
   document, and document work adds no per-change record.
-  → `CAP-DLV-adaptive-development#batch-current-state-documents` (MUST).
+  → `CAP-DLV-adaptive-development#current-state-documents` (MUST).
 - The requirement adds no SDD stage, gate, envelope or approach change. The approach check of the `/adaptive-dev`
   entry is unchanged.
 - `ADR-worktree-isolated-parallel-workers` stays in force unchanged. Its clause "Use the existing harness lifecycle

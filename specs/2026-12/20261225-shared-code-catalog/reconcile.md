@@ -58,8 +58,10 @@ No target held a planned rule or document that the change delivers. The change h
 
 - `CAP-HARN-shared-code` is new and holds the 29 drafted rules. Two differ from the draft of the proposal: a third rule, `RULE-shared-marker-placement`, carries the
   warnings, because the rules engine gives a rule one severity, and the marker rule for consolidations is a recorded decision by the user's choice.
-- `CAP-HARN-agent-guidance`, `CAP-DLV-delivery-roles` and `CAP-DLV-adaptive-development` gain the reuse decision of planners, leaf briefs and
-  assignments. `CAP-DLV-maintenance-sweep` gains the owner, caller and order questions.
+- `CAP-HARN-agent-guidance` and `CAP-DLV-delivery-roles` gain the reuse decision of planners and leaf briefs as a duty of SDD work.
+- `CAP-DLV-adaptive-development` gains it as a recommendation. `ADR-adaptive-host-discretion` landed during Development and allows a fixed limit only where
+  breaking it surely wastes work, which a skipped look at the map does not.
+- `CAP-DLV-maintenance-sweep` gains the owner, caller and order questions.
 - `CAP-DIST-content-packages`, `ARCH-05-1-containers`, `ARCH-05-2-components` and `ARCH-05-3-command-plugins` name the command, the feature with its edge to
   `devkit_agt.features.rules`, the harness name and the preset.
 - `ADR-shared-code-map` cites the written rule and states that the command name was used before. `ADR-function-copy-check` keeps its text.
@@ -70,4 +72,4 @@ No target held a planned rule or document that the change delivers. The change h
 
 ## Deferred work
 
-The marker review found three places that repeat a marked owner in different words. They are recorded as feedback.
+The marker review found three places that repeat a marked owner in different words. They are recorded as `FB-rewritten-shared-owners`.

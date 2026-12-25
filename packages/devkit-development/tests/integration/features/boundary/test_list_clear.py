@@ -80,7 +80,7 @@ def test_list_reports_a_missing_worktree(repo, linked, run):
 def test_check_and_audit_continue_past_the_corrupt_record(recorded, run):
     run("snapshot", "--task", "whole", "--scope", ".")
     outcome = run("check", expected=1)
-    assert outcome.codes() == ["ADAPTIVE_SCOPE_OVERLAP"] * 2
+    assert outcome.codes() == ["ADAPTIVE_SCOPE_OVERLAP"]
     assert outcome.notice_codes() == ["ADAPTIVE_BOUNDARY_RECORD_INVALID"]
     audit = run("audit", "--task", "main")
     assert audit.document["findings"] == []
@@ -136,6 +136,7 @@ def test_commands_neither_read_the_approach_nor_change_the_repository(repo, link
     before = repository_state(repo, linked)
     run("snapshot", "--task", "t1", "--scope", "src")
     run("snapshot", "--task", "t2", "--scope", "src", "--worktree", str(linked))
+    run("snapshot", "--task", "t3", "--scope", "src")
     run("check", expected=1)
     # Every path was dirty at assignment and is unchanged: nothing to report.
     assert run("audit", "--task", "t1").document["findings"] == []

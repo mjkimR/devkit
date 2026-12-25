@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T15:27:33.248434Z'
+status: completed
+summary: Round 2 at c0cf80a1f confirmed all nine findings of reconcile-check-01 resolved and every target matching. It found two leftovers, the glossary tiers and the context hand-over. The code reviewer, not this one, confirmed both fixed at e9d823460.
+findings: []
+unverified_areas:
+- Whether live agents follow the guidance
+checks:
+  tests: SKIP not run by the reviewer
+diff_scope:
+  base: c13c37e6684eb3851618bba4b5ca87a9551fc945
+  head: e9d82346098f5af868f8eb3591942ee15edc098e

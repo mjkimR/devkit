@@ -31,7 +31,7 @@ uv run devkit adaptive plan --tier batch --base main           # batch checks, r
 uv run devkit adaptive plan --tier gate:playtest --paths src/engine/physics.gd
 uv run devkit adaptive boundary snapshot --task engine-physics --scope src/engine/ --commit --worktree ../game-wt-physics
 uv run devkit adaptive boundary snapshot --task engine-physics --replace  # after merging the base: new HEAD, rest kept
-uv run devkit adaptive boundary check                          # overlapping recorded scopes
+uv run devkit adaptive boundary check                          # overlapping scopes within one worktree
 uv run devkit adaptive boundary audit --task engine-physics    # the returned task against its snapshot
 uv run devkit adaptive boundary list
 uv run devkit adaptive boundary clear --task engine-physics
@@ -149,6 +149,7 @@ findings and no plan, exit `1`.
 [OVERLAP: engine-physics scope=src/engine other=engine-audio other_scope=src]
 [SUMMARY: tasks=2 overlaps=1]
 [FINDING: src/ui/menu.gd kind=outside-scope]
+[OTHER_TASK: engine-audio changed=2]
 [SUMMARY: task=engine-physics base=<commit> head=<commit> commits=2 changed=5 findings=1]
 [BOUNDARY: engine-physics scope=src/engine worktree=/abs/game-wt-physics worktree_state=present head=<commit> current_head=<commit> commit=yes commits=2 dirty=1 recorded_at=2026-12-10T12:44:24Z]
 [SUMMARY: boundaries=1]
@@ -158,10 +159,14 @@ findings and no plan, exit `1`.
 | Subcommand | Text lines | JSON keys besides `errors` and `notices` |
 | --- | --- | --- |
 | `snapshot` | One `BOUNDARY` line: the task, its scope, worktree, recorded HEAD, commit authority and the count of paths dirty at assignment | `boundary`: `schema`, `task`, `worktree`, `head`, `scope`, `commit`, `dirty_at_assign` (path to digest), `recorded_at` |
-| `check` | One `OVERLAP` line per overlapping prefix pair, then `SUMMARY` with the recorded task and overlapping task-pair counts | `tasks` (the recorded task IDs), `overlaps` (each `tasks`, the two IDs, and `pairs`, each mapping both IDs to their prefix) |
-| `audit` | One `FINDING` line per finding, naming its path (or the commit for a commit finding) and its kind (`outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant`), then `SUMMARY` | `task`, `worktree`, `base` (the recorded HEAD), `head`, `descendant`, `commits`, `changed_paths` (`committed`, `uncommitted`), `findings` (each `kind`, `path`, `commit`) |
+| `check` | One `OVERLAP` line per overlapping prefix pair within one worktree, then `SUMMARY` with the recorded task and overlapping task-pair counts | `tasks` (the recorded task IDs), `overlaps` (each `tasks`, the two IDs, and `pairs`, each mapping both IDs to their prefix) |
+| `audit` | One `FINDING` line per finding, naming its path (or the commit for a commit finding) and its kind (`outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant`), one `OTHER_TASK` line per task of the same worktree with the count of changed paths left to it, then `SUMMARY` | `task`, `worktree`, `base` (the recorded HEAD), `head`, `descendant`, `commits`, `changed_paths` (`committed`, `uncommitted`), `other_tasks` (each `task` and `paths`), `findings` (each `kind`, `path`, `commit`) |
 | `list` | One `BOUNDARY` line per recorded task with its record and its observed `worktree_state`, `current_head`, `commits` and `dirty`, then `SUMMARY`; no agent liveness claim | `boundaries` (each the `snapshot` record keys plus `observed`: `worktree_state`, `current_head`, `commits`, `dirty`) |
 | `clear` | One `CLEARED` line naming the removed task | `cleared` |
+
+Tasks recorded in one worktree are audited apart: a path that only another task's scope covers, and that changed since
+that task's snapshot, is left out of `changed_paths`, the findings and `plan --task`. Keep each record until every task
+of the worktree is audited; clearing one turns its paths into findings of the others.
 
 The sample stacks the output of `snapshot`, `check`, `audit`, `list` and `clear` in that order. A finding
 (`ADAPTIVE_SCOPE_OVERLAP`, `ADAPTIVE_BOUNDARY_VIOLATION`) follows the lines as an error advisory, exit `1`. Records
@@ -205,8 +210,8 @@ types and defaults are in `DESIGN-adaptive-extension-schema`.
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, exit `1` | `boundary snapshot` of a recorded task without `--replace` | Pass `--replace`, or choose another task ID |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, exit `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task | Run `boundary list` for the recorded IDs, or record the task with `boundary snapshot` |
 | `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, exit `1` for the named task's own record in `boundary audit` and `plan --task` | A boundary record cannot be parsed; the command continues with the others, `boundary clear` removes it with the warning, and `boundary snapshot --replace` replaces it from its arguments with the warning that no field was kept | Record the task again with `boundary snapshot --replace`, or remove it with `boundary clear` |
-| `ADAPTIVE_SCOPE_OVERLAP` | finding, exit `1` | `boundary check`: two recorded scopes overlap | Narrow one scope with `boundary snapshot --replace`, or sequence the tasks |
-| `ADAPTIVE_BOUNDARY_VIOLATION` | finding, exit `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included | Return the task for a bounded repair that reverts the named change, or record a wider scope first; for the `plan` warning, run `boundary audit --task <id>` |
+| `ADAPTIVE_SCOPE_OVERLAP` | finding, exit `1` | `boundary check`: two scopes recorded in one worktree overlap | Run the tasks in sequence, or narrow one scope or change its worktree with `boundary snapshot --replace` |
+| `ADAPTIVE_BOUNDARY_VIOLATION` | finding, exit `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included | Return the task for a bounded repair that reverts the named change, or record a wider scope first; leave a change another task of the worktree made in place; for the `plan` warning, run `boundary audit --task <id>` |
 | `ADAPTIVE_CONTEXT_INVALID` | finding, exit `1` | `context check`: the record, a kernel or extension heading, or the `Source:` line is missing, or the `Source:` value is not a hexadecimal commit ID | Restore the headings and `Source:` line from the adaptive-dev current-context template; for a non-hexadecimal `Source:` value, record the commit the fix and the JSON `commit` field name |
 | `ADAPTIVE_CONTEXT_STALE` | warning | `context check`: a commit after `Source` changed a path other than the record, or the hexadecimal `Source` resolves to no commit or is not an ancestor of HEAD | Update the current context and record the landed commit the fix names on its `Source:` line |
 

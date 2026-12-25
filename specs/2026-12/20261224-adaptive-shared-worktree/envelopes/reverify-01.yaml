@@ -1,0 +1,59 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T15:27:32.475101Z'
+status: completed
+review: review-01.yaml
+summary: The same independent reviewer confirmed all seven findings resolved at e9d823460, together with the two findings of its second round, and found nothing new.
+findings:
+- issue: Canonical documents still require the retired document step and trial reproduction.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:426
+  failure_condition: An agent follows the scenarios and restores the retired rules.
+  suggested_action: Rewrite the passages.
+  resolution: resolved
+  severity: P2
+- issue: The order for clearing boundary records contradicts itself.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md:64
+  failure_condition: The Host clears one finished record and the audit of another task reports its paths.
+  suggested_action: Separate clearing within a round from clearing before the next.
+  resolution: resolved
+  severity: P2
+- issue: A lead can miss a subagent's commit.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/adaptive/roles/lead.md:27
+  failure_condition: A subagent commits an out-of-scope edit and status and diff look clean.
+  suggested_action: Note HEAD too and pin it in the test.
+  resolution: resolved
+  severity: P3
+- issue: Nested delegation is offered to roles that cannot do it.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md:38
+  failure_condition: The Host tells an implementer to start subagents.
+  suggested_action: State which agents can nest.
+  resolution: resolved
+  severity: P3
+- issue: The test of the fixed limits catches only a fifth numbered item.
+  evidence: packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py
+  failure_condition: A limit added as prose passes.
+  suggested_action: Assert that the section holds only its intro and four items.
+  resolution: resolved
+  severity: P3
+- issue: Assignment IDs are required but no longer defined.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/current-context.md:22
+  failure_condition: A checkpoint without boundary records has no ID to write.
+  suggested_action: Identify work by agent and paths.
+  resolution: resolved
+  severity: P3
+- issue: The package README contradicts Host discretion.
+  evidence: packages/devkit-development/README.md:31
+  failure_condition: A user reads that leads need a request.
+  suggested_action: Reword the sentence.
+  resolution: resolved
+  severity: P3
+unverified_areas:
+- Whether live agents choose well under the guidance
+checks:
+  tests: 'PASS at e9d823460: affected 2922 passed, e2e tier 108 passed; full range at c0cf80a1f: 3146 and 108 passed'
+diff_scope:
+  base: c13c37e6684eb3851618bba4b5ca87a9551fc945
+  head: e9d82346098f5af868f8eb3591942ee15edc098e
+activity_effort: medium

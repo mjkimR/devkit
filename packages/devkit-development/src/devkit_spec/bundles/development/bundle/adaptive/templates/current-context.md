@@ -2,7 +2,7 @@
 
 Source: <commit>
 
-Project-owned `.devkit/adaptive-dev.md`, written only by the Host; not a Unit or immutable history. Replace `<commit>` with the last work commit this record describes, keep the headings below in this order, append the extension headings `uv run devkit adaptive extensions show` lists after them, and delete prompts that do not apply.
+Project-owned `.devkit/adaptive-dev.md`, written by the Host; not a Unit or immutable history. Replace `<commit>` with the last work commit this record describes, keep the headings below in this order, append the extension headings `uv run devkit adaptive extensions show` lists after them, and delete prompts that do not apply.
 
 ## Goal and intended usage
 
@@ -26,17 +26,17 @@ Setup, run and check commands with required environment. Per observed result: so
 
 ## In flight
 
-For each unfinished request, keep the original task ID, approach and origin with the project, goal, working source and assignment IDs through final verification and repair.
+For each unfinished request, keep the original task ID, approach and origin with the project, goal and working source through final verification and repair.
 List active and paused requests separately. Keep recovery facts inline even for a linked workspace.
 For immediate work without a workspace, keep the details here or identify their verified product notes.
 
-Source identity, dirty or unmerged results, active ownership by assignment ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`.
+Source identity, dirty or unmerged results, active ownership and the next recovery action of each; `uv run devkit adaptive boundary list` shows the recorded tasks, if any.
 
-During a batch sequence, one sequence pointer entry: the sequence goal (including its checkable success outcomes), its base commit, the batches completed through `Source:`, the remaining batches and the next batch; rewrite it in place and drop it with the last batch's update.
+During a batch sequence, one sequence pointer entry: the goal with its results, the base commit, the finished and remaining steps and the next one; rewrite it in place and drop it at the end.
 
 ## Open questions and limitations
 
-Unresolved product or technical decisions and missing evidence that still affect work. Link research notes' current evidence, surviving alternatives and reopening conditions; link a retained research material by its `MAT-<slug>` ID. Record a batch failure the user authorized landing with.
+Unresolved product or technical decisions and missing evidence that still affect work. Link research notes' current evidence, surviving alternatives and reopening conditions; link a retained research material by its `MAT-<slug>` ID. Record a failure the user accepted at landing.
 
 A failed approach that still affects work: reason, source identity, owner, surviving hypothesis, retry condition and recovery action. Recheck applicability on resume.
 

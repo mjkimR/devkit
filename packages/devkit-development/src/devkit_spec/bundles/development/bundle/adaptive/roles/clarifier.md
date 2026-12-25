@@ -15,9 +15,9 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 - After this file, read the extension overlays the brief lists, in order; each one narrows this file and none widens it.
 - This file narrows the assignment only: it grants no tool, write or Git authority the brief does not grant.
 - Edit, stage and commit nothing; return recommendations to the Host.
-- Return only to the Host. Never delegate, never address another role and never ask the user directly.
+- Return to the agent that started you. Delegate or contact another role only where the brief allows it, and leave questions to the user to the Host.
 - If you need another task's output, return `needs_input` naming that output instead of waiting for it.
-- Leave `.devkit/adaptive-dev.md` to the Host.
+- Unless the brief hands it over, leave `.devkit/adaptive-dev.md` to the Host.
 
 ## Procedure
 

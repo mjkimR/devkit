@@ -3,7 +3,8 @@ id: ADR-adaptive-check-tiers
 title: Tier adaptive verification by task, batch, gate and landing
 summary: For adaptive orchestration of many tasks, we run deterministic checks per task and the complete suite, combined review and document step once per batch, landing green batches or user-authorized base failures, to keep fan-in cheap, accepting later cross-task detection.
 proposal: SPEC-adaptive-orchestration-kernel
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-host-discretion
 created_at: 2026-12-10
 ---
 
@@ -38,16 +39,14 @@ Chosen: four tiers with green landing, because it keeps per-task fan-in cheap an
 
 - Each returned task passes the boundary audit, the task-tier checks whose paths match its changes and the rules check
   on changed documents before it joins the batch.
-  → `CAP-DLV-adaptive-development#task-check-tier` (MUST).
 - Once per batch, on the combined tree and before landing, the Host runs the project's complete verification, the
   batch-tier checks and one independent review of the combined diff, then the document step and the current-context
   update, then the document checks and the current-context check.
-  → `CAP-DLV-adaptive-development#batch-check-tier` (MUST).
 - A batch lands only when its batch tier passes; a failure becomes a bounded repair task scoped to the failure under a
   new boundary snapshot and a rerun of the batch tier from its first step (only the document checks and the
   current-context check for a repair confined to documents or the record); a failure that also reproduces on the batch base lands only
   when the user authorizes it, recorded in current context.
-  → `CAP-DLV-adaptive-development#green-batch-landing` (MUST).
+  → `CAP-DLV-adaptive-development#verified-landing` (MUST).
 - Named gates run on demand, never per task. → `CAP-DLV-adaptive-development#named-gates` (MUST).
 - After landing, the existing post-landing verification applies (`ADR-post-merge-verification`).
 - A batch is the set of tasks that land together; its size is the Host's judgment.

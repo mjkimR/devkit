@@ -9,6 +9,8 @@ created_at: 2026-12-18
 
 # [ADR-adaptive-trial-evidence] Evidence for retaining an adaptive experiment
 
+Superseded in part by `ADR-adaptive-host-discretion`: the clause "Each trial ends at its own bound" as a requirement only.
+
 ## 1. Context & Problem Statement
 
 A faster search that omits files is an incorrect result. Even a correct search may miss the target
@@ -38,7 +40,7 @@ costs or failures hidden by an upstream benchmark.
 - A trial targets the least costly evidence that can change a choice. → `CAP-DLV-adaptive-development#trial-selection` (SHOULD).
 - A trial protects the strongest verified version at risk. → `CAP-DLV-adaptive-development#recoverable-result` (MUST).
 - A gain requires comparable evidence under the original constraints. → `CAP-DLV-adaptive-development#comparable-gains` (MUST).
-- Each trial ends at its own bound. → `CAP-DLV-adaptive-development#trial-limit` (MUST).
+- Each trial ends at its own bound.
 - A shortfall prompts a distinct useful investigation when affordable. → `CAP-DLV-adaptive-development#method-revision` (SHOULD).
 - Selection keeps the strongest verified result in use, preserving an eligible incumbent on uncertainty. → `CAP-DLV-adaptive-development#candidate-selection` (MUST).
 - Final selection leads to representative use or an explicit verification gap. → `CAP-DLV-adaptive-development#retained-result-check` (MUST).

@@ -135,7 +135,8 @@ class TaskChanges:
     ``descendant`` tells whether the current ``head`` descends from ``record.head``; ``committed`` holds the paths
     of ``record.head..head`` (empty when not a descendant), ``uncommitted`` every uncommitted or untracked path (both
     names of a rename) except a dirty-at-assignment path whose digest is unchanged, plus each dirty-at-assignment path
-    whose digest changed (also when it is clean now), and ``changed`` both, sorted.
+    whose digest changed (also when it is clean now), and ``changed`` both, sorted. ``others`` holds the paths left out
+    of these because another recorded task of the same worktree changed them inside its own scope, by that task.
     """
 
     record: BoundaryRecord
@@ -146,6 +147,7 @@ class TaskChanges:
     uncommitted: tuple[str, ...]
     dirty_at_assign_changed: tuple[str, ...]
     notices: tuple[AdvisoryError, ...] = ()
+    others: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
     @property
     def changed(self) -> tuple[str, ...]:

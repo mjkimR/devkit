@@ -1,4 +1,4 @@
-"""Report every pair of recorded task scopes that overlap (``devkit adaptive boundary check``)."""
+"""Report the recorded task scopes that overlap within one worktree (``devkit adaptive boundary check``)."""
 
 from itertools import combinations
 from pathlib import Path
@@ -14,15 +14,15 @@ from devkit_adaptive.features.extensions.repositories.worktree import repository
 
 
 class CheckBoundariesUseCase(BaseUseCase):
-    """``execute(root) -> Result``: one ``ADAPTIVE_SCOPE_OVERLAP`` finding per overlapping pair of recorded tasks;
-    each unparseable record is an ``ADAPTIVE_BOUNDARY_RECORD_INVALID`` notice and is skipped."""
+    """``execute(root) -> Result``: one ``ADAPTIVE_SCOPE_OVERLAP`` finding per overlapping pair of tasks recorded in
+    the same worktree; each unparseable record is an ``ADAPTIVE_BOUNDARY_RECORD_INVALID`` notice and is skipped."""
 
     def execute(self, root: Path) -> Result:
         records, invalid = Records(repository(root)).read_all()
         overlaps = []
         errors = []
         for first, second in combinations(records, 2):
-            pairs = overlapping(first.scope, second.scope)
+            pairs = overlapping(first.scope, second.scope) if first.worktree == second.worktree else []
             if pairs:
                 overlaps.append(
                     {

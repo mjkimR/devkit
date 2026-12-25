@@ -192,3 +192,68 @@ def test_task_changes_use_case_gives_base_worktree_and_changed_paths(repo, linke
     assert changes.commits == 1
     assert changes.changed == ("src/a", "untracked.txt")
     assert changes.notices == ()
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#shared-worktree-attribution")
+def test_tasks_sharing_a_worktree_are_audited_apart(hub, run):
+    """Each task's audit and changes leave out what the other task changed inside its own scope."""
+    run("snapshot", "--task", "one", "--scope", "src/a", root=hub)
+    run("snapshot", "--task", "two", "--scope", "src/b", "--scope", "src/hub", root=hub)
+    (hub / "src/a").write_text("one\n")
+    (hub / "src/b").write_text("two\n")
+    document = run("audit", "--task", "one", root=hub).document
+    assert document["findings"] == []
+    assert document["changed_paths"] == {"committed": [], "uncommitted": ["src/a"]}
+    assert document["other_tasks"] == [{"task": "two", "paths": ["src/b"]}]
+    assert "[OTHER_TASK: two changed=1]" in run("audit", "--task", "one", root=hub, text=True).stdout.splitlines()
+    assert TaskChangesUseCase().execute(hub, "two").changed == ("src/b",)
+
+    # A path no scope covers is a finding of both; a hub-only path is a finding of the task whose scope covers it.
+    (hub / "notes.txt").write_text("nobody\n")
+    (hub / "src/hub/x").write_text("two\n")
+    assert kinds(run("audit", "--task", "one", root=hub, expected=1).document) == [("outside-scope", "notes.txt")]
+    assert kinds(run("audit", "--task", "two", root=hub, expected=1).document) == [
+        ("hub-only", "src/hub/x"),
+        ("outside-scope", "notes.txt"),
+    ]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#shared-worktree-attribution")
+def test_a_task_recorded_later_does_not_take_an_earlier_change(repo, run):
+    run("snapshot", "--task", "one", "--scope", "src/a", "--commit")
+    (repo / "top.txt").write_text("one, committed\n")
+    git(repo, "commit", "-qam", "outside")
+    (repo / "notes.txt").write_text("one, uncommitted\n")
+    run("snapshot", "--task", "two", "--scope", "notes.txt", "--scope", "top.txt")
+    outside = [("outside-scope", "notes.txt"), ("outside-scope", "top.txt")]
+    assert kinds(run("audit", "--task", "one", expected=1).document) == outside
+    # Once the later task edits the path, it accounts for it.
+    (repo / "notes.txt").write_text("two\n")
+    assert kinds(run("audit", "--task", "one", expected=1).document) == [("outside-scope", "top.txt")]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#shared-worktree-attribution")
+def test_another_worktree_or_an_overlapping_scope_takes_nothing(repo, linked, run):
+    run("snapshot", "--task", "one", "--scope", "src/a")
+    run("snapshot", "--task", "elsewhere", "--scope", "notes.txt", "--worktree", str(linked))
+    run("snapshot", "--task", "wide", "--scope", "src")
+    for tree in (repo, linked):
+        (tree / "notes.txt").write_text("changed\n")
+    (repo / "src/a").write_text("one\n")
+    document = run("audit", "--task", "one", expected=1).document
+    assert kinds(document) == [("outside-scope", "notes.txt")]
+    assert document["changed_paths"]["uncommitted"] == ["notes.txt", "src/a"]
+    assert document["other_tasks"] == []
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#shared-worktree-attribution")
+def test_a_task_started_later_is_not_blamed_when_a_running_task_undoes_its_edit(repo, run):
+    run("snapshot", "--task", "one", "--scope", "src")
+    (repo / "src/tmp").write_text("one, for now\n")
+    (repo / "src/a").write_text("one, for now\n")
+    run("snapshot", "--task", "two", "--scope", "notes.txt")
+    (repo / "src/tmp").unlink()
+    git(repo, "checkout", "--", "src/a")
+    document = run("audit", "--task", "two").document
+    assert document["findings"] == []
+    assert document["other_tasks"] == [{"task": "one", "paths": ["src/a", "src/tmp"]}]

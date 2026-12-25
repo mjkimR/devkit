@@ -1,0 +1,67 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T15:27:31.935454Z'
+status: completed
+summary: 'Independent check: the decision is clear, but conflicting clauses and old steps survive. Four P1, three P2 and two P3.'
+findings:
+- issue: Accepted decisions still limit the adaptive Host.
+  evidence: docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md:65
+  failure_condition: A reader follows an accepted decision and restores the limit.
+  suggested_action: Supersede the named clauses in part.
+  resolution: open
+  severity: P1
+- issue: The interface section prescribes the retired document step and a single context writer.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:425
+  failure_condition: The Host updates a document itself against the text.
+  suggested_action: Rewrite both passages.
+  resolution: open
+  severity: P1
+- issue: Use case scenarios demand retired trial steps and the old way to leave convergence.
+  evidence: docs/usecases/delivery/UC-advance-an-idea.md:262
+  failure_condition: The scenarios serve as acceptance checks.
+  suggested_action: Restate them as judgment plus the exact-content check.
+  resolution: open
+  severity: P1
+- issue: Declared domain checks became optional while the extension use case guarantees them.
+  evidence: docs/usecases/delivery/UC-extend-adaptive-development.md:98
+  failure_condition: The Host lands without a declared check.
+  suggested_action: Decide whether they are required and align the text.
+  resolution: open
+  severity: P1
+- issue: No rule tells a writer about Host-only paths.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:122
+  failure_condition: A writer edits a reserved path unnoticed.
+  suggested_action: Add them to what a brief passes on.
+  resolution: open
+  severity: P2
+- issue: Stale statements remain in documents that are no targets.
+  evidence: docs/capabilities/harness/CAP-HARN-agent-guidance.md:4
+  failure_condition: A reader takes the old procedure as current.
+  suggested_action: Correct them and add the targets.
+  resolution: open
+  severity: P2
+- issue: An evidence rule was weakened without a record.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:153
+  failure_condition: A probe is reported without its expected signal.
+  suggested_action: Keep the retention of evidence required.
+  resolution: open
+  severity: P2
+- issue: The decision overstates the freedom over records.
+  evidence: docs/decisions/2026-12/20261224-adaptive-host-discretion.md:39
+  failure_condition: A Host reads current context as optional.
+  suggested_action: Name boundary records.
+  resolution: open
+  severity: P3
+- issue: Advice on clearing records reads as contradictory.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md:64
+  failure_condition: A record is cleared early.
+  suggested_action: Separate the two moments.
+  resolution: open
+  severity: P3
+checks:
+  tests: SKIP not run by the reviewer
+diff_scope:
+  base: c13c37e6684eb3851618bba4b5ca87a9551fc945
+  head: 5b290611c4755381f8307893552a7e0c227ae28d

@@ -98,8 +98,8 @@ Add `devkit shared` to the harness engines of `devkit-agt` and the opt-in preset
 
 ### `CAP-DLV-adaptive-development`: addition
 
-1. **Reuse decisions in assignments**: WHEN partitioning code work, the coordinator MUST read the shared code map or search the repository, record the reuse
-   decisions of CAP-HARN-shared-code in the assignment brief and assign an `extend` move before the work that uses it.
+1. **Reuse decisions**: WHEN work adds a function, class or component or merges copies, the Host SHOULD read the shared code map or search the repository, name
+   the reuse decisions of CAP-HARN-shared-code to the task they concern and finish an `extend` move before the work that uses it.
 
 ### `CAP-DLV-maintenance-sweep`: addition
 

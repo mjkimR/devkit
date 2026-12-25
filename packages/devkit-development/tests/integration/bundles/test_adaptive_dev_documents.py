@@ -31,16 +31,14 @@ def test_skill_routes_to_the_documents_reference_with_a_read_condition() -> None
     assert_rule(
         text,
         "`references/documents.md`",
-        "before",
-        "partitioning",
-        "shared interface",
-        "batch document step",
+        "before splitting work",
+        "project documents govern",
         "writing a project document",
     )
     assert_rule(text, "write only documents", "next decision", "retained behavior")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-current-state-documents")
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_documents_reference_uses_the_project_document_system_when_one_exists() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "existing document destinations", "`uv run devkit get-context docs`", "`uv run devkit docs")
@@ -54,42 +52,34 @@ def test_documents_reference_uses_the_project_document_system_when_one_exists() 
 )
 def test_documents_reference_binds_assignments_and_shared_interfaces_to_documents() -> None:
     text = DOCUMENTS.read_text()
-    assert_rule(text, "before partitioning", "multi-writer", "govern the goal", "architecture", "decisions")
-    assert_rule(text, "assignment brief", "governing documents", "by ID", "absolute path", "`none`")
-    assert_rule(text, "assignee", "constraints", "conflict", "Host", "instead of resolving it silently", "`reviewer`")
-    assert_rule(
-        text,
-        "shared interface outlives its assignment",
-        "planned capability rule",
-        "`status: planned` document",
-        "interface identity",
-    )
+    assert_rule(text, "before splitting work", "govern the goal", "architecture", "decisions")
+    assert_rule(text, "each agent whose work they constrain", "by ID", "absolute path")
+    assert_rule(text, "returns a conflict", "instead of resolving it silently")
+    assert_rule(text, "interface that outlives the work", "planned capability rule", "`status: planned` document")
     assert "marked agreed" not in text
     assert "--governing" not in text
-    assert_rule(text, "short-lived", "keep it in the assignment")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-current-state-documents")
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_batch_document_step_takes_its_targets_from_the_batch_plan() -> None:
-    """AC-17: the documenter step from `plan --tier batch` document targets and uncovered paths."""
-    step = _section(DOCUMENTS.read_text(), "Batch document step")
+    """The document step from `plan --tier batch` document targets and uncovered paths."""
+    step = _section(DOCUMENTS.read_text(), "Document step")
     assert_rule(
         step,
-        "batch is complete",
-        "before it lands",
+        "before you land work that changed retained behavior",
         "document targets",
         "uncovered paths",
         "`uv run devkit adaptive plan --tier batch --base <batch base>`",
     )
     assert_rule(step, "`entrypoints`", "`docs.ignore`")
-    assert_rule(step, "one `documenter` task", "own `boundary snapshot`", "one owner per document")
+    assert_rule(step, "update them yourself or give them to a `documenter`")
     assert_rule(step, "current-state documents", "capability or use case", "architecture", "decision", "`undocumented`")
     assert_rule(step, "current state", "not iteration history", "discarded experiment")
     assert_rule(step, "unimplemented behavior", "defect", "this comparison", "no check detects it")
-    assert_rule(step, "document checks", "batch tier", "unverified")
+    assert_rule(step, "document checks", "unverified")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-current-state-documents")
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_documents_reference_maps_retained_items_without_per_change_records() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "`.devkit/adaptive-dev.md`", "retained behavior, structure or choice", "`undocumented`")
@@ -97,7 +87,7 @@ def test_documents_reference_maps_retained_items_without_per_change_records() ->
     assert_rule(text, "no per-change record", "SDD Unit", "approval", "envelope")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-current-state-documents")
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_documenter_role_updates_warranted_documents_or_returns_undocumented() -> None:
     documenter = DOCUMENTER.read_text()
     assert_rule(documenter, "document targets", "uncovered paths", "`devkit adaptive plan --tier batch`")
@@ -111,16 +101,9 @@ def test_delegation_and_context_name_project_documents() -> None:
     assert_rule(
         (SKILL / "references/delegation.md").read_text(),
         "governing documents",
-        "ID",
-        "absolute path",
-        "`none`",
+        "user constraints",
     )
-    assert_rule(
-        (SKILL / "references/tiers.md").read_text(),
-        "rules check",
-        "changed documents",
-        "project-defined document checks",
-    )
+    assert_rule((SKILL / "references/tiers.md").read_text(), "rules check", "changed documents")
     assert_rule((SKILL / "references/current-context.md").read_text(), "fill `documents` as the template states")
     template = (BUNDLE / "adaptive/templates/current-context.md").read_text()
     assert "\n## Documents\n" in template
@@ -145,7 +128,7 @@ def test_documenter_reference_path_resolves_from_the_deployed_role_file() -> Non
     assert (DOCUMENTER.parent / "../../skills/adaptive-dev/references/documents.md").resolve() == DOCUMENTS.resolve()
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-current-state-documents")
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_formal_maintenance_points_to_the_docs_bundle_owners_instead_of_restating_them() -> None:
     """SPEC-adaptive-docs-alignment AC-01, AC-02 and SPEC-adaptive-docs-followups AC-02: the docs bundle owns them."""
     formal = _section(READER.raw(f"{SKILL_PATH}/references/documents.md"), "Formal responsibility and maintenance")
@@ -180,7 +163,7 @@ def test_formal_maintenance_points_to_the_docs_bundle_owners_instead_of_restatin
         assert restated not in formal, restated
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#batch-current-state-documents")
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_docs_bundle_opt_out_is_stated_once_with_its_consequence() -> None:
     """SPEC-adaptive-docs-alignment AC-06: the opt-out fallback names that docs pointers then have no target."""
     text = DOCUMENTS.read_text()
@@ -206,7 +189,7 @@ def test_documents_reference_allows_planned_direction_and_flags_unmarked_behavio
 def test_documents_reference_activates_or_removes_planned_direction() -> None:
     """SPEC-living-spec-guidance-cleanup AC-04: the batch activates delivered direction and removes dropped."""
     text = DOCUMENTS.read_text()
-    assert_rule(text, "delivers planned direction", "`[planned]` marker", "`active`", "in that batch")
+    assert_rule(text, "delivers planned direction", "`[planned]` marker", "`active`")
     assert_rule(
         text,
         "direction is dropped",
