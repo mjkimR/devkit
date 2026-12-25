@@ -412,6 +412,35 @@ def test_explicit_source_cannot_bypass_a_competing_copy(tmp_path: Path, spelling
     assert run(root, "--check", str(source)).returncode == 0
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper", "CAP-DOCS-docs-bundle#conflicting-roots")
+@pytest.mark.parametrize("failure", ["disabled", "escape"])
+def test_competing_default_precedes_other_setup_failures(tmp_path: Path, failure: str) -> None:
+    root, source = repository(tmp_path)
+    if failure == "disabled":
+        git(root, "config", "core.symlinks", "false")
+    else:
+        source.symlink_to(source.rename(tmp_path / "outside"), target_is_directory=True)
+    (root / "alias").symlink_to(source)
+    previous = root / "docs/materials/impeccable"
+    previous.mkdir(parents=True)
+    (previous / "PRODUCT.md").write_text("Competing product context.")
+    before = tree(tmp_path)
+    for args in ((), (str(source),), ("alias",)):
+        result = run(root, *args)
+        assert result.returncode == 2 and "code=LINK_SOURCE_INVALID exit=2 action=FIX_SOURCE" in result.stdout
+        assert "from docs/materials/impeccable manually to docs/decisions/materials/impeccable" in result.stderr
+        assert tree(tmp_path) == before
+
+    previous.rename(root / "saved")
+    before = tree(tmp_path)
+    code = "LINK_SYMLINKS_DISABLED" if failure == "disabled" else "LINK_SOURCE_INVALID"
+    for args in ((), (str(source),), ("alias",)):
+        result = run(root, *args)
+        assert result.returncode == 2 and f"code={code} exit=2" in result.stdout
+        assert "manually" not in result.stderr
+        assert tree(tmp_path) == before
+
+
 def test_unrelated_custom_source_is_independent_of_previous_default(tmp_path: Path) -> None:
     root, source = repository(tmp_path, "context")
     previous = root / "docs/materials/impeccable"
@@ -555,11 +584,15 @@ def test_grouped_redirect_refuses_the_same_previous_prefixes_as_docs_root(
         for mode in ((), ("--check",)):
             result = run(root, *mode, *args)
             assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
-            assert "manually" in result.stderr and "docs/decisions/materials/impeccable" in result.stderr
-            assert f"docs/{location}" in result.stderr
+            # Setup sees the competing name first. Only a grouped inspection reaches its destination.
+            grouped_check = mode and args in ((), (str(grouped),))
+            blocked = "docs/materials/impeccable" if chain and not grouped_check else f"docs/{location}"
+            assert f"from {blocked} manually to docs/decisions/materials/impeccable" in result.stderr
             assert tree(root) == before
     if chain:
-        assert run(root, "--check", str(previous)).returncode == 2
+        result = run(root, "--check", str(previous))
+        assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
+        assert "from docs/materials/impeccable manually to docs/decisions/materials/impeccable" in result.stderr
         assert tree(root) == before
 
 
