@@ -33,7 +33,7 @@ EFFORTS = ("low", "medium", "high")
 PLANNING_EFFORT = "planning_effort"
 DEV_EFFORT = "dev_effort"
 
-_PROPOSAL_PARTS = PROPOSALS.split("/")
+_PROPOSAL_ROOTS = (PROPOSALS.split("/"), ["docs", "work", "proposals"])
 _PACKAGES_PARTS = PACKAGES_DIR.split("/")
 
 
@@ -54,8 +54,10 @@ def bundle_of(path: str) -> str | None:
         return None
     if parts[0] == SPECS and parts[2] != FEEDBACK:
         return "/".join(parts[:3])
-    if parts[:2] == _PROPOSAL_PARTS and parts[2].startswith(PROPOSAL_PREFIX):
-        return "/".join(parts[:3])
+    for prefix in _PROPOSAL_ROOTS:
+        n = len(prefix)
+        if len(parts) > n + 1 and parts[:n] == prefix and parts[n].startswith(PROPOSAL_PREFIX):
+            return "/".join(parts[: n + 1])
     return None
 
 
@@ -78,6 +80,10 @@ def is_proposal_anchor(path: str) -> bool:
     """Whether ``path`` is a proposal anchor: ``docs/proposals/PROP-<slug>/proposal.md`` or a single-file proposal
     ``docs/proposals/PROP-<slug>.md``."""
     parts = path.split("/")
-    if len(parts) not in (3, 4) or parts[:2] != _PROPOSAL_PARTS or not parts[2].startswith(PROPOSAL_PREFIX):
-        return False
-    return parts[2].endswith(".md") if len(parts) == 3 else parts[3] == PROPOSAL_FILE
+    for prefix in _PROPOSAL_ROOTS:
+        n = len(prefix)
+        if parts[:n] == prefix and len(parts) > n and parts[n].startswith(PROPOSAL_PREFIX):
+            return (len(parts) == n + 1 and parts[n].endswith(".md")) or (
+                len(parts) == n + 2 and parts[n + 1] == PROPOSAL_FILE
+            )
+    return False

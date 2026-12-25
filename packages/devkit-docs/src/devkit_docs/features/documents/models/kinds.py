@@ -22,6 +22,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
+from devkit_dist.base.docs_layout import GROUPED
+
 
 class Kind(StrEnum):
     """What a document is, derived from its ID prefix."""
@@ -95,6 +97,11 @@ class KindDefinition:
     ]  # lower-cased statuses that settle a document (``ADR-terminal-statuses-are-historical``)
     default_status: str  # the status ``RULE-spec-format``'s fix writes
     relation_fields: tuple[str, ...]  # frontmatter relation fields that take this kind's IDs
+
+    @property
+    def grouped_directory(self) -> str:
+        """The purpose and kind at a grouped docs root."""
+        return GROUPED.get(self.directory, self.directory)
 
     @property
     def area_scoped(self) -> bool:

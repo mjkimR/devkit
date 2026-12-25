@@ -37,10 +37,22 @@ def _root_size(parts: list[str]) -> int:
     return 1
 
 
+def _eligible(parts: list[str]) -> bool:
+    for row in definitions():
+        if not row.directory or not (row.living_spec or row.kind is Kind.MILESTONE):
+            continue
+        for prefix in (row.directory, row.grouped_directory):
+            segments = prefix.split("/")
+            size = len(segments)
+            if len(parts) > size and parts[:size] == segments and parts[size] != ARCHIVE:
+                return True
+    return False
+
+
 def _archived(parts: list[str]) -> int:
     """The docs root size of ``parts`` when it lies in an archivable directory of that root's archive, else 0."""
     size = _root_size(parts)
-    if size and len(parts) > size + 2 and parts[size] == ARCHIVE and parts[size + 1] in archivable_directories():
+    if size and len(parts) > size + 2 and parts[size] == ARCHIVE and _eligible(parts[size + 1 :]):
         return size
     return 0
 
@@ -69,6 +81,6 @@ def archive_counterpart(path: str) -> str | None:
     if _archived(parts):
         return logical_path(path)
     size = _root_size(parts)
-    if size and len(parts) > size + 1 and parts[size] in archivable_directories() and parts[size + 1] != ARCHIVE:
+    if size and len(parts) > size + 1 and _eligible(parts[size:]):
         return "/".join([*parts[:size], ARCHIVE, *parts[size:]])
     return None

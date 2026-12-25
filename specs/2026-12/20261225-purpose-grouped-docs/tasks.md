@@ -7,8 +7,8 @@ plan: PLAN-purpose-grouped-docs
 # Task Breakdown for `SPEC-purpose-grouped-docs`
 
 ## Phase 1. Map the baseline
-- [ ] **Task 1**: Pin source and destination inventory, exact layout grammar, archive and root selection tests.
-  - **_Boundary**: `packages/devkit-docs/`
+- [x] **Task 1**: Pin source and destination inventory, exact layout grammar, archive and root selection tests.
+  - **_Boundary**: `packages/devkit-docs/`, `packages/devkit-dist/src/devkit_dist/base/docs_layout.py`
   - _Requirements: AC-01, AC-02, AC-06_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit`
 
