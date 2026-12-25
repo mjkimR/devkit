@@ -2,7 +2,7 @@
 id: SPEC-human-decision-authority
 title: Identify who can change a commitment
 summary: "Distinguish project and package values from background. Show who may change each commitment and what limits that authority, wherever the rule lives."
-status: in-progress
+status: completed
 created: 2026-12-25
 related_capabilities: [CAP-DOCS-documentation-ownership]
 related_usecases: []
