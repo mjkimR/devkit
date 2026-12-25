@@ -1,0 +1,39 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:14:06.101807Z'
+status: failed
+summary: Closed the write bypass and added manual remedy coverage for missing grouped sources. Tracked .devkit/installation.json (sync output). Review-14 found two open P1 cases. Rechecked the 1731 targets, 859 mapped files, 476 preserved owners plus two additions, 239 links, 41 draft rules, entrypoints and 21 inbound reference lists. Reconciliation, feedback and the final report remain pending.
+findings:
+- issue: Read-only inspection rejects the grouped source when the previous path links to it.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:68-69 applies the previous-directory identity check in both modes. CAP-DLV-uiux-improvement §4.1 line 284 keeps grouped inspection available. scratch/purpose-grouped-docs/d9-review14/test_read.py:28 observed LINK_SOURCE_INVALID exit 2 for both implicit and explicit --check after a clean exit 0 before adding the old symlink.
+  failure_condition: A real grouped directory contains PRODUCT.md and the old path is a symlink to that directory. Setup correctly refuses, but --check on the grouped path also fails.
+  suggested_action: Distinguish a grouped request from an old request during read-only inspection when both name the same directory. Keep setup blocked and the old spelling invalid. Cover both implicit and explicit grouped inspection.
+  resolution: open
+  severity: P1
+- issue: 'recurs: review-13.yaml #2; Explicit setup still omits the manual move instruction for a grouped path containing a parent traversal.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:67-76 leaves .. unresolved and -ef cannot identify a missing final directory. scratch/purpose-grouped-docs/d9-review14/test_read.py:37 observed exit 2 with only LINK_SOURCE_INVALID and FIX_SOURCE. AC-02 and CAP-DLV-uiux-improvement §4.1 lines 281-283 require the previous path and manual remedy.
+  failure_condition: The old source contains PRODUCT.md. docs/decisions/materials exists but its impeccable child is absent. Setup receives docs/decisions/materials/../materials/impeccable.
+  suggested_action: Resolve the existing parent physically before comparing the missing final component to the default source. Preserve symlink semantics and test the remedy and unchanged tree for equivalent relative and absolute arguments.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation through explicit worktree paths, scoped commits and matching tree, HEAD and index snapshots. No outside project reads reported. Host retains the invariant placement correction.
+unverified_areas:
+- No browser tool available. The filing trial has one reader. Historical Markdown links may be stale in a newer checkout.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --tier all -- --basetemp <fresh isolated pytest directory> --tb=short -rf -n 6 at 5470728f484b677df067b5bc242db49c290e0121. Mode full including E2E. 10867 passed and 24 skipped. Only review records changed during execution. 54 focused tests and probes passed.
+  lint: PASS just lint-check, just check, uv run devkit sync --check, uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at 5470728f4. All 26 rules clean.
+  build: PASS Viewer install, lint, check, 278 tests and build at 75d91ecf090a9228a94d2447c421c3b297ef495f. Viewer inputs unchanged.
+  probes: FAIL review-14 observed three failed assertions for grouped inspection and the manual remedy.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: 965ea58bc1ad12c04b4f5f0b051f49a4a5323267
+problem:
+  cause: Round 4 ended with two open P1 findings in review-14. The missing manual remedy from review-13 finding 2 recurs for an existing parent traversal. A symlink from the previous source to a real grouped directory blocks grouped inspection.
+  attempts:
+  - Checked the requested name and directory identity before setup and inspection. The check treats a redirect from the old path to the grouped one as the old source in both modes. A missing final directory has no filesystem identity.
+  recovery: On setup failure for a missing candidate, include the manual remedy if old files remain. Avoid complex parent normalization and preserve independent custom sources. For inspection distinguish an old symlink pointing to the real grouped directory from the reverse. Keep old requests invalid and setup blocked. Verify both directions and parent traversal with unchanged tree snapshots before a fresh Host-directed review.
+activity_effort: high
