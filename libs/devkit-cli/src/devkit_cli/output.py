@@ -65,11 +65,17 @@ def output_settings() -> OutputSettings:
     return _settings.get() or OutputSettings()
 
 
+# [SHARED: is_json topic=cli-commands summary="Tell if --format selects JSON; import from devkit_dist.adapters.cli"]
+# [USE_WHEN: "choosing between text and JSON output in a command"]
+# [NOT_WHEN: "checking whether a file or string holds valid JSON"]
 def is_json(output_format: object) -> bool:
     """Whether a ``--format`` value selects JSON."""
     return str(output_format or "text").lower() == "json"
 
 
+# [SHARED: echo_json topic=cli-commands summary="Print a compact JSON object; import from devkit_dist.adapters.cli"]
+# [USE_WHEN: "printing the --format json result of a command"]
+# [NOT_WHEN: "writing JSON to a file, or printing text output"]
 def echo_json(data: Mapping[str, object]) -> None:
     """Print one JSON object on stdout.
 
@@ -81,6 +87,9 @@ def echo_json(data: Mapping[str, object]) -> None:
     click.echo(render_json(data))
 
 
+# [SHARED: render_json topic=cli-commands summary="Render the compact JSON that echo_json prints"]
+# [USE_WHEN: "measuring JSON output against a byte budget, or passing JSON as an argument in a printed command"]
+# [NOT_WHEN: "printing the result directly, or writing indented JSON to a file"]
 def render_json(data: Mapping[str, object]) -> str:
     """``data`` exactly as ``echo_json`` prints it, without the trailing newline: compact (no indentation or spaces
     after separators), since every byte reaches the agent's context; for callers that budget output size."""

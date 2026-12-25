@@ -24,6 +24,7 @@ Example: for a shared household list, reuse the stated mobile-web constraint and
    Distinguish a client that displays a decision from one that can override it.
 3. Compare reuse, extension or consolidation with keeping separate paths.
    Prefer one owner for the decision unless distinct permissions, responsibilities or lifetimes justify separation.
+   If the overlap is a code symbol, such as a helper or component, decide its reuse by `.devkit/managed/development/context/shared-code.md`.
 4. If testing an assumption requires a separate path, limit it to a bounded experiment.
 5. Return to step 3 of Product clarification with any unresolved choices.
 

@@ -29,6 +29,7 @@ distribution that ships the module. A package without a module reference links i
 | `devkit_agt.features.generated` | `devkit-agt` | [Generated](generated.md) | `CAP-GEN-tracked-artifacts` |
 | `devkit_agt.features.compact` | `devkit-agt` | [Compact](compact.md) | `CAP-CMP-bounded-execution` |
 | `devkit_agt.features.isolated_execution` | `devkit-agt` | [Exec](exec.md) | `CAP-HARN-isolated-execution` |
+| `devkit_agt.features.shared` | `devkit-agt` | [Shared](shared.md) | `CAP-HARN-shared-code` |
 | `devkit_docs` | `devkit-docs` | [Docs](docs.md) | `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`, `CAP-DOCS-document-lookup`, `CAP-DOCS-contract-evidence` |
 | `devkit_spec` | `devkit-development` | [Spec](spec.md) | `CAP-HARN-command-mount`, `CAP-DLV-delivery-workflows` |
 | `devkit_adaptive` | `devkit-development` | [Adaptive kernel commands](adaptive.md) | `CAP-DLV-adaptive-kernel`, `CAP-DLV-adaptive-development` |

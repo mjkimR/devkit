@@ -74,6 +74,9 @@ class GitResult(NamedTuple):
     stdout: bytes
 
 
+# [SHARED: run_git topic=git summary="Run a Git command and return its raw output"]
+# [USE_WHEN: "calling Git where any nonzero exit is a failure"]
+# [NOT_WHEN: "calling a Git command whose nonzero exit is an answer, or reading one decoded line"]
 def run_git(
     cwd: Path,
     *args: str,
@@ -138,6 +141,9 @@ def run_git(
     return stdout
 
 
+# [SHARED: run_git_result topic=git summary="Run Git and return exit status and output for accepted statuses"]
+# [USE_WHEN: "calling a Git command that answers through its exit status, such as merge-tree"]
+# [NOT_WHEN: "calling Git where every nonzero exit is a failure"]
 def run_git_result(
     cwd: Path,
     *args: str,
@@ -217,6 +223,9 @@ def _run_in_session(
     return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
+# [SHARED: run_git_text topic=git summary="Run Git and return decoded text without the trailing newline"]
+# [USE_WHEN: "reading a one-line Git answer such as a commit ID or a path"]
+# [NOT_WHEN: "reading the exact bytes of a file from git show"]
 def run_git_text(
     cwd: Path,
     *args: str,
@@ -246,6 +255,9 @@ def run_git_text(
     return output.decode("utf-8", errors="surrogateescape").removesuffix("\n")
 
 
+# [SHARED: is_ancestor topic=git summary="Tell whether one commit is contained in another"]
+# [USE_WHEN: "checking whether a commit or branch is already merged into another"]
+# [NOT_WHEN: "checking whether a squashed or rebased change has landed"]
 def is_ancestor(cwd: Path, ancestor: str, descendant: str) -> bool:
     """Whether commit ``ancestor`` is contained in ``descendant`` (a commit is its own ancestor).
 
@@ -331,6 +343,9 @@ def parse_worktree_records(raw: bytes) -> list[WorktreeRecord]:
     return records
 
 
+# [SHARED: worktree_records topic=git summary="List the worktrees of a repository as parsed records"]
+# [USE_WHEN: "finding the worktrees of a repository or where a branch is checked out"]
+# [NOT_WHEN: "finding the top level of the current worktree"]
 def worktree_records(cwd: Path, *, deadline: Deadline | None = None) -> list[WorktreeRecord]:
     """Run ``git worktree list --porcelain -z`` in ``cwd`` and parse it; raises as ``run_git`` does."""
     return parse_worktree_records(run_git(cwd, "worktree", "list", "--porcelain", "-z", deadline=deadline))
@@ -360,6 +375,9 @@ def parse_status_records(raw: bytes) -> list[StatusRecord]:
     return records
 
 
+# [SHARED: status_records topic=git summary="Run git status and return one record per path with its status codes"]
+# [USE_WHEN: "inspecting uncommitted changes by status code or for given pathspecs"]
+# [NOT_WHEN: "listing only the names of uncommitted files, or comparing two commits"]
 def status_records(
     cwd: Path,
     *pathspecs: str,
@@ -383,6 +401,9 @@ def status_records(
     return parse_status_records(run_git(cwd, *args, deadline=deadline))
 
 
+# [SHARED: dirty_paths topic=git summary="List every uncommitted or untracked path, both sides of a rename"]
+# [USE_WHEN: "checking which files a task has changed but not committed"]
+# [NOT_WHEN: "comparing two commits, or needing the status code of each path"]
 def dirty_paths(
     cwd: Path, *, untracked: str = "all", optional_locks: bool = False, deadline: Deadline | None = None
 ) -> list[str]:
@@ -395,6 +416,9 @@ def dirty_paths(
     return sorted({name for record in records for name in (record.path, record.original) if name})
 
 
+# [SHARED: changed_paths topic=git summary="List the paths that differ between two commits"]
+# [USE_WHEN: "checking which files a commit range touches"]
+# [NOT_WHEN: "listing uncommitted changes, or following renames"]
 def changed_paths(cwd: Path, base: str, head: str, *, deadline: Deadline | None = None) -> list[str]:
     """The paths that differ between the commits ``base`` and ``head``, in Git's order.
 
@@ -406,6 +430,9 @@ def changed_paths(cwd: Path, base: str, head: str, *, deadline: Deadline | None 
     return [name for name in _decode(output).split("\0") if name]
 
 
+# [SHARED: tracked_paths topic=git summary="Return which of the given paths Git tracks"]
+# [USE_WHEN: "checking whether a file or directory you are about to write or delete is tracked"]
+# [NOT_WHEN: "listing all tracked files of a repository"]
 def tracked_paths(cwd: Path, paths: Collection[str], *, deadline: Deadline | None = None) -> set[str]:
     """The given ``paths`` (relative to ``cwd``) that are tracked or are directories holding tracked files.
 
@@ -421,6 +448,9 @@ def tracked_paths(cwd: Path, paths: Collection[str], *, deadline: Deadline | Non
     return {path for path in paths if any(n == path or n.startswith(path.rstrip("/") + "/") for n in names)}
 
 
+# [SHARED: ignored_paths topic=git summary="Return which of the given paths Git's ignore rules exclude"]
+# [USE_WHEN: "checking that a local or generated file is ignored before writing it"]
+# [NOT_WHEN: "listing all untracked files of a repository"]
 def ignored_paths(
     cwd: Path, paths: Collection[str], *, no_index: bool = False, deadline: Deadline | None = None
 ) -> set[str]:
@@ -438,6 +468,9 @@ def ignored_paths(
     return set(_decode(result.stdout).split("\0")) & set(paths)
 
 
+# [SHARED: git_config topic=git summary="Read one Git configuration value, None when it is unset"]
+# [USE_WHEN: "reading a setting such as core.hooksPath or a branch upstream from Git"]
+# [NOT_WHEN: "writing a Git setting, or reading devkit's own configuration"]
 def git_config(
     cwd: Path, key: str, *, local: bool = False, type: str | None = None, deadline: Deadline | None = None
 ) -> str | None:

@@ -1,0 +1,99 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T15:42:50.802609Z'
+status: completed
+summary: 'Independent review of the whole change: no P1, four P2 and ten P3.'
+findings:
+- issue: The copy check calls functions equal that use different outside names.
+  evidence: function_copy/equality.py collected one flat set of local names
+  failure_condition: archive(...) and delete(...) with a lambda parameter of that name are reported as equal
+  suggested_action: Number names per scope and keep the annotations of class bodies
+  resolution: open
+  severity: P2
+- issue: A configured path that no longer exists passes both rules but stops the map.
+  evidence: shared_marker/rule.py checked no path
+  failure_condition: A deleted directory stays green in rules check, and every map call fails
+  suggested_action: Report missing paths in RULE-shared-marker
+  resolution: open
+  severity: P2
+- issue: Python files outside src/ disappear without a message.
+  evidence: usecases/map.py filtered them
+  failure_condition: Helpers in scripts/ are never shown
+  suggested_action: List them relative to the package
+  resolution: open
+  severity: P2
+- issue: JSON hides the function limit and the unsupported language.
+  evidence: models/listing.py
+  failure_condition: An empty list looks like a package without functions
+  suggested_action: Expose too_many and python
+  resolution: open
+  severity: P2
+- issue: Symlinked files count twice.
+  evidence: Three file loops
+  failure_condition: A linked file is reported as equal to itself
+  suggested_action: Skip links whose target is scanned
+  resolution: open
+  severity: P3
+- issue: Functions with one name in a file overwrite each other.
+  evidence: function_copy/rule.py
+  failure_condition: A copy of the first is missed
+  suggested_action: Key by position
+  resolution: open
+  severity: P3
+- issue: A reason that names an uncompared file is reported as a missing function.
+  evidence: function_copy/rule.py
+  failure_condition: The message misleads
+  suggested_action: Name the cause
+  resolution: open
+  severity: P3
+- issue: A byte order mark breaks a marker on line 1.
+  evidence: models/marker.py
+  failure_condition: Two malformed lines are reported
+  suggested_action: Strip it
+  resolution: open
+  severity: P3
+- issue: An anonymous class gives a false name mismatch.
+  evidence: models/marker.py
+  failure_condition: The marker stands above extends
+  suggested_action: Exclude the keywords
+  resolution: open
+  severity: P3
+- issue: Path arguments through symlinks and --functions .. are misread.
+  evidence: usecases/map.py
+  failure_condition: A valid directory is refused or shows no function
+  suggested_action: Resolve links and refuse ..
+  resolution: open
+  severity: P3
+- issue: Two capability rules are stricter than the guidance.
+  evidence: CAP-HARN-agent-guidance 19, CAP-DLV-adaptive-development 103
+  failure_condition: Text and rule disagree
+  suggested_action: Add the condition
+  resolution: open
+  severity: P3
+- issue: A commit records no marker decision for supersedes_ids.
+  evidence: 32cfaf972
+  failure_condition: Rule 29 is broken by its own change
+  suggested_action: Record it
+  resolution: open
+  severity: P3
+- issue: An old ADR names a removed test of the unknown command.
+  evidence: ADR-prune-dist-cli-surface section 6
+  failure_condition: A reader expects the name to stay unknown
+  suggested_action: Add a pointer
+  resolution: open
+  severity: P3
+- issue: Four documented behaviors have no test.
+  evidence: Nested package, undecodable byte, no manifest, stale reason in an untargeted file
+  failure_condition: A regression passes
+  suggested_action: Add tests
+  resolution: open
+  severity: P3
+unverified_areas:
+- Windows, most viewer markers and the reasons of the unmarked symbols
+checks: {}
+diff_scope:
+  base: e987b6de9e76e0820c2a6a808c1c330e8b5bbf26
+  head: fd5593cfdc09bb51fd329b3e6830df35810ed370
+activity_effort: medium

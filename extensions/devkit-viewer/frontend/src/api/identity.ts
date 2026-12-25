@@ -97,9 +97,15 @@ export function identityResolver(documents: RepositoryDocument[]) {
 }
 
 /** A direct proposal anchor: `docs/proposals/PROP-<slug>/proposal.md`. */
+// [SHARED: isProposalPath topic=viewer summary="Tell whether a path is the main file of a proposal"]
+// [USE_WHEN: "selecting proposals from the repository tree"]
+// [NOT_WHEN: "selecting the other files of a proposal bundle"]
 export const isProposalPath = (path: string) =>
 	/^docs\/proposals\/PROP-[^/]+\/proposal\.md$/.test(path);
 /** A feedback record under `docs/` or `specs/`: a Markdown file in a `feedback/` directory, not its README. */
+// [SHARED: isFeedbackPath topic=viewer summary="Tell whether a path is a feedback record"]
+// [USE_WHEN: "selecting or counting feedback records from the repository tree"]
+// [NOT_WHEN: "selecting proposals or specs"]
 export const isFeedbackPath = (path: string) =>
 	/^(docs|specs)\//.test(path) &&
 	path.includes('/feedback/') &&

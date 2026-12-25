@@ -8,6 +8,9 @@ from typing import Any
 from devkit.advisory import Actor, AdvisoryError, ExitCode, Level, Retry
 
 
+# [SHARED: restore_advisory topic=diagnostics summary="Rebuild an advisory from its JSON form with all fields"]
+# [USE_WHEN: "forwarding an advisory from the JSON output of another devkit command"]
+# [NOT_WHEN: "reporting an exception that you caught in the same process"]
 def restore_advisory(
     item: Mapping[str, Any],
     *,

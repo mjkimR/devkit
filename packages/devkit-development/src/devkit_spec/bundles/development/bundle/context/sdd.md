@@ -57,6 +57,8 @@ instructions take precedence. Never end the user's session on your own.
 - Refer to ID-bearing documents by full ID, never by path (`devkit docs resolve <ID>`, `devkit docs refs <ID>`).
 - In SDD, a changed decision is a new ADR with `supersedes`; wording, metadata and reference repairs and ADR consolidation
   may edit an existing ADR without changing its decision.
+- Before you plan or write code that adds a function, class or component, or that merges copies of one, read
+  `.devkit/managed/development/context/shared-code.md` once per agent context, also in a `session` task.
 - Implement no Non-Goal and no unrequested feature, refactor or speculative scope. A lasting policy change or an
   exception to a MUST needs an ADR; state a one-off exception within the approved scope in the review or final report.
 - A task's `_Boundary:_` is the expected scope; explain a necessary extension in the report. A delegated role's write

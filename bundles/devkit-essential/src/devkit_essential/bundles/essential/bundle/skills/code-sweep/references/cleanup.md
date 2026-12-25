@@ -103,6 +103,11 @@ Patterns AI-assisted edits leave behind; each needs the same location and named 
 
 - Introduce a shared implementation only for at least two current callers with the same behavior that change
   together; three similar lines beat a premature abstraction.
+- Before proposing a consolidation, search the whole tracked tree, also outside the selected roots, for an existing owner
+  of the behavior. Name it in the finding or state that none was found.
+- List every caller of the behavior to consolidate, with a reason for each that stays on its own version.
+- Say from Git history whether each duplicate was written after its owner
+  (`git log -S '<name>' --reverse --format='%h %ad %s'`; a move shows a later date than the first version).
 - If implementations to consolidate differ in behavior, list each difference (accepted input, output, error or side
   effect) with the behavior kept; the decision round decides each one, and an approved difference is a behavior
   change.

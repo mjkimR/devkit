@@ -11,6 +11,9 @@ ROOT = "."
 _FORBIDDEN = frozenset("\\:*?[]\x00\r\n")
 
 
+# [SHARED: normalize topic=files summary="Validate and normalize an entrypoint path of a document or task"]
+# [USE_WHEN: "accepting an entrypoint, a path a document or task claims, from an argument or frontmatter"]
+# [NOT_WHEN: "accepting a glob pattern, or a path from a manifest or receipt"]
 def normalize(value: str) -> str:
     """``value`` in normalized form; ``EntrypointsPathError`` when it is not a literal workspace-relative path."""
     if not value.strip() or value.startswith("/") or any(char in _FORBIDDEN for char in value):
@@ -22,6 +25,9 @@ def normalize(value: str) -> str:
     return posixpath.normpath(value)
 
 
+# [SHARED: covers topic=files summary="Tell whether a normalized path is another path or a directory above it"]
+# [USE_WHEN: "matching files against the directories that a document, task or scope claims"]
+# [NOT_WHEN: "matching glob patterns, or paths that are not normalized"]
 def covers(ancestor: str, path: str) -> bool:
     """Whether the normalized ``ancestor`` is ``path`` itself or a directory containing it."""
     return ancestor in (ROOT, path) or path.startswith(f"{ancestor}/")

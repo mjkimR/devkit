@@ -75,7 +75,7 @@ from devkit_docs.features.documents.models.ids import is_legacy_id
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import Document
 from devkit_docs.features.documents.models.namespace import GLOBAL
-from devkit_docs.features.documents.models.supersession import replacement_texts
+from devkit_docs.features.documents.models.supersession import replacement_texts, supersedes_ids
 from devkit_docs.features.documents.services.dependencies import cycle_members, live_unit, target_problem
 
 from devkit_spec.base.axes import DEFAULT_WORKFLOW, PROPOSAL_WORKFLOW, TASK_KINDS
@@ -796,14 +796,6 @@ def _plan_decisions(root: Path, decisions_dir: Path, month: str, stamp: str) -> 
     return planned
 
 
-def _supersedes_ids(value: object) -> list[str]:
-    """The IDs a frontmatter ``supersedes`` names: one string or a list of strings; anything else names none (the
-    rule reports its shape)."""
-    if isinstance(value, str):
-        return [value.strip()]
-    return [item.strip() for item in value if isinstance(item, str)] if isinstance(value, list) else []
-
-
 def _pointer_names(text: str) -> list[str]:
     """The IDs the visible "Superseded in part by" lines of ``text`` name."""
     return [item.id for item in replacement_texts(text) if item.pointer]
@@ -854,7 +846,7 @@ def _plan_pointers(root: Path, index: DocumentIndex, decisions: list[_Decision])
     wanted: dict[Path, tuple[str, str, list[tuple[str, str]]]] = {}  # target -> (original, adr_id, [(by, line)])
     for decision in decisions:
         meta: dict[str, Any] = parse(decision.text).data or {}
-        for written in _supersedes_ids(meta.get("supersedes")):
+        for written in supersedes_ids(meta.get("supersedes")):
             found = index.canonical(written) if written.startswith("ADR-") else None
             if found is None or not found[0].id.startswith("ADR-") or found[0].status.lower() == "superseded":
                 continue

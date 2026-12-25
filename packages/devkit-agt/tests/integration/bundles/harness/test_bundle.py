@@ -34,12 +34,14 @@ def _devkit_root() -> Path:
     return path
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#opt-in-preset")
 def test_the_bundle_is_auto_selected_with_its_core_preset() -> None:
     bundle = load_bundle(BUNDLE)
     assert (bundle.name, bundle.default_preset, bundle.auto_select) == ("harness", "core", True)
-    assert bundle.preset_names == ["all", "core", "run"]
+    assert bundle.preset_names == ["all", "core", "run", "shared-code"]
     assert bundle.select(["core"]) == set(INSTRUCTIONS)
     assert bundle.select(["run"]) == {"devkit-run", "run-pointer"}
+    assert bundle.select(["shared-code"]) == {"shared-marker", "function-copy"}  # opt-in: never part of core
     kinds = {asset.id: asset.kind for asset in bundle.assets}
     assert {kinds[asset] for asset in bundle.select(["core"])} == {"instruction"}  # nothing in AGENTS.md by default
     assert kinds["run-pointer"] == "guidance"

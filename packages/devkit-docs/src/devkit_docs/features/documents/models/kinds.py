@@ -440,6 +440,9 @@ def definitions() -> tuple[KindDefinition, ...]:
     return _TABLE
 
 
+# [SHARED: definition topic=documents summary="Return the ID prefix, directory and statuses of a document kind"]
+# [USE_WHEN: "needing the allowed or final statuses, the ID prefix or the directory of a document kind"]
+# [NOT_WHEN: "reading the status of one document"]
 def definition(kind: Kind) -> KindDefinition:
     """The row of ``kind``; ``KindTableError`` when the table has none."""
     for row in _TABLE:

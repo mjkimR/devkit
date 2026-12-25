@@ -11,11 +11,17 @@ from devkit_adaptive.base.errors import RevisionUnresolved
 _COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 
 
+# [SHARED: common_dir topic=git summary="Return the Git directory that all worktrees of a repository share"]
+# [USE_WHEN: "storing or locking adaptive state that every worktree of a repository must see"]
+# [NOT_WHEN: "finding the top level of the current worktree"]
 def common_dir(root: Path) -> Path:
     """The absolute common Git directory every worktree of ``root``'s repository shares."""
     return Path(run_git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip())
 
 
+# [SHARED: revision topic=git summary="Resolve a revision to its full commit ID or refuse it"]
+# [USE_WHEN: "accepting a revision from a user or a record in adaptive code"]
+# [NOT_WHEN: "resolving a tree or blob, or treating a missing revision as optional"]
 def revision(root: Path, value: str) -> str:
     """The full commit ID ``value`` names; ``ADAPTIVE_REVISION_UNRESOLVED`` when it names no commit (an unborn
     HEAD included)."""

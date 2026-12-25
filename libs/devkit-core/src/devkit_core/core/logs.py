@@ -16,6 +16,9 @@ ROOT = "devkit"
 logging.getLogger(ROOT).addHandler(logging.NullHandler())
 
 
+# [SHARED: get_logger topic=diagnostics summary="Return the logger of a devkit module, shown with -v"]
+# [USE_WHEN: "adding diagnostic logging to a module"]
+# [NOT_WHEN: "printing a result, or a warning that the user or agent must see"]
 def get_logger(name: str) -> logging.Logger:
     """The logger of the devkit module ``name`` (its ``__name__``)."""
     if name.split(".", 1)[0].startswith("devkit_"):

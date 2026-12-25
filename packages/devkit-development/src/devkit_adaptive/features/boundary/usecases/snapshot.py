@@ -12,7 +12,8 @@ from devkit_adaptive.features.boundary.repositories import git
 from devkit_adaptive.features.boundary.repositories.records import Invalid, Records
 from devkit_adaptive.features.boundary.services.audit import dirty_at_assign
 from devkit_adaptive.features.boundary.services.scope import normalize, task_id
-from devkit_adaptive.features.boundary.usecases.workspace import repository, timestamp
+from devkit_adaptive.features.boundary.usecases.workspace import timestamp
+from devkit_adaptive.features.extensions.repositories.worktree import repository
 
 
 class SnapshotBoundaryUseCase(BaseUseCase):

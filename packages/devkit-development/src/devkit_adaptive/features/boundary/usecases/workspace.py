@@ -1,23 +1,14 @@
 """Resolve the command's Git repository and its boundary records; no approach value is read."""
 
 from datetime import UTC, datetime
-from pathlib import Path
 
 from devkit.advisory import ExitCode, Level
 from devkit_dist.base.invocation import devkit_command
-from devkit_dist.features.project.repositories.project import git_toplevel
 
-from devkit_adaptive.base.errors import BoundaryRecordInvalid, BoundaryUnknown, RepositoryUnsupported
+from devkit_adaptive.base.errors import BoundaryRecordInvalid, BoundaryUnknown
 from devkit_adaptive.features.boundary.models.record import TASK_PATTERN, BoundaryRecord
 from devkit_adaptive.features.boundary.repositories.records import Invalid, Records
 from devkit_adaptive.features.boundary.services.scope import task_id
-
-
-def repository(root: Path) -> Path:
-    found = git_toplevel(root)
-    if found is None:
-        raise RepositoryUnsupported(f"workspace root is not a Git worktree: {root}")
-    return found.resolve()
 
 
 def timestamp() -> str:

@@ -77,6 +77,9 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
     status and `x-git-actions` from the contract of the subagent the line names, spawn that subagent and pass the
     absolute role file path with the per-call payload.
     `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
+11. **Reuse decisions in leaf briefs**: WHEN a leaf's behavior has a reuse decision of `CAP-HARN-shared-code`, the orchestrator MUST name it with
+    `path#symbol` in the leaf's brief, and the leaf MUST return a symbol that does not fit instead of changing it. Test:
+    `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 

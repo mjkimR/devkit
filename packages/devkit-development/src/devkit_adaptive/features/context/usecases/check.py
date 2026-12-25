@@ -12,9 +12,9 @@ from devkit_dist.base.invocation import devkit_command
 from devkit_adaptive.base.errors import ContextInvalid, ContextStale, ExtensionsRefused
 from devkit_adaptive.features.context.models.headings import DEFAULT_PATH, KERNEL_HEADINGS
 from devkit_adaptive.features.context.models.record import ContextCheck
-from devkit_adaptive.features.context.repositories.git import repository
 from devkit_adaptive.features.context.services.record import is_commit_id, missing_headings, parse_record
 from devkit_adaptive.features.context.services.staleness import commit_to_record, staleness
+from devkit_adaptive.features.extensions.repositories.worktree import repository
 from devkit_adaptive.features.extensions.usecases.resolve import ResolveExtensionsUseCase
 
 RERUN = devkit_command("adaptive context check")

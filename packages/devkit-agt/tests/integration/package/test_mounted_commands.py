@@ -51,6 +51,7 @@ def test_every_harness_command_keeps_its_name_and_target() -> None:
         "integration": "devkit_agt.features.integration.cli:cli",
         "rules": "devkit_agt.features.rules.cli:cli",
         "run": "devkit_agt.features.compact.cli:run_cmd",
+        "shared": "devkit_agt.features.shared.cli:cli",
         "workflow": "devkit_agt.features.workflow.cli:cli",
         "worktree": "devkit_agt.features.worktree.cli:cli",
     }

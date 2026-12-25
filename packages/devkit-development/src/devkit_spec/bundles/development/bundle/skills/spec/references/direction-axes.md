@@ -18,6 +18,7 @@ Before adding or changing a capability, setting or API, find existing paths to t
 4. If paths overlap and the evidence rule below puts structural coherence at stake, compare reuse or extension with keeping separate paths.
    For consolidation, name the surviving owner and the duplication removed.
    For separation, name the distinct authority, responsibility or lifetime it protects.
+5. If the overlap is a code symbol, such as a helper or component, decide its reuse by `.devkit/managed/development/context/shared-code.md`.
 
 For example, if a policy selects a reviewer, check whether a caller can choose one when no policy matches.
 A second form that only displays the selected reviewer adds no decision authority.

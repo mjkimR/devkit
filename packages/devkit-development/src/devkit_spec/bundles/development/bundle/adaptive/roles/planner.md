@@ -26,7 +26,8 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 3. For each task, give a suitable role, the paths it edits, its dependency or `none`, the checks and the completion evidence.
 4. Give tasks that can run together different files to edit; sequence tasks that share a file or give each its own worktree.
 5. For each shared interface a task depends on, name its owner, agreed version and source identity.
-6. Name the assumptions that would invalidate the split.
+6. If a task adds, moves or merges a helper or component, read `.devkit/managed/development/context/shared-code.md`, record each reuse decision with `path#symbol` for that task's brief, and prefer to make an `extend` move a task that the work using it depends on.
+7. Name the assumptions that would invalidate the split.
 
 ## Return
 

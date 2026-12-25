@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -52,4 +53,4 @@ def test_complete_maintained_inventory(agent: str, tmp_path: Path) -> None:
         "devkit workflow next",
     ):
         assert required in combined
-    assert "devkit shared" not in combined
+    assert not re.search(r"devkit shared (?:put|get|list|sweep)\b", combined)

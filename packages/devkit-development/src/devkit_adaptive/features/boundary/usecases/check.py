@@ -9,7 +9,8 @@ from devkit_adaptive.base.errors import ScopeOverlap
 from devkit_adaptive.features.boundary.models.record import Result
 from devkit_adaptive.features.boundary.repositories.records import Records
 from devkit_adaptive.features.boundary.services.scope import overlapping
-from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice, repository
+from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice
+from devkit_adaptive.features.extensions.repositories.worktree import repository
 
 
 class CheckBoundariesUseCase(BaseUseCase):

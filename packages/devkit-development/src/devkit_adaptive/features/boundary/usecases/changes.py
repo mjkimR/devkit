@@ -12,7 +12,8 @@ from devkit_adaptive.features.boundary.models.record import TaskChanges
 from devkit_adaptive.features.boundary.repositories import git
 from devkit_adaptive.features.boundary.repositories.records import Records
 from devkit_adaptive.features.boundary.services.audit import changes, without_others
-from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice, repository, require_record
+from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice, require_record
+from devkit_adaptive.features.extensions.repositories.worktree import repository
 
 
 class TaskChangesUseCase(BaseUseCase):

@@ -17,6 +17,9 @@ def require_libyaml(*, source: str = "YAML input") -> type[Any]:
     return loader
 
 
+# [SHARED: safe_load topic=yaml-and-json summary="Parse YAML text with the LibYAML safe loader"]
+# [USE_WHEN: "reading a YAML record or data file"]
+# [NOT_WHEN: "reading document frontmatter, which must refuse duplicate keys"]
 def safe_load(text: str, *, source: str = "YAML input", loader: type[Any] | None = None) -> Any:
     """Load a YAML value with LibYAML, optionally using a C-safe-loader subclass."""
     base = require_libyaml(source=source)
@@ -26,6 +29,9 @@ def safe_load(text: str, *, source: str = "YAML input", loader: type[Any] | None
     return yaml.load(text, Loader=selected)
 
 
+# [SHARED: safe_compose topic=yaml-and-json summary="Compose YAML into nodes that keep line and column"]
+# [USE_WHEN: "reporting the position of a YAML key or value"]
+# [NOT_WHEN: "needing only the values"]
 def safe_compose(text: str, *, source: str = "YAML input") -> yaml.Node | None:
     """Compose a YAML node with LibYAML, preserving native parser errors and marks."""
     return yaml.compose(text, Loader=require_libyaml(source=source))

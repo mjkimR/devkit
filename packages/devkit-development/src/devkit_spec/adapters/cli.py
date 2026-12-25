@@ -12,6 +12,9 @@ from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 COMMAND = f"{DEVKIT} spec"
 
+# [SHARED: TASK_CONTEXT topic=cli-commands summary="The --task-context option; read it with single_context"]
+# [USE_WHEN: "adding a spec command that continues a task from its evidence"]
+# [NOT_WHEN: "adding a command that works without an active task"]
 TASK_CONTEXT = click.option(
     "--task-context", multiple=True, metavar="JSON", help="One continuation with active task evidence"
 )

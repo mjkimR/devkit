@@ -163,6 +163,9 @@ def module_name(key: str, namespace: str) -> str:
     return f"{namespace}_{digest}"
 
 
+# [SHARED: plugin_module_name topic=plugins-and-extensions summary="Name the module of a plugin file, None if not code"]
+# [USE_WHEN: "deciding which files of a rule or gate package are code that devkit loads"]
+# [NOT_WHEN: "naming the module of an ordinary project file"]
 def plugin_module_name(relative: str) -> str | None:
     """The dotted module name of a package file at POSIX path ``relative``, or ``None`` when it is not a module.
 
@@ -356,6 +359,9 @@ def _load_package[T](
     return loaded
 
 
+# [SHARED: load_subclasses topic=plugins-and-extensions summary="Load the subclasses that plugin source files define"]
+# [USE_WHEN: "adding a kind of plugin that a project or bundle writes as Python files"]
+# [NOT_WHEN: "loading extensions of installed distributions"]
 def load_subclasses[T](
     packages: Iterable[PluginPackage],
     base: type[T],

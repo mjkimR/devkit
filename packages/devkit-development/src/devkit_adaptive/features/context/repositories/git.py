@@ -9,19 +9,8 @@ import re
 from pathlib import Path
 
 from devkit_core.core.git import run_git_result
-from devkit_dist.features.project.repositories.project import git_toplevel
-
-from devkit_adaptive.base.errors import RepositoryUnsupported
 
 _COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
-
-
-def repository(root: Path) -> Path:
-    """The top level of the Git worktree containing ``root``; ``RepositoryUnsupported`` outside Git."""
-    found = git_toplevel(root)
-    if found is None:
-        raise RepositoryUnsupported(f"workspace root is not a Git worktree: {root}")
-    return found.resolve()
 
 
 def commit(root: Path, value: str) -> str | None:

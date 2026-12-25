@@ -174,6 +174,9 @@ export function decodeBlobBytes(content: string, encoding: string): Uint8Array {
 }
 
 /** A blob's text: `utf-8` content as sent, `base64` content decoded as strict UTF-8. */
+// [SHARED: decodeBlobText topic=viewer summary="Decode a repository blob to text, UTF-8 or base64"]
+// [USE_WHEN: "reading the content of a file that the viewer API returned"]
+// [NOT_WHEN: "reading an image or another binary file"]
 export function decodeBlobText(content: string, encoding: string): string {
 	if (encoding === 'utf-8') return content;
 	return new TextDecoder('utf-8', { fatal: true }).decode(decodeBlobBytes(content, encoding));
@@ -183,6 +186,9 @@ export function decodeBlobText(content: string, encoding: string): string {
  * Reads `paths` through at most `limit` continuous workers; no read starts once `signal` aborts. `onBlob` runs per
  * read in completion order; a rejected read or a throwing `onBlob` goes to `onError` unless the signal aborted.
  */
+// [SHARED: readBlobs topic=viewer summary="Read many files with a limited number of parallel requests"]
+// [USE_WHEN: "loading the documents of a view from a list of paths"]
+// [NOT_WHEN: "reading a single file"]
 export async function readBlobs(
 	source: Pick<RepositoryDataSource, 'blob'>,
 	paths: string[],

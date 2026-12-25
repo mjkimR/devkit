@@ -8,7 +8,8 @@ from devkit_adaptive.base.errors import BoundaryUnknown
 from devkit_adaptive.features.boundary.models.record import Result
 from devkit_adaptive.features.boundary.repositories.records import Invalid, Records
 from devkit_adaptive.features.boundary.services.scope import task_id
-from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice, repository
+from devkit_adaptive.features.boundary.usecases.workspace import invalid_notice
+from devkit_adaptive.features.extensions.repositories.worktree import repository
 
 
 class ClearBoundaryUseCase(BaseUseCase):

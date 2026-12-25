@@ -35,6 +35,9 @@ class HttpResponse:
     body: str
 
 
+# [SHARED: run_gh topic=git summary="Run the GitHub CLI without prompts or inherited Git variables"]
+# [USE_WHEN: "calling gh to read or change a pull request or another GitHub resource"]
+# [NOT_WHEN: "calling Git itself"]
 def run_gh(cwd: Path | None, args: list[str], *, timeout: float, input: bytes | None = None) -> CommandResult:
     """Run ``gh <args>`` in ``cwd`` (the process directory for ``None``) within ``timeout`` seconds.
 

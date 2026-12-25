@@ -295,6 +295,9 @@ When the method is uncertain, it tests local predictions and protects the strong
     task and run the leads together where the limits allow. The Host MAY use leads without that request. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 87. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
     that request with the task and apply it on resume until the task ends or the user withdraws it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+88. **Reuse decisions**: WHEN work adds a function, class or component or merges copies, the Host SHOULD read the shared code map or search the
+    repository, name the reuse decisions of `CAP-HARN-shared-code` to the task they concern and finish an `extend` move before the work that uses
+    it. Test: `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.

@@ -119,17 +119,26 @@ def field_value(value: object) -> str:
     return text if _BARE_VALUE.fullmatch(text) else json.dumps(text, ensure_ascii=False)
 
 
+# [SHARED: sentinel topic=cli-commands summary="Render a [KIND: value key=value] output line with correct quoting"]
+# [USE_WHEN: "printing a text output line that starts with a name or path"]
+# [NOT_WHEN: "printing a line that has only key=value fields, or an error or warning"]
 def sentinel(name: str, positional: object, /, **fields: object) -> str:
     """``[KIND: <positional> key=value ...]``, each value rendered by ``field_value``."""
     parts = [field_value(positional), *(f"{key}={field_value(item)}" for key, item in fields.items())]
     return f"[{name}: {' '.join(parts)}]"
 
 
+# [SHARED: fields_line topic=cli-commands summary="Render a [KIND: key=value] output line with correct quoting"]
+# [USE_WHEN: "printing a text output line that has only key=value fields"]
+# [NOT_WHEN: "printing a line that starts with a bare name, or an error or warning"]
 def fields_line(name: str, /, **fields: object) -> str:
     """``[KIND: key=value ...]``, a sentinel without a positional value."""
     return f"[{name}: {' '.join(f'{key}={field_value(item)}' for key, item in fields.items())}]"
 
 
+# [SHARED: echo_page topic=paging summary="Print the [PAGE: ...] line and the command for the next page"]
+# [USE_WHEN: "printing a page of a listing as text"]
+# [NOT_WHEN: "printing the page as JSON"]
 def echo_page(command: str, total: int, offset: int, limit: int, count: int, next_command: Sequence[str]) -> None:
     """``[PAGE: total= offset= limit= count= next=]`` and, when more items follow, ``[NEXT_CMD: ...]``.
 
@@ -143,6 +152,9 @@ def echo_page(command: str, total: int, offset: int, limit: int, count: int, nex
         click.echo(f"[NEXT_CMD: {command} {shlex.join(args)}]")
 
 
+# [SHARED: version_option topic=cli-commands summary="Add --version with the common [VERSION: ...] line"]
+# [USE_WHEN: "adding a command application for a new distribution"]
+# [NOT_WHEN: "adding a subcommand to an existing application"]
 def version_option[F: Callable[..., Any]](distribution: str, label: str | None = None) -> Callable[[F], F]:
     """``--version``: print one ``[VERSION: <label> <version>]`` line, the installed version of ``distribution``, and
     exit; ``label`` defaults to the distribution name (``devkit`` itself passes ``label="devkit"``)."""

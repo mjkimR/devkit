@@ -8,6 +8,9 @@ devkit-dev = ["structure", "handbook", "viewer"]
 deep-research = "core"
 app-uiux-improve = "core"
 development = "core"
+# "core" is the preset devkit selects by itself; a listed selection replaces it, so it is repeated here. "shared-code" adds the
+# rules for the markers of shared symbols ([tool.shared]) and for equal Python functions.
+harness = ["core", "shared-code"]
 
 [workflow.approvals] 
 dev-integration = "auto"
@@ -92,3 +95,46 @@ capture = "observed"
 coverage = "repo-and-upstream"
 detail = "detailed"
 reminder = "contextual"
+
+## [tool.shared]: the topics and paths of `uv run devkit shared map` (CAP-HARN-shared-code). A topic names what the caller
+## works on. Every package may import devkit_core and devkit.advisory, so their paths have no `for`. Each other path has one
+## entry per directory whose packages may import it (.devkit/architecture.toml); those outside devkit-dist reach devkit_cli
+## through devkit_dist.adapters.cli.
+[tool.shared]
+topics = [
+    "git",
+    "files",
+    "locks-and-caches",
+    "frontmatter",
+    "yaml-and-json",
+    "cli-commands",
+    "paging",
+    "diagnostics",
+    "plugins-and-extensions",
+    "documents",
+    "delivery",
+    "viewer",
+]
+paths = [
+    { path = "libs/devkit-core/src/devkit_core/core" },
+    { path = "libs/devkit-advisory/src/devkit/advisory" },
+    { path = "libs/devkit-cli/src/devkit_cli", for = "packages" },
+    { path = "libs/devkit-cli/src/devkit_cli", for = "extensions" },
+    { path = "packages/devkit-dist/src/devkit_dist/adapters", for = "packages" },
+    { path = "packages/devkit-dist/src/devkit_dist/adapters", for = "extensions" },
+    { path = "packages/devkit-dist/src/devkit_dist/base", for = "packages" },
+    { path = "packages/devkit-dist/src/devkit_dist/base", for = "extensions" },
+    { path = "packages/devkit-dist/src/devkit_dist/features/project/models/strict_json.py", for = "packages" },
+    { path = "packages/devkit-dist/src/devkit_dist/features/project/models/strict_json.py", for = "extensions" },
+    { path = "packages/devkit-agt/src/devkit_agt/features/worktree/repositories", for = "packages/devkit-agt" },
+    { path = "packages/devkit-agt/src/devkit_agt/features/worktree/repositories/gh.py", for = "packages/devkit-development" },
+    { path = "packages/devkit-agt/src/devkit_agt/features/workflow/repositories/unit/decisions.py", for = "packages/devkit-development" },
+    { path = "packages/devkit-docs/src/devkit_docs/utils", for = "packages/devkit-docs" },
+    { path = "packages/devkit-docs/src/devkit_docs/utils", for = "packages/devkit-development" },
+    { path = "packages/devkit-docs/src/devkit_docs/utils", for = "extensions/devkit-viewer" },
+    { path = "packages/devkit-docs/src/devkit_docs/features/documents", for = "packages/devkit-docs" },
+    { path = "packages/devkit-docs/src/devkit_docs/features/documents", for = "packages/devkit-development" },
+    { path = "packages/devkit-development/src", for = "packages/devkit-development" },
+    { path = "extensions/devkit-viewer/frontend/src/api", for = "extensions/devkit-viewer/frontend" },
+    { path = "extensions/devkit-viewer/frontend/src/features/document", for = "extensions/devkit-viewer/frontend" },
+]
