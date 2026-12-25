@@ -2,7 +2,7 @@
 id: PROP-invariant-documents
 title: Collect behavior rules in invariant documents
 summary: "Add an INV document kind that owns every behavior rule of one subject, narrow capabilities to purpose, scope and interface commitments, and check subjects with states by a TLA+ model."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                         # draft | reviewing | accepted
 created_at: 2026-12-24
 target_area: capabilities/documents/
 namespace: global
