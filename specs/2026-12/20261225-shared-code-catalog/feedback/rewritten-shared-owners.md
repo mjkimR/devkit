@@ -8,7 +8,7 @@ target: packages/devkit-development/src/devkit_adaptive/features/plan/repositori
 origin: agent
 severity: noise
 recurring: true
-status: open
+status: resolved
 created_at: 2026-12-25
 ---
 
@@ -37,3 +37,18 @@ created_at: 2026-12-25
 ```text
 uv run devkit shared map --for packages/devkit-development --topic files --topic yaml-and-json
 ```
+
+## Disposition
+
+Resolved in a session task that changed these files:
+
+- `packages/devkit-development/src/devkit_adaptive/features/plan/repositories/git.py`: `write_changed` calls
+  `atomic_write_bytes` with mode `0o600`.
+- `packages/devkit-dist/src/devkit_dist/features/project/usecases/task_approach.py`: `strict_json_loads` replaces
+  `_unique_object`; both error messages and the code `ARGUMENT_INVALID` stay.
+- `extensions/devkit-viewer/frontend/src/features/areas/AreasView.svelte`: both banners use `ErrorBanner`, which now also
+  accepts content. Their corner radius and background became those of `ErrorBanner`.
+
+Verification: `test_changed_path_file.py` (bytes that are not UTF-8, file mode, failed replacement) and
+`test_unreadable_request_message` in `test_task_approach.py` passed before and after the change; 270 viewer tests passed; the
+unknown area, unavailable area and failed document read were checked in a browser.

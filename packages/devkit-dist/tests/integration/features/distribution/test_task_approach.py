@@ -174,3 +174,18 @@ def test_policy_errors_precede_all_task_input(tmp_path, local):
 )
 def test_malformed_before_continuity(tmp_path, request_data):
     _invoke(tmp_path, request_data, INVALID)
+
+
+@pytest.mark.parametrize(
+    ("request_data", "message"),
+    [
+        (b'{"mode":"new","mode":"new","task_id":"a"}', "Task request contains a duplicate JSON field"),
+        ('{"mode":"new","task_id":"a"}'.encode("utf-16"), "Supply one UTF-8 JSON object for task resolution"),
+        ('{"mode":"new","task_id":"a"}'.encode("utf-8-sig"), "Supply one UTF-8 JSON object for task resolution"),
+        (b"private-input", "Supply one UTF-8 JSON object for task resolution"),
+        (b"[" * 200_000, "Supply one UTF-8 JSON object for task resolution"),
+    ],
+    ids=["duplicate-field", "utf-16", "byte-order-mark", "not-json", "nested-too-deep"],
+)
+def test_unreadable_request_message(tmp_path, request_data, message):
+    assert message in json.dumps(_invoke(tmp_path, request_data, INVALID))
