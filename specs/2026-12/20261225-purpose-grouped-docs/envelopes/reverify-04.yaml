@@ -1,0 +1,36 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:12:01.198734Z'
+status: completed
+review: review-04.yaml
+summary: round 4; closed all three findings through physical clause identity, containing rule status and deferred attribution of validated explicit refinements. Fifteen of the first 21 regressions failed before the repair. Additional cases caught canonical and declared parent spellings and ambiguous rule owners. Observable output requires the Host-directed fresh round 5 authorized in resolution-01.
+findings:
+- issue: A heading and its nested rule can return the same clause twice with conflicting bases.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:196–215 and models/choices.py:17–24,130–132. Whole-owner adoption of #host | Host chooses. in adaptive and #authority | Host chooses. in all returned two global/adaptive rows at line 17 offset 250 without notices. Exact #host adoption also missed the conflict.'
+  failure_condition: Fragment-bearing owner equality hides the same absolute clause behind different fragments, contrary to AC-04 and AC-05.
+  suggested_action: Compare canonical source and absolute spans for declaration checks and deduplication. Prefer the rule for a clause contained entirely within that rule and test whole-owner and exact adoption.
+  resolution: resolved
+  severity: P1
+- issue: A heading locator can promote a planned rule to current evidence.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:98–111,120–132 and services/choices.py:179–189. A planned Host rule under Authority established a current #result via Premise: CAP-APP-delivery#authority | Host chooses. The #host fragment correctly warned and omitted it. Direct heading selection also reported active.'
+  failure_condition: Enclosing headings inherit document status even inside a planned rule, contrary to CAP-DOCS-document-lookup#separate-scopes and AC-04/05.
+  suggested_action: Resolve status from the containing rule and diagnose mixed-status evidence. Cover direct and derived selection via both fragments.
+  resolution: resolved
+  severity: P1
+- issue: Explicitly adopted package refinements are absent from the subject's reverse consumers.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:308–315,373–386,433–440,466. CAP-APP-mobile adopting global/delegation and mobile/steering/delegation#review returned both rows but only a global consumer. Removing Refines restored both.
+  failure_condition: The walk records the applicable mode without the originating feature and adds refinements after collecting consumers.
+  suggested_action: Carry the originating consumer per explicitly reached declaration and add it on validation. Check a subject query with valid and invalid refinement and another feature in the same mode.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- No browser tool was available.
+checks:
+  tests: PASS all 90 choices tests, then just test-affected --tier all with a fresh --basetemp selected full, 10627 passed and 24 skipped including E2E. All 277 Viewer tests passed on two CPUs after two timeouts during concurrent tests.
+  build: PASS just viewer install, lint, check, test and build. Tracked Viewer files unchanged.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 (26 rules)
+diff_scope:
+  base: dec117b6b2e5a1537f5ccd915bc7471af9bf0500
+  head: 32ea99b678ded5dde3c2f3135c46a3e1c64afd7a
