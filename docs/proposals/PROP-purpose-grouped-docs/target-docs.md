@@ -1796,16 +1796,29 @@ Preserve parent references, alias restrictions and ID-free support. No new layer
 3. **Conflicting writes**: IF the required root is ambiguous, THEN mutators MUST refuse the dependent operation before writing.
 4. **Register destination**: WHEN seeding, authoring or reflecting a register, the writer MUST use the layout selected for reads at that root.
 
+### `CAP-DIST-sync-and-transactions`
+
+1. **Skeleton compatibility**: Replaces **Pre-flight**. IF a selected docs skeleton would introduce a second layout in an existing root, THEN pre-flight MUST refuse the plan before any write and identify the conflicting roots and remedy.
+
+Keep the existing inventory, action list, lock, journal, recovery and ownership checks.
+Report `SYNC_CONFLICT` for the incompatible selection, including dry runs and checks.
+Use the intended selection, so deselection remains possible. Do not treat a missing
+previously seeded file alone as a mixed layout. Preserve the locked-sync and project-owned
+file behavior in `CAP-DIST-workspace-ownership`. In this repository the skeleton is already
+selected. Stage its new targets only with the grouped tree and matching generated receipt.
+Test an upgrade with a previously selected preset and no namespace registry.
+
 ### `CAP-DOCS-namespaces`
 
-1. **Background provider**: WHEN the docs declaration is `docs/reference/background`, the provider MUST supply the selected legacy project path even with no registered namespace.
+1. **Background provider**: WHEN the docs declaration is `docs/reference/background` and the project root selects the legacy layout, the provider MUST supply the legacy project path even with no registered namespace.
 2. **Package background**: WHEN listing or mentioning package background, the provider MUST use the layout independently selected at each registered root.
 
 Update membership `3.2, selection `3.3, directory checks `3.4 and provider `4.5.
 Keep global ID resolution. Extend the list selection semantics to `choices`.
 For ordinary declarations retain generic mirroring and no-namespace behavior.
 Distribution lists the declared project directory. The provider contributes the legacy project
-path only when selected. A conflict fails the provider with both paths and the existing
+path only when selected. For a grouped project the provider adds no project path,
+even if the selected package uses its legacy directory. A conflict fails the provider with both paths and the existing
 `CONTEXT_DOCUMENTS_EXTENSION_FAILED` warning and strict exit. The declared directory can
 still appear in partial output. Update `CAP-DIST-context-and-playbooks` examples and remedy.
 Keep the direction query on demand.
@@ -2066,8 +2079,12 @@ stay put. Until transfer, the capability remains the reader's source.
 ### Acceptance cases
 
 Replay `MAT-purpose-grouped-trials` with a separately prepared expected set, before and
-after each transfer. Compare ordered JSON and text results, exact ranges and words, with
-zero missing, duplicate or out-of-scope passages. Include aliases, repeated routes,
+after each transfer. Compare each ordered JSON and text result against the expected
+pairs of passage and applicable scope before counting words. For delivery include S for
+Adaptive and S for explicit orchestration. A second route to S within either mode adds
+no pair. Removing either mode's S must fail the comparison. Check exact ranges and text
+for each pair. Only then project to distinct passages for the historical 245-word budget.
+Require zero missing, duplicate or out-of-scope pairs. Include aliases, repeated routes,
 a package namesake and refinement, retirement, supersession and an unsupported inference.
 Add a consumer, move a consumer's area, move an owning area and split one subject.
 Require unchanged unrelated owners and explicit coverage gaps for every detectable fault.
