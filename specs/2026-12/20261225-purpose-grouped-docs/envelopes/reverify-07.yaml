@@ -1,0 +1,33 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:57:00.780544Z'
+status: completed
+review: review-07.yaml
+summary: Reverified review-07 findings 1–3 with the 12 original CLI selections and 46 new cases, including the recurrence of review-03 finding 4. The combined premise now exposes the cycle. A missing local Choice reports a gap without hiding the project row. The parent ownership warnings agree for owner and area. Substantive output changes require Host-directed fresh round 8.
+findings:
+- issue: An in-mode claim can conceal a cyclic premise in an adjacent clause.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:188–204. The base rejected the combined premise as cyclic. HEAD returned CAP-APP-b#result without warnings. Citing only the second clause still detects the cycle, and citing only the first succeeds.
+  failure_condition: CAP-APP-a#host contains First. Second. An explicit declaration claims First. independently. An adaptive declaration derives Second. from CAP-APP-b#result | Start review. In explicit mode B derives that result from CAP-APP-a#host | First. Second. The applicable-or-claims filter drops the only claim covering Second.
+  suggested_action: Validate the basis of every distinct claimed portion of the premise. Apply mode preference only to alternatives covering the same text. Test both individual clauses and the combined premise.
+  resolution: resolved
+  severity: P1
+- issue: 'recurs: review-03.yaml #4; a refinement with Applies and no Choice can again pass silently.'
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:96–101,350–362,425–433,443–461. The base warned missing local Choice for refinement at CAP-APP-a.md:4. HEAD kept the project row with no warning. Adding Subject and Owning area restored the warning.
+  failure_condition: 'A mobile feature declares Scope: explicit, Applies: global/delegation, Refines: global/steering/delegation#value and a nonempty Within without Subject or Choice. An owner query skips the reached refinement because it has no subject index entry.'
+  suggested_action: Check every reached Refines declaration for a missing Choice before subject indexing can exclude it. Preserve the valid project adoption and test with and without Subject.
+  resolution: resolved
+  severity: P1
+- issue: Area lookup displays a project parent without reporting missing or conflicting ownership.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:425–430,457–468,532–534. With a missing global Owning area, HEAD returned both rows without warnings for area delivery. Subject delegation warned at the global record. With two global ownership declarations, the owner query warned at both sources but area delivery again returned both rows silently. CAP-DOCS-document-model#subject-ownership and CAP-DOCS-document-lookup#partial-selection require the gap to be visible.
+  failure_condition: The mobile refinement owns delegation in delivery. A feature in app adopts both local and project passages. The project subject has either no Owning area or two declarations naming none and other. The area seed selects only the local subject. The newly displayed parent bypasses the project subject check.
+  suggested_action: Check the project subject when projecting its parent through a package refinement. Preserve both usable rows and cover missing, duplicate and valid area-free ownership.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 217 choices tests across unit, integration and E2E. All three P1 cases failed before the fixes. Twelve CLI reproductions and controls now match expectations.
+  lint: PASS ruff check and format on the three changed files, git diff --check and ordinary commit hooks.
+diff_scope:
+  base: 52f7202da5470a8194cd2a24db9202f6a742c886
+  head: 0f145fc5c296165c6ed0321e062d83b21032d818
