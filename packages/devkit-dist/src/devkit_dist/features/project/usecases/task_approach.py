@@ -1,6 +1,5 @@
 """Resolve a new task or verify the evidence carried by its caller."""
 
-import json
 import re
 from collections.abc import Mapping
 from pathlib import Path
@@ -10,6 +9,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
 from devkit_dist.features.project.models.development import DevelopmentApproach
+from devkit_dist.features.project.models.strict_json import DuplicateKeyError, strict_json_loads
 from devkit_dist.features.project.models.task_approach import (
     TaskApproach,
     TaskApproachResult,
@@ -29,19 +29,14 @@ class ResolveTaskApproach(BaseUseCase):
         return TaskApproachResult(project, _resolve(project, _decode(request)))
 
 
-def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    data = dict(pairs)
-    if len(data) != len(pairs):
-        raise ArgumentError("Task request contains a duplicate JSON field")
-    return data
-
-
 def _decode(request: object) -> Mapping[str, object]:
     try:
         if isinstance(request, bytes):
             request = request.decode("utf-8")
         if isinstance(request, str):
-            request = json.loads(request, object_pairs_hook=_unique_object)
+            request = strict_json_loads(request, reject_constants=False)
+    except DuplicateKeyError:
+        raise ArgumentError("Task request contains a duplicate JSON field") from None
     except (ValueError, RecursionError):
         raise ArgumentError("Supply one UTF-8 JSON object for task resolution") from None
     if not isinstance(request, Mapping) or not all(isinstance(key, str) for key in request):

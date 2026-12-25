@@ -5,6 +5,7 @@
 		type AreaRollup,
 		type RepositoryDataSource
 	} from '../../api/repository';
+	import ErrorBanner from '../document/ErrorBanner.svelte';
 
 	let {
 		source = null,
@@ -135,20 +136,20 @@
 {/snippet}
 
 {#snippet failed(problem: Failure)}
-	<div class="error-banner" role="alert">
-		<p>
+	<ErrorBanner>
+		<p class="problem">
 			{problem.code === UNAVAILABLE
 				? `Area status is unavailable: ${problem.message}`
 				: problem.message}
 		</p>
-		{#if problem.code}<p class="code">Code: <code>{problem.code}</code></p>{/if}
+		{#if problem.code}<p class="problem">Code: <code>{problem.code}</code></p>{/if}
 		{#if problem.code === UNAVAILABLE && problem.message.includes(EXTRA)}
-			<p>
+			<p class="problem">
 				Install the viewer with the extra <code>{EXTRA}</code> (release variant
 				<code>viewer-docs</code>); see the viewer README.
 			</p>
 		{/if}
-	</div>
+	</ErrorBanner>
 {/snippet}
 
 <div class="areas">
@@ -223,10 +224,12 @@
 					<p class="empty">Select an area from the list.</p>
 				{:else if rollupFailure}
 					{#if rollupFailure.code === UNKNOWN}
-						<div class="error-banner" role="alert">
-							<p>Unknown area <strong>{selected}</strong>: {rollupFailure.message}</p>
-							<p>Refresh reloads the area list.</p>
-						</div>
+						<ErrorBanner>
+							<p class="problem">
+								Unknown area <strong>{selected}</strong>: {rollupFailure.message}
+							</p>
+							<p class="problem">Refresh reloads the area list.</p>
+						</ErrorBanner>
 					{:else}
 						{@render failed(rollupFailure)}
 					{/if}
@@ -596,15 +599,7 @@
 		text-align: center;
 		margin: 64px 0;
 	}
-	.error-banner {
-		padding: 12px 16px;
-		border: 1px solid var(--danger);
-		border-radius: 8px;
-		background: var(--bg-panel);
-		color: var(--danger);
-		font-size: 14px;
-	}
-	.error-banner p {
+	.problem {
 		margin: 4px 0;
 	}
 	@media (max-width: 1040px) {

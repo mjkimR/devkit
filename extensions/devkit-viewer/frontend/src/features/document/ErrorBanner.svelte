@@ -1,12 +1,18 @@
 <script lang="ts">
-	// [SHARED: ErrorBanner topic=viewer kind=component summary="Show an error message as an alert"]
+	import type { Snippet } from 'svelte';
+
+	// [SHARED: ErrorBanner topic=viewer kind=component summary="Show an error message, or richer error content, as an alert"]
 	// [USE_WHEN: "showing a failed read in a view"]
 	// [NOT_WHEN: "showing an empty result, or a notice that is no error"]
-	let { message }: { message: string } = $props();
+	let {
+		message,
+		children
+	}: { message: string; children?: undefined } | { message?: undefined; children: Snippet } =
+		$props();
 </script>
 
 <div class="error-banner" role="alert">
-	<span>{message}</span>
+	{#if children}{@render children()}{:else}<span>{message}</span>{/if}
 </div>
 
 <style>

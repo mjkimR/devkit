@@ -6,12 +6,10 @@ shared by every worktree (DESIGN-adaptive-extension-schema, "Plan changed-path f
 
 from __future__ import annotations
 
-import os
-import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
-from devkit_core.core import changed_paths, dirty_paths
+from devkit_core.core import atomic_write_bytes, changed_paths, dirty_paths
 
 from devkit_adaptive.utils.git import common_dir
 
@@ -28,17 +26,8 @@ def changes(root: Path, base: str, head: str) -> list[str]:
 
 def write_changed(root: Path, key: str, paths: Iterable[str]) -> Path:
     """Replace ``<git-common-dir>/devkit-adaptive/plan/<key>.changed`` with ``paths``, one per line, sorted, unique
-    and newline-terminated, in UTF-8; return its absolute path."""
-    directory = common_dir(root).joinpath(*PLAN_DIRECTORY)
-    directory.mkdir(parents=True, exist_ok=True)
-    target = directory / f"{key}.changed"
+    and newline-terminated, in UTF-8, readable by its user only; return its absolute path."""
+    target = common_dir(root).joinpath(*PLAN_DIRECTORY, f"{key}.changed")
     data = "".join(f"{path}\n" for path in sorted(set(paths))).encode("utf-8", "surrogateescape")
-    handle, temporary = tempfile.mkstemp(prefix=f".{key}.", suffix=".tmp", dir=directory)
-    try:
-        with os.fdopen(handle, "wb") as stream:
-            stream.write(data)
-        os.replace(temporary, target)
-    except BaseException:
-        Path(temporary).unlink(missing_ok=True)
-        raise
+    atomic_write_bytes(target, data, mode=0o600)
     return target
