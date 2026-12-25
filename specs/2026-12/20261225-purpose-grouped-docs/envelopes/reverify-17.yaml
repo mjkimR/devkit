@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:07:08.897960Z'
+status: completed
+review: review-18.yaml
+summary: Review-18 finding 1 resolved. Competing default files take precedence over symlink support and containment errors. Setup names the old context when it blocks first. Direct redirects and grouped inspection of chained redirects still identify the old physical destination. Resolution-12 calls for independent round 9.
+findings:
+- issue: Default setup can report a different preflight failure without identifying the competing old context or explaining the manual move.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:68-85,107-109 now checks Git symlink support and source containment before checking an existing default source for a competing copy. CAP-DLV-uiux-improvement §4.1 lines 281–284 requires LINK_SOURCE_INVALID and the manual instruction, including for explicit default paths. CAP-DOCS-docs-bundle#conflicting-roots and AC-02 require the old path and remedy. scratch/purpose-grouped-docs/d13-review18/test_order.py:49 failed four head cases. Disabled symlinks produced LINK_SYMLINKS_DISABLED with only ENABLE_SYMLINKS, and an escaping grouped symlink produced LINK_SOURCE_INVALID with only FIX_SOURCE. All corresponding base cases passed.
+  failure_condition: Both docs/materials/impeccable and docs/decisions/materials/impeccable contain PRODUCT.md and core.symlinks=false. Alternatively the grouped name links to an existing directory outside the worktree while the old copy remains. Implicit and explicit default setup exit 2 without naming the old copy or manual remedy. No writes occurred.
+  suggested_action: Preserve the competing-copy diagnostic for default setup through early preflight failures. Prefer the physical previous prefix when it can be determined safely, otherwise report the existing old context before unrelated setup errors. Retain LINK_SYMLINKS_DISABLED for a clean root and add both mixed-error cases for implicit and explicit setup.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- Full affected suite running at 0b87660e4ceafc12a5aa737b908ba1a6073ffb44.
+checks:
+  tests: PASS 105 integration cases plus 55 real Git probes. Six probe and two regression failures before the fix, 160 passes after.
+diff_scope:
+  base: 03a54110334ea68b0411e02667da878385b8096e
+  head: 0b87660e4ceafc12a5aa737b908ba1a6073ffb44
