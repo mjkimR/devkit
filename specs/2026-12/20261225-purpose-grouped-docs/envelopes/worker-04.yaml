@@ -1,0 +1,44 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:50:55.792531Z'
+status: failed
+summary: Resolved worker-03 and reverified both round 6 P1 findings. The feature and mode adoption graph now precedes selection. Shared validation covers displayed refinements and recursive premises. Of 48 new CLI cases, 30 failed before repair and all now pass. Fresh round 7 confirmed the fixes but reported three P1 findings independently reproduced across 12 CLI selections. The 476 indexed owners matched handoff and 239 mapped local links opened.
+findings:
+- issue: An in-mode claim can conceal a cyclic premise in an adjacent clause.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:188–204. The base rejected the combined premise as cyclic. HEAD returned CAP-APP-b#result without warnings. Citing only the second clause still detects the cycle, and citing only the first succeeds.
+  failure_condition: CAP-APP-a#host contains First. Second. An explicit declaration claims First. independently. An adaptive declaration derives Second. from CAP-APP-b#result | Start review. In explicit mode B derives that result from CAP-APP-a#host | First. Second. The applicable-or-claims filter drops the only claim covering Second.
+  suggested_action: Validate the basis of every distinct claimed portion of the premise. Apply mode preference only to alternatives covering the same text. Test both individual clauses and the combined premise.
+  resolution: open
+  severity: P1
+- issue: 'recurs: review-03.yaml #4; a refinement with Applies and no Choice can again pass silently.'
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:96–101,350–362,425–433,443–461. The base warned missing local Choice for refinement at CAP-APP-a.md:4. HEAD kept the project row with no warning. Adding Subject and Owning area restored the warning.
+  failure_condition: 'A mobile feature declares Scope: explicit, Applies: global/delegation, Refines: global/steering/delegation#value and a nonempty Within without Subject or Choice. An owner query skips the reached refinement because it has no subject index entry.'
+  suggested_action: Check every reached Refines declaration for a missing Choice before subject indexing can exclude it. Preserve the valid project adoption and test with and without Subject.
+  resolution: open
+  severity: P1
+- issue: Area lookup displays a project parent without reporting missing or conflicting ownership.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:425–430,457–468,532–534. With a missing global Owning area, HEAD returned both rows without warnings for area delivery. Subject delegation warned at the global record. With two global ownership declarations, the owner query warned at both sources but area delivery again returned both rows silently. CAP-DOCS-document-model#subject-ownership and CAP-DOCS-document-lookup#partial-selection require the gap to be visible.
+  failure_condition: The mobile refinement owns delegation in delivery. A feature in app adopts both local and project passages. The project subject has either no Owning area or two declarations naming none and other. The area seed selects only the local subject. The newly displayed parent bypasses the project subject check.
+  suggested_action: Check the project subject when projecting its parent through a package refinement. Preserve both usable rows and cover missing, duplicate and valid area-free ownership.
+  resolution: open
+  severity: P1
+assumptions:
+- Isolation emulated with absolute worktree paths, scoped operations and identical reviewer HEAD, index and worktree snapshots. No outside project reads reported. The Host retains the invariant proposal placement correction.
+unverified_areas:
+- No browser tool. Historical literal links can remain stale in raw Markdown. Reconciliation, feedback and final report await a passing review.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 171 focused cases and just test-affected --tier all with isolated --basetemp, full fallback, 10708 passed and 24 skipped including E2E at f755706c7fb33cd903ea095573329da820e035a3. Additional round 7 CLI failures remain outside that suite.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2, 26 rules.
+  build: PASS just viewer install, lint, check, taskset -c 0,1 just viewer test (277 passed) and build.
+diff_scope:
+  base: b78b97e721254bf54dd592148e8f7f29adf21935
+  head: 6b3eb49f49b1cc45c56b20bc3076e5face283ffe
+problem:
+  cause: 'Fresh Host-directed round 7 left review-07 findings 1–3 open, including a P1 recurrence of review-03 #4. These AC-05 failures require further substantive changes.'
+  attempts:
+  - Grouped adoptions by originating feature and mode and checked the same validation path recursively. CLI comparisons confirm a neighboring claim can conceal a cyclic premise, a subjectless refinement can lose its missing Choice warning and a displayed parent can bypass ownership diagnostics.
+  recovery: Check each distinct portion of a premise, reached declarations even without a subject and the ownership of every displayed source. Add failing tests and controls and preserve the recurrence. Commit a new resolution with a Host-directed fresh round 8.
+activity_effort: high
