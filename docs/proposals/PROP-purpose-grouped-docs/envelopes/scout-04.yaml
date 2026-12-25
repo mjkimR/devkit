@@ -1,0 +1,41 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T07:15:32.392050Z'
+status: completed
+summary: Six first choices from D directory labels. No backtracking predicted.
+findings:
+- issue: 'Project value: direction/steering (2 directories)'
+  evidence: trial brief, D
+  failure_condition: Value is a testable invariant.
+  resolution: open
+- issue: 'Glossary: reference/background (2 directories)'
+  evidence: trial brief, D
+  failure_condition: Term belongs to the system domain.
+  resolution: open
+- issue: 'Transferred delivery rule: behavior/capabilities/delivery (3 directories)'
+  evidence: trial brief, D
+  failure_condition: Rule describes a use case or UX.
+  resolution: open
+- issue: 'Interface promise: system/designs/delivery (3 directories)'
+  evidence: trial brief, D
+  failure_condition: Promise is a capability contract.
+  resolution: open
+- issue: 'Adopted rationale: decisions/records (2 directories)'
+  evidence: trial brief, D
+  failure_condition: Material only supports a decision.
+  resolution: open
+- issue: 'Open proposal: work/proposals (2 directories)'
+  evidence: trial brief, D
+  failure_condition: Proposal is closed.
+  resolution: open
+assumptions:
+- Fresh Codex role with emulated isolation. Absolute worktree, read-only brief and matching HEAD, real index and tree snapshots.
+- Depth excludes docs and includes the destination.
+unverified_areas:
+- No filing actions or later corrections observed.
+checks: {}
+diff_scope:
+  base: ae0f6b1154eae5e2dff5070a2b443e757b0cc3a2
+  head: ae0f6b1154eae5e2dff5070a2b443e757b0cc3a2

@@ -1,0 +1,31 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T07:22:28.586031Z'
+status: completed
+summary: round 1; Two specification gaps affect mixed-layout context loading and scoped lookup acceptance. Grouping, invariant reservation and delivery order match the stated decisions.
+findings:
+- issue: The background provider draft omits the legacy-root condition for returning a project path.
+  evidence: docs/proposals/PROP-purpose-grouped-docs/target-docs.md:1801-1810,1990-1994
+  failure_condition: A grouped project with a legacy package would return the legacy project path despite project selection.
+  suggested_action: Require both a grouped declaration and a legacy project root. Return no project contribution from the provider for grouped projects. Keep package selection independent and preserve conflict reporting.
+  resolution: open
+  severity: P2
+- issue: Distinct passage totals cannot verify that every applicable scope survives deduplication.
+  evidence: docs/proposals/PROP-purpose-grouped-docs/target-docs.md:1907-1913,2068-2074 and materials/20261225-decision-layout-trials.md:56-63,81-85,93-95
+  failure_condition: S applies to both modes. Dropping either leaves 245 distinct words while repeating S across valid scope rows adds seven words.
+  suggested_action: Compare independently expected passage and scope pairs before projecting to distinct passage keys for word budgets. Include S in both modes and verify a second route within a mode adds no row.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh Codex role with emulated isolation. Absolute worktree, read-only brief and matching HEAD, real index and tree snapshots.
+- No external project reads. Shared uv cache.
+unverified_areas:
+- No checks rerun, implementation executed or migration rehearsed. Sampled source contracts without regenerating every target.
+checks:
+  policy: PASS matching SDD continuation
+  head: PASS supplied review head
+diff_scope:
+  base: 3fa0d6f74d7208cb5931b0dcb58acd1038a1b445
+  head: 27629a5f3da7cdebaa29611b3f5e6241f4d6e2fc

@@ -2,7 +2,7 @@
 id: PROP-purpose-grouped-docs
 title: Group documents by purpose and find decisions by subject
 summary: "Group project and package documents by purpose, keeping kind and area within each group. Find the decisions that apply to a subject across those groups without duplicating rules."
-status: draft
+status: accepted
 created_at: 2026-12-25
 target_area: capabilities/documents/
 priority: high
@@ -25,6 +25,8 @@ boundaries:
     - tools/devkit-dev/
     - tests/
     - guides/
+    - .devkit/config.toml
+    - .devkit/installation.json
     - AGENTS.md
     - README.md
   excludes:
@@ -70,6 +72,35 @@ proposal, review evidence and decision. Its approval covers B alone.
    Establish which operations can continue and which require reconciliation before writing.
 
 ## 3. Proposed Design & Impact
+
+### Planning decisions
+
+The user selected the grouped tree with invariant documents under direction.
+`PADR-purpose-grouped-docs` records the placement clauses to replace.
+`PROP-purpose-grouped-docs-target` holds the rule drafts, path map, upgrade cases and
+reader checks. The lookup tests whether the layout remains usable across groups.
+
+I compared a minimal change, B and the selected D on recurring costs. The minimal change
+retains two uses for Steering. B preserves short paths. D keeps a stable set of purposes
+when kinds grow and retains area boundaries. The choice accepts the extra directory depth.
+The user excluded migration costs from this ranking. They matter to delivery because a
+published reader can write a second owner. Use high effort for the upgrade.
+
+`MAT-purpose-grouped-trials` reports two misses per reader and ten versus fourteen
+directory descents. The filing hypothesis remains unproved. Include the transferred rule
+and its capability interface side by side in the entry guide. The scoped fixture matched
+all 36 cases. Verify the actual query against the fixture during Development.
+
+Keep one source per statement. A directory confers no permission. For the same small fix
+Adaptive leaves delegation to the Host, while explicit orchestration delegates a diagnosis,
+edit and test unit on a capable host. Preserve the existing exceptions. An implication
+needs its premises and reasoning. No authority tags are required.
+
+Prefer layout first and serialize shared path changes. Preserve the accepted invariant
+decision history. Reconcile its location with the delivery owner before either ordering
+produces incompatible writes. Leave optional remarks at their existing non-document path.
+Limit changes to project configuration to moved path patterns and to the installation
+receipt to sync output.
 
 ### Where each document belongs
 
@@ -158,8 +189,7 @@ of their readers risks losing the very work records needed to repair a failed mi
    before recommending the upgrade.
 
 Limit changes outside the document and delivery packages to affected consumers, guidance, paths
-and tests. Planning should identify each affected contract and the exact clauses of placement
-decisions to supersede. Treat the installed layout as an external contract.
+and tests. Treat the installed layout as an external contract.
 
 ## 4. Lifecycle & Retirement Criteria
 
