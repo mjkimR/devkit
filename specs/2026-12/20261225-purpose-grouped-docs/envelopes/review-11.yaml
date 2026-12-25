@@ -1,0 +1,45 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T12:40:33.666787Z'
+status: completed
+summary: round 1; REVISE. Four P1 findings affect AC-02, AC-03 and AC-06. Removing live layout selection, old-marker resume, mixed-reader warnings, previous archive discovery and migration guidance tests follows decision 02. Pinned archive coverage still needs repair.
+findings:
+- issue: Workflow creation can write a proposal to its previous location.
+  evidence: packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py:183,240 and units.py:65. The creation probe wrote docs/proposals/PROP-search/proposal.md.
+  failure_condition: A workflow sets work_dir to docs and unit_path to proposals/PROP-{slug}. The combined path bypasses both checks. Later commands reject the created unit.
+  suggested_action: Validate the rendered path before creating the unit, including package roots. Test split templates and refusal before mutation.
+  resolution: open
+  severity: P1
+- issue: Reference fixes can modify a mixed package root before checking its old files.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/services/documents.py:119-128 and usecases/document_reference.py:578-600. The probe rewrote [UC-new] as a backtick citation.
+  failure_condition: An unregistered package holds roadmap/MS-x.md and a grouped capability with a fixable citation. The rule writes to the capability.
+  suggested_action: Check all physical roots the rule can write before its first replacement. Preserve explicit target isolation and cover unregistered packages.
+  resolution: open
+  severity: P1
+- issue: Pinned graph comparisons drop milestone owners at the former nested archive location.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py:105-106 and index.py:116,280-285. Listing and snapshot probes missed project and package roadmap/_archive/MS-old.md. Base test_milestones.py:44-60 confirms previous eligibility.
+  failure_condition: A done or dropped milestone in roadmap/_archive projects to work/roadmap/_archive, which the live filter excludes. The owner and alias disappear.
+  suggested_action: Classify the old archive under _archive/work/roadmap at both pinned filters while retaining physical paths and live and staged exclusion.
+  resolution: open
+  severity: P1
+- issue: An empty previous Impeccable directory blocks grouped context links after a manual move.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:49-51 tests only -d and returns LINK_SOURCE_INVALID.
+  failure_condition: The grouped source exists and docs/materials/impeccable remains empty. Setup and --check both fail.
+  suggested_action: Ignore empty remnants. Keep refusal with a manual remedy for conflicting files. Test setup and inspection after a manual move.
+  resolution: open
+  severity: P1
+assumptions:
+- The Host ordered a replan with changed criteria at decision 02. Task 5 was authorized at 86c77c53b. Emulated isolation used an explicit worktree, Git -C, scratch probes and matching HEAD, tree and real index digest. No outside project reads.
+unverified_areas:
+- No browser session. Filing and inventory results supplied by the worker. Empty-directory failure verified by control flow.
+checks:
+  tests: SKIP caller ran just test-affected --tier all at 75d91ecf090a9228a94d2447c421c3b297ef495f. 10849 passed and 24 skipped.
+  lint: SKIP caller ran just lint-check, just check, sync --check and 26 clean CI rules at 75d91ecf090a9228a94d2447c421c3b297ef495f.
+  build: SKIP caller ran Viewer install, lint, check, 278 tests and build at 75d91ecf090a9228a94d2447c421c3b297ef495f.
+  probes: FAIL two isolated write assertions and pinned archive eligibility.
+  diff: PASS git diff --check and final HEAD.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: 75d91ecf090a9228a94d2447c421c3b297ef495f
