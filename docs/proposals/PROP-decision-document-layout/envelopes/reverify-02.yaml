@@ -1,0 +1,28 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T05:42:39.979587Z'
+status: completed
+review: challenger-01.yaml
+summary: The user chose kind before area for durable extension and area-scoped work. The Host chose an on-demand scoped query whose results can support subject browsing in the Viewer. The replacement PADR and blueprint reflect both decisions.
+findings:
+- issue: The delivery-area answer omits choices owned by delivery.
+  evidence: target-docs.md:117-118, proposal.md:81-85, materials/20261225-decision-layout-trials.md:39-44,62-65
+  failure_condition: Delivery owns delegation and must include I O U alongside Adaptive S A W.
+  suggested_action: Separate feature and area rows. Verify all six passages before and after the feature move.
+  resolution: resolved
+  severity: P1
+- issue: The supplied subsets do not prove applicability through shared subject transfer.
+  evidence: target-docs.md:55-57,121-129, materials/20261225-decision-layout-trials.md:23-25,49-54,72-79, PROP-invariant-documents/proposal.md:79-84,101-107
+  failure_condition: A common subject relation cannot distinguish A from O and U or limit I to explicit orchestration.
+  suggested_action: Show independent owner scopes. Replay before and after shared transfer and remove one discriminator to require a visible gap.
+  resolution: resolved
+  severity: P2
+- issue: Manual browsing preference is a user choice.
+  evidence: proposal.md:70-74, decisions/PADR-direction-by-subject.md:30-33, materials/20261225-decision-layout-trials.md:81-84
+  failure_condition: Passage counts tie and browsing all values crosses subject directories.
+  suggested_action: 'Decision needed: Prioritize one subject across kinds or every value across subjects. Keep the same scoped query and single owners.'
+  resolution: resolved
+  severity: P3
+checks: {}

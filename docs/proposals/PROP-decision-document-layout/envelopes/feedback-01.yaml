@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T05:28:09.076881Z'
+status: completed
+summary: Reviewed the complete Planning run, support roles and proposal diff. Corrected the trial and role transcription in this turn. No further repository or upstream feedback identified.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0

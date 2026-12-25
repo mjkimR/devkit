@@ -2,7 +2,7 @@
 id: PROP-decision-document-layout
 title: Find project and package decisions by subject
 summary: "Choose and implement a folder layout and a single way to find protected choices across project and package documents. Keep each decision with its owner as features and areas change."
-status: draft
+status: accepted
 created_at: 2026-12-25
 target_area: capabilities/documents/
 priority: high
@@ -17,6 +17,11 @@ boundaries:
     - packages/devkit-dist/
     - packages/devkit-development/
     - extensions/devkit-viewer/
+    - scripts/handbook.py
+    - tools/devkit-dev/tests/integration/test_handbook_script.py
+    - bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/
+    - bundles/devkit-catalog/tests/integration/bundles/test_app_uiux_improve.py
+    - guides/bundles/app-uiux-improve.md
   excludes:
     - specs/
 task_kind: feature
@@ -42,50 +47,113 @@ An invariant document owns all behavior rules of a subject. Several capabilities
 invariant document and each can follow several. Its accepted home is `<docs-root>/invariants/<area>/`
 beside capabilities. Treat that as an accepted design constraint, with no assumption about deployment.
 
-**Hypothesis.** A stable home for each subject and a single index across document kinds let a person
+**Hypothesis.** Stable owners and one scoped lookup across document kinds let a person
 find the decisions that constrain a feature without knowing who may change each rule. An agent can then
 read just the applicable sources. A second consumer should require only a link to the shared subject.
 
 ## 2. Technical Spike Questions
 
-- **Q1.** Can a reader starting from a feature, an area or a package find the same protected choices?
-  How many files and how much text does an agent read before it can answer?
-- **Q2.** Which subject owns a choice shared across areas? If a package adopts a project rule, how
-  does a reader distinguish its local additions from the shared rule without copying either?
-- **Q3.** Can existing references supply a complete index? How does it flag an unresolved owner,
-  distinguish a protected clause from an adjacent discretionary rule and avoid stale summaries?
-- **Q4.** Which path assumptions in context selection, search, templates, checks and readers must
-  change together to preserve lookup and package scope?
+`MAT-decision-layout-trials` compares two concrete trees using current delegation clauses and
+an illustrative package. `MAT-decision-document-layout-moonshot` records the independent alternative.
+
+| Question | Result |
+| --- | --- |
+| Q1. Can a reader find the same choices? | Both layouts reach the same passages given the same links. The explicit handoff example costs 163 words across three files. The mobile addition raises this to 172 words across four. |
+| Q2. Who owns shared choices? | Group by the outcome that changes together. A feature adopts the subject. A local addition links to the global choice and stays in the package. |
+| Q3. Do existing links suffice? | No. One rule has no outgoing references. Incoming citations include superseded decisions. Keep adoption distinct from mention and expose gaps at clause level. |
+| Q4. What moves together? | Background, context declarations, search, seed files, checks, authoring tools and downstream readers. The blueprint lists the affected owners and verification. |
 
 ## 3. Proposed Design & Impact
 
-Compare two layouts under both `docs/` and `docs/packages/<name>/`. Rank them on long-term use alone.
-Exclude one-time migration cost from the ranking.
+### Planning decisions
 
-- Group direction by kind in `direction/steering/` and `direction/intents/<area>/`. Keep the glossary,
-  synonyms and UX object register apart in a background directory. Link across kinds by subject.
-- Group direction by subject in `direction/<area>/<subject>/`, with applicable Steering and Intent
-  records alongside each other. Link shared records from other subjects. Give cross-cutting project
-  values a stable home even when the first feature that uses them disappears.
+Keep direction by kind, with area directories inside each area-specific kind (B).
+The user preferred this convention over one folder per subject (A) for extensibility
+and stability. Withdraw the earlier PADR named “Group direction by subject at each docs
+root” (slug `direction-by-subject`) because it selected A. `PADR-direction-by-kind`
+records the replacement. Both can share a single value by link. A gathers one subject
+for manual browsing. B lets an author add another Intent in the same area without
+putting the shared value under either Intent.
 
-Keep invariant documents and capabilities in their accepted locations in both trials. Test a shared
-subject with two consumers, a feature following two subjects and a package with a local choice.
-Add another consumer and move one feature between areas. Record missed owners, wrong scope, duplicate
-statements, files opened and words read. Reject any layout that loses a choice or changes its scope.
-Prefer the layout with lower reading cost when both return the complete set.
+Reconsidering the whole tree in `MAT-decision-tree-options` still favors B.
+Permanent subject addresses avoid moves on area reassignment, but the area boundaries
+used for scoped work would need to be derived. Grouping by purpose reduces root breadth
+while adding a level to common paths. Keep direct kind and area prefixes. Exclude migration
+cost from this comparison. Keep migration checks in section 4.
 
-Implement the selected layout and one human-facing index or query by area and subject. Starting from
-either a capability or an invariant document, show the protected choices, scope and links to the
-owning passages. Keep rules of different authority together. Derive navigation from the owners and
-their links so the index never becomes a second place to edit decisions.
+The Host selected an on-demand query. With equal passage costs, it avoids regenerating
+a tracked Markdown index after edits. Return structured results the Viewer can reuse
+to bring one subject together across kinds. No additional screen is required.
+Reserve `background/` for descriptive files so Steering has one meaning.
+
+Use the same layout for eligible kinds under `docs/` and each registered package root.
+
+```text
+docs/
+  background/{glossary.md,glossary.yaml,ux-objects.md}
+  direction/steering/cost.md
+  direction/steering/delivery/delegation.md
+  direction/intents/delivery/{coordinator.md,review.md}
+  invariants/delivery/INV-writing.md
+  capabilities/delivery/CAP-DLV-adaptive-development.md
+  capabilities/distribution/CAP-DIST-essential-bundle.md
+  decisions/2026-12/...
+  packages/mobile/
+    background/glossary.md
+    direction/steering/delegation.md
+    capabilities/mobile/...
+    invariants/mobile/...
+```
+
+These examples illustrate placement. Create a file only for content its author owns.
+Both Intents can link to the cost principle. Splitting review into two trade-offs changes
+only the affected Intent and its links. Changing a consumer's area leaves shared direction
+in place. Transfer an area-specific record only when its own area changes. Preserve its
+key and repair path references. Review applicability when the last consumer leaves.
+A project value remains until its owner retires it.
+
+### One lookup
+
+Extend `devkit docs` with one read-only choice query over the existing document index and scoped
+direction files. For example, `uv run devkit docs choices --subject delegation --namespace mobile`
+would show global choices under each applicable feature and the separate mobile addition below its
+parent. A capability seed follows its own links and all subjects it adopts. An invariant seed
+returns the subject's own choices, with links to consumers for context. Reverse links cannot import
+unrelated choices of those consumers.
+
+Give each result a source scope, applicable scope, subject, owner ID or scoped file, passage range,
+and link back to the source. Show the exact protected passage on request. Resolve aliases before
+deduplicating and retain distinct applicability. Use the owner’s evidence of protection. A rule,
+folder, keyword or ADR link alone cannot classify an adjacent clause. Flag missing evidence,
+ambiguous targets and conflicting local choices at their source. A query can account for declared
+links only. A reviewer checks omissions against known examples.
+
+Keep interface commitments with their capability and behavior with its current owner. Read the
+capability while it owns the rule, then the invariant once transferred. Use one source at a time.
+`PROP-invariant-documents` is accepted at the evidence revision with no matching Development branch.
+This design works in either order. `PROP-human-decision-authority` determines how to judge protection.
+`PROP-feature-intent` owns optional Intent semantics. `PROP-decision-context` owns task-specific
+delivery. Coordinate these contracts before implementing a reader that depends on them.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Deliver placement guidance, discovery and checks for both roots. Move affected live documents with their
-support files and repair incoming and outgoing links, including fragments. Verify the same IDs, aliases,
-package selection, glossary expansion and resolved targets before and after the move. Exercise a collision
-and a broken link. Retain the old layout until each move has a verified destination and a rollback path.
+1. Inventory each registered root and its incoming and outgoing links, support files, fragments,
+   canonical IDs, aliases, search expansions and context selection. Capture the baseline before
+   changing the same checkout. Preserve the original tree until every destination has been checked.
+2. Exercise each move on a copy in Development tests. Stop before writing on destination collisions,
+   ambiguous ownership, a missing target or a broken fragment. Never overwrite project content.
+3. Switch readers and live sources together. Verify the same intended destinations and scope after
+   relocation. Preserve historical snapshots and handbook reads at pinned commits. On failure restore
+   the pre-move sources, links and readers together from the recorded baseline.
+4. Repeat the trial with a third consumer and a feature area change. Require every expected passage
+   once per applicability, zero scope leaks, and visible gaps on each injected fault. Compare the
+   words returned with the same fixture inputs and record every excess passage. Inspect the manual
+   route from both roots.
+5. Compare the reverse view with a separately prepared list of expected consumers. Remove
+   one valid adoption entirely. Require the comparison to flag the missing consumer even
+   when every remaining link resolves. Split retries out of delegation and verify that
+   unrelated handoff links still resolve to the same owner.
 
-**Non-goals.** Leave the formal meaning and format of Intent open to its own proposal. Layout trials can
-use representative text. Preserve the accepted invariant design, ADR chronology and historical snapshots.
-Exclude a dedicated viewer screen and any requirement to load the whole index into every agent context.
+**Non-goals.** No authority policy, Intent schema, adoption of a new delegation rule, dedicated
+Viewer screen, wider tree migration, mandatory catalogue in agent context, new feature dependency, or change to ADR
+chronology, invariant placement or historical snapshots.
