@@ -12,7 +12,7 @@ dev_effort: medium
 milestone: MS-human-decisions
 boundaries:
   owns:
-    - capabilities/documents/
+    - docs/capabilities/documents/
     - docs/decisions/
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
   excludes:
@@ -85,6 +85,37 @@ commitments alongside delegated details. Preserve the complete transfer of each 
 role as evidence in the accepted direction of `PROP-invariant-documents`, `PADR-invariant-documents` and
 `PADR-invariant-models` (`docs/proposals/PROP-invariant-documents/proposal.md:101` and lines 132–137).
 Apply the same test while a capability owns the rules.
+
+### Planning decisions
+
+Use the human decision and its stated limits at each affected commitment
+(`PADR-human-decision-authority`). The comparisons in `MAT-authority-cases` show why
+a reference to a whole document can be insufficient. Adding a short explanation
+only where the basis is unclear keeps the explanation with the rule and avoids
+a second table to maintain on transfer.
+
+A Steering value is a priority a person sets for specific choices. For example,
+a project owner can favor fast recovery within existing spend and let each package
+choose a tighter budget. Check who made the choice, its scope, precedence and
+exposure. A package cannot narrow an explicitly protected freedom. Where the
+applicable priorities conflict without a deciding order, keep the existing
+commitment and surface just the unresolved effect. Continue independent work.
+
+Use the existing authoritative decision or explicit instruction as the source.
+A descriptive Steering file can point to it. A file's title, directory, glossary
+terms and UX register entries supply no grant. Keep existing background placement
+and discovery intact. The same test applies if a future layout gives the value
+its own home. No ordering dependency on that layout or invariant migration is
+needed. At a subject transfer, move every rule together with its basis and
+repair references. Never split rules by who may change them.
+
+Compare the combined effect with the last applicable human decision. Recommending
+delegation twice and receiving approval twice still leaves a protected option
+to work directly. A request to remove the option must identify the affected
+freedom and its future scope. A standing human decision already covering that
+change suffices. A plan approval, a gate policy and a passing model alone do
+not establish that intent. Use the existing revision process for lasting
+changes and preserve any required ADR for an exception to a MUST.
 
 ### Non-goals
 
