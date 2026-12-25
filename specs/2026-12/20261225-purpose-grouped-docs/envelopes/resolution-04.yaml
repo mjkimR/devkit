@@ -1,0 +1,12 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:56:19.475676Z'
+status: completed
+summary: Host-directed fresh round 8 follows the review-07 recovery, including the recurrence of review-03 finding 4. Check each uncovered part of a premise when resolving alternative modes. Validate declarations before subject filtering and keep independent adoptions. Check ownership on every displayed row, including the parent in a different area. All three P1 failures reproduced. Of 46 new cases 22 failed before their repairs. All 217 choices tests now pass.
+findings: []
+assumptions:
+- Reuse models/choices.py#Source.claims and Extent.overlaps for location and identity. Keep Source.premise_claims specific to scope preference over physical text. The services/choices.py#ChoiceReader._display path checks ownership for results only.
+checks: {}
+resolves: worker-04.yaml

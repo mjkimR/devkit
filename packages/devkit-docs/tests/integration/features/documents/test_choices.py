@@ -982,3 +982,129 @@ def test_refinement_proof_is_specific_to_feature_mode_and_clause(
     assert [c["owner"] for c in data["consumers"]] == (["CAP-APP-b"] if other == "valid" else [])
     if other != "valid":
         assert any(parent in n["message"] for n in data["notices"])
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "preferred, other, premise, issue",
+    [
+        ("First.", "Second.", "First. Second.", "cyclic"),
+        ("First.", "Second.", "First.", ""),
+        ("First.", "Second.", "Second.", "cyclic"),
+        ("First. Sec", "Second.", "First. Second.", "cyclic"),
+        ("First.", "First. Second.", "First. Second.", "cyclic"),
+        ("First.", "First. Second.", "First.", ""),
+        ("Second.", "Second.", "First. Second.", ""),
+        ("First. Sec\nChoice: #host | Second.", "First. Second.", "First. Second.", ""),
+        ("First.", "ond.", "First. Second. Beyond.", "ambiguous"),
+        ("First.", "ond.", "First.", ""),
+    ],
+)
+def test_premise_coverage_by_mode(
+    workspace: Path, write: Write, preferred: str, other: str, premise: str, issue: str, reverse: bool
+) -> None:
+    direct = f"Subject: delegation\nScope: explicit\nChoice: #host | {preferred}\nBasis: Observation."
+    derived = (
+        f"Subject: delegation\nOwning area: none\nScope: adaptive\nChoice: #host | {other}\nBasis: derived\n"
+        "Premise: CAP-APP-b#result | Start review.\nReasoning: The review establishes discretion."
+    )
+    blocks = [direct, derived] if reverse else [derived, direct]
+    body = "\n\n".join([*blocks, "1. **Host**: First. Second. Beyond."])
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", body))
+    target = f"CAP-APP-a#host | {premise}"
+    if reverse:
+        middle = _RESULT.replace(f"{_LOCAL} | Ask reviewer.", target).replace("second", "middle")
+        write(f"{FEATURE}/app/CAP-APP-c.md", _doc("CAP-APP-c", middle))
+        target = "CAP-APP-c#result | Start review."
+    write(f"{FEATURE}/app/CAP-APP-b.md", _doc("CAP-APP-b", _RESULT.replace(f"{_LOCAL} | Ask reviewer.", target)))
+    data = _json(workspace, "--owner", "CAP-APP-b", "--strict", code=int(bool(issue)))
+    assert [row["owner"] for row in data["items"]] == ([] if issue else ["CAP-APP-b#result"])
+    assert len(data["consumers"]) == int(not issue)
+    if issue:
+        assert any(issue in notice["message"] and "CAP-APP-a" in notice["message"] for notice in data["notices"])
+
+
+@pytest.mark.parametrize(
+    "fields, issue",
+    [
+        ("", ""),
+        (f"Refines: {_PARENT}\nWithin: Ask first.", "Choice"),
+        (f"Subject: delegation\nOwning area: none\nRefines: {_PARENT}\nWithin: Ask first.", "Choice"),
+        (f"Subject: bad subject\nRefines: {_PARENT}\nWithin: Ask first.\nChoice: #review\nBasis: Test.", "Subject"),
+        (f"Refines: {_PARENT}\nWithin: Ask first.\nChoice: #review\nBasis: Test.", "Subject"),
+        ("Subject: invalid subject", "Subject"),
+        ("Subject:\nSubject: other", "Subject"),
+        ("Choice: #review\nBasis: Test.", "Subject"),
+        ("Choice:", "Choice"),
+        ("Applies:", "Applies"),
+        ("Applies: global/unknown", "global/unknown"),
+    ],
+)
+def test_reached_declaration_keeps_independent_adoptions(
+    workspace: Path, write: Write, fields: str, issue: str
+) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/" + STEERING, S)
+    body = f"Scope: explicit\nApplies: global/delegation\n{fields}\n\n1. **Review**: Ask reviewer."
+    write(f"{_MOBILE}/CAP-APP-a.md", _doc("CAP-APP-a", body))
+    data = _json(workspace, "--owner", "CAP-APP-a", "--namespace", "mobile", "--strict", code=int(bool(issue)))
+    assert [row["owner"] for row in data["items"]] == [_PARENT]
+    if issue:
+        assert any(issue in n["message"] and "CAP-APP-a.md:4" in n["message"] for n in data["notices"])
+    clean = _json(workspace, "--subject", "unrelated", "--namespace", "mobile", "--strict")
+    assert not clean["items"] and not clean["notices"]
+
+
+@pytest.mark.parametrize("scope", ["", "Scope: bad mode", "Scope: explicit\nScope: adaptive"])
+def test_invalid_scope_never_adopts_a_shared_passage(workspace: Path, write: Write, scope: str) -> None:
+    write("docs/" + STEERING, S)
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", f"{scope}\nApplies: global/delegation"))
+    data = _json(workspace, "--owner", "CAP-APP-a", "--strict", code=1)
+    assert not data["items"] and any("Scope" in n["message"] for n in data["notices"])
+
+
+@pytest.mark.parametrize("ownership", ["missing", "duplicate", "none"])
+@pytest.mark.parametrize("seed", [("--owner", "CAP-APP-a"), ("--area", "delivery")])
+def test_displayed_parent_checks_its_own_area(
+    workspace: Path, write: Write, ownership: str, seed: tuple[str, ...]
+) -> None:
+    field = "" if ownership == "missing" else "Owning area: none\n"
+    _mobile_graph(write, S.replace("Owning area: delivery\n", field), P.replace("area: none", "area: delivery"))
+    if ownership == "duplicate":
+        write("docs/direction/steering/other.md", S.replace("area: delivery", "area: other"))
+    links = f"Scope: explicit\nApplies: {_PARENT}\nApplies: {_LOCAL}"
+    write(f"{_MOBILE}/CAP-APP-a.md", _doc("CAP-APP-a", links + "\n\n" + _RESULT))
+    data = _json(workspace, *seed, "--namespace", "mobile", "--strict", code=int(ownership != "none"))
+    expected = [_PARENT, _LOCAL] + (["CAP-APP-a#result"] if seed[0] == "--owner" else [])
+    assert [row["owner"] for row in data["items"]] == expected
+    messages = [n["message"] for n in data["notices"]]
+    assert len(messages) == {"none": 0, "missing": 1, "duplicate": 2}[ownership]
+    assert all("docs/direction/steering/" in m and "Owning area" in m for m in messages)
+    proof = _json(workspace, "--subject", "second", "--namespace", "mobile", "--strict")
+    assert [row["owner"] for row in proof["items"]] == ["CAP-APP-a#result"]
+
+
+@pytest.mark.parametrize("seed", [("--owner", "mobile/steering/delegation"), ()])
+@pytest.mark.parametrize("fields", ["Choice: #review\nBasis: Observation.", f"Refines: {_PARENT}\nWithin: Ask first."])
+def test_standalone_declaration_before_subject_index(
+    workspace: Path, write: Write, seed: tuple[str, ...], fields: str
+) -> None:
+    _mobile_graph(write, local=f"Scope: explicit\n{fields}\n\n## Review\nAsk first.")
+    data = _json(workspace, *seed, "--namespace", "mobile", "--strict", code=1)
+    assert not data["items"]
+    assert any("docs/packages/mobile/" + STEERING in notice["message"] for notice in data["notices"])
+    other = _json(workspace, "--subject", "unrelated", "--namespace", "mobile", "--strict")
+    assert not other["items"] and not other["notices"]
+
+
+@pytest.mark.parametrize("field", ["Applies:", "Choice:"])
+def test_one_empty_link_keeps_other_passages(workspace: Path, write: Write, field: str) -> None:
+    write("docs/" + STEERING, S)
+    body = (
+        "Subject: second\nOwning area: none\nScope: explicit\nChoice: #review\nBasis: Observation.\n"
+        f"Applies: global/delegation\n{field}\n\n1. **Review**: Ask reviewer."
+    )
+    write(f"{FEATURE}/app/CAP-APP-a.md", _doc("CAP-APP-a", body))
+    data = _json(workspace, "--owner", "CAP-APP-a", "--strict", code=1)
+    assert [row["owner"] for row in data["items"]] == [_PARENT, "CAP-APP-a#review"]
+    assert any(field[:-1] in notice["message"] for notice in data["notices"])

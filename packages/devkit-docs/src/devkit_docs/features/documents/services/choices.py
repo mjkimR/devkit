@@ -184,20 +184,7 @@ class ChoiceReader:
                 fact = owner.passage("#" + fragment)
                 if fact.status == "planned" and passage.status != "planned":
                     raise ValueError(f"planned premise {name} cannot establish current choices")
-                # A cited clause may itself be derived. Check that chain against the very same text.
-                claims = [
-                    (origin, location)
-                    for origin, location in owner.claims()
-                    if any(fact.extent.overlaps(span) for span in location.candidates)
-                ]
-                applicable = [
-                    (origin, location)
-                    for origin, location in claims
-                    if origin.scope in {"all", adoption.mode} or not is_rule_slug(origin.scope)
-                ]
-                # A fact can be cited across modes. Its basis must still hold, and a
-                # refinement always needs an adopted parent in the consumer's mode.
-                for origin, location in applicable or claims:
+                for origin, location in owner.premise_claims(fact.extent, adoption.mode):
                     try:
                         self._choice(owner, origin, location, adoption, route)
                     except ValueError as exc:
@@ -216,8 +203,8 @@ class ChoiceReader:
         if identity in route:
             raise ValueError(f"cyclic premise for {source.name}{location.fragment}")
         self.resolve(source.name)
-        if block.problem:
-            raise ValueError(block.problem)
+        if block.choice_problem:
+            raise ValueError(block.choice_problem)
         passage = source.validate(location)
         self._check_declaration(source, block, passage)
         path = route | {identity}
@@ -350,8 +337,8 @@ class ChoiceReader:
         if block.problem:
             if relevant:
                 self.warn(where, block.problem)
-            # A broken local restriction cannot conceal a separately usable project adoption.
-            if "Refines" not in block.fields or not is_rule_slug(block.scope):
+            # The scope governs every edge. Other malformed fields leave independent links usable.
+            if not is_rule_slug(block.scope):
                 return
         try:
             self.resolve(item.name)
@@ -363,6 +350,8 @@ class ChoiceReader:
         if fragment:
             return
         for target in dict.fromkeys(block.fields.get("Applies", [])):
+            if not target:
+                continue  # Already reported at its declaration.
             try:
                 links = self._links(item, target, adoption.mode, seeds)
             except ValueError as exc:
@@ -416,6 +405,7 @@ class ChoiceReader:
         return matches, invalid or len(candidates) != 1
 
     def _display(self, row: Choice, consumer: str) -> None:
+        self._check_subject((row.source_scope, row.subject))
         self.rows.add(row)
         if consumer:
             self.consumers.add(Consumer(row.subject, row.source_scope, row.applicable_scope, consumer))
@@ -457,8 +447,6 @@ class ChoiceReader:
                 checked.add(identity)
                 self._check_subject((root, subject))
                 where = f"{item.path}:{block.line}"
-                if "Choice" not in block.fields:
-                    self.warn(where, "missing local Choice for refinement")
                 for locator in block.fields.get("Choice", []):
                     try:
                         row, parent = self._choice(item, block, item.locate(locator), adoption)
@@ -504,7 +492,16 @@ class ChoiceReader:
         checked: set[Identity] = set()
         for records in self.owners.values():
             for item in records:
-                if not item.feature or (target and target.feature and target is not item):
+                if not item.feature:
+                    # A directly selected direction record can lack a usable subject entirely.
+                    if item is target or (
+                        not (owner or area or subject) and (not package_only or item.namespace == namespace)
+                    ):
+                        for block in item.declarations:
+                            if block.problem:
+                                self.warn(f"{item.path}:{block.line}", block.problem)
+                    continue
+                if target and target.feature and target is not item:
                     continue
                 if target and not target.feature and target.namespace != GLOBAL and item.namespace != target.namespace:
                     continue
@@ -554,6 +551,6 @@ class ChoiceReader:
                                 continue
                             standalone = Adoption("", item.namespace, block.scope)
                             row, _ = self._choice(item, block, item.locate(locator), standalone)
-                            self.rows.add(row)
+                            self._display(row, "")
                         except ValueError as exc:
                             self.warn(f"{item.path}:{block.line}", str(exc))

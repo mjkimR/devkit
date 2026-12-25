@@ -75,12 +75,24 @@ class Declaration:
 
     @property
     def problem(self) -> str:
+        for key in ("Choice", "Applies"):
+            if "" in self.fields.get(key, []):
+                return f"empty {key}"
+        return self.choice_problem
+
+    @property
+    def choice_problem(self) -> str:
+        """An empty sibling link is a gap but cannot invalidate a different passage."""
         for key, values in self.fields.items():
-            if not all(values) or (len(values) > 1 and key not in {"Choice", "Applies", "Premise"}):
+            if key in {"Applies", "Choice"}:
+                continue
+            if not all(values) or (len(values) > 1 and key != "Premise"):
                 return f"empty or duplicate {key}"
         if not is_rule_slug(self.scope):
             return "missing or invalid Scope"
-        if ("Choice" in self.fields or "Owning area" in self.fields) and not is_rule_slug(self.one("Subject")):
+        if "Refines" in self.fields and "Choice" not in self.fields:
+            return "missing local Choice for refinement"
+        if self.fields.keys() & {"Choice", "Subject", "Owning area"} and not is_rule_slug(self.one("Subject")):
             return "missing or invalid Subject"
         if "Owning area" in self.fields and not is_rule_slug(self.one("Owning area")):
             return "invalid Owning area"
@@ -125,7 +137,7 @@ class Source:
         self.declarations = [
             block
             for block in self.declarations
-            if block.fields.keys() & {"Subject", "Choice", "Applies", "Owning area"}
+            if block.fields.keys() & {"Subject", "Choice", "Applies", "Owning area", "Refines"}
         ]
 
     def _ranges(self, slug: str) -> Iterator[tuple[int, int]]:
@@ -197,6 +209,36 @@ class Source:
         for block in self.declarations:
             for locator in block.fields.get("Choice", []):
                 yield block, self.locate(locator)
+
+    def premise_claims(self, fact: Extent, mode: str) -> Iterator[tuple[Declaration, Location]]:
+        """Prefer the consuming mode only where its claims cover the quoted text."""
+        remaining = [(fact.offset, fact.offset + len(fact.text))]
+        alternatives = []
+        for block, location in self.claims():
+            spans = [span for span in location.candidates if fact.overlaps(span)]
+            if not spans:
+                continue
+            if block.scope not in {"all", mode} and is_rule_slug(block.scope):
+                alternatives.append((block, location, spans))
+                continue
+            # Validate even ambiguous and malformed applicable claims. A failed
+            # claim stops the proof before its text can displace an alternative.
+            yield block, location
+            for span in spans:
+                start, end = span.offset, span.offset + len(span.text)
+                remaining = [
+                    interval
+                    for left, right in remaining
+                    for interval in ((left, min(right, start)), (max(left, end), right))
+                    if interval[0] < interval[1]
+                ]
+        for block, location, spans in alternatives:
+            if any(
+                left < span.offset + len(span.text) and span.offset < right
+                for left, right in remaining
+                for span in spans
+            ):
+                yield block, location
 
     def validate(self, location: Location) -> Passage:
         if location.problem:
