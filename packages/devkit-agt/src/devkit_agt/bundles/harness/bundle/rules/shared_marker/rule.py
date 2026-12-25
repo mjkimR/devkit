@@ -19,6 +19,7 @@ from devkit_agt.features.shared import (
     MarkerProblem,
     SharedConfig,
     SharedConfigError,
+    contains,
     missing_paths,
     parse_markers,
     shared_config,
@@ -62,6 +63,11 @@ def _files(rule: BaseRule, ctx: RuleContext) -> list[tuple[str, list[Marker], li
         if markers or problems:
             found.append((name, markers, problems))
     return found
+
+
+def _meet(one: frozenset[str | None], other: frozenset[str | None]) -> bool:
+    """Whether a task can see the paths of both ``for`` sets: a path without ``for``, or one directory in the other."""
+    return any(a is None or b is None or contains(a, b) or contains(b, a) for a in one for b in other)
 
 
 class SharedMarkerRule(BaseRule):
@@ -149,9 +155,7 @@ class SharedMarkerPlacementRule(BaseRule):
         for symbol, items in places.items():
             for name, line, targets in items:
                 others = [
-                    f"{file}:{at}"
-                    for file, at, seen in items
-                    if (file, at) != (name, line) and (None in targets or None in seen or targets & seen)
+                    f"{file}:{at}" for file, at, seen in items if (file, at) != (name, line) and _meet(targets, seen)
                 ]
                 if others and ctx.is_file_targeted(name):
                     message = f"{symbol} is also marked at {', '.join(sorted(others))}, and one task sees both"

@@ -2508,7 +2508,7 @@
     },
     ".devkit/managed/development/adaptive/roles/planner.md": {
       "mode": 420,
-      "sha256": "01dd937af02370e736690ad874bdddd09e8c77644ef076bd92b56740cb7e2709"
+      "sha256": "ac8fe496a59bdc8372a9ad448c2601e33f7ca9e7f01b58b033978b870763ddff"
     },
     ".devkit/managed/development/adaptive/roles/reviewer.md": {
       "mode": 420,
@@ -2524,7 +2524,7 @@
     },
     ".devkit/managed/development/context/adaptive-dev.md": {
       "mode": 420,
-      "sha256": "e744c67dec7dbd7a045c50b50f777e29f154d42fa0f3405d8ab434da2a7a6002"
+      "sha256": "236a7c7b5fe40362ec307c16985bb51f6df9eaaaab3116dd3f9e01481adfd0ec"
     },
     ".devkit/managed/development/context/sdd.md": {
       "mode": 420,
@@ -2532,7 +2532,7 @@
     },
     ".devkit/managed/development/context/shared-code.md": {
       "mode": 420,
-      "sha256": "0092ba8189059b57cf53740d48a6e9e70b1e045c2c365e90c548807294826d4e"
+      "sha256": "7ef8d85b3d079a207456f043e21a1a7f7e5f35cf914e9b9aefcf69fd9f947dc2"
     },
     ".devkit/managed/development/guidance/development-pointer.md": {
       "mode": 420,
@@ -3400,11 +3400,11 @@
     },
     ".devkit/managed/harness/rules/shared_marker/rule.py": {
       "mode": 420,
-      "sha256": "7a465ae9d64ec45e5f53f826575249827b8a4862b085b0972ddefcb4c9f10201"
+      "sha256": "a4611dc811b1d0dc39127b6136149a2b51bb091414905d241598f8c9678112da"
     },
     ".devkit/managed/harness/rules/shared_marker/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "7cca070d85e5b3b0e81e6d0041907a4118d70c240469fd36bcb50714c9efa895"
+      "sha256": "5c45615e816798de6bcaeb6bcb7ed5dbadd850a921fccf05d762ae755720c270"
     }
   },
   "guidance_block": "73666c78bf713ef84b1b05c9c1eefa58ff8c58a35170c04983c2a2467b26ee43",

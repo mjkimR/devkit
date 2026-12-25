@@ -1,0 +1,12 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T15:56:24.654045Z'
+status: completed
+summary: 'Independent reconcile review at 1a39319d2: one P1, four P2 and four P3. All are fixed: rules 16 to 18 bind SDD work only, the Adaptive texts read as recommendations, two lists are complete, the placement rule covers nested directories, and the new rules have contract markers. The author verified the whole reflection again.'
+findings: []
+unverified_areas:
+- No second independent review of the fixes
+checks: {}
+activity_effort: medium

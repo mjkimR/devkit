@@ -42,21 +42,21 @@ separates from an existing symbol. Opt-in rules check the markers and report equ
 10. **Malformed marker**: IF a marker is malformed, THEN the map MUST leave its symbol out, warn with the file and print the rest.
 11. **No configuration**: IF `[tool.shared]` is absent, THEN the map MUST print the target package without topics and state that no topic is configured.
 12. **Unknown topic**: IF `--topic` names no configured topic, THEN the map MUST exit `2` with `SHARED_TOPIC_UNKNOWN` and list the configured topics.
-13. **Function names**: WHERE `--functions` is given, the map MUST print the names of the unmarked Python top-level functions of the target package or of the
+13. **Function names**: WHERE `--functions` is given, the map MUST print the names of the Python top-level functions without a visible marker of the target package or of the
     named directory by file, private ones included and test files left out.
 14. **Function limit**: IF more than 1000 functions match `--functions`, THEN the map MUST print the counts by directory and ask for a directory.
 15. **Unsupported language**: IF the target package holds no Python file, THEN `--functions` MUST state that the package's language is not supported.
-16. **Reuse decision**: A plan or brief that adds a behavior at risk of a second version MUST record `use`, `extend` or `separate` by the decision
+16. **Reuse decision**: In SDD work, a plan or brief that adds a behavior at risk of a second version MUST record `use`, `extend` or `separate` by the decision
     table for that behavior.
-17. **Move before reuse**: WHEN the decision is `extend`, the change of the shared owner and its previous callers MUST finish before the feature work, which MUST
+17. **Move before reuse**: WHEN the decision is `extend` in SDD work, the change of the shared owner and its previous callers MUST finish before the feature work, which MUST
     hold no local copy.
-18. **Leftover check**: WHEN a move finishes, the implementer MUST confirm by the copy check or a search that the old definition is gone.
+18. **Leftover check**: WHEN a move finishes in SDD work, the implementer MUST confirm by the copy check or a search that the old definition is gone.
 19. **Move escalation**: IF a move changes a published interface, needs an undeclared dependency edge or a new package, THEN the planner MUST ask the
     user before the work starts.
 20. **Marker check**: `RULE-shared-marker` MUST report in targeted files a malformed marker, an unconfigured topic and a name that differs from an identified
     declaration as errors, and an invalid `[tool.shared]` table or a configured path that does not exist in every run.
-21. **Marker placement**: `RULE-shared-marker-placement` MUST report in targeted files as a warning a marker outside the configured paths and a name marked twice under paths with
-    the same `for` or once under a path without `for`.
+21. **Marker placement**: `RULE-shared-marker-placement` MUST report in targeted files as a warning a marker outside the configured paths and a name that is marked
+    twice where one task sees both markers.
 22. **Unidentified declaration**: IF the rule finds no declared name after a marker, THEN it MUST report no name mismatch.
 23. **Copy check**: WHEN a targeted Python file outside tests holds a top-level function equal to others in the repository, `RULE-function-copy` MUST report
     one warning that names each of them.
@@ -64,7 +64,7 @@ separates from an existing symbol. Opt-in rules check the markers and report equ
     numbered in their scope in order of appearance, and with every other name, literal, f-string text and annotation of a nested class unchanged.
 25. **Size limit**: The copy check MUST ignore a function whose compared tree has fewer than `min_nodes` nodes (default 30).
 26. **Reasoned copy**: WHERE a `SEPARATE` comment above either function names the other one and a reason, the copy check MUST NOT report that pair.
-27. **Stale reason**: IF a `SEPARATE` comment in a targeted file names a function that is missing, not compared or no longer equal, THEN the copy check MUST report the comment.
+27. **Stale reason**: IF a `SEPARATE` comment in a targeted file cannot be read, stands above no top-level function or names a function that is missing, not compared or no longer equal, THEN the copy check MUST report the comment.
 28. **Opt-in preset**: The rules MUST ship in the `shared-code` preset of the `harness` bundle and stay out of its default preset.
 29. **Marker decision**: WHERE `[tool.shared]` is configured, WHEN a change merges copies of a behavior into one new or existing symbol, its commit message, and
     its plan if there is one, MUST record whether it marks that symbol, with a reason.
@@ -114,4 +114,5 @@ def check_page(limit: int, offset: int, *, item: str = "item") -> None:
 
 ### 4.4 Reuse decision
 
-`context/shared-code.md` of the `development` bundle holds the decision table, the move steps and the criteria of a marker.
+`context/shared-code.md` of the `development` bundle holds the decision table, the move steps and the criteria of a marker. In Adaptive work
+rules 16 to 18 are recommendations (`CAP-DLV-adaptive-development#reuse-decisions`).

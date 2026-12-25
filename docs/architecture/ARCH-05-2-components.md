@@ -91,7 +91,8 @@ Its feature edges are `extensions` → `devkit_dist.features.project`; `boundary
 `devkit_docs.features.documents.usecases.owners`, the `DocumentIndex` the feature package root exports and the
 document-path predicates of the public module `devkit_docs.features.documents.repositories.index`. Its public
 modules are the extensions resolver `devkit_adaptive.features.extensions.usecases.resolve` (the public read use case),
-the extension model `devkit_adaptive.features.extensions.models.schema`,
+the extension model `devkit_adaptive.features.extensions.models.schema`, the work tree lookup
+`devkit_adaptive.features.extensions.repositories.worktree`,
 `devkit_adaptive.features.boundary.usecases.changes` and `devkit_adaptive.features.context.models.headings`. Both
 `devkit_spec` and `devkit_adaptive` sit above devkit-docs and neither imports the other. The viewer's `browse` feature reaches devkit-docs only through the public module `devkit_docs.features.evidence.usecases.area` (feature edge `devkit_docs.features.evidence`), imported lazily under its optional `docs` extra (`ADR-viewer-area-status-data-path`). The adaptive entry, kernel role overlays and context
 template remain independent of `deep-research`; neither bundle shares an asset with the other. The opt-in `app-uiux-improve` content bundle lives under

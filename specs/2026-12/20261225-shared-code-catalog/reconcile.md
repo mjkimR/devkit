@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-shared-code-catalog
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-05-1-containers.md
     resolution: modified
@@ -56,8 +56,9 @@ formal_docs:
 
 No target held a planned rule or document that the change delivers. The change has no screens.
 
-- `CAP-HARN-shared-code` is new and holds the 29 drafted rules. Two differ from the draft of the proposal: a third rule, `RULE-shared-marker-placement`, carries the
-  warnings, because the rules engine gives a rule one severity, and the marker rule for consolidations is a recorded decision by the user's choice.
+- `CAP-HARN-shared-code` is new and holds the 29 drafted rules. These differ from `target-docs.md` after the code and document reviews: rules 16 to 18
+  bind SDD work only, rule 13 names visible markers, rule 20 covers the configuration, rule 21 covers nested `for` directories, rule 24 numbers names by scope and
+  rule 27 names every reported case. `CAP-HARN-agent-guidance` rule 19 states the condition of the guidance.
 - `CAP-HARN-agent-guidance` and `CAP-DLV-delivery-roles` gain the reuse decision of planners and leaf briefs as a duty of SDD work.
 - `CAP-DLV-adaptive-development` gains it as a recommendation. `ADR-adaptive-host-discretion` landed during Development and allows a fixed limit only where
   breaking it surely wastes work, which a skipped look at the map does not.

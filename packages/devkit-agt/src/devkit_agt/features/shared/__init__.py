@@ -5,7 +5,7 @@ marked symbols by topic and the unmarked functions of one package, so a planner 
 a second version. See ``docs/capabilities/harness/CAP-HARN-shared-code.md``.
 """
 
-from devkit_agt.features.shared.models.config import SharedConfig, SharedPath
+from devkit_agt.features.shared.models.config import SharedConfig, SharedPath, contains
 from devkit_agt.features.shared.models.errors import MarkerInvalidWarning, SharedConfigError, TopicUnknownError
 from devkit_agt.features.shared.models.listing import Module, SharedMap, SharedSymbol
 from devkit_agt.features.shared.models.marker import (
@@ -38,6 +38,7 @@ __all__ = [
     "SharedSymbol",
     "TopicUnknownError",
     "comment_lines",
+    "contains",
     "is_test_file",
     "load_shared_config",
     "marker_line",

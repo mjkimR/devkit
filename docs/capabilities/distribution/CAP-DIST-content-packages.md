@@ -152,8 +152,8 @@ An installation without `devkit-agt` reports what it cannot run instead of faili
 `devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-agt` in the same dependency group; for
 a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>'`.
 
-- A harness command name (`exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration` and
-  `run`) that no installed command provides answers with `HARNESS_COMMAND_UNAVAILABLE` (exit `2`;
+- A harness command name (`exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`,
+  `run` and `shared`) that no installed command provides answers with `HARNESS_COMMAND_UNAVAILABLE` (exit `2`;
   `ARCH-05-3-command-plugins`).
 - Deployed `rule`, `gate` or `workflow` assets with no `devkit.commands` entry point named `rules`, `gate` or
   `workflow` raise a `HARNESS_ENGINE_MISSING` warning from `devkit sync` and `devkit status`

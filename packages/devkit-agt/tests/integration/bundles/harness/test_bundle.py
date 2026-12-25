@@ -34,6 +34,7 @@ def _devkit_root() -> Path:
     return path
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#opt-in-preset")
 def test_the_bundle_is_auto_selected_with_its_core_preset() -> None:
     bundle = load_bundle(BUNDLE)
     assert (bundle.name, bundle.default_preset, bundle.auto_select) == ("harness", "core", True)

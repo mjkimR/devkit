@@ -58,7 +58,7 @@ for = "frontend"                # only tasks at or below this directory do
 | Rule | Severity | Reports |
 | --- | --- | --- |
 | `RULE-shared-marker` | `error` | A malformed marker, an unconfigured topic, a name that differs from the definition, an invalid `[tool.shared]`, a configured path that does not exist |
-| `RULE-shared-marker-placement` | `warning` | A marker outside the configured paths, a name that one task sees twice |
+| `RULE-shared-marker-placement` | `warning` | A marker outside the configured paths, a name marked twice where one task sees both |
 | `RULE-function-copy` | `warning` | Equal Python top-level functions without a `SEPARATE` comment, and a comment that no longer applies |
 
 `uv run devkit rules explain <ID>` prints the guide and the settings of each.

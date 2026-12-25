@@ -20,12 +20,15 @@ READERS = {
 }
 
 
+@pytest.mark.contract("CAP-HARN-agent-guidance#reuse-before-planning")
+@pytest.mark.contract("CAP-DLV-adaptive-development#reuse-decisions")
 @pytest.mark.parametrize("reader", READERS)
 def test_a_reader_names_the_context_with_its_condition(reader: str) -> None:
     assert (BUNDLE / CONTEXT).is_file()
     assert_rule(raw(reader), DEPLOYED, *READERS[reader])
 
 
+@pytest.mark.contract("CAP-DLV-delivery-roles#reuse-decisions-in-leaf-briefs")
 def test_a_leaf_brief_carries_the_reuse_decision() -> None:
     assert_rule(raw("skills/spec-orchestrate/references/waves.md"), "each leaf", "reuse decision", "`path#symbol`")
 

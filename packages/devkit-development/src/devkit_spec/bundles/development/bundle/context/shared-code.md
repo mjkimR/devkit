@@ -2,6 +2,7 @@
 
 Reuse a behavior the repository holds instead of writing it again; separate code stays a normal result. Decide while planning
 or, without a plan, before the first edit. If your brief carries the decision, follow it. If its symbol does not fit, stop and report.
+In Adaptive work, sections 1 to 3 are recommendations, except that you ask the user where section 3 says so.
 
 ## 1. Find
 

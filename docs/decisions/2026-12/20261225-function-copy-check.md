@@ -35,7 +35,8 @@ next sweep removes it.
 
 We decided to move a private helper to a shared owner before reuse and to report equal functions.
 
-- `extend` finishes as its own task before the feature work and leaves no local copy.
+- `extend` finishes as its own task before the feature work and leaves no local copy. In Adaptive work this order is a recommendation
+  (`ADR-adaptive-host-discretion`).
 - An opt-in rule reports Python top-level functions with equal syntax trees apart from the function name, decorators, docstring, annotations and
   the names of parameters and locals.
 - The finding is a warning. A project can raise it to an error.

@@ -25,6 +25,7 @@ def problem(text: str, path: str = "a.py") -> tuple[int, str]:
     return problems[0].line, problems[0].message
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#marker-fields")
 def test_a_marker_holds_its_fields_and_the_declared_name() -> None:
     marker = one('"""Doc."""\n\n' + PYTHON)
     assert (marker.symbol, marker.topic, marker.kind, marker.summary) == (
@@ -73,6 +74,7 @@ def test_the_script_declaration_below_the_marker_is_identified(declaration: str,
     assert one(text, "ui/a.tsx").declared == name
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#svelte-marker")
 def test_a_svelte_marker_names_its_file() -> None:
     text = "<script>\n" + (SHARED + USE + NOT).replace("# [", "  // [") + "\n  let x = 1\n</script>\n"
     assert one(text, "ui/Picker.svelte").declared == "Picker"
@@ -82,6 +84,8 @@ def test_a_language_without_a_pattern_identifies_no_declaration() -> None:
     assert one((SHARED + USE + NOT).replace("# [", "// [") + "func checkPage() {}\n", "a.go").declared is None
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#marker-lines")
+@pytest.mark.contract("CAP-HARN-shared-code#marker-fields")
 @pytest.mark.parametrize(
     ("text", "line", "message"),
     [

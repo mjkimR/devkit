@@ -128,6 +128,17 @@ def test_a_configured_path_must_exist_in_every_run(tmp_path: Path) -> None:
     assert "admin/ui" in found[0].message
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#marker-placement")
+def test_a_task_in_the_inner_of_two_nested_directories_sees_both(tmp_path: Path) -> None:
+    config = CONFIG.replace('for = "admin"', 'for = "web/shop"')
+    files = {
+        ".devkit/config.toml": config,
+        "web/ui/Picker.tsx": script("Picker"),
+        "admin/ui/Picker.tsx": script("Picker"),
+    }
+    assert {item.file for item in check(PLACEMENT, tmp_path, files)} == {"web/ui/Picker.tsx", "admin/ui/Picker.tsx"}
+
+
 def test_a_linked_file_is_read_once(tmp_path: Path) -> None:
     write_files(tmp_path, {"libs/a.py": python("a")})
     (tmp_path / "libs/link.py").symlink_to("a.py")
