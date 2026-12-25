@@ -1,0 +1,19 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T06:52:46.587584Z'
+status: completed
+summary: Implemented authority guidance, nine ownership rules and exact ADR traces. Both readers distinguished the mixed case under both owners where the Planning link alone was ambiguous. Review fix and independent reconciliation verified. .devkit/installation.json (sync output). No integration performed.
+findings: []
+assumptions:
+- Emulated boundaries verified through worktree paths, scoped commits, per-operation approvals and matching reviewer snapshots. No outside reads reported.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS ca4173aaa affected 4963 passed 1 skipped and built-wheel E2E passed. All 122 selected E2E passed on fc6bf15f3 before the checklist clarification and reflection.
+  lint: PASS ca4173aaa lint, types, rules, CI and sync
+  review: PASS review-01 finding resolved by reverify-01, reconcile-check-01 clean
+diff_scope:
+  base: 060c586440e422fa716b966292f697db568c2376
+  head: ef8bd4e298f29835dc320573c734f898b17395ec
+activity_effort: medium

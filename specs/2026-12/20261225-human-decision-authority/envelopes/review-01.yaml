@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T06:40:14.109324Z'
+status: completed
+summary: Independent reader confirmed AC-01 through AC-06 under both owners, including the separate confirmation safeguard and the inference from a successor. One wording change broadened the checklist instruction. No checks were loosened.
+findings:
+- issue: The shortened guidance sends reusable checklists to work records too.
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md:30 drops temporary from base line 38 while the guide still owns contributor development activity.
+  failure_condition: An author could move a reusable contributor checklist into a single task's records.
+  suggested_action: Restore temporary before checklists to keep the original scope.
+  resolution: open
+  severity: P3
+assumptions:
+- Fresh read-only reviewer under emulated isolation. Worktree, HEAD and index snapshots matched. The reviewer reported no outside reads.
+unverified_areas:
+- Selected E2E were pending at review. Living Spec and trace review follow separately.
+checks:
+  tests: SKIP producer at fc6bf15f3e8b1ecb721125e86b5bcddcecaf5d8e passed 4963 affected with 1 skipped and 61 focused
+  lint: SKIP producer at fc6bf15f3e8b1ecb721125e86b5bcddcecaf5d8e passed just lint-check, just check and CI rules
+  sync: SKIP producer at fc6bf15f3e8b1ecb721125e86b5bcddcecaf5d8e verified sync and byte equality
+diff_scope:
+  base: 060c586440e422fa716b966292f697db568c2376
+  head: fc6bf15f3e8b1ecb721125e86b5bcddcecaf5d8e

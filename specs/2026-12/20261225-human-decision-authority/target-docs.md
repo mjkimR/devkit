@@ -2,7 +2,7 @@
 id: PROP-human-decision-authority-target
 title: Authority to change a documented commitment
 status: draft
-proposal: PROP-human-decision-authority
+proposal: SPEC-human-decision-authority
 created_at: 2026-12-25
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-documentation-ownership.md
@@ -37,7 +37,7 @@ both owners and to leave unrelated delegated work free to proceed.
 
 ## 3. Architecture & Decision Impact
 
-Promote `PADR-human-decision-authority` through the normal handoff and replace its draft
+Promote `ADR-human-decision-authority` through the normal handoff and replace its draft
 traces when the capability rules are written. It adds a semantic distinction.
 `ADR-steering-documents` and `ADR-namespace-steering-directories` still govern
 background discovery. No file acquires decision authority through that mechanism.

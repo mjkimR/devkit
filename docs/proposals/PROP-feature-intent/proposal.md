@@ -10,7 +10,7 @@ size: M
 planning_effort: medium
 dev_effort: medium
 milestone: MS-human-decisions
-depends_on: [PROP-human-decision-authority]
+depends_on: [SPEC-human-decision-authority]
 boundaries:
   owns:
     - capabilities/documents/
@@ -79,7 +79,7 @@ Use full IDs for those links and for the ADR that explains the decision. Keep ea
 and historical argument at its owner under `CAP-DOCS-documentation-ownership#fact-type-routing`
 (`docs/capabilities/documents/CAP-DOCS-documentation-ownership.md:36`).
 
-Apply `PROP-human-decision-authority` to each commitment. A change to wording or a link can preserve
+Apply `SPEC-human-decision-authority` to each commitment. A change to wording or a link can preserve
 the choice. Removing an option or raising an accepted cost calls for checking the original delegation.
 A summary cannot grant that authority. When the governing decision changes, revisit the affected
 priority, examples and references together.

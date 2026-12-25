@@ -1,13 +1,13 @@
 ---
-id: PADR-human-decision-authority
+id: ADR-human-decision-authority
 title: Who may change a commitment
 summary: "For changes to shared commitments, we judge authority from the human decision and its limits at each affected statement, to protect both outcomes and freedom across moves, accepting review of the reasoning."
-proposal: PROP-human-decision-authority
-status: draft
+proposal: SPEC-human-decision-authority
+status: accepted
 created_at: 2026-12-25
 ---
 
-# [PADR-human-decision-authority] Who may change a commitment
+# [ADR-human-decision-authority] Who may change a commitment
 
 ## 1. Context & Problem Statement
 
@@ -36,15 +36,15 @@ directly. An owner reference alone does not explain that distinction.
 We explain authority at the owning statement when needed because the same document
 can protect a choice and leave its means open.
 
-- Human priorities carry scope, precedence and limits on risk and cost. → `CAP-DOCS-documentation-ownership` the **Steering values** draft (MUST).
-- Local choices bind only within project discretion. → `CAP-DOCS-documentation-ownership` the **Package discretion** draft (MUST).
-- The governing basis follows the commitment across owners. → `CAP-DOCS-documentation-ownership` the **Authority at the owner** draft (MUST).
-- A change to a protected result or freedom requires a human decision covering its cumulative effect and extent. → `CAP-DOCS-documentation-ownership` the **Protected changes** draft (MUST).
-- Within those limits an agent can revise reversible means. → `CAP-DOCS-documentation-ownership` the **Ordinary choices** draft (MAY).
-- An inference depends on a demonstrated implication from applicable premises. → `CAP-DOCS-documentation-ownership` the **Derived consequences** draft (MUST).
-- The responsible person resolves unsupported departures. → `CAP-DOCS-documentation-ownership` the **Unresolved authority** draft (MUST).
-- A one-off exception ends with its approved scope. → `CAP-DOCS-documentation-ownership` the **Temporary exceptions** draft (MUST).
-- An explicit lasting revision changes the governing choice and its affected contracts. → `CAP-DOCS-documentation-ownership` the **Lasting revisions** draft (MUST).
+- Human priorities carry scope, precedence and limits on risk and cost. → `CAP-DOCS-documentation-ownership#steering-values` (MUST).
+- Local choices bind only within project discretion. → `CAP-DOCS-documentation-ownership#package-discretion` (MUST).
+- The governing basis follows the commitment across owners. → `CAP-DOCS-documentation-ownership#authority-at-the-owner` (MUST).
+- A change to a protected result or freedom requires a human decision covering its cumulative effect and extent. → `CAP-DOCS-documentation-ownership#protected-changes` (MUST).
+- Within those limits an agent can revise reversible means. → `CAP-DOCS-documentation-ownership#ordinary-choices` (MAY).
+- An inference depends on a demonstrated implication from applicable premises. → `CAP-DOCS-documentation-ownership#derived-consequences` (MUST).
+- The responsible person resolves unsupported departures. → `CAP-DOCS-documentation-ownership#unresolved-authority` (MUST).
+- A one-off exception ends with its approved scope. → `CAP-DOCS-documentation-ownership#temporary-exceptions` (MUST).
+- An explicit lasting revision changes the governing choice and its affected contracts. → `CAP-DOCS-documentation-ownership#lasting-revisions` (MUST).
 
 ## 5. Consequences
 
