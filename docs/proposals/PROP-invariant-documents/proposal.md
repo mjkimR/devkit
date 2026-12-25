@@ -49,7 +49,8 @@ event an outcome, missing and conflicting rules are found by a check and not by 
 ## 2. Technical Spike Questions
 
 `MAT-invariant-documents-trial` answers Q1 to Q3 for request ownership: sorting is reliable, `docs/` grows, and agents
-answer about equally well. Q4 to Q9 stay open for Planning.
+answer about equally well. `MAT-invariant-planning-options` compares the options for Q4 to Q9. Q4 follows from
+`ADR-capability-rule-ids`: citations are rewritten and no rule alias is added. Q5 to Q9 wait for the user's decision.
 
 - **Q1**: Does the sorting question in section 3 place sentences reliably? Let two agents sort the same sentences
   independently and compare. Record every disagreement and the wording that settles it.
@@ -172,7 +173,7 @@ checks, and the request ownership subject with its model.
 
 - **The checker inside a devkit package.** No wheel ships `tla2tools.jar` or requires Java.
 - **Alloy, Z3 or Lean support.** Propose it when a subject needs what TLA+ and tests cannot check.
-- **Moving every capability rule.** The repository has 1125 of them.
+- **Moving every capability rule.** The repository has 1135 of them.
 - **Invariant documents under a capability.** Shared rules would have no single place, and gaps between features would
   stay outside every document.
 - **The name `docs/rules/`.** `devkit rules`, the `[rules]` configuration and the bundles' `rules/` directories already
