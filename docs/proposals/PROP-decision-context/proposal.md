@@ -10,7 +10,7 @@ size: M
 planning_effort: medium
 dev_effort: medium
 milestone: MS-human-decisions
-depends_on: [PROP-feature-intent, PROP-purpose-grouped-docs]
+depends_on: [PROP-feature-intent, SPEC-purpose-grouped-docs]
 boundaries:
   owns:
     - capabilities/delivery/
@@ -66,7 +66,7 @@ use `CAP-DOCS-document-lookup#entrypoint-owner-query` to find candidate owners a
 Check which features consume each shared source and which sources govern each feature.
 Keep all applicable matches and explain conflicts that scope alone cannot resolve.
 
-Use the arrangement from `PROP-purpose-grouped-docs` and the trade-offs from `PROP-feature-intent`.
+Use the arrangement from `SPEC-purpose-grouped-docs` and the trade-offs from `PROP-feature-intent`.
 Read summaries first. Open the relevant Steering topic, Intent passage and current rule at its
 capability or invariant document. Follow an ADR when the rationale, authority or supersession
 matters. Distinguish proposed direction from current obligations.

@@ -1,14 +1,14 @@
 ---
-id: PADR-purpose-grouped-docs
+id: ADR-purpose-grouped-docs
 title: Group document kinds by purpose at each docs root
 summary: For people filing and finding decisions across a project and its packages, we group document kinds by purpose and follow scoped owner links, to keep subject choices discoverable across areas, accepting deeper paths and an explicit upgrade.
-proposal: PROP-purpose-grouped-docs
+proposal: SPEC-purpose-grouped-docs
 supersedes: [ADR-steering-documents, ADR-namespace-steering-directories, ADR-namespace-steering-registers, ADR-writing-and-terminology-guidance, ADR-document-system, ADR-ux-screens, ADR-usecases-replace-stories, ADR-dual-source-of-truth-and-periodic-reconciliation, ADR-area-scoped-design-bundles, ADR-formal-role-document-identities, ADR-docs-root-archive-placement, ADR-namespace-milestone-roots, ADR-roadmap-and-milestones-ledger, ADR-viewer-namespace-roadmap-discovery, ADR-proposal-acceptance, ADR-orchestration-workers, ADR-worktrees-and-scope, ADR-feedback-lifecycle-ledger, ADR-discard-rejected-planning, ADR-adaptive-development-and-research]
-status: draft
+status: accepted
 created_at: 2026-12-25
 ---
 
-# [PADR-purpose-grouped-docs] Group document kinds by purpose at each docs root
+# [ADR-purpose-grouped-docs] Group document kinds by purpose at each docs root
 
 ## 1. Context & Problem Statement
 

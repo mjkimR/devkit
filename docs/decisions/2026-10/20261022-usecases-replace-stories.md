@@ -8,6 +8,8 @@ created_at: 2026-10-22
 
 # [ADR-usecases-replace-stories] Use Cases Replace User Stories in the Living Spec
 
+Superseded in part by `ADR-purpose-grouped-docs`: the location of use cases under each docs root.
+
 ## 1. Context & Problem Statement
 
 `docs/` is the current contract, but its actor-level documents were user stories: an "As a / I want / So that"

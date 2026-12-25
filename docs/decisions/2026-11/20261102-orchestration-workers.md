@@ -19,6 +19,8 @@ aliases:
 
 # [ADR-orchestration-workers] Orchestration workers deliver committed, recorded and inspectable runs
 
+Superseded in part by `ADR-purpose-grouped-docs`: the proposal paths in attachment checks and the dated materials path in worker scope.
+
 Superseded in part by `ADR-paired-development-installation`: the spec package attribution for attachment checks and the managed Planning reference prefix only.
 
 Superseded in part by `ADR-retire-host-less-topology`: the decision drivers "One contract for local worktrees and pull-request-based (cloud) workers" and "so `cloud-pr`, where the run's container disappears, keeps the same trail".

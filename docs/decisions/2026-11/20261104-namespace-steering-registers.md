@@ -9,6 +9,8 @@ supersedes: [ADR-namespace-steering-directories, ADR-ux-screens]
 
 # [ADR-namespace-steering-registers] Namespace vocabulary registers follow shared and local steering
 
+Superseded in part by `ADR-purpose-grouped-docs`: the glossary, synonym and UX register locations at both kinds of root.
+
 ## 1. Context & Problem Statement
 
 Namespace UX documents and background have independent roots, while their terminology still points to global

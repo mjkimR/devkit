@@ -14,6 +14,8 @@ aliases:
 
 # [ADR-proposal-acceptance] Proposal acceptance, review reports and proposal records
 
+Superseded in part by `ADR-purpose-grouped-docs`: the proposal anchor, capability area fallback and Planning feedback prefixes.
+
 Superseded in part by `ADR-paired-development-installation`: the owning bundle for the proposal boundary rule only.
 
 Superseded in part by `ADR-retire-host-less-topology`: "autohub records the user's UI acceptance the same way" in Acceptance authority and "or Cloud Agent" in Handoff guard; in Accept command, "`devkit spec proposal accept <slug> --by <actor> [--note <text>] [--direct] [--check]` is the one writer for every acceptance" (the acceptance use case is the one writer; `accept` requires `--direct`; `accept-plan` is the Planning route) and "Without `--direct` it accepts a proposal in review (`status: reviewing`) on its `plan-<slug>`: the Planning acceptance in one step" (the Planning acceptance is `accept-plan`, which uses the same writer); in Repair, "the plain form keeps its precondition (in review, on `plan-<slug>`)" (`accept-plan` keeps it); in Follow-ups, "(the Host locally, autohub)"; in Confirmation, `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` is raised by `accept-plan` as well as by handoff. The one writer for every acceptance, `--direct`, `--check`, the repair and the handoff guard stay.

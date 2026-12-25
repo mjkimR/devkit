@@ -16,6 +16,8 @@ aliases:
 
 # [ADR-worktrees-and-scope] Worktree levels, branch guards and host-observed work scope
 
+Superseded in part by `ADR-purpose-grouped-docs`: the proposal directory prefix for post-finish cleanup.
+
 Superseded in part by `ADR-collect-only-scope-observation`: in §4 "Host-owned scope observation", the clause that `scope collect`
 has `snapshot`, `refs` and default `worktrees` modes, and the clause that the maintenance `update` stays directly
 callable with its existing ACK contract; in §6, the clause that the maintenance ACK tests remain regression checks.

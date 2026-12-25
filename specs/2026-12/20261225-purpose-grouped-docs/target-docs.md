@@ -2,7 +2,7 @@
 id: PROP-purpose-grouped-docs-target
 title: Target Living Spec Structure for PROP-purpose-grouped-docs
 status: draft
-proposal: PROP-purpose-grouped-docs
+proposal: SPEC-purpose-grouped-docs
 created_at: 2026-12-25
 targets:
   - file: docs/README.md

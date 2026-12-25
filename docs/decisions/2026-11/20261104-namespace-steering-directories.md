@@ -10,6 +10,8 @@ created_at: 2026-11-04
 
 # [ADR-namespace-steering-directories] Namespace steering directories listed by the working directory's namespace
 
+Superseded in part by `ADR-purpose-grouped-docs`: the namespace background path, its provider mirror and background fallback when no namespace is registered.
+
 Superseded in part by `ADR-namespace-steering-registers`: the namespace glossary locations and exclusions, the root-only search synonyms, and the deferred namespace UX object register; its other decisions remain in force.
 
 ## 1. Context & Problem Statement

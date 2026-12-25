@@ -15,6 +15,8 @@ aliases:
 
 # [ADR-feedback-lifecycle-ledger] Feedback lifecycle, recording lookup and consolidation
 
+Superseded in part by `ADR-purpose-grouped-docs`: the materials and capability area paths used in feedback review.
+
 ## 1. Context & Problem Statement
 
 Capture and hygiene kept direct fixes and routed work under the same promoted status, and an authorized fix outside a

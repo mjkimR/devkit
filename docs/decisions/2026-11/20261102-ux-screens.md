@@ -13,6 +13,8 @@ aliases:
 
 # [ADR-ux-screens] UX screen documents, step links and pre-code review
 
+Superseded in part by `ADR-purpose-grouped-docs`: the area-specific UX location and register paths used for authoring and reflection.
+
 Superseded in part by `ADR-living-spec-lifecycle-status`: the UX statuses `draft`, `active` and `deprecated` with no terminal status.
 
 Superseded in part by `ADR-remove-plan-intent-gate`: the inline Planning boundary is before implementation rather than before `plan-intent`.

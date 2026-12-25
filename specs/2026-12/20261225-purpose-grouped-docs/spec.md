@@ -1,45 +1,25 @@
 ---
-id: PROP-purpose-grouped-docs
+id: SPEC-purpose-grouped-docs
 title: Group documents by purpose and find decisions by subject
-summary: "Group project and package documents by purpose, keeping kind and area within each group. Find the decisions that apply to a subject across those groups without duplicating rules."
-status: accepted
-created_at: 2026-12-25
-target_area: capabilities/documents/
-priority: high
-size: XL
-planning_effort: high
-dev_effort: high
-milestone: MS-human-decisions
-boundaries:
-  owns:
-    - docs/
-    - packages/devkit-docs/
-    - packages/devkit-development/
-    - packages/devkit-dist/
-    - packages/devkit-agt/
-    - extensions/
-    - bundles/
-    - libs/
-    - models/
-    - scripts/
-    - tools/devkit-dev/
-    - tests/
-    - guides/
-    - .devkit/config.toml
-    - .devkit/installation.json
-    - AGENTS.md
-    - README.md
-  excludes:
-    - specs/
-    - handbook/
-task_kind: feature
+summary: Group project and package documents by purpose, keeping kind and area within each group. Find the decisions that apply to a subject across those groups without duplicating rules.
+status: planned
+created: 2026-12-25
 supersedes: PROP-decision-document-layout
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-purpose-grouped-docs] Group documents by purpose and find decisions by subject
+# [SPEC-purpose-grouped-docs] Group documents by purpose and find decisions by subject
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-purpose-grouped-docs on 2026-12-25.
+- **Preserved Materials**: `docs/materials/2026-12/20261225-purpose-grouped-docs`
+- Target Docs Blueprint: `PROP-purpose-grouped-docs-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A contributor deciding who may handle a small fix needs the applicable commitments. A contributor
 filing the rationale for that choice needs to know where to write. The first question crosses kinds.
@@ -55,7 +35,26 @@ lookup from B. Exclude migration cost only when ranking layouts. Budget and veri
 for installed projects as well as this repository. `MAT-purpose-layout-predecessor` links the earlier
 proposal, review evidence and decision. Its approval covers B alone.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Group documents by purpose and find decisions by subject so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 1. Give fresh readers the same tasks under B and the selected D. Where do they file a project
    value, a glossary term, a rule, an interface promise, a rationale and an open proposal?
@@ -71,12 +70,12 @@ proposal, review evidence and decision. Its approval covers B alone.
    records? Rehearse interrupted sync, a conflicting destination and a branch created before the move.
    Establish which operations can continue and which require reconciliation before writing.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 The user selected the grouped tree with invariant documents under direction.
-`PADR-purpose-grouped-docs` records the placement clauses to replace.
+`ADR-purpose-grouped-docs` records the placement clauses to replace.
 `PROP-purpose-grouped-docs-target` holds the rule drafts, path map, upgrade cases and
 reader checks. The lookup tests whether the layout remains usable across groups.
 
@@ -102,7 +101,7 @@ produces incompatible writes. Leave optional remarks at their existing non-docum
 Limit changes to project configuration to moved path patterns and to the installation
 receipt to sync output.
 
-### Where each document belongs
+#### Where each document belongs
 
 ```text
 docs/
@@ -131,7 +130,7 @@ milestone moves to `docs/packages/mobile/_archive/work/roadmap/`. Keep project p
 Leave dated workspaces and history under `specs/`. Keep every ID, alias, scope and status across a move.
 Repair live relative links and fragments in both directions. Preserve historical evidence at its source revision.
 
-### One owner per statement
+#### One owner per statement
 
 Apply `ADR-human-decision-authority` and `CAP-DOCS-documentation-ownership` at the passage.
 A human choice, a delegated means and a consequence derived from stated premises can share one rule
@@ -147,7 +146,7 @@ delivery owner before implementation. Neither handoff depends on the other. Read
 from its capability until its subject transfers, then from its invariant document. Keep interface
 commitments with the capability.
 
-### Find a subject across groups
+#### Find a subject across groups
 
 Offer one read-only query over current owners and declared links. From a feature follow its own
 choices and adopted subjects. From a subject show its consumers separately. A reverse citation
@@ -157,7 +156,7 @@ scopes, owner ID or scoped file, passage range, governing basis and source link.
 on demand. Report ambiguous targets, missing evidence and local conflicts at their sources.
 A broken link is detectable. An omitted adoption needs independent review.
 
-### Bootstrap and migration
+#### Bootstrap and migration
 
 Plan four dependent waves. Each needs a verified result before the next can use it. The same
 path must identify one owner for lookup, editing, review and recovery. Moving files independently
@@ -191,7 +190,7 @@ of their readers risks losing the very work records needed to repair a failed mi
 Limit changes outside the document and delivery packages to affected consumers, guidance, paths
 and tests. Treat the installed layout as an external contract.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Require one destination per source, no lost work or broken live links, every expected passage once
 per applicable scope and no unrelated package choices. Inject a missing adoption and compare the
@@ -205,3 +204,4 @@ baseline. Verify the same work can resume and a retry creates no second owner.
 delegation policy, mandatory index, new Viewer screen or rewrite of historical snapshots.
 `PROP-feature-intent` owns Intent semantics. `PROP-decision-context` owns assignment-specific
 delivery. `PROP-orchestration-intent` owns the paired feature records.
+

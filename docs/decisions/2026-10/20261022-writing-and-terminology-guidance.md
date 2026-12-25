@@ -12,6 +12,8 @@ aliases:
 
 # [ADR-writing-and-terminology-guidance] Writing and terminology guidance
 
+Superseded in part by `ADR-purpose-grouped-docs`: the project glossary and synonym locations for terminology exceptions.
+
 ## 1. Context & Problem Statement
 
 Eight terminology rules ship as bundle instruction text. Their place had to be decided (where the text lives, where

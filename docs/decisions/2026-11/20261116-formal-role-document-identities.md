@@ -10,6 +10,8 @@ created_at: 2026-11-16
 
 # [ADR-formal-role-document-identities] Formal role documents with canonical identities
 
+Superseded in part by `ADR-purpose-grouped-docs`: the direct operations directory prefix for flat operations files.
+
 Superseded in part by `ADR-living-spec-lifecycle-status`: the clause making draft/active/retired the strict role vocabulary.
 
 Superseded in part by `ADR-area-scoped-design-bundles`: the flat canonical path clause for design and

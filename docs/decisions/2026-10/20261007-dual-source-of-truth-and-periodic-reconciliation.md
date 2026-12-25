@@ -8,6 +8,8 @@ created_at: 2026-10-07
 
 # [ADR-dual-source-of-truth-and-periodic-reconciliation] Complementary code and spec ledgers with periodic human-in-the-loop drift reconciliation
 
+Superseded in part by `ADR-purpose-grouped-docs`: the capability and use case paths identifying the specification ledger.
+
 - **Follow-up**: `SPEC-periodic-drift-reconciliation`
 
 ---

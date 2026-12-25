@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-docs-root-archive-placement] Archive terminal documents under each docs root
 
+Superseded in part by `ADR-purpose-grouped-docs`: the physical kind and milestone prefixes, allowed archive directory list, logical path predicate, discovery paths and completed reconcile target counterpart mapping.
+
 ## 1. Context & Problem Statement
 
 A retired capability, use case, UX, architecture, design, domain or operations document is historical only by its status (`CAP-DOCS-document-model#terminal-statuses`). Default list and search hide it. A directory listing or a text search scoped to a kind directory still returns it. Milestones already separate history physically, but under a different convention: each roadmap root keeps its own flat `_archive/` (`ADR-roadmap-and-milestones-ledger`, `ADR-namespace-milestone-roots`). The index already resolves a document wherever it sits under `docs/`, because it walks recursively. The layout checks, entrypoint eligibility, reconcile derivation and the viewer classifiers read fixed kind-directory prefixes, so they ignore or misreport any other location.

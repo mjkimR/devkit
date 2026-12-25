@@ -12,6 +12,8 @@ aliases:
 
 # [ADR-steering-documents] Steering documents in one directory, listed in every context
 
+Superseded in part by `ADR-purpose-grouped-docs`: the project background directory, register paths and context directory declaration.
+
 Superseded in part by `ADR-namespace-steering-directories`: the Directory clause excluding namespace copies and its rejected per-namespace-copy option, and the Listing mechanism rejection of an entry-point provider. Other clauses remain in force.
 
 Superseded in part by `ADR-retire-native-approval-and-moved-ownership-clauses`: the statements that `devkit get-context spec` lists steering documents, that role contracts receive the list through spec context, and that a guidance test asserts this. Role contracts still load spec context; docs context lists the steering documents.

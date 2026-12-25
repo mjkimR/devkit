@@ -17,6 +17,8 @@ aliases:
 
 # [ADR-adaptive-development-and-research] Adaptive development, SDD adoption and explicit deep research
 
+Superseded in part by `ADR-purpose-grouped-docs`: the retained investigation directory prefix.
+
 Superseded in part by `ADR-paired-development-installation`: the Adaptive bundle identifier, separate selection, independent installation, spec:core baseline ownership and instructions to add the SDD package for adoption. Task names, checkpoint ownership, baseline evidence and independent research remain.
 
 Superseded in part by `ADR-task-approach`: the Approach policy clauses equating the effective development approach with the shared project value and limiting adaptive development to an explicit project choice, only for resolving an identified task.
