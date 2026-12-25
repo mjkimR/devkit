@@ -182,7 +182,7 @@ def test_role_worker_hands_off_and_integrates_the_parts_of_a_task_it_leads() -> 
     body = _contract("role-worker").body
     assert_rule(body, "lead of a task", "hand off its parts", "within your boundaries", "integrate the results")
     assert_rule(body, "run together disjoint write boundaries", "overlapping parts in sequence")
-    assert_rule(body, "start no other lead", "each child not to delegate")
+    assert_rule(body, "unless the assignment allows it", "start no other lead", "each child not to delegate")
 
 
 @pytest.mark.contract("CAP-DIST-agent-projections#overlay-precedence")

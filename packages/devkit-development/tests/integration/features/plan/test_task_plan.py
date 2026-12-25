@@ -165,6 +165,21 @@ def test_task_reads_the_boundary_record(repo, task_worktree, run):
     assert invoke("--tier", "task", "--task", "engine", root=task_worktree).document["changed_file"] == str(target)
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#shared-worktree-attribution")
+def test_task_plan_leaves_out_what_another_task_of_the_worktree_changed(repo, run):
+    SnapshotBoundaryUseCase().execute(repo, "engine", ["src/engine"])
+    SnapshotBoundaryUseCase().execute(repo, "notes", ["docs"])
+    write(repo, "src/engine/physics.py", "engine\n")
+    write(repo, "docs/notes.md", "notes\n")
+
+    engine = run("--tier", "task", "--task", "engine").document
+    notes = run("--tier", "task", "--task", "notes").document
+
+    assert (engine["changed"], notes["changed"]) == (["src/engine/physics.py"], ["docs/notes.md"])
+    assert [check["id"] for check in engine["checks"]] == ["lint-src", "always"]
+    assert (plan_dir(repo) / "engine.changed").read_text() == "src/engine/physics.py\n"
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#corrupt-record")
 def test_task_reports_another_corrupt_record_and_continues(repo, task_worktree, run):
     (common_dir(repo) / "devkit-adaptive/boundary/broken.json").write_text("{not json")

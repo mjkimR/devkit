@@ -32,12 +32,13 @@ class RevisionUnresolved(AdaptiveError):
 
 
 class ScopeOverlap(AdaptiveError):
-    """``boundary check``: two recorded task scopes overlap on whole path segments."""
+    """``boundary check``: two task scopes recorded in one worktree overlap on whole path segments."""
 
     exit_code = ExitCode.FINDINGS
     code = "ADAPTIVE_SCOPE_OVERLAP"
     fix = (
-        f"Narrow one task's scope and record it again with {devkit_command('adaptive boundary snapshot --replace')}, "
+        f"Run the tasks in sequence, or narrow one task's scope or change its worktree and record it again with "
+        f"{devkit_command('adaptive boundary snapshot --replace')}, "
         f"or remove a finished task's record with {devkit_command('adaptive boundary clear')}"
     )
 
@@ -110,7 +111,10 @@ class BoundaryViolation(AdaptiveError):
 
     exit_code = ExitCode.FINDINGS
     code = "ADAPTIVE_BOUNDARY_VIOLATION"
-    fix = "Return the task for a bounded repair that reverts the named change, or record a wider scope first"
+    fix = (
+        "Return the task for a bounded repair that reverts the named change, or record a wider scope first; if another "
+        "task of the same worktree made the change, leave its work in place and check it as that task's change"
+    )
 
 
 class ProjectCheckMissing(AdaptiveError):

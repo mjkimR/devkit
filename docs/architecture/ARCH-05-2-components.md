@@ -169,7 +169,7 @@ through the `devkit.docs.blockers` entry-point group; both providers
 live in `devkit_spec.features.scope` (`RULE-architecture` over `.devkit/architecture.toml`).
 The `devkit_docs` features stay workflow-neutral: document structure, the Living Spec status schema, rule marker
 parsing, factual lookup and the overlays those three entry-point groups supply, with no coverage or drift gate. Consumer
-guidance absorbs documentation drift without blocking: the Adaptive documenter activates or removes planned direction
+guidance absorbs documentation drift without blocking: the Adaptive Host activates or removes planned direction
 when work is integrated or dropped, and the `spec` milestone completion review, the planned inventory of the
 `devkit_spec.features.governance` hygiene extension, the non-blocking stale-trace notice of the
 `devkit_docs.features.governance` hygiene extension (`CAP-DOCS-document-model#stale-trace-notice`) and the

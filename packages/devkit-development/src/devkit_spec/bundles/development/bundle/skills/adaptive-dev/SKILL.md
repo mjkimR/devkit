@@ -11,9 +11,7 @@ description: Handles product discovery, fixes, implementation and usage verifica
 - If adaptive assets are missing, stop for separate setup. Check `devkit-development`, selection of `development` and `uv run devkit sync --check`. Never switch approaches to proceed.
 - On refusal, preserve product files, context, configuration, index, branches and history.
 - Keep project and document checks and all existing SDD obligations. Task selection grants no landing authority.
-- Keep decomposition, coordination, integration and final validation with the Host. Only the Host writes `.devkit/adaptive-dev.md` and lands a batch.
-- Every role returns only to the Host and never delegates, except a `lead` and the subagents it starts. Collect evidence, drafts and changes and relay any required exchange yourself.
-- Start leads only when the user asks for them, as in `with lead`.
+- You are the Host: choose the orchestration, subagents, worktrees and checks that reach the goal. The only fixed limits are in [delegation](references/delegation.md#limits).
 - Follow the resolved extensions and their documents for domain behavior.
 
 ## Resolve the request
@@ -60,7 +58,7 @@ Immediate work may skip both queue and workspace.
   when evidence challenges an assumption or earlier decision, or before linking a choice to one.
 - For explicit `/steer`, follow the [steer skill](../steer/SKILL.md) before further work.
 - Read [`references/steering.md`](references/steering.md) when applying a control or restoring convergence.
-- Apply the active mode at every step, including retries. Only `/steer resume` lifts convergence.
+- Apply the active mode at every step, including retries. Convergence ends when the user asks to continue, by `/steer resume` or in plain words.
 
 ## Procedure
 
@@ -75,22 +73,16 @@ Immediate work may skip both queue and workspace.
    Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
    or before adding a capability, setting or API even when the request is clear.
 4. Choose the next action from the missing evidence. Research or implementation can start before discovery ends.
-5. Read [`references/batch-sequence.md`](references/batch-sequence.md) when the goal looks too large for one batch to integrate and review well or when resuming a sequence.
-6. Read [`references/documents.md`](references/documents.md) before partitioning a multi-writer build or other work governed by project documents, settling a shared interface that outlives its task,
-   running the batch document step, writing a project document or maintaining formal domain, design or operations documents.
+5. Read [`references/batch-sequence.md`](references/batch-sequence.md) when the goal looks too large to land in one go or when resuming a sequence.
+6. Read [`references/documents.md`](references/documents.md) before splitting work that project documents govern, writing a project document or maintaining formal domain, design or operations documents.
    Write only documents that help the next decision or describe retained behavior.
-7. For separable planning, research, implementation or verification, read [`references/delegation.md`](references/delegation.md) before choosing the context.
-   If the user asked for leads, follow its [Leads](references/delegation.md#leads) section for every independent task.
+7. Read [`references/delegation.md`](references/delegation.md) before you delegate, and pick any pattern that fits the work.
    Read [`references/competing-trials.md`](references/competing-trials.md) before comparing competing approaches.
-   As Host, apply the delegation rules to that work.
-   Before dispatching a task, read `.devkit/managed/essential/orchestration.md`.
 8. Read [`references/evidence-and-iteration.md`](references/evidence-and-iteration.md) before research, experimentation, implementation, usage verification or repair.
    Run the action and verify its retained result.
-9. Read [`references/tiers.md`](references/tiers.md) when a task returns, a batch is complete or a gate is called, and before landing.
-   For a competing trial return, use `references/competing-trials.md` to collect the result and `references/tiers.md` for its checks.
-   A batch lands only green except for a user-authorized failure reproduced on the batch base.
+9. Read [`references/tiers.md`](references/tiers.md) when results need checking and before landing.
 10. Read `references/current-context.md` before updating current context, pausing, taking a failure checkpoint or answering an explicit SDD adoption request.
-11. Fix failed retained behavior through bounded repair, rerun its affected checks and report remaining gaps.
+11. Fix failed retained behavior, rerun its affected checks and report remaining gaps.
 
 ## Completion of an action
 

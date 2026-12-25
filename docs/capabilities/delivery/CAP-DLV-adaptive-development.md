@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "The opt-in /adaptive-dev entry carries one adaptive request through completion under either project default. The Host coordinates roles and extensions, uses trials to select the strongest verified result, checks batches and keeps resumable context with optional links to the premises of choices."
+summary: "The opt-in /adaptive-dev entry carries one adaptive request through completion under either project default. The Host chooses its own orchestration within a few fixed limits, keeps the strongest verified result and leaves resumable context with links to the premises of choices."
 area: delivery
 status: active
 usecases:
@@ -23,9 +23,9 @@ entrypoints:
 The Adaptive part of `devkit-development` is the orchestration kernel of the `adaptive-dev` development
 approach. It supplies one orchestration entry, `/adaptive-dev`, with its references (batch sequences for large work among them), six kernel role files (`planner`,
 `implementer`, `reviewer`, `documenter`, `clarifier` and `lead`) that the Host names as the role file of the `essential`
-bundle's generic subagents, a current-context template and the common routing pointer. The invoking agent, the Host, coordinates
-decomposition, delegation, integration and final validation; roles return only to the Host. When the user asks for
-leads, each independent task gets a `lead` that delegates its parts one tier further (`ADR-leads-on-request`). A product can remain in
+bundle's generic subagents when it uses them, a current-context template and the common routing pointer. The invoking agent, the Host, answers
+for the result and decides how to reach it: alone, with parallel implementers, with leads that run their own subagents,
+with competing attempts or with any other pattern. A product can remain in
 adaptive development; no amount of work implies eventual SDD adoption. Retained results land in the project's
 current-state documents, and agreed direction not yet built in planned capability rules or `status: planned`
 documents. Explicit research teams are a separate bundle (`CAP-DLV-deep-research`); this bundle neither invokes nor
@@ -36,19 +36,18 @@ configuration add domain roles, overlays of kernel roles, task and batch checks,
 document inputs, entry routes and current-context headings. The four `devkit adaptive` command groups (`extensions`,
 `plan`, `boundary` and `context`) resolve those extensions, list the checks and document targets of a verification
 tier, record and audit each delegated task's boundary and check the current-context record; their behavior is
-`CAP-DLV-adaptive-kernel`. The Host still dispatches every role, runs every check and decides every landing.
+`CAP-DLV-adaptive-kernel`. No command dispatches an agent, runs a check or lands work.
 
 `ADR-task-approach` governs the choice for one request, including an explicit adaptive task under SDD.
 `ADR-adaptive-development-and-research` retains current-context ownership,
 linking a research material by its ID, and the approach, entry and context-file names.
-`ADR-adaptive-kernel-recast` owns the kernel: the single entry, kernel role files on generic subagents, hub-only
-collaboration and the structured current-context record. `ADR-adaptive-extension-points` owns the extension model,
-and `ADR-adaptive-check-tiers` owns the task, batch, gate and landing tiers and green batch landing.
+`ADR-adaptive-host-discretion` is the direction of the approach: the Host chooses the pattern, subagents, worktrees and
+checks, and a fixed limit exists only where breaking it surely wastes work.
+`ADR-adaptive-kernel-recast` owns the kernel: the single entry, kernel role files on generic subagents and the
+structured current-context record. `ADR-adaptive-extension-points` owns the extension model.
 `ADR-adaptive-requires-document-system` owns the dependency and document defaults in
 `CAP-DLV-adaptive-development#independent-installation`, `CAP-DLV-adaptive-development#governing-documents` and
-`CAP-DLV-adaptive-development#batch-current-state-documents`. `ADR-coordinator-led-adaptive-delegation` owns active
-delegation without a fixed team; `ADR-worktree-isolated-parallel-workers` owns isolated writers and aggregate
-verification, and `ADR-lead-shared-worktree` owns the worktree a lead shares with its subagents.
+`CAP-DLV-adaptive-development#current-state-documents`.
 
 The Host finishes a requested action with its usual checks. For a delegated outcome it assesses representative
 usage across attempts and reports what remains unmet (`ADR-adaptive-goal-completion`).
@@ -61,9 +60,8 @@ When the method is uncertain, it tests local predictions and protects the strong
 ## 2. Scope and Boundary
 
 - **In-Scope**: adaptive task intake and continuity, bounded actions, delegated outcomes, adaptive clarification, bounded research/experiments, representative implementation and actual
-  usage, delegation to kernel and extension roles with hub-only returns, extension resolution and use at entry,
-  tiered verification (task, batch, gate and landing), dependency-ordered batch sequences for work too large for one
-  batch, with a Host scratchpad no command reads, mutable current facts and resume; linkage of delegated tasks
+  usage, delegation to kernel and extension roles or other subagents, extension resolution and use at entry,
+  checks and landing, batch sequences for large work, with a Host scratchpad no command reads, mutable current facts and resume; linkage of delegated tasks
   and retained results to the project's current-state documents, and of shared interfaces and agreed direction to
   planned capability rules or `status: planned` documents.
 - **Out-of-Scope**: the `devkit adaptive` commands and the extension contract (`CAP-DLV-adaptive-kernel`), the generic
@@ -112,38 +110,28 @@ When the method is uncertain, it tests local predictions and protects the strong
     tests and documents without per-change SDD Units, approvals, envelopes or immutable experiment history.
 12. **Changed direction**: IF the goal or constraints change, THEN the coordinator MUST obtain user direction before
     dependent work.
-13. **Coordinator-led delegation**: WHERE useful work is separable, the coordinator SHOULD delegate research,
-    implementation and verification under the `essential` bundle's orchestration stance document
-    `.devkit/managed/essential/orchestration.md` (`CAP-DIST-essential-bundle#subagents-preset`), while retaining
-    decomposition, coordination, integration and final validation; no action requires all roles or a fixed team
-    count.
-14. **Hub-only collaboration**: WHEN the coordinator delegates, each role MUST return only to the Host and MUST NOT
-    delegate or address another role; a role that needs another task's output returns `needs_input`. Only a `lead`
-    delegates, and the subagents it starts return only to it.
-15. **Role boundaries**: WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
-    source/base identity, governing documents by ID or absolute path or `none`, permitted actions and Git operations,
-    checks, stop condition and expected output before verifying the actual return. Child authority MUST narrow the
-    parent assignment. The role reports native/emulated availability truthfully.
-16. **Assignment brief**: WHEN delegating a writing task, the coordinator MUST name one owner, its literal write
-    scope, commit authority, dependency or none, the task-tier checks, completion evidence and the expected
-    integration, MUST record them with `devkit adaptive boundary snapshot` before dispatch, and MUST clear the record
-    with `devkit adaptive boundary clear` when the task joins the batch or is dropped.
-17. **Shared interface**: WHEN concurrent writers depend on an unsettled shared interface, the coordinator MUST
-    assign its ownership and resolve it before dependent concurrent writes, or sequence those writers.
-18. **Interface identity**: WHEN an assignment depends on a shared interface, the coordinator MUST provide the
-    agreed interface and its source or artifact identity; a missing version requires explicit input or deferral, and
-    a changed interface requires reassessing dependent assignments before accepting their results. An interface that
-    outlives its assignment MUST first be recorded as a planned capability rule or in a `status: planned` document;
-    that rule or document ID plus source identity then identify it, while a short-lived interface stays in the
-    assignment.
-19. **Kernel roles**: WHERE a kernel role is used, the Host MUST name its kernel role file as the role file of the
-    `essential` bundle generic subagent the kernel-role table names and list in the brief every extension overlay that
-    extends it, which the child reads after the kernel role file; no overlay expands tool, write or Git authority
-    beyond the assignment.
-20. **Current context record**: WHEN a batch is complete (before it lands), work pauses or a failure checkpoint is
-    taken, the Host MUST update `.devkit/adaptive-dev.md` with the kernel and extension headings and a `Source:` line
+13. **Host discretion**: WHILE pursuing the user's goal, the Host MAY choose any orchestration: the pattern, the roles
+    and subagents, their number and nesting, the worktrees, the boundary records, the reviews and the order of work. No
+    rule of this capability requires a particular one. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+14. **One writer per file**: Two agents MUST NOT edit the same file in one worktree at the same time. The Host runs such tasks
+    in sequence or gives each its own worktree. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+15. **One committer per shared worktree**: WHILE several agents write in one worktree, only one agent MUST commit there, after the
+    others have stopped. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+16. **Unfinished work kept**: The Host and its subagents MUST NOT reset or overwrite unfinished work of the user or another agent
+    to clear the way. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+17. **Role boundaries**: WHEN delegating, the Host MUST pass the goal, the user's constraints that apply and, to a writer, the
+    paths it may edit and the Host-only paths among them, and MUST NOT pass authority it lacks. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+18. **Interface identity**: WHEN parallel tasks depend on a shared interface, the Host SHOULD settle it first and name the
+    agreed version to each task. An interface that outlives the work MAY be recorded as a planned capability rule or in a
+    `status: planned` document.
+19. **Kernel roles**: WHERE a kernel role is used, the Host MUST name its kernel role file as the role file of the `essential`
+    bundle generic subagent the kernel-role table names and list in the brief every extension overlay that extends it,
+    which the child reads after the kernel role file; no overlay expands tool, write or Git authority beyond the
+    assignment. The Host MAY use other subagents instead of a kernel role.
+20. **Current context record**: WHEN work pauses, is handed off or fails with work left, or landed work changes what a later session
+    needs, the Host MUST update `.devkit/adaptive-dev.md` with the kernel and extension headings and a `Source:` line
     naming the last work commit it describes; its In flight section MUST retain source identity, dirty or unmerged
-    results, active ownership and the next recovery action. Roles return evidence or drafts and never edit it.
+    results, active ownership and the next recovery action. A role leaves the file alone unless its brief hands it over.
 21. **Context preservation**: WHEN sync, removal or re-selection runs, sync MUST preserve existing project-owned
     context and product notes. Tests: devkit-development integration and installed-consumer tests.
 22. **Voluntary adoption**: WHEN the user explicitly requests SDD adoption, the coordinator MUST leave activation to
@@ -157,44 +145,27 @@ When the method is uncertain, it tests local predictions and protects the strong
 25. **Kernel text boundary**: Kernel assets MUST name no domain bundle; a domain bundle customizes adaptive
     development only through its extension file and its own assets. Test:
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-26. **Writer isolation**: Concurrent writers that the Host starts MUST own separate worktrees and absolute boundaries;
-    a lead's subagents follow **Lead writers**; parents MUST wait
-    before writing in child-owned checkouts. Unavailable isolation requires serial writers. Actual changed paths MUST
-    be checked before integration; only the Host integrates into the final target.
-27. **Task check tier**: WHEN a writing task returns, the Host MUST run `devkit adaptive boundary audit`, every
-    task-tier check `devkit adaptive plan --tier task --task <id>` lists for the task's changed paths and
-    `devkit rules check` on its changed documents before the task joins the batch; a failing task returns for bounded
-    repair.
-28. **Batch check tier**: WHEN a batch is complete, the Host MUST run on the combined tree, before landing and in this
-    order, the project's complete verification and every batch-tier check
-    `devkit adaptive plan --tier batch --base <batch base>` lists, one independent `reviewer` pass over the combined
-    diff, the batch document step (`CAP-DLV-adaptive-development#batch-current-state-documents`), the current-context
-    update (`CAP-DLV-adaptive-development#current-context-record`), and then `devkit rules check` on changed
-    documents, any project-defined document checks and `devkit adaptive context check`.
-29. **Green batch landing**: IF a batch-tier check fails, THEN the Host MUST NOT land the batch until a bounded repair
-    task scoped to the failure, under a new boundary snapshot, passes a rerun of the batch tier from its first step
-    (or, for a repair confined to documents or the current-context record, of the document checks and
-    `devkit adaptive context check`), unless the failure also reproduces on the batch base and the user authorizes
-    landing with it recorded under "Open questions and limitations".
-30. **Named gates**: WHERE an extension declares a gate, the Host MUST run it only when a route or its own judgment
-    calls it, never per task.
-31. **Batch recovery**: On failure or interruption, the Host MUST stop or collect running roles before releasing
-    ownership and preserve active, dirty or unmerged worktrees until their results are retained or removal has
-    separate authority; failed batch checks follow `CAP-DLV-adaptive-development#green-batch-landing`.
-32. **Risk-based probes**: WHEN verifying a change, the coordinator MUST choose normal, relevant failure and integration probes from the changed behavior and consequence of failure and retain the expected signal, actual interaction, source identity, outcome and limitation.
-33. **Probe classification**: IF a probe fails before valid product execution, THEN the coordinator MUST classify a harness or environment failure only on evidence and otherwise retain an unknown cause; product behavior remains unverified until a valid product probe passes.
-34. **No-progress diagnosis**: IF no assignment repair bound is supplied and two consecutive attempts produce the same symptom without material new diagnostic evidence, THEN the coordinator MUST change strategy before another equivalent attempt. Material evidence changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure. The trigger does not cap authorized work or establish completion.
-35. **Useful recovery facts**: WHEN a failed approach affects the next action, the Host MUST retain its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; on resume the coordinator rechecks applicability.
-36. **Governing documents**: WHEN the coordinator partitions a multi-writer
-    build, it MUST find the documents that govern the goal and name them in each assignment by ID, by absolute path
-    where a document has no ID, or as `none`; an assignee treats them as constraints and returns a conflict with one
-    to the Host instead of resolving it (`UC-advance-an-idea` 5b6). Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
-37. **Batch current-state documents**: WHEN a batch is complete, before it lands, the Host MUST give a `documenter`
-    task every document target and uncovered path `devkit adaptive plan --tier batch --base <batch base>` lists, have
-    it update the current-state documents the subject warrants, describing current state, linking rather than copying
-    content and writing nothing for a discarded experiment, and map each retained behavior, structure or choice in
-    current context to its document ID, to its path where the document has no ID, or to `undocumented`
-    (`UC-advance-an-idea` 6c, 7c); a document check that could not run is reported as unverified. IF the project has
+26. **Verified landing**: The Host MUST land only content on which the verification the project requires has passed, unless
+    the user accepts the failure. That verification includes the task and batch checks that the resolved extensions
+    declare for the changed paths. Every check beyond it is the Host's choice. Test:
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+27. **Named gates**: WHERE an extension declares a gate, the Host MUST run it only when a route or its own judgment calls it.
+28. **Interruption recovery**: On failure or interruption, the Host MUST stop or collect running agents and preserve dirty or unmerged
+    work until its result is retained or the user agrees to drop it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+29. **Risk-based probes**: WHEN verifying a change, the Host SHOULD choose normal, relevant failure and integration probes from
+    the changed behavior and the consequence of failure. A reported probe MUST state its expected signal, the actual
+    interaction and outcome, the source identity and its limitation.
+30. **Probe classification**: IF a probe fails before valid product execution, THEN the coordinator MUST classify a harness or environment failure only on evidence and otherwise retain an unknown cause; product behavior remains unverified until a valid product probe passes.
+31. **No-progress diagnosis**: IF two consecutive attempts produce the same symptom without material new diagnostic evidence, THEN the coordinator SHOULD change strategy before another equivalent attempt. Material evidence changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure. The trigger does not cap authorized work or establish completion.
+32. **Useful recovery facts**: WHEN a failed approach affects the next action, the Host MUST retain its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; on resume the coordinator rechecks applicability.
+33. **Governing documents**: WHEN project documents govern a delegated task, the Host MUST name them to the agent by ID, or by
+    absolute path where a document has no ID; the agent returns a conflict with one instead of resolving it
+    (`UC-advance-an-idea` 5b6). Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
+34. **Current-state documents**: WHEN landed work changes retained behavior, structure or choices, the Host MUST keep the
+    documents that describe them current, itself or through a role, describing current state and writing nothing for a
+    discarded experiment. `devkit adaptive plan --tier batch --base <base>` lists the document targets and uncovered paths;
+    a change without its document is marked `undocumented` in current context (`UC-advance-an-idea` 6c, 7c).
+    IF the project has
     no document yet, THEN the Host MUST record that fact in current context, MUST NOT seed a document tree and writes
     the first document only where a retained subject warrants one, in the document system's kinds. Document work adds
     no per-change record, SDD Unit, approval or envelope. Test:
@@ -206,179 +177,127 @@ When the method is uncertain, it tests local predictions and protects the strong
     Composed rename/root moves, splits, reclassification and retirement preserve canonical/artifact ownership,
     actual ordinary link destinations and existing source/action authority. Source changes invalidate affected
     evidence; missing required coverage remains `undocumented`. Tests: `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py`.
-38. **Planned direction documents**: WHERE the coordinator records agreed direction before the code that delivers it
+35. **Planned direction documents**: WHERE the coordinator records agreed direction before the code that delivers it
     is retained, it MAY write a `status: planned` document or a planned capability rule without an SDD proposal or
     spec, and the documenter MUST NOT report that document or rule as a defect; an unmarked statement of unimplemented
     behavior in an `active` document remains a defect, which the Host's comparison with the implementation finds
     because no check detects it. Test:
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
-39. **Planned direction upkeep**: WHEN the Host integrates a retained result that delivers a planned capability rule
+36. **Planned direction upkeep**: WHEN the Host integrates a retained result that delivers a planned capability rule
     or a `status: planned` document, it MUST remove the rule's marker or set the document `active` in that
     integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
     document, retiring it by the docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`). Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
-40. **Batch sequence**: WHERE the Host judges, from whether later work depends on what earlier work settles and
-    whether the writers or diff exceed what one batch tier integrates and reviews well, that a goal does not fit one
-    batch, the Host SHOULD run the goal as a batch sequence: it decomposes the goal
-    into dependency-ordered batches and the goal's success outcomes, plans each batch before dispatching its tasks, and
-    lands each batch through `CAP-DLV-adaptive-development#batch-check-tier` and
-    `CAP-DLV-adaptive-development#green-batch-landing` before it plans the next; work that fits one batch runs as one
-    batch. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-41. **Sequence handoff**: WHEN a batch of a batch sequence lands, the Host MUST carry the interfaces it settled and the
-    open issues it left into the plan of the remaining batches and revise that plan where it no longer holds; an
-    interface that outlives its batch follows `CAP-DLV-adaptive-development#interface-identity`, and an open issue that
-    outlives its batch goes to the "Open questions and limitations" section in that batch's current-context update. Test:
-    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-42. **Whole-sequence review**: WHEN the last batch of a batch sequence is complete, its batch-tier `reviewer` pass MUST
-    check each success outcome of the decomposition against the combined tree, using the diff from the sequence base
-    for orientation and leaving changes the sequence did not make out of scope; an unmet outcome follows
-    `CAP-DLV-adaptive-development#green-batch-landing`, or `CAP-DLV-adaptive-development#changed-direction` when
-    meeting it needs a goal change. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-43. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep one entry in the current-context
-    In flight section with the sequence goal (including its checkable success outcomes), its base commit, the batches
-    completed through the record's `Source:` commit, the remaining batches and the next batch, rewritten in place at each current-context update; the last
-    batch's update states that the sequence ends with that landing and drops the entry, and any failure checkpoint or
-    pause taken before that landing succeeds restores it, so that after task attribution sequence progress needs only the current-context record and Git, which confirms
-    whether the recorded batch landed. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-44. **Host scratchpad**: WHERE the Host keeps working notes for a batch sequence, it MUST keep them in one directory
+37. **Batch sequence**: WHERE a goal is too large to integrate and check in one go, the Host MAY land it in steps, each in a
+    working state, and MUST check the goal's results on the combined tree at the end. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+38. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep one entry in the current-context In flight
+    section with the goal and its results, the base commit, the finished and remaining steps and the next one, rewritten in
+    place and dropped at the end. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+39. **Host scratchpad**: WHERE the Host keeps working notes for a batch sequence, it MUST keep them in one directory
     under `.devkit/transient/adaptive/` that Git confirms ignored before the first write, and MUST NOT commit or
-    automatically delete them; the user removes the directory. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-45. **Scratchpad non-authority**: The Host scratchpad MUST stay free-form and unread by any command; the Host MUST NOT
-    pass it to a role as authority or rely on it for resume, and a scratchpad that disagrees with current context or
-    Git yields to them. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-46. **Outcome evidence**: WHEN the user delegates an outcome, the Host MUST assess the original request and
+    automatically delete them; the user removes the directory. No command reads
+    them, and they yield to current context and Git. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+40. **Outcome evidence**: WHEN the user delegates an outcome, the Host MUST assess the original request and
     constraints through representative usage, labelling inferred criteria provisional.
-47. **Comparable gains**: WHEN claiming improvement, the Host MUST show a gain beyond measurement variation
+41. **Comparable gains**: WHEN claiming improvement, the Host MUST show a gain beyond measurement variation
     against a comparable baseline under the same representative workload and conditions, preserving required
     behavior and accounting for skipped required work and displaced costs.
-48. **Revised measure**: WHEN revising a success measure, the Host MUST explain the revision and its effect on
+42. **Revised measure**: WHEN revising a success measure, the Host MUST explain the revision and its effect on
     comparison with the original target.
-49. **Goal pursuit**: WHILE an outcome remains unmet and an action authorized under the active mode within actual limits can close a gap
+43. **Goal pursuit**: WHILE an outcome remains unmet and an action authorized under the active mode within actual limits can close a gap
     or resolve a blocking uncertainty, the Host MUST continue with such an action independent of any pending decision.
-50. **Outcome checkpoint**: WHEN updating current context for an unfinished outcome, the Host MUST preserve
+44. **Outcome checkpoint**: WHEN updating current context for an unfinished outcome, the Host MUST preserve
     the best verified result or lack of one, remaining limits and dependencies needed for the next action.
-51. **Outcome report**: WHEN reporting a delegated outcome, the Host MUST compare observed results with the
+45. **Outcome report**: WHEN reporting a delegated outcome, the Host MUST compare observed results with the
     request, identifying remaining gaps, evidence for stopping and conditions for another attempt.
-52. **Upstream investigation**: WHEN uncertainty could change the implementation method, the Host SHOULD seek
+46. **Upstream investigation**: WHEN uncertainty could change the implementation method, the Host SHOULD seek
     relevant open-source implementations, tests or issues within its authority using public search terms.
-53. **Local prediction**: WHEN applying upstream evidence, the Host SHOULD derive a locally testable prediction
+47. **Local prediction**: WHEN applying upstream evidence, the Host SHOULD derive a locally testable prediction
     from the mechanism, its source revision and differences in operating conditions.
-54. **Reuse eligibility**: WHEN selecting third-party code or a dependency, the Host MUST exclude reuse until
+48. **Reuse eligibility**: WHEN selecting third-party code or a dependency, the Host MUST exclude reuse until
     it has checked provenance, applicable licence obligations, compatibility and maintenance costs, confirmed
     authorization for the intended use and verified that the benefit justifies the cost.
-55. **Trial selection**: WHEN observation alone cannot settle a choice, the Host SHOULD choose the cheapest
+49. **Trial selection**: WHEN observation alone cannot settle a choice, the Host SHOULD choose the cheapest
     authorized trial whose outcome could change the next action.
-56. **Recoverable result**: WHEN a trial could disturb a verified result, the Host MUST preserve a recoverable
+50. **Recoverable result**: WHEN a trial could disturb a verified result, the Host MUST preserve a recoverable
     version of the strongest verified result before starting the trial.
-57. **Trial limit**: WHEN a trial reaches its stop condition, the Host MUST end that trial.
-58. **Method revision**: WHEN evidence contradicts an assumption or a working result falls short, the Host SHOULD
+51. **Method revision**: WHEN evidence contradicts an assumption or a working result falls short, the Host SHOULD
     revisit the method through a distinct investigation or trial that could change the choice within remaining
     authority and resources.
-59. **Candidate selection**: WHEN choosing a result for use, the Host MUST retain the strongest verified candidate
+52. **Candidate selection**: WHEN choosing a result for use, the Host MUST retain the strongest verified candidate
     under the agreed criteria, keeping the eligible incumbent on a tie or inconclusive comparison.
-    For a single trial, the Host compares the candidate directly with the verified baseline under the same
-    workload and conditions without a separate trial reviewer. Task checks, representative usage and independent
-    batch review still apply.
-60. **Retained result check**: WHEN the target is met or no affordable trial could change the choice, the Host MUST
+53. **Retained result check**: WHEN the target is met or no affordable trial could change the choice, the Host MUST
     exercise the retained result through representative use or identify what prevented verification and which part
     of the goal remains unverified.
-61. **Competing trials**: WHEN distinct hypotheses could change the choice and independent verification
-    fits the available effort, the Host SHOULD start with the smallest trials that can distinguish them.
-62. **Common comparison**: WHEN starting competing trials, the Host MUST set one source state,
-    representative workload, environment, mandatory checks, selection and tie criteria, per-trial
-    effort limits and a reserve for independent evaluation, integration and batch verification.
-63. **Trial redirection**: WHEN redirecting trial effort, the Host MUST retain ownership until affected writers
-    have stopped or returned and the Host has checked and preserved their results.
-64. **Overlapping trials**: WHEN competing writers need the same scope, the Host MUST defer the next writer
-    until it has preserved the earlier result with its base, exact contents and task checks, dropped that
-    assignment, cleared its boundary and checked the fresh assignment from the same verified start for overlap.
-65. **Independent comparison**: WHEN selecting among competing trials, the Host MUST require a non-author
-    reviewer to reproduce the baseline and each exact finalist independently on common inputs, including
-    actual test coverage, compatibility and a relevant failure case, treating a combination as a distinct candidate.
-    This applies even when trials run in sequence, only one finalist survives or the task enters convergence.
-66. **Selection fallback**: IF no competing candidate has comparable independent evidence meeting the criteria,
-    THEN the Host MUST retain the last verified result and report the gap.
-67. **Reapplied winner**: WHEN a dropped assignment wins, the Host MUST verify a fresh application from the
-    same start through the task tier, a content match and renewed independent reproduction before integration.
-68. **Adaptive task continuity**: WHEN delegating, following up, retrying or resuming, the Host MUST validate the
-    original task unchanged in the working checkout through `CAP-DIST-sync-and-transactions#task-continuity` before further work.
-69. **Unfinished task evidence**: WHEN checkpointing unfinished work, the Host MUST keep the original task object
-    with its project, goal, working source and assignment IDs in In flight through final verification and repair.
-70. **Context ownership conflict**: IF ownership conflicts or an update could overwrite another task's facts,
+54. **Competing trials**: WHEN distinct hypotheses could change the choice, the Host MAY run competing trials. It SHOULD give them
+    the same source, workload, environment and required checks, start with the smallest probes and have an agent other than
+    the author reproduce a result that matters or is close. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+55. **Selection fallback**: IF no competing candidate passes the required checks on its exact contents, THEN the Host MUST retain the
+    last verified result and report the gap.
+56. **Adaptive task continuity**: WHEN resuming a task, the Host MUST validate the original task unchanged in the working checkout
+    through `CAP-DIST-sync-and-transactions#task-continuity` before further work, and WHEN delegating it MUST pass that
+    task on unchanged.
+57. **Unfinished task evidence**: WHEN checkpointing unfinished work, the Host MUST keep the original task object
+    with its project, goal and working source, and who works on which paths, in In flight through final verification and repair.
+58. **Context ownership conflict**: IF ownership conflicts or an update could overwrite another task's facts,
     THEN the Host MUST defer the write until the owners agree on the current contents and intended update.
-71. **Refusal preservation**: WHEN refusing adaptive work or a conflicting context update, the Host MUST leave
+59. **Refusal preservation**: WHEN refusing adaptive work or a conflicting context update, the Host MUST leave
     file contents (including configuration and current context), the Git index, refs and history unchanged.
-72. **Investigation scope**: WHEN opening or extending an investigation, the Host SHOULD identify
-   the unmet outcome, the observation that would change its next action and the stopping condition.
-73. **Pruning**: IF an investigation cannot change the next choice for an unmet outcome, THEN
-   the Host SHOULD set it aside until evidence or constraints change that assessment.
-74. **Steering scope**: WHEN the user invokes `/steer`, the Host MUST apply it only to the
-   verified active adaptive task under the existing continuation and authority rules.
-75. **Incidental suggestions**: WHEN the user offers an idea without a directive or uses
-   `/steer note`, the Host MUST keep the current plan unchanged by that suggestion alone.
-76. **Requested consideration**: WHEN the user invokes `/steer consider`, the Host SHOULD
-   explain the choice at the next relevant decision or in the closing report.
-77. **Task constraint**: WHEN the user invokes `/steer require`, the Host MUST apply the
-   constraint to affected work for the rest of the task unless the user revises it.
-78. **Redirection**: WHEN the user invokes `/steer redirect`, the Host MUST replan only
-   work affected by the stated change within the current mode and authority.
-79. **Convergence**: WHEN the user invokes `/steer converge`, the Host MUST limit further work
+60. **Investigation scope**: WHEN opening or extending an investigation, the Host SHOULD identify
+    the unmet outcome, the observation that would change its next action and the stopping condition.
+61. **Pruning**: IF an investigation cannot change the next choice for an unmet outcome, THEN
+    the Host SHOULD set it aside until evidence or constraints change that assessment.
+62. **Steering scope**: WHEN the user invokes `/steer`, the Host MUST apply it only to the
+    verified active adaptive task under the existing continuation and authority rules.
+63. **Incidental suggestions**: WHEN the user offers an idea without a directive or uses
+    `/steer note`, the Host MUST keep the current plan unchanged by that suggestion alone.
+64. **Requested consideration**: WHEN the user invokes `/steer consider`, the Host SHOULD
+    explain the choice at the next relevant decision or in the closing report.
+65. **Task constraint**: WHEN the user invokes `/steer require`, the Host MUST apply the
+    constraint to affected work for the rest of the task unless the user revises it.
+66. **Redirection**: WHEN the user invokes `/steer redirect`, the Host MUST replan only
+    work affected by the stated change within the current mode and authority.
+67. **Convergence**: WHEN the user invokes `/steer converge`, the Host MUST limit further work
     to safely collecting, selecting, finishing, verifying and reporting results already in hand.
-80. **Deferred ideas**: WHILE converging, the Host SHOULD summarize follow-ups as brief notes
+68. **Deferred ideas**: WHILE converging, the Host SHOULD summarize follow-ups as brief notes
     without opening investigations or assigning work for them.
-81. **Mode continuity**: WHEN checkpointing an unfinished task, the Host MUST preserve active
+69. **Mode continuity**: WHEN checkpointing an unfinished task, the Host MUST preserve active
     convergence and binding constraints with that task in the existing current context.
-82. **Leaving convergence**: WHILE the task remains active, the Host MUST leave convergence
-    only on `/steer resume`, preserving constraints and rechecking the next action.
-83. **Stop**: WHEN the user invokes `/steer stop`, the Host MUST halt product actions and
+70. **Leaving convergence**: WHILE the task remains active, the Host MUST leave convergence only when the user asks to continue, by
+    `/steer resume` or in plain words, preserving constraints and rechecking the next action.
+71. **Stop**: WHEN the user invokes `/steer stop`, the Host MUST halt product actions and
     follow interruption recovery without starting a finishing pass.
-84. **Investigation priority**: WHEN several investigations could change the next choice,
+72. **Investigation priority**: WHEN several investigations could change the next choice,
     the Host SHOULD weigh their evidenced contribution to the remaining gap against the cost
     of distinguishing them while reserving capacity for required verification.
-85. **Optional choice links**: The Host MAY link a choice to a specific assumption or earlier decision
+73. **Optional choice links**: The Host MAY link a choice to a specific assumption or earlier decision
     in existing free-form notes or project decisions.
-86. **Dependent choices**: WHEN asked for impact or when evidence challenges a premise, the Host MUST
+74. **Dependent choices**: WHEN asked for impact or when evidence challenges a premise, the Host MUST
     report every current choice explicitly linked to that premise in the examined sources, citing
     the choice and premise and explaining why to revisit it.
-87. **Possible matches**: WHEN reporting impact, the Host MUST distinguish possible prose matches
+75. **Possible matches**: WHEN reporting impact, the Host MUST distinguish possible prose matches
     and indirect relationships from confirmed direct links.
-88. **Review limits**: WHEN reporting impact, even with zero confirmed links, the Host MUST identify
+76. **Review limits**: WHEN reporting impact, even with zero confirmed links, the Host MUST identify
     the sources examined, unresolved references and coverage limits.
-89. **Read-only impact review**: The review itself MUST leave decisions, records, work status and
+77. **Read-only impact review**: The review itself MUST leave decisions, records, work status and
     queues unchanged without starting or reopening work.
-
-Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
-linkage are semantic agent contracts; keyword assertions alone do not establish them.
-
-90. **Lightweight workspace**: WHEN Adaptive takes a queued request, the Host MUST use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach: adaptive-dev` and `status`. The body may be empty or free-form. Immediate work MAY omit both queue and workspace.
-91. **Durable outcome**: WHEN completing transferred work, the Host MUST retain the verified outcome and evidence reference independently of the replaceable checkpoint.
-92. **Context rotation**: WHEN replacing checkpoint detail with links, the Host MUST verify the destinations first and keep usable facts on failure. Keep recovery, source, extensions and assignments inline for each unfinished task.
-93. **Choice retention**: WHEN retaining a consequential choice, the Host SHOULD record source, alternatives, reasons, evidence, assumptions, dependencies, replacement and reopening conditions in the workspace or existing notes. Link project decisions to their durable owners.
-94. **Asset-only selection**: Selection MUST preserve the project default, task evidence, lifecycle authority, workspaces, product documents and checkpoint.
-95. **Adaptive context**: The Host and roles MUST load the common context and `.devkit/managed/development/context/adaptive-dev.md` once per context before Adaptive work and after context loss. Inspection alone grants no SDD authority.
-96. **Legacy identity refusal**: The former `incubation` name MUST NOT be accepted as a bundle (`SELECTION_INVALID`) or approach (`DEVELOPMENT_CONFIG_INVALID`). The kernel MUST NOT read `.devkit/incubation.md` as a fallback.
-97. **Loosened checks verified**: WHEN a reviewed diff loosens a check (a raised limit, a new exclusion, a disabled or
+78. **Lightweight workspace**: WHEN Adaptive takes a queued request, the Host MUST use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach: adaptive-dev` and `status`. The body may be empty or free-form. Immediate work MAY omit both queue and workspace.
+79. **Durable outcome**: WHEN completing transferred work, the Host MUST retain the verified outcome and evidence reference independently of the replaceable checkpoint.
+80. **Context rotation**: WHEN replacing checkpoint detail with links, the Host MUST verify the destinations first and keep usable facts on failure. Keep recovery, source, extensions and assignments inline for each unfinished task.
+81. **Choice retention**: WHEN retaining a consequential choice, the Host SHOULD record source, alternatives, reasons, evidence, assumptions, dependencies, replacement and reopening conditions in the workspace or existing notes. Link project decisions to their durable owners.
+82. **Asset-only selection**: Selection MUST preserve the project default, task evidence, lifecycle authority, workspaces, product documents and checkpoint.
+83. **Adaptive context**: The Host and roles MUST load the common context and `.devkit/managed/development/context/adaptive-dev.md` once per context before Adaptive work and after context loss. Inspection alone grants no SDD authority.
+84. **Legacy identity refusal**: The former `incubation` name MUST NOT be accepted as a bundle (`SELECTION_INVALID`) or approach (`DEVELOPMENT_CONFIG_INVALID`). The kernel MUST NOT read `.devkit/incubation.md` as a fallback.
+85. **Loosened checks verified**: WHEN a reviewed diff loosens a check (a raised limit, a new exclusion, a disabled or
     downgraded rule, a suppression, a removed, skipped or weakened test), the `reviewer` MUST verify its reason and name
     the change in its return, and report a loosening whose reason it cannot verify as a finding. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
-98. **Leads on request**: WHEN the user asks for leads, as in `with lead`, the Host MUST dispatch one `lead` for each
-    independent task, together up to the host's limit where write scopes are disjoint and in sequence where they
-    overlap. Where a task has no parts worth separate subagents or nesting is unavailable, the Host MUST say so in one
-    line and dispatch a direct role. Without that request the Host MUST start no lead. Test:
-    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-99. **Lead authority**: A lead MUST delegate only parts of its one task inside its recorded scope, start no other lead
-    and forbid its subagents to delegate. WHEN the task writes, the Host MUST record the lead and its subagents as one
-    boundary; a lead whose task writes nothing gets no record and starts only read-only subagents. The Host MUST keep the
-    current context, the task tier, the batch review and integration. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-100. **Lead writers**: WHERE parts of a lead's task have disjoint write paths and no unsettled shared interface, the lead
-     SHOULD run their writing subagents together in its one worktree. It MUST run parts that share a file in sequence.
-     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
-101. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
-     that request with the task and apply it on resume until the task ends or the user withdraws it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-102. **Lead worktree safety**: WHILE writing subagents share a lead's worktree, each MUST have its exact write paths,
-     stage and commit nothing, run no command that writes outside those paths and check only its own paths, and the lead
-     MUST write nothing. After they stop, the lead MUST confirm that HEAD and the index are unchanged and compare the
-     actual changed paths with the assigned paths before the combined checks and any commit. Test:
-     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+86. **Leads on request**: WHEN the user asks for leads, as in `with lead`, the Host MUST start one `lead` for each independent
+    task and run the leads together where the limits allow. The Host MAY use leads without that request. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+87. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
+    that request with the task and apply it on resume until the task ends or the user withdraws it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+
+Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
+linkage are semantic agent contracts; keyword assertions alone do not establish them.
 
 ## 4. Interfaces and Data Contracts
 
@@ -431,9 +350,8 @@ Steering never selects a task, changes the project default or grants permissions
 | `/steer stop` | Halt product work and preserve recovery facts without a finishing pass. |
 
 Questions, direct instructions and corrections retain their usual meaning. Only dependent evidence needs
-rechecking after a correction. Restoring a session preserves convergence. During convergence, retain writer
-ownership through collection and verification. Keep the same selection rules for single and competing trials,
-required checks, bounded repair and landing authority. Report any shortfall against the original goal, including unattempted batches.
+rechecking after a correction. Restoring a session preserves convergence. During convergence, retain writers and the
+results that may be needed. Keep the same selection rules, required checks and landing authority. Report any shortfall against the original goal, including unattempted batches.
 If a binding constraint requires broader work, defer only the expansion. Block selection, integration
 and completion of incompatible results until the user resolves the conflict. Keep independent work moving.
 
@@ -463,11 +381,11 @@ entries; a project `disable` entry or deselecting the bundle removes them.
 | Role | Base subagent | Role file | Git boundary |
 | --- | --- | --- | --- |
 | planner | `role-worker` | `.devkit/managed/development/adaptive/roles/planner.md` | Read-only sources, index and HEAD |
-| implementer | `implementer` | `.devkit/managed/development/adaptive/roles/implementer.md` | Writes only its recorded scope; commits only with the brief's commit authority; no final integration or publication |
+| implementer | `implementer` | `.devkit/managed/development/adaptive/roles/implementer.md` | Writes only the paths of its brief; commits only when the brief allows it |
 | reviewer | `reviewer` | `.devkit/managed/development/adaptive/roles/reviewer.md` | Read-only product sources and Git; assigned ignored probe or test outputs only |
-| documenter | `implementer` | `.devkit/managed/development/adaptive/roles/documenter.md` | Writes only its assigned document paths; commits only with the brief's commit authority; never edits `.devkit/adaptive-dev.md` |
+| documenter | `implementer` | `.devkit/managed/development/adaptive/roles/documenter.md` | Writes only its assigned document paths; commits only when the brief allows it |
 | clarifier | `role-worker` | `.devkit/managed/development/adaptive/roles/clarifier.md` | Read-only; invents no user decision |
-| lead | `role-worker` | `.devkit/managed/development/adaptive/roles/lead.md` | Its writes and its subagents' stay in its recorded scope; commits only with the brief's commit authority; no `boundary` record, final integration or publication |
+| lead | `role-worker` | `.devkit/managed/development/adaptive/roles/lead.md` | Its writes and its subagents' stay in the paths of its brief; commits only when the brief allows it |
 
 The base subagents are the `essential` bundle's generic subagents (`CAP-DIST-essential-bundle`), whose host support
 statements apply; a role file grants no host, model or approval override. An extension overlay is a role file that
@@ -475,13 +393,9 @@ only narrows authority; the brief lists it and the child reads it after the kern
 its bundle's own subagent asset under the same brief and return contract; when the extension gives it a role file,
 the brief names that file as the subagent's role file.
 
-Briefs and returns identify goal/result, source/base/final SHA where committed, actual paths, permitted actions,
-checks/commands/outcomes, stop condition, defects and unverified areas. A return contains status (`completed`,
-`needs_input` or `failed`), summary, observations with evidence or failure conditions, recommendation or draft,
-assumptions and unverified areas; an experiment also returns actual changed paths, commands and outcomes. The Host
-verifies boundaries and evidence before fold-back, and verifies combined and applicable landed-target results under
-the consuming project's required checks. Adaptive product iteration has no SDD envelope requirement; an external SDD
-caller retains its own required records.
+A return contains status (`completed`, `needs_input` or `failed`), the result with its evidence, the actual changed
+paths, the checks run with their outcomes, assumptions and unverified areas. Adaptive product iteration has no SDD
+envelope requirement; an external SDD caller retains its own required records.
 
 ### Evidence-scoring test support
 
@@ -512,16 +426,13 @@ retained behavior. Native capability/use-case/decision/milestone semantics apply
 them. The skill's `references/documents.md` holds the document linkage: retained behavior goes to a capability or use
 case, conceptual meaning to DOMAIN, implementation mechanisms/examples/datasheets to DESIGN, operational evidence
 and action-owner routing to OPS, structure and boundaries to architecture, and a retained choice to a decision when
-its reason or reopening condition matters later. Document writing is the batch document step: a `documenter` task
-under its own boundary snapshot receives the document targets and uncovered paths of
-`devkit adaptive plan --tier batch --base <batch base>`, the described source identity and governing documents, with
-one owner per document. The documenter compares that implementation with existing documents, updates warranted
-current-state documents or returns `undocumented` per path, returns conflicts to the Host and runs document checks,
-reporting unavailable checks as unverified. Its return includes changed paths, source identity and retained-item
-document mappings for the Host; current-context writes and final integration remain with the Host. Planned direction
+its reason or reopening condition matters later. The Host updates the documents itself or gives
+them to a `documenter`, from the document targets and uncovered paths of
+`devkit adaptive plan --tier batch --base <base>`. The writer compares the implementation with the existing documents,
+updates the warranted ones or marks a path `undocumented`, and reports a document check it could not run as unverified. Planned direction
 follows `CAP-DLV-adaptive-development#planned-direction-documents`.
 
-`.devkit/adaptive-dev.md` remains mutable project-owned Markdown that only the Host writes; no command writes it. The
+`.devkit/adaptive-dev.md` remains mutable project-owned Markdown that the Host keeps; no command writes it. The
 first non-blank line after its H1 title is `Source: <commit>`, the hexadecimal ID of the last work commit the record
 describes, and its H2 headings are, in this order:
 
@@ -540,7 +451,7 @@ no longer inform work. `## Documents` maps each retained behavior, structure or 
 where the document has no ID, or to `undocumented`; `undocumented` entries stay, because they show a later SDD
 adoption which retained items lack a document. A project that has no document yet says so there. `## In flight`
 holds the failure-checkpoint facts of `CAP-DLV-adaptive-development#current-context-record`, and
-`devkit adaptive boundary list` is its mechanical cross-check. A batch sequence's resume facts are one In flight
+`devkit adaptive boundary list` shows recorded tasks, if any. A batch sequence's resume facts are one In flight
 entry (`CAP-DLV-adaptive-development#sequence-pointer`), not a heading; the heading list is unchanged. A fresh context runs `devkit adaptive context check`,
 treats a stale record as a hint rather than current state and rechecks identities and applicability instead of
 replaying history.
@@ -548,9 +459,8 @@ replaying history.
 The Host coordinates one writer and rereads the current version immediately before updating it.
 In flight holds each unfinished task in prose separately from the sequence pointer.
 Beside each matching task, keep binding constraints, pending requested comparisons, active convergence
-and the results in scope for finishing. For pending selections, keep whether the candidates came from
-competing trials. Carry these facts through handoffs. On return, restore them
-before redispatch or batch planning. If evidence about the mode conflicts, hold expansion until resolved.
+and the results in scope for finishing. Carry these facts through handoffs. On return, restore them
+before planning or delegating. If evidence about the mode conflicts, hold expansion until resolved.
 Match boundary records to live assignments and check actual worktrees, dirty paths and landing state.
 Leave foreign or unattributed work untouched. Treat interrupted returns as unverified and repeat checks
 affected by source drift. Completion retires the task ID even if an earlier checkpoint survives.
@@ -560,6 +470,6 @@ Omit completed tasks at the next update.
 
 Adaptive development uses the same explicit-branch Git integration as SDD without task labels, claims or provider
 selection. The Host performs independent branch checks and, after approved landing and cleanup, synchronizes the
-landed dependencies and runs required final checks in fresh processes; this is the landing tier of
-`ADR-adaptive-check-tiers`. Integration creates no implicit Unit. A final failure leaves delivery unfinished until
+landed dependencies and runs required final checks in fresh processes; see
+`ADR-post-merge-verification`. Integration creates no implicit Unit. A final failure leaves delivery unfinished until
 target repair and recheck pass (`CAP-INT-mcp-services`, `CAP-DLV-delivery-workflows`, `ADR-post-merge-verification`).

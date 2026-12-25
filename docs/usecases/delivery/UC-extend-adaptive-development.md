@@ -49,10 +49,9 @@ formats are `DESIGN-adaptive-extension-schema`.
 7. The coordinator resolves the extensions at the start of product work; the system prints the kernel and domain
    roles, the merged checks, the gate, the routes and the headings with project-relative paths
    (`CAP-DLV-adaptive-kernel`).
-8. The coordinator runs a batch: it snapshots each task's boundary and lists engine-implementer in every
-   `implementer` brief, audits each return and runs the task checks the plan lists for its changed paths, then runs
-   the batch plan's checks, reviewer and documenter with the document targets, and calls the playtest gate when a
-   route or its judgment asks for it (`CAP-DLV-adaptive-kernel`).
+8. The coordinator does the work and lists engine-implementer in every `implementer` brief. It runs the checks that the
+   task and batch plans list, uses their roles and document targets by judgment and calls the playtest gate when a route or its judgment asks
+   for it. It may record and audit each task's boundary (`CAP-DLV-adaptive-kernel`).
 9. The coordinator updates the current-context record with the kernel and domain headings and the `Source:` commit;
    the system reports the record valid and current, and the batch lands (`CAP-DLV-adaptive-kernel`).
 
@@ -77,12 +76,12 @@ formats are `DESIGN-adaptive-extension-schema`.
   `ADAPTIVE_EXTENSION_CONFLICT` naming both sources and prints no merged result; the author or project owner renames
   one, or disables the bundle entry, and resumes at step 7.
 - **8a.** A returned task changed a path outside its scope, a Host-only path, a file dirty at assignment, or committed
-  without commit authority: the audit exits with `ADAPTIVE_BOUNDARY_VIOLATION`; the coordinator returns the task for
-  bounded repair under a new snapshot and resumes at step 8.
+  without commit authority: the audit exits with `ADAPTIVE_BOUNDARY_VIOLATION`; the coordinator has the change
+  repaired and resumes at step 8.
 - **8b.** The project configures no batch check: the batch plan warns `ADAPTIVE_PROJECT_CHECK_MISSING`; the coordinator
   still runs the project's complete verification and resumes at step 8.
 - **8c.** A changed path is owned by no current document and is under no ignored prefix: the batch plan lists it as
-  uncovered; the documenter documents it or the coordinator records it as `undocumented`; resumes at step 9.
+  uncovered; the coordinator has it documented or records it as `undocumented`; resumes at step 9.
 - **8d.** The coordinator names a gate no source declares: the system refuses with `ARGUMENT_INVALID`; resumes at
   step 8.
 - **9a.** The record misses a kernel or domain heading or its `Source:` line, or names a non-hexadecimal value such as
@@ -96,11 +95,11 @@ formats are `DESIGN-adaptive-extension-schema`.
 ## 4. Postconditions
 
 - **Success guarantee**: the domain bundle carries a checked extension pinned by its own tests; the consuming project
-  resolves the domain roles, overlays, checks and gate together with the kernel; the landed batch passed its domain
+  resolves the domain roles, overlays, checks and gate together with the kernel; the landed content passed its domain
   checks, and the current-context record names its domain headings and the landed `Source:` commit. No kernel asset
   changed.
 - **Minimal guarantee**: a refused or invalid extension yields no merged result; the kernel commands leave tracked
-  files, the index and every worktree's status unchanged; a failing batch does not land.
+  files, the index and every worktree's status unchanged; content that fails the project's required verification lands only when the user accepts it.
 
 ## 5. Acceptance Criteria (Given / When / Then)
 
