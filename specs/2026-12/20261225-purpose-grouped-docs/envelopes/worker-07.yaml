@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:53:59.190924Z'
+status: completed
+summary: Resolved worker-06 and review-09. Fresh review round 10 and reconciliation round 2 passed. Preserved 859 handoff files and 476 indexed owners. DESIGN-choice-identity adds one document. All 1730 targets and 41 draft rules verified. Lookup matched 36 trials. Filing observed zero wrong turns in six tasks versus two initially. Recorded FB-test-affected-release-recipe-preflight and final-report-01. The earlier .devkit/installation.json (sync output) is unchanged in this recovery. Integration remains with the Host.
+findings: []
+assumptions:
+- Visibility determines diagnostic relevance separately from adoption. The Host authorized the design and retains the invariant proposal placement correction before promotion. Codex isolation was emulated with worktree-specific commands, scoped commits and matching HEAD, real index digest and working tree snapshots for all three independent reviews. No outside project reads reported.
+unverified_areas:
+- No browser tool. Literal historical Markdown links may be stale on a newer checkout. One reader does not establish a general filing accuracy gain. Host integration and post-landing checks remain.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS at 7e495f8e09cacae6774815b4ffc453e17bbcda99. just test-affected --tier all -- --basetemp <fresh isolated pytest directory> selected mode=full, 10815 passed and 24 skipped including E2E. 278 focused choices tests and 648 strict comparisons passed. Only eight expected diagnostics changed in 32 review reproductions.
+  lint: PASS at 7e495f8e09cacae6774815b4ffc453e17bbcda99. just lint-check, just check, uv run devkit sync --check, uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 with 26 rules and zero issues.
+  build: PASS just viewer install, lint, check, test and build at 7a596e02878fcbad6a0ca545e48fca527719efbd with 277 tests. Viewer inputs unchanged.
+diff_scope:
+  base: ''
+  head: 298c9b334a947e05a4eb7a8319ddbe633df04d45
+activity_effort: high
