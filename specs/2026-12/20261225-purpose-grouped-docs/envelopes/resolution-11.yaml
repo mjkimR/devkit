@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:55:52.365606Z'
+status: completed
+summary: Host-directed round 8 (review-18) follows review-17. Reject default sources resolving under every previous project or package kind prefix, including dated decisions, archived kinds and live nested milestone archives. Check the physical destination before diagnosing a previous alias. The installed POSIX script cannot import packages/devkit-dist/src/devkit_dist/base/docs_layout.py#check_docs_root, so catalog integration tests use it as the oracle for the shell cases. 21 Git replay failures and 40 integration failures before repair, 146 checks passing after.
+findings: []
+checks: {}
+resolves: worker-12.yaml

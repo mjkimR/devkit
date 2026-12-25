@@ -65,7 +65,7 @@ case "$source_arg" in
     *) candidate=$root/$source_arg ;;
 esac
 # A missing directory has no identity. Setup fails anyway, so include any pending move.
-if [ "$mode" = link ] && { [ ! -d "$candidate" ] || [ "$candidate" -ef "$default_source" ]; }; then
+if [ "$mode" = link ] && [ ! -d "$candidate" ]; then
     check_previous_source
 fi
 setting=$(git config --bool core.symlinks 2>/dev/null)
@@ -73,12 +73,6 @@ setting=$(git config --bool core.symlinks 2>/dev/null)
 source=$(CDPATH= cd -P "$candidate" 2>/dev/null && pwd -P && printf x) || fail LINK_SOURCE_INVALID FIX_SOURCE
 source=${source%x}
 source=${source%"$newline"}
-if [ "$candidate" -ef "$previous" ]; then
-    # When both names refer to one directory, only a grouped inspection can proceed.
-    [ "$mode" = check ] && [ "$candidate" -ef "$default_source" ] || previous_source_error
-    requested=$(CDPATH= cd -L "$candidate" 2>/dev/null && pwd -L) || previous_source_error
-    [ "$requested" = "$root/$default_source" ] || previous_source_error
-fi
 case "$source" in
     "$root"/*) relative=${source#"$root"/} ;;
     *) fail LINK_SOURCE_INVALID FIX_SOURCE ;;
@@ -98,11 +92,27 @@ if [ "$candidate" -ef "$default_source" ]; then
         "$docs"/*)
             location=${source#"$docs"/}
             kind=${location#packages/*/}
+            # Match check_docs_root at a project or package root. Only the old
+            # nested milestone archive is specific to the live root.
+            case "$kind/" in
+                work/roadmap/_archive/*) previous_source_error "docs/$location" ;;
+            esac
             case "${kind#_archive/}/" in
-                materials/*) previous_source_error "docs/$location" ;;
+                steering/*|capabilities/*|usecases/*|ux/*|architecture/*|designs/*|domain/*|\
+                development/*|operations/*|materials/*|roadmap/*|proposals/*|invariants/*|\
+                decisions/[0-9][0-9][0-9][0-9]-[0-9][0-9]/*) previous_source_error "docs/$location" ;;
             esac
             ;;
     esac
+    if [ "$mode" = link ]; then
+        check_previous_source
+    fi
+fi
+if [ "$candidate" -ef "$previous" ]; then
+    # When both names refer to one directory, only a grouped inspection can proceed.
+    [ "$mode" = check ] && [ "$candidate" -ef "$default_source" ] || previous_source_error
+    requested=$(CDPATH= cd -L "$candidate" 2>/dev/null && pwd -L) || previous_source_error
+    [ "$requested" = "$root/$default_source" ] || previous_source_error
 fi
 metadata=$(git rev-parse --absolute-git-dir 2>/dev/null && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 metadata=${metadata%x}
