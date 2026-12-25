@@ -90,6 +90,7 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 9. **Missing generic subagent in orchestrate**: IF a generic subagent the `orchestrate` skill routes to is not
    available on the host, THEN the skill MUST direct the agent to give the work to another available subagent under
    the same boundaries, to tell the user what changed and to claim no isolation or independence the replacement lacks.
+   On a host without subagents it MUST direct the agent to work directly and say so.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 10. **Caller contract in descriptions**: Each generic subagent's `description` MUST state, in at most two sentences,
     when to select it and the brief inputs its caller supplies or withholds: `implementer` an assigned write scope and
@@ -197,8 +198,8 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 32. **Coordinated product review**: WHILE `orchestrate` coordinates a product review, WHEN the user requests
     alternatives or the review reaches a major design fork, the coordinator MUST test the assumptions of
     `moonshot` alternatives against `scout` evidence, giving `moonshot` only the goal, outcomes and constraints
-    and reporting an unavailable role, its replacement and what the replacement
-    lacks.
+    and reporting
+    an unavailable role, its replacement and what the replacement lacks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py`.
 33. **Product review decision**: WHEN conducting a full review, `product-review` MUST compare the baseline,
     combined design and minimum option on the same typical task and consequential exception through recovery,
@@ -224,7 +225,7 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py` check deployed files,
     links and matching copies. Review covers selection and delegation.
 38. **Active delegation**: `orchestrate` MUST direct the coordinator to hand off every unit of exploration, edits,
-    tests and research whatever its size, to hand off when in doubt and to keep only these actions for itself
+    tests and research whatever its size, to hand off when in doubt and to keep only these actions for itself on a host with subagents
     (`ADR-active-orchestrate-delegation`):
     - the plan, decisions, integration of results and talking to the user
     - the quick lookups it needs to split the task
@@ -257,13 +258,13 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 45. **Batch comparison**: WHEN a batch of concurrent writers ends, `orchestrate` MUST direct the coordinator to check the
     actual changes against the reported paths and assigned scopes, and SHOULD recommend one comparison of worktree, index
     and HEAD before and after the batch, above all for a writer whose subagent definition does not state
-    `Host projection: native.` It recommends a comparison around readers only when something suggests that one wrote.
-    Uncertain attribution and a relied-on boundary that was not compared are reported, and a confirmed change outside a
+    `Host projection: native.` Readers need no comparison; WHEN something suggests that one wrote, the coordinator inspects the current state
+    against the known edits. Uncertain attribution is reported, and a confirmed change outside a
     write scope is a failure.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 46. **Repair of failed checks**: IF a required check of a change fails, THEN `orchestrate` MUST direct the coordinator to hand
-    off a repair with the failure output and SHOULD recommend continuing while repairs bring new evidence and otherwise
-    changing the approach or reporting what stays broken. This repair is unfinished work, not the rework that
+    off a repair with the failure output and SHOULD recommend continuing while attempts make progress, then
+    changing the approach, and stopping with a report of what stays broken when that makes no progress either. This repair is unfinished work, not the rework that
     **Review timing** limits.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 47. **Skill purpose check**: WHEN polishing a skill, the critic MUST state the result a user should observe from an
@@ -293,9 +294,10 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
     whose status is not `native`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 52. **Lead dispatch bounds**: The orchestration stance MUST direct a lead to give subagents that run together disjoint
-    write boundaries and to run overlapping parts in sequence, and SHOULD recommend that it has a failed part repaired
-    while the attempts bring new evidence and otherwise changes the approach or reports it.
+    write boundaries and to run overlapping parts in sequence, and SHOULD recommend the same course for the repair of
+    a failed part as **Repair of failed checks**.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+
 ## 4. Interfaces and Data Contracts
 
 Resolve `orchestration/<name>.md` relative to the stance or standalone skill. A named method takes priority even for
@@ -311,7 +313,7 @@ distinct review concerns. The active workflow retains its permissions, roles and
 
 The bundle ships no root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.
 `[presets] essential = false` opts the bundle out; delegations that assign a generic subagent then stop with a report
-(`CAP-DIST-agent-projections`).
+(`CAP-DIST-agent-projections`), except in `orchestrate` (`CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate`).
 
 Role keys and host-setting overrides of the generic subagents moved with them, with no alias:
 

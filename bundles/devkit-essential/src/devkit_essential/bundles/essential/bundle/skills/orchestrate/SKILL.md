@@ -29,8 +29,9 @@ If the active workflow limits delegation more tightly, its limits override this 
    return. Keep the write boundaries of concurrent leads disjoint.
 3. Tell each lead that it leads the task: it splits the task, dispatches the parts to subagents within its boundaries,
    then integrates and checks their results. Subagents it runs together get disjoint write boundaries, and overlapping
-   parts run in sequence. If a check of a part fails, the lead has it repaired while the attempts bring new evidence,
-   and otherwise changes the approach or reports what stays broken.
+   parts run in sequence. If a check of a part fails, the lead has it repaired while each attempt narrows the
+   cause or leaves less broken. If an earlier failure returns or nothing improves, it changes the approach. If that
+   makes no progress either, it reports what stays broken.
 4. Tell each lead to return only to you. Unless deeper nesting clearly helps, tell it to start no other lead and to
    keep its subagents from delegating.
 5. If a task has no parts worth separate subagents, or the host cannot start a subagent from a subagent, say so in one
@@ -93,7 +94,7 @@ host's limit, each with a distinct assignment unless a selected pattern needs co
    `implementer`.
 2. Except for the actions in step 3, hand off every unit of hands-on work: exploration, edits, tests and research.
    Hand off a unit whatever its size, and the remaining steps of a chain in order. In doubt, hand it off.
-3. Do only the following yourself:
+3. Unless the host has no subagents, do only the following yourself:
    - Make the plan and decisions, integrate results with the comparisons in Boundaries, and talk to the user.
    - Make the quick lookups in step 1.
    - Do a single trivial action whose brief would take longer than the action, unless the workflow requires delegation
@@ -104,8 +105,9 @@ host's limit, each with a distinct assignment unless a selected pattern needs co
 6. While subagents run, prepare the next handoffs and integrate arriving results. Take on no hands-on unit.
 7. Start each dependent unit when its own inputs arrive, not when every subagent is done.
 8. If a required check of a change fails, hand off a repair with the failure output. It is unfinished work, not rework.
-   Continue while the repairs bring new evidence. When they repeat the same failure, change the approach, or report what
-   stays broken and what would unblock it.
+   Continue while each attempt narrows the cause or leaves less broken. If an earlier failure returns or nothing
+   improves, change the approach. If that makes no progress either, stop and report what stays broken and what would
+   unblock it.
 9. If results conflict, show the user both claims and their evidence.
 10. When every unit is integrated or accounted for as unfinished, report unfinished work and each decision left to the
     user in your final reply.
@@ -146,8 +148,9 @@ its task.
   scope.
 - In that comparison, treat a lead and its subagents as one writer whose assigned paths are the lead's. Its
   status is not `native` when it may start a writer whose status is not. Ask the lead for the combined changed paths.
-- Compare around `scout` or `reviewer` assignments only when something suggests that one of them wrote, for example an
-  unexpected file. If you relied on a boundary that you did not compare, say so.
+- `scout` and `reviewer` assignments need no comparison of their own. If something suggests that one of them wrote, for
+  example an unexpected file, inspect `git log`, `git status` and `git diff` against the edits you know of and report
+  what you cannot attribute.
 - For readers and writers sharing a worktree, account for authorized concurrent edits.
   Report uncertain attribution separately. Preserve all edits and report a confirmed change by a worker
   outside its write scope as a failure.

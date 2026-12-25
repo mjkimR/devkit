@@ -73,7 +73,8 @@ Each task gets its own lead, and the leads run at the same time. A lead hands th
 its task to its own subagents and returns one result. Without the request, `$orchestrate` assigns subagents directly.
 
 One subagent finds the cause of a defect, fixes it and runs the check. A failed check is repaired as long as
-the attempts bring new evidence, and otherwise the coordinator changes the approach or reports what stays broken. A very small task can take longer than without the skill.
+the attempts make progress. Otherwise the coordinator changes the approach, and then reports what stays broken. A very
+small task can take longer than without the skill.
 
 ## Review and fix code
 
@@ -113,8 +114,8 @@ For independent alternatives, invoke both skills on a host with the generic suba
 > including recovery when the last spot disappears. Suggest a reversible experiment.
 
 The coordinator gives `scout` the current product to inspect and `moonshot` only the goal, outcomes and constraints.
-It checks each alternative against the evidence and reports any missing role. The full review identifies the
-strongest evidence against its recommendation and the test that could change it.
+It checks each alternative against the evidence and reports any role it had to replace. The full review identifies
+the strongest evidence against its recommendation and the test that could change it.
 
 ## Structure and Verification
 

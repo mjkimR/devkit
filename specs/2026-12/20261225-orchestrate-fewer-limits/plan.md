@@ -7,7 +7,7 @@ spec: SPEC-orchestrate-fewer-limits
 
 ## 1. Constitution & Invariant Review
 
-- `ADR-orchestrate-fewer-limits` supersedes named clauses of four decisions. `ADR-active-orchestrate-delegation` keeps
+- `ADR-orchestrate-fewer-limits` supersedes named clauses of five decisions. `ADR-active-orchestrate-delegation` keeps
   active delegation, review timing and the absence of modes.
 - `CAP-DIST-essential-bundle#one-stance-source` holds: both copies of the stance change together.
 - `CAP-HARN-agent-guidance#orchestration-stance-as-base` holds: SDD limits win over the stance.

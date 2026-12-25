@@ -4,6 +4,10 @@ status: pending
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-essential-bundle.md
     resolution: modified
+  - file: docs/capabilities/distribution/CAP-DIST-agent-projections.md
+    resolution: modified
+  - file: docs/decisions/2026-12/20261211-essential-delegation-package.md
+    resolution: modified
   - file: docs/steering/glossary.md
     resolution: modified
   - file: docs/decisions/2026-12/20261225-orchestrate-fewer-limits.md
@@ -33,6 +37,6 @@ formal_docs:
 | AC-05 | `#lead-depth` |
 | AC-06 | none: no SDD rule changes |
 
-- `ADR-orchestrate-fewer-limits` supersedes in part clauses of four decisions.
+- `ADR-orchestrate-fewer-limits` supersedes in part clauses of five decisions.
 - The rule **Bounded repair** is renamed to **Repair of failed checks**.
 - The existing entrypoints cover the changed files. No planned rule, source feedback or deferred work applies.

@@ -33,8 +33,8 @@ the worktree around every batch of readers and fixes the nesting depth. The user
 ### [AC-01] Repairs follow evidence
 - **Given** a required check that fails, for the coordinator or a lead
 - **When** a repair is handed off
-- **Then** repairs continue while they bring new evidence
-- **And** when they repeat the same failure, the approach changes or the open failure is reported
+- **Then** repairs continue while each attempt narrows the cause or leaves less broken
+- **And** otherwise the approach changes, and when that makes no progress either the open failure is reported
 
 ### [AC-02] No lookup count
 - **Given** a new task
@@ -46,12 +46,13 @@ the worktree around every batch of readers and fixes the nesting depth. The user
 - **When** the coordinator needs it
 - **Then** another available subagent gets the work under the same boundaries, and the user learns what changed and what
   isolation or independence is missing
+- **And** on a host without subagents the coordinator works directly and says so
 
 ### [AC-04] Comparison where it helps
 - **Given** concurrent writers or readers
 - **When** a batch ends
 - **Then** the writers' actual changes are checked against their scopes, with a before-and-after comparison as the default
-- **And** readers are compared only when something suggests that one wrote
+- **And** readers need no comparison, and a suspected write is traced from the current state
 
 ### [AC-05] Depth is a recommendation
 - **Given** a lead

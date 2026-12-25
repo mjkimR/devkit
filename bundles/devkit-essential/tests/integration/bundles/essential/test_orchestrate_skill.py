@@ -85,7 +85,7 @@ def test_outside_limits_win_and_a_missing_task_starts_nothing() -> None:
 def test_the_task_is_split_before_deep_reading_and_dispatched_together() -> None:
     dispatch = _section(_skill(), "Dispatch")
     assert_rule(dispatch, "quick lookups you need to split it", "split the task into units", "before deeper reading")
-    assert not re.search(r"\bthree\b", dispatch)
+    assert not re.search(r"at most \w+ quick lookups|\bthree\b", dispatch)
     assert_rule(dispatch, "unit", "one question or one change", "its own finish condition")
     assert_rule(dispatch, "in one line", "starting now", "a limit removed")
     assert_rule(dispatch, "all ready handoffs in one message", "host's limit", "queue the rest")
@@ -104,7 +104,7 @@ def test_the_coordinator_hands_off_every_unit_of_hands_on_work() -> None:
 def test_the_coordinator_does_only_a_closed_list_itself() -> None:
     skill = _skill()
     dispatch = _section(skill, "Dispatch")
-    assert_rule(dispatch, "do only the following yourself")
+    assert_rule(dispatch, "unless the host has no subagents", "do only the following yourself")
     own = [line for line in dispatch.splitlines() if line.startswith("   - ")]
     assert len(own) == 3, own
     assert_rule(dispatch, "plan and decisions", "integrate results", "talk to the user")
@@ -128,7 +128,7 @@ def test_the_coordinator_does_only_a_closed_list_itself() -> None:
         "overlaps it",
     ):
         assert loophole not in skill.lower(), loophole
-    allowed = ("Do only the following yourself", "Synthesize the conclusions yourself", "one owner at a time")
+    allowed = ("do only the following yourself", "Synthesize the conclusions yourself", "one owner at a time")
     for line in skill.splitlines():
         assert "yourself" not in line or any(phrase in line for phrase in allowed), line
 
@@ -228,14 +228,17 @@ def test_implementation_does_not_trigger_review_or_rework() -> None:
 def test_a_failed_check_is_repaired_while_attempts_bring_evidence() -> None:
     dispatch = _section(_skill(), "Dispatch")
     assert_rule(dispatch, "required check of a change fails", "hand off a repair", "failure output", "not rework")
-    assert_rule(dispatch, "continue while the repairs bring new evidence")
-    assert_rule(dispatch, "same failure", "change the approach", "report what stays broken")
+    assert_rule(dispatch, "continue while each attempt narrows the cause or leaves less broken")
+    assert_rule(dispatch, "earlier failure returns or nothing improves", "change the approach")
+    assert_rule(dispatch, "no progress either", "stop and report what stays broken", "what would unblock it")
 
 
 @pytest.mark.contract(BATCH)
 def test_writer_results_are_checked_with_a_batch_comparison_as_the_default() -> None:
     boundaries = _section(_skill(), "Boundaries")
-    assert_rule(boundaries, "when writers finish", "reported paths and assigned scopes", "in the way that fits")
+    assert_rule(
+        boundaries, "when writers finish", "check the actual changes against", "reported paths and assigned scopes"
+    )
     assert_rule(boundaries, "good default", "`Host projection: native.`", "not `native`", "emulated or unverified")
     assert_rule(boundaries, "`git status`", "`git diff`", "before the first writer of a batch starts", "once after")
     assert_rule(boundaries, "git rev-parse HEAD", "git diff <before> <after>", "worktree is clean")
@@ -258,6 +261,7 @@ def test_a_missing_generic_subagent_is_replaced_and_reported() -> None:
         "same boundaries",
         "tell the user what changed",
         "no isolation or independence that the replacement lacks",
+        "host has no subagents, do the work directly and say so",
     )
 
 
@@ -284,8 +288,10 @@ def test_independent_and_file_based_assignments_keep_their_boundaries() -> None:
 @pytest.mark.contract(BATCH)
 def test_readers_are_compared_only_on_suspicion() -> None:
     boundaries = _section(_skill(), "Boundaries")
-    assert_rule(boundaries, "`scout`", "`reviewer`", "only when something suggests that one of them wrote")
-    assert_rule(boundaries, "boundary that you did not compare", "say so")
+    assert_rule(boundaries, "`scout` and `reviewer` assignments need no comparison of their own")
+    assert_rule(
+        boundaries, "suggests that one of them wrote", "`git log`, `git status` and `git diff`", "cannot attribute"
+    )
 
 
 @pytest.mark.contract(ROUTING)
@@ -308,7 +314,13 @@ def test_a_request_for_leads_starts_one_concurrent_lead_per_independent_task() -
 @pytest.mark.contract(LEAD_DEPTH)
 def test_deeper_nesting_is_an_exception_and_workflow_limits_win() -> None:
     leads = _section(STANCE.read_text(), "Leads")
-    assert_rule(leads, "return only to you", "unless deeper nesting clearly helps", "start no other lead")
+    assert_rule(
+        leads,
+        "return only to you",
+        "unless deeper nesting clearly helps",
+        "start no other lead",
+        "keep its subagents from delegating",
+    )
     assert_rule(leads, "active workflow limits delegation more tightly", "its limits override this section")
 
 
@@ -331,4 +343,10 @@ def test_a_lead_and_its_subagents_are_compared_as_one_writer() -> None:
 def test_a_lead_keeps_its_writers_apart_and_repairs_failed_parts() -> None:
     leads = _section(STANCE.read_text(), "Leads")
     assert_rule(leads, "runs together get disjoint write boundaries", "overlapping parts run in sequence")
-    assert_rule(leads, "check of a part fails", "attempts bring new evidence", "changes the approach or reports")
+    assert_rule(
+        leads,
+        "check of a part fails",
+        "narrows the cause or leaves less broken",
+        "changes the approach",
+        "no progress either",
+    )
