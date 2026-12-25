@@ -30,7 +30,7 @@ plan: PLAN-shared-code-catalog
   - **_Boundary**: `packages/devkit-development/src/`, `packages/devkit-docs/src/`, `packages/devkit-agt/src/`, `packages/devkit-dist/src/`, `libs/devkit-core/src/`, `bundles/devkit-catalog/src/devkit_catalog/cli_tool/`
   - _Requirements: AC-13_
   - **Verification**: `uv run devkit rules check`
-- [ ] **Task 7**: Topics, paths, preset and markers of this repository, with one marker decision per earlier consolidation
-  - **_Boundary**: `.devkit/config.toml`, `libs/`, `packages/`
+- [x] **Task 7**: Topics, paths, preset and markers of this repository, with one marker decision per earlier consolidation
+  - **_Boundary**: `.devkit/config.toml`, `libs/`, `packages/`, `extensions/devkit-viewer/frontend/src/`, `specs/2026-12/20261225-shared-code-catalog/marker-decisions.md`
   - _Requirements: AC-13_
   - **Verification**: `uv run devkit rules check`, `uv run devkit shared map --for packages/devkit-docs`

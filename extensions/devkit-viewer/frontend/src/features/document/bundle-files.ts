@@ -11,6 +11,9 @@ const ORDER = [...BUNDLE_FILES.keys()];
 const fileName = (path: string) => path.split('/').at(-1)!;
 
 /** The label of a bundle document; any other file shows its last two path segments. */
+// [SHARED: fileLabel topic=viewer summary="Return the label of a proposal or spec bundle file"]
+// [USE_WHEN: "listing the files of a proposal or spec bundle"]
+// [NOT_WHEN: "showing the title of a document"]
 export const fileLabel = (path: string) =>
 	BUNDLE_FILES.get(fileName(path)) ?? path.split('/').slice(-2).join('/');
 

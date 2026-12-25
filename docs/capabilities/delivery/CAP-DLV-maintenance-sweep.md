@@ -125,6 +125,9 @@ review only unless they name a check.
 17. **Independent coverage**: The agent MUST report coverage separately from decisions and claim an area
     complete only with every applicable check covered, current evidence and no pending decisions.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+18. **Existing owner**: WHEN the cleanup area proposes a consolidation, the finding MUST name an existing owner also outside the selected roots or state
+    that none was found, list every caller with a reason for each that stays, and say whether the duplicate was written after its owner.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
 
 ## 4. Interfaces & Data Contracts
 

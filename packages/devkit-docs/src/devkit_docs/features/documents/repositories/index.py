@@ -102,6 +102,9 @@ def in_remark_store(relative: str) -> bool:
     return len(parts) > 4 and parts[0] == "docs" and parts[1] == "packages" and parts[3] == "remarks"
 
 
+# [SHARED: is_document_path topic=documents summary="Tell whether a path can hold an indexed document"]
+# [USE_WHEN: "selecting document files from changed or listed paths"]
+# [NOT_WHEN: "checking whether a certain ID exists"]
 def is_document_path(relative: str) -> bool:
     """Whether a workspace-relative POSIX path can hold an indexed document: a document file under ``docs/`` or
     ``specs/``, with no path component starting with ``.``, outside the remark stores."""

@@ -100,6 +100,9 @@ def _lines(text: str, offset: int) -> list[tuple[int, int]]:
     return spans
 
 
+# [SHARED: locate topic=frontmatter summary="Find the frontmatter block of a document without parsing it"]
+# [USE_WHEN: "splitting a document at its header or editing one part and keeping the rest"]
+# [NOT_WHEN: "reading field values"]
 def locate(text: str) -> FrontmatterBlock | None:
     """Find the frontmatter block of ``text`` without parsing it; ``None`` when there is none.
 
@@ -155,6 +158,9 @@ def _strict_loader(base: type[Any]) -> type[Any]:
     return StrictLoader
 
 
+# [SHARED: load_header topic=frontmatter summary="Parse extracted frontmatter text strictly into a mapping"]
+# [USE_WHEN: "reading fields from a header that you have already located"]
+# [NOT_WHEN: "reading a whole document with delimiters and body"]
 def load_header(header: str, *, line_offset: int = 0, source: str = "document frontmatter") -> dict[str, Any]:
     """Parse a frontmatter header (the YAML between the delimiters) into a mapping.
 
@@ -186,6 +192,9 @@ def load_header(header: str, *, line_offset: int = 0, source: str = "document fr
     return data
 
 
+# [SHARED: parse topic=frontmatter summary="Split a document into its frontmatter mapping and body"]
+# [USE_WHEN: "reading the metadata of a Markdown document"]
+# [NOT_WHEN: "changing a field and keeping the other characters of the file"]
 def parse(text: str) -> Frontmatter:
     """Split ``text`` into its frontmatter mapping and body (see the module grammar)."""
     block = locate(text)
@@ -205,6 +214,9 @@ def _reads_back(value: str) -> bool:
     return mapping == {"k": value} and sequence == [value]
 
 
+# [SHARED: scalar topic=frontmatter summary="Render a string as a one-line YAML scalar, quoted when needed"]
+# [USE_WHEN: "writing a string value into a frontmatter line or a YAML list item"]
+# [NOT_WHEN: "writing a mapping or a value that is not a string"]
 def scalar(value: str, *, quote: Literal["'", '"'] = "'", always_quote: bool = False) -> str:
     """``value`` as a one-line YAML scalar for a ``key: value`` header line or a ``- value`` list item.
 
@@ -292,6 +304,9 @@ def _continues(lines: list[str], index: int) -> bool:
 Missing = Literal["append", "prepend"]
 
 
+# [SHARED: set_field topic=frontmatter summary="Set one top-level frontmatter field and keep every other character"]
+# [USE_WHEN: "updating a status or another field in an existing document"]
+# [NOT_WHEN: "changing a nested key, or creating the header of a new document"]
 @overload
 def set_field(
     text: str, key: str, value: str, *, keep_comment: bool = ..., missing: Missing = ..., after: str | None = ...

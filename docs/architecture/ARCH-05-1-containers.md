@@ -144,10 +144,10 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
 #### `devkit-agt` (`packages/devkit-agt`)
 - **Distribution Wheel**: `devkit_agt-<version>-py3-none-any.whl`
 - **CLI**: no console script; `devkit exec`, `devkit rules`, `devkit workflow`, `devkit gate`, `devkit worktree`,
-  `devkit generated`, `devkit integration` and `devkit run` mount under the `devkit` executable through `devkit.commands`
+  `devkit generated`, `devkit integration`, `devkit run` and `devkit shared` mount under the `devkit` executable through `devkit.commands`
   (`ADR-package-ownership-and-release-version`).
 - **Contents**: The developer harness: rules engine, delivery workflows, commit gates, task worktrees, tracked
-  generated files, approval-bound integration and the compact runner, with the built-in bundles `authoring` and
+  generated files, approval-bound integration, the compact runner and the shared code map, with the built-in bundles `authoring` and
   `harness` (auto-selected).
 - **Dependencies**: `click`, `pyyaml`, `tomlkit`, `devkit-core`, `devkit-dist` and `devkit-advisory` (internal wheels pinned to their selected actual
   versions); its `search` extra requires `devkit-dist[search]`.

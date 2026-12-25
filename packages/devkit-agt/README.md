@@ -3,7 +3,7 @@
 ## Overview
 
 The devkit developer harness: repository rules, delivery workflows, commit gates, task worktrees, tracked generated
-files, approval-bound integration, compact command output and isolated native commands. It ships no console script;
+files, approval-bound integration, compact command output, isolated native commands and a map of shared code. It ships no console script;
 its commands are `devkit.commands` plugins mounted under the `devkit` executable of
 [`devkit-dist`](../devkit-dist/README.md) (`ARCH-05-3-command-plugins`), so installing it installs the whole CLI.
 
@@ -14,8 +14,9 @@ its commands are `devkit.commands` plugins mounted under the `devkit` executable
 
 ## Provides
 
-- Commands: `devkit rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run` and `exec`.
-- Built-in bundles: `harness` (auto-selected; opt-in preset `run` adds the `AGENTS.md` pointer to `devkit run`) and
+- Commands: `devkit rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run`, `exec` and `shared`.
+- Built-in bundles: `harness` (auto-selected; opt-in preset `run` adds the `AGENTS.md` pointer to `devkit run`, `shared-code` the
+  [shared code rules](../../docs/development/reference/shared.md)) and
   opt-in `authoring` ([rules reference](../../docs/development/reference/rules.md#built-in-authoring-bundle)).
 - Public library facades in each feature's `__init__.py`, including the rule API that bundle rules import.
 
@@ -33,8 +34,8 @@ uv run devkit rules check     # first repository rule run
 
 ## Structure and Verification
 
-- `src/devkit_agt/features/`: `rules`, `workflow`, `gate`, `worktree`, `integration`, `generated`, `compact` and
-  `isolated_execution` (behind `devkit exec`); feature edges are declared in `.devkit/architecture.toml`.
+- `src/devkit_agt/features/`: `rules`, `workflow`, `gate`, `worktree`, `integration`, `generated`, `compact`,
+  `shared` and `isolated_execution` (behind `devkit exec`); feature edges are declared in `.devkit/architecture.toml`.
 - Workflow definition parsing and layout calculations stay in models; the definition and layout repositories own
   definition file loading and existing unit discovery.
 - `src/devkit_agt/bundles/{harness,authoring}/` are data-only resource packages that load without importing feature

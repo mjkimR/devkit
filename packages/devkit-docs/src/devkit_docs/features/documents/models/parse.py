@@ -216,6 +216,9 @@ def _alias_problem(document_id: str, prefix: str, item: str, kept: list[str]) ->
     return None
 
 
+# [SHARED: body_references topic=documents summary="List the document and rule IDs that prose cites, with offsets"]
+# [USE_WHEN: "finding or rewriting the IDs that a document body cites"]
+# [NOT_WHEN: "reading references from frontmatter fields"]
 def body_references(
     text: str, *, path: str, source_id: str | None = None, start: int = 0, first_line: int = 1
 ) -> list[Reference]:

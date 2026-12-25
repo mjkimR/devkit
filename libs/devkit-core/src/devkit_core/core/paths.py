@@ -28,6 +28,9 @@ from devkit_core.base.errors import UnsafePathError
 _DRIVE = re.compile(r"[A-Za-z]:")
 
 
+# [SHARED: normalize_relpath topic=files summary="Validate a workspace-relative path and return it normalized"]
+# [USE_WHEN: "accepting a relative path from a config file, a manifest or an argument"]
+# [NOT_WHEN: "opening the file afterwards, where a symlink can still lead outside"]
 def normalize_relpath(value: str, *, canonical: bool = False) -> PurePosixPath:
     """Validate a workspace-relative POSIX path and return it normalized.
 
@@ -59,6 +62,9 @@ def normalize_relpath(value: str, *, canonical: bool = False) -> PurePosixPath:
     return path
 
 
+# [SHARED: is_safe_relpath topic=files summary="Tell whether a value is an acceptable workspace-relative path"]
+# [USE_WHEN: "checking a path value where you report the error in your own words"]
+# [NOT_WHEN: "needing the normalized path or the reason of the refusal"]
 def is_safe_relpath(value: object, *, canonical: bool = False) -> bool:
     """Whether ``normalize_relpath`` accepts ``value``."""
     try:
@@ -68,6 +74,9 @@ def is_safe_relpath(value: object, *, canonical: bool = False) -> bool:
     return True
 
 
+# [SHARED: resolve_within topic=files summary="Resolve a relative path below a root, refusing symlink escapes"]
+# [USE_WHEN: "opening or writing a file that a user or config names below a directory"]
+# [NOT_WHEN: "checking only the spelling of a path"]
 def resolve_within(root: Path, rel: str | PurePosixPath) -> Path:
     """Resolve ``rel`` under ``root``, following symlinks, and refuse results outside ``root``.
 
@@ -88,6 +97,9 @@ def resolve_within(root: Path, rel: str | PurePosixPath) -> Path:
     return resolved
 
 
+# [SHARED: display_path topic=files summary="Show a path relative to a root in a message"]
+# [USE_WHEN: "naming a file in output, an error or a report"]
+# [NOT_WHEN: "deciding whether a path lies inside a directory for safety"]
 @overload
 def display_path(path: Path, root: Path | None) -> str: ...
 @overload

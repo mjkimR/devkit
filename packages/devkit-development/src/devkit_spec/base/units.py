@@ -26,6 +26,9 @@ class TreePath(Protocol):
     def is_dir(self) -> bool: ...
 
 
+# [SHARED: proposal_anchor topic=documents summary="Locate the main file of a proposal, bundle or single file"]
+# [USE_WHEN: "opening a proposal by its slug"]
+# [NOT_WHEN: "locating a file inside a spec bundle"]
 def proposal_anchor[P: TreePath](root: P, slug: str) -> P:
     """The anchor file of proposal ``slug`` under ``root``: ``docs/proposals/PROP-<slug>/proposal.md`` when that
     bundle directory exists, else the single file ``docs/proposals/PROP-<slug>.md``.

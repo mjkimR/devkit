@@ -118,7 +118,7 @@ The CLI ships in independently versioned `devkit-dist` and `devkit-agt` wheels. 
 - **`devkit-dist`** owns the `devkit` executable, distribution (this capability area), native host hooks, context
   loading and playbooks. Installed alone, it deploys every asset kind and runs none of the harness.
 - **`devkit-agt`** pins the selected actual version of `devkit-dist` and adds the harness engines (`devkit exec`,
-  rules, workflows, commit gates, task worktrees, generated files, integration, `devkit run`),
+  rules, workflows, commit gates, task worktrees, generated files, integration, `devkit run`, `devkit shared`),
   mounted as `devkit.commands` plugins (`ARCH-05-3-command-plugins`).
 
 A project declares exactly one of them as its devkit requirement, `devkit-agt` when it uses the harness; a
@@ -133,7 +133,7 @@ Bundles registered by either wheel are built in (`builtin` in `devkit status --b
 | `devkit` | `devkit-dist` | Auto-selected (`core`, its only preset) | The consumption contracts and instructions of distribution and the `content-snapshot` playbook; it ships no development asset; it names no harness command as a directive, and describes rule, gate and workflow assets only as kinds it deploys. |
 | `advisory` | `devkit-dist` | Auto-selected (`core`); opt-in `python` | The Agent Advisory Protocol guides; `python` adds the library guide and `RULE-advisory-unique-code`. |
 | `git-commits` | `devkit-dist` | Opt-in | Commit message conventions and their `AGENTS.md` pointer. |
-| `harness` | `devkit-agt` | Auto-selected (`core`); opt-in `run`; `harness = false` opts out | The constitution with the rules-and-gates contract and the snapshot-gate contract (snapshot gates trust the committed receipt), the instructions `harness-consumption` (configuration tables of the engines, workflows, rules and commit gates), `harness-assets` (running and testing rule, gate and workflow assets, rules of an in-repository bundle in Git snapshot gates) and `devkit-run`; the `run` preset adds the `run-pointer` guidance line. |
+| `harness` | `devkit-agt` | Auto-selected (`core`); opt-in `run` and `shared-code`; `harness = false` opts out | The constitution with the rules-and-gates contract and the snapshot-gate contract (snapshot gates trust the committed receipt), the instructions `harness-consumption` (configuration tables of the engines, workflows, rules and commit gates), `harness-assets` (running and testing rule, gate and workflow assets, rules of an in-repository bundle in Git snapshot gates) and `devkit-run`; the `run` preset adds the `run-pointer` guidance line, and `shared-code` the marker rules and `RULE-function-copy` (`CAP-HARN-shared-code`). |
 | `authoring` | `devkit-agt` | Opt-in | Size rules and restructuring playbooks for skills and agent guides, the `agent-asset-writing` instruction and its wording rule. |
 
 The `harness` bundle is the bundle of this capability; the `devkit-development` capability area of the same name

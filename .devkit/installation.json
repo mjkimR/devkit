@@ -1266,6 +1266,27 @@
       "paths": [
         ".devkit/managed/harness/instructions/devkit-run.md"
       ]
+    },
+    {
+      "bundle": "harness",
+      "id": "shared-marker",
+      "kind": "rule",
+      "paths": [
+        ".devkit/managed/harness/rules/shared_marker/guide.md",
+        ".devkit/managed/harness/rules/shared_marker/rule.py",
+        ".devkit/managed/harness/rules/shared_marker/tests/test_rule.py"
+      ]
+    },
+    {
+      "bundle": "harness",
+      "id": "function-copy",
+      "kind": "rule",
+      "paths": [
+        ".devkit/managed/harness/rules/function_copy/equality.py",
+        ".devkit/managed/harness/rules/function_copy/guide.md",
+        ".devkit/managed/harness/rules/function_copy/rule.py",
+        ".devkit/managed/harness/rules/function_copy/tests/test_rule.py"
+      ]
     }
   ],
   "files": {
@@ -3356,6 +3377,34 @@
     ".devkit/managed/harness/instructions/harness-consumption.md": {
       "mode": 420,
       "sha256": "fc6a71b69ae12cfa1b4f153ac1c9b038103a31974bcc48941871e110dadd7f79"
+    },
+    ".devkit/managed/harness/rules/function_copy/equality.py": {
+      "mode": 420,
+      "sha256": "19e787e02ba4c0902bf8863759a964632531c9d7147fae7029b69f096651ca4c"
+    },
+    ".devkit/managed/harness/rules/function_copy/guide.md": {
+      "mode": 420,
+      "sha256": "1dbcab052e12d91dbf17752774b1b4aaeee91bc2d57274929dda94d0df3f22a1"
+    },
+    ".devkit/managed/harness/rules/function_copy/rule.py": {
+      "mode": 420,
+      "sha256": "8d6d6531facbafafe5ae49f6014be2de5efc4ba92538005ea5dea06e07bb0a1b"
+    },
+    ".devkit/managed/harness/rules/function_copy/tests/test_rule.py": {
+      "mode": 420,
+      "sha256": "f9c5a77b79c5be1c2c15dbf4ab598e4c20e2e29acaae5ddd004e25f50ccaec1d"
+    },
+    ".devkit/managed/harness/rules/shared_marker/guide.md": {
+      "mode": 420,
+      "sha256": "dfbb11aae54dd9e696be5834dc7a297135a22f6a72e61b4e8e3add52ddce7317"
+    },
+    ".devkit/managed/harness/rules/shared_marker/rule.py": {
+      "mode": 420,
+      "sha256": "604fcbc0e600f42ebdc617a1a3258b70726b8c78ee829a494e6c7fa06ef04da0"
+    },
+    ".devkit/managed/harness/rules/shared_marker/tests/test_rule.py": {
+      "mode": 420,
+      "sha256": "1ba7e3a2daf00034474227d296d5ca230186873929d628147d88b45dc502ae98"
     }
   },
   "guidance_block": "73666c78bf713ef84b1b05c9c1eefa58ff8c58a35170c04983c2a2467b26ee43",
@@ -3558,7 +3607,8 @@
         "subagents"
       ],
       "harness": [
-        "core"
+        "core",
+        "shared-code"
       ]
     }
   },

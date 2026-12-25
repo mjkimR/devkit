@@ -71,6 +71,9 @@ def config_tables() -> tuple[TemplateTable, ...]:
     )
 
 
+# [SHARED: worktree_policy topic=delivery summary="Read pull_request, delete_branch and merge with their defaults"]
+# [USE_WHEN: "deciding how a branch may land from [worktree] of a parsed configuration"]
+# [NOT_WHEN: "reading the setup command or the stale period of worktrees"]
 def worktree_policy(config: dict[str, Any]) -> dict[str, Any] | None:
     """The integration policy of a parsed ``.devkit/config.toml``: ``pull_request``, ``delete_branch`` and ``merge``
     of its ``[worktree]`` table, each at its default when unset; ``None`` when ``worktree`` is not a table.

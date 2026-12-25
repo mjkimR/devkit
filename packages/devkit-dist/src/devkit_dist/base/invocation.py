@@ -7,6 +7,9 @@ suggests is ``uv run devkit ...`` (``ADR-keep-uv-run-as-the-agent-facing-devkit-
 AGENT_INVOCATION = "uv run devkit"
 
 
+# [SHARED: devkit_command topic=diagnostics summary="Spell a devkit command as an agent runs it"]
+# [USE_WHEN: "naming a devkit command in a fix, an error or a next step"]
+# [NOT_WHEN: "starting a devkit command as a process"]
 def devkit_command(arguments: str) -> str:
     """``arguments`` as the command an agent runs: ``devkit_command("sync")`` is ``uv run devkit sync``."""
     return f"{AGENT_INVOCATION} {arguments}"

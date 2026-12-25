@@ -89,6 +89,9 @@ def _timestamp(value: Any) -> str:
     raise DecisionRecordError("at: expected an ISO 8601 timestamp")
 
 
+# [SHARED: parse_record topic=delivery summary="Validate one decision record of a workflow unit"]
+# [USE_WHEN: "reading an acceptance or gate decision from a file or an old commit"]
+# [NOT_WHEN: "recording a decision"]
 def parse_record(data: Any, file: str, seq: int) -> Decision:
     """Validate one record; ``file`` is its unit-relative path, whose name must match the request."""
     if not isinstance(data, dict):

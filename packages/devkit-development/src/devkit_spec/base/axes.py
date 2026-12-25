@@ -13,6 +13,9 @@ PROPOSAL_WORKFLOW = "sdd-proposal"
 SPEC_WORKFLOW_PREFIX = "sdd-spec-"
 
 
+# [SHARED: is_sdd_owned topic=documents summary="Tell whether a document belongs to an SDD workflow"]
+# [USE_WHEN: "deciding whether spec commands or rules apply to a proposal or spec"]
+# [NOT_WHEN: "choosing the workflow of a new document"]
 def is_sdd_owned(workflows: Iterable[str]) -> bool:
     """Whether any of ``workflows`` (a document's current and historical workflow ids) is an SDD workflow."""
     return any(workflow.startswith(SDD_WORKFLOW_PREFIX) for workflow in workflows)

@@ -182,6 +182,13 @@ def test_the_map_reads_the_current_source_and_writes_nothing(repo: Path) -> None
     assert git(repo, "status", "--porcelain").strip() == "M app/src/app/cli.py"
 
 
+@pytest.mark.parametrize("name", ["put", "get", "list", "sweep"])
+def test_the_commands_of_the_retired_artifact_store_stay_unknown(name: str) -> None:
+    result = CliRunner().invoke(cli, ["shared", name])
+    assert result.exit_code == 2
+    assert f"No such command '{name}'" in result.stderr
+
+
 def test_json_holds_every_step(repo: Path) -> None:
     result = run(repo, "--for", "app", "--topic", "files", "--functions", "--format", "json")
     found = json.loads(result.stdout)

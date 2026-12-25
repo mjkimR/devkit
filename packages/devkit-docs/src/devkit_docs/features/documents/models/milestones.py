@@ -12,6 +12,9 @@ from devkit_docs.features.documents.models.ids import word_led
 
 MILESTONE_CURRENT_STATUSES: tuple[str, ...] = ("planned", "active")
 """The statuses of a milestone that lives at ``docs/roadmap/``."""
+# [SHARED: MILESTONE_ARCHIVED_STATUSES topic=documents summary="The statuses of a closed milestone"]
+# [USE_WHEN: "checking whether a milestone is closed"]
+# [NOT_WHEN: "checking whether a document of another kind is settled"]
 MILESTONE_ARCHIVED_STATUSES: tuple[str, ...] = ("done", "dropped")
 """The statuses of a milestone that lives at ``docs/_archive/roadmap/``: its work is history."""
 MILESTONE_STATUSES: tuple[str, ...] = MILESTONE_CURRENT_STATUSES + MILESTONE_ARCHIVED_STATUSES

@@ -1,4 +1,7 @@
 <script lang="ts">
+	// [SHARED: ErrorBanner topic=viewer kind=component summary="Show an error message as an alert"]
+	// [USE_WHEN: "showing a failed read in a view"]
+	// [NOT_WHEN: "showing an empty result, or a notice that is no error"]
 	let { message }: { message: string } = $props();
 </script>
 

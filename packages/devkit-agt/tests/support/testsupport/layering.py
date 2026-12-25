@@ -25,5 +25,6 @@ LAZY_IMPORT_AREAS: dict[str, set[str]] = {
     "compact": set(),
     "worktree": set(),
     "generated": {"compact"},
+    "shared": {"rules"},
 }
 DATA_AREAS = {"bundles/authoring", "bundles/harness"}

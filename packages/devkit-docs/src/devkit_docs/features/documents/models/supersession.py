@@ -62,6 +62,9 @@ def replacement_texts(source: str) -> list[ReplacementText]:
     return result
 
 
+# [SHARED: supersedes_ids topic=documents summary="Read the document IDs of a supersedes field, string or list"]
+# [USE_WHEN: "reading which documents a decision or proposal supersedes"]
+# [NOT_WHEN: "checking that the field is valid, which the document rules do"]
 def supersedes_ids(value: object) -> list[str]:
     """Read the string entries of a supersedes field; schema validation belongs to the rule."""
     if isinstance(value, str):

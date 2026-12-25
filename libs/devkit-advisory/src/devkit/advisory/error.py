@@ -326,6 +326,9 @@ def _rebuild[E: AdvisoryError](cls: type[E], args: tuple[Any, ...], state: dict[
     return error
 
 
+# [SHARED: as_advisory_error topic=diagnostics summary="Turn any exception into an ERROR advisory"]
+# [USE_WHEN: "catching an unknown exception where a failure must be reported and not raised"]
+# [NOT_WHEN: "raising an error of your own, which gets its own class and code"]
 def as_advisory_error(error: BaseException) -> AdvisoryError:
     """Return an ``ERROR``-level ``error`` itself; wrap anything else as an ``UNEXPECTED_ERROR`` (``MAINTENANCE``).
 

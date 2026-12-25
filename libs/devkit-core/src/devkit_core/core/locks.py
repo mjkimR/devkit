@@ -63,6 +63,9 @@ def _bound(timeout: float | None, deadline: Deadline | None, function: str = "fi
     return Deadline(timeout) if timeout is not None else deadline
 
 
+# [SHARED: file_lock topic=locks-and-caches summary="Hold a lock file for a block, with a bounded wait"]
+# [USE_WHEN: "serializing processes that read, change and write the same stored state"]
+# [NOT_WHEN: "locking a descriptor that you opened yourself, or coordinating threads"]
 @contextlib.contextmanager
 def file_lock(
     path: Path,
@@ -100,6 +103,9 @@ def file_lock(
         os.close(fd)
 
 
+# [SHARED: flock_fd topic=locks-and-caches summary="Lock an open descriptor with the same bounded wait as file_lock"]
+# [USE_WHEN: "locking a file or directory that you opened and checked yourself"]
+# [NOT_WHEN: "locking by path for the length of a block"]
 def flock_fd(
     fd: int,
     *,

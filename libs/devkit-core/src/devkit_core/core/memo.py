@@ -46,6 +46,9 @@ def _directory_refusal(path: Path) -> PathRefusal | None:
     return PathRefusal.MOVED if moved else None
 
 
+# [SHARED: safe_memo_path topic=locks-and-caches summary="Locate a cache file below .devkit/transient, if safe"]
+# [USE_WHEN: "adding a disposable cache that a command reads and writes in a workspace"]
+# [NOT_WHEN: "storing state that must not be lost"]
 def safe_memo_path(root: Path, parts: Sequence[str], *, create: bool) -> Path | PathRefusal:
     """The memo at ``parts`` below ``<root>/.devkit/transient/``, or why it is not used.
 
@@ -81,6 +84,9 @@ def safe_memo_path(root: Path, parts: Sequence[str], *, create: bool) -> Path | 
     return path
 
 
+# [SHARED: envelope_problem topic=locks-and-caches summary="Check version, fingerprint and shape of a loaded cache"]
+# [USE_WHEN: "deciding whether a cache file on disk may still be used"]
+# [NOT_WHEN: "validating the entries of the cache or another JSON document"]
 def envelope_problem(loaded: object, version: int, fingerprint: str) -> EnvelopeProblem | None:
     """``None`` when ``loaded`` is exactly ``{version, fingerprint, entries}`` with this integer ``version`` and
     ``fingerprint`` and a mapping of entries; else the first problem, in the order shape, version, fingerprint, and

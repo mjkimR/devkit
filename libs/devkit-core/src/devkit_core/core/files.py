@@ -48,6 +48,9 @@ def _create_temporary(directory: Path, name: str) -> tuple[int, Path]:
             continue
 
 
+# [SHARED: atomic_write_bytes topic=files summary="Replace a file with bytes atomically, creating its directories"]
+# [USE_WHEN: "saving bytes to a file that another process may read or that must survive a crash"]
+# [NOT_WHEN: "appending to a file, or serializing a read-modify-write cycle, which also needs a lock"]
 def atomic_write_bytes(path: Path, data: bytes, *, mode: int | None = None) -> None:
     """Replace the file at ``path`` with ``data`` atomically, creating missing parent directories.
 
@@ -81,6 +84,9 @@ def atomic_write_bytes(path: Path, data: bytes, *, mode: int | None = None) -> N
         _fsync_directory(path.parent)
 
 
+# [SHARED: atomic_write_text topic=files summary="Replace a file with UTF-8 text atomically, newlines unchanged"]
+# [USE_WHEN: "saving a text, JSON or TOML file that another process may read"]
+# [NOT_WHEN: "writing Git paths that are not valid UTF-8, or appending to a file"]
 def atomic_write_text(path: Path, text: str, *, mode: int | None = None) -> None:
     """``atomic_write_bytes`` of ``text`` encoded as UTF-8, exactly (no newline translation)."""
     atomic_write_bytes(path, text.encode("utf-8"), mode=mode)

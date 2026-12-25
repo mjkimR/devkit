@@ -170,7 +170,6 @@ def test_mcp_is_an_ordinary_unknown_command() -> None:
     ("args", "name"),
     [
         (["maintenance", "history", "list"], "maintenance"),  # SPEC-cli-prune-dist AC-01
-        (["shared", "list"], "shared"),  # AC-02
         (["list"], "list"),  # AC-06
         (["recover"], "recover"),  # AC-07
     ],

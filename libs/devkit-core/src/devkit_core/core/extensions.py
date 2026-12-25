@@ -63,6 +63,9 @@ class ExtensionFailed:
 type ExtensionOutcome[T] = ExtensionCalled[T] | ExtensionFailed
 
 
+# [SHARED: call_extensions topic=plugins-and-extensions summary="Call each entry point and keep its result or failure"]
+# [USE_WHEN: "adding an extension point where one broken extension must not stop the others"]
+# [NOT_WHEN: "loading classes from source files of a project or bundle"]
 def call_extensions[T](
     group: str, call: Callable[[metadata.EntryPoint], T], *, fail_fast: bool = False
 ) -> list[ExtensionOutcome[T]]:
@@ -97,6 +100,9 @@ def _notices(returned: object) -> list[str | AdvisoryError]:
     return returned
 
 
+# [SHARED: run_extensions topic=plugins-and-extensions summary="Call entry points and collect their notices"]
+# [USE_WHEN: "letting installed extensions add warnings to a command"]
+# [NOT_WHEN: "needing other return values from the extensions"]
 def run_extensions(
     group: str,
     invoke: Invoke,
