@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:21:47.250405Z'
+status: completed
+summary: round 5; REVISE. Missing grouped paths with parent traversal now receive the manual remedy. A previous redirect still blocks grouped inspection when the grouped path itself resolves through an in-worktree symlink. Setup refused and preserved the tree in both probes. No checks were weakened.
+findings:
+- issue: 'recurs: review-14.yaml #1; A redirect from the previous source still blocks read-only inspection of an otherwise valid grouped source reached through a symlink.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:75-79 compares the physical source to the literal grouped path. CAP-DLV-uiux-improvement §4.1 lines 274-284 preserves grouped inspection. scratch/purpose-grouped-docs/d10-review15/test_grouped_alias.py:14-33 observed LINK_CLEAN exit 0 before the previous redirect, then LINK_SOURCE_INVALID exit 2 for both implicit and explicit grouped --check. The regular-directory control passed. test_redirect.py:31 reproduced the same result through a shared docs symlink.
+  failure_condition: docs/decisions/materials/impeccable points to its sibling context containing a regular PRODUCT.md. The previous docs/materials/impeccable points to ../decisions/materials/impeccable. The helper rejects both grouped inspection forms even though the source is inside the grouped tree and no entry changed.
+  suggested_action: For grouped inspection, distinguish a redirect to the previous physical location from a previous redirect to a valid source inside the grouped tree. Retain refusal of the previous spelling and all competing setup writes. Add the chained redirect with before/after inspection and unchanged-tree assertions.
+  resolution: open
+  severity: P1
+assumptions:
+- The helper permits in-worktree grouped source symlinks with unlinked regular entries. The existing test_preflight_identifies_requested_and_physical_context_before_setup checks grouped-link inspection.
+- Emulated isolation used the assigned worktree, explicit absolute paths, Git -C, ignored round-specific probes and matching HEAD, tree and index snapshots. No outside project reads, staging or commits.
+- This repair changes helper preflight only. It adds no persisted format, domain lifecycle or operational procedure.
+unverified_areas:
+- The caller owns final suite diagnosis and sync confirmation. No browser run.
+checks:
+  probes: FAIL two isolated pytest runs under scratch/purpose-grouped-docs/d10-review15. Each had one failed inspection assertion and one passing regular-directory control. Setup refusal, old spelling refusal and unchanged-tree assertions passed.
+  tests: SKIP caller reported 39 focused passes at 4f9005f7b. Only reverify-13 changed afterward. The full affected suite was running with a failure marker at 48%.
+  lint: PASS caller logs show clean lint and type checks and all 26 CI rules clean at d3a92597b70e. Caller owns sync verification.
+  build: SKIP caller reported Viewer checks, 278 tests and build at 75d91ecf0. Inputs unchanged.
+  diff: PASS git diff --check, seven-file scope, source and all three installation receipt hashes, final HEAD.
+diff_scope:
+  base: bde6150d13a6ab7fa725423520731ca8f29b9267
+  head: f76726627cdd00212503ae4ad882e9ec0cc8e9a5
