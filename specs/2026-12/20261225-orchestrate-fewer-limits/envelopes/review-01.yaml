@@ -1,0 +1,44 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T02:28:26.987688Z'
+status: completed
+summary: 'Independent review: no P1, three P2 and two P3 on the text and tests. SDD text and limits are unchanged.'
+findings:
+- issue: The repair loop has no certain end.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:106
+  failure_condition: Two fixes undo each other and every output counts as new evidence.
+  suggested_action: Define progress and an end without a number.
+  resolution: open
+  severity: P2
+- issue: The reader comparison cannot be carried out.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:149
+  failure_condition: Suspicion arises after the run, when no earlier state exists.
+  suggested_action: Inspect the current state against the known edits.
+  resolution: open
+  severity: P2
+- issue: Some criterion text can be removed with all tests green.
+  evidence: bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py:88
+  failure_condition: A later edit restores a limit or drops the fallback unnoticed.
+  suggested_action: Pin the missing phrases.
+  resolution: open
+  severity: P2
+- issue: The fallback without subagents is missing from the closed list.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:96
+  failure_condition: A host without subagents has two opposite instructions.
+  suggested_action: Add the exception.
+  resolution: open
+  severity: P3
+- issue: The reviewer contract states a comparison that orchestrate no longer guarantees.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/reviewer.md:46
+  failure_condition: A reviewer relies on a comparison that does not happen.
+  suggested_action: Reword it or record it as accepted.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS focused pytest 40 passed by the reviewer
+diff_scope:
+  base: 30597fa5b0c5d85753716aa488fc147e2bc1c42e
+  head: 71d44ed2dfdc112c42636f84bf761f6336faaef4
+activity_effort: medium

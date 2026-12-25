@@ -1,0 +1,43 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T02:28:27.226369Z'
+status: completed
+summary: 'The same independent reviewer checked the documents: two P2 and three P3.'
+findings:
+- issue: A fifth contradicting decision is not superseded.
+  evidence: docs/decisions/2026-12/20261211-essential-delegation-package.md:54
+  failure_condition: Two accepted decisions give opposite instructions.
+  suggested_action: Supersede the clause in part.
+  resolution: open
+  severity: P2
+- issue: Capability text still says every such delegation stops.
+  evidence: docs/capabilities/distribution/CAP-DIST-agent-projections.md:179
+  failure_condition: A reader expects orchestrate to stop.
+  suggested_action: Except orchestrate in both documents.
+  resolution: open
+  severity: P2
+- issue: The README omits the replacement of a missing role.
+  evidence: bundles/devkit-essential/README.md:116
+  failure_condition: A user expects only a report.
+  suggested_action: Mention the replacement.
+  resolution: open
+  severity: P3
+- issue: Line wrapping and a lost blank line in the capability and README.
+  evidence: docs/capabilities/distribution/CAP-DIST-essential-bundle.md:200
+  failure_condition: The text reads badly.
+  suggested_action: Rewrap.
+  resolution: open
+  severity: P3
+- issue: The decision summary calls every limit a recommendation.
+  evidence: docs/decisions/2026-12/20261225-orchestrate-fewer-limits.md:4
+  failure_condition: A reader takes the replacement duty as optional.
+  suggested_action: Say replace or relax.
+  resolution: open
+  severity: P3
+checks:
+  tests: SKIP not part of this check
+diff_scope:
+  base: 30597fa5b0c5d85753716aa488fc147e2bc1c42e
+  head: 71d44ed2dfdc112c42636f84bf761f6336faaef4

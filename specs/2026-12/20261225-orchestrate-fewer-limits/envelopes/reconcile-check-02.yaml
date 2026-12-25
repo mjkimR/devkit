@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T02:28:27.703491Z'
+status: completed
+summary: 'Round 2: all document findings resolved, five pointers and every target match. Remaining wrapping remarks were applied at 73f2eaba0 by the implementer.'
+findings: []
+checks:
+  tests: SKIP not part of this check
+diff_scope:
+  base: 30597fa5b0c5d85753716aa488fc147e2bc1c42e
+  head: c4eb29af1a6b3cac450ba7a31d896d6ff39d3244

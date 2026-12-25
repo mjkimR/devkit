@@ -2,7 +2,7 @@
 id: SPEC-orchestrate-fewer-limits
 title: Recommendations instead of fixed limits in orchestrate
 summary: Orchestrate replaces its repair, lookup, substitution, comparison and nesting limits with recommendations and keeps the limits that prevent a certain loss.
-status: in_progress
+status: completed
 created: 2026-12-25
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
