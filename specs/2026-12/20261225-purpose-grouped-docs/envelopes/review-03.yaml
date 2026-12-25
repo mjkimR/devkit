@@ -1,0 +1,40 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T08:49:03.232987Z'
+status: completed
+summary: round 3; fresh reviewer confirmed the round 2 triggers are addressed. Four new AC-05 triggers reproduced independently. Graph identity, glossary and receipt agree. No weakened checks.
+findings:
+- issue: A heading locator can let a derived rule certify itself.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:169–179 and models/choices.py:98–130. A #host clause and #authority premise returned the same text at line 14 and offset 13 without notices.'
+  failure_condition: The same span resolves under enclosing heading and rule fragments, bypassing the same-fragment guard.
+  suggested_action: Compare absolute source spans across fragments and retain adjacent control.
+  resolution: open
+  severity: P1
+- issue: Equivalent choice locators hide conflicting bases on exact adoption.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:186–208,255–268. Exact adoption of #value and #value | Preserve choice. for the same one-line passage emitted no conflict.'
+  failure_condition: Raw locator comparison hides conflicting bases when one locator narrows to the full passage.
+  suggested_action: Use resolved passage identity consistently for duplicate and conflicting declarations, preserving usable rows.
+  resolution: open
+  severity: P1
+- issue: An explicitly adopted package refinement can fail silently outside the selected feature file.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:301–310,335–359,415–425. Exact mobile/steering/delegation#review adoption with missing refinement target returned only the project row without a warning.
+  failure_condition: A separate refinement record reached through adoption is neither a directly selected file nor a matching target.
+  suggested_action: Track reached refinement declarations and applicability. Diagnose invalid explicit adoptions while keeping unvisited sibling modes separate.
+  resolution: open
+  severity: P1
+- issue: A refinement with no local choice is treated as complete when it also declares an adoption.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:44–58 and services/choices.py:358–364. A mobile feature with valid Refines and Applies but no Choice returned the project row and no notices.
+  failure_condition: Applies and a valid project target leave an empty local Choice loop.
+  suggested_action: Require Choice for Refines and preserve usable project adoptions.
+  resolution: open
+  severity: P1
+assumptions:
+- Codex emulated isolation via scoped cwd, read-only operations and matched HEAD, real index and tree snapshots. No reads beyond scope.
+checks:
+  tests: SKIP shared checks. Caller reports 83 passed in envelopes/reverify-02.yaml at 6cccc5fb1. Only reverify envelope since. Reviewer ran independent probes.
+  lint: PASS git diff --check. Caller reports scoped Ruff, Pyright and sync passed.
+diff_scope:
+  base: 1eaa42c77645c67763ad8279d47ca61abb7455ed
+  head: 32a838c526df8efc3ed269313e061f74937bfeb9
