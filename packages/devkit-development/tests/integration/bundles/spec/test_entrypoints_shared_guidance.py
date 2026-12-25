@@ -1,4 +1,4 @@
-"""Orchestration guidance names no shared artifact store: `devkit shared` is not a command."""
+"""Guidance names no retired shared artifact store (`devkit shared put|get|list|sweep`); `devkit shared map` is a code map."""
 
 import re
 
@@ -17,10 +17,12 @@ def test_local_orchestration_names_no_shared_artifacts():
     )
 
 
-def test_spec_bundle_names_no_devkit_shared_command():
+def test_spec_bundle_names_no_shared_artifact_command():
     offenders = [
         path.relative_to(BUNDLE).as_posix()
         for path in sorted(BUNDLE.rglob("*"))
-        if path.is_file() and path.suffix in {".md", ".jinja", ".toml"} and "devkit shared" in path.read_text()
+        if path.is_file()
+        and path.suffix in {".md", ".jinja", ".toml"}
+        and re.search(r"devkit shared (?:put|get|list|sweep)\b", path.read_text())
     ]
     assert offenders == []

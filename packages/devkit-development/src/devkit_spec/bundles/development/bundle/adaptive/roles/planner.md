@@ -26,7 +26,8 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 3. For each task, give one owner role, its literal write scope, commit authority, dependency or `none`, the task-tier checks, completion evidence and expected integration.
 4. Keep the write scopes of tasks that can run together disjoint; sequence tasks whose scopes overlap.
 5. For each shared interface a task depends on, name its owner, agreed version and source identity.
-6. Name the assumptions that would invalidate the split.
+6. If a task adds, moves or merges a helper or component, read `.devkit/managed/development/context/shared-code.md`, record each reuse decision with `path#symbol` for that task's brief, and make an `extend` move a task that the work using it depends on.
+7. Name the assumptions that would invalidate the split.
 
 ## Return
 

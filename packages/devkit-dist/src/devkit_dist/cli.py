@@ -72,6 +72,7 @@ HARNESS_COMMANDS: tuple[str, ...] = (
     "generated",
     "integration",
     "run",
+    "shared",
 )
 
 

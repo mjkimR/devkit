@@ -33,8 +33,24 @@ id = "run-pointer"
 kind = "guidance"
 source = "guidance/run-pointer.md"
 
+# Linter error for a malformed marker of a shared symbol (`devkit shared map`), warning for a misplaced one.
+[[assets]]
+id = "shared-marker"
+kind = "rule"
+source = "rules/shared_marker"
+
+# Linter warning for equal Python functions without a reason.
+[[assets]]
+id = "function-copy"
+kind = "rule"
+source = "rules/function_copy"
+
 [presets.core]
 assets = ["harness-consumption", "harness-assets", "devkit-run"]
 
 [presets.run]
 assets = ["devkit-run", "run-pointer"]
+
+# Opt-in (`devkit add harness:shared-code`): the rules for a project that marks its shared code.
+[presets.shared-code]
+assets = ["shared-marker", "function-copy"]

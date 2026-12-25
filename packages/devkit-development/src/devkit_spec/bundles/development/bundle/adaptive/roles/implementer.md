@@ -25,7 +25,8 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 
 1. Work from the source identity the brief names; treat its governing documents as constraints and report a mismatch with one instead of diverging from it.
 2. Implement against the agreed interface and failure handling; report an unresolved mismatch instead of changing another owner's contract.
-3. Run the task-tier checks the brief lists and fix in-scope findings until they pass; report a check that cannot run as unverified.
+3. Follow each reuse decision in the brief; if the named `path#symbol` does not fit, stop at that behavior and report the difference, and leave no local copy as a stand-in. If your task adds, moves or merges a helper, read `.devkit/managed/development/context/shared-code.md` and give any marker decision with its reason in the commit message, or in the return without commit authority.
+4. Run the task-tier checks the brief lists and fix in-scope findings until they pass; report a check that cannot run as unverified.
 
 ## Return
 

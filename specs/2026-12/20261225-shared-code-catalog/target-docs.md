@@ -61,7 +61,7 @@ Area `harness`, `usecases: []`. Entrypoints: the `shared` feature of `devkit-agt
     user before the work starts.
 20. **Marker check**: `RULE-shared-marker` MUST report in targeted files a malformed marker, an unconfigured topic and a name that differs from an identified
     declaration as errors.
-21. **Marker placement**: `RULE-shared-marker` MUST report in targeted files as a warning a marker outside the configured paths and a name marked twice under paths with
+21. **Marker placement**: `RULE-shared-marker-placement` MUST report in targeted files as a warning a marker outside the configured paths and a name marked twice under paths with
     the same `for` or once under a path without `for`.
 22. **Unidentified declaration**: IF the rule finds no declared name after a marker, THEN it MUST report no name mismatch.
 23. **Copy check**: WHEN a targeted Python file outside tests holds a top-level function equal to others in the repository, `RULE-function-copy` MUST report
@@ -71,7 +71,7 @@ Area `harness`, `usecases: []`. Entrypoints: the `shared` feature of `devkit-agt
 25. **Size limit**: The copy check MUST ignore a function whose compared tree has fewer than `min_nodes` nodes (default 30).
 26. **Reasoned copy**: WHERE a `SEPARATE` comment above either function names the other one and a reason, the copy check MUST NOT report that pair.
 27. **Stale reason**: IF a `SEPARATE` comment in a targeted file names a missing or no longer equal function, THEN the copy check MUST report the comment.
-28. **Opt-in preset**: Both rules MUST ship in the `shared-code` preset of the `harness` bundle and stay out of its default preset.
+28. **Opt-in preset**: The rules MUST ship in the `shared-code` preset of the `harness` bundle and stay out of its default preset.
 29. **Marker decision**: WHERE `[tool.shared]` is configured, WHEN a change merges copies of a behavior into one new or existing symbol, its commit message, and
     its plan if there is one, MUST record whether it marks that symbol, with a reason.
 

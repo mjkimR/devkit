@@ -20,7 +20,7 @@ spec: SPEC-shared-code-catalog
 | Component | Change |
 | --- | --- |
 | `devkit_agt.features.shared` | New: marker grammar, configuration, scan, map and command |
-| `harness` bundle | New rules `shared-marker` and `function-copy`, preset `shared-code` |
+| `harness` bundle | New rule folders `shared_marker` (two rules, one severity each) and `function_copy`, preset `shared-code` |
 | `devkit_dist.cli` | `HARNESS_COMMANDS` gains `shared` |
 | `development` bundle | New `context/shared-code.md` and links to it |
 | `essential` bundle | Three questions in the cleanup checklist |

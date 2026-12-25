@@ -83,7 +83,7 @@ binding move to a shared owner prevents the copy of a private helper. A check be
 - **When** a targeted file holds a marker with a missing, repeated, misordered or unterminated line, an unknown key, an unconfigured topic or a name that
   differs from the identified declaration
 - **Then** `RULE-shared-marker` reports an error at that line
-- **And** a marker outside the configured paths, or a name marked twice in one visibility scope, is a warning
+- **And** `RULE-shared-marker-placement` reports a marker outside the configured paths, or a name marked twice in one visibility scope, as a warning
 - **And** a marker above a declaration that the pattern does not identify reports no name mismatch
 
 ### [AC-07] The copy check reports equal functions
@@ -101,7 +101,7 @@ binding move to a shared owner prevents the copy of a private helper. A check be
 ### [AC-09] The rules are opt-in
 - **Given** a project that selects no preset of the `harness` bundle
 - **When** it synchronizes
-- **Then** neither rule is installed, and `harness:shared-code` installs both
+- **Then** none of the three rules is installed, and `harness:shared-code` installs them
 
 ### [AC-10] The command belongs to the harness
 - **Given** an environment without `devkit-agt`
@@ -121,7 +121,7 @@ binding move to a shared owner prevents the copy of a private helper. A check be
 ### [AC-13] This repository uses the parts
 - **Given** the finished change
 - **When** `devkit rules check` and `devkit shared map --for packages/devkit-docs` run here
-- **Then** neither rule reports a finding, the five known groups are merged or carry a reason, and the first screen takes at most 2000 tokens
+- **Then** none of the rules reports a finding, the five known groups are merged or carry a reason, and the first screen takes at most 2000 tokens
 - **And** every reviewed owner of an earlier consolidation is marked or listed with the reason why it is not
 
 ## 5. Behavior in Detail
@@ -306,7 +306,7 @@ The rule behaves as follows:
 - A `SEPARATE` comment whose target is missing or no longer equal is reported. If the comment stands in a file that a staged run does not
   target, the next full run reports it.
 
-`RULE-shared-marker` checks the markers:
+`RULE-shared-marker` reports the errors and `RULE-shared-marker-placement` the warnings, because the engine gives a rule one severity:
 
 | Condition | Severity |
 | --- | --- |
@@ -316,7 +316,7 @@ The rule behaves as follows:
 | The same name is marked twice under paths with the same `for`, or once under a path without `for` | warning |
 | The marker lies outside the configured paths | warning |
 
-Both rules ship in a `shared-code` preset of the `harness` bundle. A project selects it, so no consumer gets new findings from an upgrade.
+The rules ship in a `shared-code` preset of the `harness` bundle. A project selects it, so no consumer gets new findings from an upgrade.
 
 ### Code sweep
 

@@ -212,6 +212,13 @@ def test_cleanup_keeps_review_questions_reduction_grounds_and_preservation_evide
         assert heading in cleanup, heading
 
 
+def test_a_consolidation_names_its_owner_every_caller_and_the_order_of_writing() -> None:
+    cleanup = _reference("cleanup")
+    assert_rule(cleanup, "before proposing a consolidation", "outside the selected roots", "state that none was found")
+    assert_rule(cleanup, "every caller", "a reason for each that stays")
+    assert_rule(cleanup, "git history", "written after its owner")
+
+
 @pytest.mark.contract(f"{CAP}#area-checklists")
 def test_performance_keeps_the_measurement_protocol_and_its_classification() -> None:
     performance = _reference("performance")
