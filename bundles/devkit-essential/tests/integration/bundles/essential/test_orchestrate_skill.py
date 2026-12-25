@@ -348,5 +348,5 @@ def test_a_lead_keeps_its_writers_apart_and_repairs_failed_parts() -> None:
         "check of a part fails",
         "narrows the cause or leaves less broken",
         "changes the approach",
-        "no progress either",
     )
+    assert_rule(leads, "no progress either", "reports what stays broken")

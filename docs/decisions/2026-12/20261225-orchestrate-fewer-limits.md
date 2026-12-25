@@ -60,6 +60,7 @@ Supersedes in part `ADR-leads-on-request`: the clause "Three tiers are the limit
 Supersedes in part `ADR-generic-subagents-in-docs-bundle`: the clause "A caller that cannot find a generic subagent stops that delegation and reports the missing subagent and its cause" for `orchestrate` and the product review it coordinates only.
 
 Supersedes in part `ADR-role-worker-subagent`: the clause "A caller that cannot find `role-worker` stops that delegation and reports the missing subagent and its cause" for `orchestrate` only.
+
 Supersedes in part `ADR-essential-delegation-package`: the clause "An absent generic subagent still stops that delegation with a report; no consumer falls back to a host's general subagent" for `orchestrate` and the product review it coordinates only.
 
 ## 5. Consequences
