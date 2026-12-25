@@ -3,12 +3,34 @@ id: TASKS-shared-code-catalog
 spec: SPEC-shared-code-catalog
 plan: PLAN-shared-code-catalog
 ---
-<!-- devkit:skeleton -->
 
 # Task Breakdown: `SPEC-shared-code-catalog` Find and reuse shared code through source markers and a topic map
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: harness/, delivery/, distribution/, libs/devkit-core/src/, libs/devkit-cli/src/, libs/devkit-advisory/src/, packages/devkit-agt/, packages/devkit-dist/src/, packages/devkit-docs/src/, packages/devkit-development/src/, bundles/devkit-catalog/src/devkit_catalog/cli_tool/, bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/, docs/architecture/, docs/development/reference/, docs/steering/glossary.md, guides/install/bundle-recommendations.md, .devkit/config.toml, .devkit/architecture.toml
-  - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+- [ ] **Task 1**: Marker grammar and `[tool.shared]` configuration, with unit tests
+  - **_Boundary**: `packages/devkit-agt/src/devkit_agt/features/shared/`, `packages/devkit-agt/tests/unit/features/shared/`, `.devkit/architecture.toml`
+  - _Requirements: AC-05, AC-06_
+  - **Verification**: `uv run pytest packages/devkit-agt/tests/unit/features/shared`
+- [ ] **Task 2**: `devkit shared map` with its steps, codes and mount, with integration tests
+  - **_Boundary**: `packages/devkit-agt/src/devkit_agt/features/shared/`, `packages/devkit-agt/tests/integration/features/shared/`, `packages/devkit-agt/pyproject.toml`, `packages/devkit-dist/src/devkit_dist/cli.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-10_
+  - **Verification**: `uv run pytest packages/devkit-agt/tests/integration/features/shared`, `just test-dist`
+- [ ] **Task 3**: `RULE-shared-marker` and `RULE-function-copy` with guides, tests and the preset `shared-code`
+  - **_Boundary**: `packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/`, `packages/devkit-agt/tests/`
+  - _Requirements: AC-06, AC-07, AC-08, AC-09_
+  - **Verification**: `uv run pytest packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/rules`
+- [ ] **Task 4**: `context/shared-code.md` and the planning, implementer and session links to it
+  - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/`, `packages/devkit-development/tests/`
+  - _Requirements: AC-11_
+  - **Verification**: `uv run devkit sync --check`, `just rules-check`
+- [ ] **Task 5**: Three questions in the `code-sweep` cleanup checklist
+  - **_Boundary**: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/`
+  - _Requirements: AC-12_
+  - **Verification**: `uv run devkit sync --check`
+- [ ] **Task 6**: Merge the five groups of equal functions or give each a reason
+  - **_Boundary**: `packages/devkit-development/src/`, `packages/devkit-docs/src/`, `packages/devkit-agt/src/`, `packages/devkit-dist/src/`, `libs/devkit-core/src/`, `bundles/devkit-catalog/src/devkit_catalog/cli_tool/`
+  - _Requirements: AC-13_
+  - **Verification**: `uv run devkit rules check`
+- [ ] **Task 7**: Topics, paths, preset and markers of this repository, with one marker decision per earlier consolidation
+  - **_Boundary**: `.devkit/config.toml`, `libs/`, `packages/`
+  - _Requirements: AC-13_
+  - **Verification**: `uv run devkit rules check`, `uv run devkit shared map --for packages/devkit-docs`

@@ -5,92 +5,128 @@ summary: Show a planner the shared symbols by topic, move a private helper to a 
 status: planned
 created: 2026-12-25
 namespace: global
-related_capabilities: []
+related_capabilities: [CAP-DIST-content-packages, CAP-HARN-agent-guidance, CAP-HARN-command-mount, CAP-DLV-delivery-roles, CAP-DLV-adaptive-development, CAP-DLV-maintenance-sweep, CAP-GOV-rule-authoring]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-shared-code-catalog] Find and reuse shared code through source markers and a topic map
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-shared-code-catalog on 2026-12-25.
-- **Preserved Materials**: `docs/materials/2026-12/20261225-shared-code-catalog`
-- Target Docs Blueprint: `PROP-shared-code-catalog-target` (Living Spec targets for this plan and reconcile.md)
-
-### 1. Background & Hypothesis
-
-`code-sweep` finds duplicated code, and a later change consolidates it. An implementer who does not know an existing symbol
-writes a second one in the meantime. The same problem arises when a design system publishes a standard component before a
-second feature needs it.
-
-`MAT-shared-code-catalog-evidence` records two verified cases:
-
-- Commit `299d41f63` holds one feature that calls `atomic_write_text` and another that writes a temporary file and
-  replaces the target itself.
-- `SPEC-code-cleanup` created `devkit_docs.utils.paging.check_page`. Commit `4f1477468` made the graph feature's
-  existing validator public under the same name. Its different limit rule makes separation correct.
-
-Replays of `299d41f63` found a third case: the feature copied the commit lookup `revision` from a sibling feature. Six replays with
-a free choice or an advisory table copied it again (`MAT-shared-code-catalog-trial`).
+`code-sweep` finds duplicated code, and a later change consolidates it. An implementer who does not know the existing symbol
+writes a second one in the meantime. `MAT-shared-code-catalog-evidence` records two verified cases, and
+`MAT-shared-code-catalog-trial` a third: a feature copied the commit lookup `revision` from a sibling feature, and six replays with a
+free choice or an advisory table copied it again.
 
 The goal is fewer duplicates, not none. The minimum is that a behavior which a sweep has consolidated is reused and not written again.
-
-The measured problem is small, so the solution stays proportionate. It blocks no commit by default and keeps no register beside the source.
 
 **Hypothesis**: A planner who reads shared symbols grouped by topic picks the correct one and recognizes when none fits. A
 binding move to a shared owner prevents the copy of a private helper. A check before commit reports the equal copies that remain.
 
+`ADR-shared-code-map` and `ADR-function-copy-check` hold the decisions, `MAT-shared-code-catalog-trial` and
+`MAT-shared-code-catalog-map-trial` the measurements. `PROP-shared-code-catalog-target` drafts the capability rules.
+
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Find and reuse shared code through source markers and a topic map so that system capabilities are extended.
+- **US-1**: As a planning agent, I want to see the shared symbols of a topic with their use and their limits, so that I reuse the correct one.
+- **US-2**: As a planning agent, I want to see the private helpers of the package I work in, so that I move one instead of copying it.
+- **US-3**: As an implementer, I want an equal copy reported before commit, so that it does not land unnoticed.
+- **US-4**: As the person who applies a sweep finding, I want to decide whether the consolidated symbol needs a marker, so that the map stays useful.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+- **A ranked or semantic search for code.** Its result depends on the query.
+- **A YAML or generated catalog file.** It goes stale, and parallel tasks collide on it.
+- **Detection of the same behavior written differently.** It needs judgement and stays with the sweep.
+- **A check that blocks a commit by default.**
+- **A reuse check in code review.** It costs a repository search per new symbol. Reconsider if copies recur in changes without a plan.
+- **A copy check for languages other than Python.** Reconsider if copies in frontend code recur.
+- **Markers in `extensions/devkit-dispatch`.**
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] The first screen shows topics and function counts
+- **Given** a configured repository with valid markers
+- **When** `devkit shared map --for <package directory>` runs
+- **Then** it exits `0` and prints one `[SHARED_MAP: ...]` line, one `[TOPIC: <name> count= symbols=]` line per topic with a visible symbol, one
+  `[FEATURE: <directory> count=]` line per feature or top-level directory with unmarked functions, and the `[NEXT_CMD: ...]` lines of the next steps
+- **And** a symbol under a path with `for` is shown only when that directory contains the `--for` directory
 
-## 5. Carried Proposal Notes
+### [AC-02] A topic shows its markers
+- **Given** the same repository
+- **When** `--topic paging` is added
+- **Then** it prints for each visible symbol of that topic the `SHARED` line with path and line, the `USE_WHEN` line and the `NOT_WHEN` line, and no other topic
+- **And** an unconfigured topic exits `2` with `SHARED_TOPIC_UNKNOWN` and lists the configured topics
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Function names are shown on request
+- **Given** a target package with Python files
+- **When** `--functions` or `--functions <directory>` is added
+- **Then** it prints one `[MODULE: <file> functions=]` line per file with its unmarked top-level functions, private ones included and test files left out
+- **And** more than 1000 matching functions print the `FEATURE` counts and ask for a directory
+- **And** a package without a Python file gets an `[OK: ...]` line that says its language is not supported
 
-### 2. Technical Spike Results
+### [AC-04] The map works on a target that does not exist yet and without configuration
+- **Given** a `--for` directory that does not exist, or a repository without `[tool.shared]`
+- **When** the map runs
+- **Then** the nearest existing parent decides the target package, and the missing configuration is one `[OK: ...]` line, with exit `0` in both cases
+- **And** a `--for` directory outside the workspace exits `2` with `ARGUMENT_INVALID`
 
-Planning settled the questions. `MAT-shared-code-catalog-trial` and `MAT-shared-code-catalog-map-trial` hold the trials,
-`MAT-shared-code-catalog-moonshot` the independent designs.
+### [AC-05] A malformed marker does not hide the others
+- **Given** a file with a malformed marker and a file with a valid one
+- **When** the map runs
+- **Then** it prints the valid symbol, leaves the malformed one out and warns with `SHARED_MARKER_INVALID`, the file and the line
+- **And** an invalid `[tool.shared]` table exits `2` with `SHARED_CONFIG_INVALID`
 
-| Question | Result |
-| --- | --- |
-| Can a ranked search find shared code? | Not reliably. Over all 2558 functions, hybrid search put the correct one first in 15 of 24 tasks with markers and in 11 without. No score tells a missing symbol from a fitting one. |
-| Does a map grouped by topic? | Yes, at the tested size. The correct function came first in 24 of 24 Python tasks and 12 of 12 frontend tasks. All ten misleading functions were avoided. Tasks without a match were recognized in 13 of 14 and 6 of 6 cases. |
-| Are markers needed? | The topic map with markers avoided all ten misleading functions, and a list of bare names led to two. The trial did not separate which part of the marker did so. |
-| Does the map have to be read whole? | No. From topics and names alone, agents opened the needed topic for 36 of 36 tasks with a match, one topic each. The final choice through these steps was tested on the 18 frontend tasks. |
-| How can a private helper be shown? | By its name. For 16 random helpers of `devkit-agt`, the full name list led to 13 and a step with file names only to 8. The full list took about 4400 tokens for 734 functions. |
-| What removes the copy of a private helper? | The binding move first: no new copy of the commit lookup in 9 of 9 runs, against 6 of 6 with a copy before. This held with every way of finding code, also without a map. One run left the old copy of another helper that it moved. |
-| Can a check find equal copies? | Yes. It found all seven known copies of `revision`, the copy that a move left behind and five groups in the current tree. It takes about two seconds for the repository. It misses the same behavior written differently. |
-| Can a marker name be checked? | Yes, with a declaration pattern. It named 14889 of 14939 Python declarations and all 123 TypeScript exports, none wrongly. A word match accepts renamed symbols. |
+### [AC-06] The marker rule reports defects
+- **Given** a project that selects `harness:shared-code`
+- **When** a targeted file holds a marker with a missing, repeated, misordered or unterminated line, an unknown key, an unconfigured topic or a name that
+  differs from the identified declaration
+- **Then** `RULE-shared-marker` reports an error at that line
+- **And** a marker outside the configured paths, or a name marked twice in one visibility scope, is a warning
+- **And** a marker above a declaration that the pattern does not identify reports no name mismatch
 
-Not tested: a map with hundreds of symbols, a change without a plan, another model and the effect on real tasks.
+### [AC-07] The copy check reports equal functions
+- **Given** two Python top-level functions outside tests that are equal except for name, docstring, decorators, annotations and local names
+- **When** the rules run and one of the files is targeted
+- **Then** `RULE-function-copy` reports one warning at that function and names every equal function
+- **And** a function below `min_nodes`, a different literal, a different outside name or a different f-string text is not reported
 
-### 3. Proposed Design & Impact
+### [AC-08] A deliberate copy keeps its reason
+- **Given** a comment `# [SEPARATE: <path>#<symbol> reason="..."]` above one of two equal functions
+- **When** the rules run
+- **Then** the pair is not reported
+- **And** a comment whose target is missing or no longer equal is reported at its line
 
-Four parts work in order. Each covers what the one before can miss.
+### [AC-09] The rules are opt-in
+- **Given** a project that selects no preset of the `harness` bundle
+- **When** it synchronizes
+- **Then** neither rule is installed, and `harness:shared-code` installs both
 
-| Part | When | Covers |
-| --- | --- | --- |
-| Marker | Written with the shared symbol | Says when to use the symbol and when not |
-| Topic map | Planning | Shows shared symbols by topic and, on request, the other functions of the target package |
-| Move first | Before the feature work | Turns a private helper into a shared one instead of a copy |
-| Copy check | Before commit | Reports an equal function that planning missed |
+### [AC-10] The command belongs to the harness
+- **Given** an environment without `devkit-agt`
+- **When** `devkit shared` runs
+- **Then** it exits with `HARNESS_COMMAND_UNAVAILABLE`
 
-#### Marker
+### [AC-11] Planning and implementing guidance use the map
+- **Given** the synchronized `development` bundle
+- **When** an agent plans, partitions or implements code, also in a session task without a plan
+- **Then** the text it loads names `context/shared-code.md`, which holds the decision table, the move steps and the marker decision
+
+### [AC-12] The sweep names owner, callers and order
+- **Given** the synchronized `code-sweep` skill
+- **When** its cleanup area proposes a consolidation
+- **Then** its checklist asks for an existing owner outside the selected roots, for every caller with a reason for each that stays, and whether the duplicate was written after its owner
+
+### [AC-13] This repository uses the parts
+- **Given** the finished change
+- **When** `devkit rules check` and `devkit shared map --for packages/devkit-docs` run here
+- **Then** neither rule reports a finding, the five known groups are merged or carry a reason, and the first screen takes at most 2000 tokens
+- **And** every reviewed owner of an earlier consolidation is marked or listed with the reason why it is not
+
+## 5. Behavior in Detail
+
+### Marker
 
 The source comment is the only record of a shared symbol. It moves and disappears with the named declaration.
 
@@ -147,7 +183,7 @@ to leave it unmarked: `atomic_write_text` has one and was written again.
 
 If a marked symbol lies outside the configured paths, the change adds its path, with `for` when only that directory may import it.
 
-#### Configuration
+### Configuration
 
 ```toml
 [tool.shared]
@@ -165,7 +201,7 @@ for = "frontend"
 - Visibility grants no permission to import across a dependency boundary.
 - `devkit-dist` passes `[tool.*]` tables through unread, so its schema does not change.
 
-#### Topic map
+### Topic map
 
 `devkit shared map --for <path>` reads the source on every call and takes no query. `--for` names the directory the task works in.
 A directory that the task will create counts as its nearest existing parent.
@@ -210,7 +246,7 @@ The map opens in steps:
 - A malformed marker leaves its symbol out and prints a warning that names the file. The rest of the map is printed.
 - A repository without `[tool.shared]` gets the features and functions and an `[OK]` line that says no topic is configured.
 
-#### Decision in planning
+### Decision in planning
 
 The planner reads the first screen once per plan and opens the topics the plan touches. If the plan adds a helper that no topic covers, the
 planner reads the function names of the package once. The plan or brief records one decision for each
@@ -230,7 +266,7 @@ execution, validation or a design system's picker.
 - The implementer follows the brief. If the symbol does not fit, the implementer stops at that behavior and reports the difference.
 - Without `[tool.shared]` or the command, the planner searches the repository and uses the same table.
 
-#### Move first
+### Move first
 
 `extend` is a task of its own that finishes before the feature work:
 
@@ -246,7 +282,7 @@ execution, validation or a design system's picker.
 - A move does not require a marker. A move that merges copies records the marker decision.
 - A task that applies a sweep consolidation follows the same steps and records the same decision.
 
-#### Copy check
+### Copy check
 
 `RULE-function-copy` compares the Python top-level functions that the rules engine discovers, without test files. Two functions are equal if their
 syntax trees are equal after these changes:
@@ -282,7 +318,7 @@ The rule behaves as follows:
 
 Both rules ship in a `shared-code` preset of the `harness` bundle. A project selects it, so no consumer gets new findings from an upgrade.
 
-#### Code sweep
+### Code sweep
 
 The cleanup checklist gains three questions. The sweep still writes only its report.
 
@@ -295,44 +331,7 @@ The sweep proposes no marker, because its checklist adds no comments (`cleanup.m
 
 Duplicates written differently stay with the sweep, because no other part finds them.
 
-#### Planning decisions
-
-| Decision | Reason |
-| --- | --- |
-| A `shared` feature in `devkit-agt` owns the marker parser, the configuration and the map. The rules import the parser. | One grammar for both. `devkit-agt` runs the rules and may use `devkit_dist.features.project`. |
-| One command, `map`. No `search` or `list`. | `ADR-cli-leaf-pruning` asks for one command per question. |
-| The copy check covers Python only | The trial tested only Python. The rule cache already parses it. |
-| The five current groups are resolved in this change | `repository` in three `devkit_adaptive` files and `supersedes_ids` are merged. `in_remark_store`, `_is_type_checking` and `_fsync_directory` cross a boundary: each is merged at an owner both may import or gets a `SEPARATE` reason. |
-| The decision table lives in `context/shared-code.md` of the `development` bundle | SDD and Adaptive planning both read it there, and a consumer receives it. |
-| A step with file names only is left out | It missed half of the random helpers and saved about 3500 tokens in the largest package. |
-| Cards for every private helper (moonshot A) are left out | Function names led to 13 of 16 random helpers. Cards need a model run per symbol. |
-
-`ADR-shared-code-map` and `ADR-function-copy-check` record the two lasting decisions.
-
-#### Size
-
-Three dependent waves:
-
-1. The `shared` feature with configuration and map, and both rules.
-2. The planning, implementer and sweep guidance.
-3. The configuration, topics and first markers of this repository, and the five groups. The owners that earlier
-   consolidations created or extended to new callers, and that still exist, each get the same decision, and the report lists them. The sources
-   are the commits of 2026-11-11 (`4539847e8`, `b967f06e0`, `cfeb971af`, `ce093e231`, `69f18d3bd`, `0a6ff65c1`) and the specs
-   `small-helper-consolidations`, `code-cleanup`, `apply-code-sweep-findings` and `close-sweep-follow-ups`. A review of 39 such owners
-   would mark 24, of which 9 had a trial marker. It estimates 50 to 70 owners in total.
-
-They ship together. A map without a planning step has no reader, and a planning step without markers finds little.
-
-#### Non-goals
-
-- **A ranked or semantic search for code.** Its result depends on the query.
-- **A YAML or generated catalog file.** It goes stale, and parallel tasks collide on it.
-- **Detection of the same behavior written differently.** It needs judgement and stays with the sweep.
-- **A check that blocks a commit by default.**
-- **A reuse check in code review.** It costs a repository search per new symbol. Reconsider if copies recur in changes without a plan.
-- **Markers in `extensions/devkit-dispatch`.**
-
-### 4. Lifecycle & Retirement Criteria
+## 6. Retirement Criteria
 
 At the next two sweeps, compare duplicates among symbols created after delivery with those before it. Count for each:
 
@@ -350,4 +349,3 @@ At the next two sweeps, compare duplicates among symbols created after delivery 
 | `SEPARATE` comments outnumber the merged pairs | Raise the size limit or retire the check |
 
 If no opportunity for reuse arose, defer the judgement.
-
