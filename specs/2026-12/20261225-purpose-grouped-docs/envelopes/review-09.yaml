@@ -1,0 +1,41 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:22:20.135848Z'
+status: completed
+summary: round 9; REVISE. Independent comparisons at both endpoints confirmed both review-08 fixes. Three AC-05 failures remain in reverse lookup. Strict queries now miss an out-of-scope adoption between visible packages. Duplicate consumer IDs and ambiguous target aliases also hide incomplete results. No weakened checks or unrelated changes.
+findings:
+- issue: Reverse queries suppress a scope conflict when a visible consumer explicitly names another package's subject or passage.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:291–296,301–306,343–344,351–353,414–416. With --all-namespaces --strict, both --subject delegation and --area delivery exited 1 at b6ae15e4f and 0 at 7a596e028. HEAD retained mobile/steering/delegation#value with no consumers or notices. --owner CAP-APP-a still exited 1 and named the out-of-scope target at CAP-APP-a.md:4. An unrelated subject stayed clean.
+  failure_condition: 'Register mobile and web. Put the S fixture in mobile, owning delegation in delivery. In web, CAP-APP-a in app declares Scope: explicit and Applies: mobile/delegation or Applies: mobile/steering/delegation#value. The new diagnostic walk rejects the namespace before checking whether the written target identifies the selected subject. CAP-DOCS-document-lookup#partial-selection requires a warning for unresolved applicability.'
+  suggested_action: For diagnostics, compare an explicitly named visible subject or passage with the selected subjects before rejecting the cross-package link. Keep the adoption invalid and omit the consumer. Cover both spellings, the unrelated subject and a selection that excludes the consumer.
+  resolution: open
+  severity: P1
+- issue: A duplicated feature ID can silently remove an explicitly declared consumer from a subject or area result.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:385–389,400–405. At both endpoints --namespace mobile --strict with --subject delegation or --area delivery exited 0, returned only global/steering/delegation#value in global/all and gave no consumer or notice. --owner CAP-APP-a exited 1 and named both conflicting files. Removing the duplicate restored mobile/explicit and CAP-APP-a.
+  failure_condition: 'Keep the global S fixture. Place CAP-APP-a.md in both app and other under mobile/behavior/capabilities, with the same ID and the same two lines, Scope: explicit and Applies: global/delegation. Neither declaration has a local Subject or syntax problem. _walk checks the reached targets only for a cycle or a declaration problem, so the consumer identity failure is discarded despite an unambiguous adoption target.'
+  suggested_action: When resolving a consumer fails, check whether its declared targets reach the selected subject before suppressing the warning. Identify the conflicting source paths, retain usable choices and grant neither duplicate an adoption. Test direct, reverse and unrelated selections.
+  resolution: open
+  severity: P1
+- issue: An ambiguous adoption alias receives no reverse diagnostic even when every candidate identifies the selected subject.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:111–117,301–304,414–416. At both endpoints strict global subject and owning-area queries exited 0 with three usable choices, consumers CAP-APP-p and CAP-APP-q, and no notices. --owner CAP-APP-a exited 1 and identified both files declaring CAP-APP-old. Removing the second alias added CAP-APP-a to the reverse consumers.
+  failure_condition: 'Keep the global S fixture. In global area app, CAP-APP-p and CAP-APP-q both declare aliases: [CAP-APP-old], Subject: delegation, Scope: explicit, Choice: #value, a valid Basis and a Value rule. CAP-APP-a declares Scope: explicit and Applies: CAP-APP-old#value. Resolving the alias fails, and _reaches drops the target before considering the subject shared by both candidates. AC-05 explicitly covers ambiguous targets.'
+  suggested_action: Use the index's conflicting declarations to establish diagnostic relevance when the visible candidate passages agree on the selected subject. Keep the alias unresolved, warn at the adoption and preserve the independent rows. Test a unique alias, a colliding alias and unrelated subjects.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh Host-directed review under resolution-05. SDD continuation matched plan-purpose-grouped-docs-fc24c986. HEAD matched the assigned ref at start and return.
+- These triggers differ from review-08's invalid scope syntax and missing local Choice. The first is a regression with valid scope syntax and a forbidden namespace edge. The other two are distinct identity failures that also reproduced at the base.
+- Isolation was emulated with an absolute worktree, scoped read-only commands, in-memory probes and caller-managed HEAD, real index and worktree snapshot comparisons. All three snapshots matched. No probe files or outside project reads. Authorized uv commands used the external runtime and cache.
+- The batch changes in-memory passage validation and diagnostics. It adds no persisted format, identifier derivation, lifecycle, recovery procedure or feature dependency.
+unverified_areas:
+- Strict CLI comparisons supplied in-memory snapshots and namespace configuration to the normal parser, reader, use case and Click command. Filesystem discovery and registration were not independently exercised for those fixtures.
+- Viewer files were unchanged. No independent browser verification was performed.
+checks:
+  tests: SKIP duplicate shared run. Caller reports just test-affected --tier all with fresh --basetemp selected mode=full at HEAD, 10797 passed and 24 skipped including E2E. Reverify-08 reports 260 choices tests and 38 strict CLI comparisons at 7342cd56827e03b84bede682312f2dca09941960. Only reverify-08.yaml changed afterward. Independent in-memory probes confirmed the prior fixes and strict CLI comparisons reproduced all three new findings at the stated endpoints.
+  lint: PASS git diff --check b6ae15e4fc85998d96904ec02e7862ab9883a0fa 7a596e02878fcbad6a0ca545e48fca527719efbd. Caller reports just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 passed at HEAD with 26 rules and zero issues.
+  build: SKIP duplicate shared run. Caller reports Viewer install, lint, check, 277 tests and build passed at HEAD.
+diff_scope:
+  base: b6ae15e4fc85998d96904ec02e7862ab9883a0fa
+  head: 7a596e02878fcbad6a0ca545e48fca527719efbd
