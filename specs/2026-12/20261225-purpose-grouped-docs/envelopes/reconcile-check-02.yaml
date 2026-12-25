@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:51:58.605938Z'
+status: completed
+summary: round 2; closes reconcile-check-01; Both findings resolved. DESIGN-choice-identity and the lookup reference cover typed adoption and physical passage identity. The document model, lookup, search and installed-root reference distinguish retained index warnings from fatal glossary selection conflicts. All 1,730 targets match the full diff.
+findings: []
+assumptions:
+- The Host retains the invariant proposal’s placement correction before promotion. No invariant kind was delivered.
+- The emulated boundary used explicit worktree-scoped read-only commands and matching caller-managed before/after HEAD, index and tree snapshots. No outside project reads, probe files, staging or commits. Authorized uv commands used the supplied external runtime.
+unverified_areas:
+- No independent browser session or test suite rerun. Only documents and Unit records changed after the reviewed source.
+checks:
+  policy: PASS SDD continuation matched plan-purpose-grouped-docs-fc24c986. HEAD matched the assigned revision before and after review.
+  inventory: PASS All 2,046 paths matched the supplied range. All 859 handoff files mapped uniquely, with DESIGN-choice-identity the sole addition. The 9 design, 4 domain and 6 operations IDs matched the record. All 41 draft rule names were present under their specified owners.
+  closure: PASS Rechecked repositories/choices.py:42–70, models/choices.py:17–24, services/choices.py:200–228 and 379–422 against the new design and test_choices.py:345–366 and 598–619. Compared repositories/index.py:293–297 and usecases/search.py:221–241 with the revised warning and CONFIG_INVALID triggers.
+  lint: PASS git diff --check for the full range and round 2.
+  tests: SKIP No rerun. Caller evidence recorded in envelopes/review-10.yaml at d7035997d54ff8d7c601ea20fcba03665da7fe36. No executable source changes since that revision.
+diff_scope:
+  base: a4b959ad1de22968e92ddc93d5cae659e25a1e8d
+  head: 7e495f8e09cacae6774815b4ffc453e17bbcda99
