@@ -27,9 +27,9 @@ Exclude repository paths, code, rules, current designs, preferred answers and sc
 
 ## Dispatch and check assumptions
 
-1. If a required role is unavailable, stop that delegation and report the missing role and coverage.
-   Never substitute another subagent type.
-   If the assignment permits solo ideation, label any local idea as the coordinator's own.
+1. If a role is unavailable, use another available subagent with the same brief and report the replacement and any
+   coverage or isolation it lacks.
+   If none is available and the assignment permits solo ideation, label any local idea as the coordinator's own.
    Otherwise mark the missing comparison incomplete.
 2. When supported, use a fresh context without inherited conversation for each assignment.
    If the host cannot isolate context, report that limit and avoid claiming independence.

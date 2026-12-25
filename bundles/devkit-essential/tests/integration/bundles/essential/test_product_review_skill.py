@@ -44,7 +44,7 @@ def test_coordinated_review_keeps_the_design_brief_independent() -> None:
     assert_rule(guidance, "`moonshot`", "only", "goal", "outcomes", "constraints")
     assert_rule(guidance, "exclude", "repository paths", "code", "rules", "scout findings")
     assert_rule(guidance, "assumptions", "evidence")
-    assert_rule(guidance, "report", "missing", "never substitute")
+    assert_rule(guidance, "role is unavailable", "another available subagent", "report the replacement", "lacks")
 
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#product-review-decision")

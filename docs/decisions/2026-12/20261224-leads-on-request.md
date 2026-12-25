@@ -14,6 +14,8 @@ Superseded in part by `ADR-lead-shared-worktree`: the clause "An adaptive lead r
 
 Superseded in part by `ADR-adaptive-host-discretion`: the adaptive clauses on a lead's single boundary record, the Host's retained review, serial writers, the three-tier limit and independent comparison, and the fallback to direct assignment with a notice, for adaptive development only; leads on request and every `orchestrate` clause remain in force.
 
+Superseded in part by `ADR-orchestrate-fewer-limits`: the clause "Three tiers are the limit" as a fixed limit only; a tighter workflow limit still wins.
+
 ## 1. Context & Problem Statement
 
 The main agent can run independent tasks together, but it briefs and collects every investigation, edit and check of

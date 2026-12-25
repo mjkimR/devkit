@@ -72,8 +72,8 @@ If you have several independent tasks, ask for leads:
 Each task gets its own lead, and the leads run at the same time. A lead hands the investigation, edits and checks of
 its task to its own subagents and returns one result. Without the request, `$orchestrate` assigns subagents directly.
 
-One subagent finds the cause of a defect, fixes it and runs the check. A failed check gets one repair before the
-coordinator stops that part and reports it. A very small task can take longer than without the skill.
+One subagent finds the cause of a defect, fixes it and runs the check. A failed check is repaired as long as
+the attempts bring new evidence, and otherwise the coordinator changes the approach or reports what stays broken. A very small task can take longer than without the skill.
 
 ## Review and fix code
 

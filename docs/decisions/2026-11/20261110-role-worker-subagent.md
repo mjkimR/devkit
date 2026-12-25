@@ -13,6 +13,8 @@ created_at: 2026-11-10
 Superseded in part by `ADR-generic-subagents-in-docs-bundle`: the clauses that the `devkit` bundle's `core` preset ships
 `role-worker` and that the `devkit` bundle holds general subagents other bundles share.
 
+Superseded in part by `ADR-orchestrate-fewer-limits`: the clause "A caller that cannot find `role-worker` stops that delegation and reports the missing subagent and its cause" for `orchestrate` only.
+
 ## 1. Context & Problem Statement
 
 Skill-local roles (deep-research, app-uiux-improve, design-explore) pass a role file to a general subagent so that no

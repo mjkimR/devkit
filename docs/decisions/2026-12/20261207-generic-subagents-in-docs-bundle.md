@@ -16,6 +16,8 @@ Superseded in part by `ADR-essential-delegation-package`: the clause that the `d
 generic subagents and the rejection of a new package; its role-file overlay, fixed limits and the `devkit` bundle's
 exclusion of subagents remain.
 
+Superseded in part by `ADR-orchestrate-fewer-limits`: the clause "A caller that cannot find a generic subagent stops that delegation and reports the missing subagent and its cause" for `orchestrate` and the product review it coordinates only.
+
 ## 1. Context & Problem Statement
 
 Research, critique and implementation subagents are needed in any development work, yet `scout`, `challenger`,
