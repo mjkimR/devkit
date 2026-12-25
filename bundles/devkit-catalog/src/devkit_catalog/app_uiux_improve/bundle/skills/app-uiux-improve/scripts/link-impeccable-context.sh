@@ -46,8 +46,12 @@ cd -P "$root" 2>/dev/null || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=$(pwd -P && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=${root%x}
 root=${root%"$newline"}
-if [ "$#" -eq 0 ] && [ -d "$root/docs/materials/impeccable" ]; then
-    fail LINK_SOURCE_INVALID FIX_SOURCE
+previous=docs/materials/impeccable
+if [ "$mode" = link ] && [ "$#" -eq 0 ] && { [ -e "$previous" ] || [ -L "$previous" ]; }; then
+    if ! remaining=$(find "$previous" ! -type d -print) || [ -n "$remaining" ]; then
+        printf 'Move %s manually to %s without overwriting existing files, then retry.\n' "$previous" "$source_arg" >&2
+        fail LINK_SOURCE_INVALID FIX_SOURCE
+    fi
 fi
 setting=$(git config --bool core.symlinks 2>/dev/null)
 [ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS

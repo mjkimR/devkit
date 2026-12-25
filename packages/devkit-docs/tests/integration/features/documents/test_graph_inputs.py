@@ -256,3 +256,20 @@ def test_previous_paths_are_read_only_in_the_committed_baseline(repo: Path, stag
         [ref] = owner.references
         assert (ref.path, ref.target) == (expected, "PROP-other")
     assert old not in candidate.files
+
+
+@pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.parametrize("archive", ["roadmap/_archive", "work/roadmap/_archive", "_archive/roadmap"])
+def test_previous_milestone_archive_is_pinned_only(repo: Path, root: str, archive: str) -> None:
+    (repo / ".devkit/config.toml").write_text('[[tool.docs.namespaces]]\nname = "api"\npath = "api"\n')
+    path = f"{root}/{archive}/MS-old.md"
+    (repo / path).parent.mkdir(parents=True)
+    (repo / path).write_text("---\nid: MS-old\nstatus: done\naliases: [MS-former]\n---\n")
+    _commit(repo)
+    head, staged = capture(repo, True)
+    baseline, working = capture(repo, False)
+    assert head == baseline
+    index, _ = graph_inputs.load(repo, head)
+    milestone = index.resolve("MS-former")
+    assert milestone.path == path and index.is_historical(milestone)
+    assert path not in staged.files and path not in working.files

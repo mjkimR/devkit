@@ -168,20 +168,33 @@ class Workspace:
     def rel(self, path: Path) -> str:
         return rel_path(path, self.root)
 
-    def unit_path(self, unit: str | Path) -> Path:
-        path = Path(unit)
-        resolved = (path if path.is_absolute() else self.root / path).resolve()
-        if resolved.is_relative_to(self.root / "docs/proposals"):
+    def _proposal_root(self, path: Path) -> Path | None:
+        """Check the complete unit path, including components supplied by the template."""
+        root = self.root / "docs"
+        if not path.is_relative_to(root):
+            return None
+        parts = path.relative_to(root).parts
+        if len(parts) >= 2 and parts[0] == "packages":
+            root = root.joinpath(*parts[:2])
+        if path.is_relative_to(root / "proposals"):
             raise LayoutError(
-                "Old proposal directory docs/proposals",
-                fix="Move proposals manually to docs/work/proposals without overwriting",
+                f"Old proposal directory {self.rel(root / 'proposals')}",
+                fix=f"Move proposals manually to {self.rel(root / 'work/proposals')} without overwriting",
             )
+        return root if path.is_relative_to(root / "work/proposals") else None
+
+    def unit_path(self, unit: str | Path) -> Path:
+        path = self.root / unit
+        self._proposal_root(path)
+        resolved = path.resolve()
+        if resolved != path:
+            self._proposal_root(resolved)
         return resolved
 
     def require_unit_write(self, unit_dir: Path) -> None:
         """Guard proposal writes without making listing or evaluation depend on old files."""
-        if unit_dir.is_relative_to(self.root / "docs/work/proposals"):
-            check_docs_root(self.root / "docs")
+        if (root := self._proposal_root(unit_dir)) is not None:
+            check_docs_root(root)
 
     # -- sources -------------------------------------------------------------
 
@@ -237,10 +250,6 @@ class Workspace:
             if doc.layout not in self._layouts:
                 self._layouts[doc.layout] = doc.layout.apply(self.layout)
             layout = self._layouts[doc.layout]
-        if layout.work_dir == "docs/proposals":
-            raise LayoutError(
-                "Old proposal directory docs/proposals", fix="Set the workflow directory to docs/work/proposals"
-            )
         return layout
 
     def anchor_for(self, doc: WorkflowDocument) -> str:

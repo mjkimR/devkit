@@ -116,14 +116,18 @@ def namespaces(ctx: RuleContext) -> tuple[Namespace, ...]:
 
 def require_layout(ctx: RuleContext) -> None:
     """Check only the roots a fix may write, treating each package independently."""
-    roots = {"docs", *(item.docs for item in namespaces(ctx))}
+    registered = namespaces(ctx)
+    roots: set[str] = set()
     if ctx.has_targets:
-        selected = set()
-        for path in ctx.changed_files:
-            if path.startswith("docs/"):
-                parts = path.split("/", 3)
-                selected.add("/".join(parts[:3]) if len(parts) == 4 and parts[1] == "packages" else "docs")
-        roots &= selected
+        paths = ctx.changed_files
+    else:
+        roots.update(("docs", *(item.docs for item in registered)))
+        # The index can include documents from packages absent from the namespace registry.
+        paths = [ctx.cache.relative_name(file) for file in _source_files(ctx)]
+    for path in paths:
+        if path.startswith("docs/"):
+            parts = path.split("/", 3)
+            roots.add("/".join(parts[:3]) if len(parts) == 4 and parts[1] == "packages" else "docs")
     for name in sorted(roots):
         check_docs_root(ctx.workspace_root / name)
 

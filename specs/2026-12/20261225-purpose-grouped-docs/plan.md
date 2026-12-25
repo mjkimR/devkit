@@ -112,3 +112,14 @@ inventory as historical evidence. The Host retains the invariant proposal correc
   workflow, Viewer and release readers. No migration program or new feature edge.
 - Supersede the installed layout clause through a narrow decision. Update the affected
   contracts, remove the switch procedure and retain one short manual remedy.
+
+## Implementation choices from review
+
+- Use `packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py#Workspace._proposal_root`
+  to check the complete unit path. A workflow can split the proposal prefix between its work
+  directory and template. Keep this check separate from historical projection. Reuse
+  `check_docs_root` for each dependent write, including unregistered packages a fixer can touch.
+- Extend `grouped_path` to map earlier milestone archives for pinned snapshots. Both graph capture
+  and indexing use the result for classification and retain the physical path for evidence.
+- The context-link helper uses a shell check for files left after a manual move. It runs in
+  consumer worktrees without Python. Empty directories do not compete with a grouped source.

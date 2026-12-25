@@ -473,3 +473,27 @@ def test_proposal_reads_ignore_old_files_but_writes_refuse_them(two_layouts: Pat
         assert result.exit_code and "manually" in result.output
         assert not list((project / path / "envelopes").glob("*.yaml"))
     assert old.read_bytes() == b"old"
+
+
+@pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+def test_split_proposal_template_rejects_previous_paths(two_layouts: Path, root: str) -> None:
+    definition = two_layouts / ".devkit/workflows/plan-proposal.md"
+    template = PROPOSAL.replace("docs/work/proposals", root).replace('"{slug}"', '"proposals/PROP-{slug}"')
+    definition.write_text(template)
+    result = _run("new", "-w", str(two_layouts), "search", "--workflow", "plan-proposal")
+    assert result.exit_code and f"{root}/work/proposals" in result.output
+    old = two_layouts / root / "proposals/PROP-search"
+    assert not old.exists()
+    old.mkdir(parents=True)
+    anchor = old / "proposal.md"
+    anchor.write_text("---\nid: search\nstatus: planned\nworkflow: plan-proposal\n---\n")
+    before = anchor.read_bytes()
+    listed = _run("list", "-w", str(two_layouts))
+    assert listed.exit_code == 0 and "[UNIT: " not in listed.output
+    read = _run("next", "-w", str(two_layouts), "--unit", str(old), "--no-lint")
+    assert read.exit_code and "manually" in read.output
+    definition.write_text(template.replace("proposals/PROP-", "work/proposals/PROP-"))
+    retry = _run("new", "-w", str(two_layouts), "search", "--workflow", "plan-proposal")
+    assert retry.exit_code and "manually" in retry.output
+    assert anchor.read_bytes() == before
+    assert not (two_layouts / root / "work").exists()

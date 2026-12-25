@@ -53,6 +53,10 @@ def previous_path(path: str) -> str:
 def grouped_path(path: str) -> str:
     """The grouped counterpart of a previous docs path."""
     root, relative = _split(path)
+    if root and not root.endswith("/_archive/"):
+        for previous in ("roadmap/_archive/", "work/roadmap/_archive/"):
+            if relative.startswith(previous):
+                return root + "_archive/work/roadmap/" + relative.removeprefix(previous)
     first, slash, suffix = relative.partition("/")
     if not root or first not in GROUPED or (first == "decisions" and suffix.split("/")[0] in ("records", "materials")):
         return path
@@ -101,10 +105,7 @@ def check_docs_root(root: Path) -> None:
     for prefix in sorted(previous):
         if (file := _first_file(prefix)) is not None:
             relative = file.relative_to(root).as_posix()
-            if relative.startswith(("roadmap/_archive/", "work/roadmap/_archive/")):
-                target = root / "_archive/work/roadmap" / relative.split("_archive/", 1)[1]
-            else:
-                target = root / grouped_path("docs/" + relative).removeprefix("docs/")
+            target = root / grouped_path("docs/" + relative).removeprefix("docs/")
             raise ConfigError(
                 f"Old document path {file}",
                 target_files=[str(file)],

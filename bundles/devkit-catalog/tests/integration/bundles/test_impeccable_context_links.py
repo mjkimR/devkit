@@ -365,9 +365,17 @@ def test_grouped_context_and_competing_sources(tmp_path: Path) -> None:
     root, source = repository(tmp_path, "docs/decisions/materials/impeccable")
     assert run(root).returncode == 0
     assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
-    (root / "docs/materials/impeccable").mkdir(parents=True)
+    old = root / "docs/materials/impeccable"
+    (old / ".impeccable").mkdir(parents=True)
     before = tree(root)
-    assert run(root).returncode == 2
+    assert run(root).returncode == run(root, "--check").returncode == 0
+    assert tree(root) == before
+    (old / ".impeccable/config.json").write_text("{}")
+    before = tree(root)
+    blocked = run(root)
+    assert blocked.returncode == 2
+    assert "docs/materials/impeccable" in blocked.stderr and "manually" in blocked.stderr
+    assert run(root, "--check").returncode == 0
     assert tree(root) == before
 
 
