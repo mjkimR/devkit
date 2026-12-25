@@ -1,0 +1,13 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-24T16:03:30.716836Z'
+status: completed
+summary: 'devkit shared map, three opt-in rules, planning guidance, 72 markers and five resolved copy groups. Limits: a map with hundreds of symbols and the effect on real tasks are untested, and code written differently stays with the sweep.'
+findings: []
+checks:
+  tests: 'PASS just test-affected --base main: 10002 passed; viewer frontend: 270 passed'
+  build: PASS just check and just test-dist; viewer page unchanged
+  lint: PASS just lint-check and devkit rules check --ci --base main
+activity_effort: medium
