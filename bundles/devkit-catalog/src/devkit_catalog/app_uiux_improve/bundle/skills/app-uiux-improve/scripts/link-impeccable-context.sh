@@ -63,12 +63,8 @@ case "$source_arg" in
     /*) candidate=$source_arg ;;
     *) candidate=$root/$source_arg ;;
 esac
-# Compare the request even when the directory is missing. Keep .. for physical resolution.
-requested=$(printf '%s/\n' "$candidate" | LC_ALL=C sed -E 's|/([.]?/)*|/|g')
-if [ "$requested" = "$root/$previous/" ] || [ "$candidate" -ef "$previous" ]; then
-    previous_source_error
-fi
-if [ "$mode" = link ] && { [ "$requested" = "$root/$default_source/" ] || [ "$candidate" -ef "$default_source" ]; }; then
+# A missing directory has no identity. Setup fails anyway, so include any pending move.
+if [ "$mode" = link ] && { [ ! -d "$candidate" ] || [ "$candidate" -ef "$default_source" ]; }; then
     check_previous_source
 fi
 setting=$(git config --bool core.symlinks 2>/dev/null)
@@ -76,6 +72,12 @@ setting=$(git config --bool core.symlinks 2>/dev/null)
 source=$(CDPATH= cd -P "$candidate" 2>/dev/null && pwd -P && printf x) || fail LINK_SOURCE_INVALID FIX_SOURCE
 source=${source%x}
 source=${source%"$newline"}
+if [ "$candidate" -ef "$previous" ]; then
+    # Only inspect the real grouped directory when the old name points to it.
+    [ "$mode" = check ] && [ "$source" = "$root/$default_source" ] || previous_source_error
+    requested=$(CDPATH= cd -L "$candidate" 2>/dev/null && pwd -L) || previous_source_error
+    [ "$requested" = "$root/$default_source" ] || previous_source_error
+fi
 case "$source" in
     "$root"/*) relative=${source#"$root"/} ;;
     *) fail LINK_SOURCE_INVALID FIX_SOURCE ;;

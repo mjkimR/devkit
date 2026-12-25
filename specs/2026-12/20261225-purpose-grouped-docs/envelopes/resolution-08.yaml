@@ -1,0 +1,12 @@
+kind: resolution
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:17:41.481572Z'
+status: completed
+summary: Host-directed fresh round 5 (review-15) follows this repair of both review-14 findings. Setup checks for old files when a directory is missing. Inspection through the grouped name remains available when the old path links to the real grouped directory. All three probes reproduced before the fix and all 39 focused checks now pass with tree snapshots.
+findings: []
+assumptions:
+- Reuse link-impeccable-context.sh#check_previous_source for setup. The shell needs no parser for missing paths. Existing directories have a physical identity and the shell can distinguish the logical request on inspection.
+checks: {}
+resolves: worker-09.yaml

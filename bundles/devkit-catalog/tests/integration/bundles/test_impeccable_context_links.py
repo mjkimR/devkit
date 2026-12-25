@@ -450,3 +450,49 @@ def test_preflight_identifies_requested_and_physical_context_before_setup(tmp_pa
         assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout, argument
         assert "docs/materials/impeccable" in result.stderr and "manually" in result.stderr, argument
         assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+@pytest.mark.parametrize("ancestor", [False, True])
+@pytest.mark.parametrize("real_grouped", [False, True])
+def test_inspection_distinguishes_the_direction_of_a_context_redirect(
+    tmp_path: Path, real_grouped: bool, ancestor: bool
+) -> None:
+    grouped = "docs/decisions/materials/impeccable"
+    previous = "docs/materials/impeccable"
+    root, source = repository(tmp_path, grouped if real_grouped else previous)
+    if real_grouped:
+        assert run(root).returncode == 0
+    link = root / (previous if real_grouped else grouped)
+    if ancestor:
+        link, source = link.parent, source.parent
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(source, target_is_directory=True)
+
+    before = tree(root)
+    for name in (grouped, previous):
+        for argument in (name, str(root / name), name.replace("materials/", "materials/../materials/")):
+            blocked = run(root, argument)
+            assert blocked.returncode == 2 and "manually" in blocked.stderr
+            check = run(root, "--check", argument)
+            if real_grouped and name == grouped:
+                assert check.returncode == 0 and "LINK_CLEAN" in check.stdout
+            else:
+                assert check.returncode == 2 and "LINK_SOURCE_INVALID" in check.stdout
+            assert tree(root) == before
+    assert run(root).returncode == 2
+    assert run(root, "--check").returncode == (0 if real_grouped else 2)
+    assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+def test_missing_context_with_parent_traversal_reports_manual_move(tmp_path: Path) -> None:
+    root, _ = repository(tmp_path, "docs/materials/impeccable")
+    (root / "docs/decisions/materials").mkdir(parents=True)
+    candidate = "docs/decisions/materials/../materials/impeccable"
+    before = tree(root)
+    for argument in (candidate, str(root / candidate)):
+        blocked = run(root, argument)
+        assert blocked.returncode == 2 and "LINK_SOURCE_INVALID" in blocked.stdout
+        assert "docs/materials/impeccable" in blocked.stderr and "manually" in blocked.stderr
+        assert tree(root) == before
