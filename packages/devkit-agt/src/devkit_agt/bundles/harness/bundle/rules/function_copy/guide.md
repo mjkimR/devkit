@@ -9,8 +9,8 @@ another one, so that the copy is removed or explained before it lands.
   `harness` bundle (`devkit add harness:shared-code`).
 - **What is checked**: the top-level functions of every Python file outside `exclude`.
 - **When two are equal**: their syntax trees agree without the function name, decorators, docstring and annotations, and with parameters and
-  local variables numbered in order of appearance. Everything else counts: names from outside the function, attributes, literals and the text of
-  f-strings.
+  local names numbered in their scope in order of appearance. Everything else counts: names from outside the function, attributes, literals, the text
+  of f-strings and the annotations of a nested class.
 - **Not checked**: methods, nested functions, functions with a smaller tree than `min_nodes`, other languages and the same behavior written
   differently.
 
@@ -18,7 +18,7 @@ another one, so that the copy is removed or explained before it lands.
 
 - `<name> is equal to <path>#<symbol>, ...` at the function. Every function of the group is reported.
 - `The SEPARATE comment does not apply: ...` at a comment that stands above no top-level function, cannot be read, or names a function that is
-  missing or no longer equal.
+  missing, not compared or no longer equal.
 
 A run with explicit targets reports only the targeted files but compares them with the whole workspace.
 

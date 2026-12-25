@@ -18,7 +18,8 @@ from devkit_agt.features.shared.models.marker import (
     parse_fields,
     parse_markers,
 )
-from devkit_agt.features.shared.repositories.config import load_shared_config, shared_config
+from devkit_agt.features.shared.repositories.config import load_shared_config, missing_paths, shared_config
+from devkit_agt.features.shared.repositories.source import without_links
 from devkit_agt.features.shared.services.layout import is_test_file
 from devkit_agt.features.shared.usecases.map import MapShared
 
@@ -40,7 +41,9 @@ __all__ = [
     "is_test_file",
     "load_shared_config",
     "marker_line",
+    "missing_paths",
     "parse_fields",
     "parse_markers",
     "shared_config",
+    "without_links",
 ]

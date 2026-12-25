@@ -43,7 +43,8 @@ def script(name: str) -> str:
 
 
 def run(root: Path, files: dict[str, str], rule: Rule = RULE, **options) -> list[tuple[str, int, str, Severity]]:
-    found = check(rule, root, {".devkit/config.toml": CONFIG, **files}, **options)
+    paths = {f"{path}/README.md": "" for path in ("libs", "web/ui", "admin/ui")}
+    found = check(rule, root, {".devkit/config.toml": CONFIG, **paths, **files}, **options)
     return [(item.file, item.line, item.message, item.severity) for item in found]
 
 
@@ -118,6 +119,19 @@ def test_the_configuration_decides_whether_markers_are_checked(tmp_path: Path) -
     found = check(RULE, tmp_path, {".devkit/config.toml": "[tool.shared]\ntopics = []\n"})
     assert [(item.file, item.severity) for item in found] == [(".devkit/config.toml", Severity.ERROR)]
     assert check(PLACEMENT, tmp_path) == []
+
+
+def test_a_configured_path_must_exist_in_every_run(tmp_path: Path) -> None:
+    files = {".devkit/config.toml": CONFIG, "libs/a.py": python("a"), "web/ui/b.ts": ""}
+    found = check(RULE, tmp_path, files, targets=["libs/a.py"])
+    assert [(item.file, item.severity) for item in found] == [(".devkit/config.toml", Severity.ERROR)]
+    assert "admin/ui" in found[0].message
+
+
+def test_a_linked_file_is_read_once(tmp_path: Path) -> None:
+    write_files(tmp_path, {"libs/a.py": python("a")})
+    (tmp_path / "libs/link.py").symlink_to("a.py")
+    assert run(tmp_path, {}, PLACEMENT) == []
 
 
 @pytest.mark.parametrize("rule", [RULE, PLACEMENT], ids=lambda rule: rule.id)

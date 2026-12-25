@@ -139,7 +139,7 @@ After explicit selection, sync deploys the common constitution and task-specific
 18. **Unavailable prerequisites**: IF required SDD tooling, assets or operation prerequisites are missing,
     THEN the Host MUST stop before the operation and explain how to supply them without automatic installation,
     selection, adoption or fallback.
-19. **Reuse before planning**: WHEN planning code in an SDD task, the planner MUST read the shared code map for the target directory or, without it,
+19. **Reuse before planning**: WHEN an SDD task adds a function, class or component or merges copies, the planner MUST read the shared code map for the target directory or, without it,
     search the repository, and MUST record the reuse decisions of `CAP-HARN-shared-code` in `plan.md` or, for a session, in its stated approach. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
 

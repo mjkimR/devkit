@@ -28,7 +28,7 @@ def check_page(limit: int, offset: int) -> None: ...
 4. `... lies outside the configured paths, so no map shows it`.
 5. `<name> is also marked at <file>:<line>, and one task sees both`.
 
-An invalid `[tool.shared]` table is reported at `.devkit/config.toml`. A run with explicit targets reports only the targeted files.
+An invalid `[tool.shared]` table and a configured path that does not exist are errors at `.devkit/config.toml`, in every run. A run with explicit targets reports only the targeted files.
 
 ## 3. Remediation
 

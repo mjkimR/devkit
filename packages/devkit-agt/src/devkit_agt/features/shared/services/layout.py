@@ -23,20 +23,24 @@ def is_test_file(path: str) -> bool:
 
 
 def source_base(files: Iterable[str]) -> str:
-    """The directory below the package that its file names are relative to: ``src/<name>`` when ``src/`` holds exactly
-    one directory of Python files, else ``src``, else ``.``."""
-    below = [PurePosixPath(path).parts for path in files if path.startswith("src/")]
-    if not below:
+    """The directory below the package that its file names are relative to: ``src/<name>`` when every Python file lies in
+    one directory of ``src/``, ``src`` when they lie in several, else ``.``."""
+    listed = list(files)
+    below = [PurePosixPath(path).parts for path in listed if path.startswith("src/")]
+    if not below or len(below) < len(listed):
         return "."
     names = {parts[1] if len(parts) > 2 else "" for parts in below}
     return f"src/{names.pop()}" if len(names) == 1 and "" not in names else "src"
 
 
 def group_of(path: str) -> str:
-    """The feature of a file (``.../features/<name>``), else its first directory, else ``.``."""
+    """The feature of a file (``.../features/<name>``), else its first directory, below ``src/<name>`` if it lies there,
+    else ``.``."""
     parts = PurePosixPath(path).parts[:-1]
     if "features" in parts[:-1]:
         return "/".join(parts[: parts.index("features") + 2])
+    if parts[:1] == ("src",):
+        return "/".join(parts[:3])
     return parts[0] if parts else "."
 
 

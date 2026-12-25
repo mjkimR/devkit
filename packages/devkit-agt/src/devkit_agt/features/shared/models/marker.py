@@ -40,7 +40,7 @@ _NAME = re.compile(r"[^\s\"\[\]=\\]+")
 _PYTHON = re.compile(r"(?:async\s+)?def\s+(\w+)|class\s+(\w+)|type\s+(\w+)|(\w+)\s*(?::[^=]+)?=(?!=)")
 _SCRIPT = re.compile(
     r"(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?"
-    r"(?:function\b\s*\*?|class\b|const\s+enum\b|const\b|let\b|var\b|interface\b|type\b|enum\b|namespace\b)\s*([\w$]+)"
+    r"(?:function\b\s*\*?|class\b|const\s+enum\b|const\b|let\b|var\b|interface\b|type\b|enum\b|namespace\b)\s*(?!(?:extends|implements)\b)([\w$]+)"
 )
 # Declaration pattern per suffix; for a language without one, a name mismatch is never reported.
 _DECLARATIONS = {
@@ -77,6 +77,7 @@ def comment_lines(text: str, path: str) -> dict[int, str]:
     A Python file counts real comment tokens only, so a marker inside a string is none. When it cannot be tokenized,
     every line that looks like a comment counts.
     """
+    text = text.removeprefix("\ufeff")
     suffix = PurePosixPath(path).suffix
     prefix = COMMENTS.get(suffix)
     if prefix is None:

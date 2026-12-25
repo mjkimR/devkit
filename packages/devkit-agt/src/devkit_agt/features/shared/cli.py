@@ -59,6 +59,9 @@ def _echo_features(found: SharedMap) -> None:
 
 
 def _echo_functions(found: SharedMap, following: str) -> None:
+    if found.package is None:
+        click.echo("[OK: no pyproject.toml or package.json at or above this directory, so no package to list]")
+        return
     if not found.python:
         click.echo("[OK: function names cover Python only; search this package for its helpers]")
         return

@@ -20,7 +20,7 @@ from devkit_agt.features.rules import (
     validate_pattern,
 )
 from devkit_agt.features.rules.services.builtins import BaseRule
-from devkit_agt.features.shared import SEPARATE, comment_lines, marker_line, parse_fields
+from devkit_agt.features.shared import SEPARATE, comment_lines, marker_line, parse_fields, without_links
 
 from .equality import SOURCE, Function, decode, encode, extract
 
@@ -48,20 +48,33 @@ class FunctionCopySettings:
 
 
 @dataclass(frozen=True)
+class _Entry:
+    """A function of a file; ``key`` is how a message or a comment names it. One file may repeat a key."""
+
+    file: str
+    function: Function
+
+    @property
+    def key(self) -> str:
+        return f"{self.file}#{self.function.name}"
+
+
+@dataclass(frozen=True)
 class _Reason:
     """A ``SEPARATE`` comment: ``owner`` is the function below it, ``target`` the named one; ``problem`` breaks it."""
 
+    file: str
     line: int
-    owner: str | None = None
-    target: str | None = None
-    problem: str | None = None
+    owner: _Entry | None = None
+    target: str = ""
+    problem: str = ""
 
 
 def _reasons(text: str, name: str, functions: tuple[Function, ...]) -> list[_Reason]:
     if f"[{SEPARATE}:" not in text:
         return []
     comments = comment_lines(text, name)
-    starts = {item.start: item.name for item in functions}
+    starts = {item.start: item for item in functions}
     found: list[_Reason] = []
     for line, comment in comments.items():
         parsed = marker_line(comment)
@@ -72,7 +85,7 @@ def _reasons(text: str, name: str, functions: tuple[Function, ...]) -> list[_Rea
             below += 1
         owner = starts.get(below)
         if owner is None:
-            found.append(_Reason(line, problem="it stands directly above no top-level function"))
+            found.append(_Reason(name, line, problem="it stands directly above no top-level function"))
             continue
         try:
             target, fields = parse_fields(SEPARATE, parsed[1], frozenset({"reason"}))
@@ -81,9 +94,9 @@ def _reasons(text: str, name: str, functions: tuple[Function, ...]) -> list[_Rea
             if "#" not in target:
                 raise ValueError(f"the {SEPARATE} line must name <path>#<symbol>")
         except ValueError as exc:
-            found.append(_Reason(line, problem=str(exc)))
+            found.append(_Reason(name, line, problem=str(exc)))
         else:
-            found.append(_Reason(line, f"{name}#{owner}", target))
+            found.append(_Reason(name, line, _Entry(name, owner), target))
     return found
 
 
@@ -107,62 +120,71 @@ class FunctionCopyRule(BaseRule):
             validate_pattern(pattern)
 
     def check(self, ctx: RuleContext) -> list[Violation]:
-        functions: dict[str, tuple[str, Function]] = {}
-        reasons: list[tuple[str, _Reason]] = []
-        paths: list[str] = []
+        entries: list[_Entry] = []
+        reasons: list[_Reason] = []
+        compared: list[str] = []
+        skipped: set[str] = set()
         complete = True
-        for path in ctx.cache.find_files(ctx.workspace_root, extensions=(".py",)):
+        for path in without_links(ctx.cache.find_files(ctx.workspace_root, extensions=(".py",))):
             name = ctx.cache.relative_name(path)
             settings: FunctionCopySettings = ctx.settings(self, name)
             if any(match_path(pattern, name) for pattern in settings.exclude):
+                skipped.add(name)
                 continue
             try:
                 facts = ctx.cache.get_file_facts(path, FACTS)
             except (SyntaxError, ValueError):
+                skipped.add(name)
                 complete = False
                 continue  # the linter of the language reports it
-            paths.append(name)
-            functions |= {f"{name}#{item.name}": (name, item) for item in facts}
-            reasons += [(name, item) for item in _reasons(ctx.cache.read_text(path), name, facts)]
+            compared.append(name)
+            entries += [_Entry(name, item) for item in facts]
+            reasons += _reasons(ctx.cache.read_text(path), name, facts)
         if complete:
-            ctx.cache.complete_file_facts(FACTS, paths)
-        found = self._copies(ctx, functions, reasons) + self._stale(ctx, functions, reasons)
+            ctx.cache.complete_file_facts(FACTS, compared)
+        found = self._copies(ctx, entries, reasons) + self._stale(ctx, entries, reasons, skipped)
         return sorted(found, key=lambda item: (item.file, item.line, item.message))
 
-    def _copies(
-        self, ctx: RuleContext, functions: dict[str, tuple[str, Function]], reasons: list[tuple[str, _Reason]]
-    ) -> list[Violation]:
-        accepted = {frozenset((item.owner, item.target)) for _, item in reasons if item.owner and item.target}
-        groups: dict[str, list[str]] = defaultdict(list)
-        for key, (name, function) in functions.items():
-            if function.nodes >= ctx.settings(self, name).min_nodes:
-                groups[function.digest].append(key)
+    def _copies(self, ctx: RuleContext, entries: list[_Entry], reasons: list[_Reason]) -> list[Violation]:
+        accepted = {(item.owner, item.target) for item in reasons if item.owner}
+        groups: dict[str, list[_Entry]] = defaultdict(list)
+        for entry in entries:
+            if entry.function.nodes >= ctx.settings(self, entry.file).min_nodes:
+                groups[entry.function.digest].append(entry)
         found: list[Violation] = []
-        for keys in groups.values():
-            for key in keys:
-                name, function = functions[key]
-                others = sorted(other for other in keys if other != key and frozenset((key, other)) not in accepted)
-                if others and ctx.is_file_targeted(name):
-                    message = f"{function.name} is equal to {', '.join(others)}"
-                    found.append(Violation(self.id, name, function.line, message, remediation=REMEDIATION))
+        for group in groups.values():
+            for entry in group:
+                others = sorted(
+                    other.key
+                    for other in group
+                    if other != entry and (entry, other.key) not in accepted and (other, entry.key) not in accepted
+                )
+                if others and ctx.is_file_targeted(entry.file):
+                    message = f"{entry.function.name} is equal to {', '.join(others)}"
+                    found.append(Violation(self.id, entry.file, entry.function.line, message, remediation=REMEDIATION))
         return found
 
     def _stale(
-        self, ctx: RuleContext, functions: dict[str, tuple[str, Function]], reasons: list[tuple[str, _Reason]]
+        self, ctx: RuleContext, entries: list[_Entry], reasons: list[_Reason], skipped: set[str]
     ) -> list[Violation]:
+        digests: dict[str, set[str]] = defaultdict(set)
+        for entry in entries:
+            digests[entry.key].add(entry.function.digest)
         found: list[Violation] = []
-        for name, reason in reasons:
+        for reason in reasons:
             problem = reason.problem
-            if problem is None and reason.owner and reason.target:
-                if reason.target not in functions:
+            if reason.owner:
+                if reason.target.partition("#")[0] in skipped:
+                    problem = f"the file of {reason.target} is not compared"
+                elif reason.target not in digests:
                     problem = f"{reason.target} does not exist"
-                elif functions[reason.owner][1].digest != functions[reason.target][1].digest:
+                elif reason.owner.function.digest not in digests[reason.target]:
                     problem = f"{reason.target} is no longer equal"
-            if problem and ctx.is_file_targeted(name):
+            if problem and ctx.is_file_targeted(reason.file):
                 found.append(
                     Violation(
                         self.id,
-                        name,
+                        reason.file,
                         reason.line,
                         f"The {SEPARATE} comment does not apply: {problem}",
                         remediation="Correct the comment, or remove it when there is no copy left",

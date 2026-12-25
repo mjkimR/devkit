@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
+from devkit_core.core.paths import is_safe_relpath, normalize_relpath
 
 from devkit_agt.features.shared.models.config import SharedConfig, contains
 from devkit_agt.features.shared.models.errors import TopicUnknownError
@@ -20,8 +20,8 @@ FUNCTION_LIMIT = 1000
 
 
 def _directory(root: Path, value: str) -> str:
-    """``--for`` as a normalized workspace-relative path; a relative value is read from the workspace root."""
-    path = Path(os.path.normpath(root / value))
+    """``--for`` as a workspace-relative path with symlinks followed; a relative value is read from the workspace root."""
+    path = (root / value).resolve()
     if not value.strip() or not path.is_relative_to(root):
         raise ArgumentError(
             f"--for {value!r} is not a directory inside the workspace {root}",
@@ -46,10 +46,11 @@ def _below(value: str, package: str, base: str, source: SourceRepository) -> str
     if value in ("", "."):
         return "."
     root = PurePosixPath(package) / base
-    normalized = os.path.normpath(value)
-    for candidate in ((root / normalized).as_posix(), normalized):
-        if (source.root / candidate).is_dir() and contains(root.as_posix(), candidate):
-            return PurePosixPath(candidate).relative_to(root).as_posix()
+    if is_safe_relpath(value):
+        named = normalize_relpath(value)
+        for candidate in (root / named, named):
+            if (source.root / candidate).is_dir() and contains(root.as_posix(), candidate.as_posix()):
+                return candidate.relative_to(root).as_posix()
     raise ArgumentError(
         f"--functions {value}: no such directory below {root}",
         target_files=["--functions"],
@@ -70,11 +71,10 @@ class MapShared(BaseUseCase):
         package = source.package_of(source.existing_directory(directory))
         names = [name for name in source.python_files(package) if not is_test_file(name)] if package else []
         base = source_base(names)
-        inside = [name for name in names if base == "." or name.startswith(f"{base}/")]
         marked = frozenset((item.path, item.marker.symbol) for item in symbols)
         modules = [
             module
-            for name in inside
+            for name in names
             if package and (module := source.module(package, base, name, marked)) and module.functions
         ]
         shown: list[Module] | None = None

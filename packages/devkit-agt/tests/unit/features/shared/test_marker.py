@@ -65,6 +65,7 @@ def test_the_python_declaration_below_the_marker_is_identified(declaration: str,
         ("export interface Person {", "Person"),
         ("function* walk() {", "walk"),
         ("export default () => {", None),
+        ("export default class extends Base {", None),
     ],
 )
 def test_the_script_declaration_below_the_marker_is_identified(declaration: str, name: str | None) -> None:
@@ -121,6 +122,14 @@ def test_a_marker_inside_a_string_or_an_unknown_file_type_is_none() -> None:
 
 def test_a_python_file_that_does_not_tokenize_still_shows_its_comments() -> None:
     assert comment_lines("# one\nx = (\n", "a.py") == {1: "one"}
+
+
+def test_a_byte_order_mark_is_no_part_of_the_first_line() -> None:
+    assert one("\ufeff" + PYTHON).line == 1
+
+
+def test_windows_line_endings_are_read() -> None:
+    assert one(PYTHON.replace("\n", "\r\n")).declared == "check_page"
 
 
 def test_values_are_json_strings() -> None:

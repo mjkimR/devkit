@@ -379,7 +379,7 @@ linkage are semantic agent contracts; keyword assertions alone do not establish 
      MUST write nothing. After they stop, the lead MUST confirm that HEAD and the index are unchanged and compare the
      actual changed paths with the assigned paths before the combined checks and any commit. Test:
      `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
-103. **Reuse decisions in assignments**: WHEN partitioning code work, the coordinator MUST read the shared code map or search the repository, record the
+103. **Reuse decisions in assignments**: WHEN partitioning work that adds a function, class or component or merges copies, the coordinator MUST read the shared code map or search the repository, record the
      reuse decisions of `CAP-HARN-shared-code` in the assignment brief and assign an `extend` move before the work that uses it. Test:
      `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
 

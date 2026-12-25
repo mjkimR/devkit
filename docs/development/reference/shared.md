@@ -29,13 +29,15 @@ uv run devkit add harness:shared-code                                # the rules
 [MODULE: features/plan/git.py functions="_revision fetch"]
 ```
 
-- Without `--topic` and `--functions`: `TOPIC` and `FEATURE` lines. `FEATURE` and `MODULE` names are relative to `source`.
+- Without `--topic` and `--functions`: `TOPIC` and `FEATURE` lines. `FEATURE` and `MODULE` names are relative to `source`, which is
+  `src/<name>` if every Python file outside the tests lies in it, `src` if they lie in several such directories, and otherwise the package.
 - `--topic`: the three marker lines per symbol. `--functions`: `MODULE` lines, without test files and visible shared symbols. More than 1000 functions print
   the counts per directory instead.
 - An `[OK: ...]` line says that no topic is configured or that the package has no Python file.
 
 JSON: `for`, `configured`, `package`, `source`, `topics` (`name`, `symbols`), `features` (`path`, `count`), `notices`, with `--topic` also `symbols`
-(`symbol`, `topic`, `kind`, `path`, `line`, `summary`, `use_when`, `not_when`), and with `--functions` also `modules` (`path`, `functions`).
+(`symbol`, `topic`, `kind`, `path`, `line`, `summary`, `use_when`, `not_when`), and with `--functions` also `modules` (`path`, `functions`),
+`python` (`false`: the package has no Python file) and `too_many` (`true`: the limit left `modules` empty).
 
 ## Configuration
 
@@ -55,7 +57,7 @@ for = "frontend"                # only tasks at or below this directory do
 
 | Rule | Severity | Reports |
 | --- | --- | --- |
-| `RULE-shared-marker` | `error` | A malformed marker, an unconfigured topic, a name that differs from the definition, an invalid `[tool.shared]` |
+| `RULE-shared-marker` | `error` | A malformed marker, an unconfigured topic, a name that differs from the definition, an invalid `[tool.shared]`, a configured path that does not exist |
 | `RULE-shared-marker-placement` | `warning` | A marker outside the configured paths, a name that one task sees twice |
 | `RULE-function-copy` | `warning` | Equal Python top-level functions without a `SEPARATE` comment, and a comment that no longer applies |
 

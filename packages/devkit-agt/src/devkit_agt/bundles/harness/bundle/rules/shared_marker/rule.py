@@ -19,11 +19,14 @@ from devkit_agt.features.shared import (
     MarkerProblem,
     SharedConfig,
     SharedConfigError,
+    missing_paths,
     parse_markers,
     shared_config,
+    without_links,
 )
 
 CONFIG = ".devkit/config.toml"
+PATH_FIX = "Correct the path in [[tool.shared.paths]], or remove it with its last symbol"
 INPUTS = (CONFIG, *(f"**/*{suffix}" for suffix in SUFFIXES))
 
 
@@ -50,7 +53,7 @@ def _config(ctx: RuleContext) -> SharedConfig | None:
 def _files(rule: BaseRule, ctx: RuleContext) -> list[tuple[str, list[Marker], list[MarkerProblem]]]:
     """The files with markers or broken marker lines, those the rule excludes left out."""
     found = []
-    for path in ctx.cache.find_files(ctx.workspace_root, extensions=SUFFIXES):
+    for path in without_links(ctx.cache.find_files(ctx.workspace_root, extensions=SUFFIXES)):
         name = ctx.cache.relative_name(path)
         settings: SharedMarkerSettings = ctx.settings(rule, name)
         if any(match_path(pattern, name) for pattern in settings.exclude):
@@ -84,7 +87,10 @@ class SharedMarkerRule(BaseRule):
             return [Violation(self.id, CONFIG, 1, exc.message, remediation="Correct [tool.shared]")]
         if config is None:
             return []
-        found: list[Violation] = []
+        found = [
+            Violation(self.id, CONFIG, 1, f"[tool.shared] names {path}, which does not exist", remediation=PATH_FIX)
+            for path in missing_paths(ctx.workspace_root, config)
+        ]
         for name, markers, problems in _files(self, ctx):
             if not ctx.is_file_targeted(name):
                 continue

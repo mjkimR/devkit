@@ -110,8 +110,10 @@ def test_function_names_leave_out_tests_and_marked_symbols(repo: Path) -> None:
 
 
 def test_an_unknown_functions_directory_is_refused(repo: Path) -> None:
-    for directory in ("features/other", "libs/core", "../libs"):
-        result = run(repo, "--for", "app", "--functions", directory)
+    write(repo, "pyproject.toml", "")
+    write(repo, "tool.py", "def tool(): ...\n")
+    for target, directory in (("app", "features/other"), ("app", "libs/core"), ("app", "../libs"), (".", "..")):
+        result = run(repo, "--for", target, "--functions", directory)
         assert result.exit_code == 2
         assert "ARGUMENT_INVALID" in result.stderr
 
@@ -182,6 +184,57 @@ def test_the_map_reads_the_current_source_and_writes_nothing(repo: Path) -> None
     assert git(repo, "status", "--porcelain").strip() == "M app/src/app/cli.py"
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#target-package")
+def test_a_nested_package_is_not_part_of_the_target(repo: Path) -> None:
+    write(repo, "app/plugins/one/pyproject.toml", "")
+    write(repo, "app/plugins/one/one.py", "def nested(): ...\n")
+    assert lines(run(repo, "--for", "app"))[0].endswith("functions=3]")
+
+
+@pytest.mark.contract("CAP-HARN-shared-code#function-names")
+def test_files_outside_the_source_directory_are_named_from_the_package(repo: Path) -> None:
+    write(repo, "app/build_hook.py", "def build(): ...\n")
+    write(repo, "app/scripts/run.py", "def start(): ...\n")
+    found = lines(run(repo, "--for", "app"))
+    assert " source=app " in found[0]
+    assert [line for line in found if line.startswith("[FEATURE:")] == [
+        "[FEATURE: . count=1]",
+        "[FEATURE: scripts count=1]",
+        "[FEATURE: src/app count=1]",
+        "[FEATURE: src/app/features/plan count=2]",
+    ]
+    assert lines(run(repo, "--for", "app", "--functions", "scripts"))[1:] == [
+        "[MODULE: scripts/run.py functions=start]"
+    ]
+
+
+def test_a_workspace_without_a_package_shows_the_topics(tmp_path: Path) -> None:
+    init_repo(tmp_path)
+    write(tmp_path, ".devkit/config.toml", '[tool.shared]\ntopics = ["files"]\npaths = [{ path = "lib" }]\n')
+    write(tmp_path, "lib/files.py", marker("save", "files") + "def save(): ...\n")
+    found = lines(run(tmp_path, "--for", "lib"))
+    assert found[0] == "[SHARED_MAP: for=lib package=- source=- topics=1 symbols=1 functions=0]"
+    assert found[1] == "[TOPIC: files count=1 symbols=save]"
+    assert lines(run(tmp_path, "--for", "lib", "--functions"))[1].startswith("[OK: no pyproject.toml or package.json")
+
+
+def test_an_undecodable_byte_does_not_stop_the_scan(repo: Path) -> None:
+    text = marker("load", "files") + "def load(): ...  # caf"
+    (repo / "libs/core/src/core/latin.py").write_bytes(text.encode() + b"\xe9\n")
+    assert '[TOPIC: files count=2 symbols="save load"]' in lines(run(repo, "--for", "app"))
+
+
+def test_links_lead_to_the_file_they_name(repo: Path) -> None:
+    (repo / "linked").symlink_to("app")
+    (repo / "libs/core/src/core/again.py").symlink_to("files.py")
+    found = lines(run(repo, "--for", "linked"))
+    assert found[0].startswith("[SHARED_MAP: for=app package=app ")
+    assert "[TOPIC: files count=1 symbols=save]" in found
+    outside = repo.parent / f"{repo.name}-link"
+    outside.symlink_to(repo)
+    assert lines(run(repo, "--for", str(outside / "app")))[0].startswith("[SHARED_MAP: for=app ")
+
+
 @pytest.mark.parametrize("name", ["put", "get", "list", "sweep"])
 def test_the_commands_of_the_retired_artifact_store_stay_unknown(name: str) -> None:
     result = CliRunner().invoke(cli, ["shared", name])
@@ -197,3 +250,14 @@ def test_json_holds_every_step(repo: Path) -> None:
     assert found["features"] == [{"path": ".", "count": 1}, {"path": "features/plan", "count": 2}]
     assert found["modules"][0] == {"path": "cli.py", "functions": ["main"]}
     assert found["notices"] == []
+    assert (found["python"], found["too_many"]) == (True, False)
+
+
+@pytest.mark.contract("CAP-HARN-shared-code#function-limit")
+@pytest.mark.contract("CAP-HARN-shared-code#unsupported-language")
+def test_json_tells_an_empty_list_from_a_limit_and_a_language(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    web = json.loads(run(repo, "--for", "web", "--functions", "--format", "json").stdout)
+    assert (web["python"], web["too_many"], web["modules"]) == (False, False, [])
+    monkeypatch.setattr(map_module, "FUNCTION_LIMIT", 2)
+    app = json.loads(run(repo, "--for", "app", "--functions", "--format", "json").stdout)
+    assert (app["python"], app["too_many"], app["modules"]) == (True, True, [])

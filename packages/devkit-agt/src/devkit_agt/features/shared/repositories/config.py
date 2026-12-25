@@ -52,12 +52,17 @@ def shared_config(data: Mapping[str, Any]) -> SharedConfig | None:
     return SharedConfig(tuple(topics), tuple(paths))
 
 
+def missing_paths(root: Path, config: SharedConfig) -> list[str]:
+    """The configured paths that do not exist; each would silently hide its symbols."""
+    return sorted({entry.path for entry in config.paths if not (root / entry.path).exists()})
+
+
 def load_shared_config(root: Path) -> SharedConfig | None:
     """The checked ``[tool.shared]`` of the project at ``root``; ``None`` when it is absent.
 
-    A configured path that does not exist is ``SHARED_CONFIG_INVALID``: it would silently hide its symbols.
+    A configured path that does not exist is ``SHARED_CONFIG_INVALID``.
     """
     config = shared_config(read_project_config(root))
-    if config is not None and (missing := [entry.path for entry in config.paths if not (root / entry.path).exists()]):
+    if config is not None and (missing := missing_paths(root, config)):
         raise SharedConfigError(f"[tool.shared]: paths that do not exist: {missing}")
     return config

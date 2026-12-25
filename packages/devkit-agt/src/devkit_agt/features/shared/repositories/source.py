@@ -7,6 +7,7 @@ directories are left out in the same way as for the rules.
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 
 from devkit_agt.features.rules import WorkspaceCache
@@ -16,6 +17,13 @@ from devkit_agt.features.shared.models.listing import Module, SharedSymbol
 from devkit_agt.features.shared.models.marker import SUFFIXES, parse_markers
 
 MANIFESTS = ("pyproject.toml", "package.json")
+
+
+def without_links(paths: Iterable[Path]) -> list[Path]:
+    """``paths`` without each symlink whose target is among them, so that one file is read under one name."""
+    listed = list(paths)
+    files = {path for path in listed if not path.is_symlink()}
+    return [path for path in listed if path in files or path.resolve() not in files]
 
 
 class SourceRepository:
@@ -46,12 +54,8 @@ class SourceRepository:
 
     def symbols(self, config: SharedConfig, directory: str) -> tuple[list[SharedSymbol], list[MarkerInvalidWarning]]:
         """The markers visible to a task in ``directory`` and a warning per marker that cannot be shown."""
-        files = {
-            self.cache.relative_name(path)
-            for entry in config.paths
-            if entry.visible_to(directory)
-            for path in self._files(entry)
-        }
+        paths = {path for entry in config.paths if entry.visible_to(directory) for path in self._files(entry)}
+        files = [self.cache.relative_name(path) for path in without_links(paths)]
         found: list[SharedSymbol] = []
         warnings: list[MarkerInvalidWarning] = []
         for name in sorted(files):
@@ -81,7 +85,7 @@ class SourceRepository:
 
         return [
             path.relative_to(base).as_posix()
-            for path in self.cache.find_files(base, extensions=(".py",))
+            for path in without_links(self.cache.find_files(base, extensions=(".py",)))
             if not is_nested(path.parent)
         ]
 

@@ -115,6 +115,8 @@ Supersedes in part `ADR-remove-unused-cli-options-without-shims`: the clause tha
 
 ## 6. Confirmation
 
+`ADR-shared-code-map` later gives the name `devkit shared` to the map of shared code. The artifact store and its commands stay removed.
+
 The acceptance criteria AC-01 to AC-09 of `SPEC-cli-prune-dist`: CLI tests for the unknown `devkit maintenance`,
 `devkit shared`, `devkit host status`, `devkit list` and `devkit recover` commands; configuration tests for leftover
 tables, the template and the effective configuration; `devkit status --bundles` and `devkit sync --recover` tests;

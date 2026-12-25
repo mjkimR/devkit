@@ -54,17 +54,17 @@ separates from an existing symbol. Opt-in rules check the markers and report equ
 19. **Move escalation**: IF a move changes a published interface, needs an undeclared dependency edge or a new package, THEN the planner MUST ask the
     user before the work starts.
 20. **Marker check**: `RULE-shared-marker` MUST report in targeted files a malformed marker, an unconfigured topic and a name that differs from an identified
-    declaration as errors.
+    declaration as errors, and an invalid `[tool.shared]` table or a configured path that does not exist in every run.
 21. **Marker placement**: `RULE-shared-marker-placement` MUST report in targeted files as a warning a marker outside the configured paths and a name marked twice under paths with
     the same `for` or once under a path without `for`.
 22. **Unidentified declaration**: IF the rule finds no declared name after a marker, THEN it MUST report no name mismatch.
 23. **Copy check**: WHEN a targeted Python file outside tests holds a top-level function equal to others in the repository, `RULE-function-copy` MUST report
     one warning that names each of them.
 24. **Equality**: The copy check MUST compare syntax trees without the function name, decorators, docstring and annotations, with parameters and local variables
-    numbered in order of appearance, and with every other name, literal and f-string text unchanged.
+    numbered in their scope in order of appearance, and with every other name, literal, f-string text and annotation of a nested class unchanged.
 25. **Size limit**: The copy check MUST ignore a function whose compared tree has fewer than `min_nodes` nodes (default 30).
 26. **Reasoned copy**: WHERE a `SEPARATE` comment above either function names the other one and a reason, the copy check MUST NOT report that pair.
-27. **Stale reason**: IF a `SEPARATE` comment in a targeted file names a missing or no longer equal function, THEN the copy check MUST report the comment.
+27. **Stale reason**: IF a `SEPARATE` comment in a targeted file names a function that is missing, not compared or no longer equal, THEN the copy check MUST report the comment.
 28. **Opt-in preset**: The rules MUST ship in the `shared-code` preset of the `harness` bundle and stay out of its default preset.
 29. **Marker decision**: WHERE `[tool.shared]` is configured, WHEN a change merges copies of a behavior into one new or existing symbol, its commit message, and
     its plan if there is one, MUST record whether it marks that symbol, with a reason.
@@ -98,13 +98,13 @@ def check_page(limit: int, offset: int, *, item: str = "item") -> None:
 
 | Line | Content |
 | --- | --- |
-| `SHARED_MAP` | `for`, `package`, `source` (the directory that function files are relative to) and the numbers of topics, symbols and functions |
+| `SHARED_MAP` | `for`, `package`, `source` (the directory that function files are relative to: `src/<name>` if every Python file lies in it) and the numbers of topics, symbols and functions |
 | `TOPIC`, `FEATURE` | First screen: the symbols of a topic, and the number of unmarked functions of a feature or directory |
 | `SHARED`, `USE_WHEN`, `NOT_WHEN` | `--topic`: the marker with path and line |
 | `MODULE` | `--functions`: the unmarked functions of a file |
 
 `--format json` prints one object with `for`, `configured`, `package`, `source`, `topics`, `features` and `notices`, plus `symbols` with `--topic` and
-`modules` with `--functions`.
+`modules`, `python` and `too_many` with `--functions`.
 
 | Code | Exit | Condition |
 | --- | --- | --- |

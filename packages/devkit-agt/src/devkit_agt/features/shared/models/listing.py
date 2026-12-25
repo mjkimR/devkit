@@ -76,7 +76,11 @@ class SharedMap:
             "features": [{"path": path, "count": count} for path, count in self.features],
             **({"symbols": [item.to_dict() for item in chosen]} if self.selected else {}),
             **(
-                {"modules": [{"path": item.path, "functions": list(item.functions)} for item in self.modules]}
+                {
+                    "python": self.python,
+                    "too_many": self.too_many,
+                    "modules": [{"path": item.path, "functions": list(item.functions)} for item in self.modules],
+                }
                 if self.modules is not None
                 else {}
             ),
