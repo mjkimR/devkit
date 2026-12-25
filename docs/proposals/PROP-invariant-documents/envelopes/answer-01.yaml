@@ -1,0 +1,31 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T15:20:49.962429Z'
+status: completed
+summary: q5 to q9 decided as recommended
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: q5
+  choice: pointer
+  decision: devkit docs show names each followed invariant document with its ID, path and rule count, and the docs context tells agents to read them before changing behavior.
+  by: user
+- question: q6
+  choice: digest-error
+  decision: devkit rules check fails and names the changed rules until a passing model run records the new text.
+  by: user
+- question: q7
+  choice: meaning-and-change
+  decision: Domain documents own meanings and relations, invariant documents own allowed changes, and such sentences move with their subject.
+  by: user
+- question: q8
+  choice: command
+  decision: A devkit command runs the models with an expected result per configuration; the project supplies the pinned checker, v1.7.4 at first, and a missing Java or checker is a failure.
+  by: user
+- question: q9
+  choice: beside
+  decision: Model files live in INV-<slug>/model/ beside INV-<slug>.md.
+  by: user
