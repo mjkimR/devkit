@@ -1,13 +1,13 @@
 ---
-id: PADR-human-decision-authority
+id: ADR-human-decision-authority
 title: Who may change a commitment
 summary: "For changes to shared commitments, we judge authority from the human decision and its limits at each affected statement, to protect both outcomes and freedom across moves, accepting review of the reasoning."
-proposal: PROP-human-decision-authority
-status: draft
+proposal: SPEC-human-decision-authority
+status: accepted
 created_at: 2026-12-25
 ---
 
-# [PADR-human-decision-authority] Who may change a commitment
+# [ADR-human-decision-authority] Who may change a commitment
 
 ## 1. Context & Problem Statement
 

@@ -131,7 +131,7 @@ links only. A reviewer checks omissions against known examples.
 Keep interface commitments with their capability and behavior with its current owner. Read the
 capability while it owns the rule, then the invariant once transferred. Use one source at a time.
 `PROP-invariant-documents` is accepted at the evidence revision with no matching Development branch.
-This design works in either order. `PROP-human-decision-authority` determines how to judge protection.
+This design works in either order. `SPEC-human-decision-authority` determines how to judge protection.
 `PROP-feature-intent` owns optional Intent semantics. `PROP-decision-context` owns task-specific
 delivery. Coordinate these contracts before implementing a reader that depends on them.
 
