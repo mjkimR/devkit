@@ -103,7 +103,11 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 4. **Register destination**: WHEN seeding or editing registers, writers MUST use `reference/background/`
    under the owning docs root.
 
-Check project and package roots independently. Previous prefixes include archived kind directories,
+Check project and package roots independently. A targeted reference fix checks the roots of
+its targets. A full reference fix checks the project, registered packages and any unregistered
+package whose documents it can rewrite.
+
+Previous prefixes include archived kind directories,
 `steering/`, dated `decisions/<YYYY-MM>/` and `materials/`. Ignore empty directories, root README,
 remarks and other roots. A bare decisions directory contains no record. Historical evidence and
 pinned release inputs keep their source paths.

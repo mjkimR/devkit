@@ -281,7 +281,13 @@ fixed entry name. Equivalent absolute or differently spelled existing targets ar
 The previous source `docs/materials/impeccable` is invalid. If files remain there, setup with
 the default source returns `LINK_SOURCE_INVALID` and a manual move instruction before writing.
 This includes an explicit path resolving to the default source. Empty directories do not block setup.
-Read-only inspection of the grouped source and setup with an unrelated custom source remain available.
+Setup reports a competing previous source before checking containment or Git symlink support.
+If the grouped source resolves under a previous project or package prefix in
+`CAP-DOCS-docs-bundle#conflicting-roots`, setup and inspection return `LINK_SOURCE_INVALID`
+even with `core.symlinks=false`. The manual move instruction names the first blocking old path.
+
+If the previous name points to a valid grouped source, use the grouped name for inspection.
+Setup with an unrelated custom source remains available.
 
 Classification order is tracked root, absent source, absent root, root nonlink, dangling link, literal target.
 A tracked root stays tracked. Replaced regular files compare with `cmp`; matching directories compare with Git's

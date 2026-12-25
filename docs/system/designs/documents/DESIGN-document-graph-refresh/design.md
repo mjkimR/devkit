@@ -48,6 +48,10 @@ Only the pinned commit can contain historical kind prefixes. Classify them by th
 while keeping paths and citation locations at that commit. The working tree and staged index use
 grouped paths alone.
 
+For project and package milestones, the pinned tree can use `roadmap/_archive/`,
+`work/roadmap/_archive/` or `_archive/roadmap/`. Each maps to `_archive/work/roadmap/`
+for classification. The index retains the original path and aliases.
+
 Construct both indexes through supplied readers, each with the settings of its own capture. Derive the nodes including
 history and namespace, apply the view, then extract the citations of every visible source. A hidden endpoint drops its
 citation and never reads as unresolved.

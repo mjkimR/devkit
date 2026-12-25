@@ -62,6 +62,11 @@ layout:
   anchor: proposal.md
 ```
 
+The complete path from `work_dir` and `unit_path` determines where the proposal lives.
+In a project or package docs root, `list` skips units under the previous `proposals/` path.
+Direct access to such a unit reports the manual move to `work/proposals/`.
+Writes under `work/proposals/` require the root check in `CAP-DOCS-docs-bundle#conflicting-writes`.
+
 - `new --workflow plan-proposal` creates the unit under the definition's layout and writes its anchor; `[UNIT: ...]` names the anchor.
 - `list` discovers units under every distinct layout in use (the project default plus each discovered definition's) and prints the anchor per row.
 - `next` (also `next --view requests`), `bind`, `handoff`, `answer`, `return`, `show --unit` and `envelope` take a unit directory. With `bind --workflow`, that definition's anchor MUST exist there. Without it, the engine looks for the project anchor and then every anchor a discovered definition declares: exactly one MUST be present. None is `UNIT_NOT_FOUND`; more than one is `ANCHOR_AMBIGUOUS`, resolved by passing `--anchor FILE` (every command above except `envelope check`, which only needs some anchor to be present). The binding (or the configured default) then selects the workflow, whose anchor MUST be the file that was found; otherwise `ANCHOR_MISMATCH` names both, and its fix is renaming the anchor or `bind --workflow <id>` with a workflow whose anchor is the found file.

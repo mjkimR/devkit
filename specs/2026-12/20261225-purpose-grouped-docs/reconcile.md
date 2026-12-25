@@ -3496,7 +3496,7 @@ The comparison starts at 8f5f780da. The promotion at a5c8bae08 took the proposal
 catalog, kept its decision and six evidence files and opened the dated spec. Its approvals remain
 at that revision. The temporary ungrouped evidence and decision paths existed only between
 commits. The 1,731 targets compare the branch endpoints.
-The first comparison covered 1,729 paths, including all 1,703 blueprint targets.
+All 1,704 blueprint targets appear in the diff. The 41 draft rules appear in their owning capabilities.
 The added `DESIGN-choice-identity` and `ADR-grouped-docs-only` are outside the relocated handoff inventory.
 
 Each removed path under the mapping in `ADR-purpose-grouped-docs` has one replacement with
@@ -3518,7 +3518,20 @@ same key. It cannot predict a population success rate. Planned direction and his
   visibility and installed roots. `ADR-grouped-docs-only` supersedes the installed layout clause.
   The live index, context provider and `CAP-DOCS-document-search` use grouped files only.
   The write preflight checks old prefixes independently in each required root.
-  Tests for `CAP-DIST-sync-and-transactions` exercise ordinary and locked skeleton planning
+  The targeted and full reference fixes in `test_grouped_writes.py` cover unregistered
+  package roots and retry after a manual move.
+- `CAP-DLV-uiux-improvement` covers the context-link helper. The integration tests in
+  `test_impeccable_context_links.py` check the old path and manual remedy for competing
+  copies and redirects before Git symlink support. They compare the tree before and after
+  refusal and preserve read-only inspection of a valid grouped source.
+- `CAP-DLV-workflow-orchestration` covers the full proposal path. The project and package
+  cases in `test_layouts_and_authoring.py` split the path across the workflow settings and
+  check listing, direct access and write refusal.
+- `CAP-TRACE-code-entrypoints#reconcile-document-side` covers historical targets.
+  The integration cases in `test_derive.py` bind a unique grouped or archived counterpart.
+  If both exist, derivation reports `conflicting-documents` and leaves the bundle intact.
+- `CAP-DIST-sync-and-transactions` owns skeleton write safety.
+  Tests exercise ordinary and locked skeleton planning
   against old background, dated decisions and archived files, with and without a grouped copy.
   Refusal preserves both copies. A retry after a manual move leaves customized files intact.
 - `CAP-DOCS-document-lookup` and `UC-find-the-right-documents` own passage retrieval. The query
@@ -3563,6 +3576,8 @@ same key. It cannot predict a population success rate. Planned direction and his
   `DESIGN-document-graph-refresh` owns current and pinned index refresh.
   The graph inputs repository hashes eligible files, reserved records and configuration.
   An unrelated file no longer changes the snapshot digest.
+  In `test_graph_inputs.py`, only the pinned snapshot recognizes all three previous milestone
+  archive prefixes for project and package roots. The alias resolves at the original path.
   `DESIGN-document-interactions` now uses occurrence `1397e8c9d40343ade639cf8da47db88b`
   from the grouped UX source. Graph paths for `UX-read-supporting-artifact` returned
   `m-ei-36d57a089c2585c5-9644fde0ff93c355`. Graph detail opened that handle.
