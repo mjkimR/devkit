@@ -1322,11 +1322,11 @@
     },
     ".agents/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
-      "sha256": "98a74287fe8b9d0f0e444de7299cba4734ef13ea96fd9304a1a747079c71027e"
+      "sha256": "86f35ca61d934501b3945715226c4a95d1389aa3cb9f1786b940a222b2e64354"
     },
     ".agents/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "98d7f1c2f43bd731e5e4ae5e0f7f8e66ab54bcb650883d96c031ca4fa07117df"
+      "sha256": "0c2f3d2397dcbe7728ba5da411b03df01d95e5ac764ed83022dcedaf68bce3f4"
     },
     ".agents/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -1338,7 +1338,7 @@
     },
     ".agents/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "7fea59f59bc5c44e53bab89db6c3b3eea68ccbcc9c8bea59524be5601cb84e83"
+      "sha256": "12c0c13dbea282d66f69e3316cf58a7e4885eb125aea970ee4d3c3805fcacebf"
     },
     ".agents/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -1350,7 +1350,7 @@
     },
     ".agents/skills/adaptive-dev/references/tiers.md": {
       "mode": 420,
-      "sha256": "9a39202060e9f3b6e43ebfe38ad037e4c601d6f597177bc2cf4512a08529be55"
+      "sha256": "fdbb34ac7ca68579d18c20a4c4fde2fb63ea720ccb29aefa6cd2b22bfe6cdda5"
     },
     ".agents/skills/app-uiux-improve/SKILL.md": {
       "mode": 420,
@@ -1802,11 +1802,11 @@
     },
     ".claude/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
-      "sha256": "98a74287fe8b9d0f0e444de7299cba4734ef13ea96fd9304a1a747079c71027e"
+      "sha256": "86f35ca61d934501b3945715226c4a95d1389aa3cb9f1786b940a222b2e64354"
     },
     ".claude/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "98d7f1c2f43bd731e5e4ae5e0f7f8e66ab54bcb650883d96c031ca4fa07117df"
+      "sha256": "0c2f3d2397dcbe7728ba5da411b03df01d95e5ac764ed83022dcedaf68bce3f4"
     },
     ".claude/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -1818,7 +1818,7 @@
     },
     ".claude/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "7fea59f59bc5c44e53bab89db6c3b3eea68ccbcc9c8bea59524be5601cb84e83"
+      "sha256": "12c0c13dbea282d66f69e3316cf58a7e4885eb125aea970ee4d3c3805fcacebf"
     },
     ".claude/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -1830,7 +1830,7 @@
     },
     ".claude/skills/adaptive-dev/references/tiers.md": {
       "mode": 420,
-      "sha256": "9a39202060e9f3b6e43ebfe38ad037e4c601d6f597177bc2cf4512a08529be55"
+      "sha256": "fdbb34ac7ca68579d18c20a4c4fde2fb63ea720ccb29aefa6cd2b22bfe6cdda5"
     },
     ".claude/skills/app-uiux-improve/SKILL.md": {
       "mode": 420,
@@ -2482,7 +2482,7 @@
     },
     ".devkit/managed/development/adaptive/roles/lead.md": {
       "mode": 420,
-      "sha256": "3dbfd1fea11cbd9dab1100fa06bef4c3ee99673440e8e3aaf6ef3c3bcea2dffc"
+      "sha256": "7bc9d20885f8f699a776de0015ab849efb7e9d9e2d4e2d46873aa335d51939d5"
     },
     ".devkit/managed/development/adaptive/roles/planner.md": {
       "mode": 420,
@@ -2494,7 +2494,7 @@
     },
     ".devkit/managed/development/adaptive/templates/current-context.md": {
       "mode": 420,
-      "sha256": "186bedf4192a56efc3ec7093caeb6de733a509ae9ba66017a093fd98b5ddc132"
+      "sha256": "b921630ece8f75098153bb46ef31db181fbd2df4b52051fdc7a7a401e7237eda"
     },
     ".devkit/managed/development/bundle.toml": {
       "mode": 420,
@@ -2646,11 +2646,11 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
-      "sha256": "98a74287fe8b9d0f0e444de7299cba4734ef13ea96fd9304a1a747079c71027e"
+      "sha256": "86f35ca61d934501b3945715226c4a95d1389aa3cb9f1786b940a222b2e64354"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "98d7f1c2f43bd731e5e4ae5e0f7f8e66ab54bcb650883d96c031ca4fa07117df"
+      "sha256": "0c2f3d2397dcbe7728ba5da411b03df01d95e5ac764ed83022dcedaf68bce3f4"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -2662,7 +2662,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "7fea59f59bc5c44e53bab89db6c3b3eea68ccbcc9c8bea59524be5601cb84e83"
+      "sha256": "12c0c13dbea282d66f69e3316cf58a7e4885eb125aea970ee4d3c3805fcacebf"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -2674,7 +2674,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/tiers.md": {
       "mode": 420,
-      "sha256": "9a39202060e9f3b6e43ebfe38ad037e4c601d6f597177bc2cf4512a08529be55"
+      "sha256": "fdbb34ac7ca68579d18c20a4c4fde2fb63ea720ccb29aefa6cd2b22bfe6cdda5"
     },
     ".devkit/managed/development/skills/spec-delegate/SKILL.md": {
       "mode": 420,

@@ -249,6 +249,7 @@ def test_a_lead_chooses_its_own_orchestration_within_its_paths() -> None:
     assert_rule(lead, "choose the pattern, the subagents and their number", "whose limits bind you too")
     assert "`../../skills/adaptive-dev/references/delegation.md`" in lead
     assert (BUNDLE / "adaptive/roles/../../skills/adaptive-dev/references/delegation.md").is_file()
+    assert_rule(lead, "note HEAD, `git status` and `git diff`", "HEAD moved only by commits you expected")
     assert_rule(lead, "compare the actual changes", "assigned paths", "other tasks in the worktree")
     assert_rule(lead, "checks the brief lists on the combined result")
     assert_rule(lead, "wait for every subagent you started")

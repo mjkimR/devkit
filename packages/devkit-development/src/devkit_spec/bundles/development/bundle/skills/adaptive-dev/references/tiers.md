@@ -4,7 +4,8 @@ You decide what to check, when and who checks it. Match the effort to what a mis
 
 ## What must hold before landing
 
-- The verification the project itself requires passes on the exact content you land. If it cannot pass, or the failure
+- The verification the project itself requires passes on the exact content you land, the task and batch checks its
+  extensions declare for the changed paths included. If it cannot pass, or the failure
   also exists on the base, land only when the user accepts that failure, and report it.
 - Report the commit you checked, the commands, the outcomes and what stayed unverified. Never infer a combined pass
   from the passes of its parts.

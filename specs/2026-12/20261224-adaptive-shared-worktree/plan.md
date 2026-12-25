@@ -9,9 +9,10 @@ spec: SPEC-adaptive-shared-worktree
 
 - `ADR-adaptive-host-discretion` states the direction. It retires seven decisions in whole: worktree isolation, a
   lead's shared worktree, coordinator-led delegation, check tiers, batch sequence, trial selection and single trial.
-- It replaces named clauses of eight more, which stay in force otherwise.
+- It replaces named clauses of ten more, which stay in force otherwise.
 - `CAP-DLV-adaptive-kernel#repository-preservation` holds: the attribution only reads.
-- Domain extensions keep their contract. Host-only paths, checks, gates and overlays resolve as before.
+- Domain extensions keep their contract: their declared checks belong to the project's required verification, and
+  Host-only paths, gates and overlays resolve as before.
 
 ## 2. Architecture Overview & Impact
 

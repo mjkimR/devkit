@@ -29,7 +29,7 @@ Try `/adaptive-dev Cut test time in half without losing coverage` on an SDD proj
 `uv run devkit config task-approach` and retains the task evidence on delegation and resume.
 To run several independent tasks at once, add `with lead`, as in
 `/adaptive-dev with lead: try a cache, fix the login bug and shorten the setup guide`. Each task gets its own lead,
-which dispatches subagents for its parts. Without it, the Host assigns every role directly.
+which dispatches subagents for its parts. Without it, the Host chooses how to split and delegate the work.
 The next ordinary request inherits the [project default](../../guides/INSTALL_GUIDE.md#adaptive-development).
 [Adopting an SDD baseline](../../guides/install/adaptive-dev-sdd-adoption.md) is a separate choice.
 

@@ -5,7 +5,7 @@ summary: "For adaptive development, we let the Host choose any orchestration tha
 status: accepted
 created_at: 2026-12-24
 proposal: SPEC-adaptive-shared-worktree
-supersedes: [ADR-worktree-isolated-parallel-workers, ADR-lead-shared-worktree, ADR-coordinator-led-adaptive-delegation, ADR-adaptive-check-tiers, ADR-adaptive-batch-sequence, ADR-adaptive-trial-selection, ADR-adaptive-single-trial, ADR-spec-worktree-orchestrator, ADR-adaptive-kernel-recast, ADR-leads-on-request, ADR-adaptive-steering, ADR-adaptive-extension-points, ADR-adaptive-doc-first-direction, ADR-adaptive-requires-document-system, ADR-adaptive-trial-evidence]
+supersedes: [ADR-worktree-isolated-parallel-workers, ADR-lead-shared-worktree, ADR-coordinator-led-adaptive-delegation, ADR-adaptive-check-tiers, ADR-adaptive-batch-sequence, ADR-adaptive-trial-selection, ADR-adaptive-single-trial, ADR-spec-worktree-orchestrator, ADR-adaptive-kernel-recast, ADR-leads-on-request, ADR-adaptive-steering, ADR-adaptive-extension-points, ADR-adaptive-doc-first-direction, ADR-adaptive-requires-document-system, ADR-adaptive-trial-evidence, ADR-orchestration-stance-as-docs-skill, ADR-adaptive-development-and-research]
 ---
 
 # [ADR-adaptive-host-discretion] The adaptive Host chooses its own orchestration
@@ -36,8 +36,8 @@ risk, but few prevented a loss that occurs in most runs, and together they slowe
 
 We leave orchestration to the Host, because it can weigh cost and risk for the task at hand.
 
-- The Host chooses the pattern, the subagents and their nesting, the worktrees, the records, the reviews and the order
-  of work. → `CAP-DLV-adaptive-development#host-discretion` (MAY)
+- The Host chooses the pattern, the subagents and their nesting, the worktrees, the boundary records, the reviews and
+  the order of work. → `CAP-DLV-adaptive-development#host-discretion` (MAY)
 - Two agents never edit one file in one worktree at the same time, because the edits overwrite each other. →
   `CAP-DLV-adaptive-development#one-writer-per-file` (MUST NOT)
 - Agents that write in one worktree share its index and HEAD, so one of them commits after the others stop. →
@@ -45,7 +45,7 @@ We leave orchestration to the Host, because it can weigh cost and risk for the t
 - Unfinished work of others is never discarded to clear the way. →
   `CAP-DLV-adaptive-development#unfinished-work-kept` (MUST NOT)
 - Discretion covers how the Host works, not what it may do. The user's goal, constraints and permissions, the project's
-  required verification and truthful reports stay binding. →
+  required verification, declared extension checks included, and truthful reports stay binding. →
   `CAP-DLV-adaptive-development#role-boundaries` (MUST), `CAP-DLV-adaptive-development#verified-landing` (MUST),
   `CAP-DLV-adaptive-development#truthful-verification` (MUST)
 - Recommendations stay recommendations. A new fixed limit on orchestration is added only when breaking it surely
@@ -77,9 +77,9 @@ Supersedes in part `ADR-adaptive-single-trial`: every decision clause, who compa
 
 Supersedes in part `ADR-spec-worktree-orchestrator`: the clause "`ADR-worktree-isolated-parallel-workers` retains its separate-worktree decision for independent adaptive writers, including nested adaptive writers" only.
 
-Supersedes in part `ADR-adaptive-kernel-recast`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" and the reviewer check in "Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command" only.
+Supersedes in part `ADR-adaptive-kernel-recast`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" and the reviewer check in "Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command", and "stays Host-authored" for `.devkit/adaptive-dev.md` as a fixed limit, only.
 
-Supersedes in part `ADR-leads-on-request`: the adaptive clauses on a lead's single boundary record, the Host's retained review, serial writers, the three-tier limit and independent comparison for adaptive development only; leads on request and every `orchestrate` clause remain in force.
+Supersedes in part `ADR-leads-on-request`: the adaptive clauses on a lead's single boundary record, the Host's retained review, serial writers, the three-tier limit and independent comparison, and the fallback to direct assignment with a notice, for adaptive development only; leads on request and every `orchestrate` clause remain in force.
 
 Supersedes in part `ADR-adaptive-steering`: the clause "Independent comparison stays in force" only.
 
@@ -90,6 +90,10 @@ Supersedes in part `ADR-adaptive-doc-first-direction`: clause 2 as a requirement
 Supersedes in part `ADR-adaptive-requires-document-system`: the clause that `ADR-worktree-isolated-parallel-workers` "stays in force unchanged" only.
 
 Supersedes in part `ADR-adaptive-trial-evidence`: the clause "Each trial ends at its own bound" as a requirement only.
+
+Supersedes in part `ADR-orchestration-stance-as-docs-skill`: the clause "Spec and adaptive-dev cite the skill as their base and keep only what their layer adds" for adaptive-dev only, whose Host follows the stance only where it agrees with this decision.
+
+Supersedes in part `ADR-adaptive-development-and-research`: the clause "Only the coordinator updates it" as a fixed limit; the Host keeps the current context and may hand an update to a role.
 
 ## 5. Consequences
 

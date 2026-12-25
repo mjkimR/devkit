@@ -120,7 +120,7 @@ When the method is uncertain, it tests local predictions and protects the strong
 16. **Unfinished work kept**: The Host and its subagents MUST NOT reset or overwrite unfinished work of the user or another agent
     to clear the way. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 17. **Role boundaries**: WHEN delegating, the Host MUST pass the goal, the user's constraints that apply and, to a writer, the
-    paths it may edit, and MUST NOT pass authority it lacks. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+    paths it may edit and the Host-only paths among them, and MUST NOT pass authority it lacks. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 18. **Interface identity**: WHEN parallel tasks depend on a shared interface, the Host SHOULD settle it first and name the
     agreed version to each task. An interface that outlives the work MAY be recorded as a planned capability rule or in a
     `status: planned` document.
@@ -145,15 +145,18 @@ When the method is uncertain, it tests local predictions and protects the strong
 25. **Kernel text boundary**: Kernel assets MUST name no domain bundle; a domain bundle customizes adaptive
     development only through its extension file and its own assets. Test:
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-26. **Verified landing**: The Host MUST land only content on which the verification the project requires has passed, unless the
-    user accepts the failure. The checks beyond it are the Host's choice. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+26. **Verified landing**: The Host MUST land only content on which the verification the project requires has passed, unless
+    the user accepts the failure. That verification includes the task and batch checks that the resolved extensions
+    declare for the changed paths. Every check beyond it is the Host's choice. Test:
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 27. **Named gates**: WHERE an extension declares a gate, the Host MUST run it only when a route or its own judgment calls it.
 28. **Interruption recovery**: On failure or interruption, the Host MUST stop or collect running agents and preserve dirty or unmerged
     work until its result is retained or the user agrees to drop it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-29. **Risk-based probes**: WHEN verifying a change, the Host SHOULD choose normal, relevant failure and integration probes from the
-    changed behavior and the consequence of failure.
+29. **Risk-based probes**: WHEN verifying a change, the Host SHOULD choose normal, relevant failure and integration probes from
+    the changed behavior and the consequence of failure. A reported probe MUST state its expected signal, the actual
+    interaction and outcome, the source identity and its limitation.
 30. **Probe classification**: IF a probe fails before valid product execution, THEN the coordinator MUST classify a harness or environment failure only on evidence and otherwise retain an unknown cause; product behavior remains unverified until a valid product probe passes.
-31. **No-progress diagnosis**: IF no assignment repair bound is supplied and two consecutive attempts produce the same symptom without material new diagnostic evidence, THEN the coordinator MUST change strategy before another equivalent attempt. Material evidence changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure. The trigger does not cap authorized work or establish completion.
+31. **No-progress diagnosis**: IF two consecutive attempts produce the same symptom without material new diagnostic evidence, THEN the coordinator SHOULD change strategy before another equivalent attempt. Material evidence changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure. The trigger does not cap authorized work or establish completion.
 32. **Useful recovery facts**: WHEN a failed approach affects the next action, the Host MUST retain its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; on resume the coordinator rechecks applicability.
 33. **Governing documents**: WHEN project documents govern a delegated task, the Host MUST name them to the agent by ID, or by
     absolute path where a document has no ID; the agent returns a conflict with one instead of resolving it
@@ -234,7 +237,7 @@ When the method is uncertain, it tests local predictions and protects the strong
     through `CAP-DIST-sync-and-transactions#task-continuity` before further work, and WHEN delegating it MUST pass that
     task on unchanged.
 57. **Unfinished task evidence**: WHEN checkpointing unfinished work, the Host MUST keep the original task object
-    with its project, goal, working source and assignment IDs in In flight through final verification and repair.
+    with its project, goal and working source, and who works on which paths, in In flight through final verification and repair.
 58. **Context ownership conflict**: IF ownership conflicts or an update could overwrite another task's facts,
     THEN the Host MUST defer the write until the owners agree on the current contents and intended update.
 59. **Refusal preservation**: WHEN refusing adaptive work or a conflicting context update, the Host MUST leave
@@ -423,16 +426,13 @@ retained behavior. Native capability/use-case/decision/milestone semantics apply
 them. The skill's `references/documents.md` holds the document linkage: retained behavior goes to a capability or use
 case, conceptual meaning to DOMAIN, implementation mechanisms/examples/datasheets to DESIGN, operational evidence
 and action-owner routing to OPS, structure and boundaries to architecture, and a retained choice to a decision when
-its reason or reopening condition matters later. Document writing is the batch document step: a `documenter` task
-under its own boundary snapshot receives the document targets and uncovered paths of
-`devkit adaptive plan --tier batch --base <batch base>`, the described source identity and governing documents, with
-one owner per document. The documenter compares that implementation with existing documents, updates warranted
-current-state documents or returns `undocumented` per path, returns conflicts to the Host and runs document checks,
-reporting unavailable checks as unverified. Its return includes changed paths, source identity and retained-item
-document mappings for the Host; current-context writes and final integration remain with the Host. Planned direction
+its reason or reopening condition matters later. The Host updates the documents itself or gives
+them to a `documenter`, from the document targets and uncovered paths of
+`devkit adaptive plan --tier batch --base <base>`. The writer compares the implementation with the existing documents,
+updates the warranted ones or marks a path `undocumented`, and reports a document check it could not run as unverified. Planned direction
 follows `CAP-DLV-adaptive-development#planned-direction-documents`.
 
-`.devkit/adaptive-dev.md` remains mutable project-owned Markdown that only the Host writes; no command writes it. The
+`.devkit/adaptive-dev.md` remains mutable project-owned Markdown that the Host keeps; no command writes it. The
 first non-blank line after its H1 title is `Source: <commit>`, the hexadecimal ID of the last work commit the record
 describes, and its H2 headings are, in this order:
 

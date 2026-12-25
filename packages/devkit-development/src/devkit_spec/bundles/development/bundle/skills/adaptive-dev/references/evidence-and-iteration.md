@@ -108,8 +108,7 @@ Reject faster pruning that drops it. Reopen that approach when it accounts for c
 2. Keep probes within existing authority, with no production writes. Record each expected signal with the step 8 evidence; mark unavailable probes unverified.
 3. If a probe fails before valid product execution, call it a harness or environment failure only when evidence supports that, else keep the cause unknown. Product behavior stays unverified until a valid product probe passes, including after a harness fix.
 4. Before another repair, compare the symptom, causal hypothesis, attempted change and new evidence.
-   Keep a task brief's own repair bound.
-   Without one, after two consecutive attempts show the same symptom without materially new diagnostic evidence, change strategy before another equivalent attempt:
+   After two consecutive attempts show the same symptom without materially new diagnostic evidence, change strategy before another equivalent attempt:
    write down the premise the failed attempts share, then make an observation that would differ if it were false.
 5. Evidence is material when it changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure; the same output repeated is not progress.
 6. Continue safe, useful diagnosis within authority; when the necessary action is unavailable, report the blocker and next action. The strategy-change trigger neither caps authorized work nor marks completion. Rerun affected checks before claiming the original behavior passed.

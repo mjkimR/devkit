@@ -19,9 +19,9 @@ until the owners agree on the current contents and intended update.
    Read the template without executing it. Preserve existing project content and record references instead of secrets or PII.
 2. Keep the H1 title, then a `Source: <commit>` line naming the last work commit the record describes by its hexadecimal commit ID of at least 7 digits, never `HEAD` or a branch name; commit the record after that commit.
 3. Keep the kernel headings in this order: `Goal and intended usage`, `Retained decisions and current choices`, `Documents`, `Run and verify`, `In flight`, `Open questions and limitations`, `Next useful action`; then append the extension headings `uv run devkit adaptive extensions show` lists.
-4. In `In flight`, keep the source identity, dirty or unmerged results, active ownership by assignment ID and the next recovery action of each; `uv run devkit adaptive boundary list` shows the recorded tasks, if any.
+4. In `In flight`, keep the source identity, dirty or unmerged results, who works on which paths, with the boundary task ID if one is recorded, and the next recovery action of each; `uv run devkit adaptive boundary list` shows the recorded tasks, if any.
    For each unfinished request, keep its unchanged `task` (including the original origin), goal, project,
-   working source and matching assignment IDs here in prose. Keep it through final verification and repair,
+   and working source here in prose. Keep it through final verification and repair,
    even when the sequence pointer drops. At the next update omit completed tasks.
    Keep binding constraints, a request for leads, pending requested comparisons and active convergence beside the matching task.
    Include the results in scope for finishing. Carry these facts in handoffs and omit them once the task ends.

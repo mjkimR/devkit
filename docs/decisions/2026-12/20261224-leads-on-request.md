@@ -12,7 +12,7 @@ supersedes: [ADR-adaptive-kernel-recast, ADR-adaptive-trial-selection]
 
 Superseded in part by `ADR-lead-shared-worktree`: the clause "An adaptive lead runs its writers one at a time, because it owns one worktree" only.
 
-Superseded in part by `ADR-adaptive-host-discretion`: the adaptive clauses on a lead's single boundary record, the Host's retained review, serial writers, the three-tier limit and independent comparison for adaptive development only; leads on request and every `orchestrate` clause remain in force.
+Superseded in part by `ADR-adaptive-host-discretion`: the adaptive clauses on a lead's single boundary record, the Host's retained review, serial writers, the three-tier limit and independent comparison, and the fallback to direct assignment with a notice, for adaptive development only; leads on request and every `orchestrate` clause remain in force.
 
 ## 1. Context & Problem Statement
 

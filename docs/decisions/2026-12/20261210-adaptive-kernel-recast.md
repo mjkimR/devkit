@@ -14,7 +14,7 @@ Superseded in part by `ADR-paired-development-installation`: the kernel bundle i
 
 Superseded in part by `ADR-leads-on-request`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" for a lead the user asks for and its subagents only.
 
-Superseded in part by `ADR-adaptive-host-discretion`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" and the reviewer check in "Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command" only.
+Superseded in part by `ADR-adaptive-host-discretion`: the clause "Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child budget exists" and the reviewer check in "Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command", and "stays Host-authored" for `.devkit/adaptive-dev.md` as a fixed limit, only.
 
 ## 1. Context & Problem Statement
 

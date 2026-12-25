@@ -65,5 +65,5 @@ retired.
 
 ### [AC-05] Landing stays honest
 - **Given** content ready to land
-- **When** the project's required verification fails on it
+- **When** the project's required verification, declared extension checks included, fails on it
 - **Then** it lands only when the user accepts the failure, and the report says so

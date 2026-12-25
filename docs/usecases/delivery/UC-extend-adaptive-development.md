@@ -49,8 +49,8 @@ formats are `DESIGN-adaptive-extension-schema`.
 7. The coordinator resolves the extensions at the start of product work; the system prints the kernel and domain
    roles, the merged checks, the gate, the routes and the headings with project-relative paths
    (`CAP-DLV-adaptive-kernel`).
-8. The coordinator does the work and lists engine-implementer in every `implementer` brief. It uses the checks, roles and
-   document targets that the task and batch plans list, and calls the playtest gate when a route or its judgment asks
+8. The coordinator does the work and lists engine-implementer in every `implementer` brief. It runs the checks that the
+   task and batch plans list, uses their roles and document targets by judgment and calls the playtest gate when a route or its judgment asks
    for it. It may record and audit each task's boundary (`CAP-DLV-adaptive-kernel`).
 9. The coordinator updates the current-context record with the kernel and domain headings and the `Source:` commit;
    the system reports the record valid and current, and the batch lands (`CAP-DLV-adaptive-kernel`).
@@ -95,7 +95,7 @@ formats are `DESIGN-adaptive-extension-schema`.
 ## 4. Postconditions
 
 - **Success guarantee**: the domain bundle carries a checked extension pinned by its own tests; the consuming project
-  resolves the domain roles, overlays, checks and gate together with the kernel; the landed batch passed its domain
+  resolves the domain roles, overlays, checks and gate together with the kernel; the landed content passed its domain
   checks, and the current-context record names its domain headings and the landed `Source:` commit. No kernel asset
   changed.
 - **Minimal guarantee**: a refused or invalid extension yields no merged result; the kernel commands leave tracked

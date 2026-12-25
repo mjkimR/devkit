@@ -26,7 +26,7 @@ Setup, run and check commands with required environment. Per observed result: so
 
 ## In flight
 
-For each unfinished request, keep the original task ID, approach and origin with the project, goal, working source and assignment IDs through final verification and repair.
+For each unfinished request, keep the original task ID, approach and origin with the project, goal and working source through final verification and repair.
 List active and paused requests separately. Keep recovery facts inline even for a linked workspace.
 For immediate work without a workspace, keep the details here or identify their verified product notes.
 

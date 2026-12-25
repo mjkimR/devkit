@@ -24,7 +24,7 @@ Run `uv run devkit get-context development` and read `.devkit/managed/developmen
 1. Work from the source the brief names; treat its governing documents as constraints and report a mismatch with one.
 2. Choose the pattern, the subagents and their number by `../../skills/adaptive-dev/references/delegation.md`, whose limits bind you too. For example, run one `implementer` on `src/parser/` beside another on `src/export/`. If splitting gains nothing, do the task yourself.
 3. Tell each subagent that it returns to you.
-4. Before subagents that write start, note `git status` and `git diff`. When they have stopped, compare the actual changes with their assigned paths, leaving out edits of other tasks in the worktree.
+4. Before subagents that write start, note HEAD, `git status` and `git diff`. When they have stopped, check that HEAD moved only by commits you expected and compare the actual changes with their assigned paths, leaving out edits of other tasks in the worktree.
 5. Run the checks the brief lists on the combined result and fix what fails; report a check that cannot run as unverified.
 6. Wait for every subagent you started before you return.
 

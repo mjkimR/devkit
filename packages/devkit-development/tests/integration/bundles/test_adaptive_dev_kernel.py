@@ -147,6 +147,8 @@ def test_the_fixed_limits_are_exactly_four() -> None:
     """ADR-adaptive-host-discretion: a further limit needs a decision that names the loss it prevents."""
     limits = _delegation("Limits")
     assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
+    intro, *_ = limits.partition("1. ")
+    assert len(intro.split("\n\n")) <= 3 and not re.search(r"^[-*] ", limits, re.MULTILINE)
     assert_rule(limits, "only one agent at a time edit a given file in a worktree", "in sequence", "its own worktree")
     assert_rule(limits, "several agents write in one worktree", "only one commit there", "others have stopped")
     assert_rule(limits, "unfinished work", "never reset or overwrite")
@@ -157,7 +159,8 @@ def test_the_fixed_limits_are_exactly_four() -> None:
 def test_a_brief_carries_what_an_agent_needs() -> None:
     brief = _delegation("Brief")
     assert_rule(brief, "the goal", "what to return")
-    assert_rule(brief, "paths it may edit", "whether it may commit")
+    assert_rule(brief, "paths it may edit", "Host-only path", "whether it may commit")
+    assert_rule(brief, "nesting needs a `lead`", "`implementer` and `reviewer` cannot")
     assert_rule(brief, "whether it may start subagents or talk to other agents")
     assert_rule(brief, "checks to run", "governing documents", "user constraints", "agreed interface")
     assert_rule(brief, "repository-wide", "formatter", "report a failure outside them")
@@ -175,7 +178,8 @@ def test_boundary_records_are_an_aid_with_stated_limits() -> None:
     aids = _delegation("Aids")
     for command in ("boundary snapshot", "boundary check", "boundary audit", "boundary clear"):
         assert command in aids
-    assert_rule(aids, "audit all of them before you commit or clear any", "clear finished records first")
+    assert_rule(aids, "audit all of them before you commit or clear any")
+    assert_rule(aids, "before a new round of writers", "clear the records left from the last one")
     assert_rule(aids, "cannot tell which writer edited a path", "your own edits")
 
 
@@ -197,6 +201,7 @@ def test_only_the_projects_required_verification_binds_landing() -> None:
     tiers = (REFERENCES / "tiers.md").read_text()
     must = tiers.split("## What must hold before landing", 1)[1].split("\n## ", 1)[0]
     assert_rule(must, "verification the project itself requires passes", "exact content you land")
+    assert_rule(must, "task and batch checks its extensions declare for the changed paths")
     assert_rule(must, "exists on the base", "user accepts that failure", "report it")
     assert_rule(tiers, "`uv run devkit adaptive plan --tier batch --base <base>`", "declared")
     assert_rule(tiers, "`ADAPTIVE_PROJECT_CHECK_MISSING`", "complete verification")
@@ -233,7 +238,7 @@ def test_current_context_is_host_written_with_headings_source_and_in_flight_fact
         "`in flight`",
         "source identity",
         "dirty or unmerged results",
-        "active ownership",
+        "who works on which paths",
         "next recovery action",
         "`uv run devkit adaptive boundary list`",
     )

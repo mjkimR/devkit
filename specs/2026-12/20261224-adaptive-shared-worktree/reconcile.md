@@ -8,6 +8,14 @@ targets:
     resolution: modified
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md
     resolution: modified
+  - file: docs/capabilities/harness/CAP-HARN-agent-guidance.md
+    resolution: modified
+  - file: docs/architecture/ARCH-05-2-components.md
+    resolution: modified
+  - file: docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md
+    resolution: modified
+  - file: docs/decisions/2026-11/20261102-adaptive-development-and-research.md
+    resolution: modified
   - file: docs/capabilities/distribution/CAP-DIST-agent-projections.md
     resolution: modified
   - file: docs/decisions/2026-11/20261106-skill-local-swarm-roles.md
@@ -72,7 +80,9 @@ formal_docs:
 | AC-04 | `ADR-adaptive-host-discretion` |
 | AC-05 | `CAP-DLV-adaptive-development#verified-landing`, `CAP-DLV-adaptive-development#truthful-verification` |
 
-- `ADR-adaptive-host-discretion` supersedes seven decisions in whole and named clauses of eight more.
+- `ADR-adaptive-host-discretion` supersedes seven decisions in whole and named clauses of ten more.
 - Citations of removed rules in older decisions lose their trace; renamed rules are cited by their new slug.
 - The glossary entries for the task tier, batch tier, batch sequence and lead follow the new meaning.
+- Choosing probes and changing strategy after repeated failures become recommendations. Reporting a probe with its
+  expected signal and actual outcome stays required.
 - The existing entrypoints cover the changed files. No planned rule, source feedback or deferred work applies.

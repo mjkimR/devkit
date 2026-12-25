@@ -77,7 +77,7 @@ entrypoints:
 - **6b.** Missing verification evidence stays unverified. The agent returns to step 4 for available checks or reports the gap at step 7.
 - **6c.** Work ready to land: the project's required verification passes on the exact content, or the user accepts the failure (`CAP-DLV-adaptive-development#verified-landing`). The Host adds the reviews and checks it judges useful. Where retained behavior, structure or choices changed, it updates the documents that describe them or has a `documenter` do it, removes the marker of a delivered planned rule or sets a delivered planned document `active`, and runs `uv run devkit rules check` on changed documents. An unavailable check is reported as unverified; resumes at step 6.
 - **6d.** If the verified result falls short, the Host revisits invalidated choices and returns to step 4 while useful work remains within actual limits and the active mode. Otherwise it reports the shortfall at step 7.
-- **7b.** Failure/interruption: the Host collects or stops children, preserves dirty/unmerged results and active ownership, and records the unfinished task, goal, project, source identity, failed checks, active assignment boundaries and the next recovery action in the In flight section of current context before cleanup; the use case pauses.
+- **7b.** Failure/interruption: the Host collects or stops running agents, preserves dirty/unmerged results and active ownership, and records the unfinished task, goal, project, source identity, failed checks, active assignment boundaries and the next recovery action in the In flight section of current context before cleanup; the use case pauses.
 - **7d.** If another writer owns the update or current facts could be lost, the Host defers the write until ownership and content agree, then returns to step 7.
 - **7a.** Explicit SDD adoption request: the agent explains preparing SDD assets while adaptive development remains active and routes to the separately available baseline procedure; this use case ends without activating SDD.
 - **7c.** Retained behavior, structure or choice: from the document targets and uncovered paths `uv run devkit adaptive plan --tier batch --base <batch base>` lists, the Host maps each one in current context to its document ID, or its path where the document has no ID, or marks it `undocumented`, linking rather than copying content; a project that has no document yet records that fact and gets no seeded tree; resumes at step 7.
@@ -258,10 +258,10 @@ scratchpad.
 | PE1 · 5b3, 5f | Three independent writers | A scheduling race corrupts a clean build | Stop the trial before another probe, keep what may be needed and redirect the effort to a cold-cache challenge. |
 | PE2 · 5f, 6, 6a | A faster build passes scoped checks | Its exact contents skip a required test | Exclude it. Check the selection again in the combined tree. A failure of the required verification holds landing. |
 | PE3 · 5f, 5f2 | The base changes or two candidates are combined | Earlier comparisons no longer apply | Repeat the affected comparison on common inputs. If evaluation is unavailable or all fail, preserve the verified result and report the gap. |
-| PE4 · 3a, 5f1, 7b | No isolation and an interrupted dirty edit | Ownership is uncertain | Preserve the work and boundary, reconcile current context against actual edits and reject stale evidence before resuming serially. Wait if the same start cannot be verified. |
-| PE4b · 5f1, 6 | Two eligible edits need one path | The first result wins after its checks, preservation and release allowed the second assignment to pass the overlap check | Reapply the first in a fresh task from the verified start. Repeat task checks, match the exact artifact and obtain fresh independent evidence before integration. |
-| PE5 · 5, 6 | One known fix | No comparison could change the decision | Apply the fix directly with ordinary task and batch checks. |
-| PE6 · 3a, 5f, 5g | Two approaches ran in sequence and one failed | Work resumes in convergence with one finalist | Preserve the competing origin. Require independent reproduction of the baseline and survivor before selection. With no comparable evidence, retain the verified build and report the gap. |
+| PE4 · 3a, 5f1, 7b | A trial was interrupted with unfinished edits | Ownership is uncertain | Preserve the work, compare current context with the actual edits and recheck stale evidence before continuing. |
+| PE4b · 5f1, 6 | Two trials edit the same path | The first result wins after it was dropped | Run the trials in separate worktrees or in sequence. Apply the first result again and check the exact contents before integration. |
+| PE5 · 5, 6 | One known fix | No comparison could change the decision | Apply the fix directly with its usual checks. |
+| PE6 · 3a, 5f, 5g | Two approaches ran in sequence and one failed | Work resumes in convergence with one finalist | Check the survivor's exact contents against the baseline before selection. Without a passing check, retain the verified build and report the gap. |
 
 ### Scenario 22: Steer work in progress
 
@@ -270,7 +270,7 @@ scratchpad.
 | 4b, 4c | Two active writers | The owner mentions caching, then uses `/steer consider caching` | Keep both writers running and assess caching once. Skip a probe that cannot change the choice. |
 | 4b, 5a | Independent storage and rendering | The owner corrects the database type and requires local storage | Recheck dependent decisions and keep rendering work moving. |
 | 5g, 6d | A verified 65-second run against a 50-second goal | The owner invokes `/steer converge` | Verify the retained scope, report the 15-second gap and leave caching as a note. |
-| 3a, 5g | A converging task with a pending batch | A new session restores the task | Keep the batch deferred. Only `/steer resume` permits renewed exploration. |
+| 3a, 5g | A converging task with a pending batch | A new session restores the task | Keep the batch deferred until the user asks to continue exploring, by `/steer resume` or in plain words. |
 | 5a, 5g | Only remote storage is available during convergence | The owner requires local storage | Block the incompatible result, defer the redesign and continue independent finishing work. |
 | 4b, 7b | A writer has uncommitted changes | The owner invokes `/steer stop` | Halt product work, preserve the changes and ownership, and record recovery without starting integration. |
 

@@ -35,6 +35,8 @@ Superseded in part by `ADR-post-merge-verification`: the premerge project/sessio
 
 Superseded in part by `ADR-skill-local-research-roles`: the registered research-role projection and role-policy migration clauses only; bundle ownership, optionality and retained materials remain unchanged.
 
+Superseded in part by `ADR-adaptive-host-discretion`: the clause "Only the coordinator updates it" as a fixed limit; the Host keeps the current context and may hand an update to a role.
+
 ## 1. Context & Problem Statement
 
 Independent document assets do not deactivate installed SDD runtime extensions, and an application-specific reader

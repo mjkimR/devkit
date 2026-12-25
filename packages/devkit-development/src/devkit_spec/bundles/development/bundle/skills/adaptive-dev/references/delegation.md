@@ -32,8 +32,9 @@ together. Keep that request until the task ends or the user withdraws it.
 Give each agent what it needs to finish without asking back:
 
 - the goal, the material to read and what to return;
-- for a writer, the paths it may edit and whether it may commit;
-- whether it may start subagents or talk to other agents, when it should;
+- for a writer, the paths it may edit, any Host-only path among them and whether it may commit;
+- whether it may start subagents or talk to other agents, when it should. Nesting needs a `lead` or another agent that
+  can start subagents; `implementer` and `reviewer` cannot;
 - the checks to run, the governing documents and user constraints that apply, and any agreed interface it depends on;
 - the unchanged `task` (`task_id`, `approach`, `origin`).
 
@@ -61,7 +62,7 @@ paths, the check results and anything unverified."
   `uv run devkit worktree start|status|finish` on a `dev-<slug>` branch, else by the project's Git procedure.
 - **Boundary records**: when several writers run, `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`
   records a scope, `boundary check` finds overlaps within a worktree, `boundary audit --task <id>` finds edits outside the scope and `boundary clear --task <id>` removes the record.
-  An audit leaves out what another recorded task of the worktree changed inside its own scope, so audit all of them before you commit or clear any, and clear finished records first.
+  An audit leaves out what another recorded task of the worktree changed inside its own scope, so audit all of them before you commit or clear any. Before a new round of writers, clear the records left from the last one.
   Let a follow-up on the same paths continue under the returned task's record. An audit cannot tell which writer edited a path, and it also reports your own edits.
 - Check what an agent returns against the actual change before you rely on it.
 
