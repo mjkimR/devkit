@@ -110,10 +110,11 @@ Other documents own these neighbours:
    references in a live record is allowed.
 8. **Standalone workspace**: WHERE a workspace takes no queued request, it MAY omit pickup evidence.
 9. **Draft claim**: A formal draft is claimed by the task that first publishes its `plan-<slug>` branch where every
-   clone can see it, and only WHILE that branch exists. Adoption records its task but claims nothing, and that record
-   does not conflict with a later claim by another task. Once the branch is gone, any task may claim the draft. A
-   draft MUST NOT return to `Queued`: a postponed draft stays a draft, and abandoned work is rejected. Postponing alone
-   keeps the claim.
+   clone can see it, and only WHILE that branch exists. The claim MUST start the branch with a commit of its own that
+   names the task, so that two claims never publish the same commit. A retry looks for its claim on that branch.
+   Adoption records its task but claims nothing, and that record does not conflict with a later claim by another task.
+   Once the branch is gone, any task may claim the draft. A draft MUST NOT return to `Queued`: a postponed draft stays a
+   draft, and abandoned work is rejected. Postponing alone keeps the claim.
 10. **Leftover branch**: IF a `plan-<slug>` branch exists while the published ref holds no formal proposal or spec for
     it, THEN the Host MUST report it. The task that published the branch MAY remove it. In a session of another task, or
     if that task cannot be established, the Host MUST remove it only after the user's approval. The removal is
@@ -127,10 +128,11 @@ Other documents own these neighbours:
    task, source and assignments, and its checkpoint if one survives.
 3. **Retry reuses**: WHEN a retry finds its own change in the published history, the Host MUST reuse that result and
    MUST NOT apply the change again, even if later changes followed. The change is recognized by an identifier that
-   survives rewritten commits, never by the commit hash alone.
+   survives rewritten commits, never by the commit hash alone. IF the retry has lost that identifier, THEN it MUST reuse
+   only a pickup or a return whose published evidence proves that it is the task's own.
 4. **Retry rebuilds**: WHEN a retry does not find its own change and the rules still allow it at the observed tip, the
-   Host MUST rebuild it from that tip. A change counts as not found only if the complete history would show it.
-   Otherwise the Host reports and stops.
+   Host MUST rebuild it from that tip. A change counts as not found only if the retry knows its
+   identifier and the complete history would show it. Otherwise the Host MUST NOT rebuild it; it reports and stops.
 5. **Competing claim**: IF another task holds the published claim, THEN the Host MUST report that owner and stop,
    except for a change under `INV-request-ownership#ordered-change`.
 6. **Unknown outcome**: IF a retry can establish neither the source, a claim nor a published disposition, THEN the

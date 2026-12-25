@@ -1,0 +1,134 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T15:32:09.246942Z'
+status: completed
+summary: round 1; the kind and the shared runner are feasible and proportionate; the transition is under-declared and the run record can pass after a merge that no run covered. 5 P1, 10 P2, 4 P3.
+findings:
+- issue: The run record holds separate digests and nothing that binds them to one run.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:244 (lens: feasibility) (lens: necessity)'
+  failure_condition: Two branches change different rules, each runs the model and records it. The record merges without a conflict and every digest matches, although no run covered the combination.
+  suggested_action: Add one digest over all inputs, compared first; keep the single digests to name what changed.
+  resolution: open
+  severity: P1
+- issue: 'The design widens clauses of accepted ADRs that no PADR supersedes: ADR-docs-root-archive-placement, ADR-living-spec-lifecycle-status, ADR-scoped-evidence-sources decision 1 and ADR-rule-references clauses 4 and 8.'
+  evidence: 'docs/proposals/PROP-invariant-documents/decisions/PADR-invariant-documents.md:61-63 (lens: feasibility) (lens: necessity); docs/decisions/2026-12/20261207-docs-root-archive-placement.md:41'
+  failure_condition: A retired invariant document or an INV ID in an evidence source follows the new rule and violates an accepted ADR.
+  suggested_action: Declare each partial supersession and list the files in targets, or drop the change that needs it.
+  resolution: open
+  severity: P1
+- issue: The checker pin goes into [tool.docs.models], but a MUST of CAP-DOCS-namespaces allows only namespaces and evidence.
+  evidence: 'docs/capabilities/documents/CAP-DOCS-namespaces.md:44 (lens: feasibility); docs/proposals/PROP-invariant-documents/target-docs.md:238'
+  failure_condition: The key fails with DOCS_CONFIG_INVALID in every reader and in the whole rules run.
+  suggested_action: Add CAP-DOCS-namespaces to targets, draft the key set and say who validates the content.
+  resolution: open
+  severity: P1
+- issue: The blueprint lists 14 removed rules and omits the rules that stay but shrink, one follower and one domain document.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:283-296 (lens: feasibility) (lens: necessity); docs/capabilities/governance/CAP-GOV-spec-rules.md:106; docs/domain/delivery/DOMAIN-feedback-lifecycle.md:109-113'
+  failure_condition: Development follows the table and the same MUST stands in two documents, against the Complete subject draft. The edits exist only in an uncommitted worktree.
+  suggested_action: Draft every shrunk rule, add CAP-GOV-spec-rules to the followers and DOMAIN-feedback-lifecycle to targets.
+  resolution: open
+  severity: P1
+- issue: 'The reason why INV-1001 is no valid document ID is wrong: the word-led rule is a path check, and the ID grammar accepts a digit.'
+  evidence: 'docs/proposals/PROP-invariant-documents/proposal.md:167-168 (lens: feasibility); packages/devkit-docs/src/devkit_docs/features/documents/models/ids.py:47'
+  failure_condition: A consuming project that writes an invoice number in a code span gets an unresolved ID as an error after the upgrade.
+  suggested_action: Require a letter in the first slug segment in the grammar itself and keep INV out of the number-based forms.
+  resolution: open
+  severity: P1
+- issue: Model freshness does not say where it reports when the invariant document is not among the targets.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:204-209 (lens: feasibility)'
+  failure_condition: A commit that changes only a model file, the manifest or the pin passes the gate with a stale record.
+  suggested_action: Report at the changed file; recheck every modelled document when the configuration changes.
+  resolution: open
+  severity: P2
+- issue: A retired invariant document stays subject to the freshness error.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:204 (lens: feasibility)'
+  failure_condition: A later checker pin makes the archived document fail every whole-workspace check.
+  suggested_action: Exempt retired documents in both rules.
+  resolution: open
+  severity: P2
+- issue: Mechanical ID rewrites change rule digests.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:244-246 (lens: feasibility)'
+  failure_condition: devkit rules fix rewrites a cited ID in a modelled rule and so creates an error that needs Java and a full run.
+  suggested_action: Mask the document part of references to other documents.
+  resolution: open
+  severity: P2
+- issue: The planned CI run has no trigger.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:321-322 (lens: feasibility); .github/workflows/ci.yml:16-23'
+  failure_condition: The ci workflow does not run on push, so a changed model never runs there at that point, and nothing else checks the real checker.
+  suggested_action: Name the nightly and release run and what checks a local change.
+  resolution: open
+  severity: P2
+- issue: The test for [planned] rules is to run the commands, but most rules bind the Host, and the shared-backlog instruction it follows does not state the settled ones.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:294-299 (lens: feasibility) (lens: necessity); packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/shared-backlog.md:57-164'
+  failure_condition: Rules such as landing-check land as current behavior although no agent is told to follow them.
+  suggested_action: 'Decision needed: carry the settled Host rules into shared-backlog in the last wave (recommended), or land them as [planned] and name the follow-up.'
+  resolution: open
+  severity: P2
+- issue: The blueprint contradicts the PADR on one ADR, the proposal excludes docs/decisions/ although targets lists files there, and two capability-only rules are missing.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:315-316 (lens: feasibility) (lens: necessity); docs/proposals/PROP-invariant-documents/proposal.md:20; docs/capabilities/governance/CAP-GOV-spec-rules.md:560-583; docs/capabilities/documents/CAP-DOCS-contract-evidence.md:184'
+  failure_condition: Development writes a wrong pointer, respects an exclusion that leaves broken citations, and planned invariant rules never reach the inventory.
+  suggested_action: Correct the ADR entry and the boundaries and draft both rules.
+  resolution: open
+  severity: P2
+- issue: Where a settled rule differs from current behavior, the current rule is deleted and the new one lands as [planned].
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:282-299 (lens: necessity)'
+  failure_condition: No document states the live rule, for example the current retry match.
+  suggested_action: Move the current text as the active rule and add the settled text as a planned rule that replaces it.
+  resolution: open
+  severity: P2
+- issue: The freshness check conflicts with the Doc-first lane and with removing a marker.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:204-207 (lens: necessity); docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:141-147'
+  failure_condition: A session adds one planned rule and gets an error that the lane does not let it clear.
+  suggested_action: Exclude the marker from the digest and say which rules the record covers.
+  resolution: open
+  severity: P2
+- issue: Nothing compares the rules that a model covers with the rules of the document.
+  evidence: 'docs/proposals/PROP-invariant-documents/materials/request-ownership-model/Decisions.tla:303 (lens: necessity); docs/proposals/PROP-invariant-documents/proposal.md:112'
+  failure_condition: A rule is added, the unchanged model passes and the record vouches for a rule the model never names.
+  suggested_action: List the rule IDs by kind of check in the manifest and report a difference; drop the hand-written list from the document.
+  resolution: open
+  severity: P2
+- issue: The proposal's stop criterion that replaced statements cannot be removed is met in part, and no document says how it was judged.
+  evidence: 'docs/proposals/PROP-invariant-documents/proposal.md:192-198 (lens: necessity); docs/proposals/PROP-invariant-documents/materials/20261224-invariant-documents-trial.md:27-29'
+  failure_condition: The user accepts without knowing that 79 of 210 rules stay in bundle text and need a comparison by hand.
+  suggested_action: 'Decision needed: record the result of the three criteria and confirm that shipped bundle text does not trigger the second one (recommended). Name the fallback as a rejected option.'
+  resolution: open
+  severity: P2
+- issue: The expected result temporal names no property.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:230-232 (lens: feasibility)'
+  failure_condition: A configuration with two temporal properties fails for the wrong one and counts as expected.
+  suggested_action: Require exactly one property in such a configuration.
+  resolution: open
+  severity: P3
+- issue: Isolated runs does not cover the trace files that TLC may write beside the module.
+  evidence: 'docs/proposals/PROP-invariant-documents/target-docs.md:253-254 (lens: feasibility)'
+  failure_condition: Expected failures leave files in the model directory.
+  suggested_action: Run on a copy outside the workspace.
+  resolution: open
+  severity: P3
+- issue: The location of the checker pin is marked as the user's decision, but the user approved a different place.
+  evidence: 'docs/proposals/PROP-invariant-documents/decisions/PADR-invariant-models.md:55-56 (lens: necessity); docs/proposals/PROP-invariant-documents/materials/20261225-invariant-planning-options.md:113-114'
+  failure_condition: A later reader does not reopen it. Each new worktree also starts without the untracked checker.
+  suggested_action: 'Decision needed: confirm the pin in .devkit/config.toml (recommended) and say how a worktree finds the checker.'
+  resolution: open
+  severity: P3
+- issue: The review of the kind has no trigger that must occur.
+  evidence: 'docs/proposals/PROP-invariant-documents/proposal.md:200-202 (lens: necessity)'
+  failure_condition: Only one subject ever moves, and the condition that questions the kind never occurs.
+  suggested_action: 'Decision needed: add a date beside the third subject (recommended), or name the next subjects.'
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: feasibility = items 3-5; necessity = items 1, 2 and 6'
+- Fresh reviewer contexts; tree, index and HEAD unchanged across the batch
+unverified_areas:
+- No model, test or rules check was run by the reviewers
+- The TLA+ modules were not compared with the 67 rules
+- Viewer effort for the new kind
+checks: {}
+diff_scope:
+  base: 0864d2b402cdca0ae2f20e92ae8c6b15813f25d2
+  head: 0e03d6269fcc839812b992b5821f228b907aea46
+activity_effort: high

@@ -2,7 +2,7 @@
 id: PROP-invariant-documents
 title: Collect behavior rules in invariant documents
 summary: "Add an INV document kind that owns every behavior rule of one subject, narrow capabilities to purpose, scope and interface commitments, and check subjects with states by a TLA+ model."
-status: draft                         # draft | reviewing | accepted
+status: accepted                         # draft | reviewing | accepted
 created_at: 2026-12-24
 target_area: capabilities/documents/
 namespace: global
@@ -14,10 +14,13 @@ boundaries:
   owns:
     - capabilities/documents/
     - capabilities/delivery/
+    - capabilities/governance/
+    - extensions/devkit-viewer/
+    - scripts/
+    - .github/workflows/
     - packages/devkit-docs/src/devkit_docs/
     - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
   excludes:
-    - docs/decisions/
     - extensions/devkit-dispatch/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 workflow: sdd-proposal
@@ -48,26 +51,20 @@ event an outcome, missing and conflicting rules are found by a check and not by 
 
 ## 2. Technical Spike Questions
 
-`MAT-invariant-documents-trial` answers Q1 to Q3 for request ownership: sorting is reliable, `docs/` grows, and agents
-answer about equally well. Q4 to Q9 stay open for Planning.
+All nine questions are answered. `MAT-invariant-documents-trial` holds the evidence for Q1 to Q3 and
+`MAT-invariant-planning-options` the compared options for Q4 to Q9.
 
-- **Q1**: Does the sorting question in section 3 place sentences reliably? Let two agents sort the same sentences
-  independently and compare. Record every disagreement and the wording that settles it.
-- **Q2**: Do the sources get shorter? List each normative sentence that the draft replaces in the capabilities, the
-  `shared-backlog` instruction and `DESIGN-proposal-handoff`, and what remains there.
-- **Q3**: Do agents find the applicable rules at least as well? Ask the same questions with the current documents and with
-  the draft, and compare correct answers and documents read.
-- **Q4**: What happens to citations of a moved rule? A rule ID changes with its document and keeps no alias. Accepted
-  ADRs and completed specs cite old IDs. Compare a rule-level alias with rewriting current citations only.
-- **Q5**: How does an agent working on one capability load the rules it follows? Compare listing the IDs with having
-  `devkit docs show` print the followed rules.
-- **Q6**: How does a document show that a model ran on an older rule text? Compare a recorded digest of the rules with a
-  review instruction.
-- **Q7**: Where is the line to `domain/`, which also describes lifecycles? The starting point is that a domain document
-  says what a state means and an invariant document says which changes are allowed.
-- **Q8**: How does a project run its models? Compare a `devkit` command, a pytest helper and a CI step. Settle where the
-  checker comes from, how its version is pinned and what happens where Java is missing.
-- **Q9**: Where does a model live? The starting point is beside its invariant document.
+| Question | Answer |
+| --- | --- |
+| Q1: Does the sorting question place sentences reliably? | Yes for request ownership: two agents agreed on 91.5% of 352 statements |
+| Q2: Do the sources get shorter? | They lose 813 words, but `docs/` grows by 1,541 with the new document |
+| Q3: Do agents find the rules at least as well? | About equally well |
+| Q4: What happens to citations of a moved rule? | Current citations change with the move. `ADR-capability-rule-ids` allows no rule alias |
+| Q5: How does an agent load the followed rules? | `devkit docs show` names each followed document with path and rule count (user) |
+| Q6: How does a stale model show? | `devkit rules check` fails and names the changed rules until the model has passed again (user) |
+| Q7: Where is the line to `domain/`? | Domain documents own meanings, invariant documents own allowed changes (user) |
+| Q8: How does a project run its models? | By a `devkit` command with a checker that the project supplies, v1.7.4 at first (user) |
+| Q9: Where does a model live? | In `INV-<slug>/model/` beside the document (user) |
 
 ## 3. Proposed Design & Impact
 
@@ -115,9 +112,8 @@ If a moved subject leaves a capability with only purpose and scope, merge it int
 
 1. The subject, its shared state and what it leaves out.
 2. Numbered rules in the existing EARS form, each with the ID `<INV ID>#<slug>`.
-3. For each rule, how it is checked: model, `devkit rules check`, test or review.
-4. If the subject has states, the path of its TLA+ model. A table of states and events is generated from the model on
-   demand and never written by hand.
+3. If the subject has states, a TLA+ model in `INV-<slug>/model/`. No table of states and events is written by hand; the
+   model prints one. The model's manifest names the rules that the model represents and those it does not.
 
 ### Checks
 
@@ -158,10 +154,38 @@ Lean is no default. Consider it for a pure function whose failure is costly and 
   row for observable behavior splits between the two kinds.
 - The capability template and the `capability-writing` instruction.
 - A check that each ID in `invariants:` resolves. Whether a sentence is a behavior rule stays a review question.
+- The command that runs a model, the record it writes and the check that compares the record with the rules.
 - The first subject of this repository, request ownership, moved out of its current places.
 
 Consuming projects get the kind with the `docs` bundle. Only a project that keeps a model needs Java and the TLA+ checker.
-A project that writes no invariant document sees no change.
+A project that writes no invariant document keeps its documents and
+checks as they are. Its agents follow the settled rules too, because the `shared-backlog` instruction states them.
+
+### Planning decisions
+
+- **Checker pin in the configuration** (user). One entry in `.devkit/config.toml` names version and SHA-256 for all models of
+  a project, not one per model. It also holds the path of the file. A changed pin makes every record stale.
+- **The record binds one run.** It covers the modelled rules, the subject section, the model files, the configuration list
+  and the checker, and holds one digest over all of them. Two branches that each ran the model therefore need a new run after
+  their merge.
+- **Only modelled rules need a new run.** The manifest names them. A changed rule that no model covers cannot make a model
+  stale, but a rule ID that the manifest does not list is an error.
+- **References to other documents do not count as a change.** Otherwise a rename elsewhere would need Java.
+- **An expected failure names its invariant.** Otherwise a configuration that fails for another reason counts as correct.
+- **An `INV` ID needs a letter in the first word of its slug.** The ID grammar checks this, so an invoice number such as
+  `INV-1001` stays plain text in projects that install the bundle.
+- **No `entrypoints` on invariant documents.** Code belongs to the capabilities that follow them; a single rule may carry
+  its own `Entrypoints:` line.
+- **`RULE-capability-rule-ids` and `CAP_RULE` keep their names.** Projects and scripts use them.
+- **The settled rules replace the live texts they contradict.** 44 of the 67 rules are current. The instruction lacks 23 or
+  states them differently, and these land as active rules in the same change as the instruction. No rule needs a changed
+  command (`MAT-request-ownership-current-state`), and this proposal fixes none.
+- **The `shared-backlog` instruction gains the 23 rules** (user). Agents follow the instruction and not the document, so
+  the rules have no effect without it.
+- **A published change of a request carries a commit trailer** `Request-Change: <id>`, by which a retry finds it (user). The present
+  match on proposal, revision, project and task cannot tell two pauses of one task apart.
+- **The settled cases get their own decision record**, `PADR-request-ownership-cases`, so their reasons do not stay in trial
+  materials.
 
 ### Size
 
@@ -172,7 +196,7 @@ checks, and the request ownership subject with its model.
 
 - **The checker inside a devkit package.** No wheel ships `tla2tools.jar` or requires Java.
 - **Alloy, Z3 or Lean support.** Propose it when a subject needs what TLA+ and tests cannot check.
-- **Moving every capability rule.** The repository has 1125 of them.
+- **Moving every capability rule.** The repository has 1135 of them.
 - **Invariant documents under a capability.** Shared rules would have no single place, and gaps between features would
   stay outside every document.
 - **The name `docs/rules/`.** `devkit rules`, the `[rules]` configuration and the bundles' `rules/` directories already
@@ -181,7 +205,7 @@ checks, and the request ownership subject with its model.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Settle Q4 to Q9 before acceptance. Stop before adding the kind if one of these holds:
+Stop before adding the kind if one of these holds:
 
 - The two agents keep disagreeing on the sorting question after its wording is revised.
 - The statements that a collected document replaces cannot be removed.
@@ -189,6 +213,15 @@ Settle Q4 to Q9 before acceptance. Stop before adding the kind if one of these h
 
 In that case keep the model beside the capabilities, citing their rule IDs, and leave ownership unchanged.
 
-After delivery, review the first three subjects. Count the gaps found while collecting them, the rules that later
+The trial answers the three criteria for request ownership:
+
+| Criterion | Result |
+| --- | --- |
+| Agents disagree on the sorting question | Not met: 91.5% agreement |
+| Replaced statements cannot be removed | Not met for this repository's documents. Met for shipped bundle text: 79 of 210 rules stay there, as before this proposal. Shipped text does not count, because it may not cite a project's documents (user) |
+| Agents answer less accurately | Not met: scores are about equal |
+
+After delivery, review the first three subjects, or whatever exists six months after delivery if that comes first
+(user). Count the gaps found while collecting them, the rules that later
 appeared outside their document and the capabilities that had to merge. If collecting finds no gaps and rules keep
 appearing in both kinds, return the rules to their capabilities and retire the kind.

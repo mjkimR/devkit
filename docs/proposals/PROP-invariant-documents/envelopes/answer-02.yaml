@@ -1,0 +1,27 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T02:21:23.935790Z'
+status: completed
+summary: q10 to q13 decided as recommended
+findings: []
+checks: {}
+answers_to: worker-02.yaml
+answers:
+- question: q10
+  choice: all
+  decision: The shared-backlog instruction gains the 23 settled rules and the commit trailer Request-Change, and the release notes name both.
+  by: user
+- question: q11
+  choice: exempt
+  decision: Restatements in shipped bundle text do not count for the stop criterion; a review compares them with the document.
+  by: user
+- question: q12
+  choice: config
+  decision: Version and SHA-256 of the checker stand once per project in .devkit/config.toml; a new version makes all models run again.
+  by: user
+- question: q13
+  choice: date
+  decision: The kind is reviewed after three subjects or six months after delivery, whichever comes first.
+  by: user

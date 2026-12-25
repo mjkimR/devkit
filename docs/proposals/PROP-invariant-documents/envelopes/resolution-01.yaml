@@ -1,0 +1,10 @@
+kind: resolution
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T02:26:35.387627Z'
+status: completed
+summary: The answers are folded and round 5 ran. Its one recurring finding is now fixed in the rules themselves and not beside them; one fresh narrow round confirms it.
+findings: []
+checks: {}
+resolves: worker-02.yaml

@@ -231,8 +231,9 @@ Row(e) == CASE
         ![9] = Allow({"ConflictingLive"}, {"retry-reuses","approved-repair"})]
  [] e = "retry_notLanded_stillAllowed" -> <<
         Allow({"Queued","DraftWaiting","Active","Disposed"}, {"retry-rebuilds"}),
-        Allow({"DraftWaiting","DraftClaimed","Disposed"}, {"retry-rebuilds"}),
-        Allow({"DraftWaiting","DraftClaimed","Disposed"}, {"retry-rebuilds"}),
+        (* a claim or its release is never rebuilt: a removed plan branch leaves no history *)
+        Allow({"DraftWaiting","Disposed"}, {"retry-rebuilds"}),
+        Allow({"DraftClaimed","Disposed"}, {"retry-rebuilds"}),
         Allow({"Active","Paused","Completed","Returned"}, {"retry-rebuilds"}),
         Allow({"Active","Paused","Returned"}, {"retry-rebuilds"}),
         (* feedback on an ended attempt; a capture of a request that has no record *)

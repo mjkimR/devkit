@@ -1,0 +1,58 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T15:47:39.625209Z'
+status: completed
+review: challenger-02.yaml
+summary: 'Findings 1, 2 and 4-8 folded; the manifest has two lists and its uncovered list is no input of the run. Finding 3: the effect on other projects and the owner of the comparison are written down; it stays open for the user''s confirmation.'
+findings:
+- issue: The manifest is an input of the run digest and lists every rule, so a new rule under check or review needs a full model run, against the proposal's statement that only modelled rules do.
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:273-276; docs/proposals/PROP-invariant-documents/proposal.md:170-171
+  failure_condition: An author adds a review-only rule and needs Java and a four-minute run.
+  suggested_action: Digest only the configuration entries and the model list.
+  resolution: resolved
+  severity: P2
+- issue: The three lists state per rule how it is verified, which ADR-opt-in-contract-links retired.
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:273-276; docs/decisions/2026-12/20261207-opt-in-contract-links.md
+  failure_condition: A rule stands under check although its test is gone; two places disagree.
+  suggested_action: 'Use two lists: represented by the model, and not.'
+  resolution: resolved
+  severity: P2
+- issue: The additions to shared-backlog change every project that installs the docs bundle, while the proposal says such a project sees no change. The comparison of instruction and document has no owner.
+  evidence: docs/proposals/PROP-invariant-documents/proposal.md:160-161; docs/proposals/PROP-invariant-documents/target-docs.md:477-480; docs/proposals/PROP-invariant-documents/decisions/PADR-invariant-documents.md:85-86
+  failure_condition: A consuming project's agents follow new rules after an upgrade without notice; later the two texts diverge.
+  suggested_action: 'Decision needed: confirm that the settled rules ship to all projects (recommended); state the effect and name who compares.'
+  resolution: open
+  severity: P2
+- issue: No PADR records the settled ownership decisions, although they change lasting rules.
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:496-498
+  failure_condition: A later reader finds MUST rules without alternatives or reasons.
+  suggested_action: Add one PADR for the group.
+  resolution: resolved
+  severity: P2
+- issue: Where live and settled text differ, nothing says which one the model represents, and the blueprint does not list the rules concerned.
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:473-480; docs/proposals/PROP-invariant-documents/target-docs.md:273-276
+  failure_condition: A passing record stands beside an active rule that the model contradicts.
+  suggested_action: The model represents the settled text; an active rule with a planned replacement counts as uncovered; list the rules that differ.
+  resolution: resolved
+  severity: P2
+- issue: 'recurs: envelopes/challenger-01.yaml #6; a commit that only deletes a model file or the record passes the gate.'
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:243-245
+  failure_condition: A deleted file is no target, so the error appears only in a later full check.
+  suggested_action: Check the document when a snapshot run deletes a file of its model.
+  resolution: resolved
+  severity: P3
+- issue: 'recurs: envelopes/challenger-01.yaml #7; Invalid pin does not exempt retired documents.'
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:291-293
+  failure_condition: A project retires its only modelled document and removes the pin; every full check fails.
+  suggested_action: Limit the rule to documents that are not retired.
+  resolution: resolved
+  severity: P3
+- issue: The list of changed statements omits two lookup rules, clauses 5 to 7 of ADR-rule-references and two use cases.
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:323-327; docs/proposals/PROP-invariant-documents/decisions/PADR-invariant-documents.md:66
+  failure_condition: Development has no instruction to change them.
+  suggested_action: Draft both rules, extend the supersession and add the use cases.
+  resolution: resolved
+  severity: P3
+checks: {}

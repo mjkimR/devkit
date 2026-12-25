@@ -1,0 +1,255 @@
+diff --git a/docs/capabilities/delivery/CAP-DLV-adaptive-development.md b/docs/capabilities/delivery/CAP-DLV-adaptive-development.md
+index 6ea997298..bbc29eeef 100644
+--- a/docs/capabilities/delivery/CAP-DLV-adaptive-development.md
++++ b/docs/capabilities/delivery/CAP-DLV-adaptive-development.md
+@@ -11,0 +12 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -349,2 +350 @@ linkage are semantic agent contracts; keyword assertions alone do not establish
+-90. **Lightweight workspace**: WHEN Adaptive takes a queued request, the Host MUST use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach: adaptive-dev` and `status`. The body may be empty or free-form. Immediate work MAY omit both queue and workspace.
+-91. **Durable outcome**: WHEN completing transferred work, the Host MUST retain the verified outcome and evidence reference independently of the replaceable checkpoint.
++90. **Lightweight workspace**: WHEN Adaptive takes a queued request, the Host MUST use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach: adaptive-dev` and `status`. The body may be empty or free-form.
+@@ -469,0 +470 @@ without invoking a model; its module docstring holds the evidence schema, verdic
++`INV-request-ownership` decides pickup, pause, resume, return and completion of a workspace.
+@@ -471 +471,0 @@ For queue pickup keep `pickup.yaml` beside the anchor (`DESIGN-proposal-handoff`
+-An `active` or `paused` workspace resumes only after matching project, original task, source and assignments.
+@@ -473,3 +473 @@ After interruption verify publication first. Repair stale checkpoint links from
+-Explicit return ends the attempt as `returned`. Later pickup of its successor starts a fresh task.
+-A `completed` transfer retains outcome and verification even after the checkpoint rotates.
+-Standalone workspaces require no pickup record. Existing kernel and extension heading checks apply to the checkpoint.
++Existing kernel and extension heading checks apply to the checkpoint.
+diff --git a/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md b/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
+index 825857a17..82d14f0ba 100644
+--- a/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
++++ b/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
+@@ -10,0 +11 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -32,0 +34 @@ tracker is involved (`ADR-roadmap-and-milestones-ledger`).
++  - Who owns a request and how it is captured, taken, returned or dropped: `INV-request-ownership`.
+@@ -43 +45 @@ tracker is involved (`ADR-roadmap-and-milestones-ledger`).
+-The spec classification reference routes Backlog to its repository-only procedure (`ADR-roadmap-and-milestones-ledger`). Immediate session/spec requests use inline Planning; a deferred request can remain neutral until pickup. Formal SDD intake and decomposition produce drafts. Decomposed_from and supersedes preserve request origin through handoff. Backlog reviews feedback, places drafts in milestones and prepares explicit user decisions for milestone activation, closing and dropping. On the user's explicit `plan-accept`, Backlog may accept an eligible draft directly on the base checkout, after `devkit spec proposal accept --direct --check`, the Host's judgment that the direction leaves nothing to compare and its sweep of the acceptance session, with no Planning branch, run, effort or worker envelope (`ADR-proposal-acceptance`). On the user's explicit decision at pickup, a queued draft without PADRs whose work is `session` depth may be deleted in one base commit that preserves its open feedback and done as a session under a new slug (`ADR-delivery-classification`). Backlog may delegate a split to the read-only `decomposer` role, only for a merged `needs_decompose` return, the user's request or a screen that found separate goals. `size` is an optional advisory wave estimate that gates nothing, decides no split and no eligibility, and that the Host or a planning worker may revise (`CAP-DLV-proposal-planning`); intake asks for no estimate. Before Planning, a direct acceptance or a session reclassification, the Host proposes a split to the user when a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately (`CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`). Backlog drafts, milestone exit items and decomposer children cite the source of a count or claim about existing code or guidance, or mark it unverified. Before and after a Backlog role run the checkout is clean; the Host resolves every cited ID, requires proposed slugs to be unused, applies only what the user decides and names the role in the Backlog commit body, with no envelope. No issue field or tracker intake/closing applies.
++The spec classification reference routes Backlog to its repository-only procedure (`ADR-roadmap-and-milestones-ledger`). Immediate session/spec requests use inline Planning; a deferred request can remain neutral until pickup. Formal SDD intake and decomposition produce drafts. Decomposed_from and supersedes preserve request origin through handoff. Backlog reviews feedback, places drafts in milestones and prepares explicit user decisions for milestone activation, closing and dropping. On the user's explicit `plan-accept`, Backlog may accept an eligible draft directly on the base checkout, after `devkit spec proposal accept --direct --check`, the Host's judgment that the direction leaves nothing to compare and its sweep of the acceptance session, with no Planning branch, run, effort or worker envelope (`ADR-proposal-acceptance`). A queued draft may become `session` work (`INV-request-ownership#session-reclassification`, `ADR-delivery-classification`). Backlog may delegate a split to the read-only `decomposer` role, only for a merged `needs_decompose` return, the user's request or a screen that found separate goals. `size` is an optional advisory wave estimate that gates nothing, decides no split and no eligibility, and that the Host or a planning worker may revise (`CAP-DLV-proposal-planning`); intake asks for no estimate. Before Planning, a direct acceptance or a session reclassification, the Host proposes a split to the user when a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately (`CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`). Backlog drafts, milestone exit items and decomposer children cite the source of a count or claim about existing code or guidance, or mark it unverified. Before and after a Backlog role run the checkout is clean; the Host resolves every cited ID, requires proposed slugs to be unused, applies only what the user decides and names the role in the Backlog commit body, with no envelope. No issue field or tracker intake/closing applies.
+@@ -57,6 +59,2 @@ workflows.
+-1. **Deferred request**: WHEN the user defers work under either approach, the Host MUST save the request and rationale in a neutral proposal without selecting a delivery task.
+-2. **Common lookup**: WHEN listing work, the Host MUST join proposal and spec anchors across namespaces with known workflow and branch information, including unassigned requests and active or paused work without targets. Report ID, title, status, priority, placement, approach, namespace, source path and revision. Show conflicts and unavailable sources. Listing conveys no ownership.
+-3. **Single pickup**: WHEN transferring a request, the Host MUST publish one validated change conditional on the observed integration tip or through equivalent serialized checks. Until publication the candidate remains provisional.
+-4. **Mixed next work**: WHEN recommending work, the Host MUST offer active or paused Adaptive tasks through their original evidence, exclude returned attempts and rank eligible neutral requests with drafts. Default priority to high and size to M. Place missing creation dates last. Hold a request until its reconsideration condition holds.
+-5. **Stale requests**: WHEN a request ages or its milestone closes, the Host MUST retain it until authorized transfer or disposition.
+-6. **Retirement safety**: IF a decision, reference, open follow-up or recovery fact lacks a verified durable destination, THEN the Host MUST retain the last valid owner.
++1. **Common lookup**: WHEN listing work, the Host MUST join proposal and spec anchors across namespaces with known workflow and branch information, including unassigned requests and active or paused work without targets. Report ID, title, status, priority, placement, approach, namespace, source path and revision. Show conflicts and unavailable sources.
++2. **Mixed next work**: WHEN recommending work, the Host MUST offer active or paused Adaptive tasks through their original evidence and rank eligible neutral requests with drafts. Default priority to high and size to M. Place missing creation dates last. Hold a request until its reconsideration condition holds.
+@@ -81 +79 @@ either location and retain aliases; the theme status selects its location. Check
+-1. **Milestone evidence**: WHEN reviewing a milestone, the Host MUST count only direct proposal members and check verified outcomes separately for former members. Historical placement, empty membership, removal and transfer cannot establish delivery. Keep both user confirmations for the same close candidate. Reset both on scope change and recheck changed evidence even after a mechanical move.
++1. **Milestone evidence**: WHEN reviewing a milestone, the Host MUST count only direct proposal members and check verified outcomes separately for former members. Keep both user confirmations for the same close candidate. Reset both on scope change and recheck changed evidence even after a mechanical move.
+@@ -91 +89 @@ fetch implicitly or claim remote freshness. Only one uniquely resolved SPEC anch
+-an edge for scheduling; do not recursively reopen that SPEC's prerequisites. For a transferred Adaptive spec also require verified pickup evidence under `CAP-DLV-proposal-handoff`. Formal completion is a status signal, not task,
++an edge for scheduling; do not recursively reopen that SPEC's prerequisites. A transferred Adaptive spec also needs `INV-request-ownership#completion-proof`. Formal completion is a status signal, not task,
+@@ -99,9 +97,7 @@ Before decompose, supersede, reject, delete or session reclassification, inspect
+-across all namespaces, retaining only live direct unit edges. Review each edge with the user and replace it with
+-the required child/successor set, or remove it only for an explicit prerequisite waiver. Apply the disposition in
+-the same authorized change. Stop the lifecycle mutation when dependent edits exceed the allowed scope and ask the
+-Host to coordinate; never edit another worker's checkout. Retained rejected PROP anchors resolve but remain
+-blocked. Missing targets never mean ready. Do not rewrite completed history, infer successors through provenance
+-or store a lineage graph. On-demand code/Git inspection can answer downstream milestone outcome questions;
+-proposal disappearance is not completion evidence.
+-
+-1. **Scheduling proof**: WHEN checking a direct prerequisite at the selected local base, the Host MUST require a unique valid completed spec. For transferred Adaptive work verify the retained source, pickup, outcome and verification destination. A returned attempt remains unsatisfied. Provenance confers no readiness. See `ADR-shared-request-ownership`.
++across all namespaces, retaining only live direct unit edges, and settle each with the user by
++`INV-request-ownership#incoming-prerequisites`. The replacement is the required child/successor set. Stop the
++lifecycle mutation when dependent edits exceed the allowed scope and ask the Host to coordinate; never edit another worker's checkout. Retained rejected PROP anchors resolve but remain
++blocked. Missing targets never mean ready. Store no lineage graph. On-demand code/Git inspection can answer
++downstream milestone outcome questions.
++
++1. **Scheduling proof**: WHEN checking a direct prerequisite at the selected local base, the Host MUST require a unique valid completed spec. See `ADR-shared-request-ownership`.
+diff --git a/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md b/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
+index 49e557377..6c97dac54 100644
+--- a/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
++++ b/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
+@@ -12,0 +13 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -412,2 +413 @@ sequence.
+-41. **Neutral pickup**: WHEN taking an unclaimed request, the Host MUST resolve one fresh task from the current default or explicit entry before binding. Resume and retry reuse the original task. Capture and lookup start no workflow. SDD attachment and cleanup exclude neutral proposals and Adaptive workspaces.
+-42. **Cause before fix**: WHEN a bugfix has its reproduction, the implementer MUST confirm the cause with runtime
++41. **Cause before fix**: WHEN a bugfix has its reproduction, the implementer MUST confirm the cause with runtime
+diff --git a/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md b/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
+index 42c67aa82..c6564bbea 100644
+--- a/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
++++ b/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md
+@@ -9,0 +10 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -27,0 +29 @@ proposal may still change. Each command validates its arguments before its first
++  - When a queued request may be adopted and what adoption preserves: `INV-request-ownership`.
+@@ -41,3 +42,0 @@ proposal may still change. Each command validates its arguments before its first
+-2. **Formal adoption**: WHEN adopting with `new --from-queue`, the command MUST require a matching SDD continuation and convert only the exact committed neutral proposal in place after normal creation checks. An unavailable formal workflow blocks adoption before mutation.
+-3. **Neutral protection**: IF any other formal mutation targets a neutral or contradictory anchor, THEN the command MUST refuse without modifying that anchor.
+-
+@@ -58,3 +57,3 @@ Exclude title, summary, area, milestone, namespace, effort, ancestry, decomposit
+-preserves the body and supporting files, sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
+-The resulting bound draft still needs publication before Planning. Existing argument, missing proposal, invalid source,
+-competition, collision and workflow errors apply. Check the published owner before retrying a refusal.
++sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
++`INV-request-ownership#sdd-pickup` and `INV-request-ownership#refused-sdd-pickup` decide the result.
++Existing argument, missing proposal, invalid source, competition, collision and workflow errors apply. Check the published owner before retrying a refusal.
+diff --git a/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md b/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
+index b6488cb56..bbee374ed 100644
+--- a/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
++++ b/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
+@@ -13,0 +14 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -34,0 +36 @@ rewrites of sibling documents caused.
++  - What moves with a backlog request, its return and retries: `INV-request-ownership`.
+@@ -66,7 +67,0 @@ rewrites of sibling documents caused.
+-6. **Adaptive transfer**: WHEN Adaptive takes a queued request, the Host MUST publish a resumable workspace with origin and evidence in the same change that retires the proposal.
+-7. **Return to queue**: WHEN the user returns unfinished work, the Host MUST keep the inactive attempt and link one fresh queued successor for remaining scope.
+-8. **Live prerequisites**: WHEN transferring or returning work, the Host MUST validate the projected graph across namespaces. Apply the user's incoming edge dispositions in the same change, removing only explicitly waived prerequisites. Stop before retirement if authority is missing.
+-9. **Retry identity**: WHEN retrying, the Host MUST reuse a published match on original ID, revision, project and task. Report competing or uncertain ownership and stop.
+-10. **Outgoing prerequisites**: WHEN moving or returning a request, the Host MUST carry namespace and outgoing prerequisites on the successor and compare resolved targets before publication.
+-11. **Retained attempts**: WHEN rewriting references or settling conflicts, formal handoff MUST exclude returned history independently on each snapshot except live feedback. IDs and aliases still reserve their identities.
+-
+@@ -83 +78 @@ Omission keeps project behavior. Task selection grants no approval.
+-Use the shared backlog publication procedure under `CAP-DLV-backlog-and-milestones`.
++`INV-request-ownership` owns the rules; the `shared-backlog` instruction holds the publication procedure.
+@@ -86 +81 @@ On return record `returned_to` in evidence or standalone notes and `returned_fro
+-Carry priority, valid placement, choices and remaining scope. Compare open feedback IDs, inventory and destinations,
++Compare open feedback IDs, inventory and destinations,
+@@ -88,2 +83 @@ then check incoming and outgoing relative links, fragments and material contents
+-After a stale tip or lost acknowledgment read the shared ref. If the original owner remains, rebuild from
+-that tip using the same task. Preserve both candidates on uncertainty. See `DESIGN-proposal-handoff`.
++After a stale tip or lost acknowledgment read the shared ref. See `DESIGN-proposal-handoff`.
+@@ -93 +87 @@ that tip using the same task. Preserve both candidates on uncertainty. See `DESI
+-For an adopted SDD draft, carry `materials/pickup.yaml` with the other materials. Preserve returned attempts during the move.
++For an adopted SDD draft, carry `materials/pickup.yaml` with the other materials.
+@@ -221,2 +214,0 @@ already uses it, so the IDs of a carried section are unique.
+-Determine returned history on each input tree. Leave those files unchanged except live feedback. Keep their identities in collision checks.
+-
+@@ -307,2 +299,2 @@ First check ownership for the finished slug on the pinned source for guarded cle
+-for ordinary post-finish cleanup. A neutral, Adaptive or conflicting anchor suppresses both proposal pruning
+-and scope cleanup, even when devkit-development is installed and its SDD cleanup provider is available.
++for ordinary post-finish cleanup. `INV-request-ownership#protected-records` then stops both proposal
++pruning and scope cleanup, even when devkit-development is installed and its SDD cleanup provider is available.
+@@ -477,2 +468,0 @@ This composed handoff reads the `proposal-handoff` policy
+-Determine returned history on each input tree. Leave those files unchanged except live feedback. Keep their identities in collision checks.
+-
+diff --git a/docs/capabilities/delivery/CAP-DLV-proposal-planning.md b/docs/capabilities/delivery/CAP-DLV-proposal-planning.md
+index d9918d4f5..e05ee40bd 100644
+--- a/docs/capabilities/delivery/CAP-DLV-proposal-planning.md
++++ b/docs/capabilities/delivery/CAP-DLV-proposal-planning.md
+@@ -11,0 +12 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -173 +174 @@ removes it.
+-13. **Backlog changes only a draft not in Planning**: For a neutral request, the Host MUST verify the published unclaimed source and absence of competing branches under `CAP-DLV-backlog-and-milestones#single-pickup` before editing. Formal Planning starts only after adoption. Backlog edits, splits and deletes formal proposals by hand, so before
++13. **Backlog changes only a draft not in Planning**: A neutral request follows `INV-request-ownership#unclaimed-before-change`. Backlog edits, splits and deletes formal proposals by hand, so before
+@@ -183,2 +184,2 @@ removes it.
+-    the user's explicit decision at pickup, delete a draft without PADRs to do it as a `session` task
+-    (`ADR-delivery-classification`), preserving its open feedback (3.1); both commit only on the base checkout. The
++    the user's decision, reclassify it as a `session` task (`INV-request-ownership#session-reclassification`,
++    `ADR-delivery-classification`); both commit only on the base checkout. The
+diff --git a/docs/capabilities/documents/CAP-DOCS-document-lookup.md b/docs/capabilities/documents/CAP-DOCS-document-lookup.md
+index c52d4d863..74fef9fd7 100644
+--- a/docs/capabilities/documents/CAP-DOCS-document-lookup.md
++++ b/docs/capabilities/documents/CAP-DOCS-document-lookup.md
+@@ -8,0 +9 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -190 +191 @@ supersession pairs instead; without it `refs` output is unchanged.
+-1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Report missing, looping or competing ownership as unresolved. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged.
++1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged. Broken or competing links fall under `INV-request-ownership#conflicting-evidence`.
+diff --git a/docs/capabilities/documents/CAP-DOCS-document-model.md b/docs/capabilities/documents/CAP-DOCS-document-model.md
+index 8f3d59e91..69c68526a 100644
+--- a/docs/capabilities/documents/CAP-DOCS-document-model.md
++++ b/docs/capabilities/documents/CAP-DOCS-document-model.md
+@@ -9,0 +10 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -90 +91 @@ become graph edges.
+-   `status: completed` or valid Adaptive `status: returned` are historical when ownership is valid. Conflicting workspaces remain visible for repair even when marked completed. Browsing and search MUST hide them unless
++   `status: completed` or valid Adaptive `status: returned` are historical when ownership is valid (`INV-request-ownership#visible-conflict`). Browsing and search MUST hide them unless
+@@ -165,2 +166,2 @@ into the spec; Host deletion without handoff preserves it in the month-level bac
+-19. **Workspace discrimination**: WHEN reading a proposal or spec, readers MUST retain formal handling without an approach unless the reserved `queued` or `returned` state makes ownership invalid. Lightweight handling requires a matching slug ID, nonblank title, valid optional metadata and one of these layouts.
+-    - A proposal at `docs/proposals/PROP-<slug>/proposal.md` under a docs root has `approach: unassigned`, `status: queued`, an English summary, creation date and nonblank Request and Rationale sections. It carries no task identity.
++19. **Workspace discrimination**: WHEN reading a proposal or spec, readers MUST require for lightweight handling a matching slug ID, nonblank title, valid optional metadata and one of these layouts.
++    - A proposal at `docs/proposals/PROP-<slug>/proposal.md` under a docs root has `approach: unassigned`, `status: queued`, an English summary, creation date and nonblank Request and Rationale sections.
+@@ -169,2 +170,2 @@ into the spec; Host deletion without handoff preserves it in the month-level bac
+-Malformed markers, conflicting identities or formal evidence prevent lightweight handling.
+-Check for workflow and history keys even when null, task kind, effort, plans, tasks, reconciliation,
++`INV-request-ownership` decides which owner the markers name and what a conflict stops.
++As formal evidence, check for workflow and history keys even when null, task kind, effort, plans, tasks, reconciliation,
+@@ -393 +394 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
+-   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Returned attempts are inactive sources and unsatisfied targets. Pickup evidence creates no graph edges. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
++   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
+diff --git a/docs/capabilities/governance/CAP-GOV-spec-rules.md b/docs/capabilities/governance/CAP-GOV-spec-rules.md
+index bb7fc28bb..985866709 100644
+--- a/docs/capabilities/governance/CAP-GOV-spec-rules.md
++++ b/docs/capabilities/governance/CAP-GOV-spec-rules.md
+@@ -9,0 +10 @@ usecases:
++invariants: [INV-request-ownership]
+@@ -106 +107 @@ commit.
+-11. **Uncertain ownership**: IF markers conflict or are malformed, THEN checks MUST report the conflict before applying history exemptions. Retain applicable formal checks. A fix MUST NOT invent binding or state.
++11. **Uncertain ownership**: IF markers conflict or are malformed, THEN checks MUST retain the applicable formal checks and follow `INV-request-ownership#visible-conflict` and `INV-request-ownership#no-invented-owner`.
+@@ -161 +162 @@ Owners, steering files, quick references) is indexed or adds graph edges.
+-  Adaptive transfer requires explicit disposition of live references. Pickup provenance cannot resolve the old ID.
++  Pickup provenance resolves no old ID (`INV-request-ownership#origin-is-history`).
+diff --git a/docs/designs/delivery/DESIGN-proposal-handoff/design.md b/docs/designs/delivery/DESIGN-proposal-handoff/design.md
+index e8d5555af..e24a6c09d 100644
+--- a/docs/designs/delivery/DESIGN-proposal-handoff/design.md
++++ b/docs/designs/delivery/DESIGN-proposal-handoff/design.md
+@@ -193 +192,0 @@ That file moves with the other materials on formal handoff. Its paths describe t
+-Standalone Adaptive work has no required pickup record.
+@@ -226 +224,0 @@ On return `returned_to` names the new proposal and its `returned_from` points ba
+-These recovery links sit outside the live dependency graph.
+@@ -230,2 +228,2 @@ prior non-neutral history, shallow history and competing activity refs, then wri
+-before replacing the anchor. A local write does not serialize publishers. After a stale base or interruption,
+-compare published origin, revision, project and task before reusing a result or rebuilding.
++before replacing the anchor. A local write does not serialize publishers, so a retry follows
++`INV-request-ownership#retry-reuses`.
+@@ -240 +238,2 @@ local draft provisional. A later return retains the completed inventory of files
+-`CAP-DLV-proposal-authoring` owns formal adoption. `CAP-DLV-backlog-and-milestones` owns publication and scheduling.
++`INV-request-ownership` owns adoption, publication, retry and return. `CAP-DLV-proposal-authoring` owns the adoption command and
++`CAP-DLV-backlog-and-milestones` scheduling.
+diff --git a/docs/development/reference/adaptive.md b/docs/development/reference/adaptive.md
+index 0c735aa93..27703678a 100644
+--- a/docs/development/reference/adaptive.md
++++ b/docs/development/reference/adaptive.md
+@@ -17,5 +17,2 @@ links. Check `git log --fixed-strings --grep=<original-ID> <base>` for dispositi
+-Follow `shared-backlog` before pickup. On a stale base or lost acknowledgment, compare the published
+-proposal ID, revision, task and project. Reuse an exact result, rebuild on an unchanged owner or
+-stop at competing evidence. Open the verification file relative to the workspace before relying on
+-a transferred completion. A paused task resumes using the original evidence despite a changed default.
+-Immediate work can proceed without a workspace.
++Follow `shared-backlog` before pickup, retry, resume or return; `INV-request-ownership` owns the rules. The
++verification file of a transferred completion is relative to the workspace.
+diff --git a/docs/development/reference/spec.md b/docs/development/reference/spec.md
+index ba4f4252d..7804d3e15 100644
+--- a/docs/development/reference/spec.md
++++ b/docs/development/reference/spec.md
+@@ -16,3 +16,2 @@ For an exact committed request and an SDD continuation, run
+-Omit other creation options. Inspect `materials/pickup.yaml` and publish against the observed base
+-before Planning. After a race, match origin, project, source and task on the shared ref before retrying.
+-Resolve a competing claim through its published owner. Follow `CAP-DLV-proposal-authoring`.
++Omit other creation options. Inspect `materials/pickup.yaml`, then publish as `shared-backlog` describes.
++`INV-request-ownership` owns the publication and retry rules, `CAP-DLV-proposal-authoring` the command.
+diff --git a/docs/domain/delivery/DOMAIN-delivery-relationships.md b/docs/domain/delivery/DOMAIN-delivery-relationships.md
+index c6c6f373c..1b8d372d0 100644
+--- a/docs/domain/delivery/DOMAIN-delivery-relationships.md
++++ b/docs/domain/delivery/DOMAIN-delivery-relationships.md
+@@ -37,2 +37,2 @@ fulfillment claim. These transformations and their refusal behavior belong to `C
+-A neutral request has an identity before a delivery task exists. One pickup connects a task to its request.
+-A pause preserves both. A return keeps the attempt and creates a successor with a new ID.
++A neutral request has an identity before a delivery task exists. One pickup connects a task to its request, and a
++return leaves two identities: the ended attempt and its successor.
+@@ -40,3 +40,2 @@ For example, an import request in Spring becomes an Adaptive workspace. Its pick
+-but membership ends. On return, the queued remainder rejoins Spring if still valid and takes the incoming edge
+-from the reporting feature under user authority. The earlier attempt cannot satisfy that edge.
+-`CAP-DLV-proposal-handoff` owns the transition and `CAP-DLV-backlog-and-milestones` owns readiness.
++but membership ends. After a return the queued successor, not the earlier attempt, belongs to Spring and is what the
++reporting feature waits for. `INV-request-ownership` owns these transitions.
+diff --git a/docs/domain/delivery/DOMAIN-feedback-lifecycle.md b/docs/domain/delivery/DOMAIN-feedback-lifecycle.md
+index 28ff0dd0d..3ea2e99df 100644
+--- a/docs/domain/delivery/DOMAIN-feedback-lifecycle.md
++++ b/docs/domain/delivery/DOMAIN-feedback-lifecycle.md
+@@ -109,5 +109,3 @@ terminal feedback and records it in the spec's `feedback/lookup-skips-history.md
+-An open cancellation observation keeps its feedback ID as its containing proposal moves to an Adaptive
+-workspace and later to a fresh request on return. Compare the set of open IDs before and after the move.
+-A retry finds one observation at the published destination. Without a successor the monthly feedback
+-location preserves it. The attempt remains historical while its open feedback stays visible.
+-`CAP-DLV-proposal-handoff` owns the move and `CAP-DOCS-document-model` owns visibility.
++An open cancellation observation stays the same observation while its proposal becomes an Adaptive workspace and
++later a fresh request. `INV-request-ownership#open-feedback` owns the move and `CAP-DOCS-document-model` the visibility:
++the ended attempt is historical while its open feedback is not.
