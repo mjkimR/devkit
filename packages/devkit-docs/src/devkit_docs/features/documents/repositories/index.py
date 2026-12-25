@@ -193,7 +193,8 @@ def _files(root: Path, *, records: bool = False) -> Iterable[tuple[Path, str]]:
                             if not in_remark_store(f"{relative}/"):
                                 dirs.append((entry.path, relative))
                         elif entry.is_file(follow_symlinks=False) and (
-                            is_document_path(relative) or (records and workflow_record_path(relative))
+                            is_document_path(relative)
+                            or (records and (directory == "docs" or workflow_record_path(relative)))
                         ):
                             files.append((Path(entry.path), relative))
             except OSError:
@@ -266,11 +267,11 @@ class DocumentIndex:
             if workflow_record_path(relative):
                 bundle, directory, name = relative.rsplit("/", 2)
                 companions.setdefault(bundle, set()).add(f"{directory}/{name}")
-            if not is_document_path(relative):
-                continue
-            if relative.startswith("docs/"):
+            if relative.startswith("docs/") and not in_remark_store(relative):
                 local = unnamespaced(relative).removeprefix("docs/")
                 layouts.setdefault(relative.removesuffix(local).rstrip("/"), []).append(local)
+            if not is_document_path(relative):
+                continue
             parent, _, name = relative.rpartition("/")
             if parent.startswith("specs/") or previous_path(unnamespaced(parent)).startswith("docs/proposals/"):
                 companions.setdefault(parent, set()).add(name)

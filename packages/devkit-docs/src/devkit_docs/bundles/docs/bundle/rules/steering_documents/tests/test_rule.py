@@ -223,12 +223,24 @@ def test_namespace_glossary_files_follow_the_root_contract(tmp_path: Path) -> No
     assert len(found) == 1 and "11 Markdown files" in found[0][2]
 
 
-def test_legacy_namespace_glossary_names_canonical_path_without_moving(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("evidence", "destination"),
+    [
+        ("", "reference/background"),
+        ("system/domain/README.md", "reference/background"),
+        ("steering/README.md", "steering"),
+    ],
+)
+def test_legacy_namespace_glossary_names_canonical_path_without_moving(
+    tmp_path: Path, evidence: str, destination: str
+) -> None:
     path = "docs/packages/api/glossary.md"
     files = {".devkit/config.toml": _namespaces("api"), path: "# Legacy glossary\n"}
+    if evidence:
+        files[f"docs/packages/api/{evidence}"] = "project"
     found = check(RULE, tmp_path, files, targets=[path])
     assert len(found) == 1
-    assert f"{NAMESPACE}/glossary.md" in found[0].remediation
+    assert f"docs/packages/api/{destination}/glossary.md" in found[0].remediation
     assert not found[0].fixable
     assert (tmp_path / path).read_text() == files[path]
 
@@ -263,3 +275,10 @@ def test_an_unregistered_namespace_directory_is_not_checked(tmp_path: Path) -> N
     assert check(RULE, tmp_path, files, targets=["docs/packages/other/steering/a.md"]) == []
     unregistered = {k: v for k, v in files.items() if k != ".devkit/config.toml"}
     assert check(RULE, tmp_path / "none", unregistered, targets=[f"{NAMESPACE}/topic-00.md"]) == []
+
+
+def test_mixed_package_reports_both_routes_without_suggesting_a_move(tmp_path: Path) -> None:
+    paths = ("docs/packages/api/steering/glossary.yaml", "docs/packages/api/reference/background/README.md")
+    [conflict] = check(RULE, tmp_path, {".devkit/config.toml": _namespaces("api"), **dict.fromkeys(paths, "")})
+    assert all(path in conflict.message for path in paths)
+    assert not conflict.fixable

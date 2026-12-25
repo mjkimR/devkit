@@ -211,3 +211,22 @@ def test_intent_to_add_can_replace_a_tracked_file(repo: Path) -> None:
     run_git(repo, "add", "-N", path)
     with pytest.raises(AdvisoryError, match="intent-to-add"):
         capture(repo, True)
+
+
+def test_layout_evidence_is_captured_per_revision_without_loading_binary_support(repo: Path) -> None:
+    current = "docs/behavior/capabilities/app/CAP-A-one.md"
+    previous = "docs/steering/glossary.yaml"
+    path = repo / current
+    path.parent.mkdir(parents=True)
+    path.write_text("---\nid: CAP-A-one\n---\n")
+    _commit(repo)
+    register = repo / previous
+    register.parent.mkdir()
+    register.write_bytes(b"\xff")
+    run_git(repo, "add", previous)
+    for staged in (False, True):
+        head, candidate = capture(repo, staged)
+        assert not graph_inputs.load(repo, head)[0].problems
+        assert previous not in candidate.files
+        [conflict] = graph_inputs.load(repo, candidate)[0].problems
+        assert list(conflict.target_files) == [previous, current]

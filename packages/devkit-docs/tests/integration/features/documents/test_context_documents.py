@@ -243,3 +243,21 @@ def test_package_root_does_not_follow_a_symlinked_parent(workspace: Path) -> Non
     package_dir.symlink_to(workspace, target_is_directory=True)
     with pytest.raises(ConfigError, match="Unsafe document root"):
         docs_directory(package_dir / "web", "capabilities")
+
+
+@pytest.mark.parametrize("path", ["docs/steering/glossary.yaml", "docs/materials/baseline.raw"])
+def test_mixed_layout_nonindexed_paths_never_need_contents(workspace: Path, write: Write, path: str) -> None:
+    from devkit_docs.features.documents import DocumentIndex
+
+    current = "docs/behavior/capabilities/a/CAP-A-test.md"
+    old = write(path, "legacy")
+    new = write(current, "---\nid: CAP-A-test\n---\n")
+
+    def read(file: Path) -> str:
+        assert file == new
+        return file.read_text()
+
+    for files in (None, [new, old]):
+        index = DocumentIndex.load(workspace, files=files, read=read)
+        assert index.resolve("CAP-A-test").path == current
+        assert [list(issue.target_files) for issue in index.problems] == [[path, current]]

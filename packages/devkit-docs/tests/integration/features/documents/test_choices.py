@@ -341,11 +341,12 @@ def test_decision_authority_clause_and_partial_supersession(workspace: Path, wri
     assert later.exists()
 
 
-def test_derived_choice_rechecks_premise_and_typed_adoption(workspace: Path, write: Write) -> None:
+@pytest.mark.parametrize("extra", ["", "\nApplies: INV-test"])
+def test_derived_choice_rechecks_premise_and_typed_adoption(workspace: Path, write: Write, extra: str) -> None:
     premise = write(f"{FEATURE}/delivery/{ADAPTIVE}.md", _doc(ADAPTIVE, "1. **Host**: Host chooses."))
     write(
         f"{FEATURE}/delivery/{EXPLICIT}.md",
-        _doc(EXPLICIT, "Scope: explicit\nApplies: INV-test", "invariants: [INV-test]\n"),
+        _doc(EXPLICIT, "Subject: acting\nScope: explicit" + extra, "invariants: [INV-test]\n"),
     )
     derived = write(
         "docs/direction/invariants/delivery/INV-test.md",
@@ -363,3 +364,84 @@ def test_derived_choice_rechecks_premise_and_typed_adoption(workspace: Path, wri
     assert not _json(workspace, *args, "--strict", code=1)["items"]
     derived.write_text(derived.read_text().replace("Reasoning: Choice permits either route.\n", ""))
     assert "unsupported inference" in _json(workspace, *args)["notices"][0]["message"]
+
+
+@pytest.mark.parametrize("fault", ["missing", "narrow", "duplicate", "global-refinement"])
+def test_invalid_subject_edges_are_diagnostic(workspace: Path, write: Write, fault: str) -> None:
+    declaration = {
+        "missing": "",
+        "narrow": S.replace("Scope: all", "Scope: explicit"),
+        "duplicate": S.replace("Scope: all", "Subject: delegation\nScope: all"),
+        "global-refinement": S.replace("Scope: all", "Scope: all\nRefines: CAP-X-bad#missing\nWithin: None"),
+    }[fault]
+    if declaration:
+        write("docs/" + STEERING, declaration)
+    write(f"{FEATURE}/delivery/{ADAPTIVE}.md", _doc(ADAPTIVE, "Scope: adaptive\nApplies: global/delegation"))
+    args = ["--owner", ADAPTIVE] if fault == "narrow" else ["--subject", "delegation"]
+    result = _json(workspace, *args, "--strict", code=1)
+    assert not result["items"]
+    assert result["notices"][0]["code"] == "DOCS_CHOICES_INCOMPLETE"
+
+
+def test_overlapping_routes_collapse_but_keep_distinct_modes(workspace: Path, write: Write) -> None:
+    write("docs/" + STEERING, S + "\n\nSubject: delegation\nScope: adaptive\nChoice: #value\nBasis: Same value.\n")
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Scope: adaptive\nApplies: global/steering/delegation\n\nScope: explicit\nApplies: global/delegation",
+        ),
+    )
+    result = _json(workspace, "--owner", ADAPTIVE)
+    assert [(r["owner"], r["applicable_scope"]) for r in result["items"]] == [
+        ("global/steering/delegation#value", "global/adaptive"),
+        ("global/steering/delegation#value", "global/explicit"),
+    ]
+
+
+def test_unselected_package_refinement_does_not_taint_owner(workspace: Path, write: Write) -> None:
+    _trial(write, 0)
+    write(
+        "docs/packages/mobile/behavior/capabilities/app/CAP-APP-other.md",
+        _doc("CAP-APP-other", "Scope: adaptive\nApplies: global/delegation"),
+    )
+    result = _json(workspace, "--owner", "CAP-APP-other", "--namespace", "mobile", "--strict")
+    assert [r["owner"] for r in result["items"]] == ["global/steering/delegation#value"]
+
+
+@pytest.mark.parametrize("self_reference", [False, True])
+def test_circular_premises_never_establish_a_choice(workspace: Path, write: Write, self_reference: bool) -> None:
+    for name, other in [(ADAPTIVE, ADAPTIVE if self_reference else EXPLICIT), (EXPLICIT, ADAPTIVE)]:
+        write(
+            f"{FEATURE}/delivery/{name}.md",
+            _doc(
+                name,
+                "Subject: acting\nScope: adaptive\nChoice: #host\nBasis: derived\n"
+                f"Premise: {other}#host | Host chooses.\nReasoning: Another host chose.\n\n"
+                "1. **Host**: Host chooses.\n",
+            ).replace(
+                "Subject: acting\n", "Subject: acting\nOwning area: none\n" if name == ADAPTIVE else "Subject: acting\n"
+            ),
+        )
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
+    assert not result["items"]
+    assert any("cyclic" in n["message"] for n in result["notices"])
+
+
+def test_area_free_subject_is_not_an_owned_area(workspace: Path, write: Write) -> None:
+    write("docs/" + STEERING, S.replace("Owning area: delivery", "Owning area: none"))
+    assert not _json(workspace, "--area", "none")["items"]
+
+
+def test_invalid_owner_is_an_argument_error(workspace: Path) -> None:
+    assert _run(workspace, "--owner", "invalid id").exit_code == 2
+
+
+def test_package_owner_returns_adopted_project_clause_and_refinement(workspace: Path, write: Write) -> None:
+    _trial(write, 0)
+    data = _json(workspace, "--namespace", "mobile", "--owner", "mobile/steering/delegation", "--strict")
+    assert {r["owner"] for r in data["items"]} >= {
+        "global/steering/delegation#value",
+        "mobile/steering/delegation#review",
+    }
+    assert {r["applicable_scope"] for r in data["items"]} == {"mobile/explicit"}

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
 from devkit_docs.features.documents.models.choices import Declaration, Passage, Source
@@ -25,7 +25,7 @@ class Choice:
     applicable_scope: str
     passage: Passage
     path: str
-    basis: str
+    basis: str = field(compare=False)  # Distinct routes can cite different lines of the same owner.
 
     def key(self) -> tuple[str, str, str, str, int, int, str]:
         p = self.passage
@@ -70,7 +70,7 @@ class ChoiceReader:
         for source in sources:
             self.owners[source.name].append(source)
             for block in source.declarations:
-                if subject := block.one("Subject"):
+                for subject in dict.fromkeys(block.fields.get("Subject", [])):
                     key = source.namespace, subject
                     self.subjects[key].append((source, block))
                     if "Owning area" in block.fields:
@@ -135,7 +135,12 @@ class ChoiceReader:
             links.append(f"{newer.path}#L{statements[0].line}")
         return ", ".join(links)
 
-    def _basis(self, source: Source, block: Declaration, passage: Passage) -> str:
+    def _basis(
+        self, source: Source, block: Declaration, passage: Passage, route: frozenset[tuple[str, int]] = frozenset()
+    ) -> str:
+        identity = source.path, block.line
+        if identity in route:
+            raise ValueError(f"cyclic premise for {passage.owner}")
         basis = block.one("Basis")
         links = [f"{source.path}#L{block.line}"]
         citations = []
@@ -160,6 +165,16 @@ class ChoiceReader:
                 fact = owner.passage("#" + fragment)
                 if fact.status == "planned" and passage.status != "planned":
                     raise ValueError(f"planned premise {name} cannot establish current choices")
+                # A cited clause may itself be derived. Check that chain against the very same text.
+                for origin in owner.declarations:
+                    for locator in origin.fields.get("Choice", []):
+                        if locator.partition(" | ")[0] != "#" + fragment.partition(" | ")[0]:
+                            continue
+                        claimed = owner.passage(locator)
+                        if fact.text in claimed.text:
+                            if origin.problem:
+                                raise ValueError(f"invalid premise {premise}: {origin.problem}")
+                            self._basis(owner, origin, claimed, route | {identity})
                 links.append(f"{premise} ({owner.path}#L{fact.start})")
             links.append(block.one("Reasoning"))
         if "Refines" in block.fields:
@@ -178,6 +193,15 @@ class ChoiceReader:
         ]
         if len(declarations) != 1:
             raise ValueError(f"duplicate declaration for {passage.owner} in {block.scope}")
+        if any(
+            entry.one("Subject") == subject
+            and entry.scope != block.scope
+            and "all" in {entry.scope, block.scope}
+            and locator in entry.fields.get("Choice", [])
+            and entry.one("Basis") != block.one("Basis")
+            for entry in source.declarations
+        ):
+            self.warn(f"{source.path}:{block.line}", f"conflicting overlapping bases for {passage.owner}")
         basis = self._basis(source, block, passage)
         return Choice(subject, source.namespace, applicability, passage, source.path, basis)
 
@@ -189,6 +213,8 @@ class ChoiceReader:
             for item, block in self.areas[key] or records[:1]:
                 self.warn(f"{item.path}:{block.line}", f"missing or duplicate Owning area for {key[1]}")
         for item, block in records:
+            if item.namespace == GLOBAL and "Refines" in block.fields:
+                self.warn(f"{item.path}:{block.line}", "only a package choice may refine a project choice")
             if block.problem:
                 self.warn(f"{item.path}:{block.line}", block.problem)
 
@@ -209,7 +235,10 @@ class ChoiceReader:
                 raise ValueError(f"missing or out-of-scope subject {name}")
             if seeds is None or key in seeds:
                 self._check_subject(key)
-            return [(item, block, "") for item, block in self.subjects[key] if block.scope == "all"]
+            shared = [(item, block, "") for item, block in self.subjects[key] if block.scope == "all"]
+            if not shared:
+                raise ValueError(f"no shared choice for {target}, use an exact scoped relation")
+            return shared
         item = self.resolve(name)
         if item.namespace not in {GLOBAL, source.namespace}:
             raise ValueError(f"out-of-scope owner {target}")
@@ -247,7 +276,7 @@ class ChoiceReader:
         where = f"{item.path}:{block.line}"
         identity = item.path, block.line
         key = item.namespace, block.one("Subject")
-        relevant = seeds is None or key in seeds
+        relevant = seeds is None or any((item.namespace, value) in seeds for value in block.fields.get("Subject", []))
         if identity in route:
             if relevant:
                 self.warn(where, "cyclic adoption")
@@ -279,22 +308,27 @@ class ChoiceReader:
                 links = self._links(item, target, mode, seeds)
             except ValueError as exc:
                 name = self.index.canonical_id(target.partition("#")[0])
-                if relevant or any(
-                    (item.namespace, b.one("Subject")) in (seeds or ())
-                    for item in self.owners.get(name, [])
-                    for b in item.declarations
+                if (
+                    relevant
+                    or tuple(name.split("/")) in (seeds or ())
+                    or any(
+                        (item.namespace, b.one("Subject")) in (seeds or ())
+                        for item in self.owners.get(name, [])
+                        for b in item.declarations
+                    )
                 ):
                     self.warn(where, str(exc))
                 continue
             for other, declaration, slug in links:
                 self._walk(other, declaration, mode, applicability, slug, route | {identity}, selected, seeds)
 
-    def _refinements(self, namespace: str | None, *, full: bool) -> None:
+    def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject]) -> None:
         """Add package refinements only to the exact project clause in its adopted mode."""
         for (root, subject), records in self.subjects.items():
             if root == GLOBAL or (namespace and namespace != root):
                 continue
-            if not full and not any(
+            requested = full or (root, subject) in seeds
+            if not requested and not any(
                 row.subject == subject and row.applicable_scope.startswith(root + "/") for row in self.rows
             ):
                 continue
@@ -314,6 +348,8 @@ class ChoiceReader:
                     and row.applicable_scope == applicability
                     and row.passage.owner == canonical
                 ]
+                if not requested and not adopted:
+                    continue
                 self._check_subject((root, subject))
                 if block.problem or len(adopted) != 1 or not block.one("Within"):
                     self.warn(where, f"incompatible local scope or missing discretion for {target}")
@@ -344,17 +380,27 @@ class ChoiceReader:
                 return
         seeds: set[Subject] = set()
         if target and not target.feature:
-            seeds = {(target.namespace, block.one("Subject")) for block in target.declarations}
+            seeds = {
+                (target.namespace, subject)
+                for block in target.declarations
+                for subject in block.fields.get("Subject", [])
+            }
+            seeds.update((GLOBAL, block.one("Subject")) for block in target.declarations if "Refines" in block.fields)
         elif subject:
-            seeds = {key for key in self.subjects if key[1] == subject}
+            seeds = {(item.namespace, subject) for records in self.owners.values() for item in records}
+            seeds.add((GLOBAL, subject))
         elif area:
             seeds = {
-                key for key, entries in self.areas.items() if any(b.one("Owning area") == area for _, b in entries)
+                key
+                for key, entries in self.areas.items()
+                if area != "none" and any(b.one("Owning area") == area for _, b in entries)
             }
         package_only = not (owner or subject or area) and namespace not in {None, GLOBAL}
         for records in self.owners.values():
             for item in records:
                 if not item.feature or (target and target.feature and target is not item):
+                    continue
+                if target and not target.feature and target.namespace != GLOBAL and item.namespace != target.namespace:
                     continue
                 if package_only and item.namespace != namespace:
                     continue
@@ -374,6 +420,8 @@ class ChoiceReader:
         # A shared passage already expanded per mode must not acquire an extra "all" row.
         if not (target and target.feature):
             for key, records in self.subjects.items():
+                if target and target.namespace != GLOBAL and key[0] != target.namespace:
+                    continue
                 if package_only and key[0] != namespace:
                     continue
                 if (subject or area or owner) and key not in seeds:
@@ -392,4 +440,4 @@ class ChoiceReader:
                                 self.rows.add(row)
                         except ValueError as exc:
                             self.warn(f"{item.path}:{block.line}", str(exc))
-        self._refinements(namespace, full=not (owner or area or subject))
+        self._refinements(namespace, full=not (owner or area or subject), seeds=seeds)

@@ -53,7 +53,9 @@ def _source_files(ctx: RuleContext) -> list[Path]:
         path
         for directory in SOURCE_DIRECTORIES
         if (root / directory).is_dir()
-        for path in ctx.cache.find_files(root / directory, extensions=(".md", ".yaml", ".yml"))
+        for path in ctx.cache.find_files(
+            root / directory, extensions=None if directory == "docs" else (".md", ".yaml", ".yml")
+        )
     ]
 
 

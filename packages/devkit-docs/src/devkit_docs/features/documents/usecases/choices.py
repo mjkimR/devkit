@@ -9,7 +9,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
-from devkit_docs.features.documents.models.ids import is_rule_slug
+from devkit_docs.features.documents.models.ids import is_id, is_rule_slug
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.repositories.choices import location, snapshot, source
 from devkit_docs.features.documents.services.choices import Choice, ChoiceReader, Consumer
@@ -23,6 +23,16 @@ class ChoicesResult:
     items: list[Choice]
     consumers: list[Consumer]
     notices: list[ChoicesIncompleteWarning]
+
+
+def _owner_key(value: str) -> bool:
+    if is_id(value):
+        return True
+    match value.split("/"):
+        case [root, "steering" | "intent", stem]:
+            return bool(root and stem) and not any(c.isspace() for c in value)
+        case _:
+            return value.startswith("INV-") and is_rule_slug(value[4:])
 
 
 class ChoicesUseCase(BaseUseCase):
@@ -44,6 +54,7 @@ class ChoicesUseCase(BaseUseCase):
             len(seeds) > 1
             or (not seeds and not namespace and not all_namespaces)
             or any(not seed.strip() for seed in seeds)
+            or (owner is not None and not _owner_key(owner))
             or any(not is_rule_slug(key) for key in (subject, area) if key is not None)
         ):
             raise ArgumentError(

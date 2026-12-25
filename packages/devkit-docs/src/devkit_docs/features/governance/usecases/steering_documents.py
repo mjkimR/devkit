@@ -29,6 +29,8 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.base.errors import FrontmatterError
 from devkit_core.core import frontmatter
+from devkit_dist.base.docs_layout import GROUPED, select_grouped
+from devkit_dist.base.errors import ConfigError
 
 from devkit_docs.features.documents.services.namespaces import docs_roots
 from devkit_docs.features.governance import field_line, namespaces
@@ -72,18 +74,34 @@ class SteeringDocumentsRule(BaseRule):
         for root in docs_roots(namespaces(ctx)):
             found.extend(self._directory(ctx, root))
             found.extend(self._directory(ctx, root, "reference/background"))
+            directory = ctx.workspace_root / root
+            files = ctx.cache.find_files(directory, extensions=None)
+            try:
+                grouped = select_grouped((file.relative_to(directory).as_posix() for file in files), root=root)
+            except ConfigError as exc:
+                if affected := next((file for file in exc.target_files if ctx.is_file_targeted(file)), None):
+                    found.append(
+                        Violation(
+                            rule_id=self.id,
+                            file=affected,
+                            line=1,
+                            message=exc.message,
+                            remediation=exc.fix or "Reconcile both document layouts",
+                        )
+                    )
+                continue
             if root == "docs":
                 continue
             legacy = f"{root}/glossary.md"
-            files = ctx.cache.find_files(ctx.workspace_root / root, extensions=(".md",))
+            destination = GROUPED["steering"] if grouped else "steering"
             if ctx.is_file_targeted(legacy) and ctx.workspace_root / legacy in files:
                 found.append(
                     Violation(
                         rule_id=self.id,
                         file=legacy,
                         line=1,
-                        message=f"the namespace glossary belongs in {root}/steering/glossary.md",
-                        remediation=f"Move or merge the glossary into {root}/steering/glossary.md; "
+                        message=f"the namespace glossary belongs in {root}/{destination}/glossary.md",
+                        remediation=f"Move or merge the glossary into {root}/{destination}/glossary.md; "
                         "keep title and an English summary in its frontmatter",
                     )
                 )

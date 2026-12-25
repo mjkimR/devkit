@@ -48,8 +48,8 @@ Encode absent values as null. The seed is the array of canonical ID and physical
 
 For example, the incoming element/action route from `UX-browse-formal-documents` to
 `UX-read-supporting-artifact` at source span [2943, 3104) has row ID
-`4899cfc502dcf116bba686733dce26e8` and handle
-`m-ei-7b19318d89a28f98-ebab83e82fdb21ac`.
+`1397e8c9d40343ade639cf8da47db88b` and handle
+`m-ei-36d57a089c2585c5-9644fde0ff93c355`.
 The corresponding step/element token starts with `m-si-` and has a different final digest.
 
 ## Authority boundary
