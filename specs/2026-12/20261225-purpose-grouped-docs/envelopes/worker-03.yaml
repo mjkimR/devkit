@@ -1,0 +1,38 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:34:37.714111Z'
+status: failed
+summary: Resolved worker-02 and reverified review-05 findings 1–4. Added 33 integration cases with 17 original failures and 10 passing controls before six more variants. The 476 indexed owners matched handoff and 239 mapped local links opened. Fresh round 6 confirmed these fixes but reproduced two additional P1 failures, independently confirmed through ten CLI selections.
+findings:
+- issue: A package-owned area can lose a valid refinement and report a false scope conflict.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:302,326,367–375,417–425,471–476,502–505. At both endpoints, selecting area delivery returned zero rows and an incompatible local scope warning. Selecting subject delegation returned both rows and both consumers with no notices. Changing only the project owning area from none to delivery also restored both rows in the area query. CAP-DOCS-document-lookup §3.11 requires the area's owned subjects.
+  failure_condition: 'In mobile, a steering record owns subject delegation in delivery and refines global/steering/delegation#value. The project record owns that subject with area none and scope all. CAP-APP-a in area app explicitly adopts both #value and mobile/steering/delegation#review in explicit mode. Area selection seeds only the mobile subject, so the project adoption is filtered out before self.adopters is populated. The new parent lookup consequently rejects the valid local passage.'
+  suggested_action: Track the exact project adoptions needed to validate a selected package refinement independently of output filtering. Cover area selection with different project and package owning areas and a consumer outside both areas. Preserve the missing-parent warning when the feature actually lacks the adoption.
+  resolution: open
+  severity: P1
+- issue: A rejected package refinement can still establish a derived choice.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:173–187,197–215,417–438. At both endpoints, selecting CAP-APP-b returned its derived #result and the valid project choice while rejecting the cited local refinement for a missing target. Selecting subject second returned #result with no notices. Correcting the target restored the local row. CAP-DOCS-document-model#local-addition and CAP-DOCS-document-lookup#partial-selection require an exact project target and unresolved basis diagnostics.'
+  failure_condition: 'CAP-APP-b in mobile/explicit adopts global/steering/delegation#value and mobile/steering/delegation#review. Its second subject derives #result solely from Premise: mobile/steering/delegation#review | Ask reviewer. with Reasoning. The local review declares Refines: global/steering/delegation#absent and Within. The recursive premise check validates the text and duplicate declarations but merely appends the unverified Refines and Within fields. A passage rejected as a choice thus remains usable as proof.'
+  suggested_action: Check the exact parent and applicability of a refinement used as a premise before accepting a dependent choice, including when the source subject falls outside the output selection. Keep independent project rows and test successful and missing targets under owner and subject selection.
+  resolution: open
+  severity: P1
+assumptions:
+- Codex isolation emulated by absolute checkout paths, scoped writes and matching reviewer HEAD, real index and tree snapshots. No outside project reads reported. The Host retains the invariant proposal placement correction.
+unverified_areas:
+- No browser tool. Historical links can remain stale in raw Markdown clients. Reconciliation, feedback and final report await a passing review.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 122 focused cases and just test-affected --tier all with isolated --basetemp, full fallback, 10660 passed and 24 skipped including E2E at da009ca3c901d250cdf7ecd94f73a662726e7287. The two new CLI defects are outside this suite.
+  lint: PASS just lint-check, just check, uv run devkit sync --check, uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 with 26 rules.
+  build: PASS Separate Viewer install, lint, check, taskset -c 0,1 just viewer test (277 passed) and build.
+diff_scope:
+  base: 0e58f2cdb692661e756cf0f8c3753a66d60b4ddf
+  head: b54b73039bcdf99f4487964d74641f96b10b9aa3
+problem:
+  cause: Fresh Host-directed round 6 ended with review-06.yaml findings 1 and 2 open. Correcting the output and strict status for AC-04/05 requires another substantive remedy.
+  attempts:
+  - Kept ambiguous physical claims, checked valid canonical owners and tracked exact project adopters. Independent CLI reproductions on b54b73039 confirmed an area query drops a valid local row and subject second accepts a rejected local premise without warning.
+  recovery: Collect actual adoptions by feature and applicability independently of seed projection. Use one validation path for direct refinements and recursive premises, preserving unrelated valid rows. Add failing tests and controls, commit a resolution with the remedy and commission Host-directed fresh round 7.
+activity_effort: high
