@@ -1,0 +1,23 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T02:29:04.651045Z'
+status: completed
+summary: 'round 6; narrow recovery round on the three changed rules. challenger-05 #1, #2 and #3 are closed. One P3 in the model table, none in the rules.'
+findings:
+- issue: Decisions.tla lets a retry rebuild a claim and the release of a claim. Rules, decision record and Ownership.tla say that neither can be shown to be missing.
+  evidence: docs/proposals/PROP-invariant-documents/materials/request-ownership-model/Decisions.tla:232-235; docs/proposals/PROP-invariant-documents/materials/request-ownership-model/Ownership.tla:275-282
+  failure_condition: The model moves unchanged, and its table allows a retry to claim a draft again after its branch was removed.
+  suggested_action: Remove DraftClaimed from the DraftWaiting cell and DraftWaiting from the DraftClaimed cell, then run Decisions.cfg.
+  resolution: open
+  severity: P3
+assumptions:
+- Fresh reviewer; tree, index and HEAD unchanged
+unverified_areas:
+- The reviewer ran no model; it read the model for claim, retry and lost history only
+checks: {}
+diff_scope:
+  base: eeb75cd5de0689f73cd13d7302c7eb3507e8572f
+  head: 86535be3a2d3061d82a3d97893657a4ebdc7e82d
+activity_effort: high
