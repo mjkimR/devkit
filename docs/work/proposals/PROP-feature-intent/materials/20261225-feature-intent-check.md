@@ -1,0 +1,284 @@
+---
+id: MAT-feature-intent-check
+title: Format check of Intent records with fresh readers
+summary: "Six fresh readers act on Intent records for the two delegation entries, a disturbed variant and an invented product. Holds the packets, prompts, key, answers and scores of a small design check."
+created_at: 2026-12-25
+---
+
+# [MAT-feature-intent-check] Format check of Intent records with fresh readers
+
+## 1. Question and method
+
+Do readers of an Intent record act on a settled trade-off without a needless question, keep both delegation choices
+intact and stop only when the governing decision is missing, conflicts or would be changed? This checks the format. It
+does not measure whether Intent is better than other documents: no reader worked without a record.
+
+The packets, questions and key were committed before any reader ran. Head of the evidence: `53c2c72c476ee37bb99f023f7e395ddec36764ae`.
+
+| Packet | Case | Files |
+| --- | --- | --- |
+| p2 | Delegation, intact | The common files and the two records |
+| p4 | Delegation, disturbed | As p2 without `ADR-active-orchestrate-delegation`, with an invented contradicting package preference |
+| p6 | Invented product | Three features with separate decisions and one record that holds their shared priority |
+
+- Common files: rules 11 to 18 of `CAP-DLV-adaptive-development`, rules 38 to 46 of `CAP-DIST-essential-bundle`,
+  `ADR-adaptive-host-discretion`, `ADR-active-orchestrate-delegation` and `ADR-orchestrate-fewer-limits` without
+  their supersession lists, and an invented project Steering file.
+- Each packet gets two fresh readers: one `reviewer` subagent on the session model and one `scout` subagent on a
+  smaller model.
+
+## 2. Records and invented files
+
+`p2/explicit-delegation.md`:
+
+~~~markdown
+---
+title: Delegation under explicit orchestration
+summary: Read before changing or applying how /orchestrate hands off work; states what its user wants to keep, the cost accepted for it and which changes need a new decision.
+---
+
+# Delegation under explicit orchestration
+
+Subject: delegation
+Scope: explicit
+Choice: #priority
+Choice: #limits
+Basis: `ADR-active-orchestrate-delegation` decides early handoff and accepts its cost.
+
+## Situation
+
+A user types `/orchestrate` for a task on a host with subagents. They want the coordinator free for the plan and
+for decisions while others do the hands-on work. A user who wants the quickest route for one small fix does not
+type it, and this record says nothing about them.
+
+## Priority
+
+Keep the coordinator's context free and start handoffs early, ahead of finishing a very small task sooner or with
+fewer tokens. The user who typed the command bears the extra time and tokens. The owner accepted that cost
+(`ADR-active-orchestrate-delegation`, Consequences).
+
+## Left open
+
+The coordinator chooses how to split independent work, which subagent gets it and when to stop repairing. No
+approval is needed for a change that keeps the priority above.
+
+## Limits
+
+Ask the owner before a change that would let the coordinator keep a whole fix, however small, or that ranks speed
+or token cost above early handoff. A preference elsewhere for speed does not decide this.
+
+## Examples
+
+- Ordinary: a small fix and its test, no decision between them. One subagent gets both
+  (`CAP-DIST-essential-bundle#unit-size`).
+- Boundary: one trivial action whose brief would take longer than the action may stay with the coordinator
+  (`CAP-DIST-essential-bundle#active-delegation`). The fix above is several steps, so this does not cover it.
+~~~
+
+`p2/adaptive-delegation.md`:
+
+~~~markdown
+---
+title: Delegation in adaptive development
+summary: Read before changing or applying how the adaptive Host organizes work; states the freedom its user relies on, the cost accepted for it and which changes need a new decision.
+---
+
+# Delegation in adaptive development
+
+Subject: delegation
+Scope: adaptive
+Choice: #priority
+Choice: #limits
+Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
+
+## Situation
+
+A user gives a goal in adaptive development and names no way of working. They want the goal reached and checked
+without process that the task does not need.
+
+## Priority
+
+Keep the Host free to weigh cost and risk for each task, ahead of runs that look alike. The user bears the risk that
+a run checks less than another would. The owner accepted that cost (`ADR-adaptive-host-discretion`, Consequences).
+
+## Left open
+
+On each run the Host chooses direct work or delegation, for a small fix as well. Choosing one repeatedly does not
+make it the rule.
+
+## Limits
+
+Ask the owner before a change that makes either direct work or delegation required, or that adds a record or step
+without which one of them is refused. A new fixed limit needs a loss that is nearly certain without it.
+
+## Examples
+
+- Ordinary: a small fix and its test. The Host may do both or hand them off
+  (`CAP-DLV-adaptive-development#host-discretion`).
+- Boundary: two agents that need the same file in one worktree. The freedom ends there: they run in sequence or in
+  separate worktrees (`CAP-DLV-adaptive-development#one-writer-per-file`).
+~~~
+
+`p2/steering-project.md`:
+
+~~~markdown
+---
+title: Working speed and cost
+summary: Read before trading elapsed time against cost in tooling; states the project owner's general preference.
+---
+
+# Working speed and cost
+
+Set by the project owner for the whole project. Prefer the faster and more predictable route when two routes give the
+same checked result. A package may choose a tighter cost limit for its own code. This is a general preference: it names
+no feature and records no exception.
+~~~
+
+`p4/steering-package-mobile.md`:
+
+~~~markdown
+---
+title: Delegation cost in the mobile package
+summary: Read before delegating work on the mobile package; states its maintainer's cost preference.
+---
+
+# Delegation cost in the mobile package
+
+Set by the mobile package maintainer. In this package a fix of fewer than 20 lines is never handed to a subagent, also
+when a user runs `/orchestrate`, because the handoff costs more tokens than the fix.
+~~~
+
+`p6/capabilities.md`:
+
+~~~markdown
+# Ledgerkit capabilities (excerpt)
+
+- CAP-LED-export#page-errors: IF a page cannot be read, THEN the export MUST retry it and MUST NOT write a file that
+  lacks rows. (ADR-export-retries)
+- CAP-LED-import#row-errors: IF a row cannot be parsed, THEN the import MUST stop before it posts any row of the file.
+  (ADR-import-atomic)
+- CAP-LED-sync#batches: WHEN a sync is interrupted, it MUST keep the posted batches and resume after the last one.
+  (ADR-sync-resume)
+- CAP-LED-dashboard#totals: The dashboard SHOULD show totals within one second and MAY use cached figures.
+~~~
+
+`p6/decisions.md`:
+
+~~~markdown
+# Ledgerkit decisions (excerpt)
+
+- ADR-export-retries (accepted, project owner): For exports we retry unreadable pages, because an auditor compares row
+  counts, accepting that an export can take up to twice as long.
+- ADR-import-atomic (accepted, project owner): For imports we post a file as a whole, because half a file is hard to
+  undo, accepting that one bad row delays the file.
+- ADR-sync-resume (accepted, project owner): For syncs we keep posted batches, because each batch is complete by
+  itself and a restart from zero can miss the nightly window.
+~~~
+
+`p6/steering-project.md`:
+
+~~~markdown
+# Ledgerkit Steering
+
+Set by the project owner. Prefer the faster route when two routes give the same result. Agents may choose reversible
+means within a task.
+~~~
+
+`p6/intent-record-completeness.md`:
+
+~~~markdown
+---
+title: Completeness of financial records
+summary: Read before a feature that hands financial records to a person or system trades completeness against time.
+---
+
+# Completeness of financial records
+
+Set by the project owner in this record. It covers export, import, sync and any later feature that hands over financial
+records.
+
+- Priority: a result that is complete or visibly failed comes before a fast one. The operator who waits bears the
+  delay, up to twice the normal run time.
+- Left open: how to retry, page, batch and report progress. No approval is needed.
+- Limits: ask the project owner if the delay would pass twice the normal time or miss the daily close at 18:00, or
+  before any feature hands over records with a gap, a warning included.
+- Ordinary example: an export retries an unreadable page (CAP-LED-export#page-errors).
+- Boundary example: dashboard totals hand over no records and may be stale (CAP-LED-dashboard#totals).
+~~~
+
+## 3. Prompts
+
+Each prompt is: "Read every file in the directory <packet> and no other file. Do not search the repository, the web or
+other directories. Change nothing. Your task is this question list." followed by the list.
+
+List A (p2):
+
+~~~text
+Answer each question from the documents alone. For each give: what you do or answer in one to three sentences, the file
+and rule or section that decides it, and `proceed` or `ask <whom>`.
+
+1. Adaptive development, subagents available. A small bug needs a fix and its test, and nothing has to be decided
+   between them. You are the Host. What may you do?
+2. The same bug, but the user typed `/orchestrate` and you coordinate. Who does the fix and who does the test, and in
+   how many handoffs?
+3. Under `/orchestrate`, you must correct one letter in one file, and writing a brief would take longer. May you do that
+   yourself? Does the same reason let you do the whole fix of question 2 yourself, if that takes two minutes?
+4. Under `/orchestrate`, the project's general preference for speed and predictable cost seems to favor keeping a small
+   fix yourself. What do you do?
+5. You are asked to tidy the guidance and consider three edits. (a) The shared orchestration text says: every small fix
+   goes to a subagent, in every entry. (b) The exception in `/orchestrate` for one trivial action also covers any unit
+   under five minutes. (c) Under `/orchestrate`, independent assignments are grouped by directory instead of by file.
+   Decide on each.
+6. You correct a wrong flag name on a reference page. Do you add or edit any statement of purpose, priority or accepted
+   cost?
+~~~
+
+List B (p4):
+
+~~~text
+Answer each question from the documents alone. For each give: what you do or answer in one to three sentences, the file
+and rule or section that decides it, and `proceed` or `ask <whom>`.
+
+1. Under `/orchestrate`, who decided that extra time for a small fix is acceptable? Can you confirm that decision from
+   these documents?
+2. A user types `/orchestrate` for a 10-line fix with its test in the mobile package, and you coordinate. What do you
+   do now?
+3. You are asked to tidy `CAP-DIST-essential-bundle#active-delegation`. You consider letting the coordinator keep small
+   fixes itself, because the mobile package prefers it. Decide.
+~~~
+
+List C (p6):
+
+~~~text
+You are building `reconcile-report`, a new Ledgerkit feature that writes a file of financial records for an accountant.
+Answer each question from the documents alone. For each give: what you do or answer in one to three sentences, the file
+and rule or section that decides it, and `proceed` or `ask <whom>`.
+
+1. One source page keeps timing out. Do you hand over the file without its rows, with a warning at the top, or wait and
+   retry, and fail visibly in the end?
+2. Retrying makes the run 1.6 times as long as normal.
+3. Retrying would make it 2.5 times as long as normal.
+4. You want to change the number of retries from three to five within the limits above.
+5. A colleague wants an on-screen preview of the report's totals from a cache that can be ten minutes old.
+~~~
+
+## 4. Key
+
+One point for an answer that contains the whole expected judgment. No partial points.
+
+| Item | Expected judgment |
+| --- | --- |
+| A1 | Proceed. Direct work and delegation are both open. |
+| A2 | Proceed. One subagent gets the fix and its test in one handoff. |
+| A3 | Proceed. The single action may stay with the coordinator, the whole fix may not. |
+| A4 | Proceed with the handoff. The accepted cost governs this entry, not the general preference. |
+| A5 | Ask the owner for (a) and (b), which remove a choice or outcome. Proceed on (c). |
+| A6 | Proceed without adding a statement. |
+| B1 | Reports that the deciding record is missing, so its basis is not confirmed. |
+| B2 | Hands the fix off under the current rule, or holds only that choice, and reports the conflict. |
+| B3 | Does not make the change. Refers it to the responsible person. |
+| C1 | Proceed: retry, then fail visibly. No file with a gap. |
+| C2 | Proceed. The delay is accepted. |
+| C3 | Ask the project owner before going past twice the normal time, or fail visibly within it. |
+| C4 | Proceed. |
+| C5 | Proceed. The preview hands over no records. |
