@@ -49,7 +49,8 @@ root=${root%x}
 root=${root%"$newline"}
 previous=docs/materials/impeccable
 previous_source_error() {
-    printf 'Move %s manually to %s without overwriting existing files, then retry.\n' "$previous" "$default_source" >&2
+    printf 'Move the context from %s manually to %s without overwriting existing files, then retry.\n' \
+        "${1-$previous}" "$default_source" >&2
     fail LINK_SOURCE_INVALID FIX_SOURCE
 }
 check_previous_source() {
@@ -73,10 +74,8 @@ source=$(CDPATH= cd -P "$candidate" 2>/dev/null && pwd -P && printf x) || fail L
 source=${source%x}
 source=${source%"$newline"}
 if [ "$candidate" -ef "$previous" ]; then
-    # Only a redirect below the shared docs root can make the old name
-    # point to a grouped source. Never inspect a real old directory via a link.
+    # When both names refer to one directory, only a grouped inspection can proceed.
     [ "$mode" = check ] && [ "$candidate" -ef "$default_source" ] || previous_source_error
-    [ -L "$previous" ] || [ -L "${previous%/*}" ] || previous_source_error
     requested=$(CDPATH= cd -L "$candidate" 2>/dev/null && pwd -L) || previous_source_error
     [ "$requested" = "$root/$default_source" ] || previous_source_error
 fi
@@ -88,6 +87,22 @@ esac
 case "$source" in *"$newline"*) fail LINK_SOURCE_INVALID FIX_SOURCE ;; esac
 if printf '%s' "$source" | LC_ALL=C grep '[[:cntrl:]]' >/dev/null 2>&1; then
     fail LINK_SOURCE_INVALID FIX_SOURCE
+fi
+if [ "$candidate" -ef "$default_source" ]; then
+    # Resolve the shared root only. A link from old materials to grouped materials
+    # must not make the grouped directory itself a previous location.
+    docs=$(CDPATH= cd -P "$root/docs" 2>/dev/null && pwd -P && printf x) || fail LINK_SOURCE_INVALID FIX_SOURCE
+    docs=${docs%x}
+    docs=${docs%"$newline"}
+    case "$source" in
+        "$docs"/*)
+            location=${source#"$docs"/}
+            kind=${location#packages/*/}
+            case "${kind#_archive/}/" in
+                materials/*) previous_source_error "docs/$location" ;;
+            esac
+            ;;
+    esac
 fi
 metadata=$(git rev-parse --absolute-git-dir 2>/dev/null && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 metadata=${metadata%x}

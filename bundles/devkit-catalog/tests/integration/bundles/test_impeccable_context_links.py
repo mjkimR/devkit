@@ -507,3 +507,58 @@ def test_missing_context_with_parent_traversal_reports_manual_move(tmp_path: Pat
         assert blocked.returncode == 2 and "LINK_SOURCE_INVALID" in blocked.stdout
         assert "docs/materials/impeccable" in blocked.stderr and "manually" in blocked.stderr
         assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper", "CAP-DOCS-docs-bundle#root-selection")
+@pytest.mark.parametrize("shared_docs", [False, True])
+@pytest.mark.parametrize(
+    ("location", "chain"),
+    [
+        ("materials", False),
+        ("materials/context", False),
+        ("materials/context", True),
+        ("_archive/materials/context", False),
+        ("packages/example/materials/context", False),
+        ("packages/example/_archive/materials/context", False),
+    ],
+)
+def test_grouped_redirect_into_previous_materials_is_never_a_context_source(
+    tmp_path: Path, location: str, chain: bool, shared_docs: bool
+) -> None:
+    root, source = repository(tmp_path, f"docs/{location}")
+    docs = root / "docs"
+    if shared_docs:
+        docs.symlink_to(docs.rename(root / "content"), target_is_directory=True)
+    grouped = docs / "decisions/materials/impeccable"
+    grouped.parent.mkdir(parents=True)
+    previous = docs / "materials/impeccable"
+    if chain:
+        previous.symlink_to("context", target_is_directory=True)
+    grouped.symlink_to(previous if chain else source, target_is_directory=True)
+    (root / "alias").symlink_to(grouped, target_is_directory=True)
+
+    before = tree(root)
+    for args in ((), (str(grouped),), ("alias",), (str(source),)):
+        for mode in ((), ("--check",)):
+            result = run(root, *mode, *args)
+            assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
+            assert "manually" in result.stderr and "docs/decisions/materials/impeccable" in result.stderr
+            if not chain:
+                assert f"docs/{location}" in result.stderr
+            assert tree(root) == before
+    if chain:
+        assert run(root, "--check", str(previous)).returncode == 2
+        assert tree(root) == before
+
+
+@pytest.mark.parametrize("location", ["materials-copy", "packages/example/decisions/materials", "other/materials"])
+def test_grouped_redirect_outside_previous_materials_keeps_working(tmp_path: Path, location: str) -> None:
+    root, source = repository(tmp_path, f"docs/{location}/context")
+    grouped = root / "docs/decisions/materials/impeccable"
+    grouped.parent.mkdir(parents=True)
+    grouped.symlink_to(source, target_is_directory=True)
+    assert run(root).returncode == 0
+    assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
+    before = tree(root)
+    assert run(root, "--check").returncode == run(root, "--check", str(grouped)).returncode == 0
+    assert tree(root) == before
