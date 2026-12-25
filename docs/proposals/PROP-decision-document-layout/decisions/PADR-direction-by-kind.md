@@ -1,14 +1,14 @@
 ---
-id: PADR-direction-by-subject
-title: Group direction by subject at each docs root
-summary: "For project and package decisions, we group direction by subject and derive passage links from owners, to keep related choices discoverable without duplication, accepting explicit adoption links and a separate background directory."
+id: PADR-direction-by-kind
+title: Group direction by kind and derive scoped passage links
+summary: "For project and package decisions, we group direction by kind and derive scoped links from owners, to keep area boundaries visible as features change, accepting separate directories for related values and trade-offs."
 proposal: PROP-decision-document-layout
 supersedes: [ADR-steering-documents, ADR-namespace-steering-directories, ADR-namespace-steering-registers, ADR-ux-screens, ADR-writing-and-terminology-guidance, ADR-document-system]
 status: draft
 created_at: 2026-12-25
 ---
 
-# [PADR-direction-by-subject] Group direction by subject at each docs root
+# [PADR-direction-by-kind] Group direction by kind and derive scoped passage links
 
 ## 1. Context & Problem Statement
 
@@ -19,25 +19,33 @@ whole owners to answer a narrow question.
 
 ## 2. Decision Drivers
 
+- Preserve area boundaries for scoped work as kinds and consumers change.
 - Find each applicable choice at one owner even when consumers move.
 - Keep a package's additional choice visible only in that package.
 - Minimize ongoing reading and maintenance, excluding the cost of migration.
 
 ## 3. Considered Options
 
-- **Keep background in steering and use citations.** Two meanings compete for the name.
-  Ordinary references miss the scope of adoption.
-- **Group by kind.** Easy to browse every Steering record. A person inspecting one subject
-  visits separate directories for values and trade-offs.
-- **Group by subject with a derived query (selected).** Bounded passage reads tie in the
-  comparison. One directory brings the two questions about a subject together.
-- **Separate editable register.** A reader can start there, but every changed choice then
-  requires updating another statement or checking it for drift.
+- **Keep background under steering and follow citations.** One name serves two purposes.
+  A citation alone cannot identify adoption.
+- **Group direction by subject.** Related records sit together. Browsing all values crosses
+  subject directories.
+- **Group direction by kind and query by subject (selected).** Keep direct area prefixes
+  and bounded reads. Browsing one subject manually can cross directories.
+- **Give all subjects permanent folders.** Reassignment preserves paths. Scoping all the
+  contracts for an area then requires a derived set or explicit enumeration.
+- **Group kinds by purpose.** Fewer top-level folders add a level to common paths.
+- **Generate a tracked index.** It supports browsing in a repository but needs a freshness
+  check after changes. The query reads current sources directly.
 
 ## 4. Decision Outcome
 
-- Each docs root groups direction by the subject's owning area and stable key. This keeps
-  the subject together when a feature moves. → `CAP-DOCS-document-model` the **Direction placement** draft (MUST).
+- Cross-area Steering has one home under `direction/steering/`.
+  → `CAP-DOCS-document-model` the **Direction placement** draft (MUST).
+- Area-specific guidance keeps the owning area inside the kind for direct scoping.
+  → `CAP-DOCS-document-model` the **Area guidance** draft (MUST).
+- Direction records keep their own identities when several address the same subject.
+  → `CAP-DOCS-document-model` the **Direction ownership** draft (MUST).
 - Descriptive files have a separate background directory at each root.
   → `CAP-DOCS-document-model` the **Background at each docs root** draft (MUST).
 - The query derives applicable passages from owners and scoped adoption.
@@ -61,11 +69,13 @@ Supersedes in part `ADR-document-system`: the seeded glossary synonym path.
 
 A second consumer adds a link. A decision edit changes one passage. The location of a
 subject carries no authority. Authors maintain each new adoption, and reviewers check for
-missing links that no index can detect. Browsing all project values now crosses subject
-directories unless the reader uses the query.
+missing links that no index can detect. Inspecting all the choices for a single
+subject by hand can require two directories. A cross-area principle stays in place
+when a consuming feature moves.
 
 ## 6. Confirmation
 
-Replay `MAT-decision-layout-trials` at both roots. Check scope and passage equality after moves.
+Replay `MAT-decision-layout-trials` at both roots. Exercise the split and transfer
+cases in `MAT-decision-tree-options`. Check scope and passage equality after moves.
 Run the context, search, handbook and registration checks in the proposal blueprint.
 Review only for omissions of intended commitments and the interpretation of authority.

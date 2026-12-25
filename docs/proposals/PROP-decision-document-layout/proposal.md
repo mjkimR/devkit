@@ -47,7 +47,7 @@ An invariant document owns all behavior rules of a subject. Several capabilities
 invariant document and each can follow several. Its accepted home is `<docs-root>/invariants/<area>/`
 beside capabilities. Treat that as an accepted design constraint, with no assumption about deployment.
 
-**Hypothesis.** A stable home for each subject and a single index across document kinds let a person
+**Hypothesis.** Stable owners and one scoped lookup across document kinds let a person
 find the decisions that constrain a feature without knowing who may change each rule. An agent can then
 read just the applicable sources. A second consumer should require only a link to the shared subject.
 
@@ -67,38 +67,50 @@ an illustrative package. `MAT-decision-document-layout-moonshot` records the ind
 
 ### Planning decisions
 
-The reading costs tie. The browsing preference remains open. Prefer **subject folders** for the question “what governs delegation?” A person can inspect the two direction files in one directory. Grouping by kind puts
-all values together for a project-wide audit but requires switching directories for this task.
-Keeping the old `steering/` name for background would give a reader looking for Steering two
-plausible destinations. Choose `background/` so each name has one meaning. The comparison
-excludes migration cost.
+Keep direction by kind, with area directories inside each area-specific kind (B).
+The user preferred this convention over one folder per subject (A) for extensibility
+and stability. Withdraw the earlier PADR named “Group direction by subject at each docs
+root” (slug `direction-by-subject`) because it selected A. `PADR-direction-by-kind`
+records the replacement. Both can share a single value by link. A gathers one subject
+for manual browsing. B lets an author add another Intent in the same area without
+putting the shared value under either Intent.
 
-A generated Markdown index would support browsing directly in a repository. Prefer a query for
-fresh passage links without regenerating a tracked page after each edit. This entry choice remains open.
+Reconsidering the whole tree in `MAT-decision-tree-options` still favors B.
+Permanent subject addresses avoid moves on area reassignment, but the area boundaries
+used for scoped work would need to be derived. Grouping by purpose reduces root breadth
+while adding a level to common paths. Keep direct kind and area prefixes. Exclude migration
+cost from this comparison. Keep migration checks in section 4.
 
-Use the same structure under `docs/` and a registered `docs/packages/<name>/`. The following tree illustrates both scopes.
+The Host selected an on-demand query. With equal passage costs, it avoids regenerating
+a tracked Markdown index after edits. Return structured results the Viewer can reuse
+to bring one subject together across kinds. No additional screen is required.
+Reserve `background/` for descriptive files so Steering has one meaning.
+
+Use the same layout for eligible kinds under `docs/` and each registered package root.
 
 ```text
 docs/
   background/{glossary.md,glossary.yaml,ux-objects.md}
-  direction/shared/cost/steering.md
-  direction/delivery/delegation/{steering.md,intent.md}
+  direction/steering/cost.md
+  direction/steering/delivery/delegation.md
+  direction/intents/delivery/{coordinator.md,review.md}
   invariants/delivery/INV-writing.md
   capabilities/delivery/CAP-DLV-adaptive-development.md
   capabilities/distribution/CAP-DIST-essential-bundle.md
   decisions/2026-12/...
   packages/mobile/
     background/glossary.md
-    direction/delivery/delegation/steering.md
+    direction/steering/delegation.md
     capabilities/mobile/...
     invariants/mobile/...
 ```
 
-The direction and invariant examples are illustrative. Create a file only for content its author owns.
-Use a stable owning area, with `shared` for a value independent of any one area. A feature move
-changes its area membership alone. Move a subject only when its ownership changes. Keep the subject
-key stable across that move. Removing the last consumer triggers a review of continuing applicability.
-It never deletes a project value automatically.
+These examples illustrate placement. Create a file only for content its author owns.
+Both Intents can link to the cost principle. Splitting review into two trade-offs changes
+only the affected Intent and its links. Changing a consumer's area leaves shared direction
+in place. Transfer an area-specific record only when its own area changes. Preserve its
+key and repair path references. Review applicability when the last consumer leaves.
+A project value remains until its owner retires it.
 
 ### One lookup
 
@@ -137,7 +149,11 @@ delivery. Coordinate these contracts before implementing a reader that depends o
    once per applicability, zero scope leaks, and visible gaps on each injected fault. Compare the
    words returned with the same fixture inputs and record every excess passage. Inspect the manual
    route from both roots.
+5. Compare the reverse view with a separately prepared list of expected consumers. Remove
+   one valid adoption entirely. Require the comparison to flag the missing consumer even
+   when every remaining link resolves. Split retries out of delegation and verify that
+   unrelated handoff links still resolve to the same owner.
 
 **Non-goals.** No authority policy, Intent schema, adoption of a new delegation rule, dedicated
-viewer screen, mandatory catalogue in agent context, new feature dependency, or change to ADR
+Viewer screen, wider tree migration, mandatory catalogue in agent context, new feature dependency, or change to ADR
 chronology, invariant placement or historical snapshots.

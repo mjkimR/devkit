@@ -47,16 +47,24 @@ targets:
 1. **Background at each docs root**: Replaces **Steering documents**. The docs bundle MUST treat
    `background/` directly under each docs root as its flat directory of ID-free background under
    the existing title, summary, optional register, per-directory limit and citation rules.
-2. **Direction placement**: WHERE a subject has Steering or Intent, authors MUST place each
-   record under the owning docs root at `direction/<area>/<subject>/`, using `steering.md` or
-   `intent.md` respectively.
-3. **Subject ownership**: Authors MUST give each subject key one home per docs root independent
-   of the area of a consuming feature.
-4. **Adoption**: WHEN a feature adopts a choice outside its own document, the consumer MUST
+2. **Direction placement**: WHERE Steering applies across areas, authors MUST place its single
+   source directly in `direction/steering/` at the owning docs root.
+3. **Area guidance**: WHERE guidance belongs to one area, authors MUST place Steering in
+   `direction/steering/<area>/` and Intent in `direction/intents/<area>/` at the owning root.
+4. **Direction ownership**: Authors MUST keep one source per root, kind and stable record key
+   across area changes, allowing several records to address the same subject.
+5. **Adoption**: WHEN a feature adopts a choice outside its own document, the consumer MUST
    identify its owner and applicable scope through a direct adoption link or an existing relation
    with that meaning.
-5. **Local additions**: WHEN a package narrows or supplements a project choice, its author MUST
+6. **Local additions**: WHEN a package narrows or supplements a project choice, its author MUST
    link the local passage to its project owner while keeping the addition in the package.
+
+Use the file stem as the direction record key. Resolve subject membership from the owning
+record's declared subject or subjects, independently of the key and applicable scope.
+For example, both coordinator and review can address delegation while only coordinator
+applies to explicit orchestration. A project-wide record and its mobile addition can
+share a key because the root distinguishes them. Keep one owning area for an Intent used
+across areas. Link to it from each consumer.
 
 Carry the glossary, synonyms and UX register, optionality, package-local meaning, shared reads and
 context summary behavior of `CAP-DOCS-document-model#steering-documents` forward unchanged.
@@ -119,8 +127,8 @@ uv run devkit docs choices --namespace mobile
 
 Use at most one seed. A package alone lists choices in its scope. Inherit list selection,
 pagination and text/JSON conventions. Keep each package group distinct in an all-namespace view.
-Resolve IDs globally before applying visibility. A package may link to project choices or its own,
-never to a sibling. A project-wide value applies to every covered package. An adoption limited
+Resolve IDs globally before applying visibility. For adoption, select a package's own and applicable project choices.
+Ordinary cross-package references remain valid and confer no adoption. A project-wide value applies to every covered package. An adoption limited
 to one feature follows that feature only. For area lookup, union features in that area with
 subjects owned there and label the route. For a subject, group its choices by applicability.
 Use exact subject keys within each root. A local namesake cannot shadow a project owner.
@@ -129,14 +137,16 @@ Within `devkit-docs` reuse the document index, rule extents, namespace selection
 traces and supersession evidence. Use `invariants:` when available. For an otherwise missing
 link, put a scoped reference in the consuming passage, for example `Applies: global/delegation`
 inside the feature's explicit orchestration section. A local addition cites the exact parent.
-Resolve a direction reference by root, subject, record and heading. For a formal owner use the
+Resolve a direction passage by root, kind, record key and heading. For a formal owner use the
 full canonical ID and rule fragment where available. A reference narrows to a unique clause
 within the source, with line ranges computed on read. Keep any explicit protection cue beside
 that clause or its governing decision. Treat prose that requires interpretation as a review
 candidate. Do not infer protection from a keyword, ordinary mention or folder name.
 
 Show the owning location, applicable feature and package, basis, lifecycle and optional passage
-from the same snapshot. Sort by subject, scope, owner and passage before paging. Report unresolved
+from the same snapshot. Expose stable owner or scoped record identity, source path and
+range, subject, applicability and diagnostics in JSON for reuse by the Viewer. The
+query owns selection. Add no separate index or Viewer screen. Sort by subject, scope, owner and passage before paging. Report unresolved
 references, multiple homes, cycles, conflicting scope, omitted files and partial supersession
 whose extent needs judgment. Distinguish “no declared matches” from a coverage claim. A complete
 query returns 0. Bad arguments return 2. An incomplete query returns the usable rows and a warning
@@ -147,8 +157,8 @@ Verify kind, scope and alias behavior before and after moves and for both output
 
 Use the same evidence as `MAT-decision-layout-trials`. For each feature, read its own clauses first.
 An explicitly scoped subject link admits the shared value S. Link I only from the explicit
-orchestration branch. For example, the example adoption `Applies: global/delegation` identifies a
-subject, while `Applies: global/delegation/intent#coordinator` identifies a particular passage.
+orchestration branch. For example, the adoption `Applies: global/delegation` identifies a
+subject, while `Applies: global/intent/delegation#coordinator` identifies a particular passage.
 A subject link alone admits only subject-wide choices. A package can cite that project passage as
 the parent of its own addition. A scoped link on an owner is enough. Build reverse navigation
 from it without maintaining a reciprocal list.
@@ -166,7 +176,10 @@ promoted to a shared value because another reader links the same subject.
 - **Design.** Keep traversal in the existing documents feature. Derive owner identity and passage
   ranges from the inputs above without a persisted register. The source owns this mechanism.
   Exercise the twelve rows of `MAT-decision-layout-trials`, aliases, duplicate links, retirement,
-  stale fragments and a discretionary sibling. No new feature dependency.
+  stale fragments and a discretionary sibling. Check two Intents adopting one value.
+  Split one Intent, then move a consumer and the owning area separately. Require one
+  unchanged value, repaired links and unchanged unrelated owners. Compare expected and
+  derived consumers with a missing adoption. Verify text and JSON agree. No new feature dependency.
 - **Domain.** The glossary owns the distinction between background and direction. Preserve the
   separate authority decision. Repair the glossary references of `DOMAIN-feedback-lifecycle` and
   `DOMAIN-override-lifecycle`, verifying their original destinations. Their lifecycles stay intact.
@@ -176,7 +189,7 @@ promoted to a shared value because another reader links the same subject.
 - **Architecture.** Update the glossary pointer, the package goal reference in
   `ARCH-01-introduction-and-goals` and the existing documents command and context description
   in `ARCH-05-2-components`. Preserve package responsibility under `ARCH-04-1-ecosystem-boundaries`.
-  Check the partial supersession pointers for `PADR-direction-by-subject`.
+  Check the partial supersession pointers for `PADR-direction-by-kind`.
 
 ## 4. Path consumers and migration
 
@@ -191,7 +204,7 @@ source-directory detection, explicit selection, all namespaces, invalid synonyms
 - Update `search.py:40,232` and `document_reference.py:391-442,635-647`. In
   `CAP-GOV-spec-rules` and `CAP-DOCS-namespaces` update the background path, checks, glossary
   Owner validation and alias repairs. Retain `RULE-steering-documents` and its existing caps.
-  Report old placements for manual migration. Check duplicate subject homes and unresolved
+  Report old placements for manual migration. Check duplicate record keys within a root and kind and unresolved
   adoption links in both roots. Run `uv run devkit rules check` and inspect fragment destinations.
 - Update `CAP-DLV-proposal-planning` screen register examples, scaffold and source skills for UX
   review and sync. Update catalog guidance, guide and test assertions. Keep optional inputs

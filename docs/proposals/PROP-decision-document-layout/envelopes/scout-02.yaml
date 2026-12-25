@@ -1,0 +1,44 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T05:41:11.025454Z'
+status: completed
+summary: One normative owner per fact, package applicability distinct from identity and support moving with its parent matter across layouts. One decision spans delivery, harness and distribution.
+findings:
+- issue: ADR-paired-development-installation governs clauses in three areas with partial supersession.
+  evidence: docs/decisions/2026-12/20261223-paired-development-installation.md:35-59,65-85
+  failure_condition: Grouping by one consumer area duplicates the decision or drops applicability.
+  suggested_action: Preserve a stable owner and link each applicable clause.
+  resolution: open
+- issue: Capability, design, decision, materials and operations have separate responsibilities.
+  evidence: .devkit/managed/docs/instructions/living-spec-writing.md:49-74
+  failure_condition: Moving prose to a subject creates a second normative owner or makes rationale a guarantee.
+  suggested_action: Preserve each fact owner.
+  resolution: open
+- issue: Design support travels with the parent. Independent Markdown gets a peer ID.
+  evidence: .devkit/managed/docs/instructions/living-spec-writing.md:23-32,84-95
+  failure_condition: A move strands support, breaks links or rewrites history.
+  suggested_action: Keep support and provenance on moves.
+  resolution: open
+- issue: Package roots scope browsing, IDs remain global and proposals and specs use namespace metadata.
+  evidence: docs/capabilities/documents/CAP-DOCS-namespaces.md:58-82,86-94
+  failure_condition: Area moves change identity or package choices become global.
+  suggested_action: Preserve scope separately from identity.
+  resolution: open
+- issue: Evidence and active proposals stay separate from canonical rules.
+  evidence: docs/proposals/PROP-decision-document-layout/proposal.md:54-64,97-124,126-143
+  failure_condition: A comparison treats fixtures or planned direction as deployed.
+  suggested_action: Distinguish current behavior from proposed changes.
+  resolution: open
+assumptions:
+- Emulated isolation using fresh context, read-only scope and matching Git snapshots.
+unverified_areas:
+- No package corpus. Checked the namespace contract only. No implementation or migration.
+checks:
+  task_policy: PASS active SDD task
+  context: PASS development and docs
+  git_head: PASS supplied revision
+diff_scope:
+  base: a48d7f4008bca2a6005dd49ec5831ec7e124b00c
+  head: a48d7f4008bca2a6005dd49ec5831ec7e124b00c
