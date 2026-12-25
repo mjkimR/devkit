@@ -1322,7 +1322,7 @@
     },
     ".agents/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
-      "sha256": "86f35ca61d934501b3945715226c4a95d1389aa3cb9f1786b940a222b2e64354"
+      "sha256": "1afabaae311e2785dfafe79efcd6fd541f0c42c6be440d5168350472cd85a084"
     },
     ".agents/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
@@ -1350,7 +1350,7 @@
     },
     ".agents/skills/adaptive-dev/references/tiers.md": {
       "mode": 420,
-      "sha256": "fdbb34ac7ca68579d18c20a4c4fde2fb63ea720ccb29aefa6cd2b22bfe6cdda5"
+      "sha256": "449d99f594fb3b4755afc2e156b3f22ff93635bedb744269d88b8330f7911873"
     },
     ".agents/skills/app-uiux-improve/SKILL.md": {
       "mode": 420,
@@ -1802,7 +1802,7 @@
     },
     ".claude/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
-      "sha256": "86f35ca61d934501b3945715226c4a95d1389aa3cb9f1786b940a222b2e64354"
+      "sha256": "1afabaae311e2785dfafe79efcd6fd541f0c42c6be440d5168350472cd85a084"
     },
     ".claude/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
@@ -1830,7 +1830,7 @@
     },
     ".claude/skills/adaptive-dev/references/tiers.md": {
       "mode": 420,
-      "sha256": "fdbb34ac7ca68579d18c20a4c4fde2fb63ea720ccb29aefa6cd2b22bfe6cdda5"
+      "sha256": "449d99f594fb3b4755afc2e156b3f22ff93635bedb744269d88b8330f7911873"
     },
     ".claude/skills/app-uiux-improve/SKILL.md": {
       "mode": 420,
@@ -2646,7 +2646,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
-      "sha256": "86f35ca61d934501b3945715226c4a95d1389aa3cb9f1786b940a222b2e64354"
+      "sha256": "1afabaae311e2785dfafe79efcd6fd541f0c42c6be440d5168350472cd85a084"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
@@ -2674,7 +2674,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/tiers.md": {
       "mode": 420,
-      "sha256": "fdbb34ac7ca68579d18c20a4c4fde2fb63ea720ccb29aefa6cd2b22bfe6cdda5"
+      "sha256": "449d99f594fb3b4755afc2e156b3f22ff93635bedb744269d88b8330f7911873"
     },
     ".devkit/managed/development/skills/spec-delegate/SKILL.md": {
       "mode": 420,

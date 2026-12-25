@@ -1,6 +1,6 @@
 # Current context, resume and voluntary adoption
 
-Project-owned `.devkit/adaptive-dev.md` is the current context. The Host writes it; roles return evidence or drafts for it.
+Project-owned `.devkit/adaptive-dev.md` is the current context. The Host writes it; roles return evidence or drafts for it unless a brief hands it over.
 
 ## When to write
 

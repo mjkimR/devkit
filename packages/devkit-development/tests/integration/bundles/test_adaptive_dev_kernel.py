@@ -134,7 +134,11 @@ def test_the_host_chooses_any_orchestration() -> None:
     for pattern in ("Parallel implementers", "Leads", "Competing attempts", "Scouts", "Builder and verifier"):
         assert f"**{pattern}**" in patterns
     assert_rule(_delegation("Aids"), "arrange separate ones when that helps")
-    assert_rule((REFERENCES / "tiers.md").read_text(), "you decide what to check, when and who checks it")
+    assert_rule(
+        (REFERENCES / "tiers.md").read_text(),
+        "beyond what must hold",
+        "you decide what to check, when and who checks it",
+    )
 
 
 @pytest.mark.contract(
@@ -147,8 +151,9 @@ def test_the_fixed_limits_are_exactly_four() -> None:
     """ADR-adaptive-host-discretion: a further limit needs a decision that names the loss it prevents."""
     limits = _delegation("Limits")
     assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
-    intro, *_ = limits.partition("1. ")
-    assert len(intro.split("\n\n")) <= 3 and not re.search(r"^[-*] ", limits, re.MULTILINE)
+    intro, *items = re.split(r"^\d+\. ", limits, flags=re.MULTILINE)
+    assert intro.strip() == "These are the only fixed limits. Each prevents a certain loss."
+    assert not any("\n\n" in item.strip() for item in items)
     assert_rule(limits, "only one agent at a time edit a given file in a worktree", "in sequence", "its own worktree")
     assert_rule(limits, "several agents write in one worktree", "only one commit there", "others have stopped")
     assert_rule(limits, "unfinished work", "never reset or overwrite")
@@ -202,6 +207,7 @@ def test_only_the_projects_required_verification_binds_landing() -> None:
     must = tiers.split("## What must hold before landing", 1)[1].split("\n## ", 1)[0]
     assert_rule(must, "verification the project itself requires passes", "exact content you land")
     assert_rule(must, "task and batch checks its extensions declare for the changed paths")
+    assert_rule(must, "`uv run devkit adaptive plan --tier task --base <base>`", "`--tier batch --base <base>`")
     assert_rule(must, "exists on the base", "user accepts that failure", "report it")
     assert_rule(tiers, "`uv run devkit adaptive plan --tier batch --base <base>`", "declared")
     assert_rule(tiers, "`ADAPTIVE_PROJECT_CHECK_MISSING`", "complete verification")

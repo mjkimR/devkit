@@ -1,18 +1,21 @@
 # Checks and landing
 
-You decide what to check, when and who checks it. Match the effort to what a mistake would cost.
+Beyond what must hold before landing, you decide what to check, when and who checks it. Match the effort to what a
+mistake would cost.
 
 ## What must hold before landing
 
 - The verification the project itself requires passes on the exact content you land, the task and batch checks its
-  extensions declare for the changed paths included. If it cannot pass, or the failure
+  extensions declare for the changed paths included. List them with `uv run devkit adaptive plan --tier task --base <base>`
+  and `--tier batch --base <base>`, and run each with the environment it prints. If it cannot pass, or the failure
   also exists on the base, land only when the user accepts that failure, and report it.
 - Report the commit you checked, the commands, the outcomes and what stayed unverified. Never infer a combined pass
   from the passes of its parts.
 
 ## Checks you can use
 
-- `uv run devkit adaptive plan --tier task --task <id>` or `--paths <path>...`: the checks declared for a task's changes, with their environment.
+- `uv run devkit adaptive plan --tier task --task <id>`: the checks declared for one recorded task's changes. `--paths <path>...` lists them
+  without a record and prints no environment.
 - `uv run devkit adaptive plan --tier batch --base <base>`: the checks, roles and document targets declared for a set of
   tasks that land together. `ADAPTIVE_PROJECT_CHECK_MISSING` means none of them is the project's complete verification.
 - `uv run devkit adaptive plan --tier gate:<name> --paths <path>...`: a named gate, when a route or your judgment calls for it.
