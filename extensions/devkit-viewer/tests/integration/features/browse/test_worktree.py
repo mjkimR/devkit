@@ -77,36 +77,43 @@ def test_recursive_tree_rejects_invalid_paths(repo: Path, path: str) -> None:
 
 def test_dashboard_reads_only_candidate_frontmatter(repo: Path) -> None:
     files = {
-        "docs/roadmap/MS-a.md": "---\nid: MS-a\nstatus: active\n---\nBODY MUST NOT APPEAR\n",
-        "docs/roadmap/README.md": "ignore",
-        "docs/roadmap/nested/MS-b.md": "ignore",
-        "docs/proposals/PROP-a/proposal.md": "---\nid: PROP-a\n---\nproposal body",
-        "docs/proposals/PROP-a/plan.md": "ignore",
+        "docs/roadmap/MS-other.md": "ignore",
+        "docs/proposals/PROP-old/proposal.md": "ignore",
+        "docs/work/roadmap/MS-a.md": "---\nid: MS-a\nstatus: active\n---\nBODY MUST NOT APPEAR\n",
+        "docs/work/roadmap/README.md": "ignore",
+        "docs/work/roadmap/nested/MS-b.md": "ignore",
+        "docs/work/proposals/PROP-a/proposal.md": "---\nid: PROP-a\n---\nproposal body",
+        "docs/work/proposals/PROP-a/plan.md": "ignore",
         "specs/month/unit/feedback/deep/a.md": "---\nid: FB-a\nseverity: critical\n---\nfeedback body",
         "specs/month/unit/feedback/README.md": "ignore",
-        "docs/materials/feedback/plain.md": "# No frontmatter\nbody",
+        "docs/decisions/materials/feedback/plain.md": "# No frontmatter\nbody",
     }
     for path, content in files.items():
         target = repo / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content)
-    (repo / "docs/roadmap/MS-alias.md").symlink_to(repo / "docs/roadmap/MS-a.md")
+    (repo / "docs/work/roadmap/MS-alias.md").symlink_to(repo / "docs/work/roadmap/MS-a.md")
     reader = WorkingTreeReader(repo)
     milestones = reader.dashboard_headers("milestones")
     assert milestones == {
         "items": [
-            {"path": "docs/roadmap/MS-a.md", "content": "---\nid: MS-a\nstatus: active\n---\n", "encoding": "utf-8"}
+            {
+                "path": "docs/work/roadmap/MS-a.md",
+                "content": "---\nid: MS-a\nstatus: active\n---\n",
+                "encoding": "utf-8",
+            }
         ],
         "errors": [],
     }
     proposals = reader.dashboard_headers("proposals")
     assert "proposal body" not in str(proposals)
     assert "PROP-a" in str(proposals)
+    assert "PROP-old" not in str(proposals)
     feedback = reader.dashboard_headers("feedback")
     assert "feedback body" not in str(feedback)
     assert "FB-a" in str(feedback)
     assert "README" not in str(feedback)
-    assert "docs/materials/feedback/plain.md" in str(feedback)
+    assert "docs/decisions/materials/feedback/plain.md" in str(feedback)
     with pytest.raises(ReadError) as caught:
         reader.dashboard_headers("../outside")
     assert caught.value.code == "VIEWER_PATH_INVALID"
@@ -115,8 +122,8 @@ def test_dashboard_reads_only_candidate_frontmatter(repo: Path) -> None:
 def test_dashboard_header_errors_and_absent_roots(repo: Path) -> None:
     reader = WorkingTreeReader(repo)
     assert reader.dashboard_headers("milestones") == {"items": [], "errors": []}
-    folder = repo / "docs/roadmap"
-    folder.mkdir()
+    folder = repo / "docs/work/roadmap"
+    folder.mkdir(parents=True)
     (folder / "MS-bad.md").write_text("---\nid: broken\n")
     result = reader.dashboard_headers("milestones")
     assert result["items"] == []
@@ -151,17 +158,24 @@ def test_frontmatter_follows_the_core_grammar(repo: Path, raw: bytes, envelope: 
 
 
 def test_dashboard_lists_a_milestone_core_accepts(repo: Path) -> None:
-    folder = repo / "docs/roadmap"
-    folder.mkdir()
+    folder = repo / "docs/work/roadmap"
+    folder.mkdir(parents=True)
     (folder / "MS-bom.md").write_bytes(b"\xef\xbb\xbf--- \nid: MS-bom\n...\n")
     result = WorkingTreeReader(repo).dashboard_headers("milestones")
     assert result == {
-        "items": [{"path": "docs/roadmap/MS-bom.md", "content": "---\nid: MS-bom\n---\n", "encoding": "utf-8"}],
+        "items": [{"path": "docs/work/roadmap/MS-bom.md", "content": "---\nid: MS-bom\n---\n", "encoding": "utf-8"}],
         "errors": [],
     }
 
 
-@pytest.mark.parametrize("archive", ["docs/_archive/roadmap", "docs/roadmap/_archive"])
+@pytest.mark.parametrize(
+    "archive",
+    [
+        "docs/_archive/work/roadmap",
+        "docs/packages/other/_archive/work/roadmap",
+        "docs/packages/app/_archive/work/roadmap",
+    ],
+)
 @pytest.mark.parametrize("status", ["done", "dropped"])
 def test_dashboard_archive_and_nested_detail(repo: Path, status: str, archive: str) -> None:
     path = f"{archive}/MS-{status}.md"

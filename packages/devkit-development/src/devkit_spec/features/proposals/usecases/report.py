@@ -97,13 +97,13 @@ def _read(path: str, unit: str) -> bool:
 def source(root: Path, slug: str, sha: str) -> Source:
     check_arguments(slug, sha)
     unit = f"{proposal_unit(slug)}/"
-    anchor = unit + "proposal.md"
     try:
         if run_git(root, "rev-parse", "HEAD").decode().strip() != sha:
             raise ReportSourceNotHeadError(
                 f"--source-sha {sha[:12]} is not the current commit of this checkout",
                 fix=f"Pass the current committed SHA, or omit --source-sha: `{_command(slug)}`",
             )
+        anchor = unit + "proposal.md"
         entries = run_git(root, "ls-tree", "-r", "-z", sha, "--", unit).split(b"\0")
         if not any(entries):
             raise ProposalNotFoundError(

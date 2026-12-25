@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:00:14.732626Z'
+status: completed
+summary: round 8; REVISE. Review-17's previous project and package prefix redirects now fail before writes. Moving the competing-source check later in preflight introduced a new P1 that suppresses the required manual remedy. No checks were weakened.
+findings:
+- issue: Default setup can report a different preflight failure without identifying the competing old context or explaining the manual move.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:68-85,107-109 now checks Git symlink support and source containment before checking an existing default source for a competing copy. CAP-DLV-uiux-improvement §4.1 lines 281–284 requires LINK_SOURCE_INVALID and the manual instruction, including for explicit default paths. CAP-DOCS-docs-bundle#conflicting-roots and AC-02 require the old path and remedy. scratch/purpose-grouped-docs/d13-review18/test_order.py:49 failed four head cases. Disabled symlinks produced LINK_SYMLINKS_DISABLED with only ENABLE_SYMLINKS, and an escaping grouped symlink produced LINK_SOURCE_INVALID with only FIX_SOURCE. All corresponding base cases passed.
+  failure_condition: Both docs/materials/impeccable and docs/decisions/materials/impeccable contain PRODUCT.md and core.symlinks=false. Alternatively the grouped name links to an existing directory outside the worktree while the old copy remains. Implicit and explicit default setup exit 2 without naming the old copy or manual remedy. No writes occurred.
+  suggested_action: Preserve the competing-copy diagnostic for default setup through early preflight failures. Prefer the physical previous prefix when it can be determined safely, otherwise report the existing old context before unrelated setup errors. Retain LINK_SYMLINKS_DISABLED for a clean root and add both mixed-error cases for implicit and explicit setup.
+  resolution: open
+  severity: P1
+assumptions:
+- Task 5 requires grouped consumers, old-file refusal, retries and historical preservation. This batch affects the helper, its tests and three receipt entries only. No new persisted format, design identity, domain lifecycle, operations route or Viewer behavior.
+- The ordering defect is new in this diff. Previous missing-source and parent-traversal findings did not involve competing preflight failures with an existing default source.
+- Codex isolation was emulated with explicit worktree cwd, scoped Git commands and matching HEAD, index and tree snapshots. Probe writes stayed in the assigned ignored directory. No outside project reads, prior probe reads, tracked writes, staging, commits or cleanup. Approved uv commands used the runtime and cache.
+unverified_areas:
+- The ordering probe used real directories and symlinks with synthetic read-only Git responses. Caller owns real Git replay and the full affected suite, still running at last update.
+checks:
+  diff: PASS git diff --check, seven-path scope, final HEAD and source hash matching all three changed receipt entries.
+  probes: FAIL uv run pytest -p no:cacheprovider -qs --tb=short scratch/purpose-grouped-docs/d13-review18/test_order.py. Four head failures and twelve passes, including all eight base cases and four head controls.
+  tests: SKIP Caller reports 103 helper integration cases and 43 Git probes in reverify-16 at 73d0ea5d509738e9dc4cfa67e60fe2d1087d9c55. Only reverify-16 followed. Full mode just test-affected --tier all running.
+  lint: SKIP Caller reports just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 passed at 03a54110334ea68b0411e02667da878385b8096e, including all 26 rules.
+  build: SKIP Unchanged Viewer inputs. Caller reports install, lint, check, 278 tests and build passed at 75d91ecf090a9228a94d2447c421c3b297ef495f via worker-08.
+diff_scope:
+  base: 0cc2a3d446713b432a76908e5600ef6078645f8c
+  head: 03a54110334ea68b0411e02667da878385b8096e

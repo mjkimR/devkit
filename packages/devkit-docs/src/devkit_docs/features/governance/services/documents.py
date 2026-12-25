@@ -35,6 +35,7 @@ from pathlib import Path
 from devkit_agt.features.rules import RuleContext
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
@@ -113,6 +114,24 @@ def namespaces(ctx: RuleContext) -> tuple[Namespace, ...]:
     return read_docs_config(ctx.workspace_root).namespaces
 
 
+def require_layout(ctx: RuleContext) -> None:
+    """Check only the roots a fix may write, treating each package independently."""
+    registered = namespaces(ctx)
+    roots: set[str] = set()
+    if ctx.has_targets:
+        paths = ctx.changed_files
+    else:
+        roots.update(("docs", *(item.docs for item in registered)))
+        # The index can include documents from packages absent from the namespace registry.
+        paths = [ctx.cache.relative_name(file) for file in _source_files(ctx)]
+    for path in paths:
+        if path.startswith("docs/"):
+            parts = path.split("/", 3)
+            roots.add("/".join(parts[:3]) if len(parts) == 4 and parts[1] == "packages" else "docs")
+    for name in sorted(roots):
+        check_docs_root(ctx.workspace_root / name)
+
+
 def explicitly_targeted(ctx: RuleContext, path: str) -> bool:
     """Whether the run named ``path`` as a target (not merely a whole-workspace run)."""
     return ctx.has_targets and path in ctx.changed_files
@@ -126,5 +145,5 @@ def reportable(ctx: RuleContext, index: DocumentIndex, document: Document) -> bo
 
 
 def is_material(document: Document) -> bool:
-    """Free-form materials (``docs/materials/``, any ``/materials/`` directory) follow no authoring convention."""
-    return document.path.startswith("docs/materials/") or "/materials/" in document.path
+    """Free-form materials (``docs/decisions/materials/``, any ``/materials/`` directory) follow no authoring convention."""
+    return "/materials/" in document.path

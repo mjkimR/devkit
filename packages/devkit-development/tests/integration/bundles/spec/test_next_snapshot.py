@@ -62,9 +62,9 @@ def test_idle_inputs_survive_local_edits_and_a_moving_base(tmp_path: Path) -> No
     _git(tmp_path, "init", "-q", "-b", "main")
     resolve, paths, read = _reads()
     config = ".devkit/config.toml"
-    draft = "docs/proposals/PROP-api/proposal.md"
-    milestone = "docs/packages/api/roadmap/MS-release.md"
-    archive = "docs/packages/api/_archive/roadmap/MS-prior.md"
+    draft = "docs/work/proposals/PROP-api/proposal.md"
+    milestone = "docs/packages/api/work/roadmap/MS-release.md"
+    archive = "docs/packages/api/_archive/work/roadmap/MS-prior.md"
     spec = "specs/2026-12/20261201-core/spec.md"
     pickup = "specs/2026-12/20261201-core/pickup.yaml"
     proof = "specs/2026-12/20261201-core/results/check.md"

@@ -122,7 +122,7 @@ def test_installed_deep_research_without_spec(tmp_path: Path, tmp_path_factory: 
         assert run("git", "check-ignore", "--", run_path, task_path, cwd=consumer).splitlines() == [run_path, task_path]
         assert not run("git", "ls-files", "--", run_path, task_path, cwd=consumer).strip()
 
-    material = consumer / "docs/materials/2026-10/20261030-reading-tools/20261030-reading-tools.md"
+    material = consumer / "docs/decisions/materials/2026-10/20261030-reading-tools/20261030-reading-tools.md"
     material.parent.mkdir(parents=True)
     material.write_text(MATERIAL)
     expected = material.read_bytes()

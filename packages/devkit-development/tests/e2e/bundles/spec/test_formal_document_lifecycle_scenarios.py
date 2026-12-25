@@ -52,7 +52,7 @@ def test_source_bound_sdd_impact_plan_review_and_reconcile(
 ) -> None:
     e = _exercise(sdd_template, tmp_path / "impact")
     e.write("app.py", 'import json\nprint(json.dumps(["ready"]))\n')
-    capability = "docs/capabilities/app/CAP-APP-state.md"
+    capability = "docs/behavior/capabilities/app/CAP-APP-state.md"
 
     def contract(values: list[str]) -> str:
         return f'---\nid: CAP-APP-state\ntitle: State sequence\nsummary: "Returns the retained state sequence."\narea: app\nstatus: active\nusecases: []\n---\n# [CAP-APP-state] State sequence\n\n## 1. Summary\nLocal observed state output.\n\n## 2. Scope & Boundary\nLocal JSON output only.\n\n## 3. Business Rules & Policies\nThe app MUST output {values} as JSON.\n\n## 4. Interfaces & Data Contracts\nRun python app.py.\n'
@@ -87,7 +87,7 @@ def test_source_bound_sdd_impact_plan_review_and_reconcile(
     e.cli(
         "spec", "proposal", "new", "impact", "--with-target-docs", "--summary", "Assess retained formal source impact."
     )
-    blueprint = e.root / "docs/proposals/PROP-impact/target-docs.md"
+    blueprint = e.root / "docs/work/proposals/PROP-impact/target-docs.md"
     assert "Formal Responsibility Impact and Maintenance" in blueprint.read_text()
     affected = list(documents) if multi_role else ["DESIGN-state-list"]
     assessment = "\n".join(
@@ -150,9 +150,12 @@ def test_brownfield_formal_destination_preserves_current_content_and_history(
     current = e.doc(canonical("docs", "domain", "DOMAIN-retained"), "DOMAIN-retained", "Retained conceptual meaning.")
     current_bytes = current.read_bytes()
     legacy = e.write(
-        "docs/materials/_legacy/mechanism.md", "# Local mechanism\nMODE is the retained implementation constant.\n"
+        "docs/decisions/materials/_legacy/mechanism.md",
+        "# Local mechanism\nMODE is the retained implementation constant.\n",
     )
-    history = e.write("docs/materials/_legacy/experiment.txt", "Historical discarded experiment; not current design.\n")
+    history = e.write(
+        "docs/decisions/materials/_legacy/experiment.txt", "Historical discarded experiment; not current design.\n"
+    )
     history_bytes = history.read_bytes()
     source = hashlib.sha256((e.root / "src/mechanism.py").read_bytes()).hexdigest()
     destination = canonical("docs", "designs", "DESIGN-retained-mechanism")

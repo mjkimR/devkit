@@ -1,6 +1,6 @@
 """The document layout and frontmatter vocabulary of delivery documents that the document layer validates.
 
-Proposal bundles live under ``docs/proposals/PROP-<slug>/`` with their ``proposal.md`` and optional
+Proposal bundles live under ``docs/work/proposals/PROP-<slug>/`` with their ``proposal.md`` and optional
 ``target-docs.md``; a scaffolded document keeps ``SKELETON_MARKER`` until it is written. A proposal's effort hints
 take one of ``EFFORTS``. The delivery process (devkit-development) builds on these names; it owns what they mean for its
 workflow.
@@ -9,16 +9,16 @@ The bundle and anchor path grammar of delivery units, on workspace-relative path
 
 - a spec bundle is ``specs/<month>/<bundle>/`` (any ``<bundle>`` but ``feedback``, which holds month-level
   feedback), anchored by its ``spec.md``;
-- a proposal bundle is ``docs/proposals/PROP-<slug>/``, anchored by its ``proposal.md``; a single-file proposal
-  ``docs/proposals/PROP-<slug>.md`` is its own anchor and lies in no bundle.
+- a proposal bundle is ``docs/work/proposals/PROP-<slug>/``, anchored by its ``proposal.md``; a single-file proposal
+  ``docs/work/proposals/PROP-<slug>.md`` is its own anchor and lies in no bundle.
 
 ``bundle_of`` and ``anchor_of`` map a path inside a unit to its bundle directory and anchor; ``is_spec_anchor`` and
 ``is_proposal_anchor`` accept an anchor at its exact depth only. They read the global roots; a namespace's docs root
 ``docs/packages/<name>/`` mirrors ``docs/``, and ``unnamespaced`` maps a path under it to the global path it mirrors,
-for a caller that also accepts namespaced proposals (``docs/packages/<name>/proposals/PROP-<slug>/proposal.md``).
+for a caller that also accepts namespaced proposals (``docs/packages/<name>/work/proposals/PROP-<slug>/proposal.md``).
 """
 
-PROPOSALS = "docs/proposals"
+PROPOSALS = "docs/work/proposals"
 PROPOSAL_FILE = "proposal.md"
 PROPOSAL_PREFIX = "PROP-"
 TARGET_DOCS = "target-docs.md"
@@ -47,15 +47,16 @@ def unnamespaced(path: str) -> str:
 
 
 def bundle_of(path: str) -> str | None:
-    """The bundle directory holding ``path``: ``specs/<month>/<bundle>`` or ``docs/proposals/PROP-<slug>``; ``None``
+    """The bundle directory holding ``path``: ``specs/<month>/<bundle>`` or ``docs/work/proposals/PROP-<slug>``; ``None``
     for a path in no bundle (a single-file proposal, month-level spec feedback, anything else)."""
     parts = path.split("/")
     if len(parts) < 4:
         return None
     if parts[0] == SPECS and parts[2] != FEEDBACK:
         return "/".join(parts[:3])
-    if parts[:2] == _PROPOSAL_PARTS and parts[2].startswith(PROPOSAL_PREFIX):
-        return "/".join(parts[:3])
+    n = len(_PROPOSAL_PARTS)
+    if len(parts) > n + 1 and parts[:n] == _PROPOSAL_PARTS and parts[n].startswith(PROPOSAL_PREFIX):
+        return "/".join(parts[: n + 1])
     return None
 
 
@@ -75,9 +76,10 @@ def is_spec_anchor(path: str) -> bool:
 
 
 def is_proposal_anchor(path: str) -> bool:
-    """Whether ``path`` is a proposal anchor: ``docs/proposals/PROP-<slug>/proposal.md`` or a single-file proposal
-    ``docs/proposals/PROP-<slug>.md``."""
+    """Whether ``path`` is a proposal anchor: ``docs/work/proposals/PROP-<slug>/proposal.md`` or a single-file proposal
+    ``docs/work/proposals/PROP-<slug>.md``."""
     parts = path.split("/")
-    if len(parts) not in (3, 4) or parts[:2] != _PROPOSAL_PARTS or not parts[2].startswith(PROPOSAL_PREFIX):
+    n = len(_PROPOSAL_PARTS)
+    if parts[:n] != _PROPOSAL_PARTS or len(parts) <= n or not parts[n].startswith(PROPOSAL_PREFIX):
         return False
-    return parts[2].endswith(".md") if len(parts) == 3 else parts[3] == PROPOSAL_FILE
+    return (len(parts) == n + 1 and parts[n].endswith(".md")) or (len(parts) == n + 2 and parts[n + 1] == PROPOSAL_FILE)

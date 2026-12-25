@@ -41,7 +41,9 @@ def _scope_error_classes() -> list[type]:
 
 
 def _documented_scope_codes() -> set[str]:
-    contract = (ROOT / "docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md").read_text(encoding="utf-8")
+    contract = (ROOT / "docs/behavior/capabilities/collaboration/CAP-COLL-work-scope-registry.md").read_text(
+        encoding="utf-8"
+    )
     section = contract.split("### 4.8 Codes", 1)[1].split("\n### ", 1)[0]
     return set(re.findall(r"^\| `([A-Z][A-Z0-9_]+)` \|", section, flags=re.MULTILINE))
 

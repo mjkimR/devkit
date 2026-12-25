@@ -153,7 +153,8 @@ def derive_scope(root: Path, tip: str, unit: str, base: str) -> list[dict[str, A
             if p.strip().lower() not in NOT_APPLICABLE
         )
     parts = PurePosixPath(unit).parts
-    entries.append({"path": str(PurePosixPath(*parts[:-3], "docs", "materials", *parts[-2:])), "source": "materials"})
+    materials = "docs/decisions/materials"
+    entries.append({"path": str(PurePosixPath(*parts[:-3], materials, *parts[-2:])), "source": "materials"})
     reconcile = f"{unit}/reconcile.md"
     if reconcile in paths:
         for target in parse_targets(read(root, tip, reconcile), reconcile):
@@ -195,6 +196,8 @@ def inputs(
     tip = run_git_text(root, "rev-parse", "HEAD")
     checkout = Path(base_checkout).resolve() if base_checkout else position.base if position.linked else None
     chosen_unit, unit_source = (unit_path(root, unit), "argument") if unit else derive_unit(root, tip, position.branch)
+    if not (SPEC_UNIT.fullmatch(chosen_unit) or PROPOSAL_UNIT.fullmatch(chosen_unit)):
+        raise WorkerUnitUnresolvedError(f"{chosen_unit} is not a spec or proposal unit")
     if not files(root, tip, chosen_unit):
         raise WorkerUnitUnresolvedError(f"{chosen_unit} does not exist in committed HEAD")
     workers = sorted(

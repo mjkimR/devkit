@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from devkit_agt.features.rules import RuleContext, Violation, evaluate_rules
+from devkit_agt.features.rules import RuleContext, RulesRunError, Violation, evaluate_rules
 from devkit_agt.features.rules.services.testing import check, load_rule, write_files
 
 RULE = load_rule(__file__)
@@ -82,14 +82,18 @@ def test_adaptive_body_is_free_form_and_fix_never_establishes_ownership(tmp_path
 
 def _fixture() -> dict[str, str]:
     files: dict[str, str] = {}
-    files["docs/decisions/README.md"] = "# ADR ledger\nREADME files are not identifier targets.\n"
-    files["docs/decisions/2026-10/20261003-alpha.md"] = "---\nid: ADR-alpha\nstatus: accepted\n---\n\n# [ADR-alpha] A\n"
-    files["docs/decisions/2026-11/20261101-alpha.md"] = "---\nid: ADR-alpha\nstatus: accepted\n---\n\n# Alpha again\n"
-    files["docs/decisions/ADR-0001-legacy.md"] = "---\nid: ADR-legacy\nstatus: accepted\n---\n\n# Legacy\n"
-    files["docs/decisions/2026-10/20261004-beta.md"] = (
+    files["docs/decisions/records/README.md"] = "# ADR ledger\nREADME files are not identifier targets.\n"
+    files["docs/decisions/records/2026-10/20261003-alpha.md"] = (
+        "---\nid: ADR-alpha\nstatus: accepted\n---\n\n# [ADR-alpha] A\n"
+    )
+    files["docs/decisions/records/2026-11/20261101-alpha.md"] = (
+        "---\nid: ADR-alpha\nstatus: accepted\n---\n\n# Alpha again\n"
+    )
+    files["docs/decisions/records/ADR-0001-legacy.md"] = "---\nid: ADR-legacy\nstatus: accepted\n---\n\n# Legacy\n"
+    files["docs/decisions/records/2026-10/20261004-beta.md"] = (
         "---\nid: ADR-wrong\nstatus: accepted\n---\n\n# [ADR-beta-old] Beta\n"
     )
-    files["docs/decisions/2026-09/20261005-gamma.md"] = "---\nid: ADR-gamma\nstatus: accepted\n---\n\n# Gamma\n"
+    files["docs/decisions/records/2026-09/20261005-gamma.md"] = "---\nid: ADR-gamma\nstatus: accepted\n---\n\n# Gamma\n"
     files["specs/2026-10/20261005-delta/spec.md"] = (
         "---\nid: SPEC-20261005-delta\nstatus: planned\n---\n\n# [SPEC-20261005] D\n"
     )
@@ -106,11 +110,11 @@ def _fixture() -> dict[str, str]:
         "---\nfeature: 2026-10/20261007-epsilon\nstatus: resolved\n---\n\n# Reconcile without reconcile_id\n"
     )
     files["specs/2026-10/20261005-delta/notes.md"] = "ADR-0002 in a file that is not an identifier target\n"
-    files["docs/capabilities/x/CAP-X-alpha.md"] = (
+    files["docs/behavior/capabilities/x/CAP-X-alpha.md"] = (
         "---\nid: CAP-X-alpha\narea: x\nstatus: active\n---\n\n# [CAP-X-alpha] X\n\n"
         "See ADR-0006 and SPEC-20261006-foo and PADR-0001.\n"
     )
-    files["docs/materials/2026-10/old.md"] = "ADR-0001 historical material is ignored\n"
+    files["docs/decisions/materials/2026-10/old.md"] = "ADR-0001 historical material is ignored\n"
     return files
 
 
@@ -120,21 +124,21 @@ def test_dated_partitions(tmp_path: Path) -> None:
     assert not _missing(
         violations,
         {
-            "docs/decisions/ADR-0001-legacy.md": "Invalid partition path",
-            "docs/decisions/2026-10/20261003-alpha.md": "duplicated across",
-            "docs/decisions/2026-11/20261101-alpha.md": "duplicated across",
-            "docs/decisions/2026-10/20261004-beta.md": 'Frontmatter id is "ADR-wrong"',
-            "docs/decisions/2026-09/20261005-gamma.md": "month partition",
+            "docs/decisions/records/ADR-0001-legacy.md": "Invalid partition path",
+            "docs/decisions/records/2026-10/20261003-alpha.md": "duplicated across",
+            "docs/decisions/records/2026-11/20261101-alpha.md": "duplicated across",
+            "docs/decisions/records/2026-10/20261004-beta.md": 'Frontmatter id is "ADR-wrong"',
+            "docs/decisions/records/2026-09/20261005-gamma.md": "month partition",
             "specs/2026-10/20261005-delta/spec.md": 'Frontmatter id is "SPEC-20261005-delta"',
             "specs/2026-10/20261005-delta/reconcile.md": 'Frontmatter reconcile_id is "REC-other"',
             "specs/2026-10/20261007-epsilon/reconcile.md": 'Frontmatter reconcile_id is ""',
             "specs/2026-10/20261005-delta/notes.md": '"ADR-0002"',
         },
     )
-    assert _has(violations, "docs/decisions/2026-10/20261004-beta.md", "Heading token [ADR-beta-old]")
+    assert _has(violations, "docs/decisions/records/2026-10/20261004-beta.md", "Heading token [ADR-beta-old]")
     assert _has(violations, "specs/2026-10/20261005-delta/spec.md", "Heading token [SPEC-20261005]")
     capability = [
-        (line, message) for file, line, message in _found(violations) if file.startswith("docs/capabilities/")
+        (line, message) for file, line, message in _found(violations) if file.startswith("docs/behavior/capabilities/")
     ]
     assert capability == [
         (9, 'Date- or number-based identifier reference "ADR-0006"'),
@@ -143,8 +147,8 @@ def test_dated_partitions(tmp_path: Path) -> None:
     ]
     flagged = {v.file for v in violations}
     assert not flagged & {
-        "docs/decisions/README.md",
-        "docs/materials/2026-10/old.md",
+        "docs/decisions/records/README.md",
+        "docs/decisions/materials/2026-10/old.md",
         "specs/2026-10/20261005-delta/plan.md",
         "specs/2026-10/20261005-delta/tasks.md",
     }
@@ -153,8 +157,8 @@ def test_dated_partitions(tmp_path: Path) -> None:
 @pytest.mark.contract("CAP-GOV-spec-rules#targeting")
 def test_only_targets_are_reported(tmp_path: Path) -> None:
     write_files(tmp_path, _fixture())
-    violations = check(RULE, tmp_path, targets=["docs/capabilities/x/CAP-X-alpha.md"])
-    assert {v.file for v in violations} == {"docs/capabilities/x/CAP-X-alpha.md"} and len(violations) == 3
+    violations = check(RULE, tmp_path, targets=["docs/behavior/capabilities/x/CAP-X-alpha.md"])
+    assert {v.file for v in violations} == {"docs/behavior/capabilities/x/CAP-X-alpha.md"} and len(violations) == 3
 
 
 @pytest.mark.contract("CAP-GOV-spec-rules#fixes")
@@ -167,7 +171,7 @@ def test_fix_is_idempotent_and_honours_dry_run(tmp_path: Path) -> None:
     check(RULE, tmp_path, fix=True)
     spec = _read(tmp_path, "specs/2026-10/20261005-delta/spec.md")
     assert "id: SPEC-delta\n" in spec and "# [SPEC-delta] D" in spec
-    beta = _read(tmp_path, "docs/decisions/2026-10/20261004-beta.md")
+    beta = _read(tmp_path, "docs/decisions/records/2026-10/20261004-beta.md")
     assert "id: ADR-beta\n" in beta and "# [ADR-beta] Beta" in beta
     assert "reconcile_id: REC-delta\n" in _read(tmp_path, "specs/2026-10/20261005-delta/reconcile.md")
     epsilon = _read(tmp_path, "specs/2026-10/20261007-epsilon/reconcile.md")
@@ -235,122 +239,126 @@ def _living_spec_fixture() -> dict[str, str]:
         return f"---\nid: {document_id}\ntitle: T\n{area_line}status: active\n---\n\n# {heading}\n{body}"
 
     # valid documents
-    files["docs/capabilities/README.md"] = "# Capabilities\n"
-    files["docs/capabilities/harness/CAP-HARN-context-pack-slicing.md"] = doc(
+    files["docs/behavior/capabilities/README.md"] = "# Capabilities\n"
+    files["docs/behavior/capabilities/harness/CAP-HARN-context-pack-slicing.md"] = doc(
         "CAP-HARN-context-pack-slicing",
         "[CAP-HARN-context-pack-slicing] Pack",
         area="harness",
         body="\nSee UC-010 and ARCH-06-runtime-view and UC-init-project-docs and CAP-GOV-rule-verification.\n",
     )
-    files["docs/usecases/README.md"] = "# Use Cases\n"
-    files["docs/usecases/delivery/UC-reconcile-feature.md"] = doc(
+    files["docs/behavior/usecases/README.md"] = "# Use Cases\n"
+    files["docs/behavior/usecases/delivery/UC-reconcile-feature.md"] = doc(
         "UC-reconcile-feature", "[UC-reconcile-feature] Reconcile", area="delivery"
     )
-    files["docs/architecture/README.md"] = "# Architecture\n"
-    files["docs/architecture/ARCH-01-introduction-and-goals.md"] = doc(
+    files["docs/system/architecture/README.md"] = "# Architecture\n"
+    files["docs/system/architecture/ARCH-01-introduction-and-goals.md"] = doc(
         "ARCH-01-introduction-and-goals",
         "[ARCH-01-introduction-and-goals] Intro",
         body="\nARCH-05-1-containers and ARCH-11-risks are fine.\n",
     )
-    files["docs/architecture/ARCH-05-1-containers.md"] = doc("ARCH-05-1-containers", "[ARCH-05-1-containers] C")
-    files["docs/architecture/ARCH-search-pipeline.md"] = doc(
+    files["docs/system/architecture/ARCH-05-1-containers.md"] = doc("ARCH-05-1-containers", "[ARCH-05-1-containers] C")
+    files["docs/system/architecture/ARCH-search-pipeline.md"] = doc(
         "ARCH-search-pipeline", "Search", body="\nSee ARCH-06 for the runtime view.\n"
     )
     # invalid documents
-    files["docs/capabilities/harness/CAP-HARN-001-legacy.md"] = doc("CAP-HARN-001", "Legacy", area="harness")
-    files["docs/capabilities/harness/CAP-HARN-wrong-area.md"] = doc("CAP-HARN-wrong-area", "Wrong", area="governance")
-    files["docs/capabilities/harness/CAP-HARN-wrong-id.md"] = doc(
+    files["docs/behavior/capabilities/harness/CAP-HARN-001-legacy.md"] = doc("CAP-HARN-001", "Legacy", area="harness")
+    files["docs/behavior/capabilities/harness/CAP-HARN-wrong-area.md"] = doc(
+        "CAP-HARN-wrong-area", "Wrong", area="governance"
+    )
+    files["docs/behavior/capabilities/harness/CAP-HARN-wrong-id.md"] = doc(
         "CAP-HARN-other", "[CAP-HARN-other] Wrong id", area="harness"
     )
-    files["docs/capabilities/CAP-FLAT-no-area.md"] = doc("CAP-FLAT-no-area", "Flat")
-    files["docs/usecases/UC-flat-usecase.md"] = doc("UC-flat-usecase", "Flat")
-    files["docs/usecases/governance/UC-deterministic-rule-verification.md"] = (
+    files["docs/behavior/capabilities/CAP-FLAT-no-area.md"] = doc("CAP-FLAT-no-area", "Flat")
+    files["docs/behavior/usecases/UC-flat-usecase.md"] = doc("UC-flat-usecase", "Flat")
+    files["docs/behavior/usecases/governance/UC-deterministic-rule-verification.md"] = (
         "---\nid: UC-003\ntitle: Rules\nactor: agent\nstatus: active\n---\n\n# [UC-003] Rules\n"
     )
-    files["docs/usecases/a/UC-same-slug.md"] = doc("UC-same-slug", "A", area="a")
-    files["docs/usecases/b/UC-same-slug.md"] = doc("UC-same-slug", "B", area="b")
-    files["docs/architecture/ARCH-13-extra.md"] = doc("ARCH-13-extra", "Extra")
-    files["docs/architecture/ARCH-09-decisions.md"] = doc("ARCH-09-decisions", "Decisions")
-    files["docs/architecture/ARCH-07.md"] = doc("ARCH-07", "Bare")
-    files["docs/architecture/ARCH-07-deployment.md"] = "# [ARCH-07-deployment] No frontmatter\n"
+    files["docs/behavior/usecases/a/UC-same-slug.md"] = doc("UC-same-slug", "A", area="a")
+    files["docs/behavior/usecases/b/UC-same-slug.md"] = doc("UC-same-slug", "B", area="b")
+    files["docs/system/architecture/ARCH-13-extra.md"] = doc("ARCH-13-extra", "Extra")
+    files["docs/system/architecture/ARCH-09-decisions.md"] = doc("ARCH-09-decisions", "Decisions")
+    files["docs/system/architecture/ARCH-07.md"] = doc("ARCH-07", "Bare")
+    files["docs/system/architecture/ARCH-07-deployment.md"] = "# [ARCH-07-deployment] No frontmatter\n"
     # references
     files["specs/2026-10/20261005-delta/reconcile.md"] = (
         "---\nreconcile_id: REC-delta\nstatus: resolved\n---\n\n# Reconcile\n\n"
         "Touched CAP-HARN-007 and usecases/UC-002-reconcile.md.\n"
     )
-    files["docs/materials/2026-10/old.md"] = "UC-010 CAP-HARN-007 ARCH-06 are ignored in materials\n"
+    files["docs/decisions/materials/2026-10/old.md"] = "UC-010 CAP-HARN-007 ARCH-06 are ignored in materials\n"
     return files
 
 
 def test_living_spec(tmp_path: Path) -> None:
     write_files(tmp_path, _living_spec_fixture())
     violations = check(RULE, tmp_path)
-    usecase = "docs/usecases/governance/UC-deterministic-rule-verification.md"
+    usecase = "docs/behavior/usecases/governance/UC-deterministic-rule-verification.md"
     assert not _missing(
         violations,
         {
-            "docs/capabilities/harness/CAP-HARN-001-legacy.md": "not a sequence number",
-            "docs/capabilities/harness/CAP-HARN-wrong-area.md": (
+            "docs/behavior/capabilities/harness/CAP-HARN-001-legacy.md": "not a sequence number",
+            "docs/behavior/capabilities/harness/CAP-HARN-wrong-area.md": (
                 'Frontmatter area is "governance" but the directory requires "harness"'
             ),
-            "docs/capabilities/harness/CAP-HARN-wrong-id.md": (
+            "docs/behavior/capabilities/harness/CAP-HARN-wrong-id.md": (
                 'Frontmatter id is "CAP-HARN-other" but the path requires "CAP-HARN-wrong-id"'
             ),
-            "docs/capabilities/CAP-FLAT-no-area.md": "docs/capabilities/{area}/CAP-{AREA}-{slug}.md",
-            "docs/usecases/UC-flat-usecase.md": "docs/usecases/{area}/UC-{slug}.md",
+            "docs/behavior/capabilities/CAP-FLAT-no-area.md": "docs/behavior/capabilities/{area}/CAP-{AREA}-{slug}.md",
+            "docs/behavior/usecases/UC-flat-usecase.md": "docs/behavior/usecases/{area}/UC-{slug}.md",
             usecase: 'Frontmatter id is "UC-003"',
-            "docs/usecases/a/UC-same-slug.md": "duplicated across",
-            "docs/usecases/b/UC-same-slug.md": "duplicated across",
-            "docs/architecture/ARCH-13-extra.md": 'arc42 chapter "13"',
-            "docs/architecture/ARCH-09-decisions.md": 'arc42 chapter "09"',
-            "docs/architecture/ARCH-07.md": "kebab-case slug",
-            "docs/architecture/ARCH-07-deployment.md": "Missing YAML frontmatter; expected id: ARCH-07-deployment",
+            "docs/behavior/usecases/a/UC-same-slug.md": "duplicated across",
+            "docs/behavior/usecases/b/UC-same-slug.md": "duplicated across",
+            "docs/system/architecture/ARCH-13-extra.md": 'arc42 chapter "13"',
+            "docs/system/architecture/ARCH-09-decisions.md": 'arc42 chapter "09"',
+            "docs/system/architecture/ARCH-07.md": "kebab-case slug",
+            "docs/system/architecture/ARCH-07-deployment.md": "Missing YAML frontmatter; expected id: ARCH-07-deployment",
             "specs/2026-10/20261005-delta/reconcile.md": '"CAP-HARN-007"',
-            "docs/architecture/ARCH-search-pipeline.md": '"ARCH-06"',
+            "docs/system/architecture/ARCH-search-pipeline.md": '"ARCH-06"',
         },
     )
     assert _has(violations, usecase, 'Frontmatter area is "" but the directory requires "governance"')
     assert _has(violations, usecase, "Heading token [UC-003]")
     assert _has(violations, "specs/2026-10/20261005-delta/reconcile.md", '"UC-002"')
-    slicing = [v.message for v in violations if v.file == "docs/capabilities/harness/CAP-HARN-context-pack-slicing.md"]
+    slicing = [
+        v.message for v in violations if v.file == "docs/behavior/capabilities/harness/CAP-HARN-context-pack-slicing.md"
+    ]
     assert slicing == ['Date- or number-based identifier reference "UC-010"']
     flagged = {v.file for v in violations}
     assert not flagged & {
-        "docs/usecases/delivery/UC-reconcile-feature.md",
-        "docs/architecture/ARCH-01-introduction-and-goals.md",
-        "docs/architecture/ARCH-05-1-containers.md",
-        "docs/capabilities/README.md",
-        "docs/usecases/README.md",
-        "docs/architecture/README.md",
-        "docs/materials/2026-10/old.md",
+        "docs/behavior/usecases/delivery/UC-reconcile-feature.md",
+        "docs/system/architecture/ARCH-01-introduction-and-goals.md",
+        "docs/system/architecture/ARCH-05-1-containers.md",
+        "docs/behavior/capabilities/README.md",
+        "docs/behavior/usecases/README.md",
+        "docs/system/architecture/README.md",
+        "docs/decisions/materials/2026-10/old.md",
     }
     for v in violations:
-        if v.file in ("docs/capabilities/harness/CAP-HARN-wrong-area.md", usecase):
+        if v.file in ("docs/behavior/capabilities/harness/CAP-HARN-wrong-area.md", usecase):
             assert v.fixable == v.message.startswith(("Frontmatter", "Heading token")), v.message
 
 
 def test_living_spec_fix(tmp_path: Path) -> None:
     write_files(tmp_path, _living_spec_fixture())
     untouched = [
-        "docs/usecases/UC-flat-usecase.md",
-        "docs/usecases/a/UC-same-slug.md",
-        "docs/usecases/b/UC-same-slug.md",
-        "docs/architecture/ARCH-07-deployment.md",
+        "docs/behavior/usecases/UC-flat-usecase.md",
+        "docs/behavior/usecases/a/UC-same-slug.md",
+        "docs/behavior/usecases/b/UC-same-slug.md",
+        "docs/system/architecture/ARCH-07-deployment.md",
     ]
     before = {path: _read(tmp_path, path) for path in untouched}
     violations = check(RULE, tmp_path, fix=True)
-    usecase = _read(tmp_path, "docs/usecases/governance/UC-deterministic-rule-verification.md")
+    usecase = _read(tmp_path, "docs/behavior/usecases/governance/UC-deterministic-rule-verification.md")
     assert usecase.startswith("---\nid: UC-deterministic-rule-verification\narea: governance\ntitle: Rules\n")
     assert "# [UC-deterministic-rule-verification] Rules" in usecase
-    area = _read(tmp_path, "docs/capabilities/harness/CAP-HARN-wrong-area.md")
+    area = _read(tmp_path, "docs/behavior/capabilities/harness/CAP-HARN-wrong-area.md")
     assert "\narea: harness\n" in area and "governance" not in area
-    assert "id: CAP-HARN-wrong-id\n" in _read(tmp_path, "docs/capabilities/harness/CAP-HARN-wrong-id.md")
+    assert "id: CAP-HARN-wrong-id\n" in _read(tmp_path, "docs/behavior/capabilities/harness/CAP-HARN-wrong-id.md")
     assert {path: _read(tmp_path, path) for path in untouched} == before
     assert [v for v in violations if v.fixable and not v.fixed] == []
 
 
 def test_fix_keeps_crlf_and_quoted_values(tmp_path: Path) -> None:
-    path = "docs/decisions/2026-10/20261004-beta.md"
+    path = "docs/decisions/records/2026-10/20261004-beta.md"
     check(
         RULE, tmp_path, {path: '---\r\nid: "ADR-old"\r\nstatus: accepted\r\n---\r\n\r\n# `ADR-old` Beta\r\n'}, fix=True
     )
@@ -384,51 +392,56 @@ def test_namespace_docs_roots_follow_the_living_spec_conventions(tmp_path: Path)
     root = "docs/packages/api"
     files = {
         ".devkit/config.toml": _namespaces("api"),
-        f"{root}/capabilities/auth/CAP-AUTH-login.md": _living("CAP-AUTH-login", "auth"),
-        f"{root}/usecases/auth/UC-sign-in.md": _living("UC-sign-in", "billing"),
-        f"{root}/architecture/ARCH-05-building-blocks.md": _living("ARCH-05-other"),
-        f"{root}/capabilities/CAP-AUTH-flat.md": _living("CAP-AUTH-flat", "auth"),
-        f"{root}/capabilities/auth/README.md": "# Capabilities\n",
-        "docs/capabilities/auth/CAP-AUTH-login.md": _living("CAP-AUTH-login", "auth"),
-        "docs/packages/web/capabilities/CAP-WEB-unregistered.md": "# not a namespace root\n",
-        f"{root}/materials/notes.md": "Old UC-010 survey\n",
+        f"{root}/behavior/capabilities/auth/CAP-AUTH-login.md": _living("CAP-AUTH-login", "auth"),
+        f"{root}/behavior/usecases/auth/UC-sign-in.md": _living("UC-sign-in", "billing"),
+        f"{root}/system/architecture/ARCH-05-building-blocks.md": _living("ARCH-05-other"),
+        f"{root}/behavior/capabilities/CAP-AUTH-flat.md": _living("CAP-AUTH-flat", "auth"),
+        f"{root}/behavior/capabilities/auth/README.md": "# Capabilities\n",
+        "docs/behavior/capabilities/auth/CAP-AUTH-login.md": _living("CAP-AUTH-login", "auth"),
+        "docs/packages/web/behavior/capabilities/CAP-WEB-unregistered.md": "# not a namespace root\n",
+        f"{root}/decisions/materials/notes.md": "Old UC-010 survey\n",
         f"{root}/notes.md": "See UC-010\n",
     }
     violations = check(RULE, tmp_path, files)
-    assert sorted((v.file, v.message) for v in violations if not v.fixed) == [
-        (
-            "docs/capabilities/auth/CAP-AUTH-login.md",
-            f"Identifier CAP-AUTH-login is duplicated across docs/capabilities/auth/CAP-AUTH-login.md,"
-            f" {root}/capabilities/auth/CAP-AUTH-login.md",
-        ),
-        (
-            f"{root}/architecture/ARCH-05-building-blocks.md",
-            'Frontmatter id is "ARCH-05-other" but the path requires "ARCH-05-building-blocks"',
-        ),
-        (
-            f"{root}/capabilities/CAP-AUTH-flat.md",
-            "Invalid partition path: Capability must be stored at"
-            f" {root}/capabilities/{{area}}/CAP-{{AREA}}-{{slug}}.md",
-        ),
-        (
-            f"{root}/capabilities/auth/CAP-AUTH-login.md",
-            f"Identifier CAP-AUTH-login is duplicated across docs/capabilities/auth/CAP-AUTH-login.md,"
-            f" {root}/capabilities/auth/CAP-AUTH-login.md",
-        ),
-        (f"{root}/notes.md", 'Date- or number-based identifier reference "UC-010"'),
-        (f"{root}/usecases/auth/UC-sign-in.md", 'Frontmatter area is "billing" but the directory requires "auth"'),
-    ]
+    assert sorted((v.file, v.message) for v in violations if not v.fixed) == sorted(
+        [
+            (
+                "docs/behavior/capabilities/auth/CAP-AUTH-login.md",
+                f"Identifier CAP-AUTH-login is duplicated across docs/behavior/capabilities/auth/CAP-AUTH-login.md,"
+                f" {root}/behavior/capabilities/auth/CAP-AUTH-login.md",
+            ),
+            (
+                f"{root}/system/architecture/ARCH-05-building-blocks.md",
+                'Frontmatter id is "ARCH-05-other" but the path requires "ARCH-05-building-blocks"',
+            ),
+            (
+                f"{root}/behavior/capabilities/CAP-AUTH-flat.md",
+                "Invalid partition path: Capability must be stored at"
+                f" {root}/behavior/capabilities/{{area}}/CAP-{{AREA}}-{{slug}}.md",
+            ),
+            (
+                f"{root}/behavior/capabilities/auth/CAP-AUTH-login.md",
+                f"Identifier CAP-AUTH-login is duplicated across docs/behavior/capabilities/auth/CAP-AUTH-login.md,"
+                f" {root}/behavior/capabilities/auth/CAP-AUTH-login.md",
+            ),
+            (f"{root}/notes.md", 'Date- or number-based identifier reference "UC-010"'),
+            (
+                f"{root}/behavior/usecases/auth/UC-sign-in.md",
+                'Frontmatter area is "billing" but the directory requires "auth"',
+            ),
+        ]
+    )
     area = next(v for v in violations if v.message.startswith("Frontmatter area"))
-    assert f"move the file to {root}/usecases/billing/" in area.remediation
+    assert f"move the file to {root}/behavior/usecases/billing/" in area.remediation
 
-    fixed = check(RULE, tmp_path, targets=[f"{root}/usecases/auth/UC-sign-in.md"], fix=True)
-    assert _found(fixed) == [] and "area: auth\n" in _read(tmp_path, f"{root}/usecases/auth/UC-sign-in.md")
+    fixed = check(RULE, tmp_path, targets=[f"{root}/behavior/usecases/auth/UC-sign-in.md"], fix=True)
+    assert _found(fixed) == [] and "area: auth\n" in _read(tmp_path, f"{root}/behavior/usecases/auth/UC-sign-in.md")
 
 
 def test_namespace_docs_roots_need_registration(tmp_path: Path) -> None:
-    assert check(RULE, tmp_path, {"docs/packages/api/capabilities/CAP-AUTH-flat.md": "# flat\n"}) == []
+    assert check(RULE, tmp_path, {"docs/packages/api/behavior/capabilities/CAP-AUTH-flat.md": "# flat\n"}) == []
     assert [v.file for v in check(RULE, tmp_path, {".devkit/config.toml": _namespaces("api")})] == [
-        "docs/packages/api/capabilities/CAP-AUTH-flat.md"
+        "docs/packages/api/behavior/capabilities/CAP-AUTH-flat.md"
     ]
 
 
@@ -461,16 +474,21 @@ def test_only_a_leading_heading_token_is_the_documents_own_id(tmp_path: Path) ->
         return f"---\nid: {document_id}\ntitle: T\nstatus: active\n---\n\n# {heading}\n"
 
     files = {
-        "docs/decisions/2026-10/20261014-new-cache.md": doc("ADR-new-cache", "Supersede `ADR-old-cache` with Redis"),
-        "docs/decisions/2026-10/20261014-old-cache.md": doc("ADR-old-cache", "[ADR-old-cache] Old cache"),
-        "docs/decisions/2026-10/20261014-wrong.md": doc("ADR-wrong", "`ADR-other` Wrong, see `ADR-old-cache`"),
+        "docs/decisions/records/2026-10/20261014-new-cache.md": doc(
+            "ADR-new-cache", "Supersede `ADR-old-cache` with Redis"
+        ),
+        "docs/decisions/records/2026-10/20261014-old-cache.md": doc("ADR-old-cache", "[ADR-old-cache] Old cache"),
+        "docs/decisions/records/2026-10/20261014-wrong.md": doc("ADR-wrong", "`ADR-other` Wrong, see `ADR-old-cache`"),
         "specs/2026-10/20261014-gamma/plan.md": doc("PLAN-gamma", "Technical Plan: `SPEC-other` Gamma"),
         "specs/2026-10/20261014-gamma/tasks.md": doc("TASKS-gamma", "Task Breakdown: `SPEC-gamma` Gamma"),
         "specs/2026-10/20261014-gamma/spec.md": doc("SPEC-gamma", "Gamma replaces [SPEC-old-gamma]"),
     }
     violations = check(RULE, tmp_path, files)
     assert [(v.file, v.message) for v in violations if "Heading token" in v.message] == [
-        ("docs/decisions/2026-10/20261014-wrong.md", "Heading token [ADR-other] does not match identifier ADR-wrong"),
+        (
+            "docs/decisions/records/2026-10/20261014-wrong.md",
+            "Heading token [ADR-other] does not match identifier ADR-wrong",
+        ),
         (
             "specs/2026-10/20261014-gamma/plan.md",
             "Heading token [SPEC-other] does not match identifier SPEC-gamma or PLAN-gamma",
@@ -479,15 +497,17 @@ def test_only_a_leading_heading_token_is_the_documents_own_id(tmp_path: Path) ->
     # An ADR heading that names another ADR but not its own ID is reported, never rewritten.
     assert [(v.file, v.message, v.fixable) for v in violations if v.message.startswith("Heading does not")] == [
         (
-            "docs/decisions/2026-10/20261014-new-cache.md",
+            "docs/decisions/records/2026-10/20261014-new-cache.md",
             "Heading does not open with the document's own ID ADR-new-cache but names [ADR-old-cache]",
             False,
         )
     ]
     check(RULE, tmp_path, fix=True)
-    for path in ("docs/decisions/2026-10/20261014-new-cache.md", "specs/2026-10/20261014-gamma/spec.md"):
+    for path in ("docs/decisions/records/2026-10/20261014-new-cache.md", "specs/2026-10/20261014-gamma/spec.md"):
         assert _read(tmp_path, path) == files[path]
-    assert "# `ADR-wrong` Wrong, see `ADR-old-cache`\n" in _read(tmp_path, "docs/decisions/2026-10/20261014-wrong.md")
+    assert "# `ADR-wrong` Wrong, see `ADR-old-cache`\n" in _read(
+        tmp_path, "docs/decisions/records/2026-10/20261014-wrong.md"
+    )
     assert "# Technical Plan: `SPEC-gamma` Gamma\n" in _read(tmp_path, "specs/2026-10/20261014-gamma/plan.md")
 
 
@@ -496,20 +516,20 @@ def test_a_heading_must_open_with_its_own_id(tmp_path: Path) -> None:
         return f"---\nid: {document_id}\ntitle: T\narea: {area}\nstatus: active\n---\n\n# {heading}\n"
 
     files = {
-        "docs/capabilities/x/CAP-X-new.md": doc("CAP-X-new", "Capability [CAP-X-old] Title"),
-        "docs/capabilities/x/CAP-X-own.md": doc("CAP-X-own", "Capability `CAP-X-own` later"),
-        "docs/capabilities/x/CAP-X-ref.md": doc("CAP-X-ref", "Uses [UC-login] only"),
-        "docs/usecases/x/UC-login.md": doc("UC-login", "[UC-login] Login, see [UC-other]"),
+        "docs/behavior/capabilities/x/CAP-X-new.md": doc("CAP-X-new", "Capability [CAP-X-old] Title"),
+        "docs/behavior/capabilities/x/CAP-X-own.md": doc("CAP-X-own", "Capability `CAP-X-own` later"),
+        "docs/behavior/capabilities/x/CAP-X-ref.md": doc("CAP-X-ref", "Uses [UC-login] only"),
+        "docs/behavior/usecases/x/UC-login.md": doc("UC-login", "[UC-login] Login, see [UC-other]"),
     }
     violations = check(RULE, tmp_path, files)
     assert [(v.file, v.message, v.fixable) for v in violations] == [
         (
-            "docs/capabilities/x/CAP-X-new.md",
+            "docs/behavior/capabilities/x/CAP-X-new.md",
             "Heading does not open with the document's own ID CAP-X-new but names [CAP-X-old]",
             False,
         ),
         (
-            "docs/capabilities/x/CAP-X-own.md",
+            "docs/behavior/capabilities/x/CAP-X-own.md",
             "Heading does not open with the document's own ID CAP-X-own but names [CAP-X-own]",
             False,
         ),
@@ -548,8 +568,8 @@ def test_dated_slugs_need_a_letter_in_their_first_segment(tmp_path: Path) -> Non
         return f"---\nid: {document_id}\ntitle: T\nstatus: draft\n---\n"
 
     files = {
-        "docs/decisions/2026-10/20261014-2024-budget.md": doc("ADR-2024-budget"),
-        "docs/decisions/2026-10/20261014-budget-2024.md": doc("ADR-budget-2024"),
+        "docs/decisions/records/2026-10/20261014-2024-budget.md": doc("ADR-2024-budget"),
+        "docs/decisions/records/2026-10/20261014-budget-2024.md": doc("ADR-budget-2024"),
         "specs/2026-10/20261014-20261006-foo/spec.md": doc("SPEC-20261006-foo"),
         "specs/2026-10/20261014-q4-plan/spec.md": doc("SPEC-q4-plan"),
         "specs/2026-10/20261014-q4-plan/feedback/2024-notes.md": doc("FB-2024-notes"),
@@ -558,19 +578,19 @@ def test_dated_slugs_need_a_letter_in_their_first_segment(tmp_path: Path) -> Non
     violations = check(RULE, tmp_path, files)
     paths = sorted({v.file for v in violations if v.message.startswith("Invalid partition path")})
     assert paths == [
-        "docs/decisions/2026-10/20261014-2024-budget.md",
+        "docs/decisions/records/2026-10/20261014-2024-budget.md",
         "specs/2026-10/20261014-20261006-foo/spec.md",
         "specs/2026-10/20261014-q4-plan/feedback/2024-notes.md",
         "specs/2026-10/feedback/20261014-001-review.md",
     ]
     assert not any(
-        v.file in ("docs/decisions/2026-10/20261014-budget-2024.md", "specs/2026-10/20261014-q4-plan/spec.md")
+        v.file in ("docs/decisions/records/2026-10/20261014-budget-2024.md", "specs/2026-10/20261014-q4-plan/spec.md")
         for v in violations
     )
 
 
 def test_proposal_feedback_paths_identity_and_heading(tmp_path: Path) -> None:
-    base = "docs/proposals/PROP-inspect/feedback"
+    base = "docs/work/proposals/PROP-inspect/feedback"
 
     def fb(name: str, heading: str) -> str:
         return f"---\nid: FB-{name}\nstatus: open\n---\n# {heading}\n"
@@ -595,9 +615,9 @@ def test_proposal_feedback_paths_identity_and_heading(tmp_path: Path) -> None:
 
 
 _MILESTONE_PATH = (
-    "Invalid partition path: Milestone needs a word-led slug at MS-{slug}.md under docs/roadmap/ or"
-    " docs/packages/<name>/roadmap/ of a registered namespace (planned/active), or under docs/_archive/roadmap/ or"
-    " docs/packages/<name>/_archive/roadmap/ (done/dropped)"
+    "Invalid partition path: Milestone needs a word-led slug at MS-{slug}.md under docs/work/roadmap/ or"
+    " docs/packages/<name>/work/roadmap/ of a registered namespace (planned/active), or under docs/_archive/work/roadmap/ or"
+    " docs/packages/<name>/_archive/work/roadmap/ (done/dropped)"
 )
 
 
@@ -609,29 +629,29 @@ def test_global_milestone_path_and_word_led_slug(tmp_path: Path) -> None:
     from devkit_agt.features.rules.services.testing import check
 
     files = {
-        "docs/roadmap/MS-release-1-0.md": "---\nid: MS-release-1-0\n---\n# [MS-release-1-0] Release\n",
-        "docs/roadmap/MS-2026-q4.md": "---\nid: MS-2026-q4\n---\n# [MS-2026-q4] Invalid\n",
+        "docs/work/roadmap/MS-release-1-0.md": "---\nid: MS-release-1-0\n---\n# [MS-release-1-0] Release\n",
+        "docs/work/roadmap/MS-2026-q4.md": "---\nid: MS-2026-q4\n---\n# [MS-2026-q4] Invalid\n",
         "docs/misplaced.md": "---\nid: MS-misplaced\n---\n# [MS-misplaced] Invalid\n",
     }
     assert _found(check(RULE, tmp_path, files)) == [
         ("docs/misplaced.md", 1, _MILESTONE_PATH),
-        ("docs/roadmap/MS-2026-q4.md", 1, _MILESTONE_PATH),
+        ("docs/work/roadmap/MS-2026-q4.md", 1, _MILESTONE_PATH),
     ]
 
 
 def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) -> None:
     files = {
         "docs/misplaced.md": "---\nid: MS-misplaced\n---\n# [MS-misplaced] Invalid\n",
-        "docs/roadmap/MS-2026-q4.md": "---\nid: MS-2026-q4\n---\n# [MS-2026-q4] Invalid\n",
-        "docs/decisions/ADR-0001-legacy.md": "---\nid: ADR-legacy\n---\n# [ADR-legacy] Legacy\n",
+        "docs/work/roadmap/MS-2026-q4.md": "---\nid: MS-2026-q4\n---\n# [MS-2026-q4] Invalid\n",
+        "docs/decisions/records/ADR-0001-legacy.md": "---\nid: ADR-legacy\n---\n# [ADR-legacy] Legacy\n",
         "specs/feedback/loose.md": "---\nid: FB-loose\n---\n# [FB-loose] Loose\n",
-        "docs/capabilities/CAP-AUTH-flat.md": "---\nid: CAP-AUTH-flat\n---\n# [CAP-AUTH-flat] Flat\n",
+        "docs/behavior/capabilities/CAP-AUTH-flat.md": "---\nid: CAP-AUTH-flat\n---\n# [CAP-AUTH-flat] Flat\n",
     }
     violations = check(RULE, tmp_path, files)
     remediations = {v.file: v.remediation for v in violations if v.message.startswith("Invalid partition path")}
     milestone = (
-        "Rename or move the file to MS-{slug}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a registered"
-        " namespace for planned/active, or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/ for"
+        "Rename or move the file to MS-{slug}.md under docs/work/roadmap/ or docs/packages/<name>/work/roadmap/ of a registered"
+        " namespace for planned/active, or under docs/_archive/work/roadmap/ or docs/packages/<name>/_archive/work/roadmap/ for"
         " done/dropped (the ID is the file stem), then run `uv run devkit rules fix`"
     )
     dated = "Move the file to {YYYY-MM}/{YYYYMMDD}-{slug} with the decision or start date, then run `uv run devkit rules fix`"
@@ -640,16 +660,16 @@ def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) ->
     )
     assert remediations == {
         "docs/misplaced.md": milestone,
-        "docs/roadmap/MS-2026-q4.md": milestone,
-        "docs/decisions/ADR-0001-legacy.md": dated,
+        "docs/work/roadmap/MS-2026-q4.md": milestone,
+        "docs/decisions/records/ADR-0001-legacy.md": dated,
         "specs/feedback/loose.md": dated,
-        "docs/capabilities/CAP-AUTH-flat.md": living,
+        "docs/behavior/capabilities/CAP-AUTH-flat.md": living,
     }
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#historical-documents")
 def test_historical_milestone_ids_require_explicit_target(tmp_path: Path) -> None:
-    path = "docs/_archive/roadmap/MS-old.md"
+    path = "docs/_archive/work/roadmap/MS-old.md"
     assert check(RULE, tmp_path, {path: "---\nid: MS-wrong\nstatus: done\n---\n# [MS-wrong] Old\n"}) == []
     assert _found(check(RULE, tmp_path, targets=[path])) == [
         (path, 1, 'Frontmatter id is "MS-wrong" but the path requires "MS-old"'),
@@ -658,59 +678,65 @@ def test_historical_milestone_ids_require_explicit_target(tmp_path: Path) -> Non
 
 
 def test_fix_preserves_historical_milestones_when_current_ids_need_repair(tmp_path: Path) -> None:
-    old = "docs/roadmap/MS-old.md"
+    old = "docs/work/roadmap/MS-old.md"
     original = "---\nid: MS-retired\nstatus: done\n---\n# [MS-retired] Original\n"
-    files = {old: original, "docs/roadmap/MS-live.md": "---\nid: MS-wrong\nstatus: active\n---\n# [MS-wrong] Live\n"}
+    files = {
+        old: original,
+        "docs/work/roadmap/MS-live.md": "---\nid: MS-wrong\nstatus: active\n---\n# [MS-wrong] Live\n",
+    }
     check(RULE, tmp_path, files, fix=True)
     assert (tmp_path / old).read_text() == original
-    assert "id: MS-live" in (tmp_path / "docs/roadmap/MS-live.md").read_text()
+    assert "id: MS-live" in (tmp_path / "docs/work/roadmap/MS-live.md").read_text()
 
 
 def test_ux_documents_follow_the_living_spec_conventions(tmp_path: Path) -> None:
     root = "docs/packages/api"
     files = {
         ".devkit/config.toml": _namespaces("api"),
-        "docs/ux/account/UX-login.md": _living("UX-login", "account"),
-        f"{root}/ux/account/UX-pick.md": _living("UX-pick", "account"),
-        "docs/ux/UX-flat.md": _living("UX-flat"),
-        "docs/ux/account/screen-login.md": _living("UX-screen-login", "account"),
-        "docs/ux/account/UX-001.md": _living("UX-001", "account"),
-        "docs/ux/billing/UX-pay.md": _living("UX-pay", "account"),
-        "docs/ux/README.md": "# UX\n",
+        "docs/behavior/ux/account/UX-login.md": _living("UX-login", "account"),
+        f"{root}/behavior/ux/account/UX-pick.md": _living("UX-pick", "account"),
+        "docs/behavior/ux/UX-flat.md": _living("UX-flat"),
+        "docs/behavior/ux/account/screen-login.md": _living("UX-screen-login", "account"),
+        "docs/behavior/ux/account/UX-001.md": _living("UX-001", "account"),
+        "docs/behavior/ux/billing/UX-pay.md": _living("UX-pay", "account"),
+        "docs/behavior/ux/README.md": "# UX\n",
     }
     violations = check(RULE, tmp_path, files)
     assert sorted((v.file, v.message) for v in violations if not v.fixed) == [
-        ("docs/ux/UX-flat.md", "Invalid partition path: UX document must be stored at docs/ux/{area}/UX-{slug}.md"),
         (
-            "docs/ux/account/UX-001.md",
+            "docs/behavior/ux/UX-flat.md",
+            "Invalid partition path: UX document must be stored at docs/behavior/ux/{area}/UX-{slug}.md",
+        ),
+        (
+            "docs/behavior/ux/account/UX-001.md",
             "Invalid partition path: file name must be UX-{slug} with a kebab-case slug that is not a sequence number:"
             " UX-001",
         ),
         (
-            "docs/ux/account/screen-login.md",
+            "docs/behavior/ux/account/screen-login.md",
             "Invalid partition path: file name must be UX-{slug} with a kebab-case slug that is not a sequence number:"
             " screen-login",
         ),
-        ("docs/ux/billing/UX-pay.md", 'Frontmatter area is "account" but the directory requires "billing"'),
+        ("docs/behavior/ux/billing/UX-pay.md", 'Frontmatter area is "account" but the directory requires "billing"'),
     ]
     area = next(v for v in violations if v.message.startswith("Frontmatter area"))
-    assert area.fixable and "move the file to docs/ux/account/" in area.remediation
-    assert _found(check(RULE, tmp_path, targets=["docs/ux/billing/UX-pay.md"], fix=True)) == []
-    assert "area: billing\n" in _read(tmp_path, "docs/ux/billing/UX-pay.md")
+    assert area.fixable and "move the file to docs/behavior/ux/account/" in area.remediation
+    assert _found(check(RULE, tmp_path, targets=["docs/behavior/ux/billing/UX-pay.md"], fix=True)) == []
+    assert "area: billing\n" in _read(tmp_path, "docs/behavior/ux/billing/UX-pay.md")
 
 
 def test_trailing_comments_are_not_part_of_header_values(tmp_path: Path) -> None:
-    path = "docs/capabilities/core/CAP-CORE-login.md"
+    path = "docs/behavior/capabilities/core/CAP-CORE-login.md"
     text = (
         "---\nid: CAP-CORE-login  # stable id\ntitle: Login\nstatus: draft\n"
-        "area: core              # Must match parent directory docs/capabilities/<area>/\n"
+        "area: core              # Must match parent directory docs/behavior/capabilities/<area>/\n"
         "summary: Login.\n---\n# [CAP-CORE-login] Login\n"
     )
     assert check(RULE, tmp_path, {path: text}) == []
 
 
 def test_fix_keeps_trailing_comments(tmp_path: Path) -> None:
-    path = "docs/capabilities/core/CAP-CORE-login.md"
+    path = "docs/behavior/capabilities/core/CAP-CORE-login.md"
     text = (
         "---\r\nid: CAP-CORE-old  # stable id\r\ntitle: Login\r\n"
         "area: billing   # Must match parent directory\r\nsummary: '#1 # quoted'\r\n---\r\n# [CAP-CORE-login] Login\r\n"
@@ -726,36 +752,36 @@ def test_fix_keeps_trailing_comments(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("directory", "status", "valid"),
     [
-        ("docs/roadmap", "planned", True),
-        ("docs/roadmap", "active", True),
-        ("docs/_archive/roadmap", "done", True),
-        ("docs/_archive/roadmap", "dropped", True),
-        ("docs/_archive/roadmap", "active", False),
-        ("docs/_archive/roadmap", "planned", False),
-        ("docs/roadmap/_archive", "done", False),
-        ("docs/roadmap/_archive", "dropped", False),
-        ("docs/roadmap/_archive", "active", False),
-        ("docs/roadmap/_archive", "planned", False),
-        ("docs/roadmap", "done", False),
-        ("docs/roadmap", "dropped", False),
-        ("docs/roadmap/2026", "done", False),
-        ("docs/roadmap/_archive/2026", "done", False),
-        ("docs/_archive/roadmap/2026", "done", False),
-        ("docs/packages/api/roadmap", "planned", True),
-        ("docs/packages/api/roadmap", "active", True),
-        ("docs/packages/api/roadmap", "done", False),
-        ("docs/packages/api/roadmap", "dropped", False),
-        ("docs/packages/api/_archive/roadmap", "done", True),
-        ("docs/packages/api/_archive/roadmap", "dropped", True),
-        ("docs/packages/api/_archive/roadmap", "planned", False),
-        ("docs/packages/api/_archive/roadmap", "active", False),
-        ("docs/packages/api/roadmap/_archive", "done", False),
-        ("docs/packages/api/roadmap/_archive", "dropped", False),
-        ("docs/packages/api/roadmap/_archive", "planned", False),
-        ("docs/packages/api/roadmap/_archive", "active", False),
-        ("docs/packages/api/roadmap/2026", "done", False),
-        ("docs/packages/web/roadmap", "planned", False),
-        ("docs/packages/web/_archive/roadmap", "done", False),
+        ("docs/work/roadmap", "planned", True),
+        ("docs/work/roadmap", "active", True),
+        ("docs/_archive/work/roadmap", "done", True),
+        ("docs/_archive/work/roadmap", "dropped", True),
+        ("docs/_archive/work/roadmap", "active", False),
+        ("docs/_archive/work/roadmap", "planned", False),
+        ("docs/work/roadmap/_archive", "done", False),
+        ("docs/work/roadmap/_archive", "dropped", False),
+        ("docs/work/roadmap/_archive", "active", False),
+        ("docs/work/roadmap/_archive", "planned", False),
+        ("docs/work/roadmap", "done", False),
+        ("docs/work/roadmap", "dropped", False),
+        ("docs/work/roadmap/2026", "done", False),
+        ("docs/work/roadmap/_archive/2026", "done", False),
+        ("docs/_archive/work/roadmap/2026", "done", False),
+        ("docs/packages/api/work/roadmap", "planned", True),
+        ("docs/packages/api/work/roadmap", "active", True),
+        ("docs/packages/api/work/roadmap", "done", False),
+        ("docs/packages/api/work/roadmap", "dropped", False),
+        ("docs/packages/api/_archive/work/roadmap", "done", True),
+        ("docs/packages/api/_archive/work/roadmap", "dropped", True),
+        ("docs/packages/api/_archive/work/roadmap", "planned", False),
+        ("docs/packages/api/_archive/work/roadmap", "active", False),
+        ("docs/packages/api/work/roadmap/_archive", "done", False),
+        ("docs/packages/api/work/roadmap/_archive", "dropped", False),
+        ("docs/packages/api/work/roadmap/_archive", "planned", False),
+        ("docs/packages/api/work/roadmap/_archive", "active", False),
+        ("docs/packages/api/work/roadmap/2026", "done", False),
+        ("docs/packages/web/work/roadmap", "planned", False),
+        ("docs/packages/web/_archive/work/roadmap", "done", False),
     ],
 )
 @pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
@@ -763,7 +789,12 @@ def test_milestone_status_location_pairs(tmp_path: Path, directory: str, status:
     path = f"{directory}/MS-example.md"
     original = f"---\nid: MS-example\nstatus: {status}\n---\n# [MS-example] Example\n"
     files = {path: original, ".devkit/config.toml": _namespaces("api")}
-    violations = check(RULE, tmp_path, files, targets=[path], fix=True)
+    if "roadmap/_archive" in directory:
+        with pytest.raises(RulesRunError, match="Old document path"):
+            check(RULE, tmp_path, files, targets=[path], fix=True)
+        violations = check(RULE, tmp_path, targets=[path])
+    else:
+        violations = check(RULE, tmp_path, files, targets=[path], fix=True)
     assert bool([v for v in violations if not v.fixed]) is not valid
     assert not any(v.fixable for v in violations)
     assert (tmp_path / path).read_text() == original
@@ -771,7 +802,7 @@ def test_milestone_status_location_pairs(tmp_path: Path, directory: str, status:
 
 
 def test_archived_metadata_repair_and_cross_location_identity_collision(tmp_path: Path) -> None:
-    archive = "docs/_archive/roadmap/MS-example.md"
+    archive = "docs/_archive/work/roadmap/MS-example.md"
     check(
         RULE,
         tmp_path,
@@ -781,7 +812,7 @@ def test_archived_metadata_repair_and_cross_location_identity_collision(tmp_path
     )
     assert "id: MS-wrong" in (tmp_path / archive).read_text()  # Existing historical fix exclusion remains.
     (tmp_path / archive).write_text("---\nid: MS-example\nstatus: done\n---\n# [MS-example] Example\n")
-    root = "docs/roadmap/MS-example.md"
+    root = "docs/work/roadmap/MS-example.md"
     violations = check(
         RULE,
         tmp_path,
@@ -795,10 +826,10 @@ def test_archived_metadata_repair_and_cross_location_identity_collision(tmp_path
 @pytest.mark.parametrize(
     "path",
     [
-        "docs/packages/api/roadmap/2026/MS-example.md",
-        "docs/packages/api/_archive/roadmap/2026/MS-example.md",
-        "docs/packages/web/roadmap/MS-example.md",
-        "docs/packages/web/_archive/roadmap/MS-example.md",
+        "docs/packages/api/work/roadmap/2026/MS-example.md",
+        "docs/packages/api/_archive/work/roadmap/2026/MS-example.md",
+        "docs/packages/web/work/roadmap/MS-example.md",
+        "docs/packages/web/_archive/work/roadmap/MS-example.md",
     ],
 )
 @pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
@@ -809,16 +840,16 @@ def test_misplaced_namespace_milestone_names_both_roots(tmp_path: Path, path: st
     assert [v.file for v in violations] == [path]
     assert violations[0].message.startswith("Invalid partition path")
     for text in (violations[0].message, violations[0].remediation):
-        assert "docs/roadmap/" in text and "docs/packages/<name>/roadmap/" in text
-        assert "docs/_archive/roadmap/" in text and "docs/packages/<name>/_archive/roadmap/" in text
+        assert "docs/work/roadmap/" in text and "docs/packages/<name>/work/roadmap/" in text
+        assert "docs/_archive/work/roadmap/" in text and "docs/packages/<name>/_archive/work/roadmap/" in text
     assert violations[0].message == (
-        "Invalid partition path: Milestone needs a word-led slug at MS-{slug}.md under docs/roadmap/ or"
-        " docs/packages/<name>/roadmap/ of a registered namespace (planned/active), or under docs/_archive/roadmap/ or"
-        " docs/packages/<name>/_archive/roadmap/ (done/dropped)"
+        "Invalid partition path: Milestone needs a word-led slug at MS-{slug}.md under docs/work/roadmap/ or"
+        " docs/packages/<name>/work/roadmap/ of a registered namespace (planned/active), or under docs/_archive/work/roadmap/ or"
+        " docs/packages/<name>/_archive/work/roadmap/ (done/dropped)"
     )
     assert violations[0].remediation == (
-        "Rename or move the file to MS-{slug}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a registered"
-        " namespace for planned/active, or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/ for"
+        "Rename or move the file to MS-{slug}.md under docs/work/roadmap/ or docs/packages/<name>/work/roadmap/ of a registered"
+        " namespace for planned/active, or under docs/_archive/work/roadmap/ or docs/packages/<name>/_archive/work/roadmap/ for"
         " done/dropped (the ID is the file stem), then run `uv run devkit rules fix`"
     )
     assert (tmp_path / path).read_text() == original
@@ -826,7 +857,7 @@ def test_misplaced_namespace_milestone_names_both_roots(tmp_path: Path, path: st
 
 def test_namespace_archived_metadata_repair_and_cross_location_identity_collision(tmp_path: Path) -> None:
     config = {".devkit/config.toml": _namespaces("api")}
-    archive = "docs/packages/api/_archive/roadmap/MS-example.md"
+    archive = "docs/packages/api/_archive/work/roadmap/MS-example.md"
     check(
         RULE,
         tmp_path,
@@ -836,7 +867,7 @@ def test_namespace_archived_metadata_repair_and_cross_location_identity_collisio
     )
     assert "id: MS-wrong" in (tmp_path / archive).read_text()  # Historical fix exclusion holds in a namespace.
     (tmp_path / archive).write_text("---\nid: MS-example\nstatus: done\n---\n# [MS-example] Example\n")
-    root = "docs/roadmap/MS-example.md"
+    root = "docs/work/roadmap/MS-example.md"
     violations = check(
         RULE,
         tmp_path,
@@ -857,9 +888,9 @@ def _milestone(document_id: str, status: str, header: str = "") -> str:
 def test_monorepo_namespace_milestones_pass_with_a_cross_namespace_edge(tmp_path: Path) -> None:
     files = {
         ".devkit/config.toml": _namespaces("api"),
-        "docs/packages/api/roadmap/MS-api-launch.md": _milestone("MS-api-launch", "planned"),
-        "docs/packages/api/_archive/roadmap/MS-api-done.md": _milestone("MS-api-done", "done"),
-        "docs/roadmap/MS-foundation.md": _milestone("MS-foundation", "planned", "depends_on: [MS-api-launch]\n"),
+        "docs/packages/api/work/roadmap/MS-api-launch.md": _milestone("MS-api-launch", "planned"),
+        "docs/packages/api/_archive/work/roadmap/MS-api-done.md": _milestone("MS-api-done", "done"),
+        "docs/work/roadmap/MS-foundation.md": _milestone("MS-foundation", "planned", "depends_on: [MS-api-launch]\n"),
     }
     assert check(RULE, tmp_path, files) == []
     assert check(RULE, tmp_path, targets=list(files)) == []
@@ -878,20 +909,20 @@ def _role(identifier: str, area: str | None = "core", extra: str = "", body: str
 def test_design_bundles_and_domain_areas_pass_in_every_docs_root(tmp_path: Path, root: str) -> None:
     files = {
         ".devkit/config.toml": _namespaces("api"),
-        f"{root}/designs/README.md": "# Designs\n",
-        f"{root}/designs/core/README.md": "# Core designs\n",
-        f"{root}/designs/core/DESIGN-x/design.md": _role("DESIGN-x", body="[Data](data.csv)\n"),
-        f"{root}/designs/core/DESIGN-x/README.md": "# Bundle readme without a parent name\n",
-        f"{root}/designs/core/DESIGN-x/data.csv": "a,b\n",
-        f"{root}/designs/core/DESIGN-x/notes.md": "# Notes\nSupport for `DESIGN-x`.\n",
-        f"{root}/designs/core/DESIGN-x/examples/deep/example.md": "# Example\nDESIGN-x worked example.\n",
-        f"{root}/designs/core/DESIGN-x/examples/deep/image.png": "png",
-        f"{root}/domain/README.md": "# Domain\n",
-        f"{root}/domain/delivery/README.md": "# Delivery\n",
-        f"{root}/domain/delivery/DOMAIN-y.md": _role("DOMAIN-y", area="delivery"),
-        f"{root}/domain/delivery/DOMAIN-y/artifacts/table.csv": "a,b\n",
-        f"{root}/domain/delivery/DOMAIN-y/artifacts/table.md": "# Table\nSupport for `DOMAIN-y`.\n",
-        f"{root}/operations/OPS-z.md": _role("OPS-z", area=None),
+        f"{root}/system/designs/README.md": "# Designs\n",
+        f"{root}/system/designs/core/README.md": "# Core designs\n",
+        f"{root}/system/designs/core/DESIGN-x/design.md": _role("DESIGN-x", body="[Data](data.csv)\n"),
+        f"{root}/system/designs/core/DESIGN-x/README.md": "# Bundle readme without a parent name\n",
+        f"{root}/system/designs/core/DESIGN-x/data.csv": "a,b\n",
+        f"{root}/system/designs/core/DESIGN-x/notes.md": "# Notes\nSupport for `DESIGN-x`.\n",
+        f"{root}/system/designs/core/DESIGN-x/examples/deep/example.md": "# Example\nDESIGN-x worked example.\n",
+        f"{root}/system/designs/core/DESIGN-x/examples/deep/image.png": "png",
+        f"{root}/system/domain/README.md": "# Domain\n",
+        f"{root}/system/domain/delivery/README.md": "# Delivery\n",
+        f"{root}/system/domain/delivery/DOMAIN-y.md": _role("DOMAIN-y", area="delivery"),
+        f"{root}/system/domain/delivery/DOMAIN-y/artifacts/table.csv": "a,b\n",
+        f"{root}/system/domain/delivery/DOMAIN-y/artifacts/table.md": "# Table\nSupport for `DOMAIN-y`.\n",
+        f"{root}/reference/operations/OPS-z.md": _role("OPS-z", area=None),
     }
     assert _found(check(RULE, tmp_path, files)) == []
 
@@ -900,25 +931,23 @@ def test_design_bundles_and_domain_areas_pass_in_every_docs_root(tmp_path: Path,
 @pytest.mark.contract("CAP-DOCS-documentation-ownership#formal-standing")
 def test_design_and_domain_path_errors(tmp_path: Path, root: str) -> None:
     write_files(tmp_path, {".devkit/config.toml": _namespaces("api")})
-    design_issue = (
-        f"Invalid partition path: Design must be stored at {root}/designs/{{area}}/DESIGN-{{word-led-slug}}/design.md"
-    )
+    design_issue = f"Invalid partition path: Design must be stored at {root}/system/designs/{{area}}/DESIGN-{{word-led-slug}}/design.md"
     domain_issue = (
-        f"Invalid partition path: Domain must be stored at {root}/domain/{{area}}/DOMAIN-{{word-led-slug}}.md"
+        f"Invalid partition path: Domain must be stored at {root}/system/domain/{{area}}/DOMAIN-{{word-led-slug}}.md"
     )
     cases = {
-        f"{root}/designs/DESIGN-flat.md": (_role("DESIGN-flat"), design_issue),
-        f"{root}/designs/core/DESIGN-file.md": (_role("DESIGN-file"), design_issue),
-        f"{root}/designs/DESIGN-noarea/design.md": (_role("DESIGN-noarea"), design_issue),
-        f"{root}/designs/core/DESIGN-Bad/design.md": (_role("DESIGN-Bad"), design_issue),
-        f"{root}/domain/DOMAIN-flat.md": (_role("DOMAIN-flat"), domain_issue),
+        f"{root}/system/designs/DESIGN-flat.md": (_role("DESIGN-flat"), design_issue),
+        f"{root}/system/designs/core/DESIGN-file.md": (_role("DESIGN-file"), design_issue),
+        f"{root}/system/designs/DESIGN-noarea/design.md": (_role("DESIGN-noarea"), design_issue),
+        f"{root}/system/designs/core/DESIGN-Bad/design.md": (_role("DESIGN-Bad"), design_issue),
+        f"{root}/system/domain/DOMAIN-flat.md": (_role("DOMAIN-flat"), domain_issue),
     }
     for path, (text, message) in cases.items():
         assert _found(check(RULE, tmp_path, {path: text})) == [(path, 1, message)], path
         (tmp_path / path).unlink()
     # A bundle whose directory and id differ, and an area other than the area directory, are fixable.
-    anchor = f"{root}/designs/core/DESIGN-x/design.md"
-    domain = f"{root}/domain/delivery/DOMAIN-y.md"
+    anchor = f"{root}/system/designs/core/DESIGN-x/design.md"
+    domain = f"{root}/system/domain/delivery/DOMAIN-y.md"
     files = {anchor: _role("DESIGN-other", area="elsewhere"), domain: _role("DOMAIN-y", area="core")}
     found = check(RULE, tmp_path, files)
     assert _found(found) == [
@@ -929,13 +958,13 @@ def test_design_and_domain_path_errors(tmp_path: Path, root: str) -> None:
         (domain, 1, 'Frontmatter area is "core" but the directory requires "delivery"'),
     ]
     remediation = next(v.remediation for v in found if v.file == anchor and "area" in v.message)
-    assert remediation.endswith(f"(or move the bundle directory to {root}/designs/elsewhere/)")
+    assert remediation.endswith(f"(or move the bundle directory to {root}/system/designs/elsewhere/)")
 
 
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
 @pytest.mark.contract("CAP-DOCS-documentation-ownership#supporting-artifacts")
 def test_bundle_strays_and_orphans(tmp_path: Path, root: str) -> None:
-    bundle = f"{root}/designs/core/DESIGN-x"
+    bundle = f"{root}/system/designs/core/DESIGN-x"
     write_files(tmp_path, {".devkit/config.toml": _namespaces("api"), f"{bundle}/design.md": _role("DESIGN-x")})
     stray = "Invalid partition path: identified Markdown inside a DESIGN bundle is a stray; only its design.md anchor carries an ID"
     for path, text in {
@@ -948,7 +977,7 @@ def test_bundle_strays_and_orphans(tmp_path: Path, root: str) -> None:
         assert [(v.message, v.remediation) for v in found] == [
             (
                 stray,
-                f"Promote it to a peer bundle {root}/designs/{{area}}/DESIGN-{{slug}}/design.md with its own ID, or"
+                f"Promote it to a peer bundle {root}/system/designs/{{area}}/DESIGN-{{slug}}/design.md with its own ID, or"
                 " remove its ID and name the parent DESIGN-x in its text",
             )
         ], path
@@ -960,9 +989,9 @@ def test_bundle_strays_and_orphans(tmp_path: Path, root: str) -> None:
     (tmp_path / unnamed).unlink()
     orphan = "Invalid partition path: bundle has no eligible design.md anchor whose ID is the bundle directory name"
     files = {
-        f"{root}/designs/core/DESIGN-orphan/data.csv": "a,b\n",
-        f"{root}/designs/core/DESIGN-orphan/notes.md": "# Notes\nDESIGN-orphan\n",
-        f"{root}/designs/core/DESIGN-orphan/README.md": "# Readme\n",
+        f"{root}/system/designs/core/DESIGN-orphan/data.csv": "a,b\n",
+        f"{root}/system/designs/core/DESIGN-orphan/notes.md": "# Notes\nDESIGN-orphan\n",
+        f"{root}/system/designs/core/DESIGN-orphan/README.md": "# Readme\n",
     }
     assert sorted(_found(check(RULE, tmp_path, files))) == [(path, 1, orphan) for path in sorted(files)]
 
@@ -970,9 +999,10 @@ def test_bundle_strays_and_orphans(tmp_path: Path, root: str) -> None:
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
 @pytest.mark.contract("CAP-DOCS-documentation-ownership#supporting-artifacts")
 def test_a_readme_under_domain_artifacts_is_supporting_markdown(tmp_path: Path, root: str) -> None:
-    artifacts = f"{root}/domain/core/DOMAIN-x/artifacts"
+    artifacts = f"{root}/system/domain/core/DOMAIN-x/artifacts"
     write_files(
-        tmp_path, {".devkit/config.toml": _namespaces("api"), f"{root}/domain/core/DOMAIN-x.md": _role("DOMAIN-x")}
+        tmp_path,
+        {".devkit/config.toml": _namespaces("api"), f"{root}/system/domain/core/DOMAIN-x.md": _role("DOMAIN-x")},
     )
     readme = f"{artifacts}/README.md"
     assert _found(check(RULE, tmp_path, {readme: "---\nid: DOMAIN-zz\n---\n# Readme\nDOMAIN-x\n"})) == [
@@ -987,7 +1017,7 @@ def test_a_readme_under_domain_artifacts_is_supporting_markdown(tmp_path: Path, 
     ]
     assert _found(check(RULE, tmp_path, {readme: "# Readme\nSupport for `DOMAIN-x`.\n"})) == []
     # Under a misnamed owner directory the parent-naming problem is reported, as at any other support file.
-    misnamed = f"{root}/domain/core/notes/artifacts/README.md"
+    misnamed = f"{root}/system/domain/core/notes/artifacts/README.md"
     assert _found(check(RULE, tmp_path, {misnamed: "# Readme\n"})) == [
         (misnamed, 1, "Invalid partition path: role artifact needs a same-kind canonical parent ID directory")
     ]
@@ -998,36 +1028,36 @@ def test_a_readme_under_domain_artifacts_is_supporting_markdown(tmp_path: Path, 
 def test_binary_files_off_the_role_grammar_are_reported(tmp_path: Path, root: str) -> None:
     accepted = {
         ".devkit/config.toml": _namespaces("api"),
-        f"{root}/designs/core/DESIGN-x/design.md": _role("DESIGN-x", body="[Data](data.csv)\n"),
-        f"{root}/designs/core/DESIGN-x/data.csv": "a,b\n",
-        f"{root}/domain/core/DOMAIN-y.md": _role("DOMAIN-y"),
-        f"{root}/domain/core/DOMAIN-y/artifacts/a.png": "png",
-        f"{root}/operations/OPS-z.md": _role("OPS-z", area=None),
-        f"{root}/operations/OPS-z/artifacts/b.png": "png",
-        f"{root}/designs/.gitkeep": "",
-        f"{root}/domain/core/.gitkeep": "",
-        f"{root}/operations/.gitkeep": "",
+        f"{root}/system/designs/core/DESIGN-x/design.md": _role("DESIGN-x", body="[Data](data.csv)\n"),
+        f"{root}/system/designs/core/DESIGN-x/data.csv": "a,b\n",
+        f"{root}/system/domain/core/DOMAIN-y.md": _role("DOMAIN-y"),
+        f"{root}/system/domain/core/DOMAIN-y/artifacts/a.png": "png",
+        f"{root}/reference/operations/OPS-z.md": _role("OPS-z", area=None),
+        f"{root}/reference/operations/OPS-z/artifacts/b.png": "png",
+        f"{root}/system/designs/.gitkeep": "",
+        f"{root}/system/domain/core/.gitkeep": "",
+        f"{root}/reference/operations/.gitkeep": "",
     }
     assert _found(check(RULE, tmp_path, accepted)) == []
-    flat = f"{root}/domain/DOMAIN-y/artifacts/a.png"
+    flat = f"{root}/system/domain/DOMAIN-y/artifacts/a.png"
     found = [v for v in check(RULE, tmp_path, {flat: "png"}) if v.file == flat]
     assert [(v.message, v.remediation) for v in found] == [
         (
-            f"Invalid partition path: file under {root}/domain/ fits no DOMAIN document or support path",
-            f"Move it to {root}/domain/{{area}}/DOMAIN-y/artifacts/ beside {root}/domain/{{area}}/DOMAIN-y.md, or"
+            f"Invalid partition path: file under {root}/system/domain/ fits no DOMAIN document or support path",
+            f"Move it to {root}/system/domain/{{area}}/DOMAIN-y/artifacts/ beside {root}/system/domain/{{area}}/DOMAIN-y.md, or"
             " remove it",
         )
     ]
     (tmp_path / flat).unlink()
     loose = {
-        f"{root}/designs/loose.png": "DESIGN",
-        f"{root}/designs/core/loose.png": "DESIGN",
-        f"{root}/domain/core/loose.png": "DOMAIN",
-        f"{root}/domain/core/DOMAIN-y/other/c.png": "DOMAIN",
-        f"{root}/operations/OPS-z/other/b.png": "OPS",
+        f"{root}/system/designs/loose.png": "DESIGN",
+        f"{root}/system/designs/core/loose.png": "DESIGN",
+        f"{root}/system/domain/core/loose.png": "DOMAIN",
+        f"{root}/system/domain/core/DOMAIN-y/other/c.png": "DOMAIN",
+        f"{root}/reference/operations/OPS-z/other/b.png": "OPS",
     }
     found = check(RULE, tmp_path, dict.fromkeys(loose, "png"))
-    directories = {"DESIGN": "designs", "DOMAIN": "domain", "OPS": "operations"}
+    directories = {"DESIGN": "system/designs", "DOMAIN": "system/domain", "OPS": "reference/operations"}
     assert sorted(_found(found)) == sorted(
         (
             path,
@@ -1039,8 +1069,8 @@ def test_binary_files_off_the_role_grammar_are_reported(tmp_path: Path, root: st
 
 
 def test_bundle_fix_writes_the_directory_id_and_area_without_moving_files(tmp_path: Path) -> None:
-    anchor = "docs/designs/core/DESIGN-x/design.md"
-    domain = "docs/domain/delivery/DOMAIN-y.md"
+    anchor = "docs/system/designs/core/DESIGN-x/design.md"
+    domain = "docs/system/domain/delivery/DOMAIN-y.md"
     files = {
         anchor: '---\nid: DESIGN-old\ntitle: Sample\nstatus: active\nsummary: "S."\narea: stale\n---\n# [DESIGN-old] Sample\n',
         domain: '---\nid: DOMAIN-y\ntitle: Sample\nstatus: active\nsummary: "S."\n---\n# [DOMAIN-y] Sample\n',
@@ -1055,7 +1085,7 @@ def test_bundle_fix_writes_the_directory_id_and_area_without_moving_files(tmp_pa
 
 
 ROOTS = ["docs", "docs/packages/api"]
-_DIRECTORIES = "capabilities/, usecases/, ux/, architecture/, roadmap/, designs/, domain/, operations/"
+_DIRECTORIES = "behavior/capabilities/, behavior/usecases/, behavior/ux/, system/architecture/, work/roadmap/, system/designs/, system/domain/, reference/operations/"
 
 
 def _capability(identifier: str, status: str, area: str = "a") -> str:
@@ -1077,8 +1107,8 @@ def _placements(violations: list[Violation]) -> list[Violation]:
 @pytest.mark.contract("CAP-GOV-spec-rules#archive-scope", "CAP-DOCS-document-model#logical-path")
 def test_an_archived_document_gets_the_in_place_findings_and_fixes(tmp_path: Path, root: str) -> None:
     config = {".devkit/config.toml": _namespaces("api")}
-    current = f"{root}/capabilities/a/CAP-A-x.md"
-    archived = f"{root}/_archive/capabilities/a/CAP-A-x.md"
+    current = f"{root}/behavior/capabilities/a/CAP-A-x.md"
+    archived = f"{root}/_archive/behavior/capabilities/a/CAP-A-x.md"
     text = _capability("CAP-A-wrong", "retired", area="b")
     in_place = check(RULE, tmp_path, config | {current: text})
     (tmp_path / current).unlink()
@@ -1090,7 +1120,7 @@ def test_an_archived_document_gets_the_in_place_findings_and_fixes(tmp_path: Pat
         ('Frontmatter id is "CAP-A-wrong" but the path requires "CAP-A-x"', True)
     ]
     area = next(v for v in found if v.message.startswith("Frontmatter area"))
-    assert area.remediation.endswith(f"(or move the file to {root}/_archive/capabilities/b/)")
+    assert area.remediation.endswith(f"(or move the file to {root}/_archive/behavior/capabilities/b/)")
     assert _found(check(RULE, tmp_path, fix=True)) == []
     assert _read(tmp_path, archived).startswith("---\nid: CAP-A-x\ntitle: X\narea: a\nstatus: retired\n")
     assert sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*.md")) == [archived]
@@ -1099,13 +1129,13 @@ def test_an_archived_document_gets_the_in_place_findings_and_fixes(tmp_path: Pat
 @pytest.mark.parametrize("root", ROOTS)
 @pytest.mark.contract("CAP-GOV-spec-rules#archive-scope")
 def test_an_archived_path_off_the_grammar_names_its_archive_location(tmp_path: Path, root: str) -> None:
-    flat = f"{root}/_archive/capabilities/CAP-A-flat.md"
+    flat = f"{root}/_archive/behavior/capabilities/CAP-A-flat.md"
     files = {".devkit/config.toml": _namespaces("api"), flat: _capability("CAP-A-flat", "retired")}
     assert _found(check(RULE, tmp_path, files)) == [
         (
             flat,
             1,
-            f"Invalid partition path: Capability must be stored at {root}/_archive/capabilities/{{area}}/"
+            f"Invalid partition path: Capability must be stored at {root}/_archive/behavior/capabilities/{{area}}/"
             "CAP-{AREA}-{slug}.md",
         )
     ]
@@ -1115,28 +1145,28 @@ def test_an_archived_path_off_the_grammar_names_its_archive_location(tmp_path: P
 @pytest.mark.contract("CAP-GOV-spec-rules#archive-scope", "CAP-DOCS-document-model#logical-path")
 def test_archived_role_support_stays_owned_by_its_anchor(tmp_path: Path, root: str) -> None:
     archive = f"{root}/_archive"
-    bundle = f"{archive}/designs/core/DESIGN-x"
+    bundle = f"{archive}/system/designs/core/DESIGN-x"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         f"{bundle}/design.md": _role("DESIGN-x", body="[Data](data.csv)\n").replace("active", "retired"),
         f"{bundle}/data.csv": "a,b\n",
         f"{bundle}/notes.md": "# Notes\nSupport for `DESIGN-x`.\n",
         f"{bundle}/README.md": "# Bundle readme\n",
-        f"{archive}/domain/core/DOMAIN-y.md": _role("DOMAIN-y").replace("active", "retired"),
-        f"{archive}/domain/core/DOMAIN-y/artifacts/table.csv": "a,b\n",
-        f"{archive}/domain/core/DOMAIN-y/artifacts/table.md": "# Table\nSupport for `DOMAIN-y`.\n",
-        f"{archive}/operations/OPS-z.md": _role("OPS-z", area=None).replace("active", "retired"),
-        f"{archive}/operations/OPS-z/artifacts/b.png": "png",
+        f"{archive}/system/domain/core/DOMAIN-y.md": _role("DOMAIN-y").replace("active", "retired"),
+        f"{archive}/system/domain/core/DOMAIN-y/artifacts/table.csv": "a,b\n",
+        f"{archive}/system/domain/core/DOMAIN-y/artifacts/table.md": "# Table\nSupport for `DOMAIN-y`.\n",
+        f"{archive}/reference/operations/OPS-z.md": _role("OPS-z", area=None).replace("active", "retired"),
+        f"{archive}/reference/operations/OPS-z/artifacts/b.png": "png",
     }
     assert _found(check(RULE, tmp_path, files)) == []
     stray = f"{bundle}/detail.md"
     found = [v for v in check(RULE, tmp_path, {stray: _role("DESIGN-detail")}) if v.file == stray]
     assert [v.remediation for v in found] == [
-        f"Promote it to a peer bundle {archive}/designs/{{area}}/DESIGN-{{slug}}/design.md with its own ID, or"
+        f"Promote it to a peer bundle {archive}/system/designs/{{area}}/DESIGN-{{slug}}/design.md with its own ID, or"
         " remove its ID and name the parent DESIGN-x in its text"
     ]
     (tmp_path / stray).unlink()
-    orphan = f"{archive}/designs/core/DESIGN-gone/data.csv"
+    orphan = f"{archive}/system/designs/core/DESIGN-gone/data.csv"
     assert _found(check(RULE, tmp_path, {orphan: "a,b\n"})) == [
         (
             orphan,
@@ -1145,17 +1175,21 @@ def test_archived_role_support_stays_owned_by_its_anchor(tmp_path: Path, root: s
         )
     ]
     (tmp_path / orphan).unlink()
-    loose = f"{archive}/domain/core/loose.png"
+    loose = f"{archive}/system/domain/core/loose.png"
     assert _found(check(RULE, tmp_path, {loose: "png"})) == [
-        (loose, 1, f"Invalid partition path: file under {archive}/domain/ fits no DOMAIN document or support path")
+        (
+            loose,
+            1,
+            f"Invalid partition path: file under {archive}/system/domain/ fits no DOMAIN document or support path",
+        )
     ]
 
 
 @pytest.mark.parametrize("root", ROOTS)
 @pytest.mark.contract("CAP-GOV-spec-rules#archive-scope")
 def test_an_id_shared_across_the_archive_boundary_is_a_duplicate(tmp_path: Path, root: str) -> None:
-    current = f"{root}/capabilities/a/CAP-A-x.md"
-    archived = f"{root}/_archive/capabilities/a/CAP-A-x.md"
+    current = f"{root}/behavior/capabilities/a/CAP-A-x.md"
+    archived = f"{root}/_archive/behavior/capabilities/a/CAP-A-x.md"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         current: _capability("CAP-A-x", "active"),
@@ -1172,9 +1206,9 @@ def test_an_id_shared_across_the_archive_boundary_is_a_duplicate(tmp_path: Path,
     "CAP-DOCS-document-model#current-placement",
 )
 def test_placement_disagreeing_with_status_is_reported_in_both_directions(tmp_path: Path, root: str) -> None:
-    retired = f"{root}/capabilities/a/CAP-A-old.md"
-    active = f"{root}/_archive/capabilities/a/CAP-A-live.md"
-    milestone = f"{root}/_archive/roadmap/MS-next.md"
+    retired = f"{root}/behavior/capabilities/a/CAP-A-old.md"
+    active = f"{root}/_archive/behavior/capabilities/a/CAP-A-live.md"
+    milestone = f"{root}/_archive/work/roadmap/MS-next.md"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         retired: _capability("CAP-A-old", " Retired").replace("[CAP-A-x]", "[CAP-A-old]"),
@@ -1184,13 +1218,13 @@ def test_placement_disagreeing_with_status_is_reported_in_both_directions(tmp_pa
     found = check(RULE, tmp_path, files)
     placements = {v.file: v for v in found if v.message.startswith("Status ")}
     assert {file: v.message for file, v in placements.items()} == {
-        retired: f'Status "retired" requires the archive: expected {root}/_archive/capabilities/a/CAP-A-old.md',
-        active: f'Status "active" requires a location outside the archive: expected {root}/capabilities/a/CAP-A-live.md',
-        milestone: f'Status "planned" requires a location outside the archive: expected {root}/roadmap/MS-next.md',
+        retired: f'Status "retired" requires the archive: expected {root}/_archive/behavior/capabilities/a/CAP-A-old.md',
+        active: f'Status "active" requires a location outside the archive: expected {root}/behavior/capabilities/a/CAP-A-live.md',
+        milestone: f'Status "planned" requires a location outside the archive: expected {root}/work/roadmap/MS-next.md',
     }
     assert not any(v.fixable for v in placements.values())
     assert placements[retired].remediation == (
-        f"Move the file to {root}/_archive/capabilities/a/CAP-A-old.md with `git mv` in the change that sets the"
+        f"Move the file to {root}/_archive/behavior/capabilities/a/CAP-A-old.md with `git mv` in the change that sets the"
         " status, repairing its links there, or correct the status; `uv run devkit rules fix` never moves a file"
     )
     # The file's other findings are still reported: the area of the active capability. The milestone is on the
@@ -1208,26 +1242,26 @@ def test_placement_disagreeing_with_status_is_reported_in_both_directions(tmp_pa
 @pytest.mark.parametrize("root", ROOTS)
 @pytest.mark.contract("CAP-GOV-spec-rules#placement-by-status", "CAP-DOCS-document-model#archive-placement")
 def test_a_design_bundle_is_placed_by_its_anchor(tmp_path: Path, root: str) -> None:
-    bundle = f"{root}/designs/core/DESIGN-x"
+    bundle = f"{root}/system/designs/core/DESIGN-x"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         f"{bundle}/design.md": _role("DESIGN-x").replace("active", "retired"),
         f"{bundle}/data.csv": "a,b\n",
-        f"{root}/domain/core/DOMAIN-y.md": _role("DOMAIN-y").replace("active", "retired"),
+        f"{root}/system/domain/core/DOMAIN-y.md": _role("DOMAIN-y").replace("active", "retired"),
     }
     found = check(RULE, tmp_path, files)
     assert [(v.file, v.message, v.remediation) for v in found] == [
         (
             f"{bundle}/design.md",
-            f'Status "retired" requires the archive: expected {root}/_archive/designs/core/DESIGN-x/design.md',
-            f"Move the bundle directory to {root}/_archive/designs/core/DESIGN-x/ with `git mv` in the change that"
+            f'Status "retired" requires the archive: expected {root}/_archive/system/designs/core/DESIGN-x/design.md',
+            f"Move the bundle directory to {root}/_archive/system/designs/core/DESIGN-x/ with `git mv` in the change that"
             " sets the status, repairing its links there, or correct the status; `uv run devkit rules fix` never"
             " moves a file",
         ),
         (
-            f"{root}/domain/core/DOMAIN-y.md",
-            f'Status "retired" requires the archive: expected {root}/_archive/domain/core/DOMAIN-y.md',
-            f"Move the file and any DOMAIN-y/artifacts/ subtree to {root}/_archive/domain/core/DOMAIN-y.md with"
+            f"{root}/system/domain/core/DOMAIN-y.md",
+            f'Status "retired" requires the archive: expected {root}/_archive/system/domain/core/DOMAIN-y.md',
+            f"Move the file and any DOMAIN-y/artifacts/ subtree to {root}/_archive/system/domain/core/DOMAIN-y.md with"
             " `git mv` in the change that sets the status, repairing its links there, or correct the status;"
             " `uv run devkit rules fix` never moves a file",
         ),
@@ -1236,17 +1270,21 @@ def test_a_design_bundle_is_placed_by_its_anchor(tmp_path: Path, root: str) -> N
 
 @pytest.mark.contract("CAP-GOV-spec-rules#placement-by-status", "CAP-DOCS-document-model#archive-placement")
 def test_placement_is_reported_beside_a_path_issue(tmp_path: Path) -> None:
-    flat = "docs/capabilities/CAP-A-flat.md"
+    flat = "docs/behavior/capabilities/CAP-A-flat.md"
     found = _found(check(RULE, tmp_path, {flat: _capability("CAP-A-flat", "retired")}))
     assert found == [
-        (flat, 1, 'Status "retired" requires the archive: expected docs/_archive/capabilities/CAP-A-flat.md'),
-        (flat, 1, "Invalid partition path: Capability must be stored at docs/capabilities/{area}/CAP-{AREA}-{slug}.md"),
+        (flat, 1, 'Status "retired" requires the archive: expected docs/_archive/behavior/capabilities/CAP-A-flat.md'),
+        (
+            flat,
+            1,
+            "Invalid partition path: Capability must be stored at docs/behavior/capabilities/{area}/CAP-{AREA}-{slug}.md",
+        ),
     ]
 
 
 @pytest.mark.contract("CAP-GOV-spec-rules#placement-by-status", "CAP-DOCS-document-model#archive-directories")
 def test_documents_outside_the_archivable_directories_are_misplaced(tmp_path: Path) -> None:
-    decision = "docs/_archive/decisions/2026-12/20261207-x.md"
+    decision = "docs/_archive/decisions/records/2026-12/20261207-x.md"
     package = "docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md"
     namespaced = "docs/packages/pkg/_archive/notes/CAP-A-y.md"
     files = {
@@ -1277,7 +1315,7 @@ def test_documents_outside_the_archivable_directories_are_misplaced(tmp_path: Pa
 
 @pytest.mark.contract("CAP-GOV-spec-rules#archive-scope")
 def test_an_unregistered_package_archive_stays_a_plain_directory(tmp_path: Path) -> None:
-    path = "docs/packages/web/_archive/capabilities/a/CAP-A-x.md"
+    path = "docs/packages/web/_archive/behavior/capabilities/a/CAP-A-x.md"
     assert (
         check(RULE, tmp_path, {".devkit/config.toml": _namespaces("api"), path: _capability("CAP-A-x", "active")}) == []
     )
@@ -1295,10 +1333,10 @@ def _milestone_heading(document_id: str, status: str, heading: str) -> str:
 def test_milestone_placement_errors_are_reported_whenever_targeted(tmp_path: Path, root: str) -> None:
     from devkit_docs.features.documents import DocumentIndex
 
-    archived = f"{root}/_archive/roadmap/MS-archived.md"
-    legacy = f"{root}/roadmap/_archive/MS-legacy.md"
-    left = f"{root}/roadmap/MS-left.md"
-    active = f"{root}/roadmap/MS-live.md"
+    archived = f"{root}/_archive/work/roadmap/MS-archived.md"
+    legacy = f"{root}/work/roadmap/_archive/MS-legacy.md"
+    left = f"{root}/work/roadmap/MS-left.md"
+    active = f"{root}/work/roadmap/MS-live.md"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         archived: _milestone_heading("MS-archived", "done", "MS-stale"),
@@ -1309,40 +1347,44 @@ def test_milestone_placement_errors_are_reported_whenever_targeted(tmp_path: Pat
     found = check(RULE, tmp_path, files)
     assert sorted((v.file, v.message, v.fixable) for v in found) == sorted(
         [
-            (legacy, f'Status "dropped" requires the archive: expected {root}/_archive/roadmap/MS-legacy.md', False),
-            (left, f'Status "done" requires the archive: expected {root}/_archive/roadmap/MS-left.md', False),
+            (legacy, "Invalid partition path: milestone is under the previous archive", False),
+            (left, f'Status "done" requires the archive: expected {root}/_archive/work/roadmap/MS-left.md', False),
             (active, "Heading token [MS-other] does not match identifier MS-live", True),
         ]
     )
-    assert next(v.remediation for v in found if v.file == legacy) == (
-        f"Move the file to {root}/_archive/roadmap/MS-legacy.md with `git mv` in the change that sets the status,"
-        " repairing its links there, or correct the status; `uv run devkit rules fix` never moves a file"
-    )
+    assert f"{root}/_archive/work/roadmap/MS-legacy.md" in next(v.remediation for v in found if v.file == legacy)
     indexed = {document.path for document in DocumentIndex.load(tmp_path).documents}
-    assert {archived, legacy, left, active} <= indexed
+    assert {archived, left, active} <= indexed
+    assert legacy not in indexed
     # A run touching only the active milestone reports only its finding.
     assert _found(check(RULE, tmp_path, targets=[active])) == [
         (active, 8, "Heading token [MS-other] does not match identifier MS-live")
     ]
-    # Naming a historical milestone restores its other findings beside its placement.
-    assert sorted(v.message for v in check(RULE, tmp_path, targets=[legacy])) == [
-        "Heading token [MS-stale] does not match identifier MS-legacy",
-        f'Status "dropped" requires the archive: expected {root}/_archive/roadmap/MS-legacy.md',
+    assert [v.message for v in check(RULE, tmp_path, targets=[legacy])] == [
+        "Invalid partition path: milestone is under the previous archive"
     ]
-    # The fix never moves a milestone nor rewrites a historical one; it repairs the active one in place.
+    assert "Heading token [MS-stale] does not match identifier MS-archived" in [
+        v.message for v in check(RULE, tmp_path, targets=[archived])
+    ]
+    with pytest.raises(RulesRunError, match="Old document path"):
+        check(RULE, tmp_path, fix=True)
+    assert all((tmp_path / path).read_text() == files[path] for path in files)
+    moved = f"{root}/_archive/work/roadmap/MS-legacy.md"
+    (tmp_path / legacy).rename(tmp_path / moved)
     check(RULE, tmp_path, fix=True)
-    assert all((tmp_path / path).read_text() == files[path] for path in (archived, legacy, left))
+    assert all((tmp_path / path).read_text() == files[path] for path in (archived, left))
+    assert (tmp_path / moved).read_text() == files[legacy]
     assert "# [MS-live] " in _read(tmp_path, active)
     assert sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("MS-*.md")) == sorted(
-        [archived, legacy, left, active]
+        [archived, moved, left, active]
     )
 
 
 @pytest.mark.parametrize("root", ROOTS)
 @pytest.mark.contract("CAP-GOV-spec-rules#milestone-placement-errors")
 def test_a_done_milestone_sharing_an_id_across_the_archive_boundary_is_a_duplicate(tmp_path: Path, root: str) -> None:
-    current = f"{root}/roadmap/MS-dup.md"
-    archived = f"{root}/_archive/roadmap/MS-dup.md"
+    current = f"{root}/work/roadmap/MS-dup.md"
+    archived = f"{root}/_archive/work/roadmap/MS-dup.md"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         current: _milestone("MS-dup", "active"),
@@ -1354,26 +1396,35 @@ def test_a_done_milestone_sharing_an_id_across_the_archive_boundary_is_a_duplica
 
 
 @pytest.mark.parametrize("root", ROOTS)
-@pytest.mark.parametrize("archive", ["_archive/roadmap", "roadmap/_archive"])
+@pytest.mark.parametrize("archive", ["_archive/work/roadmap", "work/roadmap/_archive"])
 @pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
 def test_a_planned_milestone_under_an_archive_names_its_roadmap(tmp_path: Path, root: str, archive: str) -> None:
     path = f"{root}/{archive}/MS-next.md"
     files = {".devkit/config.toml": _namespaces("api"), path: _milestone("MS-next", "planned")}
     found = check(RULE, tmp_path, files)
+    if archive == "work/roadmap/_archive":
+        [issue] = found
+        assert issue.file == path and not issue.fixable
+        assert f"{root}/work/roadmap/MS-next.md" in issue.remediation
+        return
     assert [(v.file, v.message, v.fixable) for v in found] == [
-        (path, f'Status "planned" requires a location outside the archive: expected {root}/roadmap/MS-next.md', False)
+        (
+            path,
+            f'Status "planned" requires a location outside the archive: expected {root}/work/roadmap/MS-next.md',
+            False,
+        )
     ]
 
 
 @pytest.mark.parametrize("root", ROOTS)
 @pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
 def test_reopening_moves_a_milestone_back_and_passes(tmp_path: Path, root: str) -> None:
-    archived = f"{root}/_archive/roadmap/MS-again.md"
-    reopened = f"{root}/roadmap/MS-again.md"
+    archived = f"{root}/_archive/work/roadmap/MS-again.md"
+    reopened = f"{root}/work/roadmap/MS-again.md"
     files = {
         ".devkit/config.toml": _namespaces("api"),
         archived: _milestone("MS-again", "done"),
-        "docs/roadmap/MS-next.md": _milestone("MS-next", "planned", "depends_on: [MS-again]\n"),
+        "docs/work/roadmap/MS-next.md": _milestone("MS-next", "planned", "depends_on: [MS-again]\n"),
     }
     assert check(RULE, tmp_path, files) == []
     (tmp_path / reopened).parent.mkdir(parents=True, exist_ok=True)
@@ -1385,7 +1436,7 @@ def test_reopening_moves_a_milestone_back_and_passes(tmp_path: Path, root: str) 
 
 def test_hidden_files_and_directories_are_ignored(tmp_path: Path) -> None:
     files = {
-        "docs/capabilities/core/.CAP-CORE-ghost.md": "---\nid: CAP-CORE-other\n---\n# Draft\nSee UC-010\n",
-        "docs/capabilities/core/.drafts/CAP-CORE-phantom.md": "# Draft\nSee ADR-0006\n",
+        "docs/behavior/capabilities/core/.CAP-CORE-ghost.md": "---\nid: CAP-CORE-other\n---\n# Draft\nSee UC-010\n",
+        "docs/behavior/capabilities/core/.drafts/CAP-CORE-phantom.md": "# Draft\nSee ADR-0006\n",
     }
     assert check(RULE, tmp_path, files) == []

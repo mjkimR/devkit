@@ -9,9 +9,9 @@ import type { RepositoryDataSource } from '../../api/repository';
 import { openFile } from '../../testing/files';
 import { testSource } from '../../testing/source';
 const roles = [
-	['DESIGN', 'designs'],
-	['DOMAIN', 'domain'],
-	['OPS', 'operations']
+	['DESIGN', 'system/designs'],
+	['DOMAIN', 'system/domain'],
+	['OPS', 'reference/operations']
 ] as const;
 const page = (id: string, body = '', extra = '') =>
 	`---\nid: ${id}\ntitle: ${id} title\nsummary: "${id} example"\nstatus: active\n${extra}---\n# [${id}] ${id} title\n\n${body}`;
@@ -67,10 +67,10 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 const livingSpec = [
-	['CAP', 'capabilities/documents', 'CAP-DOCS-'],
-	['UC', 'usecases/documents', 'UC-'],
-	['UX', 'ux/viewer', 'UX-'],
-	['ARCH', 'architecture', 'ARCH-01-']
+	['CAP', 'behavior/capabilities/documents', 'CAP-DOCS-'],
+	['UC', 'behavior/usecases/documents', 'UC-'],
+	['UX', 'behavior/ux/viewer', 'UX-'],
+	['ARCH', 'system/architecture', 'ARCH-01-']
 ] as const;
 describe.each(livingSpec)('%s Living Spec status', (_kind, dir, idPrefix) => {
 	it(
@@ -188,7 +188,7 @@ describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
 					'See [CAP-A-owner].',
 					'related_capabilities: [CAP-A-owner]\n'
 				),
-				'docs/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `See [${prefix}-alias].`)
+				'docs/behavior/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `See [${prefix}-alias].`)
 			});
 			// Current node gains an identity alias; no alias graph edge is created.
 			const original = source.blob;
@@ -247,15 +247,15 @@ it(
 	async () => {
 		const files = {
 			'docs/plain.md': '---\nrelated_designs: [DESIGN-x]\n---\n# Plain',
-			'docs/designs/DESIGN-x.md': page('DESIGN-x'),
-			'docs/designs/DESIGN-x/artifacts/table.csv': 'a,b\n1,2'
+			'docs/system/designs/DESIGN-x.md': page('DESIGN-x'),
+			'docs/system/designs/DESIGN-x/artifacts/table.csv': 'a,b\n1,2'
 		};
 		const source = repository(files);
 		render(SddViewer, { dataSource: source });
 		await openFile('docs/plain.md');
 		await screen.findByRole('heading', { name: 'Plain' });
 		await fireEvent.click(screen.getByRole('button', { name: 'Raw' }));
-		await openFile('docs/designs/DESIGN-x.md');
+		await openFile('docs/system/designs/DESIGN-x.md');
 		await waitFor(() =>
 			expect(
 				document.querySelector('.raw-viewer')?.textContent ??
@@ -263,7 +263,7 @@ it(
 			).toContain('DESIGN-x')
 		);
 		expect(source.treeRecursive).not.toHaveBeenCalled();
-		await openFile('docs/designs/DESIGN-x/artifacts/table.csv');
+		await openFile('docs/system/designs/DESIGN-x/artifacts/table.csv');
 		await screen.findByText(/a,b\s+1,2/);
 		expect(source.treeRecursive).not.toHaveBeenCalled();
 	}
@@ -275,7 +275,7 @@ it.each(roles)(
 		const path = `docs/${dir}/${prefix}-node.md`,
 			files = {
 				[path]: page(`${prefix}-node`, '', 'related_capabilities: [CAP-A-owner]\n'),
-				'docs/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `[${prefix}-node]`)
+				'docs/behavior/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `[${prefix}-node]`)
 			};
 		const source = repository(files);
 		let failed = true;
@@ -298,9 +298,9 @@ it.each(roles)(
 );
 it.each(
 	roles.flatMap(([prefix, dir]) => [
-		[prefix, dir, 'CAP-A-owner', 'docs/capabilities/a/CAP-A-owner.md'],
-		[prefix, dir, 'UC-owner', 'docs/usecases/a/UC-owner.md'],
-		[prefix, dir, 'MAT-owner', 'docs/materials/MAT-owner.md']
+		[prefix, dir, 'CAP-A-owner', 'docs/behavior/capabilities/a/CAP-A-owner.md'],
+		[prefix, dir, 'UC-owner', 'docs/behavior/usecases/a/UC-owner.md'],
+		[prefix, dir, 'MAT-owner', 'docs/decisions/materials/MAT-owner.md']
 	])
 )(
 	'an indexed %s role relation on %s/%s has a usable shared Files route',
@@ -331,7 +331,7 @@ it(
 	async () => {
 		const files = {
 			'docs/no-id.md': '---\nrelated_designs: [DESIGN-x]\n---\n# No ID',
-			'docs/designs/DESIGN-x/artifacts/invalid.md': page('ADR-not-a-canonical-decision'),
+			'docs/system/designs/DESIGN-x/artifacts/invalid.md': page('ADR-not-a-canonical-decision'),
 			'handbook/en/README.md': page('DESIGN-not-a-handbook-identity')
 		};
 		const source = repository(files);
@@ -346,7 +346,7 @@ it(
 		await openFile('docs/no-id.md');
 		await screen.findByRole('heading', { name: 'No ID' });
 		expect(source.treeRecursive).not.toHaveBeenCalled();
-		await openFile('docs/designs/DESIGN-x/artifacts/invalid.md');
+		await openFile('docs/system/designs/DESIGN-x/artifacts/invalid.md');
 		await screen.findByText('Format: text/markdown');
 		expect(source.treeRecursive).not.toHaveBeenCalled();
 		// The handbook lies outside `docs`: open it from the root listing.
@@ -372,7 +372,7 @@ it(
  */
 const retained = {
 	capability: [
-		'docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md',
+		'docs/behavior/capabilities/distribution/CAP-DIST-sync-and-transactions.md',
 		[
 			'---',
 			'id: CAP-DIST-sync-and-transactions',
@@ -421,7 +421,7 @@ const retained = {
 		].join('\n')
 	],
 	detail: [
-		'docs/designs/distribution/DESIGN-distribution-file-directory-replacement/design.md',
+		'docs/system/designs/distribution/DESIGN-distribution-file-directory-replacement/design.md',
 		[
 			'---',
 			'id: DESIGN-distribution-file-directory-replacement',
@@ -455,7 +455,7 @@ const retained = {
 		].join('\n')
 	],
 	bundleDomain: [
-		'docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md',
+		'docs/system/domain/distribution/DOMAIN-bundle-selection-and-installation.md',
 		[
 			'---',
 			'id: DOMAIN-bundle-selection-and-installation',
@@ -484,7 +484,7 @@ const retained = {
 		].join('\n')
 	],
 	deliveryDomain: [
-		'docs/domain/delivery/DOMAIN-delivery-relationships.md',
+		'docs/system/domain/delivery/DOMAIN-delivery-relationships.md',
 		[
 			'---',
 			'id: DOMAIN-delivery-relationships',
@@ -506,7 +506,7 @@ const retained = {
 		].join('\n')
 	],
 	operations: [
-		'docs/operations/OPS-distribution-sync.md',
+		'docs/reference/operations/OPS-distribution-sync.md',
 		[
 			'---',
 			'id: OPS-distribution-sync',
@@ -591,21 +591,21 @@ it(
 		]
 	},
 	async () => {
-		const parent = 'docs/designs/alpha/DESIGN-parent/design.md';
-		const support = 'docs/designs/alpha/DESIGN-parent/examples/deep/table.csv';
-		const stray = 'docs/designs/alpha/DESIGN-parent/examples/stray.md';
+		const parent = 'docs/system/designs/alpha/DESIGN-parent/design.md';
+		const support = 'docs/system/designs/alpha/DESIGN-parent/examples/deep/table.csv';
+		const stray = 'docs/system/designs/alpha/DESIGN-parent/examples/stray.md';
 		const source = repository({
 			[parent]: page('DESIGN-parent', '[DESIGN-peer]', 'area: alpha\n'),
-			'docs/designs/beta/DESIGN-peer/design.md': page('DESIGN-peer', '', 'area: beta\n'),
+			'docs/system/designs/beta/DESIGN-peer/design.md': page('DESIGN-peer', '', 'area: beta\n'),
 			[support]: 'a,b\n1,2',
 			[stray]: page('CAP-X-fake'),
-			'docs/designs/alpha/DESIGN-parent/README.md': '# Support readme',
-			'docs/designs/alpha/DESIGN-parent/nested/DESIGN-child/design.md': page('DESIGN-child'),
-			'docs/designs/alpha/DESIGN-orphan/note.md': page('DOMAIN-fake'),
-			'docs/domain/alpha/DOMAIN-real.md': page('DOMAIN-real', '', 'area: alpha\n'),
-			'docs/domain/alpha/DOMAIN-real/artifacts/example.md': page('ADR-fake'),
-			'docs/operations/OPS-real.md': page('OPS-real'),
-			'docs/operations/OPS-real/artifacts/example.csv': 'x,y'
+			'docs/system/designs/alpha/DESIGN-parent/README.md': '# Support readme',
+			'docs/system/designs/alpha/DESIGN-parent/nested/DESIGN-child/design.md': page('DESIGN-child'),
+			'docs/system/designs/alpha/DESIGN-orphan/note.md': page('DOMAIN-fake'),
+			'docs/system/domain/alpha/DOMAIN-real.md': page('DOMAIN-real', '', 'area: alpha\n'),
+			'docs/system/domain/alpha/DOMAIN-real/artifacts/example.md': page('ADR-fake'),
+			'docs/reference/operations/OPS-real.md': page('OPS-real'),
+			'docs/reference/operations/OPS-real/artifacts/example.csv': 'x,y'
 		});
 		// Files lists `docs` flat; name only the parent among the bundle anchors.
 		const listing = source.tree;
@@ -633,11 +633,11 @@ it(
 		).toBeTruthy();
 		expect(formalArea(parseBlob(parent, '# Parent', 'utf-8'))).toBe('alpha');
 		expect(
-			formalArea(parseBlob('docs/designs/beta/DESIGN-peer/design.md', '# Peer', 'utf-8'))
+			formalArea(parseBlob('docs/system/designs/beta/DESIGN-peer/design.md', '# Peer', 'utf-8'))
 		).toBe('beta');
-		expect(formalArea(parseBlob('docs/domain/alpha/DOMAIN-real.md', '# Real', 'utf-8'))).toBe(
-			'alpha'
-		);
+		expect(
+			formalArea(parseBlob('docs/system/domain/alpha/DOMAIN-real.md', '# Real', 'utf-8'))
+		).toBe('alpha');
 		expect(source.blob).not.toHaveBeenCalledWith(stray, expect.anything());
 		const reads = vi.mocked(source.treeRecursive).mock.calls.length;
 		await fireEvent.click(within(panel).getByRole('button', { name: 'examples/deep/table.csv' }));
@@ -681,7 +681,7 @@ it.each(
 				`aliases: [${prefix}-previous]\n${prefix === 'OPS' ? '' : 'area: alpha\n'}related_capabilities: [CAP-A-owner]\n`
 			),
 			[support]: 'name,value\nalpha,42',
-			'docs/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `[${prefix}-previous]`)
+			'docs/behavior/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `[${prefix}-previous]`)
 		});
 		const view = render(SddViewer, { dataSource: source, branch: 'release' });
 		await openFile(path);
@@ -715,7 +715,7 @@ it.each(['DESIGN', 'DOMAIN'])(
 	'%s area moves keep identity while bundle rename/root moves retain aliases and reject stale paths',
 	{ tags: ['CAP-VIEW-repository-viewer#identity'] },
 	async (prefix) => {
-		const dir = prefix === 'DESIGN' ? 'designs' : 'domain';
+		const dir = prefix === 'DESIGN' ? 'system/designs' : 'system/domain';
 		const oldPath = currentPath(prefix, dir, prefix + '-before');
 		const moved = currentPath(prefix, dir, prefix + '-after', 'docs/packages/registered', 'beta');
 		const areaMoved = currentPath(prefix, dir, prefix + '-stable', 'docs', 'beta');
@@ -728,7 +728,7 @@ it.each(['DESIGN', 'DOMAIN'])(
 			),
 			[areaMoved]: page(prefix + '-stable', '', 'area: beta\n'),
 			[support]: 'moved,data',
-			'docs/capabilities/a/CAP-A-owner.md': page(
+			'docs/behavior/capabilities/a/CAP-A-owner.md': page(
 				'CAP-A-owner',
 				`[${prefix}-before] [${prefix}-stable]`,
 				`${prefix === 'DESIGN' ? 'related_designs' : 'related_domains'}: [${prefix}-stable]\n`
@@ -743,7 +743,7 @@ it.each(['DESIGN', 'DOMAIN'])(
 				: result;
 		});
 		const files = render(SddViewer, { dataSource: source });
-		await openFile('docs/capabilities/a/CAP-A-owner.md');
+		await openFile('docs/behavior/capabilities/a/CAP-A-owner.md');
 		const byAlias = await screen.findByRole('link', { name: `[${prefix}-before]` });
 		expect(byAlias.getAttribute('data-doc-path')).toBe(moved);
 		expect(
@@ -773,7 +773,7 @@ it(
 		]
 	},
 	async () => {
-		const path = 'docs/packages/registered/designs/alpha/DESIGN-parent/examples/stray.md';
+		const path = 'docs/packages/registered/system/designs/alpha/DESIGN-parent/examples/stray.md';
 		const source = repository({ [path]: page('CAP-X-stray') });
 		render(SddViewer, { dataSource: source });
 		await openFile(path);

@@ -11,9 +11,9 @@ describe('DashboardView', () => {
 	});
 
 	const bodies: Record<string, string> = {
-		'docs/roadmap/MS-core.md':
+		'docs/work/roadmap/MS-core.md':
 			'---\nid: MS-core\ntitle: Core System\nstatus: active\nsummary: Core system architecture\n---\n# MS-core\nDetailed exit conditions.',
-		'docs/proposals/PROP-test/proposal.md':
+		'docs/work/proposals/PROP-test/proposal.md':
 			'---\nid: PROP-test\ntitle: Test Proposal\nstatus: draft\ntask_kind: feature\nplanning_effort: medium\ndev_effort: low\n---\n# PROP-test\nSummary of test proposal.',
 		'specs/2026-10/unit-a/feedback/fb-issue.md':
 			'---\nid: FB-issue\ntitle: CLI Issue\nstatus: open\nseverity: critical\ntarget: cli.py\n---\n# FB-issue\nContext: CLI argument parsing fails.'
@@ -73,7 +73,7 @@ describe('DashboardView', () => {
 		source.dashboardList.mockImplementation(async (section) => ({
 			items:
 				section === 'proposals'
-					? [{ path: 'docs/proposals/PROP-rev/proposal.md', encoding: 'utf-8', content }]
+					? [{ path: 'docs/work/proposals/PROP-rev/proposal.md', encoding: 'utf-8', content }]
 					: [],
 			errors: []
 		}));
@@ -100,7 +100,10 @@ describe('DashboardView', () => {
 		expect(onNavigate).toHaveBeenCalledWith('roadmap', undefined);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Test Proposal' }));
-		expect(onNavigate).toHaveBeenCalledWith('proposals', 'docs/proposals/PROP-test/proposal.md');
+		expect(onNavigate).toHaveBeenCalledWith(
+			'proposals',
+			'docs/work/proposals/PROP-test/proposal.md'
+		);
 	});
 	it('publishes fast sections independently, reloads on remount and on Refresh', async () => {
 		const source = mockSource();

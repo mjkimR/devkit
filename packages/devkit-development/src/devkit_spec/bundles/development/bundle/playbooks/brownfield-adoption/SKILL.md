@@ -8,7 +8,7 @@ description: Adopt spec-driven development in an existing repository that alread
 The spec rules check existing Markdown under `docs/` and `specs/` (paths, frontmatter, number-based IDs such as
 `ADR-0001`). Contain that debt so `devkit rules check` passes, then migrate legacy content into the Living Spec as
 work touches it ([migration](references/migration.md)). Contain without editing a rule: move legacy files to
-`docs/materials/`, which the spec rules leave free-form, and record any other deferral as a `.devkit/config.toml`
+`docs/decisions/materials/`, which the spec rules leave free-form, and record any other deferral as a `.devkit/config.toml`
 entry the user decided.
 
 ## Prerequisites
@@ -42,28 +42,28 @@ Choose per group with the user:
 
 | Situation | Containment |
 | :--- | :--- |
-| Legacy Markdown under `docs/` or `specs/` | Move it to `docs/materials/_legacy/<original path>` (default) |
+| Legacy Markdown under `docs/` or `specs/` | Move it to `docs/decisions/materials/_legacy/<original path>` (default) |
 | A file a tool needs at its path (an ADR tool, a docs-site build) | Reconfigure the tool, or list the path under `[rules] exclude` |
 | A linter rule whose debt is fixed in place, area by area | `[rules.phase_overrides]` `RULE-<id> = "hygiene"` |
 | A rule severity that does not fit the project yet | `[rules.severity_overrides]` |
 
 ```bash
 while IFS= read -r f; do
-  mkdir -p "docs/materials/_legacy/$(dirname "$f")"
-  git mv "$f" "docs/materials/_legacy/$f"
+  mkdir -p "docs/decisions/materials/_legacy/$(dirname "$f")"
+  git mv "$f" "docs/decisions/materials/_legacy/$f"
 done < /tmp/legacy.txt
 ```
 
 - Update references to the moved paths outside the legacy tree: `rg -n --hidden 'docs/|specs/' --glob '!.git/**'
   --glob '!docs/**' --glob '!specs/**' --glob '!.devkit/**'`.
 - A moved file's relative link out of `_legacy/` now fails `RULE-markdown-link`: prefix it with `../../../`, or, with
-  the user's decision, exclude `docs/materials/_legacy/**`.
+  the user's decision, exclude `docs/decisions/materials/_legacy/**`.
 - Write each deferral's reason as a comment directly above it:
 
   ```toml
-  # Brownfield adoption: the ADR tool reads docs/decisions/NNNN-*.md (user decision).
+  # Brownfield adoption: the ADR tool reads docs/decisions/records/NNNN-*.md (user decision).
   [rules]
-  exclude = ["docs/decisions/0*.md"]
+  exclude = ["docs/decisions/records/0*.md"]
   ```
 
 ## Step 3: Docs skeleton, policy and commit gate

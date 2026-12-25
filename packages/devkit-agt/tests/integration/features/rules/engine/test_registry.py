@@ -149,7 +149,7 @@ def test_the_default_registry_holds_only_repository_agnostic_rules(tmp_path: Pat
                 assert not [n for n in names if n.split(".")[0] in {"devkit_docs", "devkit_spec"}], module
     # Specification-shaped documents that break every document-model convention are not built-in findings.
     files = {
-        "docs/capabilities/CAP-bad.md": "---\nid: not an identifier\nstatus: bogus\nkind: nonsense\n---\n\n"
+        "docs/behavior/capabilities/CAP-bad.md": "---\nid: not an identifier\nstatus: bogus\nkind: nonsense\n---\n\n"
         "# Bad\n\nSee `ADR-missing`, `UC-nowhere` and `SPEC-unknown`.\n",
         "specs/whatever/spec.md": "# Spec without frontmatter\n\n1. **Rule**: no anchor.\n",
         "docs/decisions/adr.md": "---\nid: CAP-bad\n---\n\n# Duplicate id\n",

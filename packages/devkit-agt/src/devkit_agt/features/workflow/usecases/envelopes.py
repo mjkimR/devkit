@@ -148,6 +148,7 @@ class WriteEnvelopeUseCase(BaseUseCase):
         else:
             body = skeleton(kind, flags.stage, created, workflow, segment)
             written_status, open_findings = "needs_input", 0
+        ws.require_unit_write(unit_dir)
         path, seq = write_envelope(unit_dir, kind, body)
         return {
             "unit": scope.rel,

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from spec_support.proposals import accept, record_acceptance
 
-OLD = "docs/decisions/2026-09/20260901-old.md"
+OLD = "docs/decisions/records/2026-09/20260901-old.md"
 
 
 def _devkit(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -70,7 +70,7 @@ def test_the_handoff_result_passes_the_supersession_rule(tmp_path: Path) -> None
         text.replace(placeholder, "supersedes: [ADR-old]") + "\nSupersedes in part `ADR-old`: the parser choice.\n",
         encoding="utf-8",
     )
-    proposal = tmp_path / "docs/proposals/PROP-partial/proposal.md"
+    proposal = tmp_path / "docs/work/proposals/PROP-partial/proposal.md"
     accept(proposal)
     record_acceptance(proposal)
     _git(tmp_path, "add", "-A")

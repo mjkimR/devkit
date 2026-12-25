@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:21:04.168186Z'
+status: completed
+summary: round 10; PASS. The review-19 redirect now reports the old project or package path and manual move before checking Git symlink support. The competing-source check still runs first. Clean disabled sources retain LINK_SYMLINKS_DISABLED. No checks were weakened.
+findings: []
+assumptions:
+- Task 5 at 86c77c53b requires grouped live roots, refusal before dependent writes, safe retry and historical preservation. This round affects AC-02 and AC-06 only. The diagnostic order changes no persisted format, historical lookup, domain lifecycle or operations route.
+- Isolation was emulated with explicit worktree cwd, scoped Git commands and caller-owned before/after HEAD, index and tree checks. No outside project reads, other probe reads, writes, staging or commits. Approved uv operations used the runtime and cache.
+unverified_areas:
+- Caller owns the running full affected suite including E2E, type, sync and CI rules checks and the final snapshot comparison. No duplicate suite or independent probe run.
+checks:
+  diff: PASS git diff --check, seven expected paths, sh -n, unchanged HEAD and matching SHA-256 for the committed helper and all three installation receipt entries.
+  review: PASS link-impeccable-context.sh lines 68–113 and 144–148 establish diagnostic ordering before mutation. test_impeccable_context_links.py lines 444–459 cover default, absolute and alias inputs in setup and check modes with tree snapshots. The preceding test verifies clean disabled sources.
+  tests: SKIP Caller reported 107 integration cases and 79 Git probes passed at a4e8404f89549afd725bba9f23fa471bde4867fc. Verified only reverify-18 changed afterward.
+  lint: SKIP Caller reported lint passed. Type, sync and CI rules checks were running at dispatch.
+  build: SKIP Caller reported 278 Viewer tests and build passed at 75d91ecf090a9228a94d2447c421c3b297ef495f. No Viewer changes in this range.
+diff_scope:
+  base: c72c66f00aa763c5c50ef08b4a598bb8f1e5127a
+  head: 839cbb02d91f9380731ba97919eb288b803ded1b

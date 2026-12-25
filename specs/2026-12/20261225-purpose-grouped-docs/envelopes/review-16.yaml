@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:34:47.943354Z'
+status: completed
+summary: round 6; REVISE. Both review-15 grouped inspections now pass. A new inverse redirect permits the default inspection to certify context reached through the previous source. Setup still refuses and preserves the files in the chained case. No weakened checks or unrelated changes.
+findings:
+- issue: Grouped inspection accepts a redirect through the invalid previous source when that source is itself a symlink.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:75-81 tests for any redirect on the previous branch without establishing its direction. scratch/purpose-grouped-docs/d11-review16/test_order.py:26-43, test_order[True-True], returned [0, 0, 2, 2] at fba758442 versus [2, 2, 2, 2] at f76726627 for implicit grouped inspection, explicit grouped inspection, old inspection and setup. Both grouped checks now report LINK_CLEAN. CAP-DLV-uiux-improvement §4.1 lines 281-284 invalidates the previous source. AC-02 and CAP-DOCS-docs-bundle#root-selection require grouped live reads.
+  failure_condition: The only PRODUCT.md lives in docs/materials/context. docs/materials/impeccable links to context, docs/decisions/materials/impeccable links to ../../materials/impeccable, and the root link names docs/materials/context/PRODUCT.md. The grouped lookup depends directly on the invalid previous source and terminates under the previous materials prefix. This is a default lookup through the exact old source, not an independent custom source.
+  suggested_action: Reject a grouped redirect back through the previous source into the previous materials tree. Preserve the forward redirect and shared-docs controls. Add the inverse chained case to test_inspection_distinguishes_the_direction_of_a_context_redirect, checking both grouped inspections, old inspection, setup refusal and unchanged bytes.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh Host-directed round under resolution-09. The continuation policy matched plan-purpose-grouped-docs-fc24c986. Reviewed task 5 against the returned plan at 86c77c53b and the supplied seven-path range. The new failure reverses the false rejection in review-15.
+- The default must remain independent of the previous source. Unrelated custom directories remain available. CAP-DOCS-document-model §3.2 and packages/devkit-dist/src/devkit_dist/base/docs_layout.py:21,60-63 locate the previous prefix. The fix affects helper preflight alone. No persisted format, domain lifecycle, recovery procedure or feature dependency changed.
+- Emulated isolation used absolute paths, Git -C, ignored probes, and matching HEAD, tree and index snapshots. No outside project reads, tracked writes, staging, commits or probe deletion. Approved uv commands used external runtime and cache.
+unverified_areas:
+- Reviewer simulated Git responses. Caller replayed independently with real Git. No independent browser session. Caller full suite pending at review return.
+checks:
+  probes: FAIL uv run pytest -p no:cacheprovider -q -s --tb=short scratch/purpose-grouped-docs/d11-review16/test_order.py. One inverse chain failed and three controls passed using real links and both committed helpers with synthetic read-only Git responses.
+  tests: SKIP reverify-14 reports 44 helper integration tests and seven probes passing at 74106aa1830c097e15ec9265e03931d54c0244e6. Only reverify-14.yaml followed. Caller full suite at 93% during review.
+  lint: SKIP caller logs for just lint-check, just check, uv run devkit sync --check and 26 clean CI rules on tree e4c6684e0f7d.
+  build: SKIP caller reports Viewer install, lint, check, 278 tests and build passed at 75d91ecf090a9228a94d2447c421c3b297ef495f. Inputs unchanged.
+  diff: PASS git diff --check, seven-path scope, source and three installed receipt hashes, and final HEAD.
+diff_scope:
+  base: f76726627cdd00212503ae4ad882e9ec0cc8e9a5
+  head: fba758442ff085a9a60b9ba59bf080dba9074e63

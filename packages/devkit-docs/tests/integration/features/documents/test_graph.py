@@ -186,7 +186,7 @@ def test_recover_oversized_fragment_and_following_citation(project: Path) -> Non
 
 
 def test_history_selection_and_unresolved_targets(project: Path) -> None:
-    write_file(project, "docs/decisions/ADR-old.md", "---\nid: ADR-old\nstatus: superseded\n---\n")
+    write_file(project, "docs/decisions/records/ADR-old.md", "---\nid: ADR-old\nstatus: superseded\n---\n")
     write_file(project, "docs/next.md", "---\nid: ADR-next\nsupersedes: ADR-old\n---\n`UC-gone`\n")
     args = ("paths", "ADR-next", "--namespace", "global")
     (missing,) = _data(project, *args)["hops"]
@@ -299,10 +299,10 @@ def _fixed(project: Path, failure: dict[str, Any]) -> dict[str, Any]:
 def test_filtered_seed_names_each_filter_and_a_command_that_succeeds(project: Path) -> None:
     tables = "".join(f'[[tool.docs.namespaces]]\nname="{name}"\npath="{name}"\n' for name in ("api", "web"))
     write_file(project, ".devkit/config.toml", tables)
-    write_file(project, "docs/packages/web/decisions/ADR-old.md", "---\nid: ADR-old\nstatus: superseded\n---\n")
+    write_file(project, "docs/packages/web/decisions/records/ADR-old.md", "---\nid: ADR-old\nstatus: superseded\n---\n")
     write_file(project, "docs/packages/web/new.md", "---\nid: UC-new\n---\n`ADR-old`\n")
     screen = "---\nid: UX-old\nstatus: retired\n---\n"
-    write_file(project, "docs/packages/web/ux/UX-old.md", screen)
+    write_file(project, "docs/packages/web/behavior/ux/UX-old.md", screen)
 
     incoming = ("paths", "ADR-old", "--direction", "in")
     failure = _data(project, *incoming, "--namespace", "web", code=2)
@@ -337,7 +337,7 @@ def test_hidden_counts_the_partners_that_history_adds(project: Path) -> None:
     seed = SEED.split("#")[0]
     for name in ("one", "two"):
         text = f"---\nid: ADR-{name}\nstatus: superseded\n---\n`{seed}` `{SEED}`\n"
-        write_file(project, f"docs/decisions/ADR-{name}.md", text)
+        write_file(project, f"docs/decisions/records/ADR-{name}.md", text)
     args = ("paths", seed, "--direction", "in")
     current, full = _data(project, *args), _data(project, *args, "--history")
     added = {hop["source"] for hop in full["hops"]} - {hop["source"] for hop in current["hops"]}

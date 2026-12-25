@@ -28,7 +28,7 @@ function rollup(area = 'viewer'): AreaRollup {
 			{
 				id: 'CAP-VIEW-repository-viewer',
 				status: 'active',
-				path: 'docs/capabilities/viewer/CAP-VIEW-repository-viewer.md',
+				path: 'docs/behavior/capabilities/viewer/CAP-VIEW-repository-viewer.md',
 				rules: 12,
 				planned: 3,
 				partial: 2,
@@ -40,7 +40,7 @@ function rollup(area = 'viewer'): AreaRollup {
 			{
 				id: 'CAP-VIEW-later',
 				status: 'planned',
-				path: 'docs/capabilities/viewer/CAP-VIEW-later.md',
+				path: 'docs/behavior/capabilities/viewer/CAP-VIEW-later.md',
 				rules: 5,
 				planned: 0,
 				partial: 0,
@@ -55,7 +55,7 @@ function rollup(area = 'viewer'): AreaRollup {
 				id: 'UC-read-area-status',
 				kind: 'usecase',
 				status: 'active',
-				path: 'docs/usecases/viewer/UC-read-area-status.md',
+				path: 'docs/behavior/usecases/viewer/UC-read-area-status.md',
 				active_work: null
 			}
 		],
@@ -63,14 +63,18 @@ function rollup(area = 'viewer'): AreaRollup {
 			{
 				id: 'ADR-viewer-area-status-data-path',
 				status: 'accepted',
-				path: 'docs/decisions/ADR-viewer-area-status-data-path.md',
+				path: 'docs/decisions/records/ADR-viewer-area-status-data-path.md',
 				traces: 6,
 				planned_traces: 1,
 				stale_traces: 0
 			}
 		],
 		operations: [
-			{ id: 'OPS-viewer-serve', status: 'active', path: 'docs/operations/OPS-viewer-serve.md' }
+			{
+				id: 'OPS-viewer-serve',
+				status: 'active',
+				path: 'docs/reference/operations/OPS-viewer-serve.md'
+			}
 		],
 		blockers: null,
 		notices: []
@@ -284,8 +288,8 @@ describe('AreasView area status', { tags: ['CAP-VIEW-repository-viewer#area-view
 		);
 		await fireEvent.click(screen.getByRole('button', { name: 'UC-read-area-status' }));
 		expect(onOpen.mock.calls).toEqual([
-			['docs/decisions/ADR-viewer-area-status-data-path.md'],
-			['docs/usecases/viewer/UC-read-area-status.md']
+			['docs/decisions/records/ADR-viewer-area-status-data-path.md'],
+			['docs/behavior/usecases/viewer/UC-read-area-status.md']
 		]);
 	});
 

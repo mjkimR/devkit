@@ -2,7 +2,7 @@
 
 A marker above a definition names its topic, the situation the symbol serves and the one it excludes. The map shows the
 marked symbols by topic and the unmarked functions of one package, so a planner reuses or moves code instead of writing
-a second version. See ``docs/capabilities/harness/CAP-HARN-shared-code.md``.
+a second version. See ``docs/behavior/capabilities/harness/CAP-HARN-shared-code.md``.
 """
 
 from devkit_agt.features.shared.models.config import SharedConfig, SharedPath, contains

@@ -76,7 +76,7 @@ def _make_synced_repo(tmp_path: Path, template: Path, *, extra_config: str = "")
     config_path.write_text(config_text.lstrip(), encoding="utf-8")
     write(
         repo,
-        "docs/capabilities/delivery/CAP-DLV-sample.md",
+        "docs/behavior/capabilities/delivery/CAP-DLV-sample.md",
         "---\nid: CAP-DLV-sample\ntitle: Sample\nsummary: Sample capability.\nstatus: active\narea: delivery\ncreated: 2026-10-01\nupdated: 2026-10-01\n---\n\n# [CAP-DLV-sample] Sample\n\n## 1. Overview\nSample capability.\n",
     )
     write(repo, "src/app.py", "VALUE = 1\n")
@@ -95,7 +95,7 @@ def _start_worktree(repo: Path, branch: str, path: Path) -> Path:
 
 def _complete_proposal(wt: Path, slug: str = "idea") -> str:
     """Create, accept and commit proposal ``slug`` with its completed Planning records in the Planning worktree."""
-    unit = f"docs/proposals/PROP-{slug}"
+    unit = f"docs/work/proposals/PROP-{slug}"
     _cli(wt, "spec", "proposal", "new", slug, "--title", "Idea", "--summary", "Proposal summary.")
     _cli(
         wt,

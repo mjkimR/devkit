@@ -11,8 +11,8 @@ from devkit_agt.features.rules import RuleContext, Violation, evaluate_rules, gi
 from devkit_agt.features.rules.services.testing import check, load_rule, write_files
 
 RULE = load_rule(__file__)
-VALID = "docs/capabilities/test/CAP-TEST-valid.md"
-USECASE = "docs/usecases/test/UC-invalid.md"
+VALID = "docs/behavior/capabilities/test/CAP-TEST-valid.md"
+USECASE = "docs/behavior/usecases/test/UC-invalid.md"
 
 
 def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
@@ -24,9 +24,9 @@ def test_existing_paths_pass(tmp_path: Path) -> None:
     files = {
         "src/main.go": "package main",
         VALID: "---\nid: CAP-TEST-valid\nentrypoints: [src/, ./src/main.go, .]\n---\n",
-        "docs/usecases/test/UC-absent.md": "---\nid: UC-absent\n---\n",
-        "docs/usecases/test/UC-empty.md": "---\nid: UC-empty\nentrypoints: []\n---\n",
-        "docs/packages/api/capabilities/core/CAP-CORE-a.md": "---\nid: CAP-CORE-a\nentrypoints: [src/main.go]\n---\n",
+        "docs/behavior/usecases/test/UC-absent.md": "---\nid: UC-absent\n---\n",
+        "docs/behavior/usecases/test/UC-empty.md": "---\nid: UC-empty\nentrypoints: []\n---\n",
+        "docs/packages/api/behavior/capabilities/core/CAP-CORE-a.md": "---\nid: CAP-CORE-a\nentrypoints: [src/main.go]\n---\n",
     }
     assert check(RULE, tmp_path, files) == []
 
@@ -71,8 +71,8 @@ def test_symlink_outside_workspace_is_dead(tmp_path: Path, tmp_path_factory: pyt
 def test_only_targets_and_bearing_documents(tmp_path: Path) -> None:
     files = {
         USECASE: "---\nid: UC-invalid\nentrypoints: [missing]\n---\n",
-        "docs/decisions/2026-10/20261001-x.md": "---\nid: ADR-x\nentrypoints: [missing]\n---\n",
-        "docs/materials/MAT-x.md": "---\nid: MAT-x\nentrypoints: [missing]\n---\n",
+        "docs/decisions/records/2026-10/20261001-x.md": "---\nid: ADR-x\nentrypoints: [missing]\n---\n",
+        "docs/decisions/materials/MAT-x.md": "---\nid: MAT-x\nentrypoints: [missing]\n---\n",
         VALID: "---\nid: CAP-TEST-valid\n---\n",
     }
     assert [file for file, _, _ in _found(check(RULE, tmp_path, files))] == [USECASE]
@@ -109,8 +109,8 @@ def test_deleting_declared_code_is_caught_without_touching_the_document(tmp_path
         {
             "src/app/run.py": "x = 1\n",
             "src/keep.py": "y = 1\n",
-            "docs/capabilities/core/CAP-CORE-a.md": "---\nid: CAP-CORE-a\nstatus: active\nentrypoints: [src/app/]\n---\n",
-            "docs/capabilities/core/CAP-CORE-b.md": (
+            "docs/behavior/capabilities/core/CAP-CORE-a.md": "---\nid: CAP-CORE-a\nstatus: active\nentrypoints: [src/app/]\n---\n",
+            "docs/behavior/capabilities/core/CAP-CORE-b.md": (
                 "---\nid: CAP-CORE-b\nstatus: active\nentrypoints: [src/keep.py]\n---\n"
             ),
         },
@@ -124,29 +124,29 @@ def test_deleting_declared_code_is_caught_without_touching_the_document(tmp_path
     result = evaluate_rules(ctx, [RULE])
     assert result.errors == []
     found = [(v.file, v.message) for v in result.violations]
-    assert [file for file, _ in found] == ["docs/capabilities/core/CAP-CORE-a.md"]
+    assert [file for file, _ in found] == ["docs/behavior/capabilities/core/CAP-CORE-a.md"]
     assert "Dead code entrypoint" in found[0][1]
 
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
 def test_bundle_design_anchors_are_checked_in_every_docs_root(tmp_path: Path) -> None:
-    design = "docs/designs/core/DESIGN-x/design.md"
-    package = "docs/packages/api/designs/core/DESIGN-y/design.md"
+    design = "docs/system/designs/core/DESIGN-x/design.md"
+    package = "docs/packages/api/system/designs/core/DESIGN-y/design.md"
     files = {
         "src/main.go": "package main",
         design: "---\nid: DESIGN-x\nentrypoints: [src/main.go, src/gone.go]\n---\n",
         package: "---\nid: DESIGN-y\nentrypoints: [src/missing/]\n---\n",
-        "docs/designs/core/DESIGN-x/notes.md": "---\nentrypoints: [src/ignored.go]\n---\nDESIGN-x\n",
-        "docs/designs/DESIGN-flat.md": "---\nid: DESIGN-flat\nentrypoints: [src/ignored.go]\n---\n",
+        "docs/system/designs/core/DESIGN-x/notes.md": "---\nentrypoints: [src/ignored.go]\n---\nDESIGN-x\n",
+        "docs/system/designs/DESIGN-flat.md": "---\nid: DESIGN-flat\nentrypoints: [src/ignored.go]\n---\n",
     }
     assert _found(check(RULE, tmp_path, files)) == [
-        (design, 3, "Dead code entrypoint: 'src/gone.go' (missing or outside workspace)"),
         (package, 3, "Dead code entrypoint: 'src/missing/' (missing or outside workspace)"),
+        (design, 3, "Dead code entrypoint: 'src/gone.go' (missing or outside workspace)"),
     ]
 
 
-PLANNED = "docs/capabilities/core/CAP-CORE-planned.md"
-RETIRED = "docs/capabilities/core/CAP-CORE-retired.md"
+PLANNED = "docs/behavior/capabilities/core/CAP-CORE-planned.md"
+RETIRED = "docs/behavior/capabilities/core/CAP-CORE-retired.md"
 
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#planned-entrypoints")
@@ -186,13 +186,13 @@ def test_a_snapshot_deletion_is_not_reported_on_a_planned_document(tmp_path: Pat
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths", "CAP-DOCS-document-model#logical-path")
 def test_archived_documents_are_checked_as_in_place(tmp_path: Path) -> None:
-    capability = "docs/_archive/capabilities/a/CAP-A-x.md"
-    design = "docs/packages/pkg/_archive/designs/a/DESIGN-x/design.md"
+    capability = "docs/_archive/behavior/capabilities/a/CAP-A-x.md"
+    design = "docs/packages/pkg/_archive/system/designs/a/DESIGN-x/design.md"
     files = {
         capability: "---\nid: CAP-A-x\nstatus: retired\nentrypoints: [src/gone.py]\n---\n",
         design: "---\nid: DESIGN-x\nstatus: retired\nentrypoints: [src/gone/]\n---\n",
-        "docs/packages/pkg/_archive/designs/a/DESIGN-x/notes.md": "---\nentrypoints: [src/ignored.py]\n---\nDESIGN-x\n",
-        "docs/_archive/decisions/2026-12/20261207-x.md": "---\nid: ADR-x\nentrypoints: [src/ignored.py]\n---\n",
+        "docs/packages/pkg/_archive/system/designs/a/DESIGN-x/notes.md": "---\nentrypoints: [src/ignored.py]\n---\nDESIGN-x\n",
+        "docs/_archive/decisions/records/2026-12/20261207-x.md": "---\nid: ADR-x\nentrypoints: [src/ignored.py]\n---\n",
     }
     assert _found(check(RULE, tmp_path, files)) == [
         (capability, 4, "Dead code entrypoint: 'src/gone.py' (missing or outside workspace)"),

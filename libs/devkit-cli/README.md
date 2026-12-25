@@ -80,5 +80,5 @@ def scan(output_format: str) -> None:
 - `CAP-CLI-agent-cli-toolkit`: the toolkit's behavior; `CAP-ADV-agent-advisory-protocol`: the advisories it renders.
 - `ARCH-08-1-agent-output`: the output contract; `ARCH-05-1-containers` and `ARCH-07-deployment`: packaging and
   versioning.
-- [core reference](../../docs/development/reference/core.md): `devkit_dist.adapters.cli`, this boundary bound to
+- [core reference](../../docs/reference/development/reference/core.md): `devkit_dist.adapters.cli`, this boundary bound to
   `devkit`.

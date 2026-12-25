@@ -7,7 +7,7 @@ description: Read before writing or editing domain/ under a docs root. Defines a
 
 1. Read `living-spec-writing.md` "Responsibility and design navigation" for the steps all formal documents share,
    and start from `../templates/domain.md`.
-2. Write the document at `docs/domain/<area>/DOMAIN-<slug>.md`, or the same path under a registered package docs
+2. Write the document at `docs/system/domain/<area>/DOMAIN-<slug>.md`, or the same path under a registered package docs
    root.
 3. Open with a lead paragraph stating the concepts readers confuse.
 4. Under `## Relationship overview`, explain concepts, identities, relationships and lifecycles around a

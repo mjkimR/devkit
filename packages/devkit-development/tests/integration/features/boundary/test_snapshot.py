@@ -170,9 +170,9 @@ def test_empty_or_outside_scope_is_an_input_error(repo, run, scope):
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot", "CAP-DLV-adaptive-kernel#glob-scope")
 def test_a_pattern_scope_is_recorded_as_written_in_schema_2(repo, run):
     document = run(
-        "snapshot", "--task", "docs-work", "--scope", "docs/materials/*/status.md", "--scope", "src/"
+        "snapshot", "--task", "docs-work", "--scope", "docs/decisions/materials/*/status.md", "--scope", "src/"
     ).document
-    assert document["boundary"]["scope"] == ["docs/materials/*/status.md", "src"]
+    assert document["boundary"]["scope"] == ["docs/decisions/materials/*/status.md", "src"]
     record = json.loads((records_dir(repo) / "docs-work.json").read_text())
     assert record == document["boundary"]
     assert record["schema"] == 2

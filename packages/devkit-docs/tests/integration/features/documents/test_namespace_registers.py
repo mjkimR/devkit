@@ -23,11 +23,14 @@ def _synonyms(primary: str, alias: str = "shared") -> str:
 @pytest.fixture
 def registers(workspace: Path, write: Write) -> Path:
     write(".devkit/config.toml", CONFIG)
-    write("docs/steering/glossary.yaml", _synonyms("rootterm"))
-    write("docs/packages/api/steering/glossary.yaml", _synonyms("apiterm"))
-    write("docs/packages/web/steering/glossary.yaml", _synonyms("webterm"))
-    write("docs/packages/unknown/steering/glossary.yaml", "terms: invalid\n")
-    write("docs/capabilities/core/CAP-CORE-example.md", "---\nid: CAP-CORE-example\nstatus: active\n---\nshared\n")
+    write("docs/reference/background/glossary.yaml", _synonyms("rootterm"))
+    write("docs/packages/api/reference/background/glossary.yaml", _synonyms("apiterm"))
+    write("docs/packages/web/reference/background/glossary.yaml", _synonyms("webterm"))
+    write("docs/packages/unknown/reference/background/glossary.yaml", "terms: invalid\n")
+    write(
+        "docs/behavior/capabilities/core/CAP-CORE-example.md",
+        "---\nid: CAP-CORE-example\nstatus: active\n---\nshared\n",
+    )
     (workspace / "services/api").mkdir(parents=True)
     return workspace
 
@@ -59,7 +62,7 @@ def test_cwd_and_all_namespace_selection(registers: Path, monkeypatch: pytest.Mo
     ["terms: invalid\n", "terms: [{synonyms: [alias]}]\n", "terms: [{primary: term, synonyms: invalid}]\n", ": :\n"],
 )
 def test_invalid_selected_file_names_actual_target(registers: Path, write: Write, invalid: str) -> None:
-    path = "docs/packages/web/steering/glossary.yaml"
+    path = "docs/packages/web/reference/background/glossary.yaml"
     write(path, invalid)
     assert _search(registers, "--namespace", "api").exit_code == 0
     result = _search(registers, "--namespace", "web")

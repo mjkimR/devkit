@@ -159,6 +159,7 @@ class RecordAnswerUseCase(BaseUseCase):
         record = new_decision(
             decisions, request_id, action, workflow=unit.doc.id, stage=stage, value=value, note=note, by=by
         )
+        ws.require_unit_write(unit.dir)
         return write_decision(unit.dir, record)
 
 
@@ -199,6 +200,7 @@ class ReturnToStageUseCase(BaseUseCase):
                 target_files=["--to"],
                 fix=f"Pass --to {result.stage.id} or an earlier stage",
             )
+        ws.require_unit_write(unit.dir)
         return _record_return(unit, stage, note=note, by=by)
 
 

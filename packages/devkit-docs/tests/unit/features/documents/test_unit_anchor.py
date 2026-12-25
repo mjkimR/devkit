@@ -14,15 +14,15 @@ def _anchor(path: str, kind: Kind = Kind.PROPOSAL, document_id: str = "PROP-x") 
 @pytest.mark.parametrize(
     ("path", "expected"),
     [
-        ("docs/proposals/PROP-x/proposal.md", True),
-        ("docs/proposals/PROP-x.md", True),
-        ("docs/packages/pkg/proposals/PROP-x/proposal.md", True),
+        ("docs/work/proposals/PROP-x/proposal.md", True),
+        ("docs/work/proposals/PROP-x.md", True),
+        ("docs/packages/pkg/work/proposals/PROP-x/proposal.md", True),
         # A namespaced single-file proposal is not a unit anchor, as before the grammar was consolidated.
-        ("docs/packages/pkg/proposals/PROP-x.md", False),
-        ("docs/packages/pkg/proposals/PROP-x/target-docs.md", False),
-        ("docs/packages/pkg/proposals/PROP-x/feedback/proposal.md", False),
-        ("docs/packages/pkg/proposals/x/proposal.md", False),
-        ("docs/packages/pkg/proposals/PROP-x/a/proposal.md", False),
+        ("docs/packages/pkg/work/proposals/PROP-x.md", False),
+        ("docs/packages/pkg/work/proposals/PROP-x/target-docs.md", False),
+        ("docs/packages/pkg/work/proposals/PROP-x/feedback/proposal.md", False),
+        ("docs/packages/pkg/work/proposals/x/proposal.md", False),
+        ("docs/packages/pkg/work/proposals/PROP-x/a/proposal.md", False),
     ],
 )
 def test_proposal_anchors_under_global_and_namespaced_roots(path: str, expected: bool) -> None:
@@ -37,11 +37,11 @@ def test_spec_anchor_stays_under_global_specs() -> None:
 @pytest.mark.parametrize(
     ("path", "expected"),
     [
-        ("docs/packages/pkg/proposals/PROP-x/proposal.md", "docs/proposals/PROP-x/proposal.md"),
-        ("docs/packages/pkg/capabilities/CAP-A-x.md", "docs/capabilities/CAP-A-x.md"),
+        ("docs/packages/pkg/work/proposals/PROP-x/proposal.md", "docs/work/proposals/PROP-x/proposal.md"),
+        ("docs/packages/pkg/behavior/capabilities/CAP-A-x.md", "docs/behavior/capabilities/CAP-A-x.md"),
         ("docs/packages/pkg/x.md", "docs/x.md"),
         ("docs/packages/pkg", "docs/packages/pkg"),
-        ("docs/proposals/PROP-x/proposal.md", "docs/proposals/PROP-x/proposal.md"),
+        ("docs/work/proposals/PROP-x/proposal.md", "docs/work/proposals/PROP-x/proposal.md"),
         ("packages/pkg/proposals/PROP-x/proposal.md", "packages/pkg/proposals/PROP-x/proposal.md"),
     ],
 )

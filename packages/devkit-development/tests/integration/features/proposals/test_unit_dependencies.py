@@ -43,7 +43,7 @@ def test_carry_rewrite_namespaced_and_preserve_history(workspace: Path, write) -
     setup(workspace, "depends_on: [SPEC-done]")
     write("specs/2026-10/done/spec.md", "---\nid: SPEC-done\nstatus: completed\ndepends_on: [PROP-child]\n---\n")
     incoming = write(
-        "docs/packages/pkg/proposals/PROP-next/proposal.md",
+        "docs/packages/pkg/work/proposals/PROP-next/proposal.md",
         "---\nid: PROP-next\nstatus: draft\ndepends_on: [PROP-child]\n---\n",
     )
     result = handoff_proposal(workspace, "child", today=TODAY)
@@ -69,8 +69,11 @@ def test_projected_mixed_cycle_and_collision(workspace: Path, write) -> None:
 
 def test_duplicate_namespaced_source_refuses_before_any_write(workspace: Path, write) -> None:
     setup(workspace, "depends_on: []")
-    write("docs/packages/pkg/proposals/PROP-child/proposal.md", "---\nid: PROP-child\nstatus: draft\n---\n")
-    write("docs/proposals/PROP-next/proposal.md", "---\nid: PROP-next\nstatus: draft\ndepends_on: [PROP-child]\n---\n")
+    write("docs/packages/pkg/work/proposals/PROP-child/proposal.md", "---\nid: PROP-child\nstatus: draft\n---\n")
+    write(
+        "docs/work/proposals/PROP-next/proposal.md",
+        "---\nid: PROP-next\nstatus: draft\ndepends_on: [PROP-child]\n---\n",
+    )
     before = snapshot(workspace)
     with pytest.raises(ProposalInvalidError, match="ambiguous"):
         handoff_proposal(workspace, "child", today=TODAY)

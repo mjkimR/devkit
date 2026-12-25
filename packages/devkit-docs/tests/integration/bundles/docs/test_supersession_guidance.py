@@ -14,7 +14,7 @@ def test_decision_writing_owns_the_statement_and_source_copy() -> None:
 
 
 def test_the_template_and_seeded_readme_point_to_decision_writing_without_restating_it() -> None:
-    for relative in ("templates/decision.md", "seed/docs/decisions/README.md"):
+    for relative in ("templates/decision.md", "seed/docs/decisions/records/README.md"):
         body = text(relative)
         assert "decision-writing" in body and "supersession" in body.lower(), relative
         assert "pointer repeats" not in body and "code spans included" not in body, relative

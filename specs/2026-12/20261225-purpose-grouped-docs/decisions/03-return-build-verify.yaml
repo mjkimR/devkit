@@ -1,0 +1,11 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: Host directs repair of reconcile-check-03 under existing AC-02. Preserve generic
+  context mirrors including undated decisions, without changing historical projection.
+  Correct choice classification and workflow code documentation. Continue with fresh
+  high code review round 11 since review-20, then reconciliation round 4 closing reconcile-check-03.
+by: host
+at: '2026-12-25T14:28:47.056746Z'

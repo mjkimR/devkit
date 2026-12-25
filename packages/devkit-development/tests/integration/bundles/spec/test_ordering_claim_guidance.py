@@ -51,7 +51,7 @@ def test_documented_branch_check_finds_a_handoff_the_base_still_lists_as_accepte
     git(origin, "init", "-q", "-b", "main")
     git(origin, "config", "user.name", "Fixture")
     git(origin, "config", "user.email", "fixture@example.invalid")
-    proposal = origin / "docs/proposals/PROP-later/proposal.md"
+    proposal = origin / "docs/work/proposals/PROP-later/proposal.md"
     proposal.parent.mkdir(parents=True)
     proposal.write_text("---\nid: PROP-later\nstatus: accepted\n---\n")
     git(origin, "add", "docs")
@@ -61,6 +61,6 @@ def test_documented_branch_check_finds_a_handoff_the_base_still_lists_as_accepte
     assert branch_check(origin, "later") == []
     git(origin, "branch", "dev-later")
     git(tmp_path, "clone", "-q", str(origin), str(clone))
-    assert "status: accepted" in git(origin, "show", "main:docs/proposals/PROP-later/proposal.md")
+    assert "status: accepted" in git(origin, "show", "main:docs/work/proposals/PROP-later/proposal.md")
     assert branch_check(origin, "later") == ["dev-later"]
     assert branch_check(clone, "later") == ["origin/dev-later"]

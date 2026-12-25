@@ -1,6 +1,6 @@
 """Steering documents in the ``docs`` bundle guidance: the manifest's context directory, the constitution item, the
 seeded steering glossary, the moved glossary paths (SPEC-foundation-documents) and the namespace steering directories
-``docs/packages/<name>/steering/`` beside ``docs/steering/``."""
+``docs/packages/<name>/reference/background/`` beside ``docs/reference/background/``."""
 
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ def _items(markdown: str) -> list[str]:
 
 
 def test_the_constitution_item_names_both_directories_and_the_for_request() -> None:
-    items = [item for item in _items((BUNDLE / "AGENTS.md").read_text()) if "`docs/steering/`" in item]
+    items = [item for item in _items((BUNDLE / "AGENTS.md").read_text()) if "`docs/reference/background/`" in item]
     assert len(items) == 1, items
-    assert_rule(items[0], "`docs/packages/<name>/steering/`", "registered namespace", "working directory")
+    assert_rule(items[0], "`docs/packages/<name>/reference/background/`", "registered namespace", "working directory")
     assert_rule(items[0], "`documents_elsewhere`", "other packages", "steering directories")
     assert_rule(items[0], "`documents_elsewhere`", "`uv run devkit get-context docs --for <dir>`")
 
@@ -32,10 +32,10 @@ def test_the_constitution_item_names_both_directories_and_the_for_request() -> N
 def test_living_spec_writing_sends_package_background_to_the_namespace_directory() -> None:
     body = (BUNDLE / "instructions/living-spec-writing.md").read_text()
     section = body[body.index("## Steering documents") : body.index("## Glossary")]
-    assert_rule(section, "package background", "`docs/packages/<name>/steering/`", "registered namespace")
+    assert_rule(section, "package background", "`docs/packages/<name>/reference/background/`", "registered namespace")
     glossary = body[body.index("## Glossary") :]
-    assert_rule(glossary, "`docs/packages/<name>/steering/glossary.md`")
-    assert_rule(glossary, "namespace's", "`steering/glossary.yaml`")
+    assert_rule(glossary, "`docs/packages/<name>/reference/background/glossary.md`")
+    assert_rule(glossary, "namespace's", "`reference/background/glossary.yaml`")
     assert_rule(glossary, "read together with the root glossary", "package redefinition", "package's documents only")
     assert_rule(glossary, "`docs/packages/<name>/glossary.md`", "move", "merge", "English `summary`")
     assert_rule(glossary, "never copy the global glossary")
@@ -43,26 +43,40 @@ def test_living_spec_writing_sends_package_background_to_the_namespace_directory
 
 def test_the_steering_rule_guide_names_both_directories_and_the_glossary_findings() -> None:
     guide = (BUNDLE / "rules/steering_documents/guide.md").read_text()
-    assert_rule(guide, "`docs/steering/`", "`docs/packages/<name>/steering/`", "one directory at a time")
+    assert_rule(
+        guide, "`docs/reference/background/`", "`docs/packages/<name>/reference/background/`", "one directory at a time"
+    )
     assert_rule(guide, "optional `glossary.md`", "`glossary.yaml`", "`ux-objects.md`")
     assert_rule(guide, "legacy `docs/packages/<name>/glossary.md`", "manual move/merge")
     assert "unregistered" in guide
     reference = (BUNDLE / "rules/document_reference/guide.md").read_text()
-    assert_rule(reference, "Steering files", "`docs/steering/`", "`docs/packages/<name>/steering/`")
+    assert_rule(
+        reference, "Steering files", "`docs/reference/background/`", "`docs/packages/<name>/reference/background/`"
+    )
 
 
 def test_ux_objects_are_optional_local_rows_read_with_global_rows() -> None:
     guide = (BUNDLE / "instructions/ux-writing.md").read_text()
-    assert_rule(guide, "namespace UX", "root register together with", "`docs/packages/<name>/steering/ux-objects.md`")
+    assert_rule(
+        guide,
+        "namespace UX",
+        "root register together with",
+        "`docs/packages/<name>/reference/background/ux-objects.md`",
+    )
     assert_rule(guide, "namespace-specific object rows", "namespace register", "shared object rows", "root register")
     assert_rule(guide, "only when local rows are needed", "never copy")
     assert_rule(guide, "link and coverage rules do not parse", "object registers")
 
 
 def test_seed_ux_creates_only_registers_with_needed_rows() -> None:
-    guide = (BUNDLE / "seed/docs/ux/README.md").read_text()
-    assert_rule(guide, "`docs/steering/ux-objects.md`", "created only when shared rows are needed")
-    assert_rule(guide, "existing root", "`docs/packages/<name>/steering/ux-objects.md`", "only for needed local rows")
+    guide = (BUNDLE / "seed/docs/behavior/ux/README.md").read_text()
+    assert_rule(guide, "`docs/reference/background/ux-objects.md`", "created only when shared rows are needed")
+    assert_rule(
+        guide,
+        "existing root",
+        "`docs/packages/<name>/reference/background/ux-objects.md`",
+        "only for needed local rows",
+    )
 
 
 def test_a_planned_marker_is_bare_and_names_no_work() -> None:
@@ -83,7 +97,7 @@ def test_a_planned_marker_is_bare_and_names_no_work() -> None:
 
 def test_the_manifest_declares_the_steering_directory() -> None:
     manifest = tomllib.loads((BUNDLE / "bundle.toml").read_text())
-    assert manifest["context_documents"] == "docs/steering"
+    assert manifest["context_documents"] == "docs/reference/background"
     core = manifest["presets"]["core"]["assets"]
     assert "steering-documents" in core
     assert any(asset["id"] == "steering-documents" and asset["kind"] == "rule" for asset in manifest["assets"])
@@ -91,7 +105,7 @@ def test_the_manifest_declares_the_steering_directory() -> None:
 
 def test_the_constitution_names_the_list_and_its_trigger() -> None:
     constitution = raw(BUNDLE / "AGENTS.md")
-    lines = [line for line in constitution.split("\n- ") if "`docs/steering/`" in line]
+    lines = [line for line in constitution.split("\n- ") if "`docs/reference/background/`" in line]
     assert len(lines) == 1, lines
     assert_rule(lines[0], "`devkit get-context docs`", "lists", "title", "summary", "`documents`")
     assert_rule(lines[0], "read", "body", "before", "naming", "decision", "summary")
@@ -101,15 +115,15 @@ def test_the_constitution_names_the_list_and_its_trigger() -> None:
 def test_the_seed_holds_the_steering_glossary_and_no_root_copy() -> None:
     seed = BUNDLE / "seed/docs"
     assert not (seed / "glossary.md").exists() and not (seed / "glossary.yaml").exists()
-    assert (seed / "steering/glossary.yaml").is_file()
-    parsed = frontmatter.parse(raw("seed/docs/steering/glossary.md"))
+    assert (seed / "reference/background/glossary.yaml").is_file()
+    parsed = frontmatter.parse(raw("seed/docs/reference/background/glossary.md"))
     assert parsed.data is not None and set(parsed.data) == {"title", "summary"}
     summary = parsed.data["summary"]
     assert isinstance(summary, str) and not foreign_letters(summary) and len(summary) <= 300
     assert "| Term | Definition | Owner | Avoid | Code identifiers |" in parsed.body
-    assert sorted(path.name for path in (seed / "steering").iterdir()) == ["glossary.md", "glossary.yaml"]
-    assert "`../steering/glossary.md`" in raw("seed/docs/architecture/README.md")
-    assert "**`steering/`**" in raw("seed/docs/README.md") and "`glossary.md`" in raw("seed/docs/README.md")
+    assert sorted(path.name for path in (seed / "reference/background").iterdir()) == ["glossary.md", "glossary.yaml"]
+    assert "`../../reference/background/glossary.md`" in raw("seed/docs/system/architecture/README.md")
+    assert "**`reference/background/`**" in raw("seed/docs/README.md") and "`glossary.md`" in raw("seed/docs/README.md")
 
 
 @pytest.mark.parametrize(
@@ -122,16 +136,19 @@ def test_the_seed_holds_the_steering_glossary_and_no_root_copy() -> None:
     ],
 )
 def test_the_glossary_guidance_names_the_steering_path(source: str) -> None:
-    assert "`docs/steering/glossary.md`" in text(source)
+    assert "`docs/reference/background/glossary.md`" in text(source)
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_living_spec_writing_defines_steering_documents() -> None:
     body = raw("instructions/living-spec-writing.md")
     section = flat(body[body.index("## Steering documents") : body.index("## Glossary")])
-    assert "`docs/steering/`" in section and "no `id`" in section
+    assert "`docs/reference/background/`" in section and "no `id`" in section
     # The rule guide owns placement, caps and checks; the instruction keeps the authoring essence and points to it.
     assert "`devkit rules explain RULE-steering-documents`" in section
     guide = flat(raw("rules/steering_documents/guide.md"))
-    assert "`docs/steering/` holds project-wide background" in guide and "steering documents carry no id" in guide
+    assert (
+        "`docs/reference/background/` holds project-wide background" in guide
+        and "steering documents carry no id" in guide
+    )
     assert "behavior goes in capabilities and evidence in materials" in guide

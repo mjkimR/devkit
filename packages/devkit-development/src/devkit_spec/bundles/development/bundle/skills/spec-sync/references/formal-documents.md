@@ -9,7 +9,7 @@ links.
   details their own formal IDs. Regenerate support and check its other users by the shared steps of
   `living-spec-writing`.
 - Support location: a DESIGN keeps support files beside `design.md` in its bundle
-  `designs/<area>/DESIGN-<slug>/`; a DOMAIN or OPS keeps them in the sibling `<ID>/artifacts/` directory.
+  `system/designs/<area>/DESIGN-<slug>/`; a DOMAIN or OPS keeps them in the sibling `<ID>/artifacts/` directory.
 - Rename/root move: move a DESIGN's whole bundle directory, or a DOMAIN/OPS file together with its
   `<ID>/artifacts/` directory.
   - For a same-kind rename, keep the old-ID alias; a move of area or docs root that keeps the ID needs none.

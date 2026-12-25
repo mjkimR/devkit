@@ -51,4 +51,4 @@ atomic_write_text(path, "content\n")
 - `ARCH-05-1-containers`: the package and its layer; `ARCH-05-2-components`: the `BaseUseCase` contract and feature
   layering.
 - `CAP-ADV-agent-advisory-protocol`: the advisories its errors carry.
-- [core reference](../../docs/development/reference/core.md): every module and error.
+- [core reference](../../docs/reference/development/reference/core.md): every module and error.

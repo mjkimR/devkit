@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:29:38.429191Z'
+status: completed
+review: review-15.yaml
+summary: Resolved review-15 finding 1. A grouped request and a redirect on the previous branch below docs permit inspection through shared and chained symlinks. Setup and old requests remain invalid. This recurring P1 requires fresh round 6 under resolution-09.
+findings:
+- issue: 'recurs: review-14.yaml #1; A redirect from the previous source still blocks read-only inspection of an otherwise valid grouped source reached through a symlink.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:75-79 compares the physical source to the literal grouped path. CAP-DLV-uiux-improvement §4.1 lines 274-284 preserves grouped inspection. scratch/purpose-grouped-docs/d10-review15/test_grouped_alias.py:14-33 observed LINK_CLEAN exit 0 before the previous redirect, then LINK_SOURCE_INVALID exit 2 for both implicit and explicit grouped --check. The regular-directory control passed. test_redirect.py:31 reproduced the same result through a shared docs symlink.
+  failure_condition: docs/decisions/materials/impeccable points to its sibling context containing a regular PRODUCT.md. The previous docs/materials/impeccable points to ../decisions/materials/impeccable. The helper rejects both grouped inspection forms even though the source is inside the grouped tree and no entry changed.
+  suggested_action: For grouped inspection, distinguish a redirect to the previous physical location from a previous redirect to a valid source inside the grouped tree. Retain refusal of the previous spelling and all competing setup writes. Add the chained redirect with before/after inspection and unchanged-tree assertions.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- Full affected suite running at 74106aa18.
+checks:
+  tests: PASS at 74106aa1830c097e15ec9265e03931d54c0244e6. The two independent probes and four additional cases first failed. All 44 helper integration tests and seven earlier review probes now pass.
+diff_scope:
+  base: f76726627cdd00212503ae4ad882e9ec0cc8e9a5
+  head: 74106aa1830c097e15ec9265e03931d54c0244e6

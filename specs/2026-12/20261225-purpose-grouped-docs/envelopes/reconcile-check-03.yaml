@@ -1,0 +1,40 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:27:55.992210Z'
+status: completed
+summary: round 3; closes reconcile-check-02; All 1,731 targets and 19 formal owners match the full comparison. Rechecked grouped discovery, context, search, workflow, sync, historical entrypoints, graph snapshots and choice identity. Two P1 mismatches and one P2 omission remain.
+findings:
+- issue: The namespace provider drops valid context mirrors under the shared decisions directory.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/context_documents.py:30-44, packages/devkit-dist/src/devkit_dist/base/docs_layout.py:54-63 and 98-104, docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md:162-169, docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md:110-113, docs/behavior/capabilities/distribution/CAP-DIST-manifest-spec.md:219-228, specs/2026-12/20261225-purpose-grouped-docs/target-docs.md:1816
+  failure_condition: With a registered api package, a bundle declaring the valid workspace directory docs/decisions/context and a working directory in api, the provider must list docs/packages/api/decisions/context. The new mirror guard suppresses it because grouped_path rewrites every decisions suffix except records and materials, including context. Even docs/decisions itself is suppressed. Only dated decisions/<YYYY-MM>/ is a previous record prefix. The blueprint explicitly retains generic mirroring.
+  suggested_action: Return this mismatch to build verification. Restrict the context mirror exclusion to actual previous prefixes, preserving the shared decisions parent and non-dated custom directories. Cover both selected and mentioned package mirrors and retain the previous steering and dated decision exclusions.
+  resolution: open
+  severity: P1
+- issue: DESIGN-choice-identity still directs readers to translate grouped paths into previous kind paths for classification.
+  evidence: docs/system/designs/documents/DESIGN-choice-identity/design.md:22-33, packages/devkit-docs/src/devkit_docs/features/documents/repositories/choices.py:30-56, packages/devkit-docs/src/devkit_docs/base/layout.py:40-46
+  failure_condition: The returned implementation removed previous_path from location and now matches behavior/capabilities, behavior/usecases and direction/invariants directly after removing the package prefix. Following the design's translation step would strip the group expected by each of those match cases.
+  suggested_action: Update the design's classification paragraph to remove only the package prefix and classify the exact grouped paths, retaining physical evidence paths, root keys and the existing passage identity rules.
+  resolution: open
+  severity: P1
+- issue: The workflow error table omits the new old-path and blocked-write triggers.
+  evidence: docs/behavior/capabilities/delivery/CAP-DLV-cli-and-output.md:72-89, docs/behavior/capabilities/delivery/CAP-DLV-workflow-orchestration.md:65-68, packages/devkit-agt/src/devkit_agt/features/workflow/usecases/workspace.py:171-197, packages/devkit-agt/src/devkit_agt/features/workflow/usecases/units.py:62-69, packages/devkit-dist/src/devkit_dist/base/docs_layout.py:105-113
+  failure_condition: A well-formed definition or direct unit path under the former proposals directory raises LAYOUT_INVALID. A grouped proposal write with old files elsewhere in the required root raises CONFIG_INVALID even when config.toml is valid. The workflow table currently describes malformed layout inputs and unreadable or unparseable TOML only.
+  suggested_action: Add both triggers and their manual move remedies to the existing workflow code rows. Distinguish direct old-path refusal from a grouped write blocked by remaining files.
+  resolution: open
+  severity: P2
+assumptions:
+- The Host retains correction of the invariant proposal before promotion. The current delivery reserves the path only.
+- Isolation was emulated using an explicit worktree cwd, scoped Git reads and caller-owned before/after HEAD, index and tree comparisons. No outside project files were read. Authorized uv operations used the supplied runtime and cache. No writes, probes, staging or commits were performed.
+unverified_areas:
+- No independent browser or test run. The caller owns the full affected suite and final snapshot comparison. Findings rely on the committed implementation, contract text and test sources.
+checks:
+  policy: PASS SDD continuation matched plan-purpose-grouped-docs-fc24c986. HEAD matched the requested revision before and after review.
+  inventory: PASS All 315 round paths and 2,234 full paths matched the supplied inventories. All 1,731 documentation targets were unique and marked modified. All 1,704 blueprint targets, 41 draft names and 19 formal owner IDs were present. The 859 handoff files mapped uniquely, with only DESIGN-choice-identity and ADR-grouped-docs-only added.
+  closure: FAIL The previous typed adoption and passage identity coverage remains. Grouped-only index and search behavior supersedes the former mixed-layout diagnostics. The current design still describes the removed classification step.
+  lint: PASS git diff --check for the round and the full comparison.
+  tests: SKIP Caller running affected suite at a4e8404f89549afd725bba9f23fa471bde4867fc. Only reflection and Unit records changed afterward.
+diff_scope:
+  base: 7e495f8e09cacae6774815b4ffc453e17bbcda99
+  head: 9d8793d6424a787a6c5202eeeb13836b81a67bc1

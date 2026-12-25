@@ -17,7 +17,9 @@ from devkit_spec.features.entrypoints.models.derive import Pair, State
 
 
 def _pair(code: str, spec: str, **fields: object) -> Pair:
-    base = Pair(doc="D", doc_path="docs/capabilities/x/D.md", code=code, state=State.NEW, exists=True, spec=spec)
+    base = Pair(
+        doc="D", doc_path="docs/behavior/capabilities/x/D.md", code=code, state=State.NEW, exists=True, spec=spec
+    )
     return replace(base, **fields)
 
 
@@ -66,7 +68,7 @@ def test_aggregate_counts_specs_and_min_count() -> None:
     assert [pair.code for pair in aggregate([first, second], 2)] == ["src/a"]
     assert merged[0].to_dict() == {
         "doc": "D",
-        "doc_path": "docs/capabilities/x/D.md",
+        "doc_path": "docs/behavior/capabilities/x/D.md",
         "code": "src/a",
         "count": 2,
         "specs": ["SPEC-1", "SPEC-2"],
@@ -98,9 +100,9 @@ def test_exclude_and_select() -> None:
 
 
 def test_unmatched_selectors() -> None:
-    pairs = [_pair("src/pkg/a.go", "S"), _pair("other", "S", doc_path="docs/usecases/x/U.md")]
+    pairs = [_pair("src/pkg/a.go", "S"), _pair("other", "S", doc_path="docs/behavior/usecases/x/U.md")]
     assert unmatched_selectors(pairs, []) == []
     assert unmatched_selectors(pairs, ["src", "src/pkg/a.go", "other/", "nowhere", "nowhere"]) == ["nowhere"]
-    assert unmatched_selectors(pairs, ["other"], {"docs/capabilities/x/D.md"}) == ["other"]
+    assert unmatched_selectors(pairs, ["other"], {"docs/behavior/capabilities/x/D.md"}) == ["other"]
     with pytest.raises(EntrypointsPathError):
         unmatched_selectors(pairs, ["../x"])

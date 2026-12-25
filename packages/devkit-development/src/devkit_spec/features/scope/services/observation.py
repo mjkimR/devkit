@@ -10,7 +10,7 @@ from typing import Any
 from devkit_core.core import GitError
 from devkit_core.core.frontmatter import parse
 from devkit_docs.base.errors import EntrypointsPathError
-from devkit_docs.base.layout import PROPOSAL_FILE, PROPOSALS
+from devkit_docs.base.layout import PROPOSAL_FILE, is_proposal_anchor
 from devkit_docs.utils.paths import normalize
 
 from devkit_spec.base.branches import PLANNING_PREFIX
@@ -80,7 +80,8 @@ def identify(
         if len(units) != 1:
             raise ValueError("identity-ambiguous")
         unit = units[0]
-    anchor = f"{unit}/{PROPOSAL_FILE if unit.startswith(f'{PROPOSALS}/') else 'spec.md'}"
+    proposal = is_proposal_anchor(f"{unit}/{PROPOSAL_FILE}")
+    anchor = f"{unit}/{PROPOSAL_FILE if proposal else 'spec.md'}"
     meta = parse(reader.read(anchor)).data or {}
     if "approach" in meta:
         raise ValueError("identity-ambiguous")
@@ -89,7 +90,6 @@ def identify(
         raise ValueError("identity-ambiguous")
     match = ACTIVITY.fullmatch(candidate.branch)
     if match:
-        proposal = unit.startswith(f"{PROPOSALS}/")
         expected = f"{'PROP' if proposal else 'SPEC'}-{match[1]}"
         exact = is_spec_dir(PurePosixPath(unit).name, match[1])
         if identity != expected or (not proposal and not exact):
@@ -103,7 +103,7 @@ def identify(
 
 def declarations(reader: TreeReader | FilesystemReader, unit: str) -> ScopeSet:
     path = ReaderPath(reader)
-    if unit.startswith(proposal_unit("")):
+    if is_proposal_anchor(f"{unit}/{PROPOSAL_FILE}"):
         return from_proposal(path, unit.rsplit("PROP-", 1)[1])
     return from_spec(path, unit)
 
@@ -149,7 +149,7 @@ def planning(observation: Observation) -> bool:
     ref = provenance.get("ref") or ""
     return (
         provenance.get("source") in {"ref", "worktree"}
-        and unit.startswith(f"{PROPOSALS}/")
+        and is_proposal_anchor(f"{unit}/{PROPOSAL_FILE}")
         and ref.rsplit("/", 1)[-1].startswith(PLANNING_PREFIX)
     )
 

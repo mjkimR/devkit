@@ -1,0 +1,33 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:43:38.889243Z'
+status: completed
+summary: round 1; All 1,729 targets match the diff, all 859 handoff files map to their expected destinations, and all 8 design, 4 domain and 6 operations IDs are recorded. Two P2 omissions remain in the choice identity design and mixed-layout diagnostics.
+findings:
+- issue: The new direction owner and passage identity derivations have no design owner. The command reference gives the external spelling, but none of the eight recorded designs describes how to derive the identities or interpret the typed adoption field.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/choices.py:42-70, packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:17-24, docs/reference/development/reference/docs.md:55-94, docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md:37-48, specs/2026-12/20261225-purpose-grouped-docs/reconcile.md:3549-3560
+  failure_condition: A reader reimplementing choice lookup from the Living Spec cannot determine which feature anchors accept `invariants`, how the list supplies an adoption in each declared mode or defaults to `all` without a declaration, or how the same physical span reached via a heading and a rule shares an identity. The typed route is exercised by packages/devkit-docs/tests/integration/features/documents/test_choices.py:345-366.
+  suggested_action: Record the source, owner key and passage identity derivations in a documents design, including how the reader consumes the `invariants` list and an example of two locators for one span. Link the author-facing field syntax from the lookup interface or reference and include the design in reconcile.md.
+  resolution: open
+  severity: P2
+- issue: The mixed-layout contract requires reporting both locations but omits the difference between a retained index warning and a search failure during glossary selection.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:293-297, packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py:221-241, packages/devkit-dist/src/devkit_dist/base/docs_layout.py:94-101, docs/behavior/capabilities/documents/CAP-DOCS-document-model.md:660, docs/behavior/capabilities/documents/CAP-DOCS-document-search.md:125-137, docs/reference/development/reference/docs.md:312-338
+  failure_condition: With `docs/steering/glossary.yaml` and `docs/behavior/capabilities/a/CAP-A-test.md` in one root, the index retains the capability and emits `DOCS_DOCUMENT_INVALID` for both paths. Search instead raises `CONFIG_INVALID` while selecting the glossary for that root, even without `--strict`. Neither error table lists that trigger. The index case is covered by packages/devkit-docs/tests/integration/features/documents/test_context_documents.py:249-265.
+  suggested_action: Add the mixed-root warning and retained rows to the document model and lookup diagnostics. Document the required-root `CONFIG_INVALID` search failure and the manual reconciliation remedy in the search capability and installed-root reference.
+  resolution: open
+  severity: P2
+assumptions:
+- The Host retains the accepted invariant proposal's pre-promotion correction as specified in the plan. This review treats the invariant kind as reserved.
+- The emulated boundary used explicit worktree-scoped read commands and matching caller-managed before/after HEAD, index and tree snapshots. No outside project reads, probe files, staging or commits. Authorized uv commands used the supplied external runtime.
+unverified_areas:
+- No independent browser session or full test rerun. The subsequent six changed files after review-10 are documentation and review records.
+checks:
+  policy: PASS SDD continuation matched plan-purpose-grouped-docs-fc24c986.
+  inventory: PASS Exact target set, full handoff path projection, formal owner lists, planned markers and revision comparison. Local Markdown destination scan found only a literal syntax example as a non-file.
+  lint: PASS git diff --check over the assigned range.
+  tests: SKIP No rerun. Caller evidence recorded in envelopes/review-10.yaml at d7035997d54ff8d7c601ea20fcba03665da7fe36.
+diff_scope:
+  base: 8f5f780dad06cbb721c25c7e796bbb2d72b206f2
+  head: a4b959ad1de22968e92ddc93d5cae659e25a1e8d

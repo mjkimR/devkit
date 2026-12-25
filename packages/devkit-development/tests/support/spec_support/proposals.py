@@ -41,7 +41,7 @@ title: Proposal delivery
 status: active
 schema_version: 1
 layout:
-  work_dir: docs/proposals
+  work_dir: docs/work/proposals
   unit_path: "PROP-{slug}"
   anchor: proposal.md
 stages:

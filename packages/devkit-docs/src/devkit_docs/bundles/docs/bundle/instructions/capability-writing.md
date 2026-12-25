@@ -1,6 +1,6 @@
 ---
 name: capability-writing
-description: Read before writing or editing a capability (docs/capabilities/). Defines EARS sentence templates for business rules, references to enforcing checks, scope boundaries and interface contracts.
+description: Read before writing or editing a capability (docs/behavior/capabilities/). Defines EARS sentence templates for business rules, references to enforcing checks, scope boundaries and interface contracts.
 ---
 
 # Capability Writing
@@ -94,3 +94,10 @@ in `living-spec-writing`:
 - A format only the implementation reads back goes to a design datasheet.
 - Command, flag and code syntax beyond the interface list goes to a reference page.
 - A paragraph another document owns becomes one sentence citing that owner by full ID.
+
+## Delivery example
+
+Keep an interface in `behavior/capabilities/delivery/`. Edit its rule there until transfer.
+After transfer, link to `direction/invariants/delivery/INV-<slug>.md` and edit the rule only there.
+Keep its model under the adjacent `INV-<slug>/model/`. Check `uv run devkit docs choices --area delivery`
+and verify omitted adoptions separately.

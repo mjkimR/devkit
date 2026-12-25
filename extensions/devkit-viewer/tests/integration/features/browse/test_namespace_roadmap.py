@@ -8,12 +8,12 @@ from devkit_viewer.features.browse.models.errors import path_not_found
 from devkit_viewer.features.browse.repositories.worktree import WorkingTreeReader
 
 PATHS = [
-    "docs/roadmap/MS-global.md",
-    "docs/_archive/roadmap/MS-done.md",
-    "docs/roadmap/_archive/MS-base.md",
-    "docs/packages/api/roadmap/_archive/MS-api.md",
-    "docs/packages/api/_archive/roadmap/MS-api-done.md",
-    "docs/packages/web/roadmap/MS-web.md",
+    "docs/work/roadmap/MS-global.md",
+    "docs/_archive/work/roadmap/MS-done.md",
+    "docs/_archive/work/roadmap/MS-base.md",
+    "docs/packages/api/work/roadmap/MS-api.md",
+    "docs/packages/api/_archive/work/roadmap/MS-api-done.md",
+    "docs/packages/web/work/roadmap/MS-web.md",
 ]
 
 
@@ -29,15 +29,16 @@ def test_namespace_headers_follow_structure_and_leave_bodies_unread(tmp_path: Pa
     for path in PATHS:
         write(tmp_path, path)
     for path in [
-        "docs/packages/api/roadmap/_archive/deep/MS-ignore.md",
-        "docs/packages/api/roadmap/deep/MS-ignore.md",
-        "docs/packages/api/_archive/roadmap/deep/MS-ignore.md",
-        "docs/packages/api/_archive/capabilities/MS-ignore.md",
-        "docs/_archive/roadmap/_archive/MS-ignore.md",
+        "docs/roadmap/MS-ignore.md",
+        "docs/packages/api/work/roadmap/_archive/deep/MS-ignore.md",
+        "docs/packages/api/work/roadmap/deep/MS-ignore.md",
+        "docs/packages/api/_archive/work/roadmap/deep/MS-ignore.md",
+        "docs/packages/api/_archive/behavior/capabilities/MS-ignore.md",
+        "docs/_archive/work/roadmap/_archive/MS-ignore.md",
         "docs/_archive/MS-ignore.md",
         "docs/_archive/packages/api/roadmap/MS-ignore.md",
-        "docs/packages/api/roadmap/README.md",
-        "docs/packages/api/ux/MS-ignore.md",
+        "docs/packages/api/work/roadmap/README.md",
+        "docs/packages/api/behavior/ux/MS-ignore.md",
     ]:
         write(tmp_path, path)
     if config is not None:
@@ -52,9 +53,9 @@ def test_namespace_discovery_excludes_local_symlink_roots_and_files(tmp_path: Pa
     for path in PATHS:
         write(tmp_path, path)
     (tmp_path / "docs/packages/alias").symlink_to(tmp_path / "docs/packages/api", target_is_directory=True)
-    (tmp_path / "docs/packages/api/roadmap/MS-alias.md").symlink_to(tmp_path / PATHS[0])
-    (tmp_path / "docs/packages/link").mkdir()
-    (tmp_path / "docs/packages/link/roadmap").symlink_to(tmp_path / "docs/roadmap", target_is_directory=True)
+    (tmp_path / "docs/packages/api/work/roadmap/MS-alias.md").symlink_to(tmp_path / PATHS[0])
+    (tmp_path / "docs/packages/link/work").mkdir(parents=True)
+    (tmp_path / "docs/packages/link/work/roadmap").symlink_to(tmp_path / "docs/work/roadmap", target_is_directory=True)
     result = WorkingTreeReader(tmp_path).dashboard_headers("milestones")
     assert sorted(item["path"] for item in result["items"]) == sorted(PATHS)  # type: ignore[index]
     assert result["errors"] == []
@@ -66,19 +67,21 @@ def test_namespace_listing_failure_keeps_other_roots(tmp_path: Path, monkeypatch
     original = WorkingTreeReader.tree
 
     def fail(self: WorkingTreeReader, path: str, *, recursive: bool = False):
-        if path == "docs/packages/api/roadmap":
+        if path == "docs/packages/api/work/roadmap":
             raise path_not_found(path, "directory")
         return original(self, path, recursive=recursive)
 
     monkeypatch.setattr(WorkingTreeReader, "tree", fail)
     result = WorkingTreeReader(tmp_path).dashboard_headers("milestones")
-    kept = [p for p in PATHS if not p.startswith("docs/packages/api/roadmap/")]
+    kept = [p for p in PATHS if not p.startswith("docs/packages/api/work/roadmap/")]
     assert sorted(item["path"] for item in result["items"]) == sorted(kept)  # type: ignore[index]
     assert len(result["errors"]) == 1  # type: ignore[arg-type]
-    assert "docs/packages/api/roadmap:" in str(result["errors"])
+    assert "docs/packages/api/work/roadmap:" in str(result["errors"])
 
 
-@pytest.mark.parametrize("failing", ["docs/_archive", "docs/_archive/roadmap", "docs/packages/api/_archive/roadmap"])
+@pytest.mark.parametrize(
+    "failing", ["docs/_archive", "docs/_archive/work/roadmap", "docs/packages/api/_archive/work/roadmap"]
+)
 def test_archive_listing_failure_keeps_other_locations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failing: str
 ) -> None:

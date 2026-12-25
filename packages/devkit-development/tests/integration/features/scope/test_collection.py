@@ -70,13 +70,13 @@ def invoke(repo: Path, *args: str):
 
 
 def test_pinned_tree_uses_target_entrypoints_and_kinds_from_same_commit(repo: Path) -> None:
-    write(repo, "docs/capabilities/x/CAP-X-a.md", "---\nentrypoints: [src/shared.py]\n---\n")
+    write(repo, "docs/behavior/capabilities/x/CAP-X-a.md", "---\nentrypoints: [src/shared.py]\n---\n")
     write(repo, f"{UNIT}/tasks.md", "<!-- devkit:skeleton -->\n")
-    write(repo, f"{UNIT}/reconcile.md", "---\ntargets:\n  - file: docs/capabilities/x/CAP-X-a.md\n---\n")
+    write(repo, f"{UNIT}/reconcile.md", "---\ntargets:\n  - file: docs/behavior/capabilities/x/CAP-X-a.md\n---\n")
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "targets")
     sha = git(repo, "rev-parse", "HEAD")
-    write(repo, "docs/capabilities/x/CAP-X-a.md", "---\nentrypoints: [src/dirty.py]\n---\n")
+    write(repo, "docs/behavior/capabilities/x/CAP-X-a.md", "---\nentrypoints: [src/dirty.py]\n---\n")
     source = TreeReader(repo, sha, Deadline(5), ReadBudget())
     scope = from_spec(ReaderPath(source), UNIT)
     assert {p.path for p in scope.code} == {"src/shared.py"}

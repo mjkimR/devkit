@@ -122,6 +122,10 @@ def evaluate_rules(ctx: RuleContext, rules: Sequence[Rule]) -> EvaluationResult:
     if policy_errors:
         return EvaluationResult(errors=list(policy_errors))
     ctx.settings_resolvers = resolvers
+    # Content bundles know which sources retain historical paths. Keep their grammar out of the engine.
+    ctx.markdown_relocations = tuple(
+        resolve for rule in rules if callable(resolve := getattr(rule, "relocated_markdown_target", None))
+    )
 
     active = [
         r

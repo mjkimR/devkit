@@ -1,0 +1,70 @@
+"""Read the same bytes for the document index, declarations, evidence and passage coordinates."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from devkit_core.core.frontmatter import parse
+
+from devkit_docs.base.layout import unnamespaced
+from devkit_docs.features.documents.models.choices import Declaration, Source
+from devkit_docs.features.documents.models.model import Document
+from devkit_docs.features.documents.models.namespace import GLOBAL
+from devkit_docs.features.documents.models.rules import rules_with_markers
+from devkit_docs.features.documents.repositories.index import DocumentIndex, is_document_path
+
+
+def snapshot(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
+    texts: dict[str, str] = {}
+
+    def capture(path: Path) -> str:
+        text = path.read_text(encoding="utf-8")
+        relative = path.relative_to(root).as_posix()
+        if is_document_path(relative) and relative.startswith("docs/"):
+            texts[relative] = text
+        return text
+
+    return DocumentIndex.load(root, read=capture), texts
+
+
+def location(path: str) -> tuple[str, list[str]]:
+    mirrored = unnamespaced(path)
+    namespace = path.split("/")[2] if path.startswith("docs/packages/") else GLOBAL
+    return namespace, mirrored.split("/")[1:]
+
+
+def source(path: str, text: str, document: Document | None) -> Source | None:
+    """Only feature anchors and the three precise direction homes can declare applicability.
+
+    Reserved invariant files participate in this reader without registering an indexed kind.
+    """
+    namespace, parts = location(path)
+    stem = Path(path).stem
+    feature = False
+    rules = ()
+    match parts:
+        case ["behavior", "capabilities" | "usecases", area, _] if document and document.id == stem:
+            name, feature, rules = document.id, True, document.rules
+        case ["direction", "steering", _] | ["direction", "steering", _, _]:
+            name, area = f"{namespace}/steering/{stem}", ""
+        case ["direction", "intents", _, _]:
+            name, area = f"{namespace}/intent/{stem}", ""
+        case ["direction", "invariants", area, _] if stem.startswith("INV-"):
+            name = stem
+            rules, _ = rules_with_markers(text)
+        case _:
+            return None
+    header = document.frontmatter if document else parse(text).data or {}
+    status = str(header.get("status", "active")).strip().lower()
+    if status in {"retired", "superseded", "rejected"}:
+        return None
+    item = Source(name, namespace, path, area, feature, status, text.split("\n"), rules)
+    item.scan(text)
+    if feature and "invariants" in header:
+        links = header["invariants"]
+        targets = links if isinstance(links, list) and all(isinstance(s, str) for s in links) else [""]
+        if not item.declarations:
+            item.declarations.append(Declaration(1, "all"))
+        for block in item.declarations:
+            block.fields.setdefault("Applies", []).extend(targets)
+    return item

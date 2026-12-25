@@ -1,6 +1,6 @@
 """``RULE-proposal-boundaries``: a proposal's ``target_area`` and ``boundaries.owns`` name existing paths.
 
-Checks every proposal anchor (``docs/proposals/PROP-<slug>/proposal.md`` or ``docs/proposals/PROP-<slug>.md``) whose
+Checks every proposal anchor (``docs/work/proposals/PROP-<slug>/proposal.md`` or ``docs/work/proposals/PROP-<slug>.md``) whose
 ``status`` is ``draft``, ``reviewing`` or ``accepted`` (``ADR-proposal-boundaries-name-existing-paths``):
 
 - ``target_area`` (optional) is a string, ``boundaries`` a mapping and ``boundaries.owns`` a list of strings;
@@ -8,7 +8,7 @@ Checks every proposal anchor (``docs/proposals/PROP-<slug>/proposal.md`` or ``do
 - every other entry is a literal repository-relative path (``devkit_spec.features.entrypoints.normalize``) that resolves,
   tried in order, relative to the repository root, to the proposal's namespace docs root (``docs/packages/<name>/``,
   when ``namespace`` names a registered namespace), to ``docs/``, then as a capability area under the namespace's and
-  the global ``capabilities/``. A trailing ``/`` requires a directory. A snapshot run (``check --staged``, ``--ci``)
+  the global ``behavior/capabilities/``. A trailing ``/`` requires a directory. A snapshot run (``check --staged``, ``--ci``)
   resolves in the snapshot's tree.
 
 ``boundaries.excludes`` is not checked. A warning, not fixable: the rule cannot know the intended area. Reported for
@@ -82,7 +82,7 @@ class ProposalBoundariesRule(BaseRule):
         namespace = document.frontmatter.get("namespace")
         docs_root = docs_roots.get(namespace) if isinstance(namespace, str) else None
         roots = ["", *([f"{docs_root}/"] if docs_root else []), "docs/"]
-        areas = [*([f"{docs_root}/capabilities/"] if docs_root else []), "docs/capabilities/"]
+        areas = [base + "behavior/capabilities/" for base in roots[1:]]
         candidates = [*roots, *areas]
         found: list[Violation] = []
 

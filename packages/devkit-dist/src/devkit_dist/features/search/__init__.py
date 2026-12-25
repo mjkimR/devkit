@@ -5,7 +5,7 @@ embed document metadata with a static embedding model and need the
 ``search`` extra (``devkit-dist[search]``, or ``devkit-agt[search]`` where
 devkit-agt is installed: numpy, tokenizers and the ``potion-base-8m`` model
 package); those imports happen on the first dense search, never on import.
-Semantics: ``docs/capabilities/search/CAP-SRCH-document-search.md``.
+Semantics: ``docs/behavior/capabilities/search/CAP-SRCH-document-search.md``.
 """
 
 from devkit_dist.features.search.models.contracts import SearchDocument, SearchHit, SearchMode

@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:46:54.323301Z'
+status: completed
+summary: round 7; REVISE. The review-16 inverse materials redirect now fails safely. One new P1 affects default redirects into other previous kind prefixes under AC-02 and AC-06. No checks were weakened.
+findings:
+- issue: Default context setup writes links and Git excludes when the grouped source resolves into previous steering or dated decision directories.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:91-106 rejects only materials. CAP-DOCS-docs-bundle lines 97-109 names steering, dated decisions and archived kind prefixes. packages/devkit-dist/src/devkit_dist/base/docs_layout.py:98-105 checks them. scratch/purpose-grouped-docs/d12-review17/test_redirect.py:51 observed LINK_CLEAN exit 0 on setup and inspection, a new PRODUCT.md link and changed .git/info/exclude in all three cases. test_chain.py:59 observed both grouped inspections report LINK_CLEAN through the old impeccable name in all three cases.
+  failure_condition: The default docs/decisions/materials/impeccable symlink resolves to docs/steering/context, docs/decisions/2026-12/context or docs/packages/demo/_archive/steering/context containing PRODUCT.md. No custom argument is needed. With a direct redirect setup writes before any remedy. With a redirect through the old source both grouped inspections accept the previous tree.
+  suggested_action: Apply the previous kind prefix grammar to the resolved default source, including package, archive and dated decision forms. Refuse before writes with the physical old path and manual remedy. Retain grouped and unrelated custom controls and add direct and chained regression tests.
+  resolution: open
+  severity: P1
+assumptions:
+- The original review-16 failure terminated in materials. This finding concerns other explicitly previous prefixes. The default physical source is a dependency of the links it creates.
+- Task policy matched plan-purpose-grouped-docs-fc24c986. Task 5 commits to grouped live paths, write refusal, retries and historical lookup. This repair changes only shell preflight, related tests and installation receipts. No new persisted format, domain lifecycle, operations route or Viewer behavior.
+- Emulated isolation used explicit worktree cwd, git -C and ignored round-specific probes with matching HEAD, tree and index snapshots. No outside project reads or tracked writes, staging, commits or probe deletion. Approved uv commands used runtime and cache.
+unverified_areas:
+- Synthetic read-only Git responses with real filesystem links. Caller owns real Git replay and the full suite. No browser.
+checks:
+  probes: FAIL uv run pytest -p no:cacheprovider against d12-review17/test_redirect.py and test_chain.py. Six failures and five passing controls, including previous materials refusal and forward grouped inspection.
+  tests: SKIP caller reports 59 helper tests and 12 probes passed at 808c4a95a2cd1df835f9f9b590e9ababc8af3d6c in reverify-15. Only reverify-15 followed. Full affected suite running at last update.
+  lint: SKIP caller reports lint, type, sync and all 26 CI rules passed on f410ad10719e.
+  build: SKIP caller reports Viewer checks, 278 tests and build passed at 75d91ecf090a9228a94d2447c421c3b297ef495f via worker-11. Inputs unchanged.
+  diff: PASS git diff --check, seven-path scope, final HEAD and matching source, three installed scripts and receipt hashes.
+diff_scope:
+  base: fba758442ff085a9a60b9ba59bf080dba9074e63
+  head: 0cc2a3d446713b432a76908e5600ef6078645f8c

@@ -8,8 +8,8 @@ from devkit_docs.features.documents import Document, DocumentIndex
 from spec_support.types import Write
 
 BUNDLE = "specs/2026-10/20261001-one"
-CAP = "docs/capabilities/x/CAP-X-one.md"
-USECASE = "docs/usecases/x/UC-two.md"
+CAP = "docs/behavior/capabilities/x/CAP-X-one.md"
+USECASE = "docs/behavior/usecases/x/UC-two.md"
 CAP_TEXT = "---\nid: CAP-X-one\ntitle: One\nstatus: active\nentrypoints:\n  - src/declared/\ncreated_at: 2026-10-01\n---\n\n# body\n"
 USECASE_TEXT = "---\nid: UC-two\nstatus: active\n---\n"
 TASKS = "\n".join(
@@ -22,7 +22,7 @@ TASKS = "\n".join(
         "  - **_Boundary**: `src/pkg/`, `src/pkg/sub/c.go`, `src/declared/a.go` (note)",
         "  - _Requirements: AC-01_",
         "- [ ] **Task 2**: docs",
-        "  - _Boundary: docs/capabilities/, N/A, src/**/*.go, src/missing.go",
+        "  - _Boundary: docs/behavior/capabilities/, N/A, src/**/*.go, src/missing.go",
         "  - _Requirements: AC-02_",
         "```",
         "- [ ] fenced task",
@@ -43,7 +43,7 @@ RECONCILE = "\n".join(
         "    resolution: modified",
         "  - file: docs/decisions/ADR-x.md",
         "    resolution: modified",
-        "  - file: docs/capabilities/x/CAP-X-gone.md",
+        "  - file: docs/behavior/capabilities/x/CAP-X-gone.md",
         "    resolution: waived",
         "    rationale: no longer relevant to this change",
         "---",

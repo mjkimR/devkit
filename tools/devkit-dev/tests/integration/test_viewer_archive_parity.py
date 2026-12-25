@@ -21,4 +21,5 @@ ARCHIVED = re.compile(r"const ARCHIVED =\s*/\^docs\\/_archive\\/\(([^)]*)\)\\//;
 def test_viewer_archived_regex_lists_the_archivable_directories() -> None:
     match = ARCHIVED.search(IDENTITY.read_text(encoding="utf-8"))
     assert match, f"no `const ARCHIVED = /^docs\\/_archive\\/(...)\\//;` in {IDENTITY.relative_to(ROOT)}"
-    assert sorted(match.group(1).split("|")) == sorted(archivable_directories())
+    pairs = match.group(1).replace(r"\/", "/").split("|")
+    assert sorted(pairs) == sorted(archivable_directories())

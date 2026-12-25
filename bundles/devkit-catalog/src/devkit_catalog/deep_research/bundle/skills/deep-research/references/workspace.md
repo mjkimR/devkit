@@ -10,7 +10,7 @@
 7. Grant a role scratch write permission only in its payload and effective contract; otherwise keep it read-only. Experiment permission is separate from scratch-note permission.
 8. Before accepting results, compare changed paths and source/index/HEAD state against the pre-dispatch baseline.
    Reject writes outside assigned boundaries without discarding another actor's state.
-9. Before retaining, select the useful synthesis, supporting evidence, experiment outcomes and important rejected alternatives, not the whole run; copy or rewrite only those into the retained material under `docs/materials/` (`references/synthesis.md`) and replace scratch-only links with retained evidence links or stable sources.
+9. Before retaining, select the useful synthesis, supporting evidence, experiment outcomes and important rejected alternatives, not the whole run; copy or rewrite only those into the retained material under `docs/decisions/materials/` (`references/synthesis.md`) and replace scratch-only links with retained evidence links or stable sources.
 10. Check that retained files are understandable, linked from the material's index and resolve their required evidence without the transient directory.
 11. Mark scratch pointers kept for resuming as temporary; a missing scratch file is missing evidence, not a verified result. Never delete a run automatically or commit its scratch content.
 12. If allocation fails, keep the brief and permitted read-only inquiry inline. Report the failure and any partial paths. Claim no unexecuted role.

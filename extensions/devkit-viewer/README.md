@@ -13,7 +13,7 @@ area status only.
 
 - `devkit viewer serve`: prints `[VIEWER: url=http://127.0.0.1:<port>/ repos=<n>]` and serves until interrupted.
 - Tabs: Dashboard, Read, Proposals, Specs, Roadmap, Areas and Files (behavior: `CAP-VIEW-repository-viewer`).
-- The read-only HTTP API under `/api/repos/` (routes and error codes: [viewer reference](../../docs/development/reference/viewer.md)).
+- The read-only HTTP API under `/api/repos/` (routes and error codes: [viewer reference](../../docs/reference/development/reference/viewer.md)).
 
 ## Install and Quick Start
 
@@ -42,7 +42,7 @@ devkit viewer serve --scan repos/           # every devkit repository directly u
   with `just viewer build`, and `uv run devkit generated check viewer-assets` refuses a stale one.
 - `frontend/`: the page, one internal Svelte Vite application under `frontend/src/`. Only frontend changes need Node.
 - Run `just test viewer` for the Python package. Frontend commands (details in the
-  [viewer reference](../../docs/development/reference/viewer.md#frontend)):
+  [viewer reference](../../docs/reference/development/reference/viewer.md#frontend)):
 
 ```sh
 just viewer install   # npm ci in extensions/devkit-viewer/frontend
@@ -62,5 +62,5 @@ just viewer build     # rebuild the committed app under src/devkit_viewer/static
 - Decisions: `ADR-internal-repository-viewer` (single host, server and working tree), `ADR-release-handbook` (reading
   tab), `ADR-viewer-reduction` (the removed book, supersession panel and Planning overlay) and
   `ADR-viewer-area-status-data-path` (the area status through the `docs` extra).
-- Reference: [viewer](../../docs/development/reference/viewer.md).
+- Reference: [viewer](../../docs/reference/development/reference/viewer.md).
 - Development approach: `CAP-DLV-project-policy`.

@@ -15,8 +15,8 @@ from docs_support.types import Write
 
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex
 
-X = "docs/capabilities/a/CAP-A-x.md"
-Y = "docs/capabilities/a/CAP-A-y.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
+Y = "docs/behavior/capabilities/a/CAP-A-y.md"
 CAP_X = (
     "---\nid: CAP-A-x\ntitle: X\nsummary: S.\nstatus: active\naliases: [CAP-A-old]\n---\n# [CAP-A-x] X\n\n"
     "## 3. Rules\n\n1. **First**: the first rule.\n2. **Second**: [planned] the second rule.\n"
@@ -28,7 +28,7 @@ SPEC_B = item("SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"))
 def project(workspace: Path, write: Write) -> Path:
     write(X, CAP_X)
     write(Y, "---\nid: CAP-A-y\ntitle: Y\nsummary: S.\nstatus: active\n---\n# [CAP-A-y] Y\n")
-    write("docs/decisions/ADR-d.md", "---\nid: ADR-d\ntitle: D\nstatus: accepted\n---\n# [ADR-d] D\n")
+    write("docs/decisions/records/ADR-d.md", "---\nid: ADR-d\ntitle: D\nstatus: accepted\n---\n# [ADR-d] D\n")
     write("specs/2026-12/20261207-b/spec.md", "---\nid: SPEC-bb\ntitle: B\nstatus: planned\n---\n# [SPEC-bb] B\n")
     return workspace
 
@@ -100,7 +100,7 @@ def test_argument_kinds_and_errors(project: Path, runs: list[Path], monkeypatch:
     decision = _show(project, "ADR-d", "CAP-A-old", "CAP-A-x")
     assert decision.exit_code == 0, decision.output
     assert decision.stdout.splitlines()[:2] == [
-        "[DOCUMENT_SHOW: ADR-d kind=decision status=accepted path=docs/decisions/ADR-d.md title=D]",
+        "[DOCUMENT_SHOW: ADR-d kind=decision status=accepted path=docs/decisions/records/ADR-d.md title=D]",
         f"[DOCUMENT_SHOW: CAP-A-x kind=capability status=active path={X} title=X alias=CAP-A-old]",
     ]
     assert "documents=2" in decision.stdout
@@ -117,7 +117,9 @@ def test_matching_is_exact_ordered_and_first_provider_wins(project: Path, monkey
     install(
         monkeypatch,
         a=returning(
-            item("SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"), ("docs/capabilities/a/", "targets")),
+            item(
+                "SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"), ("docs/behavior/capabilities/a/", "targets")
+            ),
             item(
                 "PROP-c", "proposal", "accepted", None, (X, "targets"), ("docs/none.md", "owns"), (f"{Y}#r", "targets")
             ),

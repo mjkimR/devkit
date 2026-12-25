@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:53:22.435775Z'
+status: completed
+summary: Grouped project, package and archive paths. Preserved the 859 handoff files and all 476 indexed owners. Added one choice identity design. The 36 lookup trials met the passage budget. One fresh reader made zero wrong turns in six tasks, compared with two in the initial exercise. Independent code and reconciliation reviews passed. Recorded FB-test-affected-release-recipe-preflight with no critical feedback.
+findings: []
+assumptions:
+- The Host retains correction of the accepted invariant proposal before its promotion. This change reserves the direction location and transfers no rule. Raw historical Markdown links can remain stale on a newer checkout. The filing exercise cannot establish a general accuracy gain.
+unverified_areas:
+- No browser tool available. Viewer build and automated tests passed.
+checks:
+  tests: PASS at 7e495f8e09cacae6774815b4ffc453e17bbcda99. just test-affected --tier all -- --basetemp <fresh isolated pytest directory> selected mode=full, 10815 passed and 24 skipped including E2E. 278 focused choices tests and 648 strict comparisons passed. Only eight expected diagnostics changed in 32 review reproductions.
+  build: PASS just viewer install, lint, check, test and build at 7a596e02878fcbad6a0ca545e48fca527719efbd with 277 tests. Viewer inputs unchanged.
+  lint: PASS at 7e495f8e09cacae6774815b4ffc453e17bbcda99. just lint-check, just check, uv run devkit sync --check, uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 with 26 rules and zero issues.
+diff_scope:
+  base: 8f5f780dad06cbb721c25c7e796bbb2d72b206f2
+  head: 9307ef3e7036f9170d6a45e356da4dcbf68a4072

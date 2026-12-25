@@ -3,7 +3,7 @@ name = "docs"
 version = "0.3.0"
 default_preset = "core"
 auto_select = true
-context_documents = "docs/steering"
+context_documents = "docs/reference/background"
 
 [[assets]]
 id = "shared-backlog"

@@ -638,3 +638,35 @@ def test_generated_non_english_text_stays_in_the_translation_directory(script, h
         for identifier in expected:
             assert identifier in files[f"handbook/en/{name}"], (name, identifier)
             assert identifier in files[f"handbook/ko/{name}"], (name, identifier)
+
+
+def test_grouped_release_preserves_pinned_source_links_and_skips_support(script, repo):
+    previous = git(repo, "rev-parse", "HEAD").strip()
+    for old, new in (
+        ("glossary.md", "reference/background/glossary.md"),
+        ("usecases", "behavior/usecases"),
+        ("capabilities", "behavior/capabilities"),
+        ("decisions/2026-10", "decisions/records/2026-10"),
+    ):
+        target = repo / "docs" / new
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (repo / "docs" / old).rename(target)
+    write(
+        repo,
+        {
+            "docs/system/designs/a/DESIGN-a/design.md": doc("DESIGN-a", "Mechanism"),
+            "docs/system/designs/a/DESIGN-a/notes.md": doc("CAP-A-support", "Not an owner"),
+            "docs/packages/p/system/domain/a/DOMAIN-x/artifacts/notes.md": doc("CAP-A-artifact", "Not an owner"),
+            "docs/_archive/reference/operations/OPS-x/artifacts/notes.md": doc("CAP-A-history", "Not an owner"),
+        },
+    )
+    current = commit(repo)
+    for revision in previous, current:
+        documents = script.load_documents(repo, revision)
+        assert script.glossary_source(repo, documents) == GLOSSARY
+    assert documents.get("DESIGN-a")
+    assert not any(documents.get(key) for key in ("CAP-A-support", "CAP-A-artifact", "CAP-A-history"))
+    make_handbook(script, repo)
+    readme = (repo / "handbook/en/README.md").read_text()
+    assert "blob/v0.2.0/docs/behavior/usecases/" in readme
+    assert run(script, repo, "verify").exit_code == 0

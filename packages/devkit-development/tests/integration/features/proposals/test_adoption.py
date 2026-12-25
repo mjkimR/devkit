@@ -24,7 +24,7 @@ from devkit_spec.features.proposals.usecases.specs import create_spec
 TASK = {"task_id": "task-7", "approach": "sdd", "origin": "/spec"}
 REQUEST = {"mode": "continue", "task_id": "task-7", "state": "active", "evidence": [TASK]}
 CONTEXT = json.dumps(REQUEST)
-BUNDLE = "docs/proposals/PROP-cancel"
+BUNDLE = "docs/work/proposals/PROP-cancel"
 QUEUED = """---
 id: PROP-cancel
 aliases: [PROP-stop]
@@ -69,7 +69,7 @@ def queued(workspace: Path) -> Path:
         '[development]\napproach="adaptive-dev"\n[[tool.docs.namespaces]]\nname="api"\npath="services/api"\n',
     )
     (workspace / "services/api").mkdir(parents=True)
-    write(workspace, "docs/roadmap/MS-first.md", "---\nid: MS-first\nstatus: planned\n---\n")
+    write(workspace, "docs/work/roadmap/MS-first.md", "---\nid: MS-first\nstatus: planned\n---\n")
     write(workspace, "specs/2026-12/20261201-import/spec.md", "---\nid: SPEC-import\nstatus: completed\n---\n")
     write(workspace, f"{BUNDLE}/materials/import.md", "A test case.\n")
     write(workspace, f"{BUNDLE}/feedback/retry.md", "---\nid: FB-retry\ntitle: Retry\nstatus: open\n---\n")
@@ -85,6 +85,21 @@ def _files(root: Path) -> dict[str, bytes]:
 
 def _adopt(root: Path) -> None:
     CreateProposalUseCase().execute(root, "cancel", from_queue=True, task_kind="feature", task_context=CONTEXT)
+
+
+def test_queued_owner_and_milestone_survive_a_grouped_move(queued: Path) -> None:
+    for kind in ("proposals", "roadmap"):
+        (queued / "docs/work" / kind).rename(queued / "docs" / kind)
+    _commit(queued)
+    for kind in ("proposals", "roadmap"):
+        (queued / "docs" / kind).rename(queued / "docs/work" / kind)
+    source = _commit(queued)
+    write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
+    _adopt(queued)
+    bundle = queued / "docs/work/proposals/PROP-cancel"
+    assert yaml.safe_load((bundle / "materials/pickup.yaml").read_text())["source"] == source
+    assert "workflow: sdd-proposal" in (bundle / "proposal.md").read_text()
+    assert not (queued / "docs/proposals/PROP-cancel").exists()
 
 
 def test_cli_adopts_the_same_bundle_with_recoverable_evidence(queued: Path) -> None:
@@ -208,7 +223,7 @@ def test_handoff_carries_the_original_claim_and_open_feedback(queued: Path) -> N
     git(queued, "switch", "-qc", "dev-cancel")
     result = handoff_proposal(queued, "cancel", today=TODAY, task_context=CONTEXT)
     assert result.materials is not None
-    assert result.materials == f"docs/materials/{MONTH}/{STAMP}-cancel"
+    assert result.materials == f"docs/decisions/materials/{MONTH}/{STAMP}-cancel"
     assert (queued / result.materials / "pickup.yaml").read_bytes() == evidence
     assert (queued / result.dir / "feedback/retry.md").read_bytes() == feedback
     assert not bundle.exists()
@@ -297,7 +312,7 @@ def test_other_mutations_refuse_neutral_or_contradictory_ownership(queued: Path,
 
 
 def test_physical_package_source_never_creates_a_duplicate(queued: Path) -> None:
-    package = queued / "docs/packages/api/proposals/PROP-cancel"
+    package = queued / "docs/packages/api/work/proposals/PROP-cancel"
     package.parent.mkdir(parents=True)
     (queued / BUNDLE).rename(package)
     _commit(queued)
@@ -306,7 +321,7 @@ def test_physical_package_source_never_creates_a_duplicate(queued: Path) -> None
         _adopt(queued)
     with pytest.raises(ProposalExistsError):
         CreateProposalUseCase().execute(queued, "cancel", task_context=CONTEXT)
-    assert not (queued / BUNDLE).exists() and (package / "proposal.md").read_text() == QUEUED
+    assert not (queued / "docs/proposals/PROP-cancel").exists() and (package / "proposal.md").read_text() == QUEUED
 
 
 def test_manual_acceptance_cannot_retire_a_committed_neutral_request(queued: Path) -> None:

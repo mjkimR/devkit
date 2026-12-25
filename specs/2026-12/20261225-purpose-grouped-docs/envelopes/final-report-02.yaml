@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:39:46.719195Z'
+status: completed
+summary: Grouped live project and package documents by purpose. Owners move old files manually before dependent writes. Preserved 859 handoff files and 476 indexed owners, with two new owners. The 36 lookup trials met the passage budget. Independent code and reconciliation checks passed. Recorded FB-setup-git-no-lazy-fetch. No open critical feedback.
+findings: []
+assumptions:
+- The Host retains the invariant proposal placement correction before promotion. The direction path is reserved. No rule transferred. The filing trial went from two wrong turns to zero in six tasks for one fresh reader. It cannot establish a general accuracy gain.
+unverified_areas:
+- No browser tool was available. Historical Markdown links can retain old paths on a newer checkout.
+checks:
+  tests: PASS just test-affected --tier all -- --basetemp <fresh pytest directory> -n 6 --tb=short -rf at 70b95498bbe4a3edb5d39d913d915afce58445a6 selected mode=full including E2E. 10959 passed, 24 skipped in 328.79s. Only Unit records and feedback changed afterward.
+  build: PASS just viewer install, just viewer lint, just viewer check, taskset -c 0-3 just viewer test (278 passed), just viewer build at 9d8793d6424a787a6c5202eeeb13836b81a67bc1. Verified no Viewer input or build changes since.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at 70b95498bbe4a3edb5d39d913d915afce58445a6. Sync and all 26 CI rules clean again at baf4eca86e2f13974a290de7d45a910d572a473f.
+diff_scope:
+  base: 8f5f780dad06cbb721c25c7e796bbb2d72b206f2
+  head: baf4eca86e2f13974a290de7d45a910d572a473f

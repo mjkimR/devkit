@@ -38,4 +38,4 @@ just test starter
 - `CAP-DIST-content-packages`: content wheel contract, installation and dependency boundaries.
 - `CAP-DIST-manifest-spec`: the bundle manifest.
 - `ARCH-05-4-distribution-components`: distribution components.
-- Reference: [distribution](../../docs/development/reference/distribution.md).
+- Reference: [distribution](../../docs/reference/development/reference/distribution.md).

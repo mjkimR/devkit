@@ -6,9 +6,9 @@ from pathlib import Path
 
 from devkit_docs.features.documents import DocumentIndex, Kind, use_case
 
-ROOT = next(parent for parent in Path(__file__).resolve().parents if (parent / "docs/usecases").is_dir())
+ROOT = next(parent for parent in Path(__file__).resolve().parents if (parent / "docs/behavior/usecases").is_dir())
 
-USECASE = "docs/usecases/account/UC-sign-in.md"
+USECASE = "docs/behavior/usecases/account/UC-sign-in.md"
 LIST = "UX-account-list"
 FORM = "UX-sign-in-form"
 
@@ -50,8 +50,8 @@ status: active
 def _fixture(tmp_path: Path) -> DocumentIndex:
     files = {
         USECASE: SIGN_IN,
-        f"docs/ux/account/{LIST}.md": _ux(LIST),
-        f"docs/ux/account/{FORM}.md": _ux(FORM),
+        f"docs/behavior/ux/account/{LIST}.md": _ux(LIST),
+        f"docs/behavior/ux/account/{FORM}.md": _ux(FORM),
     }
     for path, text in files.items():
         target = tmp_path / path
@@ -86,7 +86,7 @@ def test_steps_and_extension_keys_carry_the_screens_their_lines_cite(tmp_path: P
 
 def test_every_use_case_of_this_repository_parses() -> None:
     index = DocumentIndex.load(ROOT)
-    usecases = [d for d in index.documents if d.kind is Kind.USECASE and d.path.startswith("docs/usecases/")]
+    usecases = [d for d in index.documents if d.kind is Kind.USECASE and d.path.startswith("docs/behavior/usecases/")]
     assert len(usecases) >= 10
     for document in usecases:
         parsed = use_case(index, document, (ROOT / document.path).read_text(encoding="utf-8"))

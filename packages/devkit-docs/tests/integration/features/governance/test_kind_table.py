@@ -44,14 +44,17 @@ def test_the_summary_requirement_follows_the_table(tmp_path: Path, monkeypatch: 
 
 def test_the_entrypoint_bearing_kinds_follow_the_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     files = {
-        "docs/architecture/ARCH-sample.md": (
+        "docs/system/architecture/ARCH-sample.md": (
             "---\nid: ARCH-sample\ntitle: A\nstatus: active\nentrypoints: [src/missing.py]\n---\n# [ARCH-sample] A\n"
         )
     }
     assert _messages(CodeEntrypointsRule(), tmp_path, files) == []
     _inject(monkeypatch, ARCHITECTURE={"entrypoints": True})
     assert _messages(CodeEntrypointsRule(), tmp_path, {}) == [
-        ("docs/architecture/ARCH-sample.md", "Dead code entrypoint: 'src/missing.py' (missing or outside workspace)")
+        (
+            "docs/system/architecture/ARCH-sample.md",
+            "Dead code entrypoint: 'src/missing.py' (missing or outside workspace)",
+        )
     ]
 
 
@@ -71,16 +74,16 @@ def test_the_default_status_follows_the_table(tmp_path: Path, monkeypatch: pytes
     _inject(monkeypatch, MILESTONE={"default_status": "active"})
     # The fix stamps today's date; a run across midnight may stamp either side of it.
     before = date.today()
-    check(SpecFormatRule(), tmp_path, {"docs/roadmap/MS-next.md": "# [MS-next] Next\n"}, fix=True)
+    check(SpecFormatRule(), tmp_path, {"docs/work/roadmap/MS-next.md": "# [MS-next] Next\n"}, fix=True)
     after = date.today()
-    assert (tmp_path / "docs/roadmap/MS-next.md").read_text(encoding="utf-8") in {
+    assert (tmp_path / "docs/work/roadmap/MS-next.md").read_text(encoding="utf-8") in {
         f"---\nid: MS-next\ntitle: Next\nstatus: active\ncreated_at: {day.isoformat()}\n---\n\n# [MS-next] Next\n"
         for day in (before, after)
     }
 
 
 def test_the_terminal_statuses_follow_the_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    path = tmp_path / "docs/decisions/2026-10/20261001-choice.md"
+    path = tmp_path / "docs/decisions/records/2026-10/20261001-choice.md"
     path.parent.mkdir(parents=True)
     path.write_text("---\nid: ADR-choice\nstatus: accepted\n---\n# [ADR-choice] Choice\n", encoding="utf-8")
     index = DocumentIndex.load(tmp_path)
@@ -92,12 +95,15 @@ def test_the_terminal_statuses_follow_the_table(tmp_path: Path, monkeypatch: pyt
 
 def test_the_area_check_follows_the_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     files = {
-        "docs/capabilities/core/CAP-CORE-x.md": (
+        "docs/behavior/capabilities/core/CAP-CORE-x.md": (
             "---\nid: CAP-CORE-x\ntitle: X\nstatus: active\narea: other\n---\n# [CAP-CORE-x] X\n"
         )
     }
     assert _messages(IdConventionRule(), tmp_path, files) == [
-        ("docs/capabilities/core/CAP-CORE-x.md", 'Frontmatter area is "other" but the directory requires "core"')
+        (
+            "docs/behavior/capabilities/core/CAP-CORE-x.md",
+            'Frontmatter area is "other" but the directory requires "core"',
+        )
     ]
     _inject(monkeypatch, CAPABILITY={"layout": Layout.FLAT})
     assert _messages(IdConventionRule(), tmp_path, {}) == []
@@ -106,8 +112,8 @@ def test_the_area_check_follows_the_table(tmp_path: Path, monkeypatch: pytest.Mo
 def test_the_formal_role_grammar_follows_the_layout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     role = '---\nid: {id}\ntitle: X\nstatus: active\nsummary: "X."\n{area}---\n# [{id}] X\n'
     files = {
-        "docs/domain/DOMAIN-x.md": role.format(id="DOMAIN-x", area=""),
-        "docs/designs/core/DESIGN-y.md": role.format(id="DESIGN-y", area="area: core\n"),
+        "docs/system/domain/DOMAIN-x.md": role.format(id="DOMAIN-x", area=""),
+        "docs/system/designs/core/DESIGN-y.md": role.format(id="DESIGN-y", area="area: core\n"),
     }
     assert {v.file for v in check(IdConventionRule(), tmp_path, files)} == set(files)
     _inject(monkeypatch, DOMAIN={"layout": Layout.FLAT}, DESIGN={"layout": Layout.AREA, "layout_anchor": ""})
@@ -134,7 +140,7 @@ def test_a_living_spec_kind_without_a_grammar_fails(tmp_path: Path, monkeypatch:
 @pytest.mark.contract("CAP-GOV-spec-rules#kind-facts")
 def test_an_area_scoped_kind_whose_grammar_sets_no_area_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     files = {
-        "docs/architecture/ARCH-sample.md": "---\nid: ARCH-sample\ntitle: A\nstatus: active\n---\n# [ARCH-sample] A\n"
+        "docs/system/architecture/ARCH-sample.md": "---\nid: ARCH-sample\ntitle: A\nstatus: active\n---\n# [ARCH-sample] A\n"
     }
     assert _messages(IdConventionRule(), tmp_path, files) == []
     _inject(monkeypatch, ARCHITECTURE={"layout": Layout.AREA})
@@ -148,7 +154,7 @@ def test_every_identifier_target_kind_outside_the_living_spec_has_a_path_remedia
 
 def test_a_target_kind_without_a_path_remediation_fails() -> None:
     assert id_convention._path_remediation(Kind.MILESTONE).startswith(
-        "Rename or move the file to MS-{slug}.md under docs/roadmap/ or"
+        "Rename or move the file to MS-{slug}.md under docs/work/roadmap/ or"
     )
     with pytest.raises(KindTableError, match="kind material has no path remediation"):
         id_convention._path_remediation(Kind.MATERIAL)

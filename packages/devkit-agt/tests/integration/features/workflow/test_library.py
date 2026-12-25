@@ -21,7 +21,7 @@ from devkit_agt.features.workflow.services.envelope import parse_findings
 from testsupport.workflow import WORKFLOW, write_config
 
 REPO = Path(__file__).resolve().parents[6]
-REFERENCE = REPO / "docs/development/reference/workflow.md"
+REFERENCE = REPO / "docs/reference/development/reference/workflow.md"
 EXAMPLE = REPO / "examples/bundles/delivery-workflow"
 
 

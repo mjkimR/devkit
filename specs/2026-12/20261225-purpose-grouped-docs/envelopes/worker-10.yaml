@@ -1,0 +1,33 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:24:55.784060Z'
+status: failed
+summary: Repaired the missing-directory remedy and read-only inspection of a real grouped directory. Tracked .devkit/installation.json (sync output). Rechecked all 1731 targets, 1704 blueprint paths, 859 mapped files, 239 links, 41 drafts and 476 owners plus two additions. Round 5 left one open P1 in review-15. Reconciliation, feedback and final reporting remain pending.
+findings:
+- issue: 'recurs: review-14.yaml #1; A redirect from the previous source still blocks read-only inspection of an otherwise valid grouped source reached through a symlink.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:75-79 compares the physical source to the literal grouped path. CAP-DLV-uiux-improvement §4.1 lines 274-284 preserves grouped inspection. scratch/purpose-grouped-docs/d10-review15/test_grouped_alias.py:14-33 observed LINK_CLEAN exit 0 before the previous redirect, then LINK_SOURCE_INVALID exit 2 for both implicit and explicit grouped --check. The regular-directory control passed. test_redirect.py:31 reproduced the same result through a shared docs symlink.
+  failure_condition: docs/decisions/materials/impeccable points to its sibling context containing a regular PRODUCT.md. The previous docs/materials/impeccable points to ../decisions/materials/impeccable. The helper rejects both grouped inspection forms even though the source is inside the grouped tree and no entry changed.
+  suggested_action: For grouped inspection, distinguish a redirect to the previous physical location from a previous redirect to a valid source inside the grouped tree. Retain refusal of the previous spelling and all competing setup writes. Add the chained redirect with before/after inspection and unchanged-tree assertions.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation through explicit checkout paths, scoped commits and matching tree, HEAD and real index snapshots. No outside project reads reported. The Host retains the invariant placement correction.
+unverified_areas:
+- No browser tool available. One reader in the filing trial. Historical Markdown destinations can be stale in a newer checkout. The repaired Git environment needs a fresh full run.
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check, just check and uv run devkit sync --check at 4f9005f7b. uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at f76726627 with 26 clean rules. Only reverify-13 changed between them.
+  build: PASS Viewer install, lint, check, 278 tests and build at 75d91ecf090a9228a94d2447c421c3b297ef495f. Viewer inputs unchanged.
+  probes: FAIL 39 initial focused passes, then review-15 found two failing inspection probes and two passing controls.
+  tests: FAIL just test-affected --tier all -- --basetemp <fresh isolated pytest directory> -n 6 --tb=short -rf at 4f9005f7bfe9e4467dc41b6cdb5307d0b57d0374 in full mode. 45 failed, 10827 passed and 24 skipped. Git failures under isolated HOME affected dispatch, plugin and project tests. Host repaired the Git launcher during execution and requested a full retry after the next repair.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: 88426314bfb1d5f8f46544afe760c0b5b5bb53aa
+problem:
+  cause: Review-15 finding 1 repeats review-14 finding 1 when a valid grouped source uses a symlink at the source or the shared docs directory. The Host-directed extra round ends with an open P1.
+  attempts:
+  - Required the logical and physical grouped paths to equal the literal default. This allows a real grouped directory and blocks the reverse redirect but excludes a valid grouped source reached through a symlink.
+  recovery: Distinguish a previous redirect from the physical old location without requiring the physical grouped path to equal a literal. Keep old spellings invalid, setup blocked and valid custom sources independent. Add the chained redirect and shared docs probes, rerun the full suite with repaired Git and request a fresh Host-directed round.
+activity_effort: high

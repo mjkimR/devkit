@@ -94,7 +94,7 @@ For every transition below, including queue edits, follow these steps.
 ### Capture or edit
 
 1. For an explicit deferral use `.devkit/managed/docs/templates/queued-proposal.md` at
-   `docs/proposals/PROP-<slug>/proposal.md`. Leave incidental ideas as notes until the user decides to queue them.
+   `docs/work/proposals/PROP-<slug>/proposal.md`. Leave incidental ideas as notes until the user decides to queue them.
    Use a fresh slug, matching ID, title, English summary, creation date and nonblank Request and Rationale sections.
    Preserve relevant links, placement, priority and any condition for reconsideration.
    Save the request without selecting its future task, adopting a workflow or requiring an estimate.

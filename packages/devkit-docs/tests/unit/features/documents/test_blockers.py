@@ -13,8 +13,8 @@ from docs_support.types import Write
 from devkit_docs.features.documents import Blockers, DocumentIndex, collect_blockers
 from devkit_docs.features.documents.models.blockers import provider_result
 
-X = "docs/capabilities/a/CAP-A-x.md"
-Y = "docs/capabilities/a/CAP-A-y.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
+Y = "docs/behavior/capabilities/a/CAP-A-y.md"
 
 
 def _doc(identifier: str) -> str:
@@ -42,7 +42,7 @@ def test_blockers_attach_by_exact_indexed_path_in_id_order(
         seen.append((root, len(documents)))
         return reporting(
             blocker("B2", "question", "Which\n  order?", "dev-q:q/envelopes/worker-01.yaml", Y, X),
-            blocker("B1", "problem", "Broke", "q/envelopes/worker-02.yaml", X, "docs/capabilities/a/"),
+            blocker("B1", "problem", "Broke", "q/envelopes/worker-02.yaml", X, "docs/behavior/capabilities/a/"),
             blocker("B3", "dependency", "depends on SPEC-z (planned)", "q/spec.md", "docs/nowhere.md", f"{X}#first"),
         )(root, documents)
 

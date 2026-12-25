@@ -19,7 +19,7 @@ Read this to run one Planning turn of a proposal on its `plan-<slug>` branch, fr
 3. Assess design, domain and operations against the actual change. For each responsibility record affected IDs
    or a prospective canonical destination, changed statements, source identity, one statement owner, maintenance
    action and verification; give a bounded source-based reason when unaffected.
-   - Back each unaffected-architecture claim, here or in `target-docs.md`, by searching `docs/architecture/` for the
+   - Back each unaffected-architecture claim, here or in `target-docs.md`, by searching `docs/system/architecture/` for the
      changed mechanism's terms and checking every normative line found, not only the one you cite.
    - Select only useful owner/detail links, with no fixed layer order or empty document requirement.
    - Before authoring, read the `design-writing`, `domain-writing` and `operations-writing` instructions; they own

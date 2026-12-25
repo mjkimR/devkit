@@ -25,7 +25,7 @@ def commit(root: Path, message: str) -> str:
 
 
 def milestone(root: Path, slug: str, status: str) -> Path:
-    path = root / f"docs/roadmap/{slug}.md"
+    path = root / f"docs/work/roadmap/{slug}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f"---\nid: {slug}\ntitle: Example\nstatus: {status}\n---\n# [{slug}] Example\n\n## Completion review\n\nDecomposition: pending\nDirect proposal work: pending\n"
@@ -36,10 +36,10 @@ def milestone(root: Path, slug: str, status: str) -> Path:
 def test_archive_transition_instructions() -> None:
     procedure = raw("skills/spec/references/milestone-completion.md")
     for rule in (
-        ("`status: done`", "move the file", "`git mv`", "`docs/_archive/roadmap/`", "same commit"),
+        ("`status: done`", "move the file", "`git mv`", "`docs/_archive/work/roadmap/`", "same commit"),
         (
             "drop",
-            "move into `<docs-root>/_archive/roadmap/`",
+            "move into `<docs-root>/_archive/work/roadmap/`",
             "one backlog commit",
             "does not create or confirm",
             "completion assertion",
@@ -53,39 +53,31 @@ def test_archive_transition_instructions() -> None:
             "repair the relative links",
             "same commit",
         ),
-        (
-            "relocation batch",
-            "legacy `<docs-root>/roadmap/_archive/`",
-            "`<docs-root>/_archive/roadmap/`",
-            "exact unchanged batch",
-            "only those milestone files",
-            "parent directory",
-            "link repair",
-            "bytes before/after",
-        ),
         ("keep absent historical assertions absent",),
         ("merge", "either supported location"),
     ):
         assert_rule(procedure, *rule)
     assert_rule(procedure, "`status: done`", "archive of the milestone's docs root", "same commit")
     backlog = raw("skills/spec/references/backlog.md")
-    assert "docs/_archive/roadmap/MS-<slug>.md" in backlog
+    assert "docs/_archive/work/roadmap/MS-<slug>.md" in backlog
     assert_rule(
         backlog,
-        "`docs/roadmap/MS-<slug>.md`",
-        "`docs/packages/<name>/roadmap/MS-<slug>.md`",
-        "`docs/_archive/roadmap/MS-<slug>.md`",
-        "`docs/packages/<name>/_archive/roadmap/MS-<slug>.md`",
+        "`docs/work/roadmap/MS-<slug>.md`",
+        "`docs/packages/<name>/work/roadmap/MS-<slug>.md`",
+        "`docs/_archive/work/roadmap/MS-<slug>.md`",
+        "`docs/packages/<name>/_archive/work/roadmap/MS-<slug>.md`",
         "lifecycle move is one `git mv` inside the milestone's docs root",
     )
+    assert "relocation batch" not in procedure
+    assert "roadmap/_archive/" not in procedure + backlog
     assert_rule(
-        backlog, "legacy `roadmap/_archive/`", "move it to `_archive/roadmap/`", "parent directory", "link repair"
+        backlog, "merge", "from `work/roadmap/` or `_archive/work/roadmap/`", "theme's status selects its location"
     )
     assert_rule(backlog, "namespace milestone belongs to its namespace by path", "repository-wide")
     assert_rule(
         backlog,
         "reopen",
-        "move back from `<docs-root>/_archive/roadmap/` to `<docs-root>/roadmap/`",
+        "move back from `<docs-root>/_archive/work/roadmap/` to `<docs-root>/work/roadmap/`",
         "reset both assertions to pending",
         "one approved commit",
     )
@@ -103,7 +95,7 @@ def test_simulated_close_reopen_drop_and_history_merge(tmp_path: Path) -> None:
     git(tmp_path, "init", "-q")
     root = milestone(tmp_path, "MS-example", "active")
     initial = commit(tmp_path, "initial active candidate")
-    archived = tmp_path / "docs/_archive/roadmap" / root.name
+    archived = tmp_path / "docs/_archive/work/roadmap" / root.name
     archived.parent.mkdir(parents=True)
     root.write_text(root.read_text().replace("status: active", "status: done").replace(": pending", ": confirmed"))
     root.rename(archived)
@@ -113,8 +105,8 @@ def test_simulated_close_reopen_drop_and_history_merge(tmp_path: Path) -> None:
     assert "Decomposition: confirmed" in archived.read_text()
     assert "Direct proposal work: confirmed" in archived.read_text()
     assert set(git(tmp_path, "diff", "--no-renames", "--name-only", initial, closed).splitlines()) == {
-        "docs/roadmap/MS-example.md",
-        "docs/_archive/roadmap/MS-example.md",
+        "docs/work/roadmap/MS-example.md",
+        "docs/_archive/work/roadmap/MS-example.md",
     }
     # Repeating the unchanged closed candidate performs no operation and creates no commit.
     assert not git(tmp_path, "status", "--porcelain")

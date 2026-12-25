@@ -47,9 +47,9 @@ or evidence of effectiveness:
    ```markdown
    ## Object model
 
-   Before structural UI work, read docs/steering/glossary.md (object names),
-   docs/steering/ux-objects.md (representations and actions per role) and the
-   UX documents under docs/ux/ for the affected screens.
+   Before structural UI work, read docs/reference/background/glossary.md (object names),
+   docs/reference/background/ux-objects.md (representations and actions per role) and the
+   UX documents under docs/behavior/ux/ for the affected screens.
    ```
 
 Setup or cleanup alone does not start a UI session or select an Impeccable track. The coordinator
@@ -141,7 +141,7 @@ off.
 
 | Link | What happens |
 | --- | --- |
-| Framing source | The coordinator reads `docs/steering/glossary.md`, `docs/steering/ux-objects.md` and the UX documents under `docs/ux/` where they exist, and passes their paths to Impeccable as read-only references. Without them it frames in conversation. |
+| Framing source | The coordinator reads `docs/reference/background/glossary.md`, `docs/reference/background/ux-objects.md` and the UX documents under `docs/behavior/ux/` where they exist, and passes their paths to Impeccable as read-only references. Without them it frames in conversation. |
 | Persistent anchor | The `PRODUCT.md` reference section (setup step 4) lets Impeccable commands that load `PRODUCT.md` see the same object model. |
 | Report-only write-back | After a change, the coordinator names each document the change made stale. It names the affected statement and a concrete follow-up through your documentation process, or a separate task if none exists. It edits none and creates no follow-up record without a separate request. |
 
@@ -163,7 +163,7 @@ name them, and they change only on your explicit direction.
 
 ### Tracked context across worktrees
 
-To keep one tracked copy, put existing context under `docs/materials/impeccable/` (or your chosen in-repository
+To keep one tracked copy, put existing context under `docs/decisions/materials/impeccable/` (or your chosen in-repository
 source directory) and commit that source through your own process. A typical source contains `PRODUCT.md`, optional
 `DESIGN.md` and optional `.impeccable/`. The helper creates none of this content.
 

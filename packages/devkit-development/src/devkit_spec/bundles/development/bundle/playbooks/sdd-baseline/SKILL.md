@@ -38,7 +38,7 @@ size and experiment count never start it.
 5. Run `uv run devkit get-context docs` before document authoring. Read the
    [report template](references/report-template.md) when opening or resuming the report. Write the report as an
    ordinary material, with no workflow binding or lifecycle status, in the repository's ordinary evidence location;
-   default to `docs/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`.
+   default to `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`.
 
 ## 2. Compare the retained product with evidence
 

@@ -13,6 +13,7 @@ from devkit.advisory import Actor, AdvisoryError, Retry
 from devkit_agt.features.rules import commit_index
 from devkit_core.core import GitError, run_git
 from devkit_core.core.git import run_git_result
+from devkit_dist.base.docs_layout import grouped_path
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
 from devkit_docs.features.documents.models.namespace import Namespace
@@ -21,7 +22,7 @@ from devkit_docs.features.documents.repositories.config import captured_docs_con
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
     DocumentIndex,
-    in_remark_store,
+    in_live_store,
     is_document_path,
 )
 
@@ -33,6 +34,7 @@ class Snapshot:
     identity: str
     files: dict[str, str]
     config: str | None
+    pinned: bool = False
 
 
 def load(root: Path, snapshot: Snapshot) -> tuple[DocumentIndex, tuple[Namespace, ...]]:
@@ -45,11 +47,12 @@ def load(root: Path, snapshot: Snapshot) -> tuple[DocumentIndex, tuple[Namespace
         files=(root / path for path in snapshot.files),
         read=lambda path: snapshot.files[path.relative_to(root).as_posix()],
         namespace_names={entry.name for entry in namespaces},
+        pinned=snapshot.pinned,
     )
     return index, tuple(namespaces)
 
 
-def _snapshot(source: str, contents: dict[str, bytes]) -> Snapshot:
+def _snapshot(source: str, contents: dict[str, bytes], *, pinned: bool = False) -> Snapshot:
     """Hash the exact bytes and supply files in the ordinary walk's files-before-subdirectories order."""
     digest = sha256(source.encode())
     files: dict[str, str] = {}
@@ -61,7 +64,7 @@ def _snapshot(source: str, contents: dict[str, bytes]) -> Snapshot:
         except UnicodeDecodeError as exc:
             raise ValueError(f"{path} is not UTF-8") from exc
     config = files.pop(_CONFIG, None)
-    return Snapshot(digest.hexdigest(), files, config)
+    return Snapshot(digest.hexdigest(), files, config, pinned)
 
 
 def _blobs(root: Path, entries: dict[str, bytes]) -> dict[str, bytes]:
@@ -99,7 +102,8 @@ def _entries(listing: bytes, *, staged: bool) -> dict[str, bytes]:
         if mode not in (b"100644", b"100755"):
             continue
         path = os.fsdecode(raw_path)
-        if path == _CONFIG or is_document_path(path) or workflow_record_path(path):
+        layout = path if staged else grouped_path(path)
+        if path == _CONFIG or is_document_path(layout) or workflow_record_path(layout):
             entries[path] = oid
     return entries
 
@@ -120,7 +124,8 @@ def _head(root: Path, commit: str | None) -> Snapshot:
     if commit is None:
         return _snapshot("unborn", {})
     listing = run_git(root, "ls-tree", "-r", "-z", commit, "--", *SOURCE_DIRECTORIES, _CONFIG)
-    return _snapshot(commit, _blobs(root, _entries(listing, staged=False)))
+    entries = _entries(listing, staged=False)
+    return _snapshot(commit, _blobs(root, entries), pinned=True)
 
 
 def _staged(root: Path, commit: str | None) -> Snapshot:
@@ -164,7 +169,7 @@ def _working(root: Path) -> Snapshot:
                     continue
                 relative = f"{directory}/{child.name}"
                 mode = child.stat(follow_symlinks=False).st_mode
-                if stat.S_ISDIR(mode) and not in_remark_store(relative + "/"):
+                if stat.S_ISDIR(mode) and in_live_store(relative):
                     pending.append(relative)
                 elif stat.S_ISREG(mode) and (is_document_path(relative) or workflow_record_path(relative)):
                     contents[relative] = Path(child.path).read_bytes()

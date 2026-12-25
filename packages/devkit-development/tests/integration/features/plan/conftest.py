@@ -114,7 +114,7 @@ def repo(tmp_path: Path) -> Path:
     root = init_repository(tmp_path / "repo")
     write(root, ".devkit/config.toml", PROJECT_TABLE)
     write(root, "roles/project-reviewer.md", "# Project reviewer\n\nNarrows the kernel reviewer.\n")
-    write(root, "docs/capabilities/core/CAP-CORE-engine.md", OWNER)
+    write(root, "docs/behavior/capabilities/core/CAP-CORE-engine.md", OWNER)
     write(root, "src/engine/physics.py", "base\n")
     write(root, "src/other.py", "base\n")
     write(root, "src/old.py", "base\n")

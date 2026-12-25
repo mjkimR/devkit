@@ -51,42 +51,44 @@ def test_apply_restricted_to_documents(workspace: Path, write: Write) -> None:
 
 
 def test_apply_collapses_directory_and_files(workspace: Path, write: Write) -> None:
-    write("docs/capabilities/x/CAP-X.md", "---\nid: CAP-X\n---\n")
+    write("docs/behavior/capabilities/x/CAP-X.md", "---\nid: CAP-X\n---\n")
     write("src/pkg/a.go", "package a\n")
     pairs = [
-        Pair("CAP-X", "docs/capabilities/x/CAP-X.md", "src/pkg/a.go", State.NEW, True),
-        Pair("CAP-X", "docs/capabilities/x/CAP-X.md", "src/pkg", State.NEW, True),
+        Pair("CAP-X", "docs/behavior/capabilities/x/CAP-X.md", "src/pkg/a.go", State.NEW, True),
+        Pair("CAP-X", "docs/behavior/capabilities/x/CAP-X.md", "src/pkg", State.NEW, True),
     ]
     assert [item.added for item in apply(workspace, pairs).applied] == [("src/pkg/",)]
 
 
 def test_apply_reports_folded_candidates(workspace: Path, write: Write) -> None:
-    write("docs/capabilities/x/CAP-X.md", "---\nid: CAP-X\n---\n")
+    write("docs/behavior/capabilities/x/CAP-X.md", "---\nid: CAP-X\n---\n")
     write("src/pkg/a.go", "package a\n")
-    pair = Pair("CAP-X", "docs/capabilities/x/CAP-X.md", "src/pkg/a.go", State.NEW, True, folded_into="src/pkg")
+    pair = Pair(
+        "CAP-X", "docs/behavior/capabilities/x/CAP-X.md", "src/pkg/a.go", State.NEW, True, folded_into="src/pkg"
+    )
     result = apply(workspace, [pair])
     assert result.applied == []
     assert [(item.kind, item.value, item.reason) for item in result.skipped] == [("apply", "src/pkg/a.go", "folded")]
 
 
 def test_apply_collects_failures_and_continues(workspace: Path, write: Write) -> None:
-    write("docs/capabilities/x/CAP-X.md", "no frontmatter\n")
-    write("docs/capabilities/x/CAP-Y.md", "---\nid: CAP-Y\n---\n")
+    write("docs/behavior/capabilities/x/CAP-X.md", "no frontmatter\n")
+    write("docs/behavior/capabilities/x/CAP-Y.md", "---\nid: CAP-Y\n---\n")
     write("src/a.go", "package a\n")
     pairs = [
-        Pair("CAP-X", "docs/capabilities/x/CAP-X.md", "src/a.go", State.NEW, True),
-        Pair("CAP-Y", "docs/capabilities/x/CAP-Y.md", "src/a.go", State.NEW, True),
+        Pair("CAP-X", "docs/behavior/capabilities/x/CAP-X.md", "src/a.go", State.NEW, True),
+        Pair("CAP-Y", "docs/behavior/capabilities/x/CAP-Y.md", "src/a.go", State.NEW, True),
     ]
     result = apply(workspace, pairs)
-    assert [path for path, _ in result.failures] == ["docs/capabilities/x/CAP-X.md"]
+    assert [path for path, _ in result.failures] == ["docs/behavior/capabilities/x/CAP-X.md"]
     assert [item.doc for item in result.applied] == ["CAP-Y"]
 
 
 def test_apply_keeps_the_file_mode(workspace: Path, write: Write) -> None:
-    doc = write("docs/capabilities/x/CAP-X.md", "---\nid: CAP-X\n---\n")
+    doc = write("docs/behavior/capabilities/x/CAP-X.md", "---\nid: CAP-X\n---\n")
     doc.chmod(0o600)
     write("src/a.go", "package a\n")
-    result = apply(workspace, [Pair("CAP-X", "docs/capabilities/x/CAP-X.md", "src/a.go", State.NEW, True)])
+    result = apply(workspace, [Pair("CAP-X", "docs/behavior/capabilities/x/CAP-X.md", "src/a.go", State.NEW, True)])
     assert [item.added for item in result.applied] == [("src/a.go",)]
     assert doc.stat().st_mode & 0o777 == 0o600
     assert [p.name for p in doc.parent.iterdir()] == ["CAP-X.md"]  # no temporary file left
@@ -94,13 +96,13 @@ def test_apply_keeps_the_file_mode(workspace: Path, write: Write) -> None:
 
 def test_apply_refuses_a_symlinked_document(workspace: Path, write: Write) -> None:
     text = "---\nid: CAP-X\n---\n"
-    real = write("docs/capabilities/x/CAP-X.md", text)
-    link = workspace / "docs/capabilities/x/CAP-L.md"
+    real = write("docs/behavior/capabilities/x/CAP-X.md", text)
+    link = workspace / "docs/behavior/capabilities/x/CAP-L.md"
     link.symlink_to(real.name)
     write("src/a.go", "package a\n")
-    result = apply(workspace, [Pair("CAP-L", "docs/capabilities/x/CAP-L.md", "src/a.go", State.NEW, True)])
+    result = apply(workspace, [Pair("CAP-L", "docs/behavior/capabilities/x/CAP-L.md", "src/a.go", State.NEW, True)])
     assert result.applied == []
-    assert [path for path, _ in result.failures] == ["docs/capabilities/x/CAP-L.md"]
+    assert [path for path, _ in result.failures] == ["docs/behavior/capabilities/x/CAP-L.md"]
     assert "symbolic link" in result.failures[0][1]
     assert link.is_symlink() and real.read_text() == text
 
@@ -111,10 +113,10 @@ def test_apply_refuses_a_symlinked_document(workspace: Path, write: Write) -> No
 )
 def test_apply_refuses_entrypoints_that_are_not_a_list_of_strings(workspace: Path, write: Write, declared: str) -> None:
     text = f"---\nid: CAP-X\n{declared}---\n"
-    write("docs/capabilities/x/CAP-X.md", text)
+    write("docs/behavior/capabilities/x/CAP-X.md", text)
     write("src/new.go", "package a\n")
-    result = apply(workspace, [Pair("CAP-X", "docs/capabilities/x/CAP-X.md", "src/new.go", State.NEW, True)])
+    result = apply(workspace, [Pair("CAP-X", "docs/behavior/capabilities/x/CAP-X.md", "src/new.go", State.NEW, True)])
     assert result.applied == []
-    assert [path for path, _ in result.failures] == ["docs/capabilities/x/CAP-X.md"]
+    assert [path for path, _ in result.failures] == ["docs/behavior/capabilities/x/CAP-X.md"]
     assert "not a list of path strings" in result.failures[0][1]
-    assert (workspace / "docs/capabilities/x/CAP-X.md").read_text() == text
+    assert (workspace / "docs/behavior/capabilities/x/CAP-X.md").read_text() == text

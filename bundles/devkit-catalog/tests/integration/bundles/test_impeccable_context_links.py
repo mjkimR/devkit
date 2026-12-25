@@ -8,6 +8,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from devkit_dist.base.docs_layout import GROUPED, check_docs_root
+from devkit_dist.base.errors import ConfigError
 
 SCRIPT = (
     Path(__file__).parents[3]
@@ -22,7 +24,7 @@ def git(root: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(root), *args], text=True, stderr=subprocess.PIPE).strip()
 
 
-def repository(tmp_path: Path, source_name: str = "docs/materials/impeccable") -> tuple[Path, Path]:
+def repository(tmp_path: Path, source_name: str = "docs/decisions/materials/impeccable") -> tuple[Path, Path]:
     root = tmp_path / "repo with spaces"
     root.mkdir()
     git(root, "init", "-q")
@@ -72,7 +74,7 @@ def test_links_are_relative_idempotent_and_checked_without_writes(tmp_path: Path
     assert "code=LINK_CLEAN exit=0" in first.stdout
     for entry in ENTRIES:
         assert (root / entry).is_symlink()
-        assert os.readlink(root / entry) == f"docs/materials/impeccable/{entry}"
+        assert os.readlink(root / entry) == f"docs/decisions/materials/impeccable/{entry}"
         assert (root / entry).resolve() == source / entry
         assert f"[CONTEXT_LINK: {entry} code=LINK_CREATED action=NONE]" in first.stdout
     exclude = root / ".git/info/exclude"
@@ -187,8 +189,8 @@ def test_linked_worktree_links_its_own_source_and_shared_exclude(tmp_path: Path)
     # This fixture's worktree lifecycle is local Git only, without devkit or hooks.
     result = run(linked / "docs")
     assert result.returncode == 0, result
-    assert os.readlink(linked / "PRODUCT.md") == "docs/materials/impeccable/PRODUCT.md"
-    assert (linked / "PRODUCT.md").resolve() == linked / "docs/materials/impeccable/PRODUCT.md"
+    assert os.readlink(linked / "PRODUCT.md") == "docs/decisions/materials/impeccable/PRODUCT.md"
+    assert (linked / "PRODUCT.md").resolve() == linked / "docs/decisions/materials/impeccable/PRODUCT.md"
     assert not (root / "PRODUCT.md").exists()
     assert (root / ".git/info/exclude").read_bytes().endswith(PATTERNS)
 
@@ -359,3 +361,282 @@ def tree_without_unreadable(root: Path, unreadable: Path) -> dict[str, tuple[int
         )
         result[path.relative_to(root).as_posix()] = (metadata.st_mode, metadata.st_mtime_ns, value)
     return result
+
+
+def test_grouped_context_and_competing_sources(tmp_path: Path) -> None:
+    root, source = repository(tmp_path, "docs/decisions/materials/impeccable")
+    assert run(root).returncode == 0
+    assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
+    old = root / "docs/materials/impeccable"
+    (old / ".impeccable").mkdir(parents=True)
+    before = tree(root)
+    assert run(root).returncode == run(root, "--check").returncode == 0
+    assert tree(root) == before
+    (old / ".impeccable/config.json").write_text("{}")
+    before = tree(root)
+    blocked = run(root)
+    assert blocked.returncode == 2
+    assert "docs/materials/impeccable" in blocked.stderr and "manually" in blocked.stderr
+    assert run(root, "--check").returncode == 0
+    assert tree(root) == before
+
+
+def test_previous_context_is_not_the_default_source(tmp_path: Path) -> None:
+    root, _ = repository(tmp_path, "docs/materials/impeccable")
+    before = tree(root)
+    assert run(root).returncode == 2
+    assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+@pytest.mark.parametrize("spelling", ["relative", "absolute", "alias", "previous"])
+def test_explicit_source_cannot_bypass_a_competing_copy(tmp_path: Path, spelling: str) -> None:
+    root, source = repository(tmp_path)
+    previous = root / "docs/materials/impeccable"
+    previous.mkdir(parents=True)
+    (previous / "PRODUCT.md").write_text("Competing product context.")
+    (root / "alias").symlink_to(source)
+    argument = {
+        "relative": str(source.relative_to(root)),
+        "absolute": str(source),
+        "alias": "alias",
+        "previous": str(previous),
+    }[spelling]
+    before = tree(root)
+    result = run(root, argument)
+    assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
+    assert "docs/materials/impeccable" in result.stderr and "manually" in result.stderr
+    assert tree(root) == before
+    previous.rename(root / "saved")
+    assert run(root, str(source)).returncode == 0
+    assert run(root, "--check", str(source)).returncode == 0
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper", "CAP-DOCS-docs-bundle#conflicting-roots")
+@pytest.mark.parametrize("failure", ["disabled", "escape"])
+def test_competing_default_precedes_other_setup_failures(tmp_path: Path, failure: str) -> None:
+    root, source = repository(tmp_path)
+    if failure == "disabled":
+        git(root, "config", "core.symlinks", "false")
+    else:
+        source.symlink_to(source.rename(tmp_path / "outside"), target_is_directory=True)
+    (root / "alias").symlink_to(source)
+    previous = root / "docs/materials/impeccable"
+    previous.mkdir(parents=True)
+    (previous / "PRODUCT.md").write_text("Competing product context.")
+    before = tree(tmp_path)
+    for args in ((), (str(source),), ("alias",)):
+        result = run(root, *args)
+        assert result.returncode == 2 and "code=LINK_SOURCE_INVALID exit=2 action=FIX_SOURCE" in result.stdout
+        assert "from docs/materials/impeccable manually to docs/decisions/materials/impeccable" in result.stderr
+        assert tree(tmp_path) == before
+
+    previous.rename(root / "saved")
+    before = tree(tmp_path)
+    code = "LINK_SYMLINKS_DISABLED" if failure == "disabled" else "LINK_SOURCE_INVALID"
+    for args in ((), (str(source),), ("alias",)):
+        result = run(root, *args)
+        assert result.returncode == 2 and f"code={code} exit=2" in result.stdout
+        assert "manually" not in result.stderr
+        assert tree(tmp_path) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper", "CAP-DOCS-docs-bundle#conflicting-roots")
+@pytest.mark.parametrize("location", ["steering/context", "packages/demo/_archive/steering/context"])
+def test_redirect_into_previous_prefix_precedes_disabled_symlinks(tmp_path: Path, location: str) -> None:
+    root, source = repository(tmp_path, f"docs/{location}")
+    grouped = root / "docs/decisions/materials/impeccable"
+    grouped.parent.mkdir(parents=True)
+    grouped.symlink_to(source, target_is_directory=True)
+    (root / "alias").symlink_to(grouped, target_is_directory=True)
+    git(root, "config", "core.symlinks", "false")
+    before = tree(root)
+    for args in ((), (str(grouped),), ("alias",)):
+        for mode in ((), ("--check",)):
+            result = run(root, *mode, *args)
+            assert result.returncode == 2 and "code=LINK_SOURCE_INVALID exit=2 action=FIX_SOURCE" in result.stdout
+            assert f"from docs/{location} manually to docs/decisions/materials/impeccable" in result.stderr
+            assert tree(root) == before
+
+
+def test_unrelated_custom_source_is_independent_of_previous_default(tmp_path: Path) -> None:
+    root, source = repository(tmp_path, "context")
+    previous = root / "docs/materials/impeccable"
+    previous.mkdir(parents=True)
+    (previous / "PRODUCT.md").write_text("Previous product context.")
+    assert run(root, str(source)).returncode == 0
+    assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+@pytest.mark.parametrize("layout", ["missing", "grouped-link", "previous-link"])
+def test_preflight_identifies_requested_and_physical_context_before_setup(tmp_path: Path, layout: str) -> None:
+    root, previous = repository(tmp_path, "docs/materials/impeccable")
+    grouped = root / "docs/decisions/materials/impeccable"
+    if layout != "missing":
+        grouped.mkdir(parents=True)
+        (grouped / "PRODUCT.md").write_text("Grouped context.")
+        linked = grouped if layout == "grouped-link" else previous
+        target = linked.rename(root / "physical-context")
+        linked.symlink_to(target)
+        (root / "alias").symlink_to(target)
+
+    before = tree(root)
+    arguments = [
+        str(grouped.relative_to(root)),
+        str(grouped),
+        "./docs//decisions/./materials//impeccable/.",
+        str(previous.relative_to(root)),
+        str(previous),
+        f"{root}//docs/./materials/impeccable/",
+    ]
+    if layout != "missing":
+        arguments.extend(["physical-context", "alias"])
+        check = run(root, "--check", str(grouped))
+        assert check.returncode == 1 and "LINK_MISSING" in check.stdout
+    for argument in arguments:
+        result = run(root, argument)
+        assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout, argument
+        assert "docs/materials/impeccable" in result.stderr and "manually" in result.stderr, argument
+        assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+@pytest.mark.parametrize("ancestor", [False, True])
+@pytest.mark.parametrize("real_grouped", [False, True])
+@pytest.mark.parametrize("alias", ["none", "docs", "grouped"])
+def test_inspection_distinguishes_the_direction_of_a_context_redirect(
+    tmp_path: Path, real_grouped: bool, ancestor: bool, alias: str
+) -> None:
+    grouped = "docs/decisions/materials/impeccable"
+    previous = "docs/materials/impeccable"
+    root, source = repository(tmp_path, grouped if real_grouped else previous)
+    if alias == "docs":
+        docs = root / "docs"
+        docs.symlink_to(docs.rename(root / "content"), target_is_directory=True)
+    if real_grouped:
+        if alias == "grouped":
+            source.rename(source.with_name("context"))
+            source.symlink_to("context", target_is_directory=True)
+        assert run(root).returncode == 0
+        assert run(root, "--check").returncode == run(root, "--check", str(source)).returncode == 0
+    link = root / (previous if real_grouped else grouped)
+    if ancestor:
+        link, source = link.parent, source.parent
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if alias == "grouped" and not real_grouped:
+        (root / "redirect").symlink_to(source, target_is_directory=True)
+        source = root / "redirect"
+    link.symlink_to(source, target_is_directory=True)
+
+    before = tree(root)
+    for name in (grouped, previous):
+        for argument in (name, str(root / name), name.replace("materials/", "materials/../materials/")):
+            blocked = run(root, argument)
+            assert blocked.returncode == 2 and "manually" in blocked.stderr
+            check = run(root, "--check", argument)
+            if real_grouped and name == grouped:
+                assert check.returncode == 0 and "LINK_CLEAN" in check.stdout
+            else:
+                assert check.returncode == 2 and "LINK_SOURCE_INVALID" in check.stdout
+            assert tree(root) == before
+    assert run(root).returncode == 2
+    assert run(root, "--check").returncode == (0 if real_grouped else 2)
+    assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+def test_missing_context_with_parent_traversal_reports_manual_move(tmp_path: Path) -> None:
+    root, _ = repository(tmp_path, "docs/materials/impeccable")
+    (root / "docs/decisions/materials").mkdir(parents=True)
+    candidate = "docs/decisions/materials/../materials/impeccable"
+    before = tree(root)
+    for argument in (candidate, str(root / candidate)):
+        blocked = run(root, argument)
+        assert blocked.returncode == 2 and "LINK_SOURCE_INVALID" in blocked.stdout
+        assert "docs/materials/impeccable" in blocked.stderr and "manually" in blocked.stderr
+        assert tree(root) == before
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper", "CAP-DOCS-docs-bundle#root-selection")
+@pytest.mark.parametrize("shared_docs", [False, True])
+@pytest.mark.parametrize(
+    ("location", "chain"),
+    [
+        *((kind, False) for kind in GROUPED if kind != "decisions"),
+        ("steering/context", True),
+        ("decisions/2026-12", False),
+        ("_archive/decisions/2026-12/context", True),
+        ("work/roadmap/_archive", False),
+        ("packages/example/work/roadmap/_archive/context", False),
+        ("packages/example/decisions/2026-12/context", False),
+        ("packages/example/_archive/steering/context", True),
+        ("materials/context", False),
+        ("materials/context", True),
+        ("_archive/materials/context", False),
+        ("packages/example/materials/context", False),
+        ("packages/example/_archive/materials/context", False),
+    ],
+)
+def test_grouped_redirect_refuses_the_same_previous_prefixes_as_docs_root(
+    tmp_path: Path, location: str, chain: bool, shared_docs: bool
+) -> None:
+    root, source = repository(tmp_path, f"docs/{location}")
+    docs = root / "docs"
+    # Check the physical prefix before adding links that would themselves block a docs write.
+    with pytest.raises(ConfigError, match="Old document path"):
+        check_docs_root(docs / "packages/example" if location.startswith("packages/") else docs)
+    if shared_docs:
+        docs.symlink_to(docs.rename(root / "content"), target_is_directory=True)
+    grouped = docs / "decisions/materials/impeccable"
+    grouped.parent.mkdir(parents=True, exist_ok=True)
+    previous = docs / "materials/impeccable"
+    if chain:
+        previous.parent.mkdir(parents=True, exist_ok=True)
+        previous.symlink_to(os.path.relpath(source, previous.parent), target_is_directory=True)
+    grouped.symlink_to(previous if chain else source, target_is_directory=True)
+    (root / "alias").symlink_to(grouped, target_is_directory=True)
+
+    before = tree(root)
+    for args in ((), (str(grouped),), ("alias",), (str(source),)):
+        for mode in ((), ("--check",)):
+            result = run(root, *mode, *args)
+            assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
+            # Setup sees the competing name first. Only a grouped inspection reaches its destination.
+            grouped_check = mode and args in ((), (str(grouped),))
+            blocked = "docs/materials/impeccable" if chain and not grouped_check else f"docs/{location}"
+            assert f"from {blocked} manually to docs/decisions/materials/impeccable" in result.stderr
+            assert tree(root) == before
+    if chain:
+        result = run(root, "--check", str(previous))
+        assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
+        assert "from docs/materials/impeccable manually to docs/decisions/materials/impeccable" in result.stderr
+        assert tree(root) == before
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        "materials-copy",
+        "packages/example/decisions/materials",
+        "other/materials",
+        "decisions/records",
+        "decisions/2026-1",
+        "decisions/2026-120",
+        "work/roadmap/_archive-copy",
+        "_archive/work/roadmap/_archive",
+        "packages/example/behavior/capabilities",
+    ],
+)
+def test_grouped_redirect_outside_previous_prefixes_keeps_working(tmp_path: Path, location: str) -> None:
+    root, source = repository(tmp_path, f"docs/{location}/context")
+    docs = root / "docs"
+    check_docs_root(docs / "packages/example" if location.startswith("packages/") else docs)
+    grouped = docs / "decisions/materials/impeccable"
+    grouped.parent.mkdir(parents=True, exist_ok=True)
+    grouped.symlink_to(source, target_is_directory=True)
+    assert run(root).returncode == 0
+    assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
+    before = tree(root)
+    assert run(root, "--check").returncode == run(root, "--check", str(grouped)).returncode == 0
+    assert tree(root) == before

@@ -228,7 +228,7 @@ def test_a_malformed_entry_fails_evidence_and_show_before_collection(
     tmp_path: Path, runs: list[Path], entry: str, message: str
 ) -> None:
     project = _project(tmp_path, f"[[tool.docs.evidence.sources]]\n{entry}\n")
-    write_file(project, "docs/decisions/ADR-a.md", "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n")
+    write_file(project, "docs/decisions/records/ADR-a.md", "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n")
     for args in (["evidence"], ["show", "CAP-A-x#first"]):
         result = _docs(project, *args)
         assert result.exit_code == 2, result.output

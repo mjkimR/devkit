@@ -1,0 +1,42 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:28:00.269349Z'
+status: completed
+review: review-05.yaml
+summary: Reproduced review-05 findings 1–4 with 17 failing cases and 10 controls on 0e58f2cdb. Added six more malformed and adjacent cases. All pass after retaining candidate extents, validating canonical rule IDs, separating ambiguous parents and attributing each adoption to its originating feature. Observable choice output changed so resolution-02 directs fresh round 6.
+findings:
+- issue: Mixed-status validation can hide a circular premise.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:132–134 and services/choices.py:141–150,180–190. In-memory comparison returned no rows and cyclic premise for CAP-APP-b#result at dec117b6b. At b002d1605 it returned the active result with no notices.
+  failure_condition: 'A declares Choice: #authority, Basis: derived, Premise: CAP-APP-b#result | User agrees. and Reasoning. Its Authority heading contains 1. **Host**: Host chooses. and 2. **Review**: [planned] Reviewing. B derives #result from CAP-APP-a#host | Host chooses. Both declarations have valid subjects, owning areas and scope. Selecting B skips A''s overlapping claim because _claims discards the mixed-status exception. This lets B establish itself.'
+  suggested_action: Retain source extents for failed mixed-status claims so an overlapping premise reports the invalid evidence instead of treating it as independent. Test the cycle and an unrelated adjacent premise.
+  resolution: resolved
+  severity: P1
+- issue: A heading can manufacture an empty canonical rule fragment.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:122–126. In-memory selection returned ('CAP-APP-delivery#', 'planned', 'Host chooses.') with no notice at b002d1605. CAP-DOCS-document-model#explicit-rule-id assigns no ID to a malformed explicit slug.
+  failure_condition: 'Declare Choice: #authority | Host chooses. under a valid subject and scope. Under ## Authority place 1. **Host**{#bad_slug}: [planned] Host chooses. A single rule with empty slug satisfies the uniqueness check, so the reader emits an invalid owner.'
+  suggested_action: Validate the containing rule slug before creating the canonical owner. Report incomplete ownership with the source location, preserve other usable rows and cover malformed explicit and empty derived slugs.
+  resolution: resolved
+  severity: P1
+- issue: Ambiguous adopted refinement targets become silent on an owner query.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:355–371,384–406. At dec117b6b an in-memory mobile owner query kept two project rows and warned about CAP-APP-p#host. At b002d1605 it kept both rows with no notice. The subject query still warned.
+  failure_condition: 'CAP-APP-p declares Choice: #host | Host chooses. and Choice: #host | Lead observes. for the same subject and explicit scope in one rule. CAP-APP-a in mobile adopts CAP-APP-p. A local steering record refines CAP-APP-p#host with Within and a valid local choice. _refines returns false for both candidate rows, so the owner query treats the ambiguous adopted target as unrelated.'
+  suggested_action: Distinguish an ambiguous fragment matching adopted project passages from a genuinely unrelated target. Warn for the former while keeping both project rows and omitting the unverified refinement.
+  resolution: resolved
+  severity: P1
+- issue: A sibling feature can validate an otherwise unsupported refinement consumer.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:320–321,384–417. At b002d1605 selecting mobile CAP-APP-a alone produced no rows and an incompatible local scope warning. Selecting subject delegation with CAP-APP-b present listed (mobile, CAP-APP-a) and (global, CAP-APP-b) without notices. The base did not grant A that reverse consumer entry.
+  failure_condition: In mobile/explicit, A adopts only mobile/steering/delegation#review. B adopts only global/delegation. The local review refines global/steering/delegation#value. The combined subject query uses B's global adoption to certify A's local consumer because parents are pooled by applicability before attributing the originating feature.
+  suggested_action: Validate the exact project adoption for each originating feature before attributing an explicit refinement consumer. Preserve applicable package rows and test split adoptions alongside a feature that adopts both.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- No browser tool for visual verification.
+checks:
+  tests: PASS 122 focused choice cases. just test-affected --tier all -- --basetemp <isolated>/pytest selected full, 10660 passed and 24 skipped including E2E.
+  lint: PASS just lint-check, just check, uv run devkit sync --check, uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2, 26 rules.
+  build: PASS just viewer install, lint, check, taskset -c 0,1 just viewer test (277 passed), just viewer build.
+diff_scope:
+  base: b002d1605e992a5fe546361a142b4610459a1a16
+  head: da009ca3c901d250cdf7ecd94f73a662726e7287

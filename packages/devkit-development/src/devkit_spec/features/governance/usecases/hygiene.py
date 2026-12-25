@@ -44,8 +44,6 @@ if TYPE_CHECKING:
 
 def _anchors(root: Path) -> list[Path]:
     directory = root / PROPOSALS
-    if not directory.is_dir():
-        return []
     bundles = [path / "proposal.md" for path in directory.glob("PROP-*") if path.is_dir()]
     singles = [path for path in directory.glob("PROP-*.md") if path.is_file()]
     return sorted(path for path in [*bundles, *singles] if path.is_file())

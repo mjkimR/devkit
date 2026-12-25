@@ -11,22 +11,22 @@ const signal = () => new AbortController().signal;
 const header = (id: string, status = 'planned', extra = '') =>
 	`---\nid: ${id}\nstatus: ${status}\n${extra}---\n# Body\n`;
 const files: Record<string, string> = {
-	'docs/roadmap/MS-global.md': header('MS-global', 'planned', 'depends_on: [MS-api]\n'),
-	'docs/_archive/roadmap/MS-base.md': header('MS-base', 'done'),
-	'docs/packages/api/_archive/roadmap/MS-api.md': header('MS-api', 'dropped'),
-	'docs/packages/web/roadmap/MS-web.md': header(
+	'docs/work/roadmap/MS-global.md': header('MS-global', 'planned', 'depends_on: [MS-api]\n'),
+	'docs/_archive/work/roadmap/MS-base.md': header('MS-base', 'done'),
+	'docs/packages/api/_archive/work/roadmap/MS-api.md': header('MS-api', 'dropped'),
+	'docs/packages/web/work/roadmap/MS-web.md': header(
 		'MS-web',
 		'planned',
 		'depends_on: [MS-base, MS-api]\n'
 	),
-	'docs/proposals/PROP-api/proposal.md': header('PROP-api', 'draft', 'milestone: MS-web\n'),
-	'docs/packages/api/_archive/roadmap/deep/MS-ignore.md': '# ignored',
-	'docs/packages/api/_archive/ux/MS-ignore.md': '# ignored',
+	'docs/work/proposals/PROP-api/proposal.md': header('PROP-api', 'draft', 'milestone: MS-web\n'),
+	'docs/packages/api/_archive/work/roadmap/deep/MS-ignore.md': '# ignored',
+	'docs/packages/api/_archive/behavior/ux/MS-ignore.md': '# ignored',
 	'docs/_archive/packages/api/roadmap/MS-ignore.md': '# ignored',
-	'docs/packages/api/roadmap/_archive/deep/MS-ignore.md': '# ignored',
-	'docs/packages/api/roadmap/deep/MS-ignore.md': '# ignored',
-	'docs/packages/api/roadmap/README.md': '# ignored',
-	'docs/packages/api/ux/MS-ignore.md': '# ignored'
+	'docs/packages/api/work/roadmap/_archive/deep/MS-ignore.md': '# ignored',
+	'docs/packages/api/work/roadmap/deep/MS-ignore.md': '# ignored',
+	'docs/packages/api/work/roadmap/README.md': '# ignored',
+	'docs/packages/api/behavior/ux/MS-ignore.md': '# ignored'
 };
 const expected = Object.keys(files).filter(isMilestonePath).sort();
 function fixture(values = files): RepositoryDataSource {
@@ -72,8 +72,8 @@ describe('namespace milestone discovery', () => {
 			const roadmap = await loadRoadmapDocuments(source, 'main', signal());
 			expect(dashboard.metadata.map((d) => d.path).sort()).toEqual(expected);
 			expect(dashboard.documents.map((d) => d.path).sort()).toEqual([
-				'docs/packages/web/roadmap/MS-web.md',
-				'docs/roadmap/MS-global.md'
+				'docs/packages/web/work/roadmap/MS-web.md',
+				'docs/work/roadmap/MS-global.md'
 			]);
 			expect(
 				roadmap.documents
@@ -88,36 +88,36 @@ describe('namespace milestone discovery', () => {
 					.mocked(source.blob)
 					.mock.calls.every(([p]) => isMilestonePath(p) || /\/proposal.md$/.test(p))
 			).toBe(true);
-			expect(vi.mocked(source.tree).mock.calls.some(([p]) => p === 'docs/packages/api/ux')).toBe(
-				false
-			);
+			expect(
+				vi.mocked(source.tree).mock.calls.some(([p]) => p === 'docs/packages/api/behavior/ux')
+			).toBe(false);
 		}
 	);
-	it('discovers the root, docs-root archive and legacy archive milestones of docs and a namespace', async () => {
-		const six = [
-			'docs/_archive/roadmap/MS-archived.md',
-			'docs/packages/pkg/_archive/roadmap/MS-pkg-archived.md',
-			'docs/packages/pkg/roadmap/MS-pkg-live.md',
-			'docs/packages/pkg/roadmap/_archive/MS-pkg-legacy.md',
-			'docs/roadmap/MS-live.md',
-			'docs/roadmap/_archive/MS-legacy.md'
+	it('discovers only grouped live and archived milestones at both roots', async () => {
+		const valid = [
+			'docs/_archive/work/roadmap/MS-archived.md',
+			'docs/packages/pkg/_archive/work/roadmap/MS-pkg-archived.md',
+			'docs/packages/pkg/work/roadmap/MS-pkg-live.md',
+			'docs/work/roadmap/MS-live.md'
 		];
 		const source = fixture({
 			...Object.fromEntries(
-				six.map((path) => [path, header(path.slice(path.lastIndexOf('/') + 1, -3))])
+				valid.map((path) => [path, header(path.slice(path.lastIndexOf('/') + 1, -3))])
 			),
-			'docs/_archive/ux/MS-other.md': '# ignored',
-			'docs/_archive/roadmap/deep/MS-nested.md': '# ignored',
+			'docs/roadmap/MS-legacy.md': '# ignored',
+			'docs/packages/pkg/work/roadmap/_archive/MS-pkg-legacy.md': '# ignored',
+			'docs/_archive/behavior/ux/MS-other.md': '# ignored',
+			'docs/_archive/work/roadmap/deep/MS-nested.md': '# ignored',
 			'docs/_archive/packages/pkg/roadmap/MS-misplaced.md': '# ignored',
-			'docs/packages/pkg/_archive/designs/MS-other.md': '# ignored',
-			'docs/packages/pkg/_archive/roadmap/deep/MS-nested.md': '# ignored',
-			'docs/roadmap/_archive/deep/MS-nested.md': '# ignored'
+			'docs/packages/pkg/_archive/system/designs/MS-other.md': '# ignored',
+			'docs/packages/pkg/_archive/work/roadmap/deep/MS-nested.md': '# ignored',
+			'docs/work/roadmap/_archive/deep/MS-nested.md': '# ignored'
 		});
 		expect(await discoverMilestonePaths(source, signal())).toMatchObject({
-			paths: six,
+			paths: valid,
 			errors: []
 		});
-		expect(six.every(isMilestonePath)).toBe(true);
+		expect(valid.every(isMilestonePath)).toBe(true);
 		expect(source.treeRecursive).not.toHaveBeenCalled();
 		expect(
 			vi
@@ -128,18 +128,18 @@ describe('namespace milestone discovery', () => {
 		).toBe(false);
 	});
 	it.each([
-		'docs/packages/../roadmap/MS-x.md',
-		'docs/packages/.git/roadmap/MS-x.md',
+		'docs/packages/../work/roadmap/MS-x.md',
+		'docs/packages/.git/work/roadmap/MS-x.md',
 		'docs//roadmap/MS-x.md',
-		'docs/packages/api/roadmap/_archive/deep/MS-x.md',
-		'docs/packages/api/_archive/roadmap/deep/MS-x.md',
-		'docs/_archive/ux/MS-x.md',
+		'docs/packages/api/work/roadmap/_archive/deep/MS-x.md',
+		'docs/packages/api/_archive/work/roadmap/deep/MS-x.md',
+		'docs/_archive/behavior/ux/MS-x.md',
 		'docs/_archive/MS-x.md',
 		'docs/_archive/packages/api/roadmap/MS-x.md',
-		'docs/_archive/roadmap/_archive/MS-x.md',
+		'docs/_archive/work/roadmap/_archive/MS-x.md',
 		'docs/packages/api/deep/_archive/roadmap/MS-x.md',
-		'docs/packages/api/roadmap/MS-x.md/extra',
-		'docs/packages/api/roadmap/MS-x\\.md'
+		'docs/packages/api/work/roadmap/MS-x.md/extra',
+		'docs/packages/api/work/roadmap/MS-x\\.md'
 	])('rejects noncanonical path %s', (path) => {
 		expect(isMilestonePath(path)).toBe(false);
 	});
@@ -151,7 +151,7 @@ describe('namespace milestone discovery', () => {
 				...((await tree(...args)).items ?? []),
 				{ path: `${args[0]}/../secret`, name: 'secret', type: 'tree' },
 				{ path: `${args[0]}/deep/roadmap`, name: 'roadmap', type: 'tree' },
-				{ path: 'docs/roadmap/MS-secret.md', name: 'secret', type: 'symlink' }
+				{ path: 'docs/work/roadmap/MS-secret.md', name: 'secret', type: 'symlink' }
 			]
 		}));
 		expect((await discoverMilestonePaths(source, signal())).paths).toEqual(expected);
@@ -161,13 +161,13 @@ describe('namespace milestone discovery', () => {
 		const tree = source.tree;
 		let fail = true;
 		source.tree = vi.fn(async (...args: Parameters<RepositoryDataSource['tree']>) => {
-			if (fail && args[0] === 'docs/packages/api/_archive/roadmap')
+			if (fail && args[0] === 'docs/packages/api/_archive/work/roadmap')
 				throw new Error('HTTP 403: Forbidden');
 			return tree(...args);
 		});
 		const first = await loadRoadmapDocuments(source, 'main', signal());
 		expect(first.documents.filter((d) => isMilestonePath(d.path))).toHaveLength(3);
-		expect(first.errors).toEqual(['docs/packages/api/_archive/roadmap: HTTP 403: Forbidden']);
+		expect(first.errors).toEqual(['docs/packages/api/_archive/work/roadmap: HTTP 403: Forbidden']);
 		fail = false;
 		expect(
 			(await loadRoadmapDocuments(source, 'main', signal())).documents.filter((d) =>
@@ -207,17 +207,17 @@ describe('namespace milestone discovery', () => {
 	it('resolves all cross-root directions before hiding archives and attaches direct proposals once', async () => {
 		const source = fixture({
 			...files,
-			'docs/packages/api/roadmap/MS-api-live.md': header(
+			'docs/packages/api/work/roadmap/MS-api-live.md': header(
 				'MS-api-live',
 				'planned',
 				'depends_on: [MS-base, MS-api]\n'
 			),
-			'docs/packages/web/roadmap/MS-wait.md': header(
+			'docs/packages/web/work/roadmap/MS-wait.md': header(
 				'MS-wait',
 				'planned',
 				'depends_on: [MS-web, MS-missing]\n'
 			),
-			'docs/proposals/PROP-reject/proposal.md': header(
+			'docs/work/proposals/PROP-reject/proposal.md': header(
 				'PROP-reject',
 				'rejected',
 				'milestone: MS-web\n'
@@ -244,12 +244,12 @@ describe('namespace milestone discovery', () => {
 		const values: Record<string, string> = {
 			...Object.fromEntries(
 				Array.from({ length: 10 }, (_, i) => [
-					`docs/packages/api/roadmap/MS-${i}.md`,
+					`docs/packages/api/work/roadmap/MS-${i}.md`,
 					header(`MS-${i}`)
 				])
 			),
-			'docs/_archive/roadmap/MS-base.md': header('MS-base', 'done'),
-			'docs/packages/api/_archive/roadmap/MS-api.md': header('MS-api', 'dropped')
+			'docs/_archive/work/roadmap/MS-base.md': header('MS-base', 'done'),
+			'docs/packages/api/_archive/work/roadmap/MS-api.md': header('MS-api', 'dropped')
 		};
 		const source = fixture(values);
 		source.dashboardList = vi.fn(async () => ({
@@ -275,7 +275,7 @@ describe('namespace milestone discovery', () => {
 	it('bounds roadmap milestone body reads to six and refills before a slow request completes', async () => {
 		const values = Object.fromEntries(
 			Array.from({ length: 12 }, (_, i) => [
-				`docs/packages/api/roadmap/MS-${String(i).padStart(2, '0')}.md`,
+				`docs/packages/api/work/roadmap/MS-${String(i).padStart(2, '0')}.md`,
 				header(`MS-${i}`)
 			])
 		);
@@ -332,11 +332,11 @@ describe('namespace milestone discovery', () => {
 		const source = fixture();
 		const tree = source.tree;
 		source.tree = vi.fn(async (...args: Parameters<RepositoryDataSource['tree']>) => {
-			if (args[0] === 'docs/proposals') throw new Error('HTTP 404: disappeared');
+			if (args[0] === 'docs/work/proposals') throw new Error('HTTP 404: disappeared');
 			return tree(...args);
 		});
 		expect((await loadRoadmapDocuments(source, 'main', signal())).errors).toEqual([
-			'docs/proposals: HTTP 404: disappeared'
+			'docs/work/proposals: HTTP 404: disappeared'
 		]);
 	});
 	it('discovers an absent docs root from parent metadata without requiring tree error text', async () => {
@@ -358,4 +358,15 @@ describe('namespace milestone discovery', () => {
 			'docs: HTTP 404: removed'
 		]);
 	});
+});
+
+it('reads grouped archive, package and proposal anchors at their physical locations', async () => {
+	const grouped = {
+		'docs/work/roadmap/MS-example.md': header('MS-example'),
+		'docs/packages/app/_archive/work/roadmap/MS-old.md': header('MS-old', 'done'),
+		'docs/work/proposals/PROP-one/proposal.md': header('PROP-one', 'draft')
+	};
+	const result = await loadRoadmapDocuments(fixture(grouped), 'main', signal());
+	expect(result.errors).toEqual([]);
+	expect(result.documents.map((d) => d.path)).toEqual(Object.keys(grouped).sort());
 });

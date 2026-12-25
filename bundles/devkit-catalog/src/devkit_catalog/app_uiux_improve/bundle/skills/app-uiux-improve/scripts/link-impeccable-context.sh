@@ -35,7 +35,8 @@ elif [ "${1#-}" != "${1-}" ]; then
     fail LINK_ARGUMENT_INVALID FIX_INPUT
 fi
 [ "$#" -le 1 ] || fail LINK_ARGUMENT_INVALID FIX_INPUT
-source_arg=${1-docs/materials/impeccable}
+default_source=docs/decisions/materials/impeccable
+source_arg=${1-"$default_source"}
 [ -n "$source_arg" ] || fail LINK_SOURCE_INVALID FIX_SOURCE
 
 # Sentinels preserve every path byte, including trailing newline bytes.
@@ -46,15 +47,36 @@ cd -P "$root" 2>/dev/null || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=$(pwd -P && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 root=${root%x}
 root=${root%"$newline"}
-setting=$(git config --bool core.symlinks 2>/dev/null)
-[ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
+previous=docs/materials/impeccable
+previous_source_error() {
+    printf 'Move the context from %s manually to %s without overwriting existing files, then retry.\n' \
+        "${1-$previous}" "$default_source" >&2
+    fail LINK_SOURCE_INVALID FIX_SOURCE
+}
+check_previous_source() {
+    if [ -e "$previous" ] || [ -L "$previous" ]; then
+        if ! remaining=$(find "$previous" ! -type d -print) || [ -n "$remaining" ]; then
+            previous_source_error
+        fi
+    fi
+}
 case "$source_arg" in
     /*) candidate=$source_arg ;;
     *) candidate=$root/$source_arg ;;
 esac
+# A missing directory has no identity. Setup fails anyway, so include any pending move.
+if [ "$mode" = link ] && { [ ! -d "$candidate" ] || [ "$candidate" -ef "$default_source" ]; }; then
+    check_previous_source
+fi
 source=$(CDPATH= cd -P "$candidate" 2>/dev/null && pwd -P && printf x) || fail LINK_SOURCE_INVALID FIX_SOURCE
 source=${source%x}
 source=${source%"$newline"}
+if [ "$candidate" -ef "$previous" ]; then
+    # When both names refer to one directory, only a grouped inspection can proceed.
+    [ "$mode" = check ] && [ "$candidate" -ef "$default_source" ] || previous_source_error
+    requested=$(CDPATH= cd -L "$candidate" 2>/dev/null && pwd -L) || previous_source_error
+    [ "$requested" = "$root/$default_source" ] || previous_source_error
+fi
 case "$source" in
     "$root"/*) relative=${source#"$root"/} ;;
     *) fail LINK_SOURCE_INVALID FIX_SOURCE ;;
@@ -64,6 +86,31 @@ case "$source" in *"$newline"*) fail LINK_SOURCE_INVALID FIX_SOURCE ;; esac
 if printf '%s' "$source" | LC_ALL=C grep '[[:cntrl:]]' >/dev/null 2>&1; then
     fail LINK_SOURCE_INVALID FIX_SOURCE
 fi
+if [ "$candidate" -ef "$default_source" ]; then
+    # Resolve the shared root only. A link from old materials to grouped materials
+    # must not make the grouped directory itself a previous location.
+    docs=$(CDPATH= cd -P "$root/docs" 2>/dev/null && pwd -P && printf x) || fail LINK_SOURCE_INVALID FIX_SOURCE
+    docs=${docs%x}
+    docs=${docs%"$newline"}
+    case "$source" in
+        "$docs"/*)
+            location=${source#"$docs"/}
+            kind=${location#packages/*/}
+            # Match check_docs_root at a project or package root. Only the old
+            # nested milestone archive is specific to the live root.
+            case "$kind/" in
+                work/roadmap/_archive/*) previous_source_error "docs/$location" ;;
+            esac
+            case "${kind#_archive/}/" in
+                steering/*|capabilities/*|usecases/*|ux/*|architecture/*|designs/*|domain/*|\
+                development/*|operations/*|materials/*|roadmap/*|proposals/*|invariants/*|\
+                decisions/[0-9][0-9][0-9][0-9]-[0-9][0-9]/*) previous_source_error "docs/$location" ;;
+            esac
+            ;;
+    esac
+fi
+setting=$(git config --bool core.symlinks 2>/dev/null)
+[ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
 metadata=$(git rev-parse --absolute-git-dir 2>/dev/null && printf x) || fail LINK_NOT_WORKTREE USE_WORKTREE
 metadata=${metadata%x}
 metadata=${metadata%"$newline"}

@@ -28,7 +28,7 @@ PROPOSAL = """---
 id: plan-proposal
 schema_version: 1
 layout:
-  work_dir: docs/proposals
+  work_dir: docs/work/proposals
   unit_path: "{slug}"
   anchor: proposal.md
 stages:
@@ -68,8 +68,8 @@ direction = "auto"
 
 def test_parse_layout_spec_partial_and_errors() -> None:
     assert parse_layout_spec({"anchor": "spec.md"}) == LayoutSpec(anchor="spec.md")
-    assert parse_layout_spec({"work_dir": "docs/proposals/", "unit_path": "{slug}"}) == LayoutSpec(
-        "docs/proposals", "{slug}", None
+    assert parse_layout_spec({"work_dir": "docs/work/proposals/", "unit_path": "{slug}"}) == LayoutSpec(
+        "docs/work/proposals", "{slug}", None
     )
     for raw, match in [
         ([], "expected a mapping"),
@@ -84,9 +84,13 @@ def test_parse_layout_spec_partial_and_errors() -> None:
 
 def test_definition_layout_is_parsed_and_validated() -> None:
     doc = parse_definition(PROPOSAL)
-    assert doc.layout == LayoutSpec("docs/proposals", "{slug}", "proposal.md")
+    assert doc.layout == LayoutSpec("docs/work/proposals", "{slug}", "proposal.md")
     assert doc.anchor("task.md") == "proposal.md" and parse_definition(WORKFLOW).anchor("task.md") == "task.md"
-    assert doc.to_dict()["layout"] == {"work_dir": "docs/proposals", "unit_path": "{slug}", "anchor": "proposal.md"}
+    assert doc.to_dict()["layout"] == {
+        "work_dir": "docs/work/proposals",
+        "unit_path": "{slug}",
+        "anchor": "proposal.md",
+    }
     # aliases resolve against the declared anchor, so anchor-exists is valid without the project anchor
     assert validate_definition(doc, "task.md", known_ids={"plan-proposal", "direct-delivery"}) == []
     same = parse_definition(PROPOSAL.replace("anchor: proposal.md", "anchor: other.md"))
@@ -111,27 +115,27 @@ def test_new_list_next_bind_across_layouts(two_layouts: Path) -> None:
     spec = _run("new", "-w", str(root), "login", "--date", "2026-10-12")
     assert spec.output.strip() == "[UNIT: specs/2026-10/20261012-login workflow=direct-delivery anchor=spec.md]"
     prop = _run("new", "-w", str(root), "search", "--workflow", "plan-proposal")
-    assert prop.output.strip() == "[UNIT: docs/proposals/search workflow=plan-proposal anchor=proposal.md]"
-    assert (root / "docs/proposals/search/proposal.md").is_file()
+    assert prop.output.strip() == "[UNIT: docs/work/proposals/search workflow=plan-proposal anchor=proposal.md]"
+    assert (root / "docs/work/proposals/search/proposal.md").is_file()
 
     listed = json.loads(_run("list", "-w", str(root), "--format", "json").stdout)["units"]
     assert [(r["unit"], r["anchor"], r["workflow"]) for r in listed] == [
-        ("docs/proposals/search", "proposal.md", "plan-proposal"),
+        ("docs/work/proposals/search", "proposal.md", "plan-proposal"),
         ("specs/2026-10/20261012-login", "spec.md", "direct-delivery"),
     ]
     text = _run("list", "-w", str(root)).output
-    assert "[UNIT: docs/proposals/search status=planned workflow=plan-proposal anchor=proposal.md]" in text
+    assert "[UNIT: docs/work/proposals/search status=planned workflow=plan-proposal anchor=proposal.md]" in text
 
-    nxt = _run("next", "-w", str(root), "--unit", "docs/proposals/search", "--no-lint")
+    nxt = _run("next", "-w", str(root), "--unit", "docs/work/proposals/search", "--no-lint")
     assert nxt.exit_code == 0, nxt.output
-    assert "[WORKFLOW: plan-proposal unit=docs/proposals/search status=planned bound=yes]" in nxt.output
+    assert "[WORKFLOW: plan-proposal unit=docs/work/proposals/search status=planned bound=yes]" in nxt.output
     assert "[STAGE: draft" in nxt.output and "frontmatter(proposal.md status accepted)" in nxt.output
 
-    bound = _run("bind", "-w", str(root), "--unit", "docs/proposals/search")
+    bound = _run("bind", "-w", str(root), "--unit", "docs/work/proposals/search")
     assert bound.exit_code == 0 and bound.output.startswith("[BOUND: plan-proposal]")
 
     show = _run("show", "-w", str(root), "plan-proposal")
-    assert "[LAYOUT: work_dir=docs/proposals unit_path={slug} anchor=proposal.md]" in show.output
+    assert "[LAYOUT: work_dir=docs/work/proposals unit_path={slug} anchor=proposal.md]" in show.output
     assert (
         json.loads(_run("show", "-w", str(root), "plan-proposal", "--format", "json").stdout)["anchor"] == "proposal.md"
     )
@@ -142,13 +146,17 @@ def test_new_list_next_bind_across_layouts(two_layouts: Path) -> None:
 
 def test_anchor_ambiguous_and_mismatch(two_layouts: Path) -> None:
     root = two_layouts
-    unit = write_unit(root, "docs/proposals/dup", anchor="proposal.md", extra="workflow: plan-proposal\n")
+    unit = write_unit(root, "docs/work/proposals/dup", anchor="proposal.md", extra="workflow: plan-proposal\n")
     (unit / "spec.md").write_text("---\nid: dup\nstatus: planned\n---\n")
-    ambiguous = _run("next", "-w", str(root), "--unit", "docs/proposals/dup", "--no-lint")
+    ambiguous = _run("next", "-w", str(root), "--unit", "docs/work/proposals/dup", "--no-lint")
     assert ambiguous.exit_code == 2 and "(ANCHOR_AMBIGUOUS)" in ambiguous.stderr and "--anchor" in ambiguous.stderr
-    explicit = _run("next", "-w", str(root), "--unit", "docs/proposals/dup", "--no-lint", "--anchor", "proposal.md")
+    explicit = _run(
+        "next", "-w", str(root), "--unit", "docs/work/proposals/dup", "--no-lint", "--anchor", "proposal.md"
+    )
     assert explicit.exit_code == 0 and "[WORKFLOW: plan-proposal" in explicit.output
-    removed = _run("next", "-w", str(root), "--unit", "docs/proposals/dup", "--no-lint", "--workflow", "plan-proposal")
+    removed = _run(
+        "next", "-w", str(root), "--unit", "docs/work/proposals/dup", "--no-lint", "--workflow", "plan-proposal"
+    )
     assert removed.exit_code == 2 and "No such option '--workflow'" in removed.stderr
 
     # bound to a workflow whose anchor is not the file that identifies the unit
@@ -162,10 +170,10 @@ def test_anchor_ambiguous_and_mismatch(two_layouts: Path) -> None:
 def test_handoff_refuses_a_candidate_with_another_anchor(two_layouts: Path) -> None:
     root = two_layouts
     _run("new", "-w", str(root), "search", "--workflow", "plan-proposal")
-    unit = root / "docs/proposals/search"
+    unit = root / "docs/work/proposals/search"
     (unit / "proposal.md").write_text((unit / "proposal.md").read_text().replace("status: planned", "status: accepted"))
     result = _run(
-        "handoff", "-w", str(root), "--unit", "docs/proposals/search", "--no-lint", "--workflow", "direct-delivery"
+        "handoff", "-w", str(root), "--unit", "docs/work/proposals/search", "--no-lint", "--workflow", "direct-delivery"
     )
     assert result.exit_code == 2 and "(HANDOFF_LAYOUT_MISMATCH)" in result.stderr and "spec.md" in result.stderr
     assert "workflow: plan-proposal" in (unit / "proposal.md").read_text()
@@ -416,3 +424,76 @@ def test_cli_envelope_new_authoring_and_check(workspace: Path, tmp_path: Path) -
     assert "[ENVELOPE_ERROR" not in broken.stdout and "(ENVELOPE_INVALID) missing required key kind" in broken.stderr
     assert "(ENVELOPE_INVALID)" in broken.stderr and f"[TARGET] {unit}/envelopes/review-02.yaml" in broken.stderr
     assert "[OK:" not in broken.output
+
+
+@pytest.mark.parametrize("mixed", [True, False])
+def test_grouped_proposal_refuses_old_files_before_writing(two_layouts: Path, mixed: bool) -> None:
+    project = two_layouts
+    old = project / "docs/steering/context.md"
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b"previous")
+    current = project / "docs/reference/background/context.md"
+    if mixed:
+        current.parent.mkdir(parents=True)
+        current.write_bytes(b"current")
+    expected = "docs/work/proposals/search"
+    result = _run("new", "-w", str(project), "search", "--workflow", "plan-proposal")
+    assert result.exit_code and "manually" in result.output and old.name in result.output
+    assert old.read_bytes() == b"previous"
+    assert not (project / expected).exists()
+    if mixed:
+        assert current.read_bytes() == b"current"
+    old.rename(project / "saved")
+    result = _run("new", "-w", str(project), "search", "--workflow", "plan-proposal")
+    assert result.exit_code == 0, result.output
+    assert (project / expected / "proposal.md").is_file()
+    assert expected in _run("list", "-w", str(project)).output
+
+
+def test_previous_proposal_definition_cannot_create_old_directory(two_layouts: Path) -> None:
+    (two_layouts / ".devkit/workflows/plan-proposal.md").write_text(
+        PROPOSAL.replace("docs/work/proposals", "docs/proposals")
+    )
+    result = _run("new", "-w", str(two_layouts), "search", "--workflow", "plan-proposal")
+    assert result.exit_code and "docs/work/proposals" in result.output
+    assert not (two_layouts / "docs/proposals").exists()
+
+
+def test_proposal_reads_ignore_old_files_but_writes_refuse_them(two_layouts: Path) -> None:
+    project = two_layouts
+    unit = "docs/work/proposals/search"
+    assert _run("new", "-w", str(project), "search", "--workflow", "plan-proposal").exit_code == 0
+    old = project / "docs/proposals/search/proposal.md"
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b"old")
+    assert unit in _run("list", "-w", str(project)).output
+    assert _run("next", "-w", str(project), "--unit", unit, "--no-lint").exit_code == 0
+    for path in [unit, "docs/proposals/search"]:
+        result = _run("envelope", "review", "-w", str(project), "--unit", path)
+        assert result.exit_code and "manually" in result.output
+        assert not list((project / path / "envelopes").glob("*.yaml"))
+    assert old.read_bytes() == b"old"
+
+
+@pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+def test_split_proposal_template_rejects_previous_paths(two_layouts: Path, root: str) -> None:
+    definition = two_layouts / ".devkit/workflows/plan-proposal.md"
+    template = PROPOSAL.replace("docs/work/proposals", root).replace('"{slug}"', '"proposals/PROP-{slug}"')
+    definition.write_text(template)
+    result = _run("new", "-w", str(two_layouts), "search", "--workflow", "plan-proposal")
+    assert result.exit_code and f"{root}/work/proposals" in result.output
+    old = two_layouts / root / "proposals/PROP-search"
+    assert not old.exists()
+    old.mkdir(parents=True)
+    anchor = old / "proposal.md"
+    anchor.write_text("---\nid: search\nstatus: planned\nworkflow: plan-proposal\n---\n")
+    before = anchor.read_bytes()
+    listed = _run("list", "-w", str(two_layouts))
+    assert listed.exit_code == 0 and "[UNIT: " not in listed.output
+    read = _run("next", "-w", str(two_layouts), "--unit", str(old), "--no-lint")
+    assert read.exit_code and "manually" in read.output
+    definition.write_text(template.replace("proposals/PROP-", "work/proposals/PROP-"))
+    retry = _run("new", "-w", str(two_layouts), "search", "--workflow", "plan-proposal")
+    assert retry.exit_code and "manually" in retry.output
+    assert anchor.read_bytes() == before
+    assert not (two_layouts / root / "work").exists()

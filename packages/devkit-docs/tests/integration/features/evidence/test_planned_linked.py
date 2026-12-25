@@ -17,7 +17,7 @@ from docs_support.sources import record_runs
 
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 
-PATH = "docs/capabilities/p/CAP-P-p.md"
+PATH = "docs/behavior/capabilities/p/CAP-P-p.md"
 CAP_P = """\
 ---
 id: CAP-P-p

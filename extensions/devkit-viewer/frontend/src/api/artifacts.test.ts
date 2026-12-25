@@ -29,7 +29,7 @@ describe('repository supporting files', () => {
 			const encoded = btoa(String.fromCharCode(...bytes));
 			const image = await readSupportingFile(
 				source(encoded, 'base64'),
-				'docs/designs/DESIGN-x/artifacts/chart.png',
+				'docs/system/designs/DESIGN-x/artifacts/chart.png',
 				new AbortController().signal
 			);
 			expect(image.bytes).toEqual(bytes);
@@ -76,8 +76,14 @@ describe('repository supporting files', () => {
 				).rejects.toThrow('path');
 			expect(repository.blob).not.toHaveBeenCalled();
 			expect(
-				resolvePath('docs/designs/DESIGN-x.md', 'DESIGN-x/artifacts/data%20sheet.csv#row%202')
-			).toEqual({ path: 'docs/designs/DESIGN-x/artifacts/data sheet.csv', fragment: 'row 2' });
+				resolvePath(
+					'docs/system/designs/DESIGN-x.md',
+					'DESIGN-x/artifacts/data%20sheet.csv#row%202'
+				)
+			).toEqual({
+				path: 'docs/system/designs/DESIGN-x/artifacts/data sheet.csv',
+				fragment: 'row 2'
+			});
 			expect(resolvePath('docs/a.md', '../.git/config')).toBeNull();
 		}
 	);
@@ -96,7 +102,7 @@ describe('repository supporting files', () => {
 			});
 			const html = renderDocument(
 				parseBlob(
-					'docs/designs/DESIGN-x.md',
+					'docs/system/designs/DESIGN-x.md',
 					'![chart](artifacts/chart.png) <img src="artifacts/other.png" srcset="artifacts/leak.png 2x">',
 					'utf-8'
 				),
@@ -105,7 +111,7 @@ describe('repository supporting files', () => {
 			setter.mockRestore();
 			expect(html).not.toContain('src=');
 			expect(html).not.toContain('srcset');
-			expect(html).toContain('data-repo-image="docs/designs/artifacts/chart.png"');
+			expect(html).toContain('data-repo-image="docs/system/designs/artifacts/chart.png"');
 		}
 	);
 	it(
@@ -188,7 +194,7 @@ it(
 		const root = document.createElement('div');
 		root.innerHTML = renderDocument(
 			parseBlob(
-				'docs/designs/DESIGN-x.md',
+				'docs/system/designs/DESIGN-x.md',
 				'![diagram](DESIGN-x/artifacts/figure.svg#named%20view)',
 				'utf-8'
 			),
@@ -203,7 +209,7 @@ it(
 			expect(root.querySelector('img')?.src).toBe('blob:svg-view#named%20view')
 		);
 		expect(repository.blob).toHaveBeenCalledWith(
-			'docs/designs/DESIGN-x/artifacts/figure.svg',
+			'docs/system/designs/DESIGN-x/artifacts/figure.svg',
 			expect.anything()
 		);
 		action.destroy();

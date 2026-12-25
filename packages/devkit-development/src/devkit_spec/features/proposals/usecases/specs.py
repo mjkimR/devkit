@@ -28,6 +28,7 @@ from devkit_agt.features.workflow import Binding, write_binding
 from devkit_core.core import remove_empty_tree
 from devkit_core.core.frontmatter import locate, scalar
 from devkit_core.core.logs import get_logger
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import SKELETON_MARKER
 from devkit_docs.features.documents import DocumentIndex
@@ -416,6 +417,9 @@ def create_spec(
     slug = new_slug(slug.strip().removeprefix("SPEC-"), error=SpecSlugError)
     require_development_branch(root, slug, "devkit spec new", SpecWrongBranchError)
     namespace, reported = bundle_namespace(root, namespace, cwd)
+    check_docs_root(root / "docs")
+    if namespace and namespace != "global":
+        check_docs_root(root / "docs/packages" / namespace)
     summary = require_summary(summary)
     day = day or date.today()
     directory = spec_dir(root, slug, day)

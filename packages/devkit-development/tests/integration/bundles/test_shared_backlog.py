@@ -30,13 +30,13 @@ from devkit_adaptive.features.context.models.headings import DEFAULT_PATH, KERNE
 from devkit_adaptive.features.context.usecases.check import CheckContextUseCase
 
 CONFIG = ".devkit/config.toml"
-PROPOSALS = Path("docs/proposals")
+PROPOSALS = Path("docs/work/proposals")
 SPECS = Path("specs/2026-12")
 QUEUE = PROPOSALS / "PROP-cancel"
 FIRST = SPECS / "20261222-cancel"
 RETURN = PROPOSALS / "PROP-stop"
 SECOND = SPECS / "20261223-stop"
-INCOMING = Path("docs/proposals/PROP-release/proposal.md")
+INCOMING = Path("docs/work/proposals/PROP-release/proposal.md")
 GATE = SPECS / "20261221-storage/spec.md"
 FEEDBACK = "feedback/timeout.md"
 OBSERVATION = (
@@ -147,7 +147,7 @@ def upstream(tmp_path: Path) -> Path:
     flights = f"## In flight\n{IMMEDIATE} Source {source}\n{PAUSED} Source {source}\n"
     _write(root / DEFAULT_PATH, context.replace("## In flight\n", flights) + EXTENSION)
     _write(
-        root / "docs/roadmap/MS-import.md",
+        root / "docs/work/roadmap/MS-import.md",
         "---\nid: MS-import\ntitle: Import\nstatus: active\ncreated_at: 2026-01-01\n"
         "summary: Ship interruptible imports.\n---\n# [MS-import] Import\n## Exit condition\nImports stop safely.\n",
     )

@@ -18,7 +18,7 @@ def test_an_entry_with_a_glob_character_is_a_pattern(entry, pattern):
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
 def test_validate_keeps_a_pattern_and_drops_one_trailing_slash():
-    assert validate("docs/materials/*/status.md") == "docs/materials/*/status.md"
+    assert validate("docs/decisions/materials/*/status.md") == "docs/decisions/materials/*/status.md"
     assert validate("src/*/") == "src/*"
     assert validate("**") == "**"
     assert validate("[]]x") == "[]]x"
@@ -63,8 +63,8 @@ def test_validate_refuses_a_malformed_pattern(entry, reason):
         ("docs/**/status.md", "docs/status.md", True),
         ("docs/**/status.md", "docs/m/n/status.md", True),
         ("docs/**/status.md", "docs/m/notes.md", False),
-        ("docs/materials/*/status.md", "docs/materials/m1/status.md", True),
-        ("docs/materials/*/status.md", "docs/materials/m1/notes.md", False),
+        ("docs/decisions/materials/*/status.md", "docs/decisions/materials/m1/status.md", True),
+        ("docs/decisions/materials/*/status.md", "docs/decisions/materials/m1/notes.md", False),
         ("src/*.py", "src/a.py", True),
         ("src/*.py", "src/a.pyc", False),
         ("src/?", "src/a/b", True),

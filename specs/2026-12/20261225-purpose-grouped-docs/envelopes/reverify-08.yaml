@@ -1,0 +1,27 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:11:29.397000Z'
+status: completed
+review: review-08.yaml
+summary: Reverified review-08 findings 1 and 2. Adjacent supported clauses no longer trigger a cycle, while a missing character still does. Invalid scopes produce diagnostics without consumers. Shared, exact, transitive and aliased links preserve independent results and unrelated subjects remain clean. Observable diagnostics and selection changed, requiring Host-directed fresh round 9.
+findings:
+- issue: A space between two independently supported clauses can trigger a false cycle.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:213–241 and services/choices.py:187–191. The base returned CAP-APP-b#result in global/explicit. HEAD suppressed it with cyclic premise for CAP-APP-b#result. Both individual premises succeeded. Extending the first explicit locator to First. Sec also restored the combined result. Only the separator remained uncovered.
+  failure_condition: 'Use test_premise_coverage_by_mode with preferred=''First.\nChoice: #host | Second.'', other=''First. Second.'', premise=''First. Second.'', reverse=False and --owner CAP-APP-b. Both clauses have explicit observational support. The adaptive declaration covering the combined text depends on B. The remaining whitespace alone activates that alternative.'
+  suggested_action: When deciding whether an alternative supplies any uncovered part of the quoted premise, check for non-whitespace text in its intersection with each remaining interval. Preserve exact returned text and test both adjacent clauses, individual clauses, and a genuinely uncovered second clause.
+  resolution: resolved
+  severity: P1
+- issue: Subject and area queries silently omit diagnostics for a malformed reverse consumer whose explicit target identifies the selected subject.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:332–342,352–369,510–519. At both endpoints --namespace mobile --subject delegation and --namespace mobile --area delivery returned global/steering/delegation#value in global/all without notices for an invalid scope. --owner CAP-APP-a warned at CAP-APP-a.md:4. At HEAD a valid scope with a subjectless incomplete refinement returned mobile/explicit without notices for both reverse seeds. Adding Subject and Owning area restored the warning. An unrelated subject remained clean.
+  failure_condition: 'Use the global S fixture owned in delivery and mobile CAP-APP-a in app with body ''Scope: bad mode\nApplies: global/delegation''. The exact target global/steering/delegation#value also reproduces it. Alternatively use ''Scope: explicit\nApplies: global/delegation\nRefines: global/steering/delegation#value\nWithin: Ask first.'' The relevance check considers only the consumer''s Subject fields before deciding whether to warn, even when a declared link identifies the selected subject.'
+  suggested_action: Determine diagnostic relevance from unambiguous declared adoption or refinement targets as well as local subject fields before rejecting an invalid scope or skipping an empty link. Keep invalid scopes from creating consumers, retain independently valid rows, and test subject, owning area, direct owner and unrelated subject selections.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 260 choices tests across unit, integration and E2E. Of 39 initial new cases 20 failed before repair. Four more cases cover missing fragments and malformed direction entries. Of 38 strict CLI comparisons 14 changed as expected and 24 controls stayed identical.
+  lint: PASS ruff check and format on the three changed Python files, git diff --check and ordinary commit hooks.
+diff_scope:
+  base: b6ae15e4fc85998d96904ec02e7862ab9883a0fa
+  head: 7342cd56827e03b84bede682312f2dca09941960

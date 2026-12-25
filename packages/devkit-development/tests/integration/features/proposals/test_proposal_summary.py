@@ -59,7 +59,7 @@ def test_handoff_carries_the_summary(workspace: Path) -> None:
     accept(proposal)
     result = handoff_proposal(workspace, "a", today=TODAY)
     assert _meta(spec_dir(workspace, "a") / "spec.md")["summary"] == SUMMARY
-    assert result.decisions[0].path == f"docs/decisions/{MONTH}/{STAMP}-use-jwt.md"
+    assert result.decisions[0].path == f"docs/decisions/records/{MONTH}/{STAMP}-use-jwt.md"
     assert _meta(workspace / result.decisions[0].path)["summary"] == "Sessions are signed JWTs."
 
     plain = workspace / CreateProposalUseCase().execute(workspace, "b", today=TODAY).path
@@ -74,7 +74,7 @@ def test_handoff_refuses_a_summary_that_is_not_a_string(workspace: Path, value: 
     accept(proposal, f"\nsummary: {value}")
     with pytest.raises(ProposalInvalidError) as raised:
         handoff_proposal(workspace, "a", today=TODAY)
-    assert raised.value.target_files == ("docs/proposals/PROP-a/proposal.md",)
+    assert raised.value.target_files == ("docs/work/proposals/PROP-a/proposal.md",)
     assert proposal.is_file() and not (workspace / "specs").exists()
 
 
@@ -87,11 +87,11 @@ def test_empty_or_non_english_summary_is_an_argument_error(workspace: Path, summ
     assert "English sentences" in str(raised.value.advisory.fix)
     with pytest.raises(ArgumentError):
         create_spec(workspace, "b", summary=summary, day=TODAY)
-    assert not (workspace / "docs/proposals").exists() and not (workspace / "specs").exists()
+    assert not (workspace / "docs/work/proposals").exists() and not (workspace / "specs").exists()
     CreateProposalUseCase().execute(workspace, "c", today=TODAY)
     with pytest.raises(ArgumentError):
         CreateProposalDecisionUseCase().execute(workspace, "c", "Use JWT", summary=summary, today=TODAY)
-    assert not (workspace / "docs/proposals/PROP-c/decisions").exists()  # the scaffold writes no directory
+    assert not (workspace / "docs/work/proposals/PROP-c/decisions").exists()  # the scaffold writes no directory
 
 
 def test_cli_summary_option(workspace: Path) -> None:
@@ -99,10 +99,10 @@ def test_cli_summary_option(workspace: Path) -> None:
     w = ["-w", str(workspace)]
     result = runner.invoke(devkit_cli, ["spec", "proposal", "new", "a", "--summary", SUMMARY, *w])
     assert result.exit_code == 0, result.output
-    assert _meta(workspace / "docs/proposals/PROP-a/proposal.md")["summary"] == SUMMARY
+    assert _meta(workspace / "docs/work/proposals/PROP-a/proposal.md")["summary"] == SUMMARY
     result = runner.invoke(devkit_cli, ["spec", "proposal", "padr", "a", "Use JWT", "--summary", SUMMARY, *w])
     assert result.exit_code == 0, result.output
-    assert _meta(workspace / "docs/proposals/PROP-a/decisions/PADR-use-jwt.md")["summary"] == SUMMARY
+    assert _meta(workspace / "docs/work/proposals/PROP-a/decisions/PADR-use-jwt.md")["summary"] == SUMMARY
     result = runner.invoke(devkit_cli, ["spec", "new", "b", "--summary", SUMMARY, "--format", "json", *w])
     assert result.exit_code == 0, result.output
     assert _meta(workspace / json.loads(result.stdout)["dir"] / "spec.md")["summary"] == SUMMARY
@@ -116,8 +116,8 @@ def test_cli_summary_option(workspace: Path) -> None:
         assert result.exit_code == 2, result.output
         error = json.loads(result.stdout)["error"]
         assert error["code"] == "ARGUMENT_INVALID"
-    assert not (workspace / "docs/proposals/PROP-c").exists()
-    assert not (workspace / "docs/proposals/PROP-a/decisions/PADR-other.md").exists()
+    assert not (workspace / "docs/work/proposals/PROP-c").exists()
+    assert not (workspace / "docs/work/proposals/PROP-a/decisions/PADR-other.md").exists()
 
 
 @pytest.mark.parametrize("command", ["spec", "proposal", "padr"])

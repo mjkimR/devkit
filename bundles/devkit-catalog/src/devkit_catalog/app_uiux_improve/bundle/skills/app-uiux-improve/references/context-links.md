@@ -13,10 +13,11 @@ Read for requested context-link setup or read-only link inspection. Run this ski
 /.impeccable
 ```
 
-1. Use an existing tracked source. Default source is `docs/materials/impeccable`; pass another in-worktree directory
+1. Use an existing tracked source. Default source is `docs/decisions/materials/impeccable`; pass another in-worktree directory
    explicitly. Source context remains consumer-owned; the helper neither creates content nor installs source-side
    ignores or stages files. Linking `.impeccable` does not ignore runtime output through its tracked source path;
    leave retention policy with the consumer.
+   If the prior source remains under `docs/materials/impeccable`, move it manually without overwriting existing files.
 2. Before link mode, stop other writers of managed root entries and source for the command duration.
    Noncooperating concurrent writers are unsupported.
 3. Run `sh <installed-skill>/scripts/link-impeccable-context.sh [<source-dir>]` once per worktree or clone needing

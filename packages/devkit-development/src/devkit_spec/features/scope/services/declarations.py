@@ -184,15 +184,16 @@ def from_proposal(root: InputPath, slug: str) -> ScopeSet:
 
     Raises ``ProposalNotFoundError`` when no bundle or single-file proposal has the slug.
     """
+    unit = proposal_unit(slug)
     anchor = proposal_anchor(root, slug)
     if not anchor.is_file():
         # A bundle directory without proposal.md still falls back to the single-file proposal.
-        anchor = root / f"{proposal_unit(slug)}.md"
+        anchor = root / f"{unit}.md"
         if not anchor.is_file():
-            raise ProposalNotFoundError(f"no proposal has the slug {slug!r}", target_files=[proposal_unit(slug)])
-    path = f"{proposal_unit(slug)}/proposal.md" if anchor.name == "proposal.md" else f"{proposal_unit(slug)}.md"
+            raise ProposalNotFoundError(f"no proposal has the slug {slug!r}", target_files=[unit])
+    path = f"{unit}/proposal.md" if anchor.name == "proposal.md" else f"{unit}.md"
     scope = ScopeSet(id=_declared_id(anchor, path) or f"PROP-{slug}")
-    relative = f"{proposal_unit(slug)}/{TARGET_DOCS}"
+    relative = f"{unit}/{TARGET_DOCS}"
     blueprint = root / relative
     targets = _targets(blueprint, relative)
     if targets is None:

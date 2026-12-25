@@ -62,7 +62,10 @@ class CreateUnitUseCase(BaseUseCase):
         layout = ws.layout_for(doc)
         anchor = ws.anchor_for(doc)
         rel = layout.new_unit(slug, day)
+        ws.require_unit_write(ws.root / rel)
         unit_dir = _unit_dir(ws, layout, rel)
+        if unit_dir != ws.root / rel:
+            ws.require_unit_write(unit_dir)
         exists = UnitExistsError(
             f"unit already exists: {rel.as_posix()}",
             fix=f"Choose another slug, or continue the existing unit with"
@@ -172,6 +175,10 @@ class ListUnitsUseCase(BaseUseCase):
         layouts = layouts_in_use(ws)
         for layout in layouts:
             for rel in discover_units(layout, ws.root):
+                try:
+                    ws.unit_path(ws.root / rel)
+                except LayoutError:
+                    continue
                 key = (rel.as_posix(), layout.anchor)
                 if key in rows:
                     continue

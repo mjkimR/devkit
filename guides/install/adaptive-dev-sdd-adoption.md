@@ -47,7 +47,7 @@ run the procedure only on explicit invocation or confirmation. Existing live pro
 
 Read `get-context docs` before authoring documents. Follow the playbook to identify the product scope the user
 intends to preserve, important structure, current choices and representative flows. Reuse accurate current documents.
-The ordinary report defaults to `docs/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`; it is not a Unit or envelope.
+The ordinary report defaults to `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`; it is not a Unit or envelope.
 
 For each retained item, connect implementation, current document and actual check/usage evidence at the recorded
 source identity. Failed, skipped or unavailable required evidence remains a gap. A passing format check does not

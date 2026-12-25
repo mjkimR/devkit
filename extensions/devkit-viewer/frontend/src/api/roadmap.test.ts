@@ -11,11 +11,11 @@ const doc = (path: string, meta: Record<string, string | string[]>, title = path
 };
 const milestone = (id: string, status: string, dependsOn?: string[]) =>
 	doc(
-		`docs/${['done', 'dropped'].includes(status) ? '_archive/' : ''}roadmap/${id}.md`,
+		`docs/${['done', 'dropped'].includes(status) ? '_archive/' : ''}work/roadmap/${id}.md`,
 		dependsOn ? { id, status, depends_on: dependsOn } : { id, status }
 	);
 const proposal = (slug: string, status: string, milestone: string) =>
-	doc(`docs/proposals/PROP-${slug}/proposal.md`, { id: `PROP-${slug}`, status, milestone });
+	doc(`docs/work/proposals/PROP-${slug}/proposal.md`, { id: `PROP-${slug}`, status, milestone });
 const spec = (slug: string, status: string, milestone: string) =>
 	doc(`specs/2026-10/20261019-${slug}/spec.md`, { id: `SPEC-${slug}`, status, milestone });
 
@@ -79,19 +79,21 @@ describe('buildRoadmap members', () => {
 
 describe('loadRoadmapDocuments', () => {
 	const files: Record<string, string> = {
-		'docs/roadmap/MS-b.md': '---\nid: MS-b\nstatus: active\n---\n# B\n',
-		'docs/roadmap/README.md': '# Roadmap\n',
-		'docs/_archive/roadmap/MS-old.md': '---\nid: MS-old\nstatus: done\n---\n# Old\n',
-		'docs/_archive/roadmap/year/MS-ignore.md': '# Ignore\n',
-		'docs/_archive/ux/MS-ignore.md': '# Ignore\n',
-		// The legacy roadmap archive stays discoverable for a project whose milestones have not moved.
-		'docs/roadmap/_archive/MS-dropped.md': '---\nid: MS-dropped\nstatus: dropped\n---\n# Dropped\n',
-		'docs/roadmap/_archive/year/MS-ignore.md': '# Ignore\n',
-		'docs/proposals/PROP-p/proposal.md': '---\nid: PROP-p\nmilestone: MS-b\n---\n# P\n',
-		'docs/proposals/PROP-broken/proposal.md': '---\nid: PROP-broken\nmilestone: [broken\n---\n',
-		'docs/proposals/PROP-q/notes.md': '# not a bundle anchor\n',
+		'docs/work/roadmap/MS-b.md': '---\nid: MS-b\nstatus: active\n---\n# B\n',
+		'docs/work/roadmap/README.md': '# Roadmap\n',
+		'docs/_archive/work/roadmap/MS-old.md': '---\nid: MS-old\nstatus: done\n---\n# Old\n',
+		'docs/_archive/work/roadmap/year/MS-ignore.md': '# Ignore\n',
+		'docs/_archive/behavior/ux/MS-ignore.md': '# Ignore\n',
+		'docs/roadmap/MS-obsolete.md': '# ignored',
+		'docs/_archive/work/roadmap/MS-dropped.md':
+			'---\nid: MS-dropped\nstatus: dropped\n---\n# Dropped\n',
+		'docs/work/roadmap/_archive/year/MS-ignore.md': '# Ignore\n',
+		'docs/work/proposals/PROP-p/proposal.md': '---\nid: PROP-p\nmilestone: MS-b\n---\n# P\n',
+		'docs/work/proposals/PROP-broken/proposal.md':
+			'---\nid: PROP-broken\nmilestone: [broken\n---\n',
+		'docs/work/proposals/PROP-q/notes.md': '# not a bundle anchor\n',
 		'specs/2026-10/20261019-s/spec.md': '---\nid: SPEC-s\nmilestone: [broken\n---\n# S\n',
-		'docs/capabilities/a/CAP-A-x.md': '# unrelated\n'
+		'docs/behavior/capabilities/a/CAP-A-x.md': '# unrelated\n'
 	};
 	const source = testSource({
 		tree: async (path: string) => {
@@ -120,31 +122,32 @@ describe('loadRoadmapDocuments', () => {
 			new AbortController().signal
 		);
 		expect(documents.map((d) => d.path)).toEqual([
-			'docs/_archive/roadmap/MS-old.md',
-			'docs/proposals/PROP-p/proposal.md',
-			'docs/roadmap/_archive/MS-dropped.md',
-			'docs/roadmap/MS-b.md'
+			'docs/_archive/work/roadmap/MS-dropped.md',
+			'docs/_archive/work/roadmap/MS-old.md',
+			'docs/work/proposals/PROP-p/proposal.md',
+			'docs/work/roadmap/MS-b.md'
 		]);
 		expect(errors).toHaveLength(1);
-		expect(errors[0]).toMatch(/^docs\/proposals\/PROP-broken\/proposal\.md: /);
+		expect(errors[0]).toMatch(/^docs\/work\/proposals\/PROP-broken\/proposal\.md: /);
 	});
 
 	it('skips only a missing proposal anchor and lists every other read failure', async () => {
 		const failures: Record<string, Error> = {
-			'docs/proposals/PROP-missing/proposal.md': new Error('HTTP 404: Not Found'),
-			'docs/proposals/PROP-down/proposal.md': new Error('HTTP 500: Internal Server Error'),
-			'docs/proposals/PROP-offline/proposal.md': new TypeError('Failed to fetch')
+			'docs/work/proposals/PROP-missing/proposal.md': new Error('HTTP 404: Not Found'),
+			'docs/work/proposals/PROP-down/proposal.md': new Error('HTTP 500: Internal Server Error'),
+			'docs/work/proposals/PROP-offline/proposal.md': new TypeError('Failed to fetch')
 		};
 		const failing = testSource({
 			tree: async (path: string) => {
 				if (path === '') return { items: [{ name: 'docs', path: 'docs', type: 'tree' }] };
-				if (path === 'docs')
-					return { items: [{ name: 'proposals', path: 'docs/proposals', type: 'tree' }] };
-				if (path === 'docs/proposals')
+				if (path === 'docs') return { items: [{ name: 'work', path: 'docs/work', type: 'tree' }] };
+				if (path === 'docs/work')
+					return { items: [{ name: 'proposals', path: 'docs/work/proposals', type: 'tree' }] };
+				if (path === 'docs/work/proposals')
 					return {
 						items: ['PROP-missing', 'PROP-down', 'PROP-offline', 'PROP-ok'].map((name) => ({
 							name,
-							path: `docs/proposals/${name}`,
+							path: `docs/work/proposals/${name}`,
 							type: 'tree'
 						}))
 					};
@@ -160,10 +163,10 @@ describe('loadRoadmapDocuments', () => {
 			'main',
 			new AbortController().signal
 		);
-		expect(documents.map((d) => d.path)).toEqual(['docs/proposals/PROP-ok/proposal.md']);
+		expect(documents.map((d) => d.path)).toEqual(['docs/work/proposals/PROP-ok/proposal.md']);
 		expect([...errors].sort()).toEqual([
-			'docs/proposals/PROP-down/proposal.md: HTTP 500: Internal Server Error',
-			'docs/proposals/PROP-offline/proposal.md: Failed to fetch'
+			'docs/work/proposals/PROP-down/proposal.md: HTTP 500: Internal Server Error',
+			'docs/work/proposals/PROP-offline/proposal.md: Failed to fetch'
 		]);
 	});
 });
@@ -179,6 +182,6 @@ it('keeps done and dropped archived prerequisites satisfied before history filte
 		expect([live.ready, live.unknown, live.waitingFor]).toEqual([true, [], []]);
 	}
 	const reopened = milestone('MS-done', 'active');
-	expect(reopened.path).toBe('docs/roadmap/MS-done.md');
+	expect(reopened.path).toBe('docs/work/roadmap/MS-done.md');
 	expect(buildRoadmap([reopened], { history: false })[0].status).toBe('active');
 });

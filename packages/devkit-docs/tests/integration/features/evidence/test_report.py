@@ -228,8 +228,10 @@ def test_an_unresolved_id_fails_before_any_collection(
 
 
 def test_a_document_of_another_kind_is_an_argument_error(project: Path, runs: list[Path]) -> None:
-    (project / "docs/decisions").mkdir(parents=True)
-    (project / "docs/decisions/ADR-a.md").write_text("---\nid: ADR-a\nstatus: accepted\n---\n# A\n", encoding="utf-8")
+    (project / "docs/decisions/records").mkdir(parents=True)
+    (project / "docs/decisions/records/ADR-a.md").write_text(
+        "---\nid: ADR-a\nstatus: accepted\n---\n# A\n", encoding="utf-8"
+    )
     result = _evidence(project, "ADR-a")
     assert result.exit_code == 2
     assert "ARGUMENT_INVALID" in result.stderr

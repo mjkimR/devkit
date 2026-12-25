@@ -25,7 +25,7 @@ When no installed command has the name, a harness command name
 (``HARNESS_COMMANDS``, names only: this module never names a harness module)
 answers with ``HARNESS_COMMAND_UNAVAILABLE`` and the directive to add
 ``devkit-agt``; any other unknown name keeps click's usage error. See
-``docs/architecture/ARCH-05-3-command-plugins.md``.
+``ARCH-05-3-command-plugins``.
 """
 
 from __future__ import annotations

@@ -43,7 +43,7 @@ TERMS = "terms.yaml"
 # Pages the script writes whole in every language; they carry `generated: true` and are never translated.
 GENERATED_PAGES = ("decisions.md", "changes.md", "glossary.md")
 # The Living Spec glossary at a source commit: the steering directory, then the root path of commits before the move.
-GLOSSARY_PATHS = ("docs/steering/glossary.md", "docs/glossary.md")
+GLOSSARY_PATHS = ("docs/reference/background/glossary.md", "docs/steering/glossary.md", "docs/glossary.md")
 SOURCE_DIRECTORIES = ("docs", "specs")
 KINDS = {
     "UC": "usecase",
@@ -227,6 +227,8 @@ def load_documents(root: Path, commit: str) -> Documents:
         if sha not in texts:
             continue
         local = re.sub(r"^docs/packages/[^/]+/", "docs/", path)
+        local = re.sub(r"^docs/_archive/(?=(?:system/)?(?:designs|domain)/|(?:reference/)?operations/)", "docs/", local)
+        local = re.sub(r"^docs/(?:system/(?=designs/|domain/)|reference/(?=operations/))", "docs/", local)
         bundle = re.match(r"^docs/designs/[^/]+/DESIGN-[^/]+/(.+)$", local)
         if bundle and bundle[1] != "design.md":
             continue
@@ -575,7 +577,7 @@ def collect_status(root: Path, directory: Path, documents: Documents, langs: lis
 
 
 def glossary_source(root: Path, documents: Documents) -> str:
-    """The glossary at the source commit: ``docs/steering/glossary.md``, or ``docs/glossary.md`` for a commit before
+    """The glossary at the source commit: ``docs/reference/background/glossary.md``, ``docs/steering/glossary.md``, or ``docs/glossary.md`` for a commit before
     the glossary moved into the steering directory; ``""`` when no commit is loaded."""
     if not documents.paths:
         return ""
@@ -586,7 +588,7 @@ def glossary_source(root: Path, documents: Documents) -> str:
         f"the source commit {documents.commit} has no glossary",
         f"looked for {' and '.join(GLOSSARY_PATHS)}",
         code="HANDBOOK_GLOSSARY_MISSING",
-        fix="Pin a source commit that has docs/steering/glossary.md, or restore the glossary and commit it",
+        fix="Pin a source commit that has docs/reference/background/glossary.md, or restore the glossary and commit it",
     )
 
 

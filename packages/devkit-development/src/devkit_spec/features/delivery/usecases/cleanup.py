@@ -10,7 +10,7 @@ The result names the activity branch (``branch``: ``plan-<slug>`` or ``dev-<slug
 prefix, which names the proposal. A project that deploys the ``development`` bundle then needs two cleanups the merge cannot
 do:
 
-- ``docs/proposals/PROP-<slug>/``: a handoff deleted the proposal in the worktree; the merge removed its tracked
+- ``docs/work/proposals/PROP-<slug>/``: a handoff deleted the proposal in the worktree; the merge removed its tracked
   files here but leaves the empty directories (``PruneProposalsUseCase``);
 - the task's work scope record: its worktree is gone, so the record is stale (``CAP-COLL-work-scope-registry``).
   Only the records of the finished worktree are removed, at the revision read here, as ``scope sweep --apply``
@@ -72,14 +72,15 @@ def _cleanup_enabled(base: Path, slug: str, tip: str | None = None) -> bool:
     slug = _prune_slug(slug)
     if not slug:
         return installed
-    proposal = f"{proposal_unit(slug)}/proposal.md"
+    bundle = proposal_unit(slug)
+    proposal = f"{bundle}/proposal.md"
     if tip is None:
         paths = [p.relative_to(base).as_posix() for p in base.glob(f"specs/*/*-{slug}/spec.md")]
         if (base / proposal).exists():
             paths.append(proposal)
         paths.extend(p.relative_to(base).as_posix() for p in base.glob(f"docs/packages/*/{proposal[5:]}"))
     else:
-        raw = run_git(base, "ls-tree", "-rz", "--name-only", tip, "--", "specs", proposal_unit(slug), "docs/packages")
+        raw = run_git(base, "ls-tree", "-rz", "--name-only", tip, "--", "specs", bundle, "docs/packages")
         paths = raw.decode("utf-8", errors="surrogateescape").split("\0")
     anchors = [
         path
@@ -109,10 +110,12 @@ def _prune_slug(slug: str) -> str:
         return ""
 
 
-def _prune_step(base: Path, slug: str) -> tuple[bool, list[str | AdvisoryError]]:
+def _prune_step(
+    base: Path, slug: str, approved: tuple[str, ...] | None = None
+) -> tuple[bool, list[str | AdvisoryError]]:
     lines: list[str | AdvisoryError] = []
     try:
-        pruned = PruneProposalsUseCase().execute(base, slug)
+        pruned = PruneProposalsUseCase().execute(base, slug, approved=approved)
     except SpecError:  # a slug that cannot name a proposal has none to prune
         pruned = []
     except OSError as exc:  # a directory that cannot be listed or removed: report it and still sweep
@@ -172,7 +175,15 @@ def _proposal_targets(context: IntegrationContext) -> tuple[CleanupTarget, ...]:
         return ()
     identity = proposal_unit(slug)
     history = run_git(
-        Path(plan.base), "log", "-1", "--full-history", "--format=%H", plan.source_sha, plan.target_sha, "--", identity
+        Path(plan.base),
+        "log",
+        "-1",
+        "--full-history",
+        "--format=%H",
+        plan.source_sha,
+        plan.target_sha,
+        "--",
+        identity,
     )
     return (CleanupTarget(KIND_PROPOSAL, identity, plan.source_sha),) if history.strip() else ()
 
@@ -325,7 +336,9 @@ class _Cleanup:
         done = True
         items: list[str | AdvisoryError] = []
         if prune_targets:
-            prune_ok, prune_items = _prune_step(base, slug_of(context.finish.branch))
+            prune_ok, prune_items = _prune_step(
+                base, slug_of(context.finish.branch), tuple(target.identity for target in prune_targets)
+            )
             done = done and prune_ok
             items.extend(prune_items)
         try:

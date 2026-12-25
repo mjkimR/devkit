@@ -12,18 +12,23 @@ from pathlib import Path
 
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import remove_empty_tree
+from devkit_dist.base.docs_layout import check_docs_root
+from devkit_docs.base.layout import PROPOSALS
 
-from devkit_spec.features.proposals.usecases.scaffold import PROPOSALS, require_slug
+from devkit_spec.features.proposals.usecases.scaffold import require_slug
 
 
 class PruneProposalsUseCase(BaseUseCase):
     """Application entrypoint for prune proposals."""
 
-    def execute(self, root: Path, slug: str | None = None) -> list[str]:
-        """Remove empty ``docs/proposals/PROP-<slug>/`` trees (every ``PROP-*`` one without ``slug``); return them."""
-        base = root / PROPOSALS
-        if slug is not None:
-            candidates = [base / f"PROP-{require_slug(slug)}"]
-        else:
-            candidates = sorted(base.glob("PROP-*")) if base.is_dir() else []
-        return [path.relative_to(root).as_posix() for path in candidates if remove_empty_tree(path)]
+    def execute(self, root: Path, slug: str | None = None, *, approved: tuple[str, ...] | None = None) -> list[str]:
+        """Remove empty ``PROP-<slug>/`` trees (every ``PROP-*`` one without ``slug``); return them."""
+        check_docs_root(root / "docs")
+        pattern = f"PROP-{require_slug(slug)}" if slug is not None else "PROP-*"
+        candidates = sorted((root / PROPOSALS).glob(pattern))
+        removed = []
+        for path in candidates:
+            relative = path.relative_to(root).as_posix()
+            if (approved is None or relative in approved) and remove_empty_tree(path):
+                removed.append(relative)
+        return removed

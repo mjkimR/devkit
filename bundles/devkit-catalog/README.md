@@ -12,7 +12,7 @@ devkit-agt rule engine, where `devkit-agt` is installed).
 
 | Bundle | Presets (default first) | Purpose | Owner |
 | --- | --- | --- | --- |
-| `deep-research` | `core` | Explicit `/discovery` for half-formed ideas and bounded research retained as `docs/materials/` evidence, under either development approach | `CAP-DLV-deep-research`, `CAP-DLV-idea-discovery` |
+| `deep-research` | `core` | Explicit `/discovery` for half-formed ideas and bounded research retained as `docs/decisions/materials/` evidence, under either development approach | `CAP-DLV-deep-research`, `CAP-DLV-idea-discovery` |
 | `app-uiux-improve` | `core` | User-invoked UI/UX improvement for software interfaces ([usage guide](../../guides/bundles/app-uiux-improve.md)) | `CAP-DLV-uiux-improvement` |
 | `design-explore` | `core` | User-invoked general solution design with optional premise exploration; conversation-first result | `CAP-DLV-design-exploration` |
 | `pilot-debrief` | `core` | User-invoked debrief of one agent session's workflow friction, with an optional start-mode observation log | `CAP-DLV-pilot-debrief` |
@@ -54,7 +54,7 @@ just test catalog
 - `CAP-DIST-manifest-spec`: the bundle manifest.
 - Per-bundle owners: see the Provides table.
 - `ARCH-05-4-distribution-components`: distribution components.
-- Reference: [distribution](../../docs/development/reference/distribution.md).
+- Reference: [distribution](../../docs/reference/development/reference/distribution.md).
 
 ## Adding a bundle
 

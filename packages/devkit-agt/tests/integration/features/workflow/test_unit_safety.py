@@ -43,7 +43,7 @@ PROPOSAL = """---
 id: plan-proposal
 schema_version: 1
 layout:
-  work_dir: docs/proposals
+  work_dir: docs/work/proposals
   unit_path: "{slug}"
   anchor: proposal.md
 stages:
@@ -120,7 +120,7 @@ def test_new_refuses_a_unit_directory_linked_outside_work_dir(workspace: Path, t
 def ambiguous(workspace: Path) -> Path:
     (workspace / ".devkit/workflows/plan-proposal.md").write_text(PROPOSAL, encoding="utf-8")
     write_config(workspace, '[workflow]\nwork_dir = "specs"\nanchor = "spec.md"\ndefault = "direct-delivery"\n')
-    unit = write_unit(workspace, "docs/proposals/dup", anchor="proposal.md", extra="workflow: plan-proposal\n")
+    unit = write_unit(workspace, "docs/work/proposals/dup", anchor="proposal.md", extra="workflow: plan-proposal\n")
     (unit / "spec.md").write_text("---\nid: dup\nstatus: planned\n---\n")
     return workspace
 
@@ -137,7 +137,7 @@ def ambiguous(workspace: Path) -> Path:
     ],
 )
 def test_every_unit_command_resolves_an_ambiguous_unit_with_anchor(ambiguous: Path, command: tuple[str, ...]) -> None:
-    base = [command[0], "-w", str(ambiguous), "--unit", "docs/proposals/dup", *command[1:]]
+    base = [command[0], "-w", str(ambiguous), "--unit", "docs/work/proposals/dup", *command[1:]]
     refused = _run(*base)
     assert refused.exit_code == 2 and "(ANCHOR_AMBIGUOUS)" in refused.stderr
     for anchor in ("spec.md", "proposal.md"):
@@ -155,7 +155,7 @@ def test_handoff_resolves_an_ambiguous_unit_with_anchor(ambiguous: Path) -> None
     (ambiguous / ".devkit/workflows/direct-delivery.md").write_text(
         WORKFLOW.replace("id: direct-delivery", "id: direct-delivery\nlayout: { anchor: proposal.md }", 1)
     )
-    base = ["handoff", "-w", str(ambiguous), "--unit", "docs/proposals/dup", "--no-lint"]
+    base = ["handoff", "-w", str(ambiguous), "--unit", "docs/work/proposals/dup", "--no-lint"]
     assert "(ANCHOR_AMBIGUOUS)" in _run(*base).stderr
     done = _run(*base, "--anchor", "proposal.md")
     assert done.exit_code == 0, done.stderr
@@ -163,11 +163,11 @@ def test_handoff_resolves_an_ambiguous_unit_with_anchor(ambiguous: Path) -> None
 
 
 def test_anchor_must_be_a_present_candidate_and_agree_with_workflow(ambiguous: Path) -> None:
-    unit = ["-w", str(ambiguous), "--unit", "docs/proposals/dup", "--no-lint"]
+    unit = ["-w", str(ambiguous), "--unit", "docs/work/proposals/dup", "--no-lint"]
     unknown = _run("next", *unit, "--anchor", "other.md")
     assert unknown.exit_code == 2 and "(UNIT_NOT_FOUND)" in unknown.stderr
     assert "Pass --anchor one of: spec.md, proposal.md" in unknown.stderr
-    bind = ["bind", "-w", str(ambiguous), "--unit", "docs/proposals/dup", "--workflow", "plan-proposal"]
+    bind = ["bind", "-w", str(ambiguous), "--unit", "docs/work/proposals/dup", "--workflow", "plan-proposal"]
     conflict = _run(*bind, "--anchor", "spec.md")
     assert conflict.exit_code == 2 and "(ANCHOR_MISMATCH)" in conflict.stderr
     agreed = _run(*bind, "--anchor", "proposal.md")
@@ -177,7 +177,7 @@ def test_anchor_must_be_a_present_candidate_and_agree_with_workflow(ambiguous: P
 
 
 def test_envelope_check_needs_only_some_anchor_and_new_resolves_the_unit(ambiguous: Path) -> None:
-    unit = ["-w", str(ambiguous), "--unit", "docs/proposals/dup"]
+    unit = ["-w", str(ambiguous), "--unit", "docs/work/proposals/dup"]
     assert _run("envelope", "check", *unit).exit_code == 0
     # `new` records the bound workflow and segment, so it resolves the unit like every unit command.
     refused = _run(
@@ -196,7 +196,7 @@ def test_envelope_check_needs_only_some_anchor_and_new_resolves_the_unit(ambiguo
         ).exit_code
         == 0
     )
-    missing = _run("envelope", "check", "-w", str(ambiguous), "--unit", "docs/proposals")
+    missing = _run("envelope", "check", "-w", str(ambiguous), "--unit", "docs/work/proposals")
     assert missing.exit_code == 2 and "(UNIT_NOT_FOUND)" in missing.stderr
 
 

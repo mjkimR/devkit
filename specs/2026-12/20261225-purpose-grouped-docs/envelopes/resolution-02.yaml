@@ -1,0 +1,12 @@
+kind: resolution
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:22:21.088582Z'
+status: completed
+summary: Host-directed fresh round 6 follows this distinct remedy for review-05 findings 1–4. Retain physical locator candidates before checking status, scope, identity or derivation. Reject empty canonical rule IDs. Diagnose ambiguous targets separately from unrelated ones and verify every local consumer against the exact project passage adopted by that feature in that mode. All 122 focused tests pass.
+findings: []
+assumptions:
+- Reuse models/ids.py#is_rule_slug and models/choices.py#Source._ranges. Keep physical matches and feature adoption provenance in the choices reader because general citation parsing has neither contract.
+checks: {}
+resolves: worker-02.yaml

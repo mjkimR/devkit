@@ -26,13 +26,13 @@ def test_the_glossary_section_carries_six_rules_and_the_code_boundary() -> None:
 
 def test_the_glossary_section_names_the_project_list_the_synonyms_and_the_fallback() -> None:
     section = _glossary_section()
-    assert_rule(section, "project additions and exceptions", "`docs/steering/glossary.md`")
-    assert_rule(section, "`docs/steering/glossary.yaml`", "Avoid entry", "synonym", "cluster")
+    assert_rule(section, "project additions and exceptions", "`docs/reference/background/glossary.md`")
+    assert_rule(section, "`docs/reference/background/glossary.yaml`", "Avoid entry", "synonym", "cluster")
     assert_rule(section, "glossary without the `Owner`, `Avoid` and `Code identifiers` columns")
 
 
 def test_the_seeded_glossary_has_five_columns_and_no_rename_mandate() -> None:
-    assert HEADER in raw("seed/docs/steering/glossary.md").splitlines()
-    glossary = text("seed/docs/steering/glossary.md")
+    assert HEADER in raw("seed/docs/reference/background/glossary.md").splitlines()
+    glossary = text("seed/docs/reference/background/glossary.md")
     assert "## Avoided Generic Nouns" in glossary and "`living-spec-writing` instruction" in glossary
     assert "Authoring Guidelines" not in glossary and "Code symbols (classes, DB tables, API fields)" not in glossary

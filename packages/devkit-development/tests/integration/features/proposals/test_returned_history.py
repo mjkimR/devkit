@@ -18,7 +18,7 @@ from devkit_spec.features.proposals import CreateProposalUseCase, create_spec, h
 
 BUNDLE = "specs/2026-09/20260901-first"
 RETURNED = "---\nid: SPEC-first\ntitle: First attempt\napproach: adaptive-dev\nstatus: returned\naliases: [SPEC-old]\n"
-PROPOSAL = "docs/proposals/PROP-next/proposal.md"
+PROPOSAL = "docs/work/proposals/PROP-next/proposal.md"
 ACCEPTED = "---\nid: PROP-next\ntitle: Next\nstatus: accepted\n"
 
 
@@ -61,7 +61,7 @@ def test_returned_history_and_live_feedback(workspace: Path, write: Write) -> No
 def test_translated_alias_collisions_leave_the_source_intact(workspace: Path, write: Write, alias: str) -> None:
     write(f"{BUNDLE}/spec.md", RETURNED + "---\n")
     write(PROPOSAL, ACCEPTED + f"aliases: [PROP-{alias}]\n---\n")
-    write("docs/proposals/PROP-next/materials/pickup.yaml", "proposal: PROP-next\n")
+    write("docs/work/proposals/PROP-next/materials/pickup.yaml", "proposal: PROP-next\n")
     before = _files(workspace)
     with pytest.raises(ProposalTargetExistsError) as error:
         handoff_proposal(workspace, "next", today=TODAY)
@@ -92,7 +92,7 @@ def test_accepted_status_cannot_override_conflicting_ownership(workspace: Path, 
 def test_a_required_pointer_cannot_be_inserted_in_returned_history(workspace: Path, write: Write) -> None:
     write(PROPOSAL, ACCEPTED + "---\n")
     write(
-        "docs/proposals/PROP-next/decisions/PADR-new.md",
+        "docs/work/proposals/PROP-next/decisions/PADR-new.md",
         "---\nid: PADR-new\nstatus: draft\nsupersedes: [ADR-old]\n---\nSupersedes in part `ADR-old`: parser.\n",
     )
     write(f"{BUNDLE}/spec.md", RETURNED + "---\n")

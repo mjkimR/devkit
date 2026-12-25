@@ -9,7 +9,9 @@ import pytest
 from distsupport.guidance import assert_rule
 from docs_support.bundle_text import raw, text
 
-CAPABILITY = Path(__file__).resolve().parents[6] / "docs/capabilities/documents/CAP-DOCS-documentation-ownership.md"
+CAPABILITY = (
+    Path(__file__).resolve().parents[6] / "docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md"
+)
 
 
 def _fact_rows(markdown: str) -> list[str]:

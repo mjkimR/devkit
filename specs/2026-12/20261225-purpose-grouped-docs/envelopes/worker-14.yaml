@@ -1,0 +1,33 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:14:56.514035Z'
+status: failed
+summary: Resolved worker-13 and review-18 by restoring early competing-copy and explicit previous-source checks. Retained prior prefix coverage and asserted the first blocking path. Tracked .devkit/installation.json (sync output). Host-directed round 9 found one new P1. Rechecked 1,731 targets, 1,704 blueprint paths, 41 draft rules, 859 handoff files, 239 links and 476 prior owners plus two additions. Reconciliation, feedback and final reporting remain pending.
+findings:
+- issue: Disabled Git symlinks suppress the manual move instruction for a default source redirected directly into a previous kind prefix.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:68-73 checks the previous default name, then exits before physical prefix identification at lines 91–113. CAP-DOCS-docs-bundle#conflicting-roots lines 99–100 and AC-02 require an old path and manual remedy. scratch/purpose-grouped-docs/d14-review19/test_order.py:40 failed for both direct redirects with LINK_SYMLINKS_DISABLED and only ENABLE_SYMLINKS. Enabled controls named each old path and the manual move. All exercised paths preserved the tree.
+  failure_condition: The grouped default points directly to docs/steering/context or docs/packages/demo/_archive/steering/context containing PRODUCT.md, docs/materials/impeccable is absent and core.symlinks=false. Default setup exits 2 without identifying the only blocking old path.
+  suggested_action: For setup, defer the disabled-symlinks failure until after checking the resolved default for previous kind prefixes. Preserve the initial competing-copy check, clean disabled-symlinks response and read-only behavior. Test direct project and package redirects with symlinks disabled.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation used worktree cwd, git -C, literal paths, scoped commits and identical before and after HEAD, tree and index snapshots around the independent reviewer. No outside project reads reported. The Host retains the invariant placement correction.
+unverified_areas:
+- No browser available. One-reader filing trial. Historical Markdown links may be stale on a newer checkout. Review-19 remains open.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --tier all -- --basetemp <fresh pytest directory> -n 6 --tb=short -rf at 0b87660e4ceafc12a5aa737b908ba1a6073ffb44 selected mode=full including E2E. 10941 passed and 24 skipped in 421.13s. Only workflow records changed during execution.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at c72c66f00aa763c5c50ef08b4a598bb8f1e5127a. All 26 rules clean.
+  build: SKIP Viewer install, lint, check, 278 tests and build passed at 75d91ecf090a9228a94d2447c421c3b297ef495f per worker-08. Verified unchanged Viewer inputs and build log.
+  probes: FAIL Review-18 repair turned two integration and six real Git failures green. All 105 integration cases and 55 real Git probes passed. Review-19 found two new failures. Real Git replay at c72c66f00 in scratch/purpose-grouped-docs/test_d14_disabled.py confirmed nine failures and 15 controls. All refusals preserved the tree.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: 530102b3dbce9b0a7add4f45307081c26adc4db4
+problem:
+  cause: Host-directed round 9 ends with review-19 finding 1 open. Disabled Git symlinks hide the old path and manual remedy when the grouped default points directly into a previous kind prefix.
+  attempts:
+  - Restored the competing-source check. With no competing old name, symlink configuration still takes precedence over physical prefix identification.
+  recovery: Move the two lines checking core.symlinks immediately before Git metadata lookup, after physical source validation. Retain existing checks and add direct disabled-redirect regression cases. See scratch/purpose-grouped-docs/d14-next and seek fresh Host-directed review.
+activity_effort: high

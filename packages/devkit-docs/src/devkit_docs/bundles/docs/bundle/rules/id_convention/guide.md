@@ -9,7 +9,7 @@ of an ID, and neither are sequence numbers: they collide across parallel branche
 - **What is checked**: the identifier targets below (path, frontmatter ID, `area`, heading token, uniqueness), and
   every Markdown file under `docs/` and `specs/` for date- or number-based references. `README.md` files are not
   identifier targets, but their references are checked.
-- **What is not**: files and directories whose name starts with `.`; references in `docs/materials/` and a namespace's `docs/packages/<name>/materials/`; references
+- **What is not**: files and directories whose name starts with `.`; references in `docs/decisions/materials/` and a namespace's `docs/packages/<name>/decisions/materials/`; references
   in the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`; references
   inside code blocks, indented code, inline code, HTML comments and escapes. Markdown link labels and targets are
   checked.
@@ -23,10 +23,10 @@ of an ID, and neither are sequence numbers: they collide across parallel branche
 
 | Document | Path | ID |
 | :--- | :--- | :--- |
-| ADR | `docs/decisions/{YYYY-MM}/{YYYYMMDD}-{slug}.md` | `ADR-{slug}` |
+| ADR | `docs/decisions/records/{YYYY-MM}/{YYYYMMDD}-{slug}.md` | `ADR-{slug}` |
 | Spec bundle | `specs/{YYYY-MM}/{YYYYMMDD}-{slug}/spec.md`, `plan.md`, `tasks.md`, `reconcile.md` | `SPEC-{slug}`, `PLAN-{slug}`, `TASKS-{slug}`, `reconcile_id: REC-{slug}` |
 | Feedback in a bundle | `specs/{YYYY-MM}/{YYYYMMDD}-{slug}/feedback/{name}.md` | `FB-{name}` |
-| Proposal feedback | `docs/proposals/PROP-{slug}/feedback/{name}.md` | `FB-{name}` |
+| Proposal feedback | `docs/work/proposals/PROP-{slug}/feedback/{name}.md` | `FB-{name}` |
 | Month-level feedback | `specs/{YYYY-MM}/feedback/{YYYYMMDD}-{name}.md` | `FB-{name}` |
 
 `{slug}` and `{name}` are kebab-case and their first segment must contain a letter (`20261014-2024-budget` would
@@ -39,27 +39,27 @@ The ID is the file stem:
 
 | Document | Path | Also required |
 | :--- | :--- | :--- |
-| Capability | `docs/capabilities/{area}/CAP-{AREA}-{slug}.md` | `{AREA}` upper-case letters and digits; `area: {area}` |
-| Use case | `docs/usecases/{area}/UC-{slug}.md` | `area: {area}`; only `README.md` directly under `docs/usecases/` |
-| Architecture | `docs/architecture/ARCH-{slug}.md` or `ARCH-{NN}[-{n}]-{slug}.md` | `{NN}` an arc42 chapter, `{n}` a sub-document (1-9) |
-| Milestone | `MS-{slug}.md` under `docs/roadmap/` or `docs/packages/<name>/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/roadmap/` is misplaced; a done/dropped milestone at the legacy `roadmap/_archive/` or left in `roadmap/` is reported whenever it is among the run's targets |
+| Capability | `docs/behavior/capabilities/{area}/CAP-{AREA}-{slug}.md` | `{AREA}` upper-case letters and digits; `area: {area}` |
+| Use case | `docs/behavior/usecases/{area}/UC-{slug}.md` | `area: {area}`; only `README.md` directly under `docs/behavior/usecases/` |
+| Architecture | `docs/system/architecture/ARCH-{slug}.md` or `ARCH-{NN}[-{n}]-{slug}.md` | `{NN}` an arc42 chapter, `{n}` a sub-document (1-9) |
+| Milestone | `MS-{slug}.md` under `docs/work/roadmap/` or `docs/packages/<name>/work/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/work/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/work/roadmap/` is misplaced; a milestone in `work/roadmap/_archive/` is misplaced and excluded from the index |
 
 The first segment of `{slug}` must contain a letter: `CAP-HARN-001-foo` and `UC-010-bar` are sequence numbers.
 `{NN}` is an arc42 chapter `01`-`11` in arc42's order (`05-1` containers, `05-2` components), except `09` (decisions
-live in `docs/decisions/`); `12` (the glossary) is `docs/steering/glossary.md`. A deep-dive outside the chapters is
+live in `docs/decisions/records/`); `12` (the glossary) is `docs/reference/background/glossary.md`. A deep-dive outside the chapters is
 `ARCH-{slug}`. Chapters: 01 Introduction and Goals, 02 Architecture Constraints, 03 System Scope and Context (C4 L1),
 04 Solution Strategy, 05 Building Block View, 06 Runtime View, 07 Deployment View, 08 Cross-cutting Concepts, 09
 Architecture Decisions, 10 Quality Requirements, 11 Risks and Technical Debts, 12 Glossary.
 
 In a monorepo, a package registered in `[[tool.docs.namespaces]]` of `.devkit/config.toml` keeps its Living Spec
-under `docs/packages/<name>/` with the same layout (`capabilities/`, `usecases/`, `architecture/`). IDs are
+under `docs/packages/<name>/` with the same layout (`behavior/capabilities/`, `behavior/usecases/`, `system/architecture/`). IDs are
 repository-wide, so a slug is unique across `docs/` and every package.
 
 ### Archive placement
 
 A retired capability, use case, UX, architecture, design, domain or operations document lives in its docs root's
-`_archive/`; a planned or active document, or a planned or active milestone, never does. An archive holds only `capabilities/`, `usecases/`, `ux/`, `architecture/`,
-`designs/`, `domain/`, `operations/` and `roadmap/`. An archived file is checked by its logical path, the same path
+`_archive/`; a planned or active document, or a planned or active milestone, never does. An archive holds only `behavior/capabilities/`, `behavior/usecases/`, `behavior/ux/`, `system/architecture/`,
+`system/designs/`, `system/domain/`, `reference/operations/` and `work/roadmap/`. An archived file is checked by its logical path, the same path
 without `_archive/`, so it gets the findings and fixes of the same file in place.
 
 ## 2. Cause of Violation
@@ -67,11 +67,11 @@ without `_archive/`, so it gets the findings and fixes of the same file in place
 - A path off the convention above (wrong depth, an undated or misdated partition, a non-kebab-case name, a dated
   feedback name inside a bundle, a slug whose first segment is a date or sequence number, chapter 09 or 12, a
   capability or use case outside an area directory, a milestone outside the roadmap root and the archive's
-  `roadmap/` of `docs/` and every registered `docs/packages/<name>/`): `Invalid partition path: <what the path must
-  be>`. Nothing else is reported for the file until it is moved; a misplaced milestone stays indexed.
+  `work/roadmap/` of `docs/` and every registered `docs/packages/<name>/`): `Invalid partition path: <what the path must
+  be>`. Nothing else is reported for the file until it is moved.
 - A location that disagrees with the status (not fixable, reported in addition to the file's other findings):
   `Status "<status>" requires the archive: expected <path>` for a retired document or a done or dropped milestone
-  (also one left at the legacy `roadmap/_archive/`), or `Status "<status>" requires a location outside the
+  or `Status "<status>" requires a location outside the
   archive: expected <path>` for a planned or active one.
 - An indexed document under an archive outside its archivable directories (not fixable): `Invalid partition path:
   document is misplaced under the archive <archive>/, which holds only ...`.
@@ -130,9 +130,9 @@ Formal role documents live in a global or registered namespace docs root:
 
 | Document | Path | Also required |
 | :--- | :--- | :--- |
-| Design | `designs/{area}/DESIGN-{slug}/design.md` | the ID is the bundle directory name; `area: {area}` |
-| Domain | `domain/{area}/DOMAIN-{slug}.md` | the ID is the file stem; `area: {area}` |
-| Operations | `operations/OPS-{slug}.md` | the ID is the file stem; no `area` |
+| Design | `system/designs/{area}/DESIGN-{slug}/design.md` | the ID is the bundle directory name; `area: {area}` |
+| Domain | `system/domain/{area}/DOMAIN-{slug}.md` | the ID is the file stem; `area: {area}` |
+| Operations | `reference/operations/OPS-{slug}.md` | the ID is the file stem; no `area` |
 
 Their first H1 is `# [ID] title` matching metadata. Independent Markdown details require peer IDs (a peer bundle for
 a design). Every other file of a design bundle, at any depth, is parent-owned support of its `design.md`; domain and
@@ -146,10 +146,10 @@ a `README.md` under `{ID}/artifacts/` is supporting Markdown.
 - A bundle file whose bundle has no `design.md` with the bundle directory name as its ID: `Invalid partition path:
   bundle has no eligible design.md anchor whose ID is the bundle directory name`.
 - A flat design or domain path, or a design file directly in an area directory: `Invalid partition path: Design
-  must be stored at <root>/designs/{area}/DESIGN-{word-led-slug}/design.md` (`Domain must be stored at
-  <root>/domain/{area}/DOMAIN-{word-led-slug}.md`).
+  must be stored at <root>/system/designs/{area}/DESIGN-{word-led-slug}/design.md` (`Domain must be stored at
+  <root>/system/domain/{area}/DOMAIN-{word-led-slug}.md`).
 - A non-Markdown file other than a dotfile such as `.gitkeep` under a role directory that fits no document or
-  support path of its kind, such as one left at the flat `domain/{ID}/artifacts/` path: `Invalid partition path:
-  file under <root>/domain/ fits no DOMAIN document or support path`. Move it to `<root>/domain/{area}/{ID}/artifacts/` beside its document, or remove it.
+  support path of its kind, such as one left at the flat `system/domain/{ID}/artifacts/` path: `Invalid partition path:
+  file under <root>/system/domain/ fits no DOMAIN document or support path`. Move it to `<root>/system/domain/{area}/{ID}/artifacts/` beside its document, or remove it.
 - Orphan domain or operations support and ID-bearing support fail. Fix never moves files; it writes the bundle
   directory name as a design's `id` and the area directory as `area`.

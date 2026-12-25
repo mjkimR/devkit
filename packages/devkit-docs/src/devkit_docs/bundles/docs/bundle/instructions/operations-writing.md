@@ -7,7 +7,7 @@ description: Read before writing or editing operations/ under a docs root. Defin
 
 1. Read `living-spec-writing.md` "Responsibility and design navigation" for the steps all formal documents share,
    and start from `../templates/operations.md`.
-2. Write the document at `docs/operations/OPS-<slug>.md`, or the same flat path under a registered package docs
+2. Write the document at `docs/reference/operations/OPS-<slug>.md`, or the same flat path under a registered package docs
    root.
 3. Open with a lead paragraph stating the observed symptom and why the obvious evidence is not enough.
 4. Under `## Routing`, route each symptom or state to its existing action owner through a

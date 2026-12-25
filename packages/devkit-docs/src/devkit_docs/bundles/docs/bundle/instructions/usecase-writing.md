@@ -1,6 +1,6 @@
 ---
 name: usecase-writing
-description: Read before writing or editing a use case (docs/usecases/). Defines the goal, the main success scenario, extensions keyed to its steps, postconditions and Example Mapping to Given/When/Then scenarios.
+description: Read before writing or editing a use case (docs/behavior/usecases/). Defines the goal, the main success scenario, extensions keyed to its steps, postconditions and Example Mapping to Given/When/Then scenarios.
 ---
 
 # Use Case Writing

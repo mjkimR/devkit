@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:10:51.770520Z'
+status: completed
+summary: round 9; REVISE. Review-18's competing default now takes precedence over symlink and containment errors. A direct redirect into a previous project or package prefix still loses the manual remedy when Git symlinks are disabled. Resolution-12 justifies the changed chained-path expectations. The matrix and exact path and tree assertions remain intact.
+findings:
+- issue: Disabled Git symlinks suppress the manual move instruction for a default source redirected directly into a previous kind prefix.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:68-73 checks the previous default name, then exits before physical prefix identification at lines 91–113. CAP-DOCS-docs-bundle#conflicting-roots lines 99–100 and AC-02 require an old path and manual remedy. scratch/purpose-grouped-docs/d14-review19/test_order.py:40 failed for both direct redirects with LINK_SYMLINKS_DISABLED and only ENABLE_SYMLINKS. Enabled controls named each old path and the manual move. All exercised paths preserved the tree.
+  failure_condition: The grouped default points directly to docs/steering/context or docs/packages/demo/_archive/steering/context containing PRODUCT.md, docs/materials/impeccable is absent and core.symlinks=false. Default setup exits 2 without identifying the only blocking old path.
+  suggested_action: For setup, defer the disabled-symlinks failure until after checking the resolved default for previous kind prefixes. Preserve the initial competing-copy check, clean disabled-symlinks response and read-only behavior. Test direct project and package redirects with symlinks disabled.
+  resolution: open
+  severity: P1
+assumptions:
+- This finding concerns a physical previous prefix without the competing name required by review-18. Review-17 concerned successful writes. Neither earlier failure condition recurs.
+- Task 5 requires grouped live work, preflight refusal, retries and historical preservation. This batch changes shell preflight, tests, generated receipt hashes and workflow records. No persisted format, domain lifecycle, operations route, Viewer behavior or historical lookup changed.
+- Isolation was emulated with explicit worktree cwd, scoped Git commands, matching caller-owned HEAD, index and tree snapshots and probe writes confined to d14-review19. No external project reads, earlier probe reads, staging, commits or tracked writes. Approved uv commands used the runtime and cache.
+unverified_areas:
+- The ordering probe used real filesystem links and synthetic read-only Git responses. Caller owns independent real Git replay and completion of outstanding checks.
+checks:
+  diff: PASS git diff --check, seven-path scope, sh -n, matching SHA-256 for source and all three installed projections and receipt entries, unchanged HEAD.
+  probes: FAIL uv run pytest -p no:cacheprovider -qs --tb=short scratch/purpose-grouped-docs/d14-review19/test_order.py. Two failures, three exercised passing controls and one inapplicable case returned early.
+  tests: SKIP Caller reported 105 integration cases and 55 real Git probes passed on 0b87660e4ceafc12a5aa737b908ba1a6073ffb44. Only reverify-17 followed. Full affected suite including E2E running at dispatch.
+  lint: SKIP Caller reported just lint-check passed. Type, sync and CI rules checks running at dispatch.
+  build: SKIP Caller reported unchanged Viewer inputs with install, lint, check, 278 tests and build passed at 75d91ecf0.
+diff_scope:
+  base: 03a54110334ea68b0411e02667da878385b8096e
+  head: c72c66f00aa763c5c50ef08b4a598bb8f1e5127a

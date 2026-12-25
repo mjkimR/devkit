@@ -2,6 +2,8 @@
 	import SupportingArtifact from './features/document/SupportingArtifact.svelte';
 	import { hasFormalContext, isArtifactPath } from './api/identity';
 	import {
+		evidenceAnchor,
+		unindexedEvidence,
 		indexDocuments,
 		parseBlob,
 		renderDocument,
@@ -178,6 +180,7 @@
 			? knowledgeRequest
 			: { path: '', anchor: '' };
 
+	let fileSignal: AbortSignal;
 	// Only the current request may publish state.
 	$effect(() => {
 		const path = currentPath;
@@ -185,6 +188,7 @@
 		branch;
 		const id = ++generation;
 		const controller = new AbortController();
+		fileSignal = controller.signal;
 		fileSupport = null;
 		if (repository && view === 'files') {
 			if (path.endsWith('/') || path === '') {
@@ -303,10 +307,14 @@
 
 	const renderedFile = $derived(
 		relationSubject
-			? renderDocument(relationSubject, [
+			? renderDocument(
 					relationSubject,
-					...relationIndex.documents.filter((doc) => doc.path !== relationSubject.path)
-				])
+					[
+						relationSubject,
+						...relationIndex.documents.filter((doc) => doc.path !== relationSubject.path)
+					],
+					relationIndex.files
+				)
 			: null
 	);
 	async function scrollFileFragment(fragment: string) {
@@ -329,6 +337,16 @@
 			...(hostEl?.querySelectorAll<HTMLElement>('.content-viewport [id]') ?? [])
 		].find((node) => node.id === fragment || node.id === documentAnchor(path) + '--' + fragment);
 		target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+	}
+	async function followDocument(path: string, fragment = '') {
+		const origin = relationSubject;
+		const anchor = origin && evidenceAnchor(origin.path, path);
+		if (origin && anchor && !relationIndex.files) {
+			const signal = fileSignal;
+			path = await unindexedEvidence(source, signal, origin, anchor, path);
+			if (signal.aborted) return;
+		}
+		navigateDocument(path, fragment);
 	}
 	function navigateDocument(path: string, fragment = '') {
 		fileAnchor = fragment;
@@ -505,7 +523,7 @@
 						relationFiles={relationIndex.files ?? []}
 						{relationLoading}
 						relationErrors={relationIndex.errors}
-						onRelationOpen={navigateDocument}
+						onRelationOpen={followDocument}
 						onReloadRelations={reloadRelations}
 					/>
 				{/if}

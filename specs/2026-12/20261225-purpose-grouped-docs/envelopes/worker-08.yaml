@@ -1,0 +1,39 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:02:35.321809Z'
+status: failed
+summary: Applied the grouped-only live contract and restored Viewer archive parity, rendered workflow checks, physical package preflight and pinned milestone lookup. Tracked .devkit/installation.json (sync output). Rechecked 1731 reconcile targets, 859 mapped files, 476 preserved owners, 239 links and 41 draft names. Review-13 found a recurring write bypass. Reconciliation, feedback and final report remain open.
+findings:
+- issue: 'recurs: review-12.yaml #1; Explicit setup bypasses the conflict check when the grouped source itself is a symlink.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:71-80,160,218 compares resolved and literal paths. Probe test_order.py:27 saw implicit exit 2 and explicit LINK_CLEAN exit 0 with a new link and changed excludes. test_previous.py:18 reproduced the writes through a symlink at the old source.
+  failure_condition: Both source directories contain PRODUCT.md. The grouped directory links to an in-worktree directory and the caller names the grouped default explicitly. A symlink at the previous source also permits selecting it directly.
+  suggested_action: Check requested default and previous paths and physical destinations before mutation. Cover symlinks at both source directories and preserve independent custom sources and read-only inspection.
+  resolution: open
+  severity: P1
+- issue: Explicit setup omits the manual move instruction when only the old source exists.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:62-64,71,79-80 requires the directory before checking old files. Probe test_order.py:28 saw exit 2 with only LINK_SOURCE_INVALID and FIX_SOURCE.
+  failure_condition: The old source contains PRODUCT.md. The grouped directory is absent and setup receives the explicit grouped path.
+  suggested_action: Check explicit default spellings before requiring the grouped directory. Assert the old path, manual remedy and unchanged tree for relative and absolute arguments.
+  resolution: open
+  severity: P1
+assumptions:
+- The Host ordered a fresh review loop under decision 02 and retains the invariant proposal placement correction. Codex isolation was emulated with explicit worktree paths, scoped commits and matching HEAD, tree and real index digest for all three reviewers. No outside project reads reported.
+unverified_areas:
+- No browser tool. Literal historical Markdown links can be stale on a newer checkout. The filing trial is one reader. Fresh reconciliation and final checks remain after recovery.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --tier all -- --basetemp <fresh isolated pytest directory> --tb=short -rf -n 6 selected mode=full at 2a972fe171e184e25b10c8f21b376de16446a593. 10864 passed and 24 skipped including E2E. Only the review record changed during execution. The earlier dispatch timeout also passed both cases in isolation. Focused tests passed 133 and 47 after the two repair batches.
+  lint: PASS just lint-check, just check, uv run devkit sync --check, uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 with 26 clean rules at c35d46ad5a9c74d3b5dab755b4ec82c61ccecbcf. Only review records changed afterward.
+  build: PASS Viewer install, lint, check, taskset -c 0-3 just viewer test with 278 passes and just viewer build at 75d91ecf090a9228a94d2447c421c3b297ef495f. Viewer inputs unchanged.
+  probes: FAIL review-13 reproduced an explicit symlink write and an absent manual remedy.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: d5b3f1c866f5b9a32316330a50a730da96f3969f
+problem:
+  cause: Round 3 ended with two open P1 findings in review-13. Review-12 finding 1 recurs for a symlink at the requested default. An absent grouped directory also hides the manual remedy on explicit setup.
+  attempts:
+  - Rejected real competing files for implicit setup. Checked physical paths for explicit setup and tested relative, absolute, alias and previous paths. A symlink at either source changes its resolved name and bypasses the literal comparison. Directory resolution precedes the explicit remedy.
+  recovery: Check requested and resolved source identity before mutation, including explicit relative and absolute defaults before directory resolution. Verify old-only and symlink cases with unchanged link and exclude snapshots. Keep unrelated custom sources and grouped read-only inspection. Commit the resolution with repairs and request a fresh Host-directed round.
+activity_effort: high

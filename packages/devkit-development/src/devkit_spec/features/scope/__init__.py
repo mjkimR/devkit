@@ -4,7 +4,7 @@
 finds the registry and the worktree's token, ``flow`` runs a worktree's creation registration and release, and
 ``services.collection`` is the Host's explicit observation (``devkit spec scope collect``). The purpose is detection
 before parallel work runs, never exclusive ownership. Contract: ``CAP-COLL-work-scope-registry``
-(``docs/capabilities/collaboration/``).
+(``docs/behavior/capabilities/collaboration/``).
 """
 
 from devkit_spec.features.scope.models.deadline import Deadline

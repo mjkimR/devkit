@@ -22,7 +22,7 @@ Step 3 to extend. Leave each of these in place and record it with the reason for
 
 - an `open` item;
 - an item of a spec bundle whose `spec.md` is not `completed`, or of a proposal that still exists under
-  `docs/proposals/`;
+  `docs/work/proposals/`;
 - an item a current document outside this run's deletions references (`uv run devkit docs refs <ID> --direction in`;
   completed spec bundles are work history and do not count);
 - an item an unmerged local branch references or changes: its ID or path appears in
@@ -30,14 +30,14 @@ Step 3 to extend. Leave each of these in place and record it with the reason for
   `git branch --no-merged HEAD --format='%(refname:short)'` lists;
 - a file that fails `uv run devkit rules check <file>` or has an unknown status.
 
-Feedback under `docs/materials/` stays as written.
+Feedback under `docs/decisions/materials/` stays as written.
 
 ## Step 2: Group
 
 - Separate eligible resolved items for deletion without a record or alias. Apply the same exclusion checks to
   existing resolved consolidated records and every alias they carry.
 - Group each remaining eligible item by the capability area that covers its `target`, judged from the target, title
-  and evidence: a `docs/capabilities/<area>/` directory, or `capabilities/<area>/` of a package namespace; an item no
+  and evidence: a `docs/behavior/capabilities/<area>/` directory, or `behavior/capabilities/<area>/` of a package namespace; an item no
   area covers goes to `other`. A misgrouped entry is accepted; to move it at a later run, move the entry and its
   alias to the record of the right area and the same status, and delete no file.
 - Split each area into one group per area and status.
@@ -60,7 +60,7 @@ entries and aliases to that file in place and update its `summary`. Otherwise cr
 id: FB-consolidated-<area>-<status>
 title: <Area> feedback, <status>
 summary: <One English sentence naming the area's recurring symptoms; the search ranks it.>
-target: docs/capabilities/<area>/
+target: docs/behavior/capabilities/<area>/
 status: <status>
 created_at: <YYYY-MM-DD of the first run>
 aliases:
@@ -77,7 +77,7 @@ aliases:
 ```
 
 - Frontmatter holds only these seven fields. `target` is the area directory
-  (`docs/packages/<namespace>/capabilities/<area>/` in a package namespace, `other` for the `other` group). `aliases`
+  (`docs/packages/<namespace>/behavior/capabilities/<area>/` in a package namespace, `other` for the `other` group). `aliases`
   lists every retired ID and every alias a member declared. Write no observation field (`scope`, `kind`,
   `category`, `origin`, `severity`, `recurring`).
 - Write one entry per retired ID, keyed by an H2 of that ID, with exactly the three lines and no dates or evidence.

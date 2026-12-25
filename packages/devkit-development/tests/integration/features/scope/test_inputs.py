@@ -60,9 +60,9 @@ def test_from_proposal(repo: Path) -> None:
 
     bare = from_proposal(repo, "bare")
     assert bare.docs == [] and _reasons(bare) == {"target-docs.md": "missing-target-docs"}
-    write(repo, "docs/proposals/PROP-bare/target-docs.md", "---\nid: PROP-bare-target\n---\n")
+    write(repo, "docs/work/proposals/PROP-bare/target-docs.md", "---\nid: PROP-bare-target\n---\n")
     assert _reasons(from_proposal(repo, "bare")) == {"target-docs.md": "no-targets"}
-    write(repo, "docs/proposals/PROP-single.md", "---\nid: PROP-single\nstatus: draft\n---\n")
+    write(repo, "docs/work/proposals/PROP-single.md", "---\nid: PROP-single\nstatus: draft\n---\n")
     assert _reasons(from_proposal(repo, "single")) == {"target-docs.md": "missing-target-docs"}
     with pytest.raises(ProposalNotFoundError):
         from_proposal(repo, "nope")
@@ -79,7 +79,7 @@ def test_from_spec(repo: Path) -> None:
     }
     assert _reasons(scope) == {
         "N/A": "not-a-path",
-        "docs/capabilities/": "excluded-tree",
+        "docs/behavior/capabilities/": "excluded-tree",
         "src/**": "invalid-path",
         CAP_B: "waived",
     }
@@ -109,7 +109,7 @@ def test_formal_declarations_refuse_explicit_shared_workspaces(repo: Path) -> No
         from_spec(repo, unit)
     write(
         repo,
-        "docs/proposals/PROP-new/proposal.md",
+        "docs/work/proposals/PROP-new/proposal.md",
         "---\nid: PROP-new\ntitle: T\nsummary: S\ncreated: 2026-10-01\napproach: unassigned\nstatus: queued\n---\n"
         "## Request\nDo it\n## Rationale\nNeeded\n",
     )
@@ -140,7 +140,7 @@ def test_a_declared_feedback_file_of_another_bundle_is_a_file_scope(repo: Path) 
         f"{OTHER}/feedback/",
         f"{OTHER}/feedback/*.md",
         f"{SPEC}/feedback/own.md",
-        "docs/capabilities/x/feedback/x.md",
+        "docs/behavior/capabilities/x/feedback/x.md",
     )
     scope = from_spec(repo, SPEC)
     assert {(item.path, item.kind, item.source) for item in scope.code} == {
@@ -153,7 +153,7 @@ def test_a_declared_feedback_file_of_another_bundle_is_a_file_scope(repo: Path) 
         f"{OTHER}/feedback/": "excluded-tree",
         f"{OTHER}/feedback/*.md": "invalid-path",
         f"{SPEC}/feedback/own.md": "excluded-tree",
-        "docs/capabilities/x/feedback/x.md": "excluded-tree",
+        "docs/behavior/capabilities/x/feedback/x.md": "excluded-tree",
     }
 
 
@@ -187,10 +187,10 @@ def test_two_units_resolving_the_same_feedback_overlap(repo: Path) -> None:
 
 
 def test_package_targets_keep_shared_code_candidates(repo: Path) -> None:
-    target = "docs/packages/p/capabilities/core/CAP-CORE-shared.md"
+    target = "docs/packages/p/behavior/capabilities/core/CAP-CORE-shared.md"
     write(repo, target, "---\nid: CAP-CORE-shared\nstatus: active\nentrypoints: [src/shared.py]\n---\n")
     for slug in ("one", "two"):
-        write(repo, f"docs/proposals/PROP-{slug}/target-docs.md", f"---\ntargets:\n  - file: {target}\n---\n")
+        write(repo, f"docs/work/proposals/PROP-{slug}/target-docs.md", f"---\ntargets:\n  - file: {target}\n---\n")
     a, b = from_proposal(repo, "one"), from_proposal(repo, "two")
     assert [item.path for item in a.code] == ["src/shared.py"]
     docs, code = _overlap(a, b)
@@ -270,7 +270,7 @@ def test_a_candidate_only_path_no_longer_overlaps(repo: Path) -> None:
     [
         None,
         "---\nid: TASKS-x\n---\n<!-- devkit:skeleton -->\n- [ ] **Task 1.1**: Core\n  - **_Boundary**: `src/b/`\n",
-        _boundary("N/A", "<target area>", "`docs/capabilities/`", "`specs/2026-10/`", "`src/**`"),
+        _boundary("N/A", "<target area>", "`docs/behavior/capabilities/`", "`specs/2026-10/`", "`src/**`"),
     ],
     ids=["missing", "skeleton", "no-code-path"],
 )

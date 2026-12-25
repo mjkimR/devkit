@@ -53,4 +53,4 @@ def test_no_bundle_source_names_the_old_glossary_path(source: str) -> None:
     ],
 )
 def test_the_glossary_guidance_names_the_steering_path(source: str) -> None:
-    assert "`docs/steering/glossary.md`" in text(source)
+    assert "`docs/reference/background/glossary.md`" in text(source)

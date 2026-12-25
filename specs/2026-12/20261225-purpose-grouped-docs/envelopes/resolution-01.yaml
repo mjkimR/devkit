@@ -1,0 +1,10 @@
+kind: resolution
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:04:36.810988Z'
+status: completed
+summary: Host-authorized fresh round 5 follows this recovery of review-04 findings 1 to 3. Identify a passage by snapshot path, offset and exact text, select the containing rule and its status, and refuse mixed evidence. Preserve the originating feature and fragment until each explicit refinement validates. The original 21 regression cases failed 15 times before repair. Four adoption and parent combinations plus an ambiguous owner extend coverage. All 90 choices tests pass.
+findings: []
+checks: {}
+resolves: worker-01.yaml

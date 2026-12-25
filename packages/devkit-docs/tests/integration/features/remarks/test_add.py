@@ -85,10 +85,10 @@ def test_add_chooses_the_docs_root(
     project: Path, docs: Callable[..., Result], doc: Callable[..., str], digest: Callable[[str], str]
 ) -> None:
     (project / ".devkit/config.toml").write_text(NAMESPACE_CONFIG, encoding="utf-8")
-    beta = project / "docs/packages/pkg/capabilities/y/CAP-Y-beta.md"
+    beta = project / "docs/packages/pkg/behavior/capabilities/y/CAP-Y-beta.md"
     beta.parent.mkdir(parents=True)
     beta.write_text(doc("CAP-Y-beta", area="beta"), encoding="utf-8")
-    both = project / "docs/packages/pkg/capabilities/y/CAP-Y-alpha.md"
+    both = project / "docs/packages/pkg/behavior/capabilities/y/CAP-Y-alpha.md"
     both.write_text(doc("CAP-Y-alpha", area="alpha"), encoding="utf-8")
 
     def added(*args: str) -> str:
@@ -193,7 +193,7 @@ def test_add_names_every_failing_input_and_writes_nothing(
 def test_add_refuses_a_malformed_slug_and_an_area_without_a_directory(
     project: Path, docs: Callable[..., Result], doc: Callable[..., str]
 ) -> None:
-    (project / "docs/capabilities/x/CAP-X-odd.md").write_text(doc("CAP-X-odd", area="a/b"), encoding="utf-8")
+    (project / "docs/behavior/capabilities/x/CAP-X-odd.md").write_text(doc("CAP-X-odd", area="a/b"), encoding="utf-8")
     result = docs("add", "a/b", "--kind", "caveat", "--target", "CAP-X-alpha", "--slug", "Bad_slug", "--body", "B.")
     assert result.exit_code == 2 and "REMARK_INPUT_INVALID" in result.output
     assert "--slug Bad_slug" in result.output and "single path segment" in result.output

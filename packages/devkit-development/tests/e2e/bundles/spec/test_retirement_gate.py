@@ -10,15 +10,15 @@ import pytest
 from spec_support.delivery import _devkit, _make_synced_repo
 from spec_support.scope import GIT_ENV, git, write
 
-PROP = "docs/proposals/PROP-api"
+PROP = "docs/work/proposals/PROP-api"
 ANCHOR = PROP + "/proposal.md"
-OTHER = "docs/proposals/PROP-other"
+OTHER = "docs/work/proposals/PROP-other"
 
 
 def _proposal(repo, name="api", status="draft", extra=""):
     return write(
         repo,
-        f"docs/proposals/PROP-{name}/proposal.md",
+        f"docs/work/proposals/PROP-{name}/proposal.md",
         f'---\nid: PROP-{name}\nstatus: {status}\n"workflow": sdd-proposal\n{extra}---\n',
     )
 

@@ -16,14 +16,15 @@ from devkit_core.core import FrontmatterError, GitError, run_git
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.git import run_git_result
 from devkit_core.core.yaml import safe_load
-from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
+from devkit_dist.base.docs_layout import grouped_path, previous_path
+from devkit_docs.base.layout import PROPOSALS, is_proposal_anchor, is_spec_anchor, unnamespaced
 from devkit_docs.features.documents.services.workspace import classify_workspace
 from devkit_docs.features.governance import document_index
 
 from devkit_spec.base.axes import DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS, is_sdd_owned, spec_workflow
 from devkit_spec.features.governance.services.retirement import retirement_matches
 
-PROPOSAL = re.compile(r"docs/proposals/(PROP-([a-z0-9]+(?:-[a-z0-9]+)*))/proposal\.md")
+PROPOSAL = re.compile(r"docs/(?:work/)?proposals/(PROP-([a-z0-9]+(?:-[a-z0-9]+)*))/proposal\.md")
 _DECISION = re.compile(r"(\d{2,})-(.+)\.yaml")
 
 
@@ -125,7 +126,7 @@ def _head(snapshot: Snapshot) -> str:
     return head
 
 
-def _deletions(snapshot: Snapshot, head: str, pathspec: str) -> list[str]:
+def _deletions(snapshot: Snapshot, head: str, *pathspec: str) -> list[str]:
     """``<commit> <parents>`` of each commit between the snapshot's base and ``head`` that deletes ``pathspec``."""
     return (
         run_git(
@@ -137,7 +138,7 @@ def _deletions(snapshot: Snapshot, head: str, pathspec: str) -> list[str]:
             "--format=%H %P",
             f"{snapshot.base}..{head}",
             "--",
-            pathspec,
+            *pathspec,
         )
         .decode()
         .splitlines()
@@ -149,7 +150,8 @@ def removed_proposals(snapshot: Snapshot) -> set[str]:
     if snapshot.mode != "ci":
         return set()
     result = set()
-    for entry in _deletions(snapshot, _head(snapshot), "docs/proposals/*/proposal.md"):
+    paths_to_check = [f"{prefix}/*/proposal.md" for prefix in (PROPOSALS, previous_path(PROPOSALS))]
+    for entry in _deletions(snapshot, _head(snapshot), *paths_to_check):
         commit, *parents = entry.split()
         for parent in parents:
             paths = (
@@ -163,7 +165,7 @@ def removed_proposals(snapshot: Snapshot) -> set[str]:
                     parent,
                     commit,
                     "--",
-                    "docs/proposals/*/proposal.md",
+                    *paths_to_check,
                 )
                 .decode(errors="surrogateescape")
                 .split("\0")
@@ -234,7 +236,7 @@ def _approval(tree: Tree, bundle: str, workflow: str) -> dict[str, Any] | None:
     return None
 
 
-def _handoff(before: Tree, after: Tree, source: dict[str, Any], slug: str, final: Tree) -> bool:
+def _handoff(before: Tree, after: Tree, source: dict[str, Any], slug: str, final: Tree, directory: str) -> bool:
     kind = source.get("task_kind", DEFAULT_TASK_KIND)
     namespace = source.get("namespace", "global")
     if not isinstance(namespace, str) or not namespace.strip():
@@ -250,7 +252,7 @@ def _handoff(before: Tree, after: Tree, source: dict[str, Any], slug: str, final
     ):
         return False
     origin = source["id"]
-    accepted = _approval(before, f"docs/proposals/{origin}", PROPOSAL_WORKFLOW)
+    accepted = _approval(before, directory, PROPOSAL_WORKFLOW)
     if accepted is None:
         return False
     note = accepted.get("note", "").strip()
@@ -287,18 +289,28 @@ def verified_removal(snapshot: Snapshot, anchor: str) -> bool:
         source = before.metadata(anchor)
         if source.get("id") != proposal or source.get("workflow") != PROPOSAL_WORKFLOW:
             return False
-        directory = f"docs/proposals/{proposal}"
+        directory = anchor.rsplit("/", 1)[0]
         if any(name == directory or name.startswith(directory + "/") for name in after.files):
             return False
         if snapshot.mode == "ci" and any(
             path == directory or path.startswith(directory + "/") for path, _, _ in snapshot.files
         ):
             return False
+        # A layout move retains exactly the same formal owner in the deletion commit and final snapshot.
+        other = grouped_path(anchor)
+        if other != anchor and other in after.files:
+            if other in before.files:
+                return False
+            for tree in (after, Tree(snapshot.root, snapshot.tree)):
+                moved = tree.metadata(other)
+                if moved.get("id") != proposal or moved.get("workflow") != PROPOSAL_WORKFLOW:
+                    return False
+            return True
         matches = [parts for value in declarations if len(parts := value.split()) >= 2 and parts[1] == proposal]
         if not matches:
-            return _handoff(before, after, source, slug, Tree(snapshot.root, snapshot.tree))
+            return _handoff(before, after, source, slug, Tree(snapshot.root, snapshot.tree), directory)
         [declaration] = matches
-        return retirement_matches(before, after, source, declaration)
+        return retirement_matches(before, after, source, declaration, directory)
     except (GitError, FrontmatterError, ValueError, yaml.YAMLError):
         # Missing, ambiguous or unreadable evidence never releases an anchor.
         return False

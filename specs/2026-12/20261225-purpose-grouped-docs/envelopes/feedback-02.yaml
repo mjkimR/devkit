@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:38:49.252262Z'
+status: completed
+summary: Swept repository and upstream friction since the return. Recorded FB-setup-git-no-lazy-fetch for the undocumented Git feature requirement. Five historical hits concerned different symptoms, including the release recipe prerequisites. No critical observations.
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0

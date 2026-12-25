@@ -65,7 +65,7 @@ def test_registration_failure_is_silent_after_a_successful_handoff(accepted_work
 
     assert registered is None
     assert (root / handed.dir / "spec.md").is_file()
-    assert not (root / "docs/proposals/PROP-handoff/proposal.md").exists()
+    assert not (root / "docs/work/proposals/PROP-handoff/proposal.md").exists()
     assert load_token(session.location.token_path) == "existing-token"
     codes = [notice.code for notice in completed.notices]
     assert "SPEC_PROPOSAL_UNBOUND" in codes

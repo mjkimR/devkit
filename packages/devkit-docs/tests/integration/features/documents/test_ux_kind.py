@@ -14,7 +14,7 @@ from devkit_docs.features.documents import DocumentIndex, Kind
 from devkit_docs.features.governance.usecases.document_summary import DocumentSummaryRule
 from devkit_docs.features.governance.usecases.spec_format import SpecFormatRule
 
-LOGIN = "docs/ux/account/UX-login.md"
+LOGIN = "docs/behavior/ux/account/UX-login.md"
 TEXT = (
     "---\nid: UX-login\ntitle: Login screen\n"
     'summary: "The login screen where a person signs in with an email address and a password."\n'
@@ -41,10 +41,10 @@ def test_a_ux_document_is_indexed_listed_and_searched(workspace: Path, write: Wr
 def test_format_and_summary_rules_check_ux_documents(tmp_path: Path) -> None:
     files = {
         LOGIN: TEXT.replace("status: draft\n", ""),
-        "docs/packages/api/ux/account/UX-pick.md": "---\nid: UX-pick\ntitle: Pick\nstatus: planned\n---\n# [UX-pick] P\n",
+        "docs/packages/api/behavior/ux/account/UX-pick.md": "---\nid: UX-pick\ntitle: Pick\nstatus: planned\n---\n# [UX-pick] P\n",
         ".devkit/config.toml": '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n',
     }
     formats = [(v.file, v.message) for v in check(SpecFormatRule(), tmp_path, files)]
     assert formats == [(LOGIN, "frontmatter is missing the required field 'status'")]
     summaries = [(v.file, v.message) for v in check(DocumentSummaryRule(), tmp_path)]
-    assert ("docs/packages/api/ux/account/UX-pick.md", "UX-pick has no summary") in summaries
+    assert ("docs/packages/api/behavior/ux/account/UX-pick.md", "UX-pick has no summary") in summaries

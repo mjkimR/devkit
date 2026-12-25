@@ -349,7 +349,7 @@ def _check_kind_fields(
     summary: str,
     settles: tuple[Settle, ...] = (),
 ) -> None:
-    """The fields each kind carries, and the statuses they allow (``docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md``)."""
+    """The fields each kind carries, and the statuses they allow (``docs/behavior/capabilities/delivery/CAP-DLV-workflow-envelopes.md``)."""
     if questions and kind != WORKER:
         raise EnvelopeFormatError("questions: only a worker envelope carries questions")
     if (answers or answers_to or settles) and kind != ANSWER:

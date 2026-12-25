@@ -1,0 +1,45 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T08:44:53.870999Z'
+status: completed
+review: review-02.yaml
+summary: round 2; resolved all five findings. Exact links count distinct passages, derived premises check overlap within the same source, directly selected owners expose broken refinements, and the legacy target reports both conflicting paths. Added the sorted layout path contribution to the graph identity recipe. Fresh review follows for changed observable behavior.
+findings:
+- issue: An exact adoption loses a passage declared identically for all and the selected mode.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:245–262. Identical #value and Basis for all and run yielded one row with a whole owner and ambiguous clause adoption with the exact fragment.'
+  failure_condition: Overlapping declarations count as multiple passages before deduplication on exact adoption.
+  suggested_action: Resolve distinct passages before testing ambiguity. Preserve diagnostics for conflicting bases and exercise the exact fragment.
+  resolution: resolved
+  severity: P1
+- issue: A broader premise can still use the derived clause itself as proof.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:165–177. A premise adding Everyone follows to Host chooses returned the derived Host chooses without a notice.
+  failure_condition: A premise containing a derived clause plus adjacent text escapes the one-way substring check.
+  suggested_action: Check source span overlap in either direction, retaining independent adjacent premises.
+  resolution: resolved
+  severity: P1
+- issue: A selected feature can silently discard its own invalid package refinement.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:325–355,398–414. A mobile feature with a missing refinement fragment and global adoption warned only on full mobile selection.
+  failure_condition: A direct owner with an invalid refinement has no seeds and no matching adopted target.
+  suggested_action: Diagnose directly selected refinements and exclude unrelated sibling modes.
+  resolution: resolved
+  severity: P1
+- issue: Targeting a legacy package glossary alone can hide a mixed root.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/steering_documents.py:80–97. Targeted docs/packages/api/glossary.md returned no violation with steering/glossary.yaml and reference/background/README.md, contrary to CAP-GOV-spec-rules §3.14.
+  failure_condition: Neither mixed witness is targeted and the conflict handler skips the targeted legacy glossary.
+  suggested_action: Report the conflict at the targeted glossary with both witnesses and a reconciliation remedy.
+  resolution: resolved
+  severity: P1
+- issue: The graph snapshot identity recipe omits the new sorted path-only contribution.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py:53–67,104–108,178–182. DESIGN-document-graph-refresh lines 29–40 stop after the content digests.
+  failure_condition: A register or binary support path changes identity beyond the recipe.
+  suggested_action: Document path eligibility, exclusions, ordering, encoding and absence of content reads.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 6 failing triggers before the fix and one independent adjacent premise control. All 83 choice and steering cases passed afterward.
+  lint: PASS scoped Ruff and Pyright and devkit sync --check
+diff_scope:
+  base: 1eaa42c77645c67763ad8279d47ca61abb7455ed
+  head: 6cccc5fb18fd063e0544492efa344a8d73936057

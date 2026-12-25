@@ -13,8 +13,8 @@ from docs_support.types import Write
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.governance.usecases.document_reference import DocumentReferenceRule
 
-ARCHIVED = "docs/_archive/capabilities/a/CAP-A-old.md"
-NAMESPACED = "docs/packages/api/_archive/capabilities/a/CAP-A-gone.md"
+ARCHIVED = "docs/_archive/behavior/capabilities/a/CAP-A-old.md"
+NAMESPACED = "docs/packages/api/_archive/behavior/capabilities/a/CAP-A-gone.md"
 CONFIG = '[[tool.docs.namespaces]]\nname = "api"\npath = "services/api"\n'
 
 
@@ -31,7 +31,9 @@ def _files() -> dict[str, str]:
             "CAP-A-old", f"# [CAP-A-old] Old\n\n{rules}", status="retired", area="a", aliases="[CAP-A-older]"
         ),
         NAMESPACED: _doc("CAP-A-gone", f"# [CAP-A-gone] Gone\n\n{rules}", status="retired", area="a"),
-        "docs/usecases/a/UC-a.md": _doc("UC-a", "Cites `CAP-A-old#old` and `CAP-A-gone#old`.\n", status="active"),
+        "docs/behavior/usecases/a/UC-a.md": _doc(
+            "UC-a", "Cites `CAP-A-old#old` and `CAP-A-gone#old`.\n", status="active"
+        ),
     }
 
 

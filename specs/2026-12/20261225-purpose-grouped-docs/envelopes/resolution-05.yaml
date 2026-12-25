@@ -1,0 +1,12 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:10:54.800149Z'
+status: completed
+summary: Host-directed fresh round 9 follows the review-08 recovery. Measure premise coverage over non-whitespace runs at their physical offsets. Trace explicit forward links for diagnostics separately from adoption and row selection. Both P1 failures reproduced at 7739c09b8. All 260 focused tests and 38 strict CLI comparisons now match expectations.
+findings: []
+assumptions:
+- Reuse services/choices.py#ChoiceReader.resolve and _matches for aliases and passage identities. Keep ChoiceReader._reaches separate because invalid scope, mode or fragment can identify a diagnostic target without granting adoption. A missing fragment identifies a subject only when the owner names one.
+checks: {}
+resolves: worker-05.yaml

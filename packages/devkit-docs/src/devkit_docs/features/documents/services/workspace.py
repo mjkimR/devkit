@@ -124,7 +124,7 @@ def _verified(root: Path, spec: Document) -> bool:
     if retained is None:
         return False
     path, text, files = retained
-    source = parse_document(path, text)
+    source = parse_document(path, text, pinned=True)
     if source is None or classify(source, text, companions(root, path, files)).kind != "neutral":
         return False
     namespace = path.split("/")[2] if path.startswith("docs/packages/") else GLOBAL

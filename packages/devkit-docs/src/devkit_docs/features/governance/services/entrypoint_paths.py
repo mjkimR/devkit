@@ -7,7 +7,7 @@ colon (drive), a glob character (``*?[]``), NUL or a line break is invalid. Path
 case-sensitively: ``src/a`` covers ``src/a/b.py`` but not ``src/ab``.
 
 The kinds whose table row allows ``entrypoints`` carry them: capability and use case documents under
-``docs/capabilities/`` or ``docs/usecases/``, and design bundle anchors ``docs/designs/<area>/DESIGN-<slug>/design.md``
+``docs/behavior/capabilities/`` or ``docs/behavior/usecases/``, and design bundle anchors ``docs/system/designs/<area>/DESIGN-<slug>/design.md``
 (the kind's ``area-bundle`` layout), and the same paths under a namespace's docs root ``docs/packages/<name>/`` and
 under the archive of either root (``<root>/_archive/``), judged on the logical path. Their paths stay
 workspace-relative, never package-relative.
@@ -31,20 +31,20 @@ def entrypoint_bearing(path: str) -> bool:
     ``<directory>/<area>/<PREFIX>-<slug>/<layout_anchor>``.
 
     Every ``docs/packages/<name>/`` counts, registered as a namespace or not, so callers need no configuration; an
-    archived path counts by its logical path (``docs/_archive/capabilities/...`` as ``docs/capabilities/...``).
+    archived path counts by its logical path (``docs/_archive/behavior/capabilities/...`` as ``docs/behavior/capabilities/...``).
     """
     living = living_path(path, namespaces=None)
     for row in definitions():
-        if not row.entrypoints or not living.startswith(f"docs/{row.directory}/"):
+        if not row.entrypoints or not living.startswith(f"docs/{row.grouped_directory}/"):
             continue
         if not row.bundled:
             return living.endswith(".md")
-        parts = living.split("/")
+        parts = living.removeprefix(f"docs/{row.grouped_directory}/").split("/")
         return (
-            len(parts) == 5
-            and parts[4] == row.layout_anchor
-            and parts[3].startswith(f"{row.prefix}-")
-            and is_word_led_slug(parts[3].removeprefix(f"{row.prefix}-"))
+            len(parts) == 3
+            and parts[2] == row.layout_anchor
+            and parts[1].startswith(f"{row.prefix}-")
+            and is_word_led_slug(parts[1].removeprefix(f"{row.prefix}-"))
         )
     return False
 

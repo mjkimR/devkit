@@ -37,6 +37,7 @@ from pathlib import Path
 
 from devkit.advisory import AdvisoryError
 from devkit_core.core import FrontmatterError, require_libyaml
+from devkit_dist.base.docs_layout import grouped_path
 
 from devkit_docs.base.errors import (
     DocumentInvalidWarning,
@@ -45,7 +46,7 @@ from devkit_docs.base.errors import (
     UnresolvedIdError,
     UnresolvedRuleError,
 )
-from devkit_docs.base.layout import anchor_of, is_proposal_anchor, is_spec_anchor, unnamespaced
+from devkit_docs.base.layout import PROPOSALS, anchor_of, is_proposal_anchor, is_spec_anchor, unnamespaced
 from devkit_docs.features.documents.models.ids import is_rule_slug, rule_id, split_citation
 from devkit_docs.features.documents.models.kinds import Kind, definition, definitions
 from devkit_docs.features.documents.models.milestones import MILESTONE_ARCHIVED_STATUSES
@@ -102,18 +103,32 @@ def in_remark_store(relative: str) -> bool:
     return len(parts) > 4 and parts[0] == "docs" and parts[1] == "packages" and parts[3] == "remarks"
 
 
+def in_live_store(relative: str) -> bool:
+    """Prune old directories and remarks while keeping the shared decisions parent traversable."""
+    if not relative.startswith("docs/"):
+        return True
+    local = unnamespaced(relative)
+    if local in ("docs/decisions", "docs/_archive/decisions"):
+        return True
+    return (
+        not in_remark_store(relative + "/")
+        and grouped_path(relative) == relative
+        and not (local + "/").startswith("docs/work/roadmap/_archive/")
+    )
+
+
 # [SHARED: is_document_path topic=documents summary="Tell whether a path can hold an indexed document"]
 # [USE_WHEN: "selecting document files from changed or listed paths"]
 # [NOT_WHEN: "checking whether a certain ID exists"]
 def is_document_path(relative: str) -> bool:
     """Whether a workspace-relative POSIX path can hold an indexed document: a document file under ``docs/`` or
-    ``specs/``, with no path component starting with ``.``, outside the remark stores."""
+    ``specs/``, with no path component starting with ``.``, outside remark stores and previous kind directories."""
     name = relative.rsplit("/", 1)[-1]
     return (
         is_document_file(name)
         and not name.startswith(".")
         and in_source_directory(relative)
-        and not in_remark_store(relative)
+        and in_live_store(relative)
     )
 
 
@@ -153,9 +168,9 @@ def _reuse(relative: str, text: str, text_digest: str, memo: ParseMemo) -> _Pars
     return _Parse(result, stored)  # type: ignore[arg-type]
 
 
-def _fresh(relative: str, text: str) -> Parsed:
+def _fresh(relative: str, text: str, *, pinned: bool = False) -> Parsed:
     try:
-        return parse_document(relative, text)
+        return parse_document(relative, text, pinned=True) if pinned else parse_document(relative, text)
     except FrontmatterError as exc:
         return Invalid(exc.message)
 
@@ -167,7 +182,7 @@ def _read(path: Path) -> str:
 def _files(root: Path, *, records: bool = False) -> Iterable[tuple[Path, str]]:
     """Yield ``(path, relative)`` for every document candidate under ``SOURCE_DIRECTORIES``.
 
-    Walks with ``os.scandir``, skipping symbolic links and pruning directories starting with ``.`` and remark stores.
+    Walks with ``os.scandir``, skipping symbolic links and pruning hidden directories, previous paths and remark stores.
     Directories and files within each directory are traversed in alphabetical order.
     """
     root_str = str(root)
@@ -188,7 +203,7 @@ def _files(root: Path, *, records: bool = False) -> Iterable[tuple[Path, str]]:
                             continue
                         relative = f"{current_rel}/{name}"
                         if entry.is_dir(follow_symlinks=False):
-                            if not in_remark_store(f"{relative}/"):
+                            if in_live_store(relative):
                                 dirs.append((entry.path, relative))
                         elif entry.is_file(follow_symlinks=False) and (
                             is_document_path(relative) or (records and workflow_record_path(relative))
@@ -239,12 +254,14 @@ class DocumentIndex:
         files: Iterable[Path] | None = None,
         read: Callable[[Path], str] = _read,
         namespace_names: set[str] | None = None,
+        pinned: bool = False,
     ) -> DocumentIndex:
         """Index the documents under ``root``.
 
         ``files`` replaces the directory walk (absolute paths, including workflow records for ownership checks)
         and ``read`` the file reader (strict UTF-8; ``UnicodeDecodeError`` and ``OSError`` become problems), so a rule
-        run reads through its workspace cache. A snapshot can supply its own registered ``namespace_names``.
+        run reads through its workspace cache. Only a pinned snapshot may include previous paths.
+        A snapshot can supply its own registered ``namespace_names``.
 
         The load reuses the parse memo of ``root`` when there is one; only a load with neither ``files`` nor
         ``read`` writes it, and only when an entry changed.
@@ -260,26 +277,27 @@ class DocumentIndex:
         anchors: list[tuple[Document, str]] = []
         companions: dict[str, set[str]] = {}
         for path, relative in items:
-            if workflow_record_path(relative):
+            layout = grouped_path(relative) if pinned else relative
+            if workflow_record_path(layout):
                 bundle, directory, name = relative.rsplit("/", 2)
                 companions.setdefault(bundle, set()).add(f"{directory}/{name}")
-            if not is_document_path(relative):
+            if not is_document_path(layout):
                 continue
             parent, _, name = relative.rpartition("/")
-            if parent.startswith("specs/") or unnamespaced(parent).startswith("docs/proposals/"):
+            if parent.startswith("specs/") or unnamespaced(layout).startswith(f"{PROPOSALS}/"):
                 companions.setdefault(parent, set()).add(name)
             try:
                 text = read(path)
             except (OSError, UnicodeDecodeError) as exc:
                 index.problems.append(DocumentInvalidWarning(f"{relative}: {exc}", target_files=[relative]))
                 continue
-            document = _parse(relative, text, memo)
+            document = _fresh(relative, text, pinned=True) if layout != relative else _parse(relative, text, memo)
             if isinstance(document, Invalid):
                 message = f"{relative}: {document.reason}"
                 index.problems.append(DocumentInvalidWarning(message, target_files=[relative]))
             elif document is not None:
                 index.add(document)
-                if is_spec_anchor(relative) or is_proposal_anchor(unnamespaced(relative)):
+                if is_spec_anchor(relative) or is_proposal_anchor(unnamespaced(layout)):
                     anchors.append((document, text if document.status == "queued" else ""))
         if memo is not None:
             memo.save()

@@ -1,0 +1,44 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:24:01.778010Z'
+status: failed
+summary: Resolved worker-05 starting at 7739c09b8. Round 9 confirmed both review-08 repairs and reported three distinct AC-05 failures. Disk fixtures independently reproduced all three in 32 strict CLI selections. The 476 indexed owners and 239 mapped local links matched the recorded comparison.
+findings:
+- issue: Reverse queries suppress a scope conflict when a visible consumer explicitly names another package's subject or passage.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:291–296,301–306,343–344,351–353,414–416. With --all-namespaces --strict, both --subject delegation and --area delivery exited 1 at b6ae15e4f and 0 at 7a596e028. HEAD retained mobile/steering/delegation#value with no consumers or notices. --owner CAP-APP-a still exited 1 and named the out-of-scope target at CAP-APP-a.md:4. An unrelated subject stayed clean.
+  failure_condition: 'Register mobile and web. Put the S fixture in mobile, owning delegation in delivery. In web, CAP-APP-a in app declares Scope: explicit and Applies: mobile/delegation or Applies: mobile/steering/delegation#value. The new diagnostic walk rejects the namespace before checking whether the written target identifies the selected subject. CAP-DOCS-document-lookup#partial-selection requires a warning for unresolved applicability.'
+  suggested_action: For diagnostics, compare an explicitly named visible subject or passage with the selected subjects before rejecting the cross-package link. Keep the adoption invalid and omit the consumer. Cover both spellings, the unrelated subject and a selection that excludes the consumer.
+  resolution: open
+  severity: P1
+- issue: A duplicated feature ID can silently remove an explicitly declared consumer from a subject or area result.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:385–389,400–405. At both endpoints --namespace mobile --strict with --subject delegation or --area delivery exited 0, returned only global/steering/delegation#value in global/all and gave no consumer or notice. --owner CAP-APP-a exited 1 and named both conflicting files. Removing the duplicate restored mobile/explicit and CAP-APP-a.
+  failure_condition: 'Keep the global S fixture. Place CAP-APP-a.md in both app and other under mobile/behavior/capabilities, with the same ID and the same two lines, Scope: explicit and Applies: global/delegation. Neither declaration has a local Subject or syntax problem. _walk checks the reached targets only for a cycle or a declaration problem, so the consumer identity failure is discarded despite an unambiguous adoption target.'
+  suggested_action: When resolving a consumer fails, check whether its declared targets reach the selected subject before suppressing the warning. Identify the conflicting source paths, retain usable choices and grant neither duplicate an adoption. Test direct, reverse and unrelated selections.
+  resolution: open
+  severity: P1
+- issue: An ambiguous adoption alias receives no reverse diagnostic even when every candidate identifies the selected subject.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:111–117,301–304,414–416. At both endpoints strict global subject and owning-area queries exited 0 with three usable choices, consumers CAP-APP-p and CAP-APP-q, and no notices. --owner CAP-APP-a exited 1 and identified both files declaring CAP-APP-old. Removing the second alias added CAP-APP-a to the reverse consumers.
+  failure_condition: 'Keep the global S fixture. In global area app, CAP-APP-p and CAP-APP-q both declare aliases: [CAP-APP-old], Subject: delegation, Scope: explicit, Choice: #value, a valid Basis and a Value rule. CAP-APP-a declares Scope: explicit and Applies: CAP-APP-old#value. Resolving the alias fails, and _reaches drops the target before considering the subject shared by both candidates. AC-05 explicitly covers ambiguous targets.'
+  suggested_action: Use the index's conflicting declarations to establish diagnostic relevance when the visible candidate passages agree on the selected subject. Keep the alias unresolved, warn at the adoption and preserve the independent rows. Test a unique alias, a colliding alias and unrelated subjects.
+  resolution: open
+  severity: P1
+assumptions:
+- Codex isolation was emulated with scoped worktree commands and matching reviewer HEAD, real index and tree snapshots. No outside project reads were reported. The Host retains the invariant proposal location correction.
+unverified_areas:
+- No browser tool. Raw historical Markdown links can remain stale on a newer checkout. Reconciliation, feedback and final report await a passing review.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 260 choices tests, 38 strict CLI comparisons and 3780 significant-character combinations. At 7a596e02878fcbad6a0ca545e48fca527719efbd just test-affected --tier all with a fresh --basetemp selected mode=full, 10797 passed and 24 skipped including E2E. Eight separate reverse selections falsely reported success in the round 9 reproductions.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at 7a596e02878fcbad6a0ca545e48fca527719efbd, 26 rules and zero issues.
+  build: PASS just viewer install, lint, check, test with CPU affinity and build at 7a596e02878fcbad6a0ca545e48fca527719efbd, 277 tests passed with no output drift.
+diff_scope:
+  base: a5c8bae0854656328b1d13147cb14a5abd142dba
+  head: 9792a2122d98412427ed8937bd6d9258340a43ba
+problem:
+  cause: Host-directed fresh round 9 ended with review-09 findings 1 through 3 open. Reverse queries lose warnings for a visible cross-package link, a duplicate feature ID and an ambiguous target alias.
+  attempts:
+  - Validated non-whitespace text at physical offsets and followed declared links independently of adoption. The remaining failures reject namespace and identity before considering the visible subjects identified by the conflicting declarations.
+  recovery: Check declared visible subjects before deciding scope and identity validity. Preserve usable independent rows and omit invalid consumers. Add direct, reverse, hidden, alias and unrelated controls from recovery-nine.md. Commit the resolution with the repairs and run Host-directed fresh round 10.
+activity_effort: high

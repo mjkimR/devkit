@@ -1,0 +1,35 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:04:18.002317Z'
+status: completed
+summary: round 8; REVISE. Independent comparisons at both endpoints confirmed the three review-07 fixes. Two distinct AC-04/05 failures remain in premise coverage and diagnostics for reverse consumers. No weakened checks or unrelated changes.
+findings:
+- issue: A space between two independently supported clauses can trigger a false cycle.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:213–241 and services/choices.py:187–191. The base returned CAP-APP-b#result in global/explicit. HEAD suppressed it with cyclic premise for CAP-APP-b#result. Both individual premises succeeded. Extending the first explicit locator to First. Sec also restored the combined result. Only the separator remained uncovered.
+  failure_condition: 'Use test_premise_coverage_by_mode with preferred=''First.\nChoice: #host | Second.'', other=''First. Second.'', premise=''First. Second.'', reverse=False and --owner CAP-APP-b. Both clauses have explicit observational support. The adaptive declaration covering the combined text depends on B. The remaining whitespace alone activates that alternative.'
+  suggested_action: When deciding whether an alternative supplies any uncovered part of the quoted premise, check for non-whitespace text in its intersection with each remaining interval. Preserve exact returned text and test both adjacent clauses, individual clauses, and a genuinely uncovered second clause.
+  resolution: open
+  severity: P1
+- issue: Subject and area queries silently omit diagnostics for a malformed reverse consumer whose explicit target identifies the selected subject.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:332–342,352–369,510–519. At both endpoints --namespace mobile --subject delegation and --namespace mobile --area delivery returned global/steering/delegation#value in global/all without notices for an invalid scope. --owner CAP-APP-a warned at CAP-APP-a.md:4. At HEAD a valid scope with a subjectless incomplete refinement returned mobile/explicit without notices for both reverse seeds. Adding Subject and Owning area restored the warning. An unrelated subject remained clean.
+  failure_condition: 'Use the global S fixture owned in delivery and mobile CAP-APP-a in app with body ''Scope: bad mode\nApplies: global/delegation''. The exact target global/steering/delegation#value also reproduces it. Alternatively use ''Scope: explicit\nApplies: global/delegation\nRefines: global/steering/delegation#value\nWithin: Ask first.'' The relevance check considers only the consumer''s Subject fields before deciding whether to warn, even when a declared link identifies the selected subject.'
+  suggested_action: Determine diagnostic relevance from unambiguous declared adoption or refinement targets as well as local subject fields before rejecting an invalid scope or skipping an empty link. Keep invalid scopes from creating consumers, retain independently valid rows, and test subject, owning area, direct owner and unrelated subject selections.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh Host-directed review under resolution-04. SDD continuation matched plan-purpose-grouped-docs-fc24c986. HEAD matched the assigned range at start and return.
+- Neither finding recurs under review-loop section 3. The first is a newly introduced false rejection when both clauses have support. The second concerns reverse selection through an explicit target, distinct from the direct owner query of review-07 finding 2, which now warns.
+- Isolation was emulated through the assigned absolute worktree, scoped read-only commands, in-memory probes and caller-managed HEAD, index and worktree comparisons. All three snapshots matched. No probe files or outside project reads. Authorized uv commands and the worktree interpreter used their external runtime and cache.
+- The changes affect in-memory choice selection. They introduce no persisted format, identity derivation, lifecycle change or recovery procedure.
+unverified_areas:
+- Additional cases exercised parse_document, Source.scan and ChoiceReader with an in-memory DocumentIndex. CLI rendering and exit codes for these additional cases were not independently run by the reviewer.
+- Viewer sources were unchanged. No browser verification was performed.
+checks:
+  tests: SKIP duplicate shared run. Caller reports just test-affected --tier all with fresh --basetemp selected mode=full, 10754 passed and 24 skipped including E2E at b6ae15e4fc85998d96904ec02e7862ab9883a0fa. Reverify-07 records 217 focused cases and 12 CLI reproductions and controls at 0f145fc5c296165c6ed0321e062d83b21032d818. Only reverify-07.yaml followed that commit. Independent in-memory comparisons reproduced both additional findings.
+  lint: PASS git diff --check 52f7202da b6ae15e4f. Caller reports just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 passed at HEAD with 26 rules and zero issues.
+  build: SKIP duplicate shared run. Reverify-06 reports Viewer install, lint, check, 277 tests and build passed at f755706c7fb33cd903ea095573329da820e035a3. No Viewer changes since.
+diff_scope:
+  base: 52f7202da5470a8194cd2a24db9202f6a742c886
+  head: b6ae15e4fc85998d96904ec02e7862ab9883a0fa

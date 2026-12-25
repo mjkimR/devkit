@@ -26,7 +26,7 @@ from devkit_spec.features.proposals import CarriedGate, CreateProposalUseCase, h
 from devkit_spec.features.proposals.usecases import handoff as handoff_module
 from devkit_spec.features.proposals.usecases.scaffold import CreateProposalDecisionUseCase
 
-UNIT = "docs/proposals/PROP-{slug}"
+UNIT = "docs/work/proposals/PROP-{slug}"
 
 
 def _proposal(root: Path, slug: str) -> Path:
@@ -100,7 +100,7 @@ def test_drops_the_unit_records_and_carries_the_rest(workspace: Path, write: Wri
         f"{unit}/decisions/03-broken.yaml",
         f"{unit}/envelopes/scout-01.yaml",
     ]
-    materials = workspace / f"docs/materials/{MONTH}/{STAMP}-records"
+    materials = workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-records"
     assert sorted(path.relative_to(materials).as_posix() for path in materials.rglob("*") if path.is_file()) == [
         "decisions/notes.yaml",
         "notes.md",
@@ -116,7 +116,7 @@ def test_records_alone_create_no_materials_directory(workspace: Path) -> None:
     accept(proposal)
     result = handoff_proposal(workspace, "bare", today=TODAY)
     assert result.materials is None
-    assert not (workspace / "docs/materials").exists()
+    assert not (workspace / "docs/decisions/materials").exists()
     assert len(result.dropped_records) == 2
 
 
@@ -205,7 +205,7 @@ def test_an_unbound_or_single_file_proposal_hands_off_on_its_status(workspace: P
     accept(
         workspace / CreateProposalUseCase().execute(workspace, "bare", today=TODAY).path
     )  # sdd-proposal unavailable: unbound
-    single = workspace / "docs/proposals/PROP-solo.md"
+    single = workspace / "docs/work/proposals/PROP-solo.md"
     single.write_text("---\nid: PROP-solo\nstatus: accepted\n---\n\n# Solo\n", encoding="utf-8")
     assert handoff_proposal(workspace, "bare", today=TODAY).carried_gates == []
     assert handoff_proposal(workspace, "solo", today=TODAY).carried_gates == []
@@ -277,13 +277,13 @@ def test_historical_record_citations(workspace: Path, write: Write, history: str
     _answered(workspace, "history")
     accept(proposal)
     CreateProposalDecisionUseCase().execute(workspace, "history", "Record evidence")
-    record = write("docs/proposals/PROP-history/envelopes/answer-01.yaml", "kind: answer\n")
+    record = write("docs/work/proposals/PROP-history/envelopes/answer-01.yaml", "kind: answer\n")
     padr = proposal.parent / "decisions/PADR-record-evidence.md"
     padr.write_text(
         padr.read_text() + "\nAnswer `envelopes/answer-01.yaml`. "
         "[answer](../envelopes/answer-01.yaml).\n\n```text\n`envelopes/answer-01.yaml`\n```\n"
     )
-    outside = write("docs/evidence.md", "[answer](proposals/PROP-history/envelopes/answer-01.yaml)\n")
+    outside = write("docs/evidence.md", "[answer](work/proposals/PROP-history/envelopes/answer-01.yaml)\n")
     head = ""
     if history != "no-git":
         run_git(workspace, "init", "-b", "dev-history")
@@ -308,11 +308,11 @@ def test_historical_record_citations(workspace: Path, write: Write, history: str
 
     result = handoff_proposal(workspace, "history", today=TODAY)
 
-    adr = (workspace / f"docs/decisions/{MONTH}/{STAMP}-record-evidence.md").read_text()
+    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-record-evidence.md").read_text()
     assert not record.exists()
     assert "```text\n`envelopes/answer-01.yaml`\n```" in adr
     if history == "committed":
-        pin = f"{head}:docs/proposals/PROP-history/envelopes/answer-01.yaml"
+        pin = f"{head}:docs/work/proposals/PROP-history/envelopes/answer-01.yaml"
         assert f"historical Git `{pin}`" in adr
         assert adr.count(pin) == 2
         assert f"historical Git `{pin}`" in outside.read_text()

@@ -20,11 +20,13 @@ from docs_support.types import Write
 
 from devkit_docs.features.evidence.usecases.area import AreaRollup, AreaRollupUseCase
 
-X = "docs/capabilities/a/CAP-A-x.md"
-Y = "docs/capabilities/a/CAP-A-y.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
+Y = "docs/behavior/capabilities/a/CAP-A-y.md"
 B1 = blocker("B1", "problem", "Worker\n  held", "dev-q:q/envelopes/worker-02.yaml", X)
 B2 = blocker("B2", "question", "Which order?", "q/envelopes/worker-01.yaml", Y, X)
-B3 = blocker("B3", "dependency", "depends on SPEC-z (planned)", "q/spec.md", "docs/capabilities/a/CAP-A-gone.md")
+B3 = blocker(
+    "B3", "dependency", "depends on SPEC-z (planned)", "q/spec.md", "docs/behavior/capabilities/a/CAP-A-gone.md"
+)
 RECORDS: list[dict[str, object]] = [
     {
         "id": "B1",
@@ -51,7 +53,7 @@ def _cap(identifier: str, body: str = "") -> str:
 def project(workspace: Path, write: Write) -> Path:
     write(X, _cap("CAP-A-x", "\n## 3. Rules\n\n1. **First**: the first rule.\n"))
     write(Y, _cap("CAP-A-y"))
-    write("docs/capabilities/b/CAP-B-z.md", _cap("CAP-B-z").replace("area: a", "area: b"))
+    write("docs/behavior/capabilities/b/CAP-B-z.md", _cap("CAP-B-z").replace("area: a", "area: b"))
     return workspace
 
 
@@ -101,7 +103,9 @@ def test_area_blockers_lists_each_blocker_with_its_area_documents(
 
 @pytest.mark.contract("CAP-DOCS-document-lookup#area-blockers")
 def test_blockers_outside_the_area_are_not_counted(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    outside = blocker("B5", "feedback", "Elsewhere", "docs/feedback/FB-x.md", "docs/capabilities/b/CAP-B-z.md", Y)
+    outside = blocker(
+        "B5", "feedback", "Elsewhere", "docs/feedback/FB-x.md", "docs/behavior/capabilities/b/CAP-B-z.md", Y
+    )
     install(monkeypatch, group=BLOCKERS_GROUP, spec=reporting(outside, blocker("B6", "feedback", "B only", "f.md")))
     data = _data(_rollup(project))
     assert data["summary"]["blockers"] == 1

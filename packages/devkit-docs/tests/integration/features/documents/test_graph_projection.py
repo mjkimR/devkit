@@ -96,9 +96,9 @@ def test_rule_extent_spelling_and_failures_keep_exact_spans(workspace: Path, wri
 
 
 def test_only_prerequisites_are_dependencies(workspace: Path, write: Write) -> None:
-    write("docs/roadmap/MS-a.md", _doc("MS-a", depends_on="[PROP-a, MS-missing]"))
-    write("docs/proposals/PROP-a/proposal.md", _doc("PROP-a", depends_on="[MS-a, PROP-target, SPEC-missing]"))
-    write("docs/proposals/PROP-a/target-docs.md", _doc("PROP-target"))
+    write("docs/work/roadmap/MS-a.md", _doc("MS-a", depends_on="[PROP-a, MS-missing]"))
+    write("docs/work/proposals/PROP-a/proposal.md", _doc("PROP-a", depends_on="[MS-a, PROP-target, SPEC-missing]"))
+    write("docs/work/proposals/PROP-a/target-docs.md", _doc("PROP-target"))
     graph = project(DocumentIndex.load(workspace), View())
     assert {e.written for e in graph.edges if e.relation == "REFERENCES"} == {"MS-a", "PROP-a", "PROP-target"}
     assert {e.target for e in graph.edges if e.relation == "DEPENDS_ON"} == {
@@ -109,11 +109,11 @@ def test_only_prerequisites_are_dependencies(workspace: Path, write: Write) -> N
 
 @pytest.fixture
 def history(workspace: Path, write: Write) -> Graph:
-    write("docs/roadmap/MS-base.md", _doc("MS-base", status="done"))
-    write("docs/roadmap/MS-next.md", _doc("MS-next", "`MS-base`", depends_on="[MS-base]"))
+    write("docs/work/roadmap/MS-base.md", _doc("MS-base", status="done"))
+    write("docs/work/roadmap/MS-next.md", _doc("MS-next", "`MS-base`", depends_on="[MS-base]"))
     write("specs/2026-11/20261101-old/spec.md", _doc("SPEC-old", status="completed"))
     write(
-        "docs/proposals/PROP-next/proposal.md",
+        "docs/work/proposals/PROP-next/proposal.md",
         _doc("PROP-next", "`SPEC-old`", depends_on="[SPEC-old]", milestone="MS-next", decomposed_from="PROP-parent"),
     )
     write(
@@ -122,10 +122,10 @@ def history(workspace: Path, write: Write) -> Graph:
     )
     write("docs/target.md", _doc("CAP-X-target", "1. **Rule**", aliases="[CAP-X-old]"))
     write("docs/source.md", _doc("UC-source", "`CAP-X-target` `CAP-X-old#rule` `CAP-X-old#rule`"))
-    write("docs/decisions/a.md", _doc("ADR-a", aliases="[ADR-old]", status="accepted"))
-    write("docs/decisions/b.md", _doc("ADR-b", status="superseded", superseded_by="ADR-alias"))
+    write("docs/decisions/records/a.md", _doc("ADR-a", aliases="[ADR-old]", status="accepted"))
+    write("docs/decisions/records/b.md", _doc("ADR-b", status="superseded", superseded_by="ADR-alias"))
     write(
-        "docs/decisions/new.md",
+        "docs/decisions/records/new.md",
         _doc(
             "ADR-new",
             "Superseded in part by `ADR-a`: pointer.\nSupersedes in part `ADR-a`: **only**\n  the first clause.\n",
@@ -136,7 +136,7 @@ def history(workspace: Path, write: Write) -> Graph:
         ),
     )
     write(
-        "docs/proposals/PROP-next/decisions/draft.md",
+        "docs/work/proposals/PROP-next/decisions/draft.md",
         _doc("PADR-draft", "Supersedes in part `ADR-old`: draft.\n", supersedes="ADR-a", status="proposed"),
     )
     graph = project(DocumentIndex.load(workspace), View(history=True))

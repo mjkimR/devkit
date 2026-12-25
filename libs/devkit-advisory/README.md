@@ -49,5 +49,5 @@ raise AdvisoryError("config file is missing", code="CONFIG_MISSING")
 - `ARCH-08-1-agent-output`: where advisories sit in a command's output; `ARCH-08-cross-cutting`: how devkit modules
   raise and return them.
 - `ARCH-05-1-containers` and `ARCH-07-deployment`: packaging, versioning and pins.
-- [advisory reference](../../docs/development/reference/advisory.md): the API, its compatibility promise and the
+- [advisory reference](../../docs/reference/development/reference/advisory.md): the API, its compatibility promise and the
   `advisory` guide bundle that `devkit` deploys for it.

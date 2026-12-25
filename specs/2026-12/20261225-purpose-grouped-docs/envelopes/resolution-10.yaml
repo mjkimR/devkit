@@ -1,0 +1,12 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:41:18.180216Z'
+status: completed
+summary: Host-directed fresh round 7 (review-17) follows this repair of review-16 finding 1. Grouped context inspection and setup now check the resolved source against previous materials under the physical docs root, even when the old impeccable directory is absent. Direct and chained redirects fail before writing. The 12 new negative cases failed first. All 59 helper tests and 12 independent probes pass.
+findings: []
+assumptions:
+- Reuse link-impeccable-context.sh#check_previous_source for setup. The installed shell helper runs without Python. Strip one optional package name and archive prefix to identify the same previous materials roots as docs_layout.py#grouped_path. A link pointing from previous to grouped does not move the physical boundary.
+checks: {}
+resolves: worker-11.yaml

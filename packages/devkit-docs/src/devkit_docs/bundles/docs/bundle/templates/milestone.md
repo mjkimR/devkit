@@ -28,5 +28,5 @@ Decomposition: pending
 Direct proposal work: pending
 
 A milestone belongs to one docs root: `docs/` or `docs/packages/<name>/` of a registered namespace. Keep
-planned/active milestones at `<docs-root>/roadmap/MS-<slug>.md` and done/dropped at
-`<docs-root>/_archive/roadmap/MS-<slug>.md`; a lifecycle move stays inside that docs root. Keep IDs, aliases and filenames unchanged.
+planned/active milestones at `<docs-root>/work/roadmap/MS-<slug>.md` and done/dropped at
+`<docs-root>/_archive/work/roadmap/MS-<slug>.md`; a lifecycle move stays inside that docs root. Keep IDs, aliases and filenames unchanged.

@@ -6,7 +6,7 @@ IDs and rule IDs (``ids``), the kind definition table (``kinds``), the docs-root
 (``parse_document``), the Markdown body scanner (``markdown``) and the
 workspace index (``DocumentIndex``; ``in_remark_store`` names the remark-store paths it never reads), the active-work overlay its providers feed (``collect_active_work``,
 ``CAP-DOCS-document-lookup`` section 3.7), the blockers overlay its providers feed (``collect_blockers``, section 3.9) and the decision outcome traces with their computed state
-(``outcome_traces``, ``decision_traces``, ``trace_state``). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
+(``outcome_traces``, ``decision_traces``, ``trace_state``). Contract: ``CAP-DOCS-document-model`` (``docs/behavior/capabilities/documents/``).
 """
 
 from devkit_docs.features.documents.models.active_work import WorkItem

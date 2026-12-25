@@ -16,21 +16,21 @@ describe('extractDashboardData', () => {
 	it('extracts and sorts milestones correctly', () => {
 		const docs: RepositoryDocument[] = [
 			{
-				path: 'docs/roadmap/MS-catalog.md',
+				path: 'docs/work/roadmap/MS-catalog.md',
 				meta: { id: 'MS-catalog', status: 'planned', depends_on: ['MS-auth'] },
 				body: 'Milestone summary text',
 				raw: '',
 				title: 'Catalog'
 			},
 			{
-				path: 'docs/roadmap/MS-auth.md',
+				path: 'docs/work/roadmap/MS-auth.md',
 				meta: { id: 'MS-auth', status: 'active', summary: 'Authentication milestone' },
 				body: '',
 				raw: '',
 				title: 'Authentication'
 			},
 			{
-				path: 'docs/roadmap/MS-old.md',
+				path: 'docs/work/roadmap/MS-old.md',
 				meta: { id: 'MS-old', status: 'done' },
 				body: 'Done milestone',
 				raw: '',
@@ -52,7 +52,7 @@ describe('extractDashboardData', () => {
 	it('extracts and sorts proposals correctly', () => {
 		const docs: RepositoryDocument[] = [
 			{
-				path: 'docs/proposals/PROP-feature-b/proposal.md',
+				path: 'docs/work/proposals/PROP-feature-b/proposal.md',
 				meta: {
 					id: 'PROP-feature-b',
 					status: 'draft',
@@ -65,7 +65,7 @@ describe('extractDashboardData', () => {
 				title: 'Feature B'
 			},
 			{
-				path: 'docs/proposals/PROP-feature-a/proposal.md',
+				path: 'docs/work/proposals/PROP-feature-a/proposal.md',
 				meta: {
 					id: 'PROP-feature-a',
 					status: 'reviewing',
@@ -77,7 +77,7 @@ describe('extractDashboardData', () => {
 				title: 'Feature A'
 			},
 			{
-				path: 'docs/proposals/PROP-feature-c/proposal.md',
+				path: 'docs/work/proposals/PROP-feature-c/proposal.md',
 				meta: { id: 'PROP-feature-c', status: 'rejected' },
 				body: '',
 				raw: '',
@@ -127,9 +127,9 @@ describe('extractDashboardData', () => {
 	});
 });
 
-it('counts archived and legacy-archived done and dropped documents as history only', () => {
+it('counts grouped archives as history and skips misplaced files', () => {
 	const docs = ['done', 'dropped'].map((status) => ({
-		path: `docs/_archive/roadmap/MS-${status}.md`,
+		path: `docs/_archive/work/roadmap/MS-${status}.md`,
 		meta: { id: `MS-${status}`, status },
 		body: '',
 		raw: '',
@@ -140,15 +140,15 @@ it('counts archived and legacy-archived done and dropped documents as history on
 	expect(result.milestones.openCount).toBe(0);
 	expect(result.milestones.all.map((m) => m.status)).toEqual(['done', 'dropped']);
 	expect(
-		extractDashboardData([{ ...docs[0], path: 'docs/roadmap/_archive/MS-done.md' }]).milestones
-			.totalCount
-	).toBe(1);
-	expect(
-		extractDashboardData([{ ...docs[0], path: 'docs/_archive/roadmap/year/MS-done.md' }]).milestones
+		extractDashboardData([{ ...docs[0], path: 'docs/work/roadmap/_archive/MS-done.md' }]).milestones
 			.totalCount
 	).toBe(0);
 	expect(
-		extractDashboardData([{ ...docs[0], path: 'docs/roadmap/_archive/year/MS-done.md' }]).milestones
-			.totalCount
+		extractDashboardData([{ ...docs[0], path: 'docs/_archive/work/roadmap/year/MS-done.md' }])
+			.milestones.totalCount
+	).toBe(0);
+	expect(
+		extractDashboardData([{ ...docs[0], path: 'docs/work/roadmap/_archive/year/MS-done.md' }])
+			.milestones.totalCount
 	).toBe(0);
 });

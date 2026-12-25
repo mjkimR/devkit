@@ -92,7 +92,7 @@ def test_all_guarded_entrypoints_refuse_before_writes(tmp_path: Path, config: st
     write(root, ".devkit/config.toml", config)
     write(
         root,
-        "docs/proposals/PROP-existing/proposal.md",
+        "docs/work/proposals/PROP-existing/proposal.md",
         "---\nid: PROP-existing\nworkflow: sdd-proposal\nstatus: draft\n---\n",
     )
     git(root, "add", "-A")

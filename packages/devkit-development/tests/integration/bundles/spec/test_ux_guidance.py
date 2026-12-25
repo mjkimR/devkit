@@ -23,10 +23,10 @@ def test_drafts_and_the_review_precede_the_plan() -> None:
 def test_spec_sync_writes_the_drafts_and_lists_them() -> None:
     sync = raw("skills/spec-sync/SKILL.md")
     assert_rule(sync, "Screens", "`Screens` section", "(references/screens.md)")
-    assert_rule(sync, "every drafted screen", "`docs/ux/` target")
+    assert_rule(sync, "every drafted screen", "`docs/behavior/ux/` target")
     sync = raw("skills/spec-sync/references/screens.md")
-    assert_rule(sync, "each draft", "`Screens` section", "`docs/ux/<area>/UX-<slug>.md`")
-    assert_rule(sync, "`Screens` section", "register rows", "`docs/steering/ux-objects.md`")
+    assert_rule(sync, "each draft", "`Screens` section", "`docs/behavior/ux/<area>/UX-<slug>.md`")
+    assert_rule(sync, "`Screens` section", "register rows", "`docs/reference/background/ux-objects.md`")
 
 
 def test_the_effort_table_and_acceptance_request_name_the_ux_review() -> None:
@@ -50,6 +50,6 @@ def test_namespace_ux_register_consumers_read_global_and_local() -> None:
     )
     for path in paths:
         guide = raw(path)
-        assert "docs/packages/<name>/steering/ux-objects.md" in guide, path
+        assert "docs/packages/<name>/reference/background/ux-objects.md" in guide, path
     assert "read both" in raw("skills/spec-sync/references/screens.md")
     assert "root and selected namespace" in raw("skills/spec-ux-review/SKILL.md")

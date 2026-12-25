@@ -10,7 +10,7 @@ from spec_support.bundle_text import flat, raw, text
 PAYLOAD = "skills/spec-delegate/references/payload.md"
 WORKER = "subagents/development-worker.md"
 PLANNING_WORKER = "subagents/planning-worker.md"
-ROLES = Path(__file__).resolve().parents[6] / "docs/capabilities/delivery/CAP-DLV-delivery-roles.md"
+ROLES = Path(__file__).resolve().parents[6] / "docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md"
 
 
 # AC-01

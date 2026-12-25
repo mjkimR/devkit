@@ -20,7 +20,7 @@ from devkit_spec.features.proposals import CreateProposalUseCase
 DEFINITION = (
     Path(devkit_spec.__file__).parent / "bundles" / "development" / "bundle" / "workflows" / "sdd-proposal.md"
 ).read_text(encoding="utf-8")
-UNIT = "docs/proposals/PROP-wide"
+UNIT = "docs/work/proposals/PROP-wide"
 SCAFFOLDED = "size: M "
 
 
@@ -51,7 +51,7 @@ def _run(root: Path, *args: str) -> Result:
 
 
 def test_the_planning_entry_reads_only_the_anchor() -> None:
-    assert "    exit: [anchor-exists]\n    artifacts: [docs/proposals/PROP-<slug>/proposal.md]" in DEFINITION
+    assert "    exit: [anchor-exists]\n    artifacts: [docs/work/proposals/PROP-<slug>/proposal.md]" in DEFINITION
     assert "frontmatter(proposal.md size" not in DEFINITION
 
 

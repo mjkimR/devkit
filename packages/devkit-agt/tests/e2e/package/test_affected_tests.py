@@ -162,7 +162,9 @@ def test_guides_select_the_tests_that_read_them(affected: ModuleType) -> None:
     )
 
 
-@pytest.mark.parametrize("path", ["docs/capabilities/gate/CAP-GATE-commit-gates.md", "docs/usecases-other/README.md"])
+@pytest.mark.parametrize(
+    "path", ["docs/behavior/capabilities/gate/CAP-GATE-commit-gates.md", "docs/behavior/usecases-other/README.md"]
+)
 def test_docs_select_the_tests_that_read_them(affected: ModuleType, path: str) -> None:
     selection = affected.select(ROOT, [path])
     assert selection.paths == tuple(
@@ -190,12 +192,12 @@ def test_spec_records_select_the_bundle_citation_test(affected: ModuleType, path
 
 @pytest.mark.parametrize(
     "path",
-    ["docs/usecases/delivery/UC-advance-an-idea.md", "docs/usecases/delivery/UC-deleted.md"],
+    ["docs/behavior/usecases/delivery/UC-advance-an-idea.md", "docs/behavior/usecases/delivery/UC-deleted.md"],
 )
 def test_usecase_changes_select_the_repository_parser_only_in_addition_to_doc_tests(
     affected: ModuleType, path: str
 ) -> None:
-    ordinary = affected.select(ROOT, ["docs/capabilities/gate/CAP-GATE-commit-gates.md"])
+    ordinary = affected.select(ROOT, ["docs/behavior/capabilities/gate/CAP-GATE-commit-gates.md"])
     selection = affected.select(ROOT, [path])
     assert selection.mode == "partial"
     assert set(selection.paths) == set(ordinary.paths) | {
@@ -969,7 +971,7 @@ def test_any_package_source_selects_the_all_sources_scan(affected: ModuleType) -
 
 
 def test_a_delivery_capability_selects_the_guidance_test_that_reads_it(affected: ModuleType) -> None:
-    selection = affected.select(ROOT, ["docs/capabilities/delivery/CAP-DLV-delivery-roles.md"], tier="all")
+    selection = affected.select(ROOT, ["docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md"], tier="all")
     assert (
         "packages/devkit-development/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py" in selection.paths
     )

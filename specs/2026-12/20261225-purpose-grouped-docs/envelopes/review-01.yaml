@@ -1,0 +1,94 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T08:33:37.482490Z'
+status: completed
+summary: round 1; both lenses reproduced missing coverage beyond the 36 trials. Exact historical relocations in the link check preserve immutable evidence while live, missing, deleted and symlinked destinations remain checked. One independent reader chose 6/6 filing destinations from the guide without backtracking.
+findings:
+- issue: Layout-only evidence was filtered before checking the root.
+  evidence: '(lens: contract) packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:195,269 (lens: edge) index.py:195–198,269–273 also reproduced the YAML and Markdown pair.'
+  failure_condition: A legacy YAML register or support file and a grouped Markdown owner were read as complete.
+  suggested_action: Collect all document root paths before identity filtering, without reading support bodies.
+  resolution: open
+  severity: P1
+- issue: Legacy package glossary repair names the wrong destination.
+  evidence: '(lens: contract) packages/devkit-docs/src/devkit_docs/features/governance/usecases/steering_documents.py:70–87'
+  failure_condition: Fresh or grouped packages are told to introduce a previous-layout background.
+  suggested_action: Select the package root at the checked revision. Cover both layouts and a fresh package.
+  resolution: open
+  severity: P1
+- issue: Overlapping scope produces duplicate passages.
+  evidence: '(lens: contract) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:21–32,169–182,268–272 (lens: edge) choices.py:216–222,369–371 reproduced all and explicit routes to one passage.'
+  failure_condition: A shared passage also declared in the adopted mode appears twice because basis lines differ.
+  suggested_action: Deduplicate canonical passage and applicability and expose conflicting declarations.
+  resolution: open
+  severity: P1
+- issue: Subject adoption can silently lose the expected passage.
+  evidence: '(lens: contract) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:205–212,277–288,348–368'
+  failure_condition: A requested subject lost its owner or the adopted subject has no shared declaration.
+  suggested_action: Carry the requested key into reverse checks and report an unusable adoption at its source.
+  resolution: open
+  severity: P1
+- issue: A valid refinement can warn in a different mode.
+  evidence: '(lens: contract) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:292–319'
+  failure_condition: An owner in one mode sees a sibling mode's refinement as incompatible.
+  suggested_action: Constrain refinement diagnostics by adopted clause and mode. Keep full-package conflicts visible.
+  resolution: open
+  severity: P1
+- issue: Malformed owner keys receive the missing-data status.
+  evidence: '(lens: contract) packages/devkit-docs/src/devkit_docs/features/documents/usecases/choices.py:42–54'
+  failure_condition: An owner containing spaces exits 0 or 1 instead of argument error 2.
+  suggested_action: Validate formal, invariant and scoped direction keys before lookup.
+  resolution: open
+  severity: P1
+- issue: Area-free owners leak into a literal none area.
+  evidence: '(lens: contract) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:350–353'
+  failure_condition: A reader asks for area none without a consumer there.
+  suggested_action: Exclude the area-free sentinel from ownership seeds and retain physical consumer areas.
+  resolution: open
+  severity: P1
+- issue: Circular derived premises count as supporting evidence.
+  evidence: '(lens: edge) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:151–164'
+  failure_condition: Self-citing or mutually derived rules use their own exact text as proof.
+  suggested_action: Track the canonical premise route and omit cyclic choices with an incomplete diagnostic.
+  resolution: open
+  severity: P1
+- issue: Repeated subject fields lose their own diagnostics.
+  evidence: '(lens: edge) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:70–77,348–363 and models/choices.py:30–46'
+  failure_condition: A duplicate subject field hides the sole declaration from a subject query.
+  suggested_action: Keep raw subject keys for diagnosing invalid declarations.
+  resolution: open
+  severity: P1
+- issue: An owner query loses a package-only refinement.
+  evidence: '(lens: edge) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:297–300,346–348,375–395'
+  failure_condition: A selected package record refines an adopted project choice but has no direct subject choice.
+  suggested_action: Include the adopted project target when resolving a package refinement by its scoped name.
+  resolution: open
+  severity: P1
+- issue: A project-level refinement suppresses a choice silently.
+  evidence: '(lens: edge) packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:267–268,294–296,382–384'
+  failure_condition: A global declaration uses the package-only Refines field.
+  suggested_action: Warn at the source and keep usable rows.
+  resolution: open
+  severity: P1
+- issue: The interaction example still shows its previous occurrence and handle.
+  evidence: '(lens: edge) docs/system/designs/documents/DESIGN-document-interactions/design.md:49–53'
+  failure_condition: The grouped source invalidates the earlier worked graph detail handle.
+  suggested_action: Refresh the occurrence and handle from the new source, and open graph detail.
+  resolution: open
+  severity: P2
+- issue: A redundant route hides a broken typed adoption.
+  evidence: '(lens: edge) packages/devkit-docs/tests/integration/features/documents/test_choices.py:344–361'
+  failure_condition: The test supplies both the typed relation and a separate Applies link.
+  suggested_action: Test typed-only adoption separately and retain coverage of redundant routes.
+  resolution: open
+  severity: P2
+assumptions:
+- 'lenses: contract = spec-review Steps 1–2; edge = Steps 3–4. Codex isolation emulated with scoped cwd and matched worktree, HEAD and index snapshots.'
+checks:
+  tests: SKIP shared checks; caller reports 247 passed 1 skipped including previous failing files at 6ec861432b37889f0d6263a594a24ef5009cf04d. Independent in-memory probes exposed failures.
+  lint: SKIP caller reports lint, types, sync and CI rules passed at 6ec861432b37889f0d6263a594a24ef5009cf04d
+diff_scope:
+  base: a5c8bae0854656328b1d13147cb14a5abd142dba
+  head: 6ec861432b37889f0d6263a594a24ef5009cf04d

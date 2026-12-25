@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:06:35.009207Z'
+status: completed
+summary: 'Host-directed high round 9 (review-19) follows review-18. Check competing default contexts before unrelated setup failures and keep the explicit previous-source check before physical prefix matching. CAP-DOCS-docs-bundle#conflicting-roots requires an old path. The Host chose the first blocking path, so chained setup reports docs/materials/impeccable and grouped inspection reports the physical previous destination. Retained the complete prefix matrix, exact path assertions and tree checks. Reused test_impeccable_context_links.py#repository, #git, #run and #tree. Six Git failures and two failing regression tests before repair, 160 cases passed after.'
+findings: []
+checks: {}
+resolves: worker-13.yaml

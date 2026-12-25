@@ -15,10 +15,10 @@ GIT_ENV = {
     "GIT_CONFIG_NOSYSTEM": "1",
 }
 SPEC = "specs/2026-10/20261001-s"
-CAP_A = "docs/capabilities/x/CAP-X-a.md"
-CAP_B = "docs/capabilities/x/CAP-X-b.md"
-CAP_EMPTY = "docs/capabilities/x/CAP-X-empty.md"
-CAP_PLANNED = "docs/capabilities/x/CAP-X-planned.md"
+CAP_A = "docs/behavior/capabilities/x/CAP-X-a.md"
+CAP_B = "docs/behavior/capabilities/x/CAP-X-b.md"
+CAP_EMPTY = "docs/behavior/capabilities/x/CAP-X-empty.md"
+CAP_PLANNED = "docs/behavior/capabilities/x/CAP-X-planned.md"
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -49,25 +49,25 @@ def make_repo(root: Path) -> Path:
     write(root, "src/a/a.py", "a = 1\n")
     write(root, "src/b/b.py", "b = 1\n")
     write(root, "src/shared.py", "s = 1\n")
-    write(root, "docs/proposals/PROP-one/proposal.md", "---\nid: PROP-one\nstatus: draft\n---\n")
+    write(root, "docs/work/proposals/PROP-one/proposal.md", "---\nid: PROP-one\nstatus: draft\n---\n")
     write(
         root,
-        "docs/proposals/PROP-one/target-docs.md",
+        "docs/work/proposals/PROP-one/target-docs.md",
         f"---\nid: PROP-one-target\ntargets:\n  - file: {CAP_A}\n  - file: {CAP_EMPTY}\n  - file: {CAP_PLANNED}\n"
         "  - file: docs/decisions/ADR-x.md\n---\n",
     )
-    write(root, "docs/proposals/PROP-two/proposal.md", "---\nid: PROP-two\nstatus: draft\n---\n")
+    write(root, "docs/work/proposals/PROP-two/proposal.md", "---\nid: PROP-two\nstatus: draft\n---\n")
     write(
         root,
-        "docs/proposals/PROP-two/target-docs.md",
+        "docs/work/proposals/PROP-two/target-docs.md",
         f"---\nid: PROP-two-target\ntargets:\n  - file: {CAP_B}\n  - file: {CAP_PLANNED}\n---\n",
     )
-    write(root, "docs/proposals/PROP-bare/proposal.md", "---\nid: PROP-bare\nstatus: draft\n---\n")
+    write(root, "docs/work/proposals/PROP-bare/proposal.md", "---\nid: PROP-bare\nstatus: draft\n---\n")
     write(root, f"{SPEC}/spec.md", "---\nid: SPEC-s\nstatus: in-progress\n---\n")
     write(
         root,
         f"{SPEC}/tasks.md",
-        "- [ ] **Task 1**: t\n  - **_Boundary**: `src/a/`, `src/b/`, N/A, `docs/capabilities/`, `src/**`\n"
+        "- [ ] **Task 1**: t\n  - **_Boundary**: `src/a/`, `src/b/`, N/A, `docs/behavior/capabilities/`, `src/**`\n"
         "  - _Requirements: AC-01_\n",
     )
     write(

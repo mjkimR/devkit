@@ -26,7 +26,7 @@ stages:
     human_gate: false
     entry: []
     exit: [anchor-exists]
-    artifacts: [docs/proposals/PROP-<slug>/proposal.md, specs/<YYYY-MM>/<YYYYMMDD>-<slug>/]
+    artifacts: [docs/work/proposals/PROP-<slug>/proposal.md, specs/<YYYY-MM>/<YYYYMMDD>-<slug>/]
     skills: [spec]
     role: developer
     isolation: none

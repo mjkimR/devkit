@@ -29,6 +29,7 @@ from typing import Any
 import yaml
 from devkit_core.core import FrontmatterError, safe_compose
 from devkit_core.core.frontmatter import load_header, locate
+from devkit_dist.base.docs_layout import grouped_path
 
 from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_id, is_legacy_id, kind_of
 from devkit_docs.features.documents.models.markdown import visible_lines
@@ -53,7 +54,17 @@ _BRACKET_CITATION = re.compile(rf"\[{CITATION_SOURCE}\]")
 _STRING_FIELDS = (*IDENTITY_FIELDS, "status")
 
 
-def parse_document(path: str, text: str) -> Document | None:
+class _PinnedDocument(Document):
+    """Use current anchor grammar for a previous revision while retaining every source location."""
+
+    __slots__ = ()
+
+    @property
+    def layout_path(self) -> str:
+        return grouped_path(self.path)
+
+
+def parse_document(path: str, text: str, *, pinned: bool = False) -> Document | None:
     """The document at workspace-relative ``path``, or ``None`` when it declares no well-formed ID.
 
     Raises ``FrontmatterError`` for a malformed frontmatter block or a non-string ``id``, ``reconcile_id`` or
@@ -71,7 +82,8 @@ def parse_document(path: str, text: str) -> Document | None:
     kind = kind_of(document_id)
     if kind is None:
         return None
-    document = Document(id=document_id, path=path, kind=kind, frontmatter=data)
+    document_type = _PinnedDocument if pinned else Document
+    document = document_type(id=document_id, path=path, kind=kind, frontmatter=data)
     fields = [name for name in (*LIST_FIELDS, *SCALAR_FIELDS, *PROVENANCE_FIELDS) if name in data]
     nodes = field_nodes(block.header) if fields or ALIASES in data else {}
     line_starts = _line_starts(text) if fields or ALIASES in data else []

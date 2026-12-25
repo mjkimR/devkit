@@ -21,6 +21,7 @@ from devkit_agt.features.worktree import locate
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.usecases.configuration import (
     approval_language,
@@ -120,7 +121,6 @@ class _Acceptance:
     def __init__(self, root: Path, slug: str, mode: str = "accept_and_handoff", *, task_context: str | None = None):
         self.root, self.slug = root, slug
         self.task_context = task_context
-        self.unit = proposal_unit(slug)
         self.requested_mode = mode
         self.mode, self.effort = mode, DEFAULT_EFFORT
         self.actor = "user"
@@ -132,6 +132,8 @@ class _Acceptance:
     def preview(self, context: IntegrationContext) -> Readiness:
         plan = context.finish
         self.source = Path(plan.path)
+        check_docs_root(self.source / "docs")
+        self.unit = proposal_unit(self.slug)
         require_sdd(self.source, task_context=self.task_context)
         require_formal(self.source, self.source / self.unit / "proposal.md")
         meta = parse((self.source / self.unit / "proposal.md").read_text()).data or {}

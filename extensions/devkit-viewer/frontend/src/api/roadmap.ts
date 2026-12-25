@@ -107,17 +107,18 @@ export async function loadRoadmapDocuments(
 	const milestones = await loadMilestoneDocuments(source, signal);
 	const errors = milestones.errors;
 	const paths: string[] = [];
+	const root = 'docs/work/proposals';
 	if (
 		!signal.aborted &&
-		milestones.docsEntries.some((item) => item.type === 'tree' && item.path === 'docs/proposals')
+		milestones.docsEntries.some((item) => item.type === 'tree' && item.path === root)
 	) {
 		try {
-			for (const item of normalizeTree(await source.tree('docs/proposals', signal)))
+			for (const item of normalizeTree(await source.tree(root, signal)))
 				if (item.type === 'tree' && isProposalPath(`${item.path}/proposal.md`))
 					paths.push(`${item.path}/proposal.md`);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
-			if (!signal.aborted) errors.push(`docs/proposals: ${message}`);
+			if (!signal.aborted) errors.push(`${root}: ${message}`);
 		}
 	}
 	const documents: RepositoryDocument[] = [...milestones.documents];

@@ -1,0 +1,33 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:03:19.949825Z'
+status: failed
+summary: Resolved worker-12 and review-17 by matching all previous project and package prefixes in the default context source. Tracked .devkit/installation.json (sync output). Host-directed round 8 found a new P1 in review-18. Reconfirmed 1731 targets, 1704 blueprint paths, 41 rule drafts, 859 handoff files, 239 links and 476 prior owners plus two additions. Reconciliation, feedback and final reporting remain pending.
+findings:
+- issue: Default setup can report a different preflight failure without identifying the competing old context or explaining the manual move.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:68-85,107-109 now checks Git symlink support and source containment before checking an existing default source for a competing copy. CAP-DLV-uiux-improvement §4.1 lines 281–284 requires LINK_SOURCE_INVALID and the manual instruction, including for explicit default paths. CAP-DOCS-docs-bundle#conflicting-roots and AC-02 require the old path and remedy. scratch/purpose-grouped-docs/d13-review18/test_order.py:49 failed four head cases. Disabled symlinks produced LINK_SYMLINKS_DISABLED with only ENABLE_SYMLINKS, and an escaping grouped symlink produced LINK_SOURCE_INVALID with only FIX_SOURCE. All corresponding base cases passed.
+  failure_condition: Both docs/materials/impeccable and docs/decisions/materials/impeccable contain PRODUCT.md and core.symlinks=false. Alternatively the grouped name links to an existing directory outside the worktree while the old copy remains. Implicit and explicit default setup exit 2 without naming the old copy or manual remedy. No writes occurred.
+  suggested_action: Preserve the competing-copy diagnostic for default setup through early preflight failures. Prefer the physical previous prefix when it can be determined safely, otherwise report the existing old context before unrelated setup errors. Retain LINK_SYMLINKS_DISABLED for a clean root and add both mixed-error cases for implicit and explicit setup.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation used explicit worktree cwd and git -C, scoped commits and identical before/after tree, HEAD and index snapshots around the fresh independent reviewer. No outside project reads reported. Host retains the invariant placement correction.
+unverified_areas:
+- No browser. One-reader filing trial. Historical Markdown links can be stale on a newer checkout. Review-18 remains open.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --tier all -- --basetemp <fresh pytest directory> -n 6 --tb=short -rf at 73d0ea5d509738e9dc4cfa67e60fe2d1087d9c55 selected mode=full including E2E. 10939 passed and 24 skipped in 358.87s. Only review records changed during execution.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at 03a54110334ea68b0411e02667da878385b8096e. 26 clean rules.
+  build: SKIP worker-08 reported Viewer install, lint, check, 278 tests and build at 75d91ecf090a9228a94d2447c421c3b297ef495f. Verified unchanged Viewer inputs and successful build log.
+  probes: FAIL Review-17 repair changed 40 integration and 21 Git replay failures to 146 passing cases. Review-18 observed four new failures. Independent Git replay at 03a541103 in scratch/purpose-grouped-docs/test_d13_order.py found six failures and six passing controls. All preserved the tree.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: 62d938ad64bef99ddf171718c0f0f8d94661c9a6
+problem:
+  cause: Host-directed round 8 ends with review-18 finding 1 open. An existing competing old default context can lose the required manual remedy to an earlier unrelated preflight failure.
+  attempts:
+  - Prioritized physical previous prefixes before checking the old context alias. Real Git replay shows core.symlinks=false or a grouped link outside the worktree now suppresses the manual remedy.
+  recovery: Restore the competing-copy diagnostic on preflight failures while preserving the physical old path in chained cases. Retain the full prefix matrix and add the mixed-error cases and clean control. See scratch/purpose-grouped-docs/d13-next and seek fresh Host-directed review.
+activity_effort: high

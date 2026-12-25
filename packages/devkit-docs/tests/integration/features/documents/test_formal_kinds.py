@@ -9,6 +9,7 @@ import pytest
 from click.testing import CliRunner
 from devkit_agt.features.rules.models.contracts import Rule
 from devkit_agt.features.rules.services.testing import check, write_files
+from devkit_dist.base.docs_layout import GROUPED
 from devkit_dist.cli import cli
 from devkit_dist.features.search import SearchMode
 
@@ -39,16 +40,16 @@ def role_path(directory: str, identifier: str, root: str = "docs", area: str = A
     """The canonical path of a formal role document: a design bundle anchor, an area domain file or a flat
     operations file."""
     if directory == "designs":
-        return f"{root}/designs/{area}/{identifier}/design.md"
+        return f"{root}/system/designs/{area}/{identifier}/design.md"
     if directory == "domain":
-        return f"{root}/domain/{area}/{identifier}.md"
-    return f"{root}/{directory}/{identifier}.md"
+        return f"{root}/system/domain/{area}/{identifier}.md"
+    return f"{root}/{GROUPED[directory]}/{identifier}.md"
 
 
 def support_dir(directory: str, identifier: str, root: str = "docs", area: str = AREA) -> str:
     """Where parent-owned support lives: the design bundle itself, else ``<ID>/artifacts/`` beside the document."""
     if directory == "designs":
-        return f"{root}/designs/{area}/{identifier}"
+        return f"{root}/system/designs/{area}/{identifier}"
     return role_path(directory, identifier, root, area).removesuffix(".md") + "/artifacts"
 
 
@@ -57,7 +58,7 @@ def misplaced(directory: str, prefix: str) -> str:
     label = {"designs": "Design", "domain": "Domain", "operations": "Operations"}[directory]
     area = "" if directory == "operations" else "{area}/"
     leaf = "/design.md" if directory == "designs" else ".md"
-    return f"Invalid partition path: {label} must be stored at docs/{directory}/{area}{prefix}-{{word-led-slug}}{leaf}"
+    return f"Invalid partition path: {label} must be stored at docs/{GROUPED[directory]}/{area}{prefix}-{{word-led-slug}}{leaf}"
 
 
 def messages_for(rule: Rule, root: Path, path: str, content: str) -> list[str]:
@@ -136,7 +137,7 @@ def test_global_and_namespace_schema_and_negative_controls(
         ] == ['Frontmatter area is "x" but the directory requires "core"']
         assert check(IdConventionRule(), tmp_path, {global_path: doc(f"{prefix}-global", area="")})
         assert not check(SpecFormatRule(), tmp_path)
-        flat = f"docs/{directory}/{prefix}-flat.md"
+        flat = f"docs/{GROUPED[directory]}/{prefix}-flat.md"
         assert [
             v.message
             for v in check(
@@ -144,7 +145,7 @@ def test_global_and_namespace_schema_and_negative_controls(
             )
         ] == [
             f"Invalid partition path: {'Design' if prefix == 'DESIGN' else 'Domain'} must be stored at"
-            f" docs/{directory}/{{area}}/{prefix}-{{word-led-slug}}{'/design.md' if prefix == 'DESIGN' else '.md'}"
+            f" docs/{GROUPED[directory]}/{{area}}/{prefix}-{{word-led-slug}}{'/design.md' if prefix == 'DESIGN' else '.md'}"
         ]
         (tmp_path / flat).unlink()
     else:
@@ -167,7 +168,7 @@ def test_global_and_namespace_schema_and_negative_controls(
         {global_path: doc(f"{prefix}-global").replace(f"# [{prefix}-global] Sample", "# Sample")},
     )
     nested = (
-        f"docs/{directory}/nested/{prefix}-nested.md"
+        f"docs/{GROUPED[directory]}/nested/{prefix}-nested.md"
         if prefix == "OPS"
         else role_path(directory, f"{prefix}-nested", area="core/deeper")
     )
@@ -197,12 +198,12 @@ def test_typed_relations_on_existing_kinds_reject_shape_prefix_duplicate_missing
     destination = {"DESIGN": "designs", "DOMAIN": "domain", "OPS": "operations"}[target]
     base = {role_path(destination, f"{target}-target"): doc(f"{target}-target")}
     for value in ["scalar", "{}", "[12]", "[UC-wrong]", f"[{target}-missing]", f"[{target}-target, {target}-target]"]:
-        files = {**base, "docs/architecture/ARCH-reader.md": doc("ARCH-reader", f"{field}: {value}\n")}
+        files = {**base, "docs/system/architecture/ARCH-reader.md": doc("ARCH-reader", f"{field}: {value}\n")}
         assert check(DocumentReferenceRule(), tmp_path, files)
     assert not check(
         DocumentReferenceRule(),
         tmp_path,
-        {**base, "docs/architecture/ARCH-reader.md": doc("ARCH-reader", f"{field}: [{target}-target]\n")},
+        {**base, "docs/system/architecture/ARCH-reader.md": doc("ARCH-reader", f"{field}: [{target}-target]\n")},
     )
 
 
@@ -228,7 +229,7 @@ def test_parent_owned_artifact_exception_is_narrow(tmp_path: Path, directory: st
         if prefix == "DESIGN"
         else "Invalid partition path: role artifact has no eligible canonical parent document in the same docs root"
     ]
-    independent = f"docs/{directory}/nested/detail.md"
+    independent = f"docs/{GROUPED[directory]}/nested/detail.md"
     assert messages_for(IdConventionRule(), tmp_path, independent, "# Independent question\n") == [
         misplaced(directory, prefix)
     ]
@@ -243,14 +244,14 @@ def test_design_entrypoints_are_optional_safe_and_canonical(tmp_path: Path) -> N
     for bearing in [path, role_path("designs", "DESIGN-source", root="docs/packages/api")]:
         assert entrypoint_bearing(bearing)
     for other in [
-        "docs/designs/README.md",
-        "docs/designs/core/README.md",
-        "docs/designs/DESIGN-source.md",
-        "docs/designs/core/DESIGN-source.md",
-        "docs/designs/core/DESIGN-source/README.md",
-        "docs/designs/core/DESIGN-source/data.md",
-        "docs/designs/core/DESIGN-source/nested/design.md",
-        "docs/designs/core/DESIGN-123/design.md",
+        "docs/system/designs/README.md",
+        "docs/system/designs/core/README.md",
+        "docs/system/designs/DESIGN-source.md",
+        "docs/system/designs/core/DESIGN-source.md",
+        "docs/system/designs/core/DESIGN-source/README.md",
+        "docs/system/designs/core/DESIGN-source/data.md",
+        "docs/system/designs/core/DESIGN-source/nested/design.md",
+        "docs/system/designs/core/DESIGN-123/design.md",
         role_path("domain", "DOMAIN-source"),
         role_path("operations", "OPS-source"),
     ]:
@@ -304,7 +305,7 @@ def test_artifact_rename_root_move_split_and_reclassification(tmp_path: Path, ro
     )
     assert not check(IdConventionRule(), tmp_path)
     # Cross-kind transfer retains the retired predecessor, moved into its root's archive; no cross-prefix aliases.
-    ops = tmp_path / other / "operations"
+    ops = tmp_path / other / "reference/operations"
     (ops / "OPS-detail/artifacts").mkdir(parents=True)
     (detail / "data.csv").rename(ops / "OPS-detail/artifacts/data.csv")
     (ops / "OPS-detail.md").write_text(doc("OPS-detail", body="[Data](OPS-detail/artifacts/data.csv)\n"))
@@ -312,9 +313,9 @@ def test_artifact_rename_root_move_split_and_reclassification(tmp_path: Path, ro
         doc("DESIGN-detail", "related_operations: [OPS-detail]\n", "Reclassified as `OPS-detail`.\n", status="retired")
     )
     assert [v.message for v in check(IdConventionRule(), tmp_path)] == [
-        f'Status "retired" requires the archive: expected {other}/_archive/designs/{AREA}/DESIGN-detail/design.md'
+        f'Status "retired" requires the archive: expected {other}/_archive/system/designs/{AREA}/DESIGN-detail/design.md'
     ]
-    archived = tmp_path / other / "_archive" / "designs" / AREA / "DESIGN-detail"
+    archived = tmp_path / other / "_archive" / "system/designs" / AREA / "DESIGN-detail"
     archived.parent.mkdir(parents=True)
     detail.rename(archived)
     assert not check(IdConventionRule(), tmp_path)
@@ -423,7 +424,7 @@ def test_summary_quoting_uses_actual_yaml_value_not_body_examples(tmp_path: Path
 def test_material_opt_in_role_metadata_is_typed_without_policing_its_prose(
     tmp_path: Path, field: str, prefix: str, directory: str
 ) -> None:
-    material = "docs/materials/MAT-evidence.md"
+    material = "docs/decisions/materials/MAT-evidence.md"
     parent = role_path(directory, f"{prefix}-sample")
     for value in ["not-a-list", "[12]", "[UC-wrong]", f"[{prefix}-absent]", f"[{prefix}-sample, {prefix}-sample]"]:
         assert check(
@@ -446,27 +447,27 @@ def test_artifact_parent_must_be_indexed_and_not_a_symlink(tmp_path: Path) -> No
         tmp_path,
         {
             "support/real.md": doc("DESIGN-parent"),
-            "docs/designs/core/DESIGN-parent/data.csv": "a,b\n1,2\n",
-            "docs/domain/core/DOMAIN-parent/artifacts/data.csv": "a,b\n1,2\n",
+            "docs/system/designs/core/DESIGN-parent/data.csv": "a,b\n1,2\n",
+            "docs/system/domain/core/DOMAIN-parent/artifacts/data.csv": "a,b\n1,2\n",
         },
     )
-    (tmp_path / "docs/designs/core/DESIGN-parent/design.md").symlink_to(tmp_path / "support/real.md")
-    (tmp_path / "docs/domain/core/DOMAIN-parent.md").symlink_to(tmp_path / "support/real.md")
+    (tmp_path / "docs/system/designs/core/DESIGN-parent/design.md").symlink_to(tmp_path / "support/real.md")
+    (tmp_path / "docs/system/domain/core/DOMAIN-parent.md").symlink_to(tmp_path / "support/real.md")
     assert not DocumentIndex.load(tmp_path).documents
     assert [(v.file, v.message) for v in check(IdConventionRule(), tmp_path) if v.file.endswith(".csv")] == [
         (
-            "docs/designs/core/DESIGN-parent/data.csv",
+            "docs/system/designs/core/DESIGN-parent/data.csv",
             "Invalid partition path: bundle has no eligible design.md anchor whose ID is the bundle directory name",
         ),
         (
-            "docs/domain/core/DOMAIN-parent/artifacts/data.csv",
+            "docs/system/domain/core/DOMAIN-parent/artifacts/data.csv",
             "Invalid partition path: role artifact has no eligible canonical parent document in the same docs root",
         ),
     ]
 
 
 def test_artifact_uses_exact_parent_id_and_visible_first_heading(tmp_path: Path) -> None:
-    path = "docs/designs/core/DESIGN-parent/data.md"
+    path = "docs/system/designs/core/DESIGN-parent/data.md"
     owner = {role_path("designs", "DESIGN-parent"): doc("DESIGN-parent")}
     assert check(IdConventionRule(), tmp_path, {**owner, path: "# Data\nDESIGN-parent-extra\n"})
     good = "```markdown\n# [DESIGN-example] Fenced example\n```\n# Data\nSupport for `DESIGN-parent`.\n"
@@ -485,7 +486,7 @@ def test_parent_snapshot_deletion_checks_unchanged_artifacts_and_honors_exclusio
     git("config", "user.email", "test@example.com")
     git("config", "user.name", "Test")
     parent = role_path("designs", "DESIGN-parent")
-    artifact = "docs/designs/core/DESIGN-parent/data.csv"
+    artifact = "docs/system/designs/core/DESIGN-parent/data.csv"
     write_files(tmp_path, {parent: doc("DESIGN-parent"), artifact: "a,b\n1,2\n"})
     git("add", "-A")
     git("commit", "-qm", "base")
@@ -499,12 +500,12 @@ def test_parent_snapshot_deletion_checks_unchanged_artifacts_and_honors_exclusio
         workspace_root=tmp_path,
         changed_files=list(snapshot.changed),
         snapshot=snapshot,
-        exclude=("docs/designs/core/DESIGN-parent/**",),
+        exclude=("docs/system/designs/core/DESIGN-parent/**",),
     )
     assert not evaluate_rules(excluded, [IdConventionRule()]).violations
     # Composed rename moves the support with the bundle, so the staged snapshot is valid.
-    (tmp_path / "docs/designs/core/DESIGN-parent").rename(tmp_path / "docs/designs/core/DESIGN-renamed")
-    (tmp_path / "docs/designs/core/DESIGN-renamed/design.md").write_text(
+    (tmp_path / "docs/system/designs/core/DESIGN-parent").rename(tmp_path / "docs/system/designs/core/DESIGN-renamed")
+    (tmp_path / "docs/system/designs/core/DESIGN-renamed/design.md").write_text(
         doc("DESIGN-renamed", "aliases: [DESIGN-parent]\n")
     )
     git("add", "-A")
@@ -527,7 +528,7 @@ def test_persistent_memo_roundtrip_rebuilds_all_role_kinds_and_relations(
         {
             role_path("designs", "DESIGN-sample"): doc("DESIGN-sample", "related_domains: [DOMAIN-sample]\n"),
             role_path("domain", "DOMAIN-sample"): doc("DOMAIN-sample", "related_operations: [OPS-sample]\n"),
-            "docs/operations/OPS-sample.md": doc("OPS-sample", "related_designs: [DESIGN-sample]\n"),
+            "docs/reference/operations/OPS-sample.md": doc("OPS-sample", "related_designs: [DESIGN-sample]\n"),
         },
     )
     first = DocumentIndex.load(tmp_path)
@@ -554,7 +555,7 @@ def test_persistent_role_memo_is_reused_in_a_separate_process(tmp_path: Path) ->
         {
             role_path("designs", "DESIGN-sample"): doc("DESIGN-sample", "related_domains: [DOMAIN-sample]\n"),
             role_path("domain", "DOMAIN-sample"): doc("DOMAIN-sample", "related_operations: [OPS-sample]\n"),
-            "docs/operations/OPS-sample.md": doc("OPS-sample", "related_designs: [DESIGN-sample]\n"),
+            "docs/reference/operations/OPS-sample.md": doc("OPS-sample", "related_designs: [DESIGN-sample]\n"),
         },
     )
     # First process writes the memo; the second refuses every fresh parse.
@@ -635,7 +636,7 @@ def test_a_bundle_anchor_file_name_pins_no_bundle(tmp_path: Path) -> None:
     index = DocumentIndex.load(tmp_path)
     for query in ["design.md", "DESIGN.MD"]:
         assert not [hit for hit in search_documents(index, query, mode=SearchMode.LEXICAL).hits if hit.pinned]
-    for query in ["DESIGN-first", "docs/designs/other/DESIGN-second/design.md", "DOMAIN-sample.md"]:
+    for query in ["DESIGN-first", "docs/system/designs/other/DESIGN-second/design.md", "DOMAIN-sample.md"]:
         hits = search_documents(index, query, mode=SearchMode.LEXICAL).hits
         assert hits[0].pinned and query.casefold() in hits[0].document.path.casefold() + hits[0].document.id.casefold()
 
@@ -665,11 +666,11 @@ def test_an_area_move_keeps_id_aliases_and_incoming_references(tmp_path: Path, r
     rules = [IdConventionRule(), SpecFormatRule(), DocumentReferenceRule(), CodeEntrypointsRule()]
     assert not [v for rule in rules for v in check(rule, tmp_path)]
     # Move the bundle and the domain file with its support to another area; only `area` follows the directory.
-    (tmp_path / root / "designs/next").mkdir(parents=True)
+    (tmp_path / root / "system/designs/next").mkdir(parents=True)
     (tmp_path / support_dir("designs", "DESIGN-moved", root)).rename(
         tmp_path / support_dir("designs", "DESIGN-moved", root, "next")
     )
-    (tmp_path / root / "domain/next").mkdir(parents=True)
+    (tmp_path / root / "system/domain/next").mkdir(parents=True)
     (tmp_path / role_path("domain", "DOMAIN-moved", root)).rename(
         tmp_path / role_path("domain", "DOMAIN-moved", root, "next")
     )
@@ -701,7 +702,7 @@ def test_an_area_move_keeps_id_aliases_and_incoming_references(tmp_path: Path, r
 
 
 def test_rules_fix_writes_a_blank_bundle_anchor_id_and_stale_area(tmp_path: Path) -> None:
-    anchor = "docs/packages/api/designs/core/DESIGN-x/design.md"
+    anchor = "docs/packages/api/system/designs/core/DESIGN-x/design.md"
     write_files(
         tmp_path,
         {
@@ -718,9 +719,9 @@ def test_rules_fix_writes_a_blank_bundle_anchor_id_and_stale_area(tmp_path: Path
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths", "CAP-DOCS-document-model#logical-path")
 def test_entrypoint_eligibility_judges_the_logical_path(tmp_path: Path) -> None:
-    capability = "docs/_archive/capabilities/a/CAP-A-x.md"
-    design = "docs/packages/pkg/_archive/designs/a/DESIGN-x/design.md"
-    support = "docs/packages/pkg/_archive/designs/a/DESIGN-x/notes.md"
+    capability = "docs/_archive/behavior/capabilities/a/CAP-A-x.md"
+    design = "docs/packages/pkg/_archive/system/designs/a/DESIGN-x/design.md"
+    support = "docs/packages/pkg/_archive/system/designs/a/DESIGN-x/notes.md"
     assert entrypoint_bearing(capability) and entrypoint_bearing(design)
     assert not entrypoint_bearing(support)
     assert not entrypoint_bearing("docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md")
@@ -756,8 +757,8 @@ def test_retiring_a_role_document_moves_it_with_its_support_into_the_archive(tmp
     assert all(v.message.startswith('Status "retired" requires the archive') and not v.fixable for v in found)
     for directory, prefix, _ in ROLES:
         identifier = f"{prefix}-old"
-        source = tmp_path / root / directory
-        target = tmp_path / root / "_archive" / directory
+        source = tmp_path / root / GROUPED[directory]
+        target = tmp_path / root / "_archive" / GROUPED[directory]
         target.mkdir(parents=True, exist_ok=True)
         for name in sorted({p.relative_to(source).parts[0] for p in source.iterdir()}):
             (source / name).rename(target / name)

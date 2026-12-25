@@ -27,7 +27,7 @@ def test_link_fixes_after_the_composed_handoff_are_a_later_host_commit() -> None
 def test_a_sibling_conflict_is_settled_by_the_base_merge_recovery() -> None:
     text = raw(POST_HANDOFF).split("## Sibling drafts", 1)[1]
     assert_rule(text, "rewrites a sibling draft's `depends_on`", "own Planning", "would dangle")
-    assert_rule(text, "conflicts in", "`docs/proposals/PROP-<other>/`")
+    assert_rule(text, "conflicts in", "`docs/work/proposals/PROP-<other>/`")
     assert_rule(text, "base-merge recovery", "`spec-integrate`", "`devkit spec proposal settle-conflicts`")
     assert_rule(text, "`devkit rules fix`", "`PROP-<slug> was handed off`", "`SPEC-<slug>`")
     assert "git checkout --theirs" not in text

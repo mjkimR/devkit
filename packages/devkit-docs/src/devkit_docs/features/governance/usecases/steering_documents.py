@@ -1,6 +1,6 @@
 """``RULE-steering-documents``: the steering directory stays flat, ID-free and small enough to list in every context.
 
-``docs/steering/`` holds project-wide background, one Markdown file per topic, whose ``title`` and ``summary``
+``docs/reference/background/`` holds project-wide background, one Markdown file per topic, whose ``title`` and ``summary``
 ``devkit get-context docs`` lists in every agent context (``ADR-background-pointer-in-constitution``). The rule keeps
 that list short and readable:
 
@@ -13,11 +13,11 @@ that list short and readable:
   order, is reported whenever any steering file is targeted, so a commit adding a file is refused even when the new
   file sorts before the others.
 
-The same contract holds in the steering directory of every registered namespace, ``docs/packages/<name>/steering/``
+The same contract holds in the steering directory of every registered namespace, ``docs/packages/<name>/reference/background/``
 (``[[tool.docs.namespaces]]``), one directory at a time: targeting, the ``max_files`` count and the over-cap findings
 are per directory, and each message names its own directory. Glossary Markdown and UX object registers follow
 that same contract; ``glossary.yaml`` is accepted in both directories and is validated by search when selected. An
-unregistered ``docs/packages/<name>/steering/`` is not checked. Not fixable: background is written, never generated.
+unregistered ``docs/packages/<name>/reference/background/`` is not checked. Not fixable: background is written, never generated.
 """
 
 from __future__ import annotations
@@ -71,27 +71,27 @@ class SteeringDocumentsRule(BaseRule):
         found: list[Violation] = []
         for root in docs_roots(namespaces(ctx)):
             found.extend(self._directory(ctx, root))
-            if root == "docs":
-                continue
             legacy = f"{root}/glossary.md"
-            files = ctx.cache.find_files(ctx.workspace_root / root, extensions=(".md",))
-            if ctx.is_file_targeted(legacy) and ctx.workspace_root / legacy in files:
+            if (
+                root != "docs"
+                and ctx.is_file_targeted(legacy)
+                and ctx.workspace_root / legacy in ctx.cache.find_files(ctx.workspace_root / root, extensions=(".md",))
+            ):
                 found.append(
                     Violation(
                         rule_id=self.id,
                         file=legacy,
                         line=1,
-                        message=f"the namespace glossary belongs in {root}/steering/glossary.md",
-                        remediation=f"Move or merge the glossary into {root}/steering/glossary.md; "
+                        message=f"the namespace glossary belongs in {root}/reference/background/glossary.md",
+                        remediation=f"Move or merge the glossary into {root}/reference/background/glossary.md; "
                         "keep title and an English summary in its frontmatter",
                     )
                 )
         return found
 
     def _directory(self, ctx: RuleContext, root: str) -> list[Violation]:
-        """The findings of one steering directory, ``<root>/steering``: the root ``docs/steering`` or a registered
-        namespace's ``docs/packages/<name>/steering``; targeting and the ``max_files`` cap apply to it alone."""
-        directory = f"{root}/steering"
+        """Targeting and the file cap apply independently to each background directory."""
+        directory = f"{root}/reference/background"
         files = [
             relative
             for path in ctx.cache.find_files(ctx.workspace_root / directory, extensions=None)

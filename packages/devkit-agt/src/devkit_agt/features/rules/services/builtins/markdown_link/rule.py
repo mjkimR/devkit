@@ -140,9 +140,23 @@ class MarkdownLinkRule(BaseRule, Autofixable):
         """
         root = ctx.workspace_root
         aliased: set[Path] = set()
+        deleted = set(ctx.snapshot.deleted) if ctx.snapshot and ctx.markdown_relocations else set()
         for path in ctx.cache.find_files(root, extensions=(".md",)):
             rel = ctx.cache.relative_name(path)
             if not ctx.is_file_targeted(rel):
+                if not deleted or path.is_symlink() or any(match_path(pattern, rel) for pattern in ctx.exclude):
+                    continue
+                # The snapshot's lexical deletion scan cannot see a bundle-defined relocation.
+                for link in ctx.cache.get_links(path):
+                    destination = local_target(link.target)
+                    if destination is None:
+                        continue
+                    lexical = Path(os.path.normpath(path.parent / destination.path))
+                    if lexical.is_relative_to(root) and any(
+                        resolve(ctx, rel, lexical.relative_to(root).as_posix()) in deleted
+                        for resolve in ctx.markdown_relocations
+                    ):
+                        yield path, rel, link
                 continue
             if path.is_symlink():
                 target = self._alias_target(ctx, path)
@@ -174,13 +188,33 @@ class MarkdownLinkRule(BaseRule, Autofixable):
             lexical = Path(os.path.normpath(path.parent / target.path))
             candidate = None
             if lexical.is_relative_to(root):
-                if catalog is None:
-                    catalog = ctx.cache.get_catalog(root)
-                candidates = catalog.find_paths_by_basename(lexical.name)
-                candidate = candidates[0] if len(candidates) == 1 else None
+                locations = {
+                    resolve(ctx, rel, lexical.relative_to(root).as_posix()) for resolve in ctx.markdown_relocations
+                }
+                locations.discard(None)
+                if locations:
+                    if len(locations) == 1 and self._relocated(root, locations.pop()):
+                        continue
+                    # An explicit but unusable relocation forbids repairing by basename.
+                else:
+                    if catalog is None:
+                        catalog = ctx.cache.get_catalog(root)
+                    candidates = catalog.find_paths_by_basename(lexical.name)
+                    candidate = candidates[0] if len(candidates) == 1 else None
             if path not in remark:
                 remark[path] = _written_in_remark_store(path, root)
             yield BrokenLink(path, rel, link, target, candidate, remark[path])
+
+    @staticmethod
+    def _relocated(root: Path, relative: str | None) -> bool:
+        """Accept only an exact regular workspace file, without symlinks or redirect chains."""
+        if not relative or Path(relative).is_absolute():
+            return False
+        candidate = root / relative
+        try:
+            return candidate.resolve() == candidate and candidate.is_file()
+        except (OSError, RuntimeError, ValueError):
+            return False
 
     @staticmethod
     def _alias_target(ctx: RuleContext, alias: Path) -> Path | None:

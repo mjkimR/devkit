@@ -17,7 +17,7 @@ def protected(path: str) -> bool:
     parts = PurePosixPath(path).parts
     return (
         parts[0] in {".devkit", ".agents", ".claude", ".codex", ".github", "specs"}
-        or path.startswith(("docs/proposals/", "docs/architecture/"))
+        or path.startswith(("docs/work/proposals/", "docs/system/architecture/"))
         or "rules" in parts
         or parts[-1] in {"AGENTS.md", "CLAUDE.md", "pyproject.toml", "package.json", "uv.lock", "package-lock.json"}
     )

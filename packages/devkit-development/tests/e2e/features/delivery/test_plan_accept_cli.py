@@ -18,7 +18,7 @@ def proposal_seed_template(committed_synced_template: Path, tmp_path_factory: py
     seed_root = tmp_path_factory.mktemp("proposal-seed-template")
     repo = _copy_repo(committed_synced_template, seed_root)
     wt = _start_worktree(repo, "plan-idea", seed_root / "seed-planning")
-    unit = "docs/proposals/PROP-idea"
+    unit = "docs/work/proposals/PROP-idea"
     _cli(wt, "spec", "proposal", "new", "idea", "--title", "Idea", "--summary", "Review this idea.")
     _cli(
         wt,
@@ -60,7 +60,7 @@ def pending(tmp_path: Path, proposal_seed_template: Path):
 @pytest.mark.parametrize("newline", [b"\n", b"\r\n"], ids=["lf", "crlf"])
 def test_accept_cli_commits_and_merges_exact_reviewed_plan(pending, mode, newline):
     repo, planning = pending
-    anchor = planning / "docs/proposals/PROP-idea/proposal.md"
+    anchor = planning / "docs/work/proposals/PROP-idea/proposal.md"
     original = anchor.read_bytes().replace(b"\n", newline)
     anchor.write_bytes(original)
     git(planning, "add", "--", str(anchor))
@@ -90,7 +90,7 @@ def test_accept_cli_commits_and_merges_exact_reviewed_plan(pending, mode, newlin
     assert payload["integration"]["authority"] == "host-conversation"
     assert "ui_action" not in payload["integration"]
     assert "acceptance_commit" in payload["completed_steps"]
-    assert (repo / "docs/proposals/PROP-idea/proposal.md").read_bytes() == original.replace(
+    assert (repo / "docs/work/proposals/PROP-idea/proposal.md").read_bytes() == original.replace(
         b"status: reviewing", b"status: accepted", 1
     )
     assert not planning.exists() and not git(repo, "branch", "--list", "dev-idea")
@@ -139,7 +139,7 @@ def test_accept_cli_uses_plan_accept_auto_when_development_remains_ask(pending, 
 @pytest.mark.parametrize("newline", [b"\n", b"\r\n"], ids=["lf", "crlf"])
 def test_accept_cli_withdraws_its_writes_when_the_commit_gate_refuses(pending, tmp_path, newline):
     repo, planning = pending
-    anchor = planning / "docs/proposals/PROP-idea/proposal.md"
+    anchor = planning / "docs/work/proposals/PROP-idea/proposal.md"
     original = anchor.read_bytes().replace(b"\n", newline)
     anchor.write_bytes(original)
     git(planning, "add", "--", str(anchor))
@@ -259,19 +259,19 @@ def test_accept_cli_text_names_the_merged_target_and_the_disclosure(pending):
 def test_accept_cli_refuses_a_target_change_to_the_proposal_before_the_acceptance_commit(pending):
     repo, planning = pending
     source = git(planning, "rev-parse", "HEAD")
-    _advance(repo, "docs/proposals/PROP-idea/note.md", "A base note.\n", "--no-verify")
+    _advance(repo, "docs/work/proposals/PROP-idea/note.md", "A base note.\n", "--no-verify")
     error = _accept_json(repo, "--by", "user", "--mode", "accept_only")
     assert error["code"] == "SPEC_PROPOSAL_APPROVAL_NOT_READY", json.dumps(error, indent=2)
     details = error["advisory"]["details"]
-    assert any("the target changed docs/proposals/PROP-idea" in line for line in details), details
+    assert any("the target changed docs/work/proposals/PROP-idea" in line for line in details), details
     assert "Merge the target into plan-idea" in error["advisory"]["fix"]
     assert git(planning, "rev-parse", "HEAD") == source
-    assert "status: reviewing" in (planning / "docs/proposals/PROP-idea/proposal.md").read_text()
+    assert "status: reviewing" in (planning / "docs/work/proposals/PROP-idea/proposal.md").read_text()
 
 
 def test_accept_cli_leaves_reference_drift_to_landed_verification(pending):
     repo, planning = pending
-    cited = "docs/capabilities/delivery/CAP-DLV-cited.md"
+    cited = "docs/behavior/capabilities/delivery/CAP-DLV-cited.md"
     _advance(
         repo,
         cited,
@@ -280,7 +280,7 @@ def test_accept_cli_leaves_reference_drift_to_landed_verification(pending):
         "## 1. Overview\nCited capability.\n",
     )
     git(planning, "merge", "--no-edit", "main")
-    anchor = planning / "docs/proposals/PROP-idea/proposal.md"
+    anchor = planning / "docs/work/proposals/PROP-idea/proposal.md"
     anchor.write_text(anchor.read_text() + "\nThis builds on `CAP-DLV-cited`.\n")
     git(planning, "commit", "-am", "Cite the capability")
     _advance(repo, cited, None)
@@ -373,7 +373,7 @@ QUESTION = """\
 )
 def test_a_question_recorded_at_direction_handoff_holds_the_composed_acceptance(pending):
     repo, planning = pending
-    unit = "docs/proposals/PROP-idea"
+    unit = "docs/work/proposals/PROP-idea"
     config = repo / ".devkit/config.toml"
     config.write_text(config.read_text() + '\n[workflow.approvals]\nplan-accept = "auto"\n')
     git(repo, "add", ".devkit/config.toml")
@@ -436,7 +436,7 @@ def test_each_acceptance_form_refuses_the_other_forms_options(pending, args, mes
     assert result.exit_code == 2 and result.stdout == "", result.output
     assert message in result.stderr, result.stderr
     assert git(repo, "show-ref") == before
-    assert "status: reviewing" in (planning / "docs/proposals/PROP-idea/proposal.md").read_text()
+    assert "status: reviewing" in (planning / "docs/work/proposals/PROP-idea/proposal.md").read_text()
 
 
 @pytest.fixture
@@ -491,7 +491,7 @@ def test_partial_acceptance_retains_landed_revision_and_authorized_continuation(
         assert payload["continuation"] == {
             "mode": "accept_and_handoff",
             "activity_effort": "high",
-            "unit": "docs/proposals/PROP-idea",
+            "unit": "docs/work/proposals/PROP-idea",
             "landed_sha": landed,
             "authority": "host-conversation",
             "handoff_authorized": True,

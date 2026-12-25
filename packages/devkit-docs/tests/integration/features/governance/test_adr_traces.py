@@ -21,9 +21,9 @@ PLANNED = '- Not yet. → CAP-A-x (planned) rule "Later" (MUST)\n'
 
 @pytest.fixture
 def project(workspace: Path, write: Write) -> Path:
-    write("docs/capabilities/a/CAP-A-x.md", CAP)
-    write("docs/decisions/ADR-d.md", ADR.format(id="ADR-d", status="accepted", items=STALE + PLANNED))
-    write("docs/decisions/ADR-old.md", ADR.format(id="ADR-old", status="superseded", items=STALE))
+    write("docs/behavior/capabilities/a/CAP-A-x.md", CAP)
+    write("docs/decisions/records/ADR-d.md", ADR.format(id="ADR-d", status="accepted", items=STALE + PLANNED))
+    write("docs/decisions/records/ADR-old.md", ADR.format(id="ADR-old", status="superseded", items=STALE))
     return workspace
 
 
@@ -33,9 +33,9 @@ def test_one_notice_per_stale_item_of_an_accepted_decision(project: Path) -> Non
     assert found is not None
     (notice,) = found
     assert (notice.code, notice.level) == ("DOCS_ADR_TRACE_PLANNED_STALE", Level.NOTICE)
-    assert list(notice.target_files) == ["docs/decisions/ADR-d.md:10"]
+    assert list(notice.target_files) == ["docs/decisions/records/ADR-d.md:10"]
     assert notice.fix == "Replace the trace with: → `CAP-A-x#first` (MUST)"
-    assert stale_traces(project / "docs" / "decisions") is None
+    assert stale_traces(project / "docs" / "decisions/records") is None
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#stale-trace-notice")

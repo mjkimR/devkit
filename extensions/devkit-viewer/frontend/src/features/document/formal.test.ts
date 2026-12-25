@@ -19,9 +19,9 @@ const doc = (path: string, id: string, body = '', meta = '') =>
 		'utf-8'
 	);
 describe.each([
-	['DESIGN', 'designs'],
-	['DOMAIN', 'domain'],
-	['OPS', 'operations']
+	['DESIGN', 'system/designs'],
+	['DOMAIN', 'system/domain'],
+	['OPS', 'reference/operations']
 ])('%s complete browser identity', (prefix, dir) => {
 	it(
 		'classifies global, registered and structural namespaces while excluding artifacts',
@@ -88,12 +88,12 @@ describe.each([
 				`aliases: [${prefix}-old_name]\nrelated_capabilities: [CAP-A-owner]\nproposal: PROP-origin\n`
 			);
 			const incoming = doc(
-				'docs/materials/MAT-evidence.md',
+				'docs/decisions/materials/MAT-evidence.md',
 				'MAT-evidence',
 				`See [${prefix}-old_name].`,
 				`${field}: [${prefix}-new]\n`
 			);
-			const owner = doc('docs/capabilities/a/CAP-A-owner.md', 'CAP-A-owner');
+			const owner = doc('docs/behavior/capabilities/a/CAP-A-owner.md', 'CAP-A-owner');
 			const refs = deriveReferences(target, [target, incoming, owner]);
 			expect(refs.incoming.map((row) => row.field)).toEqual(['body', field]);
 			expect(refs.outgoing.map((row) => row.id)).toEqual(['CAP-A-owner']);
@@ -118,9 +118,9 @@ describe.each([
 	);
 });
 it.each([
-	['DESIGN', 'designs'],
-	['DOMAIN', 'domain'],
-	['OPS', 'operations']
+	['DESIGN', 'system/designs'],
+	['DOMAIN', 'system/domain'],
+	['OPS', 'reference/operations']
 ])(
 	'%s maintenance projections retain current parents, independent splits and cross-kind retirement',
 	{ tags: ['CAP-VIEW-repository-viewer#independent-detail'] },
@@ -143,7 +143,7 @@ it.each([
 			`docs/packages/registered/${dir}/${prefix}-new/artifacts/invalid.md`,
 			`${prefix}-forbidden`
 		);
-		const receiving = doc('docs/domain/DOMAIN-reclassified.md', 'DOMAIN-reclassified');
+		const receiving = doc('docs/system/domain/DOMAIN-reclassified.md', 'DOMAIN-reclassified');
 		old.body += '\n[DOMAIN-reclassified]';
 		const resolver = identityResolver([old, parent, detail, artifact, receiving]);
 		expect(resolver.resolve(`${prefix}-renamed`).document?.path).toBe(parent.path);
@@ -154,7 +154,7 @@ it.each([
 		);
 		expect(old.meta.entrypoints).toBeUndefined();
 		const historical = doc(
-			`docs/materials/history/${dir}/${prefix}-new/artifacts/MAT-history.md`,
+			`docs/decisions/materials/history/${dir}/${prefix}-new/artifacts/MAT-history.md`,
 			'MAT-history'
 		);
 		expect(identityResolver([historical]).resolve('MAT-history').document).toBe(historical);
@@ -163,7 +163,7 @@ it.each([
 
 it('retains malformed recursive metadata as explicit uncertainty without crashing the graph', () => {
 	const subject = doc(
-		'docs/designs/DESIGN-cycle.md',
+		'docs/system/designs/DESIGN-cycle.md',
 		'DESIGN-cycle',
 		'',
 		'related_designs: &cycle [*cycle]\n'
@@ -175,7 +175,7 @@ it(
 	'uses reconcile_id identity for typed references from another indexed kind',
 	{ tags: ['CAP-VIEW-repository-viewer#current-context'] },
 	() => {
-		const target = doc('docs/designs/DESIGN-x.md', 'DESIGN-x');
+		const target = doc('docs/system/designs/DESIGN-x.md', 'DESIGN-x');
 		const source = parseBlob(
 			'specs/month/unit/reconcile.md',
 			'---\nreconcile_id: REC-example\nstatus: resolved\nrelated_designs: [DESIGN-x]\n---\n# Reconcile',
@@ -192,7 +192,7 @@ describe.each(['docs', 'docs/packages/pkg'])('%s archived design', (root) => {
 		'keeps its supporting files attached to the archived anchor through the physical support root',
 		{ tags: ['CAP-VIEW-repository-viewer#archived-formal-documents'] },
 		() => {
-			const bundle = `${root}/_archive/designs/a/DESIGN-x/`;
+			const bundle = `${root}/_archive/system/designs/a/DESIGN-x/`;
 			const subject = doc(`${bundle}design.md`, 'DESIGN-x');
 			subject.meta.status = 'retired';
 			const support = doc(`${bundle}notes.md`, 'CAP-X-fake');
@@ -203,7 +203,7 @@ describe.each(['docs', 'docs/packages/pkg'])('%s archived design', (root) => {
 				`${bundle}design.md`,
 				`${bundle}notes.md`,
 				`${bundle}examples/table.csv`,
-				`${root}/designs/a/DESIGN-x/live.md`
+				`${root}/system/designs/a/DESIGN-x/live.md`
 			].map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }));
 			render(FormalReferences, { subject, documents: [subject], files });
 			const listed = screen

@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.features.project.repositories.project import find_project_root
 from devkit_dist.features.project.repositories.receipt import Receipt, load_receipt
 
@@ -31,6 +32,7 @@ from devkit_agt.features.workflow.models.errors import (
     AnchorMismatchError,
     DefinitionProblem,
     GivenInvalidError,
+    LayoutError,
     UnitNotFoundError,
     WorkflowError,
     WorkflowInvalidError,
@@ -166,9 +168,33 @@ class Workspace:
     def rel(self, path: Path) -> str:
         return rel_path(path, self.root)
 
+    def _proposal_root(self, path: Path) -> Path | None:
+        """Check the complete unit path, including components supplied by the template."""
+        root = self.root / "docs"
+        if not path.is_relative_to(root):
+            return None
+        parts = path.relative_to(root).parts
+        if len(parts) >= 2 and parts[0] == "packages":
+            root = root.joinpath(*parts[:2])
+        if path.is_relative_to(root / "proposals"):
+            raise LayoutError(
+                f"Old proposal directory {self.rel(root / 'proposals')}",
+                fix=f"Move proposals manually to {self.rel(root / 'work/proposals')} without overwriting",
+            )
+        return root if path.is_relative_to(root / "work/proposals") else None
+
     def unit_path(self, unit: str | Path) -> Path:
-        path = Path(unit)
-        return (path if path.is_absolute() else self.root / path).resolve()
+        path = self.root / unit
+        self._proposal_root(path)
+        resolved = path.resolve()
+        if resolved != path:
+            self._proposal_root(resolved)
+        return resolved
+
+    def require_unit_write(self, unit_dir: Path) -> None:
+        """Guard proposal writes without making listing or evaluation depend on old files."""
+        if (root := self._proposal_root(unit_dir)) is not None:
+            check_docs_root(root)
 
     # -- sources -------------------------------------------------------------
 
@@ -219,10 +245,12 @@ class Workspace:
     def layout_for(self, doc: WorkflowDocument) -> TemplateLayout:
         """The project layout with the keys the definition overrides (built once per distinct layout)."""
         if doc.layout is None:
-            return self.layout
-        if doc.layout not in self._layouts:
-            self._layouts[doc.layout] = doc.layout.apply(self.layout)
-        return self._layouts[doc.layout]
+            layout = self.layout
+        else:
+            if doc.layout not in self._layouts:
+                self._layouts[doc.layout] = doc.layout.apply(self.layout)
+            layout = self._layouts[doc.layout]
+        return layout
 
     def anchor_for(self, doc: WorkflowDocument) -> str:
         return doc.anchor(self.config.anchor)
@@ -556,6 +584,7 @@ class Workspace:
         ref = self.resolve_unit(unit, workflow, anchor=anchor)
         self.require_bindable(ref.doc, workflow)
         binding = Binding(ref.doc.id, ref.binding.history)
+        self.require_unit_write(ref.dir)
         write_binding(ref.anchor_path, Binding(binding.workflow))
         return replace(ref, binding=binding)
 

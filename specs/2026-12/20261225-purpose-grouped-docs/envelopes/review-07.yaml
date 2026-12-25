@@ -1,0 +1,38 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T09:50:17.590855Z'
+status: completed
+summary: round 7; REVISE. Both review-06 fixes passed independent comparisons. Three AC-05 failures remain in premise validation and refinement projection. No weakened checks or unrelated changes.
+findings:
+- issue: An in-mode claim can conceal a cyclic premise in an adjacent clause.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:188–204. The base rejected the combined premise as cyclic. HEAD returned CAP-APP-b#result without warnings. Citing only the second clause still detects the cycle, and citing only the first succeeds.
+  failure_condition: CAP-APP-a#host contains First. Second. An explicit declaration claims First. independently. An adaptive declaration derives Second. from CAP-APP-b#result | Start review. In explicit mode B derives that result from CAP-APP-a#host | First. Second. The applicable-or-claims filter drops the only claim covering Second.
+  suggested_action: Validate the basis of every distinct claimed portion of the premise. Apply mode preference only to alternatives covering the same text. Test both individual clauses and the combined premise.
+  resolution: open
+  severity: P1
+- issue: 'recurs: review-03.yaml #4; a refinement with Applies and no Choice can again pass silently.'
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:96–101,350–362,425–433,443–461. The base warned missing local Choice for refinement at CAP-APP-a.md:4. HEAD kept the project row with no warning. Adding Subject and Owning area restored the warning.
+  failure_condition: 'A mobile feature declares Scope: explicit, Applies: global/delegation, Refines: global/steering/delegation#value and a nonempty Within without Subject or Choice. An owner query skips the reached refinement because it has no subject index entry.'
+  suggested_action: Check every reached Refines declaration for a missing Choice before subject indexing can exclude it. Preserve the valid project adoption and test with and without Subject.
+  resolution: open
+  severity: P1
+- issue: Area lookup displays a project parent without reporting missing or conflicting ownership.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:425–430,457–468,532–534. With a missing global Owning area, HEAD returned both rows without warnings for area delivery. Subject delegation warned at the global record. With two global ownership declarations, the owner query warned at both sources but area delivery again returned both rows silently. CAP-DOCS-document-model#subject-ownership and CAP-DOCS-document-lookup#partial-selection require the gap to be visible.
+  failure_condition: The mobile refinement owns delegation in delivery. A feature in app adopts both local and project passages. The project subject has either no Owning area or two declarations naming none and other. The area seed selects only the local subject. The newly displayed parent bypasses the project subject check.
+  suggested_action: Check the project subject when projecting its parent through a package refinement. Preserve both usable rows and cover missing, duplicate and valid area-free ownership.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh Host-directed round under resolution-03. SDD continuation matched plan-purpose-grouped-docs-fc24c986.
+- Emulated isolation used the assigned checkout, scoped read-only commands and in-memory comparisons. Caller verified matching HEAD, index and tree snapshots. No outside project reads or probe files. Authorized uv cache use was required.
+unverified_areas:
+- The additional cases exercised parse_document, source and ChoiceReader at both endpoints. CLI exit codes for these cases were not independently run. No browser tool was available. Viewer files were unchanged.
+checks:
+  tests: SKIP shared rerun. Supplied reverify-06 reports 171 focused tests and just test-affected --tier all with 10708 passed and 24 skipped including E2E at f755706c7fb33cd903ea095573329da820e035a3. Only the reverify record changed afterward. Independent in-memory comparisons confirmed both fixes and reproduced all three findings.
+  lint: PASS git diff --check 3d65bb1bc HEAD. Supplied just lint-check, just check, sync --check and rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 passed with 26 rules.
+  build: SKIP shared rerun. Supplied Viewer install, lint, check, 277 tests and build passed.
+diff_scope:
+  base: 3d65bb1bc404b6468f07a028a4ade88085a026a5
+  head: 52f7202da5470a8194cd2a24db9202f6a742c886

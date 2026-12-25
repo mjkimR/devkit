@@ -15,7 +15,7 @@ in another language.
   Only a valid Adaptive workspace may omit its spec summary. Search then embeds the ID alone.
   Check every supplied summary, including an Adaptive one. `RULE-spec-format` also requires a design, domain or
   operations summary to be double-quoted.
-- **What is not**: materials (`docs/materials/`, any `/materials/` directory), which are free-form; `README.md`,
+- **What is not**: materials (`docs/decisions/materials/`, any `/materials/` directory), which are free-form; `README.md`,
   templates (`*-template.md`, `*_template.md`) and symbolic links, which are not documents. A file still carrying the
   skeleton marker `<!-- devkit:skeleton -->` (a spec just created) needs no summary until it is written.
 - Check completed specs, valid returned Adaptive attempts and `done` or `dropped` milestones only when explicitly

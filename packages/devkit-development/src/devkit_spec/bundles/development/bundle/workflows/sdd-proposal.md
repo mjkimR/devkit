@@ -11,7 +11,7 @@ gates:
 # Shared stages must match across workflows (`devkit workflow validate`); returns are this workflow's own.
 # No `next` list: devkit's handoff cannot move a unit across layouts; `devkit spec proposal handoff` does.
 layout:
-  work_dir: docs/proposals
+  work_dir: docs/work/proposals
   unit_path: "PROP-{slug}"
   anchor: proposal.md
 checks:
@@ -23,7 +23,7 @@ stages:
     human_gate: false
     entry: []
     exit: [anchor-exists]
-    artifacts: [docs/proposals/PROP-<slug>/proposal.md]
+    artifacts: [docs/work/proposals/PROP-<slug>/proposal.md]
     skills: [spec]
     role: developer
     isolation: none
@@ -34,7 +34,7 @@ stages:
     human_gate: false
     entry: [anchor-exists]
     exit: []
-    artifacts: [docs/proposals/PROP-<slug>/materials/]
+    artifacts: [docs/work/proposals/PROP-<slug>/materials/]
     skills: [spec-delegate]
     role: scout
     isolation: preferred
@@ -92,9 +92,9 @@ stages:
 
 # Proposal (`planning-depth` proposal)
 
-The direction must be decided first: options are explored and compared in a proposal bundle `docs/proposals/PROP-<slug>/` (anchor `proposal.md`, created in Backlog with `devkit spec proposal new <slug>`, which binds it to this workflow) before any spec exists. The criterion is what must be decided before implementation, not size. The workflow ends at handoff: `devkit spec proposal handoff <slug>` moves the accepted proposal into a new spec bundle `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` bound to `sdd-spec-<task_kind>` (the proposal's `task_kind`, `feature` or `bugfix`, confirmed at `plan-accept`), after which that workflow's stages and gates apply. A team review (a PR on the Planning branch with assigned reviewers) is this depth plus PR policy, not a separate workflow.
+The direction must be decided first: options are explored and compared in a proposal bundle `docs/work/proposals/PROP-<slug>/` (anchor `proposal.md`, created in Backlog with `devkit spec proposal new <slug>`, which binds it to this workflow) before any spec exists. The criterion is what must be decided before implementation, not size. The workflow ends at handoff: `devkit spec proposal handoff <slug>` moves the accepted proposal into a new spec bundle `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` bound to `sdd-spec-<task_kind>` (the proposal's `task_kind`, `feature` or `bugfix`, confirmed at `plan-accept`), after which that workflow's stages and gates apply. A team review (a PR on the Planning branch with assigned reviewers) is this depth plus PR policy, not a separate workflow.
 
-The frontmatter is the only stage definition (`devkit workflow show --unit <dir>`); `devkit workflow next --unit docs/proposals/PROP-<slug>` names the current stage.
+The frontmatter is the only stage definition (`devkit workflow show --unit <dir>`); `devkit workflow next --unit docs/work/proposals/PROP-<slug>` names the current stage.
 
 | proposal `status` | stage | who changes it |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ The frontmatter is the only stage definition (`devkit workflow show --unit <dir>
 | `rejected` | legacy, never written | a proposal merged as rejected before the rejection procedure (the `spec` skill's `references/proposal-rejection.md`), or by mistake |
 
 - **Planning starts** from an explicitly requested draft without `needs_decompose: true`, on `plan-<slug>`, at any `size`: the size is an advisory estimate no stage reads (the `spec` skill's `references/backlog.md`, Size estimates and the split screen). A draft found to need splitting during Planning returns to Backlog (the `spec` skill's `references/planning.md` step 1).
-- **Spike** never becomes the current stage on its own: run it whenever the Planning `activity-effort` requires a `challenger` or `scout` (the `spec` skill's `references/effort.md`; `high` rounds follow its `references/review-loop.md`). The Planning effort (`planning_effort` hint in `proposal.md`) is stated at intake. Its materials go under the proposal's `materials/` and move to `docs/materials/` at handoff. Zero findings is a valid spike result.
+- **Spike** never becomes the current stage on its own: run it whenever the Planning `activity-effort` requires a `challenger` or `scout` (the `spec` skill's `references/effort.md`; `high` rounds follow its `references/review-loop.md`). The Planning effort (`planning_effort` hint in `proposal.md`) is stated at intake. Its materials go under the proposal's `materials/` and move to `docs/decisions/materials/` at handoff. Zero findings is a valid spike result.
 - **Handoff** has no exit check: once `plan-accept` holds, `next` reports the unit complete (`[STAGE: - complete=yes]`). Acceptance merges the Planning branch (a direct acceptance has none); `devkit spec proposal handoff <slug>` then starts Development on `dev-<slug>` by the sequence the `spec-review-proposal` skill owns.
 
 ## Gate rules

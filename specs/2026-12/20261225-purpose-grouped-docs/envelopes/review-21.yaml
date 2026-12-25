@@ -1,0 +1,23 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:34:06.713175Z'
+status: completed
+summary: round 11; PASS. The namespace provider preserves selected and mentioned mirrors for undated decisions and custom directories while excluding previous prefixes. Historical projection and write preflight retain their behavior. The revised choice classification and workflow errors agree with the implementation. No checks were weakened.
+findings: []
+assumptions:
+- Task 5 at 86c77c53b and decision 03 govern the returned scope. The fixes affect AC-02. Review included AC-03 historical paths and AC-06 write safety where the shared layout helper is used. No persisted format, domain lifecycle or operations route changed.
+- Isolation was emulated with an explicit worktree cwd, scoped Git commands and caller-owned before/after HEAD, index and tree comparisons. No outside project files or other probes were read. Approved uv operations used the supplied runtime and cache. No writes, probes, staging or commits were performed.
+unverified_areas:
+- The caller owns the running affected suite including E2E, type, sync and CI rules checks and the final snapshot comparison. No duplicate test run or browser session.
+checks:
+  diff: PASS git diff --check. All 14 paths match the supplied inventory. Reviewed files match the committed versions and HEAD remained unchanged.
+  policy: PASS SDD continuation matched plan-purpose-grouped-docs-fc24c986.
+  review: PASS docs_layout.py:68-77 and 111-122 use the same month grammar and nested archive location. context_documents.py:30-45 filters mirrors without projecting historical paths. test_context_documents.py:61-95 covers both selected and mentioned mirrors, nearby names and exclusions. repositories/choices.py:30-56, workflow/usecases/workspace.py:171-197 and units.py:62-69 match the corrected design and workflow contracts.
+  tests: SKIP Caller reproduced six failures before the fix and reported 85 focused passes afterward across test_context_documents.py, test_docs_skeleton.py and test_graph_inputs.py.
+  lint: SKIP Caller reported lint passed. Type, sync and CI rules checks were running at dispatch.
+  build: SKIP Caller reported 278 Viewer tests and build passed at 9d8793d6424a787a6c5202eeeb13836b81a67bc1. No Viewer changes in this range.
+diff_scope:
+  base: 839cbb02d91f9380731ba97919eb288b803ded1b
+  head: 70b95498bbe4a3edb5d39d913d915afce58445a6

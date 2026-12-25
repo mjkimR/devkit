@@ -21,7 +21,7 @@ from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.repositories import index as index_module
 from devkit_docs.features.evidence.usecases.area import AreaListUseCase, AreaRollupUseCase, area_names
 
-X = "docs/capabilities/a/CAP-A-x.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
 MEMO = ".devkit/transient/docs/document-index.json"
 KEYS = {"area", "summary", "capabilities", "documents", "decisions", "operations", "blockers", "remarks", "notices"}
 SUMMARY_KEYS = {
@@ -48,20 +48,20 @@ def _doc(document_id: str, status: str = "active", header: str = "", body: str =
 @pytest.fixture
 def project(workspace: Path, write: Write) -> Path:
     write(X, _doc("CAP-A-x", header="area: a\n", body="\n## 3. Rules\n\n1. **First**: the first rule.\n"))
-    write("docs/usecases/a/UC-a-u.md", _doc("UC-a-u", header="area: a\n"))
-    write("docs/decisions/ADR-d.md", _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"))
-    write("docs/operations/OPS-o.md", _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"))
+    write("docs/behavior/usecases/a/UC-a-u.md", _doc("UC-a-u", header="area: a\n"))
+    write("docs/decisions/records/ADR-d.md", _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"))
+    write("docs/reference/operations/OPS-o.md", _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"))
     return workspace
 
 
 @pytest.fixture
 def mixed(project: Path, write: Write) -> Path:
     """Areas in mixed case, one only on a terminal-status document and one only in a package namespace."""
-    write("docs/capabilities/beta/CAP-B-y.md", _doc("CAP-B-y", header="area: Beta\n"))
-    write("docs/capabilities/c/CAP-C-z.md", _doc("CAP-C-z", header="area: c\n"))
-    write("docs/capabilities/old/CAP-OLD-r.md", _doc("CAP-OLD-r", "retired", header="area: Old\n"))
+    write("docs/behavior/capabilities/beta/CAP-B-y.md", _doc("CAP-B-y", header="area: Beta\n"))
+    write("docs/behavior/capabilities/c/CAP-C-z.md", _doc("CAP-C-z", header="area: c\n"))
+    write("docs/behavior/capabilities/old/CAP-OLD-r.md", _doc("CAP-OLD-r", "retired", header="area: Old\n"))
     write(".devkit/config.toml", NAMESPACES)
-    write("docs/packages/pkg/capabilities/p/CAP-P-p.md", _doc("CAP-P-p", header="area: Pkg\n"))
+    write("docs/packages/pkg/behavior/capabilities/p/CAP-P-p.md", _doc("CAP-P-p", header="area: Pkg\n"))
     return project
 
 
@@ -130,7 +130,7 @@ def test_read_only_leaves_a_stale_memo_unchanged(transient: Path, write: Write, 
     memo = project / MEMO
     AreaListUseCase().execute(project)
     before = memo.read_bytes()
-    write("docs/usecases/a/UC-a-u.md", _doc("UC-a-u", header="area: A2\n"))
+    write("docs/behavior/usecases/a/UC-a-u.md", _doc("UC-a-u", header="area: A2\n"))
     assert AreaListUseCase().execute(project, all_namespaces=True, read_only=True) == ["a", "A2"]
     assert AreaRollupUseCase().execute(project, "a2", all_namespaces=True, read_only=True).area == "A2"
     assert memo.read_bytes() == before

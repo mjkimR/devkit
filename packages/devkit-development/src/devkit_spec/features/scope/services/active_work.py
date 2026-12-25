@@ -33,6 +33,7 @@ from typing import Any
 
 from devkit_core.core import FrontmatterError, GitError
 from devkit_core.core.frontmatter import parse
+from devkit_dist.base.errors import ConfigError
 from devkit_docs.base.errors import DocsConfigError, EntrypointsPathError
 from devkit_docs.base.layout import TARGET_DOCS
 from devkit_docs.features.documents import Document, DocumentIndex, Kind
@@ -53,9 +54,10 @@ BUDGET_SECONDS = 5.0
 ACTIVE_PROPOSAL = frozenset({"reviewing", "accepted"})
 COMPLETED = "completed"
 PROPOSAL, SPEC = "proposal", "spec"
-CHECKOUT_PROPOSAL = re.compile(r"docs/proposals/PROP-(?P<slug>[^/]+?)(?:/proposal)?\.md")
+CHECKOUT_PROPOSAL = re.compile(r"docs/work/proposals/PROP-(?P<slug>[^/]+?)(?:/proposal)?\.md")
 CHECKOUT_SPEC = re.compile(r"specs/\d{4}-\d{2}/(?P<dir>\d{8}-(?P<slug>[^/]+))/spec\.md")
 _UNREADABLE = (
+    ConfigError,
     GitError,
     InputLimitError,
     OSError,
@@ -173,7 +175,7 @@ def _checkout(index: DocumentIndex, documents: Sequence[Document], roots: dict[s
     for document in documents:
         if document.kind is Kind.PROPOSAL and (match := CHECKOUT_PROPOSAL.fullmatch(document.path)):
             key: Key = (PROPOSAL, match["slug"])
-            unit = proposal_unit(match["slug"])
+            unit = document.path.removesuffix("/proposal.md").removesuffix(".md")
         elif document.kind is Kind.SPEC and (match := CHECKOUT_SPEC.fullmatch(document.path)):
             key = (SPEC, match["slug"])
             unit = document.path.rsplit("/", 1)[0]
@@ -377,7 +379,7 @@ def _owned(holding: _Holding, entry: object) -> str | None:
     except EntrypointsPathError:
         return None
     namespace = [f"{holding.docs_root}/"] if holding.docs_root else []
-    areas = [*([f"{holding.docs_root}/capabilities/"] if holding.docs_root else []), "docs/capabilities/"]
+    areas = [base + "behavior/capabilities/" for base in [*namespace, "docs/"]]
     for prefix in ["", *namespace, "docs/", *areas]:
         candidate = f"{prefix}{path}"
         node = holding.root / candidate

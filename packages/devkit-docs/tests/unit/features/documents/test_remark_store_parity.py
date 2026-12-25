@@ -17,7 +17,7 @@ _NEAR_MISSES = (
     "docs/remarks",
     "docs/packages/pkg/remarks",
     "docs/remarksx/a.md",
-    "docs/capabilities/remarks/x.md",
+    "docs/behavior/capabilities/remarks/x.md",
     "docs/packages/remarks/a.md",
     "docs/packages/pkg/remarksx/a.md",
     "specs/remarks/a.md",

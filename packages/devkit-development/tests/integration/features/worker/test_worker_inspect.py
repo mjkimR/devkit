@@ -512,10 +512,24 @@ def test_malformed_envelope_is_failed_check(repo: Path) -> None:
     assert result["checks"]["envelopes"]["result"]["errors"][0]["code"] == "ENVELOPE_INVALID"
 
 
+def test_worker_resumes_grouped_proposal_only_from_current_marker(repo: Path) -> None:
+    git(repo, "checkout", "-qb", "plan-example")
+    git(repo, "config", "branch.plan-example.devkitUnit", "docs/proposals/PROP-example")
+    proposal = "docs/work/proposals/PROP-example"
+    write(repo, f"{proposal}/proposal.md", "---\nid: PROP-example\nworkflow: sdd-proposal\nstatus: draft\n---\n")
+    write(repo, f"{proposal}/envelopes/worker-01.yaml", "kind: worker\nstage: plan\nstatus: completed\n")
+    returned = commit(repo)
+    with pytest.raises(WorkerUnitUnresolvedError, match="absent at HEAD"):
+        inspect(repo, base=returned, runner=passed)
+    git(repo, "config", "branch.plan-example.devkitUnit", proposal)
+    result = inspect(repo, base=returned, runner=passed)
+    assert result["scope"] == [{"path": proposal, "source": "unit"}]
+
+
 def test_planning_scope_is_only_proposal(repo: Path) -> None:
     git(repo, "checkout", "-qb", "plan-example")
     git(repo, "config", "branch.plan-example.devkitBase", "main")
-    proposal = "docs/proposals/PROP-example"
+    proposal = "docs/work/proposals/PROP-example"
     write(repo, f"{proposal}/proposal.md", "---\nworkflow: sdd-proposal\nstatus: draft\n---\n")
     write(repo, f"{proposal}/envelopes/worker-01.yaml", "kind: worker\nstage: plan\nstatus: completed\n")
     returned = commit(repo)
@@ -527,13 +541,13 @@ def test_planning_scope_is_the_proposal_directory_whatever_its_blueprint_targets
     """``SPEC-decouple-planned-rule-markers`` AC-07: no ``planned-rules`` source."""
     git(repo, "checkout", "-qb", "plan-example")
     git(repo, "config", "branch.plan-example.devkitBase", "main")
-    proposal = "docs/proposals/PROP-example"
+    proposal = "docs/work/proposals/PROP-example"
     write(repo, f"{proposal}/proposal.md", "---\nworkflow: sdd-proposal\nstatus: draft\n---\n")
     write(
         repo,
         f"{proposal}/target-docs.md",
-        "---\nid: PROP-example-target\ntargets:\n  - file: docs/capabilities/a/CAP-A-x.md\n"
-        "  - file: docs/packages/p/capabilities/b/CAP-B-y.md\n  - file: docs/usecases/u/UC-z.md\n  - file: ''\n---\n",
+        "---\nid: PROP-example-target\ntargets:\n  - file: docs/behavior/capabilities/a/CAP-A-x.md\n"
+        "  - file: docs/packages/p/behavior/capabilities/b/CAP-B-y.md\n  - file: docs/behavior/usecases/u/UC-z.md\n  - file: ''\n---\n",
     )
     write(repo, f"{proposal}/envelopes/worker-01.yaml", "kind: worker\nstage: plan\nstatus: completed\n")
     returned = commit(repo)

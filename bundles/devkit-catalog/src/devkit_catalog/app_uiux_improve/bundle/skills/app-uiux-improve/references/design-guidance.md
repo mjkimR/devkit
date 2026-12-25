@@ -23,10 +23,10 @@ date and status are metadata. States: a Customer with no Invoices shows an empty
 
 Read these files only where they exist, using a partial set as far as it goes:
 
-- Object names: the project glossary (`docs/steering/glossary.md`, or a package glossary beside the affected code).
-- Representations and CTAs per role: the object register (`docs/steering/ux-objects.md`, or a package register
+- Object names: the project glossary (`docs/reference/background/glossary.md`, or a package glossary beside the affected code).
+- Representations and CTAs per role: the object register (`docs/reference/background/ux-objects.md`, or a package register
   beside the affected code).
-- Attributes, states and interactions: the UX documents of the affected screens (`docs/ux/<area>/`).
+- Attributes, states and interactions: the UX documents of the affected screens (`docs/behavior/ux/<area>/`).
 
 These paths are an optional project convention; if none exist, frame in conversation. Never write these files;
 after an accepted change, report each one the change made stale for the separate documentation follow-up.

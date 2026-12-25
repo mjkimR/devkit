@@ -65,9 +65,9 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     assert '"development"' not in json.dumps(receipt)
     cli("add", "docs:docs-skeleton")
     for kind, path, prefix in [
-        ("design", "designs/core/DESIGN-sample/design.md", "DESIGN"),
-        ("domain", "domain/core/DOMAIN-sample.md", "DOMAIN"),
-        ("operations", "operations/OPS-sample.md", "OPS"),
+        ("design", "system/designs/core/DESIGN-sample/design.md", "DESIGN"),
+        ("domain", "system/domain/core/DOMAIN-sample.md", "DOMAIN"),
+        ("operations", "reference/operations/OPS-sample.md", "OPS"),
     ]:
         template = consumer / f".devkit/managed/docs/templates/{kind}.md"
         authored = (

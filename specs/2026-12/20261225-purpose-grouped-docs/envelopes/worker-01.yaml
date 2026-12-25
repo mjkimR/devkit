@@ -1,0 +1,44 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T08:59:14.500434Z'
+status: failed
+summary: Grouped the document roots, updated consumers and implemented scoped choices. All 859 tracked paths map one to one and 476 indexed owners match handoff. One fresh guide reader made zero wrong turns versus two in the six initial D tasks. The 36 trial fixtures and strict global delegation selection passed. .devkit/installation.json (sync output). Host recovery required at review round 4.
+findings:
+- issue: A heading and its nested rule can return the same clause twice with conflicting bases.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:196–215 and models/choices.py:17–24,130–132. Whole-owner adoption of #host | Host chooses. in adaptive and #authority | Host chooses. in all returned two global/adaptive rows at line 17 offset 250 without notices. Exact #host adoption also missed the conflict.'
+  failure_condition: Fragment-bearing owner equality hides the same absolute clause behind different fragments, contrary to AC-04 and AC-05.
+  suggested_action: Compare canonical source and absolute spans for declaration checks and deduplication. Prefer the rule for a clause contained entirely within that rule and test whole-owner and exact adoption.
+  resolution: open
+  severity: P1
+- issue: A heading locator can promote a planned rule to current evidence.
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:98–111,120–132 and services/choices.py:179–189. A planned Host rule under Authority established a current #result via Premise: CAP-APP-delivery#authority | Host chooses. The #host fragment correctly warned and omitted it. Direct heading selection also reported active.'
+  failure_condition: Enclosing headings inherit document status even inside a planned rule, contrary to CAP-DOCS-document-lookup#separate-scopes and AC-04/05.
+  suggested_action: Resolve status from the containing rule and diagnose mixed-status evidence. Cover direct and derived selection via both fragments.
+  resolution: open
+  severity: P1
+- issue: Explicitly adopted package refinements are absent from the subject's reverse consumers.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:308–315,373–386,433–440,466. CAP-APP-mobile adopting global/delegation and mobile/steering/delegation#review returned both rows but only a global consumer. Removing Refines restored both.
+  failure_condition: The walk records the applicable mode without the originating feature and adds refinements after collecting consumers.
+  suggested_action: Carry the originating consumer per explicitly reached declaration and add it on validation. Check a subject query with valid and invalid refinement and another feature in the same mode.
+  resolution: open
+  severity: P1
+assumptions:
+- Codex isolation was emulated through scoped absolute working directories, serial writes and matching before and after review snapshots of HEAD, index and tree. The Host retains the later invariant proposal placement correction.
+unverified_areas:
+- Browser tool unavailable. Raw historical links in third-party Markdown clients can remain stale on a later checkout. Reconciliation and final branch verification await recovery.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --tier all -- --basetemp <isolated pytest directory> selected full at dec117b6b, 10601 passed and 24 skipped including E2E. Review combinations remain outside that test set.
+  lint: PASS scoped Ruff, Pyright and sync --check at 91733ecd3. Earlier just lint-check, just check and branch CI rules passed. Rerun after recovery.
+  build: PASS Viewer install, lint, check, test and build, with CPU affinity for test stability
+diff_scope:
+  base: a5c8bae0854656328b1d13147cb14a5abd142dba
+  head: 8db6ac9f0794013c2861968abce4dd0dbe58d9dd
+problem:
+  cause: High round 4 reached the cap with review-04.yaml findings 1 to 3 open. The necessary choice identity, status and reverse consumer changes affect observable CLI output, so minor self-verification cannot close them.
+  attempts:
+  - Three fix batches with red regressions closed 22 distinct findings. Round 4 verified the prior repairs and independently reproduced three new combinations.
+  recovery: Address the three P1 findings in review-04.yaml with failing then passing tests, compare source spans with containing rules and retain the feature of each validated explicit refinement. Commit the resolution with the repair, reverify the findings and request one fresh Host-directed round 5 before reconciliation.
+activity_effort: high

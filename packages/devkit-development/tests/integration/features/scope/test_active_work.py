@@ -15,8 +15,8 @@ from spec_support.scope import git, write
 from devkit_spec.features.scope.models.deadline import Deadline
 from devkit_spec.features.scope.services import active_work as module
 
-X = "docs/capabilities/a/CAP-A-x.md"
-Y = "docs/capabilities/a/CAP-A-y.md"
+X = "docs/behavior/capabilities/a/CAP-A-x.md"
+Y = "docs/behavior/capabilities/a/CAP-A-y.md"
 
 
 def _doc(identifier: str) -> str:
@@ -62,17 +62,19 @@ def repo(tmp_path: Path) -> Path:
     write(root, "docs/decisions/ADR-w.md", "---\nid: ADR-w\ntitle: W\nstatus: accepted\n---\n# W\n")
     write(root, "src/code.py", "")
     write(
-        root, "docs/proposals/PROP-a/proposal.md", _proposal("a", "accepted", (Y, "docs/capabilities/", "src/code.py"))
+        root,
+        "docs/work/proposals/PROP-a/proposal.md",
+        _proposal("a", "accepted", (Y, "docs/behavior/capabilities/", "src/code.py")),
     )
-    write(root, "docs/proposals/PROP-a/target-docs.md", _targets(X, waived=("docs/decisions/ADR-w.md",)))
-    write(root, "docs/proposals/PROP-d/proposal.md", _proposal("d", "draft"))
+    write(root, "docs/work/proposals/PROP-a/target-docs.md", _targets(X, waived=("docs/decisions/ADR-w.md",)))
+    write(root, "docs/work/proposals/PROP-d/proposal.md", _proposal("d", "draft"))
     _commit(root, "base")
     _branch(
         root,
         "plan-d",
         {
-            "docs/proposals/PROP-d/proposal.md": _proposal("d", "reviewing"),
-            "docs/proposals/PROP-d/target-docs.md": _targets(Y),
+            "docs/work/proposals/PROP-d/proposal.md": _proposal("d", "reviewing"),
+            "docs/work/proposals/PROP-d/target-docs.md": _targets(Y),
         },
     )
     spec_c, text_c = _spec("c")
@@ -83,8 +85,8 @@ def repo(tmp_path: Path) -> Path:
         root,
         "plan-r",
         {
-            "docs/proposals/PROP-r/proposal.md": _proposal("r", "reviewing"),
-            "docs/proposals/PROP-r/target-docs.md": _targets(X),
+            "docs/work/proposals/PROP-r/proposal.md": _proposal("r", "reviewing"),
+            "docs/work/proposals/PROP-r/target-docs.md": _targets(X),
         },
     )
     git(root, "update-ref", "refs/remotes/origin/plan-r", "plan-r")
@@ -94,6 +96,19 @@ def repo(tmp_path: Path) -> Path:
 
 def _run(root: Path) -> dict[str, list[dict[str, object]]]:
     return module.active_work(root, DocumentIndex.load(root).documents)
+
+
+def test_pinned_grouped_proposal_uses_its_own_capability_area(repo: Path) -> None:
+    git(repo, "checkout", "-qb", "plan-grouped")
+    path = "docs/work/proposals/PROP-grouped/proposal.md"
+    write(repo, path, _proposal("grouped", "reviewing", ("a/CAP-A-x.md",)))
+    _commit(repo, "group by purpose")
+    git(repo, "checkout", "-q", "main")
+    result = _run(repo)
+    assert result["skipped"] == []
+    assert ("PROP-grouped", "reviewing", "plan-grouped", (("docs/behavior/capabilities/a/CAP-A-x.md", "owns"),)) in (
+        _summary(result)
+    )
 
 
 def _summary(result: dict[str, list[dict[str, object]]]) -> list[tuple[object, ...]]:
@@ -123,49 +138,51 @@ def test_sources_are_the_checkout_and_local_activity_branches(repo: Path) -> Non
 def test_owns_entries_resolve_like_proposal_boundaries(repo: Path) -> None:
     """Owns entries resolve as ``RULE-proposal-boundaries`` does: repository root, the namespace docs root, ``docs/``,
     then a capability area; the first existing candidate maps when it is a file under ``docs/``."""
-    w, z = "docs/capabilities/a/CAP-A-w.md", "docs/packages/pkg/capabilities/b/CAP-B-z.md"
+    w, z = "docs/behavior/capabilities/a/CAP-A-w.md", "docs/packages/pkg/behavior/capabilities/b/CAP-B-z.md"
     write(repo, ".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n')
     write(repo, "packages/pkg/README.md", "")
     write(repo, w, _doc("CAP-A-w"))
     write(repo, z, _doc("CAP-B-z"))
-    write(repo, "docs/capabilities/b/CAP-B-z.md", _doc("CAP-B-zz"))
+    write(repo, "docs/behavior/capabilities/b/CAP-B-z.md", _doc("CAP-B-zz"))
     owns = (
-        "capabilities/a/CAP-A-y.md",  # docs-root-relative
+        "behavior/capabilities/a/CAP-A-y.md",  # docs-root-relative
         "a/CAP-A-w.md",  # capability area
-        "docs/capabilities/a/CAP-A-y.md",  # the same file, repository-relative
+        "docs/behavior/capabilities/a/CAP-A-y.md",  # the same file, repository-relative
         "a/CAP-A-x.md",  # also a target: stays via=targets
-        "capabilities/a",  # a directory without a trailing slash
-        "capabilities/a/",
+        "behavior/capabilities/a",  # a directory without a trailing slash
+        "behavior/capabilities/a/",
         "src/code.py",  # outside docs/
-        "capabilities/a/CAP-A-missing.md",
-        "docs/capabilities/a/CAP-A-missing.md",  # no existing path, even with the docs/ prefix
+        "behavior/capabilities/a/CAP-A-missing.md",
+        "docs/behavior/capabilities/a/CAP-A-missing.md",  # no existing path, even with the docs/ prefix
     )
-    write(repo, "docs/proposals/PROP-o/proposal.md", _proposal("o", "accepted", owns))
-    write(repo, "docs/proposals/PROP-o/target-docs.md", _targets(X))
+    write(repo, "docs/work/proposals/PROP-o/proposal.md", _proposal("o", "accepted", owns))
+    write(repo, "docs/work/proposals/PROP-o/target-docs.md", _targets(X))
     _commit(repo, "owns")
-    namespaced = _proposal("n", "reviewing", ("capabilities/b/CAP-B-z.md", "capabilities/a/CAP-A-new.md"))
+    namespaced = _proposal(
+        "n", "reviewing", ("behavior/capabilities/b/CAP-B-z.md", "behavior/capabilities/a/CAP-A-new.md")
+    )
     _branch(
         repo,
         "plan-n",
         {
-            "docs/proposals/PROP-n/proposal.md": namespaced.replace("status:", "namespace: pkg\nstatus:"),
-            "docs/capabilities/a/CAP-A-new.md": _doc("CAP-A-new"),  # exists only at the branch tip
+            "docs/work/proposals/PROP-n/proposal.md": namespaced.replace("status:", "namespace: pkg\nstatus:"),
+            "docs/behavior/capabilities/a/CAP-A-new.md": _doc("CAP-A-new"),  # exists only at the branch tip
         },
     )
     items = {row[0]: row[3] for row in _summary(_run(repo))}
     assert items["PROP-o"] == ((X, "targets"), (Y, "owns"), (w, "owns"))
-    assert items["PROP-n"] == ((z, "owns"), ("docs/capabilities/a/CAP-A-new.md", "owns"))
+    assert items["PROP-n"] == ((z, "owns"), ("docs/behavior/capabilities/a/CAP-A-new.md", "owns"))
 
 
 @pytest.mark.contract("CAP-DLV-proposal-planning#one-item-per-work")
 def test_each_work_is_read_once_from_its_slug_s_first_source(repo: Path) -> None:
-    _branch(repo, "plan-e", {"docs/proposals/PROP-e/proposal.md": _proposal("e", "accepted")})
+    _branch(repo, "plan-e", {"docs/work/proposals/PROP-e/proposal.md": _proposal("e", "accepted")})
     spec_e, text_e = _spec("e")
     _branch(repo, "dev-e", {spec_e: text_e})
     spec_f, text_f = _spec("f", "completed", "20261201")
     write(repo, spec_f, text_f)
     _commit(repo, "completed f")
-    _branch(repo, "plan-f", {"docs/proposals/PROP-f/proposal.md": _proposal("f", "accepted")})
+    _branch(repo, "plan-f", {"docs/work/proposals/PROP-f/proposal.md": _proposal("f", "accepted")})
     git(repo, "checkout", "-q", "dev-c")
     write(repo, "specs/2026-12/20261207-c/reconcile.md", _targets(Y))  # uncommitted, in the checkout itself
     ids = {(item["id"], item["ref"]): item for item in _run(repo)["items"]}
@@ -249,8 +266,8 @@ def test_discovery_is_bounded_and_reports_skipped_branches(
     outside = tmp_path / "plain"
     write(outside, ".devkit/config.toml", "")
     write(outside, X, _doc("CAP-A-x"))
-    write(outside, "docs/proposals/PROP-a/proposal.md", _proposal("a", "accepted"))
-    write(outside, "docs/proposals/PROP-a/target-docs.md", _targets(X))
+    write(outside, "docs/work/proposals/PROP-a/proposal.md", _proposal("a", "accepted"))
+    write(outside, "docs/work/proposals/PROP-a/target-docs.md", _targets(X))
     alone = _run(outside)
     assert _summary(alone) == [("PROP-a", "accepted", None, ((X, "targets"),))] and alone["skipped"] == []
 

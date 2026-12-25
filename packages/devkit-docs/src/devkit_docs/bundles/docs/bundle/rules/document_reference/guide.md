@@ -15,15 +15,15 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   well-formed ID): their relation fields, the `` `ID` `` and `[ID]` references in their prose, and their relative
   Markdown links. Provenance fields need no existing target: a spec's `proposal:` is not checked, and an anchor's
   `decomposed_from` and `supersedes` must only be `PROP-` IDs.
-- **Glossary Owners**: additionally, `docs/steering/glossary.md` and each registered namespace's
-  `docs/packages/<name>/steering/glossary.md` are checked without adding an ID or indexing them.
+- **Glossary Owners**: additionally, `docs/reference/background/glossary.md` and each registered namespace's
+  `docs/packages/<name>/reference/background/glossary.md` are checked without adding an ID or indexing them.
   In five-column tables headed `Term | Definition | Owner | Avoid | Code identifiers`, followed by a Markdown
   separator row, full IDs in backticks or brackets in the `Owner` cell must resolve uniquely. Empty owners and
   non-reference text are allowed. Uniquely resolving aliases are fixable without changing the reference delimiters or table layout; there are no reference-graph edges;
   legacy tables are outside this extension. The header fixes the Owner column even when rows omit trailing cells or
   add surplus cells. The same prose masking, targeting, exclusions and snapshot cache apply.
 - **Steering files**: every backtick-quoted full ID in the visible text of the Markdown files directly in
-  `docs/steering/`, or in `docs/packages/<name>/steering/` of a namespace registered in `[[tool.docs.namespaces]]`
+  `docs/reference/background/`, or in `docs/packages/<name>/reference/background/` of a namespace registered in `[[tool.docs.namespaces]]`
   (other than `README.md`), the root and namespace glossaries included, must resolve uniquely and must not be an alias.
   These files have no ID and stay out of the index; uniquely resolving code-span aliases are fixable without reference-graph edges. An ID already checked
   as a glossary Owner in the same file and line is reported once.
@@ -35,7 +35,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 - **What is not**: reference extraction skips code fences, indented code, inline code other than a single ID, HTML
   comments, escapes, link labels, `~~strikethrough~~` (a historical mention of a removed document stays allowed
   there) and a heading's own ID. External URLs, images, code files, documents without IDs, links with a fragment or
-  query and root-relative links keep Markdown links. Materials (`docs/materials/`, any `/materials/` directory) are
+  query and root-relative links keep Markdown links. Materials (`docs/decisions/materials/`, any `/materials/` directory) are
   free-form; their prose and unrelated fields are not checked, while explicitly declared related_designs,
   related_domains and related_operations retain the typed role-reference contract.
 - **History**: completed spec bundles and valid returned Adaptive attempts, except for live feedback,
@@ -126,7 +126,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 
 | Setting | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `quick_references` | list of path patterns | `docs/development/**/*.md`, `guides/**/*.md`, `packages/*/README.md`, `tools/*/README.md` | The ID-free Markdown files whose cited IDs are checked, in the `**` grammar of `[rules] exclude`; `[]` turns the check off. An invalid pattern fails the run with `RULES_SETTINGS_INVALID`. |
+| `quick_references` | list of path patterns | `docs/reference/development/**/*.md`, `guides/**/*.md`, `packages/*/README.md`, `tools/*/README.md` | The ID-free Markdown files whose cited IDs are checked, in the `**` grammar of `[rules] exclude`; `[]` turns the check off. An invalid pattern fails the run with `RULES_SETTINGS_INVALID`. |
 
 ## 5. Exceptions
 

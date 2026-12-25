@@ -1,0 +1,33 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T12:57:45.781288Z'
+status: completed
+summary: round 3; REVISE. Regular explicit sources refuse competing files. A symlink at the default source permits the same mixed-root write. An absent explicit default loses the manual remedy. No checks were weakened.
+findings:
+- issue: 'recurs: review-12.yaml #1; Explicit setup bypasses the conflict check when the grouped source itself is a symlink.'
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:71-80,160,218 compares resolved and literal paths. Probe test_order.py:27 saw implicit exit 2 and explicit LINK_CLEAN exit 0 with a new link and changed excludes. test_previous.py:18 reproduced the writes through a symlink at the old source.
+  failure_condition: Both source directories contain PRODUCT.md. The grouped directory links to an in-worktree directory and the caller names the grouped default explicitly. A symlink at the previous source also permits selecting it directly.
+  suggested_action: Check requested default and previous paths and physical destinations before mutation. Cover symlinks at both source directories and preserve independent custom sources and read-only inspection.
+  resolution: open
+  severity: P1
+- issue: Explicit setup omits the manual move instruction when only the old source exists.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:62-64,71,79-80 requires the directory before checking old files. Probe test_order.py:28 saw exit 2 with only LINK_SOURCE_INVALID and FIX_SOURCE.
+  failure_condition: The old source contains PRODUCT.md. The grouped directory is absent and setup receives the explicit grouped path.
+  suggested_action: Check explicit default spellings before requiring the grouped directory. Assert the old path, manual remedy and unchanged tree for relative and absolute arguments.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation through the assigned worktree, Git -C, scratch probes and matching HEAD, tree and real index digest. No outside project reads. In-worktree source paths can traverse a symlink. The fixed source entries were regular files.
+unverified_areas:
+- Full suite pending at review return. No browser or independent sync rerun.
+checks:
+  tests: SKIP caller reported four red explicit source cases and 47 focused passes at c35d46ad5a9c74d3b5dab755b4ec82c61ccecbcf in reverify-11. Full suite pending at 2a972fe171e184e25b10c8f21b376de16446a593.
+  lint: PASS verified caller lint and type logs and 26 clean CI rules at tree 86b220cfa631. Only reverify-11 changed afterward.
+  build: SKIP caller ran Viewer checks and 278 tests at 75d91ecf090a9228a94d2447c421c3b297ef495f. Inputs unchanged.
+  probes: FAIL three isolated assertions. One regular-directory control passed.
+  diff: PASS git diff --check, changed paths, source and receipt hash and HEAD.
+diff_scope:
+  base: 13f840eb167dc3930fc4fec021cab0a33cfe622e
+  head: 2a972fe171e184e25b10c8f21b376de16446a593

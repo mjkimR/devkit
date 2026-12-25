@@ -35,10 +35,10 @@ describe('dashboard sections', () => {
 	it('lists each section once and reads every eligible body beyond the former page sizes', async () => {
 		const sizes: Record<DashboardSection, Entry[]> = {
 			milestones: Array.from({ length: 7 }, (_, i) =>
-				entry(`docs/roadmap/MS-${i}.md`, `id: MS-${i}\nstatus: active`)
+				entry(`docs/work/roadmap/MS-${i}.md`, `id: MS-${i}\nstatus: active`)
 			),
 			proposals: Array.from({ length: 10 }, (_, i) =>
-				entry(`docs/proposals/PROP-${i}/proposal.md`, `id: PROP-${i}\nstatus: draft`)
+				entry(`docs/work/proposals/PROP-${i}/proposal.md`, `id: PROP-${i}\nstatus: draft`)
 			),
 			feedback: Array.from({ length: 7 }, (_, i) =>
 				entry(`specs/m/u/feedback/${i}.md`, `id: FB-${i}\nstatus: open\nseverity: noise`)
@@ -57,17 +57,17 @@ describe('dashboard sections', () => {
 
 	it('keeps the status, severity, ID and path order and reads only eligible entries', async () => {
 		const source = listed([
-			entry('docs/roadmap/MS-b.md', 'id: MS-b\nstatus: planned'),
-			entry('docs/roadmap/MS-c.md', 'id: MS-c\nstatus: active'),
-			entry('docs/_archive/roadmap/MS-d.md', 'id: MS-d\nstatus: done'),
-			entry('docs/roadmap/MS-a.md', 'id: MS-a\nstatus: active'),
+			entry('docs/work/roadmap/MS-b.md', 'id: MS-b\nstatus: planned'),
+			entry('docs/work/roadmap/MS-c.md', 'id: MS-c\nstatus: active'),
+			entry('docs/_archive/work/roadmap/MS-d.md', 'id: MS-d\nstatus: done'),
+			entry('docs/work/roadmap/MS-a.md', 'id: MS-a\nstatus: active'),
 			entry('specs/a/feedback/z.md', 'id: FB-same\nstatus: open\nseverity: noise'),
 			entry('specs/a/feedback/a.md', 'id: FB-same\nstatus: open\nseverity: noise'),
 			entry('specs/a/feedback/c.md', 'id: FB-c\nstatus: open\nseverity: critical'),
 			entry('specs/a/feedback/r.md', 'id: FB-r\nstatus: resolved\nseverity: critical'),
-			entry('docs/proposals/PROP-a/proposal.md', 'id: PROP-a\nstatus: accepted'),
-			entry('docs/proposals/PROP-b/proposal.md', 'id: PROP-b\nstatus: reviewing'),
-			entry('docs/proposals/PROP-c/proposal.md', 'id: PROP-c\nstatus: draft')
+			entry('docs/work/proposals/PROP-a/proposal.md', 'id: PROP-a\nstatus: accepted'),
+			entry('docs/work/proposals/PROP-b/proposal.md', 'id: PROP-b\nstatus: reviewing'),
+			entry('docs/work/proposals/PROP-c/proposal.md', 'id: PROP-c\nstatus: draft')
 		]);
 		const milestones = await loadDashboardSection(source, 'milestones', signal());
 		expect(ids(milestones.documents)).toEqual(['MS-a', 'MS-c', 'MS-b']);
@@ -82,14 +82,14 @@ describe('dashboard sections', () => {
 		const proposals = await loadDashboardSection(source, 'proposals', signal());
 		expect(ids(proposals.documents)).toEqual(['PROP-b', 'PROP-c', 'PROP-a']);
 		const read = vi.mocked(source.blob).mock.calls.map(([path]) => path);
-		expect(read).not.toContain('docs/_archive/roadmap/MS-d.md');
+		expect(read).not.toContain('docs/_archive/work/roadmap/MS-d.md');
 		expect(read).not.toContain('specs/a/feedback/r.md');
 	});
 
 	it('ignores hostile and out-of-section entries of the listing', async () => {
 		const source = listed([
 			entry('specs/../feedback/private.md', 'id: FB-x\nstatus: open'),
-			entry('docs/roadmap/sub/MS-nested.md', 'id: MS-nested\nstatus: active'),
+			entry('docs/work/roadmap/sub/MS-nested.md', 'id: MS-nested\nstatus: active'),
 			entry('specs/a/feedback/README.md', 'id: FB-readme\nstatus: open'),
 			entry('specs/a/feedback/a.md', 'id: FB-a\nstatus: open')
 		]);
@@ -102,7 +102,7 @@ describe('dashboard sections', () => {
 	it('shows the readable cards and counts a failed body read with its path', async () => {
 		const source = listed(
 			['a', 'b', 'c'].map((slug) =>
-				entry(`docs/proposals/PROP-${slug}/proposal.md`, `id: PROP-${slug}\nstatus: draft`)
+				entry(`docs/work/proposals/PROP-${slug}/proposal.md`, `id: PROP-${slug}\nstatus: draft`)
 			)
 		);
 		const blob = source.blob.getMockImplementation()!;
@@ -112,24 +112,28 @@ describe('dashboard sections', () => {
 		});
 		const result = await loadDashboardSection(source, 'proposals', signal());
 		expect(ids(result.documents)).toEqual(['PROP-a', 'PROP-c']);
-		expect(result.errors).toEqual(['docs/proposals/PROP-b/proposal.md: unreadable']);
+		expect(result.errors).toEqual(['docs/work/proposals/PROP-b/proposal.md: unreadable']);
 		expect(result.listErrors).toEqual([]);
 		expect(ids(result.metadata)).toEqual(['PROP-a', 'PROP-b', 'PROP-c']);
 	});
 
 	it('keeps listing failures and malformed headers apart from body reads', async () => {
 		const source = listed([
-			entry('docs/proposals/PROP-a/proposal.md', 'id: PROP-a\nstatus: draft'),
-			{ path: 'docs/proposals/PROP-x/proposal.md', content: '---\n: [\n---\n', encoding: 'utf-8' }
+			entry('docs/work/proposals/PROP-a/proposal.md', 'id: PROP-a\nstatus: draft'),
+			{
+				path: 'docs/work/proposals/PROP-x/proposal.md',
+				content: '---\n: [\n---\n',
+				encoding: 'utf-8'
+			}
 		]);
 		const items = (await source.dashboardList('proposals', signal())).items;
 		source.dashboardList.mockResolvedValueOnce({
 			items,
-			errors: ['docs/proposals/PROP-y: unreadable directory']
+			errors: ['docs/work/proposals/PROP-y: unreadable directory']
 		});
 		const result = await loadDashboardSection(source, 'proposals', signal());
 		expect(result.listErrors).toHaveLength(2);
-		expect(result.listErrors[0]).toBe('docs/proposals/PROP-y: unreadable directory');
+		expect(result.listErrors[0]).toBe('docs/work/proposals/PROP-y: unreadable directory');
 		expect(result.errors).toEqual(result.listErrors);
 		expect(ids(result.documents)).toEqual(['PROP-a']);
 	});
@@ -137,7 +141,7 @@ describe('dashboard sections', () => {
 	it('keeps order with delayed bodies, at most six requests in flight, and stops on abort', async () => {
 		const entries = Array.from({ length: 12 }, (_, i) =>
 			entry(
-				`docs/proposals/PROP-${String(i).padStart(2, '0')}/proposal.md`,
+				`docs/work/proposals/PROP-${String(i).padStart(2, '0')}/proposal.md`,
 				`id: PROP-${String(i).padStart(2, '0')}\nstatus: draft`
 			)
 		);
@@ -172,7 +176,7 @@ describe('dashboard sections', () => {
 	});
 
 	it('caches nothing: a second open lists and reads again', async () => {
-		const source = listed([entry('docs/roadmap/MS-a.md', 'id: MS-a\nstatus: active')]);
+		const source = listed([entry('docs/work/roadmap/MS-a.md', 'id: MS-a\nstatus: active')]);
 		await loadDashboardSection(source, 'milestones', signal());
 		await loadDashboardSection(source, 'milestones', signal());
 		expect(source.dashboardList).toHaveBeenCalledTimes(2);
@@ -182,7 +186,7 @@ describe('dashboard sections', () => {
 
 describe('tab caches', () => {
 	const files: Record<string, string> = {
-		'docs/roadmap/MS-a.md': '---\nid: MS-a\nstatus: active\n---\n# Milestone',
+		'docs/work/roadmap/MS-a.md': '---\nid: MS-a\nstatus: active\n---\n# Milestone',
 		'docs/a.md': '# A',
 		'specs/m/u/spec.md': '# Spec'
 	};
@@ -287,7 +291,7 @@ describe('tab caches', () => {
 		const result = await scanDocuments(source, signal(), ['docs', 'specs']);
 		expect(result.documents.map((d) => d.path)).toEqual([
 			'docs/a.md',
-			'docs/roadmap/MS-a.md',
+			'docs/work/roadmap/MS-a.md',
 			'specs/m/u/spec.md'
 		]);
 		expect(source.treeRecursive).toHaveBeenCalledTimes(2);

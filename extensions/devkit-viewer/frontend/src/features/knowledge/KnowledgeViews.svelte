@@ -206,7 +206,7 @@
 	const detail = $derived(bundle.find((d) => d.path === detailPath) ?? selected);
 	const visibleDocs = $derived(detail ? [detail] : []);
 	const rendered = $derived(
-		new Map(visibleDocs.map((doc) => [doc.path, renderDocument(doc, documents)]))
+		new Map(visibleDocs.map((doc) => [doc.path, renderDocument(doc, documents, inventory)]))
 	);
 	const taskDoc = $derived(bundle.find((d) => d.path.endsWith('/tasks.md')));
 	const taskChecks = $derived(taskProgress(taskDoc?.body ?? ''));

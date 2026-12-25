@@ -14,7 +14,7 @@ The `ux-reviewer` role runs this skill isolated and read-only: an optional deleg
 
 - The Screens drafts in the UX template's shape (`ux-writing`), with their use case step citations.
 - The use cases the drafts list in `usecases`, as they will read after the change.
-- `docs/steering/ux-objects.md` and the selected namespace's `docs/packages/<name>/steering/ux-objects.md` when they
+- `docs/reference/background/ux-objects.md` and the selected namespace's `docs/packages/<name>/reference/background/ux-objects.md` when they
   exist, and the register rows drafted with the screens.
 - The Evidence each draft links (wireframe, mock-up or screenshot), when present.
 
@@ -42,19 +42,19 @@ a finding:
 - **R3 states**: every state offers a next action or says why none exists.
 - **R4 feedback**: every interaction gives feedback; irreversible ones confirm or can be undone.
 - **R5 terms**: labels use the use case's and the glossary's terms.
-- **R6 objects**: representations and calls to action match the root and selected namespace `steering/ux-objects.md`
+- **R6 objects**: representations and calls to action match the root and selected namespace `reference/background/ux-objects.md`
   registers plus the drafted rows for the role; not applicable, with the reason, only when neither the file nor
   drafted rows exist or no steering slot is free.
 
 ### Step 3: Link items, by hand
 
-`RULE-ux-links` and `RULE-ux-coverage` do not read drafts outside `docs/ux/`; check their items on the drafts:
+`RULE-ux-links` and `RULE-ux-coverage` do not read drafts outside `docs/behavior/ux/`; check their items on the drafts:
 
 - `usecases` and Step cells agree with the step citations, and every step is covered.
 - Targets name drafted or existing screens; every screen has an exit and is reachable from an entry; a modal closes.
 
 Label each such finding `link check (reviewer judgment)` in its `issue` and keep it out of the rubric; the rules
-confirm it at `living-spec-draft`. For screens already in `docs/ux/` that the drafts link and leave unchanged, report
+confirm it at `living-spec-draft`. For screens already in `docs/behavior/ux/` that the drafts link and leave unchanged, report
 rule results as inputs; never re-judge them.
 
 ## Report

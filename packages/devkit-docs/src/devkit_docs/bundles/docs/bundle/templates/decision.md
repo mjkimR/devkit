@@ -9,7 +9,7 @@ created_at: YYYY-MM-DD
 
 # [ADR-<slug>] Decision Title (e.g., Select PostgreSQL as Main RDBMS)
 
-<!-- File path is docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md and id is ADR-<slug>. -->
+<!-- File path is docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md and id is ADR-<slug>. -->
 
 ## 1. Context & Problem Statement
 <!-- Clearly describe the technical/architectural problem, constraints (cost, timeline, performance, regulatory), and current challenges. -->

@@ -1,0 +1,27 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T12:51:23.587368Z'
+status: completed
+summary: round 2; REVISE. The four review-11 failure conditions are fixed. One new P1 affects AC-02 and AC-06. Empty previous directories and read-only inspection follow decision 02.
+findings:
+- issue: Explicitly naming the grouped Impeccable source bypasses the mixed-root write check.
+  evidence: bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/scripts/link-impeccable-context.sh:50,147,205. Probe returned LINK_SOURCE_INVALID exit 2 without arguments. Explicit setup returned LINK_CLEAN exit 0, created PRODUCT.md and changed .git/info/exclude.
+  failure_condition: Both source directories contain PRODUCT.md and the caller supplies docs/decisions/materials/impeccable as the source.
+  suggested_action: Check the physical source for explicit and implicit setup before changes. Cover relative and absolute paths and preserve unrelated custom sources and read-only inspection.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation through the assigned worktree, scratch-only probes and matching HEAD, working tree and real index digest. No outside project reads. The grouped source needs the same check when supplied explicitly. This differs from review-11 finding 4 on empty directories.
+unverified_areas:
+- No browser. Full suite still in progress at review return with one failure marker. Worker to diagnose.
+checks:
+  tests: SKIP caller reported nine red cases then 133 focused passes at e6de6d4330f41c4b8fcd1fe0a577577206854a82 in reverify-10. Full run at 13f840eb167dc3930fc4fec021cab0a33cfe622e pending.
+  lint: SKIP caller ran lint, type, sync and 26 clean CI rules at e6de6d4330f41c4b8fcd1fe0a577577206854a82.
+  build: SKIP caller ran Viewer install, lint, check, 278 tests and build at 75d91ecf090a9228a94d2447c421c3b297ef495f. Inputs unchanged.
+  probes: FAIL explicit source preflight probe.
+  diff: PASS git diff --check, scope, receipt hash and HEAD.
+diff_scope:
+  base: 75d91ecf090a9228a94d2447c421c3b297ef495f
+  head: 13f840eb167dc3930fc4fec021cab0a33cfe622e

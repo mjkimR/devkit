@@ -130,7 +130,7 @@ Example brief:
 ```text
 Goal: recover invoices. Phase: answer-free refinement. Only listed edits, no context-file writes.
 Capabilities: native loading verified, no user relay. Stop on a question or missing required probe.
-Framing: Customer/Invoice per docs/steering/glossary.md (read-only).
+Framing: Customer/Invoice per docs/reference/background/glossary.md (read-only).
 Drafts: none. Working directory: /abs/project. Base: HEAD a1b2c3d, clean status, listed-file hashes.
 Edit list: src/views/CustomerDetail.tsx, src/components/InvoiceRow.tsx.
 Unchanged: data schema, business logic, dependencies, OOUX documents, PRODUCT.md, DESIGN.md, index and HEAD.

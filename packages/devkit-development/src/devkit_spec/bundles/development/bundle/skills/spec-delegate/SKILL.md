@@ -64,7 +64,7 @@ Route by what you delegate:
    - A rerun of a missing lens takes its own snapshot pair. Require its first snapshot to equal the batch's first across HEAD, real index digest and working tree ID, and both snapshots to match. Otherwise rerun the whole pass ([lens fan-out](../spec/references/lens-fan-out.md)).
    - For a worker, validate the committed range per [worker](references/worker.md). Report and block a range outside the admitted scope (including validated Development extensions) and discard earlier check results.
 5. **Fold back**:
-   - For a Unit, record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/proposals/PROP-<slug>`.
+   - For a Unit, record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/work/proposals/PROP-<slug>`.
    - Scout or Challenger: put the comparison and recommendation into the proposal bundle; keep `unverified_areas` visible for `plan-accept`.
    - Code Reviewer: fix the findings and re-verify only the changed part.
    - Reconcile Reviewer: fix each finding (a contract mismatch in code, never by waiver), then complete `reconcile.md` per `spec-sync`.

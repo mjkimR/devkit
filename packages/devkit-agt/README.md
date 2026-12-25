@@ -16,8 +16,8 @@ its commands are `devkit.commands` plugins mounted under the `devkit` executable
 
 - Commands: `devkit rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run`, `exec` and `shared`.
 - Built-in bundles: `harness` (auto-selected; opt-in preset `run` adds the `AGENTS.md` pointer to `devkit run`, `shared-code` the
-  [shared code rules](../../docs/development/reference/shared.md)) and
-  opt-in `authoring` ([rules reference](../../docs/development/reference/rules.md#built-in-authoring-bundle)).
+  [shared code rules](../../docs/reference/development/reference/shared.md)) and
+  opt-in `authoring` ([rules reference](../../docs/reference/development/reference/rules.md#built-in-authoring-bundle)).
 - Public library facades in each feature's `__init__.py`, including the rule API that bundle rules import.
 
 ## Install and Quick Start
@@ -53,11 +53,11 @@ uv run devkit rules check     # first repository rule run
   `CAP-HARN-isolated-execution`, `CAP-HARN-command-mount`; development approach policy: `CAP-DLV-project-policy`.
 - Architecture: `ARCH-05-2-components` (layers and use cases), `ARCH-05-3-command-plugins`,
   `ARCH-01-introduction-and-goals` (shared CLI conventions).
-- Reference: [rules](../../docs/development/reference/rules.md),
-  [rules library](../../docs/development/reference/rules-library.md),
-  [workflow](../../docs/development/reference/workflow.md), [gate](../../docs/development/reference/gate.md),
-  [worktree](../../docs/development/reference/worktree.md),
-  [integration](../../docs/development/reference/integration.md),
-  [generated](../../docs/development/reference/generated.md),
-  [compact](../../docs/development/reference/compact.md), [exec](../../docs/development/reference/exec.md),
-  [distribution](../../docs/development/reference/distribution.md) (harness bundle).
+- Reference: [rules](../../docs/reference/development/reference/rules.md),
+  [rules library](../../docs/reference/development/reference/rules-library.md),
+  [workflow](../../docs/reference/development/reference/workflow.md), [gate](../../docs/reference/development/reference/gate.md),
+  [worktree](../../docs/reference/development/reference/worktree.md),
+  [integration](../../docs/reference/development/reference/integration.md),
+  [generated](../../docs/reference/development/reference/generated.md),
+  [compact](../../docs/reference/development/reference/compact.md), [exec](../../docs/reference/development/reference/exec.md),
+  [distribution](../../docs/reference/development/reference/distribution.md) (harness bundle).
