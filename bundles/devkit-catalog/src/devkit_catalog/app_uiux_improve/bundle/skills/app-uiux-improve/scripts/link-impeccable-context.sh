@@ -73,8 +73,10 @@ source=$(CDPATH= cd -P "$candidate" 2>/dev/null && pwd -P && printf x) || fail L
 source=${source%x}
 source=${source%"$newline"}
 if [ "$candidate" -ef "$previous" ]; then
-    # Only inspect the real grouped directory when the old name points to it.
-    [ "$mode" = check ] && [ "$source" = "$root/$default_source" ] || previous_source_error
+    # Only a redirect below the shared docs root can make the old name
+    # point to a grouped source. Never inspect a real old directory via a link.
+    [ "$mode" = check ] && [ "$candidate" -ef "$default_source" ] || previous_source_error
+    [ -L "$previous" ] || [ -L "${previous%/*}" ] || previous_source_error
     requested=$(CDPATH= cd -L "$candidate" 2>/dev/null && pwd -L) || previous_source_error
     [ "$requested" = "$root/$default_source" ] || previous_source_error
 fi

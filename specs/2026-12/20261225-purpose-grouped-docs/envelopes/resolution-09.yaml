@@ -1,0 +1,12 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:28:17.220609Z'
+status: completed
+summary: Host-directed fresh round 6 (review-16) follows this repair of review-15 finding 1. A grouped check now requires the logical grouped name and a redirect on the previous branch below docs when both names share a directory. A real old directory, an old request and competing setup still fail. Four new regression cases and both independent reproductions failed before this fix. All 51 focused tests pass.
+findings: []
+assumptions:
+- Reuse link-impeccable-context.sh#check_previous_source for setup. A redirect in either of the two previous path components below docs distinguishes the previous name from a physical old directory even through a shared docs symlink.
+checks: {}
+resolves: worker-10.yaml

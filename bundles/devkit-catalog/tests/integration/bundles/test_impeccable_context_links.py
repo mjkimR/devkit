@@ -455,18 +455,29 @@ def test_preflight_identifies_requested_and_physical_context_before_setup(tmp_pa
 @pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
 @pytest.mark.parametrize("ancestor", [False, True])
 @pytest.mark.parametrize("real_grouped", [False, True])
+@pytest.mark.parametrize("alias", ["none", "docs", "grouped"])
 def test_inspection_distinguishes_the_direction_of_a_context_redirect(
-    tmp_path: Path, real_grouped: bool, ancestor: bool
+    tmp_path: Path, real_grouped: bool, ancestor: bool, alias: str
 ) -> None:
     grouped = "docs/decisions/materials/impeccable"
     previous = "docs/materials/impeccable"
     root, source = repository(tmp_path, grouped if real_grouped else previous)
+    if alias == "docs":
+        docs = root / "docs"
+        docs.symlink_to(docs.rename(root / "content"), target_is_directory=True)
     if real_grouped:
+        if alias == "grouped":
+            source.rename(source.with_name("context"))
+            source.symlink_to("context", target_is_directory=True)
         assert run(root).returncode == 0
+        assert run(root, "--check").returncode == run(root, "--check", str(source)).returncode == 0
     link = root / (previous if real_grouped else grouped)
     if ancestor:
         link, source = link.parent, source.parent
     link.parent.mkdir(parents=True, exist_ok=True)
+    if alias == "grouped" and not real_grouped:
+        (root / "redirect").symlink_to(source, target_is_directory=True)
+        source = root / "redirect"
     link.symlink_to(source, target_is_directory=True)
 
     before = tree(root)
