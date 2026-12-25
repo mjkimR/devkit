@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
 from devkit_docs.features.documents.models.choices import Declaration, Passage, Source
+from devkit_docs.features.documents.models.ids import is_rule_slug
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.parse import body_references
 from devkit_docs.features.documents.models.supersession import replacement_texts, same_text, supersedes_ids
@@ -65,6 +66,7 @@ class ChoiceReader:
         self.areas: dict[Subject, list[Entry]] = defaultdict(list)
         self.successors: dict[str, list[str]] = defaultdict(list)
         self.problems: dict[str, ChoicesIncompleteWarning] = {}
+        self.reached: dict[tuple[str, int], set[str]] = defaultdict(set)
         self.rows: set[Choice] = set()
         self.consumers: set[Consumer] = set()
         for source in sources:
@@ -135,6 +137,18 @@ class ChoiceReader:
             links.append(f"{newer.path}#L{statements[0].line}")
         return ", ".join(links)
 
+    @staticmethod
+    def _claims(source: Source) -> list[tuple[Declaration, Passage]]:
+        """Compare resolved passages. Selection reports an invalid locator at its own declaration."""
+        claims = []
+        for block in source.declarations:
+            for locator in block.fields.get("Choice", []):
+                try:
+                    claims.append((block, source.passage(locator)))
+                except ValueError:
+                    continue
+        return claims
+
     def _basis(
         self, source: Source, block: Declaration, passage: Passage, route: frozenset[tuple[str, int]] = frozenset()
     ) -> str:
@@ -166,17 +180,13 @@ class ChoiceReader:
                 if fact.status == "planned" and passage.status != "planned":
                     raise ValueError(f"planned premise {name} cannot establish current choices")
                 # A cited clause may itself be derived. Check that chain against the very same text.
-                for origin in owner.declarations:
-                    for locator in origin.fields.get("Choice", []):
-                        if locator.partition(" | ")[0] != "#" + fragment.partition(" | ")[0]:
-                            continue
-                        claimed = owner.passage(locator)
-                        if fact.offset < claimed.offset + len(claimed.text) and claimed.offset < fact.offset + len(
-                            fact.text
-                        ):
-                            if origin.problem:
-                                raise ValueError(f"invalid premise {premise}: {origin.problem}")
-                            self._basis(owner, origin, claimed, route | {identity})
+                for origin, claimed in self._claims(owner):
+                    if fact.offset < claimed.offset + len(claimed.text) and claimed.offset < fact.offset + len(
+                        fact.text
+                    ):
+                        if origin.problem:
+                            raise ValueError(f"invalid premise {premise}: {origin.problem}")
+                        self._basis(owner, origin, claimed, route | {identity})
                 links.append(f"{premise} ({owner.path}#L{fact.start})")
             links.append(block.one("Reasoning"))
         if "Refines" in block.fields:
@@ -187,21 +197,18 @@ class ChoiceReader:
         passage = source.passage(locator)
         subject = block.one("Subject")
         declarations = [
-            entry
-            for entry in source.declarations
-            if entry.scope == block.scope and entry.one("Subject") == subject
-            for choice in entry.fields.get("Choice", [])
-            if choice == locator
+            entry for entry, claim in self._claims(source) if entry.one("Subject") == subject and claim == passage
         ]
-        if len(declarations) != 1:
+        if sum(entry.scope == block.scope for entry in declarations) != 1:
             raise ValueError(f"duplicate declaration for {passage.owner} in {block.scope}")
         if any(
-            entry.one("Subject") == subject
-            and entry.scope != block.scope
+            entry.scope != block.scope
             and "all" in {entry.scope, block.scope}
-            and locator in entry.fields.get("Choice", [])
-            and entry.one("Basis") != block.one("Basis")
-            for entry in source.declarations
+            and any(
+                entry.fields.get(key) != block.fields.get(key)
+                for key in ("Basis", "Premise", "Reasoning", "Refines", "Within")
+            )
+            for entry in declarations
         ):
             self.warn(f"{source.path}:{block.line}", f"conflicting overlapping bases for {passage.owner}")
         basis = self._basis(source, block, passage)
@@ -289,13 +296,19 @@ class ChoiceReader:
         if block.problem:
             if relevant:
                 self.warn(where, block.problem)
-            return
+            # A broken local restriction cannot conceal a separately usable project adoption.
+            if "Refines" not in block.fields or not is_rule_slug(block.scope):
+                return
         try:
             self.resolve(item.name)
         except ValueError as exc:
             if relevant:
                 self.warn(where, str(exc))
             return
+        if relevant and "Refines" in block.fields:
+            self.reached[identity].add(applicability)
+            if "Choice" not in block.fields:
+                self.warn(where, "missing local Choice for refinement")
         if relevant and key[1]:
             self._check_subject(key)
         # A refinement is admitted only after verifying its exact adopted project target.
@@ -327,18 +340,12 @@ class ChoiceReader:
             for other, declaration, slug in links:
                 self._walk(other, declaration, mode, applicability, slug, route | {identity}, selected, seeds)
 
-    def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject], direct_paths: set[str]) -> None:
+    def _refinements(self, namespace: str | None, *, full: bool, seeds: set[Subject]) -> None:
         """Add package refinements only to the exact project clause in its adopted mode."""
         for (root, subject), records in self.subjects.items():
             if root == GLOBAL or (namespace and namespace != root):
                 continue
             requested = full or (root, subject) in seeds
-            if (
-                not requested
-                and not any(item.path in direct_paths for item, _ in records)
-                and not any(row.subject == subject and row.applicable_scope.startswith(root + "/") for row in self.rows)
-            ):
-                continue
             for item, block in records:
                 if "Refines" not in block.fields:
                     continue
@@ -346,30 +353,39 @@ class ChoiceReader:
                 target = block.one("Refines")
                 name, _, fragment = target.partition("#")
                 canonical = self.index.canonical_id(name) + "#" + fragment
-                applicability = f"{root}/{block.scope}"
-                adopted = [
-                    row
-                    for row in self.rows
-                    if row.subject == subject
-                    and row.source_scope == GLOBAL
-                    and row.applicable_scope == applicability
-                    and row.passage.owner == canonical
-                ]
-                if not requested and item.path not in direct_paths and not adopted:
+                reached = self.reached.get((item.path, block.line), set())
+                adopted: dict[str, list[Choice]] = defaultdict(list)
+                for row in self.rows:
+                    if (
+                        row.subject == subject
+                        and row.source_scope == GLOBAL
+                        and row.applicable_scope.startswith(root + "/")
+                        and block.scope in {"all", row.applicable_scope.split("/", 1)[1]}
+                        and row.passage.owner == canonical
+                    ):
+                        adopted[row.applicable_scope].append(row)
+                if not requested and not reached and not adopted:
                     continue
                 self._check_subject((root, subject))
-                if block.problem or len(adopted) != 1 or not block.one("Within"):
-                    self.warn(where, f"incompatible local scope or missing discretion for {target}")
+                if "Choice" not in block.fields:
+                    self.warn(where, "missing local Choice for refinement")
                     continue
-                for locator in block.fields.get("Choice", []):
-                    try:
-                        self.resolve(item.name)
-                        local = self._choice(item, block, locator, applicability)
-                        if adopted[0].passage.status == "planned" and local.passage.status != "planned":
-                            raise ValueError(f"current refinement of planned {target}")
-                        self.rows.add(local)
-                    except ValueError as exc:
-                        self.warn(where, str(exc))
+                for applicability in sorted(reached | adopted.keys() or {f"{root}/{block.scope}"}):
+                    parents = adopted[applicability]
+                    if block.problem or len(parents) != 1 or not block.one("Within"):
+                        self.warn(
+                            where, f"incompatible local scope or missing discretion for {target} in {applicability}"
+                        )
+                        continue
+                    for locator in block.fields.get("Choice", []):
+                        try:
+                            self.resolve(item.name)
+                            local = self._choice(item, block, locator, applicability)
+                            if parents[0].passage.status == "planned" and local.passage.status != "planned":
+                                raise ValueError(f"current refinement of planned {target}")
+                            self.rows.add(local)
+                        except ValueError as exc:
+                            self.warn(where, str(exc))
 
     def select(
         self,
@@ -402,7 +418,6 @@ class ChoiceReader:
                 for key, entries in self.areas.items()
                 if area != "none" and any(b.one("Owning area") == area for _, b in entries)
             }
-        direct_paths: set[str] = set()
         package_only = not (owner or subject or area) and namespace not in {None, GLOBAL}
         for records in self.owners.values():
             for item in records:
@@ -413,9 +428,7 @@ class ChoiceReader:
                 if package_only and item.namespace != namespace:
                     continue
                 direct = (not subject and not area and (not target or target.feature)) or (area and item.area == area)
-                if direct:
-                    direct_paths.add(item.path)
-                elif not seeds:
+                if not direct and not seeds:
                     continue
                 for block in item.declarations:
                     mode = block.scope
@@ -450,4 +463,4 @@ class ChoiceReader:
                                 self.rows.add(row)
                         except ValueError as exc:
                             self.warn(f"{item.path}:{block.line}", str(exc))
-        self._refinements(namespace, full=not (owner or area or subject), seeds=seeds, direct_paths=direct_paths)
+        self._refinements(namespace, full=not (owner or area or subject), seeds=seeds)

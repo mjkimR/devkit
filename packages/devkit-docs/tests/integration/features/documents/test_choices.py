@@ -493,3 +493,101 @@ def test_owner_diagnoses_its_own_invalid_refinement(workspace: Path, write: Writ
     result = _json(workspace, "--owner", "CAP-APP-mobile", "--namespace", "mobile", "--strict", code=1)
     assert [r["owner"] for r in result["items"]] == ["global/steering/delegation#value"]
     assert any("#missing" in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize("premise", ["Host chooses.", "Host chooses. Everyone follows."])
+def test_heading_premise_cannot_certify_its_nested_rule(workspace: Path, write: Write, premise: str) -> None:
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(
+            ADAPTIVE,
+            "Subject: acting\nOwning area: none\nScope: adaptive\nChoice: #host | Host chooses.\nBasis: derived\n"
+            f"Premise: {ADAPTIVE}#authority | {premise}\nReasoning: See above.\n\n"
+            "## Authority\n\nPreceding text.\n\n1. **Host**: Host chooses. Everyone follows.",
+        ),
+    )
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
+    assert not result["items"]
+    assert any("cyclic" in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize("mode", ["adaptive", "all"])
+def test_equivalent_locators_share_declaration_checks(workspace: Path, write: Write, mode: str) -> None:
+    write(
+        "docs/" + STEERING,
+        S + f"\n\nSubject: delegation\nScope: {mode}\nChoice: #value | {PASSAGES['S']}\nBasis: Disputed.\n",
+    )
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(ADAPTIVE, "Scope: adaptive\nApplies: global/steering/delegation#value"),
+    )
+    result = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
+    if mode == "all":
+        assert any("duplicate declaration" in n["message"] for n in result["notices"])
+    else:
+        assert [r["owner"] for r in result["items"]] == ["global/steering/delegation#value"]
+        assert any("conflicting" in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize("target", ["#value", "#missing"])
+def test_explicit_adoption_checks_reached_refinement(workspace: Path, write: Write, target: str) -> None:
+    _trial(write, 0)
+    write("docs/packages/mobile/" + STEERING, P.replace("#value", target))
+    write(
+        "docs/packages/mobile/behavior/capabilities/app/CAP-APP-mobile.md",
+        _doc(
+            "CAP-APP-mobile", "Scope: explicit\nApplies: global/delegation\nApplies: mobile/steering/delegation#review"
+        ),
+    )
+    result = _json(
+        workspace, "--owner", "CAP-APP-mobile", "--namespace", "mobile", "--strict", code=int(target == "#missing")
+    )
+    owners = [r["owner"] for r in result["items"]]
+    assert owners == ["global/steering/delegation#value"] + (
+        ["mobile/steering/delegation#review"] if target == "#value" else []
+    )
+    if target == "#missing":
+        assert any("#missing" in n["message"] for n in result["notices"])
+
+
+def test_refinement_requires_choice_but_preserves_adoption(workspace: Path, write: Write) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/" + STEERING, S)
+    write(
+        "docs/packages/mobile/behavior/capabilities/app/CAP-APP-mobile.md",
+        _doc("CAP-APP-mobile", P.replace("Choice: #review", "Applies: global/delegation")),
+    )
+    result = _json(workspace, "--owner", "CAP-APP-mobile", "--namespace", "mobile", "--strict", code=1)
+    assert [r["owner"] for r in result["items"]] == ["global/steering/delegation#value"]
+    assert any("Choice" in n["message"] for n in result["notices"])
+
+
+@pytest.mark.parametrize(
+    "field", ["Choice: #review", "Basis: Mobile addition", "Within: Show an estimate without restricting dispatch."]
+)
+def test_incomplete_refinement_keeps_valid_adoption(workspace: Path, write: Write, field: str) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    write("docs/" + STEERING, S)
+    body = P.replace("Scope: explicit", "Scope: explicit\nApplies: global/delegation").replace(
+        field, field.partition(":")[0] + ":"
+    )
+    write("docs/packages/mobile/behavior/capabilities/app/CAP-APP-mobile.md", _doc("CAP-APP-mobile", body))
+    result = _json(workspace, "--owner", "CAP-APP-mobile", "--namespace", "mobile", "--strict", code=1)
+    assert [r["owner"] for r in result["items"]] == ["global/steering/delegation#value"]
+    assert any(field.partition(":")[0] in n["message"] for n in result["notices"])
+
+
+def test_shared_refinement_expands_per_project_adoption(workspace: Path, write: Write) -> None:
+    _trial(write, 0)
+    write("docs/packages/mobile/" + STEERING, P.replace("Scope: explicit", "Scope: all"))
+    write(
+        "docs/packages/mobile/behavior/capabilities/app/CAP-APP-mobile.md",
+        _doc(
+            "CAP-APP-mobile",
+            "Scope: explicit\nApplies: global/delegation\n\nScope: adaptive\nApplies: global/delegation",
+        ),
+    )
+    result = _json(workspace, "--owner", "CAP-APP-mobile", "--namespace", "mobile", "--strict")
+    assert [(r["source_scope"], r["applicable_scope"]) for r in result["items"]] == [
+        (source, mode) for source in ["global", "mobile"] for mode in ["mobile/adaptive", "mobile/explicit"]
+    ]

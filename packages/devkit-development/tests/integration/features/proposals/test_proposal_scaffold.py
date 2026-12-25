@@ -44,7 +44,10 @@ def test_mixed_layout_refuses_proposal_or_spec_before_creation(workspace: Path, 
     write("docs/behavior/ux/README.md", "Grouped context")
     with pytest.raises(ConfigError) as raised:
         CreateProposalUseCase().execute(workspace, "new")
-    assert set(raised.value.target_files) == {"steering/background.md", "behavior/ux/README.md"}
+    assert set(raised.value.target_files) == {
+        str(workspace / "docs/steering/background.md"),
+        str(workspace / "docs/behavior/ux/README.md"),
+    }
     assert raised.value.fix
     with pytest.raises(ConfigError):
         create_spec(workspace, "new")

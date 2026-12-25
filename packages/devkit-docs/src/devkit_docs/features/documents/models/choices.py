@@ -21,7 +21,7 @@ class Passage:
     end: int
     text: str
     status: str
-    offset: int  # Character offset within the rule or heading body.
+    offset: int  # Absolute character offset in the normalized source.
 
 
 @dataclass
@@ -121,9 +121,10 @@ class Source:
         text = "\n".join(self.lines[start - 1 : end])
         if not text or (narrow and (not clause or text.count(clause) != 1)):
             raise ValueError(f"empty passage or ambiguous clause {self.name}{fragment}")
-        offset = text.index(clause) if narrow else 0
+        offset = sum(len(line) + 1 for line in self.lines[: start - 1])
         if narrow:
-            start += text[:offset].count("\n")
+            offset += text.index(clause)
+            start += text[: text.index(clause)].count("\n")
             end = start
             text = clause
         return Passage(
