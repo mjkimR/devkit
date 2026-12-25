@@ -1,0 +1,49 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T15:51:53.627558Z'
+status: completed
+summary: 'round 3; the fixes of round 2 hold. The defects are in the two new files and the landing table built on them: 1 P1, 3 P2, 1 P3, none a recurrence.'
+findings:
+- issue: The split of conflicting-evidence turns live rules into planned ones; the Host checks prior bindings and return links today.
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:499; docs/capabilities/documents/CAP-DOCS-document-lookup.md:190; packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/shared-backlog.md:26-30
+  failure_condition: An active MUST exists only as [planned], against the statement that no live rule disappears.
+  suggested_action: Land the rule whole as active and record the gap of the reader as a follow-up.
+  resolution: open
+  severity: P1
+- issue: retry-rebuilds and reported-refusal are counted as current, but the live texts say less or something else.
+  evidence: docs/proposals/PROP-invariant-documents/materials/20261225-request-ownership-current-state.md:24-25; docs/proposals/PROP-invariant-documents/materials/20261224-invariant-model-trial.md:50
+  failure_condition: The instruction does not get them, and an agent in a shallow clone rebuilds a pause and undoes a resume.
+  suggested_action: Move both to the rules that the instruction lacks or states differently, and recheck the other settled rules.
+  resolution: open
+  severity: P2
+- issue: The decision record states clauses 2, 6 and 10 more broadly than the rules.
+  evidence: docs/proposals/PROP-invariant-documents/decisions/PADR-request-ownership-cases.md:47-59
+  failure_condition: The accepted decision contradicts the rejection of drafts and tells a retry to rebuild a pickup of a dropped request.
+  suggested_action: Limit clause 6 to Adaptive work, add the condition to clause 2 and name the pickup evidence in clause 10.
+  resolution: open
+  severity: P2
+- issue: Nothing says what the identifier that survives rewritten commits is or where it stands.
+  evidence: docs/proposals/PROP-invariant-documents/decisions/PADR-request-ownership-cases.md:32; docs/proposals/PROP-invariant-documents/target-docs.md:498
+  failure_condition: A retry finds nothing in a complete history and applies the change again.
+  suggested_action: Name the identifier and its place, for example a commit trailer.
+  resolution: open
+  severity: P2
+- issue: The digest ignores the marker but not the Replaces sentence, which goes with it.
+  evidence: docs/proposals/PROP-invariant-documents/target-docs.md:303-305
+  failure_condition: Delivering a planned replacement needs a full model run although its meaning is unchanged.
+  suggested_action: Ignore the sentence too, and let the replacement keep its name.
+  resolution: open
+  severity: P3
+assumptions:
+- One fresh whole-scope reviewer; tree, index and HEAD unchanged
+- The proposed shared-backlog change is judged as if the user accepts it
+unverified_areas:
+- No model, test or rules check was run by the reviewer
+- Most of the rules called current were compared by reading only
+checks: {}
+diff_scope:
+  base: 6c7c964d39b0b8c1dd174b319cd57b9d5cb2d4ab
+  head: f0b3d8ec1bdda4022da31b1325e35934f9bf6564
+activity_effort: high

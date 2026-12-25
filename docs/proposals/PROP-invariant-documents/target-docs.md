@@ -301,8 +301,8 @@ Purpose: run the TLA+ model of an invariant document and record that it passed. 
 10. **Inputs**: The inputs of a run MUST be the rules in the manifest's `model` list, the subject section, the `.tla`
     and `.cfg` files, the manifest's `model` list and configuration entries, and the checker's version and SHA-256.
     The `uncovered` list is no input, so a new rule that no model represents needs a manifest entry and no run. The
-    digest of a rule or section ignores line breaks, repeated spaces, the rule's marker and the document part of a
-    reference to another document.
+    digest of a rule or section ignores line breaks, repeated spaces, the rule's marker, a leading `Replaces
+    **<name>**.` sentence and the document part of a reference to another document.
 11. **Run on a copy**: The command MUST copy the model files to a directory outside the workspace, run each TLC
     process there with its own temporary and state directory, and remove the copy before it exits. It MUST write
     nothing but the run record into the workspace.
@@ -494,16 +494,22 @@ text that agents follow:
 
 | Result | Rules | How they land |
 | --- | --- | --- |
-| Current: a command or a text does it | 48 | Active |
-| Only the instruction lacks it or says something else | 18 | Active together with the change of `shared-backlog` below, otherwise `[planned]` |
-| A command differs: `conflicting-evidence` | 1 | Split. The conditions that the reader checks today are active; prior binding in the history and broken return links land as a `[planned]` rule |
+| Current: a command or a text does it | 45 | Active |
+| The instruction lacks it or says something else | 22 | Active together with the change of `shared-backlog` below, otherwise `[planned]` |
+
+No rule needs a changed command.
 
 If a settled rule contradicts a live one, the live text also moves, as the active rule, and the settled text lands as a
 `[planned]` rule that replaces it under its own name. No live rule disappears with the move. The model represents the
 settled text, planned rules included.
 
+**Identifier of a change.** `retry-reuses` needs an identifier that survives rewritten commits. The Host creates one fresh ID
+for each published change of a request and writes it into the commit message as the trailer `Request-Change: <id>`. A retry
+that rebuilds the change keeps the ID, and a squash keeps the trailer. The retry searches the published history for it.
+`shared-backlog` states the step, and `DESIGN-proposal-handoff` the format. The pickup evidence keeps its present fields.
+
 **The `shared-backlog` instruction** (proposed, waits for the user). Bundle text may not cite this repository's documents, so
-the instruction keeps its own statements. The last wave adds the 18 rules. The instruction ships with the docs bundle, so
+the instruction keeps its own statements. The last wave adds the 22 rules. The instruction ships with the docs bundle, so
 every project that installs it gets the changed procedure, also without an invariant document. The release notes name the
 change. `AGENTS.md` of this repository tells an editor of the instruction to compare it with the invariant document.
 

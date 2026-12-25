@@ -41,22 +41,23 @@ tasks own one request, a retry undoes a later change or finished work lands on a
 
 Chosen: the selected column. The published ref decides each case, because sessions and clones share nothing else (second
 driver). The user confirmed them, except the condition on a published successor in clause 8: it follows from the
-first driver, and the user was told of it. INV-request-ownership (planned) states them as rules.
+first driver. INV-request-ownership (planned) states them as rules.
 
 1. Several sessions of the owning task may work at once. Work lands only if the attempt is open at the tip it merges onto.
-2. A retry reuses its change if the history shows its identifier, rebuilds it if the complete history shows that it is
-   missing, and otherwise reports.
+2. A retry reuses its change if the history shows its identifier. It rebuilds the change if the complete history shows that
+   it is missing and the rules still allow it at the observed tip. Otherwise it reports.
 3. A paused workspace is resumed before work, landing or completion.
 4. A formal draft is claimed by its published plan branch and only while the branch exists. A draft never returns to the
    queue, and postponing it keeps the claim.
 5. A user may order a pause, a return, a drop or a session reclassification from another task's session after one
    confirmation that shows the owner. Work, landing and completion stay with the owning task.
-6. Taken work stops only by pause, completion, return or drop. A drop ends it as returned without a successor.
+6. Taken Adaptive work stops only by pause, completion, return or drop. A drop ends it as returned without a successor.
 7. An ended attempt is never reopened. Later findings run as new work that links it.
 8. A contradictory record is only read and reported until the user approves a repair. An ended attempt stays ended. If it is
    disputed whether it ended, the user decides, except that a published successor settles it as ended.
-9. A leftover plan branch is reported. Its own task may remove it, another session only after approval.
-10. The request text stays fixed while a task has the request. The task records a change of scope in its workspace.
+9. A leftover plan branch is reported. Its own task may remove it, a session of another task only after approval.
+10. The request text in the pickup evidence stays fixed while a task has the request. The task records a change of scope in
+    its workspace on the user's decision.
 
 `ADR-shared-request-ownership` stays in force. These clauses add cases to its rule of a single validated publication and change
 none of its clauses.

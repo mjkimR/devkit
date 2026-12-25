@@ -1,32 +1,38 @@
 ---
 id: MAT-request-ownership-current-state
 title: Request ownership rules against current behavior
-summary: "Which of the 67 drafted request ownership rules the commands and the agent instructions already follow at commit 6c7c964d3, which ones only the instruction lacks and which one needs a changed command."
+summary: "Which of the 67 drafted request ownership rules the commands and the agent instructions already follow at commit 6c7c964d3; the others the `shared-backlog` instruction lacks or states differently."
 created_at: 2026-12-25
 ---
 
 # [MAT-request-ownership-current-state] Request ownership rules against current behavior
 
 One agent compared `MAT-request-ownership-rules` with the code, the capabilities and the `shared-backlog` instruction at
-commit `6c7c964d3`. It read and searched; it ran no command and no test. No second reviewer checked the result, so
-Development repeats it for each rule before the rule lands.
+commit `6c7c964d3`. It read and searched; it ran no command and no test. A review found three wrong entries. After that every
+rule whose text changed since the first draft was compared again, which moved two more. Development repeats the comparison
+for each rule before it lands.
 
 ## Current by command or check (16)
 
-`one-owner`, `neutral-record`, `formal-by-default`, `visible-conflict`, `sdd-pickup`, `sdd-depth`, `refused-sdd-
-pickup`, `protected-records`, `standalone-workspace`, `projected-graph`, `returned-is-inactive`, `retained-outcome`,
-`unproven-completion`, `completion-proof`, `reserved-identities`, `session-reclassification`
+`one-owner`, `neutral-record`, `formal-by-default`, `visible-conflict`, `sdd-pickup`, `sdd-depth`,
+`refused-sdd-pickup`, `protected-records`, `standalone-workspace`, `projected-graph`, `returned-is-inactive`,
+`retained-outcome`, `unproven-completion`, `completion-proof`, `reserved-identities`, `session-reclassification`
 
-## Current by text (32)
+## Current by text (29)
 
 `no-invented-owner`, `reading-claims-nothing`, `capture`, `queue-on-decision`, `immediate-work`, `no-expiry`,
-`unclaimed-before-change`, `provisional-candidate`, `no-forced-ref`, `other-checkouts`, `last-valid-owner`, `fresh-
-task`, `adaptive-pickup`, `no-fallback-binding`, `original-task`, `resume-match`, `retry-rebuilds`, `unknown-outcome`,
-`pause-keeps-the-claim`, `reported-refusal`, `request-content`, `outgoing-prerequisites`, `incoming-prerequisites`,
-`explicit-waiver`, `milestone-membership`, `placement-on-return`, `origin-is-history`, `explicit-return`, `one-
-successor`, `independent-successor`, `absence-is-no-delivery`, `authorized-disposition`
+`unclaimed-before-change`, `provisional-candidate`, `no-forced-ref`, `other-checkouts`, `last-valid-owner`,
+`fresh-task`, `adaptive-pickup`, `no-fallback-binding`, `original-task`, `unknown-outcome`, `pause-keeps-the-claim`,
+`request-content`, `outgoing-prerequisites`, `incoming-prerequisites`, `milestone-membership`, `placement-on-return`,
+`origin-is-history`, `explicit-return`, `one-successor`, `independent-successor`, `absence-is-no-delivery`,
+`authorized-disposition`, `conflicting-evidence`
 
-## The instruction lacks the rule (15)
+The Host checks the history and the return links that `conflicting-evidence` names
+(`shared-backlog`, "Find work without claiming it" item 4 and "Publish each change" item 2). The document reader in
+`packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py:107-143` sees present files only. That is a gap
+of the reader and no reason to change the rule; Development records it as feedback.
+
+## The instruction lacks the rule (16)
 
 | Rule | What is missing |
 | --- | --- |
@@ -40,25 +46,23 @@ successor`, `independent-successor`, `absence-is-no-delivery`, `authorized-dispo
 | `ordered-change` | No owner shown and no confirmation |
 | `resume-before-work` | A resume is described, but work, landing and completion while paused are not excluded |
 | `sessions-of-one-task` | Not mentioned |
+| `reported-refusal` | A report is required for a competing claim and an unknown outcome only |
 | `open-feedback` | Feedback that arrives after the record is gone is not covered |
 | `fixed-original` | No place for a change of scope |
 | `no-reopening` | Not excluded; no check reports it |
 | `drop-of-taken-work` | The drop of taken work has no status and no rule about a successor |
 | `ways-out` | Deferral, split and session work for taken requests are not covered |
 
-## The instruction differs (3)
+## The instruction differs (6)
 
 | Rule | Difference |
 | --- | --- |
 | `retry-reuses` | Matches original ID, revision, project and task instead of an identifier that survives rewritten commits; later changes are not mentioned |
+| `retry-rebuilds` | Rebuilds if the source still owns the request; does not ask whether the history is complete |
+| `resume-match` | Requires the checkpoint to match, also when none survives |
+| `explicit-waiver` | Requires the waiver on transfer and retirement, not on an edit |
 | `competing-claim` | No exception for an ordered change |
 | `unchanged-history` | Exempts live feedback only, not an approved repair |
-
-## A command differs (1)
-
-`conflicting-evidence`: the reader checks the present files. It does not see from the history that a neutral record was
-bound before, and it does not check the links between a returned attempt and its successor.
-`packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py:107-143`
 
 ## Not verified
 

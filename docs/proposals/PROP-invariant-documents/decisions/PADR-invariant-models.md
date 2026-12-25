@@ -70,7 +70,8 @@ project-supplied checker keeps Java away from projects without models.
 
 - Good: a rule of a modelled subject cannot change unnoticed.
 - Good: runs that must fail show that a property can fail at all.
-- Good: a rewritten ID of another document, a moved line break or a removed `[planned]` marker needs no run by itself.
+- Good: a rewritten ID of another document, a moved line break or a removed `[planned]` marker with its
+  `Replaces` sentence needs no run by itself.
 - Neutral: `ADR-opt-in-contract-links` stays in force. The lists say what a model represents and not how a rule is verified
   otherwise; tests stay optional links.
 - Bad: if a rule changes only in which other document it cites, the check does not notice it.

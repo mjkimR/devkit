@@ -177,11 +177,13 @@ checks as they are. If the `shared-backlog` instruction gains the settled rules 
 - **No `entrypoints` on invariant documents.** Code belongs to the capabilities that follow them; a single rule may carry
   its own `Entrypoints:` line.
 - **`RULE-capability-rule-ids` and `CAP_RULE` keep their names.** Projects and scripts use them.
-- **No live rule disappears.** 48 of the 67 rules are current, 18 lack only in the instruction, and 1 needs a changed
-  command (`MAT-request-ownership-current-state`). If a settled rule contradicts a live one, both stand in the document, the
+- **No live rule disappears.** 45 of the 67 rules are current. The instruction lacks 22 or states them differently, and no
+  rule needs a changed command (`MAT-request-ownership-current-state`). If a settled rule contradicts a live one, both stand in the document, the
   settled one as `[planned]`. This proposal fixes no command.
-- **The `shared-backlog` instruction gains the 18 rules** (proposed). Agents follow the instruction and not the document, so
+- **The `shared-backlog` instruction gains the 22 rules** (proposed). Agents follow the instruction and not the document, so
   the rules have no effect without it.
+- **A published change of a request carries a commit trailer** `Request-Change: <id>`, by which a retry finds it. The present
+  match on proposal, revision, project and task cannot tell two pauses of one task apart.
 - **The settled cases get their own decision record**, `PADR-request-ownership-cases`, so their reasons do not stay in trial
   materials.
 
