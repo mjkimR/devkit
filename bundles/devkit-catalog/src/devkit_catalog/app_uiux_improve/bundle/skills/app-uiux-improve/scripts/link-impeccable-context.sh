@@ -59,15 +59,20 @@ check_previous_source() {
         fi
     fi
 }
-if [ "$mode" = link ] && [ "$#" -eq 0 ]; then
-    check_previous_source
-fi
-setting=$(git config --bool core.symlinks 2>/dev/null)
-[ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
 case "$source_arg" in
     /*) candidate=$source_arg ;;
     *) candidate=$root/$source_arg ;;
 esac
+# Compare the request even when the directory is missing. Keep .. for physical resolution.
+requested=$(printf '%s/\n' "$candidate" | LC_ALL=C sed -E 's|/([.]?/)*|/|g')
+if [ "$requested" = "$root/$previous/" ] || [ "$candidate" -ef "$previous" ]; then
+    previous_source_error
+fi
+if [ "$mode" = link ] && { [ "$requested" = "$root/$default_source/" ] || [ "$candidate" -ef "$default_source" ]; }; then
+    check_previous_source
+fi
+setting=$(git config --bool core.symlinks 2>/dev/null)
+[ "$setting" != false ] || fail LINK_SYMLINKS_DISABLED ENABLE_SYMLINKS
 source=$(CDPATH= cd -P "$candidate" 2>/dev/null && pwd -P && printf x) || fail LINK_SOURCE_INVALID FIX_SOURCE
 source=${source%x}
 source=${source%"$newline"}
@@ -75,10 +80,6 @@ case "$source" in
     "$root"/*) relative=${source#"$root"/} ;;
     *) fail LINK_SOURCE_INVALID FIX_SOURCE ;;
 esac
-[ "$relative" != "$previous" ] || previous_source_error
-if [ "$mode" = link ] && [ "$#" -ne 0 ] && [ "$relative" = "$default_source" ]; then
-    check_previous_source
-fi
 # These bytes cannot be represented by the one-line path inspection contract.
 case "$source" in *"$newline"*) fail LINK_SOURCE_INVALID FIX_SOURCE ;; esac
 if printf '%s' "$source" | LC_ALL=C grep '[[:cntrl:]]' >/dev/null 2>&1; then

@@ -1,0 +1,12 @@
+kind: resolution
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T13:05:55.689423Z'
+status: completed
+summary: Review-13 findings 1 and 2 reproduced. Compare the requested old and grouped names and existing directory identities before requiring a source. The regression tests preserve the tree and Git excludes and verify the manual remedy. One fresh Host-directed round 4 (review-14) reviews this recovery.
+findings: []
+assumptions:
+- Reuse link-impeccable-context.sh#check_previous_source. The portable helper runs without Python and permits absolute source paths, so devkit_core.core.paths#resolve_within cannot perform this preflight.
+checks: {}
+resolves: worker-08.yaml

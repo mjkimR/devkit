@@ -417,3 +417,36 @@ def test_unrelated_custom_source_is_independent_of_previous_default(tmp_path: Pa
     (previous / "PRODUCT.md").write_text("Previous product context.")
     assert run(root, str(source)).returncode == 0
     assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
+
+
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
+@pytest.mark.parametrize("layout", ["missing", "grouped-link", "previous-link"])
+def test_preflight_identifies_requested_and_physical_context_before_setup(tmp_path: Path, layout: str) -> None:
+    root, previous = repository(tmp_path, "docs/materials/impeccable")
+    grouped = root / "docs/decisions/materials/impeccable"
+    if layout != "missing":
+        grouped.mkdir(parents=True)
+        (grouped / "PRODUCT.md").write_text("Grouped context.")
+        linked = grouped if layout == "grouped-link" else previous
+        target = linked.rename(root / "physical-context")
+        linked.symlink_to(target)
+        (root / "alias").symlink_to(target)
+
+    before = tree(root)
+    arguments = [
+        str(grouped.relative_to(root)),
+        str(grouped),
+        "./docs//decisions/./materials//impeccable/.",
+        str(previous.relative_to(root)),
+        str(previous),
+        f"{root}//docs/./materials/impeccable/",
+    ]
+    if layout != "missing":
+        arguments.extend(["physical-context", "alias"])
+        check = run(root, "--check", str(grouped))
+        assert check.returncode == 1 and "LINK_MISSING" in check.stdout
+    for argument in arguments:
+        result = run(root, argument)
+        assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout, argument
+        assert "docs/materials/impeccable" in result.stderr and "manually" in result.stderr, argument
+        assert tree(root) == before
