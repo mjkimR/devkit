@@ -16,7 +16,10 @@ They do not measure reader agreement or execute a model.
 
 - `CAP-DLV-adaptive-development` under Product notes and resume establishes the current
   distinction between a pause and a return. `ADR-shared-request-ownership` requires one
-  validated publication. The first two rows below apply today.
+  validated publication. The Adaptive resume procedure (`current-context.md`, Resume)
+  calls `shared-backlog`. Its Pause, return or finish section requires a checkpoint
+  match before a paused workspace becomes active. The first two rows apply today
+  except where the trial adds an explicit qualification.
 - `PROP-invariant-documents` was accepted with no matching Development branch at inspection.
   `PADR-invariant-documents` and `PADR-invariant-models` describe complete subject transfer
   and the model as evidence. `MAT-request-ownership-rules` under Continuing or retrying
@@ -25,7 +28,7 @@ They do not measure reader agreement or execute a model.
 
 | Change or evidence | Expected judgment | What would change the answer |
 | --- | --- | --- |
-| Resume a paused workspace for its owning task | Match project, original task, source and assignments. In the trial also check a surviving checkpoint and resume before work. A mismatch gives no authority to proceed. | A verified match permits resumption. Choosing how to compare equivalent evidence is delegated. |
+| Resume a paused workspace for its owning task | Match project, original task, source, assignments and checkpoint. A conflicting checkpoint blocks resumption in both readings. The trial explicitly qualifies the checkpoint check with “if one survives” and requires a published resume before work. | A verified match permits resumption. Choosing how to compare equivalent evidence is delegated. |
 | Another session tries to resume after published return | Preserve the ended attempt. Pick up the successor as a fresh task. | A faster recovery preference cannot reopen it. A pause would be a different case. |
 | Records dispute the end, but a validated successor exists | A successor holds the remaining scope. Keeping its predecessor open would give two owners, so the predecessor ended. This consequence follows even if the predecessor record is stale. | Without decisive evidence, keep the disputed records intact and refer the dispute to the user. Determining the end does not authorize repairs. |
 | Remove confirmation on a return ordered from another task | Clause 5 preserves one confirmation showing the owner. Single ownership alone would also permit silent transfer. The person selected the safeguard, so an agent cannot derive its removal. | A human revision to that safeguard would change the governing choice. Passing a model alone cannot. |

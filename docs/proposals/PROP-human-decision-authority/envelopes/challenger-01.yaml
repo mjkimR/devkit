@@ -1,0 +1,26 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T05:21:32.402724Z'
+status: completed
+summary: Independent review reproduced fresh pickup, disputed end, confirmation, spending and repeated recommendation judgments under either owner. One pause condition is already required today. A statement-level explanation preserves authority across transfer without duplicating decisions.
+findings:
+- issue: The pause example treats checking a surviving checkpoint as a trial-only condition.
+  evidence: MAT-authority-cases, docs/proposals/PROP-human-decision-authority/materials/20261225-authority-cases.md:17–28. The current .devkit/managed/docs/instructions/shared-backlog.md:145–148 requires a checkpoint match. The Adaptive resume procedure invokes that instruction in .devkit/managed/development/skills/adaptive-dev/references/current-context.md:60–65. MAT-request-ownership-rules:127–128 explicitly qualifies the trial check with 'if one survives'.
+  failure_condition: The task, project, source and assignments match a paused workspace, but a surviving checkpoint conflicts. A reader using the current column can conclude that resumption is permitted while the live instruction requires resolving the mismatch. This undermines the two-reader comparison in PROP-human-decision-authority-target:33–36.
+  suggested_action: Cite the current shared-backlog pause instruction in MAT-authority-cases. Require a surviving checkpoint mismatch to block resumption in both readings. Distinguish the trial's explicit qualification for a missing checkpoint and its published-resume rule.
+  resolution: open
+  severity: P2
+assumptions:
+- The accepted invariant direction is a transfer scenario. The live capability and applicable instructions govern current behavior.
+- Codex emulated isolation. Fresh read-only reviewer, absolute worktree scope, caller verified identical HEAD, real index digest and working tree snapshots.
+unverified_areas:
+- No runtime tests or model executions. The spending examples use hypothetical limits.
+- Only approved uv cache and assigned Git toolchain outside the worktree. No external project files inspected.
+checks:
+  task_context: PASS continuation policy matched plan-human-decision-authority-68dcde875, sdd, default
+  diff_scope: PASS assigned HEAD and four documents matched
+diff_scope:
+  base: 68dcde875140bc309de72988cfdc38b6372ea3b5
+  head: 572a23eb8861dc3aa64670556d23dfd302280e27
