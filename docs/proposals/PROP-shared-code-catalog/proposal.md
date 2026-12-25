@@ -2,7 +2,7 @@
 id: PROP-shared-code-catalog
 title: Find and reuse shared code through source markers and a topic map
 summary: "Show a planner the shared symbols by topic, move a private helper to a shared owner before reuse and report equal copies of a function before commit."
-status: reviewing                         # draft | reviewing | accepted
+status: accepted                         # draft | reviewing | accepted
 created_at: 2026-12-24
 target_area: harness/
 namespace: global
