@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-documentation-ownership
 title: Documentation ownership and linked entries
-summary: "Assigns one normative owner per fact type, keeps capabilities to observable contracts, and sets question-specific navigation among formal design, domain and operations documents, independent detail and parent-owned support."
+summary: "Assigns one owner per normative statement and distinguishes who may change a commitment from where authors record it. Routes readers to observable contracts, formal design, domain and operations documents and their supporting detail."
 area: documents
 status: active
 usecases: []
@@ -13,12 +13,13 @@ entrypoints:
 
 ## 1. Summary
 
-Documentation responsibilities determine ownership. Domain meaning, current implementation design and operations
+A normative statement has one primary owner. The authority to change it depends on the governing human decision.
+Domain meaning, current implementation design and operations
 composition are distinct roles alongside architecture and behavioral contracts. All three have formal indexed Kinds and prefixes. `ADR-formal-role-document-identities` records the representation decision, and `ADR-area-scoped-design-bundles` the design bundle and domain area paths.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: shared semantic ownership, architecture overlap and question-specific formal design, domain and operations navigation.
+- **In-Scope**: shared semantic ownership, authority to change individual commitments, architecture overlap and question-specific formal design, domain and operations navigation.
 - **Out-of-Scope**: identity/index/placement grammar (`CAP-DOCS-document-model`), search
   (`CAP-DOCS-document-search`), lookup (`CAP-DOCS-document-lookup`) and namespaces (`CAP-DOCS-namespaces`).
   Delivery integration belongs to `CAP-DLV-delivery-workflows`; viewer reading belongs to `CAP-VIEW-repository-viewer`.
@@ -65,6 +66,41 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 
 Domain meaning supplies a conceptual basis; it is not a prerequisite document layer. Design may include diagrams,
 examples and numerical datasheets as the question needs. Document length and numerical content do not route ownership.
+
+#### 3.1.1 Authority to change a commitment
+
+The statement's owner tells a reader where to edit. The human decision and its limits determine who
+may change what the statement protects (`ADR-human-decision-authority`). A background summary, glossary
+entry or UX register can point to that decision. Its location confers no authority.
+
+1. **Steering values**: WHEN recording a human priority for a project or package, authors MUST distinguish
+   it from background by stating who set it, where it applies, its precedence in conflicts and the
+   discretion it grants over risk and cost.
+2. **Package discretion**: WHEN applying a package choice, agents MUST preserve project commitments
+   except where the project explicitly leaves that choice to the package.
+3. **Authority at the owner**: WHEN a commitment leaves its basis unclear, authors MUST identify the
+   applicable decision, delegated limits or premises at the statement's owner, regardless of document kind
+   or location.
+4. **Protected changes**: WHEN a change alone or together with earlier changes would alter a protected
+   outcome or freedom, agents MUST preserve the last applicable human decision unless the responsible
+   person explicitly authorizes that particular effect and its extent.
+5. **Ordinary choices**: WHERE a reversible choice stays within the agreed task, commitments and delegated
+   exposure, agents MAY choose or revise the means without another decision.
+6. **Derived consequences**: WHEN relying on an inference, agents MUST show why the conclusion follows
+   from the applicable premises and reassess it whenever a premise changes.
+7. **Unresolved authority**: IF conflicting or insufficient evidence leaves a change to a commitment or
+   exposure unjustified, THEN agents MUST refer only the unresolved effect to the responsible person
+   with the governing limits, affected parties, cost and options for reversal.
+8. **Temporary exceptions**: WHEN a person authorizes a one-off departure, authors MUST limit its record
+   and application to the approved task, effect and duration.
+9. **Lasting revisions**: WHEN a person explicitly changes a commitment for future work, authors MUST
+   update the governing choice and affected contracts at their respective owners under the applicable
+   revision procedure.
+
+A clear clause reference suffices. When a subject transfers, its rules and their bases travel together.
+An existing decision can authorize a particular effect. A plan approval, gate policy or passing model
+alone cannot establish permission to remove a protected choice. Independent work can continue.
+A temporary exception retains any applicable ADR requirement.
 
 ### 3.2 ARCH boundary
 
