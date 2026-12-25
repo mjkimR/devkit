@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T14:40:24.016883Z'
+status: completed
+summary: Resolved worker-14 and review-19 by reporting old source redirects before Git symlink support. Tracked .devkit/installation.json (sync output). Preserved generic namespace mirrors after the Host return. Independent review-21 and reconcile-check-04 passed. Recorded FB-setup-git-no-lazy-fetch and final-report-02. Integration remains with the Host.
+findings: []
+assumptions:
+- Emulated isolation used the assigned cwd, absolute paths, git -C, scoped commits and identical before/after HEAD, index and tree snapshots for each of four independent reviewers. No outside project reads reported. The Host retains the invariant proposal placement correction before promotion.
+unverified_areas:
+- No browser available. Historical Markdown links can retain old paths on a newer checkout. One fresh reader cannot establish a general filing accuracy gain.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --tier all -- --basetemp <fresh pytest directory> -n 6 --tb=short -rf at 70b95498bbe4a3edb5d39d913d915afce58445a6 selected mode=full including E2E. 10959 passed, 24 skipped in 328.79s. Only Unit records and feedback changed afterward.
+  build: PASS just viewer install, just viewer lint, just viewer check, taskset -c 0-3 just viewer test (278 passed), just viewer build at 9d8793d6424a787a6c5202eeeb13836b81a67bc1. Verified no Viewer input or build changes since.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at 70b95498bbe4a3edb5d39d913d915afce58445a6. Sync and all 26 CI rules clean again at baf4eca86e2f13974a290de7d45a910d572a473f.
+  probes: PASS 107 context-link cases and 79 Git probes after two failing integration cases and nine failing probes. Six failing mirror cases before repair, 85 focused passes after. Also checked 148 preflight comparisons, eight provider outputs and six workflow error results.
+  inventory: PASS 1731 targets, 1704 blueprint paths, 41 draft rules, 239 links and 859 handoff files. Preserved all 476 indexed owners plus two additions. No new entrypoint pairs across 115 broad suggestions. The filing trial had zero wrong turns in six tasks compared with two previously.
+diff_scope:
+  base: e486e6b3ce38b976a5ea102e8142c845a4a4e948
+  head: 2e24d9da0c869a770af2baac26a6a1ad32bf3b4b
+activity_effort: high
