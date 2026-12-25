@@ -16,20 +16,20 @@ workflow: sdd-spec-feature
 
 Filing a promise needs one destination. Finding every commitment that applies to a feature can span
 several destinations. Follow the placement and scope decisions in `ADR-purpose-grouped-docs` and the
-upgrade and trial cases of `PROP-purpose-grouped-docs-target`. The handoff
+trial cases of `PROP-purpose-grouped-docs-target`. The handoff
 preserved `MAT-purpose-grouped-trials`. The filing comparison there leaves the accuracy benefit unproved.
 
 ## 2. User Stories
 
 - US-1. As a maintainer I can file a rule, background, evidence or work at one canonical location.
-- US-2. As an installed project owner I can upgrade readers before moving a root and safely resume work.
+- US-2. As an installed project owner I can move each root manually and resume work without overwriting earlier files.
 - US-3. As a contributor following `UC-find-the-right-documents` I can read the choices that apply to one
   feature, subject, area or package with their sources and limits.
 
 ## 3. Non-Goals
 
 **Scope Excluded**. No invariant kind implementation or rule transfer, change to authority or delegation,
-new Viewer screen, required index, rewrite of prior approvals, release handbooks or completed specs.
+live legacy layout, automatic migration, migration tool or runbook, new Viewer screen, required index, rewrite of prior approvals, release handbooks or completed specs.
 `PROP-feature-intent` owns Intent semantics. `PROP-decision-context` owns assignment-specific delivery.
 `PROP-orchestration-intent` owns the paired feature records.
 
@@ -41,20 +41,20 @@ new Viewer screen, required index, rewrite of prior approvals, release handbooks
 - **Then** every source has one destination, with zero ID, alias, scope, status or live target losses.
   Keep remarks, root README and dated workspaces in place. Reserve `direction/invariants/<area>/`.
 
-### [AC-02] Installed compatibility
-- **Given** a fresh, legacy, grouped or mixed project and independently selected packages
-- **When** context, registers, skeleton, rules, work creation or fixes select a root
-- **Then** fresh writes use grouped paths and existing roots retain their layout until explicit migration.
-  Incompatible skeleton selection reports `SYNC_CONFLICT` before any write, including dry run.
-  Mixed roots identify both sources and block dependent writes. Context reports
-  `CONTEXT_DOCUMENTS_EXTENSION_FAILED` with a nonzero strict exit.
+### [AC-02] Grouped paths in every live root
+- **Given** a fresh or installed project and its independent package roots
+- **When** context, registers, the skeleton, rules, work creation or fixes use a root
+- **Then** read and write documents only at grouped paths. Before any dependent write on a root
+  with old files, alone or mixed, refuse and name the old path and manual remedy. Skeleton
+  preflight reports `SYNC_CONFLICT` even on dry runs. Ignore empty directories and unrelated stores.
+  Do not copy, overwrite or move project files. Owners switch repositories manually.
 
 ### [AC-03] Discovery and resume
-- **Given** both layout generations, wrong-depth anchors, history and pinned trees
+- **Given** grouped live roots, wrong-depth anchors, completed work and pinned trees of either generation
 - **When** discovery, search, evidence, Viewer, release tooling, work scope and proposal and milestone
-  transitions run on each revision
+  transitions run on live work, or a reader explicitly inspects history
 - **Then** each eligible owner resolves once at its physical path, malformed anchors resolve zero times,
-  and the same live work resumes. Historical reconcile targets bind only a unique eligible equivalent.
+  and the same grouped work resumes. Old paths in live roots never become owners. Historical reconcile targets bind only a unique eligible equivalent.
 
 ### [AC-04] Passage selection
 - **Given** the independent expectations in `MAT-purpose-grouped-trials` and the ownership transfer fixtures
@@ -71,8 +71,8 @@ new Viewer screen, required index, rewrite of prior approvals, release handbooks
   exit 0 or strict exit 1, naming the location, reason and remedy. Detect an omitted adoption by
   independent comparison. Empty complete results exit 0.
 
-### [AC-06] Safe switch
-- **Given** a conflicting destination, stale source, interrupted switch or an already migrated root
-- **When** the owner checks source identity and resumes from the matched snapshot
-- **Then** zero competing files are overwritten, original bytes remain recoverable and repeating a
-  successful move creates zero additional owners. Verify the filing guide separately from selection.
+### [AC-06] Safe manual switch
+- **Given** an old file, a competing grouped destination or an interrupted manual switch
+- **When** the owner attempts an affected write and retries after removing the old file from the root
+- **Then** refused writes preserve every byte and retries create no duplicate owner.
+  Verify the filing guide separately from selection.

@@ -1754,8 +1754,7 @@ Report unclassified sources inside a moved prefix before switching.
 
 Each replacement changes only the specified path or selection behavior. Retain the current
 name and rule ID on delivery. Carry forward every other condition, exception, diagnostic,
-evidence reference and check from the named rule. Until a root migrates, apply the same
-contracts using its selected previous prefixes. Do not add a second normative rule.
+evidence reference and check from the named rule. Use grouped paths for all live documents. Do not add a second normative rule.
 
 ### `CAP-DOCS-document-model`
 
@@ -1791,14 +1790,14 @@ Preserve parent references, alias restrictions and ID-free support. No new layer
 
 ### `CAP-DOCS-docs-bundle`
 
-1. **Root selection**: Readers and writers MUST select one layout per physical docs root and revision under the upgrade cases below.
-2. **Conflicting roots**: IF a selected root has conflicting layout evidence, THEN readers MUST report both locations and the manual reconciliation required.
-3. **Conflicting writes**: IF the required root is ambiguous, THEN mutators MUST refuse the dependent operation before writing.
-4. **Register destination**: WHEN seeding, authoring or reflecting a register, the writer MUST use the layout selected for reads at that root.
+1. **Root selection**: Readers and writers MUST use grouped paths in each live root.
+2. **Conflicting roots**: IF a selected root contains old files, THEN affected writes MUST report the path and manual remedy.
+3. **Conflicting writes**: IF the required root contains old files, THEN mutators MUST refuse the dependent operation before writing.
+4. **Register destination**: WHEN seeding, authoring or reflecting a register, the writer MUST use the grouped background path.
 
 ### `CAP-DIST-sync-and-transactions`
 
-1. **Skeleton compatibility**: Replaces **Pre-flight**. IF a selected docs skeleton would introduce a second layout in an existing root, THEN pre-flight MUST refuse the plan before any write and identify the conflicting roots and remedy.
+1. **Skeleton compatibility**: Replaces **Pre-flight**. IF a selected docs skeleton targets a root with old files, THEN pre-flight MUST refuse the plan before any write and identify the conflicting roots and remedy.
 
 Keep the existing inventory, action list, lock, journal, recovery and ownership checks.
 Report `SYNC_CONFLICT` for the incompatible selection, including dry runs and checks.
@@ -1810,17 +1809,10 @@ Test an upgrade with a previously selected preset and no namespace registry.
 
 ### `CAP-DOCS-namespaces`
 
-1. **Background provider**: WHEN the docs declaration is `docs/reference/background` and the project root selects the legacy layout, the provider MUST supply the legacy project path even with no registered namespace.
-2. **Package background**: WHEN listing or mentioning package background, the provider MUST use the layout independently selected at each registered root.
+1. **Background provider**: The project background declaration MUST use `docs/reference/background` even with no registered namespace.
+2. **Package background**: WHEN listing or mentioning package background, the provider MUST mirror the declaration at each registered root.
 
-Update membership `3.2, selection `3.3, directory checks `3.4 and provider `4.5.
-Keep global ID resolution. Extend the list selection semantics to `choices`.
-For ordinary declarations retain generic mirroring and no-namespace behavior.
-Distribution lists the declared project directory. The provider contributes the legacy project
-path only when selected. For a grouped project the provider adds no project path,
-even if the selected package uses its legacy directory. A conflict fails the provider with both paths and the existing
-`CONTEXT_DOCUMENTS_EXTENSION_FAILED` warning and strict exit. The declared directory can
-still appear in partial output. Update `CAP-DIST-context-and-playbooks` examples and remedy.
+Keep global ID resolution and generic mirroring. Extend list selection semantics to `choices`.
 Keep the direction query on demand.
 
 ### `CAP-DOCS-document-search`
@@ -1842,7 +1834,7 @@ A fixer never chooses between competing homes or performs migration.
 ### `CAP-TRACE-code-entrypoints`
 
 1. **Grouped entrypoints**: Replaces **Entrypoint-bearing paths**. Entrypoints MUST remain limited to eligible Markdown in logical `behavior/capabilities/` and `behavior/usecases/` and to `system/designs/<area>/DESIGN-<slug>/design.md` anchors.
-2. **Historical targets**: Replaces **Reconcile document side**. WHEN binding a reconcile target, derivation MUST consider its exact path, its equivalent in the selected layout and their archive counterparts as candidates for one document.
+2. **Historical targets**: Replaces **Reconcile document side**. WHEN binding a reconcile target, derivation MUST consider the grouped equivalent of its recorded path and its archive counterpart as candidates for one document.
 
 Retain waived, missing, invalid, README, support and ineligible skips. Bind only a unique
 eligible identity. Deduplicate by canonical owner. Report competing files for repair.
@@ -1854,7 +1846,7 @@ Never rewrite completed bundles to restore a binding.
 
 ### `CAP-DLV-spec-bundles`
 
-1. **Proposal slug conflicts**: Replaces **One slug, one unit**. The command MUST refuse `SPEC_EXISTS` for conflicting IDs, aliases, existing bundle directories or a proposal bundle or single file in either recognized proposal location.
+1. **Proposal slug conflicts**: Replaces **One slug, one unit**. The command MUST refuse `SPEC_EXISTS` for conflicting IDs, aliases, existing bundle directories or a proposal bundle or single file at the grouped proposal location.
 
 ### `CAP-DLV-proposal-planning`
 
@@ -1964,7 +1956,7 @@ ID in the delivered example. Include one query, with no reciprocal list.
   `features/proposals/usecases/handoff.py`. Preserve examples tied to historical commits.
 - Update `CAP-VIEW-repository-viewer` proposal and selective reads, detail paths and
   discovery. Check the Python structural listing in `features/browse/repositories/worktree.py`
-  and frontend classifiers, dashboard, tree and roadmap readers against both layouts.
+  and frontend classifiers, dashboard, tree and roadmap readers against grouped paths.
   Preserve registry-independent discovery, exact depth, checkout-only scope and physical blob
   paths. Rebuild shipped assets as required. Keep the existing UI.
 - Check `CAP-DLV-release-handbook` source and diagnostics against `scripts/handbook.py`.
@@ -1973,8 +1965,7 @@ ID in the delivered example. Include one query, with no reciprocal list.
   Compare generated content and source attribution. Keep published handbooks unchanged.
 - Update templates, seeds, guides, examples, package and bundle READMEs, catalog and source
   skills, rule guides and regression fixtures. Adjust `scripts/affected_tests.py` selectors
-  and the path patterns in `.devkit/config.toml` without broadening exclusions. Verify old
-  and new triggers. Regenerate tracked sync outputs through sync only.
+  and the path patterns in `.devkit/config.toml` without broadening exclusions. Verify grouped triggers. Regenerate tracked sync outputs through sync only.
 - Update `ARCH-01-introduction-and-goals` roadmap paths, `ARCH-04-delivery-strategy` Unit,
   `ARCH-05-2-components` docs and context responsibilities, `ARCH-07-deployment` materials
   and `ARCH-08-2-resource-taxonomy` workflow pointer. Repair architecture and UX entry guides.
@@ -1989,67 +1980,10 @@ ID in the delivered example. Include one query, with no reciprocal list.
 
 ## 5. Upgrade and verification
 
-### Select before any write
-
-Inspect the actual revision and each root separately before scaffolding, refreshing the
-skeleton or writing work. Ignore empty directories, package subtrees of the project root,
-the shared README and unchanged optional stores. Recognize previous and grouped prefixes
-by their complete grammar. In particular, `decisions/records/` is grouped and
-`decisions/<month>/` is previous. A bare `decisions/` never decides. Archive evidence counts.
-A project file in an old background directory still counts when there is no glossary.
-
-| Inputs at one root | Read and write expectation |
-| --- | --- |
-| New, no layout-bearing content | Use grouped paths for creation. Seed only on explicit skeleton selection. |
-| Only previous layout | Continue reading and writing that layout until explicit migration. Never seed a parallel tree. |
-| Only grouped layout | Use grouped paths. Keep old clients off writes, including sync and fixes. |
-| Different layouts across roots | Resolve each independently. Preserve global visibility and package additions. |
-| Both layouts in one root, unsafe path, unclassified collision or incomplete move | Report sources and conflicts. Allow diagnostic reads with incomplete coverage. Refuse affected mutations until reconciled. |
-
-Before installing a skeleton-capable upgrade, inventory old clients, automation and projects.
-Coordinate a minimum reader version with each owner. An installed old binary cannot enforce
-the transition. Keep the previous tree until all writers can switch or isolate them from
-writes. Upgrade readers first and leave the opt-in skeleton disabled on existing roots
-unless its selected destinations match. A legacy root with the grouped skeleton requested
-must receive a pre-write refusal with a remedy to deselect it or migrate first.
-Check the distribution seed path before copying any file, with no dependency on the
-development package. Preserve `CAP-DIST-workspace-ownership` and the seeded file contract.
-Exercise fresh install, existing install, disabled skeleton, no namespaces, invalid registry,
-legacy package with grouped project and the converse. Compare summaries, mentions,
-glossary expansion, register reads and writes, strict failures and receipt destinations.
-
-### Rehearse one switch on a copy
-
-1. Capture a clean source revision, configuration, reader versions, tracked and project-owned
-   files, IDs and aliases, status, scope, passage and link targets, source digests, active
-   branches and work records. Compare both endpoints of each move, including case collisions,
-   symlinks, fragments and ignored user content. Treat any occupied destination as a stop.
-   Validate the mapped ID graph, adoption links and all incoming and outgoing live links.
-2. Prepare compatible readers and guidance in advance. Exercise both layouts before moving.
-   Stop overlapping writers. Build the candidate from the observed tip. Preserve completed
-   snapshots, receipts of past decisions, historical paths and publication evidence at their
-   source revisions. Update live proposal targets, boundaries, register destinations and
-   ordinary links by resolved identity. Keep stored approvals scoped to their original effect.
-   Do not edit past approvals to validate changed effects.
-3. For this migration's own handoff, read and promote with the source layout. Then move
-   the resulting ADRs and materials with other documents. Keep the active dated Unit
-   discoverable on each side. Verify scope collection, worker inspection and reconcile
-   targets before and after. Read old branch tips with their own layout. Require a refreshed
-   candidate and range comparison before resuming writes against a changed base.
-4. Recheck the tip and original files immediately before publishing one reviewed change
-   under the existing serialization rules. On a stale tip or interrupted sync preserve
-   the original and candidate, compare the actual published tip, and resume only from a
-   verified matching set of readers, files and work records. Restore that set from the
-   pinned baseline on a failed switch, preserving intervening edits separately. Never
-   overwrite a competing owner. Repeating a successful migration performs no second move.
-5. On a fresh checkout check list, search, resolve, refs, show, evidence, context, rules,
-   dry-run fixes, Viewer discovery and release inputs. Exercise pickup, Planning, handoff,
-   feedback transfer, close, drop, reopen and resume with registered and unregistered roots,
-   single files, bundles, malformed depths, historical `roadmap/_archive/` and both archive
-   layouts. Keep the older misplaced milestones discoverable with the existing error.
-   Inject a conflicting destination, stop between reader install and content switch,
-   interrupt a file move, retry and verify no lost bytes or work. Run the project's
-   affected tests and installed-consumer checks. Preserve unrelated output and statuses.
+Check fresh and grouped project and package roots. Exercise affected writes against old-only
+and mixed files, including old archive content and dated decisions. Require refusal with a
+manual remedy and unchanged bytes. Retry after manual removal. Verify historical links,
+pinned release inputs, unchanged work and the independent trials.
 
 ### Delivery order with invariants
 

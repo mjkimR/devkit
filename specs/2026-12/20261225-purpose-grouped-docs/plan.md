@@ -18,15 +18,15 @@ in that delivery plan and review. Retain its acceptance record. The handoff adde
 
 ## 2. Architecture Overview & Impact
 
-Use four ordered steps with a sequential checklist. The root selector, installed bundle, live move
+The original delivery used four ordered steps with a sequential checklist. The root selector, installed bundle, live move
 and governance checks share paths and generated outputs. Serialize these changes and exercise
 independent components in parallel inside each step. No new dependency edge.
 
 - US-1, AC-01. Extend `packages/devkit-docs/src/devkit_docs/base/layout.py#is_proposal_anchor`
-  and its peers for both exact depths. Extend documents `models/kinds.py#definition` and
+  and its peers for the grouped depth. Extend documents `models/kinds.py#definition` and
   `models/archive.py#logical_path` with one group map. Keep physical paths for I/O and output.
   Separate layout evidence from identity so unknown files cannot be silently claimed.
-- US-2, AC-02, AC-03, AC-06. Select per physical root and revision. Distribution checks actual
+- US-2, AC-02, AC-03, AC-06. Use grouped roots in live work. Resolve historical aliases only for historical evidence. Distribution checks actual
   seed destinations before writes without importing docs. Use the shared layout in document and
   development consumers and retain physical work anchors in `DESIGN-proposal-handoff`.
   Check graph refresh with `DESIGN-document-graph-refresh`. Repair glossary links in
@@ -61,19 +61,18 @@ flags and diagnostics. Use the existing advisory boundary.
 
 Follow the placement table and declaration syntax of `PROP-purpose-grouped-docs-target`.
 Keep one physical source. Snapshot the tracked endpoints before moving and compare identities.
-For installed projects use a documented explicit switch with a pinned recovery copy.
-For this repository move only after preparing compatible readers. Refresh the selected skeleton
+Installed project owners switch paths manually. Block affected writes during an incomplete move. Refresh the selected skeleton
 and receipt with sync. Keep past decisions and work evidence tied to their original source.
 
 ## 5. Error Handling & Edge Cases
 
-Observe both decision layouts by full path. Exclude package subtrees, remarks and empty directories.
+Check previous decision months separately from grouped records. Exclude package subtrees, remarks and empty directories.
 Report competing homes and stop writes. Treat partial ownership as a warning under AC-05.
 Keep a human review for absent links, authority and the filing exercise.
 
 ## 6. Verification & Test Plan
 
-Pin current IDs and physical paths, exercise legacy and grouped readers on fixtures, then verify
+Pin current IDs and physical paths, exercise grouped readers and old-file refusal on fixtures, then verify
 the switched tree, links, sync and recovery. Compare query outputs to the independent trial key.
 Run `just lint-check`, `just check`, `just test-affected`, affected E2E, Viewer frontend checks,
 `uv run devkit sync --check` and `uv run devkit rules check`. Rerun affected checks after repairs.
@@ -96,3 +95,20 @@ The original revision retains their literal targets.
 
 The approval and status of `PROP-invariant-documents` are unchanged. This change reserves the path.
 The Host retained responsibility for the pending proposal's pre-promotion location correction.
+
+## Returned implementation plan
+
+Decision 02 changes the live installation contract. The Host ordered a fresh high review against
+AC-02, AC-03 and AC-06. The accepted range through worker-07 remains evidence for unchanged
+relocations and passage selection. Recheck the manual switch on this tip. Keep the original
+inventory as historical evidence. The Host retains the invariant proposal correction.
+
+- Replace layout selection in `packages/devkit-dist/src/devkit_dist/base/docs_layout.py#docs_directory`
+  with a grouped destination and a bounded precondition on previous prefixes. Keep
+  `#grouped_path` and `#previous_path` for historical equivalence. Grouped paths need no election.
+- Use `packages/devkit-docs/src/devkit_docs/base/layout.py#PROPOSALS` for live anchors.
+  Remove dual discovery and graph scans for unrelated files. Keep explicitly historical lookup.
+  Align Development consumers and project fixtures with this grammar, then check distribution,
+  workflow, Viewer and release readers. No migration program or new feature edge.
+- Supersede the installed layout clause through a narrow decision. Update the affected
+  contracts, remove the switch procedure and retain one short manual remedy.
