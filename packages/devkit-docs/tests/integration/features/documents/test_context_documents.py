@@ -58,6 +58,43 @@ def test_nothing_outside_docs_or_without_namespaces(monorepo: Path, workspace: P
     assert provide(workspace, workspace / "packages/api", "docs/reference/background") == ([], [])
 
 
+@pytest.mark.parametrize(
+    "directory",
+    [
+        "decisions",
+        "decisions/context",
+        "decisions/records",
+        "decisions/materials",
+        "decisions/2026-1",
+        "decisions/2026-120/context",
+        "_archive/decisions/context",
+        "work/roadmap/_archive-copy",
+        "_archive/work/roadmap/_archive",
+    ],
+)
+def test_generic_context_mirrors_are_listed_and_mentioned(monorepo: Path, directory: str) -> None:
+    api = f"docs/packages/api/{directory}"
+    web = f"docs/packages/web/{directory}"
+    assert provide(monorepo, monorepo / "packages/api", f"docs/{directory}") == ([api], [web])
+    assert provide(monorepo, monorepo, f"docs/{directory}") == ([], [api, web])
+
+
+@pytest.mark.parametrize(
+    "directory",
+    [
+        "steering",
+        "_archive/steering/context",
+        "decisions/2026-12",
+        "decisions/2026-12/context",
+        "_archive/decisions/2026-12/context",
+        "work/roadmap/_archive",
+        "work/roadmap/_archive/context",
+    ],
+)
+def test_previous_context_directories_have_no_package_mirrors(monorepo: Path, directory: str) -> None:
+    assert provide(monorepo, monorepo / "packages/api", f"docs/{directory}") == ([], [])
+
+
 def test_a_malformed_registry_raises_docs_config_invalid(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "global"\npath = "x"\n')
     with pytest.raises(DocsConfigError):

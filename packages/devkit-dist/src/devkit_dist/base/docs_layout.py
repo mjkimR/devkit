@@ -24,6 +24,8 @@ GROUPED = {
     "invariants": "direction/invariants",
 }
 _PREVIOUS = {value: key for key, value in GROUPED.items()}
+_DECISION_MONTH = re.compile(r"[0-9]{4}-[0-9]{2}")
+_NESTED_ARCHIVE = "work/roadmap/_archive"
 
 
 def _split(path: str) -> tuple[str, str]:
@@ -63,6 +65,17 @@ def grouped_path(path: str) -> str:
     return root + GROUPED[first] + slash + suffix
 
 
+def is_previous_directory(path: str) -> bool:
+    """Whether a live context directory falls under a prefix checked by check_docs_root."""
+    root, relative = _split(path)
+    if not root:
+        return False
+    first, _, suffix = relative.partition("/")
+    if first == "decisions":
+        return _DECISION_MONTH.fullmatch(suffix.partition("/")[0]) is not None
+    return first in GROUPED or (not root.endswith("/_archive/") and (relative + "/").startswith(_NESTED_ARCHIVE + "/"))
+
+
 def _first_file(path: Path) -> Path | None:
     """Empty leftovers are harmless. Never follow a link while checking previous locations."""
     if path.is_symlink():
@@ -95,13 +108,13 @@ def check_docs_root(root: Path) -> None:
         _directory(root / group)
     for directory in GROUPED.values():
         _directory(root / directory)
-    previous = [root / "work/roadmap/_archive"]
+    previous = [root / _NESTED_ARCHIVE]
     for base in (root, archive):
         previous.extend(base / kind for kind in GROUPED if kind != "decisions")
         decisions = base / "decisions"
         _directory(decisions)
         if decisions.is_dir():
-            previous.extend(path for path in decisions.iterdir() if re.fullmatch(r"[0-9]{4}-[0-9]{2}", path.name))
+            previous.extend(path for path in decisions.iterdir() if _DECISION_MONTH.fullmatch(path.name))
     for prefix in sorted(previous):
         if (file := _first_file(prefix)) is not None:
             relative = file.relative_to(root).as_posix()

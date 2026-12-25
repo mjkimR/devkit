@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from devkit_dist.base.docs_layout import grouped_path
+from devkit_dist.base.docs_layout import is_previous_directory
 
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
@@ -28,10 +28,10 @@ DOCS = "docs"
 
 
 def mirror(namespace: Namespace, directory: str) -> str | None:
-    """``docs/packages/<name>/<rest>`` for a ``docs/<rest>`` ``directory``; ``None`` for another directory."""
+    """Mirror a live docs directory. Return ``None`` outside docs or under a previous kind prefix."""
     if directory == DOCS:
         return namespace.docs
-    if not directory.startswith(f"{DOCS}/") or grouped_path(directory) != directory:
+    if not directory.startswith(f"{DOCS}/") or is_previous_directory(directory):
         return None
     return f"{namespace.docs}/{directory.removeprefix(f'{DOCS}/')}"
 

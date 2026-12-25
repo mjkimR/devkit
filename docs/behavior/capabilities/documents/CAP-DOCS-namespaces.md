@@ -152,7 +152,7 @@ path = "services/api"   # the package's source directory
 `devkit_docs.features.documents.services.namespaces`: `select` (the selection of the options or the current directory), `detect` (the namespace
 of a directory), `require` (validate a name), `namespace_resolver` (the namespace of each indexed document),
 `living_path` (`docs/packages/<name>/X` as the `docs/X` it mirrors, for the given namespaces or, given `None`, for
-every `docs/packages/<name>/`, after projecting a grouped pair to its kind and applying the logical path of `CAP-DOCS-document-model#logical-path`;
+every `docs/packages/<name>/`, keeping grouped paths and applying `CAP-DOCS-document-model#logical-path`;
 `logical=False` keeps the archive segment for milestone placement) and `docs_roots` (`docs` plus every namespace docs root).
 `devkit_docs.features.documents.repositories.config.read_docs_config(root).namespaces` reads the registry;
 `devkit_docs.features.documents.models.namespace` holds `Namespace` (`name`, `path` and `docs`, the
@@ -165,5 +165,8 @@ The `devkit.context_documents` entry point `docs`
 the mirror `docs/packages/<name>/<rest>` of the namespace the working directory selects (`CAP-DOCS-namespaces`, the
 rule on the default selection) to list and the other registered namespaces' mirrors to mention; when the working
 directory selects none, nothing to list and every registered namespace's mirror to mention; and nothing without
-registered namespaces or for another directory. A malformed registry raises `DOCS_CONFIG_INVALID`, which the
+registered namespaces or for another directory. The provider excludes directories under previous
+prefixes in `CAP-DOCS-docs-bundle#conflicting-roots`, including `decisions/<YYYY-MM>/` and the
+nested milestone archive `work/roadmap/_archive/`. It mirrors `docs/decisions` and custom directories
+such as `docs/decisions/context`. A malformed registry raises `DOCS_CONFIG_INVALID`, which the
 command reports as a `CONTEXT_DOCUMENTS_EXTENSION_FAILED` warning.

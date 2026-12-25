@@ -21,16 +21,19 @@ document index. The identities below last for that lookup.
 
 ## From source to owner
 
-Use the physical path for evidence. For classification, remove the package prefix and map
-grouped kind directories to their previous equivalents. Keep the root name separately,
-using `global` for the project and the registered namespace for a package.
+Use the physical path for evidence. For classification, remove the docs root
+(`docs/` or `docs/packages/<name>/`) and match the remaining grouped path directly.
+Keep the root name separately, using `global` for the project and the registered namespace
+for a package.
 
-- A capability or use case at the area and filename depth is a feature when its indexed ID
-  matches its filename stem. Use that ID after resolving aliases repository-wide.
-- Shared and area Steering records use `<root>/steering/<stem>`. An area Intent uses
-  `<root>/intent/<stem>`. Omitting the area preserves the key across an area move.
-- At the reserved invariant path, use the `INV-` filename stem directly. Reading the
-  declaration there requires no additional indexed kind.
+- A file at `behavior/capabilities/<area>/<file>` or `behavior/usecases/<area>/<file>` is
+  a feature when its indexed ID matches its filename stem. Use that ID after resolving
+  aliases repository-wide.
+- A shared or area record under `direction/steering/` uses `<root>/steering/<stem>`.
+  An area record under `direction/intents/` uses `<root>/intent/<stem>`. Omitting the area
+  preserves the key across an area move.
+- At `direction/invariants/<area>/<file>`, use the `INV-` filename stem directly.
+  Reading the declaration there requires no additional indexed kind.
 
 A subject is the pair of root and declared subject key. A feature's `invariants` frontmatter
 list contributes its strings as additional `Applies` targets on every declaration. With no

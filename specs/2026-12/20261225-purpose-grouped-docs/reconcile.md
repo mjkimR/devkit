@@ -3520,13 +3520,17 @@ same key. It cannot predict a population success rate. Planned direction and his
   The write preflight checks old prefixes independently in each required root.
   The targeted and full reference fixes in `test_grouped_writes.py` cover unregistered
   package roots and retry after a manual move.
+  In `test_context_documents.py`, selected and mentioned package mirrors retain the shared
+  decisions parent and custom directories. The live prefix check uses the month pattern
+  and nested milestone archive from write preflight. Historical projection is unchanged.
 - `CAP-DLV-uiux-improvement` covers the context-link helper. The integration tests in
   `test_impeccable_context_links.py` check the old path and manual remedy for competing
   copies and redirects before Git symlink support. They compare the tree before and after
   refusal and preserve read-only inspection of a valid grouped source.
 - `CAP-DLV-workflow-orchestration` covers the full proposal path. The project and package
   cases in `test_layouts_and_authoring.py` split the path across the workflow settings and
-  check listing, direct access and write refusal.
+  check listing, direct access and write refusal. `CAP-DLV-cli-and-output` distinguishes
+  `LAYOUT_INVALID` on the old proposal path from `CONFIG_INVALID` on a blocked grouped write.
 - `CAP-TRACE-code-entrypoints#reconcile-document-side` covers historical targets.
   The integration cases in `test_derive.py` bind a unique grouped or archived counterpart.
   If both exist, derivation reports `conflicting-documents` and leaves the bundle intact.
@@ -3571,7 +3575,8 @@ same key. It cannot predict a population success rate. Planned direction and his
 ## Formal owners
 
 - Design. `DESIGN-choice-identity` explains the owner keys, typed adoptions and passage spans
-  in the documents feature's choices repository, model and reader. The heading and rule
+  in the documents feature's choices repository, model and reader. Classification matches
+  grouped paths relative to each root and preserves the physical source. The heading and rule
   example checks both locators against one physical clause.
   `DESIGN-document-graph-refresh` owns current and pinned index refresh.
   The graph inputs repository hashes eligible files, reserved records and configuration.
