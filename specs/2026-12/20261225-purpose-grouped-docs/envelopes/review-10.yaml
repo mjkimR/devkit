@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:37:07.949967Z'
+status: completed
+summary: round 10; PASS. Independent comparisons at both endpoints confirmed all three review-09 repairs. Subject and area queries now warn on visible cross-package links, duplicate consumer IDs and ambiguous aliases. Valid passages and consumers remained unchanged. Hidden and unrelated controls stayed clean. No weakened checks or unrelated changes.
+findings: []
+assumptions:
+- Host-directed recovery under resolution-06. The SDD continuation matched plan-purpose-grouped-docs-fc24c986. HEAD matched the assigned ref at the start and end of review.
+- Reviewed AC-04 and AC-05 against the original commitments at 0495e275c, CAP-DOCS-document-lookup#partial-selection and ADR-purpose-grouped-docs. The change affects in-memory diagnostics only. No persisted format, identity derivation, lifecycle, recovery procedure, public syntax or dependency changed.
+- Isolation was emulated through an explicit worktree, scoped read-only commands, in-memory comparisons and matching caller-managed HEAD, index and working tree snapshots. No outside project reads, probe files, staging or commits. Authorized uv commands used the external runtime and cache.
+unverified_areas:
+- Independent comparisons exercised DocumentIndex, source parsing and ChoiceReader with in-memory files and explicit visibility. The caller's integration checks covered filesystem discovery, CLI rendering and strict exits.
+- Viewer files did not change in this range. No independent browser session.
+checks:
+  tests: SKIP duplicate shared runs. Caller reports just test-affected --tier all with fresh --basetemp selected mode=full at d7035997d54ff8d7c601ea20fcba03665da7fe36, 10815 passed and 24 skipped including E2E. Reverify-09 reports 278 focused tests and 648 strict comparisons at 0668690c91f00799f01f34e871805b58b661a236. Only reverify-09.yaml changed afterward. Independent PASS across 28 paired selections, including both cross-package spellings, duplicate consumer IDs, direct and transitive alias conflicts and visibility controls. In services/choices.py lines 282–327, 386–408 and 415–420 the diagnostic walk now recognizes visible declarations and preserves rejection of invalid consumers.
+  lint: PASS git diff --check over the assigned range. Caller reports just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 passed at HEAD with 26 rules and zero issues.
+  build: SKIP unchanged Viewer. Caller reports install, lint, check, 277 tests and build passed at the base.
+diff_scope:
+  base: 7a596e02878fcbad6a0ca545e48fca527719efbd
+  head: d7035997d54ff8d7c601ea20fcba03665da7fe36
