@@ -1,0 +1,26 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-24T15:09:08.144839Z'
+status: completed
+summary: 'Rule loading, drift and domain boundary: docs show follows no relation; digests exist for remarks and overrides, not for rule text; 15 domain sentences decide allowed changes.'
+findings:
+- issue: devkit docs show with a document ID prints no rule text and follows no frontmatter relation.
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/cli/show.py:85-160
+  failure_condition: An agent uses show alone and never learns of the followed invariant documents.
+  suggested_action: Print the ID, path and rule count of each followed document.
+  resolution: open
+  severity: P3
+- issue: Domain documents contain no MUST but 15 sentences that decide allowed changes.
+  evidence: docs/domain/delivery/DOMAIN-feedback-lifecycle.md:33-82
+  failure_condition: The subject moves and these sentences stay.
+  suggested_action: Move them with their subject.
+  resolution: open
+  severity: P3
+unverified_areas:
+- The size of a printed INV document is an estimate
+checks: {}
+diff_scope:
+  base: 9ac91740914700421c2e8a21c2fe7f0c869195ca
+  head: 9ac91740914700421c2e8a21c2fe7f0c869195ca
