@@ -17,6 +17,7 @@ targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-documentation-ownership.md
   - file: docs/capabilities/documents/CAP-DOCS-invariant-models.md
+  - file: docs/capabilities/documents/CAP-DOCS-namespaces.md
   - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
   - file: docs/capabilities/harness/CAP-HARN-agent-guidance.md
   - file: docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md
@@ -24,17 +25,20 @@ targets:
   - file: docs/invariants/delivery/INV-request-ownership.md
   - file: docs/architecture/ARCH-04-1-ecosystem-boundaries.md
   - file: docs/architecture/ARCH-05-2-components.md
-  - file: docs/decisions/2026-11/20261116-documentation-ownership-and-linked-design-entries.md
   - file: docs/decisions/2026-12/20261203-capability-rule-ids.md
   - file: docs/decisions/2026-12/20261203-rule-references.md
+  - file: docs/decisions/2026-12/20261207-docs-root-archive-placement.md
+  - file: docs/decisions/2026-12/20261207-living-spec-lifecycle-status.md
   - file: docs/decisions/2026-12/20261222-shared-request-ownership.md
   - file: docs/designs/delivery/DESIGN-proposal-handoff/design.md
+  - file: docs/designs/documents/DESIGN-invariant-model-record/design.md
   - file: docs/development/ci-cd.md
   - file: docs/development/setup.md
   - file: docs/development/reference/adaptive.md
   - file: docs/development/reference/docs.md
   - file: docs/development/reference/spec.md
   - file: docs/domain/delivery/DOMAIN-delivery-relationships.md
+  - file: docs/domain/delivery/DOMAIN-feedback-lifecycle.md
   - file: docs/steering/glossary.md
   - file: docs/usecases/documents/UC-find-the-right-documents.md
   - file: docs/usecases/governance/UC-keep-the-living-spec-consistent.md
@@ -120,6 +124,9 @@ Other changes:
 - Section 3.2: a row `INV` | `invariant` | `<docs-root>/invariants/<area>/INV-<word-led-slug>.md` after `CAP`. Its kind is
   an area-scoped Living Spec kind with rules, a required summary, a heading token and no `entrypoints`. "seven Living Spec
   kinds" becomes "Living Spec kinds".
+- Section 3.2 states the ID grammar with one addition: an `INV` token is an ID only if the first segment of its slug
+  contains a letter. `INV-1001` in a code span is then no reference. `INV` does not join the number-based forms that
+  `RULE-id-convention` reports.
 - The kind table gains the fact whether a kind has rules. The parser and the checks read it instead of naming the
   capability kind.
 - Section 3.3 names `invariants` among the relation fields. Section 3.6 is titled "Rules". The prose, error texts and
@@ -182,8 +189,14 @@ what each lifecycle state means". Data formats, codes and syntax keep their rows
    per capability, and MUST NOT print the text of its rules. An ID that does not resolve is listed as unresolved.
 5. **Entrypoints of an invariant rule**: WHEN an argument names a rule of an invariant document, the lookup MUST list
    the files of the rule's own `Entrypoints:` line only, because an invariant document declares no `entrypoints`.
-6. **Invariant documents in a source**: The `capabilities` list of an evidence source MAY hold invariant document IDs.
-   Every rule of this section that names a capability of that list applies to them alike.
+6. **Planned document with rules**: Replaces **Planned capability**. WHILE the frontmatter `status` of a capability or
+   invariant document is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules,
+   whatever its marker and counted tests, the status a `planned` marker gives
+   (`CAP-DOCS-contract-evidence#computed-status`), and MUST report its `marker` as written; its test counts stay
+   beside the status (`CAP-DOCS-document-model` section 3.1).
+
+The `capabilities` list of an evidence source keeps accepting capability IDs only. A source with that list cannot link a
+rule of an invariant document; pytest and a source without the list can.
 
 A followed document prints as `[INVARIANT_SHOW: <CAP ID> document=<INV ID> status= rules= path=]`, and in JSON as an item of
 `invariants`. The summary, scope and code tables name both kinds with rules.
@@ -199,18 +212,50 @@ A followed document prints as `[INVARIANT_SHOW: <CAP ID> document=<INV ID> statu
    <area>`, and the first segment of its slug MUST contain a letter. A file under `<INV ID>/` beside an existing
    invariant document of that ID is its support; a support directory without that document is an orphan. IF a file
    under `invariants/` fits neither, THEN `RULE-id-convention` MUST report it.
-4. **Invariant relation**: `RULE-document-reference` MUST accept only `INV` IDs in `invariants` and report an ID that
+4. **Planned notices of every rule**: Replaces **Planned rule notices**. devkit-development registers the
+   `devkit.hygiene` extension `spec-planned-rules`, which a whole-workspace `devkit rules check -p hygiene` runs;
+   WHERE the project has the synchronized development bundle, it MUST load the document index once, read no work
+   document's status and return these `NOTICE` advisories (`ADR-bare-planned-markers`):
+   - `SPEC_PLANNED_MALFORMED`: one per rule whose `planned` marker is malformed (an argument, a legacy work ID
+     included), its message naming `<document ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]` reading,
+     as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical mapping (a
+     missing `PROP-<slug>` whose `SPEC-<slug>` exists counting as that spec) to an open proposal or spec, whose
+     `spec-sync` or close then settles the rule (`devkit docs resolve` the ID, or its `SPEC-<slug>` once the proposal
+     is handed off).
+   - `SPEC_PARTIAL_MALFORMED`: one per rule whose `partial` marker has an argument or another malformed form, named
+     and targeted the same way.
+   - `SPEC_PLANNED_DOCUMENT_LIVE`: one per Living Spec document that is neither historical nor of a terminal status,
+     has frontmatter `status: planned` (compared trimmed and case-insensitively) and lists `entrypoints` that all
+     exist as files or directories, its message naming the document ID, its `[TARGET]` the path and its `[FIX]`
+     setting the status to `active` when the behavior is built or removing the entrypoints not built yet.
+   - `SPEC_PLANNED_INVENTORY`: one per run when at least one `planned` or `partial` rule or such `status: planned`
+     document exists, its message counting planned rules, partial rules and `status: planned` documents and its
+     `[TARGET]` the IDs of the documents that hold planned rules, sorted (none when no document does).
+5. **Invariant relation**: `RULE-document-reference` MUST accept only `INV` IDs in `invariants` and report an ID that
    does not resolve.
-5. **Model freshness**: IF a current invariant document has a `model/` directory and its run record is missing, or a
-   digest in the record differs from the present rule, subject section, model file, manifest or configured checker
-   digest, THEN `RULE-invariant-model` MUST report an error that names each differing item and the command that runs
-   the model. The rule reads files only and starts no program.
-6. **Model manifest**: IF the manifest of a model is missing or malformed, names a file that does not exist, or omits
-   a `.cfg` file of the directory, THEN `RULE-invariant-model` MUST report an error naming the entry.
+6. **Model freshness**: IF an invariant document that is not retired has a `model/` directory and its run record is
+   missing, or the record's digest over all inputs differs from the one computed from the present inputs, THEN
+   `RULE-invariant-model` MUST report an error that names each input whose own digest differs and the command that
+   runs the model. IF only the digest over all inputs differs, THEN the error says that no single run covered the
+   present combination. The rule reads files only and starts no program.
+7. **Model manifest**: IF the manifest of a model of a document that is not retired breaks the rule **Manifest** of
+   CAP-DOCS-invariant-models, THEN `RULE-invariant-model` MUST report an error naming the entry.
+8. **Model check targets**: WHEN a run targets a file under `<INV ID>/model/` but not the invariant document,
+   `RULE-invariant-model` MUST report at that file. WHEN a run targets `.devkit/config.toml`, it MUST check every
+   document with a model and report at the configuration.
 
 Section 3.3a keeps the rule ID `RULE-capability-rule-ids`, because projects name it in their configuration. The catalog
 gains `RULE-invariant-model`, phase linter, severity error, no fix, deployed with `docs:core`. The lists of Living Spec
 directories and kinds in sections 3.4 and 3.5 gain invariant documents.
+
+### `CAP-DOCS-namespaces`
+
+Items 1 and 7 of section 3.1 have no rule names. They change as follows:
+
+- Item 1 adds the key `models`, a table (CAP-DOCS-invariant-models).
+- Item 7 adds: of `models`, every reader checks only that it is a table, so a wrong pin never fails another command.
+- Section 3.4 adds `invariants/` to the directories that the rules check in a namespace. The code table and the
+  configuration template name the key.
 
 ### `CAP-DOCS-docs-bundle`
 
@@ -225,41 +270,55 @@ directories and kinds in sections 3.4 and 3.5 gain invariant documents.
 Purpose: run the TLA+ model of an invariant document and record that it passed. Out of scope: the comparison of the record
 (`CAP-GOV-spec-rules`), the meaning of a model, other checkers.
 
-1. **Model run**: `devkit docs model check <INV ID>` MUST run every configuration that the document's manifest lists
-   with the checker TLC and compare each result with the expected one.
-2. **Expected result**: A manifest entry MUST name its configuration, its module and one expected result: `holds`,
-   `invariant` with the name of the invariant that must be violated, or `temporal`. IF TLC reports another result,
-   another violated invariant or an evaluation or parse error, THEN the entry MUST count as unexpected.
-3. **Invalid manifest**: IF the manifest is missing or malformed, names a file that does not exist or omits a `.cfg`
-   file of the directory, THEN the command MUST start no configuration and exit `2` with `MODEL_MANIFEST_INVALID`
-   naming the entry.
-4. **Unexpected result**: IF an entry is unexpected or exceeds its time limit, THEN the command MUST exit `1` with
+1. **Manifest**: A model MUST have a manifest `model.toml`. It lists each `.cfg` file of the directory once with its
+   module and expected result, and sorts each rule ID of the document into one of three lists: `model`, `check` (a
+   rule or test checks it) or `review`. A rule with a `[planned]` marker MAY be missing from the lists; a listed ID
+   that the document does not declare is an error.
+2. **Model run**: `devkit docs model check <INV ID>` MUST run every configuration of the manifest with the checker TLC
+   and compare each result with the expected one.
+3. **Expected result**: The expected result MUST be `holds`, `invariant` with the name of the invariant that must be
+   violated, or `temporal`. The configuration of a `temporal` entry MUST list exactly one property. IF TLC reports
+   another result, another violated invariant or an evaluation or parse error, THEN the entry MUST count as
+   unexpected.
+4. **Invalid manifest**: IF the manifest is missing, malformed or breaks **Manifest** or **Expected result**, THEN the
+   command MUST start no configuration and exit `2` with `MODEL_MANIFEST_INVALID` naming the entry.
+5. **Unexpected result**: IF an entry is unexpected or exceeds its time limit, THEN the command MUST exit `1` with
    `MODEL_RESULT_UNEXPECTED`, name the entry with its expected and actual result, and write no run record.
-5. **Project checker**: The command MUST use the checker file at the path that `[tool.docs.models]` of
-   `.devkit/config.toml` declares with its version and SHA-256. It MUST download nothing, and no devkit wheel contains
-   the checker or requires Java.
-6. **Unavailable checker**: IF Java cannot start, or the checker file is missing or its SHA-256 differs, THEN the
+6. **Project checker**: The command MUST use the checker file that `[tool.docs.models]` of `.devkit/config.toml`
+   declares by `path`, `version` and `sha256`. The path is workspace-relative or starts with `~/`, so that several
+   worktrees can share one file. The command MUST download nothing, and no devkit wheel contains the checker or
+   requires Java.
+7. **Invalid pin**: IF the content of `[tool.docs.models]` is missing or malformed, THEN the command and
+   `RULE-invariant-model` MUST report `MODEL_CHECKER_UNDECLARED`, the rule only when a document has a model. Every
+   other reader of `[tool.docs]` checks only that `models` is a table.
+8. **Unavailable checker**: IF Java cannot start, or the checker file is missing or its SHA-256 differs, THEN the
    command MUST start no configuration, exit `2` with `MODEL_CHECKER_UNAVAILABLE` naming the missing part and its
    setup, and report no entry as passed or skipped.
-7. **Run record**: WHEN every entry gives its expected result, the command MUST write the run record with a digest of
-   each rule, of the subject section, of each model file and of the manifest, and with the checker version and
-   SHA-256. The digest of a rule or section ignores line breaks and repeated spaces.
-8. **Changed during the run**: IF a digested input differs between the start and the end of the run, THEN the command
-   MUST write no run record and report the changed input.
-9. **Selected configurations**: WHERE `--only <configuration>` is given, the command MUST run only those entries and
-   write no run record.
-10. **Meaning of a record**: A run record MUST be read as evidence that the model passed when the rules had this text.
-    It proves neither that model and text say the same nor that the code follows the rules.
-11. **Isolated runs**: The command MUST give each TLC process its own temporary and state directory outside the
-    workspace and remove them before it exits.
+9. **Inputs**: The inputs of a run MUST be the rules in the manifest's `model` list, the subject section, the `.tla`
+   and `.cfg` files, the manifest, and the checker's version and SHA-256. The digest of a rule or section ignores line
+   breaks, repeated spaces, the rule's marker and the document part of a reference to another document.
+10. **Run on a copy**: The command MUST copy the model files to a directory outside the workspace, run each TLC
+    process there with its own temporary and state directory, and remove the copy before it exits. It MUST write
+    nothing but the run record into the workspace.
+11. **Run record**: WHEN every entry of the manifest gives its expected result, the command MUST write the run record
+    `record.json` with one digest over all inputs together and one digest for each input.
+12. **Changed during the run**: IF an input in the workspace differs at the end from the copy that ran, THEN the
+    command MUST write no run record and exit `1` with `MODEL_INPUT_CHANGED` naming the input.
+13. **Selected configurations**: WHERE `--only <configuration>` is given, the command MUST run only those entries and
+    write no run record.
+14. **Meaning of a record**: Readers MUST treat a run record as evidence that the model passed when the rules had this
+    text. It proves neither that model and text say the same nor that the code follows the rules.
 
 Interface: `devkit docs model check <INV ID>` with `--only`, `--workers` and the common output options. Text output lists
 the unexpected entries and one summary line; `--format json` lists every entry. Codes: `MODEL_RESULT_UNEXPECTED`,
-`MODEL_CHECKER_UNAVAILABLE`, `MODEL_MANIFEST_INVALID`, `MODEL_INPUT_CHANGED`.
+`MODEL_CHECKER_UNAVAILABLE`, `MODEL_CHECKER_UNDECLARED`, `MODEL_MANIFEST_INVALID`, `MODEL_INPUT_CHANGED`.
 
-Files in `<INV ID>/model/`: the `.tla` and `.cfg` files, `model.toml` (written by authors: one `[[run]]` per configuration
-with `config`, `module`, `expect`, `violates` and an optional `timeout_seconds`) and `record.json` (written by the command
-only).
+Files in `<INV ID>/model/`: the `.tla` and `.cfg` files, `model.toml` (written by authors: a `[rules]` table with the three
+lists and one `[[run]]` per configuration with `config`, `module`, `expect`, `violates` and an optional
+`timeout_seconds`) and `record.json` (written by the command only).
+
+A merge of two branches that both ran the model changes the digest over all inputs on both sides. It conflicts, or the
+merged record fails the check, until the model has run on the merged text.
 
 ### `CAP-DOCS-document-lookup`
 
@@ -267,12 +326,25 @@ only).
 `CAP_RULE` keeps its name for both kinds, so that readers of the output do not break. The area rollup lists the invariant
 documents of an area after its capabilities.
 
+### `CAP-DLV-delivery-workflows`
+
+1. **Session without unit and artifacts**: Replaces **A session has no unit and no artifacts**. `sdd-session-*`
+   declare no layout and no stage or exit check that requires a Unit, envelope, spec, reconcile document or gate
+   record file, at every `activity-effort`. They are not evaluated by `devkit workflow next`; the executor follows
+   their stages from `devkit workflow show <id>` and reports the change, effort, review result, verification and
+   remaining constraints in the final response or PR body. A session MAY author planned direction: add, edit or delete
+   `[planned]` rules of capability and invariant documents, a `Replaces **<current name>**.` replacement included, and
+   create or edit documents with frontmatter `status: planned`, when it changes no production code and, in a document
+   of another status, nothing but `[planned]` rules. A planned rule that the manifest of a model lists is excluded.
+   Removing a `[planned]` marker, a lasting design record, a contract change and any other Living Spec change raise
+   the depth to `spec` (`ADR-blueprint-held-direction`).
+
 ### Statements that follow the kind
 
 These places say "capability rule" for a rule that Planning drafts, Development writes or a reader treats as planned. They
 say "rule of a capability or invariant document" afterwards, with no other change:
-`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint` and section 5 of that document, the Doc-first
-lane and the declared supersession in `CAP-DLV-delivery-workflows`, the planned direction rules in
+`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint` and section 5 of that document, the
+declared supersession in `CAP-DLV-delivery-workflows`, the planned direction rules in
 `CAP-DLV-adaptive-development` and `CAP-HARN-agent-guidance`, the rule-level `Entrypoints:` line in
 `CAP-TRACE-code-entrypoints`, and the contract tags and document links in `CAP-VIEW-repository-viewer`. The bundle texts of
 `devkit-docs` and `devkit-development` that carry the same statements change with them.
@@ -291,12 +363,121 @@ compares it again with its sources and with the model, and removes the statement
 | `CAP-DLV-proposal-authoring` | `formal-adoption`, `neutral-protection` |
 | `CAP-DLV-proposal-handoff` | `adaptive-transfer`, `live-prerequisites`, `outgoing-prerequisites`, `retained-attempts`, `retry-identity`, `return-to-queue` |
 
-These capabilities, `CAP-DLV-proposal-planning`, `CAP-DOCS-document-lookup` and `CAP-DOCS-document-model` declare the
-document in `invariants`. The `shared-backlog` instruction keeps its own statements, because bundle text may not cite this
-repository's documents; a review compares them with the rules.
+These capabilities, `CAP-DLV-proposal-planning`, `CAP-DOCS-document-lookup`, `CAP-DOCS-document-model` and
+`CAP-GOV-spec-rules` declare the document in `invariants`.
 
-Rules that the user settled during the trial and the commands do not follow yet carry `[planned]`. Development finds them
-by running the commands against the rules and lists them in its spec.
+Eleven rules stay and lose their ownership statements. `materials/request-ownership-moves.diff` holds every edit of the
+trial, prose and references included. It rests on the version with 54 rules, so Development checks it against all 67.
+
+`CAP-DLV-adaptive-development`:
+
+1. **Workspace header**: Replaces **Lightweight workspace**. WHEN Adaptive takes a queued request, the Host MUST use
+   `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach:
+   adaptive-dev` and `status`. The body may be empty or free-form.
+
+`CAP-DLV-backlog-and-milestones`:
+
+1. **Joined listing**: Replaces **Common lookup**. WHEN listing work, the Host MUST join proposal and spec anchors
+   across namespaces with known workflow and branch information, including unassigned requests and active or paused
+   work without targets. Report ID, title, status, priority, placement, approach, namespace, source path and revision.
+   Show conflicts and unavailable sources.
+2. **Ranked next work**: Replaces **Mixed next work**. WHEN recommending work, the Host MUST offer active or paused
+   Adaptive tasks through their original evidence and rank eligible neutral requests with drafts. Default priority to
+   high and size to M. Place missing creation dates last. Hold a request until its reconsideration condition holds.
+3. **Milestone member evidence**: Replaces **Milestone evidence**. WHEN reviewing a milestone, the Host MUST count
+   only direct proposal members and check verified outcomes separately for former members. Keep both user
+   confirmations for the same close candidate. Reset both on scope change and recheck changed evidence even after a
+   mechanical move.
+4. **Scheduling proof of a spec**: Replaces **Scheduling proof**. WHEN checking a direct prerequisite at the selected
+   local base, the Host MUST require a unique valid completed spec. See `ADR-shared-request-ownership`.
+
+`CAP-DLV-proposal-planning`:
+
+1. **Backlog edits of a draft**: Replaces **Backlog changes only a draft not in Planning**. A neutral request follows
+   `INV-request-ownership#unclaimed-before-change`. Backlog edits, splits and deletes formal proposals by hand, so
+   before each such change the agent MUST run `devkit spec proposal check <slug>`, which refuses
+   (`SPEC_PROPOSAL_IN_PLANNING`) while `plan-<slug>` exists locally or as a fetched remote branch (Planning changes
+   the proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a branch made
+   elsewhere. The list display of `CAP-DLV-proposal-planning#discovery-is-dynamic` is not the check: Planning may
+   start right after a listing. `padr` and `new --with-target-docs` on an existing bundle apply the branch half of the
+   guard themselves: while `plan-<slug>` exists they write a PADR or `target-docs.md` only from the checkout of that
+   branch (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible draft directly
+   (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`), the one status change it makes, and, on the user's
+   decision, reclassify it as a `session` task (`INV-request-ownership#session-reclassification`,
+   `ADR-delivery-classification`); both commit only on the base checkout. The `size` of a draft never prevents either.
+   When a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately, the Host
+   SHOULD propose a split to the user before Planning, a direct acceptance or a session reclassification. `size`
+   decides no split and no eligibility (`CAP-DLV-proposal-planning#advisory-execution-estimate`). The exits, applied
+   on the user's decision: split (`new --decomposed-from`, keeping the parent's `milestone`) or promote (a new
+   milestone holding the children, for three or more children or a long-running theme). Backlog MAY delegate a
+   decomposition to the read-only `decomposer` role (`CAP-DLV-delivery-roles` §4.1), only for a merged
+   `needs_decompose` return, the user's request or a screen that found separate goals; the Host verifies its return
+   and applies the split with these commands, and the parent's open feedback still takes the retirement move (3.1),
+   never a child. A Backlog draft, milestone exit item or decomposer child that states a count or a claim about
+   existing code or guidance cites its source (`path:line` or the count method) or marks it unverified; a
+   decomposition carries the parent's evidence pointer to each child. Planning's first-turn recheck remains the
+   verification. For decomposition discovered in Planning, its executor commits `draft` plus `needs_decompose: true`,
+   retained materials and answers closing pending questions; before that commit it restores each capability file its
+   `target-docs.md` `targets` list to its content at the branch's merge base, so the return lands no planned rule
+   (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`). The Host integrates that return and
+   removes local and fetched Planning branch blockers under existing merge, cleanup and network authority, then reruns
+   the Backlog check on the base before creating children. Changing status alone is insufficient. The decomposition
+   refusal retains `SPEC_PROPOSAL_IN_PLANNING` and directs the caller to this Host-managed return, never to retry on
+   the plan branch. The one exception to the Planning-branch refusal is a rejection: the procedure of
+   `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` deletes the draft on the base while
+   `plan-<slug>` exists, because it discards that branch.
+
+`CAP-DOCS-document-lookup`:
+
+1. **Lookup of a former request**: Replaces **Former request lookup**. WHEN asked for a retired request, the Host MUST
+   follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal
+   return links. Show each attempt separately and use the original ID in disposition history. This joined view leaves
+   exact `resolve`, `refs` and overlay semantics unchanged. Broken or competing links fall under
+   `INV-request-ownership#conflicting-evidence`.
+
+`CAP-DOCS-document-model`:
+
+1. **Workspace layouts**: Replaces **Workspace discrimination**. WHEN reading a proposal or spec, readers MUST require
+   for lightweight handling a matching slug ID, nonblank title, valid optional metadata and one of these layouts.
+   - A proposal at `docs/proposals/PROP-<slug>/proposal.md` under a docs root has `approach: unassigned`, `status:
+     queued`, an English summary, creation date and nonblank Request and Rationale sections.
+   - An anchor at `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` has `approach: adaptive-dev` and status `active`,
+     `paused`, `completed` or `returned`. The date must exist in that month. No body headings are required.
+2. **Historical bundles**: Replaces **Historical documents**. The files of a spec bundle
+   (`specs/<YYYY-MM>/<bundle>/...`) whose `spec.md` has `status: completed` or valid Adaptive `status: returned` are
+   historical when ownership is valid (`INV-request-ownership#visible-conflict`). Browsing and search MUST hide them
+   unless `--history` is passed; the rules check them only when they are named as explicit targets. The bundle's
+   `feedback/` directory is the exception: observations may remain open after the bundle completes, so its feedback
+   MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open feedback stays
+   current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`. Done and
+   dropped milestones are historical as completed spec bundle files are: hidden unless `--history`, resolvable, and
+   checked by the rules only as explicit targets. A user-decided merge into a broader theme milestone MAY delete one;
+   its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
+3. **Relation field shapes**: Replaces **Relation fields**. (frontmatter): `usecases`, `capabilities`,
+   `related_usecases`, `related_capabilities`, `related_designs`, `related_domains`, `related_operations` hold a list
+   of IDs; `spec` and `plan` hold one ID. A UX document declares `usecases` (the use cases whose steps cite it) and
+   `capabilities` (the capabilities whose state or operations it presents), and a scalar `element` (`screen`, `modal`
+   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata
+   is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec
+   anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is
+   valid. Auxiliary documents cannot declare unit prerequisites. Completed SPEC targets remain resolvable and are
+   terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where
+   a list is expected, a non-string item) is recorded as an issue and skipped; `RULE-document-reference` reports it.
+
+`CAP-GOV-spec-rules`:
+
+1. **Checks under uncertain ownership**: Replaces **Uncertain ownership**. IF markers conflict or are malformed, THEN
+   checks MUST retain the applicable formal checks and follow `INV-request-ownership#visible-conflict` and
+   `INV-request-ownership#no-invented-owner`.
+
+**Live and settled text.** A rule is current if a command does it, or if the instruction that the Host follows states it. If
+a settled rule differs from current behavior, the current text moves as the active rule and the settled text lands as a
+`[planned]` rule that replaces it. No live rule disappears with the move.
+
+**The `shared-backlog` instruction** (proposed, waits for the user). Bundle text may not cite this repository's documents, so
+the instruction keeps its own statements. The last wave adds the settled Host rules that it lacks, among them
+`landing-check`, `ordered-change`, `leftover-branch`, `disputed-end` and the retry identifier. A review compares the two.
+Only rules that need a changed command then stay `[planned]`.
 
 ## 2. Use cases
 
@@ -312,14 +493,17 @@ No screen changes. The viewer lists and links the new kind like the other Living
   `.devkit/architecture.toml`.
 - `ARCH-04-1-ecosystem-boundaries`: `devkit-docs` owns the kind, the check and the command. The checker stays a project
   file.
-- `PADR-invariant-documents` supersedes in part `ADR-capability-rule-ids`, `ADR-rule-references` and
-  `ADR-documentation-ownership-and-linked-design-entries`. `ADR-shared-request-ownership` gets reference repairs only.
+- `PADR-invariant-documents` supersedes in part `ADR-capability-rule-ids`, `ADR-rule-references`,
+  `ADR-docs-root-archive-placement` and `ADR-living-spec-lifecycle-status`. `ADR-shared-request-ownership` gets reference
+  repairs only.
 
 ## 4. Development conventions and governance
 
-- `scripts/` gains a fetch script for the pinned checker and `justfile` a recipe for it. The file stays untracked.
-- CI runs the model command when an invariant document, a model or the checker pin changed, with Java set up in that job
-  only.
+- `scripts/` gains a fetch script for the pinned checker and `justfile` a recipe for it. It stores the file under
+  `~/.cache/devkit/`, so every worktree finds it. `just init` does not fetch it.
+- `.github/workflows/ci.yml` gains a job that sets up Java, fetches the checker and runs all models. That workflow runs
+  nightly, before a release and on demand, not on a push. For a local change the author's run and the record count, and
+  `RULE-invariant-model` checks the record at the commit.
 - `docs/development/setup.md` names Java as needed only by authors of modelled rules.
 
 ## 5. Before and after
@@ -336,7 +520,8 @@ No screen changes. The viewer lists and links the new kind like the other Living
 | Responsibility | IDs or reason | Statement owner | Action and evidence |
 | --- | --- | --- | --- |
 | Domain | `DOMAIN-delivery-relationships` states two allowed changes of request ownership | INV-request-ownership | Replace them by citations when the subject moves; `devkit docs refs` |
-| Domain, not affected | `DOMAIN-feedback-lifecycle` and `DOMAIN-override-lifecycle` hold 13 such sentences of other subjects | Unchanged until their subject moves | None in this proposal |
+| Domain, not affected | `DOMAIN-feedback-lifecycle` and `DOMAIN-override-lifecycle` hold 13 such sentences of other subjects | Unchanged until their subject moves | None for these sentences |
+| Domain | Section "Open feedback across pickup" of `DOMAIN-feedback-lifecycle` states a move of ownership | INV-request-ownership | Replace it by a citation; `materials/request-ownership-moves.diff` |
 | Design | DESIGN-invariant-model-record (new, area `documents`): fields, digest input and ordering of `record.json` | New design | Written with the command; a test compares its example |
 | Design | `DESIGN-proposal-handoff` restates ownership rules | INV-request-ownership | Replace the restatements by citations |
 | Operations | Not affected: the command's error texts name the setup, and no diagnosis spans several owners | Reference page | None |

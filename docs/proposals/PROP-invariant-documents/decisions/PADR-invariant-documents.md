@@ -3,7 +3,7 @@ id: PADR-invariant-documents
 title: Collect behavior rules in invariant documents
 summary: For behavior rules scattered over capabilities that share state, we add an INV document kind that owns every rule of one subject, to make gaps and conflicts visible, accepting a second place to look beside the capability.
 proposal: PROP-invariant-documents
-supersedes: [ADR-capability-rule-ids, ADR-rule-references]
+supersedes: [ADR-capability-rule-ids, ADR-rule-references, ADR-docs-root-archive-placement, ADR-living-spec-lifecycle-status]
 status: draft
 created_at: 2026-12-25
 ---
@@ -34,6 +34,9 @@ stays unnoticed. Collecting them for a trial exposed open cases and disagreement
 - **C. Invariant documents below a capability**: short paths. A subject that several capabilities share has no place.
 - **D. Put lifecycle rules into domain documents**: an existing kind. It mixes the meaning of a state with the rules for
   changing it, and domain documents have no rule IDs.
+- **E. Keep the rules in capabilities and put a model beside them that cites their IDs**: finds missing decisions without a
+  new kind. The rules of one state stay in several documents, and a person who changes one sees the others only through
+  the model. This is the fallback if the kind is retired.
 
 ## 4. Decision Outcome
 
@@ -60,7 +63,11 @@ capabilities keeps adoption gradual.
 
 Supersedes in part `ADR-capability-rule-ids`: clauses 1 and 4, that only capability documents have rules and that a rule ID starts with a capability ID.
 
-Supersedes in part `ADR-rule-references`: clause 1, that only the `CAP` prefix takes a fragment.
+Supersedes in part `ADR-rule-references`: clauses 1, 4 and 8, that only the `CAP` prefix takes a fragment, that only capabilities have rule records and that the rule ID check reads capability documents only.
+
+Supersedes in part `ADR-docs-root-archive-placement`: the clauses that list seven Living Spec kind directories and eight archivable directories; `invariants/` joins both lists.
+
+Supersedes in part `ADR-living-spec-lifecycle-status`: the clauses that list the seven kinds with the statuses `planned`, `active` and `retired`; invariant documents join them.
 
 Clause 8 of `ADR-capability-rule-ids`, no rule alias, stays in force and decides clause 7.
 `ADR-documentation-ownership-and-linked-design-entries` stays in force: each statement still has one owner, and the routing
@@ -69,11 +76,15 @@ table that names the owners is a capability rule.
 ## 5. Consequences
 
 - Good: a reader or a model can check one document for missing and conflicting rules.
-- Good: a project without invariant documents sees no change.
+- Good: a project without invariant documents changes nothing in its documents.
+- Bad: `INV-` becomes a document prefix in every project. A code span such as `INV-1001` stays plain text, because an ID
+  needs a letter in its first word. A code span such as `INV-ACME-7` is reported as an unresolved ID.
+- Bad: a frontend test source that declares its capabilities cannot link a rule of an invariant document.
 - Bad: an agent that works on a capability opens one more document. The trial found no gain in answers.
 - Bad: moving a subject costs a review against every source. Eight of 54 rules differed from their sources in the trial.
-- Bad: bundle text may not cite a project's documents, so an instruction that states the same rules stays a second place.
-- Follow-up: after three subjects, compare the gaps found with the rules that appeared outside their document. If no gap
+- Bad: bundle text may not cite a project's documents, so an instruction that states the same rules stays a second place. In
+  the trial this holds for 79 of 210 rules. A review compares both when either changes.
+- Follow-up: after three subjects, or six months after delivery if that comes first (proposed), compare the gaps found with the rules that appeared outside their document. If no gap
   was found and rules keep appearing in both kinds, retire the kind.
 
 ## 6. Confirmation

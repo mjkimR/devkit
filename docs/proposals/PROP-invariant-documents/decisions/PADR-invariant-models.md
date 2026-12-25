@@ -52,21 +52,26 @@ project-supplied checker keeps Java away from projects without models.
 1. A subject with states gets a TLA+ model by default. A review decides whether a subject has states.
 2. A devkit command runs every configuration and compares it with its expected result, including the runs that must fail
    (user). → CAP-DOCS-invariant-models (planned).
-3. The project supplies the checker file and pins its version and SHA-256 in `.devkit/config.toml`; devkit downloads
-   nothing (user). → CAP-DOCS-invariant-models (planned).
+3. The project supplies and pins the checker file; devkit downloads nothing (user). One pin in `.devkit/config.toml` with
+   path, version and SHA-256 serves all models of a project (proposed). → CAP-DOCS-invariant-models (planned).
 4. A missing Java or checker is a failure (user). → CAP-DOCS-invariant-models (planned).
-5. Only a complete passing run writes the record with the digests of rules, subject section, model files, manifest and
-   checker. → CAP-DOCS-invariant-models (planned).
+5. Only a complete passing run writes the record: one digest over all inputs together and one for each input. The joint
+   digest makes a merge of two separate runs fail. → CAP-DOCS-invariant-models (planned).
 6. `devkit rules check` compares the record with the files and fails on a difference, without starting a program (user).
    → `CAP-GOV-spec-rules` the **Model freshness** draft (MUST).
 7. Model files live in `<INV ID>/model/` beside the document (user).
    → `CAP-DOCS-document-model` the **Invariant support** draft (MUST).
-8. This repository starts with TLA+ v1.7.4, on which the trial's results rest (user).
+8. The manifest sorts every rule ID by how it is checked: model, other check or review. A changed text needs a new run only
+   for a rule that the model covers; a new, removed or renamed rule always needs a changed manifest.
+   → CAP-DOCS-invariant-models (planned).
+9. This repository starts with TLA+ v1.7.4, on which the trial's results rest (user).
 
 ## 5. Consequences
 
 - Good: a rule of a modelled subject cannot change unnoticed.
 - Good: runs that must fail show that a property can fail at all.
+- Good: a rewritten ID of another document, a moved line break or a removed `[planned]` marker needs no run by itself.
+- Bad: if a rule changes only in which other document it cites, the check does not notice it.
 - Bad: an author who changes a modelled rule needs Java and the checker, also for a wording repair. The request ownership
   model takes about four minutes with five processes.
 - Bad: a passing run can be recorded for a changed rule that the author did not carry into the model. The record cannot
@@ -76,5 +81,5 @@ project-supplied checker keeps Java away from projects without models.
 
 ## 6. Confirmation
 
-`RULE-invariant-model` compares the record. Tests of the command use a stand-in for the checker, so the suite needs no Java;
-the CI job that runs the real models checks the real checker. Agreement of model and rules is review only.
+`RULE-invariant-model` compares the record at each commit. Tests of the command use a stand-in for the checker, so the suite
+needs no Java. The full CI, which runs nightly and before a release, runs the real models with the real checker. Agreement of model and rules is review only.

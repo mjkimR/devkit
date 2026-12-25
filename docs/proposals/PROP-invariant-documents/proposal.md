@@ -14,10 +14,13 @@ boundaries:
   owns:
     - capabilities/documents/
     - capabilities/delivery/
+    - capabilities/governance/
+    - extensions/devkit-viewer/
+    - scripts/
+    - .github/workflows/
     - packages/devkit-docs/src/devkit_docs/
     - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
   excludes:
-    - docs/decisions/
     - extensions/devkit-dispatch/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 workflow: sdd-proposal
@@ -109,9 +112,8 @@ If a moved subject leaves a capability with only purpose and scope, merge it int
 
 1. The subject, its shared state and what it leaves out.
 2. Numbered rules in the existing EARS form, each with the ID `<INV ID>#<slug>`.
-3. For each rule, how it is checked: model, `devkit rules check`, test or review.
-4. If the subject has states, a TLA+ model in `INV-<slug>/model/`. No table of states and events is written by hand; the
-   model prints one.
+3. If the subject has states, a TLA+ model in `INV-<slug>/model/`. No table of states and events is written by hand; the
+   model prints one. The model's manifest sorts each rule by how it is checked: model, other check or review.
 
 ### Checks
 
@@ -162,14 +164,22 @@ A project that writes no invariant document sees no change.
 
 - **Checker pin in the configuration.** One entry in `.devkit/config.toml` names path, version and SHA-256 for all models of
   a project, not one per model. A changed pin makes every record stale.
-- **The record covers model files too.** Digests of the rules alone would let a changed model pass without a run.
+- **The record binds one run.** It covers the modelled rules, the subject section, the model files, the manifest and the
+  checker, and holds one digest over all of them. Two branches that each ran the model therefore need a new run after
+  their merge.
+- **Only modelled rules need a new run.** The manifest names them. A changed rule that no model covers cannot make a model
+  stale, but a rule ID that the manifest does not list is an error.
+- **References to other documents do not count as a change.** Otherwise a rename elsewhere would need Java.
 - **An expected failure names its invariant.** Otherwise a configuration that fails for another reason counts as correct.
-- **`INV` slugs start with a word**, as for other formal documents, so `INV-1001` is no valid document ID.
+- **An `INV` ID needs a letter in the first word of its slug.** The ID grammar checks this, so an invoice number such as
+  `INV-1001` stays plain text in projects that install the bundle.
 - **No `entrypoints` on invariant documents.** Code belongs to the capabilities that follow them; a single rule may carry
   its own `Entrypoints:` line.
 - **`RULE-capability-rule-ids` and `CAP_RULE` keep their names.** Projects and scripts use them.
-- **New drafted rules that the commands do not follow yet land as `[planned]`.** This proposal moves request ownership and
-  fixes no command.
+- **No live rule disappears.** If a settled rule differs from current behavior, the current text moves as the active rule and
+  the settled text lands as `[planned]`. This proposal moves request ownership and fixes no command.
+- **The `shared-backlog` instruction gains the settled Host rules** that it lacks (proposed). Agents follow the instruction
+  and not the document, so the rules have no effect without it.
 
 ### Size
 
@@ -197,6 +207,15 @@ Stop before adding the kind if one of these holds:
 
 In that case keep the model beside the capabilities, citing their rule IDs, and leave ownership unchanged.
 
-After delivery, review the first three subjects. Count the gaps found while collecting them, the rules that later
+The trial answers the three criteria for request ownership:
+
+| Criterion | Result |
+| --- | --- |
+| Agents disagree on the sorting question | Not met: 91.5% agreement |
+| Replaced statements cannot be removed | Not met for this repository's documents. Met for shipped bundle text: 79 of 210 rules stay there, as before this proposal. Proposed reading: shipped text does not count, because it may not cite a project's documents |
+| Agents answer less accurately | Not met: scores are about equal |
+
+After delivery, review the first three subjects, or whatever exists six months after delivery if that comes first
+(proposed). Count the gaps found while collecting them, the rules that later
 appeared outside their document and the capabilities that had to merge. If collecting finds no gaps and rules keep
 appearing in both kinds, return the rules to their capabilities and retire the kind.
