@@ -2,7 +2,7 @@
 id: PROP-feature-intent
 title: Record Intent for recurring feature trade-offs
 summary: "Capture the purpose, priorities, acceptable costs and protected choices that related features share when project values leave a recurring decision open. Link each commitment to its owner."
-status: draft
+status: reviewing
 created_at: 2026-12-25
 target_area: behavior/capabilities/documents/
 priority: high
