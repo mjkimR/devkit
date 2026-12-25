@@ -1,0 +1,38 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T10:04:53.562094Z'
+status: failed
+summary: Resolved worker-04 from efe438c8e and reverified all three review-07 P1 findings. Of 46 additional cases, 22 failed before the fixes. All 217 focused tests passed after the changes. Independent round 8 confirmed those fixes and identified two new P1 failures. The 476 indexed owners matched the baseline and all 239 mapped local docs links opened.
+findings:
+- issue: A space between two independently supported clauses can trigger a false cycle.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/choices.py:213–241 and services/choices.py:187–191. The base returned CAP-APP-b#result in global/explicit. HEAD suppressed it with cyclic premise for CAP-APP-b#result. Both individual premises succeeded. Extending the first explicit locator to First. Sec also restored the combined result. Only the separator remained uncovered.
+  failure_condition: 'Use test_premise_coverage_by_mode with preferred=''First.\nChoice: #host | Second.'', other=''First. Second.'', premise=''First. Second.'', reverse=False and --owner CAP-APP-b. Both clauses have explicit observational support. The adaptive declaration covering the combined text depends on B. The remaining whitespace alone activates that alternative.'
+  suggested_action: When deciding whether an alternative supplies any uncovered part of the quoted premise, check for non-whitespace text in its intersection with each remaining interval. Preserve exact returned text and test both adjacent clauses, individual clauses, and a genuinely uncovered second clause.
+  resolution: open
+  severity: P1
+- issue: Subject and area queries silently omit diagnostics for a malformed reverse consumer whose explicit target identifies the selected subject.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:332–342,352–369,510–519. At both endpoints --namespace mobile --subject delegation and --namespace mobile --area delivery returned global/steering/delegation#value in global/all without notices for an invalid scope. --owner CAP-APP-a warned at CAP-APP-a.md:4. At HEAD a valid scope with a subjectless incomplete refinement returned mobile/explicit without notices for both reverse seeds. Adding Subject and Owning area restored the warning. An unrelated subject remained clean.
+  failure_condition: 'Use the global S fixture owned in delivery and mobile CAP-APP-a in app with body ''Scope: bad mode\nApplies: global/delegation''. The exact target global/steering/delegation#value also reproduces it. Alternatively use ''Scope: explicit\nApplies: global/delegation\nRefines: global/steering/delegation#value\nWithin: Ask first.'' The relevance check considers only the consumer''s Subject fields before deciding whether to warn, even when a declared link identifies the selected subject.'
+  suggested_action: Determine diagnostic relevance from unambiguous declared adoption or refinement targets as well as local subject fields before rejecting an invalid scope or skipping an empty link. Keep invalid scopes from creating consumers, retain independently valid rows, and test subject, owning area, direct owner and unrelated subject selections.
+  resolution: open
+  severity: P1
+assumptions:
+- Isolation was emulated through absolute checkout paths, scoped operations and identical HEAD, index and tree snapshots around the reviewer. No outside project reads reported. The Host retains the invariant proposal placement correction.
+unverified_areas:
+- No browser tool. Historical links can remain stale in raw Markdown clients. Reconciliation, feedback and final report await a passing review.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 217 focused cases and 12 original CLI checks. At b6ae15e4fc85998d96904ec02e7862ab9883a0fa just test-affected --tier all with fresh --basetemp ran mode=full including E2E, 10754 passed and 24 skipped. Additional round 8 failures were reproduced separately in 38 strict CLI comparisons and controls.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 8f5f780dad06cbb721c25c7e796bbb2d72b206f2 at b6ae15e4fc85998d96904ec02e7862ab9883a0fa with 26 rules and zero issues.
+  build: SKIP unchanged Viewer since reverify-06 at f755706c7fb33cd903ea095573329da820e035a3 recorded install, lint, check, 277 tests and build passed.
+diff_scope:
+  base: a5c8bae0854656328b1d13147cb14a5abd142dba
+  head: 8fd63622287e2812108e8cd0e2d592745c0c6f58
+problem:
+  cause: Fresh Host-directed round 8 ended with review-08 findings 1 and 2 open. Both require substantive AC-04/05 corrections.
+  attempts:
+  - Checked physical intervals, diagnosed reached declarations before indexing and checked displayed ownership. CLI comparisons confirm whitespace can activate a cyclic alternative and a malformed reverse consumer can still pass without a warning.
+  recovery: Validate non-whitespace coverage at exact offsets. Identify subjects reachable from explicit links independently of output filtering, including aliases, transitive and malformed links, while isolating unrelated queries. Add failing tests and controls and commit a resolution naming Host-directed fresh round 9.
+activity_effort: high
