@@ -264,7 +264,9 @@ Items 1 and 7 of section 3.1 have no rule names. They change as follows:
 
 1. **Invariant writing**: The `docs` bundle MUST ship an `invariant-writing` instruction and an `invariant` template.
    They cover the subject and its states, the numbered rules, when a subject gets a model and which rules it
-   represents, the steps for moving a subject, and the comparison with any instruction that states the same rules.
+   represents, the steps for moving a subject, and the comparison with any instruction that states the same rules. A
+   planned replacement that a model represents keeps its own name on delivery, and the citations of the old rule move
+   to it.
 2. **Read followed invariants**: The `docs` context MUST tell agents to read the invariant documents that a capability
    follows before they change behavior the capability covers.
 
@@ -365,7 +367,8 @@ declared supersession in `CAP-DLV-delivery-workflows`, the planned direction rul
 `CAP-DLV-adaptive-development` and `CAP-HARN-agent-guidance`, the rule-level `Entrypoints:` line in
 `CAP-TRACE-code-entrypoints`, the contract tags and document links in
 `CAP-VIEW-repository-viewer`, step 3 of `UC-plan-and-hand-off-a-proposal` and the planned API in `UC-advance-an-idea`. The bundle texts of
-`devkit-docs` and `devkit-development` that carry the same statements change with them.
+`devkit-docs` and `devkit-development` that carry the same statements change with them. The
+`spec-sync` text gains one exception: a replacement that a model represents keeps its own name.
 
 ### INV-request-ownership (new, area `delivery`)
 
@@ -494,8 +497,8 @@ text that agents follow:
 
 | Result | Rules | How they land |
 | --- | --- | --- |
-| Current: a command or a text does it | 45 | Active |
-| The instruction lacks it or says something else | 22 | Active together with the change of `shared-backlog` below, otherwise `[planned]` |
+| Current: a command or a text does it | 44 | Active |
+| The instruction lacks it or says something else | 23 | Active together with the change of `shared-backlog` below, otherwise `[planned]` |
 
 No rule needs a changed command.
 
@@ -503,15 +506,24 @@ If a settled rule contradicts a live one, the live text also moves, as the activ
 `[planned]` rule that replaces it under its own name. No live rule disappears with the move. The model represents the
 settled text, planned rules included.
 
-**Identifier of a change.** `retry-reuses` needs an identifier that survives rewritten commits. The Host creates one fresh ID
-for each published change of a request and writes it into the commit message as the trailer `Request-Change: <id>`. A retry
-that rebuilds the change keeps the ID, and a squash keeps the trailer. The retry searches the published history for it.
-`shared-backlog` states the step, and `DESIGN-proposal-handoff` the format. The pickup evidence keeps its present fields.
+**Identifier of a change** (proposed, waits for the user). `retry-reuses` needs an identifier that survives rewritten commits.
+
+- The Host creates one fresh ID for each published change of a request and writes it into the commit message as the trailer
+  `Request-Change: <id>`. A rebuilt change keeps the ID, and a squash keeps the line.
+- A claim publishes its `plan-<slug>` branch with a first commit of its own that carries the trailer and names the task. Two
+  claims from the same base then differ, and Git rejects the second push.
+- A retry reads the ID from its surviving candidate commit and searches the whole message text of the published history.
+- If the candidate is gone or has no trailer, the change cannot be shown to be missing. The retry then never rebuilds. It
+  reuses a pickup or return that `pickup.yaml` or `returned_to` proves to be its own, and otherwise reports and stops.
+
+`shared-backlog` states these steps. `DESIGN-proposal-handoff` states the format, and its example of a lost acknowledgment
+follows them. The pickup evidence keeps its present fields. The model assumes that a candidate survives and does not cover
+the last case. A test in a throwaway repository showed that this repository's commit hook keeps the trailer.
 
 **The `shared-backlog` instruction** (proposed, waits for the user). Bundle text may not cite this repository's documents, so
-the instruction keeps its own statements. The last wave adds the 22 rules. The instruction ships with the docs bundle, so
-every project that installs it gets the changed procedure, also without an invariant document. The release notes name the
-change. `AGENTS.md` of this repository tells an editor of the instruction to compare it with the invariant document.
+the instruction keeps its own statements. The last wave adds the 23 rules and the trailer. The instruction ships with the docs bundle, so
+every project that installs it gets the changed procedure, also without an invariant document. The release notes name
+both. `AGENTS.md` of this repository tells an editor of the instruction to compare it with the invariant document.
 
 ## 2. Use cases
 

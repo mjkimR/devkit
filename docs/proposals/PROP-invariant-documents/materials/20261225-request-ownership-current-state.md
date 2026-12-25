@@ -9,7 +9,8 @@ created_at: 2026-12-25
 
 One agent compared `MAT-request-ownership-rules` with the code, the capabilities and the `shared-backlog` instruction at
 commit `6c7c964d3`. It read and searched; it ran no command and no test. A review found three wrong entries. After that every
-rule whose text changed since the first draft was compared again, which moved two more. Development repeats the comparison
+rule whose text changed since the first draft was compared again, which moved two more, and a later
+review one. Development repeats the comparison
 for each rule before it lands.
 
 ## Current by command or check (16)
@@ -18,21 +19,21 @@ for each rule before it lands.
 `refused-sdd-pickup`, `protected-records`, `standalone-workspace`, `projected-graph`, `returned-is-inactive`,
 `retained-outcome`, `unproven-completion`, `completion-proof`, `reserved-identities`, `session-reclassification`
 
-## Current by text (29)
+## Current by text (28)
 
 `no-invented-owner`, `reading-claims-nothing`, `capture`, `queue-on-decision`, `immediate-work`, `no-expiry`,
 `unclaimed-before-change`, `provisional-candidate`, `no-forced-ref`, `other-checkouts`, `last-valid-owner`,
 `fresh-task`, `adaptive-pickup`, `no-fallback-binding`, `original-task`, `unknown-outcome`, `pause-keeps-the-claim`,
 `request-content`, `outgoing-prerequisites`, `incoming-prerequisites`, `milestone-membership`, `placement-on-return`,
 `origin-is-history`, `explicit-return`, `one-successor`, `independent-successor`, `absence-is-no-delivery`,
-`authorized-disposition`, `conflicting-evidence`
+`conflicting-evidence`
 
 The Host checks the history and the return links that `conflicting-evidence` names
 (`shared-backlog`, "Find work without claiming it" item 4 and "Publish each change" item 2). The document reader in
 `packages/devkit-docs/src/devkit_docs/features/documents/models/workspace.py:107-143` sees present files only. That is a gap
 of the reader and no reason to change the rule; Development records it as feedback.
 
-## The instruction lacks the rule (16)
+## The instruction lacks the rule (17)
 
 | Rule | What is missing |
 | --- | --- |
@@ -50,6 +51,7 @@ of the reader and no reason to change the rule; Development records it as feedba
 | `open-feedback` | Feedback that arrives after the record is gone is not covered |
 | `fixed-original` | No place for a change of scope |
 | `no-reopening` | Not excluded; no check reports it |
+| `authorized-disposition` | The limit of a split or replacement to untaken requests |
 | `drop-of-taken-work` | The drop of taken work has no status and no rule about a successor |
 | `ways-out` | Deferral, split and session work for taken requests are not covered |
 
