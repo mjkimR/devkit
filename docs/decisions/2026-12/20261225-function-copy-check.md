@@ -1,13 +1,13 @@
 ---
-id: PADR-function-copy-check
+id: ADR-function-copy-check
 title: Report equal copies of a function before commit
 summary: For helpers that planning misses, we move a private helper to a shared owner before reuse and report equal Python functions as an opt-in warning, to stop copies before they land, accepting that code written differently stays undetected.
-proposal: PROP-shared-code-catalog
-status: draft
+proposal: SPEC-shared-code-catalog
+status: accepted
 created_at: 2026-12-24
 ---
 
-# [PADR-function-copy-check] Report equal copies of a function before commit
+# [ADR-function-copy-check] Report equal copies of a function before commit
 
 ## 1. Context & Problem Statement
 

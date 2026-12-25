@@ -7,7 +7,7 @@ created_at: 2026-12-24
 
 # [MAT-shared-code-catalog-trial] Trial results for the shared code catalog
 
-The trials answer Q1 to Q3, Q5 and Q7 of `PROP-shared-code-catalog`. Repository counts are from commit `4188b5d4d`.
+The trials answer Q1 to Q3, Q5 and Q7 of `SPEC-shared-code-catalog`. Repository counts are from commit `4188b5d4d`.
 Every agent ran on the same model (Claude Sonnet). [The trial data](20261224-shared-code-catalog-trial-data.json) holds
 the task texts, the instruction of each process, the markers, expected symbols and queries.
 

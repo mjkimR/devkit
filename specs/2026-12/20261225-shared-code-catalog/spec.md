@@ -1,45 +1,25 @@
 ---
-id: PROP-shared-code-catalog
+id: SPEC-shared-code-catalog
 title: Find and reuse shared code through source markers and a topic map
-summary: "Show a planner the shared symbols by topic, move a private helper to a shared owner before reuse and report equal copies of a function before commit."
-status: accepted                         # draft | reviewing | accepted
-created_at: 2026-12-24
-target_area: harness/
+summary: Show a planner the shared symbols by topic, move a private helper to a shared owner before reuse and report equal copies of a function before commit.
+status: planned
+created: 2026-12-25
 namespace: global
-priority: medium                      # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - harness/
-    - delivery/
-    - distribution/
-    - libs/devkit-core/src/
-    - libs/devkit-cli/src/
-    - libs/devkit-advisory/src/
-    - packages/devkit-agt/
-    - packages/devkit-dist/src/
-    - packages/devkit-docs/src/
-    - packages/devkit-development/src/
-    - bundles/devkit-catalog/src/devkit_catalog/cli_tool/
-    - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/
-    - docs/architecture/
-    - docs/development/reference/
-    - docs/steering/glossary.md
-    - guides/install/bundle-recommendations.md
-    - .devkit/config.toml
-    - .devkit/architecture.toml
-  excludes:
-    - docs/decisions/
-    - extensions/devkit-dispatch/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-shared-code-catalog] Find and reuse shared code through source markers and a topic map
+# [SPEC-shared-code-catalog] Find and reuse shared code through source markers and a topic map
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-shared-code-catalog on 2026-12-25.
+- **Preserved Materials**: `docs/materials/2026-12/20261225-shared-code-catalog`
+- Target Docs Blueprint: `PROP-shared-code-catalog-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 `code-sweep` finds duplicated code, and a later change consolidates it. An implementer who does not know an existing symbol
 writes a second one in the meantime. The same problem arises when a design system publishes a standard component before a
@@ -62,7 +42,26 @@ The measured problem is small, so the solution stays proportionate. It blocks no
 **Hypothesis**: A planner who reads shared symbols grouped by topic picks the correct one and recognizes when none fits. A
 binding move to a shared owner prevents the copy of a private helper. A check before commit reports the equal copies that remain.
 
-## 2. Technical Spike Results
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Find and reuse shared code through source markers and a topic map so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Results
 
 Planning settled the questions. `MAT-shared-code-catalog-trial` and `MAT-shared-code-catalog-map-trial` hold the trials,
 `MAT-shared-code-catalog-moonshot` the independent designs.
@@ -80,7 +79,7 @@ Planning settled the questions. `MAT-shared-code-catalog-trial` and `MAT-shared-
 
 Not tested: a map with hundreds of symbols, a change without a plan, another model and the effect on real tasks.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Four parts work in order. Each covers what the one before can miss.
 
@@ -91,7 +90,7 @@ Four parts work in order. Each covers what the one before can miss.
 | Move first | Before the feature work | Turns a private helper into a shared one instead of a copy |
 | Copy check | Before commit | Reports an equal function that planning missed |
 
-### Marker
+#### Marker
 
 The source comment is the only record of a shared symbol. It moves and disappears with the named declaration.
 
@@ -148,7 +147,7 @@ to leave it unmarked: `atomic_write_text` has one and was written again.
 
 If a marked symbol lies outside the configured paths, the change adds its path, with `for` when only that directory may import it.
 
-### Configuration
+#### Configuration
 
 ```toml
 [tool.shared]
@@ -166,7 +165,7 @@ for = "frontend"
 - Visibility grants no permission to import across a dependency boundary.
 - `devkit-dist` passes `[tool.*]` tables through unread, so its schema does not change.
 
-### Topic map
+#### Topic map
 
 `devkit shared map --for <path>` reads the source on every call and takes no query. `--for` names the directory the task works in.
 A directory that the task will create counts as its nearest existing parent.
@@ -211,7 +210,7 @@ The map opens in steps:
 - A malformed marker leaves its symbol out and prints a warning that names the file. The rest of the map is printed.
 - A repository without `[tool.shared]` gets the features and functions and an `[OK]` line that says no topic is configured.
 
-### Decision in planning
+#### Decision in planning
 
 The planner reads the first screen once per plan and opens the topics the plan touches. If the plan adds a helper that no topic covers, the
 planner reads the function names of the package once. The plan or brief records one decision for each
@@ -231,7 +230,7 @@ execution, validation or a design system's picker.
 - The implementer follows the brief. If the symbol does not fit, the implementer stops at that behavior and reports the difference.
 - Without `[tool.shared]` or the command, the planner searches the repository and uses the same table.
 
-### Move first
+#### Move first
 
 `extend` is a task of its own that finishes before the feature work:
 
@@ -247,7 +246,7 @@ execution, validation or a design system's picker.
 - A move does not require a marker. A move that merges copies records the marker decision.
 - A task that applies a sweep consolidation follows the same steps and records the same decision.
 
-### Copy check
+#### Copy check
 
 `RULE-function-copy` compares the Python top-level functions that the rules engine discovers, without test files. Two functions are equal if their
 syntax trees are equal after these changes:
@@ -283,7 +282,7 @@ The rule behaves as follows:
 
 Both rules ship in a `shared-code` preset of the `harness` bundle. A project selects it, so no consumer gets new findings from an upgrade.
 
-### Code sweep
+#### Code sweep
 
 The cleanup checklist gains three questions. The sweep still writes only its report.
 
@@ -296,7 +295,7 @@ The sweep proposes no marker, because its checklist adds no comments (`cleanup.m
 
 Duplicates written differently stay with the sweep, because no other part finds them.
 
-### Planning decisions
+#### Planning decisions
 
 | Decision | Reason |
 | --- | --- |
@@ -308,9 +307,9 @@ Duplicates written differently stay with the sweep, because no other part finds 
 | A step with file names only is left out | It missed half of the random helpers and saved about 3500 tokens in the largest package. |
 | Cards for every private helper (moonshot A) are left out | Function names led to 13 of 16 random helpers. Cards need a model run per symbol. |
 
-`PADR-shared-code-map` and `PADR-function-copy-check` record the two lasting decisions.
+`ADR-shared-code-map` and `ADR-function-copy-check` record the two lasting decisions.
 
-### Size
+#### Size
 
 Three dependent waves:
 
@@ -324,7 +323,7 @@ Three dependent waves:
 
 They ship together. A map without a planning step has no reader, and a planning step without markers finds little.
 
-### Non-goals
+#### Non-goals
 
 - **A ranked or semantic search for code.** Its result depends on the query.
 - **A YAML or generated catalog file.** It goes stale, and parallel tasks collide on it.
@@ -333,7 +332,7 @@ They ship together. A map without a planning step has no reader, and a planning 
 - **A reuse check in code review.** It costs a repository search per new symbol. Reconsider if copies recur in changes without a plan.
 - **Markers in `extensions/devkit-dispatch`.**
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 At the next two sweeps, compare duplicates among symbols created after delivery with those before it. Count for each:
 
@@ -351,3 +350,4 @@ At the next two sweeps, compare duplicates among symbols created after delivery 
 | `SEPARATE` comments outnumber the merged pairs | Raise the size limit or retire the check |
 
 If no opportunity for reuse arose, defer the judgement.
+

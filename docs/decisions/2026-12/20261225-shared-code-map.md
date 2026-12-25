@@ -1,13 +1,13 @@
 ---
-id: PADR-shared-code-map
+id: ADR-shared-code-map
 title: Show shared code as a topic map from source markers
 summary: For code that agents write again because they do not know it exists, we show marked shared symbols as a topic map that opens in steps, to find the owner without a query, accepting markers that authors must write.
-proposal: PROP-shared-code-catalog
-status: draft
+proposal: SPEC-shared-code-catalog
+status: accepted
 created_at: 2026-12-24
 ---
 
-# [PADR-shared-code-map] Show shared code as a topic map from source markers
+# [ADR-shared-code-map] Show shared code as a topic map from source markers
 
 ## 1. Context & Problem Statement
 

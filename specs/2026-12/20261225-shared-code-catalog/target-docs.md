@@ -2,7 +2,7 @@
 id: PROP-shared-code-catalog-target
 title: Living Spec targets for shared-code-catalog
 status: draft
-proposal: PROP-shared-code-catalog
+proposal: SPEC-shared-code-catalog
 created_at: 2026-12-24
 targets:
   - file: docs/capabilities/harness/CAP-HARN-shared-code.md
@@ -112,7 +112,7 @@ Add `devkit shared` to the harness engines of `devkit-agt` and the opt-in preset
 
 ## 3. Architecture & Decision Impact
 
-- Promote `PADR-shared-code-map` and `PADR-function-copy-check` at handoff.
+- Promote `ADR-shared-code-map` and `ADR-function-copy-check` at handoff.
 - `ARCH-05-1-containers`: add `devkit shared` and the shared code feature to the `devkit-agt` entry.
 - `ARCH-05-2-components`: add `devkit_agt.features.shared` to the component table.
 - `.devkit/architecture.toml`: declare the feature `shared` with the edge to `devkit_dist.features.project`, and its parser as a public module for the two
