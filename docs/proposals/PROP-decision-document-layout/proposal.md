@@ -2,7 +2,7 @@
 id: PROP-decision-document-layout
 title: Find project and package decisions by subject
 summary: "Choose and implement a folder layout and a single way to find protected choices across project and package documents. Keep each decision with its owner as features and areas change."
-status: draft
+status: reviewing
 created_at: 2026-12-25
 target_area: capabilities/documents/
 priority: high
