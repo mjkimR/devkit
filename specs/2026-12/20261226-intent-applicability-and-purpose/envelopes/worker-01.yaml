@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T12:09:27.107794Z'
+status: completed
+summary: Implemented opt-in mode and file queries, adoption and path evidence, separate multi-parent purposes, guidance, tests and Living Spec. Merged two planned waves so CLI and guidance could pass together. .devkit/installation.json (sync output). Three review findings resolved, independent reconciliation passed. No scope extensions, questions or open problems.
+findings: []
+assumptions:
+- Emulated isolation with scoped commands, individual approvals, writer union checks and paired reviewer snapshots. Attribution relies on worker reports. No outside project reads reported.
+unverified_areas:
+- No live user session. Optional engine absence simulated by blocking imports.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main 5772, just test-affected --base main --tier e2e 124, document suite 1436 at source ab0aac87d3f2de45f5abb150bf947b379f685c94 against main c2827249ebb474e7a81271f782fd376f0b3573fd. just test-affected --base ab0aac87d passed 20 more at f42fcf94b with no additional E2E selected.
+  lint: PASS just lint-check and uv run devkit rules check --ci --base main, all 27 rules
+  build: PASS just check, CLI E2E and uv run devkit sync --check. Graph schema unchanged.
+diff_scope:
+  base: f3ffe3ccf2f7f4e8170b09a884e4f489f9d5d635
+  head: 223130fa2c4b672dd851a5769b02a8352288446c
+activity_effort: medium
