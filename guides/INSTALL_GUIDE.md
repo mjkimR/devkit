@@ -331,9 +331,9 @@ upgrade below. Projects using neither can keep development absent.
    Old `steering/` held background. Reserve `direction/steering/` for values and goals.
 3. If a destination exists or two sources map to one file, stop before moving either.
    Compare their contents and resolve the collision manually without overwriting files.
-   Check for symlinks before creating destination directories. Move tracked files individually with
-   `git mv`, preserving IDs, statuses and historical text. Repair relative links in both directions
-   and update live path settings and entrypoints.
+   Stop at symlinks. Create missing destination directories and move files individually in the
+   filesystem, leaving the Git index unchanged. Preserve IDs, statuses and historical text.
+   Repair relative links in both directions and update live path settings and entrypoints.
 4. Repeat the inventory until no old files remain. Preview and run sync as below, then run
    `uv run devkit sync --check`, `uv run devkit rules check` and `uv run devkit get-context docs`.
    Check background summaries from each package too. Run `uv run devkit docs resolve <ID>` on moved
