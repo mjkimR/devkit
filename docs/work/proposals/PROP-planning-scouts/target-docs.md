@@ -35,7 +35,11 @@ below to the capability's entrypoints. The scope is decision discovery in SDD pr
 
 Under `packages/devkit-development/src/devkit_spec/bundles/development/bundle/`, put the dispatch example
 and reconciliation procedure in `skills/spec/references/planning.md`. Put the decision evidence example in
-`roles/scout.md`. Keep the caller responsible for recording envelopes. Use `evidence` for source and clause,
+`roles/scout.md`.
+For Planning decision discovery, override the role's default search command with
+`uv run devkit docs search --mode lexical` and require `mode=lexical` on every search and retry.
+Put that same instruction in the dispatch example. Test both examples with the search extra installed.
+Discard a result from another mode and repeat the affected lookup with lexical search. Keep the caller responsible for recording envelopes. Use `evidence` for source and clause,
 `issue` and `failure_condition` for scope, effect and exceptions, and `unverified_areas` for gaps.
 Check the ordinary lookup and brief against `context/settled-decisions.md` without changing it.
 Keep `CAP-HARN-agent-guidance` intact.

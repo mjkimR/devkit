@@ -71,6 +71,8 @@ Use lexical search in both arms. Pass `--mode lexical` on every `devkit docs sea
 >
 > Which permitted assignment would mandatory rationale and source documents prevent?
 > Check SDD and Adaptive, including role exceptions.
+> Use text search or `uv run devkit docs search --mode lexical`. Verify `mode=lexical` on the first
+> search and every retry. Never use embeddings, including after a miss.
 
 An example finding cites `CAP-DLV-proposal-planning#moonshot-brief` and its source location.
 Requiring source documents from every delegate would invalidate a compliant `moonshot` assignment.

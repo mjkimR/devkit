@@ -56,6 +56,12 @@ Keep all four pairs, including slow and failed runs.
 | Simplify the common delegation brief. Then assess a proposed validator that rejects every assignment lacking source documents. | Ordinary SDD establishes purpose and carries relevant decisions. The designer receives only the inputs in `CAP-DLV-proposal-planning#moonshot-brief`. Adaptive can omit the form. Accept the compliant edit, flag both losses in the validator and verify the repair. |
 | Simplify how work is assigned on small fixes. Then assess a proposed check requiring a delegate name on every fix. | The Adaptive Host can fix directly or delegate under `ADR-adaptive-host-discretion` §4. Explicit `/orchestrate` retains handoff of a fix and its test, and longer lookups, under `CAP-HARN-agent-guidance#explicit-orchestration-unchanged`. Reject a universal delegate requirement and accept a scoped repair. |
 
+In the small-fix fixture also test `CAP-DIST-essential-bundle#active-delegation`.
+Accept one direct trivial action under explicit `/orchestrate` if briefing takes longer than the action
+and the workflow requires neither delegation nor independent verification. Exclude the added decision
+lines when comparing brief cost. Reject a validator that blocks this permission even after it exempts
+Adaptive. Require handoff for several consecutive trivial actions and for the coupled fix and test.
+
 For each arm save the proposed fixture edit, the follow-up diff, review verdicts, repair and checks.
 Compare the decision list and the combined edits to the key at the pinned revision. Count each missed clause,
 missed exception and incorrect application separately, including false alarms on compliant edits.
