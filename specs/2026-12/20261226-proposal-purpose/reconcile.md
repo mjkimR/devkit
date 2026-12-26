@@ -24,7 +24,8 @@ formal_docs:
 
 # Reconciliation: `SPEC-proposal-purpose`
 
-Pending: the review finding on AC-06 is open. The reflection below is written and still needs its `reconcile-check`.
+The code review is closed; the blind replay of AC-06 is in `MAT-challenger-purpose-replay`. The reflection below is
+written and still needs its `reconcile-check`.
 
 - Every rule draft of `PROP-proposal-purpose-target` is written as a current rule in its owner document. One differs:
   **Purpose prompt** names the purpose and sections 1 to 3 as the equal prompts, because section 4 holds lifecycle notes
