@@ -2,7 +2,7 @@
 id: PROP-invariant-documents-target
 title: Target Living Spec Structure for PROP-invariant-documents
 status: draft
-proposal: PROP-invariant-documents
+proposal: SPEC-invariant-documents
 created_at: 2026-12-25
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md
@@ -48,8 +48,8 @@ targets:
 
 # [Blueprint] PROP-invariant-documents: Target Living Spec Structure
 
-IDs that this proposal creates stand in plain text. `PADR-invariant-documents` decides the document kind and
-`PADR-invariant-models` the model checks. The *Living Spec kinds* are the rows marked so in the kind table: the seven
+IDs that this proposal creates stand in plain text. `ADR-invariant-documents` decides the document kind and
+`ADR-invariant-models` the model checks. The *Living Spec kinds* are the rows marked so in the kind table: the seven
 present ones and `invariant`.
 
 ## 1. Capability rule drafts
@@ -387,7 +387,7 @@ compares it again with its sources and with the model, and removes the statement
 These capabilities, `CAP-DLV-proposal-planning`, `CAP-DOCS-document-lookup`, `CAP-DOCS-document-model` and
 `CAP-GOV-spec-rules` declare the document in `invariants`.
 
-Eleven rules stay and lose their ownership statements. `materials/request-ownership-moves.diff` holds every edit of the
+Eleven rules stay and lose their ownership statements. `docs/decisions/materials/2026-12/20261226-invariant-documents/request-ownership-moves.diff` holds every edit of the
 trial, prose and references included. It rests on the version with 54 rules, so Development checks it against all 67
 and against the capabilities as they then are.
 
@@ -544,9 +544,9 @@ No screen changes. The viewer lists and links the new kind like the other Living
   `.devkit/architecture.toml`.
 - `ARCH-04-1-ecosystem-boundaries`: `devkit-docs` owns the kind, the check and the command. The checker stays a project
   file.
-- `PADR-invariant-documents` supersedes in part `ADR-capability-rule-ids`, `ADR-rule-references`,
+- `ADR-invariant-documents` supersedes in part `ADR-capability-rule-ids`, `ADR-rule-references`,
   `ADR-docs-root-archive-placement` and `ADR-living-spec-lifecycle-status`.
-- `PADR-request-ownership-cases` records the cases the user settled. It extends `ADR-shared-request-ownership`, which gets
+- `ADR-request-ownership-cases` records the cases the user settled. It extends `ADR-shared-request-ownership`, which gets
   reference repairs only.
 
 ## 4. Development conventions and governance
@@ -574,7 +574,7 @@ No screen changes. The viewer lists and links the new kind like the other Living
 | --- | --- | --- | --- |
 | Domain | `DOMAIN-delivery-relationships` states two allowed changes of request ownership | INV-request-ownership | Replace them by citations when the subject moves; `devkit docs refs` |
 | Domain, not affected | `DOMAIN-feedback-lifecycle` and `DOMAIN-override-lifecycle` hold 13 such sentences of other subjects | Unchanged until their subject moves | None for these sentences |
-| Domain | Section "Open feedback across pickup" of `DOMAIN-feedback-lifecycle` states a move of ownership | INV-request-ownership | Replace it by a citation; `materials/request-ownership-moves.diff` |
+| Domain | Section "Open feedback across pickup" of `DOMAIN-feedback-lifecycle` states a move of ownership | INV-request-ownership | Replace it by a citation; `docs/decisions/materials/2026-12/20261226-invariant-documents/request-ownership-moves.diff` |
 | Design | DESIGN-invariant-model-record (new, area `documents`): fields, digest input and ordering of `record.json` | New design | Written with the command; a test compares its example |
 | Design | `DESIGN-proposal-handoff` restates ownership rules | INV-request-ownership | Replace the restatements by citations |
 | Operations | Not affected: the command's error texts name the setup, and no diagnosis spans several owners | Reference page | None |

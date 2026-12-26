@@ -1,13 +1,13 @@
 ---
-id: PADR-request-ownership-cases
+id: ADR-request-ownership-cases
 title: Settle the open cases of request ownership
 summary: For cases of request ownership that the rules left open, we decide by the published state who may work, retry, order, repair and clean up, to keep one owner under parallel sessions, accepting more steps for the agent.
-proposal: PROP-invariant-documents
-status: draft
+proposal: SPEC-invariant-documents
+status: accepted
 created_at: 2026-12-25
 ---
 
-# [PADR-request-ownership-cases] Settle the open cases of request ownership
+# [ADR-request-ownership-cases] Settle the open cases of request ownership
 
 ## 1. Context & Problem Statement
 

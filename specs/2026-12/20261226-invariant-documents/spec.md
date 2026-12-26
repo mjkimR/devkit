@@ -1,34 +1,25 @@
 ---
-id: PROP-invariant-documents
+id: SPEC-invariant-documents
 title: Collect behavior rules in invariant documents
-summary: "Add an INV document kind that owns every behavior rule of one subject, narrow capabilities to purpose, scope and interface commitments, and check subjects with states by a TLA+ model."
-status: accepted                         # draft | reviewing | accepted
-created_at: 2026-12-24
-target_area: behavior/capabilities/documents/
+summary: Add an INV document kind that owns every behavior rule of one subject, narrow capabilities to purpose, scope and interface commitments, and check subjects with states by a TLA+ model.
+status: planned
+created: 2026-12-26
 namespace: global
-priority: medium                      # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - behavior/capabilities/documents/
-    - behavior/capabilities/delivery/
-    - behavior/capabilities/governance/
-    - extensions/devkit-viewer/
-    - scripts/
-    - .github/workflows/
-    - packages/devkit-docs/src/devkit_docs/
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
-  excludes:
-    - extensions/devkit-dispatch/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-invariant-documents] Collect behavior rules in invariant documents
+# [SPEC-invariant-documents] Collect behavior rules in invariant documents
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-invariant-documents on 2026-12-26.
+- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-invariant-documents`
+- Target Docs Blueprint: `PROP-invariant-documents-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A capability owns both the behavior rules of a feature and its interface (`CAP-DOCS-documentation-ownership#fact-type-routing`).
 Features that share state therefore each state part of the same rules. Five capabilities, one agent instruction and one
@@ -49,7 +40,26 @@ hand-written table had shown, and further ones (`MAT-invariant-model-trial`).
 **Hypothesis**: If one document owns every behavior rule of a subject and a model must give each combination of state and
 event an outcome, missing and conflicting rules are found by a check and not by a reader's attention.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Collect behavior rules in invariant documents so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 All nine questions are answered. `MAT-invariant-documents-trial` holds the evidence for Q1 to Q3 and
 `MAT-invariant-planning-options` the compared options for Q4 to Q9.
@@ -66,9 +76,9 @@ All nine questions are answered. `MAT-invariant-documents-trial` holds the evide
 | Q8: How does a project run its models? | By a `devkit` command with a checker that the project supplies, v1.7.4 at first (user) |
 | Q9: Where does a model live? | In `INV-<slug>/model/` beside the document (user) |
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Two kinds that cross
+#### Two kinds that cross
 
 | | Capability (`CAP`) | Invariant document (`INV`) |
 | --- | --- | --- |
@@ -83,7 +93,7 @@ there too, so a second user moves nothing.
 References run one way. A capability lists the documents it follows in `invariants:`. An invariant document lists no
 capabilities, and `devkit docs refs` answers the reverse question.
 
-### Sorting question
+#### Sorting question
 
 > Does changing this sentence change which states or results are allowed? If yes, it belongs to the invariant document.
 > If it changes only how the result is presented, it belongs to the capability.
@@ -98,7 +108,7 @@ capabilities, and `devkit docs refs` answers the reverse question.
 Capabilities keep rules with IDs and test links for their interface commitments. Agent instructions keep the working
 procedure and cite rule IDs.
 
-### One subject moves at a time, completely
+#### One subject moves at a time, completely
 
 A subject moves with all of its rules, simple ones included. A document with only the difficult rules would make a check
 of missing rules misleading. The change that adds the document also removes the previous statements.
@@ -108,14 +118,14 @@ from this proposal. If a rule needs state that another document owns, it cites t
 
 If a moved subject leaves a capability with only purpose and scope, merge it into the nearest capability.
 
-### Contents of an invariant document
+#### Contents of an invariant document
 
 1. The subject, its shared state and what it leaves out.
 2. Numbered rules in the existing EARS form, each with the ID `<INV ID>#<slug>`.
 3. If the subject has states, a TLA+ model in `INV-<slug>/model/`. No table of states and events is written by hand; the
    model prints one. The model's manifest names the rules that the model represents and those it does not.
 
-### Checks
+#### Checks
 
 | What is checked | How |
 | --- | --- |
@@ -139,14 +149,14 @@ model's transitions run the real commands. Each result states its bounds.
 
 Lean is no default. Consider it for a pure function whose failure is costly and for which property tests are too weak.
 
-### Moving a subject
+#### Moving a subject
 
 1. Collect the rules and keep a list of every difference from the sources.
 2. Judge each difference by its effect: it decides an open case, exposes a disagreement or is a mistake.
 3. Correct the mistakes. The user decides the open cases and disagreements.
 4. A separate reviewer compares the corrected rules with the sources.
 
-### Changes
+#### Changes
 
 - The document kind, its template and a writing instruction in the `docs` bundle.
 - Rule IDs, `contract` markers, `devkit docs evidence` and `devkit docs show` for `INV` rules.
@@ -161,7 +171,7 @@ Consuming projects get the kind with the `docs` bundle. Only a project that keep
 A project that writes no invariant document keeps its documents and
 checks as they are. Its agents follow the settled rules too, because the `shared-backlog` instruction states them.
 
-### Planning decisions
+#### Planning decisions
 
 - **Checker pin in the configuration** (user). One entry in `.devkit/config.toml` names version and SHA-256 for all models of
   a project, not one per model. It also holds the path of the file. A changed pin makes every record stale.
@@ -184,15 +194,15 @@ checks as they are. Its agents follow the settled rules too, because the `shared
   the rules have no effect without it.
 - **A published change of a request carries a commit trailer** `Request-Change: <id>`, by which a retry finds it (user). The present
   match on proposal, revision, project and task cannot tell two pauses of one task apart.
-- **The settled cases get their own decision record**, `PADR-request-ownership-cases`, so their reasons do not stay in trial
+- **The settled cases get their own decision record**, `ADR-request-ownership-cases`, so their reasons do not stay in trial
   materials.
 
-### Size
+#### Size
 
 Three dependent waves: the kind with rule IDs and evidence, the writing guidance with the ownership split and the model
 checks, and the request ownership subject with its model.
 
-### Non-goals
+#### Non-goals
 
 - **The checker inside a devkit package.** No wheel ships `tla2tools.jar` or requires Java.
 - **Alloy, Z3 or Lean support.** Propose it when a subject needs what TLA+ and tests cannot check.
@@ -203,7 +213,7 @@ checks, and the request ownership subject with its model.
   use the word for automated checks.
 - **The pickup retry defect and the wave completion gap.** They are separate fixes and do not wait for this proposal.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Stop before adding the kind if one of these holds:
 
@@ -225,3 +235,4 @@ After delivery, review the first three subjects, or whatever exists six months a
 (user). Count the gaps found while collecting them, the rules that later
 appeared outside their document and the capabilities that had to merge. If collecting finds no gaps and rules keep
 appearing in both kinds, return the rules to their capabilities and retire the kind.
+

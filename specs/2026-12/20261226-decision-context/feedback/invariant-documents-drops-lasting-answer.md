@@ -16,7 +16,7 @@ created_at: 2026-12-26
 
 ## 2. Suggestion / Change Request
 
-- **Current Procedure**: The accepted `PROP-invariant-documents` replaces
+- **Current Procedure**: The accepted `SPEC-invariant-documents` replaces
   `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts` with a full text based on the wording before
   `SPEC-decision-context`. That text has no permission to record a lasting answer.
 - **Proposed Procedure**: Before its Development writes the draft, merge the sentence that starts "WHEN the user gives an

@@ -9,6 +9,8 @@ created_at: 2026-12-03
 
 # [ADR-capability-rule-ids] Capability rule IDs derive from bold rule names
 
+Superseded in part by `ADR-invariant-documents`: clauses 1 and 4, that only capability documents have rules and that a rule ID starts with a capability ID.
+
 Superseded in part by `ADR-warning-contract-validation`: Decision Outcome clause 8, the sentence that the contract marker rejects a
 stale test marker; a stale marker now warns, and fails only under strict validation.
 

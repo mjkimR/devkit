@@ -61,7 +61,7 @@ redirects, an index and accountable owners.
   additions need scoped reads under `CAP-DOCS-namespaces`. A global glossary split by term
   would still need those scopes. Dated ADR history and completed specs have different
   readers and lifetimes. Keep work evidence and snapshots with their owners.
-- **Lacked context.** `PROP-invariant-documents` records one-way adoption, complete subject
+- **Lacked context.** `SPEC-invariant-documents` records one-way adoption, complete subject
   transfer and the accepted invariant home. Under `ADR-capability-rule-ids` a rule moved to
   another document changes its qualified ID. Repair current references. The comparison in
   `MAT-decision-tree-options` also evaluates the design with redirects available.

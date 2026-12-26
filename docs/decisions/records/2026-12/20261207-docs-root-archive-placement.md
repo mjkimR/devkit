@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-docs-root-archive-placement] Archive terminal documents under each docs root
 
+Superseded in part by `ADR-invariant-documents`: the clauses that list seven Living Spec kind directories and eight archivable directories; `invariants/` joins both lists.
+
 Superseded in part by `ADR-purpose-grouped-docs`: the physical kind and milestone prefixes, allowed archive directory list, logical path predicate, discovery paths and completed reconcile target counterpart mapping.
 
 ## 1. Context & Problem Statement

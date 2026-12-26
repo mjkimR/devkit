@@ -1,13 +1,13 @@
 ---
-id: PADR-invariant-models
+id: ADR-invariant-models
 title: Check invariant documents with TLA+ models
 summary: For invariant documents about states, we run a TLA+ model by a devkit command and fail the rules check when a rule changed since the last passing run, to find gaps by a check, accepting Java for authors of modelled rules.
-proposal: PROP-invariant-documents
-status: draft
+proposal: SPEC-invariant-documents
+status: accepted
 created_at: 2026-12-25
 ---
 
-# [PADR-invariant-models] Check invariant documents with TLA+ models
+# [ADR-invariant-models] Check invariant documents with TLA+ models
 
 ## 1. Context & Problem Statement
 

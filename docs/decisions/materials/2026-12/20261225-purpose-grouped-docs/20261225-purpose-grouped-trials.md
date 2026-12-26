@@ -73,7 +73,7 @@ case-folded strings. Check for pre-existing destinations in the checkout.
 All 858 paths were distinct under both comparisons. Only the unchanged README already existed
 at its destination. No package tree or direction files were present. There were six proposal
 bundles, no active specs from `uv run devkit docs list spec` and no matching Development branch
-for `PROP-invariant-documents`, `SPEC-feature-intent`, `PROP-decision-context` or
+for `SPEC-invariant-documents`, `SPEC-feature-intent`, `PROP-decision-context` or
 `SPEC-orchestration-intent` in the local and fetched branch listing. The accepted invariant
 proposal still uses the direct path. The other three were drafts. Recompute on the delivery base.
 Handoff alone changes which bundles, materials and decisions exist.

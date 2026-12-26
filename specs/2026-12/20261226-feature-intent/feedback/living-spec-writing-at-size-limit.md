@@ -29,7 +29,7 @@ created_at: 2026-12-26
 - **Reproduction**: Add one table row to the fact-type table and run `test_formal_doc_checkpoints_guidance.py`.
 - **Expected / Actual**: Room for one row expected; the size assertion failed.
 - **Versions**: Revision 0a17dbcad.
-- **Conditions**: `PROP-invariant-documents` also adds a row to this table.
+- **Conditions**: `SPEC-invariant-documents` also adds a row to this table.
 - **Workarounds Attempted**: Six sentences were shortened without losing a directive.
 - **Related Assets**: `CAP-DOCS-documentation-ownership#fact-type-routing`.
 

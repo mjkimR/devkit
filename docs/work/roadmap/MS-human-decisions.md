@@ -34,7 +34,7 @@ and workflow orchestration in `ARCH-01-introduction-and-goals` §1 while keeping
 ## Non-goals
 
 - **Scope Excluded**: Adding approval gates or requiring human review of every behavior rule.
-- **Scope Excluded**: Revising the accepted ownership of behavior rules in `PROP-invariant-documents` or
+- **Scope Excluded**: Revising the accepted ownership of behavior rules in `SPEC-invariant-documents` or
   imposing one delegation policy on both cases.
 
 ## Completion review

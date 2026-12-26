@@ -1,14 +1,14 @@
 ---
-id: PADR-invariant-documents
+id: ADR-invariant-documents
 title: Collect behavior rules in invariant documents
 summary: For behavior rules scattered over capabilities that share state, we add an INV document kind that owns every rule of one subject, to make gaps and conflicts visible, accepting a second place to look beside the capability.
-proposal: PROP-invariant-documents
+proposal: SPEC-invariant-documents
 supersedes: [ADR-capability-rule-ids, ADR-rule-references, ADR-docs-root-archive-placement, ADR-living-spec-lifecycle-status]
-status: draft
+status: accepted
 created_at: 2026-12-25
 ---
 
-# [PADR-invariant-documents] Collect behavior rules in invariant documents
+# [ADR-invariant-documents] Collect behavior rules in invariant documents
 
 ## 1. Context & Problem Statement
 
