@@ -38,6 +38,7 @@ exclude = ["docs/decisions/records/**", "docs/work/proposals/**", "docs/decision
 # product default (CAP-GOV-spec-rules), so it repeats the default's docs and guides patterns.
 [rules.settings.RULE-document-reference]
 quick_references = [
+    "docs/direction/intents/**/*.md",
     "docs/reference/development/**/*.md",
     "guides/**/*.md",
     "libs/*/README.md",

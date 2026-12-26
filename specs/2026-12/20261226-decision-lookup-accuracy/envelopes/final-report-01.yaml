@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:34:02.747586Z'
+status: completed
+summary: All acceptance criteria verified, including conflicting IDs and the project Intent setting. Both reviewer findings resolved and reconciliation independently checked. No open critical feedback.
+findings: []
+assumptions:
+- Affected suite results combined with focused reruns for the changed files. Both guide queries now lead to INV-request-ownership. Strict project-wide lookup gives 12 choices and 0 notices.
+checks:
+  tests: PASS just test-affected --base 90b0e5ede9cffea1fedefffc31ebf7b0c42ad500 --tier all selected 339 paths. Initial 5906 passed, 1 skipped, 1 stale selector expectation. All 339 paths identical after updating the exact pair. Full selector file and focused rerun 486 passed, then 335 focused cases passed on the review fixes and 20 design checks passed. Host owns combined affected recheck.
+  build: PASS just check plus just check devkit-agt and just check devkit-docs after respective edits
+  lint: PASS just lint-check, devkit sync --check and devkit rules check --ci --base 90b0e5ede9cffea1fedefffc31ebf7b0c42ad500
+diff_scope:
+  base: 90b0e5ede9cffea1fedefffc31ebf7b0c42ad500
+  head: 4789c9698641ce3422d31893d33acda718931a5a

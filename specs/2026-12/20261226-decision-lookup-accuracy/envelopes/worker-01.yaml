@@ -1,0 +1,19 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:34:53.664717Z'
+status: completed
+summary: Corrected typed invariant adoption, mapped both guide sources and checked project Intent citations. Two independent review findings fixed and reverified. Independent reconciliation passed. Host authorized DESIGN-choice-identity and the exact selector assertion. No generated outputs. Ready for Host integration.
+findings: []
+assumptions:
+- Codex emulated confinement. Used worktree-scoped commands, scoped commits and matching review HEAD/index/tree snapshots. Neither reviewer reported another checkout read. Promotion sources stayed unchanged.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS Initial affected run 5906 passed, 1 skipped, 1 selector expectation failure. Same 339 paths selected after exact pair update. Full selector file and focused rerun 486 passed. Final review fixes passed 335 focused tests, four CLI examples and 20 design checks. Combined run remains with Host.
+  lint: PASS just lint-check, just check, changed package type reruns, sync --check and rules check --ci against 90b0e5ede9cffea1fedefffc31ebf7b0c42ad500
+  review: PASS two findings resolved, independent reconciliation clean
+diff_scope:
+  base: ''
+  head: 17eed8d867cc7c177880d3ddb514c96c2c856055
+activity_effort: medium

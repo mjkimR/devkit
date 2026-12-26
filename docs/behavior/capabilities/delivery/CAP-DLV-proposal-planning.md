@@ -11,6 +11,7 @@ usecases:
   - UC-plan-and-hand-off-a-proposal
 invariants: [INV-request-ownership]
 entrypoints:
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposal-rejection.md
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
   - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_handoff.py

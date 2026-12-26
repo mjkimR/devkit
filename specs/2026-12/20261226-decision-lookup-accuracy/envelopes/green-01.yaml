@@ -1,0 +1,16 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T04:54:27.989453Z'
+status: completed
+summary: The repository reader had converted unvalidated links and a malformed list into Applies. It now checks each typed link. Exact guide entrypoints and a project quick reference glob fill the two local omissions.
+findings: []
+assumptions:
+- The design description of empty-link synthesis in DESIGN-choice-identity needs reconciliation under AC-01. The Host confirmed the exact design file for that reflection.
+checks:
+  resolved: PASS 307 pytest cases across choice integration, unit, e2e, evidence/test_invariant_rules and test_bundle_citations, including the 8 previously failing cases. Installed choices --strict --text exited 1,1,1,0 for invalid target, invalid follower, mixed, control. Mixed and control each kept INV-right#host, matching show. Both docs list capability --file queries now reach an owner following INV-request-ownership. Two missing citations produced two findings.
+  preserved: PASS The same focused tests preserve explicit links, aliases, path-only and choice-free invariants and default reference settings. devkit rules check docs/direction/intents passed for both real records, sync --check and rules check --ci passed.
+diff_scope:
+  base: 90b0e5ede9cffea1fedefffc31ebf7b0c42ad500
+  head: e9f0f6a34b570b5adf3b9594bcbf8e237678152d

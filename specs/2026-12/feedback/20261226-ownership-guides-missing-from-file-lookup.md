@@ -44,4 +44,4 @@ packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/sp
   1 match, CAP-HARN-agent-guidance
 ```
 
-- **Disposition**: `PROP-decision-lookup-accuracy` — Make both backlog guide paths lead to the request ownership rules.
+- **Disposition**: `SPEC-decision-lookup-accuracy` — Make both backlog guide paths lead to the request ownership rules.

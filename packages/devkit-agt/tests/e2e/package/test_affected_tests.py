@@ -223,7 +223,7 @@ def test_architecture_config_alone_selects_structure_rule_and_integration_tests(
     config = affected.select(ROOT, [".devkit/config.toml"])
     assert (config.mode, config.paths, config.reason) == (
         "partial",
-        ("tools/devkit-dev/tests/integration/test_handbook_script.py",),
+        (CITATIONS, "tools/devkit-dev/tests/integration/test_handbook_script.py"),
         "reads",
     )
 

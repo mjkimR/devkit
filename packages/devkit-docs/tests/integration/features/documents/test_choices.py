@@ -1344,3 +1344,75 @@ def test_ambiguous_alias_only_traces_visible_candidates(workspace: Path, write: 
         assert [c["owner"] for c in data["consumers"]] == matches
     hidden = _json(workspace, "--subject", "delegation", "--namespace", "global", "--strict")
     assert not hidden["items"] and not hidden["notices"]
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#followed-invariants", "CAP-DOCS-document-lookup#partial-selection")
+@pytest.mark.parametrize(
+    ("owner", "links", "expected", "problems"),
+    [
+        (ADAPTIVE, "[CAP-DIST-essential]", [], ["CAP-DIST-essential"]),
+        ("UC-demo", "[INV-right]", [], ["capabilit"]),
+        (ADAPTIVE, "[INV-right, 42, false, CAP-DIST-essential]", ["INV-right"], ["[1]", "[2]", "CAP-DIST-essential"]),
+        (ADAPTIVE, "INV-right", [], ["list"]),
+        (ADAPTIVE, "['INV-right#host', 'global/acting']", [], ["INV-right#host", "global/acting"]),
+        (ADAPTIVE, "[INV-old, INV-right]", ["INV-right"], []),
+    ],
+)
+def test_typed_invariant_links(
+    workspace: Path, write: Write, owner: str, links: str, expected: list[str], problems: list[str]
+) -> None:
+    body = "Scope: all\nChoice: #host\nBasis: Local discretion\n\n1. **Host**: Host chooses."
+    write(
+        "docs/direction/invariants/delivery/INV-right.md",
+        _doc("INV-right", "Subject: acting\nOwning area: none\n" + body, "aliases: [INV-old]\nstatus: active\n"),
+    )
+    write(f"{FEATURE}/delivery/{EXPLICIT}.md", _doc(EXPLICIT, "Subject: other\nOwning area: none\n" + body))
+    folder = FEATURE if owner == ADAPTIVE else "docs/behavior/usecases"
+    path = f"{folder}/delivery/{owner}.md"
+    write(path, _doc(owner, "", f"invariants: {links}\n"))
+
+    shown = CliRunner().invoke(devkit_cli, ["docs", "show", owner, "--format", "json", "-w", str(workspace)])
+    assert shown.exit_code == 0, shown.output
+    followed = json.loads(shown.stdout)["invariants"]
+    assert [row["document"] for row in followed if row["status"] != "unresolved"] == expected
+    result = _json(workspace, "--owner", owner, "--strict", code=int(bool(problems)))
+    assert [row["owner"] for row in result["items"]] == [f"{name}#host" for name in expected]
+    assert len(result["notices"]) == len(problems)
+    for issue, reason in zip(result["notices"], problems, strict=True):
+        assert issue["code"] == "DOCS_CHOICES_INCOMPLETE" and issue["advisory"]["fix"]
+        assert path in issue["message"] and "invariants" in issue["message"] and reason in issue["message"]
+
+
+def test_explicit_adoption_and_path_only_invariant_survive_a_bad_typed_link(workspace: Path, write: Write) -> None:
+    body = "Owning area: none\nScope: all\nChoice: #host\nBasis: Local discretion\n\n1. **Host**: Host chooses."
+    write("docs/direction/invariants/delivery/INV-right.md", "Subject: acting\n" + body)
+    write(f"{FEATURE}/delivery/{EXPLICIT}.md", _doc(EXPLICIT, "Subject: other\n" + body))
+    path = f"{FEATURE}/delivery/{ADAPTIVE}.md"
+    for links in ["INV-right", f"INV-right, {EXPLICIT}"]:
+        write(path, _doc(ADAPTIVE, f"Scope: all\nApplies: {EXPLICIT}", f"invariants: [{links}]\n"))
+        data = _json(workspace, "--owner", ADAPTIVE, "--strict", code=int(EXPLICIT in links))
+        assert {item["owner"] for item in data["items"]} == {"INV-right#host", f"{EXPLICIT}#host"}
+        assert data["total"] == 2
+
+
+@pytest.mark.parametrize(
+    ("stem", "declared"),
+    [("INV-wrong", "CAP-X-other"), ("INV-wrong", "INV-other"), ("INV-1001", None)],
+)
+@pytest.mark.contract("CAP-DOCS-document-lookup#partial-selection")
+def test_typed_links_check_the_document_behind_the_filename(
+    workspace: Path, write: Write, stem: str, declared: str | None
+) -> None:
+    body = "Owning area: none\nScope: all\nChoice: #host\nBasis: Local discretion\n\n1. **Host**: Host chooses."
+    folder = "docs/direction/invariants/delivery"
+    bad = "Subject: other\n" + body
+    write(f"{folder}/{stem}.md", _doc(declared, bad) if declared else bad)
+    write(f"{folder}/INV-right.md", "Subject: acting\n" + body)
+    write(f"{FEATURE}/delivery/{ADAPTIVE}.md", _doc(ADAPTIVE, "", f"invariants: [{stem}, INV-right]\n"))
+    shown = CliRunner().invoke(devkit_cli, ["docs", "show", ADAPTIVE, "--format", "json", "-w", str(workspace)])
+    assert shown.exit_code == 0, shown.output
+    assert all(row["status"] == "unresolved" for row in json.loads(shown.stdout)["invariants"])
+    data = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
+    assert [item["owner"] for item in data["items"]] == ["INV-right#host"]
+    (issue,) = data["notices"]
+    assert issue["code"] == "DOCS_CHOICES_INCOMPLETE" and stem in issue["message"]

@@ -105,6 +105,22 @@ class ChoiceReader:
                 for earlier in supersedes_ids(doc.frontmatter.get("supersedes")):
                     self.successors[index.canonical_id(earlier)].append(doc.id)
 
+        indexed_paths = {doc.path for doc in index.documents}
+        for source in sources:
+            for target in source.invariant_targets:
+                try:
+                    owner = self.resolve(target)
+                except ValueError as exc:
+                    source.invariant_problems.append((target, f"invariants: {exc}"))
+                    continue
+                # A path-only owner is valid only if neither the path nor the ID claims another document.
+                declared = index.canonical(target)
+                if (declared and declared[0].path != owner.path) or (not declared and owner.path in indexed_paths):
+                    source.invariant_problems.append((target, f"invariants: {target} conflicts with {owner.path}"))
+                    continue
+                for block in source.declarations:
+                    block.fields["Applies"].append(target)
+
     def warn(self, where: str, reason: str) -> None:
         message = f"{where}: {reason}"
         self.problems[message] = ChoicesIncompleteWarning(message, target_files=[where])
@@ -411,6 +427,9 @@ class ChoiceReader:
         adoption.add(item, block, fragment)
         if fragment:
             return
+        for invalid, reason in item.invariant_problems:
+            if seeds is None or local or self._reaches([invalid], adoption.mode, seeds):
+                self.warn(item.path, reason)
         for target in dict.fromkeys(block.fields.get("Applies", [])):
             if not target:
                 continue  # Already reported at its declaration.

@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:20:40.709554Z'
+status: completed
+review: review-01.yaml
+summary: Implementer reran the three new regressions red then green. Typed links require invariant ID grammar. A visible target must match the indexed document or be an unindexed path without a conflicting ID. All 335 focused cases passed, including valid path-only siblings and explicit adoption.
+findings:
+- issue: A filename can grant inherited authority to an indexed document of the wrong kind or identity.
+  evidence: features/documents/repositories/choices.py:53-55,84-88 and services/choices.py:112-118. In-memory INV-right.md declaring CAP-X-wrong or INV-different returned INV-right#host with no notices. Show returned unresolved for both.
+  failure_condition: A capability follows the filename stem of a document indexed under a different ID.
+  suggested_action: Check the indexed identity for typed adoption, retain ID-free paths and resolving aliases and test strict and show results.
+  resolution: resolved
+  severity: P1
+- issue: Numeric invariant lookalikes bypass the document ID grammar in a typed link.
+  evidence: features/documents/repositories/choices.py:84-88 accepts a rule slug even when kind_of rejects the link. An ID-free INV-1001.md returned INV-1001#host with no notices despite ADR-invariant-documents.
+  failure_condition: A capability names a numeric INV token and a file with that stem exists.
+  suggested_action: Require invariant ID grammar for typed links and test a valid path-only sibling in the mixed list.
+  resolution: resolved
+  severity: P1
+checks: {}

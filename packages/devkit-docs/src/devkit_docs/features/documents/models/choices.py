@@ -115,6 +115,9 @@ class Source:
     rules: tuple[Rule, ...]
     declarations: list[Declaration] = field(default_factory=list)
     headings: list[tuple[int, str]] = field(default_factory=list)
+    invariant_targets: list[str] = field(default_factory=list)
+    # Invalid typed edges can identify a selected subject, but never grant adoption.
+    invariant_problems: list[tuple[str, str]] = field(default_factory=list)
 
     def scan(self, text: str) -> None:
         """Read contiguous fields in visible Markdown. A citation alone never starts an adoption."""

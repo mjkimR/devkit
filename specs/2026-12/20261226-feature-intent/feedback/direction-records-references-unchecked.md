@@ -44,4 +44,4 @@ devkit docs choices --owner global/intent/broken
 [WARN] (DOCS_CHOICES_INCOMPLETE) .../broken.md:8: missing, superseded or ambiguous evidence ADR-missing-thing
 ```
 
-- **Disposition**: `PROP-decision-lookup-accuracy` — Check rule and decision citations in the project's Intent records.
+- **Disposition**: `SPEC-decision-lookup-accuracy` — Check rule and decision citations in the project's Intent records.

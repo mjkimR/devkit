@@ -47,4 +47,4 @@ CAP-X-demo  [INV-right, 42] empty Applies, no INV-right#host        1
 CAP-X-demo  [INV-right]     INV-right#host                          0
 ```
 
-- **Disposition**: `PROP-decision-lookup-accuracy` — Check follower and target kinds and keep valid choices in mixed lists.
+- **Disposition**: `SPEC-decision-lookup-accuracy` — Check follower and target kinds and keep valid choices in mixed lists.
