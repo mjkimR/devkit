@@ -90,3 +90,9 @@ End discovery agents at the close of Planning. Development uses written evidence
 Trial roles end with their fixture phase. Adopt `PROP-planning-scouts-target` only if all criteria pass.
 On failure or missing measurements, retain results, report the failed or unverified criterion to the Host
 and keep ordinary Planning in force. A negative trial establishes no savings.
+
+## Source feedback
+
+`FB-planning-trial-repair-instructions` covers the distinction between the test mutation
+and a repair. Keep the clarification and its checks with the feedback, separate from the
+historical inputs and adoption decision.
