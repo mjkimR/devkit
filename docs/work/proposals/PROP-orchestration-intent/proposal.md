@@ -42,7 +42,7 @@ choice is the priority behind the rule and the cost that was accepted for it.
   take longer, more subagents use more tokens, and the owner accepts this. An earlier edit (`4e1aee5cb`) had already let
   the coordinator keep small work, without weighing it against the reason for delegating.
 - The cost of the Adaptive choice, and the test for a new fixed limit, stand in `ADR-adaptive-host-discretion`. That ADR
-  replaced clauses of 17 decisions, because strict rules had come back one at a time.
+  replaced clauses of 17 decisions and was meant to keep strict rules from returning one by one.
 
 ### Which choices the rules leave open
 
@@ -114,7 +114,8 @@ applied eight single edits to copies of the skill texts and ran the present test
 - One gap is cheap to close: the sentence that offers direct work can disappear unnoticed. One assertion for "Work
   directly when a separate context adds nothing" in `test_the_host_chooses_any_orchestration` closes it.
 - Two new sentences pass: one that mandates delegation in Adaptive development, and one that lets the coordinator keep a
-  fix under five minutes. Only a review against the record finds them. A list of forbidden phrases would not, because the next edit words it differently.
+  fix under five minutes. Only a review against the record finds them. A list of forbidden phrases would not,
+  because the next edit words it differently.
 
 Development runs the lookup once with `--strict` on the final files. No permanent test covers it: the lookup itself
 reports a broken declaration, and `FB-direction-records-references-unchecked` tracks the general gap.
@@ -123,8 +124,8 @@ reports a broken declaration, and `FB-direction-records-references-unchecked` tr
 
 - Two records, not one, for the reason in section 1.
 - No new ADR: both decisions exist and stay as they are.
-- No live agent run, neither as a test nor for acceptance. A run would show one agent's behavior, not protect
-  the decision. The evidence from readers is thin: `SPEC-feature-intent` (`plan.md` section 7) had one reader act on an
+- No live agent run, neither as a test nor for acceptance. A run would show one agent's behavior, not
+  protect the decision. The evidence from readers is thin: `SPEC-feature-intent` (`plan.md` section 7) had one reader act on an
   `/orchestrate` record and rates that as weak evidence, and no reader has acted on an Adaptive record.
 - No change to shipped text. In another project an agent sees only the skills, which already carry both behaviors; the
   records serve agents that work in or on this repository.
