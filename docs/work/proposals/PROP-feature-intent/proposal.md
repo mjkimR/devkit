@@ -1,8 +1,8 @@
 ---
 id: PROP-feature-intent
 title: Record Intent for recurring feature trade-offs
-summary: "Capture the purpose, priorities, acceptable costs and protected choices that related features share when project values leave a recurring decision open. Link each commitment to its owner."
-status: draft
+summary: "Let a person settle a recurring trade-off once. Agents record it from decisions already made, act on it without asking again and ask only when a choice is uncovered, in conflict or would change it."
+status: accepted
 created_at: 2026-12-25
 target_area: behavior/capabilities/documents/
 priority: high
@@ -10,7 +10,7 @@ size: M
 planning_effort: medium
 dev_effort: medium
 milestone: MS-human-decisions
-depends_on: [SPEC-human-decision-authority]
+depends_on: [SPEC-human-decision-authority, SPEC-purpose-grouped-docs]
 boundaries:
   owns:
     - behavior/capabilities/documents/
@@ -28,61 +28,131 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-A small bug fix can take longer when delegated. Should an agent optimize for speed?
-In adaptive development the Host can weigh that cost for each task under
-`ADR-adaptive-host-discretion` (`docs/decisions/records/2026-12/20261224-adaptive-host-discretion.md:37`).
-For explicit `/orchestrate`, the owner accepts extra time and tokens to keep the coordinator
-available for decisions under `ADR-active-orchestrate-delegation`
-(`docs/decisions/records/2026-12/20261224-active-orchestrate-delegation.md:24` and lines 87–90).
+A person decides that `/orchestrate` hands off even a small fix and accepts the extra time and tokens. Weeks later an
+agent wonders whether a preference for speed changes that, or edits the shared text so that it does. The person then
+answers the same question again, or loses the choice without noticing.
 
-We propose an optional statement of Intent for a group of features that repeatedly face the same
-trade-off. It would say what people want to preserve when the next case differs from the examples.
-It earns its place only if readers make a better choice than they could from Steering and the linked
-contracts and decisions alone.
+- The decision exists, but not where the choice comes up. `uv run devkit docs choices --subject delegation --text`
+  returns three capability rules. None states the accepted cost. It stands only in the consequences of
+  `ADR-active-orchestrate-delegation`.
+- `SPEC-human-decision-authority` settled who may change a commitment. No rule says that an agent proceeds on a settled
+  trade-off without asking, or that an answer is kept so that the question does not return.
+- `CAP-DOCS-document-model#direction-placement` already reserves `direction/intents/<area>/`, and `devkit docs choices`
+  already reads records there. No instruction or template says what to write.
+
+**Hypothesis.** If agents draft a short Intent record from decisions that a person has made, and act on it, then the
+person settles a recurring trade-off once and confirms only what is new.
+
+The first draft asked whether readers choose better with Intent than without it and kept Intent only if they did. That
+measured the document instead of serving the milestone goal: agents "resolve recurring choices without asking again"
+(`MS-human-decisions`). This version replaces that bar.
 
 ## 2. Technical Spike Questions
 
-1. Give readers the same small fix and its test with no decision between them. With subagents
-   available, can they preserve both options for the Adaptive Host while keeping the fix and test
-   together in one handoff under explicit `/orchestrate`? Compare answers with and without Intent.
-   Score against `CAP-DLV-adaptive-development#host-discretion`
-   (`docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md:113`) and
-   `CAP-DIST-essential-bundle#active-delegation` and `CAP-DIST-essential-bundle#unit-size`
-   (`docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:226` and line 235).
-2. Change the example to a single trivial action whose brief costs more than the action.
-   Can readers find the exception and its limits at the capability without extending it to an
-   entire fix? Reject a summary that makes either choice look universal.
-3. Suppose a project values speed and predictable cost. Can readers identify who decides whether
-   extra time is acceptable for this group? Remove the supporting decision or introduce a conflicting
-   package preference. Readers should surface the missing basis or conflict before widening discretion.
-4. For an isolated syntax correction with no recurring trade-off, can authors explain why the
-   existing reference suffices and omit Intent altogether?
+1. **Recording.** How does a decision that a person already made become a record with the least effort from them, and
+   without an agent's inference passing as their decision?
+2. **Acting.** With a record at hand, when does an agent proceed, and which few conditions make it ask?
+3. **Keeping an answer.** When a new trade-off is settled, how is the answer recorded so that the same question does not
+   return?
+
+Dropped, because they only served to prove usefulness: the comparison of answers with and without Intent, and the
+scoring against linked contracts. Kept as a check of the format: both delegation choices stay intact, the exception for
+one trivial action does not grow, a missing or conflicting decision surfaces, and a syntax correction gets no record.
+
+`MAT-feature-intent-check` holds the evidence: 13 fresh readers in three small rounds.
+
+- Six readers acted on records. They met the key in all 28 answers. They asked only before changes that would remove a
+  settled choice, for the disputed package preference and beyond the accepted cost.
+- Four readers drafted records and kept answers with a first guide. No agent's guess entered a record as a human
+  decision. The guide failed in other ways: decision drivers became priorities, the section on when to ask lost the
+  reversal of the priority, one reader asked four needless questions, and one planned to repeat a one-off question
+  every day.
+- Three readers repeated those tasks with the corrected guide and none of these failures returned. One still asked a
+  needless question, about a rule and its ADR that differ; `decision-writing` already answers it.
+- The `challenger` review then changed the guide again: a lookup before asking, a decision that wins over its record,
+  stricter sources and a record that every answer for later cases gets. No reader has used that wording.
+
+Limits: one or two readers per packet, excerpts instead of the repository, and written answers instead of real runs. The
+check shows that the format can be followed. It does not show how often people are asked in practice.
 
 ## 3. Proposed Design & Impact
 
-Group features by the choice they share. Split the guidance where the priorities differ, even if
-the features use the same tools. Start with a concrete decision the existing documents leave open.
+`target-docs.md` holds the rule drafts, the `intent-writing` instruction and the template. `PADR-intent-records` holds the
+decision and the rejected options.
 
-- Name the affected users, their desired outcome, the circumstances in which it matters and the
-  outcomes the group deliberately leaves out.
-- Rank competing goals for that situation. Name the cost people accept, who bears it and where
-  the trade-off would need a fresh decision.
-- Identify choices that must remain open. A person can protect the Host's freedom to choose while
-  leaving the choice on each run to the Host.
-- Pair an ordinary example with a boundary case. Link each to the governing fact so readers can
-  check how far the example applies.
+### 3.1 The record
 
-Point to project or package Steering by topic and scope. Cite the capability for its public promises
-and the rule owner for allowed outcomes, including an invariant document where a subject has moved
-under `PROP-invariant-documents` (`docs/work/proposals/PROP-invariant-documents/proposal.md:101`).
-Use full IDs for those links and for the ADR that explains the decision. Keep each rule, exception
-and historical argument at its owner under `CAP-DOCS-documentation-ownership#fact-type-routing`
-(`docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md:36`).
+An Intent record is an ID-free Markdown file at `direction/intents/<area>/<key>.md` of a docs root. It has `title` and
+`summary`, one declaration that `devkit docs choices` reads, and five sections with fixed headings:
 
-Apply `SPEC-human-decision-authority` to each commitment. A change to wording or a link can preserve
-the choice. Removing an option or raising an accepted cost calls for checking the original delegation.
-A summary cannot grant that authority. When the governing decision changes, revisit the affected
-priority, examples and references together.
+| Section | States |
+| --- | --- |
+| `Situation` | Who is affected and when, wide enough for later cases |
+| `Priority` | Which goal comes first, the accepted cost, and its bound and bearer when a source states them |
+| `Left open` | What agents choose without asking |
+| `Ask first` | A fixed sentence on what needs the person, then likely examples |
+| `Examples` | One ordinary and one boundary case, each with the governing rule ID |
+
+The record states the priority where the choice comes up and follows the human decision it cites. If the two differ, the
+decision wins and the agent corrects the record. The ADR keeps the reasons and rejected options, and each capability or
+invariant document keeps its rules. The record copies none.
+
+### 3.2 From a decision to a record
+
+1. An agent drafts the record from decisions of the responsible person: an ADR that a person accepted or that states
+   their choice, or an explicit instruction.
+2. Every statement names its source. An inference stays out of the record and goes to the caller.
+3. A fully sourced record needs no confirmation. The agent quotes its priority in its report, so the person can correct
+   it without being asked.
+4. An agent asks only about content that no source supports, and only when the present work depends on it.
+
+### 3.3 Acting on a record
+
+Before asking, an agent looks for a record with `devkit docs choices`. It applies the priority to every case within the
+situation, including cases that no example shows. It asks when:
+
+- the change would reverse the priority, pass the accepted cost or remove a protected choice, alone or together with
+  earlier changes (`CAP-DOCS-documentation-ownership#protected-changes`);
+- governing decisions conflict and none states which comes first (`CAP-DOCS-documentation-ownership#unresolved-authority`);
+- no decision covers the choice and it goes beyond the agent's discretion (`CAP-DOCS-documentation-ownership#ordinary-choices`).
+
+A missing source alone is no reason to stop. The agent follows the current rules, reports the gap and leaves the
+commitment unchanged. It asks about the unresolved effect only and continues independent work.
+
+### 3.4 Keeping a new answer
+
+Each option of a question names the cases it covers. One answer then settles both the choice and its scope. The agent
+records the decision in an ADR or the work record before its task ends, also when the answer leads to no other change,
+and the Intent record cites it. An answer without any scope covers the present task only. If the same choice comes
+back, the agent asks once more and offers an option for all later cases.
+
+### 3.5 What a person decides and what an agent may choose
+
+| Needs the person | The agent chooses |
+| --- | --- |
+| The order of the goals | Wording that keeps the meaning |
+| The accepted cost and its bound | Examples and links |
+| Which freedom is protected | The file key, area and split into records |
+| Widening or narrowing the situation beyond the decision | Whether a record is worth writing |
+| A change to any of these | Adding a sourced statement |
+
+### 3.6 Planning decisions
+
+These follow from accepted decisions, the repository or a reversible default, so they are no questions to the user.
+
+- **Carrier**: the reserved ID-free record. An indexed kind would be a new ID scheme, which the non-goals exclude.
+- **No confirmation of sourced statements**: this follows the milestone goal and
+  `CAP-DOCS-documentation-ownership#ordinary-choices`. It is reversible by one rule.
+- **ADR accepted by policy**: no source for a record, because a gate policy shows no human choice. The choice stays in its
+  ADR, where an agent can still revise it by the ordinary procedure.
+- **SDD `session` task**: a record is a Living Spec change, so an answer for later cases raises the task to `spec` under
+  the present workflow. This proposal does not change that; it names the effect to the sibling proposals.
+- **Unscoped answer**: it covers the task only (`CAP-DOCS-documentation-ownership#temporary-exceptions`).
+- **When no record is written**: one rule already gives the answer wherever the choice comes up, or no trade-off recurs.
+- **No new check**: `devkit docs choices` reports a missing source in the declaration. A broken rule citation in the
+  body stays unreported today; the feedback of this proposal records it.
+- **Order with `PROP-invariant-documents`**: none. This proposal adds rules and one table row. It replaces no rule that
+  the other proposal replaces, and a record cites whichever document owns the rule.
 
 ### Non-goals
 
@@ -91,6 +161,8 @@ priority, examples and references together.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Keep Intent where it resolves a recurring choice without duplicating the contract or forcing readers
-to infer authority. Where the linked owners answer the same questions equally well, keep those links
-alone. Retire redundant guidance once the last distinct choice has a surviving owner.
+- Revise a record in the change that revises its governing decision, together with its examples.
+- Retire a record when its trade-off no longer comes up, or when one rule gives the answer wherever it does.
+- Correct the format if agents ask again about a trade-off that a record settles, or if a record states something that no
+  person or accepted decision settled.
+- Remove the instruction and template if a different owner takes over these standing priorities.

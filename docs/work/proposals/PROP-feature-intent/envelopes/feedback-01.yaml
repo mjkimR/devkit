@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T15:12:16.885265Z'
+status: completed
+summary: Whole run covered. Recorded FB-direction-records-references-unchecked; no duplicates.
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0

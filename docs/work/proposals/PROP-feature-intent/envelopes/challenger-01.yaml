@@ -1,0 +1,66 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T15:12:16.437784Z'
+status: completed
+summary: The redirected goal and the ID-free carrier hold up. No P1 and no conflict with the planned rules of PROP-invariant-documents. Eight P2 findings on how the drafts specify the record.
+findings:
+- issue: The declared passages leave out Situation and the advised adoption returns only Priority, so the lookup does not give an agent what the Settled trade-off rule needs.
+  evidence: 'target-docs.md:142-144 and 159-161 at adea5b6aa; an in-memory probe returned #priority only through the advised Applies line'
+  failure_condition: An agent looks up a feature, sees a priority without its situation or ask-first conditions, and over-applies it or asks needlessly.
+  suggested_action: 'Declare #situation in the template and adopt the whole record in the Applies example.'
+  resolution: open
+  severity: P2
+- issue: A record made from the template warns for every new subject, which contradicts the planned bundle test.
+  evidence: target-docs.md:157-162 and 201-202 at adea5b6aa; services/choices.py _check_subject reports a missing Owning area
+  failure_condition: The first record of a subject that no capability declares reports DOCS_CHOICES_INCOMPLETE.
+  suggested_action: Put Owning area in the template, to delete when another source declares it, and test with a new subject and filled sections.
+  resolution: open
+  severity: P2
+- issue: An ADR accepted by gate policy counts as a full source, so a choice that no person made becomes a commitment that only a person may change.
+  evidence: target-docs.md:41-43, 88, 110-111, 172 and proposal.md:140 at adea5b6aa; CAP-DOCS-documentation-ownership section 3.1.1
+  failure_condition: Policy accepts an agent's ADR, another agent records it, and later agents must apply it and ask a person before changing it.
+  suggested_action: Accept only a source that shows a decision of the responsible person and leave a policy-accepted choice in its ADR.
+  resolution: open
+  severity: P2
+- issue: The record and its ADR both state the priority, no draft says which wins, and nothing shipped tells authors to update or retire the record.
+  evidence: proposal.md:95-96 and 155-156, target-docs.md:59 and 102, PADR-intent-records:63 at adea5b6aa
+  failure_condition: An agent misreads an ADR or a partial supersession changes the cost, and agents apply the wrong priority without asking.
+  suggested_action: Let the cited human decision win, reword the fact-type row and move the lifecycle duties into the instruction.
+  resolution: open
+  severity: P2
+- issue: The Missing source and Settled trade-off drafts give opposite duties for the same record.
+  evidence: target-docs.md:33-34 and 39-40 at adea5b6aa
+  failure_condition: 'The cited ADR is superseded: one agent applies the old priority, another ignores it.'
+  suggested_action: Limit the first rule to a source in force and name the superseding decision as the one to follow.
+  resolution: open
+  severity: P2
+- issue: An answer is kept only if a change acts on it, and its source can be the record itself.
+  evidence: target-docs.md:46-47, 121 and 162, PADR-intent-records:62-63 at adea5b6aa; .devkit/config.toml:16 dev-integration auto
+  failure_condition: A refusal leads to no change and the question returns, or an agent widens an answer and cites its own record while policy lands it unseen.
+  suggested_action: Record before the task ends, name a source outside the record, show the wording in the report and state the SDD session consequence.
+  resolution: open
+  severity: P2
+- issue: The instruction never tells an agent to look for a record before it asks.
+  evidence: target-docs.md:92-103 and 142, PADR-intent-records:61 at adea5b6aa
+  failure_condition: An agent reads the instruction for the form of a question and asks what a record already settles.
+  suggested_action: Open 'Act on a record' with the lookup step.
+  resolution: open
+  severity: P2
+- issue: The instruction restates rules that other docs instructions own, and one restatement narrows the discretion limit.
+  evidence: target-docs.md:95-103 at adea5b6aa; CAP-DOCS-docs-bundle section 3.2 One owner per writing rule; CAP-DOCS-documentation-ownership#ordinary-choices
+  failure_condition: A reversible choice within the task exceeds delegated cost; the instruction says proceed and the capability does not.
+  suggested_action: Link the owning sections and keep only what is specific to a record.
+  resolution: open
+  severity: P2
+assumptions:
+- 'Points fixed by the caller were not questioned: optional and linked Intent, no new layout or ID scheme, no change to delegation policy, workflow steps or context delivery, no large comparison'
+- Fresh native reviewer subagent with the challenger role file; HEAD, index and working tree were unchanged after the run
+unverified_areas:
+- Parts of PROP-invariant-documents, of the two documents capabilities and ADR-orchestrate-fewer-limits were not read
+- Reader results of MAT-feature-intent-check were taken as reported
+checks: {}
+diff_scope:
+  base: 86350c0dda7ab7fc4ec7c10cddad6618f7a5ee32
+  head: adea5b6aa3486a6d48c403ab614911a1ba9e65ac
