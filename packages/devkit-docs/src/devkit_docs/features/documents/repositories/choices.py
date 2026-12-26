@@ -8,7 +8,7 @@ from devkit_core.core.frontmatter import parse
 
 from devkit_docs.base.layout import unnamespaced
 from devkit_docs.features.documents.models.choices import Declaration, Source
-from devkit_docs.features.documents.models.ids import Kind, is_rule_slug, kind_of
+from devkit_docs.features.documents.models.ids import Kind, kind_of
 from devkit_docs.features.documents.models.model import INVARIANTS, Document
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.rules import rules_with_markers
@@ -62,11 +62,11 @@ def source(path: str, text: str, document: Document | None) -> Source | None:
     item = Source(name, namespace, path, area, feature, status, text.split("\n"), rules)
     item.scan(text)
     if feature and document and INVARIANTS in header:
-        targets = _invariant_targets(item, document)
+        item.invariant_targets = _invariant_targets(item, document)
         if not item.declarations:
             item.declarations.append(Declaration(1, "all"))
         for block in item.declarations:
-            block.fields.setdefault("Applies", []).extend(targets)
+            block.fields.setdefault("Applies", [])
     return item
 
 
@@ -82,9 +82,7 @@ def _invariant_targets(item: Source, document: Document) -> list[str]:
         return []
     targets = []
     for index, link in enumerate(links):
-        if isinstance(link, str) and (
-            kind_of(link) is Kind.INVARIANT or (link.startswith("INV-") and is_rule_slug(link[4:]))
-        ):
+        if isinstance(link, str) and kind_of(link) is Kind.INVARIANT:
             targets.append(link)
         else:
             target = link if isinstance(link, str) else ""
