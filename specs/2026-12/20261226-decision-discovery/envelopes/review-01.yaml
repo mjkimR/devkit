@@ -1,0 +1,20 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:16:19.237668Z'
+status: completed
+summary: AC-01 through AC-04 hold. The commands stay lexical, the brief preserves direct Adaptive work and joint handoff under explicit orchestration, the optional field passes and moonshot excludes sources. Gaps remain visible and both unadopted records reach the brief. No check loosened.
+findings: []
+assumptions:
+- Fresh Codex code-reviewer, emulated read-only scope. Working tree, HEAD and real index digest matched before and after. No external project reads reported.
+- Independent source and brief comparison with supplied counts. No blind trial. Five ADR traces follow at reconciliation.
+checks:
+  tests: SKIP caller reports 16 focused, 5666 affected and 123 E2E passed at f1c2b82a0011cb969b947ac384c56922f249a6c6
+  lint: SKIP caller reports lint, types and 27 CI rules passed at f1c2b82a0011cb969b947ac384c56922f249a6c6
+  replay: SKIP caller replay in PLAN-decision-discovery section 6 at f1c2b82a0011cb969b947ac384c56922f249a6c6
+  diff: PASS git diff --check and HEAD verification
+  policy: PASS proposal-feedback-wave matched SDD
+diff_scope:
+  base: 29566b65d7fc2a8cf2da3dc1ce81f67c63ae1e3a
+  head: f1c2b82a0011cb969b947ac384c56922f249a6c6
