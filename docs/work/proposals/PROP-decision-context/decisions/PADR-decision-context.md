@@ -1,0 +1,83 @@
+---
+id: PADR-decision-context
+title: Carry settled decisions in every brief and keep each lasting answer once
+summary: For delegated and session work, we put the purpose and the applicable settled decisions into every brief and let a session record a lasting answer, to spare people repeated questions, accepting longer briefs and an ADR without a spec Unit.
+proposal: PROP-decision-context
+supersedes: [ADR-blueprint-held-direction]
+status: draft
+created_at: 2026-12-26
+---
+
+# [PADR-decision-context] Carry settled decisions in every brief and keep each lasting answer once
+
+## 1. Context & Problem Statement
+
+`ADR-intent-records` settled that agents act on a settled trade-off without asking again and keep an answer for later
+cases. Its instruction reaches only an agent that loads the docs context. A delegate knows what its brief says, and
+briefs carry settled decisions only for one role and never the purpose of the work. An agent without them optimizes
+its part or asks what the person has already decided. An answer given in a `session` task needs a decision record, which
+`ADR-blueprint-held-direction` clause 3 allows only at `spec` depth. That price invites agents to skip the record.
+
+## 2. Decision Drivers
+
+- People are asked as little as possible, and never twice for the same choice.
+- A delegate can serve the purpose without the Host's conversation.
+- Context stays bounded: a delegate gets what can change its assignment.
+- A record states only what a person decided, and no current rule changes without the checks of `spec` depth.
+- One owner per statement and nothing new to operate.
+
+## 3. Considered Options
+
+Delivery of decisions:
+
+- **Links to the docs instruction from each role**: the smallest change, but every leaf then loads the docs context and
+  searches for itself, and the purpose stays with the Host.
+- **Purpose and applicable decisions in every brief, from one shared method** (selected): the caller selects once and each
+  delegate reads a few lines, but a wrong selection reaches every delegate.
+- **A command that assembles a brief from the declarations**: repeatable, but few choices are declared, and what bears on
+  an assignment is a judgment. It can be added later on top of the selected option.
+
+A lasting answer in a `session` task:
+
+- **Raise to `spec` as today**: full checks, but a Unit with a specification, a plan, tasks and a reconcile for one sentence.
+- **Defer the record to a later Unit**: cheap now, but the answer can get lost, against
+  `CAP-DOCS-documentation-ownership#kept-answer`.
+- **Record it in the session, limited to an ADR and an Intent record** (selected): the person who decided is present and
+  sees the recorded priority, but no independent reconcile reads it.
+
+## 4. Decision Outcome
+
+We put the purpose and the applicable settled decisions into every brief and keep a lasting answer where it is given,
+because this spares people repeated questions at the least added context.
+
+Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises a session that only records a lasting answer.
+
+- The Host looks for the purpose and the settled decisions before it chooses an approach, briefs or asks. →
+  `CAP-HARN-agent-guidance` the **Decisions before choices** draft (MUST)
+- A brief carries the purpose and only those decisions that could change the assignment. → `CAP-HARN-agent-guidance` the
+  **Purpose and decisions in a brief** draft (MUST)
+- A delegate acts on them as the user's decisions. → `CAP-HARN-agent-guidance` the **Acting on a brief** draft (MUST)
+- It returns a question only for a changed commitment, a conflict or an open choice beyond its discretion. →
+  `CAP-HARN-agent-guidance` the **Questions from a delegate** draft (MUST)
+- The Host answers from a settled decision where one covers the question. → `CAP-HARN-agent-guidance` the
+  **Answers from settled decisions** draft (MUST)
+- One run records a lasting answer. → `CAP-DLV-delivery-workflows` the **One recorder for a lasting answer** draft (MUST)
+- A session may add the ADR and the Intent record of such an answer. An answer that supersedes an ADR or changes a
+  current rule raises it. → `CAP-DLV-delivery-workflows` the **What a session may write** draft (MAY)
+- A brief stands alone, and isolation is not assumed where a check depends on it. → `CAP-HARN-agent-guidance` the
+  **No assumed isolation** draft (MUST)
+
+## 5. Consequences
+
+- **Positive**: Delegates of both approaches act on the same decisions as the Host. People answer a recurring question
+  once, and keeping the answer costs one commit.
+- **Negative / Risks**: Briefs grow by a few lines. A Host can miss a decision that nobody declared. The delegate's
+  source names and the remark about a missed purpose are the safeguards. A session can record an answer
+  wrongly; the quoted priority in the report lets the person correct it.
+- **Follow-up**: If briefs repeatedly miss a declared decision, reconsider a command that assembles them.
+
+## 6. Confirmation
+
+Bundle tests check that the reference ships, that the common constitution, the payload reference and the Adaptive
+delegation reference name it, and that both statements of the session exception agree. Review only: whether a brief
+holds the right decisions and whether an agent asks needlessly.

@@ -1,7 +1,7 @@
 ---
 id: PROP-decision-context
-title: Bring applicable decisions into each assignment
-summary: "Select decisions for the affected features and give the Host, delegates and reviewers the guidance they need before acting."
+title: Act on settled decisions without asking again
+summary: "Give the Host, delegates and reviewers the purpose and the settled decisions that bear on their work before they choose, let them act without asking again, and keep a lasting answer once."
 status: reviewing
 created_at: 2026-12-25
 target_area: behavior/capabilities/delivery/
@@ -13,9 +13,15 @@ milestone: MS-human-decisions
 depends_on: [SPEC-feature-intent, SPEC-purpose-grouped-docs]
 boundaries:
   owns:
+    - behavior/capabilities/harness/
     - behavior/capabilities/delivery/
+    - behavior/usecases/delivery/
+    - docs/system/architecture/ARCH-04-delivery-strategy.md
+    - docs/system/architecture/ARCH-04-2-delivery-policy.md
+    - docs/reference/background/glossary.md
     - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
     - packages/devkit-development/tests/integration/bundles/
+    - specs/2026-12/20261226-proposal-purpose/feedback/native-role-context-is-not-fresh.md
   excludes:
     - bundles/devkit-essential/
     - packages/devkit-docs/
@@ -23,73 +29,136 @@ task_kind: feature
 workflow: sdd-proposal
 ---
 
-# [PROP-decision-context] Bring applicable decisions into each assignment
+# [PROP-decision-context] Act on settled decisions without asking again
+
+**Purpose.** People decide a project's values, feature trade-offs and lasting commitments once, and agents apply them
+without asking again, so that people have to decide as little as possible. The Host, delegates and reviewers get what
+bears on their work before they choose, because agents that lack that context drift into optimizing something local.
+Assumed: the result misses the point if agents find or receive the decisions and still ask again, or finish their part
+while the outcome the person wanted gets lost. Assumed: it also misses the point if briefs grow until the decisions that
+matter are buried.
 
 ## 1. Background & Hypothesis
 
-Who needs to know when the shared orchestration stance changes? Run
-`uv run devkit docs list --all-namespaces --file bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md`.
-The lookup returns `CAP-DIST-essential-bundle` (`docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:10`).
-The choice facing each reader also depends on how they entered the work.
+A person decided that explicit `/orchestrate` hands off even a small fix and accepted the extra time and tokens. A Host
+now delegates an edit of the shared guidance. Three things can go wrong, and current guidance prevents none of them.
 
-- In adaptive development, the Host keeps discretion where the shared stance is stricter
-  (`ADR-adaptive-host-discretion`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/adaptive-dev.md:13`).
-- Explicit `/orchestrate` carries that stance into a skill with its own delegation rules
-  (`ADR-active-orchestrate-delegation`, `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:92`).
-- An SDD delegate also needs the limits of its assignment
-  (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md:10`).
+- **The delegate never learns of the decision.** `payload.md` of `spec-delegate` asks for settled decisions only for an
+  `implementer`, and only those of the proposal and its PADRs. The Adaptive brief names "governing documents and user
+  constraints" without the purpose of the work. A delegate that shortens the guidance can remove the choice and pass every check.
+- **The delegate learns of it and asks anyway.** The rules to act on a settled trade-off
+  (`CAP-DOCS-documentation-ownership#settled-trade-off`, `CAP-DOCS-documentation-ownership#reasons-to-ask`) reach only
+  an agent that loads the docs context and reads `intent-writing`. A leaf loads neither.
+- **The answer gets lost or costs too much to keep.** A question of a worker passes through its `worker` envelope and
+  the Host. The answer stays in an `answer` envelope of that Unit, where no later task looks. In a `session` task the
+  answer needs a decision record, which raises the task to a spec Unit with three documents and a reconcile.
 
-We expect readers to find all applicable decisions with less reading if the Host combines the
-request and explicit feature scope with file ownership and follows only relevant references.
-A fresh delegate should reach the same conclusion without inheriting the Host's conversation.
+The lookup alone is not enough either. At this head `devkit docs choices` knows four declared choices in the areas
+`delivery` and `distribution` and none in `documents`; devkit has no Intent record yet. Most decisions stand in ADRs and
+in the rules that cite them.
+
+## Source feedback
+
+- `FB-native-role-context-is-not-fresh`: this work receives its guidance part, a subagent described as fresh that
+  received the coordinator's messages. It is resolved when the text below is in place and verified.
 
 ## 2. Technical Spike Questions
 
-1. Can a planner starting with the shared file identify both the Adaptive and explicit
-   `/orchestrate` consequences? Reverse the lookup from a small fix and its test before paths
-   are known. With subagents available and no intervening decision, the Adaptive Host may do
-   both or delegate. Under explicit `/orchestrate` the coordinator hands off both together.
-   Fail the trial if either rule becomes universal.
-2. Give a reviewer a change spanning a shared file and a package-specific file. Agree on the
-   relevant project and package decisions before the trial. Count missed decisions, unrelated
-   bodies opened and duplicate passages sent. Repeat with an unrelated package added.
-   Its presence should change neither the brief nor the bodies opened.
-3. Remove one entrypoint, make a second link ambiguous and supersede a cited decision.
-   Can a fresh reader recover the current choice or identify the precise gap without claiming
-   that no constraint applies? Repeat with a task that has only an explicit user instruction.
+All are answered; section 3 holds the answers.
+
+- **Q1**: Which text reaches every delegate of both approaches without a new read? The common constitution that
+  `devkit get-context development` returns: every spec and Adaptive role file runs that command.
+- **Q2**: Can a shared file lead to every feature it serves? `devkit docs list --file` on the shared orchestration stance
+  names only `CAP-DIST-essential-bundle`. The choices of that owner name the subject `delegation`, and
+  `devkit docs choices --subject delegation` returns the Adaptive and the explicit choice. So the lookup goes from path
+  to owner to subject.
+- **Q3**: What does spec depth protect when a session records an answer? Section 3.4.
 
 ## 3. Proposed Design & Impact
 
-Start from the task, affected features, package scope and explicit invocation. As paths emerge,
-use `CAP-DOCS-document-lookup#entrypoint-owner-query` to find candidate owners across namespaces
-(`packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py:86`).
-Check which features consume each shared source and which sources govern each feature.
-Keep all applicable matches and explain conflicts that scope alone cannot resolve.
+`PADR-decision-context` holds the decision and the options. `target-docs.md` holds the rule drafts and texts.
 
-Use the arrangement from `SPEC-purpose-grouped-docs` and the trade-offs from `SPEC-feature-intent`.
-Read summaries first. Open the relevant Steering topic, Intent passage and current rule at its
-capability or invariant document. Follow an ADR when the rationale, authority or supersession
-matters. Distinguish proposed direction from current obligations.
+### 3.1 One owner for the method
 
-- Before SDD Planning or an Adaptive choice, give the Host the applicable outcome, protected
-  choices, limits and source for each decision. Include who can change it.
-  Refresh these when the task or evidence changes.
-- At dispatch, include only what bears on the assignment. Cite full IDs and passages or the
-  location of ID-free guidance. Supply the necessary facts directly to a brief-only role.
-  Keep the delegate's permissions and write boundaries intact.
-- At review, repeat selection against the actual affected behavior and files. Identify the
-  sources examined and any unresolved coverage. Continue independently authorized work.
+A new reference `context/settled-decisions.md` in the `development` bundle serves SDD and Adaptive work, like
+`context/shared-code.md`. It covers four moments: find what bears on the work, brief an agent, act on a brief, keep an
+answer. One bullet in the common constitution tells a delegate how to act on its brief and sends everyone who chooses an approach,
+briefs or asks to the reference. Other texts link to it.
 
-Reuse the direct links and coverage limits of `SPEC-adaptive-decision-tracking` when a premise
-changes (`CAP-DLV-adaptive-development`, `docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md:272`).
-Keep that impact review read-only.
+### 3.2 What a brief carries and what a delegate does with it
+
+Every brief carries two things beside its goal and boundaries:
+
+- **Purpose**: who should be better off and what improves for them.
+- **Do not re-ask**: each settled decision that could change this assignment, with the cases it covers, what stays open
+  and its source. A decision that cannot change the assignment stays out.
+
+The delegate acts on them as the user's own decisions, also in a case no example names. It chooses reversible means
+itself. It returns a question only if going on would change a settled decision, two of them conflict, or an open choice
+would set a new value, a lasting cost or a protected freedom. It finishes the independent part first. If the assignment
+as written would miss the purpose, it says so. That sentence addresses the local optimization the user observed.
+
+Reviewers get the same two things as the contract, without the Host's opinion of the change. `moonshot` keeps its own
+brief.
+
+### 3.3 Questions and lasting answers
+
+The Host answers a returned question itself when a settled decision covers it. It asks the user the rest in one round,
+with the cases that each option covers. If the answer covers later cases, the run that folds it writes the decision
+record and the Intent record once. The `answer` envelope names that record.
+
+### 3.4 A session may record an answer
+
+| What spec depth gives | Needed for an answer the user just gave? |
+| --- | --- |
+| A written agreement before work | No. The answer is the agreement. |
+| Independent reconcile of contract and code | No, while no current rule changes. |
+| Review of the text | Kept: the session review and `devkit rules check` cover it. |
+| Correction by the person | Kept: the final report quotes the priority, and `dev-integration` still applies. |
+
+A `session` task may therefore add the ADR and add or widen the Intent record that cites it, in a commit of its own and
+also beside a code change. An answer that supersedes an ADR or changes a current rule still raises the task to `spec`,
+because then contract and code can disagree. No gate is added.
+
+### 3.5 Isolation
+
+Guidance says two things. A brief must stand alone, and a host may still copy messages of the coordinator into a native
+subagent. A check that must be blind asks the role for every other input it received and does not count as blind if there was
+one. A separate session is the way to a blind check. Changing what a host copies is outside devkit.
+
+### 3.6 Planning decisions
+
+1. The delegate rule stands in the common constitution and not in each role file, because every role already loads it.
+2. The existing name **Do not re-ask** is kept and widened from leaves to every delegate, so no second block appears.
+3. An empty lookup is reported in the brief as "none found" with the places searched, so a delegate can tell it from an omission.
+4. No CLI change. The lookup commands exist, and what bears on an assignment is a judgment.
+5. A question keeps its present channel: the `worker` envelope for a worker, the role's own return
+   for every other delegate.
+
+### 3.7 What siblings can rely on
+
+- `PROP-orchestration-intent` writes records in the form of `intent-writing`. A record becomes part of a brief through the
+  lookup by owner or subject. This proposal needs none of its records.
+- `PROP-decision-review` can rely on reviewers receiving the purpose and the settled decisions with their sources. How
+  a reviewer compares cumulative changes with them is its scope.
+- `PROP-invariant-documents` can move rules to other owners. The method goes from path to owner and names no document
+  kind beyond ADR and Intent record.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Retain the guidance only if fresh readers pass the shared and package cases without loading
-the entire decision history. Revise the selection method if either entry loses a protected choice.
+Development runs one small check on the final text (`MAT-decision-context-reader-check` holds the Planning run): a
+reader with a brief on a subject other than the example's acts on a covered case without a question and returns one when the assignment would remove a protected
+choice. A failure leads to better wording and never to dropping the method. The reader may have received messages of the
+coordinator, so the result does not count as blind.
+
+Retire the reference when a host or the docs bundle delivers applicable decisions into each brief by itself.
 
 ## Non-Goals
 
-**Scope Excluded**. No new dependency graph, mandatory decision register, universal prompt,
-change to rule ownership or change to either delegation policy.
+1. **Scope Excluded**: a dependency graph, a decision register, a universal prompt, a new gate or a new command.
+2. **Scope Excluded**: edits of the shared orchestration stance, the `/orchestrate` skill and the docs bundle. Work under
+   `/orchestrate` in a project with the `development` bundle still loads the common constitution.
+   - **When to Reconsider**: a project uses `/orchestrate` without the `development` bundle and loses decisions.
+3. **Scope Excluded**: the comparison of cumulative changes with human decisions (`PROP-decision-review`), Intent records
+   for devkit features (`PROP-orchestration-intent`), and any change to delegation policy or rule ownership.
+4. **Scope Excluded**: a link to a milestone goal as a requirement. A milestone stays the cross-check that the purpose rules describe.
