@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-author-guidance-clarity
-status: pending
+status: resolved
 targets: []
 formal_docs:
   design: "none: The scaffold comment creates no section or persisted field. The body classifier is unchanged."
