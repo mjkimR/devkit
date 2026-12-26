@@ -20,7 +20,7 @@ Each task writes the rule drafts its contract-marked tests name into their owner
   - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/lens-fan-out.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/review-loop.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md`, `packages/devkit-development/tests/integration/bundles/spec/`, `docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md`, `docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md`
   - _Requirements: AC-02, AC-04, AC-05_
   - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles/spec`
-- [ ] **Task 4**: Replay the `PROP-feature-intent` draft with one fresh `challenger` and record the result
+- [x] **Task 4**: Replay the `PROP-feature-intent` draft with one fresh `challenger` and record the result
   - **_Boundary**: `specs/2026-12/20261226-proposal-purpose/materials/challenger-replay.md`
   - _Requirements: AC-06_
   - **Verification**: the record holds the prompt, the answer, the verdict against AC-06 and the limits
