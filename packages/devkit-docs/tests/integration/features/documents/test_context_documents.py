@@ -11,8 +11,10 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 import pytest
+from click.testing import CliRunner
 from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.errors import ConfigError
+from devkit_dist.cli import cli as devkit_cli
 from docs_support.types import Write
 
 from devkit_docs.base.errors import DocsConfigError
@@ -295,13 +297,27 @@ def test_mixed_layout_nonindexed_paths_never_need_contents(workspace: Path, writ
         assert not index.problems
 
 
-@pytest.mark.parametrize("args", [(), ("--for", "packages/api")])
-def test_project_goals_leave_background_and_hints_intact(project: Path, args: tuple[str, ...]) -> None:
-    before = _context(project, *args)
+@pytest.mark.parametrize("package", [False, True])
+def test_project_goals_leave_background_and_hints_intact(monorepo: Path, package: bool) -> None:
+    runner = CliRunner()
+    sync = runner.invoke(devkit_cli, ["sync", "-w", str(monorepo)])
+    assert sync.exit_code == 0, sync.output
+    for directory in ("docs/reference/background", API, WEB):
+        (monorepo / directory / "term.md").write_text(_steering("Term", "Check the name."))
+    command = ["get-context", "docs", "-w", str(monorepo)]
+    if package:
+        command.extend(["--for", str(monorepo / "packages/api")])
+    original = runner.invoke(devkit_cli, command)
+    assert original.exit_code == 0, original.output
+    before = json.loads(original.output)
+    assert len(before["documents"]) == (2 if package else 1)
+    assert len(before["documents_elsewhere"]) == (1 if package else 2)
     for root in ("docs", "docs/packages/api"):
-        directory = project / root / "direction/steering"
+        directory = monorepo / root / "direction/steering"
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "access.md").write_text("Keep checkout usable with a keyboard.")
         (directory / "price.md").write_text(_steering("Price", "Show fees before payment."))
-    assert _context(project, *args) == before
+    after = runner.invoke(devkit_cli, command)
+    assert after.exit_code == 0, after.output
+    assert json.loads(after.output) == before
     _bounded(before, 2)

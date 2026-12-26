@@ -130,6 +130,28 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
 
 ## Steering documents
 
+- Put short project goals, principles, design philosophy and non-goals directly in `docs/direction/steering/`.
+  Use one ID-free Markdown file per topic. No header, summary, sections, link or declaration is required.
+  For example, `access.md` can contain just “Keep checkout usable with a keyboard.”
+- Keep local values in `direction/steering/<area>/` or under a registered package's own docs root.
+  Keep one key per root and kind across areas. Preserve the original source and the project grant.
+  A package refinement names the exact project passage it refines.
+- For a governing value, follow “Who can change a commitment?” above.
+  Keep recurring trade-offs, accepted costs and open choices in Intent. A link alone adopts no scope.
+  Fence literal declaration examples so the reader of declared choices skips them.
+
+```text
+Subject: checkout
+Owning area: payments
+Scope: all
+Choice: #access
+Basis: The project owner requires keyboard access throughout checkout.
+
+## Access
+Keep every payment step usable without a pointer.
+```
+
+
 - Put project background in `docs/reference/background/` and package background for a registered namespace in
   `docs/packages/<name>/reference/background/`. Use one Markdown file per topic with only `title` and a one-sentence
   English `summary` saying when to read it, no `id`. See `devkit rules explain RULE-steering-documents`.

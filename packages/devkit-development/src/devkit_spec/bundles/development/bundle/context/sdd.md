@@ -18,6 +18,11 @@ instructions take precedence. Never end the user's session on your own.
 
 ## 1. Context
 
+- At the start of each proposal Planning turn, read project Steering in full before framing options.
+  For direct specification or Development, read before framing options for any new or reopened design,
+  including during a repair. Follow “Read project Steering” in `.devkit/managed/development/context/project-steering.md`.
+  Early Scout evidence can still run independently.
+
 - Read this guide once per agent context before development work, including work started without a skill, and each
   relevant instruction listed with it before the action it governs. If an instruction conflicts with a mandatory
   check, follow the check and report the conflict.

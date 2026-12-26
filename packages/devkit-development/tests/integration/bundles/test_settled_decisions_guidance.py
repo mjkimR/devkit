@@ -1,4 +1,4 @@
-"""Settled decisions reach every agent, stay recommendations in Adaptive work and are kept once (SPEC-decision-context)."""
+"""Settled decisions reach every agent, preserve Adaptive discretion outside project reading and are kept once (SPEC-decision-context)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from spec_support.bundle_text import BUNDLE, raw, text
 from devkit_spec.features.proposals.services.body import carry_proposal_body, ensure_ac_ids
 from devkit_spec.features.proposals.usecases.specs import spec_files
 
+STEERING = "context/project-steering.md"
+READING = f"`.devkit/managed/development/{STEERING}`"
 CONTEXT = "context/settled-decisions.md"
 DEPLOYED = f"`.devkit/managed/development/{CONTEXT}`"
 DELEGATION = "skills/adaptive-dev/references/delegation.md"
@@ -85,15 +87,16 @@ def test_every_sdd_brief_carries_the_purpose_and_the_decisions() -> None:
 
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#recommended-in-adaptive-development")
-def test_adaptive_development_gets_recommendations_and_no_further_limit() -> None:
+def test_adaptive_decision_lookup_stays_optional_outside_the_steering_read() -> None:
     assert_rule(raw(CONTEXT), "in adaptive development these steps are recommendations", "one line can be enough")
     assert_rule(_section(DELEGATION, "Brief"), "recommended when", "purpose", DEPLOYED, "this is no further limit")
     assert_rule(
         raw("AGENTS.md"), "as a delegate", "in adaptive development", "are recommendations", "bind there as before"
     )
     limits = _section(DELEGATION, "Limits")
-    assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
-    assert "settled" not in limits.lower() and "purpose" not in limits.lower()
+    assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4", "5"]
+    assert all(term not in limits.lower() for term in ("purpose", "brief", "settled"))
+    assert_rule(limits, "if you set direction", "scope and reuse", READING)
 
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#explicit-orchestration-unchanged")
@@ -345,3 +348,48 @@ def test_an_execution_limit_travels_with_the_scenario_without_becoming_a_human_d
     assert scenario in files["spec.md"].split("## 4. Acceptance Criteria")[1].split("## 5.")[0]
     assert "two transfers" not in carried.notes
     assert "AC-02" in files["tasks.md"]
+
+
+def test_designers_reuse_only_complete_current_project_readings() -> None:
+    read = raw(STEERING)
+    assert_rule(read, "project root", "even when working in a package", "direct entries", "docs/direction/steering/")
+    assert_rule(read, "every active direct regular", "*.md", "in full", "README.md", "free prose", "declared values")
+    assert_rule(read, "without a status as active", "retired, rejected and superseded", "proposals as direction only")
+    assert_rule(read, "never select by summary", "package and area values separately", "background on demand")
+    assert_rule(
+        read, "same context", "current inventory", "content revisions", "new and changed", "removed or inactive"
+    )
+    assert_rule(read, "reassess", "context loss or uncertain freshness", "repeat the full read")
+    assert_rule(read, "missing directory as empty", "never follow symlinks")
+    assert_rule(read, "incomplete", "report the gap")
+    assert_rule(read, "only the affected choice", "authorized reader", "independent work", "only permitted guidance")
+    assert_rule(read, "reversible means", "Intent", "project grant", "moves or disappears", "unresolved departures")
+
+
+def test_sdd_planning_and_specification_reach_project_goals_before_options() -> None:
+    planning = raw("skills/spec/references/planning.md").split("## Evidence recheck")[0]
+    assert_rule(planning, "the start of each turn", "`direct` Host or `planning-worker`")
+    specify = raw("skills/spec-specify/SKILL.md").split("## 2.")[0]
+    for entry in (planning, specify, raw("context/sdd.md")):
+        assert_rule(entry, READING, "read project Steering in full", "before framing options")
+    assert_rule(specify, "direct spec", "new or reopened design")
+    assert_rule(raw("context/sdd.md"), "direct specification or Development", "during a repair")
+    assert_rule(raw(STEERING), "settled design", "fix a typo", "skip the full read")
+
+
+def test_adaptive_read_precedes_the_representative_check_after_routing() -> None:
+    entry = raw("skills/adaptive-dev/SKILL.md")
+    step = entry.split("3. Identify what the user asked", 1)[1].split("\n4. ", 1)[0]
+    assert entry.index("Continue here only for `adaptive-dev`") < entry.index("3. Identify what the user asked")
+    assert step.index(READING) < step.index("[representative check]") < step.index("references/discovery.md")
+    for route in (step, raw("context/adaptive-dev.md")):
+        assert READING in route
+        assert_rule(route, "at the outset", "before defining success", "framing options", "first experiment")
+        assert "specific action" in route
+        assert_rule(route, "new or reopened design", "transfer or resume")
+    assert_rule(raw("AGENTS.md"), "timing binds in both approaches", READING)
+    assert_rule(raw("AGENTS.md"), "recommendations", "outside the project Steering requirement")
+    assert_rule(raw("context/adaptive-dev.md"), "routine fixes", "settled design", "no full read")
+    brief = _section(DELEGATION, "Brief")
+    assert_rule(brief, "before splitting", "governing ID-free topic", "absolute path", "return conflicts")
+    assert_rule(brief, "fresh designer", "whole project collection", "settled implementation", "unrelated aspiration")

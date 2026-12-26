@@ -14,6 +14,9 @@ description: Writes or rewrites a spec's spec.md from a feature request or defec
 
 ## 1. Prerequisites
 
+- Before framing options for a new or reopened design, including in a direct spec, read project Steering
+  in full by “Read project Steering” in `.devkit/managed/development/context/project-steering.md`.
+
 - Check overlap with active specs (`devkit docs list spec`) and the Living Spec. Start at the affected entry,
   then use `devkit docs list --file <path>` and `devkit docs refs <ID> --direction in`. Completed specs are history, not inputs.
 - Read `devkit spec policy` and the `contract-authoring` and `living-spec-writing` instructions (paths from

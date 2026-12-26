@@ -25,7 +25,7 @@ def test_the_constitution_item_names_both_directories_and_the_for_request() -> N
     items = [item for item in _items((BUNDLE / "AGENTS.md").read_text()) if "`docs/reference/background/`" in item]
     assert len(items) == 1, items
     assert_rule(items[0], "`docs/packages/<name>/reference/background/`", "registered namespace", "working directory")
-    assert_rule(items[0], "`documents_elsewhere`", "other packages", "steering directories")
+    assert_rule(items[0], "`documents_elsewhere`", "other packages", "background directories")
     assert_rule(items[0], "`documents_elsewhere`", "`uv run devkit get-context docs --for <dir>`")
 
 
@@ -152,3 +152,14 @@ def test_living_spec_writing_defines_steering_documents() -> None:
         and "steering documents carry no id" in guide
     )
     assert "behavior goes in capabilities and evidence in materials" in guide
+
+
+def test_project_direction_is_free_prose_with_optional_scoped_values() -> None:
+    assert_rule(raw("AGENTS.md"), "`docs/direction/steering/`", "living-spec-writing")
+    section = raw("instructions/living-spec-writing.md").split("## Steering documents")[1].split("## Glossary")[0]
+    assert_rule(section, "directly", "ID-free", "no header", "access.md", "keyboard")
+    assert_rule(section, "direction/steering/<area>/", "one key per root", "exact project passage", "project grant")
+    assert_rule(section, "Intent", "adopts no scope", "fence literal declaration examples")
+    before, example = section.split("```text", 1)
+    example, after = example.split("```", 1)
+    assert "Choice: #access" in example and "Choice:" not in before + after

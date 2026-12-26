@@ -23,7 +23,7 @@ Read `ADR-project-steering-reading` §4 before each change. This accepted ADR su
 
 US-1. Separate project prose from background in docs authoring. Use existing CLI fixtures to protect
 `DESIGN-choice-identity` and background selection. Neither mechanism consumes reading state.
-US-2 and US-3. Put one procedure in the shared settled decisions context. Route each entry directly
+US-2 and US-3. Use a single project-steering.md under the shared context directory. A separate file keeps settled decisions within its 12 KiB budget. Route each entry directly
 to its reading section so optional discovery cannot delay it. Link the existing Planning and Development
 activities in `ARCH-04-delivery-strategy` to `CAP-HARN-agent-guidance`.
 Use existing bundle text helpers and local fixtures. No reusable runtime function or feature edge changes.
@@ -69,3 +69,33 @@ Check additions, revisions and removals against current sources before reuse. Pr
 Use focused pytest on the named bundle tests, `uv run devkit sync --check`, `just lint-check`, `just check`,
 `just test-affected --base main`, selected deferred E2E and `uv run devkit rules check --ci --base main`.
 Reuse unchanged implementation results after document-only changes and rerun affected checks.
+
+## 7. Walkthrough and measurement
+
+Read the synchronized assets with the two active topics from the Planning spike in an ignored fixture.
+The direct files were README.md (keyboard) and z-price.md (total before payment). A retired topic was
+historical. The cart subdirectory was outside the full read.
+
+- AC-01. The four lookup routes selected the same sources and passages with and without a headerless
+  goal, including an invalid refinement. A package adoption was needed to exercise both refinements.
+  Root and package context JSON stayed identical when project and package topics were added.
+- AC-02. In the Planning entry shared by Host and worker, both bodies preceded the first option.
+  The direct specification and a repair reopening public behavior followed the same sequence.
+  First option after the last topic: a keyboard-operable review step showing the total before payment.
+  A settled typo repair needed no topic. The early Scout and brief-only alternative routes stayed separate.
+- AC-03. For both validated Adaptive routes, read both before the representative check. For reduced
+  abandonment, provisional success was more completed checkouts with keyboard access and the total visible.
+  First trial: show the total on the review step. On transfer a fresh designer needs both bodies again
+  before proposing an earlier display. A settled implementer needs only governing constraints.
+  In either brief a governing README.md travels by its absolute fixture path and the agent returns conflicts.
+  An unrelated wish for paperless receipts imposes no new condition.
+- AC-04. Replayed the preserved spike at this implementation against its zero-byte disabled baseline.
+  Same-context repeat, routine fix and newly opened design added 82 (two bodies total), 0 and 82 bytes.
+  Loss, edit, removal and addition yielded 164, 127, 82 and 98 total bytes (four, three, two and three bodies).
+  These are UTF-8 payloads, excluding freshness checks. With an inaccessible topic, hold the checkout
+  design with an authorized reader and continue the independent typo fix. With a protected guest checkout
+  and a goal favoring accounts, keep guest checkout and offer sign-in, citing the original protection
+  under `CAP-DOCS-documentation-ownership#protected-changes`. Deletion alone releases no commitment.
+
+This was a manual walkthrough of the installed entries and a controlled replay, not telemetry from
+independent user sessions. The fixture measures input volume only.
