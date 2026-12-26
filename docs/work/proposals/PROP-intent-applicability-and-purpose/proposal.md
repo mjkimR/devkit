@@ -2,7 +2,7 @@
 id: PROP-intent-applicability-and-purpose
 title: Find applicable Intent and trace broader purposes
 summary: Explain each applicable choice and its sources separately from the wider purposes it serves.
-status: draft
+status: reviewing
 created_at: 2026-12-26
 size: L
 planning_effort: medium
