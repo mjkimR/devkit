@@ -1,0 +1,59 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T03:39:49.825536Z'
+status: completed
+summary: 'Independent reviewer: no P1, 3 P2, 4 P3; nothing normative was lost with the removed table'
+findings:
+- issue: A session reclassification of a claimed draft can lose open feedback and PADRs that exist only on the plan branch
+  evidence: skills/spec/references/proposal-rejection.md:26
+  failure_condition: The branch holds open feedback or a PADR that the base lacks and is discarded
+  suggested_action: Check the conditions on both refs and move branch-only open feedback
+  resolution: open
+  severity: P2
+- issue: The use case names a rejection as the only exception to the Planning-branch refusal
+  evidence: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md:121
+  failure_condition: An agent refuses a confirmed reclassification
+  suggested_action: Name both exceptions in 2c and 2d
+  resolution: open
+  severity: P2
+- issue: Deletion and discard are not conditional on the plan branch the user saw
+  evidence: INV-request-ownership#single-publication
+  failure_condition: The branch moves after the confirmation and unseen work is discarded
+  suggested_action: Compare the tip before publishing and before deleting the branch
+  resolution: open
+  severity: P2
+- issue: The worked example repeats outcomes of the recording lookup
+  evidence: docs/system/domain/delivery/DOMAIN-feedback-lifecycle.md
+  failure_condition: A later change of the policy leaves the example stale
+  suggested_action: Drop the outcomes
+  resolution: open
+  severity: P3
+- issue: The marker text of devkit-core names capability rules only
+  evidence: libs/devkit-core/pyproject.toml:25
+  failure_condition: The help differs between packages
+  suggested_action: Change it
+  resolution: open
+  severity: P3
+- issue: The partial supersession leaves the limit to a draft before Planning in force
+  evidence: docs/decisions/records/2026-11/20261102-delivery-classification.md:27
+  failure_condition: A reader of the older decision refuses the case
+  suggested_action: Add that limit to both statements
+  resolution: open
+  severity: P3
+- issue: The rule does not say that the draft status is read on the plan branch
+  evidence: INV-request-ownership#session-reclassification
+  failure_condition: A proposal in review counts as eligible
+  suggested_action: Name the branch
+  resolution: open
+  severity: P3
+assumptions:
+- 'scope: main..330aad9d5 and the landed commit 709c29e0c'
+unverified_areas:
+- Tests and digests, which the Host runs
+checks: {}
+diff_scope:
+  base: ca34adbb9819c8762aebc9f9e5798b5f4d7242f4
+  head: 330aad9d53641fde429167dc2541b8a7f7628681
+activity_effort: medium

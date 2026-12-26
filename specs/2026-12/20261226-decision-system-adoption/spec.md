@@ -2,7 +2,7 @@
 id: SPEC-decision-system-adoption
 title: Apply the decision system to devkit's own documents
 summary: 'Bring the remaining devkit documents and guidance in line with rule ownership and settled decisions: one owner for the feedback lookup, sweeps that read invariant documents and lookups before a question.'
-status: in-progress
+status: completed
 created: 2026-12-26
 related_capabilities: [CAP-DLV-project-policy, CAP-DLV-delivery-workflows, CAP-DLV-backlog-and-milestones, CAP-DLV-maintenance-sweep, CAP-HARN-shared-code]
 related_usecases: []
