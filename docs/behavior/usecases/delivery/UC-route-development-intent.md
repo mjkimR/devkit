@@ -126,8 +126,9 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   omits it from active policy; no intent gate is requested (`CAP-DLV-project-policy`); resumes at step 7.
 - **6c.** The user withdraws the task instruction: the agent starts no further work; the use case ends.
 - **\*a.** During Development, a `session` task turns out to need a lasting design record, a contract change or a
-  Living Spec change: the agent raises the depth to `spec` itself under `depth_escalation=auto`, or after the user's
-  confirmation under `ask`, and a worker reports the need as a problem instead (`CAP-HARN-agent-guidance`,
+  Living Spec change, other than the planned direction and the record of a lasting answer that
+  `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts` allows: the agent raises
+  the depth to `spec` itself under `depth_escalation=auto`, or after the user's confirmation under `ask`, and a worker reports the need as a problem instead (`CAP-HARN-agent-guidance`,
   `CAP-DLV-project-policy`); the agent adds a spec Unit on `dev-<slug>` in the current work environment with no close,
   new slug or new worktree, first starting that branch in the current checkout when it is missing, which carries the
   uncommitted changes over (`CAP-WT-task-worktrees`), and records the agreed intent, depth escalation reason and the work so far in `spec.md`; resumes at
@@ -260,8 +261,9 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ### Scenario 14: A session that needs a contract change is raised to `spec`
 - **Covers**: \*a
-- **Given**: a `session` task turns out to need a contract change or a Living Spec change during Development, and the
-  policy reports `[ROUTING_POLICY: depth_escalation=auto]`
+- **Given**: a `session` task turns out to need a contract change or a Living Spec change during Development, beyond an
+  ADR and an Intent record of a lasting answer that changes no current rule, and the policy reports
+  `[ROUTING_POLICY: depth_escalation=auto]`
 - **When**: the agent raises its depth
 - **Then**: it adds a spec Unit with `devkit spec new <slug>` on `dev-<slug>` in the current work environment (first
   starting that branch with `devkit worktree start dev-<slug> --no-worktree`, which carries the uncommitted changes,

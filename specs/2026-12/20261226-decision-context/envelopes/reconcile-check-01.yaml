@@ -1,0 +1,34 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T17:06:38.409898Z'
+status: completed
+summary: The 11 targets match the bundle texts and carry every rule draft; the ADR states the same decision as at the base and the formal reasons hold. Two P2 and one P3, no P1.
+findings:
+- issue: Two use cases for closing Development do not carry the ADR and Intent record of an answer given for later cases.
+  evidence: UC-handle-delivery-problems-and-exceptions 5c; UC-resolve-stale-activity-branches 5c and Scenario 10; CAP-DLV-delivery-workflows rule 49
+  failure_condition: An agent closes by these use cases, discards the branch and loses the record; a later task asks again.
+  suggested_action: Add the records to both 5c paths and add the file as a target.
+  resolution: open
+  severity: P2
+- issue: The accepted PROP-invariant-documents replaces the session rule in full from its old wording, without the lasting-answer permission.
+  evidence: docs/work/proposals/PROP-invariant-documents/target-docs.md:350-360 against docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md:138-148
+  failure_condition: Its Development writes the draft as given and the permission disappears while the ADR and the bundle still state it.
+  suggested_action: Merge the sentence into that draft or record feedback and name it in reconcile.md.
+  resolution: open
+  severity: P2
+- issue: Nothing says that a kept answer's ADR must not name the dropped proposal, while the retirement check accepts exactly one new accepted ADR that does.
+  evidence: packages/devkit-development/src/devkit_spec/features/governance/services/retirement.py:109-123; depth-and-close.md Close step 1
+  failure_condition: An abandon commit with a kept ADR that names the proposal is refused.
+  suggested_action: Say that only the rejection ADR names the dropped proposal.
+  resolution: open
+  severity: P3
+assumptions:
+- native reviewer subagent; it disclosed copied coordinator messages and does not count as blind
+checks:
+  tests: PASS 14/14 test_settled_decisions_guidance.py
+  rules: PASS devkit rules check --ci --base 4cbb9c375
+diff_scope:
+  base: 4cbb9c37573eba4450aa02f5e8533db916aca6db
+  head: c9e2a4be9e415eff59e54061a470cbd0fc3eff87

@@ -159,7 +159,7 @@ reports a broken declaration, and `FB-direction-records-references-unchecked` tr
 
 ### Siblings
 
-- `PROP-decision-context` can rely on the keys `global/intent/adaptive-delegation` and `global/intent/explicit-delegation`
+- `SPEC-decision-context` can rely on the keys `global/intent/adaptive-delegation` and `global/intent/explicit-delegation`
   and on the owner query. Bringing them to the Host and its delegates is its work.
 - `PROP-decision-review` can use the `Ask first` examples as cases, above all the two edits that no wording test finds.
   Comparing cumulative changes with a decision is its work.

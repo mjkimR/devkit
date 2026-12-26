@@ -32,7 +32,7 @@ Append after the last rule of the review rules.
    follow-up and prompts no question.
 
 Entrypoints: `roles/challenger.md`, `skills/spec-review/SKILL.md` and `skills/spec/references/planning.md` of the
-`development` bundle, and the reference `context/settled-decisions.md` that `PROP-decision-context` creates there.
+`development` bundle, and the reference `context/settled-decisions.md` that `SPEC-decision-context` creates there.
 
 ### `CAP-DLV-adaptive-development`
 
@@ -113,6 +113,6 @@ Item 6 in Step 2:
 | --- | --- | --- |
 | Architecture | Unaffected: roles, stages, gates and effort rules stay. | Search for "challenger", "code-reviewer", "spec-review" and "human decision" in `docs/system/architecture/`: `ARCH-04-delivery-strategy` lines 129-130 set who reviews at which effort, and `ARCH-04-1-ecosystem-boundaries` lists the roles |
 | Use cases | Unaffected: `UC-plan-and-hand-off-a-proposal` step 3 and `UC-drive-development-to-integration` step 3 name the reviews, not their questions. | The same search in `docs/behavior/usecases/delivery/` |
-| Domain | Unaffected: no term, identity or lifecycle changes. "Settled decision" enters the glossary with `PROP-decision-context`. | The same search in `docs/system/domain/` |
+| Domain | Unaffected: no term, identity or lifecycle changes. "Settled decision" enters the glossary with `SPEC-decision-context`. | The same search in `docs/system/domain/` |
 | Design | Unaffected: no format, command or component changes. | The change is guidance text |
 | Operations | Unaffected: no operator step changes. | The change is guidance text |

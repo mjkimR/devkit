@@ -62,7 +62,7 @@ capabilities:
   or as a follow-up draft proposal (`CAP-DLV-delivery-workflows`); the use case ends and the work continues.
 - **1c.** The task is `session` depth: the agent reports the problem in the conversation, writes no record and does
   not integrate the change (`CAP-DLV-delivery-workflows`); the use case ends. A `session` task that needs a lasting
-  record instead raises its depth (`UC-route-development-intent`, extension \*a).
+  record beyond that of a lasting answer instead raises its depth (`UC-route-development-intent`, extension \*a).
 - **3a.** The envelope or the emergency commit itself cannot be written (a denied approval or record): the executor
   stops, preserves the state and returns `failed` with the cause, the commands tried, the recovery, the actual last
   commit, the dirty paths and the missing records, never an invented committed result; the agent blocks that return
@@ -74,7 +74,8 @@ capabilities:
   reports a blocker and the use case ends.
 - **5c.** The recovery needs the agreed goal, scope or contract changed, or the direction is unviable: the user
   decides a close (depth escalation to a new draft, supersede or abandon), committed to the base as Backlog work
-  after feedback retirement; the agent closes the pull request and remote branch and drops the unmerged branch with
+  after feedback retirement, with the ADR and Intent record of each answer the user gave for later cases
+  (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`); the agent closes the pull request and remote branch and drops the unmerged branch with
   `devkit worktree finish --discard`, which never removes a worktree with uncommitted changes
   (`CAP-HARN-agent-guidance`, `CAP-WT-task-worktrees`); the use case ends.
 - **6a.** The `resolution` names a `worker` envelope that carries no problem: the system refuses with

@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T17:08:00.086280Z'
+status: completed
+summary: 'Self-verified by the implementer after reconcile-check-01: the whole reflection was compared again with the diff. All three findings are resolved: both close use cases carry the kept answer, FB-invariant-documents-drops-lasting-answer records the needed merge outside the write scope, and the close and rejection texts keep the dropped proposal out of a kept ADR. The 12 targets agree with the bundle texts.'
+findings: []
+checks:
+  tests: 'PASS 908 passed: packages/devkit-development/tests/integration/bundles'
+  rules: PASS devkit rules check
+diff_scope:
+  base: 4cbb9c37573eba4450aa02f5e8533db916aca6db
+  head: 96bd921b2c13d7976f3f50cf4be5bb47ef3dfbcc

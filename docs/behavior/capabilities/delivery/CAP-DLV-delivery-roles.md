@@ -43,7 +43,8 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
    the Host in `direct` mode MUST own its assignments and the combined result (`ADR-spec-worktree-orchestrator`).
 4. **Settled decisions in leaf briefs**: WHEN assigning a leaf, the orchestrator MUST supply the activity worktree,
    baseline HEAD, wave and task IDs, ACs, literal scopes, reserved outputs, permitted read-only checks, current
-   interface, prior handoff and settled proposal or PADR decisions in a **Do not re-ask** block.
+   interface, prior handoff, and the purpose and the settled decisions, those of the proposal and its PADRs included,
+   by `CAP-HARN-agent-guidance#purpose-and-decisions-in-a-brief`.
 5. **Leaf authority**: WHILE implementing, a leaf MUST limit writes to its assigned paths, run only permitted
    read-only checks and return actual changed paths by task, checks and results, omitted checks and reasons,
    deviations and blockers. A necessary edit outside its scope goes back to the orchestrator.

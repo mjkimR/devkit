@@ -1,0 +1,40 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T16:59:08.775097Z'
+status: completed
+summary: 'REVISE: four text findings, no P1. AC-01, 02, 03, 05, 06 and 08 hold; AC-04 and AC-10 except findings 1 and 3; AC-07 holds in the bundle and lacks its Living Spec rule for dropped work. No check is loosened; the scope extension is justified.'
+findings:
+- issue: The delegate bullet of the common constitution has no Adaptive qualifier, so it reads as a new duty in Adaptive work; the read of the reference does too.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md:10-11
+  failure_condition: An Adaptive role or Host treats the read or the purpose report as mandatory.
+  suggested_action: Let the qualifier cover both bullets and pin it to the delegate bullet in the test.
+  resolution: open
+  severity: P2
+- issue: The Living Spec does not state that rejecting a proposal or closing a Unit keeps the record of a lasting answer.
+  evidence: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md:120-137; UC-plan-and-hand-off-a-proposal extension 5a; CAP-DLV-delivery-workflows rule 49
+  failure_condition: Someone follows the capability rule or use case and discards the branch with the PADR of the answer; a later task asks again.
+  suggested_action: Add the kept record to rule 9 and extension 5a and one sentence to rule 49.
+  resolution: open
+  severity: P2
+- issue: The ADR clause on adaptive development says 'these steps' and does not read on its own.
+  evidence: docs/decisions/records/2026-12/20261226-decision-context.md:77
+  failure_condition: The clause is cited alone and the reader cannot tell which steps are recommended.
+  suggested_action: Name the steps.
+  resolution: open
+  severity: P2
+- issue: The new item 2 of the rejection procedure breaks 'that ADR' in item 3, which meant the rejection ADR.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposal-rejection.md:10-12
+  failure_condition: Research on the rejected direction is copied into the ADR of an unrelated answer.
+  suggested_action: Name the rejection ADR in item 3.
+  resolution: open
+  severity: P3
+assumptions:
+- native reviewer subagent; it disclosed copied coordinator messages and does not count as blind
+checks:
+  tests: 'PASS 111 passed: test_settled_decisions_guidance.py, test_adaptive_dev.py, spec/test_workflows.py'
+  lint: PASS devkit rules check --ci --base 4cbb9c375
+diff_scope:
+  base: 4cbb9c37573eba4450aa02f5e8533db916aca6db
+  head: 2cfa151027970c9a030cd43e001e9274690cd582

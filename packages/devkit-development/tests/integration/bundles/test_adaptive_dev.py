@@ -73,6 +73,7 @@ def _adaptive_files() -> set[Path]:
         "skills/adaptive-dev",
         "skills/steer",
         "context/adaptive-dev.md",
+        "context/settled-decisions.md",
         "context/shared-code.md",
         "guidance",
         "AGENTS.md",
@@ -137,6 +138,7 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
             "AGENTS.md",
             "bundle.toml",
             "context/adaptive-dev.md",
+            "context/settled-decisions.md",
             "context/shared-code.md",
         }
     )
@@ -144,7 +146,14 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         path
         for path in deployed
         if path.startswith(("skills/adaptive-dev/", "skills/steer/", "adaptive/", "guidance/"))
-        or path in {"AGENTS.md", "bundle.toml", "context/adaptive-dev.md", "context/shared-code.md"}
+        or path
+        in {
+            "AGENTS.md",
+            "bundle.toml",
+            "context/adaptive-dev.md",
+            "context/settled-decisions.md",
+            "context/shared-code.md",
+        }
     } == expected
     assert (managed / "roles/implementer.md").read_bytes() != (managed / "adaptive/roles/implementer.md").read_bytes()
     assert (managed / "skills/spec/SKILL.md").is_file()

@@ -98,7 +98,7 @@ flowchart LR
 - `bugfix`: Defect violating an agreed contract. A `bugfix` MUST carry characterization (current, expected, preserved behavior) and reproduction evidence (Red → Green).
 
 ### 2.2 `planning-depth`
-- `session`: No contract or Living Spec changes required; fully verifiable within one session without durable artifacts.
+- `session`: No contract change, and no Living Spec change beyond the exceptions of `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts`; fully verifiable within one session without a Unit or envelopes.
 - `spec`: Contract changes with an already clear direction; bound to a spec Unit via inline Planning.
 - `proposal`: Uncertain direction requiring multi-option exploration, spikes, or architectural PADRs.
 

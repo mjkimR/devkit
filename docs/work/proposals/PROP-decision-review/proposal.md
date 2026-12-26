@@ -10,7 +10,7 @@ size: S
 planning_effort: medium
 dev_effort: medium
 milestone: MS-human-decisions
-depends_on: [PROP-decision-context]
+depends_on: [SPEC-decision-context]
 boundaries:
   owns:
     - behavior/capabilities/delivery/
@@ -45,14 +45,14 @@ it now stands. Yet the Host can no longer make a fix itself, which a person had 
 | `CAP-DOCS-documentation-ownership#protected-changes` | Forbids such a change, also together with earlier ones | No review step looks for it |
 | `CAP-DLV-delivery-roles#purpose-challenge`, `CAP-DLV-delivery-workflows#result-compared-with-the-purpose` | A result that misses the purpose of this change | A change that serves its own purpose and costs a freedom decided elsewhere |
 | `challenger` item 4 | Conflicts with a MUST, an accepted ADR or a non-goal | A permission that disappears, and rule text that earlier edits already adapted |
-| Reviewer briefs of `PROP-decision-context` | The settled decisions that the caller found | The decision that the caller did not see at risk |
+| Reviewer briefs of `SPEC-decision-context` | The settled decisions that the caller found | The decision that the caller did not see at risk |
 | Intent records of `SPEC-orchestration-intent` | Two decisions with their priority, cost and examples of crossing changes | A step that compares a change with them |
 
 One gap remains: nobody starts from what a change does to people and agents and asks which human decision stood behind it.
 
 ### A real miss
 
-The first drafts of `PROP-decision-context` made a lookup and a brief form duties of the Adaptive Host. The independent
+The first drafts of `SPEC-decision-context` made a lookup and a brief form duties of the Adaptive Host. The independent
 `challenger` had the purpose check and read the Adaptive texts, and still did not report it. Its fourth finding even led
 to one more duty. The Host found the conflict by comparing the drafts with `ADR-adaptive-host-discretion`.
 `MAT-decision-review-missed-case` holds the analysis. Four things hid the conflict:
@@ -71,7 +71,7 @@ None remain. The four pairs of the draft served as cases for the design in secti
 
 ### One added check
 
-`context/settled-decisions.md`, the reference that `PROP-decision-context` creates, gains one section, **Check a change**.
+`context/settled-decisions.md`, the reference that `SPEC-decision-context` creates, gains one section, **Check a change**.
 `target-docs.md` holds its text. The reviewer
 
 1. lists what the change newly requires, forbids, allows or stops delivering, for each person or agent it reaches,
@@ -102,7 +102,7 @@ becomes a follow-up record, also without a question. A person gets a question on
 itself change, or the evidence leaves open which decision holds. It then shows the effect, its cost and a recommendation,
 as `CAP-DOCS-documentation-ownership#unresolved-authority` requires. In Planning it is a `Decision needed:` finding, in
 Development a problem for the Host. A changed decision is recorded once by `CAP-DOCS-documentation-ownership#kept-answer`
-and the recording rules of `PROP-decision-context`, and later reviews compare with it.
+and the recording rules of `SPEC-decision-context`, and later reviews compare with it.
 
 ### The draft's cases
 
@@ -138,7 +138,7 @@ one on a small result with one crossing and one ordinary edit (`MAT-decision-rev
 Development"). The Host runs both in a separate process, because a native subagent can receive the coordinator's
 messages. A miss or a needless question leads to better wording and one new run, never to dropping the check by a count.
 
-Development starts after `PROP-decision-context` is integrated, because the section extends its new file.
+Development starts after `SPEC-decision-context` is integrated, because the section extends its new file.
 
 Retire the section when the reviews find the decision behind an effect without it.
 

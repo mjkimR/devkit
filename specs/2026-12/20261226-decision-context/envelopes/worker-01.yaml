@@ -1,0 +1,36 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T17:12:47.823460Z'
+status: completed
+summary: 'Development of SPEC-decision-context from specify to the final change report. (sync output): .devkit/installation.json. One review and one reconcile check by nested roles; seven text findings, all closed. The session-record probe passed; the reader check passed and does not count as blind.'
+findings: []
+assumptions:
+- Two wordings differ from the drafts in target-docs.md, recorded in plan.md section 2
+unverified_areas:
+- Reader check in a separate session; it ran as a native subagent that received copied coordinator messages
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 3008 unit and integration, 108 e2e at 97dc94566
+  lint: PASS just lint-check, just check, rules check --ci, sync --check, generated check, workflow validate, git diff --check at 97dc94566
+diff_scope:
+  base: ''
+  head: 5cc20acb1bbebd423e36784899f06e97cbac04d2
+scope_extensions:
+- path: docs/behavior/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md
+  task: 4
+  reason: extension 1c restates CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts
+  requirements:
+  - AC-10
+- path: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
+  task: 4
+  reason: extension 5a restates CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer
+  requirements:
+  - AC-10
+- path: docs/behavior/usecases/delivery/UC-resolve-stale-activity-branches.md
+  task: 4
+  reason: extension 5c restates CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer
+  requirements:
+  - AC-10
+activity_effort: medium

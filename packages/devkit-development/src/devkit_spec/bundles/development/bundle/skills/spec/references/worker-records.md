@@ -60,7 +60,7 @@ Workers skip this section.
 
 Unanswered questions hold the gates from the run's stage on and the handoff until an `answer` envelope answers them; `devkit workflow answer` does not.
 
-- As Host, answer a delegated worker's question yourself (`by: host`) when the authority you hold settles it: in Planning, the proposal's stated drivers or the user's settled decisions rank its options; in Development, the answer stays inside the agreed goal, scope, contract and acceptance criteria.
+- As Host, answer a delegated worker's question yourself (`by: host`) when a settled decision covers it or the authority you hold settles it: in Planning, the proposal's stated drivers or the user's settled decisions rank its options; in Development, the answer stays inside the agreed goal, scope, contract and acceptance criteria.
 - As Host, put to the user every other question: one that changes goal, scope, contract or acceptance criteria, a `Direction tradeoff:` question, one carrying a `challenger` `Decision needed:` finding, an approval-boundary decision, and a choice that needs the user's preference or knowledge the records do not hold. When in doubt, ask.
 - As Host, ask the user all their questions in one round, with options and the recommendation. The recording run writes your answers in the same `answer` envelope as the user's.
 - The run that processes the answers records them first in a commit of its own, then folds the decisions into the documents in a separate commit. In `orchestrated` mode the new worker writes the record from your rewritten answers; in `direct` mode you write it:
@@ -70,10 +70,11 @@ devkit workflow envelope answer --unit <dir> --stage <stage> --summary "q1, q2 d
   --answers-to worker-NN.yaml --answers-file -    # - { question: q1, choice: a, decision: "...", constraints: [...], by: user }
 ```
 
+- If the user's answer covers later cases, the run that folds it writes the decision record and the Intent record once, by "Answer and keep the answer" in `.devkit/managed/development/context/settled-decisions.md`, and its `decision` names that record.
 - One decision sentence per question; `choice: null` for an answer outside the options; `constraints` only for what the answer adds.
 - Close a question a re-plan supersedes with `choice: null`, the reason as the decision and `by: host`.
 - Name who decided each answer in its `by`: `user` for the user's decision, `host` for the Host's own decision within approved scope, `policy` for one a policy settles. The Host's rewritten answers name `by` per answer, and the recording run copies it; there is no `--by` flag.
-- Only the user answers a question titled `Direction tradeoff:`: its answer carries `by: user`, except the `choice: null` closures of a return to Backlog for decomposition and of a question a re-plan supersedes (`by: host`); while it is open it holds `plan-accept`, also under `plan-accept = "auto"`.
+- Only the user answers a question titled `Direction tradeoff:`: its answer carries `by: user`, except the `choice: null` closures of a return to Backlog for decomposition and of a question a re-plan supersedes (`by: host`); while it is open it holds `plan-accept`, also under `plan-accept = "auto"`. If a settled decision that the run missed ranks its options, close it with `choice: null` and `by: host`, naming that decision.
 - A decision that settles one of the run's `assumptions` goes into `--settle N=<decision>` (`N` its 1-based position), not `constraints`.
 - When a return to Backlog for decomposition ends the Planning, close every open question the same way (`choice: null`, the reason as the decision) in the commit that ends it. A rejection closes none: its records go with the discarded Planning branch, and its reason is in the rejection commit.
 - An ambiguous answer becomes a new question, never a guess.

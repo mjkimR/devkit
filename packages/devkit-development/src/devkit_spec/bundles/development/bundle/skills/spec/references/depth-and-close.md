@@ -25,6 +25,6 @@ Only a party that can talk to the user closes; a worker records a problem instea
 
 A close changes no capability file except legacy planned rules: a `[planned]` marker names no work, so `devkit docs refs` does not find them. For a supersede or abandon of an accepted proposal, or an abandon of a spec whose rules still carry its ID, delete each rule whose marker names the closed work, found with `rg -n '\[planned: (PROP|SPEC)-<slug>\]' docs/`.
 
-1. After [feedback retirement](feedback-retirement.md) and the prerequisite disposition in [repository Backlog](backlog.md), commit the close directly to the base as Backlog work. A new draft returns to Backlog and starts only on an explicit task instruction.
+1. After [feedback retirement](feedback-retirement.md) and the prerequisite disposition in [repository Backlog](backlog.md), commit the close directly to the base as Backlog work, with the ADR and Intent record of each answer the user gave for later cases. Only the rejection ADR names the dropped proposal. A new draft returns to Backlog and starts only on an explicit task instruction.
 2. Close the dev PR and remote branch (`gh pr close`, `git push <remote> --delete dev-<slug>`).
 3. Once what the branch learned is copied out, run `devkit worktree finish dev-<slug> --discard` from the base checkout, the only allowed way to delete an unmerged activity branch.

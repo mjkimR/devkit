@@ -30,7 +30,7 @@ Route by what you delegate:
 1. **Choose the route** from the stage's `isolation` (`[DELEGATE: ... isolation=none|preferred|required ...]`) and the host status; when the workflow uses an envelope, record the route in its `assumptions`:
    - For `required` isolation, if the host is `unsupported` or lacks a fresh context, stop with `needs_input`.
    - Otherwise, for `unsupported` or for `preferred` without a fresh context, substitute in the main session and follow the role file or contract body yourself, except `moonshot` (Constraints).
-   - In all other cases (`native`, `emulated` or `unverified`), spawn an isolated subagent per [hosts](references/hosts.md) with a fresh context where supported. For emulated or unverified isolation, say so in the call.
+   - In all other cases (`native`, `emulated` or `unverified`), spawn an isolated subagent per [hosts](references/hosts.md) with a fresh context where supported. For emulated or unverified isolation, say so in the call. A fresh context can still hold copied messages; follow "Brief an agent" in `.devkit/managed/development/context/settled-decisions.md` when the check must be blind.
 2. Before briefing a worker, identify the [last accepted head](references/worker.md#the-last-accepted-head) after any required branch refresh.
    Build the payload per [payload](references/payload.md) and record the head SHA you passed. Give a projected role only the payload, with the actual change and intent. For a support role, run both blocks at the worktree root before dispatch and after the run. Stop if either fails.
 

@@ -21,7 +21,7 @@ created_at: 2026-10-21
    envelope), and SHOULD NOT halt otherwise.
 2. **Configuration models governance only**: Operational modes (`direct`, `orchestrated`) are transient session choices and MUST NOT be stored in `.devkit/config.toml`.
 3. **Modes and effort levels do not lower policy**: High effort MUST NOT add human approvals to delegated workflows; low effort MUST NOT waive exit checks or reconcile verification.
-4. **`session` depth creates no durable artifacts**: Verification relies on test execution and conversational reporting; a `session` task MUST NOT generate envelope or reconcile files, regardless of effort.
+4. **`session` depth creates no Unit records**: Verification relies on test execution and conversational reporting; a `session` task MUST NOT generate envelope or reconcile files, regardless of effort.
 5. **Isolation policy values are `auto` or `required`**: Switches governing worktrees and pull requests (`[tool.spec] worktree` and `[worktree] pull_request`) MUST use `auto` or `required` levels; booleans are rejected (`SPEC_CONFIG_INVALID`, `WORKTREE_CONFIG_INVALID`). Approval gates use `ask` or `auto` (`[workflow.approvals]`), stage toggles use `on` or `off` (`[workflow.stages]`), and boolean flags are explicit (e.g. `[worktree] delete_branch = true`).
 
 ---

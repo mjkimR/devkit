@@ -1,0 +1,37 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T17:03:09.021429Z'
+status: completed
+review: review-01.yaml
+summary: 'Self-verified by the implementer against the fixed texts: both constitution bullets carry the Adaptive qualifier and the test pins it to the delegate bullet; rejection rule, one-recorder rule and extension 5a keep the answer of dropped work; the ADR clause names its steps; item 3 names the rejection ADR. No scope of behavior grew, so no second reviewer call.'
+findings:
+- issue: The delegate bullet of the common constitution has no Adaptive qualifier, so it reads as a new duty in Adaptive work; the read of the reference does too.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md:10-11
+  failure_condition: An Adaptive role or Host treats the read or the purpose report as mandatory.
+  suggested_action: Let the qualifier cover both bullets and pin it to the delegate bullet in the test.
+  resolution: resolved
+  severity: P2
+- issue: The Living Spec does not state that rejecting a proposal or closing a Unit keeps the record of a lasting answer.
+  evidence: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md:120-137; UC-plan-and-hand-off-a-proposal extension 5a; CAP-DLV-delivery-workflows rule 49
+  failure_condition: Someone follows the capability rule or use case and discards the branch with the PADR of the answer; a later task asks again.
+  suggested_action: Add the kept record to rule 9 and extension 5a and one sentence to rule 49.
+  resolution: resolved
+  severity: P2
+- issue: The ADR clause on adaptive development says 'these steps' and does not read on its own.
+  evidence: docs/decisions/records/2026-12/20261226-decision-context.md:77
+  failure_condition: The clause is cited alone and the reader cannot tell which steps are recommended.
+  suggested_action: Name the steps.
+  resolution: resolved
+  severity: P2
+- issue: The new item 2 of the rejection procedure breaks 'that ADR' in item 3, which meant the rejection ADR.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposal-rejection.md:10-12
+  failure_condition: Research on the rejected direction is copied into the ADR of an unrelated answer.
+  suggested_action: Name the rejection ADR in item 3.
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: ''
+  head: 59c364af3d2b9c958de520fde767c267f916a51c

@@ -8,7 +8,7 @@ target: packages/devkit-development/src/devkit_spec/bundles/development/bundle/s
 origin: agent
 severity: blocked
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-26
 ---
 
@@ -26,3 +26,14 @@ created_at: 2026-12-26
   started a separate process with an exported tree and read-only tools; that reader disclosed no such messages.
 - **Proposed**: Have `spec-delegate` say that a native spawn may carry coordinator messages, ask for that disclosure when
   a check must be blind, and name a separate session as the route for one.
+
+## 2. Disposition
+
+Resolved by `SPEC-decision-context`. `spec-delegate` step 1 says that a fresh context can still hold copied messages and
+links "Brief an agent" in `context/settled-decisions.md`, which has the caller ask for every other input, call a check blind
+only if none bears on the result and names a separate session as the way without the copy.
+
+- **Evidence**: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py` pins both texts.
+  In the reader check of that spec the role listed its copied coordinator messages when asked, and the check was not
+  called blind.
+- **Remaining**: the host still copies messages. That lies outside this repository.

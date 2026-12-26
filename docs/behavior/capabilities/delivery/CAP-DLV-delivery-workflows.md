@@ -141,9 +141,11 @@ sequence.
     verification and remaining constraints in the final response or PR body. A session MAY author planned direction:
     add, edit or delete `[planned]` capability rules, a `Replaces **<current name>**.` replacement included, and
     create or edit documents with frontmatter `status: planned`, when it changes no production code and, in a
-    document of another status, nothing but `[planned]` rules. Removing a `[planned]` marker, a lasting design
-    record, a contract change and any other Living Spec change raise the depth to `spec`
-    (`ADR-blueprint-held-direction`).
+    document of another status, nothing but `[planned]` rules. WHEN the user gives an answer for later cases during a
+    session, the session MAY also add, in a commit of its own, an ADR that states it and an Intent record that cites the
+    ADR, or widen one, beside production code or not. Removing a `[planned]` marker, an answer that supersedes an ADR or
+    changes a current rule, any other lasting design record, a contract change and any other Living Spec change raise
+    the depth to `spec` (`ADR-blueprint-held-direction`, `ADR-decision-context`).
 14. **Proposal Planning ends at handoff** (`CAP-DLV-proposal-planning`): `sdd-proposal` declares no `next`
     candidates, because devkit's `devkit workflow handoff` rebinds a unit in place and refuses a candidate with
     another anchor (`HANDOFF_LAYOUT_MISMATCH`). Once `plan-accept` holds, `next` reports the unit complete
@@ -440,6 +442,12 @@ sequence.
     misses the purpose is a finding at `P2`, disposed of only by a record that
     `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
+49. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
+    recorded, and answers it for later cases, the run that folds the answer MUST write its decision record and Intent
+    record, and the `answer` envelope MUST name the decision record. No other actor records it again. In Planning the
+    records are a PADR and a draft in `target-docs.md`. IF the proposal is rejected or the Unit is closed, THEN the
+    commit that drops the work MUST carry the ADR and the Intent record of such an answer to the base.
+    Evidence: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 
