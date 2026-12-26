@@ -45,6 +45,9 @@ Resolution closes a verified direct fix without promotion. Omit this section whe
 ## 3. Proposed Design & Impact
 <!-- Describe expected architectural design, CLI commands, and structural impact -->
 
+<!-- Add the optional level-two `## Non-Goals` section here to carry exclusions into the spec's Non-Goals.
+Exclusions nested under Proposed Design & Impact stay in Carried Proposal Notes. -->
+
 ## 4. Lifecycle & Retirement Criteria
 <!-- 
 - On Acceptance: recorded with devkit spec proposal accept-plan after Planning, or devkit spec proposal accept --direct for an eligible draft in Backlog; handed off to a spec bundle on dev-<slug>; the proposal is deleted there and its decisions become ADRs

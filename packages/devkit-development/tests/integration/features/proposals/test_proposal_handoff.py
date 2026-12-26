@@ -1537,6 +1537,22 @@ def test_promotes_only_a_draft_status_value(workspace: Path, status: str, promot
     assert f"\nstatus: {promoted}\n" in adr
 
 
+def test_non_goals_nested_under_design_stay_in_carried_notes(workspace: Path) -> None:
+    proposal = _new(workspace, "nested")
+    lifecycle = "## 4. Lifecycle & Retirement Criteria"
+    body = proposal.read_text(encoding="utf-8")
+    nested = "### Non-Goals\n\n1. **Scope Excluded**: Remote storage."
+    proposal.write_text(body.replace(lifecycle, f"{nested}\n\n{lifecycle}"), encoding="utf-8")
+    accept(proposal)
+
+    handoff_proposal(workspace, "nested", today=TODAY)
+
+    spec = (spec_dir(workspace, "nested") / "spec.md").read_text(encoding="utf-8")
+    scope, notes = spec.split("## 5. Carried Proposal Notes")
+    assert "Remote storage." not in scope
+    assert "#### Non-Goals\n\n1. **Scope Excluded**: Remote storage." in notes
+
+
 def test_mixed_acceptance_and_non_goals_carry_as_contract(workspace: Path) -> None:
     # SPEC-feedback-guidance-fixes AC-09
     proposal = _new(workspace, "mixed-contract")

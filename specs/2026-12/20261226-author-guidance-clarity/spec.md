@@ -2,7 +2,7 @@
 id: SPEC-author-guidance-clarity
 title: Keep author guidance concise and preserve proposal exclusions
 summary: Give authors room for essential guidance and show how to carry exclusions into a spec without changing handoff semantics.
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities: [CAP-DOCS-documentation-ownership, CAP-DLV-proposal-authoring, CAP-DLV-proposal-planning, CAP-DLV-proposal-handoff, CAP-HARN-agent-guidance]
 related_usecases: []

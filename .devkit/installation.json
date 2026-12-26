@@ -3005,7 +3005,7 @@
     },
     ".devkit/managed/development/templates/proposal.md": {
       "mode": 420,
-      "sha256": "48cc692b4d49b743312bfcf80a93481031cf217c96a08e89346cfa537b36a115"
+      "sha256": "4cd569839e9bacaa4ea1cc604fb210b6cbccf45dd488cfd8fc80f1ff5f146859"
     },
     ".devkit/managed/development/workflows/sdd-proposal.md": {
       "mode": 420,
@@ -3153,7 +3153,7 @@
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
-      "sha256": "909954ba6bd36e7d9457a9ac0567426e344c179e8a43cc03080525b02e4a2e98"
+      "sha256": "9de0b4e0624f67a9f6a71708b25016b9a7c49aba1077c9b48afcfdb8847bedfb"
     },
     ".devkit/managed/docs/instructions/operations-writing.md": {
       "mode": 420,
