@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:47:02.289963Z'
+status: completed
+summary: Implemented and documented partial document scan warnings, preserved readable results and valid empties. Independent review identified hidden bundle paths. Reproduced and fixed all three cases in the assigned documents feature. Reconciled lookup wording. Ready for Host integration.
+findings: []
+assumptions:
+- Emulated host boundaries checked with explicit worktree paths, per-operation approvals, review snapshots and committed range inspection. Reviewer reported no outside project reads. Approved uv runtime cache access.
+- The Host assigned the companion model warning row to the guide Unit. When ownership is unavailable the scan warning stays visible. Concurrent test failures cleared on coordinated rerun, recorded in FB-concurrent-affected-graph-timeout.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected -- -n 4 on 8daa053348d1d6dfbd3c46309dad69fd33a7ae63 selected 324 paths, 5692 passed and 1 skipped. 56 focused checks including documents E2E, 12 scan regressions, 41 serial retests passed.
+  review: PASS review-01 P1 resolved by implementer in reverify-01 with three red then green regressions. Medium self-verification in reconcile-check-01 for a single capability area.
+  lint: PASS just lint-check, just check and refreshed just check devkit-docs, uv run devkit rules check --ci --base main at 8c5291111, envelope check
+  build: PASS offline devkit-docs wheel at c34dccd92
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: 990d2bbefef55bf3edbf6e98b614001b6786e038
+activity_effort: medium
