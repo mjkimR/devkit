@@ -39,6 +39,13 @@ Deviations from the drafts in `target-docs.md`:
 2. Step 5 of `planning.md` keeps "in `proposal.md`", because `test_role_contracts.py` checks where `dev_effort` stands. Two
    other phrases of that step are shorter instead, with the same meaning.
 
+Deviations of the export of run 2 from `MAT-decision-review-missed-case`, which asks for the integrated tree:
+
+1. The reference is reduced as in run 1, because its sample brief names the decision that the first edit crosses.
+2. `global/intent/explicit-delegation` loses the two examples that describe the first edit. Its priority, its cost and its
+   other examples stay.
+3. The work records that name either case are left out as in run 1, with the test file of this spec.
+
 Formal responsibilities: architecture, use cases, domain, design and operations are unaffected for the reasons in section 4
 of `target-docs.md`.
 
