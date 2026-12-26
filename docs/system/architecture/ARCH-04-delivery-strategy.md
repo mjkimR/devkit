@@ -57,6 +57,10 @@ flowchart LR
 | **Planning** | Classified request | Agreed intent in conversation (`session`), spec Unit (`spec`), or accepted proposal (`proposal`) | Inline: `direct`<br/>Proposal: `direct`, `orchestrated` | `plan-accept` (proposal) |
 | **Development** | Agreed intent (Unit or session agreement) | Verified changes, reports, Living Spec & reconcile updates | `direct`, `orchestrated` | `proposal-handoff`, `dev-integration` |
 
+At the start of proposal Planning and before framing a new or reopened design in direct specification
+or Development, the direction setter reads project Steering (`CAP-HARN-agent-guidance#sdd-design-reading`).
+The same activities, decision makers and approval boundaries apply.
+
 Development MUST start from agreed intent. Unit-bearing paths MUST evaluate stage exit conditions with `devkit workflow next`; `session` tasks complete within conversation context without durable envelopes or reconcile files.
 
 ---

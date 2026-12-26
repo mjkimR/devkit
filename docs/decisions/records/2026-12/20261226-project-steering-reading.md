@@ -35,9 +35,9 @@ cover different files. Reading all local values for every task adds unrelated co
 Use the project collection directly so the first design alternatives account for all
 project goals. Existing local sources and the summary provider retain their own scopes.
 
-- One flat collection holds project goals. → `CAP-DOCS-document-model` the **Project Steering topics** draft (MUST).
-- SDD planners and agents making design choices read the whole collection before framing options. → `CAP-HARN-agent-guidance` the **SDD design reading** draft (MUST).
-- Reuse depends on fresh sources in the same context. → `CAP-HARN-agent-guidance` the **Reading reuse** draft (MUST).
+- One flat collection holds project goals. → `CAP-DOCS-document-model#project-steering-topics` (MUST).
+- SDD planners and agents making design choices read the whole collection before framing options. → `CAP-HARN-agent-guidance#sdd-design-reading` (MUST).
+- Reuse depends on fresh sources in the same context. → `CAP-HARN-agent-guidance#reading-reuse` (MUST).
 - Human authority still follows the commitment. → `CAP-DOCS-documentation-ownership#protected-changes` (MUST).
 
 The project owner chose this timing for all future Adaptive tasks. A missed goal is
@@ -48,11 +48,11 @@ Supersedes in part `ADR-adaptive-host-discretion`: the Host's freedom to delay t
 
 Supersedes in part `ADR-decision-context`: the recommendation in §4 on Adaptive discovery only for reading active project Steering before setting direction.
 
-- For a delegated outcome the direction setter reads all active project Steering before defining success, framing options or choosing the first experiment. → `CAP-DLV-adaptive-development` the **Adaptive design input** draft (MUST).
-- A specific action triggers this read only before a new or reopened design choice. → `CAP-DLV-adaptive-development` the **Specific action design** draft (MUST).
-- Each fresh designer reads all active topics before design, including after transfer or loss of context. → `CAP-HARN-agent-guidance` the **Fresh reading** draft (MUST).
-- The Host retains all other choices of orchestration and order. → `CAP-DLV-adaptive-development` the **Order outside design reading** draft (MAY).
-- Other settled-decision methods remain recommendations in Adaptive. → `CAP-HARN-agent-guidance` the **Adaptive recommendations outside Steering** draft (SHOULD).
+- For a delegated outcome the direction setter reads all active project Steering before defining success, framing options or choosing the first experiment. → `CAP-DLV-adaptive-development#adaptive-design-input` (MUST).
+- A specific action triggers this read only before a new or reopened design choice. → `CAP-DLV-adaptive-development#specific-action-design` (MUST).
+- Each fresh designer reads all active topics before design, including after transfer or loss of context. → `CAP-HARN-agent-guidance#fresh-reading` (MUST).
+- The Host retains all other choices of orchestration and order. → `CAP-DLV-adaptive-development#host-discretion` (MAY).
+- Other settled-decision methods remain recommendations in Adaptive. → `CAP-HARN-agent-guidance#recommended-in-adaptive-development` (SHOULD).
 
 ## 5. Consequences
 

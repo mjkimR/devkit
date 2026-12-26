@@ -36,7 +36,11 @@ entrypoints:
 1. The agent identifies the request the product owner wants to start or continue (`CAP-DLV-adaptive-development`, `CAP-HARN-agent-guidance`).
 2. The Host obtains the adaptive task choice for that request and retains its origin (`CAP-DLV-adaptive-development`).
 3. The Host checks current facts against the working source and follows the applicable extension routes (`CAP-DLV-adaptive-development`, `CAP-DLV-adaptive-kernel`).
+   For a delegated outcome the direction setter reads all active project Steering at the outset before defining
+   success, framing options or choosing a first experiment (`CAP-DLV-adaptive-development#adaptive-design-input`).
 4. The agent chooses a check that represents the request and identifies the next action from missing evidence (`CAP-DLV-adaptive-development`).
+   Before any new or reopened design, including one exposed by a specific action, the designer checks the full
+   collection again (`CAP-DLV-adaptive-development#specific-action-design`, `CAP-HARN-agent-guidance#reading-reuse`).
 5. The agent acts within the agreed goal, authority and resource limits, alone or with the orchestration it judges best (`CAP-DLV-adaptive-development`).
 6. The agent verifies the retained version through representative use against the constraints and applicable project checks (`CAP-DLV-adaptive-development`).
 7. The agent retains current facts at applicable checkpoints and reports how the verified result compares with the original request (`CAP-DLV-adaptive-development`).
@@ -62,7 +66,7 @@ entrypoints:
 - **5b1.** An agent needs another task's output: it returns `needs_input` naming that output, or gets it the way its brief allows, and the Host supplies it or orders the tasks; resumes at step 5.
 - **5b3.** Several writers run: they edit different files, together in one worktree or in separate ones as the Host judges. Tasks that share a file run in sequence or in separate worktrees (`CAP-DLV-adaptive-development#one-writer-per-file`). In a shared worktree one agent commits after the others stop (`CAP-DLV-adaptive-development#one-committer-per-shared-worktree`); resumes at step 6.
 - **5b4.** Incompatible overlay or unavailable subagent: the Host rejects expanded permissions, does the work another way and says what changed; resumes at step 5.
-- **5b6.** Governing documents: before splitting work, the Host finds the documents that govern the goal and names them to each agent they constrain. An agent returns a conflict to the Host instead of resolving it; resumes at step 5.
+- **5b6.** Governing documents: before splitting work, the Host finds the documents that govern the goal and names them to each agent they constrain by ID or, for ID-free topics, by absolute path. An agent returns a conflict to the Host instead of resolving it; resumes at step 5.
 - **5b7.** Leads: the Host gives a task to a `lead`, which splits it, runs its own subagents and returns one result. When the user asks for leads, as in `with lead`, each independent task gets one and the leads run together (`CAP-DLV-adaptive-development#leads-on-request`); resumes at step 6.
 - **5c.** Failed or out-of-scope result: a check fails, or `uv run devkit adaptive boundary audit` exits with `ADAPTIVE_BOUNDARY_VIOLATION`. The Host does not count the return as finished and has it repaired without discarding another agent's work; resumes at step 4.
 - **5d.** Goal too large to land in one go: the Host lands it in steps, each in a working state, keeps the sequence pointer in In flight, revises the remaining plan and checks the goal's results on the combined tree at the end (`CAP-DLV-adaptive-development#batch-sequence`); resumes at step 6 per step and at step 7 after the last.
@@ -93,6 +97,24 @@ Rules: approach inspection, inactive entry, unreadable policy, adaptive task con
 Host discretion, one writer per file, one committer per shared worktree, unfinished work kept, role boundaries, leads on request and lead request continuity; verified landing; upstream investigation, local prediction, reuse eligibility, trial selection, recoverable result, method revision, candidate selection, competing trials, selection fallback and retained result check; truthful verification; the Host-owned current context record; useful alternatives, optional choice links, dependent choices, possible matches, review limits and read-only impact review; voluntary
 adoption; current-state documents; planned direction documents and upkeep; batch sequences and the Host
 scratchpad.
+
+### A designer takes over after the first experiment
+
+- **Covers**: main success scenario, 3a, 5b6
+- **Given**: a validated explicit or default Adaptive request to reduce checkout abandonment, a governing
+  keyboard topic and an unrelated aspiration for paperless receipts
+- **When**: the Host sets provisional success criteria, tries one option and hands off a second design
+- **Then**: the Host reads both topics before setting success or selecting the first experiment.
+  The fresh designer reads both before framing the second option. Each affected agent receives the absolute
+  keyboard topic path and returns conflicts. The aspiration adds no constraint.
+
+### A settled correction resumes
+
+- **Covers**: 3a, 5b6
+- **Given**: the same two topics and an agreed typo correction
+- **When**: a fresh implementer resumes the correction
+- **Then**: the governing topic travels by absolute path and the aspiration stays nonbinding.
+  No full read is due unless a design choice opens. Then both topics precede the first alternative.
 
 ### Scenario 1: Start an adaptive task under SDD
 

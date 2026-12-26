@@ -22,6 +22,7 @@ entrypoints:
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/git-operator.md
 created_at: 2026-10-13
 capabilities:
+  - CAP-HARN-agent-guidance
   - CAP-DLV-proposal-handoff
   - CAP-DLV-delivery-roles
   - CAP-DLV-proposal-planning
@@ -53,6 +54,8 @@ capabilities:
    scope and proposed Planning effort at intake (`CAP-DLV-proposal-planning`,
    `CAP-DLV-delivery-workflows`).
 2. The agent starts Planning on `plan-<slug>` and sets the proposal in review (`CAP-DLV-delivery-workflows`).
+   At each entry the direct Host or Planning worker reads project Steering in full before framing options
+   (`CAP-HARN-agent-guidance#sdd-design-reading`). Early evidence gathering can proceed independently.
 3. The agent gathers evidence through `scout` and criticism through `challenger` as the Planning effort requires,
    records change-specific formal responsibility/source/maintenance impact in the blueprint, records their returns,
    records preliminary decisions as PADRs, and writes each rule of a capability or invariant document the
@@ -195,6 +198,13 @@ sequenceDiagram
 ---
 
 ## 5. Acceptance Criteria (Given / When / Then)
+
+### An unexpected project goal shapes the first option
+
+- **Covers**: main success scenario
+- **Given**: the last project topic calls for keyboard access
+- **When**: the direct Host or Planning worker starts comparing checkout designs
+- **Then**: the first option already accounts for keyboard access, including when planning for a package.
 
 ### Scenario 1: An accepted proposal is handed off
 - **Covers**: main success scenario
