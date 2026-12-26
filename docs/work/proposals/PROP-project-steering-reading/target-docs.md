@@ -4,74 +4,158 @@ title: Target Living Spec Structure for PROP-project-steering-reading
 status: draft
 proposal: PROP-project-steering-reading
 created_at: 2026-12-26
-# The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
-# devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
-targets: []
+targets:
+  - file: docs/system/architecture/ARCH-04-delivery-strategy.md
+  - file: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
+  - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
+  - file: docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md
+  - file: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
+  - file: docs/behavior/usecases/delivery/UC-drive-development-to-integration.md
+  - file: docs/behavior/usecases/delivery/UC-advance-an-idea.md
+  - file: docs/direction/intents/delivery/adaptive-delegation.md
+  - file: docs/decisions/records/2026-12/20261224-adaptive-host-discretion.md
+  - file: docs/decisions/records/2026-12/20261226-decision-context.md
 ---
 
-# [Blueprint] PROP-project-steering-reading: Target Living Spec Structure for Read project Steering before framing design options
+# [Blueprint] PROP-project-steering-reading
 
-This document defines the target blueprint of the Living Spec changes proposal PROP-project-steering-reading makes if it is accepted, its drafts for rules of capability and invariant documents included. It represents a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
+## 1. Capabilities
 
----
+### `CAP-DOCS-document-model`
 
-## 1. System Capabilities Plan (docs/behavior/capabilities/ & docs/direction/invariants/)
+1. **Project Steering topics**: Authors MUST keep project-wide direction as short, ID-free
+   Markdown topics directly in `docs/direction/steering/` at the project root, with no
+   required header, section structure or declaration.
+2. **Scoped values retained**: WHEN adding a project topic, authors MUST preserve the owners
+   and scope of existing declared values under `CAP-DOCS-document-model#direction-placement`
+   and `CAP-DOCS-document-model#direction-identity`.
 
-<Write each rule of a capability or invariant document the proposal adds or changes as a rule draft here, a change
-under a different bold name whose first sentence is Replaces **<current name>**., plus removed rules, new, renamed or
-retired documents, scope, interface and code tables. List every changed Living Spec file in targets; capability and
-invariant documents stay untouched until Development.>
+Keep `CAP-DOCS-document-model#steering-documents` as the background contract. Explain in
+the surrounding prose why package and area files remain local. Keep familiar terms and
+the choice declaration syntax. Show a literal `Choice:` example inside a fenced block.
+A goal can point to an Intent without adopting its scope. Governing priorities still need
+`CAP-DOCS-documentation-ownership#steering-values`.
 
----
+### `CAP-HARN-agent-guidance`
 
-## 2. Use Cases Plan (docs/behavior/usecases/)
+1. **SDD design reading**: WHEN proposal Planning starts or a direct specification or
+   Development task opens or revisits a design choice, the person or agent responsible
+   for direction MUST read project Steering in full before framing options.
+2. **Project reading scope**: WHEN reading project Steering in full, the reader MUST cover
+   every regular Markdown topic directly in the project directory, including undeclared
+   prose, without selecting by summary, package or declared applicability.
+3. **Reading reuse**: WHEN reusing a complete read in the same context, the reader MUST
+   check the current inventory and contents for change and refresh affected conclusions
+   from additions, edits and removals before the next design choice.
+4. **Fresh reading**: IF context or reliable freshness evidence is lost, THEN the reader
+   MUST repeat the full read at the next applicable trigger.
+5. **Incomplete reading**: IF a required topic cannot be read within authority, THEN the
+   reader MUST report the gap and defer only the affected choice to an authorized reader.
 
-<Specify new or modified UC documents, their scenarios and updated acceptance criteria.>
+Use the project root even from a package. Include direct `*.md` files such as `README.md`
+without following symlinks. Missing directory means empty. A blocked directory or unsafe
+link is a gap. Treat retired, rejected and superseded contents as historical and proposed
+material as direction only. Never rely on an old commitment disappearing because the file
+did. Reassess against the current original and preserve unresolved commitments.
+Keep the context-first rule's summary trigger specific to background.
+Keep `CAP-HARN-agent-guidance#decisions-before-choices` and its early evidence exception.
 
-### Screens (docs/behavior/ux/)
+### Adaptive timing candidate, awaiting the owner
 
-<Only when the proposal changes what a person sees: one draft per screen, modal or panel in the ux template's shape
-(ux-writing), with the use case step citations and root docs/reference/background/ux-objects.md or namespace
-  docs/packages/<name>/reference/background/ux-objects.md rows they need; read both registers for namespace UX. Write IDs this proposal
-creates as plain text. Drop this subsection otherwise.>
+If the owner requires the exception, use these drafts. Keep the original rule IDs
+on replacement so existing links remain valid.
 
----
+In `CAP-DLV-adaptive-development`:
 
-## 3. Architecture & Decision Impact (docs/system/architecture/ & docs/decisions/records/)
+1. **Adaptive design input**: WHEN a user delegates an outcome, the direction setter MUST
+   read project Steering in full at the outset before defining success, framing options
+   or selecting the first experiment.
+2. **Specific action design**: WHEN a specific action first needs design judgment or reopens
+   a design, the direction setter MUST read project Steering in full before comparing options.
+3. **Order outside design reading**: Replaces **Host discretion**. WHILE pursuing the user's goal
+   subject to the project reading triggers, the Host MAY choose the pattern, roles and
+   subagents, their number and nesting, worktrees, boundary records, reviews and other order
+   of work.
 
-<Specify impacted ARCH documents and candidate ADRs (PADRs).>
+In `CAP-HARN-agent-guidance`:
 
----
+1. **Adaptive recommendations outside Steering**: Replaces **Recommended in adaptive development**.
+   WHILE the task is Adaptive, the Host and delegates SHOULD use the settled-decision procedure
+   where helpful and MAY choose another method without explanation outside the project reading
+   obligation, retaining the user's goal, constraints and decisions, delegation limits,
+   protected commitments, truthful reporting and the duty to keep lasting answers.
 
-## 4. Development Conventions & Governance (docs/reference/development/ & .devkit/)
+If the owner chooses advice, omit both replacements and the supersession pointers.
+Use SHOULD for both triggers, including refresh, with permission to choose another
+order without explanation. Leave the existing fixed limits intact.
 
-<Specify new rules, workflows, skills, or CLI changes.>
+## 2. Use cases
 
----
+- `UC-plan-and-hand-off-a-proposal` step 2. Check a direct planner and a Planning worker
+  account for the last project topic before writing alternatives. Preserve early evidence.
+- `UC-drive-development-to-integration` step 2. Add a direct specification and a public
+  behavior choice exposed by a repair. Check the full read before design, including on
+  a resumed task. Compare with implementing an agreed fix.
+- `UC-advance-an-idea` steps 3–5. Contrast a delegated outcome with a specific edit,
+  including transfer to a new deciding agent. Apply the selected strength of obligation.
+  Verify that a routine edit never requires a new read.
 
-## 5. System Before & After Comparison (Before & After)
+## 3. Decisions and architecture
 
-<Compare As-Is and To-Be structures, optionally with Mermaid diagrams.>
+`PADR-project-steering-reading` extends use of the existing grouped location. No
+placement decision needs replacing. Handoff promotes it and supplies the dated path.
+If the timing exception is chosen, add matching partial pointers only to the two ADRs
+in the target list. Replace draft traces with live rule IDs when the drafts land.
 
----
+For the required option, widen `global/intent/adaptive-delegation` in place. Keep its
+subject, scope, ask-first text, existing examples and other freedoms. Add the promoted
+decision as a second Basis citation in the same field. Candidate additions:
 
-## 6. Formal Responsibility Impact and Maintenance
+- **Situation.** The Host or its delegate frames a design for a delegated outcome or
+  a specific action that needs judgment.
+- **Priority.** Considering every project goal before framing the design comes first
+  at those triggers, even though each fresh deciding context reads all project topics.
+  No bound stated. The certain-loss test remains for every other new limit.
+- **Left open.** The Host retains all other ordering choices. General discovery and
+  brief recommendations stay optional.
+- **Ask first.** Extending this read to every worker or every routine edit changes the choice.
+- **Examples.** Set success measures after reading the project goals. Correct a typo
+  directly unless it opens a design choice. Cite the two Adaptive trigger rules. Update the Adaptive capability's declaration Basis alongside the record.
 
-<Assess domain, design and operations against this change. For each responsibility record affected canonical IDs
-or prospective destinations, changed statements, source identity, one statement owner, action and verification.
-For an unaffected responsibility give a bounded source-based reason; create no empty document or whole-layer prerequisite.>
+For advice, keep order free and add the owner's preference and accepted possibility of
+missing a goal to that record only as the owner's answer warrants.
 
-| Responsibility | IDs / destination or unaffected reason | Source identity and statement owner | Action / evidence |
-| --- | --- | --- | --- |
-| Domain | <conceptual meaning or bounded unaffected reason> | <source and owner> | <action/check> |
-| Design | <mechanism, independent detail/datasheet or bounded unaffected reason> | <source and owner> | <action/check> |
-| Operations | <symptom/evidence/action-owner route or bounded unaffected reason> | <source and owner> | <action/check> |
+`ARCH-04-delivery-strategy` retains the same activities, actors and approval boundaries.
+`ARCH-08-2-resource-taxonomy` already separates guidance and mechanical checks. Make the
+reading point explicit in the existing Planning and Development activity descriptions
+of the former by linking the guidance owner. No new resource kind or enforcement mechanism.
 
-<Use core per-kind instructions/templates and eligibility. Plan create/update/split/rename/root-move/reclassify/retire
-for warranted subjects, sole statement ownership, independent detail IDs and one canonical parent per support artifact.
-Composed rename/area/root moves carry support with its owner (the whole DESIGN bundle directory, or the DOMAIN/OPS
-`<ID>/artifacts/` directory), preserve same-kind aliases and repair current references,
-ordinary support links and relative source links; aliases never legalize old orphan folders. Split/transfer leaves
-no duplicate/unowned support; cross-kind changes retire the old identity without cross-prefix aliases. Retire in the
-source-deleting change, removing/replacing obsolete DESIGN entrypoints; keep historical coordinates with commit provenance.
-Record modified/deleted canonical and support paths as prospective reconciliation targets and source-specific verification.>
+## 4. Source guidance and verification
+
+Edit source bundles only. In docs, explain the two directories and declaration examples
+in the constitution and writing guidance. In development, put the common read and refresh
+instructions in an existing shared context reachable before design. Reference them from
+SDD context, Planning and direct specification guidance. Align the Adaptive context,
+entry skill, delegation limits and settled-decisions guidance with the selected option,
+including every line that claims the current limits are exhaustive. Keep the common
+constitution accurate. Avoid a dependency on optional discovery to reach a required read.
+
+Use existing development bundle tests for synchronized guidance and role exceptions,
+the Adaptive kernel tests for remaining freedoms and the docs choice and provider tests
+for unchanged output. Exercise the scenarios with source fixtures and a walkthrough.
+Check unchanged grouped paths, original owner keys and absence of new gate, command,
+configuration, projection or feature edge. Add no test tier.
+
+## 5. Before and after
+
+Today background is listed by summary and choice lookup selects explicit declarations.
+The new guidance also has the deciding reader open the flat project collection directly.
+The other two paths retain their own purpose and output.
+
+## 6. Responsibility and maintenance
+
+| Responsibility | Statement and owner | Action and check |
+| --- | --- | --- |
+| Domain | The glossary and `CAP-DOCS-documentation-ownership#steering-values` already distinguish a governing priority from background. | Show prose and a declared priority in the document model. No new entity, identity or lifecycle. Check [AC-01] and [AC-04]. |
+| Design | `DESIGN-choice-identity` derives root and stem from the existing choice sources. | Leave the mechanism and datasheet untouched. Replay the four source locations and compare lookup. No persisted reading state. |
+| Operations | The new read uses existing file permissions. No service, command failure or routing change. | Exercise unavailable input with [AC-04] in the owning guidance. No operational procedure or support artifact to move. |
