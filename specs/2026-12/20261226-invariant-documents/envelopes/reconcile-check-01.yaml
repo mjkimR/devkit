@@ -1,0 +1,68 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T03:04:54.277364Z'
+status: completed
+summary: 'Reconcile reviewer: the 14 moved IDs map correctly and all 67 rules stand; 8 P2 and 1 P3 gaps in the reflection'
+findings:
+- issue: The Living Spec does not say that Git-ignored files are no part of a model
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-invariant-models.md:58
+  failure_condition: An ignored .cfg or .tla file lies in model/
+  suggested_action: 'Add the exception to #inputs'
+  resolution: open
+  severity: P2
+- issue: DESIGN-invariant-model-record does not define the digested JSON of the manifest precisely
+  evidence: docs/system/designs/documents/DESIGN-invariant-model-record/design.md:40
+  failure_condition: A second reader omits absent optional fields and calls each record stale
+  suggested_action: Name the keys, null fields and the order
+  resolution: open
+  severity: P2
+- issue: Two conditions of MODEL_MANIFEST_INVALID have no owning rule, and the governance rule cites fewer rules than the code reports
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-invariant-models.md:44
+  failure_condition: An author gets the code for a missing Subject section and finds no rule
+  suggested_action: 'Add the conditions and cite #invalid-manifest'
+  resolution: open
+  severity: P2
+- issue: No precedence between MODEL_RESULT_UNEXPECTED and MODEL_INPUT_CHANGED
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-invariant-models.md:70
+  failure_condition: An input changes during a run with an unexpected entry
+  suggested_action: State that the unexpected result takes precedence
+  resolution: open
+  severity: P2
+- issue: The ARGUMENT_INVALID row omits a temporary directory inside the workspace
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-invariant-models.md:150
+  failure_condition: CI sets TMPDIR below the checkout
+  suggested_action: Add the condition
+  resolution: open
+  severity: P2
+- issue: The rule catalog does not say that an invariant document needs a summary
+  evidence: docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md:447
+  failure_condition: A reader takes a document without summary as valid
+  suggested_action: Refer to the kinds
+  resolution: open
+  severity: P2
+- issue: The use case, the UX document and the reference of the viewer name the old formal kinds only
+  evidence: docs/behavior/ux/viewer/UX-formal-document-relations.md:31
+  failure_condition: Someone changes the screen from its UX document and leaves out the support of an invariant document
+  suggested_action: Add INV in the three places
+  resolution: open
+  severity: P2
+- issue: Three statements of request ownership outside the document do not name it as the owner
+  evidence: docs/system/architecture/ARCH-04-delivery-strategy.md:19
+  failure_condition: A rule changes and docs refs does not list the copy
+  suggested_action: Cite the rules and shorten the copy
+  resolution: open
+  severity: P2
+- issue: Two rows of DOCS_RULE_DUPLICATE still say capability
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md:686
+  failure_condition: A reader looks up the code after a duplicate slug in an invariant document
+  suggested_action: Write of the document
+  resolution: open
+  severity: P3
+assumptions:
+- 'isolation: native reviewer subagent in a fresh context'
+checks: {}
+diff_scope:
+  base: 2ce1b75d868e5134df3492dc3c463c07e8f12e95
+  head: 29513c88d38df716f1047e41a138c588737b19ac
