@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:38:09.820844Z'
+status: completed
+summary: Removed the fixed SDD delegation limit while preserving role authority and evidence. The wave directive count fell from one at fbae24596 to zero at d02a5ea12. Tracked .devkit/installation.json (sync output).
+findings: []
+assumptions:
+- Codex emulated. Scoped commands, separate sibling approvals and matched pre/post review snapshots substitute for native confinement. Neither reviewer reported outside reads.
+unverified_areas:
+- No live discovery experiment in this Unit. Integration and post-landing checks belong to the Host.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main 3009 and --tier e2e 108 at d02a5ea126a32adee3cd978faaa145d0ab8796fd
+  lint: PASS just lint-check and just check at d02a5ea126a32adee3cd978faaa145d0ab8796fd
+  build: PASS wheel matches all four sources, sync --check and rules check --ci --base main at 7649b6257adbfeba25ffab9abd3822d70d3f35b8
+  review: PASS fresh code and reconciliation reviewers, no findings
+diff_scope:
+  base: fbae2459600d6c3be18d566693a6876f27fb9ffe
+  head: 7b302d864e67b012df6ca58b3229f1137af3049b
+activity_effort: medium
