@@ -1,0 +1,26 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T06:39:36.014680Z'
+status: completed
+summary: A resumed developer can follow the scenario ID to the clause and check. Verify applicable evidence before reusing discovery.
+findings:
+- issue: A task can use the criterion to recover its original source and check after resumption.
+  evidence: docs/work/proposals/PROP-decision-handoff/target-docs.md:22-44, docs/work/proposals/PROP-decision-handoff/proposal.md:57-65, .devkit/managed/development/skills/spec/SKILL.md:51-53
+  failure_condition: The sources, scope or effects changed or conflict.
+  suggested_action: Trace the task through spec §4 and plan §§1,6 to the original before editing.
+  resolution: open
+- issue: Bugfix plan-tasks precedes reproduce and fix-verify.
+  evidence: docs/work/proposals/PROP-decision-handoff/proposal.md:79-82, .devkit/managed/development/workflows/sdd-spec-bugfix.md:44-71,175-177
+  failure_condition: Characterization or the decision source remains unresolved.
+  suggested_action: Map the criterion at plan-tasks before the first affected edit. Refer the unresolved choice to the Host.
+  resolution: open
+assumptions:
+- Codex emulated. Fresh read-only role with absolute local paths and verified tree, index and HEAD snapshots.
+unverified_areas:
+- Static evidence only. No runtime restart replay.
+checks: {}
+diff_scope:
+  base: ea676cffee80f98fd0f51a0df5d23230afc933ae
+  head: ea676cffee80f98fd0f51a0df5d23230afc933ae
