@@ -26,7 +26,7 @@ def test_backlog_checks_named_proposals_before_committing_the_draft() -> None:
             "no `dev-<slug>` branch",
             "user decision in force",
             "without either, ask the user to sequence",
-            "state the decision and its source in the draft",
+            "state the decision and source in the draft",
         ),
     ):
         assert_rule(backlog, *rule)

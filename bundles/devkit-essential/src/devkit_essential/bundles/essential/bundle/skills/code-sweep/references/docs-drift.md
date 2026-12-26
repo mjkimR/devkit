@@ -39,8 +39,8 @@ but prove neither drift nor consistency; a failing check proves only its own con
 - Resolve each selected document and its outgoing references: `devkit docs resolve <ID>`, `devkit docs refs <ID>
   --direction out`.
 - Review each selected capability or invariant document rule by rule and cite a mismatch by its rule ID.
-  `devkit docs evidence <ID>` lists each rule's collected `contract` tests; use them as supporting evidence for a rule, never as a requirement.
-  Record a rule without a collected test as neither a mismatch nor a coverage gap.
+  `devkit docs evidence <ID>` lists each rule's collected `contract` tests; use them as supporting evidence for a
+  rule, never as a requirement. Record a rule without a collected test as neither a mismatch nor a coverage gap.
 - Read a rule marked `[planned]` or a document with `status: planned` as direction, not drift; report as a finding one
   whose behavior the implementation already shows (a stale marker). Entrypoints and Git age only select candidates
   for that check, never prove it.

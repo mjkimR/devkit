@@ -1693,7 +1693,7 @@
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "c5cbb487787105f53fc48c8a725b301f0729e801dcb5806d29dc0a8b40856402"
+      "sha256": "f52eadb9481a78e52cb81b783c7d963613b19aa51bcb3b719d59d15b2458319c"
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1749,7 +1749,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "9a3e73a836212b7077528e932fb6cd1dc1fd98cf3bae85c31ea975da048b852a"
+      "sha256": "dd42a36a411bcaf17ad31a82a3912cb7514ab6b5b1418e43ae7ea2b411a21059"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2149,7 +2149,7 @@
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "c5cbb487787105f53fc48c8a725b301f0729e801dcb5806d29dc0a8b40856402"
+      "sha256": "f52eadb9481a78e52cb81b783c7d963613b19aa51bcb3b719d59d15b2458319c"
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2205,7 +2205,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "9a3e73a836212b7077528e932fb6cd1dc1fd98cf3bae85c31ea975da048b852a"
+      "sha256": "dd42a36a411bcaf17ad31a82a3912cb7514ab6b5b1418e43ae7ea2b411a21059"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2889,7 +2889,7 @@
     },
     ".devkit/managed/development/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "c5cbb487787105f53fc48c8a725b301f0729e801dcb5806d29dc0a8b40856402"
+      "sha256": "f52eadb9481a78e52cb81b783c7d963613b19aa51bcb3b719d59d15b2458319c"
     },
     ".devkit/managed/development/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2945,7 +2945,7 @@
     },
     ".devkit/managed/development/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "9a3e73a836212b7077528e932fb6cd1dc1fd98cf3bae85c31ea975da048b852a"
+      "sha256": "dd42a36a411bcaf17ad31a82a3912cb7514ab6b5b1418e43ae7ea2b411a21059"
     },
     ".devkit/managed/development/skills/spec/references/playbooks.md": {
       "mode": 420,
