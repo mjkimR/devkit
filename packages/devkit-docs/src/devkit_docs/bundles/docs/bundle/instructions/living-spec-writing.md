@@ -146,9 +146,9 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
    by subject, owner or boundary. Keep project additions and exceptions in a section of
    `docs/reference/background/glossary.md`.
 2. Use full registered terms in titles, headings, table cells and standalone sentences.
-3. Use one term per concept. List rejected synonyms in the Avoid column. If `docs/reference/background/glossary.yaml`
-   or the namespace's `reference/background/glossary.yaml` exists, add each Avoid entry as a synonym
-   of its term's cluster there.
+3. Use one term per concept. List rejected synonyms in the Avoid column.
+   Only if `glossary.yaml` beside this glossary exists, add each Avoid entry as a synonym of its term's cluster
+   there (`docs/reference/background/glossary.yaml` or the namespace's `reference/background/glossary.yaml`).
 4. Register the same spelling separately for different owners or meanings. Never bulk-replace across contexts.
 5. Quote API fields, types, paths and JSON exactly and map them to the term ("approval subject (`target` field)").
    This does not authorize renaming code, APIs or schemas. A rename needs its own spec.
