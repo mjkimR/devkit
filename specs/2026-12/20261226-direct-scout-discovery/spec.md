@@ -17,7 +17,7 @@ workflow: sdd-spec-feature
 having to finish the search themselves before sending it out.
 
 The brief needs the result of its own lookup. A specialist between the caller and Scout adds a handoff
-and leaves this dependency in place. A query in another language can miss every decision.
+and leaves this dependency in place. Word matches vary by language. Loading entire catalogues costs context before relevance is known.
 
 ## 2. User Stories
 
@@ -43,11 +43,15 @@ changes to approval, review, model selection or general nesting limits.
 
 ### [AC-02] Recover a missed exception
 
-- **Given** `ADR-decision-discovery` §4 and a multilingual miss, generated alias or undeclared subject
+- **Given** the user’s progressive disclosure decision in this task, replacing the word search clause of
+  `ADR-decision-discovery` §4, and an unfamiliar language, generated alias or undeclared subject
 - **When** a Scout follows a source through owners, choices, Intent, citations and replacements
 - **Then** the Scout reports applicable originals with IDs, clauses, locations and exceptions, including
   surviving clauses after partial supersession. Check relevant pages and history even at extra reading cost.
-  Search and retries are lexical only. A verified empty result names its scope.
+  Start with entry and owner metadata, open relevant rules and then decisive originals. No keyword or
+  embedding search at any step, including retries. Stop a verified positive lookup once effects and
+  exceptions are covered. Reserve full paginated metadata traversal for unresolved gaps, unlinked or
+  area-free choices and verifying absence. Incomplete coverage stays visible. A verified empty result names its scope.
 
 ### [AC-03] Keep authority with the caller
 
