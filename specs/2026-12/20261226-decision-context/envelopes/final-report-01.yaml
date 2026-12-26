@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T17:12:34.850785Z'
+status: completed
+summary: 'Purpose and settled decisions reach every SDD brief and are recommended in adaptive development; a session may record a lasting answer; dropped work keeps it. The whole result serves the purpose: a reader acted on a covered case without asking and reported the part that missed the purpose. Limits: one reader run on one host, not blind; whether a brief holds the right decisions stays a judgment. No question was raised.'
+findings: []
+assumptions:
+- The two Assumed marks of the purpose stay unconfirmed by the user
+checks:
+  tests: 'PASS test-affected --base 4f7477d84: 3008 unit and integration, 108 e2e'
+  build: PASS just check
+  lint: PASS just lint-check, devkit rules check --ci --base 4f7477d84
+diff_scope:
+  base: 4cbb9c37573eba4450aa02f5e8533db916aca6db
+  head: 97dc94566ac76399ce1aa55dfbe7b3e6bc695b97
