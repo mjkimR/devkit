@@ -127,9 +127,10 @@ After explicit selection, sync deploys the common constitution and task-specific
     state that their own sequencing, scope and delegation rules bind over the base where they differ, and MUST NOT
     restate those generic points. Every spec-layer addition stays, for example literal write scopes, overlap and union
     checks, snapshot pairs, writer attribution, the wave journal, envelopes, the Tier A/B/C boundaries, sync-output
-    admission, the emergency commit, the git-operator split, the delegation depth limit, waiting for every nested role
+    admission, the emergency commit, the git-operator split, waiting for every nested role
     before ending the turn, the sequential order of an unmarked or `[WAVE_CHECK: sequential]` checklist, leaf
-    no-delegation lines and independence checks on actual ranges. Test:
+    no-delegation lines and independence checks on actual ranges. For Planning and Development, apply
+    `CAP-DLV-delivery-roles#delegation-authority` at every handoff. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_orchestration_base.py`.
 15. **Explicit SDD intake**: WHEN a user starts a new task with `/spec`, the Host MUST resolve it under
     `CAP-DIST-sync-and-transactions#explicit-task-choice` before SDD intake under either project default.
