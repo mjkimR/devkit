@@ -43,4 +43,4 @@ Several traces reported GitError for --no-lazy-fetch.
 Git 2.56.1 accepted the option in the same checkout.
 ```
 
-- **Disposition**: `PROP-verification-environment` — Document a feature probe for the Git used by the test process.
+- **Disposition**: `SPEC-verification-environment` — Document a feature probe for the Git used by the test process.
