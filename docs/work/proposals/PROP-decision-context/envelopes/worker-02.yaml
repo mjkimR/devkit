@@ -1,0 +1,21 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T16:39:43.638880Z'
+status: completed
+summary: 'Second Planning turn: closed the two findings of the Host''s review of head 1e8607c04. P1: the drafts made the lookup, the brief form and the isolation steps duties of the Adaptive Host, against ADR-adaptive-host-discretion; they now bind SDD only and are recommendations in adaptive development, with no new fixed limit. P2: the exemption for work without a choice a person could care about now stands in the constitution bullet. Found with the same effect: longer briefs would have widened the trivial-action exemption of explicit /orchestrate and a lookup could have delayed its early dispatch; both are excluded. No question and no new challenger pass.'
+findings: []
+assumptions:
+- The Assumed parts of the purpose await the user's confirmation at plan-accept
+unverified_areas:
+- Whether a Host selects the right decisions for a brief
+- Whether an ADR and an Intent record written in a session pass every document rule; no probe ran
+- The revised drafts had no independent review after this turn
+checks:
+  rules: PASS errors=0
+  swept: PASS recorded=0
+diff_scope:
+  base: 1e8607c0447b8c906538018b4480ddb78010ac95
+  head: 1ef76503a925dc394be693428f9c0fd2e3758f59
+activity_effort: medium
