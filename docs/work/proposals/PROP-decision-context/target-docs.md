@@ -7,6 +7,8 @@ created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
   - file: docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md
+  - file: docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md
+  - file: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md
   - file: docs/behavior/usecases/delivery/UC-route-development-intent.md
   - file: docs/system/architecture/ARCH-04-delivery-strategy.md
   - file: docs/system/architecture/ARCH-04-2-delivery-policy.md
@@ -28,7 +30,8 @@ Append to its principles. These rules bind both development approaches.
    when the work reaches another feature.
 2. **Purpose and decisions in a brief**: WHEN briefing an agent other than `moonshot`, the caller MUST give the purpose of
    the work and, under **Do not re-ask**, each settled decision that could change the assignment with the cases it covers,
-   what stays open and its source, and MUST leave out decisions that cannot change it.
+   what stays open and its source, and MUST leave out decisions that cannot change it. IF the agent gets no role file of
+   the `development` bundle, THEN the brief MUST name the section on acting on a brief.
 3. **Acting on a brief**: WHILE working on a brief, a delegate MUST apply those decisions as the user's in every case they
    cover without asking again, choose reversible means itself and report when the assignment as written would miss the
    purpose.
@@ -36,7 +39,8 @@ Append to its principles. These rules bind both development approaches.
    it, two decisions conflict, or an open choice would set a new value, a lasting cost or a protected freedom, and MUST
    finish the work that does not depend on the answer.
 5. **Answers from settled decisions**: WHEN a returned question falls within a settled decision, the Host MUST answer it
-   from that decision instead of passing it to the user.
+   from that decision instead of passing it to the user. A `Direction tradeoff:` question is closed as
+   `CAP-DLV-proposal-planning` the **Direction tradeoff question and its closure** draft says.
 6. **No assumed isolation**: The caller MUST write a brief that stands without the caller's conversation. WHERE a check
    depends on what a role does not know, the caller MUST ask it for every other input it received and MUST NOT report the
    check as blind if that input bears on the result.
@@ -52,6 +56,20 @@ Append to its principles. These rules bind both development approaches.
 2. **One recorder for a lasting answer**: WHEN the user answers a delegate's question for later cases, the run that
    folds the answer MUST write its decision record and Intent record, and the `answer` envelope MUST name the decision
    record. No other actor records it again. In Planning the records are a PADR and a draft in `target-docs.md`.
+
+### `CAP-DLV-delivery-roles`
+
+1. **Settled decisions in every leaf brief**: Replaces **Settled decisions in leaf briefs**. The list of the leaf's own
+   fields stays. "settled proposal or PADR decisions in a **Do not re-ask** block" becomes "the purpose and the settled
+   decisions, those of the proposal and its PADRs included, by `CAP-HARN-agent-guidance` the **Purpose and decisions in a
+   brief** draft". The rule keeps its bold name.
+
+### `CAP-DLV-proposal-planning`
+
+1. **Direction tradeoff question and its closure**: Replaces **Direction tradeoff question**. The text stays, with a second
+   exception to `by: user`: IF a settled decision that the runner missed ranks the options, THEN the Host MUST close the
+   question with `choice: null` and `by: host`, naming that decision, and the runner records the choice under
+   `CAP-DLV-proposal-planning#ranked-tradeoff-decision`. The rule keeps its bold name.
 
 ## 2. Texts of the `development` bundle
 
@@ -103,6 +121,8 @@ Do not re-ask:
   time and tokens. Open: how the text says so. Source: ADR-active-orchestrate-delegation.
 ```
 
+If the agent gets no role file of this bundle, tell it to read "Act on a brief" in this file and give the absolute path.
+
 Write the brief so that it stands alone. A host can still copy messages from your conversation into a subagent, also one
 it calls fresh. If a check depends on what the agent does not know, ask it to list every other input it received, and
 call the check blind only if none of it bears on the result. A separate session avoids the copy.
@@ -119,7 +139,8 @@ call the check blind only if none of it bears on the result. A separate session 
 
 ## Answer and keep the answer
 
-1. If a settled decision covers a returned question, answer from it. Do not pass the question on.
+1. If a settled decision covers a returned question, answer from it. Do not pass the question on. For a question titled
+   `Direction tradeoff:`, follow the `spec` skill's `references/worker-records.md` section 2.
 2. Ask the user the rest in one round. `intent-writing` of the docs bundle says how to word the options and what to record.
 3. If the answer covers later cases, the run that folds it writes the decision record and the Intent record, once:
 
@@ -140,9 +161,9 @@ call the check blind only if none of it bears on the result. A separate session 
 | `AGENTS.md` | Add the bullet below |
 | `context/sdd.md` section 4 | Replace the sentence on a needed Living Spec change by the text below |
 | `workflows/sdd-session-feature.md` | The same exception in its completion conditions |
-| `skills/spec-delegate/references/payload.md` | Add the common field `settled_decisions`: "**Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role". Remove the sentence on proposal and PADR decisions from the `implementer` row, and add "settled proposal and PADR decisions included" to the field |
+| `skills/spec-delegate/references/payload.md` | Add the common field `settled_decisions`: "**Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role". Add "settled proposal and PADR decisions included" to the field, and shorten the sentence in the `implementer` row to a mention of the **Do not re-ask** block, which `test_wave_dispatch_guidance.py` expects there |
 | `skills/spec-delegate/SKILL.md` step 1 | Add: "A fresh context can still hold copied messages; follow \"Brief an agent\" in `.devkit/managed/development/context/settled-decisions.md` when the check must be blind" |
-| `skills/spec/references/worker-records.md` section 2 | Extend the first Host bullet with "or a settled decision covers the question", and add one bullet that a lasting answer is recorded by the folding run and named in the `answer` envelope, with a link to the reference |
+| `skills/spec/references/worker-records.md` section 2 | Extend the first Host bullet with "or a settled decision covers the question", and add one bullet that a lasting answer is recorded by the folding run and named in the `answer` envelope, with a link to the reference. Add the closure of a `Direction tradeoff:` question that a settled decision ranks to its bullet |
 | `skills/spec/references/proposal-rejection.md` step 1.2 | Also keep a PADR whose decision the user gave for later cases, as an ADR |
 | `skills/spec/references/depth-and-close.md` Close | The same, in one clause |
 | `skills/adaptive-dev/references/delegation.md` Brief | Replace "the governing documents and user constraints that apply" by "the purpose, the settled decisions and the other user constraints that apply, by `.devkit/managed/development/context/settled-decisions.md`, and the governing documents" |
@@ -154,7 +175,8 @@ Bullet in `AGENTS.md`:
 
 > - Before you choose an approach, brief an agent or ask the user about a trade-off, read
 >   `.devkit/managed/development/context/settled-decisions.md`. As a delegate, apply the decisions under **Do not re-ask**
->   in your brief as the user's, and return a question only by its section "Act on a brief".
+>   in your brief as the user's, serve its **Purpose** and say in your return if the assignment as written would miss it.
+>   Return a question only by the section "Act on a brief".
 
 Sentence in `sdd.md` and, with the same content, in the session workflow (the Doc-first text between the marks stays):
 

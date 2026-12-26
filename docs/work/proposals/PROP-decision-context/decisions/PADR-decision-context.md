@@ -61,6 +61,9 @@ Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises
   `CAP-HARN-agent-guidance` the **Questions from a delegate** draft (MUST)
 - The Host answers from a settled decision where one covers the question. → `CAP-HARN-agent-guidance` the
   **Answers from settled decisions** draft (MUST)
+- A direction tradeoff that a settled decision ranks is closed by the Host with that decision. It was no open question, so
+  `ADR-bidirectional-planning-criticism` stands. → `CAP-DLV-proposal-planning` the **Direction tradeoff question and its
+  closure** draft (MUST)
 - One run records a lasting answer. → `CAP-DLV-delivery-workflows` the **One recorder for a lasting answer** draft (MUST)
 - A session may add the ADR and the Intent record of such an answer. An answer that supersedes an ADR or changes a
   current rule raises it. → `CAP-DLV-delivery-workflows` the **What a session may write** draft (MAY)

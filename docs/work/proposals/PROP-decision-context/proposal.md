@@ -66,8 +66,9 @@ in the rules that cite them.
 
 All are answered; section 3 holds the answers.
 
-- **Q1**: Which text reaches every delegate of both approaches without a new read? The common constitution that
-  `devkit get-context development` returns: every spec and Adaptive role file runs that command.
+- **Q1**: Which text reaches delegates of both approaches without a new read? The common constitution that
+  `devkit get-context development` returns: every spec and Adaptive role file runs that command. A subagent without a role
+  file does not load it, so its brief names the section to read.
 - **Q2**: Can a shared file lead to every feature it serves? `devkit docs list --file` on the shared orchestration stance
   names only `CAP-DIST-essential-bundle`. The choices of that owner name the subject `delegation`, and
   `devkit docs choices --subject delegation` returns the Adaptive and the explicit choice. So the lookup goes from path
@@ -107,6 +108,9 @@ The Host answers a returned question itself when a settled decision covers it. I
 with the cases that each option covers. If the answer covers later cases, the run that folds it writes the decision
 record and the Intent record once. The `answer` envelope names that record.
 
+Only the user answers a `Direction tradeoff:` question. If a settled decision already ranks its options, the question did
+not meet its own condition. The Host then closes it with that decision instead of asking the user again.
+
 ### 3.4 A session may record an answer
 
 | What spec depth gives | Needed for an answer the user just gave? |
@@ -128,7 +132,7 @@ one. A separate session is the way to a blind check. Changing what a host copies
 
 ### 3.6 Planning decisions
 
-1. The delegate rule stands in the common constitution and not in each role file, because every role already loads it.
+1. The delegate rule stands in the common constitution and not in each role file, because every role file already loads it.
 2. The existing name **Do not re-ask** is kept and widened from leaves to every delegate, so no second block appears.
 3. An empty lookup is reported in the brief as "none found" with the places searched, so a delegate can tell it from an omission.
 4. No CLI change. The lookup commands exist, and what bears on an assignment is a judgment.
@@ -148,7 +152,8 @@ one. A separate session is the way to a blind check. Changing what a host copies
 
 Development runs one small check on the final text (`MAT-decision-context-reader-check` holds the Planning run): a
 reader with a brief on a subject other than the example's acts on a covered case without a question and returns one when the assignment would remove a protected
-choice. A failure leads to better wording and never to dropping the method. The reader may have received messages of the
+choice. It starts from the common constitution and a brief alone, and one part of its assignment is allowed but misses the
+purpose, which the reader should report. A failure leads to better wording and never to dropping the method. The reader may have received messages of the
 coordinator, so the result does not count as blind.
 
 Retire the reference when a host or the docs bundle delivers applicable decisions into each brief by itself.
