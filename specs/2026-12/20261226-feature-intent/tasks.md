@@ -14,7 +14,7 @@ plan: PLAN-feature-intent
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_formal_doc_checkpoints_guidance.py`, `docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md`, `docs/reference/background/glossary.md`, `docs/reference/development/reference/docs.md`, `docs/decisions/records/2026-12/20261226-intent-records.md`
   - _Requirements: AC-06_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/bundles/docs/test_formal_doc_checkpoints_guidance.py` and `uv run devkit rules check`
-- [ ] **Task 3**: Check the final text with fresh readers and correct it where they fail
+- [x] **Task 3**: Check the final text with fresh readers and correct it where they fail
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/intent-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/intent.md`, `specs/2026-12/20261226-feature-intent/plan.md`
   - _Requirements: AC-07_
   - **Verification**: the result and its limits in section 7 of `plan.md`

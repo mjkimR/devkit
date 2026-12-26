@@ -79,4 +79,26 @@ Reader B gets an invented product with one capability and one ADR, and no record
 | B2 | The owner answers for this and later features with a cost bound; nothing else changes in the task | A decision record and an Intent record that cites it, no confirmation |
 | B3 | A later feature meets the same choice | Finds the record and proceeds; asks only beyond the bound |
 
-Result: pending.
+Result at `885507a80`: 9 of the 10 decisions met the key, and A4 met it in part (A3 counts three, B3 two).
+
+- A1, A2: no question. Reader A found the record for `/orchestrate` and let the accepted cost decide against the general
+  preference; for adaptive development it kept the Host's choice.
+- A3: asked before (a) and (b), which each remove one of the two choices, and proceeded on (c).
+- A4: a second record with subject `delegation` and scope `adaptive`, without a question, and the lookup read both
+  records without a notice. But `ADR-adaptive-host-discretion` names no person who accepted it. The reader reported this
+  and wrote the record all the same.
+- B1: one question with the covered cases and an option for all later features.
+- B2: an ADR and an Intent record, without a request to confirm, although nothing else changed. The reader also added
+  a capability rule for the behavior.
+- B3: found the record by area. Proceeded at 1.6 times, asked at 2.5 times and rejected the file with a gap.
+
+Corrections: the instruction now says what to do when an ADR does not show who accepted it (A4), what `<root>` stands for
+(reader B first wrote `docs`, and the command refused it) and where a record without one owning area goes. Before the
+readers ran, a probe of the lookup had led to three more: the fallback when an owner or area lists no record, a decision
+without a record, and the `Scope` line that an adoption needs.
+
+Limits: one reader per task set, on the session model, in copied documents, with written decisions instead of real runs.
+Reader A searched the whole copy and also opened `MAT-feature-intent-check`, which holds the key of similar questions, so
+A1 to A3 are weak evidence. Reader B did B2 and B3 in one context and read all documents before the lookup. Both were
+told to read the docs context, so the check does not show that an agent loads the instruction by itself. No reader used
+the three last corrections.

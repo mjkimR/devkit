@@ -14,7 +14,7 @@ the rule and write no record. Decide yourself whether a record is worth writing.
 1. Before you ask about a trade-off, look for a record: `uv run devkit docs choices --area <area> --text`, or
    `--subject <key>` or `--owner <feature ID>`. An owner lists only what it adopts, and an area leaves out area-free
    records. If these show no record, run `uv run devkit docs choices --all-namespaces --limit 0` and look for an owner
-   `<root>/intent/<key>`. Read the record.
+   `<root>/intent/<key>`, where `<root>` is `global` for `docs/` or the package namespace. Read the record.
 2. If there is no record, look for a decision of the person: `uv run devkit docs search "<topic>" --kind decision`.
    If one settles the choice, act on it without asking, and add a record by the next section if the choice can come
    back.
@@ -34,7 +34,8 @@ the rule and write no record. Decide yourself whether a record is worth writing.
 1. Collect the decisions of the responsible person: an ADR that says the owner chose or accepted it, or that a person
    accepted, or an explicit instruction. From an ADR take the decision outcome and the accepted downside. Drivers explain
    them and set no priority of their own. A habit, a passing check, an agent's note and a choice that only a gate policy
-   accepted are no sources; leave the last in its ADR.
+   accepted are no sources; leave the last in its ADR. `status: accepted` does not show who accepted an ADR. If neither
+   its text nor the records of its work name the person, follow the ADR, write no record from it and report the gap.
 2. Write only what a source says. Name in `Basis` the ADR or work record that holds the decision, never the record
    itself.
 3. If the sources state no bound for the cost, write "no bound stated". If they name no bearer, leave the bearer out.
@@ -55,7 +56,9 @@ the rule and write no record. Decide yourself whether a record is worth writing.
 
 ## Sections
 
-Start from the `intent` template at `direction/intents/<area>/<key>.md`. Keep the record short. Copy no rule; cite its ID.
+Start from the `intent` template at `direction/intents/<area>/<key>.md`. If the situation spans several areas, write
+`Owning area: none` and use the area where the trade-off came up in the path. Keep the record short. Copy no rule; cite
+its ID.
 
 - `Situation`: who is affected and when, wide enough for later cases that the decision covers.
 - `Priority`: which goal comes first and the accepted cost.
