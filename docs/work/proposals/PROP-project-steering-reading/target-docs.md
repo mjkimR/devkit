@@ -7,6 +7,7 @@ created_at: 2026-12-26
 targets:
   - file: docs/system/architecture/ARCH-04-delivery-strategy.md
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
+  - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
   - file: docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md
   - file: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
@@ -62,7 +63,8 @@ Keep `CAP-HARN-agent-guidance#decisions-before-choices` and its early evidence e
 
 ### Adaptive timing candidate, awaiting the owner
 
-If the owner requires the exception, use these drafts. Keep the original rule IDs
+If the owner requires the exception, use these drafts. Qualify the certain-loss statement
+in the Adaptive capability summary for this one ordering exception. Keep the original rule IDs
 on replacement so existing links remain valid.
 
 In `CAP-DLV-adaptive-development`:
@@ -70,6 +72,8 @@ In `CAP-DLV-adaptive-development`:
 1. **Adaptive design input**: WHEN a user delegates an outcome, the direction setter MUST
    read project Steering in full at the outset before defining success, framing options
    or selecting the first experiment.
+   This applies again before each new or reopened design choice within the same outcome,
+   including after a transfer or restart. Use a verified same-context read where available.
 2. **Specific action design**: WHEN a specific action first needs design judgment or reopens
    a design, the direction setter MUST read project Steering in full before comparing options.
 3. **Order outside design reading**: Replaces **Host discretion**. WHILE pursuing the user's goal
@@ -98,7 +102,10 @@ order without explanation. Leave the existing fixed limits intact.
   a resumed task. Compare with implementing an agreed fix.
 - `UC-advance-an-idea` steps 3–5. Contrast a delegated outcome with a specific edit,
   including transfer to a new deciding agent. Apply the selected strength of obligation.
-  Verify that a routine edit never requires a new read.
+  Check a second experiment after a transfer to a fresh context and a resumed implementation
+  that follows a settled design. In both, verify the governing topic is named by absolute
+  path under `CAP-DLV-adaptive-development#governing-documents` and an unrelated aspiration
+  stays nonbinding. Verify that a routine edit never requires a new read.
 
 ## 3. Decisions and architecture
 
@@ -109,14 +116,16 @@ in the target list. Replace draft traces with live rule IDs when the drafts land
 
 For the required option, widen `global/intent/adaptive-delegation` in place. Keep its
 subject, scope, ask-first text, existing examples and other freedoms. Add the promoted
-decision as a second Basis citation in the same field. Candidate additions:
+decision as a second Basis citation in the same field. Qualify the existing order and
+certain-loss statements in place to avoid contradictory claims. Proposed text for the
+affected clauses:
 
 - **Situation.** The Host or its delegate frames a design for a delegated outcome or
   a specific action that needs judgment.
 - **Priority.** Considering every project goal before framing the design comes first
   at those triggers, even though each fresh deciding context reads all project topics.
   No bound stated. The certain-loss test remains for every other new limit.
-- **Left open.** The Host retains all other ordering choices. General discovery and
+- **Left open.** The Host retains all other ordering choices. The order of unrelated actions remains free. General discovery and
   brief recommendations stay optional.
 - **Ask first.** Extending this read to every worker or every routine edit changes the choice.
 - **Examples.** Set success measures after reading the project goals. Correct a typo
@@ -133,12 +142,17 @@ of the former by linking the guidance owner. No new resource kind or enforcement
 ## 4. Source guidance and verification
 
 Edit source bundles only. In docs, explain the two directories and declaration examples
-in the constitution and writing guidance. In development, put the common read and refresh
+in the existing living-spec writing instruction. Give the docs constitution a pointer.
+Clarify in the surrounding prose of `CAP-DOCS-docs-bundle` that its listed summaries
+describe background. Extend `test_steering_guidance.py` alongside the choice and provider
+fixtures in `test_choices.py` and `test_context_documents.py`. In development, put the common read and refresh
 instructions in an existing shared context reachable before design. Reference them from
 SDD context, Planning and direct specification guidance. Align the Adaptive context,
-entry skill, delegation limits and settled-decisions guidance with the selected option,
+entry skill step 3 before the representative check, delegation limits and settled-decisions guidance with the selected option,
 including every line that claims the current limits are exhaustive. Keep the common
-constitution accurate. Avoid a dependency on optional discovery to reach a required read.
+constitution accurate. Preserve `references/documents.md` and the duty to name governing
+documents by ID or absolute path before a split, including with advisory timing. Keep
+the project's own document conventions and do not seed files for absent projects. Avoid a dependency on optional discovery to reach a required read.
 
 Use existing development bundle tests for synchronized guidance and role exceptions,
 the Adaptive kernel tests for remaining freedoms and the docs choice and provider tests

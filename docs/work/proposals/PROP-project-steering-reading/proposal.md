@@ -9,6 +9,7 @@ target_area: behavior/capabilities/harness/
 boundaries:
   owns:
     - docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
+    - docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
     - docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
     - docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md
     - docs/behavior/usecases/delivery/
@@ -19,6 +20,7 @@ boundaries:
     - packages/devkit-development/tests/integration/bundles/
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
     - packages/devkit-docs/tests/integration/features/documents/
+    - packages/devkit-docs/tests/integration/bundles/docs/test_steering_guidance.py
   excludes:
     - packages/devkit-docs/src/devkit_docs/features/documents/
     - packages/devkit-dist/
@@ -88,7 +90,10 @@ separates what everyone designing for the project reads from what applies to one
 No file moves, new seed, index, command or argument are necessary.
 
 The person or agent who frames options reads the topics. A Host handing off an outcome
-without framing it can pass the task and access to the deciding agent. A Host that defines
+without framing it gives the deciding agent access within its assignment. Before splitting
+Adaptive work, identify the governing documents. Name each by ID or, for ID-free topics,
+absolute path to each agent whose work it constrains. Return any conflict to the Host.
+A directory alone is insufficient. A Host that defines
 success has already taken that responsibility. An implementer following an agreed design
 needs the applicable constraints in the existing brief. A second agent who reopens the
 design needs the full collection. If access is restricted, keep the choice with an
@@ -151,7 +156,14 @@ For “reduce checkout abandonment”, put the full read before inferring succes
 a first experiment. For “correct a typo”, add no read. If the fix opens a public behavior
 choice, put the read before comparing designs. Verify that changing the order is the only
 new restriction under the required option and remains allowed under the advisory option.
-Check both a Host acting alone and delegation. No phase, gate, record, role or verification
+Check a Host acting alone and a handoff after the first experiment. A fresh deciding
+context, including a resumed session, reads all project topics before framing a later
+alternative under the same timing option. A new implementer following the settled
+design adds no full read. In both cases, use one governing topic and an unrelated
+aspiration. Verify the governing topic's absolute path reaches the affected delegate,
+who returns conflicts. The aspiration adds no binding constraint. Read
+`CAP-DLV-adaptive-development#governing-documents`, `ADR-adaptive-requires-document-system`
+§4 and `ADR-adaptive-kernel-recast` §4. No phase, gate, record, role or verification
 change follows. The owner decides whether avoiding missed goals warrants this recurring
 cost and the loss of this one scheduling freedom.
 

@@ -42,11 +42,11 @@ The following proposed exception and the two partial replacements depend on an e
 owner decision. The risk of missing a goal alone does not meet the current certain-loss
 test. If timing stays advisory, remove the supersessions and use recommendations.
 
-Supersedes in part `ADR-adaptive-host-discretion`: the freedom to delay reading project Steering beyond the start of a delegated outcome or the first design choice of a specific action, and the certain-loss requirement for this reading order alone.
+Supersedes in part `ADR-adaptive-host-discretion`: the freedom to delay reading project Steering beyond the start of a delegated outcome or any new or reopened design choice within an outcome or a specific action, and the certain-loss requirement for this reading order alone.
 
 Supersedes in part `ADR-decision-context`: the optional nature of Adaptive discovery solely for reading project Steering at a delegated outcome or design choice.
 
-- A delegated outcome starts with project goals before success measures or experiments. → `CAP-DLV-adaptive-development` the **Adaptive design input** draft (MUST).
+- Read project goals before defining success or starting experiments and refresh before new design choices, including after transfer. → `CAP-DLV-adaptive-development` the **Adaptive design input** draft (MUST).
 - A specific action triggers reading only on design judgment. → `CAP-DLV-adaptive-development` the **Specific action design** draft (MUST).
 - Other ordering choices stay with the Host. → `CAP-DLV-adaptive-development` the **Order outside design reading** draft (MAY).
 
