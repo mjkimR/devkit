@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:20:35.554305Z'
+status: completed
+summary: Eight paired cases preserved the Adaptive and explicit orchestration clauses. Loader attempts fell from 48 to zero across three searches and retries. Both unadopted cancellation cases reached the brief. No critical feedback or pending decisions.
+findings: []
+assumptions:
+- Model availability simulated with a constant-vector loader or a missing-model error. The replay measured retrieval and loader calls. Clause application and cumulative edits were reviewed manually.
+checks:
+  tests: PASS just test-affected --base main 5666 and --tier e2e 123 at f1c2b82a0. Combined --tier all 5789 on 3a48163aa. Focused 16 on 770ca721ef8f30f62fa2026bc3764f13b546644b
+  build: PASS just check on f1c2b82a0 and devkit sync --check on 770ca721ef8f30f62fa2026bc3764f13b546644b
+  lint: PASS just lint-check on f1c2b82a0 and devkit rules check --ci --base main on 770ca721ef8f30f62fa2026bc3764f13b546644b
+diff_scope:
+  base: 29566b65d7fc2a8cf2da3dc1ce81f67c63ae1e3a
+  head: 770ca721ef8f30f62fa2026bc3764f13b546644b

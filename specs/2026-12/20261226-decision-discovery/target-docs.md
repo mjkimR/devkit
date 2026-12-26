@@ -2,7 +2,7 @@
 id: PROP-decision-discovery-target
 title: Target Living Spec Structure for PROP-decision-discovery
 status: draft
-proposal: PROP-decision-discovery
+proposal: SPEC-decision-discovery
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md
@@ -74,7 +74,7 @@ both cumulative edits in [AC-02]. Keep these observations in the verification ev
 | Design and architecture | `CAP-DOCS-document-lookup#rule-seed` and `CAP-DOCS-document-lookup#citation-detail` supply the existing traversal. No stored result, command or component changes. |
 | Operations | `CAP-DOCS-documentation-ownership#missing-source` already covers a missing basis. No recovery action changes. |
 | Use cases and UX | Existing planning goals and interfaces remain. No screens change. |
-| Decisions | Promote `PADR-decision-discovery` at handoff. Replace its draft references with the delivered rule IDs in Development. Keep all existing authority and delegation decisions. |
+| Decisions | Promote `ADR-decision-discovery` at handoff. Replace its draft references with the delivered rule IDs in Development. Keep all existing authority and delegation decisions. |
 
 Architecture search covered decision lookup, settled decisions, delegation, Steering, Intent, graph paths,
 search modes and embeddings. `ARCH-05-2-components` keeps the existing document commands and bundle owners.

@@ -4,13 +4,17 @@ when to proceed, what a record may say and how an answer is kept (SPEC-feature-i
 from __future__ import annotations
 
 import json
+import re
+import shlex
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from click.testing import CliRunner
 from devkit_core.core.frontmatter import parse
 from devkit_dist.cli import cli as devkit_cli
+from devkit_dist.features.search.models.errors import ModelNotFoundError
 from distsupport.guidance import assert_rule
 from docs_support.bundle_text import raw
 from docs_support.types import Write
@@ -100,3 +104,24 @@ def test_the_instruction_keeps_inferences_out_and_answers_in() -> None:
     assert_rule(guide, "`basis` the adr", "write the adr first", "the lookup drops")
     assert_rule(guide, "answer covers later cases", "record it before the task ends", "no other change", "in an adr")
     assert_rule(guide, "neither the question nor the answer names later cases", "this task only")
+
+
+@pytest.mark.parametrize("available", [False, True])
+def test_standalone_intent_lookup_stays_lexical_after_a_miss(workspace: Path, write: Write, available: bool) -> None:
+    write(
+        "docs/decisions/records/2026-01/20260101-export-retries.md",
+        "---\nid: ADR-export-retries\ntitle: Export retries\nstatus: accepted\n---\nThe owner accepts longer exports.\n",
+    )
+    guide = raw("instructions/intent-writing.md")
+    assert_rule(guide, "--kind decision --mode lexical", "every retry", "exceptions", "verified")
+    commands = re.findall(r"`(?:uv run )?devkit (docs search [^`]+)`", " ".join(guide.split()))
+    assert commands
+    missing = None if available else ModelNotFoundError("absent")
+    with patch("devkit_dist.features.search.services.index.load_embedder", side_effect=missing) as loader:
+        for command in commands:
+            for topic, expected in (("재시도", []), ("export", ["ADR-export-retries"])):
+                args = shlex.split(command.replace("<topic>", topic))
+                result = CliRunner().invoke(devkit_cli, [*args, "-w", str(workspace), "--format", "json"])
+                assert result.exit_code == 0, result.output
+                assert [hit["id"] for hit in json.loads(result.stdout)["hits"]] == expected
+        loader.assert_not_called()

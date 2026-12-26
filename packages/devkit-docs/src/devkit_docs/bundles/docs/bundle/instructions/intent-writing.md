@@ -17,7 +17,10 @@ yourself whether a record is worth writing.
    area-free records. If these show no record, run `uv run devkit docs choices --all-namespaces --limit 0` and look for
    an owner `<root>/intent/<key>`, where `<root>` is `global` for `docs/` or the package namespace. Read the record,
    also when a warning names it as incomplete.
-2. If there is no record, look for a decision of the person: `uv run devkit docs search "<topic>" --kind decision`.
+2. If there is no record, look for a decision of the person with
+   `uv run devkit docs search "<topic>" --kind decision --mode lexical`. Keep `--mode lexical` on every retry.
+   A miss proves nothing. Check the applicable clause for the actor, entry and scope, including exceptions.
+   Limit a negative finding to the owners, sources and exceptions you verified.
    If one settles the choice, act on it without asking, and add a record by the next section if the choice can come
    back.
 3. Apply the priority to every case within `Situation`, also when no example names it. Do not ask again.

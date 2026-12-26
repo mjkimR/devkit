@@ -15,19 +15,38 @@ could care about.
 
 1. State the purpose: who should be better off and what improves for them. Take it from the `**Purpose.**` paragraph of
    the proposal or spec, otherwise from the user's request.
-2. List the affected features, first the entry the user invoked. For a path, find the owning documents with
-   `uv run devkit docs list --file <path> --all-namespaces`.
-3. Read the choices of each owner: `uv run devkit docs choices --owner <ID> --text`. If one has a subject that your work
-   touches, run `uv run devkit docs choices --subject <key> --all-namespaces --text` too: features that share a file can
-   have different choices for it, and each choice holds only in its own scope.
-4. Many decisions are not declared there. Read the owner's rules on the choice, those of the invariant documents in its
-   `invariants` field included, and the ADRs they cite. While these leave a
-   choice open that a person could care about, run `uv run devkit docs search "<topic>" --kind decision`, also if you
-   found decisions on other questions. An owner lists only what it adopts, so before you ask the user about the choice,
-   run `uv run devkit docs choices --all-namespaces --limit 0` too and read a fitting owner `<root>/intent/<key>`.
-5. Keep a decision only if it could change a choice in this work. What the user said in this task counts too.
+2. For the whole change, name what each actor gains or loses at each entry. Start with the entry the user invoked.
+   Trace its instructions and the summaries in `uv run devkit docs list capability --all-namespaces --limit 0 --format json`
+   to the affected features. For each path, add the owners from `uv run devkit docs list --file <path> --all-namespaces`.
+3. Read each owner's rules and the invariant documents in its `invariants` field, even when it declares no choices.
+   Open a known rule with `uv run devkit docs show <ID>#<slug>`.
+   Compare `uv run devkit docs choices --owner <ID> --text` with
+   `uv run devkit docs choices --subject <key> --all-namespaces --text` for each relevant subject.
+   Each choice holds only in its own scope. Check exceptions at each consumer's entry, including the assigned role.
+4. Follow citations one hop from the rule with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`
+   and again with `--direction out`. Inspect relevant occurrences with `uv run devkit docs graph detail <handle>`
+   using a fresh handle. Go further only to close a named gap.
+5. If the rules and the ADRs they cite leave a choice open that a person could care about, supplement the lookup with
+   `uv run devkit docs search "<topic>" --kind decision --mode lexical`, also if you found decisions on other questions.
+   Keep `--mode lexical` on every retry. A miss proves nothing.
+6. Before briefing or concluding that no decision applies to an unresolved effect, check relevant subjects as above
+   and separately run `uv run devkit docs choices --area <area> --all-namespaces --text`.
+   Even without a pending question, scan the summaries under `direction/intents/` in each relevant docs root for
+   undeclared subjects and area-free records. Read each matching Situation and its Basis.
+7. Read the original clause for the actor, entry and effect. Check who decided, the protected outcome, accepted cost,
+   exceptions and freedoms. Check Steering values against the project grant and package limits.
+   Follow `uv run devkit docs refs <ID> --supersedes --direction in` through each replacement. Keep clauses outside
+   a partial replacement. Apply explicit decisions in this task within their scope.
+   If an ADR leaves attribution unclear, check its work record. If still unclear, follow the accepted ADR in force
+   and report the gap. Gate policy alone supplies no human decision.
+8. Finish relevant pages and check hidden history where it can change the result. Retry stale citations or incomplete
+   queries or read the source directly. If an owner, source, replacement or page remains unchecked, or sources
+   conflict, name the affected choice and missing evidence. Preserve the commitment and continue independent work.
+   Report no applicable decision only for verified scope and name the sources checked.
+9. An owner lists only what it adopts. Only before you ask the user about the choice, run
+   `uv run devkit docs choices --all-namespaces --limit 0` and read any fitting owner `<root>/intent/<key>`.
 
-Look again when the work reaches another feature.
+Recheck changed scope and stale sources. Reuse verified clauses for unchanged work.
 
 ## Brief an agent
 
@@ -35,8 +54,8 @@ Beside the goal and the boundaries, write:
 
 - **Purpose**: step 1 in one or two sentences, so that the agent serves the result and not only its part.
 - **Do not re-ask**: each decision that could change this assignment, in a sentence with its accepted cost, the cases it
-  covers, what stays open and the source (a full ID, or "the user in this task"). If there is none, write "none found"
-  and where you looked.
+  covers, what stays open and the source (full ID and section, or "the user in this task"). For a verified absence,
+  write "none found" with the scope and sources checked. Flag gaps separately.
 
 Leave out what cannot change the assignment. Give a reviewer the decisions that the change could break, without your
 opinion of the change. For `moonshot`, follow the brief in the `spec` skill's `references/planning.md` instead.
@@ -46,10 +65,11 @@ Goal: Shorten the section on small fixes in the shared orchestration stance.
 Purpose: Users get small fixes done the way the entry they chose promises. The text should be quicker to read for
 agents of every entry.
 Do not re-ask:
-- In Adaptive development the Host may fix something itself or delegate it, whatever the size. Open: how the text
-  says so. Source: `ADR-<slug>`.
-- Under explicit /orchestrate the coordinator hands off even a small fix together with its test and accepts the extra
-  time and tokens. Open: how the text says so. Source: `ADR-<slug>`.
+- In Adaptive development the Host may fix something itself or delegate it, accepting less uniform runs.
+  Open: how the text says so. Source: `ADR-<slug>` §4.
+- Under explicit /orchestrate with subagents and no tighter limit, hand off a small fix and its test together.
+  A single trivial action can stay local when its brief takes longer and no independent check or handoff is required.
+  Cost: extra time and tokens. Open: how the text says so. Source: `ADR-<other-slug>` §4.
 ```
 
 If the agent gets no role file of this bundle, tell it to read "Act on a brief" in this file and give the absolute path.
@@ -77,8 +97,8 @@ take away something a person decided. The rule text can agree with them, because
    each entry and approach separately. If the list is empty, stop here.
 2. Look once per affected feature for the human decisions behind these effects, by "Find what bears on the work". Go beyond
    your brief: its author may not have seen that a decision is at risk. A rule text that settles the matter does not end the
-   lookup: while the decision behind an effect is missing, run the decision search too. An effect without one is an ordinary
-   choice and no finding. If no effect has one, stop here.
+   lookup: while the decision behind an effect is missing, run the decision search too. After verifying the scope and sources, an effect
+   without one is an ordinary choice and no finding. If no effect has one, stop here.
 3. Read the clause at its source, because a summary can leave out the part that matters. Use the last decision in force.
    What the user decided for this change counts, also if it replaces an older one. The previous version, the current rule
    text and a choice that only a gate policy accepted are not the decision. If an ADR does not say who decided, look in the

@@ -1,0 +1,19 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:20:49.866277Z'
+status: completed
+summary: Implemented and reviewed SPEC-decision-discovery across three guidance assets, their integration tests, two capabilities and five ADR traces. .devkit/installation.json (sync output). Eight paired cases reduced loader calls from 48 to zero. Development integration passed by policy and remains with the Host.
+findings: []
+assumptions:
+- Codex emulated scope via absolute worktree commands and reviewer snapshots. Simulated available and missing models. Human decision applicability checked by source review.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main 5666 and --tier e2e 123 on f1c2b82a0, --tier all 5789 on 3a48163aa, 16 focused on 770ca721e
+  lint: PASS just lint-check and just check on f1c2b82a0, devkit rules check --ci --base main and sync --check on 770ca721e
+  review: PASS independent code and reconcile reviews, one P3 wording issue fixed and verified
+diff_scope:
+  base: 29566b65d7fc2a8cf2da3dc1ce81f67c63ae1e3a
+  head: f093aef27377f957c04b27266f157f959890c872
+activity_effort: medium

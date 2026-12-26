@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:19:14.313360Z'
+status: completed
+summary: Closes reconcile-check-01 finding 1. Implementer verified the two-sentence summary and all three reconciliation targets. All five ADR-decision-discovery traces match the delivered rules and the implementation remains unchanged.
+findings: []
+assumptions:
+- Medium self-verification after independent review. The wording fix is confined to CAP-DOCS-documentation-ownership summary.
+checks:
+  traces: PASS five MUST clauses and three modified targets
+  diff: PASS one summary sentence combined, no rule changes
+diff_scope:
+  base: 29566b65d7fc2a8cf2da3dc1ce81f67c63ae1e3a
+  head: 4edfe33def97a2b56696ea5f04e214f46fd9ff98

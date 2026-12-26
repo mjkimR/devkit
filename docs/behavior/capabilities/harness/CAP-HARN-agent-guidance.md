@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake."
+summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake. SDD planners trace effects to governing clauses and exceptions even after a search miss."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -181,6 +181,18 @@ After explicit selection, sync deploys the common constitution and task-specific
     when the coordinator weighs a trivial action against its brief, and a longer lookup is exploration to hand off
     (`CAP-DIST-essential-bundle#active-delegation`, `CAP-DIST-essential-bundle#early-dispatch`).
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+28. **Discovery by effect**: WHEN `CAP-HARN-agent-guidance#decisions-before-choices` applies, SDD guidance
+    MUST direct planners to trace each affected feature to the clauses and consumer exceptions that govern
+    its effects, including relevant records the owner has not adopted even when no question is pending,
+    independently of search ranking.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`.
+29. **Supplementary search**: WHEN the settled decision procedure uses word search, guidance MUST specify
+    `--mode lexical` for every such search, including retries.
+    Tests: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`,
+    `packages/devkit-docs/tests/integration/bundles/docs/test_intent_guidance.py`.
+30. **Incomplete discovery**: IF an owner, source, replacement or relevant page remains unchecked, THEN SDD
+    guidance MUST direct the planner to identify the unresolved effect and the missing evidence.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`.
 
 ## 4. Interfaces & Data Contracts
 
