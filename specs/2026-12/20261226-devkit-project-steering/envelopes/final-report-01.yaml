@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T14:42:36.919591Z'
+status: completed
+summary: Project Steering adds five short goals for design choices. Designers read 154 words across five topics, up from zero with the additions excluded. Authority limits appear once. Contracts, reasons, and exceptions remain with their owners.
+findings: []
+checks:
+  tests: PASS just test-affected -- -n 4 (18 passed), 15 Steering guidance tests, no affected E2E
+  build: PASS just check at 722719ca1 with unchanged code and no build artifact for project prose
+  lint: PASS just lint-check at 722719ca1 and uv run devkit rules check --ci --base main at 51a27a7ce
+diff_scope:
+  base: 1aace60602031d5e36215a9dad627e463bc110e5
+  head: 51a27a7cee873bf81bbbf6196552b8aa375bbcce

@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T14:40:30.398986Z'
+status: completed
+summary: Self-verified all five prose targets against the diff. Existing topic and authority rules cover the shared limits. No changed mechanisms, permissions or scoped records.
+findings: []
+assumptions:
+- Medium self-verification covers the pending reconcile.md. Only project Steering changed. All five files and their contracts are identified in the comparison, with no cross-component or unresolved effects.
+checks:
+  targets: PASS exact five-file match
+  entrypoints: PASS zero eligible pairs
+  rules: PASS 27 rules on the Unit and topics
+diff_scope:
+  base: 1aace60602031d5e36215a9dad627e463bc110e5
+  head: 53342950cb38a1958c1d31a2b9cad5069879c9c3

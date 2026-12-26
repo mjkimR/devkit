@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T14:43:12.549880Z'
+status: completed
+summary: Added five project Steering topics and verified the stated limits. The collection adds 154 words (1009 bytes) compared with zero when the five files are excluded. Independent review passed, reconciliation matched all five files, and the final report is complete.
+findings: []
+assumptions:
+- Authority limits appear once because designers read the whole collection. Host boundaries were emulated through per-command approvals, scoped Git operations and matching reviewer snapshots.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected -- -n 4 (18 at 51a27a7ce), Steering guidance pytest (15 before 722719ca1), no E2E selected
+  build: PASS just check at 722719ca1
+  lint: PASS just lint-check at 722719ca1 and uv run devkit rules check --ci --base main at 51a27a7ce
+  review: PASS independent review at 722719ca1, no findings
+  reconcile: PASS self-verified five targets and no eligible code entrypoints
+diff_scope:
+  base: 1aace60602031d5e36215a9dad627e463bc110e5
+  head: 59ec8a25e7a1b9c8096bd319553fdfde96f6d5b3
+activity_effort: medium
