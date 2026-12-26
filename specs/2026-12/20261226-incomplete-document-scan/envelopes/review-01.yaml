@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:27:41.070238Z'
+status: completed
+summary: REVISE. AC-01 through AC-03 covered. AC-04 fails for hidden bundles with readable namespace declarations. No checks loosened or persisted format, identity, domain or operations change.
+findings:
+- issue: AC-04 fails when a hidden package owns a proposal or spec bundle through its anchor.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py:437-444 excludes only registered docs roots. repositories/choices.py:33-36,48-51 treats docs/work/proposals as global. CAP-DOCS-namespaces §3.2(2) and services/namespaces.py:94-108 assign bundle descendants to their anchor's namespace. A CliRunner probe showed a mobile proposal's private directory in both global commands' notices and a mobile spec's private directory in list, all strict exit 1.
+  failure_condition: A registered package outside the selection owns a bundle with a readable spec.md or proposal.md and a directory in the bundle fails to scan.
+  suggested_action: Apply established namespace membership to scan warnings for descendants of readable anchors. Keep unestablished anchors visible. Test strict global and selected-package queries.
+  resolution: open
+  severity: P1
+assumptions:
+- Independent emulated reviewer. HEAD, real index digest and working tree identical before and after. No outside project reads. Approved uv runtime cache access. Living Spec reflection follows review.
+- In-memory probe supplied DocumentIndex, NamespaceScope and empty overlays.
+checks:
+  tests: SKIP green-01.yaml at d8454ceb262e961161788dac9d34ca32eed614c9 records 9 scan regressions, 28 focused tests and just test-affected 5681 passed, 1 skipped. Only green record added.
+  lint: SKIP green-01.yaml at d8454ceb262e961161788dac9d34ca32eed614c9 records just lint-check, just check, rules CI
+  build: SKIP green-01.yaml at d8454ceb262e961161788dac9d34ca32eed614c9 records wheel build
+  probe: FAIL global strict selection disclosed paths of hidden proposal and spec descendants
+  diff: PASS git diff --check and status
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: aee54febf3aa58a1071ae1e6d5b6b44efa8a1934
