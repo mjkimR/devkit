@@ -12,6 +12,8 @@ dev_effort: medium
 
 # [PROP-verification-environment] Make local verification prerequisites and temporary directories explicit
 
+**Purpose.** Contributors can reproduce a verification run without changing their default tools or weakening checks.
+
 ## Request
 
 Document and exercise these checks in the setup and verification guidance.
@@ -25,6 +27,20 @@ Start with guidance and reproducible checks. Preserve automatic full-suite fallb
 ## Rationale
 
 Missing Git support, mismatched release tools and a fixture that inherits a parent project can each produce misleading failures. A contributor needs to distinguish these causes without changing the user's normal environment or weakening the tests.
+
+## Acceptance Criteria
+
+### [AC-01] Check the selected tools
+
+- **Given** a checkout with a commit
+- **When** a contributor follows the setup and verification guidance
+- **Then** they can probe the Git on PATH with `git --no-lazy-fetch rev-parse HEAD` and remedy a missing option. They compare Python and uv with the release recipe when release preparation runs. Independent fixtures and full fallback remain intact.
+
+### [AC-02] Keep temporary projects independent
+
+- **Given** a root-sensitive pytest run under `devkit exec start`
+- **When** the contributor follows the documented example
+- **Then** the child and pytest use fresh temporary paths outside the checkout. Exercise the example and verify that a plain fixture is outside the enclosing project.
 
 ## Source feedback
 
