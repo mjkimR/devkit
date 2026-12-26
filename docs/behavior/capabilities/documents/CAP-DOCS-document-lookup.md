@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines ID and scoped choice lookup, citations, UX matrices, Git comparisons and read-only Cypher, decision supersession, browsing, area rollups and active-work and blockers overlays."
+summary: "Defines ID lookup, choice selection by scope and path, purpose explanations, citations, UX matrices, Git comparisons and read-only Cypher, decision supersession, browsing, area rollups and active-work and blockers overlays."
 area: documents
 status: active
 usecases:
@@ -453,6 +453,28 @@ No database or handle registry persists across invocations.
 4. **Current evidence**: WHEN a declaration or passage changes, the next query MUST derive the result from the current sources.
 5. **Bounded reading**: WHEN asked for text, the reader MUST return the exact selected passages without unrelated clauses.
 
+6. **Mode explanation**: WHEN a planner supplies a concrete mode, the reader MUST explain each selected
+   passage using only compatible declarations and adoptions.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
+7. **Combined selection**: WHEN a planner supplies paths, the reader MUST union matching Intent passages
+   with the optional feature selection once per subject, physical passage, source scope and applicable scope.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_choice_selection.py`.
+8. **Match evidence**: The reader MUST preserve every distinct selecting reason and its source for
+   an explained passage before paging.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_choice_selection.py`.
+9. **Adoption boundary**: The reader MUST keep path matches and purpose links out of adoption,
+   refinement authority and reverse consumer derivation.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_choice_selection.py`.
+10. **Purpose explanation**: WHEN explaining an Intent passage, the reader MUST return all reachable
+    valid purpose edges independently of the optional graph engine.
+    Test: `packages/devkit-docs/tests/e2e/features/documents/test_choices.py`.
+11. **Invalid declarations**: IF coverage or ancestry is incomplete, THEN the reader MUST report
+    `DOCS_CHOICES_INCOMPLETE` with the affected source, reason and remedy alongside usable results.
+    Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
+12. **Explanation arguments**: IF a mode or path input violates the interface, THEN the command MUST
+    exit 2 with `ARGUMENT_INVALID` before reading documents.
+    Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
+
 A feature contributes its own choices and the passages it adopts. An area adds its features and
 the subjects it owns. A package area includes the exact project passage a local choice refines,
 even when the project owner and consumer belong to other areas. A subject key belongs to one
@@ -496,10 +518,30 @@ cannot supply it.
 The source scope identifies the root of the declaration. The applicable scope identifies the
 root and mode where the choice applies. Keep distinct applications of the same passage.
 Order rows by subject, source scope, applicable scope, canonical owner, start line, end line and
-text before paging. Lines are inclusive. Order the full consumer list by subject, source scope,
+text before paging. The physical offset breaks ties. Lines are inclusive. Order the full consumer list by subject, source scope,
 applicable scope and feature ID. Return both from the same snapshot. An empty complete selection
 means no declared match. Independently check omitted links and the authority behind an implication
 or local limit against `ADR-human-decision-authority`. A successful lookup grants no authority.
+
+For an explanation, apply the concrete mode to each adoption link. Include shared declarations
+and the requested mode. Mark a route through a planned owner as planned evidence. A current refinement
+needs a current route to its project parent. Factual premises keep the cross-mode checks above. Path coverage selects
+only declared Intent passages that pass the same source, status and basis checks. Each matching
+pattern and file contributes evidence. A repeated input adds nothing. For a path-only refinement
+identify the qualifying package consumer. With a named feature require that feature's own adoption.
+
+Apply membership before visibility (`CAP-DOCS-namespaces` §§3.2–3.3). For ordinary source files
+use the deepest registered directory, otherwise global. Match the entire workspace path.
+Each visible application root gets its own project matches. Package declarations apply only
+inside that package. For a hidden root return only applicable global matches in global scope
+and identify the namespace to request. The named feature retains its own consuming root.
+
+Report incomplete visible declarations that can hide a hit. Diagnose ancestry across the selection
+before paging, including every link inside a cycle. Omit broken, ambiguous, disallowed and cyclic
+links. Keep the child and the remaining reachable branches. A planned parent is planned evidence
+only. A retired parent counts as missing. The page shares ancestors and preserves each link
+to a common purpose, regardless of parent mode. These links select no passages.
+`DESIGN-choice-identity` explains the locations and ordering.
 
 ## 4. Interfaces & Data Contracts
 
@@ -531,8 +573,9 @@ devkit docs list feedback --status resolved            # resolved feedback, with
 devkit docs list capability --active-work             # capabilities an active proposal or spec targets
 ```
 
-For `choices`, give at most one of `--owner`, `--subject` and `--area`. Without one, give
-`--namespace NAME` or `--all-namespaces`. Namespace selection follows `list`. Use `--text` to
+For `choices` without paths, supply one of `--owner`, `--subject` and `--area` or select a namespace
+explicitly. Add one `--mode KEY` for an explanation. With `--path FILE` (repeatable), supply a mode
+and at most one feature owner. Namespace selection follows `list`. Use `--text` to
 include exact passage text. Section 3.5 covers `--offset` and `--limit`.
 
 ### 4.2 Text Output
@@ -563,7 +606,8 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 `refs --supersedes` prints `[REF: <id> path= status= scope=whole|partial line= text=]` per pair, then the page lines.
 
 `choices` prints one `[CHOICE: ...]` per passage on the page, then one `[CONSUMER: ...]` per
-consumer across the selection, then the page lines. Each sentinel uses the fields of its JSON record.
+consumer across the selection, then the page lines. In an explanation each choice is followed by
+its `[MATCH: ...]` facts with a one-based page row. `[PURPOSE: ...]` facts precede consumers.
 
 ### 4.3 JSON Keys (`--format json`)
 
@@ -575,7 +619,7 @@ consumer across the selection, then the page lines. Each sentinel uses the field
 | `graph changes` | `before_id`, `after_id`, `staged`, `namespace`, `history`, `groups`, `total`, `offset`, `limit`, `next`, `truncated`, `notices` |
 | `graph detail` | `occurrences`, `total`, `offset`, `limit`, `next`, `truncated`, `notices`; for a change also the five input keys of `graph changes` and `handle`; for a matrix route also `matrix`, `seed`, `direction` and `handle` |
 | `AreaRollupUseCase` (`AreaRollup.to_dict()`, no command) | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `invariants`, `invariant_rules`, `planned_invariant_rules`, `partial_invariant_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `invariants` (the same keys without `entrypoints`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `caps` to `partial_rules` count capabilities only, and an invariant document also stays in `documents`; `linked` and `unlinked` are `null` without `with_evidence`, `active_work` is `null` without `active_work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `with_remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
-| `choices` | `total`, `offset`, `limit`, `items` (`subject`, `source_scope`, `applicable_scope`, `owner`, `path`, `start_line`, `end_line`, `basis`, `status`, `source_link` and, with `--text`, `text`), `consumers` (`subject`, `source_scope`, `applicable_scope`, `owner`), `notices` |
+| `choices` | `total`, `offset`, `limit`, `items` (`subject`, `source_scope`, `applicable_scope`, `owner`, `path`, `start_line`, `end_line`, `basis`, `status`, `source_link` and, with `--text`, `text`, with `--mode`, `reasons`), with `--mode`, `purposes`, `consumers` (`subject`, `source_scope`, `applicable_scope`, `owner`), `notices` |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
 On ordinary paths, text prints the facts equal on every hop of a page once in `[SHARED]`, then one `[HOP]` per hop with
@@ -659,7 +703,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_CHOICES_INCOMPLETE` | `WARNING` | `devkit_docs.base.errors.ChoicesIncompleteWarning` | `choices` cannot verify a source, owner, passage, adoption, scope or basis. Inspect the reported declaration and repair missing, conflicting, ambiguous or cyclic links. |
+| `DOCS_CHOICES_INCOMPLETE` | `WARNING` | `devkit_docs.base.errors.ChoicesIncompleteWarning` | `choices` cannot verify a source, owner, passage, adoption, scope, basis, path declaration or purpose link. Inspect the reported declaration and repair missing, conflicting, ambiguous or cyclic links. |
 | `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access, resolve conflicts and stage or remove any intent-to-add entries before retrying. |
 | `DOCS_GRAPH_CHANGED` | `ERROR` | `AdvisoryError` | Inputs changed during comparison. Retry once they are stable. |
 | `CONFIG_INVALID` | `ERROR` | `ConfigError` | A captured project configuration is malformed TOML. Repair the indicated snapshot. |
@@ -671,7 +715,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the document share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, a file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | Invalid or competing choice seeds, a choice query without either a seed or an explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | Invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
 | `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `show` and the area rollup's `active_work` option: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); the area rollup's `blockers` option: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). A command's exit code is that of any other warning (4.4); the rollup returns it under `notices`. |

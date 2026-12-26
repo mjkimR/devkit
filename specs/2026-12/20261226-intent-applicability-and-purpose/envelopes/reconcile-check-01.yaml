@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T12:07:30.179623Z'
+status: completed
+summary: Independent reviewer verified all seven Living Spec targets, six ADR traces, guidance, README, entrypoints and responsibility assessment against the delivered scope. No findings.
+findings: []
+assumptions:
+- Pending staged tree 485460deeea26dc963eb0681d2690697dcdcea76 with in-progress spec. Fresh review isolation emulated through scoped commands and matching before and after snapshots of HEAD, index and worktree. No outside project reads, probes or writes reported.
+unverified_areas:
+- Reviewer did not review the final status flip and resultant commit.
+checks:
+  reflection: PASS All targets modified. No delivered rule remains planned. No waived mismatch.
+  scope: PASS Staged draft and assigned source identity matched. No unstaged diff.
+  tests: SKIP Reused reverify-01.yaml at ab0aac87d3f2de45f5abb150bf947b379f685c94, unchanged tests and sources, 1436 document tests, 5772 affected and 124 E2E passed.
+  lint: SKIP Reused reverify-01.yaml at ab0aac87d3f2de45f5abb150bf947b379f685c94 and 27 staged rules passed by developer.
+diff_scope:
+  base: f3ffe3ccf2f7f4e8170b09a884e4f489f9d5d635
+  head: ca1994927c7cee6e814821022dd47e10e9b2ec07

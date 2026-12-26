@@ -2,7 +2,7 @@
 id: SPEC-intent-applicability-and-purpose
 title: Find applicable Intent and trace broader purposes
 summary: Explain each applicable choice and its sources separately from the wider purposes it serves.
-status: in-progress
+status: completed
 created: 2026-12-26
 decomposed_from: PROP-steering-and-intent-hierarchy
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-DOCS-namespaces]

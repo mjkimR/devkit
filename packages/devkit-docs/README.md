@@ -9,7 +9,7 @@ may require the foundation libraries, devkit-dist, devkit-agt and the content bu
 
 ## Provides
 
-- The `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `graph`, `list`, `search`, `evidence`, `show`,
+- The `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `graph`, `list`, `choices`, `search`, `evidence`, `show`,
   `model` and `remarks`.
 - The pytest plugin `devkit-contract` (`pytest11`), which validates `contract` markers at collection.
 - The auto-selected `docs` bundle: writing instructions, templates, the `doc-writer` role file and the document rules.
@@ -27,6 +27,11 @@ uv run devkit sync                     # deploy docs:core without SDD lifecycle 
 uv run devkit add docs:docs-skeleton   # optional absent document scaffolds
 uv run devkit docs list                # the current Living Spec documents
 ```
+
+To explain which Intent records cover a file and its test, run
+`uv run devkit docs choices --mode adaptive --path src/cart.py --path tests/test_cart.py`.
+Add a feature `--owner` to include its adoptions. Check the original decisions before applying
+a match. See [choice lookup](../../docs/reference/development/reference/docs.md#find-applicable-choices).
 
 Run `uv run devkit docs refs ID --direction in` to see which documents cite one. Use
 `uv run devkit docs graph paths ID --direction in` for further hops, citation counts and the cited rules. Run
