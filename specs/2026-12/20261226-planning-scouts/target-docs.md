@@ -2,7 +2,7 @@
 id: PROP-planning-scouts-target
 title: Target Living Spec Structure for PROP-planning-scouts
 status: draft
-proposal: PROP-planning-scouts
+proposal: SPEC-planning-scouts
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md

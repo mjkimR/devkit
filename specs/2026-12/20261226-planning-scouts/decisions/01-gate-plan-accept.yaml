@@ -1,7 +1,8 @@
 request: gate:plan-accept
 kind: approve
 action: accept
-workflow: sdd-proposal
+workflow: sdd-spec-feature
 stage: direction-handoff
+note: PROP-planning-scouts
 by: user
-at: '2026-12-26T07:05:24.828793Z'
+at: '2026-12-26T07:46:36.502386Z'
