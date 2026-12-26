@@ -1,0 +1,33 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T12:04:22.039627Z'
+status: completed
+review: review-01.yaml
+summary: Developer verified the three fixes against original limits. A planned adopter cannot qualify a current refinement, including through an intermediate feature. Mixed routes preserve their status. Purpose headings end the prior passage. Multiple owners fail before reading in path queries and legacy calls retain their prior behavior.
+findings:
+- issue: A planned feature qualifies an active package refinement in path lookup.
+  evidence: services/choices.py:253–259,572–580,627–652. A planned shop adopter returned an active refinement and consumer without diagnostics in the in-memory case.
+  failure_condition: The only route to a live project parent uses a planned feature.
+  suggested_action: Preserve route status and require a current adoption for current refinements. Test mixed and planned-only routes.
+  resolution: resolved
+  severity: P1
+- issue: An indented Purpose heading changes the selected Priority text.
+  evidence: services/purposes.py:33–40 and models/choices.py:14,160–194. The reader included the heading and Advances line after Keyboard access.
+  failure_condition: An indented level-two Purpose heading follows a selected section.
+  suggested_action: Align visible heading boundaries and compare selected text after link edits.
+  resolution: resolved
+  severity: P1
+- issue: Repeated owners with paths silently discard all but the last seed.
+  evidence: cli/choices.py:27,58–68. CLI with INV-request-ownership then CAP-DLV-adaptive-development returned six rows and retained only the latter owner.
+  failure_condition: Two owners are supplied with a path, including an invalid first owner.
+  suggested_action: Reject multiple owners before snapshot for paths. Keep legacy invocation behavior.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 327 targeted, 86 wave controls, 1436 document tests, 5772 affected, 124 E2E at tree b1c1eda9a26ab007ec5199389b45bb6eb12bfae0, only wave journal changed afterward
+  lint: PASS just lint-check, just check, rules check --staged and sync --check
+diff_scope:
+  base: f3ffe3ccf2f7f4e8170b09a884e4f489f9d5d635
+  head: ab0aac87d3f2de45f5abb150bf947b379f685c94
