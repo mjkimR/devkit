@@ -122,8 +122,9 @@ Codes of the composed acceptance and `proposal report` are listed in 4.6.
 
 ### 4.5 Host-authorized proposal lifecycle CLI
 
-The Host presents the proposal's findings, source commit, target branch, worktree path and effects, receives the
-user's conversational decision under `ask`, then invokes the CLI. CLI invocation alone does not establish approval;
+The Host presents the proposal's purpose (`CAP-DLV-proposal-planning#purpose-shown-at-acceptance`), findings, source
+commit, target branch, worktree path and effects, receives the user's conversational decision under `ask`, then
+invokes the CLI. CLI invocation alone does not establish approval;
 the CLI does not accept a proof, token or published report and cannot authenticate the conversation. It revalidates
 source, base policy, workflow readiness, worktree provenance and cleanup targets before each mutation. `auto`
 authority comes only from the retained base policy.
