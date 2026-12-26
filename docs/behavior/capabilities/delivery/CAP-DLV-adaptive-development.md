@@ -310,6 +310,9 @@ Scope: adaptive
 Choice: #host-discretion
 Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
 
+Scope: adaptive
+Applies: global/intent/adaptive-delegation
+
 Subject: writing
 Owning area: delivery
 Scope: adaptive

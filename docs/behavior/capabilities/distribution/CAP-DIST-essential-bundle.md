@@ -305,6 +305,9 @@ Choice: #active-delegation
 Choice: #unit-size
 Basis: `ADR-active-orchestrate-delegation` governs explicit orchestration on a host with subagents.
 
+Scope: explicit
+Applies: global/intent/explicit-delegation
+
 ## 4. Interfaces and Data Contracts
 
 Resolve `orchestration/<name>.md` relative to the stance or standalone skill. A named method takes priority even for

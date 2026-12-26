@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T16:50:18.715143Z'
+status: completed
+summary: 'Devkit''s first two Intent records are published as agreed: global/intent/adaptive-delegation and global/intent/explicit-delegation, each adopted by its feature. An agent that looks up either feature gets the priority, the accepted cost, the freedoms and the cases to ask about. One assertion pins the sentence that offers direct work. No behavior, rule, ADR or shipped text changed. No question was answered by the Host.'
+findings: []
+assumptions:
+- The Purpose paragraph keeps its Assumed mark; the user was told of it and has not confirmed it.
+checks:
+  tests: PASS 51 affected unit and integration tests at 692bee96b9be95c04a8e6b115bbd0abab151fa96; the e2e tier selects none
+  build: PASS devkit sync --check, devkit generated check
+  lint: PASS just lint-check, just check, devkit rules check --ci
+diff_scope:
+  base: 8f8f98e3788af2d62f6a43af6c8daec971578bcb
+  head: 692bee96b9be95c04a8e6b115bbd0abab151fa96

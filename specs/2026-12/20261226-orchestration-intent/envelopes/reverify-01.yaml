@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T16:45:49.683747Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer check: the corrected command runs and passes 29 tests; nothing else changed.'
+findings:
+- issue: 'The verification command recorded for Task 2 does not run: `just test` takes a module first, not a repository path.'
+  evidence: specs/2026-12/20261226-orchestration-intent/tasks.md:16
+  failure_condition: Someone repeats the Task 2 verification as written; it stops with Unknown module before any test runs.
+  suggested_action: Use `just test devkit-development tests/integration/bundles/test_adaptive_dev_kernel.py`.
+  resolution: resolved
+  severity: P3
+checks: {}

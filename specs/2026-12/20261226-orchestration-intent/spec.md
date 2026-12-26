@@ -1,37 +1,34 @@
 ---
-id: PROP-orchestration-intent
+id: SPEC-orchestration-intent
 title: Settle the two delegation choices once for every agent
-summary: "Publish two Intent records, one for the Adaptive Host's free choice of method and one for active delegation under explicit /orchestrate, so that agents apply both decisions without asking again."
-status: accepted
-created_at: 2026-12-25
-target_area: behavior/capabilities/delivery/
-priority: high
-size: S
-planning_effort: medium
-dev_effort: medium
-milestone: MS-human-decisions
-depends_on: [SPEC-feature-intent, SPEC-purpose-grouped-docs]
-boundaries:
-  owns:
-    - docs/
-    - packages/devkit-development/tests/integration/bundles/
-  excludes:
-    - packages/devkit-development/src/
-    - bundles/devkit-essential/
-task_kind: feature
-workflow: sdd-proposal
+summary: Publish two Intent records, one for the Adaptive Host's free choice of method and one for active delegation under explicit /orchestrate, so that agents apply both decisions without asking again.
+status: completed
+created: 2026-12-26
+depends_on:
+  - SPEC-feature-intent
+  - SPEC-purpose-grouped-docs
+related_capabilities:
+  - CAP-DLV-adaptive-development
+  - CAP-DIST-essential-bundle
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+# [SPEC-orchestration-intent] Settle the two delegation choices once for every agent
 
-# [PROP-orchestration-intent] Settle the two delegation choices once for every agent
+## 1. Problem Statement & Motivation
 
 **Purpose.** People decide a project's values, feature trade-offs and lasting commitments once, and agents apply them
-without asking again, so that people have to decide as little as possible. This proposal does that for two decisions
+without asking again, so that people have to decide as little as possible. This spec does that for two decisions
 already made: in Adaptive development the Host may work directly or delegate, and an explicit `/orchestrate` delegates
 even a small fix. Neither may turn into the other by a series of reasonable-looking edits. Assumed: a result that only
 detects or demonstrates such a change would miss the point if an agent that meets either choice still has to
 reconstruct the priority and its cost, or asks again.
 
-## 1. Background
+Handed off from proposal PROP-orchestration-intent on 2026-12-26.
+- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-orchestration-intent`
+- Target Docs Blueprint: `PROP-orchestration-intent-target` (Living Spec targets for this plan and reconcile.md)
+
+### Background
 
 Both decisions stand in accepted ADRs, and the rules that follow from them ship. What an agent lacks at the point of
 choice is the priority behind the rule and the cost that was accepted for it.
@@ -56,23 +53,52 @@ choice is the priority behind the rule and the cost that was accepted for it.
 Two records are therefore justified. They share the subject `delegation` and differ in priority and scope, which is the
 case for which `intent-writing` asks for two. One record would have to state opposite priorities.
 
-## 2. Spike questions
+## 2. User Stories
 
-None remain. Planning settled the sources, the lookup and the test coverage (`materials/20261226-orchestration-intent-evidence.md`).
+- **US-1**: As an agent that chooses how an adaptive Host works, or edits a text that constrains it, I read the settled
+  priority, its accepted cost and the freedoms, so that I act without asking again.
+- **US-2**: As the coordinator of an explicit `/orchestrate`, or an agent that edits its rules, I read that handing off
+  hands-on work comes first and that its extra time and tokens are accepted, so that I do not reopen the choice.
+- **US-3**: As the project owner, I am asked only when a change would alter one of the two commitments.
 
-## 3. Proposed Design & Impact
+## 3. Non-Goals
 
-### Records
+1. **Scope Excluded**: any change to delegation behavior or SDD precedence, a new gate or mandatory review, a fixed
+   repair count and an attempt to make the two entries uniform.
+2. **Scope Excluded**: a new ADR or capability rule, a change to shipped text, a permanent lookup test and a live agent
+   run. Section 5 gives the reasons.
 
-`target-docs.md` holds the exact files:
+## 4. Acceptance Criteria & Behavioral Contracts
 
-- `docs/direction/intents/delivery/adaptive-delegation.md`, adopted by `CAP-DLV-adaptive-development` in scope `adaptive`
-- `docs/direction/intents/distribution/explicit-delegation.md`, adopted by `CAP-DIST-essential-bundle` in scope `explicit`
+### Scenario 1 [AC-01]: The records are published as agreed
+- **Given** the record texts, adoption blocks and directory row in `target-docs.md`
+- **When** the change is complete
+- **Then** each record file equals its text there, both features hold their adoption block and `docs/README.md` holds the row
+- **And** each statement of a record matches its source in section 5
 
-`delegation` keeps its one owning area, `delivery`, in `CAP-DLV-adaptive-development`, so neither record repeats it. A
-query by owner returns only the record of that feature. A query by subject returns both, told apart by their scope.
+### Scenario 2 [AC-02]: Each feature finds its own record
+- **Given** the published records and adoption blocks
+- **When** `uv run devkit docs choices --owner <feature> --strict` runs for `CAP-DLV-adaptive-development` and for
+  `CAP-DIST-essential-bundle`
+- **Then** each run exits 0 and lists the four sections of that feature's record and none of the other's
+- **And** `uv run devkit docs choices --subject delegation --namespace global --strict` exits 0 and lists both records,
+  each under its own scope
 
-### Sources
+### Scenario 3 [AC-03]: The offer of direct work cannot disappear unnoticed
+- **Given** `test_the_host_chooses_any_orchestration` with one added assertion
+- **When** "Work directly when a separate context adds nothing" is removed from a copy of the adaptive delegation text
+- **Then** the test fails on that copy and passes on the source
+- **And** the present wording tests pass unchanged
+
+### Scenario 4 [AC-04]: Behavior stays as it is
+- **Given** the complete change
+- **When** it is compared with its base
+- **Then** no shipped skill or stance, no capability rule and no ADR differs
+
+A record changes with its decision, in the same change. It is retired when its trade-off no longer comes up or one rule
+states both the answer and the accepted cost.
+
+## 5. Sources and Settled Decisions
 
 Every statement of a record traces to a human decision:
 
@@ -104,7 +130,7 @@ These have no human source, so no record, rule or test may treat them as settled
 Reviews and leads only on request are settled for `/orchestrate`, but they are another trade-off. No record covers them
 until the choice comes back.
 
-### Checks
+### What tests can hold
 
 A test can hold the shipped wording. It cannot show what an agent does or find a contradiction in new prose. Planning
 applied eight single edits to copies of the skill texts and ran the present tests:
@@ -139,17 +165,3 @@ reports a broken declaration, and `FB-direction-records-references-unchecked` tr
   Comparing cumulative changes with a decision is its work.
 - `PROP-invariant-documents` may move the cited rules. It then updates the rule IDs in the examples and moves the
   adoption lines with the feature. The records own no rule, so nothing else changes.
-
-## 4. Acceptance & Retirement
-
-- Each record matches its text in `target-docs.md`, and each statement matches its source above.
-- `uv run devkit docs choices --owner <feature> --strict` exits 0 and lists the four sections of that feature's record
-  and none of the other's, for both features.
-- The added assertion fails when the sentence is removed. The present wording tests pass unchanged.
-- No shipped skill, stance or capability rule changes.
-
-A record changes with its decision, in the same change. It is retired when its trade-off no longer comes up or one rule
-states both the answer and the accepted cost.
-
-**Non-goals.** No change to delegation behavior or SDD precedence, no new gate or mandatory review, no fixed repair
-count and no attempt to make the two entries uniform.

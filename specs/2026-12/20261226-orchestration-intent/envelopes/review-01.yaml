@@ -1,0 +1,28 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T16:45:31.773208Z'
+status: completed
+summary: 'All four criteria hold: record files equal target-docs.md and match their sources, both strict owner lookups list only their own record, the assertion pins the sentence, no shipped text, rule or ADR changes. The result meets the Purpose for an agent that runs the lookup. No check loosened. One P3 on a recorded command.'
+findings:
+- issue: 'The verification command recorded for Task 2 does not run: `just test` takes a module first, not a repository path.'
+  evidence: specs/2026-12/20261226-orchestration-intent/tasks.md:16
+  failure_condition: Someone repeats the Task 2 verification as written; it stops with Unknown module before any test runs.
+  suggested_action: Use `just test devkit-development tests/integration/bundles/test_adaptive_dev_kernel.py`.
+  resolution: open
+  severity: P3
+assumptions:
+- Reviewer ran as the native reviewer subagent; the coordinator's user messages reached it as background and it judged against the files only
+- The clause that an explicit /orchestrate follows the other record is derived, as spec section 5 discloses, from the named-pattern rule and the binding user constraints
+checks:
+  tests: PASS test_adaptive_dev_kernel.py 29 passed
+  lookups: PASS three strict lookups exit 0
+  rules: PASS devkit rules check --ci, 0 errors
+  ac03_red: 'SKIP not rerun; caller result at e2c2496d77c2cd18fc678fc4acaf04df4eaf1d0f: 1 failed, 28 passed on the copy without the sentence'
+  lint: 'SKIP not rerun; caller result at e2c2496d77c2cd18fc678fc4acaf04df4eaf1d0f: just lint-check exit 0'
+  types: 'SKIP not rerun; caller result at e2c2496d77c2cd18fc678fc4acaf04df4eaf1d0f: just check exit 0'
+  test_affected: 'SKIP not rerun; caller result at e2c2496d77c2cd18fc678fc4acaf04df4eaf1d0f: 51 passed, e2e selects none'
+diff_scope:
+  base: 8f8f98e3788af2d62f6a43af6c8daec971578bcb
+  head: e2c2496d77c2cd18fc678fc4acaf04df4eaf1d0f
