@@ -2,7 +2,7 @@
 id: SPEC-orchestration-intent
 title: Settle the two delegation choices once for every agent
 summary: Publish two Intent records, one for the Adaptive Host's free choice of method and one for active delegation under explicit /orchestrate, so that agents apply both decisions without asking again.
-status: in-progress
+status: completed
 created: 2026-12-26
 depends_on:
   - SPEC-feature-intent

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-orchestration-intent
-status: pending
+status: resolved
 targets:
   - file: docs/direction/intents/delivery/adaptive-delegation.md
     resolution: modified
