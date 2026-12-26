@@ -34,11 +34,11 @@ The next developer can mistake the planner's preference for a human commitment.
 Use the shared SDD guidance because Planning, the developer and independent review need the same distinction.
 
 - Planners assess a plausible alternative against the applicable commitment and the cost of changing
-  the contract before dismissing it. → `CAP-HARN-agent-guidance` the **Assessment of alternatives** draft (MUST).
+  the contract before dismissing it. → `CAP-HARN-agent-guidance#assessment-of-alternatives` (MUST).
 - The scenario and assignment distinguish the protection, the execution limit and the open means.
-  → `CAP-HARN-agent-guidance` the **Scope carried into work** draft (MUST).
+  → `CAP-HARN-agent-guidance#scope-carried-into-work` (MUST).
 - Review examines a disputed exclusion even if the proposed behavior stays unchanged.
-  → `CAP-HARN-agent-guidance` the **Review of exclusions** draft (MUST).
+  → `CAP-HARN-agent-guidance#review-of-exclusions` (MUST).
 
 ## 5. Consequences
 
