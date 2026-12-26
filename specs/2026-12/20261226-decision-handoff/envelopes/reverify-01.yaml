@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:41:47.259001Z'
+status: completed
+review: review-01.yaml
+summary: Developer verified initial dispatch against the 68db86384 feature skeleton and spec-only bugfix. Use available criteria and originals while planning, require complete links before reproduction or implementation. Method discretion and independent review stay intact.
+findings:
+- issue: The first Development assignment requires task and plan links its recipient must still create.
+  evidence: skills/spec-delegate/references/payload.md:31–38 and skills/spec-plan/SKILL.md:8–15 require a finished plan. At 68db86384 the feature plan has no §6. features/proposals/usecases/specs.py:182–214,456–459 omits both files for a bugfix.
+  failure_condition: The first handoff or a direct bugfix can trigger unnecessary recovery despite available originals and criteria.
+  suggested_action: Use available criteria and originals for specification, fill missing coverage and require completed links only before implementation or reproduction. Check both skeletons.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 63 focused including feature and spec-only bugfix E2E and 3009 via just test-affected --base main
+  lint: PASS just lint-check, just check, devkit rules check --ci --base main and sync --check
+diff_scope:
+  base: 637e5f574b18bb50d15ba3b81af216eb5d510ff2
+  head: cacb74702498547e0855b0533f1b1814d56152d3
