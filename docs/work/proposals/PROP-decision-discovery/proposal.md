@@ -2,7 +2,7 @@
 id: PROP-decision-discovery
 title: Find the decisions that govern a change
 summary: "Trace affected features to the human decisions and exceptions in force, even when a word search misses or a request names no file."
-status: draft
+status: reviewing
 created_at: 2026-12-26
 target_area: behavior/capabilities/documents/
 priority: high
