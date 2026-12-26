@@ -1,0 +1,18 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T13:46:12.644604Z'
+status: completed
+summary: Verified CAP-DOCS-document-model, CAP-HARN-agent-guidance, docs/README.md and docs/work/roadmap/README.md against the implementation, decisions and references. The scan warning matches the companion implementation.
+findings: []
+assumptions:
+- Fresh reviewer with emulated isolation, approved cache access and matching snapshots. No outside project reads or edits. Companion source inspected via git show in this checkout.
+unverified_areas:
+- Host verifies combined behavior after landing the companion scan fix first.
+checks:
+  review: PASS HEAD, diff --check, four targets and three support links verified
+  tests: SKIP No reruns. envelopes/reverify-01.yaml reports affected tests at c806b1aeb4285f4b1f0b2873597378a7b9eb71f6, before prose repairs.
+diff_scope:
+  base: 3d739457044a4c51a6baade95f77797981740fce
+  head: 887c02e10efd44cee5e8c9784961cc07db83bdf5

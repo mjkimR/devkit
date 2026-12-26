@@ -2566,7 +2566,7 @@
     },
     ".devkit/managed/development/context/settled-decisions.md": {
       "mode": 420,
-      "sha256": "a82e829ebcc10a706d7dc48f6f1cc823aedc91f013b0d0968592a54b1dcd84e8"
+      "sha256": "42614ff3a1a457b2aef6f9a9e18c11e7f95fb4bf3657c48dd828e86e278d0328"
     },
     ".devkit/managed/development/context/shared-code.md": {
       "mode": 420,
@@ -3126,7 +3126,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "3447b10c62b3e20c012804ac8beec7c10475113e3906816d8f2b73c7bc76bcaa"
+      "sha256": "8ff6ff218fe78ea29e0307e86e8a567a4888f9b91c65184034cd5b7242b7c47c"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -3174,7 +3174,7 @@
     },
     ".devkit/managed/docs/instructions/ux-writing.md": {
       "mode": 420,
-      "sha256": "345c540509a86c9d83a44b0638b18be968da91e9fe02d4e6fe521b02c8811e34"
+      "sha256": "398c48322454af400e903df01727c7bb2da97260c19132cfe1c107908f895565"
     },
     ".devkit/managed/docs/roles/doc-writer.md": {
       "mode": 420,
@@ -3182,7 +3182,7 @@
     },
     ".devkit/managed/docs/rules/capability_rule_ids/guide.md": {
       "mode": 420,
-      "sha256": "6483bf63b73a2b2f4c9b7d6c3faddea7da1419ccb1b38beb8ca4c16e0b6851dc"
+      "sha256": "cdf63069c1f3aa1aaeb5277902688aeb3a5cf8ab9fface41c1099cbe259c57f9"
     },
     ".devkit/managed/docs/rules/capability_rule_ids/rule.py": {
       "mode": 420,
@@ -3218,7 +3218,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "5bd66d7efc4d3a91f4f9379fba85330eda5a98e632f04b1e7f29f7a79705d2c5"
+      "sha256": "1997706f3b7b11af2d5aecc91147cc4aec9f2b87b3a26d9a41466591c98a24c2"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -3278,15 +3278,15 @@
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
-      "sha256": "ec9aca06f4fe854384c796a85e4e07b148efcd6a93313826ee158e7b949b6742"
+      "sha256": "f96e20c10ebe7511bad7e21dae82ada67e1b8bd76c9f7d3468433734e77382b7"
     },
     ".devkit/managed/docs/rules/steering_documents/rule.py": {
       "mode": 420,
-      "sha256": "b375a7ff80bf6adcb53845797a9c81615106190394aac875a1e77e421d9a4f47"
+      "sha256": "ad15a984ae8ca19c4801318ec9be9e9254195b1af93ff6e24f6c100ea183a435"
     },
     ".devkit/managed/docs/rules/steering_documents/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "e4fbfbac4b68c692de47e25a1f7d8215431f63f7a47f51c80cf449c15b9be538"
+      "sha256": "c835f2c33b065c497440bf02541f1f44dc8b141f3e139c97154848587b99518d"
     },
     ".devkit/managed/docs/rules/traceability_link/guide.md": {
       "mode": 420,
@@ -3374,7 +3374,7 @@
     },
     ".devkit/managed/docs/templates/ux.md": {
       "mode": 420,
-      "sha256": "ea0f0c0c767872e29bb95e57cbdfd450c9a02fb064ff6ff3777958c716d7ab09"
+      "sha256": "869db14034c525963764f2ba460fe47591cf6c7f08c236c4c77a60fd28b3dcc9"
     },
     ".devkit/managed/essential/bundle.toml": {
       "mode": 420,

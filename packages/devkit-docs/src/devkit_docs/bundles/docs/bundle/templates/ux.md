@@ -13,7 +13,7 @@ capabilities:             # the capabilities whose state or operations this elem
 
 # [UX-<slug>] Element Title
 
-<!-- Write it with the ux-writing instruction; visual style lives in the project's steering style files, cited,
+<!-- Write it with the ux-writing instruction; visual style lives in the project's background style files, cited,
 never restated here. -->
 
 ## 1. Purpose

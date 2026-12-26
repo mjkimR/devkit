@@ -12,36 +12,40 @@ Apply settled decisions without asking again.
 ## Find what bears on the work
 
 1. State the purpose and beneficiary from the `**Purpose.**` paragraph or the user's request.
-2. At the entry the user invoked, name what each actor gains or loses.
+2. At the entry the user invoked, name each actor's gains and losses.
    Use `uv run devkit docs list --file <path>` or `uv run devkit docs list capability --area <area> --format json`.
-   Follow shared consumers. For another package add `--namespace <name>` to list and choice queries.
-   Use no keyword or embedding search, even on retry.
-3. Compare `uv run devkit docs choices --owner <ID>` with `uv run devkit docs choices --subject <key>`.
-   For files you can use `uv run devkit docs choices --owner <ID> --mode adaptive --path src/cart.py --path tests/test_cart.py`.
-   Repeat per relevant mode. Paths aid discovery. Purposes explain goals. Neither grants authority or adoption.
-   Each choice holds only in its own scope. Check exceptions at each consumer, including the assigned role.
-   Even without choices, check rules and invariants with `uv run devkit docs show <ID>#<slug>`.
-4. Trace citations with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`
-   and `--direction out`. Repeat as needed. Use `uv run devkit docs graph detail <handle>` with a fresh handle.
-5. Before briefing on substantive work check `uv run devkit docs choices --area <area>` and relevant
-   `direction/intents/` summaries for undeclared subjects and area-free records even without a pending question.
-   Verify Situation and Basis. Explain exclusions. If all effects are covered, skip only step 6. Always check originals and exceptions.
-   An owner alone adds only what it adopts. Check each effect before you ask the user.
+   Follow consumers. For another package add `--namespace <name>` to list and choice queries.
+   No keyword or embedding search, even on retry.
+3. Compare `uv run devkit docs choices --owner <ID> --mode adaptive` with `uv run devkit docs choices --subject <key>`.
+   You can use `uv run devkit docs choices --owner <ID> --mode adaptive --path src/cart.py --path tests/test_cart.py`.
+   Repeat per relevant mode. Paths and purposes aid discovery. Neither grants authority or adoption.
+   Use matches without a mode as leads. Before applying a package refinement, verify in the originals
+   that the feature adopts the exact project passage through current links in that mode, within its grant.
+   A planned link cannot support a current limit.
+   Apply each choice only in its own scope. Check exceptions for each consumer and assigned role.
+   Always check rules and invariants via `uv run devkit docs show <ID>#<slug>`.
+4. Trace `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1` and `--direction out`.
+   Repeat as needed. Use `uv run devkit docs graph detail <handle>` with a fresh handle.
+5. Before briefing on substantive work, even without a pending question, check
+   `uv run devkit docs choices --area <area>` and `direction/intents/` summaries for undeclared subjects
+   and area-free records. Verify Situation and Basis. Explain exclusions.
+   If all effects are covered, skip only step 6. Always check originals and exceptions.
+   An owner adds only what it adopts. Check each effect before you ask the user.
 6. If rules and the ADRs they cite leave a choice open or links are missing, page through
-   `uv run devkit docs list decision --format json` in the affected namespace. Check fitting owners `<root>/intent/<key>`.
-   As a last resort for gaps or verifying absence, finish the metadata listing across allowed namespaces
+   `uv run devkit docs list decision --format json` in that namespace. Check fitting `<root>/intent/<key>` owners.
+   Last resort for gaps or verifying absence: finish the metadata listing across allowed namespaces
    (decision and capability summaries, `uv run devkit docs choices --all-namespaces`).
    Follow `--offset`. Open only relevant sources. Use `--history` as needed.
-7. Read the original clause for the actor, entry and effect. Check who decided, protected outcomes, accepted cost,
-   exceptions and freedoms. Check Steering against the project grant and package limits.
-   Follow `uv run devkit docs refs <ID> --supersedes --direction in` through each replacement. Keep clauses outside
-   a partial replacement. Apply explicit decisions in this task within their scope.
-   If attribution is unclear, check the work record. If unresolved, follow the accepted ADR in force
-   and report the gap. Gate policy alone proves no human decision.
-8. Finish relevant pages and check hidden history as needed. Retry stale citations or incomplete
-   queries or read the source directly. For an unchecked owner, source, replacement or page or a conflict,
-   name the choice and evidence gap or both sources. Preserve the commitment and continue independent work.
-   Limit negative findings to verified scope and name the sources checked.
+7. Read the original clause for this actor, entry and effect. Check who decided, protected outcomes, accepted cost,
+   exceptions and freedoms. Compare Steering to the project grant and package limits.
+   Follow `uv run devkit docs refs <ID> --supersedes --direction in` through replacements.
+   Keep clauses outside a partial replacement. Apply explicit task decisions within scope.
+   Check unclear attribution in the work record. If unresolved, follow the accepted ADR in force and report the gap.
+   Gate policy proves no human decision.
+8. Finish relevant pages. Check hidden history as needed. Retry stale citations or incomplete queries
+   or read the source directly. For any unchecked owner, source, replacement or page or a conflict,
+   name the choice and gap or both sources. Preserve the commitment and continue independent work.
+   For negative findings name verified scope and sources checked.
 
 Reuse verified clauses unless scope or sources change.
 
@@ -159,10 +163,10 @@ Make the field optional and correct the rule.
 
 ## Answer and keep the answer
 
-1. If a settled decision covers a returned question, answer from it. Do not pass the question on. For a question titled
+1. Answer from settled decisions. Do not pass the question on. For
    `Direction tradeoff:`, follow the `spec` skill's `references/worker-records.md` section 2.
-2. Ask the user the rest in one round. `intent-writing` of the docs bundle says how to word the options and what to record.
-3. If the answer covers later cases, the run that folds it writes the decision record and the Intent record, once:
+2. Ask the user the rest in one round. Follow `intent-writing` for options and records.
+3. For later cases, the run that folds the answer writes both records once.
 
    | Work | Where |
    | --- | --- |

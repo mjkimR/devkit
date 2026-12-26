@@ -5,9 +5,11 @@ Milestones are MS-<slug>.md documents created from the deployed milestone templa
 `docs/packages/<name>/work/roadmap/` (`ADR-namespace-milestone-roots`). Done and dropped milestones live in the same
 docs root's archive, `docs/_archive/work/roadmap/` or `docs/packages/<name>/_archive/work/roadmap/`
 (`ADR-docs-root-archive-placement`), and a lifecycle move stays inside the milestone's docs root. IDs stay repository-wide. User and agent
-jointly review each theme and decompose it into direct proposal members. Proposal anchors declare membership;
-milestone bodies do not list work. Handoff does not carry milestone metadata into specs, and historical SPEC
-metadata is ignored. Inspect code/Git on demand for downstream outcomes; no delivery lineage is stored.
+jointly review each theme and decompose it into direct proposal members. Only current proposal anchors declare membership.
+Milestone bodies hold no work list. SDD handoff creates no spec membership.
+Adaptive pickup keeps former placement as history (`INV-request-ownership#origin-is-history`).
+To verify a completed transfer, check the retained source, pickup evidence, outcome and verification file
+(`INV-request-ownership#completion-proof`). For SDD delivery, check the completed spec and landed changes.
 
 Milestones are loosely managed themes. Prefer a multi-unit phase, release or architectural theme advancing
 `ARCH-01-introduction-and-goals` over a milestone that only sequences one proposal; a theme may begin with one proposal

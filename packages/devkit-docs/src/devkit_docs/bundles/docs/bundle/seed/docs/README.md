@@ -33,6 +33,9 @@ A design or glossary cannot change the interface.
 | **`reference/development/`** | Setup, verification and collaboration |
 | **`reference/background/`** | Background: `glossary.md`, `glossary.yaml` and project topics |
 
-Run `uv run devkit get-context docs` before document work. Read the applicable writing instructions and steering bodies.
+Run `uv run devkit get-context docs` before document work. Read the applicable writing instructions.
+Use background summaries to choose which bodies to read before a decision.
+Before framing design options, read every active Markdown file directly in the project's
+`docs/direction/steering/` in full, including `README.md` and free prose.
 Capabilities and use cases link both ways. Describe retained behavior in current documents.
 The project's selected development approach defines approvals, change tracking and decision retention.

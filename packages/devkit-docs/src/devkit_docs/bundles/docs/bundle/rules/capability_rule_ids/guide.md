@@ -8,7 +8,7 @@ A rule of a capability or invariant document is a numbered list item that starts
 code-span text kept without its backticks, apostrophes dropped, accented letters folded to ASCII and other non-ASCII
 characters dropped, lower-cased, and every other run of characters outside `a-z` and `0-9` turned into one `-`,
 trimmed at both ends. `` **Use `--force` now** `` gives `use-force-now`; `**장비 강화** {#equipment-upgrade}` gives
-`equipment-upgrade`. Documents, steering files, quick references and tests cite a rule by that ID, so a slug must name
+`equipment-upgrade`. Documents, background files, quick references and tests cite a rule by that ID, so a slug must name
 exactly one rule of its document.
 
 - **Phase and severity**: `linter`, `error`.

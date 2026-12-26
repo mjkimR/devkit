@@ -22,7 +22,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   non-reference text are allowed. Uniquely resolving aliases are fixable without changing the reference delimiters or table layout; there are no reference-graph edges;
   legacy tables are outside this extension. The header fixes the Owner column even when rows omit trailing cells or
   add surplus cells. The same prose masking, targeting, exclusions and snapshot cache apply.
-- **Steering files**: every backtick-quoted full ID in the visible text of the Markdown files directly in
+- **Background files**: every backtick-quoted full ID in the visible text of the Markdown files directly in
   `docs/reference/background/`, or in `docs/packages/<name>/reference/background/` of a namespace registered in `[[tool.docs.namespaces]]`
   (other than `README.md`), the root and namespace glossaries included, must resolve uniquely and must not be an alias.
   These files have no ID and stay out of the index; uniquely resolving code-span aliases are fixable without reference-graph edges. An ID already checked
@@ -30,7 +30,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 - **Quick references**: every backtick-quoted full ID in the visible text of the ID-free Markdown files the
   `quick_references` setting matches (by default developer references, installation guides and package and tool
   READMEs) must resolve uniquely; one written with an alias is reported and fixable. A matching file that declares an
-  ID under `docs/` or `specs/` is checked once, as a document, and steering files keep their own check. These files
+  ID under `docs/` or `specs/` is checked once, as a document, and background files keep their own check. These files
   stay out of the index: no reference-graph edges. Other ID-free files are outside both extensions.
 - **What is not**: reference extraction skips code fences, indented code, inline code other than a single ID, HTML
   comments, escapes, link labels, `~~strikethrough~~` (a historical mention of a removed document stays allowed
@@ -51,7 +51,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   document, materials and completed specs included.
 - **Rule citations**: a rule of a capability or invariant document is cited as `` `<document ID>#<slug>` `` (or in brackets): a reference to the
   document that also names one of its rules, the slug written in the rule's explicit `{#<id>}` or else computed
-  from its bold name. In documents, steering files and quick references the fragment must be a valid slug (`[a-z0-9]`
+  from its bold name. In documents, background files and quick references the fragment must be a valid slug (`[a-z0-9]`
   words joined by `-`) of a rule the resolved document declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
   completed spec or a material is not reported; one in a bundle asset, a source comment or a docstring is outside the
   rule. Only the `CAP` and `INV` prefixes take a fragment.
@@ -82,8 +82,8 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   documents: <paths>`.
 - A reference written with an alias (fixable): `` <alias> is an alias of <ID>; reference `<ID>` ``. A glossary
   Owner naming an alias (fixable): `` Owner <alias> is an alias of <ID>; name `<ID>` ``; another ID cited in a
-  steering file (fixable): `` <alias> is an alias of <ID>; name `<ID>` ``. An alias cited in a quick reference
-  (fixable) reads like one in a document. An unresolved ID cited in a steering file or a quick reference reads like
+  background file (fixable): `` <alias> is an alias of <ID>; name `<ID>` ``. An alias cited in a quick reference
+  (fixable) reads like one in a document. An unresolved ID cited in a background file or a quick reference reads like
   one in a document.
 - A malformed `aliases` field, reported at the item: `aliases must be a list of IDs`, `aliases must contain string
   IDs`, `aliases must contain full document IDs, got '<value>'`, `alias <ID> must have the document's own prefix
@@ -103,7 +103,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 - **Autofix**: `devkit rules fix` converts `[ID]` to `` `ID` `` (a rule citation whole, its fragment kept), replaces a handed-off `PROP-<slug>` with the
   canonical ID of `SPEC-<slug>` and an alias reference with the canonical ID, keeping a quoted frontmatter value's
   quote style; decision records (ADRs and PADRs) are rewritten like any current document, and so are the code-span
-  alias citations of steering files and quick references. It also replaces aliases in root and registered namespace glossary Owner cells,
+  alias citations of background files and quick references. It also replaces aliases in root and registered namespace glossary Owner cells,
   preserving backtick or bracket delimiters and table layout. It never changes a spec's `proposal:` provenance field, an `aliases` entry,
   a plain-text ID, skips history, conflicting workspace anchors and files that are not valid UTF-8. Adaptive pickup
   evidence never authorizes a handoff rewrite. On materials it rewrites only the three typed role fields, and writes

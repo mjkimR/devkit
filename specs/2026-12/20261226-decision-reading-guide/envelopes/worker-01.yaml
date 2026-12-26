@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T13:48:42.419264Z'
+status: completed
+summary: Completed decision reading and upgrade guidance, tests and Living Spec reconciliation. Both P2 review findings resolved and independent reconciliation passed. .devkit/installation.json (sync output). Host integration and combined scan verification remain.
+findings: []
+assumptions:
+- Emulated isolation checked with scoped commands, approvals, reviewer snapshots and Git range inspection. No outside project reads reported. Host lands the scan implementation before this wording.
+unverified_areas:
+- Combined-head scan behavior and post-landing checks belong to the Host.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected -- -n 4 at c806b1aeb, 5772 passed 1 skipped. Choice E2E 2 passed. Steering rule and 185 focused tests passed.
+  lint: PASS just lint-check at c806b1aeb and CI rules against main at 34fae1018
+  build: PASS just check at c806b1aeb and sync --check at 34fae1018
+  examples: PASS 60 migration mappings, package examples from zero to six passages per mode
+diff_scope:
+  base: 3d739457044a4c51a6baade95f77797981740fce
+  head: 905fe9b125cbd17ce9b921304de270043d47ce48
+activity_effort: medium

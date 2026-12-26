@@ -8,4 +8,4 @@ from devkit_docs.features.governance.usecases.steering_documents import Steering
 
 
 class SteeringDocumentsRule(_Implementation):
-    """Steering documents stay flat, ID-free, summarized in English and within the count and size caps."""
+    """Background files stay flat, ID-free, summarized in English and within the count and size caps."""

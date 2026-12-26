@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T13:47:31.886479Z'
+status: completed
+summary: Swept the session and diff. The companion scan worker owns shared feedback on graph timeouts during simultaneous affected suites. No other observations or critical open feedback here.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0

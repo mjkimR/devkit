@@ -51,7 +51,7 @@ def test_the_steering_rule_guide_names_both_directories_and_the_glossary_finding
     assert "unregistered" in guide
     reference = (BUNDLE / "rules/document_reference/guide.md").read_text()
     assert_rule(
-        reference, "Steering files", "`docs/reference/background/`", "`docs/packages/<name>/reference/background/`"
+        reference, "Background files", "`docs/reference/background/`", "`docs/packages/<name>/reference/background/`"
     )
 
 
@@ -149,9 +149,14 @@ def test_living_spec_writing_defines_steering_documents() -> None:
     guide = flat(raw("rules/steering_documents/guide.md"))
     assert (
         "`docs/reference/background/` holds project-wide background" in guide
-        and "steering documents carry no id" in guide
+        and "background files carry no id" in guide
     )
     assert "behavior goes in capabilities and evidence in materials" in guide
+    seed = flat(raw("seed/docs/README.md"))
+    for source in (guide, seed):
+        assert "docs/direction/steering/" in source and "in full" in source and "README.md" in source
+    assert "Read the body before a decision its summary covers" in guide
+    assert "Use background summaries to choose which bodies to read" in seed
 
 
 def test_project_direction_is_free_prose_with_optional_scoped_values() -> None:

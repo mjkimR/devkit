@@ -85,7 +85,7 @@ gives `use-force-now`.
 - When renaming a rule without an explicit ID, or adding, changing or removing an explicit ID, update every citation
   of its old ID in the same change: the ID changes and no alias keeps the old one. Renaming a rule that has an
   explicit ID keeps its ID. Search the old `<document ID>#<slug>` across the repository, because `RULE-document-reference` reports a
-  stale citation only in documents, steering files and quick references, not in bundle assets, source comments or
+  stale citation only in documents, background files and quick references, not in bundle assets, source comments or
   docstrings.
 
 ## Scope and Interfaces
