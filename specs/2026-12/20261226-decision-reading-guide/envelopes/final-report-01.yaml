@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T13:48:03.075454Z'
+status: completed
+summary: Upgrade instructions cover 14 grouped prefixes, both nested roadmap archive forms and collision-safe moves. Lookup examples now return six passages per mode instead of zero. The Host verifies the scan diagnostic on the combined revision.
+findings: []
+assumptions:
+- The Host lands the companion scan implementation first. Both review findings are resolved. Changes after full tests are guide corrections and Unit records.
+checks:
+  tests: PASS just test-affected -- -n 4 at c806b1aeb4285f4b1f0b2873597378a7b9eb71f6 5772 passed, 1 skipped after three graph timeouts passed serially 16/16. Two choice E2E passed. No subsequent package or receipt changes.
+  build: PASS just check at c806b1aeb and devkit sync --check at 34fae1018
+  lint: PASS just lint-check at c806b1aeb and rules check --ci --base main at 34fae1018
+  mapping: PASS 56 prefix combinations, 4 nested archive relocations and both examples
+diff_scope:
+  base: 3d739457044a4c51a6baade95f77797981740fce
+  head: b3191b1c614553fed70b11e7bdb354ccab818a71
