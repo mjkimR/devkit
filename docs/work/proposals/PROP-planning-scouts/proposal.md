@@ -34,6 +34,7 @@ A Scout could reduce repeated reading when a proposal affects several ways of as
 The Host must first establish the purpose and settled decisions under `ADR-decision-context` §4 and
 `CAP-HARN-agent-guidance#decisions-before-choices`. The trial counts this work in both arms.
 Only the search for counterexamples and the handling of follow-up evidence vary.
+Use lexical search in both arms. Pass `--mode lexical` on every `devkit docs search`, including retries.
 
 ## 2. Technical Spike Questions
 

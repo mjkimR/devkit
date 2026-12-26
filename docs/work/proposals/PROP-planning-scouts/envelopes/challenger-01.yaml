@@ -1,0 +1,18 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T06:41:46.113000Z'
+status: failed
+summary: The local decision search defaulted to hybrid. Results discarded. Repeat with explicit lexical search.
+findings: []
+assumptions:
+- Emulated read-only scope, identical snapshots, no reported outside project reads.
+unverified_areas:
+- Entire proposal requires fresh review. Internal model and cache reads were not audited.
+checks:
+  task_policy: PASS active SDD continuation
+  search_mode: FAIL auto selected hybrid
+diff_scope:
+  base: ba37f09d3d98b5365ebb03d7f522ff6b027b9779
+  head: b943a765642d1c154eefb52345c1034878036b3e

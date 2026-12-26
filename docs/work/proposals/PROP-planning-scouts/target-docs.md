@@ -28,6 +28,8 @@ below to the capability's entrypoints. The scope is decision discovery in SDD pr
 5. **Unresolved evidence**: IF missing or conflicting evidence could change a choice, THEN the runner MUST
    leave that choice open until resolved.
 6. **Planning only**: WHEN Planning ends, the runner MUST leave Development independent of live discovery agents.
+7. **Lexical discovery**: WHEN searching for governing decisions during this Scout procedure, the caller and Scout
+   MUST use only lexical lookup, including after a miss (`devkit docs search --mode lexical` or text search).
 
 ## 2. Guidance and verification
 

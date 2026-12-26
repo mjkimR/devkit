@@ -38,6 +38,8 @@ Use existing Host permissions for each role. A Development leaf never starts a n
 
 Before running, pin the revision, machine, model and effort per role, tool access, ordinary instructions,
 fixtures, check commands, clock and token counter. Use the same settings for both arms.
+Require text lookup or `devkit docs search --mode lexical` in every brief and verify the resolved mode.
+The default can select hybrid ranking (`CAP-DOCS-document-search#modes`). Invalidate any pair that uses embeddings.
 Use direct medium Planning so the Host actually handles the discovery. Keep the initial lookup, ordinary
 Scout where evidence requires one, independent challenger, fresh developer and independent review in both arms.
 The guided arm alone adds the bounded question and scoped return. End Scouts before the developer starts.
