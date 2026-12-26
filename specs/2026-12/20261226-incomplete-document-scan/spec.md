@@ -2,7 +2,7 @@
 id: SPEC-incomplete-document-scan
 title: Report inaccessible directories during document discovery
 summary: Distinguish failed directory scans from complete empty selections and keep accessible results visible in document lookup.
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities: [CAP-DOCS-document-lookup, CAP-DOCS-document-model]
 related_usecases: [UC-find-the-right-documents]
