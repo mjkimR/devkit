@@ -98,3 +98,13 @@ Starting HEAD `d55e041d8`; observed base `main` at `1de8e414b` (merge base); tas
 3. Checks: `uv run devkit docs model check INV-request-ownership` 54 of 54 as expected in 139 s; `uv run devkit rules check`, `just lint-check`, `just check` passed; `just test-affected` ran in full mode: 10793 passed, 4 skipped; `just test-affected --tier e2e` passed; `just viewer lint`, `check` and `test` passed.
 4. Remaining issues: none carried.
 5. Next-wave inputs: none; review follows.
+
+### Wave 3 / attempt 2 — green
+
+Starting HEAD `d762c73da`; observed base `main` at `1de8e414b` (merge base); tasks T-08, T-09.
+
+1. Changes by file and task: the fixes of `review-01` and `reconcile-check-01` across the paths of all tasks; `sdd-depth` moved from `model` to `uncovered` (51 and 16 rules), `INV-request-ownership#returned-is-inactive` states that a returned attempt's own prerequisites are not live; three feedback files. `.devkit/installation.json` (sync output).
+2. Plan deviations and reasons: `worktree.md.jinja` of the `spec` skill names the claim of a draft at the start of Planning, because its "Push nothing" contradicted the settled claim.
+3. Checks: `just test-affected` full mode 10799 passed, 4 skipped; `just test-affected --tier e2e` 495 passed, 13 skipped; `just lint-check`, `just check`, `uv run devkit rules check --ci --base 2ce1b75d8`, `uv run devkit rules check -p hygiene` (no error, five length warnings), `uv run devkit sync --check`, `uv run devkit generated check`, `uv run devkit docs evidence --strict` and `just models-check` (54 of 54) passed; `just viewer lint`, `check` and `test` passed. Not run: the download of `fetch_tlc.py`, the CI job and a browser check.
+4. Remaining issues: `FB-session-work-for-a-claimed-draft`, `FB-reader-misses-history-of-a-conflict` and `FB-capability-only-rule-reviews-outside-docs` carry the follow-ups.
+5. Next-wave inputs: none.
