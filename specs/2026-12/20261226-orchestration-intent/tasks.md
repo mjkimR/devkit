@@ -13,4 +13,4 @@ plan: PLAN-orchestration-intent
 - [x] **Task 2**: Pin the sentence that offers direct work
   - **_Boundary**: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`
   - _Requirements: AC-03, AC-04_
-  - **Verification**: `just test packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py` on the source, and the same test on a copy without the sentence
+  - **Verification**: `just test devkit-development tests/integration/bundles/test_adaptive_dev_kernel.py` on the source, and the same test on a copy without the sentence
