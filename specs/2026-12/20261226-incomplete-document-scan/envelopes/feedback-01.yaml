@@ -1,0 +1,13 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:45:29.066047Z'
+status: completed
+summary: Swept this Development turn and the branch diff. Recorded FB-concurrent-affected-graph-timeout for overlapping suite failures. No matching feedback for these graph examples.
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: 8daa053348d1d6dfbd3c46309dad69fd33a7ae63
