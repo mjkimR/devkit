@@ -134,6 +134,15 @@ to one more duty. The Host found the conflict by comparing the drafts with `ADR-
 - **When** the Living Spec is read
 - **Then** the rule drafts of `target-docs.md` stand in `CAP-DLV-delivery-workflows` and `CAP-DLV-adaptive-development`
 
+### [AC-09] A lasting answer is found before the user is asked again
+- **Given** an Intent record on a new subject that no feature adopts, and an affected feature whose rules cite another decision
+- **When** a Host follows "Find what bears on the work" while the choice is still open
+- **Then** the decision search returns the ADR of the answer, and the listing of all choices, which runs only before a
+  question to the user, returns the record
+- **And** a choice that the owner's rules settle needs neither
+- **And** `ADR-decision-context` and `ADR-delivery-classification` declare the partial supersession for a session that only
+  records a lasting answer
+
 ## 5. Assumptions
 
 - The `Assumed:` mark of the purpose stays unconfirmed: the user was told of it and has not answered.

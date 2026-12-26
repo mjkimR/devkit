@@ -16,3 +16,7 @@ Contract-marked tests name rules, so Task 1 writes the capability rules its test
   - **_Boundary**: `specs/2026-12/20261226-decision-review/`
   - _Requirements: AC-07_
   - **Verification**: `bash .devkit/transient/probe/<run>.sh <empty target path>` exits `0` for both runs
+- [x] **Task 3**: The lookup of an unadopted record with its test, and the declaration in both ADRs
+  - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`, `docs/decisions/records/2026-12/20261226-decision-context.md`, `docs/decisions/records/2026-11/20261102-delivery-classification.md`, `.devkit/installation.json` (sync output)
+  - _Requirements: AC-09_
+  - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`; `uv run devkit rules check docs/decisions/records`

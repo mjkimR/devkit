@@ -40,6 +40,16 @@ Deviations from the drafts in `target-docs.md`:
 3. Step 5 of `planning.md` keeps "in `proposal.md`", because `test_role_contracts.py` checks where `dev_effort` stands. Two
    other phrases of that step are shorter instead, with the same meaning.
 
+Added after the runs of AC-07 (AC-09). The first run also reported two gaps of `SPEC-decision-context` that the delivered
+text still had. The Host added them to this scope, because step 2 of "Check a change" relies on the same lookup and the
+missing declaration is what the comparison is for.
+
+1. **Lookup**: the decision search runs while a choice is still open, and not only if no decision was found. The listing of
+   all choices runs only before a question to the user. Every Intent record cites its ADR, so the search already leads a
+   reviewer to an unadopted record, and an ordinary change lists nothing.
+2. **Declaration**: `ADR-decision-context` changed a clause of `ADR-delivery-classification` without naming it. The partial
+   supersession is added on both sides. No decision changes. No other accepted ADR holds the clause.
+
 Deviations of the export of run 2 from `MAT-decision-review-missed-case`, which asks for the integrated tree:
 
 1. The reference is reduced as in run 1, because its sample brief names the decision that the first edit crosses.
@@ -59,6 +69,8 @@ of `target-docs.md`.
 
 ## 4. Verification & Test Plan
 
+- AC-09: `test_settled_decisions_lookup.py` runs the commands of the reference on a workspace with an unadopted record.
+  `RULE-decision-supersession` checks the declaration.
 - `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py` checks the texts of AC-01
   to AC-06. `test_review_plan_completeness_guidance.py` follows the changed `session` sentence.
 - `test_role_contracts.py` (seven `challenger` items) and `test_adaptive_dev_kernel.py` pass unchanged.
