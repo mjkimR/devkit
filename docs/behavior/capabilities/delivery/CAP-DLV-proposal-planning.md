@@ -125,7 +125,9 @@ removes it.
      deliberately not taken); the Host judges and names its judgment in the rejection report, and the user may ask
      for or against an ADR. The ADR restates the user's decision and reason and references the proposal as a deleted
      document (`~~PROP-<slug>~~`), never a branch commit;
-   - copies research still useful into that ADR's evidence or a `docs/decisions/materials/` document, reading it from the
+   - keeps each PADR whose decision the user gave for later cases as an ADR, with its Intent record
+     (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`);
+   - copies research still useful into the rejection ADR's evidence or a `docs/decisions/materials/` document, reading it from the
      branch (`git show <ref>:<path>`, `<ref>` being `plan-<slug>`, or `origin/plan-<slug>` when only the fetched
      remote branch exists);
    - moves the open proposal feedback by the retirement procedure below, reading branch files the same way; where a

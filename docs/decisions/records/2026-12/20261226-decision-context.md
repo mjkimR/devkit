@@ -74,8 +74,9 @@ Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises
   `CAP-HARN-agent-guidance#answers-from-settled-decisions` (MUST)
 - A direction tradeoff that a settled decision ranks is closed by the Host with that decision. It was no open question, so
   `ADR-bidirectional-planning-criticism` stands. → `CAP-DLV-proposal-planning#direction-tradeoff-question` (MUST)
-- In adaptive development these steps are recommendations and add no fixed limit. The user's goal, constraints and
-  decisions and truthful reports bind there as before. → `CAP-HARN-agent-guidance#recommended-in-adaptive-development` (SHOULD)
+- In adaptive development, looking for settled decisions, briefing with them and acting on such a brief are
+  recommendations and add no fixed limit. The user's goal, constraints and decisions and truthful reports bind there as
+  before. → `CAP-HARN-agent-guidance#recommended-in-adaptive-development` (SHOULD)
 - Under explicit `/orchestrate` its own rules on splitting and handoff stay in force. →
   `CAP-HARN-agent-guidance#explicit-orchestration-unchanged` (MUST)
 - In a proposal or spec Unit one run records a lasting answer: the run that folds it. →

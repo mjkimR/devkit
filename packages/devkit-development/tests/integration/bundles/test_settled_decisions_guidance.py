@@ -41,7 +41,7 @@ def test_the_constitution_leads_the_caller_to_the_reference() -> None:
         "brief an agent or ask the user",
         "work without such a choice",
         "needs no read",
-        "in adaptive development its steps are recommendations",
+        "in adaptive development this read and its steps are recommendations",
     )
     find = _section(CONTEXT, "Find what bears on the work")
     assert_rule(find, "state the purpose", "`**Purpose.**` paragraph", "the user's request")
@@ -85,6 +85,7 @@ def test_every_sdd_brief_carries_the_purpose_and_the_decisions() -> None:
 def test_adaptive_development_gets_recommendations_and_no_further_limit() -> None:
     assert_rule(raw(CONTEXT), "in adaptive development these steps are recommendations", "one line can be enough")
     assert_rule(_section(DELEGATION, "Brief"), "recommended when", "purpose", DEPLOYED, "this is no further limit")
+    assert_rule(raw("AGENTS.md"), "as a delegate", "in adaptive development", "are recommendations", "bind there as before")
     limits = _section(DELEGATION, "Limits")
     assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
     assert "settled" not in limits.lower() and "purpose" not in limits.lower()

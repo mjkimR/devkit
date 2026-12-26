@@ -1738,7 +1738,7 @@
     },
     ".agents/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "077ea310242e7f0f696c699128ffc4a934a960526b4d3ba0bd852089318682e2"
+      "sha256": "c335aaff155d3758f91413f099b275da2b2a2c6093c22ca90abcd73c3fd093e3"
     },
     ".agents/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
@@ -2194,7 +2194,7 @@
     },
     ".claude/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "077ea310242e7f0f696c699128ffc4a934a960526b4d3ba0bd852089318682e2"
+      "sha256": "c335aaff155d3758f91413f099b275da2b2a2c6093c22ca90abcd73c3fd093e3"
     },
     ".claude/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
@@ -2498,7 +2498,7 @@
     },
     ".devkit/managed/development/AGENTS.md": {
       "mode": 420,
-      "sha256": "4668f00692ff79fa5937ef339972798e5a33e8ec218eb401c7ac2ec1b083539c"
+      "sha256": "30360c0963d84a34cda0c8d824c73e0e4846625f146bd484c74211ab339d0f18"
     },
     ".devkit/managed/development/adaptive/roles/clarifier.md": {
       "mode": 420,
@@ -2934,7 +2934,7 @@
     },
     ".devkit/managed/development/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "077ea310242e7f0f696c699128ffc4a934a960526b4d3ba0bd852089318682e2"
+      "sha256": "c335aaff155d3758f91413f099b275da2b2a2c6093c22ca90abcd73c3fd093e3"
     },
     ".devkit/managed/development/skills/spec/references/proposals-catalog.md": {
       "mode": 420,

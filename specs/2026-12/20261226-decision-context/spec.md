@@ -15,6 +15,7 @@ related_capabilities:
 related_usecases:
   - UC-route-development-intent
   - UC-handle-delivery-problems-and-exceptions
+  - UC-plan-and-hand-off-a-proposal
 workflow: sdd-spec-feature
 ---
 # [SPEC-decision-context] Act on settled decisions without asking again
@@ -140,13 +141,14 @@ in the rules that cite them.
 - **Given** the delivered texts
 - **When** the Living Spec is read
 - **Then** the rule drafts of `target-docs.md` stand in their capabilities, `ADR-decision-context` cites them by rule ID and
-  each of its clauses is readable on its own, and the two use cases, two architecture documents and the glossary agree
+  each of its clauses is readable on its own, and the use cases, two architecture documents and the glossary agree
 
 ## 5. Assumptions
 
 - The two `Assumed:` marks of the purpose stay unconfirmed: the user was told of them and has not answered.
 - `UC-handle-delivery-problems-and-exceptions` extension 1c restates the rule on lasting records in a session, so it is
-  repaired too although the blueprint does not list it.
+  repaired too although the blueprint does not list it. The same holds for `UC-plan-and-hand-off-a-proposal` extension 5a
+  and the kept record of an answer.
 
 ## 6. Source feedback
 

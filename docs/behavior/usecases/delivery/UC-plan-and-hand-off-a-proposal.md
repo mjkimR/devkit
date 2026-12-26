@@ -121,7 +121,8 @@ sequenceDiagram
   child drafts once the proposal check passes on the base (`CAP-DLV-proposal-planning`); while the Planning branch
   exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`, except a rejection (5a); the use case ends.
 - **5a.** The user rejects the direction: from the base checkout the agent writes one base commit that carries the
-  rejection ADR when the rejection is lasting, the research still useful, the open feedback and the prerequisite
+  rejection ADR when the rejection is lasting, the ADR and Intent record of each answer the user gave for later cases
+  (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`), the research still useful, the open feedback and the prerequisite
   disposition, deletes the draft, and states the user's decision and reason as a decision sentence, never a quote,
   in its message; it then discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
   (`CAP-DLV-proposal-planning`); the use case ends.

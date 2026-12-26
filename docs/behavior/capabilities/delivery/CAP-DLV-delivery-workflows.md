@@ -445,7 +445,8 @@ sequence.
 49. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
     recorded, and answers it for later cases, the run that folds the answer MUST write its decision record and Intent
     record, and the `answer` envelope MUST name the decision record. No other actor records it again. In Planning the
-    records are a PADR and a draft in `target-docs.md`.
+    records are a PADR and a draft in `target-docs.md`. IF the proposal is rejected or the Unit is closed, THEN the
+    commit that drops the work MUST carry the ADR and the Intent record of such an answer to the base.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
