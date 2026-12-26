@@ -1,6 +1,6 @@
 ---
 name: spec-plan
-description: Write plan.md for a spec, mapping requirements to architecture, capabilities, ADRs and invariants and weighing tradeoffs.
+description: Write plan.md for a spec, mapping requirements to architecture, capabilities, invariant documents, ADRs and invariants and weighing tradeoffs.
 ---
 
 # spec-plan: Technical Planning Workflow
@@ -12,7 +12,7 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 ## Procedure
 
 1. **Invariants**: check the design against accepted ADRs (`devkit docs search "<topic>" --kind decision`),
-   `docs/system/architecture/` and the capabilities it touches (`devkit docs refs <CAP-ID> --direction in`). If an
+   `docs/system/architecture/` and the capabilities and invariant documents it touches (`devkit docs refs <ID> --direction in`). If an
    architectural invariant must change, propose an ADR (`docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
    `.devkit/managed/docs/templates/decision.md`). Read planned rules and `status: planned` documents as the
    SDD context's Living Spec and Scope section directs.
@@ -41,7 +41,7 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 Rewrite the skeleton, keeping its frontmatter. Cite documents by full ID, the unit's own spec included. Sections 1, 2
 and 6 always; the others only when the change has that content:
 
-1. `Constitution & Invariant Review`: conflicts with ADRs, architecture or capabilities and the ADR each needs, or
+1. `Constitution & Invariant Review`: conflicts with ADRs, architecture, capabilities or invariant documents and the ADR each needs, or
    "None".
 2. `Architecture Overview & Impact`: impacted components and what changes; new dependencies and why.
 3. `Component & Interface Design`: a diagram and the normative interface snippet.

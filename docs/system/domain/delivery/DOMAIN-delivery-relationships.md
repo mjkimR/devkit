@@ -34,12 +34,11 @@ fulfillment claim. These transformations and their refusal behavior belong to `C
 
 ### A request across attempts
 
-A neutral request has an identity before a delivery task exists. One pickup connects a task to its request.
-A pause preserves both. A return keeps the attempt and creates a successor with a new ID.
+A neutral request has an identity before a delivery task exists. One pickup connects a task to its request, and a
+return leaves two identities: the ended attempt and its successor.
 For example, an import request in Spring becomes an Adaptive workspace. Its pickup evidence retains Spring,
-but membership ends. On return, the queued remainder rejoins Spring if still valid and takes the incoming edge
-from the reporting feature under user authority. The earlier attempt cannot satisfy that edge.
-`CAP-DLV-proposal-handoff` owns the transition and `CAP-DLV-backlog-and-milestones` owns readiness.
+but membership ends. After a return the queued successor, not the earlier attempt, belongs to Spring and is what the
+reporting feature waits for. `INV-request-ownership` owns these transitions.
 
 ## Membership-change walkthrough
 

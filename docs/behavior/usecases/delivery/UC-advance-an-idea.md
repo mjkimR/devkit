@@ -43,9 +43,9 @@ entrypoints:
 
 ## 3. Extensions
 
-- **1q.** The user defers cancellation support. The Host records the request, rationale and reconsideration condition in the neutral backlog. Later discovery and authorized pickup publish the workspace before step 3 (`CAP-DLV-backlog-and-milestones`).
+- **1q.** The user defers cancellation support. The Host records the request, rationale and reconsideration condition in the neutral backlog. Later discovery and authorized pickup publish the workspace before step 3 (`INV-request-ownership`).
 - **2q.** An immediate experiment can continue at step 3 with neither proposal nor workspace.
-- **3q.** For paused work the Host verifies original task evidence and linked choices. Broken links leave the prior facts in place. Explicit return publishes one new request and preserves the attempt (`CAP-DLV-proposal-handoff`).
+- **3q.** For paused work the Host verifies original task evidence and linked choices. Broken links leave the prior facts in place. Explicit return publishes one new request and preserves the attempt (`INV-request-ownership`).
 - **7q.** For transferred work the Host records outcome and verification before marking completion. Inconclusive evidence leaves the workspace unfinished (`CAP-DLV-adaptive-development`).
 
 - **2a.** If the request follows SDD, the Host stops adaptive work and points to SDD or a separate request. If attribution fails, the Host stops until it can recover the original evidence. Every refusal preserves file contents, including configuration and current context, and leaves the Git index, refs and history unchanged.
@@ -58,7 +58,7 @@ entrypoints:
 - **4c.** If no answer to a probe would change the next action, the Host skips it and continues independent work. It revisits the choice when new evidence changes the decision. On request or when evidence challenges a premise, the Host reports which choices depend on it and how far the evidence reaches (`CAP-DLV-adaptive-development#dependent-choices`). It continues authorized work at step 5 or reports at step 7 when review alone was requested.
 - **5a.** If the goal, constraints or authority must change for an action, the Host holds that action for explicit direction. It returns to step 4 for independent work or proceeds to step 7 when blocked.
 - **5b.** The Host delegates work: it picks a pattern and passes each agent the goal, the applicable constraints, the paths a writer may edit and the original task (`CAP-DLV-adaptive-development#host-discretion`, `CAP-DLV-adaptive-development#role-boundaries`). It may record a writer's scope with `uv run devkit adaptive boundary snapshot`. It checks each return against the actual change and folds it into current choices; resumes at step 6.
-- **5b5.** Shared interface: if parallel tasks depend on an unsettled interface, the Host settles it first or orders the tasks, and names the agreed version to each. An interface that outlives the work may become a planned capability rule or a `status: planned` document; resumes at step 5.
+- **5b5.** Shared interface: if parallel tasks depend on an unsettled interface, the Host settles it first or orders the tasks, and names the agreed version to each. An interface that outlives the work may become a planned rule of a capability or invariant document or a `status: planned` document; resumes at step 5.
 - **5b1.** An agent needs another task's output: it returns `needs_input` naming that output, or gets it the way its brief allows, and the Host supplies it or orders the tasks; resumes at step 5.
 - **5b3.** Several writers run: they edit different files, together in one worktree or in separate ones as the Host judges. Tasks that share a file run in sequence or in separate worktrees (`CAP-DLV-adaptive-development#one-writer-per-file`). In a shared worktree one agent commits after the others stop (`CAP-DLV-adaptive-development#one-committer-per-shared-worktree`); resumes at step 6.
 - **5b4.** Incompatible overlay or unavailable subagent: the Host rejects expanded permissions, does the work another way and says what changed; resumes at step 5.

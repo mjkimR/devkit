@@ -94,7 +94,7 @@ def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: P
     result = _show(project, "CAP-S-old#covered", "CAP-S-z#covered", "CAP-S-z#bare", "--format", "json")
     assert result.exit_code == 0, result.output
     data = json.loads(result.stdout)
-    assert list(data) == ["head", "collected", "rules", "documents", "active_work", "notices"]
+    assert list(data) == ["head", "collected", "rules", "documents", "invariants", "active_work", "notices"]
     assert (data["head"], data["collected"], data["notices"]) == (None, 4, [])
     covered, bare = data["rules"]
     assert covered == {

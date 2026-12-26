@@ -9,6 +9,8 @@ created_at: 2026-12-03
 
 # [ADR-rule-references] Rule references in the document model and lookup
 
+Superseded in part by `ADR-invariant-documents`: clauses 1 and 4 to 8, that only the `CAP` prefix takes a fragment and that rule records, `resolve`, `refs`, their errors and the rule ID check cover capability rules only.
+
 ## 1. Context & Problem Statement
 
 `ADR-capability-rule-ids` gives each capability rule the ID `<CAP ID>#<slug>`. Today the document model recognizes a

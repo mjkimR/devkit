@@ -215,3 +215,39 @@ def test_the_hygiene_run_shows_planned_rule_notices_and_exits_zero(tmp_path: Pat
     assert (tmp_path / PATH).read_text() == before
     linter = CliRunner().invoke(devkit_cli, ["rules", "check", "-p", "linter", "-w", str(tmp_path)])
     assert "SPEC_PLANNED" not in linter.stderr
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#planned-rule-notices")
+def test_planned_notices_cover_the_rules_of_an_invariant_document(tmp_path: Path) -> None:
+    (tmp_path / ".devkit/managed/development").mkdir(parents=True)
+    path = "docs/direction/invariants/a/INV-lock.md"
+    write(
+        tmp_path,
+        path,
+        "---\nid: INV-lock\nstatus: active\n---\n"
+        "1. **Bare**: [planned] text\n"  # line 5
+        "2. **Legacy**: [planned: PROP-x] text\n"
+        "3. **Partial Arg**: [partial: PROP-x] text\n"
+        "4. **Current**: text\n",
+    )
+    write(
+        tmp_path,
+        "docs/direction/invariants/a/INV-current.md",
+        "---\nid: INV-current\nstatus: active\n---\n1. **A**: text\n",
+    )
+    # A kind without rules has none to report, whatever its numbered items say.
+    write(
+        tmp_path,
+        "docs/behavior/usecases/a/UC-x.md",
+        "---\nid: UC-x\nstatus: active\n---\n1. **A**: [planned: PROP-x] text\n",
+    )
+    found = planned_rules(tmp_path) or []
+    assert [(n.code, n.message, n.target_files) for n in found] == [
+        ("SPEC_PLANNED_MALFORMED", "INV-lock#legacy has a malformed planned marker", (f"{path}:6",)),
+        ("SPEC_PARTIAL_MALFORMED", "INV-lock#partial-arg has a malformed partial marker", (f"{path}:7",)),
+        (
+            "SPEC_PLANNED_INVENTORY",
+            "planned inventory: 2 planned rules, 1 partial rules, 0 planned documents",
+            ("INV-lock",),
+        ),
+    ]

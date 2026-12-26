@@ -9,8 +9,8 @@ workflow file at the `path` that `devkit workflow show sdd-spec-bugfix --format 
 Fill the skeleton's `Defect Characterization` items; write no user story.
 
 - **Current behavior**: trigger, environment and observed wrong result, with evidence (log, failing command, test).
-- **Expected behavior and its basis**: the result the contract requires, citing its capability, use case, ADR or test by
-  ID. If it cannot be kept (disputed, or a design decision rather than a defect), raise a problem for the Host.
+- **Expected behavior and its basis**: the result the contract requires, citing its capability, invariant document, use
+  case, ADR or test by ID. If it cannot be kept (disputed, or a design decision rather than a defect), raise a problem for the Host.
 - **Behavior to preserve**: neighboring paths and contracts that must keep working, their existing tests and the gap.
 - **Reproduction conditions**: the exact command, data and environment, or the observation conditions when automation
   is impossible.

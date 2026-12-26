@@ -14,11 +14,8 @@ Add `--history` for completed and returned attempts. Filter the joined view by s
 milestone. Include unassigned requests. Find a former ID in pickup evidence and follow reciprocal return
 links. Check `git log --fixed-strings --grep=<original-ID> <base>` for dispositions.
 
-Follow `shared-backlog` before pickup. On a stale base or lost acknowledgment, compare the published
-proposal ID, revision, task and project. Reuse an exact result, rebuild on an unchanged owner or
-stop at competing evidence. Open the verification file relative to the workspace before relying on
-a transferred completion. A paused task resumes using the original evidence despite a changed default.
-Immediate work can proceed without a workspace.
+Follow `shared-backlog` before pickup, retry, resume or return; `INV-request-ownership` owns the rules. The
+verification file of a transferred completion is relative to the workspace.
 
 Select both sets of guidance with `uv run devkit add development`. For command access alone, install devkit-development and run the commands from any worktree of the repository; they require no approach value.
 

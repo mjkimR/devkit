@@ -36,7 +36,7 @@ def location(path: str) -> tuple[str, list[str]]:
 def source(path: str, text: str, document: Document | None) -> Source | None:
     """Only feature anchors and the three precise direction homes can declare applicability.
 
-    Reserved invariant files participate in this reader without registering an indexed kind.
+    An invariant file is read here by its path, whether or not the index holds it as a document.
     """
     namespace, parts = location(path)
     stem = Path(path).stem

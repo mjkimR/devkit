@@ -115,7 +115,7 @@ def test_high_planning_runs_scout_and_the_request_reports_its_absence() -> None:
         loop,
         "run `scout` before the first `challenger`",
         "`devkit docs refs <ID> --direction in`",
-        "each capability and ADR the proposal touches",
+        "each capability, invariant document and ADR the proposal touches",
     )
     proposal = raw(BUNDLE / "workflows/sdd-proposal.md")
     assert_rule(proposal, "`scout` at `high` that left none", "request names the gap")
@@ -194,7 +194,10 @@ def test_a_declared_supersession_is_graded_on_its_planned_transition() -> None:
     """SPEC-challenger-and-planning-direction-balance AC-03: an undeclared conflict stays P1."""
     severity = _section(raw(LOOP), "## 3. Severity")
     planning_p1 = _row(severity, "`P1`").split("|")[-2]
-    assert "conflicts with an accepted ADR or capability without declaring the supersession" in planning_p1
+    assert (
+        "conflicts with an accepted ADR, capability or invariant document without declaring the supersession"
+        in planning_p1
+    )
     assert_rule(
         severity,
         "declares a supersession",

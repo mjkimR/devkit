@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-living-spec-lifecycle-status] Living Spec documents share one lifecycle status
 
+Superseded in part by `ADR-invariant-documents`: the clauses that list the seven kinds with the statuses `planned`, `active` and `retired`; invariant documents join them.
+
 Superseded in part by `ADR-viewer-reduction`: the viewer's hiding of retired documents until Include retired is selected.
 
 ## 1. Context & Problem Statement

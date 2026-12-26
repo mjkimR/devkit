@@ -1,7 +1,7 @@
-"""``devkit docs evidence``: per capability rule, the collected tests marked with ``contract`` (CAP-DOCS-contract-evidence).
+"""``devkit docs evidence``: per rule, the collected tests marked with ``contract`` (CAP-DOCS-contract-evidence).
 
 Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= status= marker=]`` line per rule in
-capability ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
+document ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
 rule= counted= reason= conditional= source=]`` line per test; then one ``[EVIDENCE_AREA: <area|-> rules= linked=
 unlinked= planned= partial=]`` line per area and ``[EVIDENCE_SUMMARY: rules= covered= uncovered= linked= unlinked=
 planned= partial= uncollected= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when more rules
@@ -38,7 +38,7 @@ DEFAULT_LIMIT = 20
 
 @click.command(name="evidence")
 @click.argument("ids", nargs=-1, metavar="[ID]...")
-@click.option("--area", "-a", default=None, help="Keep capabilities whose frontmatter area contains this text")
+@click.option("--area", "-a", default=None, help="Keep documents whose frontmatter area contains this text")
 @click.option("--uncovered", is_flag=True, help="Keep only the rules with no counted test")
 @click.option(
     "--status",
@@ -62,15 +62,16 @@ def evidence_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Report the collected tests marked @pytest.mark.contract per capability rule, from one pytest --collect-only run.
+    """Report the collected tests marked @pytest.mark.contract per rule, from one pytest --collect-only run.
 
-    ID is a capability ID (all its rules) or a rule ID CAP-X#slug (that rule, with its tests listed); without ID every
-    current capability is reported. A test counts unless it carries skip or an xfail without condition; skipif and
-    conditional xfail count and are flagged conditional. The project's pytest configuration selects the tests.
-    Each rule's status is planned or partial by its marker, else linked with a counted test, else unlinked; linked
-    proves only that a test names the rule. One EVIDENCE_AREA line per capability area counts the statuses.
-    An evidence source scoped to capabilities runs only when the selection holds one; while a source is unavailable,
-    the untested rules of its scope show status - and count as uncollected.
+    ID is a capability or invariant document ID (all its rules) or a rule ID CAP-X#slug or INV-x#slug (that rule, with
+    its tests listed); without ID every current document of both kinds is reported. A test counts unless it carries skip
+    or an xfail without condition; skipif and conditional xfail count and are flagged conditional. The project's pytest
+    configuration selects the tests. Each rule's status is planned or partial by its marker, else linked with a counted
+    test, else unlinked; linked proves only that a test names the rule. One EVIDENCE_AREA line per document area counts
+    the statuses. An evidence source scoped to capabilities runs only when the selection holds one, and links no rule of
+    an invariant document. While a source is unavailable, the untested rules of its scope show status - and count as
+    uncollected.
     """
     try:
         report = EvidenceReportUseCase().execute(

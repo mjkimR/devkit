@@ -24,7 +24,7 @@ steps rely on in `capabilities:`.
 - Three to nine numbered steps from the trigger to the goal, in the order they happen, with no branches.
 - Each step is one action of an actor or one response of the system, written as its intent: "The agent requests the
   next stage", not the command line or its flags.
-- Cite the capability that owns a step's contract by ID. Command syntax, exit codes, output formats and field lists
+- Cite the capability or invariant document that owns a step's contract by ID. Command syntax, exit codes, output formats and field lists
   stay in the capability; restate none of them here.
 - When the project has UX documents, a step may cite the UX ID of the screen it happens on, next to its capability
   citations; a system step cites the screen its response appears on. Only a step that truly happens off screen (a

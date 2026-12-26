@@ -1,4 +1,4 @@
-"""``devkit docs evidence``: per capability rule, the collected tests that count as its evidence and its computed
+"""``devkit docs evidence``: per rule, the collected tests that count as its evidence and its computed
 status, per area the status counts, a warning per invalid marker argument or source key and per unavailable source,
 and a notice per planned rule with a counted test (``ADR-computed-rule-status``, ``ADR-bare-planned-markers``,
 ``ADR-opt-in-contract-links``, ``ADR-warning-contract-validation``, ``ADR-warning-source-keys``,
@@ -14,7 +14,7 @@ from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
-from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule
+from devkit_docs.features.documents import Document, DocumentIndex, Rule, definition
 from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import EvidenceAreaNoMatchNotice, EvidenceMarkerInvalidWarning
 from devkit_docs.features.evidence.models.evidence import EvidenceTest, InvalidLink
@@ -34,8 +34,8 @@ from devkit_docs.utils.paging import check_page, page
 @dataclass(frozen=True)
 class RuleEvidence:
     """One selected rule with its record and collected tests; ``named`` when an ``ID`` argument named the rule
-    itself, ``path`` the workspace-relative path of its document and ``area`` its capability's ``area``;
-    ``uncollected_scope`` when an unavailable source's scope holds its capability."""
+    itself, ``path`` the workspace-relative path of its document and ``area`` its document's ``area``;
+    ``uncollected_scope`` when an unavailable source's scope holds its document."""
 
     id: str
     document: str
@@ -44,7 +44,7 @@ class RuleEvidence:
     named: bool
     path: str = ""
     area: str = ""
-    planned: bool = False  # its capability is ``status: planned``, so the rule is planned
+    planned: bool = False  # its document is ``status: planned``, so the rule is planned
     uncollected_scope: bool = False
 
     @property
@@ -115,7 +115,7 @@ class EvidenceReport:
 
     @property
     def areas(self) -> list[tuple[str, int, dict[str, int]]]:
-        """Per capability ``area`` of the selection, sorted with an empty area first: the area, how many selected
+        """Per document ``area`` of the selection, sorted with an empty area first: the area, how many selected
         rules it holds and how many have each status."""
         grouped: dict[str, list[RuleEvidence]] = {}
         for rule in self.selected:
@@ -169,18 +169,20 @@ def _marker_notice(item: InvalidLink) -> AdvisoryError:
 
 
 def _rules(document: Document) -> list[Rule]:
-    """The rules of a capability that have an ID (a malformed explicit ID, or no explicit ID and a name yielding no slug, gives none)."""
+    """The rules of ``document`` that have an ID (a malformed explicit ID, or no explicit ID and a name yielding no
+    slug, gives none)."""
     return [rule for rule in document.rules if rule.slug]
 
 
 def _select(index: DocumentIndex, ids: Sequence[str]) -> list[Selected]:
-    """The rules ``ids`` name (a capability ID: all its rules; a rule ID: that rule, ``named``), or the rules of every
-    current capability when there is none; lookup errors propagate with the index problems attached."""
+    """The rules ``ids`` name (the ID of a document of a kind with rules: all its rules; a rule ID: that rule,
+    ``named``), or the rules of every current document of such a kind when there is none; lookup errors propagate with
+    the index problems attached."""
     if not ids:
         return [
             (document, rule, False)
             for document in index.documents
-            if document.kind is Kind.CAPABILITY and not index.is_browsing_historical(document)
+            if definition(document.kind).rules and not index.is_browsing_historical(document)
             for rule in _rules(document)
         ]
     selected: list[Selected] = []
@@ -191,18 +193,20 @@ def _select(index: DocumentIndex, ids: Sequence[str]) -> list[Selected]:
                 selected.append((document, rule, True))
                 continue
             document = index.resolve(written)
-            if document.kind is not Kind.CAPABILITY:
+            if not definition(document.kind).rules:
                 raise ArgumentError(
-                    f"{written} is a {document.kind} document; evidence is reported for capabilities and their rules",
+                    f"{written} is a {document.kind} document; evidence is reported for capabilities, invariant "
+                    "documents and their rules",
                     target_files=[written],
-                    fix="Pass a capability ID (CAP-...) or a rule ID <CAP ID>#<slug>",
+                    fix="Pass a capability ID (CAP-...), an invariant document ID (INV-...) or a rule ID "
+                    "<document ID>#<slug>",
                 )
             selected.extend((document, rule, False) for rule in _rules(document))
     return selected
 
 
 def _ordered(selected: list[Selected]) -> list[Selected]:
-    """``selected`` by capability ID, then rule order, each rule once (``named`` when any argument named it)."""
+    """``selected`` by document ID, then rule order, each rule once (``named`` when any argument named it)."""
     merged: dict[str, Selected] = {}
     for document, rule, named in selected:
         key = DocumentIndex.rule_id(document, rule)
@@ -220,7 +224,7 @@ def _planned_linked(rules: Sequence[RuleEvidence]) -> list[AdvisoryError]:
 
 
 def _area_notices(area: str | None, selected: list[Selected]) -> list[AdvisoryError]:
-    """``EVIDENCE_AREA_NO_MATCH`` when ``area`` is given and no capability of ``selected`` (the selection before the
+    """``EVIDENCE_AREA_NO_MATCH`` when ``area`` is given and no document of ``selected`` (the selection before the
     area filter) has an area containing it; the ``fix`` names their distinct areas, sorted. Empty otherwise."""
     if not area:
         return []
@@ -230,11 +234,11 @@ def _area_notices(area: str | None, selected: list[Selected]) -> list[AdvisoryEr
     fix = (
         f"Pass a text one of these areas contains: {', '.join(areas)}"
         if areas
-        else "No selected capability has an area; drop --area"
+        else "No selected document has an area; drop --area"
     )
     return [
         EvidenceAreaNoMatchNotice(
-            f"--area {area}: no area of the selected capabilities contains this text; the filter was applied as given",
+            f"--area {area}: no area of the selected documents contains this text; the filter was applied as given",
             target_files=["--area"],
             fix=fix,
         )
@@ -243,11 +247,11 @@ def _area_notices(area: str | None, selected: list[Selected]) -> list[AdvisoryEr
 
 class EvidenceReportUseCase(BaseUseCase):
     """EvidenceReport execution boundary. The ``ID`` arguments resolve before the collection runs, so a wrong ID
-    costs no collection; ``area`` keeps capabilities whose ``area`` contains the text (``EVIDENCE_AREA_NO_MATCH``
+    costs no collection; ``area`` keeps documents whose ``area`` contains the text (``EVIDENCE_AREA_NO_MATCH``
     when it keeps none), ``uncovered`` the rules with no counted test and ``statuses`` (when given) the rules whose
     computed status is one of them, before paging (an unknown or retired status fails before the index loads). Each
     invalid marker argument or source key the collected index lists adds ``EVIDENCE_MARKER_INVALID``, whatever the
-    selection. Only the evidence sources the capabilities of the selection after ``ID`` arguments and ``area`` route to
+    selection. Only the evidence sources the documents of the selection after ``ID`` arguments and ``area`` route to
     run (``uncovered`` and ``statuses`` never narrow them); each unavailable one adds its
     ``EVIDENCE_SOURCE_UNAVAILABLE`` and leaves the untested rules of its scope uncollected."""
 

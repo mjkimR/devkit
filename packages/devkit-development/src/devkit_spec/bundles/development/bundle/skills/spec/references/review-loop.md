@@ -56,7 +56,7 @@ If any condition is uncertain for any fix, run the next round for the whole batc
 
 | Level | Code review | Reconcile | Planning |
 | --- | --- | --- | --- |
-| `P1` | Violates an acceptance criterion or contract; a correctness defect, data loss or a security issue | A missing target for a changed behavior or contract, or a reflection that contradicts the implementation or contract | The design fails, or conflicts with an accepted ADR or capability without declaring the supersession |
+| `P1` | Violates an acceptance criterion or contract; a correctness defect, data loss or a security issue | A missing target for a changed behavior or contract, or a reflection that contradicts the implementation or contract | The design fails, or conflicts with an accepted ADR, capability or invariant document without declaring the supersession |
 | `P2` | A defect with a workaround; an omission whose purpose the finding quotes is unmet while the acceptance criteria and contracts hold: a `plan.md` commitment or checked task left undone, or a deferral still carried at final review with no disposing record, with or without a quoted purpose; a result that meets every criterion and misses the purpose its spec carries | An incomplete or imprecise reflection with no contradiction | A defect in how a decision is specified, with a workaround |
 | `P3` | An improvement; an in-intent change to a `plan.md` commitment with no recorded reason; an omission, other than a carried deferral, for which no purpose can be quoted | An improvement | An improvement |
 
@@ -88,4 +88,4 @@ Host and implementer only; reviewer roles skip this section.
 
 ## 5. Planning at `high`
 
-Compare two or more options and run `scout` before the first `challenger`, starting from `devkit docs refs <ID> --direction in` for each capability and ADR the proposal touches; the `challenger` input cites the list. Each round is a new `challenger-NN` envelope, closed after its fold as in [planning](planning.md) step 3.
+Compare two or more options and run `scout` before the first `challenger`, starting from `devkit docs refs <ID> --direction in` for each capability, invariant document and ADR the proposal touches; the `challenger` input cites the list. Each round is a new `challenger-NN` envelope, closed after its fold as in [planning](planning.md) step 3.

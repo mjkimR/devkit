@@ -18,7 +18,7 @@ area: <area>   # the area directory of domain/<area>/DOMAIN-<slug>.md
 
 ## Relationship overview
 
-<!-- Explain identities, relationships and lifecycles; one table row per concept or relationship, owner by full
+<!-- Explain identities, relationships and what each lifecycle state means; one table row per concept or relationship, owner by full
 ID. Keep term definitions in the glossary. -->
 
 | Concept or relationship | Distinction | Authoritative owner |

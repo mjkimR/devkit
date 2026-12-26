@@ -9,6 +9,7 @@ status: active
 created_at: 2026-10-13
 usecases:
   - UC-plan-and-hand-off-a-proposal
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
@@ -172,7 +173,7 @@ removes it.
     the acceptance audit trail. An unbound spec
     records nothing. A recording failure returns `SPEC_PROPOSAL_GATE_NOT_CARRIED` without undoing the handoff;
     restore the acceptance audit record from history after resolving the cause. No intent decision is carried.
-13. **Backlog changes only a draft not in Planning**: For a neutral request, the Host MUST verify the published unclaimed source and absence of competing branches under `CAP-DLV-backlog-and-milestones#single-pickup` before editing. Formal Planning starts only after adoption. Backlog edits, splits and deletes formal proposals by hand, so before
+13. **Backlog changes only a draft not in Planning**: A neutral request follows `INV-request-ownership#unclaimed-before-change`. Backlog edits, splits and deletes formal proposals by hand, so before
     each such change the agent MUST run `devkit spec proposal check <slug>`, which refuses
     (`SPEC_PROPOSAL_IN_PLANNING`) while `plan-<slug>` exists locally or as a fetched remote branch (Planning changes the
     proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a
@@ -182,8 +183,8 @@ removes it.
     `plan-<slug>` exists they write a PADR or `target-docs.md` only from the checkout of that branch
     (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
     draft directly (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`), the one status change it makes, and, on
-    the user's explicit decision at pickup, delete a draft without PADRs to do it as a `session` task
-    (`ADR-delivery-classification`), preserving its open feedback (3.1); both commit only on the base checkout. The
+    the user's decision, reclassify it as a `session` task (`INV-request-ownership#session-reclassification`,
+    `ADR-delivery-classification`); both commit only on the base checkout. The
     `size` of a draft never prevents either.
     When a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately, the Host
     SHOULD propose a split to the user before Planning, a direct acceptance or a session reclassification. `size`
@@ -198,16 +199,16 @@ removes it.
     guidance cites its source (`path:line` or the count method) or marks it unverified; a decomposition carries the
     parent's evidence pointer to each child. Planning's first-turn recheck remains the verification.
     For decomposition discovered in Planning, its executor commits `draft` plus `needs_decompose: true`, retained
-    materials and answers closing pending questions; before that commit it restores each capability file its
-    `target-docs.md` `targets` list to its content at the branch's merge base, so the return lands no planned rule
-    (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`). The Host integrates that return and
-    removes local and fetched Planning branch blockers under existing merge, cleanup and network authority, then reruns
-    the Backlog check on
+    materials and answers closing pending questions; before that commit it restores each capability or invariant
+    document its `target-docs.md` `targets` list to its content at the branch's merge base, so the return lands no
+    planned rule (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`). The Host integrates that
+    return and removes local and fetched Planning branch blockers under existing merge, cleanup and network authority,
+    then reruns the Backlog check on
     the base before creating children. Changing status alone is insufficient. The decomposition refusal retains
     `SPEC_PROPOSAL_IN_PLANNING` and directs the caller to this Host-managed return, never to retry on the plan branch.
-    The one exception to the Planning-branch refusal is a rejection: the procedure of
-    `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` deletes the draft on the base while `plan-<slug>`
-    exists, because it discards that branch.
+    Two changes delete the draft on the base while `plan-<slug>` exists, because they discard that branch: a rejection
+    (`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) and a session reclassification that the user
+    confirmed for a claimed draft (`INV-request-ownership#session-reclassification`).
 14. **One writer of an acceptance**: One acceptance writer records the user's acceptance in one step, after the
     user's explicit acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows
     from the route and the status: `planning` for a proposal in review on its `plan-<slug>`, on the CLI reached only
@@ -244,18 +245,18 @@ removes it.
     reading order or whole-layer update is required. Identity and authoring policy are consumed from the docs core
     (`CAP-DOCS-document-model`, `CAP-DOCS-documentation-ownership`). Test: `packages/devkit-development/tests/integration/features/proposals/test_proposal_scaffold.py`.
 
-17. **Planning drafts rule changes in the blueprint**: For each capability rule the proposal adds or changes,
-    Planning MUST write a rule draft in its `target-docs.md` (a change as a draft under a different bold name whose
-    first sentence is `Replaces **<current name>**.`), list every Living Spec file the proposal changes in `targets`,
-    and change no file outside its proposal directory except a new follow-up draft proposal; restoring a capability
-    file to its content at the branch's merge base (the return restore of
+17. **Planning drafts rule changes in the blueprint**: For each rule of a capability or invariant document the proposal
+    adds or changes, Planning MUST write a rule draft in its `target-docs.md` (a change as a draft under a different
+    bold name whose first sentence is `Replaces **<current name>**.`), list every Living Spec file the proposal changes
+    in `targets`, and change no file outside its proposal directory except a new follow-up draft proposal; restoring a
+    capability or invariant document to its content at the branch's merge base (the return restore of
     `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning` or the move of legacy planned rules into
     the blueprint) is no such change. A draft cites only IDs that exist on the Planning branch and may cite an
     existing `[planned]` rule by its rule ID. The planning worker's write scope is the proposal directory
     (`CAP-DLV-delivery-roles`). Development writes each draft it delivers into the owner document as a current rule,
     or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a
-    supersede or abandon close of an accepted proposal change no capability file, except that the close deletes each
-    legacy rule whose malformed marker `[planned: PROP-<slug>]` names the closed proposal
+    supersede or abandon close of an accepted proposal change no capability or invariant document, except that the close
+    deletes each legacy rule whose malformed marker `[planned: PROP-<slug>]` names the closed proposal
     (`ADR-blueprint-held-direction`).
 18. **Active-work sources**: devkit-development's `devkit.docs.active_work` provider (`CAP-DOCS-document-lookup` section 3.7)
     MUST read every unit of the current checkout's working tree and the tip commit of every local `plan-*` and `dev-*`
@@ -312,7 +313,7 @@ removes it.
 30. **Moonshot brief**: The Planning runner MUST give `moonshot` only the proposal's goal and success outcomes in its
     own words, the hard invariants (secrets, destructive operations and published compatibility contracts) and the
     user's settled decisions and sizing as constraints without their rationale, withholding steering, decisions,
-    capabilities, architecture, conventions and source code. Review only.
+    capabilities, invariant documents, architecture, conventions and source code. Review only.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
 31. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
     design and each returned idea from the Planning design by its class: a rule-forced one, or a better one a rule
@@ -435,8 +436,8 @@ first feedback file and `materials/` by its first file (`SPEC-proposal-scaffold-
 A single-file proposal `docs/work/proposals/PROP-<slug>.md` can be handed off too; it has no PADRs, materials or
 blueprint, and its body is not carried (the spec gets the plain skeleton). `target-docs.md` is recommended for
 `size: M` or `L` or when Living Spec structural changes are expected, and required when the proposal adds or changes a
-capability rule (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`): `proposal.md` says why,
-`target-docs.md` what changes, its rule drafts included.
+rule of a capability or invariant document (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`):
+`proposal.md` says why, `target-docs.md` what changes, its rule drafts included.
 
 Markdown under `materials/` follows the material convention (file `<YYYYMMDD>-<slug>.md`, `id: MAT-<slug>`,
 `created_at`, H1 `# [MAT-<slug>] <title>`); `RULE-spec-format` skips `materials/` directories, so the frontmatter is
@@ -494,15 +495,16 @@ The scaffolded body opens with the `**Purpose.**` paragraph, followed by the sec
   commit, and the proposal's Planning decisions name its ID and the reason. Handoff promotes every PADR left there.
 - `target-docs.md` declares `id: PROP-<slug>-target`, `proposal: PROP-<slug>`, `status: draft`, `created_at` and
   `targets: []` (one `- file: <workspace-relative path>` per Living Spec file the proposal changes, the capability
-  files its rule drafts change included; read by
+  and invariant documents its rule drafts change included; read by
   `devkit spec scope collect` as `future` evidence once the proposal has a `plan-*` source, while a queued draft is
-  not observed). Its body covers the capability rule drafts and the other capability changes (removed rules; new,
-  renamed or retired documents; scope, interface and code tables), use cases, architecture and decisions, conventions and governance,
-  and a before/after comparison. Under use cases, a `Screens (docs/behavior/ux/)` subsection holds
-  the drafted screens when the proposal changes what a person sees: one draft per screen, modal or panel in the `ux`
-  template's shape, with the use case step citations and root `docs/reference/background/ux-objects.md` or namespace
-  `docs/packages/<name>/reference/background/ux-objects.md` rows they need and new IDs in plain text; namespace UX reads both
-  registers when they exist; `spec-specify` carries them into `spec.md` at handoff (`ADR-ux-screens`).
+  not observed). Its body covers the rule drafts and the other changes of capability and invariant documents (removed
+  rules; new, renamed or retired documents; scope, interface and code tables), use cases, architecture and decisions,
+  conventions and governance, and a before/after comparison. Under use cases, a `Screens (docs/behavior/ux/)` subsection
+  holds the drafted screens when the proposal changes what a person sees: one draft per screen, modal or panel in the
+  `ux` template's shape, with the use case step citations and root `docs/reference/background/ux-objects.md` or
+  namespace `docs/packages/<name>/reference/background/ux-objects.md` rows they need and new IDs in plain text;
+  namespace UX reads both registers when they exist; `spec-specify` carries them into `spec.md` at handoff
+  (`ADR-ux-screens`).
 
 ### Milestone closure boundary
 

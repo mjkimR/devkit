@@ -190,7 +190,6 @@ today would omit that path.
 The Host writes UTF-8 YAML in `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/pickup.yaml` for transferred Adaptive
 work. `CreateProposalUseCase.execute` writes `materials/pickup.yaml` inside an adopted SDD proposal.
 That file moves with the other materials on formal handoff. Its paths describe the adoption snapshot.
-Standalone Adaptive work has no required pickup record.
 
 The mapping has no significant key order. `proposal` and `aliases` retain the original ID and ordered
 aliases. Adaptive anchor IDs replace the proposal prefix with the spec prefix. `source` pins the full
@@ -223,21 +222,34 @@ A transferred completion adds a nonblank `outcome` and a workspace-relative `ver
 The readiness reader checks the retained neutral source and accessible evidence. The Host checks the result.
 An explicit ordering exception for an empty body goes in `ordering_exception` with blocker IDs and reasons.
 On return `returned_to` names the new proposal and its `returned_from` points back to the full spec ID.
-These recovery links sit outside the live dependency graph.
 
 Formal adoption checks the committed inventory against both index and files, rejects unsafe paths,
 prior non-neutral history, shallow history and competing activity refs, then writes evidence exclusively
-before replacing the anchor. A local write does not serialize publishers. After a stale base or interruption,
-compare published origin, revision, project and task before reusing a result or rebuilding.
+before replacing the anchor. A local write does not serialize publishers, so a retry follows
+`INV-request-ownership#retry-reuses`.
+
+## Identifier of a published change
+
+The commit of each published change of a request carries one Git trailer line in its message:
+
+```text
+Request-Change: 3f0c6b1e-6d0b-4a57-9d1c-2b8f5e0a7c44
+```
+
+The value is one fresh token without spaces, for example a UUID, and names one change. Integration can rewrite or squash
+a commit, so its hash does not survive, but the message line does. The first commit of a published `plan-<slug>` branch
+carries the trailer of the claim and names the task in its subject. The pickup evidence has no field for the value.
+`INV-request-ownership#retry-reuses` and `INV-request-ownership#retry-rebuilds` decide what a retry does with it.
 
 For example, one clone publishes the import workspace while a second prepares SDD adoption from the
-same source. The first clone loses its acknowledgment. Its retry matches the evidence above and resumes
-the published workspace. The second clone observes a changed ref and a different task, so it leaves its
+same source. The first clone loses its acknowledgment. Its retry reads the identifier from its own candidate commit,
+finds it in the published history and resumes the published workspace. The second clone observes a changed ref and a different task, so it leaves its
 local draft provisional. A later return retains the completed inventory of files and redirects the live edges.
 
 ## Authority boundary
 
-`CAP-DLV-proposal-authoring` owns formal adoption. `CAP-DLV-backlog-and-milestones` owns publication and scheduling.
+`INV-request-ownership` owns adoption, publication, retry and return. `CAP-DLV-proposal-authoring` owns the adoption
+command and `CAP-DLV-backlog-and-milestones` scheduling.
 
 `CAP-DLV-proposal-handoff` owns the handoff steps, body carry and rewriting contracts (§4.1 to §4.3), the output
 and codes (§4.6, §4.8) and the composed command (§4.9).

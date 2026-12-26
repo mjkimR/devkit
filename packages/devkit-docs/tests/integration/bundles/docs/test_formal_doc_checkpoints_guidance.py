@@ -27,14 +27,22 @@ def _fact_rows(markdown: str) -> list[str]:
 
 
 @pytest.mark.contract("CAP-DOCS-documentation-ownership#fact-type-routing")
-def test_one_routing_table_of_sixteen_fact_types_matches_the_capability() -> None:
+def test_one_routing_table_of_seventeen_fact_types_matches_the_capability() -> None:
     """One table routes fact types and responsibilities, with the same rows in both copies."""
     guide = raw("instructions/living-spec-writing.md")
     capability = CAPABILITY.read_text()
     rows = _fact_rows(guide)
-    assert len(rows) == 16
-    assert rows[0].startswith(
-        "| Behavior, validity, safety, limit, output order or tie-break a consumer can observe | Capability |"
+    assert len(rows) == 17
+    assert rows[:2] == [
+        "| Which states, results or changes are allowed: conditions, precedence, defaults, limits, order or tie-break "
+        "| Invariant document of the subject; without one, the capability |",
+        "| Purpose and scope of a feature, its interface and how it presents a result | Capability |",
+    ]
+    assert any(
+        row.startswith(
+            "| Concept meaning, identity and relationships, and what each lifecycle state means | Domain model;"
+        )
+        for row in rows
     )
     assert any(row.startswith("| How an ID, key, hash, token or name is derived | Design;") for row in rows)
     assert any("| Intent record, which follows the decision it cites;" in row for row in rows)

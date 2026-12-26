@@ -38,8 +38,9 @@ instructions take precedence. Never end the user's session on your own.
 
 ## 2. Living Spec and Scope
 
-- `docs/` is the Living Spec: the current capabilities, use cases, architecture and decisions, and the accepted
-  direction on capability rules marked `[planned]` and documents with `status: planned`. An SDD feature spec is
+- `docs/` is the Living Spec: the current capabilities, invariant documents, use cases, architecture and decisions, and
+  the accepted direction on rules of capability and invariant documents marked `[planned]` and documents with
+  `status: planned`. An SDD feature spec is
   `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` (`spec.md`, `plan.md`, `tasks.md`). A spec with `status: completed` stays in
   place as history. Start a later behavior change in a new spec.
 - In the same dated directories, leave Adaptive workspaces to their original tasks. Keep `returned` attempts as
@@ -47,7 +48,7 @@ instructions take precedence. Never end the user's session on your own.
 - A `[planned]` rule names no work item. Treat it, and a `status: planned` document, as intended direction new work
   stays compatible with where practical, never as live runtime behavior; implement it only when the current task's
   scope or acceptance criteria name it. A `[partial]` rule is current behavior within its stated limit, and the body
-  of an `active` document other than a capability is current state.
+  of an `active` document other than a capability or invariant document is current state.
 - When a planning, review or implementation decision depends on whether documented behavior is live, check the code,
   the document's `entrypoints` or `devkit docs show <ID>` instead of the document text alone.
 - Before document work, run `uv run devkit get-context docs` once per agent context and apply it.
@@ -94,9 +95,9 @@ instructions take precedence. Never end the user's session on your own.
   (`spec-review`, `spec-sync`). Fix implementation defects; never rewrite documentation to endorse them.
 - A `session` task writes no Unit or records; its final response or PR body reports the change, effort, review result,
   verification and remaining constraints. A needed Living Spec change raises it to `spec`, except two cases. Doc-first
-  lane: with no production code change, a `session` task MAY add, edit or delete `[planned]` capability rules
-  (`Replaces` replacements included) and create or edit `status: planned` documents, changing nothing but `[planned]`
-  rules in a document of another status. Lasting answer: when the user settles something for later cases, a `session`
+  lane: with no production code change, a `session` task MAY add, edit or delete `[planned]` rules of
+  capability and invariant documents (`Replaces` replacements included) and create or edit `status: planned` documents,
+  changing nothing but `[planned]` rules in a document of another status. A planned rule in the `model` list of a model's manifest is excluded. Lasting answer: when the user settles something for later cases, a `session`
   task MAY, in a commit of its own, add the ADR and add or widen the Intent record that cites it; one that supersedes an
   ADR or changes a current rule raises it. Removing a `[planned]` marker or any other Living Spec change raises it.
 - Completion, commit, integration and ending the session are separate events.

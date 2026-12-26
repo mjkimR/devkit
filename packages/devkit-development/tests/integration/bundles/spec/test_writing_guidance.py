@@ -15,7 +15,9 @@ def test_planning_and_completion_route_decisions_by_the_admission_criteria() -> 
     assert_rule(planning, "`materials/`", "created with its first file")
     completion = raw("skills/spec/references/completion.md")
     assert_rule(
-        completion, "lasting rules → capabilities or architecture with rfc 2119 keywords", "cites each restating id"
+        completion,
+        "lasting rules → capabilities, invariant documents or architecture with rfc 2119 keywords",
+        "cites each restating id",
     )
     assert_rule(completion, "`decision-writing` admission criteria", "other choices → `plan.md`")
     assert "lasting policy → ADRs" not in completion

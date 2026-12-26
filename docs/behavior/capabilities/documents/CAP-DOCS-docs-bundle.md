@@ -94,6 +94,15 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 2. **Intent writing**: The `docs` bundle MUST ship an `intent-writing` instruction and an `intent` template that cover
    drafting from sources, acting on a record and keeping a new answer.
    `packages/devkit-docs/tests/integration/bundles/docs/test_intent_guidance.py`.
+3. **Invariant writing**: The `docs` bundle MUST ship an `invariant-writing` instruction and an `invariant` template.
+   They cover the subject and its states, the numbered rules, when a subject gets a model and which rules it
+   represents, the steps for moving a subject, and the comparison with any instruction that states the same rules. An
+   open case or disagreement is settled from the human decisions in force first; only what they leave open and
+   `CAP-DOCS-documentation-ownership#reasons-to-ask` names goes to the user, and no plausible rule fills a gap. A
+   planned replacement that a model represents keeps its own name on delivery, and the citations of the old rule move
+   to it.
+4. **Read followed invariants**: The `docs` context MUST tell agents to read the invariant documents that a capability
+   follows before they change behavior the capability covers.
 
 ### 3.3 Installed layout
 
@@ -119,7 +128,7 @@ pinned release inputs keep their source paths.
 
 ### 4.1 Templates
 
-`.devkit/managed/docs/templates/{capability,usecase,ux,decision,intent,milestone,design,domain,operations}.md` and
+`.devkit/managed/docs/templates/{capability,invariant,usecase,ux,decision,intent,milestone,design,domain,operations}.md` and
 `.devkit/managed/development/templates/proposal.md`: frontmatter with a required English
 `summary`, the H1 `# [<ID>] <Title>` convention and the section skeleton of each document kind (`devkit spec proposal
 new` and `padr` write the proposal and PADR shapes themselves; `CAP-DLV-proposal-planning`). The `intent` template has

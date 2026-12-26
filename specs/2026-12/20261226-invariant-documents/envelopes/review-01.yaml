@@ -1,0 +1,118 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T02:50:24.521703Z'
+status: completed
+summary: 'Initial review by three lens leaves: 3 P1, 10 P2, 4 P3'
+findings:
+- issue: The digest of a rule can drop normative text, because the pattern of the Replaces sentence is not anchored and spans later bold text; a changed modelled rule stays fresh
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/invariant_models/services/inputs.py:38 (lens: code)'
+  failure_condition: A modelled rule holds `Replaces **` after a bold span that is not exactly the leading sentence, with a later `**.`
+  suggested_action: Anchor the pattern, forbid `**` inside the name, digest any other form in full and report a planned rule that names more than one replaced rule
+  resolution: open
+  severity: P1
+- issue: 'CAP-DOCS-document-model#archive-directories and #archive-placement lost the purpose groups of the directories and contradict the implementation'
+  evidence: 'docs/behavior/capabilities/documents/CAP-DOCS-document-model.md:134 (lens: guidance)'
+  failure_condition: An author retires a document into docs/_archive/capabilities/ as the rule says
+  suggested_action: Restore the grouped list and the purpose and kind pair, and add direction/invariants
+  resolution: open
+  severity: P1
+- issue: shared-backlog allows doing taken work as a session after a return, while the rule ways-out requires a drop
+  evidence: 'packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/shared-backlog.md:209 (lens: move)'
+  failure_condition: The user wants taken Adaptive work done as a session; the return publishes a queued successor for work that is then done
+  suggested_action: Before a split or a replacement, return or drop it. Before doing it as a session, drop it
+  resolution: open
+  severity: P1
+- issue: The model allows session reclassification of a claimed draft, while ADR-delivery-classification requires that no plan branch exists; ADR-request-ownership-cases clause 5 decides the ordered case without declaring the conflict
+  evidence: 'docs/direction/invariants/delivery/INV-request-ownership/model/Decisions.tla:221 (lens: move)'
+  failure_condition: 'The user orders the reclassification of a draft whose plan branch exists: the settled case allows it after one confirmation, the older condition and the command refuse it'
+  suggested_action: Follow the decision in force or declare a partial supersession
+  resolution: open
+  severity: P2
+- issue: 'The guidance that starts SDD Planning contradicts draft-claim: it pushes nothing and names no claim commit'
+  evidence: 'packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/worktree.md.jinja:14 (lens: move)'
+  failure_condition: Two clones start Planning on the same formal draft and neither has a published claim
+  suggested_action: Let the Host publish the claim commit and exempt it from Push nothing
+  resolution: open
+  severity: P2
+- issue: The statement that a returned attempt is an inactive source of prerequisites was removed and stands nowhere
+  evidence: 'docs/direction/invariants/delivery/INV-request-ownership.md:185 (lens: move)'
+  failure_condition: Someone treats the retained depends_on of a returned attempt as live
+  suggested_action: Add it to returned-is-inactive
+  resolution: open
+  severity: P2
+- issue: devkit docs model check reads Git-ignored .tla and .cfg files that RULE-invariant-model never sees
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/invariant_models/repositories/files.py:45 (lens: code)'
+  failure_condition: An ignored trace module lies in model/; the record of a passing run is stale at once
+  suggested_action: Use one file set for both
+  resolution: open
+  severity: P2
+- issue: The devkit_docs reference page lacks the five MODEL_ codes, the pin keys and the new rule, which plan.md commits to
+  evidence: 'docs/reference/development/reference/docs.md:262 (lens: code)'
+  failure_condition: A reader looks up MODEL_CHECKER_UNDECLARED or the pin keys on the page
+  suggested_action: Add them
+  resolution: open
+  severity: P2
+- issue: Shipped rule guides deny or omit invariant documents
+  evidence: 'packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/guide.md:57 (lens: guidance)'
+  failure_condition: An agent opens the guide of a finding on an invariant document and finds no valid path or reads that its citation is no reference
+  suggested_action: Name the prefix, the field, the path, the archive directory and the kind in the four guides
+  resolution: open
+  severity: P2
+- issue: Three documents say that a use case can declare invariants, which the change makes an error
+  evidence: 'docs/reference/development/reference/docs.md:83 (lens: guidance)'
+  failure_condition: An agent adds the field to a use case and the rules check refuses the commit
+  suggested_action: Limit the passages to capabilities
+  resolution: open
+  severity: P2
+- issue: invariant-writing orders a separate reviewer unconditionally, which takes a freedom from the Adaptive Host
+  evidence: 'packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/invariant-writing.md:49 (lens: guidance)'
+  failure_condition: An Adaptive Host moves a small subject and must start another agent
+  suggested_action: State the comparison as the result and the separate reviewer for SDD only, as a recommendation elsewhere
+  resolution: open
+  severity: P2
+- issue: The trigger for creating an invariant document is circular for subjects with states
+  evidence: 'packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/invariant-writing.md:13 (lens: guidance)'
+  failure_condition: An agent changes one rule of a capability with a status field and starts a migration
+  suggested_action: Separate a new or chosen subject from a rule change, and use an observable criterion
+  resolution: open
+  severity: P2
+- issue: invariant-writing does not say how to finish when the project has no checker
+  evidence: 'packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/invariant-writing.md:96 (lens: guidance)'
+  failure_condition: A project without a pin commits a model directory and RULE-invariant-model refuses it
+  suggested_action: Commit without model/ and report it, or leave the change to a modelled rule uncommitted and report it
+  resolution: open
+  severity: P2
+- issue: A temporal property that fails in the initial state reads as an error
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/invariant_models/models/outcome.py:25 (lens: code)'
+  failure_condition: An entry expects temporal and its property has a state part that is false initially
+  suggested_action: Accept the message with exit 13
+  resolution: open
+  severity: P3
+- issue: sdd-depth is listed in model although neither module represents it
+  evidence: 'docs/direction/invariants/delivery/INV-request-ownership/model/model.toml:24 (lens: move)'
+  failure_condition: The manifest is read as evidence that the rule was checked
+  suggested_action: Move it to uncovered
+  resolution: open
+  severity: P3
+- issue: Two moved statements are restated in CAP-DLV-backlog-and-milestones without a citation
+  evidence: 'docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:78 (lens: move)'
+  failure_condition: A later change to one copy leaves the other behind
+  suggested_action: Cite the two rules
+  resolution: open
+  severity: P3
+- issue: The session exclusion also covers planned rules in uncovered, which need no run
+  evidence: 'packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/sdd.md:100 (lens: guidance)'
+  failure_condition: A session corrects a planned rule listed in uncovered and is raised to spec
+  suggested_action: Name the model list of the manifest in all three places
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: code = spec-review Steps 1-4 for code; move = Steps 1-2 for the moved subject and its model; guidance = Steps 1 and 4 for text'
+- 'isolation: native reviewer subagents in a fresh context; they listed copied user messages as background'
+checks:
+  tests: PASS 252 selected and 1007 bundle tests by the leaves; the full runs are the caller's
+diff_scope:
+  base: 2ce1b75d868e5134df3492dc3c463c07e8f12e95
+  head: 051fddaae0078a4f3620534547afa03e2973ce66

@@ -14,7 +14,7 @@ def test_living_spec_writing_states_the_retirement_move_steps() -> None:
     body = (BUNDLE / "instructions/living-spec-writing.md").read_text()
     assert_rule(body, "to retire a document", "`status: retired`", "same commit", "docs root's archive")
     assert_rule(body, "`<docs-root>/_archive/<kind-directory>/<remainder>`", "`docs/packages/<name>/`")
-    assert_rule(body, "`design-<slug>/` bundle", "`<id>/artifacts/` subtree")
+    assert_rule(body, "`design-<slug>/` bundle", "`<id>/artifacts/` subtree", "invariant document's `<id>/`")
     assert_rule(
         body, "destination exists", "stop without moving", "parent directory", "`git mv <source> <destination>`"
     )

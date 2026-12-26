@@ -41,6 +41,7 @@ The ID is the file stem:
 | :--- | :--- | :--- |
 | Capability | `docs/behavior/capabilities/{area}/CAP-{AREA}-{slug}.md` | `{AREA}` upper-case letters and digits; `area: {area}` |
 | Use case | `docs/behavior/usecases/{area}/UC-{slug}.md` | `area: {area}`; only `README.md` directly under `docs/behavior/usecases/` |
+| Invariant document | `docs/direction/invariants/{area}/INV-{slug}.md` | `area: {area}`; its support, the model included, under `INV-{slug}/` beside it |
 | Architecture | `docs/system/architecture/ARCH-{slug}.md` or `ARCH-{NN}[-{n}]-{slug}.md` | `{NN}` an arc42 chapter, `{n}` a sub-document (1-9) |
 | Milestone | `MS-{slug}.md` under `docs/work/roadmap/` or `docs/packages/<name>/work/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/work/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/work/roadmap/` is misplaced; a milestone in `work/roadmap/_archive/` is misplaced and excluded from the index |
 
@@ -57,9 +58,9 @@ repository-wide, so a slug is unique across `docs/` and every package.
 
 ### Archive placement
 
-A retired capability, use case, UX, architecture, design, domain or operations document lives in its docs root's
+A retired capability, invariant, use case, UX, architecture, design, domain or operations document lives in its docs root's
 `_archive/`; a planned or active document, or a planned or active milestone, never does. An archive holds only `behavior/capabilities/`, `behavior/usecases/`, `behavior/ux/`, `system/architecture/`,
-`system/designs/`, `system/domain/`, `reference/operations/` and `work/roadmap/`. An archived file is checked by its logical path, the same path
+`system/designs/`, `system/domain/`, `reference/operations/`, `direction/invariants/` and `work/roadmap/`. An archived file is checked by its logical path, the same path
 without `_archive/`, so it gets the findings and fixes of the same file in place.
 
 ## 2. Cause of Violation

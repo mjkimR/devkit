@@ -3,7 +3,9 @@
 - An ``area-bundle`` kind (design): every file of ``<root>/<directory>/<area>/<ID>/`` other than the bundle's
   ``layout_anchor`` (``design.md``), at any depth, is support of that anchor. Supporting Markdown is ID-free and
   names its parent; identified Markdown, a nested bundle anchor included, is a stray to promote to a peer bundle.
-- A ``flat`` or ``area`` kind (operations, domain): files under ``<ID>/artifacts/`` beside the document, in its
+- An invariant document: every file under ``<ID>/`` beside the document, at any depth, is support of ``<ID>.md``; its
+  model lives in ``<ID>/model/``.
+- Every other ``flat`` or ``area`` kind (operations, domain): files under ``<ID>/artifacts/`` beside the document, in its
   directory (in its area directory for an ``area`` kind), are support of ``<ID>.md``.
 
 ``README.md`` in a bundle is exempt from the identity and parent-naming checks, as in area directories; under
@@ -33,8 +35,9 @@ from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.services.namespaces import living_path
 from devkit_docs.features.governance.services.documents import document_index
 
-ROLE_KINDS = (Kind.DESIGN, Kind.DOMAIN, Kind.OPERATIONS)
+ROLE_KINDS = (Kind.DESIGN, Kind.DOMAIN, Kind.OPERATIONS, Kind.INVARIANT)
 README = "README.md"
+ARTIFACTS = "artifacts"
 
 ORPHAN = "role artifact has no eligible canonical parent document in the same docs root"
 BUNDLE_ORPHAN = "bundle has no eligible {anchor} anchor whose ID is the bundle directory name"
@@ -82,6 +85,11 @@ def _located(path: str, registered: tuple[Namespace, ...]) -> tuple[KindDefiniti
     return row, parts, original, len(original) - len(parts) + 1
 
 
+def _subdirectory(row: KindDefinition) -> str:
+    """The directory under ``<ID>/`` that holds the support of an unbundled kind, ``""`` when all of ``<ID>/`` does."""
+    return "" if row.kind is Kind.INVARIANT else ARTIFACTS
+
+
 def support_of(path: str, registered: tuple[Namespace, ...]) -> Support | None:
     """The owner of the role support file at ``path``, from its path alone, or ``None`` when it is not support."""
     located = _located(path, registered)
@@ -96,7 +104,8 @@ def support_of(path: str, registered: tuple[Namespace, ...]) -> Support | None:
         bundle = original[: directory_index + 3]
         return Support(row, "/".join([*bundle, row.layout_anchor]), parts[3], docs_root)
     owner = 3 if row.area_scoped else 2  # the index of the <ID> directory
-    if len(parts) < owner + 3 or parts[owner + 1] != "artifacts":
+    subdirectory = _subdirectory(row)
+    if (subdirectory and (len(parts) < owner + 3 or parts[owner + 1] != subdirectory)) or len(parts) < owner + 2:
         return None
     parent = original[: directory_index + owner - 1]
     return Support(row, "/".join([*parent, f"{parts[owner]}.md"]), parts[owner], docs_root)
@@ -117,14 +126,15 @@ def off_grammar(path: str, registered: tuple[Namespace, ...]) -> tuple[str, str]
         row.area_scoped
         and not row.bundled
         and len(parts) >= 5
-        and parts[3] == "artifacts"
+        and parts[3] == (_subdirectory(row) or parts[3])
         and _owner_named(row.prefix, parts[2])
     ):
         slug = parts[2]  # the flat ``<ID>/artifacts/`` shape the area layout replaced
     if row.bundled:
         location = f"the bundle {base}/{{area}}/{slug}/ beside its {row.layout_anchor}"
     elif row.area_scoped:
-        location = f"{base}/{{area}}/{slug}/artifacts/ beside {base}/{{area}}/{slug}.md"
+        support = "/".join(filter(None, (slug, _subdirectory(row))))
+        location = f"{base}/{{area}}/{support}/ beside {base}/{{area}}/{slug}.md"
     else:
         location = f"{base}/{slug}/artifacts/ beside {base}/{slug}.md"
     return (

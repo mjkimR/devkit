@@ -16,9 +16,8 @@ created_at: 2026-10-21
 
 ## 1. Delivery Lifecycle
 
-A deferred request can remain neutral before either approach selects a task.
-Lookup leaves ownership unchanged. On pickup a single verified publication establishes an Adaptive
-workspace or an SDD draft. The stages below apply to SDD (`ADR-shared-request-ownership`).
+A deferred request waits without a task until one of the approaches takes it; `INV-request-ownership` owns how. The stages
+below apply to SDD (`ADR-shared-request-ownership`).
 
 Every software change in `devkit` traverses three high-level activities: **Backlog → Planning → Development**.
 

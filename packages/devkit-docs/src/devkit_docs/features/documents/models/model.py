@@ -11,6 +11,9 @@ from devkit_docs.features.documents.models.ids import Kind
 # Frontmatter fields the parser recognizes as document identity, in precedence order.
 IDENTITY_FIELDS = ("id", "reconcile_id")
 
+# The invariant documents a capability follows; one way, so no other kind declares it.
+INVARIANTS = "invariants"
+
 # Frontmatter fields that reference other documents. A list field holds IDs, a scalar field one ID.
 LIST_FIELDS = (
     "usecases",
@@ -21,6 +24,7 @@ LIST_FIELDS = (
     "related_designs",
     "related_domains",
     "related_operations",
+    INVARIANTS,
 )
 SCALAR_FIELDS = ("spec", "plan", "milestone")
 # Where a document came from: an edge of its history, not of the current contract.
@@ -39,7 +43,7 @@ class Reference:
     included), so a rewrite replaces exactly what was read. ``bracket`` marks a ``[ID]`` body reference rather than
     the canonical `` `ID` ``.
 
-    A rule citation (``<CAP ID>#<fragment>``, ``ADR-rule-references``) keeps the document ID as ``target`` with its
+    A rule citation (``<document ID>#<fragment>``, ``ADR-rule-references``) keeps the document ID as ``target`` with its
     offsets; ``rule`` is the fragment as written, valid slug or not, and ``rule_end`` the offset after it. Both are
     ``None`` for a reference to a whole document.
     """
@@ -71,7 +75,7 @@ class Reference:
 
 @dataclass(frozen=True, slots=True)
 class Rule:
-    """One rule of a capability (``ADR-capability-rule-ids``): a column-0 numbered item opening with a bold span.
+    """One rule of a capability or invariant document (``ADR-capability-rule-ids``): a column-0 numbered item opening with a bold span.
 
     ``name`` is the bold span's content and ``declared`` the text of the explicit ``{#...}`` ID suffix written right
     after it (``None`` without one, ``ADR-explicit-rule-ids``). ``slug`` is the rule's ID fragment,
@@ -112,7 +116,7 @@ class Document:
     ``aliases`` are the well-formed previous or alternate IDs the document declares, ``alias_spans`` their
     ``(start, end)`` character offsets in the text (the quotes of a quoted item included), and ``alias_issues`` the
     malformed ``aliases`` items the parser left out: identity issues, reported over every document. ``rules`` are the
-    rules of a capability in document order (empty for any other kind). A parsed document is shared between index loads
+    rules of a capability or invariant document in document order (empty for any other kind). A parsed document is shared between index loads
     of the same text and is never modified afterwards.
     """
 

@@ -90,6 +90,7 @@ def test_area_blockers_lists_each_blocker_with_its_area_documents(
         "area",
         "summary",
         "capabilities",
+        "invariants",
         "documents",
         "decisions",
         "operations",

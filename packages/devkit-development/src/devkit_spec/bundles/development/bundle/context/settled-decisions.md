@@ -20,7 +20,8 @@ could care about.
 3. Read the choices of each owner: `uv run devkit docs choices --owner <ID> --text`. If one has a subject that your work
    touches, run `uv run devkit docs choices --subject <key> --all-namespaces --text` too: features that share a file can
    have different choices for it, and each choice holds only in its own scope.
-4. Many decisions are not declared there. Read the owner's rules on the choice and the ADRs they cite. While these leave a
+4. Many decisions are not declared there. Read the owner's rules on the choice, those of the invariant documents in its
+   `invariants` field included, and the ADRs they cite. While these leave a
    choice open that a person could care about, run `uv run devkit docs search "<topic>" --kind decision`, also if you
    found decisions on other questions. An owner lists only what it adopts, so before you ask the user about the choice,
    run `uv run devkit docs choices --all-namespaces --limit 0` too and read a fitting owner `<root>/intent/<key>`.

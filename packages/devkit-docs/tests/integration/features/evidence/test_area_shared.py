@@ -23,7 +23,18 @@ from devkit_docs.features.evidence.usecases.area import AreaListUseCase, AreaRol
 
 X = "docs/behavior/capabilities/a/CAP-A-x.md"
 MEMO = ".devkit/transient/docs/document-index.json"
-KEYS = {"area", "summary", "capabilities", "documents", "decisions", "operations", "blockers", "remarks", "notices"}
+KEYS = {
+    "area",
+    "summary",
+    "capabilities",
+    "invariants",
+    "documents",
+    "decisions",
+    "operations",
+    "blockers",
+    "remarks",
+    "notices",
+}
 SUMMARY_KEYS = {
     "caps",
     "active",
@@ -31,6 +42,10 @@ SUMMARY_KEYS = {
     "rules",
     "planned_rules",
     "partial_rules",
+    "invariants",
+    "invariant_rules",
+    "planned_invariant_rules",
+    "partial_invariant_rules",
     "docs",
     "adrs",
     "ops",

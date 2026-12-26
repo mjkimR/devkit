@@ -644,7 +644,7 @@ def test_the_planning_worker_writes_its_proposal_directory_only() -> None:
     assert_rule(
         body,
         "allowed: the proposal directory inside the worktree and a new draft proposal for a follow-up",
-        "rule drafts in `target-docs.md`, never in capability documents",
+        "rules of capability and invariant documents as rule drafts in `target-docs.md`, never in those documents",
         "merge-base content",
         "the payload names as explicit write scope",
     )

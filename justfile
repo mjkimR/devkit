@@ -87,6 +87,14 @@ model-build:
     uv run --no-active python scripts/fetch_model.py models/devkit-embed/src/devkit_embed
     uv build --wheel models/devkit-embed --out-dir dist/model
 
+# Fetch and verify the TLA+ checker pinned in .devkit/config.toml (only for authors of modelled rules)
+tlc-fetch:
+    uv run --no-active python scripts/fetch_tlc.py
+
+# Run every TLA+ model of the invariant documents (needs Java and `just tlc-fetch`)
+models-check:
+    bash scripts/models_check.sh
+
 # Synchronize package versions and internal pins from root VERSION, then refresh uv.lock
 version-sync *args:
     uv run --no-active python scripts/version.py "$@"

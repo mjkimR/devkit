@@ -1,23 +1,26 @@
 """The document ID grammar: ``<PREFIX>-<slug>``, the prefix naming the document kind.
 
 An ID starts with one of the prefixes below, a dash, then a letter or digit
-followed by letters, digits, ``_`` and ``-``. Path and naming conventions per
+followed by letters, digits, ``_`` and ``-``. An ``INV`` ID also needs a letter before the second dash, so
+``INV-1001`` is no ID. Path and naming conventions per
 kind (``CAP-<AREA>-<slug>`` under ``docs/behavior/capabilities/<area>/``, dated
 partitions for decisions and specs) are checked by the rules, not here: the
 index accepts any well-formed ID wherever it is declared. ``Kind`` and the facts of each
 kind live in ``kinds``.
 
-A capability rule has the ID ``<capability ID>#<slug>`` (``ADR-capability-rule-ids``): ``rule_slug`` derives the slug
+A rule of a capability or invariant document has the ID ``<document ID>#<slug>`` (``ADR-capability-rule-ids``): ``rule_slug`` derives the slug
 from the rule's bold name, ``is_rule_slug`` tells a valid one and ``effective_rule_slug`` applies an explicit
-``{#<id>}`` suffix written after the name, which replaces the derived slug (``ADR-explicit-rule-ids``). A rule citation is a capability ID, ``#`` and a
+``{#<id>}`` suffix written after the name, which replaces the derived slug (``ADR-explicit-rule-ids``). A rule citation is such a document ID, ``#`` and a
 fragment (``ADR-rule-references``): ``CITATION_SOURCE`` matches one inside a code span or bracket and
-``split_citation`` splits an exact one. Only the ``CAP`` prefix takes a fragment.
+``split_citation`` splits an exact one. Only the prefixes of the kinds whose table row has
+``rules`` (``CAP``, ``INV``) take a fragment.
 """
 
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable
 
 from devkit_docs.features.documents.models.kinds import Kind, definitions
 
@@ -26,7 +29,7 @@ __all__ = [
     "ID_PATTERN",
     "ID_SOURCE",
     "PREFIXES",
-    "RULE_PREFIX",
+    "RULE_PREFIXES",
     "Kind",
     "effective_rule_slug",
     "is_id",
@@ -44,15 +47,25 @@ __all__ = [
 # Built from the kind table at import (``ADR-kind-definition-table-keyed-on-the-declared-kind-enum``), in its order.
 PREFIXES: dict[str, Kind] = {row.prefix: row.kind for row in definitions()}
 
-ID_SOURCE = rf"(?:{'|'.join(PREFIXES)})-[A-Za-z0-9][A-Za-z0-9_-]*"
+# What the text after a prefix must also match. ``INV`` reads as an invoice number in other projects, so its ID needs a
+# letter in the first segment of the slug: ``INV-1001`` is plain text.
+_PREFIX_GUARDS = {"INV": r"(?=-[0-9_]*[A-Za-z])"}
+
+
+def _tokens(prefixes: Iterable[str]) -> str:
+    """The regular expression source of an ID with one of ``prefixes``."""
+    return rf"(?:{'|'.join(p + _PREFIX_GUARDS.get(p, '') for p in prefixes)})-[A-Za-z0-9][A-Za-z0-9_-]*"
+
+
+ID_SOURCE = _tokens(PREFIXES)
 ID_PATTERN = re.compile(rf"^{ID_SOURCE}$")
 
-# The one prefix whose IDs take a rule fragment; any other ``ID#...`` is not a citation.
-RULE_PREFIX = "CAP"
-# A rule citation: the capability ID (group 1), ``#`` and the fragment as written (group 2), every character up to the
+# The prefixes whose IDs take a rule fragment; any other ``ID#...`` is not a citation.
+RULE_PREFIXES: tuple[str, ...] = tuple(row.prefix for row in definitions() if row.rules)
+# A rule citation: the document ID (group 1), ``#`` and the fragment as written (group 2), every character up to the
 # end of the code span or bracket. A fragment never holds a backtick, a bracket or a line break, so a code span and a
 # bracket citation never overlap.
-CITATION_SOURCE = rf"({RULE_PREFIX}-[A-Za-z0-9][A-Za-z0-9_-]*)#([^`\[\]\n]*)"
+CITATION_SOURCE = rf"({_tokens(RULE_PREFIXES)})#([^`\[\]\n]*)"
 _CITATION = re.compile(rf"^{CITATION_SOURCE}$")
 _RULE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 _NOT_SLUG = re.compile(r"[^a-z0-9]+")
@@ -87,7 +100,7 @@ def is_id(value: str) -> bool:
 
 
 def split_citation(value: str) -> tuple[str, str] | None:
-    """The capability ID and the fragment of ``value`` when the whole value is a rule citation, else ``None``. The
+    """The document ID and the fragment of ``value`` when the whole value is a rule citation, else ``None``. The
     fragment is returned as written, valid slug or not."""
     match = _CITATION.match(value)
     return (match.group(1), match.group(2)) if match is not None else None
@@ -117,7 +130,7 @@ def effective_rule_slug(name: str, declared: str | None) -> str:
 
 
 def rule_id(document_id: str, slug: str) -> str:
-    """The ID of the rule ``slug`` of the capability ``document_id``."""
+    """The ID of the rule ``slug`` of the document ``document_id``."""
     return f"{document_id}#{slug}"
 
 

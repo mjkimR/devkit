@@ -27,7 +27,8 @@ On older clients, keep mixed trees read-only until readers and fixers support bo
    Check translated aliases and SDD handoff provenance, including the dated materials.
    Follow reciprocal return links, showing attempts separately.
    Find dispositions via `git log --fixed-strings --grep=<original-ID> <base>`.
-   On a loop, missing link or competing match, report unresolved ownership and stop.
+   On a loop, missing link or competing match, report unresolved ownership and stop
+   ("Repair a contradictory record").
    Use provenance only for history, never as cross-kind aliases or live prerequisite resolution.
 
 ## Recommend or check explicit pickup
@@ -53,6 +54,24 @@ On older clients, keep mixed trees read-only until readers and fixers support bo
    request creation date (missing last) and ID.
    Recommend without task selection, activation or pickup.
 
+## Who may act
+
+1. Take a queued request before you work on it or complete it.
+2. Several sessions of the owning task may work at once. The state at landing decides whose work counts ("Publish each change" step 6).
+3. While a workspace is paused, publish its resume before you work on it, land its work or complete it.
+   Judge local work by the ref you last read, landing and completion by the integration tip.
+4. When the user orders a pause, a return, a drop or session work for a draft from another task's session, show the
+   current owner and get one confirmation before you apply it. Leave work, landing and completion to the owning task.
+   Another task takes over Adaptive work only by a return and a fresh pickup.
+5. A formal draft belongs to the task that first publishes its `plan-<slug>` branch where every clone sees it, and only
+   while that branch exists. Adoption records its task but claims nothing, and another task may claim later.
+   Start the branch with a commit of its own that names the task and carries the trailer of "Publish each change" step 5,
+   so that two claims never publish the same commit.
+   A draft never returns to the queue. Postponing it keeps the draft and its claim. Reject abandoned work.
+6. Report a `plan-<slug>` branch without a published formal proposal or spec. The task that published it may remove it.
+   From another task's session, or if that task is unknown, remove it only after the user's approval.
+   Make the removal conditional on the integration tip and the branch as observed.
+
 ## Publish each change
 
 For every transition below, including queue edits, follow these steps.
@@ -73,21 +92,43 @@ For every transition below, including queue edits, follow these steps.
 4. Run `devkit rules check` on the candidate. Fix in scope and repeat until clean.
    Recheck the projected graph, links, evidence, lookup and recovery from a fresh checkout before publishing.
    If any fact, file or live edge lacks a verified destination, retain the last valid owner.
-5. Integrate the entire authorized change conditional on the expected old tip,
+5. Create one fresh ID for the change and write it into the commit message as the trailer `Request-Change: <id>`.
+   Keep the ID when you rebuild the change and the line when you squash it.
+   Integrate the entire authorized change conditional on the expected old tip,
    or via a serialized queue rechecking that tip and source.
+   For a draft make it also conditional on its `plan-<slug>` branch as observed, in one atomic step.
+   A claim meets the same condition. New feedback needs none.
    A local lock cannot serialize clones. Never force a ref.
    Without authority, access or serialization keep the candidate provisional and start no delivery or Planning.
    Verify one owner or the terminal state on the published ref.
+6. Before you land work, check at the tip you merge onto that the attempt is still open.
+   Repeat the check if the tip moves. If the attempt has ended, keep the work unlanded and report it.
+   A merge without conflicts does not show that the attempt is open.
 
 ### Interrupted publication or stale base
 
 1. Reread the agreed ref after a race, lost acknowledgment or interruption.
-   Match original proposal ID, source revision, project and unchanged task against published evidence.
-   Reuse the exact published result once. For a competing claim stop and report its owner.
-2. If the source still owns the request, reconcile only your authorized provisional changes.
-   Rebuild on the observed tip and rerun all checks with the original task.
-   Verify the state and commit of published edits or dispositions.
-   If neither side can be established, preserve both and report the recovery gap.
+   Take the `Request-Change` ID from your surviving candidate commit and search the complete commit messages of the
+   published history for it (`git log --fixed-strings --grep='Request-Change: <id>' <ref>`), for a claim on its
+   `plan-<slug>` branch. Never compare commit hashes alone, because integration can rewrite them.
+2. If the history holds the ID, reuse that exact published result once, even if later changes followed.
+3. Rebuild only if you know the ID, the complete history would show it and does not, and the change is still allowed at the
+   observed tip. A shallow history or a removed plan branch shows nothing.
+   Reconcile only your authorized provisional changes on that tip, keep the ID and rerun all checks with the original task.
+4. If the candidate or its trailer is gone, never rebuild. Reuse only a pickup or return whose published evidence
+   proves it is yours: match original proposal ID, source revision, project and unchanged task in `pickup.yaml`
+   or `returned_to`.
+5. For a competing claim stop and report its owner, except for a change the user ordered ("Who may act" step 4).
+6. If neither side can be established, preserve both and report the recovery gap.
+   Whenever you neither reuse nor rebuild, report the published state, or that it cannot be read, and stop.
+
+### Repair a contradictory record
+
+1. While a record is contradictory, only read and report it and keep its dependents blocked.
+   Propose a repair with its evidence and apply it only after the user's approval.
+2. Keep an ended attempt ended. A repair may correct its links, identities and markers.
+3. If the evidence leaves open whether an attempt ended, let the user decide that first.
+   Finding that it never ended is no reopening. An attempt whose successor was published stays ended.
 
 ## Prepare the transition
 
@@ -132,20 +173,24 @@ For every transition below, including queue edits, follow these steps.
    Preserve the complete request text and choices in the successor or linked notes, even with an empty spec body.
    Keep relative paths where possible. Verify every mapped destination against the original.
 2. Move open feedback exactly once to the receiving bundle's `feedback/` preserving IDs, observations and status.
-   Without a successor use `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`.
+   Without a successor, or for feedback that arrives after the record is gone, use
+   `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`.
    Compare the sets of open IDs. Keep earlier evidence accessible by ID or source revision.
 3. Run `devkit docs refs <ID> --direction in` and scan live anchors across namespaces for IDs and aliases.
    For each live incoming `depends_on` obtain the user's disposition and retarget to the required successor set
-   in this change. Remove an edge only on explicit waiver. Keep the owner if any edit exceeds authority.
+   in this change. Remove an edge only on explicit waiver, also in a plain edit; correcting a malformed reference is
+   no removal. Keep the owner if any edit exceeds authority.
    Compare resolved outgoing targets before and after pickup or return, including blocked edges.
 4. Repair live references and relative links both into and out of every moved file from their old resolved targets.
    Check files, fragments and unique IDs in the candidate. Reject dangling targets and cycles.
-   Leave completed and returned snapshots byte-identical except live feedback.
+   Leave completed and returned snapshots byte-identical except live feedback and an approved repair.
 
 ### Pause, return or finish
 
 1. To pause, retain the workspace and task and set `status: paused`. Resume as `active` only after matching the
-   original task, project, source, checkpoint and assignments, even when the project default changed.
+   original task, project, source and assignments, and the checkpoint if one survives, even when the project default changed.
+   Leave the request text in the pickup evidence unchanged, apart from repaired references.
+   Record a change of scope that the user decides in the workspace.
 2. On explicit return set `status: returned` and create one fresh queued proposal for
    the remaining scope. Record `returned_to` with its full proposal ID in pickup evidence (or standalone notes)
    and `returned_from` with the attempt's full spec ID on the new proposal.
@@ -157,9 +202,14 @@ For every transition below, including queue edits, follow these steps.
    Open the verification file relative to the dated bundle, for example `checks/import.md`.
    Verify its inputs, source and observed result independently of the checkpoint. If missing or inconclusive,
    preserve the unfinished state and keep dependents blocked.
-4. For authorized drop, split or replacement record decision, reason, original ID
+4. Never reopen a returned or completed attempt. If its outcome proves wrong later, do the follow-up as new work
+   that links it.
+5. Taken Adaptive work stops only by pause, completion, return or drop. A deferral without a return is a pause.
+   When the user drops it, set `status: returned`, record the reason and publish no successor.
+   Before a split or a replacement, return or drop it. Before doing it as a session, drop it.
+6. For authorized drop, split or replacement of an untaken request record decision, reason, original ID
    and successor IDs in the commit. Move materials and feedback and settle live edges before deletion.
-5. At milestone review compare agreed scope and exit condition to verified outcomes, including former members.
+7. At milestone review compare agreed scope and exit condition to verified outcomes, including former members.
    Handoff, removal and empty membership prove no delivery. Keep unresolved work open.
    Require the user's confirmations of decomposition and direct proposal work for the same close candidate.
    Reset both to pending on a scope change, preserve them on mechanical moves and recheck changed evidence before close.

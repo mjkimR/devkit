@@ -13,6 +13,7 @@ capabilities:
   - CAP-GOV-spec-rules
   - CAP-TRACE-code-entrypoints
   - CAP-GATE-commit-gates
+  - CAP-DOCS-invariant-models
 created_at: 2026-10-13
 ---
 
@@ -23,7 +24,7 @@ created_at: 2026-10-13
 - **Goal**: have every structural inconsistency the agent introduces (a broken reference, a one-sided link, a
   misplaced file, a stale spec status, an unreconciled change, a dead code entrypoint) reported with a stable rule ID
   and a deterministic remediation, and repaired automatically where the repair is unambiguous, so that the Living Spec
-  stays a trustworthy contract of current behavior and of planned direction (`[planned]` capability rules and
+  stays a trustworthy contract of current behavior and of planned direction (`[planned]` rules and
   `status: planned` documents) that later agents navigate by ID without re-validating it
 - **Scope**: the `docs` bundle's document rules and the `development` bundle's spec lifecycle rules, run by devkit's
   rule engine (`devkit rules check`, `fix`, the commit gate and CI); semantic drift that structure cannot
@@ -70,6 +71,11 @@ created_at: 2026-10-13
   non-fixable placement error naming the expected physical path, and the fix moves nothing; the agent moves the file
   with `git mv` and repairs the relative links that cross the moved boundary in the same change, or corrects the
   status; resumes at step 4 (`CAP-GOV-spec-rules#placement-by-status`, `CAP-DOCS-document-model#archive-moves`).
+- **3d.** A rule that a model represents has changed since the model last passed, or two branches that each ran it were
+  merged: `RULE-invariant-model` names the changed inputs and the command; the agent carries the change into the model,
+  runs `devkit docs model check <INV ID>` and stages the record it writes; resumes at step 4. Without Java or the
+  checker file the command exits `2` with `MODEL_CHECKER_UNAVAILABLE` and the violation stays
+  (`CAP-DOCS-invariant-models`, `CAP-GOV-spec-rules#model-freshness`).
 - **5a.** The commit deletes code that a capability, use case or canonical DESIGN declares in `entrypoints` without updating its document:
   `RULE-code-entrypoints` reports the declaring document although the commit does not touch it, and the gate refuses the
   commit; the agent restores the code, points the declaration at the moved code or removes it; resumes at step 5

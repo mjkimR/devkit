@@ -63,7 +63,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 ## 3. Extensions
 
 - **1q.** On deferral the Host saves an unclaimed request and ends before task selection. At pickup the Host resolves the current default or explicit entry once. Adaptive pickup continues through `UC-advance-an-idea`. SDD adoption continues through `UC-plan-and-hand-off-a-proposal`.
-- **2q.** After interruption or a lost acknowledgment the Host rereads the publication ref. Resume a match using original evidence even after a default change. On a competing owner report it and stop (`CAP-DLV-proposal-handoff`).
+- **2q.** After interruption or a lost acknowledgment the Host rereads the publication ref. Resume a match using original evidence even after a default change. On a competing owner report it and stop (`INV-request-ownership`).
 
 - **1a.** The user asks for orientation instead of stating an intent, and no Unit is in progress: the agent filters
   neutral requests and formal drafts by their direct prerequisites on one local base snapshot, ranks the eligible ones by milestone,

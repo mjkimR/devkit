@@ -11,11 +11,17 @@ path = "services/api"
 name = "web"
 command = ["npm", "run", "contract-index"]
 capabilities = ["CAP-WEB-pages"]  # optional: it runs only for these capabilities, and its keys must name their rules
+
+[tool.docs.models]   # the TLA+ checker the models of invariant documents run with
+path = "~/.cache/devkit/tla2tools-1.7.4.jar"
+version = "1.7.4"
+sha256 = "<64 lower-case hex digits>"
 ```
 
 Only the shape of ``evidence`` (a table whose only key is ``sources``, an array of tables) is checked here; each
 entry is checked by ``devkit docs evidence`` and ``devkit docs show`` (``CAP-DOCS-contract-evidence``), so a source
-typo never fails another reader.
+typo never fails another reader. In the same way only ``models`` being a table is checked here; its content belongs to
+``devkit docs model check`` and ``RULE-invariant-model`` (``CAP-DOCS-invariant-models``).
 
 ``template`` is the ``devkit.config_template`` extension: ``devkit config template`` writes this table into
 ``.devkit/config.toml`` as comments.
@@ -36,15 +42,17 @@ from devkit_docs.base.errors import DocsConfigError
 from devkit_docs.features.documents.models.namespace import GLOBAL, NAMESPACE_NAME, PACKAGES_DIR, Namespace
 
 TABLE = "docs"
-KEYS = ("namespaces", "evidence")
+KEYS = ("namespaces", "evidence", "models")
 
 
 @dataclass(frozen=True)
 class DocsConfig:
-    """``namespaces`` the registry; ``evidence_sources`` the ``[[tool.docs.evidence.sources]]`` entries as written."""
+    """``namespaces`` the registry; ``evidence_sources`` the ``[[tool.docs.evidence.sources]]`` entries as written;
+    ``models`` the ``[tool.docs.models]`` table as written, ``None`` without one."""
 
     namespaces: tuple[Namespace, ...] = field(default=())
     evidence_sources: tuple[dict[str, object], ...] = field(default=())
+    models: dict[str, object] | None = None
 
 
 def template() -> list[TemplateTable]:
@@ -100,8 +108,30 @@ def template() -> list[TemplateTable]:
                 ),
             ),
             path=("evidence", "sources"),
-            help="An evidence source: a suite pytest does not collect whose tests name capability rules.",
+            help="An evidence source: a suite pytest does not collect whose tests name rules.",
             array=True,
+        ),
+        TemplateTable(
+            (
+                TemplateKey(
+                    "path",
+                    help="the checker file, workspace-relative or starting with ~/; devkit never downloads it",
+                    kind="string",
+                    example="~/.cache/devkit/tla2tools-1.7.4.jar",
+                ),
+                TemplateKey("version", help="the version of that file", kind="string", example="1.7.4"),
+                TemplateKey(
+                    "sha256",
+                    help="the SHA-256 of that file, 64 lower-case hex digits",
+                    kind="string",
+                    example="936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+                ),
+            ),
+            path=("models",),
+            help=(
+                "The TLA+ checker for the models of invariant documents (devkit docs model check); all three keys "
+                "are required. Unset: the project has no checker."
+            ),
         ),
     ]
 
@@ -127,8 +157,13 @@ def _docs_config(tool: object) -> DocsConfig:
     unknown = sorted(set(table) - set(KEYS))
     if unknown:
         raise DocsConfigError(f"config tool.docs: unknown keys: {', '.join(unknown)}")
+    models = table.get("models")
+    if models is not None and not isinstance(models, dict):
+        raise DocsConfigError("config tool.docs.models: expected a table")
     return DocsConfig(
-        namespaces=_namespaces(table.get("namespaces", [])), evidence_sources=_evidence(table.get("evidence", {}))
+        namespaces=_namespaces(table.get("namespaces", [])),
+        evidence_sources=_evidence(table.get("evidence", {})),
+        models=models,
     )
 
 

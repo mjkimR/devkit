@@ -1,8 +1,9 @@
 """``devkit docs show``: each rule's status, decisions, entrypoints, evidence tests and text, each Living Spec
-document's metadata, and the active work of both (``ADR-rule-show``, ``ADR-active-work-overlay``).
+document's metadata, the invariant documents each capability follows and the active work (``ADR-rule-show``,
+``ADR-active-work-overlay``, ``ADR-invariant-documents``).
 
-Text output, first the result lines of every rule and document in argument order, then the active work, then the
-summary, then the rule texts:
+Text output, first the result lines of every rule and document in argument order, then the followed invariant
+documents, then the active work, then the summary, then the rule texts:
 
 - ``[RULE_STATUS: <rule ID> status= marker= counted= excluded= conditional= document= document_status= path= line=
   name=]``, with ``alias=<alias>`` when the argument used one;
@@ -10,12 +11,16 @@ summary, then the rule texts:
 - ``[RULE_ENTRYPOINT: <rule ID> path= source=rule|document]`` per entrypoint;
 - ``[EVIDENCE_TEST: <node ID> rule= counted= reason= conditional= source=]`` per collected test;
 - ``[DOCUMENT_SHOW: <document ID> kind= status= path= title=]`` per document argument, with ``alias=<alias>``;
+- ``[INVARIANT_SHOW: <capability ID> document= status= rules= path=]`` per invariant document that a named capability,
+  or the capability of a named rule, follows, once per capability (``status=unresolved rules=- path=-`` for an ID that
+  resolves to none); the text of a followed rule is never printed;
 - ``[ACTIVE_WORK: <document ID> work= kind= status= ref= via=]`` per active-work item of each named document and of
-  each rule's capability, once per document, documents in first-argument order (``ref=-``: the current checkout);
+  each rule's document, once per document, documents in first-argument order (``ref=-``: the current checkout);
 - ``[RULE_SHOW: rules= documents= collected= head=]`` (``collected=-`` without a rule argument);
 - ``[RULE_TEXT: <rule ID> lines=<n>]`` followed by the ``n`` lines of the rule as written.
 
-JSON: one object ``{"head", "collected", "rules", "documents", "active_work", "notices"}``; on argument errors
+JSON: one object ``{"head", "collected", "rules", "documents", "invariants", "active_work", "notices"}``, an
+``invariants`` item ``{"capability", "document", "status", "rules", "path"}``; on argument errors
 ``{"errors", "notices"}``. Exit ``0`` when the lookup is produced, a degraded one included; ``2`` on argument errors;
 warnings ``1`` under ``--strict``.
 """
@@ -83,8 +88,10 @@ def _echo_rule(lookup: RuleLookup) -> None:
 @FORMAT_OPTION
 @boundary
 def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: str) -> None:
-    """Show each capability rule CAP-X#slug (status, cited decisions, entrypoints, tests, text) or Living Spec
-    document ID, with the active proposals and specs targeting each document or rule's capability.
+    """Show each rule CAP-X#slug or INV-x#slug (status, cited decisions, entrypoints, tests, text) or Living Spec
+    document ID, with the active proposals and specs targeting each document or rule's document. A capability,
+    or a rule of one, also names each invariant document (INV-x) the capability follows, with its path and rule count
+    but not its rules; pass the INV rule ID to show one.
 
     Status is planned or partial by the rule's marker, else linked when a collected contract test counts, else
     unlinked. One pytest --collect-only run serves every rule ID and none runs for documents alone; when it cannot
@@ -108,6 +115,7 @@ def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: st
                 "collected": shown.collected,
                 "rules": [lookup.to_dict() for lookup in shown.rules],
                 "documents": [lookup.to_dict() for lookup in shown.documents],
+                "invariants": [item.to_dict() for item in shown.invariants],
                 "active_work": {
                     document_id: [item.to_dict() for item in items] for document_id, items in shown.active_work.items()
                 },
@@ -128,6 +136,17 @@ def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: st
                     path=document.path,
                     title=document.title,
                     **({"alias": found.alias} if found.alias else {}),
+                )
+            )
+        for followed in shown.invariants:
+            click.echo(
+                sentinel(
+                    "INVARIANT_SHOW",
+                    followed.capability,
+                    document=followed.id,
+                    status=followed.status,
+                    rules=followed.rules,
+                    path=followed.path,
                 )
             )
         for document_id, items in shown.active_work.items():

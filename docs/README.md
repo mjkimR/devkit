@@ -13,12 +13,12 @@ Keep a feature's intent under `direction/intents/<area>/`. File an adopted ratio
 | Statement | Edit here |
 | --- | --- |
 | A delivery command's interface promise | Keep the interface in `behavior/capabilities/delivery/` and link the governing subject. |
-| A delivery rule before transfer | Edit its owning capability in the same directory. |
-| The rule after transfer | Edit only `direction/invariants/delivery/INV-<slug>.md`. Keep its model in the adjacent `INV-<slug>/model/`. |
+| A rule of what is allowed, for a subject with an invariant document | Edit only `direction/invariants/delivery/INV-<slug>.md`. Its model is in the adjacent `INV-<slug>/model/`. |
+| Such a rule for a subject without one | Edit its owning capability. |
 | How the command works | Explain the mechanism in `system/designs/delivery/`. |
 | What a term means | Edit `reference/background/glossary.md`. |
 
-A design or glossary cannot change the interface. Reserve the invariant path until the project supports that kind.
+A design or glossary cannot change the interface.
 
 For a small fix, compare `CAP-DLV-adaptive-development#host-discretion` with
 `CAP-DIST-essential-bundle#active-delegation` and `CAP-DIST-essential-bundle#unit-size`.
@@ -40,9 +40,10 @@ Move existing files manually to the grouped paths above. Compare occupied destin
 | **`decisions/records/`** | Architecture Decisions (ADR) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
 | **`behavior/usecases/`** | Use Cases | How each actor reaches a goal: main success scenario, extensions, postconditions, acceptance criteria (`UC-<slug>`) |
 | **`behavior/ux/`** | UX Documents | What a person sees and operates: one screen, modal or panel per document, linked from the use case steps it serves (`UX-<slug>`) |
+| **`direction/invariants/`** | Invariant Documents | Every behavior rule of one subject: which states, results and changes are allowed (`<area>/INV-<slug>.md`, its TLA+ model under `INV-<slug>/model/`) |
 | **`direction/intents/`** | Intent Records | Settled trade-offs that recur, one ID-free file each (`<area>/<key>.md`); read them with `devkit docs choices` |
 | **`system/designs/`** | Implementation Design | Formal DESIGN IDs for mechanisms, worked examples and datasheets, one bundle per design (`<area>/DESIGN-<slug>/design.md`); parent-owned support lives in the bundle, and independent details are peer bundles |
-| **`system/domain/`** | Domain Models | Formal DOMAIN IDs for concepts, identities, relationships and lifecycles (`<area>/DOMAIN-<slug>.md`; support under `<ID>/artifacts/`) |
+| **`system/domain/`** | Domain Models | Formal DOMAIN IDs for concepts, identities, relationships and the meaning of lifecycle states (`<area>/DOMAIN-<slug>.md`; support under `<ID>/artifacts/`) |
 | **`reference/operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |
 | **`work/roadmap/`** | Milestones | Planned and active milestone themes (`MS-<slug>.md`); see `work/roadmap/README.md` |
 | **`_archive/`** | Archive | Retired Living Spec documents and done or dropped milestones, kept resolvable under the same kind directories (`_archive/behavior/capabilities/...`, `_archive/work/roadmap/...`) |

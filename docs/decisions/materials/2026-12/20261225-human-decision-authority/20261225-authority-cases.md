@@ -20,10 +20,10 @@ They do not measure reader agreement or execute a model.
   calls `shared-backlog`. Its Pause, return or finish section requires a checkpoint
   match before a paused workspace becomes active. The first two rows apply today
   except where the trial adds an explicit qualification.
-- `PROP-invariant-documents` was accepted with no matching Development branch at inspection.
-  `PADR-invariant-documents` and `PADR-invariant-models` describe complete subject transfer
+- `SPEC-invariant-documents` was accepted with no matching Development branch at inspection.
+  `ADR-invariant-documents` and `ADR-invariant-models` describe complete subject transfer
   and the model as evidence. `MAT-request-ownership-rules` under Continuing or retrying
-  and `PADR-request-ownership-cases` clauses 3, 5, 7 and 8 supply the trial cases.
+  and `ADR-request-ownership-cases` clauses 3, 5, 7 and 8 supply the trial cases.
   Apply their additional conditions only in the trial, under either owner.
 
 | Change or evidence | Expected judgment | What would change the answer |

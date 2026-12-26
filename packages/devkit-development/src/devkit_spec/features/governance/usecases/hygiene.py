@@ -9,10 +9,10 @@ directory. A project without the ``development`` bundle is left alone.
 
 ``planned_rules(root)``, the ``spec-planned-rules`` extension, reports planned direction (``ADR-bare-planned-markers``,
 ``CAP-GOV-spec-rules`` section 3.18) as notices without reading any work document's status:
-``SPEC_PLANNED_MALFORMED`` and ``SPEC_PARTIAL_MALFORMED`` for a malformed marker of a capability rule (a legacy
-``[planned: <ID>]`` included), ``SPEC_PLANNED_DOCUMENT_LIVE`` for a current ``status: planned`` Living Spec document
-whose entrypoints all exist, and one ``SPEC_PLANNED_INVENTORY`` counting planned rules, partial rules and planned
-documents. Nothing here fails the run.
+``SPEC_PLANNED_MALFORMED`` and ``SPEC_PARTIAL_MALFORMED`` for a malformed marker of a rule of a capability or
+invariant document (a legacy ``[planned: <ID>]`` included), ``SPEC_PLANNED_DOCUMENT_LIVE`` for a current
+``status: planned`` Living Spec document whose entrypoints all exist, and one ``SPEC_PLANNED_INVENTORY`` counting
+planned rules, partial rules and planned documents. Nothing here fails the run.
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
         definition,
         living_status,
     )
-    from devkit_docs.features.documents.models.ids import Kind, rule_id
+    from devkit_docs.features.documents.models.ids import rule_id
 
     index = DocumentIndex.load(root)
     found: list[AdvisoryError] = []
@@ -141,7 +141,7 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
         found.append(kind(f"{name} {message}", target_files=[f"{document.path}:{rule.line}"]))
 
     for document in sorted(index.documents, key=lambda d: d.path):
-        if document.kind is Kind.CAPABILITY:
+        if definition(document.kind).rules:
             for rule in document.rules:
                 if rule.marker not in (PLANNED, PARTIAL):
                     continue

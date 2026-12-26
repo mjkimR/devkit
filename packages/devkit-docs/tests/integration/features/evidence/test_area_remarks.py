@@ -33,11 +33,26 @@ SUMMARY: dict[str, int | None] = {
     "rules": 1,
     "planned_rules": 0,
     "partial_rules": 0,
+    "invariants": 0,
+    "invariant_rules": 0,
+    "planned_invariant_rules": 0,
+    "partial_invariant_rules": 0,
     "docs": 0,
     "adrs": 0,
     "ops": 1,
 }
-KEYS = ["area", "summary", "capabilities", "documents", "decisions", "operations", "blockers", "remarks", "notices"]
+KEYS = [
+    "area",
+    "summary",
+    "capabilities",
+    "invariants",
+    "documents",
+    "decisions",
+    "operations",
+    "blockers",
+    "remarks",
+    "notices",
+]
 
 
 def _doc(identifier: str, header: str = "", body: str = "") -> str:

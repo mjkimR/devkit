@@ -353,6 +353,8 @@ class ChoiceReader:
         matches = [
             (item, block, fragment) for block in self._candidates(item, fragment) if block.scope in {"all", mode}
         ]
+        if not matches and not fragment and item.name.startswith("INV-") and not item.declarations:
+            return []  # An invariant document that declares no choice is followed for its rules alone.
         if not matches:
             raise ValueError(f"missing or incompatible adoption {target} in {mode}")
         if (

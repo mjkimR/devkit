@@ -1,7 +1,8 @@
 import type { RepositoryDocument } from './documents';
 
+/** An `INV` token is an ID only when the first `-` segment of its slug holds a letter: `INV-1001` stays plain text. */
 export const ID_SOURCE =
-	'(?:CAP|UC|UX|ARCH|ADR|PROP|PADR|SPEC|PLAN|TASKS|REC|FB|MAT|MS|DESIGN|DOMAIN|OPS)-[A-Za-z0-9][A-Za-z0-9_-]*';
+	'(?:CAP|UC|UX|ARCH|ADR|PROP|PADR|SPEC|PLAN|TASKS|REC|FB|MAT|MS|DESIGN|DOMAIN|OPS|INV(?=-[0-9_]*[A-Za-z]))-[A-Za-z0-9][A-Za-z0-9_-]*';
 export const ID_PATTERN = new RegExp(`^${ID_SOURCE}$`);
 export const documentId = (doc: RepositoryDocument | null | undefined): string =>
 	doc && isPreviousPath(doc.path)
@@ -13,7 +14,7 @@ export const documentId = (doc: RepositoryDocument | null | undefined): string =
 				: '';
 // Keep the full group and kind pairs in sync with devkit-docs' archivable_directories().
 const ARCHIVED =
-	/^docs\/_archive\/(behavior\/capabilities|behavior\/usecases|behavior\/ux|system\/architecture|system\/designs|system\/domain|reference\/operations|work\/roadmap)\//;
+	/^docs\/_archive\/(behavior\/capabilities|behavior\/usecases|behavior\/ux|system\/architecture|system\/designs|system\/domain|reference\/operations|direction\/invariants|work\/roadmap)\//;
 
 /** Strip a package root and the archive marker only for an archivable group and kind. */
 export const localDocsPath = (path: string) =>
@@ -27,6 +28,8 @@ export const isPreviousPath = (path: string) =>
 
 export const isArtifactPath = (path: string) => {
 	const local = localDocsPath(path);
+	// Everything under `INV-<slug>/`, beside `INV-<slug>.md`, is support of that document.
+	if (/^docs\/direction\/invariants\/(?:[^/]+\/)?INV-[^/]+\//.test(local)) return true;
 	const bundle = local.match(/^docs\/system\/designs\/[^/]+\/DESIGN-[^/]+\/(.+)$/);
 	if (bundle) return bundle[1] !== 'design.md';
 	return /^docs\/(?:system\/domain\/(?:[^/]+\/)?|reference\/operations\/|system\/designs\/)[^/]+\/artifacts\//.test(
@@ -35,20 +38,23 @@ export const isArtifactPath = (path: string) => {
 };
 export const formalArea = (doc: RepositoryDocument) =>
 	!isArtifactPath(doc.path)
-		? (localDocsPath(doc.path).match(/^docs\/system\/(?:designs|domain)\/([^/]+)\//)?.[1] ?? '')
+		? (localDocsPath(doc.path).match(
+				/^docs\/(?:system\/(?:designs|domain)|direction\/invariants)\/([^/]+)\//
+			)?.[1] ?? '')
 		: '';
 export function supportRoot(doc: RepositoryDocument): string | null {
 	if (!isFormal(doc)) return null;
 	if (/\/designs\/[^/]+\/DESIGN-[^/]+\/design\.md$/.test(doc.path))
 		return doc.path.slice(0, -'design.md'.length);
+	if (documentId(doc).startsWith('INV-')) return doc.path.slice(0, -3) + '/';
 	return doc.path.slice(0, -3) + '/artifacts/';
 }
-/** The seven Living Spec kinds share one status vocabulary: planned | active | retired. */
+/** The eight Living Spec kinds share one status vocabulary: planned | active | retired. */
 export const isLivingSpec = (doc: RepositoryDocument | null | undefined) =>
 	Boolean(
 		doc &&
 		!isArtifactPath(doc.path) &&
-		/^(?:CAP|UC|UX|ARCH|DESIGN|DOMAIN|OPS)-/.test(documentId(doc))
+		/^(?:CAP|UC|UX|ARCH|DESIGN|DOMAIN|OPS|INV)-/.test(documentId(doc))
 	);
 /** A frontmatter status trimmed and lower-cased; '' when it is not a string. */
 export const normalizedStatus = (value: unknown) =>
@@ -60,7 +66,7 @@ export const isDecision = (doc: RepositoryDocument | null | undefined) =>
 	/^(ADR|PADR)-/.test(documentId(doc));
 
 export const isFormal = (doc: RepositoryDocument | null | undefined) =>
-	Boolean(doc && !isArtifactPath(doc.path) && /^(?:DESIGN|DOMAIN|OPS)-/.test(documentId(doc)));
+	Boolean(doc && !isArtifactPath(doc.path) && /^(?:DESIGN|DOMAIN|OPS|INV)-/.test(documentId(doc)));
 
 export const hasFormalContext = (doc: RepositoryDocument | null | undefined) =>
 	Boolean(
@@ -68,7 +74,7 @@ export const hasFormalContext = (doc: RepositoryDocument | null | undefined) =>
 		!isArtifactPath(doc.path) &&
 		ID_PATTERN.test(documentId(doc)) &&
 		(isFormal(doc) ||
-			['related_designs', 'related_domains', 'related_operations'].some(
+			['related_designs', 'related_domains', 'related_operations', 'invariants'].some(
 				(field) => field in doc.meta
 			))
 	);
@@ -79,6 +85,7 @@ export function identityResolver(documents: RepositoryDocument[]) {
 	for (const doc of documents) {
 		const id = documentId(doc);
 		if (!id || isArtifactPath(doc.path)) continue;
+		if (id.startsWith('INV-') && !ID_PATTERN.test(id)) continue;
 		declared.set(id, [...(declared.get(id) ?? []), doc]);
 		if (Array.isArray(doc.meta.aliases))
 			for (const alias of new Set(doc.meta.aliases)) {

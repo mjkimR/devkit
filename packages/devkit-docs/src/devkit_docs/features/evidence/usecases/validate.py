@@ -1,4 +1,4 @@
-"""Validation of the ``contract`` marks of collected tests against the rules of the project's capabilities."""
+"""Validation of the ``contract`` marks of collected tests against the rules of the project's documents."""
 
 from __future__ import annotations
 

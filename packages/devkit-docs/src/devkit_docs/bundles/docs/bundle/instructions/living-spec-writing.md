@@ -7,17 +7,19 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Current State and History
 
-- Give capabilities, use cases, UX, architecture, designs, domain and operations one lowercase `status`.
+- Give capabilities, invariant documents, use cases, UX, architecture, designs, domain and operations one
+  lowercase `status`.
 - In `active` documents state only current behavior or structure. Review this yourself.
-- Describe unbuilt behavior only in a `[planned]` capability rule (`capability-writing`) or a separate
-  `status: planned` document. Omit future-tense prose, open issues and "not implemented" notes.
+- Describe unbuilt behavior only in a `[planned]` rule of a capability or invariant document
+  (`capability-writing`) or a separate `status: planned` document. Omit future-tense prose, open issues and
+  "not implemented" notes.
 - Keep work unit drafts in `target-docs.md` or `spec.md`. Reserve planned documents in `docs/` for
   Doc-first authoring outside work units. Set them `active` when built.
 - To retire a document, keep it with `status: retired`. Its ID still resolves but default lists, search
   and evidence hide it. In the same commit move it to its docs root's archive:
   1. Use `<docs-root>/_archive/<kind-directory>/<remainder>`, preserving the path below the kind directory.
      Use the document's root (`docs/` or `docs/packages/<name>/`). Move a whole `DESIGN-<slug>/` bundle
-     or include the domain or operations file's `<ID>/artifacts/` subtree.
+     or include the domain or operations file's `<ID>/artifacts/` subtree or an invariant document's `<ID>/`.
   2. If the destination exists, stop without moving. Otherwise create its parent directory and run
      `git mv <source> <destination>`.
   3. Repair the relative links that cross the moved boundary in both directions. Leave completed specs,
@@ -71,13 +73,14 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
   | Fact type | Owner |
   | --- | --- |
-  | Behavior, validity, safety, limit, output order or tie-break a consumer can observe | Capability |
+  | Which states, results or changes are allowed: conditions, precedence, defaults, limits, order or tie-break | Invariant document of the subject; without one, the capability |
+  | Purpose and scope of a feature, its interface and how it presents a result | Capability |
   | That a code is raised, and when, as a guarantee | Capability rule; trigger condition, level and fix in a reference code table |
   | Command, flag, API, configuration key or payload field syntax | Reference; the capability lists the interface |
   | Data that a later run, another process or another tool reads back: location pattern, encoding, fields, example | Design datasheet; a format consumers author or parse is also a capability interface |
   | How an ID, key, hash, token or name is derived | Design; what the identity means belongs to the domain model |
   | Local mechanism, internal processing order, algorithm, pseudocode or worked example | Design, or the source alone |
-  | Concept meaning, identity, relationships and lifecycle | Domain model; glossary for terms |
+  | Concept meaning, identity and relationships, and what each lifecycle state means | Domain model; glossary for terms |
   | Enduring choice, rationale and rejected options | ADR |
   | Priority, accepted cost and open choices of a settled trade-off that recurs | Intent record, which follows the decision it cites; the reasons stay in the ADR, the rules with their owners |
   | Measurement, experiment or assumption | Materials |
@@ -89,8 +92,8 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   | Contributor development activity | Development guide |
 
 - Keep domain meaning, implementation design and operations distinct with no fixed authoring order.
-- On transfer, move a subject's rules with their bases, replace the old normative text in the same change,
-  name the receiving owner and repair references. Elsewhere use a brief summary citing the owner.
+- On transfer (`invariant-writing`), move a subject's rules with their bases, replace the old normative text
+  in the same change, name the receiving owner and repair references. Elsewhere use a brief summary citing the owner.
 - Put usage examples in the README or guide. Link the capability for guarantees and reference for syntax.
 - Choose by responsibility, not length or numerical detail.
 
@@ -146,9 +149,6 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
 - If the package still has `docs/packages/<name>/glossary.md`, move its content into `reference/background/glossary.md` before
   using it; merge with an existing canonical file and preserve `title` and an English `summary` frontmatter.
 - Create a package glossary only when it has local terms; never copy the global glossary.
-- Search reads global plus selected namespace `reference/background/glossary.yaml` files; `--namespace global` reads only global,
-  while all-namespace selection adds registered namespaces in name order.
-- Check the glossary while naming a domain concept or registering a term. No check enforces these rules.
 
 1. Do not name a new domain concept with a bare generic noun (target, resource, scope, context, state, status,
    revision, data, item); add a qualifier that shows what it applies to, who owns it or where it ends. Project
