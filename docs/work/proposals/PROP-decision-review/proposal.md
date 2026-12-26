@@ -46,7 +46,7 @@ it now stands. Yet the Host can no longer make a fix itself, which a person had 
 | `CAP-DLV-delivery-roles#purpose-challenge`, `CAP-DLV-delivery-workflows#result-compared-with-the-purpose` | A result that misses the purpose of this change | A change that serves its own purpose and costs a freedom decided elsewhere |
 | `challenger` item 4 | Conflicts with a MUST, an accepted ADR or a non-goal | A permission that disappears, and rule text that earlier edits already adapted |
 | Reviewer briefs of `PROP-decision-context` | The settled decisions that the caller found | The decision that the caller did not see at risk |
-| Intent records of `PROP-orchestration-intent` | Two decisions with their priority, cost and examples of crossing changes | A step that compares a change with them |
+| Intent records of `SPEC-orchestration-intent` | Two decisions with their priority, cost and examples of crossing changes | A step that compares a change with them |
 
 One gap remains: nobody starts from what a change does to people and agents and asks which human decision stood behind it.
 
