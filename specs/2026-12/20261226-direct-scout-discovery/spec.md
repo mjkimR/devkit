@@ -2,7 +2,7 @@
 id: SPEC-direct-scout-discovery
 title: Delegate SDD decision discovery directly to Scouts
 summary: Give Scouts bounded access to find governing decisions and exceptions before substantive briefs, and let callers verify decisive sources without repeating the entire search.
-status: in-progress
+status: completed
 created: 2026-12-26
 related_capabilities: [CAP-DLV-delivery-roles, CAP-HARN-agent-guidance]
 related_usecases: []

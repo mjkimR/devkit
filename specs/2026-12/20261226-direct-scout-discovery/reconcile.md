@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-direct-scout-discovery
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md
     resolution: modified
