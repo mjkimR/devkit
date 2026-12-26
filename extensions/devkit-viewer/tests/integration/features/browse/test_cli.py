@@ -30,6 +30,7 @@ def _serve(cwd: Path, *args: str) -> subprocess.Popen[str]:
 
 
 def test_serve_prints_one_line_and_stops_cleanly(make_repo: MakeRepo, tmp_path: Path) -> None:
+    caller_sigint = signal.getsignal(signal.SIGINT)
     alpha, beta = make_repo("alpha"), make_repo("beta")
     process = _serve(tmp_path, "--repo", str(alpha), "--repo", str(beta), "--port", "0")
     try:
@@ -46,6 +47,7 @@ def test_serve_prints_one_line_and_stops_cleanly(make_repo: MakeRepo, tmp_path: 
         process.kill()
     assert process.returncode == 0
     assert stdout == ""
+    assert signal.getsignal(signal.SIGINT) == caller_sigint
 
 
 def test_sigterm_stops_cleanly(make_repo: MakeRepo) -> None:

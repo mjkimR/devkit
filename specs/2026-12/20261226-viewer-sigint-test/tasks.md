@@ -6,7 +6,7 @@ plan: PLAN-viewer-sigint-test
 
 # [TASKS-viewer-sigint-test] Viewer shutdown test
 
-- [ ] **Task 1**: Check the caller's signal disposition and reproduce the shutdown timeout.
+- [x] **Task 1**: Check the caller's signal disposition and reproduce the shutdown timeout.
   - **_Boundary**: `extensions/devkit-viewer/tests/integration/features/browse/test_cli.py`
   - _Requirements: AC-01_
   - **Verification**: Run the ignored SIGINT command in `SPEC-viewer-sigint-test` and confirm the ten-second timeout.
