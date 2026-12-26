@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-decision-discovery
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md
     resolution: modified
