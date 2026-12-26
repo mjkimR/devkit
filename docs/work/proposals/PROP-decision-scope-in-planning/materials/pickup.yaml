@@ -1,0 +1,49 @@
+proposal: PROP-decision-scope-in-planning
+aliases: []
+source: 2426297fc9dde3bd48ae557adf3ef1778ce52696
+namespace: global
+task:
+  approach: sdd
+  origin: default
+  task_id: proposal-followup-2426297fc
+project: be3d1c64b2d95ab935fa202cbd144452d9be4bcf
+goal: "Preserve both what people decided and the choices they left open. Extend the\
+  \ work in\n`SPEC-decision-discovery` and `SPEC-decision-handoff` to cover decisions\
+  \ about which designs to consider.\nUse `ADR-human-decision-authority` §4 and `CAP-DOCS-documentation-ownership#evidence-for-applicability`.\n\
+  \n- When a rule would eliminate a plausible option, trace the protected effect to\
+  \ the human decision,\n  its scope and accepted cost. Check Steering, Intent and\
+  \ Invariants alongside explicit decisions recorded\n  elsewhere. For a derived restriction,\
+  \ verify the premises and whether they still imply it.\n  Neither a MUST nor its\
+  \ repetition in a capability, architecture and ADR proves a human veto.\n- Assess\
+  \ alternatives against the purpose, risks, compatibility obligations and cost of\
+  \ revising the contract.\n  Follow the current contract in execution until a revision\
+  \ or exception takes effect. Choose reversible means\n  within delegated limits.\
+  \ Ask only about unresolved effects on commitments, freedoms or accepted exposure.\n\
+  - In the handoff, distinguish what the person settled from current execution constraints\
+  \ and open design options.\n  Reuse existing criteria and briefs where possible.\
+  \ Avoid a new approval for each rule.\n\nTest the same delegation question with\
+  \ different evidence. With the SDD depth rule alone, review must catch\nboth refusing\
+  \ to assess a read-only coordinator and dispatching beyond the limit without authority.\n\
+  Add an explicit user decision excluding that option for this task and verify that\
+  \ it holds without asking\nagain or extending it to other tasks. With missing evidence,\
+  \ preserve the current rule and flag only the\nunresolved effect. Repeat after handoff\
+  \ with a fresh developer who lacks the Planning conversation.\n\nCount missed protections\
+  \ and unjustified exclusions separately. Verify that review accepts both a different\n\
+  reversible means and an evidence-based recommendation to retain the existing design."
+rationale: 'The lookup can find the right clause and still give it too much authority.
+  The current guidance asks agents
+
+  to check attribution and follow the accepted ADR when attribution remains unclear
+
+  (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md:35–44`
+
+  at `667792251`). The distinction matters when the task itself is to reconsider that
+  design.
+
+  The delegation example tests the reasoning here. Measuring the coordinator’s value
+  is separate work.'
+links: []
+priority: null
+milestone: MS-decision-discovery
+paths:
+  proposal.md: proposal.md
