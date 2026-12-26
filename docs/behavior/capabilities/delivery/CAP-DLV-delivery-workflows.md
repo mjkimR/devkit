@@ -715,7 +715,7 @@ Task entry preserves source FB IDs and scope through handoff and drafting. Termi
 disposition or re-verification and do not implicitly authorize source writes. Completion of follow-up work never
 converts promoted sources to resolved.
 
-Before recording feedback, search existing feedback of every status and act on matching results. The user-invoked
+`CAP-DLV-project-policy` (Feedback capture policy) owns the lookup before a recording. The user-invoked
 `feedback-consolidation` playbook deletes or consolidates terminal feedback as `CAP-HARN-agent-guidance` lists; a
 recurrence after deletion is recorded as a fresh observation, and Git history retains the originals
 (`ADR-feedback-lifecycle-ledger`).

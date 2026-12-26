@@ -42,7 +42,7 @@ from devkit_agt.features.rules.services.registry import PLUGIN_NAMESPACE
 if TYPE_CHECKING:
     from devkit_agt.features.compact import CommandRun
 
-# A shipped rule's `contract` markers name its source project's capability rules, which the running project
+# A shipped rule's `contract` markers name its source project's rule IDs, which the running project
 # need not have: keep devkit-docs' contract plugin out of rule runs and declare the marker instead.
 PYTEST_OPTIONS = (
     "--import-mode=importlib",
@@ -51,7 +51,7 @@ PYTEST_OPTIONS = (
     "-p",
     "no:devkit-contract",
     "-o",
-    "markers=contract(*rule_ids): capability rules this test verifies",
+    "markers=contract(*rule_ids): document rules this test verifies",
 )
 NO_TESTS_COLLECTED = 5  # pytest's exit code when it collected no test
 

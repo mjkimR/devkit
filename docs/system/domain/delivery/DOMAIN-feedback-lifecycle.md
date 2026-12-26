@@ -71,19 +71,9 @@ completion never closes feedback on its own (`CAP-DOCS-document-model` Feedback 
 
 ### What the recording lookup does with each status
 
-`CAP-DLV-project-policy` (Feedback capture policy) and step 2 of the `spec-feedback` skill act on the status of a
-hit that describes the same symptom of the same asset or behavior:
-
-| Matched status | Effect on recording |
-| --- | --- |
-| `open` | No new file; the existing ID is named and new evidence goes into it (inside the write scope) or into the report. |
-| `dismissed` | No new file, unless evidence contradicts the recorded reason; then a new file cites the ID. |
-| `resolved` | A fresh file, citing the resolved ID with `recurring: true` while that ID still resolves. |
-| `promoted`, `forwarded` | No new file while the destination is live; once it is completed, rejected, closed or no longer resolves, a new file cites the ID. |
-
-A hit in a consolidated record is decided by the entry that matches the observation. A recurrence after a resolved
-file was deleted by consolidation is recorded as a fresh observation (`CAP-DLV-delivery-workflows` Source feedback
-at completion).
+A match is a hit that describes the same symptom of the same asset or behavior. Its status says whether the observation is
+already tracked, was declined, was fixed before or is followed up elsewhere. `CAP-DLV-project-policy` (Feedback capture
+policy) owns what the recorder then writes, and step 2 of the `spec-feedback` skill carries it for agents.
 
 ## Worked example: one observation, four outcomes
 
@@ -121,4 +111,4 @@ Recheck open ID preservation on changes to pickup, return or feedback routing.
 - A status is added or removed (`CAP-DOCS-document-model` Feedback lifecycle).
 - An actor gains or loses the right to change a status (`CAP-DLV-project-policy` Feedback capture policy,
   `CAP-DLV-delivery-workflows` Source feedback at completion).
-- The recording lookup changes its action for a status (`spec-feedback` step 2).
+- The recording lookup changes its action for a status (`CAP-DLV-project-policy` Feedback capture policy).

@@ -223,3 +223,12 @@ def test_the_backlog_reference_renders_the_screen() -> None:
     assert "## Size estimates and the split screen" in raw(BACKLOG)
     assert "## The XL size gate" not in raw(BACKLOG)
     assert "## Backlog roles" in raw(BACKLOG)
+
+
+def test_a_claimed_draft_becomes_a_session_after_one_confirmation() -> None:
+    backlog = raw("skills/spec/references/backlog.md")
+    assert_rule(backlog, "only `plan-<slug>` makes the check fail", "claimed draft")
+    rejection = raw("skills/spec/references/proposal-rejection.md")
+    section = rejection[rejection.index("## Session reclassification of a claimed draft") :]
+    assert_rule(section, "one confirmation", "the deletion and the branch")
+    assert section.index("one confirmation") < section.index("deletion commit") < section.index("discard the branch")

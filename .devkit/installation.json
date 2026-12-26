@@ -1693,7 +1693,7 @@
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "6fd61228c2acb61a8017266f8700d8c8b402ac966744383f7e5efee3bbe103c9"
+      "sha256": "c5cbb487787105f53fc48c8a725b301f0729e801dcb5806d29dc0a8b40856402"
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1749,7 +1749,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "0245c51d84b43894e614b7d9c22c7822944cde9c9c27d70828c0ff3b5c1980ce"
+      "sha256": "9a3e73a836212b7077528e932fb6cd1dc1fd98cf3bae85c31ea975da048b852a"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1757,7 +1757,7 @@
     },
     ".agents/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "25bdeb0b9139f7225768ecab1f67d5162da9073da5f191783a755e8825883319"
+      "sha256": "ef2105ee255f2a6eb29b53858799068810fc939e8eecc55e4cc503fcd4d252f1"
     },
     ".agents/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
@@ -2149,7 +2149,7 @@
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "6fd61228c2acb61a8017266f8700d8c8b402ac966744383f7e5efee3bbe103c9"
+      "sha256": "c5cbb487787105f53fc48c8a725b301f0729e801dcb5806d29dc0a8b40856402"
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2205,7 +2205,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "0245c51d84b43894e614b7d9c22c7822944cde9c9c27d70828c0ff3b5c1980ce"
+      "sha256": "9a3e73a836212b7077528e932fb6cd1dc1fd98cf3bae85c31ea975da048b852a"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2213,7 +2213,7 @@
     },
     ".claude/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "25bdeb0b9139f7225768ecab1f67d5162da9073da5f191783a755e8825883319"
+      "sha256": "ef2105ee255f2a6eb29b53858799068810fc939e8eecc55e4cc503fcd4d252f1"
     },
     ".claude/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
@@ -2565,7 +2565,7 @@
     },
     ".devkit/managed/development/context/shared-code.md": {
       "mode": 420,
-      "sha256": "7ef8d85b3d079a207456f043e21a1a7f7e5f35cf914e9b9aefcf69fd9f947dc2"
+      "sha256": "08ee34c47a0ce620e67bb23bad621c8122685ca43f37e7edea875b45c7cfdfc0"
     },
     ".devkit/managed/development/guidance/development-pointer.md": {
       "mode": 420,
@@ -2889,7 +2889,7 @@
     },
     ".devkit/managed/development/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "6fd61228c2acb61a8017266f8700d8c8b402ac966744383f7e5efee3bbe103c9"
+      "sha256": "c5cbb487787105f53fc48c8a725b301f0729e801dcb5806d29dc0a8b40856402"
     },
     ".devkit/managed/development/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2945,7 +2945,7 @@
     },
     ".devkit/managed/development/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "0245c51d84b43894e614b7d9c22c7822944cde9c9c27d70828c0ff3b5c1980ce"
+      "sha256": "9a3e73a836212b7077528e932fb6cd1dc1fd98cf3bae85c31ea975da048b852a"
     },
     ".devkit/managed/development/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2953,7 +2953,7 @@
     },
     ".devkit/managed/development/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "25bdeb0b9139f7225768ecab1f67d5162da9073da5f191783a755e8825883319"
+      "sha256": "ef2105ee255f2a6eb29b53858799068810fc939e8eecc55e4cc503fcd4d252f1"
     },
     ".devkit/managed/development/skills/spec/references/proposals-catalog.md": {
       "mode": 420,

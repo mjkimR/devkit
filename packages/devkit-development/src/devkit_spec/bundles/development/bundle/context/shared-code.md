@@ -34,7 +34,8 @@ parsing, process execution, validation or a design system's picker. The first ma
 ## 3. Move before reuse
 
 `extend` is a task of its own that finishes before the work that uses it. If the move changes a published interface, crosses a
-package boundary without a declared dependency or needs a new package, ask the user before the work starts.
+package boundary without a declared dependency or needs a new package, ask the user before the work starts, unless a
+decision of the user in force already covers that change. Then name it and go on.
 
 1. Move the helper to a module both callers may import, or make the compatible addition there. Move only what the task needs.
 2. Keep the behavior, update every caller in the same change and run the tests of the previous callers.

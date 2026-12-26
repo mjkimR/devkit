@@ -52,7 +52,7 @@ separates from an existing symbol. Opt-in rules check the markers and report equ
     hold no local copy.
 18. **Leftover check**: WHEN a move finishes in SDD work, the implementer MUST confirm by the copy check or a search that the old definition is gone.
 19. **Move escalation**: IF a move changes a published interface, needs an undeclared dependency edge or a new package, THEN the planner MUST ask the
-    user before the work starts.
+    user before the work starts, unless a decision of the user in force covers that change (`CAP-DOCS-documentation-ownership#protected-changes`).
 20. **Marker check**: `RULE-shared-marker` MUST report in targeted files a malformed marker, an unconfigured topic and a name that differs from an identified
     declaration as errors, and an invalid `[tool.shared]` table or a configured path that does not exist in every run.
 21. **Marker placement**: `RULE-shared-marker-placement` MUST report in targeted files as a warning a marker outside the configured paths and a name that is marked

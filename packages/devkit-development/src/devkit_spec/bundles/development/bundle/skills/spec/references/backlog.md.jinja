@@ -20,10 +20,10 @@
 
 Apply the draft procedures below only to formal proposals.
 
-- Before editing, splitting or deleting a draft, fetch (within existing network authorization) and run `devkit spec proposal check <slug>`; on `SPEC_PROPOSAL_IN_PLANNING`, leave the draft to its Planning branch. Two changes may delete the draft while `plan-<slug>` exists, because they discard that branch: a rejection ([proposal rejection](proposal-rejection.md)) and a session reclassification that the user confirmed for the claimed draft (below).
+- Before editing, splitting or deleting a draft, fetch (within existing network authorization) and run `devkit spec proposal check <slug>`; on `SPEC_PROPOSAL_IN_PLANNING`, leave the draft to its Planning branch. Only a [rejection](proposal-rejection.md) and a confirmed [session reclassification of a claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft) delete it while `plan-<slug>` exists, because they discard that branch.
 - If a draft claims its handoff precedes another proposal's, or its cost depends on another proposal's or spec's state, check each named one before committing the draft: its base `status` and `git branch -a --list 'dev-<slug>' '*/dev-<slug>'`. Read local and already fetched branches; fetch only within existing network authorization, never implicitly.
   - If a `dev-<slug>` branch or a `SPEC-<slug>` exists, the proposal was handed off: rewrite the premise.
-  - If it is still `accepted` with no `dev-<slug>` branch, ask the user to sequence the two before committing, and state the decision in the draft's body.
+  - If it is still `accepted` with no `dev-<slug>` branch, take the order from a declared prerequisite or a user decision in force; without either, ask the user to sequence the two before committing. State the decision and its source in the draft's body.
 - Promote open feedback into drafts only through the `feedback-hygiene` playbook.
 - Decompose with `devkit spec proposal new <child> --decomposed-from PROP-<parent>`: keep the parent's `--milestone MS-<slug>`, choose each child's effort hints afresh, and delete the parent in the same commit after [feedback retirement](feedback-retirement.md).
 - Delegate the split to the `decomposer` only from Backlog, never on your own initiative: for a `needs_decompose` draft once its Planning return is merged, on the user's request to split a draft, and for a draft whose screen found separate goals.
@@ -77,7 +77,7 @@ A draft skips Planning when its direction is settled, no comparison, spike quest
 When the user picks a queued draft whose work needs nothing settled first, the Host may run it as a `session` task within the authorized goal, scope and constraints, stating the reason. A worker only recommends it.
 
 - Require push access to the base, a passing `devkit spec proposal check <slug>`, no `PADR-*.md` in `decisions/`, and no `needs_decompose`, `supersedes` or depth escalation; the `size` never prevents it. If the user asks to keep the proposal, keep it.
-- If the check refuses only because `plan-<slug>` exists and the proposal is still `draft` there, show the user the task that claims it, its branch and the Planning work on it, and ask for one confirmation that covers the deletion and the branch. After the deletion commit, discard the branch by steps 2-4 of [proposal rejection](proposal-rejection.md) and report its tip as a recovery point.
+- If only `plan-<slug>` makes the check fail, follow [claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft).
 - After [feedback retirement](feedback-retirement.md) and the prerequisite disposition below, delete the draft in one base commit "depth proposal -> session on the user's decision: <reason>" and name the commit to the user.
 - The session takes a new slug and names the deletion commit in its final report; if it never integrates, `git revert` the deletion.
 

@@ -38,6 +38,7 @@ def test_the_context_holds_the_table_the_move_and_the_marker_decision() -> None:
     for decision in ("`use`", "`extend`", "`separate`"):
         assert_rule(context, "| ", decision)
     assert_rule(context, "published interface", "new package", "ask the user before the work starts")
+    assert_rule(context, "ask the user before the work starts", "unless a decision of the user in force already covers")
     assert_rule(context, "search for the old definition")
     assert_rule(context, "merges copies", "deciding is required; marking is not")
     assert_rule(context, "in doubt", "different features or packages", "one-line reason", "commit message")
