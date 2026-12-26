@@ -74,7 +74,7 @@ All 858 paths were distinct under both comparisons. Only the unchanged README al
 at its destination. No package tree or direction files were present. There were six proposal
 bundles, no active specs from `uv run devkit docs list spec` and no matching Development branch
 for `PROP-invariant-documents`, `SPEC-feature-intent`, `PROP-decision-context` or
-`PROP-orchestration-intent` in the local and fetched branch listing. The accepted invariant
+`SPEC-orchestration-intent` in the local and fetched branch listing. The accepted invariant
 proposal still uses the direct path. The other three were drafts. Recompute on the delivery base.
 Handoff alone changes which bundles, materials and decisions exist.
 

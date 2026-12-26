@@ -2,7 +2,7 @@
 id: PROP-orchestration-intent-target
 title: Target Living Spec Structure for PROP-orchestration-intent
 status: draft
-proposal: PROP-orchestration-intent
+proposal: SPEC-orchestration-intent
 created_at: 2026-12-26
 targets:
   - file: docs/direction/intents/delivery/adaptive-delegation.md
@@ -153,6 +153,6 @@ Add one row to the table in section 1 of `docs/README.md`, after the `behavior/`
 | --- | --- |
 | Architecture | A search of `docs/system/architecture/` for `adaptive`, `orchestrate` and "Host chooses" finds one normative line on these choices, `ARCH-04-2-delivery-policy` line 51, which cites `ADR-adaptive-host-discretion` and stays true |
 | Domain | No term, identity or lifecycle changes; the glossary already defines the Intent record |
-| Design | The lookup reads both records as it is (`materials/20261226-orchestration-intent-evidence.md`) |
+| Design | The lookup reads both records as it is (`docs/decisions/materials/2026-12/20261226-orchestration-intent/20261226-orchestration-intent-evidence.md`) |
 | Operations | No operator step or symptom changes |
 | Use cases | No step changes |

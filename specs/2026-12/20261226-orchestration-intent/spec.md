@@ -1,28 +1,25 @@
 ---
-id: PROP-orchestration-intent
+id: SPEC-orchestration-intent
 title: Settle the two delegation choices once for every agent
-summary: "Publish two Intent records, one for the Adaptive Host's free choice of method and one for active delegation under explicit /orchestrate, so that agents apply both decisions without asking again."
-status: accepted
-created_at: 2026-12-25
-target_area: behavior/capabilities/delivery/
-priority: high
-size: S
-planning_effort: medium
-dev_effort: medium
-milestone: MS-human-decisions
-depends_on: [SPEC-feature-intent, SPEC-purpose-grouped-docs]
-boundaries:
-  owns:
-    - docs/
-    - packages/devkit-development/tests/integration/bundles/
-  excludes:
-    - packages/devkit-development/src/
-    - bundles/devkit-essential/
-task_kind: feature
-workflow: sdd-proposal
+summary: Publish two Intent records, one for the Adaptive Host's free choice of method and one for active delegation under explicit /orchestrate, so that agents apply both decisions without asking again.
+status: planned
+created: 2026-12-26
+depends_on:
+  - SPEC-feature-intent
+  - SPEC-purpose-grouped-docs
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-orchestration-intent] Settle the two delegation choices once for every agent
+# [SPEC-orchestration-intent] Settle the two delegation choices once for every agent
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-orchestration-intent on 2026-12-26.
+- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-orchestration-intent`
+- Target Docs Blueprint: `PROP-orchestration-intent-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** People decide a project's values, feature trade-offs and lasting commitments once, and agents apply them
 without asking again, so that people have to decide as little as possible. This proposal does that for two decisions
@@ -31,7 +28,7 @@ even a small fix. Neither may turn into the other by a series of reasonable-look
 detects or demonstrates such a change would miss the point if an agent that meets either choice still has to
 reconstruct the priority and its cost, or asks again.
 
-## 1. Background
+### 1. Background
 
 Both decisions stand in accepted ADRs, and the rules that follow from them ship. What an agent lacks at the point of
 choice is the priority behind the rule and the cost that was accepted for it.
@@ -44,7 +41,7 @@ choice is the priority behind the rule and the cost that was accepted for it.
 - The cost of the Adaptive choice, and the test for a new fixed limit, stand in `ADR-adaptive-host-discretion`. That ADR
   replaced clauses of 17 decisions and was meant to keep strict rules from returning one by one.
 
-### Which choices the rules leave open
+#### Which choices the rules leave open
 
 | Choice that returns | Do the rules answer it with its cost? | Result |
 | --- | --- | --- |
@@ -56,13 +53,46 @@ choice is the priority behind the rule and the cost that was accepted for it.
 Two records are therefore justified. They share the subject `delegation` and differ in priority and scope, which is the
 case for which `intent-writing` asks for two. One record would have to state opposite priorities.
 
-## 2. Spike questions
+## 2. User Stories
 
-None remain. Planning settled the sources, the lookup and the test coverage (`materials/20261226-orchestration-intent-evidence.md`).
+- **US-1**: As a developer/agent, I want to implement Settle the two delegation choices once for every agent so that system capabilities are extended.
 
-## 3. Proposed Design & Impact
+## 3. Non-Goals
 
-### Records
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### Scenario 1 [AC-01]: Carried from proposal
+- Each record matches its text in `target-docs.md`, and each statement matches its source above.
+
+### Scenario 2 [AC-02]: Carried from proposal
+- `uv run devkit docs choices --owner <feature> --strict` exits 0 and lists the four sections of that feature's record
+  and none of the other's, for both features.
+
+### Scenario 3 [AC-03]: Carried from proposal
+- The added assertion fails when the sentence is removed. The present wording tests pass unchanged.
+
+### Scenario 4 [AC-04]: Carried from proposal
+- No shipped skill, stance or capability rule changes.
+
+A record changes with its decision, in the same change. It is retired when its trade-off no longer comes up or one rule
+states both the answer and the accepted cost.
+
+**Non-goals.** No change to delegation behavior or SDD precedence, no new gate or mandatory review, no fixed repair
+count and no attempt to make the two entries uniform.
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Spike questions
+
+None remain. Planning settled the sources, the lookup and the test coverage (`docs/decisions/materials/2026-12/20261226-orchestration-intent/20261226-orchestration-intent-evidence.md`).
+
+### 3. Proposed Design & Impact
+
+#### Records
 
 `target-docs.md` holds the exact files:
 
@@ -72,7 +102,7 @@ None remain. Planning settled the sources, the lookup and the test coverage (`ma
 `delegation` keeps its one owning area, `delivery`, in `CAP-DLV-adaptive-development`, so neither record repeats it. A
 query by owner returns only the record of that feature. A query by subject returns both, told apart by their scope.
 
-### Sources
+#### Sources
 
 Every statement of a record traces to a human decision:
 
@@ -92,7 +122,7 @@ wants a fixed limit only where breaking it surely wastes work, and wants the dir
 decisions retired. That covers the priority, the test for limits and the recording. It does not itself mention the cost,
 which the ADR written on that request states. `intent-writing` takes the accepted downside from such an ADR.
 
-### Left out of the records
+#### Left out of the records
 
 These have no human source, so no record, rule or test may treat them as settled:
 
@@ -104,7 +134,7 @@ These have no human source, so no record, rule or test may treat them as settled
 Reviews and leads only on request are settled for `/orchestrate`, but they are another trade-off. No record covers them
 until the choice comes back.
 
-### Checks
+#### Checks
 
 A test can hold the shipped wording. It cannot show what an agent does or find a contradiction in new prose. Planning
 applied eight single edits to copies of the skill texts and ran the present tests:
@@ -120,7 +150,7 @@ applied eight single edits to copies of the skill texts and ran the present test
 Development runs the lookup once with `--strict` on the final files. No permanent test covers it: the lookup itself
 reports a broken declaration, and `FB-direction-records-references-unchecked` tracks the general gap.
 
-### Planning decisions
+#### Planning decisions
 
 - Two records, not one, for the reason in section 1.
 - No new ADR: both decisions exist and stay as they are.
@@ -131,7 +161,7 @@ reports a broken declaration, and `FB-direction-records-references-unchecked` tr
   records serve agents that work in or on this repository.
 - `docs/README.md` gains the missing directory row, because these are the first files under `direction/`.
 
-### Siblings
+#### Siblings
 
 - `PROP-decision-context` can rely on the keys `global/intent/adaptive-delegation` and `global/intent/explicit-delegation`
   and on the owner query. Bringing them to the Host and its delegates is its work.
@@ -140,16 +170,3 @@ reports a broken declaration, and `FB-direction-records-references-unchecked` tr
 - `PROP-invariant-documents` may move the cited rules. It then updates the rule IDs in the examples and moves the
   adoption lines with the feature. The records own no rule, so nothing else changes.
 
-## 4. Acceptance & Retirement
-
-- Each record matches its text in `target-docs.md`, and each statement matches its source above.
-- `uv run devkit docs choices --owner <feature> --strict` exits 0 and lists the four sections of that feature's record
-  and none of the other's, for both features.
-- The added assertion fails when the sentence is removed. The present wording tests pass unchanged.
-- No shipped skill, stance or capability rule changes.
-
-A record changes with its decision, in the same change. It is retired when its trade-off no longer comes up or one rule
-states both the answer and the accepted cost.
-
-**Non-goals.** No change to delegation behavior or SDD precedence, no new gate or mandatory review, no fixed repair
-count and no attempt to make the two entries uniform.
