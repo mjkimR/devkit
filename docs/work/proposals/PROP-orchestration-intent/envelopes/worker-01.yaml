@@ -1,0 +1,20 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T16:34:26.745613Z'
+status: completed
+summary: 'First Planning turn: wrote the purpose, redirected the proposal from detection to two Intent records and settled their exact text, sources, adoption and checks. One added test assertion is the only new permanent check. No question is open. No moonshot ran, because the direction was settled.'
+findings: []
+assumptions:
+- The ADR's stated downside of less uniform runs counts as the accepted cost of the Adaptive choice, because its work record names the user's request.
+unverified_areas:
+- Whether an agent acts on the records in practice; no reader ran in this turn.
+checks:
+  rules: PASS devkit rules check on the proposal; the two record files in a probe copy
+  lookup: PASS docs choices --strict in a probe copy, three queries
+  tests: SKIP no product change; eight wording edits probed on copies
+diff_scope:
+  base: c9af63921683323391cf09b78847475d6cf4c989
+  head: d4eba8937f7b014a8039faad081e6a9d97f80b22
+activity_effort: medium

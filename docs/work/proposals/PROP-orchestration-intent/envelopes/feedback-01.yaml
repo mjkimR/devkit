@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T16:34:11.592273Z'
+status: completed
+summary: Swept the first Planning turn; no observation to record. The dropped record for a completed spec in Basis is documented behavior of intent-writing.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
