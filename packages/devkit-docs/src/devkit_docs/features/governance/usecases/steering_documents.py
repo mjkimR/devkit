@@ -1,4 +1,4 @@
-"""``RULE-steering-documents``: the steering directory stays flat, ID-free and small enough to list in every context.
+"""``RULE-steering-documents``: the background directory stays flat, ID-free and small enough to list in every context.
 
 ``docs/reference/background/`` holds project-wide background, one Markdown file per topic, whose ``title`` and ``summary``
 ``devkit get-context docs`` lists in every agent context (``ADR-background-pointer-in-constitution``). The rule keeps
@@ -7,13 +7,13 @@ that list short and readable:
 - the directory is flat and holds only ``*.md`` files and ``glossary.yaml``;
 - each Markdown file other than ``README.md`` is UTF-8, closes its frontmatter within the first 4096 bytes (all
   ``devkit get-context`` reads), and has a non-empty ``title``, a non-empty English ``summary`` of at most
-  ``max_summary_length`` characters (default 300), no ``id`` (steering files stay outside the document index) and a
+  ``max_summary_length`` characters (default 300), no ``id`` (background files stay outside the document index) and a
   body (the text after the frontmatter) of at most ``max_body_bytes`` bytes (default 24576);
 - at most ``max_files`` Markdown files other than ``README.md`` (default 10): each one beyond the limit, in sorted
-  order, is reported whenever any steering file is targeted, so a commit adding a file is refused even when the new
+  order, is reported whenever any background file is targeted, so a commit adding a file is refused even when the new
   file sorts before the others.
 
-The same contract holds in the steering directory of every registered namespace, ``docs/packages/<name>/reference/background/``
+The same contract holds in the background directory of every registered namespace, ``docs/packages/<name>/reference/background/``
 (``[[tool.docs.namespaces]]``), one directory at a time: targeting, the ``max_files`` count and the over-cap findings
 are per directory, and each message names its own directory. Glossary Markdown and UX object registers follow
 that same contract; ``glossary.yaml`` is accepted in both directories and is validated by search when selected. An
@@ -54,7 +54,7 @@ class SteeringDocumentsRule(BaseRule):
         super().__init__(
             id=RULE_ID,
             name="steering-documents",
-            description="Steering documents stay flat, ID-free, summarized in English and within the count and size caps.",
+            description="Background files stay flat, ID-free, summarized in English and within the count and size caps.",
             phase=Phase.LINTER,
             severity=Severity.ERROR,
             settings=SteeringDocumentsSettings(),
@@ -112,8 +112,8 @@ class SteeringDocumentsRule(BaseRule):
                     add(
                         path,
                         1,
-                        f"steering documents live directly in {directory}/, not in {name.rsplit('/', 1)[0]}/",
-                        f"Move the file into {directory}/ or out of the steering directory",
+                        f"background files live directly in {directory}/, not in {name.rsplit('/', 1)[0]}/",
+                        f"Move the file into {directory}/ or out of the background directory",
                     )
                 continue
             if name == SYNONYMS:
@@ -124,7 +124,7 @@ class SteeringDocumentsRule(BaseRule):
                         path,
                         1,
                         f"{directory}/ holds only Markdown files and {SYNONYMS}",
-                        "Move the file out of the steering directory",
+                        "Move the file out of the background directory",
                     )
                 continue
             if name == INDEX:
@@ -138,7 +138,7 @@ class SteeringDocumentsRule(BaseRule):
                 path,
                 1,
                 f"{directory}/ has {len(documents)} Markdown files; at most {limit} are allowed",
-                "Merge steering documents by topic, or raise max_files in [rules.settings.RULE-steering-documents]",
+                "Merge background files by topic, or raise max_files in [rules.settings.RULE-steering-documents]",
             )
         return found
 
@@ -148,7 +148,7 @@ class SteeringDocumentsRule(BaseRule):
             add(
                 path,
                 1,
-                "steering document must be UTF-8",
+                "background file must be UTF-8",
                 "Save the file as UTF-8; get-context lists it with null values",
             )
             return
@@ -156,7 +156,7 @@ class SteeringDocumentsRule(BaseRule):
             parsed = frontmatter.parse(text)
             block = frontmatter.locate(text)
         except FrontmatterError as exc:
-            add(path, 1, f"steering document frontmatter is invalid: {exc}", "Write a closed YAML frontmatter block")
+            add(path, 1, f"background file frontmatter is invalid: {exc}", "Write a closed YAML frontmatter block")
             return
         if block is not None and (size := len(text[: block.end].encode("utf-8"))) > HEADER_LIMIT:
             add(
@@ -171,15 +171,15 @@ class SteeringDocumentsRule(BaseRule):
             add(
                 path,
                 field_line(text, "id"),
-                "steering documents carry no id",
-                "Remove `id:`; a steering document is read by path, and a document with an ID belongs to its kind",
+                "background files carry no id",
+                "Remove `id:`; a background file is read by path, and a document with an ID belongs to its kind",
             )
         title = header.get("title")
         if not isinstance(title, str) or not title.strip():
             add(
                 path,
                 field_line(text, "title") if "title" in header else 1,
-                "steering document has no title",
+                "background file has no title",
                 "Write `title:`",
             )
         self._summary(path, text, header, settings.max_summary_length, add)
@@ -189,7 +189,7 @@ class SteeringDocumentsRule(BaseRule):
                 path,
                 parsed.body_line,
                 f"body has {size} bytes; at most {settings.max_body_bytes} are allowed",
-                "Split the topic into another steering document, or raise max_body_bytes",
+                "Split the topic into another background file, or raise max_body_bytes",
             )
 
     @staticmethod
@@ -204,7 +204,7 @@ class SteeringDocumentsRule(BaseRule):
         if problem is None:
             return
         if problem.blank:
-            add(path, line, "steering document has no summary", remediation)
+            add(path, line, "background file has no summary", remediation)
         elif problem.foreign:
             add(path, line, f"summary must be English; it contains {problem.foreign}", remediation)
         else:

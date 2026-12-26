@@ -20,14 +20,29 @@ Keep a feature's intent under `direction/intents/<area>/`. File an adopted ratio
 
 A design or glossary cannot change the interface.
 
-For a small fix, compare `CAP-DLV-adaptive-development#host-discretion` with
-`CAP-DIST-essential-bundle#active-delegation` and `CAP-DIST-essential-bundle#unit-size`.
-A host with subagents running explicit orchestration delegates dependent diagnosis, edit and test steps as one
-unit. Adaptive leaves the choice to the Host. Check the exceptions and basis at the source.
+### Who handles a small fix?
+
+Before framing design options, read every active Markdown file directly in the project's
+`docs/direction/steering/` in full, including `README.md`. Steering gives project goals.
+For the recurring trade-off, find the Intent records and compare the two entries.
 
 ```sh
 uv run devkit docs choices --subject delegation --namespace global --text
 ```
+
+Follow the Situation and Basis in [Adaptive delegation](direction/intents/delivery/adaptive-delegation.md)
+and [explicit orchestration](direction/intents/distribution/explicit-delegation.md).
+No Invariant owns delegation here. Each Capability gives its rule and the ADR explains the choice.
+
+- Under `CAP-DLV-adaptive-development#host-discretion`, the Host can fix and test directly or delegate.
+  `ADR-adaptive-host-discretion` §4 accepts less uniform runs. `ADR-project-steering-reading` §4
+  changes the timing of the design read and leaves the division of work open.
+- Under explicit `/orchestrate` with subagents and no tighter parent or workflow limit,
+  delegate diagnosis, fix and test together if no decision intervenes
+  (`CAP-DIST-essential-bundle#active-delegation`, `CAP-DIST-essential-bundle#unit-size`).
+  `ADR-active-orchestrate-delegation` §4 accepts extra time and tokens. The coordinator can keep
+  one trivial action if briefing would take longer and neither delegation nor independent verification
+  is required. A fix plus its test exceeds that exception.
 
 Move existing files manually to the grouped paths above. Compare occupied destinations before moving files.
 

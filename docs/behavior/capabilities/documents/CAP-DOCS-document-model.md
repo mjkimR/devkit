@@ -26,7 +26,7 @@ each other. The devkit-docs wheel owns it (`ADR-document-system`): `devkit_docs.
 as a workspace index built from the files on every load, reusing a file's parse result, also between processes, only
 while its path and text are unchanged. The lookup commands (`CAP-DOCS-document-lookup`), document search (`CAP-DOCS-document-search`), namespaces
 (`CAP-DOCS-namespaces`) and spec rules (`CAP-GOV-spec-rules`) resolve document identities through this index.
-`RULE-document-reference` also reads root glossary Owner cells, the IDs cited in steering files and configured quick
+`RULE-document-reference` also reads root glossary Owner cells, the IDs cited in background files and configured quick
 references through the rules workspace cache; these files stay ID-free and unindexed, and their references do not
 become graph edges.
 
@@ -109,15 +109,17 @@ become graph edges.
    (`ADR-feedback-lifecycle-ledger`). Unlike `CAP-DOCS-document-model#historical-documents`, the rules keep checking
    it on every run, except where a rule names a status it does not check (`CAP-GOV-spec-rules`).
 
-9. **Steering documents**: `docs/reference/background/` holds project-wide background that is neither a contract nor evidence
-   (`ADR-steering-documents`): one Markdown file per topic directly in the directory, with only `title` and
-   `summary` frontmatter and no `id`, so by `CAP-DOCS-document-model#identity` none is a document, and none is a
-   search candidate. The glossary (`glossary.md`, with the search synonyms `glossary.yaml`) is its first member. A
+9. **Steering documents**: Before framing design options, read every active Markdown file directly in
+   `docs/direction/steering/` in full, including `README.md` and free prose
+   (`CAP-HARN-agent-guidance#project-reading-scope`, `ADR-project-steering-reading`).
+   `docs/reference/background/` holds background topics read on demand by summary (`ADR-purpose-grouped-docs`).
+   These files supply context only (`ADR-steering-documents`). Each topic is a direct Markdown file with only
+   `title` and `summary` frontmatter and no `id`, outside the document index and search candidates. The glossary (`glossary.md`, with the search synonyms `glossary.yaml`) is its first member. A
    registered namespace keeps its package background in `docs/packages/<name>/reference/background/` under the same shape
    (`ADR-namespace-steering-directories`, `CAP-DOCS-namespaces` 3.4), including optional `reference/background/glossary.md`,
    `reference/background/glossary.yaml` and `reference/background/ux-objects.md` (`ADR-namespace-steering-registers`). Root and selected
    namespace registers are read together; a package glossary definition applies only to that package.
-   `devkit get-context docs` lists every root steering file's `title` and `summary` and, inside a package, that
+   `devkit get-context docs` lists each root background topic's `title` and `summary` and, inside a package, that
    namespace's (`CAP-DIST-context-and-playbooks`); `RULE-steering-documents` bounds each directory and
    `RULE-document-reference` resolves the IDs they cite (`CAP-GOV-spec-rules`).
 10. **Living Spec status**: The frontmatter `status` of a document of a Living Spec kind MUST be exactly `planned` (it
@@ -632,7 +634,7 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
    canonical mapping, and the rename fix rewrites the document part and keeps the fragment. Rules have no aliases
    (user, `ADR-capability-rule-ids`): renaming a rule without an explicit ID changes its ID, and adding, changing or
    removing an explicit ID changes it too (`CAP-DOCS-document-model#explicit-rule-id`). `RULE-document-reference` reports a citation of
-   the old ID left in current documents, steering files and quick references; elsewhere (historical files,
+   the old ID left in current documents, background files and quick references; elsewhere (historical files,
    materials, bundle assets, source comments, docstrings) it stops resolving without a report.
 
 ### 3.6 Rules
@@ -721,7 +723,7 @@ otherwise); a rule marker yields no reference (`CAP-DOCS-document-model#marker-l
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read as UTF-8 or has malformed frontmatter (including a non-string `id`, `reconcile_id` or `status`); it is left out of the index. Returned under `notices`; exit `0`, `1` under `--strict`. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
+| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read as UTF-8 or has malformed frontmatter (including a non-string `id`, `reconcile_id` or `status`); it is left out of the index. If the index cannot scan a directory or inspect an entry, it reports the affected path and keeps accessible results. Returned under `notices`; exit `0`, `1` under `--strict`. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `YAML_BINDING_UNAVAILABLE` | `ERROR` (execution failure) | `YamlBindingUnavailableError` | A YAML read starts without PyYAML's `CSafeLoader`; exit `2` before parsing or memo reuse, and never as `DOCS_DOCUMENT_INVALID`. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID, or (no document declaring it as its ID) the alias; `[TARGET]` lists them. |

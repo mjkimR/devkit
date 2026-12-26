@@ -17,7 +17,7 @@ def test_style_source_fallback_is_conditional_project_owned_and_scoped() -> None
         "within the agreed task/document scope",
         "cite it from the Screens drafts and UX documents",
     )
-    assert_rule(section, "steering background", "follow `living-spec-writing` for its location, title and summary")
+    assert_rule(section, "a background file", "follow `living-spec-writing` for its location, title and summary")
     assert_rule(section, "existing style-source convention", "no fixed filename or seeded file is required")
     assert_rule(
         section,

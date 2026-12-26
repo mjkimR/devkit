@@ -19,6 +19,11 @@ Apply settled decisions without asking again.
 3. Compare `uv run devkit docs choices --owner <ID>` with `uv run devkit docs choices --subject <key>`.
    For files you can use `uv run devkit docs choices --owner <ID> --mode adaptive --path src/cart.py --path tests/test_cart.py`.
    Repeat per relevant mode. Paths aid discovery. Purposes explain goals. Neither grants authority or adoption.
+   Treat results without a mode as leads. Before applying a package refinement, run
+   `uv run devkit docs choices --owner <ID> --mode <mode>` for the consuming feature and concrete mode.
+   Check the originals. Verify that this feature currently adopts the exact project passage through
+   current links in that mode and that the project grants the stated discretion. A planned link cannot
+   support a current restriction. Keep the project choice if the refinement fails.
    Each choice holds only in its own scope. Check exceptions at each consumer, including the assigned role.
    Even without choices, check rules and invariants with `uv run devkit docs show <ID>#<slug>`.
 4. Trace citations with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`

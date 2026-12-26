@@ -28,10 +28,22 @@ uv run devkit add docs:docs-skeleton   # optional absent document scaffolds
 uv run devkit docs list                # the current Living Spec documents
 ```
 
-To explain which Intent records cover a file and its test, run
-`uv run devkit docs choices --mode adaptive --path src/cart.py --path tests/test_cart.py`.
-Add a feature `--owner` to include its adoptions. Check the original decisions before applying
-a match. See [choice lookup](../../docs/reference/development/reference/docs.md#find-applicable-choices).
+From the devkit repository root, compare who handles a small fix in Adaptive and explicit orchestration.
+
+```bash
+uv run devkit docs choices --owner CAP-DLV-adaptive-development --mode adaptive
+uv run devkit docs choices --owner CAP-DIST-essential-bundle --mode explicit
+```
+
+Follow the `delegation` passages to their original decisions. In another project, substitute its
+feature ID and mode. Add `--namespace <name>` for another package. Before applying a package limit,
+verify the same feature currently adopts the exact project passage in that mode and the decision
+grants that discretion. A planned link cannot establish current adoption. Use results without a
+mode for discovery.
+
+Add `--path src/cart.py --path tests/test_cart.py` to discover Intent records with matching declared
+paths. A path alone can return no matches. Neither a path nor a purpose link grants adoption.
+See [choice lookup](../../docs/reference/development/reference/docs.md#find-applicable-choices).
 
 Run `uv run devkit docs refs ID --direction in` to see which documents cite one. Use
 `uv run devkit docs graph paths ID --direction in` for further hops, citation counts and the cited rules. Run

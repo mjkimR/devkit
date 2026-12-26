@@ -42,7 +42,7 @@ def test_ux_writing_is_a_core_instruction_with_the_agreed_rules() -> None:
     assert_rule(guide, "every object", "glossary term", "`docs/reference/background/glossary.md`")
     assert "`docs/reference/background/ux-objects.md`" in guide
     assert_rule(guide, "`docs/reference/background/ux-objects.md`", "first UX document", "nothing seeds")
-    assert_rule(guide, "visual style", "steering style files", "never restate")
+    assert_rule(guide, "visual style", "background style files", "never restate")
     assert_rule(guide, "medium", "wireframe", "mock-up", "screenshot", "project's")
     assert_rule(guide, "use case steps", "cite", "screens", "`usecase-writing`")
     assert_rule(guide, "draft", "change creates", "UX, UC or CAP ID", "plain text")

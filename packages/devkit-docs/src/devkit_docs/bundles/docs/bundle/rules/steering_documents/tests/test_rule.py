@@ -44,12 +44,12 @@ def test_well_formed_files_pass(tmp_path: Path) -> None:
         (
             "docs/reference/background/sub/a.md",
             _doc(),
-            (1, "steering documents live directly in docs/reference/background/, not in sub/"),
+            (1, "background files live directly in docs/reference/background/, not in sub/"),
         ),
         (
             "docs/reference/background/sub/README.md",
             "# x\n",
-            (1, "steering documents live directly in docs/reference/background/, not in sub/"),
+            (1, "background files live directly in docs/reference/background/, not in sub/"),
         ),
         (
             "docs/reference/background/notes.txt",
@@ -61,18 +61,18 @@ def test_well_formed_files_pass(tmp_path: Path) -> None:
             "x: 1\n",
             (1, "docs/reference/background/ holds only Markdown files and glossary.yaml"),
         ),
-        ("docs/reference/background/a.md", "---\nid: CAP-A-a\n" + _doc()[4:], (2, "steering documents carry no id")),
-        ("docs/reference/background/a.md", _doc(title=None), (1, "steering document has no title")),
-        ("docs/reference/background/a.md", _doc(title='""'), (2, "steering document has no title")),
-        ("docs/reference/background/a.md", _doc(summary=None), (1, "steering document has no summary")),
-        ("docs/reference/background/a.md", _doc(summary="[a]"), (3, "steering document has no summary")),
+        ("docs/reference/background/a.md", "---\nid: CAP-A-a\n" + _doc()[4:], (2, "background files carry no id")),
+        ("docs/reference/background/a.md", _doc(title=None), (1, "background file has no title")),
+        ("docs/reference/background/a.md", _doc(title='""'), (2, "background file has no title")),
+        ("docs/reference/background/a.md", _doc(summary=None), (1, "background file has no summary")),
+        ("docs/reference/background/a.md", _doc(summary="[a]"), (3, "background file has no summary")),
         (
             "docs/reference/background/a.md",
             _doc(summary="제품 소개"),
             (3, "summary must be English; it contains 제품소개"),
         ),
         ("docs/reference/background/a.md", _doc(summary="x" * 301), (3, "summary has 301 characters (300 at most)")),
-        ("docs/reference/background/a.md", "---\ntitle: [\n---\n", (1, "steering document frontmatter is invalid")),
+        ("docs/reference/background/a.md", "---\ntitle: [\n---\n", (1, "background file frontmatter is invalid")),
     ],
     ids=[
         "subdirectory",
@@ -99,8 +99,8 @@ def test_shape_and_frontmatter_findings(tmp_path: Path, path: str, text: str, ex
 @pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_a_missing_title_and_summary_on_a_file_without_frontmatter(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, {"docs/reference/background/a.md": "# A\n"})) == [
-        ("docs/reference/background/a.md", 1, "steering document has no title"),
-        ("docs/reference/background/a.md", 1, "steering document has no summary"),
+        ("docs/reference/background/a.md", 1, "background file has no title"),
+        ("docs/reference/background/a.md", 1, "background file has no summary"),
     ]
 
 
@@ -176,7 +176,7 @@ def test_a_file_get_context_cannot_read_is_reported(tmp_path: Path) -> None:
     late = "---\ntitle: T\nsummary: S\nnotes: |\n" + "  line\n" * 700 + "---\n"
     (tmp_path / "docs/reference/background/b.md").write_text(late)
     assert _found(check(RULE, tmp_path)) == [
-        ("docs/reference/background/a.md", 1, "steering document must be UTF-8"),
+        ("docs/reference/background/a.md", 1, "background file must be UTF-8"),
         (
             "docs/reference/background/b.md",
             1,
@@ -208,11 +208,11 @@ def test_a_registered_namespace_directory_holds_well_formed_files(tmp_path: Path
 @pytest.mark.parametrize(
     ("name", "text", "expected"),
     [
-        ("sub/a.md", _doc(), (1, f"steering documents live directly in {NAMESPACE}/, not in sub/")),
+        ("sub/a.md", _doc(), (1, f"background files live directly in {NAMESPACE}/, not in sub/")),
         ("notes.txt", "x\n", (1, f"{NAMESPACE}/ holds only Markdown files")),
-        ("a.md", "---\nid: CAP-A-a\n" + _doc()[4:], (2, "steering documents carry no id")),
-        ("a.md", _doc(title=None), (1, "steering document has no title")),
-        ("a.md", _doc(summary=None), (1, "steering document has no summary")),
+        ("a.md", "---\nid: CAP-A-a\n" + _doc()[4:], (2, "background files carry no id")),
+        ("a.md", _doc(title=None), (1, "background file has no title")),
+        ("a.md", _doc(summary=None), (1, "background file has no summary")),
         ("a.md", _doc(summary="제품 소개"), (3, "summary must be English; it contains 제품소개")),
         ("a.md", _doc(body="x" * 24577), (5, "body has 24577 bytes; at most 24576 are allowed")),
     ],
@@ -303,7 +303,7 @@ def test_mixed_package_checks_only_the_grouped_directory(tmp_path: Path) -> None
     files = {".devkit/config.toml": _namespaces("api"), old: "bad", current: _doc(title=None)}
     [issue] = check(RULE, tmp_path, files)
     assert issue.file == current
-    assert issue.message == "steering document has no title"
+    assert issue.message == "background file has no title"
     assert not issue.fixable
 
 

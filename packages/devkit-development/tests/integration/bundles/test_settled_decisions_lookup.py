@@ -159,6 +159,9 @@ def test_optional_file_discovery_keeps_authority_and_source_checks_with_the_call
         "tests/test_cart.py",
     ]
     assert_rule(lookup, "you can use", combined, "per relevant mode", "neither grants authority or adoption")
+    assert_rule(lookup, "without a mode", "package refinement", "choices --owner <ID> --mode <mode>")
+    assert_rule(lookup, "originals", "exact project passage", "current links", "that mode", "project grants")
+    assert_rule(lookup, "planned link", "current restriction", "keep the project choice")
     assert_rule(lookup, "Situation", "Basis", "exclusions", "originals and exceptions")
     assert_rule(guide, "Host or current activity worker", "Scouts directly", "open question", "no intermediary")
     assert_rule(guide, "adaptive development", "recommendations", "except for", "Read project Steering")

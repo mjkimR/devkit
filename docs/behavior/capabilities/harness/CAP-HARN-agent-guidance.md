@@ -357,12 +357,12 @@ its own guidance and independent checks without implicit SDD records.
 | --- | --- | --- |
 | `spec` | Entry router: classify the work, run Backlog (direct acceptance and session reclassification of a draft included) and inline Planning, raise the depth and close, drive the workflow; first runs intake playbook discovery with devkit's `devkit playbook search` (principle 7). | `policy`, `new`, `proposal new`, `proposal check`, `proposal accept`, `proposal handoff` |
 | `spec-next` | Orientation: diagnose work under way; when idle, filter queued drafts by direct prerequisites on one local base snapshot, then rank by repository milestone, priority and size, offering Planning, a direct acceptance or a session reclassification. | `policy`, `docs list spec\|proposal\|feedback`, `proposal padr`, `proposal accept --check`, `proposal accept-plan`, `proposal handoff` |
-| `spec-specify` | Write `spec.md` (feature or bugfix reference); creates the bundle with `devkit spec new`. | `new`, `docs list`, `docs refs`, `docs search`, `policy` |
-| `spec-plan` | Write `plan.md`: design, interfaces, verification plan. | `docs list`, `docs refs`, `docs search` |
+| `spec-specify` | Write `spec.md` (feature or bugfix reference); creates the bundle with `devkit spec new`. | `new`, `docs list spec`, `docs list --file`, `docs refs --direction in`, `policy` |
+| `spec-plan` | Write `plan.md`: design, interfaces, verification plan. | `docs refs --direction in`, `docs choices` |
 | `spec-tasks` | Write `tasks.md` with `_Boundary:` and `_Requirements:`. | `docs list spec` |
 | `spec-review` | Verify the change against the spec, the diff and the checks before completion. | |
 | `spec-ux-review` | Run by the `ux-reviewer`: walk each linked use case through drafted screens and score each screen on six rubric items with evidence, before code, without severity, at most two rounds (`ADR-ux-screens`). | |
-| `spec-sync` | Reconcile the change into the Living Spec and resolve `reconcile.md`. | `docs list`, `docs refs`, `docs search`, `proposal new` |
+| `spec-sync` | Reconcile the change into the Living Spec and resolve `reconcile.md`. | `docs list --file`, `docs refs`, `docs choices`, `proposal new` |
 | `spec-integrate` | Prepare integration: conflicts, re-verification, reconcile confirmation and cumulative check; obtain Host conversational approval, then run `devkit integration integrate` and recover from observed Git or PR state; clean up. | `policy`, `scope sweep`, `proposal prune` |
 | `spec-delegate` | Delegate to a role contract as the `activity-effort` asks, compare HEAD, index and working-tree snapshots before and after a support role, record its envelope (none for a Backlog role), validate a worker's committed range and handle its questions and problems. | |
 | `spec-review-proposal` | Review a committed proposal and all PADRs; preserve exclusive Planning ownership during refinement, commit/review changes, present findings for approval and run the acceptance, landing and handoff sequence. | `proposal report`, `proposal accept-plan`, `proposal handoff` |

@@ -96,7 +96,7 @@ Use `--matrix step-element` to see which steps they serve.
 
 - Name every object by its glossary term (`docs/reference/background/glossary.md` plus the selected registered namespace's
   `docs/packages/<name>/reference/background/glossary.md`). Labels use the use case's and the glossary's terms.
-- The representations and calls to action of each object per role live in one steering file,
+- The representations and calls to action of each object per role live in one background file,
   `docs/reference/background/ux-objects.md` (frontmatter `title` and `summary`, no `id`). Create it with the project's first UX
   document that needs shared object rows; nothing seeds it, so a project without an interface never carries it.
 - For namespace UX, read the root register together with `docs/packages/<name>/reference/background/ux-objects.md` when it exists.
@@ -105,16 +105,16 @@ Use `--matrix step-element` to see which steps they serve.
 - Review representations and calls to action against both registers; the UX link and coverage rules do not parse
   object registers or enforce vocabulary semantics.
 - Each register row holds only the object, the role, the representation names and the call-to-action names, for the
-  objects the use cases with UX documents touch. When the steering body cap is reached, keep only those objects;
-  when no steering slot is free, the review records the register item as not applicable with the reason.
+  objects the use cases with UX documents touch. When the background body cap is reached, keep only those objects;
+  when the background file limit is reached, the review records the register item as not applicable with the reason.
 
 ## What stays with the project
 
-- **Visual style**: cite the project's steering style files or existing project-owned style/token source; never
+- **Visual style**: cite the project's background style files or existing project-owned style/token source; never
   restate colors, type, spacing or tokens in each UX document.
 - If no style source exists and the change decides visual style, draft one shared project-owned style source
   within the agreed task/document scope and cite it from the Screens drafts and UX documents.
-- If that source is steering background, follow `living-spec-writing` for its location, title and summary;
+- If that source is a background file, follow `living-spec-writing` for its location, title and summary;
   for example, a project may choose `docs/reference/background/visual-style.md` when that path is authorized.
 - Use the project's existing style-source convention; no fixed filename or seeded file is required.
 - If the needed style-source path is outside the authorized write scope, record the needed path for the scope

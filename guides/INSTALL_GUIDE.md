@@ -277,7 +277,7 @@ Stop with the reviewed file list. Leave staging, commits and pushes to the user.
 Inspect `pyproject.toml`, `uv.lock`, `.devkit/config.toml` and the applicable migration notes below
 before changing dependencies. Preserve extras, package groups, agent targets, selected presets and
 local overrides. Check the [response-style migration](#upgrading-a-project-that-used-response-style)
-if that bundle was selected.
+if that bundle was selected. For either upgrade route, [inventory document paths](#grouped-document-paths) before sync.
 
 If the installation contains `devkit-spec`, `devkit-adaptive` or their selections, overrides or receipt
 entries, use [paired development migration](install/paired-development.md) in place of the ordinary
@@ -301,6 +301,43 @@ upgrade below. Projects using neither can keep development absent.
 - Preview `uv run devkit sync --dry-run`, then run `uv run devkit sync`. Review the receipt, managed
   block, seeds and [native projections](install/new-repository.md#4-ignore-the-native-projections).
   Finish with [step 5](#step-5-verify-and-report). A fresh clone uses the locked restore instead.
+
+### Grouped document paths
+
+1. Inventory files under `docs/` and each registered `docs/packages/<name>/` separately.
+   Include each root's `_archive/`. Compare old and grouped paths before the first sync or document write.
+   Sync leaves existing documents in place. A dependent write can stop at the first old file.
+2. Replace only the prefixes below. Keep each root, archive prefix and remaining path, including support
+   files and models. Leave `decisions/records/` and `decisions/materials/` in place.
+
+   | Previous prefix | Destination |
+   | --- | --- |
+   | `steering/` | `reference/background/` |
+   | `development/` | `reference/development/` |
+   | `operations/` | `reference/operations/` |
+   | `capabilities/` | `behavior/capabilities/` |
+   | `usecases/` | `behavior/usecases/` |
+   | `ux/` | `behavior/ux/` |
+   | `architecture/` | `system/architecture/` |
+   | `designs/` | `system/designs/` |
+   | `domain/` | `system/domain/` |
+   | `decisions/YYYY-MM/` | `decisions/records/YYYY-MM/` |
+   | `materials/` | `decisions/materials/` |
+   | `roadmap/` | `work/roadmap/` |
+   | `proposals/` | `work/proposals/` |
+   | `invariants/` | `direction/invariants/` |
+
+   Move `roadmap/_archive/` and `work/roadmap/_archive/` to `_archive/work/roadmap/` in the same root.
+   Old `steering/` held background. Reserve `direction/steering/` for values and goals.
+3. If a destination exists or two sources map to one file, stop before moving either.
+   Compare their contents and resolve the collision manually without overwriting files.
+   Check for symlinks before creating destination directories. Move tracked files individually with
+   `git mv`, preserving IDs, statuses and historical text. Repair relative links in both directions
+   and update live path settings and entrypoints.
+4. Repeat the inventory until no old files remain. Preview and run sync as below, then run
+   `uv run devkit sync --check`, `uv run devkit rules check` and `uv run devkit get-context docs`.
+   Check background summaries from each package too. Run `uv run devkit docs resolve <ID>` on moved
+   documents, including archived IDs, and verify their new paths before retrying any blocked write.
 
 ### Migration notes
 
