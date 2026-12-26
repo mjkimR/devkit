@@ -2,6 +2,8 @@
 reconcile_id: REC-invariant-documents
 status: resolved
 targets:
+  - file: docs/decisions/records/2026-11/20261102-delivery-classification.md
+    resolution: modified
   - file: docs/reference/development/reference/viewer.md
     resolution: modified
   - file: docs/behavior/usecases/viewer/UC-read-formal-document.md
@@ -167,5 +169,5 @@ The old rule IDs are gone without an alias. Their citations in current documents
 
 ## Deferred work
 
-- `FB-session-work-for-a-claimed-draft`: two decisions of the user differ on one case.
+- `FB-session-work-for-a-claimed-draft` is resolved: the confirmation of a session reclassification covers the plan branch of a claimed draft.
 - `FB-reader-misses-history-of-a-conflict`, `FB-capability-only-rule-reviews-outside-docs`: follow-ups outside this scope.

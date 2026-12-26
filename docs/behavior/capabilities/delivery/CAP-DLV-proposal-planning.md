@@ -206,9 +206,9 @@ removes it.
     then reruns the Backlog check on
     the base before creating children. Changing status alone is insufficient. The decomposition refusal retains
     `SPEC_PROPOSAL_IN_PLANNING` and directs the caller to this Host-managed return, never to retry on the plan branch.
-    The one exception to the Planning-branch refusal is a rejection: the procedure of
-    `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` deletes the draft on the base while `plan-<slug>`
-    exists, because it discards that branch.
+    Two changes delete the draft on the base while `plan-<slug>` exists, because they discard that branch: a rejection
+    (`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) and a session reclassification that the user
+    confirmed for a claimed draft (`INV-request-ownership#session-reclassification`).
 14. **One writer of an acceptance**: One acceptance writer records the user's acceptance in one step, after the
     user's explicit acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows
     from the route and the status: `planning` for a proposal in review on its `plan-<slug>`, on the CLI reached only

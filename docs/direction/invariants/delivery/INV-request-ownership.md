@@ -200,7 +200,8 @@ Other documents own these neighbours:
     replacement applies to an untaken request.
 13. **Session reclassification**: WHEN the user decides at pickup that a formal draft (`status: draft`) is `session`
     work and it meets the conditions of `ADR-delivery-classification`, the Host MUST delete it in one base commit and
-    do the work under a new slug. Any other draft keeps its route. Neutral requests, proposals in review or accepted
+    do the work under a new slug. IF a `plan-<slug>` branch claims the draft, THEN the Host MUST name that branch in
+    what the user confirms and discard it after the deletion. Any other draft keeps its route. Neutral requests, proposals in review or accepted
     and spec Units are excluded.
 14. **Drop of taken work**: WHEN the user drops taken Adaptive work, the Host MUST end the attempt as `returned`,
     record the reason and publish no successor.

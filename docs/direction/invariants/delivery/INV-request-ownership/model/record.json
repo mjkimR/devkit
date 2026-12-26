@@ -1,5 +1,5 @@
 {
-  "digest": "39f9f4de9449c37e84989837cffad8165d63c930fdb89b64dd248f47c5e67da4",
+  "digest": "fee03b708c2292b9f313b2422b31e1efb4ca70b6f4de473bb0872aad5560cfb7",
   "document": "INV-request-ownership",
   "inputs": {
     "checker": "76a4eb92201fc07c255a7bda06093b217eff97e59b5c7821713a3153b31362c1",
@@ -101,7 +101,7 @@
     "rule:retry-reuses": "b671d41bead8b4b4ab117bbebe27062edf4dd864e6e7fd28e8b0bd8176317afd",
     "rule:returned-is-inactive": "7f328ebced756c36f761ba4c7ab85c87da8ada56e170a81e11146e363792f3cb",
     "rule:sdd-pickup": "99309e83dcf549cb06ba2d887b8621b07f306feece21d67392d8f4e261bf9b97",
-    "rule:session-reclassification": "e8dc592986a2109e60eb264f59fd99f01b5f793ccb40d6e3b01ac466b2eae525",
+    "rule:session-reclassification": "0c74f41cf29cfe92b2e6070fcb2d0e37a450fed365ae3aec429fa8081b18b712",
     "rule:sessions-of-one-task": "4740d36e05c3c90d644108c157463d1dbb136602e0d34db0b6c7b2e1d4454c76",
     "rule:single-publication": "94d6bc734babc17b707fc218e06cc273c0380e04bc59c46100039d9401574305",
     "rule:take-before-work": "82ab75047d5ed8617458f2b1f4fe65408ad338f3c89e7116abf45247d4ad8cbd",

@@ -8,7 +8,7 @@ target: INV-request-ownership
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-26
 ---
 
@@ -35,3 +35,9 @@ created_at: 2026-12-26
 Decisions.tla: sessionReclass_otherOrdered_confirmed, state DraftClaimed -> Allow({"Disposed"}, ...)
 ADR-delivery-classification: "the draft is `status: draft` with no local or fetched `plan-<slug>`"
 ```
+
+## Resolution
+
+The Host settled this from the two decisions in force. The user's newer clause allows the change after one confirmation, so that confirmation
+also names the plan branch, which is discarded after the deletion as in a rejection. `ADR-request-ownership-cases` declares the replaced
+condition. `INV-request-ownership#session-reclassification`, `CAP-DLV-proposal-planning` and the Backlog guidance state the procedure.

@@ -3,11 +3,14 @@ id: ADR-request-ownership-cases
 title: Settle the open cases of request ownership
 summary: For cases of request ownership that the rules left open, we decide by the published state who may work, retry, order, repair and clean up, to keep one owner under parallel sessions, accepting more steps for the agent.
 proposal: SPEC-invariant-documents
+supersedes: [ADR-delivery-classification]
 status: accepted
 created_at: 2026-12-25
 ---
 
 # [ADR-request-ownership-cases] Settle the open cases of request ownership
+
+Supersedes in part `ADR-delivery-classification`: the condition that no `plan-<slug>` exists for a session reclassification, so far as the user confirms it for a claimed draft and its branch.
 
 ## 1. Context & Problem Statement
 
@@ -54,7 +57,9 @@ change. `INV-request-ownership` states them as rules.
    branch starts with a commit of its own that names the task, because the trailer needs a commit to stand in. A draft never returns to the
    queue, and postponing it keeps the claim.
 5. A user may order a pause, a return, a drop or a session reclassification from another task's session after one
-   confirmation that shows the owner. Work, landing and completion stay with the owning task.
+   confirmation that shows the owner. Work, landing and completion stay with the owning task. For a claimed draft the
+   confirmation of a session reclassification also covers its plan branch, which is discarded after the deletion, as in a
+   rejection.
 6. Taken Adaptive work stops only by pause, completion, return or drop. A drop ends it as returned without a successor.
 7. An ended attempt is never reopened. Later findings run as new work that links it.
 8. A contradictory record is only read and reported until the user approves a repair. An ended attempt stays ended. If it is
