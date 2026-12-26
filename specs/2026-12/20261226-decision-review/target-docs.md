@@ -2,7 +2,7 @@
 id: PROP-decision-review-target
 title: Target Living Spec Structure for PROP-decision-review
 status: draft
-proposal: PROP-decision-review
+proposal: SPEC-decision-review
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md

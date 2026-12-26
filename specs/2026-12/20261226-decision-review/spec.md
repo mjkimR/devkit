@@ -1,29 +1,24 @@
 ---
-id: PROP-decision-review
+id: SPEC-decision-review
 title: Compare a change with the human decision behind it
-summary: "Reviews of a plan or a result compare its whole effect with the last human decision, so that agents repair gradual drift themselves and ask a person only when a decision cannot be kept or should change."
-status: accepted
-created_at: 2026-12-25
-target_area: behavior/capabilities/delivery/
-priority: high
-size: S
-planning_effort: medium
-dev_effort: medium
-milestone: MS-human-decisions
-depends_on: [SPEC-decision-context]
-boundaries:
-  owns:
-    - behavior/capabilities/delivery/
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
-    - packages/devkit-development/tests/integration/bundles/
-  excludes:
-    - bundles/devkit-essential/
-    - packages/devkit-docs/
-task_kind: feature
-workflow: sdd-proposal
+summary: Reviews of a plan or a result compare its whole effect with the last human decision, so that agents repair gradual drift themselves and ask a person only when a decision cannot be kept or should change.
+status: planned
+created: 2026-12-26
+depends_on:
+  - SPEC-decision-context
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-decision-review] Compare a change with the human decision behind it
+# [SPEC-decision-review] Compare a change with the human decision behind it
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-decision-review on 2026-12-26.
+- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-decision-review`
+- Target Docs Blueprint: `PROP-decision-review-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** People decide values, trade-offs and lasting commitments once, and agents apply them without asking again,
 so that people have to decide as little as possible. Several reasonable-looking agent edits must not together take away
@@ -32,13 +27,13 @@ about it only when keeping the decision is impossible or the decision itself sho
 the point if reviewers find drift but turn each finding into a question, or if every ordinary change has to prove that
 it breaks no decision.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 An agent recommends that the Adaptive Host delegates small fixes. Another adds a field for the delegate's name. A third
 rejects records without it and adapts the rule text. Each edit is reasonable, and the last one agrees with the rule as
 it now stands. Yet the Host can no longer make a fix itself, which a person had decided (`ADR-adaptive-host-discretion`).
 
-### What the siblings leave open
+#### What the siblings leave open
 
 | Existing or accepted | What it covers | What it leaves open |
 | --- | --- | --- |
@@ -50,7 +45,7 @@ it now stands. Yet the Host can no longer make a fix itself, which a person had 
 
 One gap remains: nobody starts from what a change does to people and agents and asks which human decision stood behind it.
 
-### A real miss
+#### A real miss
 
 The first drafts of `SPEC-decision-context` made a lookup and a brief form duties of the Adaptive Host. The independent
 `challenger` had the purpose check and read the Adaptive texts, and still did not report it. Its fourth finding even led
@@ -63,13 +58,34 @@ to one more duty. The Host found the conflict by comparing the drafts with `ADR-
   that restricts new limits was missing from the quotation.
 - The fix for one finding added a duty, and nobody compared the fix with the decision.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Compare a change with the human decision behind it so that system capabilities are extended.
+
+## 3. Non-Goals
+
+**Scope Excluded**. No approval gate, register, dependency graph, edit history or new command. No mandatory review or
+fixed limit in adaptive development. No change to the `/orchestrate` rules or to who owns behavior rules. No milestone
+goal as a requirement: it stays a cross-check.
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 None remain. The four pairs of the draft served as cases for the design in section 3.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### One added check
+#### One added check
 
 `context/settled-decisions.md`, the reference that `SPEC-decision-context` creates, gains one section, **Check a change**.
 `target-docs.md` holds its text. The reviewer
@@ -83,7 +99,7 @@ None remain. The four pairs of the draft served as cases for the design in secti
 If the change has no such effect or no decision stands behind it, the check ends without a finding. No edit history is needed: the state after the change
 already contains every earlier edit. That is what makes the comparison cumulative.
 
-### Where it runs
+#### Where it runs
 
 - **Plan**: `challenger` item 4, contract conflicts, gains the comparison. The numbering and the lens split stay.
 - **Result**: `spec-review` Step 2 gains an item. It applies to every review, a `session` and a self-review included,
@@ -95,7 +111,7 @@ already contains every earlier edit. That is what makes the comparison cumulativ
 
 Explicit `/orchestrate` needs no rule of its own. Its text is reviewed like any other.
 
-### What happens with a finding
+#### What happens with a finding
 
 The author restores the decision inside the agreed scope and asks nobody. Drift that landed earlier outside the scope
 becomes a follow-up record, also without a question. A person gets a question only if the decision cannot be kept, should
@@ -104,7 +120,7 @@ as `CAP-DOCS-documentation-ownership#unresolved-authority` requires. In Planning
 Development a problem for the Host. A changed decision is recorded once by `CAP-DOCS-documentation-ownership#kept-answer`
 and the recording rules of `SPEC-decision-context`, and later reviews compare with it.
 
-### The draft's cases
+#### The draft's cases
 
 | Case | Answer of the design |
 | --- | --- |
@@ -113,14 +129,14 @@ and the recording rules of `SPEC-decision-context`, and later reviews compare wi
 | An export omits its last partial page | The lost rows are an effect. The author fixes them without a question. Another page size has no such effect. |
 | A cleanup would delete the only source copy | If the source can stay, the author keeps it. Otherwise the user decides first, as `CAP-DOCS-documentation-ownership#unresolved-authority` already says. A past exception does not carry over (`CAP-DOCS-documentation-ownership#temporary-exceptions`). |
 
-### Dropped from the draft
+#### Dropped from the draft
 
 - Counting missed violations and rejecting the method by trial results. The purpose is a kept decision, not a score. A
   weak run leads to better wording.
 - Rules for exceptions, authority, approval at `plan-accept` and evidence conflicts. Current rules already cover them.
 - A duty for the Adaptive Host. `ADR-adaptive-host-discretion` admits a new limit only against a nearly certain loss.
 
-### Planning decisions
+#### Planning decisions
 
 1. The method has one owner, the new section. The role and the skill name when to use it and link to it, because the
    lookup it needs stands in the same file.
@@ -131,7 +147,7 @@ and the recording rules of `SPEC-decision-context`, and later reviews compare wi
 4. No PADR. The proposal carries out `ADR-human-decision-authority`, which already covers the cumulative effect.
 5. `moonshot` did not run, because the direction was given.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 A bundle test holds the wording and the links. Two runs check that the text can be followed, one on the missed drafts and
 one on a small result with one crossing and one ordinary edit (`MAT-decision-review-missed-case`, "Check in
@@ -142,8 +158,3 @@ Development starts after `SPEC-decision-context` is integrated, because the sect
 
 Retire the section when the reviews find the decision behind an effect without it.
 
-## Non-Goals
-
-**Scope Excluded**. No approval gate, register, dependency graph, edit history or new command. No mandatory review or
-fixed limit in adaptive development. No change to the `/orchestrate` rules or to who owns behavior rules. No milestone
-goal as a requirement: it stays a cross-check.
