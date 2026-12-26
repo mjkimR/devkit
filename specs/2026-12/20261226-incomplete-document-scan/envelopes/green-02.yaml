@@ -1,0 +1,17 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:45:28.558742Z'
+status: completed
+summary: Rechecked the final source including the AC-04 bundle fix and lookup reflection. Freshly selected affected suite passed with four workers and no timeout or scope changes.
+findings: []
+checks:
+  resolved: PASS uv run pytest -q packages/devkit-docs/tests/integration/features/documents/test_scan.py passed 12 on c34dccd92. Writing returns zero with a warning when access is denied. Strict list keeps the accessible decision and exits 1.
+  preserved: PASS 56 focused tests including document E2E, index, namespace, missing roots and hidden bundles. All 41 tests across the four modules with concurrent failures passed serially.
+  tests: PASS just test-affected -- -n 4, 324 selected paths, 5692 passed and 1 skipped on 8daa053348d1d6dfbd3c46309dad69fd33a7ae63
+  lint: PASS just lint-check, just check, refreshed just check devkit-docs and uv run devkit rules check --ci --base main on c34dccd92
+  build: PASS uv build --wheel --offline --package devkit-docs --out-dir .devkit/transient/build
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: 8daa053348d1d6dfbd3c46309dad69fd33a7ae63

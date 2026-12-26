@@ -4,10 +4,9 @@ Every load walks and reads the files; they are the only source of truth.
 Files and directories starting with ``.``, ``README.md`` files, templates
 (``*-template.md``, ``*_template.md``) and the remark stores
 (``docs/remarks/``, ``docs/packages/<name>/remarks/``, ``in_remark_store``) are
-not documents (``is_document_path``), and the walk skips symbolic links. A file
-that cannot be read or whose frontmatter is malformed is left out and reported
-as a ``DOCS_DOCUMENT_INVALID`` warning, so one broken file never hides the
-others. IDs and references are repository-wide.
+not documents (``is_document_path``), and the walk skips symbolic links. Scan errors,
+unreadable files and malformed frontmatter produce ``DOCS_DOCUMENT_INVALID``
+warnings alongside the documents that could be read. IDs and references are repository-wide.
 
 Only the parse of each file is reused, and only for the same path and text:
 within a process, so the rules of one run, which each load the index, parse
@@ -30,6 +29,7 @@ slug among that document's rules (``ADR-rule-references``); rules have no aliase
 from __future__ import annotations
 
 import os
+import stat
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -179,38 +179,62 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def _files(root: Path, *, records: bool = False) -> Iterable[tuple[Path, str]]:
+class ScanWarning(DocumentInvalidWarning):
+    """A traversal failure, scoped to the affected subtree when browsing."""
+
+    fix = "Restore access to the reported path and rerun the query"
+
+
+def _files(
+    root: Path, *, records: bool = False, problems: list[DocumentInvalidWarning] | None = None
+) -> Iterable[tuple[Path, str]]:
     """Yield ``(path, relative)`` for every document candidate under ``SOURCE_DIRECTORIES``.
 
     Walks with ``os.scandir``, skipping symbolic links and pruning hidden directories, previous paths and remark stores.
     Directories and files within each directory are traversed in alphabetical order.
     """
-    root_str = str(root)
+
+    def failed(relative: str, exc: OSError) -> None:
+        if problems is None:
+            raise exc
+        # str(exc) may contain the absolute filename.
+        reason = exc.strerror or type(exc).__name__
+        problems.append(ScanWarning(f"Cannot scan {relative}: {reason}", target_files=[relative]))
+
     for directory in SOURCE_DIRECTORIES:
-        base_str = os.path.join(root_str, directory)
-        if os.path.islink(base_str) or not os.path.isdir(base_str):
+        base = root / directory
+        try:
+            if not stat.S_ISDIR(base.lstat().st_mode):
+                continue
+        except FileNotFoundError:
+            continue  # Optional root.
+        except OSError as exc:
+            failed(directory, exc)
             continue
-        stack = [(base_str, directory)]
+        stack = [(str(base), directory)]
         while stack:
             current_path, current_rel = stack.pop()
+            dirs: list[tuple[str, str]] = []
+            files: list[tuple[Path, str]] = []
             try:
                 with os.scandir(current_path) as it:
-                    dirs: list[tuple[str, str]] = []
-                    files: list[tuple[Path, str]] = []
                     for entry in it:
                         name = entry.name
-                        if name.startswith(".") or entry.is_symlink():
+                        if name.startswith("."):
                             continue
                         relative = f"{current_rel}/{name}"
-                        if entry.is_dir(follow_symlinks=False):
-                            if in_live_store(relative):
-                                dirs.append((entry.path, relative))
-                        elif entry.is_file(follow_symlinks=False) and (
-                            is_document_path(relative) or (records and workflow_record_path(relative))
-                        ):
-                            files.append((Path(entry.path), relative))
-            except OSError:
-                continue
+                        try:
+                            if entry.is_dir(follow_symlinks=False):
+                                if in_live_store(relative):
+                                    dirs.append((entry.path, relative))
+                            elif entry.is_file(follow_symlinks=False) and (
+                                is_document_path(relative) or (records and workflow_record_path(relative))
+                            ):
+                                files.append((Path(entry.path), relative))
+                        except OSError as exc:
+                            failed(relative, exc)
+            except OSError as exc:
+                failed(current_rel, exc)
             stack.extend(sorted(dirs, key=lambda d: d[1], reverse=True))
             yield from sorted(files, key=lambda f: f[1])
 
@@ -234,9 +258,9 @@ def in_feedback(path: str) -> bool:
 @dataclass
 class DocumentIndex:
     """``documents`` in path order, ``by_id`` every document declaring an ID, ``by_alias`` every document declaring
-    an alias, ``problems`` invalid files, ``historical`` the paths of the files of completed or returned spec bundles (work
-    history, no longer current), feedback aside: a feedback file stays current until a hygiene session settles it,
-    whatever its bundle's status."""
+    an alias, ``problems`` scan and file warnings, ``historical`` the paths of files of completed or returned
+    spec bundles (work history, no longer current), feedback aside: a feedback file stays current until a
+    hygiene session settles it, whatever its bundle's status."""
 
     root: Path
     documents: list[Document] = field(default_factory=list)
@@ -270,7 +294,7 @@ class DocumentIndex:
         index = cls(root=root.resolve())
         memo = ParseMemo.open(index.root, writes=files is None and read is _read)
         items: Iterable[tuple[Path, str]] = (
-            _files(index.root, records=True)
+            _files(index.root, records=True, problems=index.problems)
             if files is None
             else ((path, path.relative_to(index.root).as_posix()) for path in files)
         )

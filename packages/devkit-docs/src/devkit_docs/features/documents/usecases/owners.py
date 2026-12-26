@@ -12,11 +12,15 @@ from pathlib import Path
 from devkit.advisory import AdvisoryError
 from devkit_core.base.usecase import BaseUseCase
 
+from devkit_docs.base.errors import DocumentInvalidWarning
+from devkit_docs.base.layout import anchor_of
 from devkit_docs.features.documents import Document, DocumentIndex, Kind
+from devkit_docs.features.documents.models.model import is_unit_anchor
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
+from devkit_docs.features.documents.repositories.index import ScanWarning
 from devkit_docs.features.documents.services.namespaces import Selection, namespace_resolver, select
-from devkit_docs.utils.paths import normalize, overlaps
+from devkit_docs.utils.paths import covers, normalize, overlaps
 
 _KIND_ORDER = {kind: position for position, kind in enumerate(Kind)}
 
@@ -40,6 +44,21 @@ class NamespaceScope:
 
     def accepts(self, document: Document) -> bool:
         return self.selection.matches(self.namespace_of(document))
+
+    def problems(self, index: DocumentIndex) -> list[DocumentInvalidWarning]:
+        """Exclude scan failures confined to another package, including its readable bundles."""
+        if self.selection.name is None or not any(isinstance(issue, ScanWarning) for issue in index.problems):
+            return index.problems
+        hidden_roots = [ns.docs for ns in self.namespaces if not self.selection.matches(ns.name)]
+        hidden_anchors = {doc.path for doc in index.documents if is_unit_anchor(doc) and not self.accepts(doc)}
+        result = []
+        for issue in index.problems:
+            if isinstance(issue, ScanWarning):
+                path = issue.target_files[0]
+                if anchor_of(path) in hidden_anchors or any(covers(root, path) for root in hidden_roots):
+                    continue
+            result.append(issue)
+        return result
 
     def fields(self, document: Document) -> dict[str, str]:
         """``namespace=`` for text output, only in a workspace that has namespaces."""

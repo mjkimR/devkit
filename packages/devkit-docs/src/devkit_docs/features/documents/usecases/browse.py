@@ -434,7 +434,7 @@ class ListDocumentsUseCase(BaseUseCase):
         shown = page(selected, offset, limit)
         tasks = {document.path: _tasks(index.root, document) for document in shown}
         notices = [
-            *index.problems,
+            *scope.problems(index),
             *overlay_failures,
             *_unknown_statuses(index, wanted, requested, overlays),
             *_area_notices(area, candidates),

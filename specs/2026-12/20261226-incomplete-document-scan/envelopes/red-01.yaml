@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:17:10.382815Z'
+status: completed
+summary: PermissionError loses the only writing result without notices. Strict list preserves one sibling but exits 0. A late iterator failure drops both siblings.
+findings: []
+checks:
+  reproduced: PASS uv run pytest -q packages/devkit-docs/tests/integration/features/documents/test_scan.py --tb=short produced six missing-warning or incorrect-exit failures and two clean empty-root passes
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: 51de7fab4df9b45fce32e8903a8d3756b26a10ba

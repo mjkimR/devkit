@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:46:25.347179Z'
+status: completed
+summary: Inaccessible sources now return warning codes alongside accessible rows and strict exit 1. A failed scan of the sole writing source no longer looks like a clean empty selection. Hidden package roots and readable bundle ownership are respected. Absent optional roots remain silent.
+findings: []
+assumptions:
+- A missing or unreadable bundle anchor cannot establish a hidden namespace. Visible incomplete scans remain reported. The Host assigned the companion model error row to the separate guide Unit.
+checks:
+  tests: PASS just test-affected -- -n 4 on 8daa053348d1d6dfbd3c46309dad69fd33a7ae63 selected 324 paths, 5692 passed and 1 skipped. All 12 scan regressions and 56 focused checks including document E2E passed. Concurrent timeouts resolved without test changes.
+  build: PASS uv build --wheel --offline --package devkit-docs --out-dir .devkit/transient/build on c34dccd92
+  lint: PASS just lint-check, just check and refreshed just check devkit-docs, uv run devkit rules check --ci --base main and workflow envelope check
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: 8c5291111d7c19f27ed396a91454539f68a73f08

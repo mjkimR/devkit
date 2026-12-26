@@ -72,8 +72,10 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
 1. **Workspace**: every command takes `-w/--workspace-root` (default: the devkit project containing the current
    directory), `--format text|json` and devkit's output options (`-q`, `-v`, `--strict`), as every `devkit docs`
    command does (`CAP-HARN-command-mount`). Paths in the output MUST be workspace-relative.
-2. **Warnings and notices**: The index reports omitted files and retained workspace conflicts with
-   `DOCS_DOCUMENT_INVALID`. For a visible source under `docs/`, `choices` reports that problem as
+2. **Warnings and notices**: The index reports failed scans, omitted files and retained workspace conflicts
+   with `DOCS_DOCUMENT_INVALID`. A failed directory scan or entry inspection leaves readable results available.
+   The `list` and `choices` commands exclude scan warnings confined to a hidden namespace
+   (`CAP-DOCS-namespaces` §3.2). For a visible source under `docs/`, `choices` reports index problems as
    `DOCS_CHOICES_INCOMPLETE` (3.11). An unknown
    `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice and an unmatched `list --area` text a
    `DOCS_LIST_AREA_NO_MATCH` notice (3.4); all go to stderr (under `notices` in JSON).
@@ -703,7 +705,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_CHOICES_INCOMPLETE` | `WARNING` | `devkit_docs.base.errors.ChoicesIncompleteWarning` | `choices` cannot verify a source, owner, passage, adoption, scope, basis, path declaration or purpose link. Inspect the reported declaration and repair missing, conflicting, ambiguous or cyclic links. |
+| `DOCS_CHOICES_INCOMPLETE` | `WARNING` | `devkit_docs.base.errors.ChoicesIncompleteWarning` | `choices` cannot verify a source, owner, passage, adoption, scope, basis, path declaration or purpose link. Restore access to the reported source or repair missing, conflicting, ambiguous or cyclic links. |
 | `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access, resolve conflicts and stage or remove any intent-to-add entries before retrying. |
 | `DOCS_GRAPH_CHANGED` | `ERROR` | `AdvisoryError` | Inputs changed during comparison. Retry once they are stable. |
 | `CONFIG_INVALID` | `ERROR` | `ConfigError` | A captured project configuration is malformed TOML. Repair the indicated snapshot. |
@@ -713,7 +715,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID; `[TARGET]` lists them. |
 | `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`, `graph paths`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the document share the slug; `[TARGET]` lists their lines. |
-| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, a file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
+| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, the index reports a directory or entry it cannot inspect under `docs/` or `specs/`. It also reports and omits unreadable files and files with malformed frontmatter. A missing optional root produces no warning. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | Invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |

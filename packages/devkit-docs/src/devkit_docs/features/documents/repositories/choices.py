@@ -7,13 +7,14 @@ from pathlib import Path
 from devkit_core.core.frontmatter import parse
 
 from devkit_docs.base.errors import DocumentInvalidWarning
-from devkit_docs.base.layout import anchor_of, unnamespaced
+from devkit_docs.base.layout import PACKAGES_DIR, anchor_of, unnamespaced
 from devkit_docs.features.documents.models.choices import Declaration, Source
 from devkit_docs.features.documents.models.ids import Kind, kind_of
 from devkit_docs.features.documents.models.model import INVARIANTS, Document
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.rules import rules_with_markers
 from devkit_docs.features.documents.repositories.index import DocumentIndex, is_document_path
+from devkit_docs.utils.paths import covers
 
 
 def snapshot(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
@@ -36,15 +37,18 @@ def location(path: str) -> tuple[str, list[str]]:
 
 
 def visible_problems(
-    index: DocumentIndex, visible: set[str], paths: tuple[str, ...]
+    problems: list[DocumentInvalidWarning], visible: set[str], paths: tuple[str, ...]
 ) -> dict[str, DocumentInvalidWarning]:
     """Keep problems even when a read failed before capture, including the anchors that decide membership."""
-    anchors = {anchor_of(path) for path in paths}
+    anchors = {anchor for path in paths if (anchor := anchor_of(path))}
     return {
         path: issue
-        for issue in index.problems
+        for issue in problems
         for path in issue.target_files
-        if path in anchors or (path.startswith("docs/") and location(path)[0] in visible)
+        if path == "docs"
+        or (path == PACKAGES_DIR and visible != {GLOBAL})
+        or (path.startswith("docs/") and path != PACKAGES_DIR and location(path)[0] in visible)
+        or any(covers(path, anchor) for anchor in anchors)
     }
 
 
