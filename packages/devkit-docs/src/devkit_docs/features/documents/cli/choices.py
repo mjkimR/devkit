@@ -24,7 +24,7 @@ from devkit_docs.features.documents.usecases.choices import ChoicesUseCase
 
 
 @click.command(name="choices")
-@click.option("--owner", help="Feature or invariant ID, alias or direction record")
+@click.option("--owner", "owners", multiple=True, help="Feature or invariant ID, alias or direction record")
 @click.option("--subject", help="Exact subject key")
 @click.option("--area", help="Feature or subject area")
 @click.option("--mode", "modes", metavar="KEY", multiple=True, help="Explain choices for one concrete mode")
@@ -38,7 +38,7 @@ from devkit_docs.features.documents.usecases.choices import ChoicesUseCase
 @FORMAT_OPTION
 @boundary
 def choices_cmd(
-    owner: str | None,
+    owners: tuple[str, ...],
     subject: str | None,
     area: str | None,
     modes: tuple[str, ...],
@@ -55,6 +55,13 @@ def choices_cmd(
 
     With --path, optionally add a feature --owner to include its adopted choices.
     """
+    if paths and len(owners) > 1:
+        raise ArgumentError(
+            "A path query accepts at most one feature owner",
+            target_files=["--owner"],
+            fix="Use one --owner per path query or omit --owner",
+        )
+    owner = owners[-1] if owners else None
     if len(modes) > 1:
         raise ArgumentError(
             "Expected at most one mode",

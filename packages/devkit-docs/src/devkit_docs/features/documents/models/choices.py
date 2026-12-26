@@ -11,6 +11,7 @@ from devkit_docs.features.documents.models.markdown import body_start, visible_l
 from devkit_docs.features.documents.models.model import Rule
 
 _FIELDS = {"Subject", "Owning area", "Choice", "Scope", "Applies", "Basis", "Refines", "Within", "Premise", "Reasoning"}
+PURPOSE_HEADING = re.compile(r" {0,3}##\s+Purpose(?:\s+#+)?\s*")
 _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
 
 
@@ -72,6 +73,7 @@ class Reason:
     pattern: str = ""
     file: str = ""
     basis: str = ""
+    status: str = "active"
 
     def fields(self) -> dict[str, object]:
         route = []
@@ -84,6 +86,7 @@ class Reason:
             "index" if self.kind == "path" else "line": self.position,
             "route": " -> ".join(route),
             "basis": self.basis,
+            "status": self.status,
             **({"pattern": self.pattern, "file": self.file} if self.kind == "path" else {}),
         }
 
@@ -158,7 +161,8 @@ class Source:
         block = None
         last = 0
         for line in visible_lines(text, start=start, first_line=first):
-            if match := _HEADING.fullmatch(line.text):
+            heading_text = line.text.lstrip() if PURPOSE_HEADING.fullmatch(line.text) else line.text
+            if match := _HEADING.fullmatch(heading_text):
                 heading = rule_slug(match[1])
                 self.headings.append((line.number, heading))
             key, colon, _ = line.text.partition(":")

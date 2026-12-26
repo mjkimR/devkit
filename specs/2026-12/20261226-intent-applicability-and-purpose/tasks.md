@@ -58,3 +58,13 @@ Starting HEAD `5414ef62e7310656f4870b4099a6987aa1d49def`. Observed base `c282724
 3. All declared checks passed on staged tree `263e14375743b86b69700ad6d6067b06a1b65106`. 83 focused tests, 1,431 document tests, 5,767 affected and 124 E2E passed. Lint, types, sync and all 27 rules passed. Graph schema SHA-256 stayed `0e5e1263aff071b7a702cb29c9750fb1208319150d62cb3d344bafe2dcc03925`.
 4. No remaining issues or carried failures.
 5. Ready for independent review. No open questions.
+
+### Wave 1 / attempt 3 — green
+
+Starting HEAD `2ea73b95b38e4037735ff68fe14cb121794fe671`. Observed base `c2827249ebb474e7a81271f782fd376f0b3573fd`. Tasks T-01, T-02, T-03 and T-04.
+
+1. T-01 changed the choice model, service and selection tests to preserve route status. T-02 shares the visible Purpose heading pattern and tests indentation. T-04 preserves owner occurrences until validation and tests duplicates. T-03 unchanged.
+2. Expose reason status so a planned route to a live target remains distinguishable. Count only current adoption proofs for a current refinement.
+3. At tree `b1c1eda9a26ab007ec5199389b45bb6eb12bfae0`, lint, types, sync, rules, 86 focused tests, 1,436 document tests, 5,772 affected tests and 124 E2E tests passed. The developer checked all three review cases in their original task scopes.
+4. No remaining issues or carried failures.
+5. Record re-verification against the committed fixes. No question.

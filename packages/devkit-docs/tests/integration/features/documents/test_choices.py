@@ -1476,6 +1476,8 @@ _OWNER = ("--owner", _CART, "--namespace", "shop")
         (*_MODE, *_FILES, "--area", "sales"),
         (*_MODE, *_FILES, "--subject", "cart"),
         (*_MODE, *_FILES, "--owner", "INV-sales"),
+        (*_MODE, *_FILES, "--owner", "INV-sales", "--owner", _CART),
+        (*_MODE, *_FILES, "--owner", _CART, "--owner", "CAP-SHOP-other"),
         (*_MODE, *_FILES, "--owner", "ADR-cart"),
         (*_MODE, *_FILES, "--owner", "shop/intent/cart"),
         *((*_MODE, "--path", path) for path in ("", "/src/x", "a//b", "../cart", "src/*", "a?b", "a\\b")),
@@ -1534,6 +1536,7 @@ def _checkout(write: Write) -> Path:
 def test_checkout_explains_the_union_and_replays_the_page(workspace: Path, write: Write) -> None:
     _checkout(write)
     legacy = _json(workspace, *_OWNER)
+    assert _json(workspace, "--owner", "INV-sales", *_OWNER) == legacy
     (adopted,) = legacy["items"]
     assert adopted["owner"] == "shop/intent/cart#priority"
     assert "reasons" not in adopted and "purposes" not in legacy

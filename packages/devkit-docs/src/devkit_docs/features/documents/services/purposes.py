@@ -7,7 +7,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
-from devkit_docs.features.documents.models.choices import Source
+from devkit_docs.features.documents.models.choices import PURPOSE_HEADING, Source
 from devkit_docs.features.documents.models.markdown import body_start, visible_lines
 from devkit_docs.features.documents.models.namespace import GLOBAL, NAMESPACE_NAME
 from devkit_docs.features.documents.services.choices import Choice, ChoiceReader
@@ -31,7 +31,7 @@ def _links(reader: ChoiceReader, child: Source) -> Iterator[Purpose]:
     for line in visible_lines(text, start=start, first_line=first):
         where = f"{child.path}:{line.number}"
         if re.match(r" {0,3}#{1,6}(?:\s|$)", line.text):
-            inside = bool(re.fullmatch(r" {0,3}##\s+Purpose(?:\s+#+)?\s*", line.text))
+            inside = bool(PURPOSE_HEADING.fullmatch(line.text))
             if inside:
                 if section:
                     reader.warn(where, f"duplicate Purpose section, combine with line {section}")

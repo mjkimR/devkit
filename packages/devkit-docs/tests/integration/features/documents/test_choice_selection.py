@@ -230,3 +230,28 @@ def test_mode_selector_and_typed_link_positions(workspace: Path, write: Write) -
     (reason,) = row.reasons
     assert reason.kind == "selector"
     assert not _select(workspace, SRC).rows
+
+
+@pytest.mark.parametrize("owner", [None, CAP])
+def test_current_refinement_needs_a_current_route(workspace: Path, write: Write, owner: str | None) -> None:
+    _intent(write, "access", '["**"]', root="docs")
+    _intent(write, "local", '["**"]', subject="access", extra="Refines: global/intent/access#priority\nWithin: order\n")
+    parent = "Scope: all\nApplies: global/intent/access#priority"
+    _feature(write, parent, extra="status: planned\n")
+    planned = _select(workspace, SRC, owner=owner)
+    assert any("current adoption" in warning for warning in planned.problems)
+    (project,) = planned.rows
+    assert {(r.kind, r.status) for r in project.reasons} == {("path", "active"), ("adoption", "planned")}
+
+    _feature(write, parent, name="CAP-SHOP-future", extra="status: planned\n")
+    _feature(write, "Scope: all\nApplies: CAP-SHOP-future")
+    indirect = _select(workspace, SRC, owner=CAP)
+    assert {row.source_scope for row in indirect.rows} == {"global"}
+    assert any("current adoption" in warning for warning in indirect.problems)
+    _feature(write, parent + "\nApplies: CAP-SHOP-future")
+    mixed = _select(workspace, SRC, owner=owner)
+    (local,) = [row for row in mixed.rows if row.source_scope == "shop"]
+    assert {reason.status for reason in local.reasons} == {"active"}
+    assert not any("CAP-SHOP-future" in str(reason.route) for reason in local.reasons)
+    (project,) = [row for row in mixed.rows if row.source_scope == "global"]
+    assert {r.fields()["status"] for r in project.reasons if r.kind == "adoption"} == {"active", "planned"}

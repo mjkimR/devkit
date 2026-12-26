@@ -257,6 +257,12 @@ class ChoiceReader:
                 proofs.update(parent.reasons)
             if parent:
                 parent.reasons.update(proofs)
+            if self.mode and passage.status != "planned":
+                proofs = {proof for proof in proofs if proof.status != "planned"}
+                if not proofs:
+                    raise ValueError(
+                        f"{adoption.consumer} needs a current adoption of {target} in {adoption.applicability}"
+                    )
         basis = self._basis(source, block, passage, adoption, path)
         row = Choice(block.one("Subject"), source.namespace, adoption.applicability, passage, source.path, basis)
         if self.mode:
@@ -264,9 +270,15 @@ class ChoiceReader:
             for fragment, trail in adoption.trails.get(identity, []):
                 if not fragment or location.fragment == "#" + fragment or passage.owner == f"{source.name}#{fragment}":
                     kind = "adoption" if trail else "selector"
-                    row.reasons.add(Reason(kind, source.path, block.line, (*trail, step), basis=basis))
+                    planned = any(self.visible[path].status == "planned" for _, path, _, _ in trail)
+                    status = "planned" if planned else passage.status
+                    row.reasons.add(Reason(kind, source.path, block.line, (*trail, step), basis=basis, status=status))
             for proof in proofs:
-                row.reasons.add(Reason("refinement", source.path, block.line, (*proof.route, step), basis=basis))
+                row.reasons.add(
+                    Reason(
+                        "refinement", source.path, block.line, (*proof.route, step), basis=basis, status=passage.status
+                    )
+                )
         return row, parent
 
     def _check_declaration(self, source: Source, block: Declaration, passage: Passage) -> None:
@@ -674,7 +686,11 @@ class ChoiceReader:
             trails = [reason.route for reason in row.reasons if reason.kind == "refinement"] if parent else [(step,)]
             for hit in hits:
                 for trail in trails:
-                    row.reasons.add(Reason("path", item.path, hit.index, trail, hit.pattern, hit.file, row.basis))
+                    row.reasons.add(
+                        Reason(
+                            "path", item.path, hit.index, trail, hit.pattern, hit.file, row.basis, row.passage.status
+                        )
+                    )
             self._display(row, "")
 
     def select(

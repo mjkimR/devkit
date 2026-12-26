@@ -183,3 +183,15 @@ def test_iterative_traversal_of_deep_chain() -> None:
     row = _select(reader, "global/intent/0")
     assert len(purposes(reader, [row])) == 1500
     assert not reader.problems
+
+
+def test_indented_purpose_still_ends_priority() -> None:
+    path = f"{_GLOBAL}/shop/cart.md"
+    for indent in range(4):
+        for target in ("price", "access"):
+            body = _PRIORITY + "\n\n" + " " * indent + f"## Purpose\nAdvances: global/intent/{target}"
+            reader = _reader({path: body, f"{_GLOBAL}/shop/{target}.md": _PRIORITY})
+            row = _select(reader, "global/intent/cart")
+            assert row.passage.text == "Keep checkout accessible."
+            assert [edge.parent for edge in purposes(reader, [row])] == [f"global/intent/{target}"]
+            assert not reader.problems
