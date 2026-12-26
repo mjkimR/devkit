@@ -50,6 +50,17 @@ written, not whether a missing purpose caused a wrong result.
 - The carried text is a draft. The final spec of `purpose-grouped-docs` opens with a pointer to its decision and
   blueprint, and the expected improvement of the proposal is no longer stated there as a goal.
 
+## Check with a fresh reader
+
+One reader was given only `proposal.md` of `PROP-proposal-purpose` at `e53be0be6`. It named the requester as the person
+who benefits and the requested improvement as the result. It judged four later changes as intended: replacing the
+paragraph with a milestone link and requiring confirmation both miss the purpose, dropping the `challenger` item weakens
+it, and shortening the prompt is neutral.
+
+It could not tell whether unmarked text was the requester's, so the proposal now says so. Its first answer to "what would
+miss the point" was a purpose that an agent inferred wrongly. Later reviews cannot find that, and only showing the
+paragraph to the user covers it. One reader and one proposal show that the format can be read, not how often it helps.
+
 ## Conclusion for the prompt
 
 Ask for the beneficiary, the improvement and the result that would miss the point. Ask for a hypothesis only where the

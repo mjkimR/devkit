@@ -30,15 +30,18 @@ Every rule draft is new and goes at the end of the numbered list of the named se
 1. **Purpose first**: WHEN writing a proposal, the author MUST open it with a purpose paragraph that says who should be
    better off, what improves for them and what result would miss the point.
 2. **Assumed purpose**: IF the requester did not state or confirm a part of the purpose, THEN the author MUST mark that
-   part `Assumed:`. Acceptance of the proposal by the user confirms the marked parts. Acceptance by policy does not.
-3. **Purpose shown at creation**: WHEN reporting a new draft to the user, the agent MUST show its purpose, without asking
+   part `Assumed:`.
+3. **Purpose shown at acceptance**: WHEN presenting a proposal for acceptance, after Planning or directly, the Host MUST
+   show the purpose with its `Assumed:` marks. Acceptance by the user confirms the marks shown. Acceptance by policy
+   confirms none.
+4. **Purpose shown at creation**: WHEN reporting a new draft to the user, the agent MUST show its purpose, without asking
    for confirmation or waiting for a reply.
-4. **Missing purpose**: IF a proposal has no purpose paragraph at its first Planning turn, THEN the Planning runner MUST
-   write one from the proposal and the task request.
-5. **Purpose change**: IF evidence calls for a different purpose, THEN the Planning runner MUST keep the current one and
+5. **Missing purpose**: IF a proposal has no purpose paragraph at its first Planning turn or before a direct acceptance,
+   THEN the Planning runner or the Host MUST write one from the proposal and the task request.
+6. **Purpose change**: IF evidence calls for a different purpose, THEN the Planning runner MUST keep the current one and
    put the old purpose, the new one and the reason to the user in the turn's question round. A rewording that keeps the
    meaning is no change.
-6. **Purpose compared before the turn ends**: WHEN a Planning turn ends at any effort, the Planning runner MUST have
+7. **Purpose compared before the turn ends**: WHEN a Planning turn ends at any effort, the Planning runner MUST have
    compared the finished proposal with its purpose.
 
 ### `CAP-DLV-delivery-roles`, section 3
@@ -53,7 +56,8 @@ Every rule draft is new and goes at the end of the numbered list of the named se
    user has not confirmed.
 2. **Result compared with the purpose**: WHEN a `spec-review` at `review-refine` reviews a Unit whose spec carries a
    purpose, the reviewer MUST compare the delivered result as a whole with it. A result that meets every criterion and
-   misses the purpose is a finding at `P2`.
+   misses the purpose is a finding at `P2`, disposed of only by a record that
+   `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names.
 
 ### `CAP-DLV-backlog-and-milestones`, section 3.2
 
@@ -69,6 +73,8 @@ Every rule draft is new and goes at the end of the numbered list of the named se
   purpose paragraph. The behavior does not change.
 - `CAP-DLV-backlog-and-milestones` §3.2: keep the sentence that a milestone's goal, exit condition and non-goals are
   never constraints on design options.
+- `CAP-DLV-delivery-workflows`, the review-round rule of section 3 that limits waiving a `P2` omission: name a result
+  that misses its purpose beside it.
 - `docs/work/proposals/README.md`: name the purpose beside the hypothesis and spike questions in both places.
 
 ## 3. Evidence

@@ -35,7 +35,7 @@ work with it.
 ## 1. Background & Hypothesis
 
 An agent that sees only the local problem optimizes for it. `PROP-feature-intent` belongs to a milestone whose goal is
-that agents resolve recurring choices without asking people again. Its first draft (commit `fe2f9e153`) never states
+that agents resolve recurring choices without asking people again. Its draft at `fe2f9e153` never states
 that goal. It keeps an Intent record "only if readers make a better choice" than they could without one, and its spike
 questions measure that. The draft had a full background section. The user noticed the drift during Planning.
 
@@ -70,7 +70,7 @@ All three are settled. The evidence is in `MAT-purpose-statement-sample`.
 - **Q2. Where does the purpose live so that it survives handoff?** In a paragraph before the first H2. Handoff already
   carries text there to the start of the spec's problem statement, so no handoff code changes.
 - **Q3. How does a reader tell the requester's purpose from an agent's reading of it?** Whatever the requester did not
-  say or confirm is marked `Assumed:`.
+  say or confirm is marked `Assumed:`. Unmarked text is the requester's.
 
 ## 3. Proposed Design & Impact
 
@@ -91,7 +91,8 @@ prompt, and the annotated template has the same prompt. A filled example:
   uncertain. The prompt of section 2 asks only for questions whose answers can change the design. Headings stay as
   they are.
 - The author writes the purpose from the request before the rest of the draft. An adopted neutral request supplies it
-  from its Request and Rationale, and a child of a split from its parent's purpose.
+  from its Request and Rationale. A child of a split states the part of its parent's improvement that it delivers by
+  itself.
 - The reply that reports the new draft to the user shows the purpose. The author then still has the conversation, and
   the user can correct one paragraph instead of a finished design. The author asks for no confirmation and does not
   wait.
@@ -105,8 +106,10 @@ prompt, and the annotated template has the same prompt. A filled example:
   decision there, so this adds no gate.
 - If a proposal has no purpose, the first Planning turn writes one from the proposal and the task request, with
   `Assumed:` where it infers. It asks the user only if two readings would lead to different designs.
-- `plan-accept` shows the purpose with its `Assumed:` marks. Acceptance by the user confirms them. Acceptance by policy
-  does not, so the marks stay.
+- A direct acceptance has no Planning turn. There the Host writes a missing purpose the same way before it presents the
+  acceptance, so no proposal reaches Development without one.
+- The acceptance request, after Planning or direct, shows the purpose with its `Assumed:` marks. Acceptance by the user
+  confirms the marks shown there. Acceptance by policy confirms none, so the marks stay.
 
 ### Check it
 
@@ -114,10 +117,10 @@ prompt, and the annotated template has the same prompt. A filled example:
   covers `low`, where no `challenger` runs.
 - **`challenger`, new item 7.** If everything were delivered as written, would the people named in the purpose get the
   stated improvement? Spike questions, acceptance checks and retirement conditions that measure something else are the
-  sign to look for. A missing purpose is a finding. The `necessity` lens owns the item.
-- **`spec-review`, Step 2.** The reviewer compares the delivered result as a whole with the purpose the spec carries. A
-  result that passes every criterion and misses the purpose is a finding at the level that an omission with an unmet
-  purpose already has (`P2`).
+  sign to look for. A proposal without a purpose is a finding. The `necessity` lens owns the item.
+- **`spec-review`, Step 2.** The reviewer compares the delivered result as a whole with the purpose paragraph the spec
+  carries. A result that passes every criterion and misses the purpose is a `P2`. As with an omission whose purpose is
+  unmet, the implementer's own reason cannot waive it. `review-loop.md` section 3 owns that level and gains the case.
 
 A fresh reviewer judges the work against the written purpose. It cannot see that the purpose itself was written wrong.
 Showing the paragraph to the user at the start is what covers that case.
@@ -144,6 +147,7 @@ wording still constrain no design option, so the protection from `SPEC-milestone
 | `skills/spec/references/backlog.md.jinja` | The use of a milestone's goal, and the purpose in a direct acceptance |
 | `skills/spec-review-proposal/SKILL.md` | The purpose with its marks in the acceptance request |
 | `roles/challenger.md`, `skills/spec/references/lens-fan-out.md` | Item 7 and its lens |
+| `skills/spec/references/review-loop.md` | The `P2` case for a result that misses the purpose, and who can dispose of it |
 | `skills/spec-specify/SKILL.md`, `skills/spec-review/SKILL.md` | Keeping the paragraph and comparing the result with it |
 | `docs/work/proposals/README.md` | The purpose beside the hypothesis and spike questions |
 
@@ -202,7 +206,20 @@ sequence, in the order the Host holds: the proposals of `MS-human-decisions` bef
 - **Then** the milestone's goal serves only to notice a conflicting direction, and no design option is judged against
   its goal, exit condition or non-goals
 
-### [AC-06] No new approval
+### [AC-06] The new check notices the drift that motivated it
+- **Given** the `PROP-feature-intent` draft at `fe2f9e153`, with a purpose paragraph written from its request, and the
+  changed `challenger` role file
+- **When** one fresh `challenger` reviews it without being told the expected finding
+- **Then** it reports that the spike questions and the condition for keeping the format measure something other than the
+  purpose, or the wording of item 7 is revised and the replay repeated. The result is recorded with the spec, and no
+  permanent test is added
+
+### [AC-07] An acceptance shows what it confirms
+- **Given** a proposal whose purpose is missing or has an `Assumed:` mark
+- **When** the Host presents it for acceptance, after Planning or directly
+- **Then** the request shows a purpose with its marks, and only a user's acceptance confirms them
+
+### [AC-08] No new approval
 - **Given** the changed guidance
 - **When** a user creates, plans and hands off a proposal whose purpose does not change
 - **Then** the workflow has the same gates as before, and showing the purpose waits for no reply
