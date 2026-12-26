@@ -51,7 +51,7 @@ from devkit_docs.features.documents.models.model import Document, Issue, Referen
 
 _log = get_logger(__name__)
 
-# 2: documents store their capability rules and references their rule fragment (``ADR-rule-references``).
+# 2: documents store their rules and references their rule fragment (``ADR-rule-references``).
 # 3: rules store their marker, work and malformed flag, references their marker (``ADR-rule-markers``).
 # 4: rules store their marker and malformed flag without a work ID, references no marker (``ADR-bare-planned-markers``).
 # 5: rules store the explicit ID their ``{#...}`` suffix declares (``ADR-explicit-rule-ids``).

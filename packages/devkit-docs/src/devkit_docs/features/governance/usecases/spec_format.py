@@ -3,7 +3,7 @@
 
 Checks every document file (``documents.is_document_path``) under the directory of each kind whose ``format_scope``
 is not ``none`` (``docs/behavior/capabilities/``, ``docs/behavior/usecases/``, ``docs/behavior/ux/``, ``docs/system/architecture/``, ``docs/system/designs/``,
-``docs/system/domain/``, ``docs/reference/operations/``, ``docs/work/proposals/`` and ``docs/work/roadmap/``), and under the same Living Spec and
+``docs/system/domain/``, ``docs/reference/operations/``, ``docs/direction/invariants/``, ``docs/work/proposals/`` and ``docs/work/roadmap/``), and under the same Living Spec and
 roadmap directories of every namespace docs root (``docs/packages/<name>/``, registered in
 ``[[tool.docs.namespaces]]``), and under the archive of each of these docs roots (``<root>/_archive/<directory>/``
 for each such directory that is archivable, ``CAP-DOCS-document-model#logical-path``) with the checks and exclusions

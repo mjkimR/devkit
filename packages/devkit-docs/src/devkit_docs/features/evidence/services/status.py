@@ -1,13 +1,13 @@
-"""The computed status of a capability rule (``ADR-computed-rule-status``, ``ADR-opt-in-contract-links``).
+"""The computed status of a rule (``ADR-computed-rule-status``, ``ADR-opt-in-contract-links``).
 
 A rule's status is computed on every call from its record's ``marker`` and its collected tests, never stored:
 ``planned`` when the marker is ``planned`` (a malformed one included), otherwise ``partial`` when it is ``partial``,
-otherwise ``linked`` when at least one collected test counts, otherwise ``unlinked``. Every rule of a capability whose
+otherwise ``linked`` when at least one collected test counts, otherwise ``unlinked``. Every rule of a document whose
 own status is ``planned`` (trimmed, any case) is ``planned`` before its marker and tests are read
 (``ADR-living-spec-lifecycle-status``). ``linked`` records only that a counted test names the rule, never that the test
 ran or verifies all of it. Without a collection only ``planned`` and ``partial`` decide, and any other rule has no
 status: ``linked`` and ``unlinked`` are never shown without a collection of every source (``ADR-rule-show`` decision 2).
-While a source whose scope holds the rule's capability is unavailable, a rule that would be ``unlinked`` (no counted
+While a source whose scope holds the rule's document is unavailable, a rule that would be ``unlinked`` (no counted
 test, no ``planned`` or ``partial`` marker) has no status either: it is uncollected (``ADR-unavailable-evidence-source``).
 """
 
@@ -34,13 +34,13 @@ RETIRED: dict[str, str] = {
 
 
 def planned_document(document: Document) -> bool:
-    """Whether the capability ``document`` is ``status: planned``, so that every rule of it is planned."""
+    """Whether ``document`` is ``status: planned``, so that every rule of it is planned."""
     return living_status(document.frontmatter.get("status")) == PLANNED
 
 
 def rule_status(rule: Rule, tests: Sequence[EvidenceTest] | None, *, planned: bool = False) -> str | None:
     """The status of ``rule`` whose collected tests are ``tests`` (``None`` when no collection ran); ``planned`` when
-    its capability is ``status: planned``."""
+    its document is ``status: planned``."""
     if planned:
         return PLANNED
     if rule.marker in (PLANNED, PARTIAL):
@@ -54,7 +54,7 @@ def scoped_status(
     rule: Rule, tests: Sequence[EvidenceTest] | None, *, planned: bool = False, uncollected: bool = False
 ) -> str | None:
     """The status of ``rule`` as ``rule_status`` computes it, except none when ``uncollected`` (an unavailable source's
-    scope holds its capability) and that status would be ``unlinked``."""
+    scope holds its document) and that status would be ``unlinked``."""
     status = rule_status(rule, tests, planned=planned)
     return None if uncollected and status == UNLINKED else status
 

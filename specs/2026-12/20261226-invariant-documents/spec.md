@@ -69,7 +69,7 @@ The change extends `UC-find-the-right-documents` and `UC-keep-the-living-spec-co
 
 ### [AC-01] The kind is a document like the others
 - **Given** `docs/direction/invariants/delivery/INV-sample.md` with two rules and a capability with `invariants: [INV-sample]`
-- **When** `devkit docs resolve`, `list`, `search` and `refs` run with the document ID or a rule ID `INV-sample#<slug>`
+- **When** `devkit docs resolve`, `list`, `search` and `refs` run with the document ID or a rule ID INV-sample#<slug>
 - **Then** each finds the document, `resolve` prints a `[CAP_RULE: INV-sample#<slug> ...]` line for a rule and
   `refs INV-sample --direction in` lists the capability
 

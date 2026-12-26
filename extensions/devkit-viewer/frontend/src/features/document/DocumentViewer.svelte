@@ -3,6 +3,7 @@
 	import FormalReferences from './FormalReferences.svelte';
 	import { articleAssets } from './images';
 	import { plainLink } from './links';
+	import { isArtifactPath } from '../../api/identity';
 	import type { RepositoryDataSource, TreeItem } from '../../api/repository';
 	import FrontmatterHeader from './FrontmatterHeader.svelte';
 	import type { RepositoryDocument } from '../../api/documents';
@@ -63,7 +64,8 @@
 			if (a.dataset.docPath) onRelationOpen(a.dataset.docPath, a.dataset.fragment ?? '');
 			else if (
 				/\.(?:md|markdown)$/i.test(a.dataset.repoPath!) &&
-				!/\/artifacts\//.test(a.dataset.repoPath!)
+				!/\/artifacts\//.test(a.dataset.repoPath!) &&
+				!isArtifactPath(a.dataset.repoPath!)
 			)
 				onRelationOpen(a.dataset.repoPath!, a.dataset.fragment ?? '');
 			else onSupportingOpen(a.dataset.repoPath!, a.dataset.fragment ?? '');

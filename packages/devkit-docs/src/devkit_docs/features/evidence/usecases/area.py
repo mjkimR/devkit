@@ -1,17 +1,17 @@
 """``AreaRollupUseCase``: the computed rollup of one capability area (``ADR-area-rollup``,
 ``CAP-DOCS-document-lookup`` section 3.8).
 
-The area's documents are the current indexed documents of the selected namespaces whose frontmatter ``area`` equals
-the argument, case-insensitively and never as a substring. The rollup reports each area capability with its rule
-counts by computed status and its ``entrypoints`` count, the area's other documents, every current accepted decision
-whose reference or parsed outcome trace (``devkit_docs.features.documents.outcome_traces``) targets an area document
-or one of its rules, with the count of those traces and how many are planned and stale, and every current operations
-document an area document lists in ``related_operations`` or that references an area document. Evidence (one
-collection over the area's capabilities), active work (the ``devkit.docs.active_work`` providers) and blockers (the
-``devkit.docs.blockers`` providers, ``CAP-DOCS-document-lookup`` section 3.9) and remarks (the area's volatile remarks
-with their signals, read through ``devkit_docs.features.remarks.usecases.area``) are opt-in layers; without them no
-evidence source and no provider runs, no remark file is read, and nothing starts a subprocess or Git. Everything is
-computed on the call.
+The area's documents are the current indexed documents of the selected namespaces whose frontmatter ``area`` equals the
+argument, case-insensitively and never as a substring. The rollup reports each area capability with its rule counts by
+computed status and its ``entrypoints`` count, each area invariant document with the same rule counts, the area's
+documents other than capabilities, every current accepted decision whose reference or parsed outcome trace
+(``devkit_docs.features.documents.outcome_traces``) targets an area document or one of its rules, with the count of
+those traces and how many are planned and stale, and every current operations document an area document lists in
+``related_operations`` or that references an area document. Evidence (one collection over the area's capabilities and
+invariant documents), active work (the ``devkit.docs.active_work`` providers) and blockers (the ``devkit.docs.blockers``
+providers, ``CAP-DOCS-document-lookup`` section 3.9) and remarks (the area's volatile remarks with their signals, read
+through ``devkit_docs.features.remarks.usecases.area``) are opt-in layers; without them no evidence source and no
+provider runs, no remark file is read, and nothing starts a subprocess or Git. Everything is computed on the call.
 
 ``AreaRollup.to_dict`` is the one area object (the repository viewer's area endpoint and any other caller's);
 ``area_names`` is the one area list (the ``DOCS_AREA_UNKNOWN`` fix and ``AreaListUseCase``). ``read_only`` on both use
@@ -41,6 +41,7 @@ from devkit_docs.features.documents import (
     collect_active_work,
     collect_blockers,
     decision_traces,
+    definition,
     definitions,
     living_status,
     targets_into,
@@ -62,10 +63,10 @@ DRIFTED = "drifted"
 
 
 @dataclass(frozen=True)
-class AreaCapability:
-    """One area capability: its rule count and planned and partial rule counts by computed status, its linked and
-    unlinked counts (``None`` without evidence), its ``entrypoints`` count and its active work (``None`` without
-    ``active_work``)."""
+class AreaRules:
+    """One area document with rules, a capability or an invariant document: its rule count and planned and partial rule
+    counts by computed status, its linked and unlinked counts (``None`` without evidence), its ``entrypoints`` count
+    (``None``, and no key, for a kind that declares none) and its active work (``None`` without ``active_work``)."""
 
     document: Document
     rules: int
@@ -73,7 +74,7 @@ class AreaCapability:
     partial: int
     linked: int | None
     unlinked: int | None
-    entrypoints: int
+    entrypoints: int | None
     active_work: tuple[WorkItem, ...] | None
 
     def to_dict(self) -> dict[str, object]:
@@ -86,15 +87,15 @@ class AreaCapability:
             "partial": self.partial,
             "linked": self.linked,
             "unlinked": self.unlinked,
-            "entrypoints": self.entrypoints,
+            **({} if self.entrypoints is None else {"entrypoints": self.entrypoints}),
             "active_work": None if self.active_work is None else [item.to_dict() for item in self.active_work],
         }
 
 
 @dataclass(frozen=True)
 class AreaDocument:
-    """One other area document (use case, UX, design, domain, ...) with its active work (``None`` without
-    ``active_work``)."""
+    """One area document other than a capability (use case, UX, design, invariant, ...) with its active work (``None``
+    without ``active_work``)."""
 
     document: Document
     active_work: tuple[WorkItem, ...] | None
@@ -135,7 +136,9 @@ class AreaRollup:
     """The rollup of ``area`` (the frontmatter value as the first area document writes it)."""
 
     area: str
-    capabilities: list[AreaCapability] = field(default_factory=list)
+    capabilities: list[AreaRules] = field(default_factory=list)
+    invariants: list[AreaRules] = field(default_factory=list)
+    """The invariant documents of the area with their rule counts; ``documents`` lists them too."""
     documents: list[AreaDocument] = field(default_factory=list)
     decisions: list[AreaDecision] = field(default_factory=list)
     operations: list[Document] = field(default_factory=list)
@@ -150,9 +153,10 @@ class AreaRollup:
     @property
     def summary(self) -> dict[str, int | None]:
         """``caps``, ``active`` and ``planned`` (capabilities by status), ``rules``, ``planned_rules``,
-        ``partial_rules``, ``docs``, ``adrs``, ``ops``, ``blockers`` (``None`` without ``blockers``), ``remarks``
-        and ``drifted`` (the remarks and those with the ``drifted`` signal, each ``None`` without ``with_remarks``),
-        in that order."""
+        ``partial_rules`` (the rules of capabilities), ``invariants``, ``invariant_rules``, ``planned_invariant_rules``,
+        ``partial_invariant_rules`` (the same of invariant documents), ``docs``, ``adrs``, ``ops``, ``blockers``
+        (``None`` without ``blockers``), ``remarks`` and ``drifted`` (the remarks and those with the ``drifted`` signal,
+        each ``None`` without ``with_remarks``), in that order."""
         statuses = [living_status(row.document.frontmatter.get("status")) for row in self.capabilities]
         return {
             "caps": len(self.capabilities),
@@ -161,6 +165,10 @@ class AreaRollup:
             "rules": sum(row.rules for row in self.capabilities),
             "planned_rules": sum(row.planned for row in self.capabilities),
             "partial_rules": sum(row.partial for row in self.capabilities),
+            "invariants": len(self.invariants),
+            "invariant_rules": sum(row.rules for row in self.invariants),
+            "planned_invariant_rules": sum(row.planned for row in self.invariants),
+            "partial_invariant_rules": sum(row.partial for row in self.invariants),
             "docs": len(self.documents),
             "adrs": len(self.decisions),
             "ops": len(self.operations),
@@ -172,15 +180,15 @@ class AreaRollup:
         }
 
     def to_dict(self) -> dict[str, object]:
-        """The area object: ``area``, ``summary``, ``capabilities``, ``documents``, ``decisions``, ``operations``,
-        ``blockers`` (``None`` without ``blockers``), ``remarks`` (``None`` without ``with_remarks``, else
-        ``{"id", "kind", "signals", "renewals", "path"}`` per remark by ID, ``signals`` the signal names) and
-        ``notices``, in that order. A later layer adds its key
-        here, so every caller keeps receiving the same object."""
+        """The area object: ``area``, ``summary``, ``capabilities``, ``invariants``, ``documents``, ``decisions``,
+        ``operations``, ``blockers`` (``None`` without ``blockers``), ``remarks`` (``None`` without ``with_remarks``,
+        else ``{"id", "kind", "signals", "renewals", "path"}`` per remark by ID, ``signals`` the signal names) and
+        ``notices``, in that order. A later layer adds its key here, so every caller keeps receiving the same object."""
         return {
             "area": self.area,
             "summary": self.summary,
             "capabilities": [row.to_dict() for row in self.capabilities],
+            "invariants": [row.to_dict() for row in self.invariants],
             "documents": [row.to_dict() for row in self.documents],
             "decisions": [row.to_dict() for row in self.decisions],
             "operations": [
@@ -282,10 +290,11 @@ class AreaRollupUseCase(BaseUseCase):
         member_ids = {document.id for document in members}
         order = {row.kind: position for position, row in enumerate(definitions())}
         capabilities = sorted((d for d in members if d.kind is Kind.CAPABILITY), key=lambda d: d.id)
+        invariants = sorted((d for d in members if d.kind is Kind.INVARIANT), key=lambda d: d.id)
         others = sorted(
             (d for d in members if d.kind is not Kind.CAPABILITY), key=lambda d: (order.get(d.kind, len(order)), d.id)
         )
-        evidence = self._evidence(index, capabilities, notices) if with_evidence else None
+        evidence = self._evidence(index, [*capabilities, *invariants], notices) if with_evidence else None
         work = collect_active_work(index) if active_work else None
         if work is not None:
             notices.extend(work.notices)
@@ -294,7 +303,8 @@ class AreaRollupUseCase(BaseUseCase):
         current = [d for d in selected if not index.is_browsing_historical(d)]
         return AreaRollup(
             carrying[0].area,
-            [self._capability(document, evidence, work.of(document.id) if work else None) for document in capabilities],
+            [self._rules(document, evidence, work.of(document.id) if work else None) for document in capabilities],
+            [self._rules(document, evidence, work.of(document.id) if work else None) for document in invariants],
             [AreaDocument(document, work.of(document.id) if work else None) for document in others],
             _decisions(index, current, member_ids),
             _operations(index, current, members, member_ids),
@@ -319,12 +329,12 @@ class AreaRollupUseCase(BaseUseCase):
         return sorted(report.remarks, key=lambda view: (view.remark.id, view.remark.path))
 
     def _evidence(
-        self, index: DocumentIndex, capabilities: Sequence[Document], notices: list[AdvisoryError]
+        self, index: DocumentIndex, documents: Sequence[Document], notices: list[AdvisoryError]
     ) -> EvidenceIndex | None:
-        if not capabilities:
+        if not documents:
             return None
         try:
-            evidence = self._collect.execute(index.root, index, {document.id for document in capabilities})
+            evidence = self._collect.execute(index.root, index, {document.id for document in documents})
         except UNCOLLECTED_CAUSES as cause:
             notices.append(
                 RuleEvidenceUncollectedWarning(
@@ -336,9 +346,7 @@ class AreaRollupUseCase(BaseUseCase):
         return evidence
 
     @staticmethod
-    def _capability(
-        document: Document, evidence: EvidenceIndex | None, work: tuple[WorkItem, ...] | None
-    ) -> AreaCapability:
+    def _rules(document: Document, evidence: EvidenceIndex | None, work: tuple[WorkItem, ...] | None) -> AreaRules:
         planned = planned_document(document)
         uncollected = evidence is not None and evidence.uncollected(document.id)
         statuses = [
@@ -351,14 +359,14 @@ class AreaRollupUseCase(BaseUseCase):
             for rule in document.rules
             if rule.slug
         ]
-        return AreaCapability(
+        return AreaRules(
             document,
             len(statuses),
             statuses.count(PLANNED),
             statuses.count(PARTIAL),
             statuses.count(LINKED) if evidence is not None else None,
             statuses.count(UNLINKED) if evidence is not None else None,
-            _entrypoints(document),
+            _entrypoints(document) if definition(document.kind).entrypoints else None,
             work,
         )
 

@@ -26,7 +26,7 @@ created_at: 2026-10-13
 ## 1. Summary
 
 Five commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
-resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
+resolve` maps document IDs and rule IDs to paths, `devkit docs refs` follows the references of one
 document or rule in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
 replaced scope. `devkit docs graph` traces paths, lists UX routes, expands evidence, compares snapshots and runs bounded Cypher (3.10).
 `devkit docs list` browses documents with filters. `devkit docs choices` selects declared passages by subject and applicability. They are the exact-match counterpart of
@@ -89,11 +89,11 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
 2. **Resolve errors**: each unresolved or duplicated ID (a colliding alias included) or rule ID MUST be reported as an
    error after the lines that did resolve (`DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`,
    `DOCS_RULE_DUPLICATE`); the command then exits `2`.
-3. **Resolved rules**: WHEN an argument is a rule ID `<CAP ID>#<slug>` (`CAP-DOCS-document-model` section 3.6),
+3. **Resolved rules**: WHEN an argument is a rule ID `<document ID>#<slug>` (`CAP-DOCS-document-model` section 3.6),
    `resolve` MUST print one
-   `[CAP_RULE: <CAP ID>#<slug> document=<CAP ID> document_status= path= line= name=]` line in argument order among
-   the `[DOCUMENT: ...]` lines, with the canonical rule ID, the capability's own `status` as `document_status`, the
-   rule's line and its bold name; a document part written as an alias adds `alias=<alias>`. A rule has no `status`
+   `[CAP_RULE: <document ID>#<slug> document=<document ID> document_status= path= line= name=]` line in argument order
+   among the `[DOCUMENT: ...]` lines, with the canonical rule ID, the document's own `status` as `document_status`,
+   the rule's line and its bold name; a document part written as an alias adds `alias=<alias>`. A rule has no `status`
    of its own here (`ADR-rule-references`).
 
 ### 3.3 `devkit docs refs ID`
@@ -110,10 +110,10 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
 6. **Aliases**: `--direction in` includes references written with an alias that resolves to the document;
    `--direction out` groups a reference written with an alias under its canonical ID, as one target with the
    references written either way.
-7. **Rule refs**: WHEN the argument is a rule ID `<CAP ID>#<slug>`, `--direction in` MUST list the documents whose
-   citations name that rule (the document part its ID or a resolving alias, the fragment exactly the slug) and
-   `--direction out` the references written inside the rule's extent, with the same lines, paging and JSON page
-   shape; the JSON `id` and `[NEXT_CMD: ...]` carry the canonical rule ID.
+7. **Rule refs**: WHEN the argument is a rule ID `<document ID>#<slug>`, `--direction in` MUST list the documents
+   whose citations name that rule (the document part its ID or a resolving alias, the fragment exactly the slug) and
+   `--direction out` the references written inside the rule's extent, with the same lines, paging and JSON page shape;
+   the JSON `id` and `[NEXT_CMD: ...]` carry the canonical rule ID.
 
 ### 3.3a `devkit docs refs ID --supersedes`
 
@@ -121,7 +121,7 @@ A decision's frontmatter `supersedes` is decision metadata, not a reference edge
 `refs` without the flag reports a superseded decision only where the body cites it. `--supersedes` lists the
 supersession pairs instead; without it `refs` output is unchanged.
 
-1. **Decision identity**: `refs --supersedes` MUST accept an ADR or PADR ID or alias; a rule ID `<CAP ID>#<slug>` or
+1. **Decision identity**: `refs --supersedes` MUST accept an ADR or PADR ID or alias; a rule ID `<document ID>#<slug>` or
    another kind fails with `ARGUMENT_INVALID` (exit `2`, fix "Pass an ADR or PADR ID or alias"). Unresolved and
    duplicated IDs retain the common lookup failures.
 2. **Both directions**: `--direction out` MUST emit one
@@ -137,7 +137,8 @@ supersession pairs instead; without it `refs` output is unchanged.
 ### 3.4 `devkit docs list [KIND]...`
 
 1. **Kinds**: `KIND...` restricts to `capability`, `usecase`, `ux`, `architecture`, `decision`, `proposal`,
-   `proposal-decision`, `spec`, `plan`, `tasks`, `reconcile`, `feedback`, `material`, `milestone`, `design`, `domain`, `operations` (default: all).
+   `proposal-decision`, `spec`, `plan`, `tasks`, `reconcile`, `feedback`, `material`, `milestone`, `design`, `domain`,
+   `operations`, `invariant` (default: all).
 2. **Filters** (all combine with AND; `list` has no text filter: look up an ID or title text with `devkit docs search`,
    `CAP-DOCS-document-search`):
    - `--status/-s a,b`: comma-separated statuses, compared case-insensitively. A given `--status` replaces the default
@@ -276,8 +277,9 @@ The area rollup is offered as a library use case of `devkit_docs.features.eviden
    frontmatter `area`, THEN the rollup MUST raise `DOCS_AREA_UNKNOWN` (`AreaUnknownError`), its fix listing the areas
    those documents carry, the list `AreaListUseCase` returns for the same selection.
 4. **Capability rows**: the rollup MUST report each area capability with its status, its rule count, its planned and
-   partial rule counts by `CAP-DOCS-contract-evidence#computed-status` and its `entrypoints` count.
-5. **Evidence opt-in**: WHERE the `with_evidence` option is set, the rollup MUST add each capability's linked and
+   partial rule counts by `CAP-DOCS-contract-evidence#computed-status` and its `entrypoints` count. After the
+   capabilities it MUST report each invariant document of the area the same way, without an `entrypoints` count.
+5. **Evidence opt-in**: WHERE the `with_evidence` option is set, the rollup MUST add each such row's linked and
    unlinked rule counts from the evidence sources `CAP-DOCS-contract-evidence#evidence-report` runs; without it, the
    rollup MUST run no evidence source and report those counts as `null`. A collection that cannot run adds the warning
    `RULE_EVIDENCE_UNCOLLECTED` and reports those counts as `null`, and an unavailable source adds its
@@ -515,7 +517,7 @@ devkit docs graph detail h-8eaf6e86e4d93f09           # the citations behind a l
 devkit docs refs ADR-example --supersedes            # the decisions it supersedes, with replaced scope
 devkit docs refs ADR-example --supersedes --direction in  # the ADRs superseding it
 devkit docs resolve CAP-CORE-search UC-find-docs     # the path of each ID
-devkit docs resolve 'CAP-CORE-search#ranking'       # the path and line of one capability rule
+devkit docs resolve 'CAP-CORE-search#ranking'       # the path and line of one rule
 devkit docs refs 'CAP-CORE-search#ranking' --direction in  # who cites that rule
 devkit docs refs CAP-CORE-search                      # what it references
 devkit docs refs CAP-CORE-search --direction in       # what references it
@@ -548,7 +550,8 @@ include exact passage text. Section 3.5 covers `--offset` and `--limit`.
 
 `resolve` prints `[DOCUMENT: <id> kind= status= path=]`, with `alias=<alias>` appended when the argument was an
 alias, and for a rule ID
-`[CAP_RULE: <CAP ID>#<slug> document=<CAP ID> document_status= path= line= name=]`, with `alias=<alias>` appended
+`[CAP_RULE: <document ID>#<slug> document=<document ID> document_status= path= line= name=]` for a rule of either kind
+that has rules, with `alias=<alias>` appended
 when the document part was an alias; `list` prints
 `[DOCUMENT: <id> kind= status= path= [overlay fields] tasks= task_kind= planning_effort= dev_effort= severity= scope= target= namespace= title=]`, `tasks=` only on spec lines, `task_kind=`, `planning_effort=` and `dev_effort=` only on proposal lines, `severity=`, `scope=` and
 `target=` only on feedback lines, `namespace=` only with registered namespaces, and the overlay fields (3.6), such as
@@ -570,7 +573,7 @@ consumer across the selection, then the page lines. Each sentinel uses the field
 | `graph paths` | `hops` (`handle`, `count`, `source`, `source_path`, `source_rule`, `relation`, `target`, `target_path`, `fragments`: `fragment`, `count`, `rule_error`, `reason`, `proposed`; a key without a value is left out), `paths` (lists of handles), `total` (paths), `offset`, `limit`, `next`, `truncated`, `hidden` (depth 1 only), `notices` |
 | `graph changes` | `before_id`, `after_id`, `staged`, `namespace`, `history`, `groups`, `total`, `offset`, `limit`, `next`, `truncated`, `notices` |
 | `graph detail` | `occurrences`, `total`, `offset`, `limit`, `next`, `truncated`, `notices`; for a change also the five input keys of `graph changes` and `handle`; for a matrix route also `matrix`, `seed`, `direction` and `handle` |
-| `AreaRollupUseCase` (`AreaRollup.to_dict()`, no command) | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `linked` and `unlinked` are `null` without `with_evidence`, `active_work` is `null` without `active_work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `with_remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
+| `AreaRollupUseCase` (`AreaRollup.to_dict()`, no command) | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `invariants`, `invariant_rules`, `planned_invariant_rules`, `partial_invariant_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `invariants` (the same keys without `entrypoints`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `caps` to `partial_rules` count capabilities only, and an invariant document also stays in `documents`; `linked` and `unlinked` are `null` without `with_evidence`, `active_work` is `null` without `active_work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `with_remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
 | `choices` | `total`, `offset`, `limit`, `items` (`subject`, `source_scope`, `applicable_scope`, `owner`, `path`, `start_line`, `end_line`, `basis`, `status`, `source_link` and, with `--text`, `text`), `consumers` (`subject`, `source_scope`, `applicable_scope`, `owner`), `notices` |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 

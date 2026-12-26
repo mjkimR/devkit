@@ -1085,7 +1085,7 @@ def test_bundle_fix_writes_the_directory_id_and_area_without_moving_files(tmp_pa
 
 
 ROOTS = ["docs", "docs/packages/api"]
-_DIRECTORIES = "behavior/capabilities/, behavior/usecases/, behavior/ux/, system/architecture/, work/roadmap/, system/designs/, system/domain/, reference/operations/"
+_DIRECTORIES = "behavior/capabilities/, behavior/usecases/, behavior/ux/, system/architecture/, work/roadmap/, system/designs/, system/domain/, reference/operations/, direction/invariants/"
 
 
 def _capability(identifier: str, status: str, area: str = "a") -> str:

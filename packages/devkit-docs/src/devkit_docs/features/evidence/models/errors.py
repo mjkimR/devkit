@@ -5,7 +5,7 @@ ways ``devkit docs evidence`` cannot obtain the collected index, ``EVIDENCE_SOUR
 source (``CAP-DOCS-contract-evidence``). ``devkit docs show`` turns those into the warning
 ``RULE_EVIDENCE_UNCOLLECTED`` and reports a bad ``Entrypoints:`` path as ``RULE_ENTRYPOINT_INVALID``.
 ``EVIDENCE_SOURCE_UNAVAILABLE`` is the warning of a source that cannot run on this host, ``EVIDENCE_AREA_NO_MATCH`` the
-notice of an ``--area`` that keeps no capability, ``EVIDENCE_MARKER_INVALID`` the warning of
+notice of an ``--area`` that keeps no document, ``EVIDENCE_MARKER_INVALID`` the warning of
 ``devkit docs evidence`` for each invalid marker argument or evidence source key the collected index lists, and
 ``RULE_PLANNED_LINKED`` the notice of ``devkit docs evidence`` and ``devkit docs show`` for a ``planned``-marked rule
 with a counted test.
@@ -29,13 +29,13 @@ marker."""
 
 class ContractMarkerInvalidError(DocsError):
     """A ``contract`` marker has no argument, a keyword argument, a non-string argument or an argument that is not a
-    rule ID ``<CAP ID>#<slug>`` (``INPUT_ERROR``)."""
+    rule ID ``<document ID>#<slug>`` (``INPUT_ERROR``)."""
 
     code = "CONTRACT_MARKER_INVALID"
     input_error = True
     fix = (
-        'Pass one or more rule IDs as positional strings, e.g. @pytest.mark.contract("CAP-X-name#rule-slug"); '
-        f"{DEVKIT} docs list capability shows the capabilities"
+        'Pass one or more rule IDs as positional strings, e.g. @pytest.mark.contract("CAP-X-name#rule-slug") or '
+        f"INV-name#rule-slug; {DEVKIT} docs list capability and {DEVKIT} docs list invariant show the documents"
     )
 
 
@@ -96,12 +96,12 @@ class EvidenceSourceUnavailableWarning(DocsError):
 
 
 class EvidenceAreaNoMatchNotice(DocsError):
-    """``devkit docs evidence --area``: no area of the selected capabilities contains the text, so the report is empty
+    """``devkit docs evidence --area``: no area of the selected documents contains the text, so the report is empty
     (``NOTICE``); the message names the text and the ``fix`` the existing areas of the selection."""
 
     code = "EVIDENCE_AREA_NO_MATCH"
     level = Level.NOTICE
-    fix = f"Pass a text a capability's frontmatter area contains ({DEVKIT} docs list capability shows them)"
+    fix = f"Pass a text the frontmatter area of a document with rules contains ({DEVKIT} docs list shows them)"
 
 
 class RulePlannedLinkedNotice(DocsError):

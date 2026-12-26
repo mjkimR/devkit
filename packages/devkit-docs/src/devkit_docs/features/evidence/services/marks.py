@@ -1,8 +1,8 @@
 """The form of ``contract`` marks and the counting of a marked test, judged from mark forms only.
 
-``rule_arguments`` checks one ``contract`` mark: one or more positional strings, each a rule ID ``<CAP ID>#<fragment>``
-by the citation grammar (``models.ids.split_citation``); resolution is left to the document index. ``counting``
-classifies a test by its ``skip``, ``skipif`` and ``xfail`` marks without evaluating any condition
+``rule_arguments`` checks one ``contract`` mark: one or more positional strings, each a rule ID ``<document
+ID>#<fragment>`` by the citation grammar (``models.ids.split_citation``); resolution is left to the document index.
+``counting`` classifies a test by its ``skip``, ``skipif`` and ``xfail`` marks without evaluating any condition
 (``ADR-collected-rule-evidence``).
 """
 
@@ -65,11 +65,11 @@ def rule_arguments(mark: MarkUse) -> tuple[tuple[str, ...], tuple[FormProblem, .
 
 
 def rule_id_problem(written: str) -> str | None:
-    """Why ``written`` is not a rule ID ``<CAP ID>#<slug>`` by the citation grammar, or ``None`` when it is one."""
+    """Why ``written`` is not a rule ID ``<document ID>#<slug>`` by the citation grammar, or ``None`` when it is one."""
     if split_citation(written) is not None:
         return None
     reason = "names a document without a rule fragment" if "#" not in written else "is not a rule ID"
-    return f"{written} {reason}; expected <CAP ID>#<slug>"
+    return f"{written} {reason}; expected <document ID>#<slug>"
 
 
 def _problem(argument: str, message: str) -> FormProblem:

@@ -24,11 +24,11 @@ typed role relation fields on indexed materials:
 - in the quick references (the ID-free Markdown files the ``quick_references`` setting matches, by default
   ``docs/reference/development/``, ``guides/`` and the package and tool READMEs), every backtick-quoted ID must resolve, and one
   written with an alias is fixable; they are not added to the reference graph either;
-- a rule citation (``<CAP ID>#<fragment>``, ``ADR-rule-references``) whose fragment is not a valid slug or whose
+- a rule citation (``<document ID>#<fragment>``, ``ADR-rule-references``) whose fragment is not a valid slug or whose
   slug the resolved capability declares no rule for, in current documents, steering files and quick references; in
   historical files a stale rule citation is not reported (``ADR-capability-rule-ids`` rule 8).
 
-A capability rule's marker names no work item and yields no reference, so nothing in it is reported here; the
+A rule's marker names no work item and yields no reference, so nothing in it is reported here; the
 planned-rule hygiene notices surface a malformed marker (``ADR-bare-planned-markers``).
 
 References resolve through ``DocumentIndex.canonical``: a declared ID always wins, an alias only when exactly one
@@ -105,7 +105,7 @@ def _written(target: str, rule: str | None) -> str:
 
 def _fragment_problem(index: DocumentIndex, target: str, rule: str | None) -> tuple[str, str] | None:
     """The message and remediation for the fragment of a rule citation whose document part resolves; ``None`` for a
-    document reference or a fragment naming a rule the capability declares."""
+    document reference or a fragment naming a rule the document declares."""
     if rule is None:
         return None
     found = index.canonical(target)
@@ -114,13 +114,13 @@ def _fragment_problem(index: DocumentIndex, target: str, rule: str | None) -> tu
     if not is_rule_slug(rule):
         return (
             f"rule citation {target}#{rule} has no valid slug ([a-z0-9] words joined by '-')",
-            "Cite the rule as <CAP ID>#<slug>: use the explicit {#<id>} written after its bold name, else derive the"
+            "Cite the rule as <document ID>#<slug>: use the explicit {#<id>} written after its bold name, else derive the"
             " slug from that name by the Rule IDs steps of the capability-writing instruction",
         )
     if not index.rules_named(found[0], rule):
         return (
             f"{found[0].id} declares no rule {rule}",
-            "Correct the slug to a rule the capability declares; after a rule rename, cite its new ID",
+            "Correct the slug to a rule the document declares; after a rule rename, cite its new ID",
         )
     return None
 

@@ -80,7 +80,7 @@ table that names the owners is a capability rule.
 - Bad: the `shared-backlog` instruction gains the settled rules (user), so agents in every project with the docs bundle
   follow them, also without an invariant document.
 - Bad: `INV-` becomes a document prefix in every project. A code span such as `INV-1001` stays plain text, because an ID
-  needs a letter in its first word. A code span such as `INV-ACME-7` is reported as an unresolved ID.
+  needs a letter in its first word. A code span such as INV-ACME-7 is reported as an unresolved ID.
 - Bad: a frontend test source that declares its capabilities cannot link a rule of an invariant document.
 - Bad: an agent that works on a capability opens one more document. The trial found no gain in answers.
 - Bad: moving a subject costs a review against every source. Eight of 54 rules differed from their sources in the trial.

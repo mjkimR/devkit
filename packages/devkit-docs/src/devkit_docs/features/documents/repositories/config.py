@@ -100,7 +100,7 @@ def template() -> list[TemplateTable]:
                 ),
             ),
             path=("evidence", "sources"),
-            help="An evidence source: a suite pytest does not collect whose tests name capability rules.",
+            help="An evidence source: a suite pytest does not collect whose tests name rules.",
             array=True,
         ),
     ]

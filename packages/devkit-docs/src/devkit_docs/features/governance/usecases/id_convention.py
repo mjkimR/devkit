@@ -8,11 +8,12 @@ Checks the identifier targets:
 - feedback at ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<slug>.md`` or
   ``specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`` (``FB-<slug>``);
 - Living Spec documents, whose ID is the file stem: ``docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md``,
-  ``docs/behavior/usecases/<area>/UC-<slug>.md``, ``docs/behavior/ux/<area>/UX-<slug>.md``, ``docs/system/domain/<area>/DOMAIN-<slug>.md``
+  ``docs/behavior/usecases/<area>/UC-<slug>.md``, ``docs/behavior/ux/<area>/UX-<slug>.md``, ``docs/system/domain/<area>/DOMAIN-<slug>.md``,
+  ``docs/direction/invariants/<area>/INV-<slug>.md`` (a slug led by a word)
   (each with ``area: <area>``), ``docs/system/architecture/ARCH-[<NN>[-<n>]-]<slug>.md`` (``NN`` an arc42 chapter other
   than 09 and 12) and ``docs/reference/operations/OPS-<slug>.md``; a design is the bundle directory
   ``docs/system/designs/<area>/DESIGN-<slug>/`` whose ``design.md`` anchor declares the directory name as its ID and
-  ``area: <area>``. The formal role grammars (design, domain, operations) follow the kind table's layout.
+  ``area: <area>``. The formal role grammars (design, domain, operations, invariant) follow the kind table's layout.
 
 Formal role support (``role_artifacts``) is checked by path: every other file of a design bundle, at any depth, is
 ID-free support that names its parent; identified Markdown inside a bundle (a nested bundle anchor included) is a stray
@@ -410,6 +411,7 @@ _LIVING_GRAMMARS: dict[Kind, _Grammar] = {
     Kind.DESIGN: _role("Design", Kind.DESIGN),
     Kind.DOMAIN: _role("Domain", Kind.DOMAIN),
     Kind.OPERATIONS: _role("Operations", Kind.OPERATIONS),
+    Kind.INVARIANT: _role("Invariant document", Kind.INVARIANT),
 }
 
 

@@ -10,17 +10,17 @@ Contract-marked tests name rules, so each task's capability documents land with 
 
 ## Wave 1
 
-- [ ] [T-01] The kind in the document model, the lookup and the document rules
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/src/devkit_docs/features/governance/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/`, `packages/devkit-docs/tests/unit/features/documents/`, `packages/devkit-docs/tests/integration/features/documents/`, `packages/devkit-docs/tests/integration/features/governance/`, `docs/behavior/capabilities/documents/CAP-DOCS-document-model.md`, `docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md`, `docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md`
+- [x] [T-01] The kind in the document model, the lookup and the document rules
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/src/devkit_docs/features/governance/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/`, `packages/devkit-docs/tests/unit/features/documents/`, `packages/devkit-docs/tests/integration/features/documents/`, `packages/devkit-docs/tests/integration/features/governance/`, `docs/behavior/capabilities/documents/CAP-DOCS-document-model.md`, `docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md`, `docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md`, `docs/direction/invariants/delivery/INV-request-ownership.md`, `docs/decisions/records/2026-12/20261226-invariant-documents.md`
   - _Requirements: AC-01, AC-02, AC-03, AC-15_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/unit/features/documents packages/devkit-docs/tests/integration/features/documents packages/devkit-docs/tests/integration/features/governance packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules_
-- [ ] [T-02] Evidence, `docs show` and the area rollup for rules of both kinds
+- [x] [T-02] Evidence, `docs show` and the area rollup for rules of both kinds
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/evidence/`, `packages/devkit-docs/src/devkit_docs/adapters/`, `packages/devkit-docs/tests/unit/features/evidence/`, `packages/devkit-docs/tests/integration/features/evidence/`, `packages/devkit-docs/tests/integration/adapters/`, `docs/behavior/capabilities/documents/CAP-DOCS-contract-evidence.md`
   - _Requirements: AC-04, AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/unit/features/evidence packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/integration/adapters_
-- [ ] [T-03] Listing and linking of the kind in the viewer
+- [x] [T-03] Listing and linking of the kind in the viewer
   - **_Boundary**: `extensions/devkit-viewer/`, `docs/behavior/capabilities/viewer/CAP-VIEW-repository-viewer.md`
   - _Requirements: AC-01_
   - _Depends-On: none_
@@ -68,3 +68,13 @@ Contract-marked tests name rules, so each task's capability documents land with 
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/integration/bundles/docs/test_shared_backlog.py_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `fc09efb64`; observed base `main` at `1de8e414b` (merge base); tasks T-01, T-02, T-03.
+
+1. Changes by file and task: T-01 (orchestrator) kind table, ID grammar, relation field and support checks, with the capability texts; T-02 `features/evidence/`, `adapters/pytest_plugin.py`; T-03 `frontend/src/`, rebuilt page. `.devkit/installation.json` (sync output).
+2. Plan deviations and reasons: `INV-request-ownership` lands now with `status: planned`, because the accepted ADRs and the blueprint cite it and `RULE-document-reference` refuses the commit otherwise; T-08 completes it and sets it active. The kind row stands last and not after `CAP`, so the order of the earlier kinds stays. A replaced rule keeps its old name. The rollup JSON also keeps an invariant document in `documents`, so present readers lose nothing.
+3. Checks: `just test-affected` 5392 passed; `just lint-check`, `just check`, `uv run devkit rules check` passed; `just viewer lint`, `check`, `test` (301) and `build` passed; viewer Python tests 139 passed. Not run: a browser check of the viewer, because no screen changed and the leaf has no browser.
+4. Remaining issues: none. The viewer links no rule citation of either kind, as before.
+5. Next-wave inputs: `definition(kind).rules`; support files of an invariant document are found by `role_artifacts.support_of`; the subject section is the H2 `Subject` with an optional number.

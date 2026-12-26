@@ -9,4 +9,4 @@ from devkit_docs.features.governance.usecases.capability_rule_ids import Capabil
 
 
 class CapabilityRuleIdsRule(_Implementation):
-    """Every bold-named capability rule has a valid slug of its own."""
+    """Every bold-named rule of a capability or invariant document has a valid slug of its own."""

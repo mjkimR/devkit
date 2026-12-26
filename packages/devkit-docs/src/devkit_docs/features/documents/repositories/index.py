@@ -22,8 +22,8 @@ target to its document: a declared ID always wins, and an alias resolves only
 when exactly one document declares it and none has it as its ID. Every lookup
 of the index goes through it.
 
-A capability's rules come with its parse (``models.rules``). ``lookup_rule``
-resolves ``<CAP ID>#<slug>`` through ``canonical`` for the document part, then by
+The rules of a capability or invariant document come with its parse (``models.rules``). ``lookup_rule``
+resolves ``<document ID>#<slug>`` through ``canonical`` for the document part, then by
 slug among that document's rules (``ADR-rule-references``); rules have no aliases.
 """
 
@@ -435,12 +435,12 @@ class DocumentIndex:
         return [rule for rule in document.rules if rule.slug == slug]
 
     def lookup_rule(self, written: str) -> tuple[Document, Rule, str | None]:
-        """The capability and the one rule ``written`` (``<CAP ID>#<slug>``, the document part an ID or an alias) names,
+        """The document and the one rule ``written`` (``<document ID>#<slug>``, the document part an ID or an alias) names,
         and the alias used. The document part fails as ``lookup`` does; then ``UnresolvedRuleError`` for a fragment
         that is not a valid slug or that no rule declares, ``DuplicateRuleError`` when several rules share it."""
         cited = split_citation(written)
         if cited is None:
-            raise UnresolvedRuleError(f"{written} is not a rule ID <CAP ID>#<slug>", target_files=[written])
+            raise UnresolvedRuleError(f"{written} is not a rule ID <document ID>#<slug>", target_files=[written])
         document_id, slug = cited
         document, alias = self.lookup(document_id)
         if not is_rule_slug(slug):
@@ -473,7 +473,7 @@ class DocumentIndex:
 
     @staticmethod
     def rule_id(document: Document, rule: Rule) -> str:
-        """The canonical ID of ``rule`` of ``document``: ``<CAP ID>#<slug>``."""
+        """The canonical ID of ``rule`` of ``document``: ``<document ID>#<slug>``."""
         return rule_id(document.id, rule.slug)
 
     def outgoing(self, document: Document) -> dict[str, list[Reference]]:

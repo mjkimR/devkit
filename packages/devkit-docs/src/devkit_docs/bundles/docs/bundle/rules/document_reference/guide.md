@@ -49,13 +49,13 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   reported in current documents, decision records (ADRs and PADRs) included. A document mentioning its own alias is not reported.
 - **Declarations**: the duplicate-ID, shared-slug and alias checks (shape and collisions) cover every targeted
   document, materials and completed specs included.
-- **Rule citations**: a capability rule is cited as `` `<CAP ID>#<slug>` `` (or in brackets): a reference to the
+- **Rule citations**: a rule of a capability or invariant document is cited as `` `<document ID>#<slug>` `` (or in brackets): a reference to the
   capability that also names one of its rules, the slug written in the rule's explicit `{#<id>}` or else computed
   from its bold name. In documents, steering files and quick references the fragment must be a valid slug (`[a-z0-9]`
   words joined by `-`) of a rule the resolved capability declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
   completed spec or a material is not reported; one in a bundle asset, a source comment or a docstring is outside the
   rule. Only the `CAP` prefix takes a fragment.
-- **Planned markers**: a capability rule's `[planned]` marker names no document. Text after the keyword of a
+- **Planned markers**: a rule's `[planned]` marker names no document. Text after the keyword of a
   malformed `[planned: <ID>]` is no reference, so this rule neither reports nor rewrites it; where a hygiene
   extension is installed, `devkit rules check -p hygiene` shows the malformed marker as a notice.
 
@@ -72,9 +72,9 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 - A `depends_on` chain that returns to a milestone, reported on each targeted milestone in the cycle: `milestone
   dependency cycle includes <ID>`.
 - `[ID]` in prose (fixable): `` prose reference <ID> must be written `<ID>`, not [<ID>] ``; a bracket rule citation
-  reads the same with `<CAP ID>#<slug>`.
-- A rule citation whose fragment is not a valid slug: `rule citation <CAP ID>#<fragment> has no valid slug ([a-z0-9]
-  words joined by '-')`; or whose slug the capability does not declare: `<CAP ID> declares no rule <slug>`.
+  reads the same with `<document ID>#<slug>`.
+- A rule citation whose fragment is not a valid slug: `rule citation <document ID>#<fragment> has no valid slug ([a-z0-9]
+  words joined by '-')`; or whose slug the document does not declare: `<document ID> declares no rule <slug>`.
 - A `PROP-<slug>` reference in a current document that no longer resolves while exactly one formal `SPEC-<slug>` exists
   (fixable), typically added on another branch after the handoff: `` <ID> was handed off; reference `SPEC-<slug>` ``.
 - A reference to an ID no document declares: `no document has the ID <ID>`; or that several declare: `<ID> is declared
@@ -115,7 +115,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   it; replace a document link with the target's ID; remove an already handed-off proposal or rename it to an unused
   slug; remove a `depends_on` edge to break a cycle; keep a colliding alias on one document only, and correct a
   malformed `aliases` item to a previous ID of the document with its own prefix. Correct a rule citation's slug to a
-  rule the capability declares (`devkit docs resolve <CAP ID>#<slug>` confirms it); after a rule rename, cite the new
+  rule the document declares (`devkit docs resolve <document ID>#<slug>` confirms it); after a rule rename, cite the new
   ID.
 - **Related**: before renaming a document, read the `docs:living-spec-writing` instruction (References) for the
   rename steps.
