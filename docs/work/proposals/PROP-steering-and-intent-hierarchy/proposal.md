@@ -2,7 +2,8 @@
 id: PROP-steering-and-intent-hierarchy
 title: "Read project Steering before design choices and trace applicable Intent"
 summary: "Give designers the project's goals before they compare options. Let them find every applicable Intent for a feature and trace the purposes behind it without duplicating files."
-status: reviewing
+status: draft
+needs_decompose: true
 workflow: sdd-proposal
 created_at: 2026-12-26
 milestone: MS-human-decisions
@@ -101,3 +102,8 @@ Reconcile `ADR-steering-documents`, `ADR-purpose-grouped-docs` and `ADR-intent-r
 limits in `ADR-human-decision-authority`. Check existing paths and callers against `CAP-DOCS-document-model`
 §3.1 and `CAP-DOCS-document-lookup` §§3.10–3.11. Account for existing project, package and area Steering
 and preserve the sources of settled choices when changing their representation.
+
+## Planning decision
+
+The user chose two independent proposals. Return this draft to Backlog for decomposition.
+See `materials/20261226-steering-and-intent-hierarchy-split.md` for boundaries and evidence.
