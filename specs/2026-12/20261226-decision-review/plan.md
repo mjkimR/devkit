@@ -32,8 +32,12 @@ Design decisions carried from Planning:
 2. Item 4 of `challenger` is extended instead of adding an item 8. A lost decision is a contract conflict.
 3. The comparison is cumulative without an edit history, because the state after the change contains every earlier edit.
 
-Deviation from the drafted section: a lookup that finds no decision says "stop here" instead of "Go on and report
-nothing", so that an ordinary change ends the comparison at step 2.
+Deviations from the drafts in `target-docs.md`:
+
+1. A lookup that finds no decision says "stop here" instead of "Go on and report nothing", so that an ordinary change ends
+   the comparison at step 2.
+2. Step 5 of `planning.md` keeps "in `proposal.md`", because `test_role_contracts.py` checks where `dev_effort` stands. Two
+   other phrases of that step are shorter instead, with the same meaning.
 
 Formal responsibilities: architecture, use cases, domain, design and operations are unaffected for the reasons in section 4
 of `target-docs.md`.

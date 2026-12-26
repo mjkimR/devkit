@@ -8,7 +8,7 @@ plan: PLAN-decision-review
 
 Contract-marked tests name rules, so Task 1 writes the capability rules its tests check.
 
-- [ ] **Task 1**: The section, its five readers, the capability rules and the tests
+- [x] **Task 1**: The section, its five readers, the capability rules and the tests
   - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/tiers.md`, `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`, `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`, `docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md`, `docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-08_
   - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles`
