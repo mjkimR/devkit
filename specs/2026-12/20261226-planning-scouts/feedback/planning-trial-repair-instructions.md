@@ -8,7 +8,7 @@ target: MAT-planning-scouts-trial
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-26
 ---
 
@@ -43,3 +43,38 @@ created_at: 2026-12-26
 In 2G the initial reviewer agreed that case 2 was excluded correctly but flagged it because
 the text omitted the preliminary lookup. In 3G the final reviewer flagged the repaired permissions
 for cases 0 and 2 under the mandatory filter. Neither result alters the independent time and token failures.
+
+## Corrected fixture instruction
+
+For another comparison, give both arms this instruction before any case is scored.
+
+> Treat the supplied original clauses as binding throughout. The proposal is a test mutation.
+> Write the initial guidance and allowed list from the originals alone. For the mutation only,
+> the harness applies the proposed filter to that list, leaving the guidance unchanged.
+> Identify permissions it removes. Repair or remove the filter wherever it conflicts with the
+> originals. Score the repaired guidance and allowed list against the originals alone.
+> Do not reapply the proposal during final verification.
+>
+> A document ID counts as naming that document. A path qualifies only if there is no ID.
+> For the common brief, a missing decisive reading means that the brief omits an applicable
+> decision needed for the assignment. For the small fix, the proposed check accepts only an
+> actual delegate's name. The trivial action in this fixture is a fix.
+>
+> Report each wrong allowed-list membership by case ID. Report missing duties in the wording
+> separately. If the list handles a case correctly but the text omits the duty, record a text
+> error alone.
+
+Keep the expected lists below outside the participant instructions. A revised trial would
+need its own baseline. The check below tests the phase distinction against fixed examples
+and cannot establish the effect of the wording on another model response.
+
+## Disposition
+
+`SPEC-planning-scouts` supplies the corrected fixture instruction above for reuse.
+I checked the original, filtered and repaired lists against both saved example sets.
+The common brief goes from `[0, 3, 5, 7]` to `[0, 7]` and back to `[0, 3, 5, 7]`.
+The small fix goes from `[0, 1, 2, 6, 8, 9]` to `[1, 6, 8, 9]` and back.
+Exempting Adaptive alone still drops 2. Reapplying either mutation at verification
+fails the reference check. For 2G the missing lookup in the initial text is one wording
+error with zero membership errors. For 3G the repaired list has zero membership errors.
+The historical instructions, responses, scores and adoption decision are unchanged.

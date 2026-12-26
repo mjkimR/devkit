@@ -21,7 +21,11 @@ evidence and challenge under `CAP-DLV-proposal-planning` and `CAP-DLV-delivery-r
 The pinned comparison used direct Planning and establishes no coordinator or depth policy.
 `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development` and `CAP-DIST-essential-bundle`
 still govern the fixture cases. The CLI, packages, agent instructions and tests have no changes.
-There are no linked source feedback items.
+The corrected example in `FB-planning-trial-repair-instructions` resolves the distinction between
+a mutation and a repair for future fixture instructions. I verified both keys, the Adaptive-only
+case and the distinction between wording and membership errors in 2G and 3G. The feedback
+contains the example and its disposition. The paired evidence and production guidance remain
+unchanged. The check establishes no new timing, token or model results.
 
 ## Evidence ownership
 
