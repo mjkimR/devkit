@@ -1,0 +1,21 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T06:39:20.091013Z'
+status: completed
+summary: The Adaptive entry and its capability identify the Host as the orchestration owner. A focused lexical query surfaced both its discretion and the explicit delegation exception.
+findings:
+- issue: A pathless small-fix query led to the Adaptive capability. The entry leaves orchestration to the Host, while explicit /orchestrate delegates the fix and test.
+  evidence: docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md:6,14,114-116, packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/SKILL.md:14, docs/decisions/records/2026-12/20261224-adaptive-host-discretion.md:35-40, docs/decisions/records/2026-12/20261224-active-orchestrate-delegation.md:65-76
+  failure_condition: A search may miss either decision or an entry or source clause may change.
+  suggested_action: Use the capability and entry to locate the owner and check both clauses at source.
+  resolution: open
+assumptions:
+- Codex emulated read boundaries with explicit paths and unchanged HEAD, index digest and working tree. Query results are leads only.
+unverified_areas:
+- The scout did not compare both model environments or prove complete recall.
+checks: {}
+diff_scope:
+  base: f81e486920d1fcd9fb2d692dd1c7e124d5c425d9
+  head: f81e486920d1fcd9fb2d692dd1c7e124d5c425d9

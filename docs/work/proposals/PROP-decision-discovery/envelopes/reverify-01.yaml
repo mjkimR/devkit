@@ -1,0 +1,16 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T06:43:30.903044Z'
+status: completed
+review: challenger-01.yaml
+summary: The planner checked the revised steps and AC-04 against the cancellation fixture and SPEC-decision-review AC-09. A lexical miss now triggers targeted area, subject and Intent summary checks before briefing or concluding absence, even without a pending question. The full listing stays reserved for user questions.
+findings:
+- issue: Discovery can miss an unadopted Intent record before issuing a brief.
+  evidence: docs/work/proposals/PROP-decision-discovery/proposal.md:64-76, docs/work/proposals/PROP-decision-discovery/target-docs.md:59-63, packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py:17-72, specs/2026-12/20261226-decision-review/spec.md:137-143
+  failure_condition: The owner declares an unrelated subject, no feature adopts the relevant record, lexical search misses its ADR and the planner intends to brief a worker without asking the user.
+  suggested_action: Check unadopted Intent records by area and subject, including area-free records, before briefing or reporting no decision on an unresolved effect. Extend the fixture with a lexical miss and no question.
+  resolution: resolved
+  severity: P2
+checks: {}
