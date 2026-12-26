@@ -1,0 +1,27 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:28:24.306395Z'
+status: completed
+summary: Independent reviewer verified four capabilities, three use cases, delivery strategy, Adaptive Intent and three ADRs. Timing, reuse, authority, scope, adoption and supersessions match. The shared asset inventory omits the new reading reference.
+findings:
+- issue: The development bundle inventory omits the shared project Steering reference.
+  evidence: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:298 omits project-steering.md despite lines 256–271 and packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py:78,144,159.
+  failure_condition: A maintainer reproducing the shared context from the inventory lacks the document required before design.
+  suggested_action: Add project-steering.md to the shared references in section 4.1.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated fresh read-only reviewer. Caller verified matching working tree 3e006be8c3d1920fed19f9dbc090ca67acbee51e including the pending reflection, HEAD and real index digest a04848a1ddfb. No native confinement.
+- No outside reads, changes or probes reported.
+unverified_areas:
+- No independent user sessions or long test reruns.
+checks:
+  task: PASS original SDD task identity and policy confirmed
+  diff: PASS HEAD and git diff --check matched through pending snapshot
+  targets: PASS 12 reflected targets matched reconcile.md
+  tests: SKIP reverify-01.yaml reports 88 docs bundle tests at 9112e9c7db7629b196e678d57ba0a342c6c71d21
+diff_scope:
+  base: 8a39f39d97a94df320b0a3d1bc14d59e8ce21b4f
+  head: afece432bd9511239faffbeecead23b18c25e8bc
