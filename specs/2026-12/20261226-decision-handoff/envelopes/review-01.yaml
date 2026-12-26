@@ -1,0 +1,23 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:38:50.321997Z'
+status: completed
+summary: Six scenarios and nine task links verified. The required delegate validator blocks inline work and the optional version accepts both paths. Initial dispatch assumes a finished plan. No check weakened.
+findings:
+- issue: The first Development assignment requires task and plan links its recipient must still create.
+  evidence: skills/spec-delegate/references/payload.md:31–38 and skills/spec-plan/SKILL.md:8–15 require a finished plan. At 68db86384 the feature plan has no §6. features/proposals/usecases/specs.py:182–214,456–459 omits both files for a bugfix.
+  failure_condition: The first handoff or a direct bugfix can trigger unnecessary recovery despite available originals and criteria.
+  suggested_action: Use available criteria and originals for specification, fill missing coverage and require completed links only before implementation or reproduction. Check both skeletons.
+  resolution: open
+  severity: P2
+assumptions:
+- Independent reviewer under emulated boundaries. Snapshots matched. Supplied checks and replay inputs were visible, with no reported outside reads.
+checks:
+  diff: PASS git diff --check and HEAD verified
+  tests: SKIP developer supplied 3117 affected tests and 78 focused on 637e5f574b18bb50d15ba3b81af216eb5d510ff2
+  lint: SKIP developer supplied lint, type, sync and CI rules results on 637e5f574b18bb50d15ba3b81af216eb5d510ff2
+diff_scope:
+  base: 68db8638407d1875e34fe93aa5369e1feba2ed98
+  head: 637e5f574b18bb50d15ba3b81af216eb5d510ff2

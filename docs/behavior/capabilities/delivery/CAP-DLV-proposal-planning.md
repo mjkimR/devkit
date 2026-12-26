@@ -377,6 +377,11 @@ removes it.
 42. **Purpose compared before the turn ends**: WHEN a Planning turn ends at any effort, the Planning runner MUST have
     compared the finished proposal with its purpose.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+43. **Decision readings in criteria**: WHEN a settled decision governs a proposed change, the Planning runner MUST
+    record its trigger, protected outcome, exceptions, accepted cost, open choices, original clause to read before
+    editing and observable check in an Acceptance Criteria scenario.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/templates/proposal.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
 
 ### 3.1 Planning feedback retirement
 

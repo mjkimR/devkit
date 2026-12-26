@@ -1,6 +1,6 @@
 # How the reading reaches the edit
 
-Evidence for `PROP-decision-handoff` at `28596e6c7`. The scout checked the stage order and proposed mapping
+Evidence for the original proposal of `SPEC-decision-handoff` at `28596e6c7`. The scout checked the stage order and proposed mapping
 at `ea676cffe`. This is a source trace. Development verifies the actual read and resulting edit.
 
 | Transition | Evidence | Failure to test |

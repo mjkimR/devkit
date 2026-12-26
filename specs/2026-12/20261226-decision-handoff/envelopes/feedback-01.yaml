@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:44:29.225446Z'
+status: completed
+summary: Reviewed the Unit, source diff, replay and verification. The template placement, size and initial dispatch issues were fixed in scope. No outstanding feedback or directly linked open sources.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0

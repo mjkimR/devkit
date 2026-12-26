@@ -19,6 +19,8 @@ of `sdd-spec-bugfix`), keeping its frontmatter. A bugfix bundle has none yet: cr
   `docs/` paths initially. Use `(sync output)` boundary notes only on sequential lists. In a wave graph, record orchestrator-owned tracked sync outputs in the handoff.
 - `_Requirements: AC-01, AC-02_` on a child line indented two spaces links the scenarios the task serves; a task
   covers every `[AC-NN]`.
+- Follow each affected task’s `_Requirements:` IDs to `spec.md` §4, the original reading in `plan.md` §1 and the
+  check in §6. Repair missing links before assigning the task or starting it yourself.
 - Tasks hold implementation and verification only. Review, Living Spec sync and a bugfix's envelopes are stage
   evidence; the reproduction test is a task.
 - Exception: if a task's tests carry `@pytest.mark.contract` markers naming a rule that exists only as a

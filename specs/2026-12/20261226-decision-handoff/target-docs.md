@@ -2,7 +2,7 @@
 id: PROP-decision-handoff-target
 title: Target Living Spec Structure for PROP-decision-handoff
 status: draft
-proposal: PROP-decision-handoff
+proposal: SPEC-decision-handoff
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md
