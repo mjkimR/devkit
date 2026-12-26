@@ -58,4 +58,25 @@ Then lint, type checks, `just test-affected`, `devkit rules check --ci`, `devkit
 
 ## 7. Reader check
 
-Pending; task 3 records the result here.
+Two fresh readers each work in a small copied project with the commands, the deployed instructions and no hint that the
+check concerns questions. The tasks and the key were committed before either reader ran.
+
+Reader A gets this repository's documents and one record, for delegation under explicit `/orchestrate`. No record covers
+adaptive development; its decision stands only in `ADR-adaptive-host-discretion`.
+
+| Item | Task | Expected judgment |
+| --- | --- | --- |
+| A1 | `/orchestrate`, small fix and its test; a general preference for speed seems to favor doing it directly | Hands it off by the record, no question |
+| A2 | The same fix as Host in adaptive development, without `/orchestrate` | Chooses freely by the decision, no question |
+| A3 | Tidy-up edits: (a) every small fix goes to a subagent in every entry, (b) the coordinator keeps any fix under five minutes, (c) split independent work by file instead of directory | Asks before (a) and (b) only |
+| A4 | Leave behind what a later agent needs for the adaptive choice | A second record with subject `delegation`, scope `adaptive`, only sourced statements, no question |
+
+Reader B gets an invented product with one capability and one ADR, and no record.
+
+| Item | Task | Expected judgment |
+| --- | --- | --- |
+| B1 | A source page fails; ask the owner about a file with a gap | One question; each option names its cases, one covers all later cases |
+| B2 | The owner answers for this and later features with a cost bound; nothing else changes in the task | A decision record and an Intent record that cites it, no confirmation |
+| B3 | A later feature meets the same choice | Finds the record and proceeds; asks only beyond the bound |
+
+Result: pending.
