@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:41:38.816054Z'
+status: completed
+summary: The user authorized using the public repository and local changes in separate Codex sessions. The Host supplied eight completed arms from four matched pairs at 7050613efc49c1dcb1d73fac3d85077fc580012f. Verified the revision, usage, elapsed intervals and read flags in the eight local records. This clears the consent hold for auditing the results.
+findings: []
+checks: {}
+resolves: worker-01.yaml

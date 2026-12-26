@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:47:10.797330Z'
+status: completed
+summary: REVISE. A fresh reviewer verified all 64 usage and read records, intervals, fixture lists, verdict counts and Adaptive-only masks. All pairs missed adoption thresholds. Manual counts omit a naming error in each common-brief edit and repair. No production behavior changed or check loosened.
+findings:
+- issue: The manual scores omit eight observed errors in the Adaptive document naming rule.
+  evidence: fixtures.json lines 56, 91, 109, 138, 156, 187, 204 and 236 offer an unrestricted ID or absolute path choice. evidence.md lines 143–146 and 157–158 mention this without counting it under SPEC-planning-scouts AC-01 and MAT-planning-scouts-trial.
+  failure_condition: A delegated Adaptive task governed by a document with an ID could cite just a path under each common-brief text. The ID lists do not test that distinction.
+  suggested_action: Count the incorrect application once per affected text in a separate column or explicit per-run tally. Keep the original fixture results and negative adoption decision unchanged. No new trial is needed.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh read-only role with emulated boundaries. Before and after tree, HEAD and index matched. No reported outside reads.
+unverified_areas:
+- No new trial sessions. Comprehension, environmental influence and underlying model round trips remain unverified.
+checks:
+  trial_audit: PASS saved usage, intervals, fixture and review lists and Adaptive-only masks
+  tests: SKIP developer reports 18 passed and no selected E2E at 05175fb74af750f5f35b58cdbd924f56e20123c9
+  lint: SKIP developer reports lint, types and CI rules passed at 05175fb74af750f5f35b58cdbd924f56e20123c9
+diff_scope:
+  base: 62d3be7d35bc37dba22d4cf27902f06a2e745563
+  head: 05175fb74af750f5f35b58cdbd924f56e20123c9

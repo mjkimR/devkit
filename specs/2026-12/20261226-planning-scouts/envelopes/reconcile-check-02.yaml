@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:51:30.208756Z'
+status: completed
+summary: Developer rechecked the complete Unit range after adding the verified disposition of FB-planning-trial-repair-instructions. The independent no-impact finding in reconcile-check-01 stands. All changes since that review are Unit records and the example is confined to feedback. The historical result, guidance and contracts are unchanged.
+findings: []
+assumptions:
+- Medium follow-up verification. Only the trial feedback example and traceability records were added after independent review.
+unverified_areas:
+- No estimate of the corrected instructions on future model runs.
+checks:
+  fixtures: PASS two reference keys, mutation and repair distinction, Adaptive exemption, 2G and 3G
+  scope: PASS 12 Unit files only, zero entrypoint pairs, no historical fixture changes since independent reconciliation
+  lint: PASS feedback rules and git diff --check
+diff_scope:
+  base: 62d3be7d35bc37dba22d4cf27902f06a2e745563
+  head: 1354fffad35c455705e08a2afde85b4138b45622
