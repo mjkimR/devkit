@@ -1,13 +1,13 @@
 ---
-id: PADR-planning-alternatives
+id: ADR-planning-alternatives
 title: Assess alternatives before applying execution limits
 summary: For SDD options that a rule would exclude, we separate the human commitment, current execution limit and open means in the existing scenario, to preserve both protection and discretion, accepting a targeted source and review check.
-proposal: PROP-decision-scope-in-planning
-status: draft
+proposal: SPEC-decision-scope-in-planning
+status: accepted
 created_at: 2026-12-26
 ---
 
-# [PADR-planning-alternatives] Assess alternatives before applying execution limits
+# [ADR-planning-alternatives] Assess alternatives before applying execution limits
 
 ## 1. Context & Problem Statement
 

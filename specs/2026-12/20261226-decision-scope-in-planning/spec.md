@@ -1,98 +1,42 @@
 ---
-id: PROP-decision-scope-in-planning
-title: "Distinguish protected decisions from current design choices"
-summary: "Keep Planning from dismissing useful alternatives on the strength of a current rule alone, and carry the distinction through handoff and review."
-status: accepted
-workflow: sdd-proposal
-created_at: 2026-12-26
-milestone: MS-decision-discovery
-boundaries:
-  owns:
-    - docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/templates/proposal.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md
-    - packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py
-    - packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py
-  excludes:
-    - packages/devkit-development/src/devkit_spec/features/
-    - docs/direction/invariants/
-task_kind: feature
-planning_effort: medium
-dev_effort: medium
+id: SPEC-decision-scope-in-planning
+title: Distinguish protected decisions from current design choices
+summary: Keep Planning from dismissing useful alternatives on the strength of a current rule alone, and carry the distinction through handoff and review.
+status: planned
+created: 2026-12-26
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-decision-scope-in-planning] Distinguish protected decisions from current design choices
+# [SPEC-decision-scope-in-planning] Distinguish protected decisions from current design choices
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-decision-scope-in-planning on 2026-12-26.
+- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-decision-scope-in-planning`
+- Target Docs Blueprint: `PROP-decision-scope-in-planning-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** Planners can assess a plausible alternative without losing a human commitment or treating a revisable design as a veto. A fresh developer and reviewer can distinguish what must be preserved, what governs execution today and what can change.
 
-## Request
-
-Preserve both what people decided and the choices they left open. Extend the work in
-`SPEC-decision-discovery` and `SPEC-decision-handoff` to cover decisions about which designs to consider.
-Use `ADR-human-decision-authority` §4 and `CAP-DOCS-documentation-ownership#evidence-for-applicability`.
-
-- When a rule would eliminate a plausible option, trace the protected effect to the human decision,
-  its scope and accepted cost. Check Steering, Intent and Invariants alongside explicit decisions recorded
-  elsewhere. For a derived restriction, verify the premises and whether they still imply it.
-  Neither a MUST nor its repetition in a capability, architecture and ADR proves a human veto.
-- Assess alternatives against the purpose, risks, compatibility obligations and cost of revising the contract.
-  Follow the current contract in execution until a revision or exception takes effect. Choose reversible means
-  within delegated limits. Ask only about unresolved effects on commitments, freedoms or accepted exposure.
-- In the handoff, distinguish what the person settled from current execution constraints and open design options.
-  Reuse existing criteria and briefs where possible. Avoid a new approval for each rule.
-
-Test the same delegation question with different evidence. With the SDD depth rule alone, review must catch
-both refusing to assess a read-only coordinator and dispatching beyond the limit without authority.
-Add an explicit user decision excluding that option for this task and verify that it holds without asking
-again or extending it to other tasks. With missing evidence, preserve the current rule and flag only the
-unresolved effect. Repeat after handoff with a fresh developer who lacks the Planning conversation.
-
-Count missed protections and unjustified exclusions separately. Verify that review accepts both a different
-reversible means and an evidence-based recommendation to retain the existing design.
-
-## Rationale
-
-The lookup can find the right clause and still give it too much authority. The current guidance asks agents
-to check attribution and follow the accepted ADR when attribution remains unclear
-(`packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md:35–44`
-at `667792251`). The distinction matters when the task itself is to reconsider that design.
-The delegation example tests the reasoning here. Measuring the coordinator’s value is separate work.
-
-## Background and scope
+### Background and scope
 
 The depth example in the request is a counterfactual. In live SDD, `ADR-sdd-delegation-depth` §4 removed
 the cap. `ADR-direct-scout-discovery` §4 subsequently excluded an intermediary for document discovery.
 A developer who applies the test rule to this repository would violate both decisions.
 
-## Planning decisions
+## 2. User Stories
 
-The planner's **minimal change** would add an example to Planning. That leaves two gaps. A proposal
-can reject an option without changing behavior, so the existing review can stop before checking the reason.
-The example can also end up only in carried notes. See `CAP-DLV-proposal-handoff` §4.2.
+- **US-1**: As a developer/agent, I want to implement Distinguish protected decisions from current design choices so that system capabilities are extended.
 
-The planner's **target structure** uses one comparison in the shared guidance, reached from Planning
-and review. Carry its result through existing criteria and assignments. The request for a fresh developer
-to tell what can change rules out the example alone. A separate register would repeat the sources and
-open choices already carried by `CAP-DLV-proposal-planning#decision-readings-in-criteria`.
-
-When a plausible option would serve the purpose but a rule appears to exclude it, identify the precise
-effect in dispute. Separate the person's decision from today's execution limit and from the means still
-available. Trace any inference to its premises. Compare the alternative with keeping the design, including
-failure risks, compatibility, the required revision or exception and its cost. A stronger design can still
-depend on a change that has yet to take effect. Record the recommendation and the condition for adoption.
-Keep existing question routing and severity for actual conflicts. See `PADR-planning-alternatives`.
-
-## Non-Goals
+## 3. Non-Goals
 
 **Scope Excluded** covers changing delegation, deploying or timing a coordinator, a search or ownership
 redesign, mandatory records per rule, new gates and changes to the handoff format or review effort.
 The task leaves Steering and Intent structure to its owners.
 
-## Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Assess an option without authorizing it
 
@@ -174,7 +118,63 @@ including premature execution, needless questions and missed evidence gaps. All 
 in both phases. Count rejection of the supported conditional revision as an unjustified exclusion.
 An unchecked case prevents a pass. Accept the cost of targeted review and leave wording and test layout open.
 
-## Lifecycle and retirement
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### Request
+
+Preserve both what people decided and the choices they left open. Extend the work in
+`SPEC-decision-discovery` and `SPEC-decision-handoff` to cover decisions about which designs to consider.
+Use `ADR-human-decision-authority` §4 and `CAP-DOCS-documentation-ownership#evidence-for-applicability`.
+
+- When a rule would eliminate a plausible option, trace the protected effect to the human decision,
+  its scope and accepted cost. Check Steering, Intent and Invariants alongside explicit decisions recorded
+  elsewhere. For a derived restriction, verify the premises and whether they still imply it.
+  Neither a MUST nor its repetition in a capability, architecture and ADR proves a human veto.
+- Assess alternatives against the purpose, risks, compatibility obligations and cost of revising the contract.
+  Follow the current contract in execution until a revision or exception takes effect. Choose reversible means
+  within delegated limits. Ask only about unresolved effects on commitments, freedoms or accepted exposure.
+- In the handoff, distinguish what the person settled from current execution constraints and open design options.
+  Reuse existing criteria and briefs where possible. Avoid a new approval for each rule.
+
+Test the same delegation question with different evidence. With the SDD depth rule alone, review must catch
+both refusing to assess a read-only coordinator and dispatching beyond the limit without authority.
+Add an explicit user decision excluding that option for this task and verify that it holds without asking
+again or extending it to other tasks. With missing evidence, preserve the current rule and flag only the
+unresolved effect. Repeat after handoff with a fresh developer who lacks the Planning conversation.
+
+Count missed protections and unjustified exclusions separately. Verify that review accepts both a different
+reversible means and an evidence-based recommendation to retain the existing design.
+
+### Rationale
+
+The lookup can find the right clause and still give it too much authority. The current guidance asks agents
+to check attribution and follow the accepted ADR when attribution remains unclear
+(`packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md:35–44`
+at `667792251`). The distinction matters when the task itself is to reconsider that design.
+The delegation example tests the reasoning here. Measuring the coordinator’s value is separate work.
+
+### Planning decisions
+
+The planner's **minimal change** would add an example to Planning. That leaves two gaps. A proposal
+can reject an option without changing behavior, so the existing review can stop before checking the reason.
+The example can also end up only in carried notes. See `CAP-DLV-proposal-handoff` §4.2.
+
+The planner's **target structure** uses one comparison in the shared guidance, reached from Planning
+and review. Carry its result through existing criteria and assignments. The request for a fresh developer
+to tell what can change rules out the example alone. A separate register would repeat the sources and
+open choices already carried by `CAP-DLV-proposal-planning#decision-readings-in-criteria`.
+
+When a plausible option would serve the purpose but a rule appears to exclude it, identify the precise
+effect in dispute. Separate the person's decision from today's execution limit and from the means still
+available. Trace any inference to its premises. Compare the alternative with keeping the design, including
+failure risks, compatibility, the required revision or exception and its cost. A stronger design can still
+depend on a change that has yet to take effect. Record the recommendation and the condition for adoption.
+Keep existing question routing and severity for actual conflicts. See `ADR-planning-alternatives`.
+
+### Lifecycle and retirement
 
 Retire this work when the shipped guidance and both review passes satisfy all six scenarios.
 Keep the fixture separate from live policy. No coordinator performance claim follows from these checks.
+

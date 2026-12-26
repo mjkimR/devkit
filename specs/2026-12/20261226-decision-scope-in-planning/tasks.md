@@ -1,0 +1,14 @@
+---
+id: TASKS-decision-scope-in-planning
+spec: SPEC-decision-scope-in-planning
+plan: PLAN-decision-scope-in-planning
+---
+<!-- devkit:skeleton -->
+
+# Task Breakdown: `SPEC-decision-scope-in-planning` Distinguish protected decisions from current design choices
+
+## Phase 1: Implementation
+- [ ] **Task 1.1**: Core Implementation
+  - **_Boundary**: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md, packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md, packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md, packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md, packages/devkit-development/src/devkit_spec/bundles/development/bundle/templates/proposal.md, packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md, packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md, packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py, packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06_
+  - **Verification**: <command that verifies the task>

@@ -2,7 +2,7 @@
 id: PROP-decision-scope-in-planning-target
 title: Target Living Spec Structure for PROP-decision-scope-in-planning
 status: draft
-proposal: PROP-decision-scope-in-planning
+proposal: SPEC-decision-scope-in-planning
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
@@ -44,7 +44,7 @@ Steps 8–9 still transfer the same bundle and check references. No actor, step,
 
 ## 3. Architecture and decisions
 
-Promote `PADR-planning-alternatives` at handoff. Replace its three draft traces with their delivered rule
+Promote `ADR-planning-alternatives` at handoff. Replace its three draft traces with their delivered rule
 IDs in the promoted ADR and include that file in reconciliation. The promotion chooses the dated path.
 No existing decision is superseded.
 
