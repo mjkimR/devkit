@@ -75,8 +75,9 @@ take away something a person decided. The rule text can agree with them, because
 1. For each person or agent the change reaches, list what it newly requires, forbids, allows or stops delivering. Look at
    each entry and approach separately. If the list is empty, stop here.
 2. Look once per affected feature for the human decisions behind these effects, by "Find what bears on the work". Go beyond
-   your brief: its author may not have seen that a decision is at risk. An effect without one is an ordinary choice and no
-   finding. If no effect has one, stop here.
+   your brief: its author may not have seen that a decision is at risk. A rule text that settles the matter does not end the
+   lookup: while the decision behind an effect is missing, run the decision search too. An effect without one is an ordinary
+   choice and no finding. If no effect has one, stop here.
 3. Read the clause at its source, because a summary can leave out the part that matters. Use the last decision in force.
    What the user decided for this change counts, also if it replaces an older one. The previous version, the current rule
    text and a choice that only a gate policy accepted are not the decision. If an ADR does not say who decided, look in the

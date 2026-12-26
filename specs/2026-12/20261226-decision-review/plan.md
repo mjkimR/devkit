@@ -45,8 +45,9 @@ text still had. The Host added them to this scope, because step 2 of "Check a ch
 missing declaration is what the comparison is for.
 
 1. **Lookup**: the decision search runs while a choice is still open, and not only if no decision was found. The listing of
-   all choices runs only before a question to the user. Every Intent record cites its ADR, so the search already leads a
-   reviewer to an unadopted record, and an ordinary change lists nothing.
+   all choices runs only before a question to the user. A reviewer also runs the search
+   if a rule text seems to settle the matter, because agents may have adapted that text. Every Intent record cites its ADR,
+   so the search leads there without the listing. A change without a listed effect runs neither.
 2. **Declaration**: `ADR-decision-context` changed a clause of `ADR-delivery-classification` without naming it. The partial
    supersession is added on both sides. No decision changes. No other accepted ADR holds the clause.
 
