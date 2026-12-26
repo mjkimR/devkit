@@ -1,0 +1,14 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:20:40.344045Z'
+status: completed
+summary: The review found two additional invalid target forms. Enforce invariant ID grammar and indexed source identity before typed adoption.
+findings: []
+checks:
+  resolved: PASS All three new regression cases failed at 9b4a64b3a, then passed. The original eight failures remain fixed. Both source paths reach INV-request-ownership and the local settings detect the two broken citations.
+  preserved: PASS 335 focused tests including choice and invariant suites, installed CLI and project checks. The valid path-only sibling, aliases and explicit Applies remain usable.
+diff_scope:
+  base: 90b0e5ede9cffea1fedefffc31ebf7b0c42ad500
+  head: 9836b1d03caff906a7ad8aed74c6864f45e54d86
