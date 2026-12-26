@@ -1,0 +1,9 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: The authorized discovery contract excludes word and embedding searches and requires
+  progressive disclosure.
+by: host
+at: '2026-12-26T09:23:35.921516Z'

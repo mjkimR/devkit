@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T09:40:01.164331Z'
+status: completed
+summary: SDD callers can delegate open evidence questions directly to Scouts, with progressive owner and source checks. The Scout path now exposes both owners. No agent comparison or savings claim.
+findings: []
+assumptions:
+- User authorized a dedicated local worktree, revised retrieval and paged fallback. Host retains integration. Emulated boundaries used explicit paths, approvals and Git snapshots.
+checks:
+  tests: PASS just test-affected --base main 5678 passed and --tier e2e 123 passed at cb7d704d6dfbd91184f82be7f9e45880dc4fe7b3
+  build: PASS just check and uv run devkit sync --check at cb7d704d6dfbd91184f82be7f9e45880dc4fe7b3
+  lint: PASS just lint-check and uv run devkit rules check --ci --base main at cb7d704d6dfbd91184f82be7f9e45880dc4fe7b3
+diff_scope:
+  base: 8400f834808427315d5121af86753b975509a4aa
+  head: ce1ee24cfddd5461f0c3703713bd600dec5b2233

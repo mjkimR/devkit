@@ -3,7 +3,7 @@
 Read this before choosing a method, briefing an agent or asking the user about a choice a person could care about.
 Apply settled decisions without asking again.
 
-- In SDD, briefs of workers and support roles follow this form.
+- In SDD, use `spec-delegate` for early Scout evidence before completing lookup.
 - In adaptive development these steps are recommendations. Use what helps; a brief of one line can be enough. Binding
   there are the limits in the `adaptive-dev` skill's `references/delegation.md`, the user's goal, constraints and
   decisions, and truthful reports.
@@ -14,24 +14,24 @@ Apply settled decisions without asking again.
 
 1. State the purpose: who should be better off and what improves for them. Take it from the `**Purpose.**` paragraph of
    the proposal or spec, otherwise from the user's request.
-2. For the whole change, name what each actor gains or loses at each entry. Start with the entry the user invoked.
-   Trace its instructions and the summaries in `uv run devkit docs list capability --all-namespaces --limit 0 --format json`
-   to the affected features. For each path, add the owners from `uv run devkit docs list --file <path> --all-namespaces`.
-3. Read each owner's rules and the invariant documents in its `invariants` field, even when it declares no choices.
-   Open a known rule with `uv run devkit docs show <ID>#<slug>`.
-   Compare `uv run devkit docs choices --owner <ID> --text` with
-   `uv run devkit docs choices --subject <key> --all-namespaces --text` for each relevant subject.
-   Each choice holds only in its own scope. Check exceptions at each consumer's entry, including the assigned role.
-4. Follow citations one hop from the rule with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`
-   and again with `--direction out`. Inspect relevant occurrences with `uv run devkit docs graph detail <handle>`
-   using a fresh handle. Go further only to close a named gap.
-5. If the rules and the ADRs they cite leave a choice open that a person could care about, supplement the lookup with
-   `uv run devkit docs search "<topic>" --kind decision --mode lexical`, also if you found decisions on other questions.
-   Keep `--mode lexical` on every retry. A miss proves nothing.
-6. Before briefing or concluding that no decision applies to an unresolved effect, check relevant subjects as above
-   and separately run `uv run devkit docs choices --area <area> --all-namespaces --text`.
-   Even without a pending question, scan the summaries under `direction/intents/` in each relevant docs root for
-   undeclared subjects and area-free records. Read each matching Situation and its Basis.
+2. Start at the entry the user invoked. Name what each actor gains or loses at each entry.
+   Use `uv run devkit docs list --file <path>` for a source or `uv run devkit docs list capability --area <area> --format json` for summaries.
+   Follow consumers of shared paths. For another package add `--namespace <name>` to list and choice queries.
+   Use no keyword or embedding search, even on retry.
+3. Compare `uv run devkit docs choices --owner <ID>` with `uv run devkit docs choices --subject <key>`.
+   Each choice holds only in its own scope. Check exceptions at each consumer, including the assigned role.
+   Even without declared choices, inspect relevant rules and invariants with `uv run devkit docs show <ID>#<slug>`.
+4. Follow citations one hop with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`
+   and `--direction out`. For a relevant link use `uv run devkit docs graph detail <handle>` with a fresh handle.
+5. Before briefing on substantive work, check `uv run devkit docs choices --area <area>` and relevant
+   `direction/intents/` summaries for undeclared subjects and area-free records even without a pending question.
+   Open matching Situation and Basis. Skip only step 6 when every effect is covered. Always check originals and exceptions in steps 7–8.
+   An owner lists only what it adopts. Before you ask the user about the choice, verify coverage of each effect.
+6. If rules and the ADRs they cite leave a choice open or a link is missing, page through `uv run devkit docs list decision --format json`
+   in the affected namespace. Only as a last resort for gaps or verifying absence, finish the metadata listing,
+   including `uv run devkit docs choices --all-namespaces` within scope. Follow `--offset` and open only relevant sources.
+   Check fitting owners `<root>/intent/<key>`. For unlinked decisions and missing owners, page through
+   decision and capability summaries across permitted namespaces. Use `--history` if status may hide a source.
 7. Read the original clause for the actor, entry and effect. Check who decided, the protected outcome, accepted cost,
    exceptions and freedoms. Check Steering values against the project grant and package limits.
    Follow `uv run devkit docs refs <ID> --supersedes --direction in` through each replacement. Keep clauses outside
@@ -42,8 +42,6 @@ Apply settled decisions without asking again.
    queries or read the source directly. If an owner, source, replacement or page remains unchecked, or sources
    conflict, name the affected choice and missing evidence. Preserve the commitment and continue independent work.
    Report no applicable decision only for verified scope and name the sources checked.
-9. An owner lists only what it adopts. Only before you ask the user about the choice, run
-   `uv run devkit docs choices --all-namespaces --limit 0` and read any fitting owner `<root>/intent/<key>`.
 
 Recheck changed scope and stale sources. Reuse verified clauses for unchanged work.
 
@@ -76,7 +74,7 @@ Recheck changed scope and stale sources. Reuse verified clauses for unchanged wo
 
 ## Brief an agent
 
-Beside the goal and the boundaries, write:
+For early Scout evidence only, use the `spec-delegate` payload. Otherwise include with the goal and boundaries:
 
 - **Purpose**: step 1 in one or two sentences, so that the agent serves the result and not only its part.
 - **Do not re-ask**: each decision that could change this assignment, in a sentence with its accepted cost, the cases it
@@ -122,8 +120,8 @@ Review plans, results and review fixes together with their combined effects.
 1. For each person or agent the change reaches, list what it newly requires, forbids, allows or stops delivering. Look at
    each entry and approach separately. If the list is empty, stop here.
 2. Look once per affected feature for the human decisions behind these effects, by "Find what bears on the work". Go beyond
-   your brief. A rule text that settles the matter does not end the
-   lookup: while the decision behind an effect is missing, run the decision search too. After verifying the scope and sources, an effect
+   your brief. A rule text that settles the matter does not end the lookup. If the decision is missing,
+   check paged decision metadata. After verifying the scope and sources, an effect
    without one is an ordinary choice and no finding. If no effect has one, stop here.
 3. Read the clause at its source, because a summary can leave out the part that matters. Use the last decision in force.
    What the user decided for this change counts, also if it replaces an older one. The previous version, the current rule

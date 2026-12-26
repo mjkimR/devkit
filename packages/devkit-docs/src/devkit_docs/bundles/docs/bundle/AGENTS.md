@@ -16,7 +16,7 @@ records, decision revision and artifact retention.
 - Use grouped paths in every project and package docs root.
 - If an old path blocks a write, move the file manually to the reported destination without overwriting existing files, then retry.
 
-- Read the glossary before naming a domain concept; find existing documents with `devkit docs list` and `devkit docs search` before writing another.
+- Read the glossary before naming a domain concept; use `devkit docs list` before writing another document. For duplicate prevention outside decision discovery also use `devkit docs search`.
 - Run `devkit rules check` for document identity, frontmatter, structure and reference checks.
 - Templates: `.devkit/managed/docs/templates/{capability,invariant,usecase,ux,decision,intent,milestone,design,domain,operations,reference}.md`.
 - For backlog work use `.devkit/managed/docs/templates/{queued-proposal,adaptive-spec}.md`.

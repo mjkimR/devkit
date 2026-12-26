@@ -12,17 +12,18 @@ yourself whether a record is worth writing.
 
 ## Act on a record
 
-1. Before you ask about a trade-off, look for a record: `uv run devkit docs choices --area <area> --text`, or
-   `--subject <subject-key>` or `--owner <feature ID>`. An owner lists only what it adopts, and an area leaves out
-   area-free records. If these show no record, run `uv run devkit docs choices --all-namespaces --limit 0` and look for
-   an owner `<root>/intent/<key>`, where `<root>` is `global` for `docs/` or the package namespace. Read the record,
-   also when a warning names it as incomplete.
-2. If there is no record, look for a decision of the person with
-   `uv run devkit docs search "<topic>" --kind decision --mode lexical`. Keep `--mode lexical` on every retry.
-   A miss proves nothing. Check the applicable clause for the actor, entry and scope, including exceptions.
-   Limit a negative finding to the owners, sources and exceptions you verified.
-   If one settles the choice, act on it without asking, and add a record by the next section if the choice can come
-   back.
+1. Before you ask about a trade-off, look for a record from the affected entry.
+   Start with `uv run devkit docs choices --owner <ID>`. Compare the scope with
+   `uv run devkit docs choices --subject <key>` and `uv run devkit docs choices --area <area>`.
+   Check relevant `direction/intents/` summaries for area-free or unadopted records.
+   Open the matching Situation and Basis, including incomplete records. Check the original clause in force,
+   actor, entry, exceptions and partial replacements. Use no keyword or embedding search, even on retry.
+2. If no record covers the choice, follow relevant rules and their citations. For a missing link,
+   page through `uv run devkit docs list decision --format json` in the affected namespace.
+   Only as a last resort for gaps or absence, finish all relevant metadata pages, including
+   `uv run devkit docs choices --all-namespaces`. Use `--offset` and open only relevant sources.
+   Limit negative findings to verified scope. Name unchecked pages and missing evidence.
+   If a decision settles the choice, act without asking and add a record if the choice can come back.
 3. Apply the priority to every case within `Situation`, also when no example names it. Do not ask again.
 4. Ask the responsible person only in these cases. "Who can change a commitment?" in `living-spec-writing` states the
    limits of your discretion and how to ask:

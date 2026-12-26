@@ -50,7 +50,7 @@ def test_the_constitution_leads_the_caller_to_the_reference() -> None:
     assert_rule(find, "state the purpose", "`**Purpose.**` paragraph", "the user's request")
     assert_rule(find, "docs list --file <path>", "the entry the user invoked")
     assert_rule(find, "docs choices --owner <ID>", "docs choices --subject <key>", "only in its own scope")
-    assert_rule(find, "the ADRs they cite", "docs search", "--kind decision")
+    assert_rule(find, "the ADRs they cite", "list decision", "metadata listing")
 
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#acting-on-a-brief")
@@ -225,7 +225,14 @@ def test_direct_spec_and_bugfix_recover_the_same_task_links() -> None:
     assert_rule(specify, "before editing", "reproduction test", "before a unit edit", "red before the fix")
     plan = raw("skills/spec-plan/SKILL.md")
     assert_rule(plan, "§4 and its originals", "before task links exist")
-    assert_rule(plan, "unchanged effects", "only for uncovered", "--mode lexical", "every retry", "architecture")
+    assert_rule(
+        plan,
+        "unchanged effects",
+        "only for uncovered",
+        "without keyword or embedding search",
+        "even on retry",
+        "architecture",
+    )
     assert_rule(plan, "ID", "original clause", "§1", "observable check", "§6", "reproduction")
     assert_rule(raw("skills/spec-tasks/SKILL.md"), "_Requirements:", "§4", "§1", "§6", "repair missing links")
 
@@ -255,3 +262,50 @@ def test_a_shared_path_does_not_establish_coverage_or_authority() -> None:
     assert_rule(edit, "responsible person", "limits", "affected parties", "cost", "reversal")
     assert_rule(edit, "repair", "criterion", "plan", "assignment", "before resuming")
     assert_rule(edit, "independent review beyond the brief", "actual diff")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#purpose-and-decisions-in-a-brief")
+@pytest.mark.contract("CAP-HARN-agent-guidance#decisions-before-choices")
+def test_only_evidence_can_start_with_an_open_question() -> None:
+    assert_rule(raw("AGENTS.md"), "early SDD Scout evidence", "before completing")
+    early = _section("skills/spec-delegate/references/payload.md", "Early Scout evidence")
+    assert_rule(early, "Host or current activity worker", "directly", "before completing lookup")
+    assert_rule(
+        early, "purpose", "known constraints", "any known sources", "actor, entry and effect", "no decision list"
+    )
+    assert_rule(early, "starting points", "allowed read roots", "HEAD", "without decisions, delegation, writes")
+    delegate = raw("skills/spec-delegate/SKILL.md")
+    assert_rule(
+        delegate, "reconcile coverage", "before deciding", "substantive brief", "originals", "exceptions", "reuse"
+    )
+    assert_rule(delegate, "gap, conflict", "hold the affected choice", "continue independent work")
+    assert_rule(_section(CONTEXT, "Brief an agent"), "early Scout evidence only", "spec-delegate")
+    payload = raw("skills/spec-delegate/references/payload.md")
+    assert_rule(payload, "`settled_decisions`", "every role except `moonshot`", "early Scout evidence", "only known")
+    assert_rule(early, "task_goal", "Purpose", "Do not re-ask", "relevant_files", "allowed_boundaries", "diff_scope")
+    assert_rule(raw("skills/spec/references/planning.md"), "where effort allows", "before completing lookup")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-roles#early-scout-evidence")
+def test_scout_evidence_is_bounded_and_a_miss_is_not_a_verified_absence() -> None:
+    scout = raw("roles/scout.md")
+    assert_rule(scout, "allowed_boundaries", "relevant_files", "diff_scope.head", "exceed the read roots")
+    assert_rule(scout, "Find what bears on the work", "assigned effect", "exceptions", "replacements")
+    assert_rule(scout, "early evidence", "without deciding, recommending, delegating or writing")
+    assert_rule(scout, "checked scope", "sources", "empty page alone")
+    assert_rule(scout, "actor, entry, effect", "full ID", "clause", "path:line", "cost", "exceptions")
+    assert_rule(scout, "unverified_areas", "gap, conflict", "failed query", "needs_input", "failed")
+    assert_rule(scout, "stale scope", "failed", "empty findings")
+    assert_rule(scout, "unreadable file", "unreached scope")
+    assert_rule(scout, "early evidence permits no writes", "for other work", "materials/", "requested artifact")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-roles#early-scout-evidence")
+def test_preexisting_decision_edits_do_not_turn_into_commit_evidence() -> None:
+    early = _section("skills/spec-delegate/references/payload.md", "Early Scout evidence")
+    assert_rule(early, "commit", "working tree", "pre-existing edits", "HEAD")
+    role = raw("roles/scout.md")
+    assert_rule(role, "early evidence", "working tree", "commit", "discovery inputs", "before")
+    assert_rule(role, "unchanged HEAD", "committed sources", "gap", "unrelated edits")
+    assert_rule(role, "assumptions", "working tree", "commit", "affected paths")
+    assert_rule(raw("skills/spec-delegate/SKILL.md"), "evidence", "same snapshot", "pre-existing edits")

@@ -1,6 +1,6 @@
 ---
 title: Assess SDD coordination on its merits
-summary: "Read before limiting SDD delegation by depth or excluding a coordinator from document discovery."
+summary: "Read before limiting SDD delegation by depth in Planning or Development."
 ---
 
 # Assess SDD coordination on its merits
@@ -16,10 +16,11 @@ Basis: `ADR-sdd-delegation-depth` §4 records the project owner's choice to remo
 ## Situation
 
 An SDD activity owner weighs direct assignments against an authorized intermediary in Planning or Development.
+For document discovery use `global/intent/direct-scout-discovery` instead.
 
 ## Priority
 
-Judge an authorized coordinator on its merits even when it adds a handoff. No cost bound stated.
+Outside document discovery, judge an authorized coordinator on its merits even when it adds a handoff. No cost bound stated.
 
 ## Left open
 
@@ -32,6 +33,6 @@ open. A fixed maximum chain or a mandatory intermediary would do so.
 
 ## Examples
 
-- Ordinary case. Compare direct document searches with an authorized specialist coordinating scouts
+- Ordinary case. A worker can commission an authorized nested review regardless of depth
   (`ADR-sdd-delegation-depth` §4).
 - Boundary case. An implementer still performs its own assignment (`CAP-DLV-delivery-roles` §4.1).

@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake. SDD planners trace effects to governing clauses and exceptions even after a search miss."
+summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake. SDD planners trace effects to governing clauses and exceptions through progressively disclosed evidence."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -145,13 +145,18 @@ After explicit selection, sync deploys the common constitution and task-specific
     search the repository, and MUST record the reuse decisions of `CAP-HARN-shared-code` in `plan.md` or, for a session, in its stated approach. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
 20. **Decisions before choices**: WHILE the task is SDD, WHEN the work leaves a choice that a person could care about, the
-    Host MUST establish the purpose of the work and the settled decisions of the features it affects before it briefs a
-    worker or support role, and SHOULD do so before it chooses an approach or asks the user about a trade-off.
+    caller MUST establish the purpose and applicable decisions before briefing a worker or support role
+    except for `CAP-DLV-delivery-roles#early-scout-evidence`, and SHOULD do so before choosing an approach
+    or asking about a trade-off. Before any of those substantive steps a caller using Scout evidence
+    MUST reconcile returns against decisive originals, consumer exceptions and gaps, reusing verified
+    discovery while scope, effects and sources hold (`ADR-direct-scout-discovery`).
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 21. **Purpose and decisions in a brief**: WHILE the task is SDD, WHEN briefing a worker or support role other than
     `moonshot`, the caller MUST give the purpose of the work and, under **Do not re-ask**, each settled decision that could
-    change the assignment with the cases it covers, what stays open and its source, and MUST leave out decisions that
-    cannot change it.
+    change the assignment (only known ones for early Scout evidence) with the cases it covers, what stays open and its source, and MUST leave out decisions that
+    cannot change it. Only for early Scout evidence, give the known constraints and any known sources,
+    the open question by actor, entry and effect, starting points, permitted read roots and revision
+    without requiring the result (`ADR-direct-scout-discovery`).
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 22. **Acting on a brief**: WHILE working on such a brief in SDD, a delegate MUST apply those decisions as the user's in
     every case they cover without asking again, choose reversible means itself and report when the assignment as written
@@ -187,8 +192,10 @@ After explicit selection, sync deploys the common constitution and task-specific
     its effects, including relevant records the owner has not adopted even when no question is pending,
     independently of search ranking.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`.
-29. **Supplementary search**: WHEN the settled decision procedure uses word search, guidance MUST specify
-    `--mode lexical` for every such search, including retries.
+29. **Supplementary search**: WHEN discovering settled decisions, guidance MUST route the reader from
+    entry and owner metadata through relevant links to decisive clauses without keyword or embedding search
+    even on retry, reserving a full paginated metadata listing for gaps or verified absence
+    (`ADR-direct-scout-discovery`).
     Tests: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`,
     `packages/devkit-docs/tests/integration/bundles/docs/test_intent_guidance.py`.
 30. **Incomplete discovery**: IF an owner, source, replacement or relevant page remains unchecked, THEN SDD

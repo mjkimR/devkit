@@ -1,0 +1,9 @@
+request: return:specify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: specify
+note: Revise evidence retrieval and last-resort coverage criteria under the same direct
+  Scout goal.
+by: host
+at: '2026-12-26T09:24:03.531968Z'

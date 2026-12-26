@@ -14,8 +14,7 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 1. **Invariants**: start with `spec.md` §4 and its originals, before task links exist.
    Apply “Before a Unit edit” in `.devkit/managed/development/context/settled-decisions.md`.
    Reuse verified discovery for unchanged effects. Follow “Find what bears on the work” only for uncovered
-   choices a person could care about. Keep its supplementary search lexical on every retry
-   (`uv run devkit docs search "<topic>" --kind decision --mode lexical`). Check the design against accepted ADRs,
+   choices a person could care about. Follow owners and links without keyword or embedding search, even on retry. Check the design against accepted ADRs,
    `docs/system/architecture/` and affected capabilities and invariant documents (`devkit docs refs <ID> --direction in`). If an
    architectural invariant must change, propose an ADR (`docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
    `.devkit/managed/docs/templates/decision.md`). Read planned rules and `status: planned` documents as the
