@@ -193,6 +193,29 @@ After explicit selection, sync deploys the common constitution and task-specific
 30. **Incomplete discovery**: IF an owner, source, replacement or relevant page remains unchecked, THEN SDD
     guidance MUST direct the planner to identify the unresolved effect and the missing evidence.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`.
+31. **Assigned readings**: WHEN briefing a developer on an SDD Unit edit, the caller MUST give only the applicable
+    decision scenarios with their original readings and checks under **Do not re-ask** within the developer’s
+    permitted read scope.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`
+32. **Original before edit**: WHEN starting or resuming an affected SDD Unit edit, the developer MUST read the
+    governing clause in force before editing, including before an affected reproduction test.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md`
+33. **Reuse of discovery**: WHILE the verified scope, sources and combined effects hold, an SDD Unit developer MAY
+    reuse discovery for covered implementation choices.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-plan/SKILL.md`
+34. **Unresolved reading**: IF a required source is missing, superseded or conflicting, THEN the SDD Unit developer
+    MUST refer the affected choice through the caller to the Host for targeted verification before proceeding
+    with that choice.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
+35. **Coverage of new effects**: IF an SDD Unit edit reaches an uncovered entry, actor, choice or outcome, THEN
+    the developer MUST obtain verified coverage in the criterion, plan and assignment before that edit,
+    even within the same file.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
 
 ## 4. Interfaces & Data Contracts
 

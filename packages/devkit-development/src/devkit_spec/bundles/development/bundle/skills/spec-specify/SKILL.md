@@ -7,12 +7,14 @@ description: Writes or rewrites a spec's spec.md from a feature request or defec
 
 - If the session can reproduce and fix the defect without documents, stop: it is `session` depth (workflow
   `sdd-session-bugfix`) and needs no `spec.md`.
+- Before editing an affected reproduction test, follow “Before a Unit edit” in
+  `.devkit/managed/development/context/settled-decisions.md`. Keep Red before the fix.
 - At `sdd-spec-bugfix` stage `reproduce` or `fix-verify`, read only that stage's section of
   [bugfix](references/bugfix.md); otherwise start at §1.
 
 ## 1. Prerequisites
 
-- Check overlap with active specs (`devkit docs list spec`) and the Living Spec (`devkit docs search "<query>"`,
+- Check overlap with active specs (`devkit docs list spec`) and the Living Spec (`devkit docs search "<query>" --mode lexical`,
   `devkit docs refs <ID> --direction in`). Completed specs are history, not inputs.
 - Read `devkit spec policy` and the `contract-authoring` and `living-spec-writing` instructions (paths from
   `devkit get-context docs`).
@@ -37,6 +39,12 @@ for `sdd-spec-bugfix`.
 - **Acceptance criteria**: each H3 under the `Acceptance Criteria` H2 is one scenario with one `[AC-NN]` ID and
   Given/When/Then lines with verifiable bounds (exit code, status code, exact output line, count); other prose goes
   in paragraphs. Add new IDs instead of renumbering: tasks link to them.
+- Before and after rewriting §4, compare each affected scenario with its original clause by “Carry a decision into
+  a Unit” in `.devkit/managed/development/context/settled-decisions.md`. Keep its ID and all conditions,
+  including exceptions, when a PADR becomes an ADR.
+- For a direct spec or incomplete transfer (including a single-file proposal), run “Find what bears on the work”
+  there for uncovered choices and supply the same scenarios in §4. For a bugfix do this at `characterize`
+  and map them at `plan-tasks`.
 - **References**: cite documents by full ID in backticks; write example or fixture IDs as plain text (backticked IDs
   must resolve). A rename spec writes the old IDs as plain text in its mapping tables and prose, because
   `devkit rules fix` rewrites a backticked alias to the new ID.

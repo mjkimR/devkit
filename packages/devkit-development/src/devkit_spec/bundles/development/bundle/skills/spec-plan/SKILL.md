@@ -11,8 +11,9 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 
 ## Procedure
 
-1. **Invariants**: follow “Find what bears on the work” in `.devkit/managed/development/context/settled-decisions.md`
-   for choices a person could care about. Keep its supplementary search lexical on every retry
+1. **Invariants**: apply “Before a Unit edit” in `.devkit/managed/development/context/settled-decisions.md`.
+   Reuse verified discovery for unchanged effects. Follow “Find what bears on the work” only for uncovered
+   choices a person could care about. Keep its supplementary search lexical on every retry
    (`uv run devkit docs search "<topic>" --kind decision --mode lexical`). Check the design against accepted ADRs,
    `docs/system/architecture/` and affected capabilities and invariant documents (`devkit docs refs <ID> --direction in`). If an
    architectural invariant must change, propose an ADR (`docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
@@ -35,7 +36,9 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
    document requirement. Read the core role writing instruction before authoring; it owns identity, relations,
    artifacts and entrypoint eligibility.
 4. **Verification**: name the tests and checks proving each scenario; a bugfix keeps its reproduction test as the
-   regression test. For a behavior-preserving change, name the tests that pin the current behavior and plan
+   regression test. For every decision scenario in `spec.md` §4, put its ID beside the original clause to read
+   in `plan.md` §1 and beside its observable check in §6. Include an affected reproduction test.
+   For a behavior-preserving change, name the tests that pin the current behavior and plan
    writing any missing ones in a task completed before the change. Type checks and lint do not pin behavior.
 
 ## Plan output

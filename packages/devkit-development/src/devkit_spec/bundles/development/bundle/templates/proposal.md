@@ -48,6 +48,11 @@ Resolution closes a verified direct fix without promotion. Omit this section whe
 <!-- Add the optional level-two `## Non-Goals` section here to carry exclusions into the spec's Non-Goals.
 Exclusions nested under Proposed Design & Impact stay in Carried Proposal Notes. -->
 
+<!-- For each choice governed by a settled decision, add a scenario here under the level-two heading
+`## Acceptance Criteria`. Use one heading such as `### [AC-01] Keep the choice of method` per scenario.
+Give the trigger, protected outcome, accepted cost, open choices, original clause to read before editing
+and observable check. Follow "Carry a decision into a Unit" in `.devkit/managed/development/context/settled-decisions.md`. -->
+
 ## 4. Lifecycle & Retirement Criteria
 <!-- 
 - On Acceptance: recorded with devkit spec proposal accept-plan after Planning, or devkit spec proposal accept --direct for an eligible draft in Backlog; handed off to a spec bundle on dev-<slug>; the proposal is deleted there and its decisions become ADRs

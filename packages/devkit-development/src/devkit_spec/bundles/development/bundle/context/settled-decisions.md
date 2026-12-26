@@ -1,14 +1,13 @@
 # Settled decisions
 
-People settle a value, a lasting cost or a freedom once. Everyone who works on the task acts on it without asking again.
-Read this before you decide how to do the work, brief an agent or ask the user, if the work leaves a choice that a person
-could care about.
+Read this before choosing a method, briefing an agent or asking the user about a choice a person could care about.
+Apply settled decisions without asking again.
 
 - In SDD, briefs of workers and support roles follow this form.
 - In adaptive development these steps are recommendations. Use what helps; a brief of one line can be enough. Binding
   there are the limits in the `adaptive-dev` skill's `references/delegation.md`, the user's goal, constraints and
   decisions, and truthful reports.
-- Explicit `/orchestrate` keeps its own rules for splitting and handing off. Hand off a longer lookup like other
+- Explicit `/orchestrate` keeps its own rules for splitting, early dispatch and handing off. Hand off a longer lookup like other
   exploration. When you weigh a trivial action against its brief, leave out the lines that this file adds.
 
 ## Find what bears on the work
@@ -48,6 +47,31 @@ could care about.
 
 Recheck changed scope and stale sources. Reuse verified clauses for unchanged work.
 
+## Carry a decision into a Unit
+
+1. Under `## Acceptance Criteria` or `spec.md` §4, keep each decision scenario’s `[AC-NN]` through rewrite.
+2. Give entry, actor, trigger, protected outcome, exceptions, accepted cost, open choices, original clause to
+   read before editing and observable check. Cite full ID and section or rule, or a stable reference to an
+   accessible task instruction.
+3. Verify against originals. Summaries and gate approvals grant no authority.
+   For a verified absence name the effect and sources checked.
+
+## Before a Unit edit
+
+1. When starting or resuming in SDD, match entry, actor, choice and combined effect to the criteria.
+   Include other tasks and unchanged checks even in the same file. Skip unrelated typos.
+2. Reuse verified discovery while scope, effects and sources hold. Follow `_Requirements:` to `spec.md` §4 and
+   `plan.md` §§1 and 6 or use the assigned readings and checks. Before the edit, even on restart, read the
+   original clause in force. Check replacements by step 7 above.
+3. For an uncovered effect, missing check or inaccessible, superseded or conflicting source, pause that choice.
+   Continue independent work. Report the gap via your caller to the Host. Stay within read scope.
+4. As Host, get fresh authorization for added scope. Run targeted discovery above for added scope or gaps.
+   Resolve covered cases without asking again. For a missing Intent source follow current rules, preserve
+   the commitment and report the gap. Claim only actual reads.
+5. Refer only unjustified departures to the responsible person with limits, affected parties, cost and reversal options.
+6. Once verified, have authors repair the criterion, plan, task links and assignment before resuming.
+7. Run the check after editing. Keep independent review beyond the brief and reconcile the actual diff.
+
 ## Brief an agent
 
 Beside the goal and the boundaries, write:
@@ -81,6 +105,7 @@ call the check blind only if none of it bears on the result. A separate session 
 ## Act on a brief
 
 - Treat **Do not re-ask** as the user's decisions. Apply them to every case they cover, also one that no example names.
+- For an SDD Unit edit, follow “Before a Unit edit” above.
 - Choose reversible means inside your assignment yourself.
 - Return a question only if going on would change such a decision, two of them conflict, or an open choice would set a
   new value, a lasting cost or a protected freedom. Look at the named sources first. Name the effect and your
@@ -90,13 +115,12 @@ call the check blind only if none of it bears on the result. A separate session 
 
 ## Check a change
 
-Use this when you review a plan or a result, and for a fix that a review leads to. Several reasonable edits can together
-take away something a person decided. The rule text can agree with them, because agents edit it too.
+Review plans, results and review fixes together with their combined effects.
 
 1. For each person or agent the change reaches, list what it newly requires, forbids, allows or stops delivering. Look at
    each entry and approach separately. If the list is empty, stop here.
 2. Look once per affected feature for the human decisions behind these effects, by "Find what bears on the work". Go beyond
-   your brief: its author may not have seen that a decision is at risk. A rule text that settles the matter does not end the
+   your brief. A rule text that settles the matter does not end the
    lookup: while the decision behind an effect is missing, run the decision search too. After verifying the scope and sources, an effect
    without one is an ordinary choice and no finding. If no effect has one, stop here.
 3. Read the clause at its source, because a summary can leave out the part that matters. Use the last decision in force.

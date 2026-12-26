@@ -2,7 +2,7 @@
 id: SPEC-decision-handoff
 title: Carry required decision sources into development
 summary: Carry the original clauses behind settled decisions from SDD acceptance criteria to the developer who must apply them, even after a restart.
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities: [CAP-HARN-agent-guidance, CAP-DLV-proposal-planning, CAP-DLV-delivery-workflows]
 related_usecases: []

@@ -6,7 +6,7 @@ Read this when building a payload (`spec-delegate` step 2).
 | :--- | :--- |
 | `task_goal` | One goal for this call |
 | `relevant_files` | Starting points: files, AC, non-goals, ADRs |
-| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role, settled proposal and PADR decisions included |
+| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot`, settled proposal and PADR decisions included |
 | `allowed_boundaries` | Read scope, write scope and denied paths, as the repository's declared paths |
 | `changed_paths` | Review roles: `changed_paths` of `devkit spec worker inspect --format json`, or `git diff --no-renames --name-only <base> <head>` |
 | `diff_scope` | Supply the base and head for reviewers, workers and scouts. For a scout investigating a single snapshot, use its HEAD SHA for both. |
@@ -27,6 +27,15 @@ Read this when building a payload (`spec-delegate` step 2).
 | `planning-worker` | The proposal bundle and starting points | Absolute worktree path; the proposal directory as write scope (on the turn that moves legacy `[planned: PROP-<slug>]` rules into `target-docs.md`, also the capability files holding them, and inspect with `--scope` naming both); `activity-effort`; the rewritten answers, each naming who decided it (`by: user`, `host` or `policy`) |
 
 For a later reviewer round at `high`, also pass the earlier rounds' envelope files and set `diff_scope` to the fixes since the previous round (the `spec` skill's `references/review-loop.md`).
+
+## Developer readings
+
+1. For an SDD Unit edit, follow the task’s `_Requirements:` IDs through `spec.md` §4 and `plan.md` §§1 and 6.
+   Under **Do not re-ask**, give only the applicable IDs, triggers, protected outcomes, accepted costs, open
+   choices, original clauses to read before editing and checks.
+2. Check that the developer can open each original within the permitted read scope.
+   If a source or link is missing, follow “Before a Unit edit” in `.devkit/managed/development/context/settled-decisions.md`.
+3. Ask for the clauses applied and check results in the return.
 
 ## Lens leaves
 

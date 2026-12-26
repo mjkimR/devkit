@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from devkit_spec.features.proposals.services.body import carry_proposal_body, ensure_ac_ids
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import BUNDLE, raw, text
 
@@ -159,3 +160,78 @@ def test_both_session_texts_state_the_same_lane_for_planned_rules_of_either_kind
     assert first and second and first[0] == second[0]
     assert "`[planned]` rules of capability and invariant documents (`Replaces` replacements included)" in first[0]
     assert first[0].endswith("A planned rule in the `model` list of a model's manifest is excluded.")
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#decision-readings-in-criteria")
+@pytest.mark.contract("CAP-DLV-delivery-workflows#decision-readings-in-the-spec")
+def test_decision_scenario_travels_as_criteria_outside_the_design_notes() -> None:
+    template = raw("templates/proposal.md")
+    assert_rule(template, "## Acceptance Criteria", "### [AC-01]", "original clause", "observable check")
+    planning = raw("skills/spec/references/planning.md")
+    assert_rule(planning, "discover", "carry a decision into a unit", "acceptance criteria", "folding answers")
+    carry = _section(CONTEXT, "Carry a decision into a Unit")
+    assert_rule(
+        carry,
+        "trigger",
+        "protected outcome",
+        "exceptions",
+        "accepted cost",
+        "open choices",
+        "original clause",
+        "observable check",
+        "stable reference",
+    )
+    assert_rule(carry, "verified absence", "effect", "sources checked")
+    assert_rule(raw("skills/spec-specify/SKILL.md"), "before and after rewriting §4", "original clause", "ID", "PADR")
+
+    heading = re.search(r"`(## Acceptance Criteria)`", template)
+    assert heading
+    scenario = (
+        "### [AC-07] Keep the choice of method\n\n"
+        "When changing a form, read ADR-example §4. Keep inline work possible at the cost of variation. "
+        "Wording stays open. Verify submission without a delegate."
+    )
+    carried = carry_proposal_body(f"## Proposed Design & Impact\nSuggest a field.\n{heading[1]}\n{scenario}")
+    acceptance, ids = ensure_ac_ids(carried.acceptance)
+    assert ids == ["AC-07"]
+    assert acceptance.strip() == scenario
+    assert "Suggest a field" in carried.notes and "ADR-example" not in carried.notes
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#missing-inputs")
+@pytest.mark.contract("CAP-DLV-delivery-workflows#reading-and-check-by-task")
+def test_direct_spec_and_bugfix_recover_the_same_task_links() -> None:
+    specify = raw("skills/spec-specify/SKILL.md")
+    assert_rule(specify, "direct spec", "incomplete transfer", "uncovered choices", "§4", "characterize", "plan-tasks")
+    assert_rule(specify, "before editing", "reproduction test", "before a unit edit", "red before the fix")
+    plan = raw("skills/spec-plan/SKILL.md")
+    assert_rule(plan, "unchanged effects", "only for uncovered", "--mode lexical", "every retry", "architecture")
+    assert_rule(plan, "ID", "original clause", "§1", "observable check", "§6", "reproduction")
+    assert_rule(raw("skills/spec-tasks/SKILL.md"), "_Requirements:", "§4", "§1", "§6", "repair missing links")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#assigned-readings")
+@pytest.mark.contract("CAP-HARN-agent-guidance#original-before-edit")
+def test_only_developers_get_the_readings_for_their_unit_edit() -> None:
+    payload = "skills/spec-delegate/references/payload.md"
+    assert_rule(raw(payload), "settled_decisions", "except `moonshot`")
+    readings = _section(payload, "Developer readings")
+    assert_rule(readings, "_Requirements:", "do not re-ask", "only the applicable", "original clauses", "checks")
+    assert_rule(readings, "open each original", "permitted read scope")
+    assert_rule(_section(CONTEXT, "Act on a brief"), "SDD Unit edit", "before a unit edit")
+    edit = _section(CONTEXT, "Before a Unit edit")
+    assert_rule(edit, "before the edit", "read the original clause", "restart", "replacements")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#reuse-of-discovery")
+@pytest.mark.contract("CAP-HARN-agent-guidance#coverage-of-new-effects")
+@pytest.mark.contract("CAP-HARN-agent-guidance#unresolved-reading")
+def test_a_shared_path_does_not_establish_coverage_or_authority() -> None:
+    edit = _section(CONTEXT, "Before a Unit edit")
+    assert_rule(edit, "entry, actor, choice", "combined effect", "unchanged checks", "same file", "typo")
+    assert_rule(edit, "reuse verified discovery", "scope, effects and sources", "_Requirements:", "§§1 and 6")
+    assert_rule(edit, "uncovered", "inaccessible", "superseded", "conflicting", "independent work", "caller", "host")
+    assert_rule(edit, "fresh authorization", "without asking again", "current rules", "preserve", "report the gap")
+    assert_rule(edit, "responsible person", "limits", "affected parties", "cost", "reversal")
+    assert_rule(edit, "repair", "criterion", "plan", "assignment", "before resuming")
+    assert_rule(edit, "independent review beyond the brief", "actual diff")

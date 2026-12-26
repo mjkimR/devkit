@@ -468,6 +468,20 @@ sequence.
     follow-up and prompts no question.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
+52. **Decision readings in the spec**: WHEN rewriting an SDD spec, the author MUST verify before and after the rewrite
+    that §4 preserves each applicable scenario ID and the contents of
+    `CAP-DLV-proposal-planning#decision-readings-in-criteria` against the original in force.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
+53. **Missing inputs**: IF a direct spec or incomplete transfer leaves a choice uncovered, THEN the spec author MUST
+    discover its governing decisions and supply the same scenarios in §4 at `specify` or `characterize`.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md`
+54. **Reading and check by task**: WHEN planning an SDD Unit edit, the author MUST link each affected task,
+    including a reproduction test, through its `_Requirements:` IDs to the original readings in `plan.md` §1
+    and checks in §6.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-plan/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-tasks/SKILL.md`
 
 ## 4. Interfaces & Data Contracts
 
