@@ -2,7 +2,7 @@
 id: SPEC-devkit-project-steering
 title: Set out devkit project goals for designers
 summary: Give designers five brief project Steering topics while retaining the rules, reasons and exceptions at their existing sources.
-status: in-progress
+status: completed
 created: 2026-12-26
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-documentation-ownership]
 related_usecases: []
