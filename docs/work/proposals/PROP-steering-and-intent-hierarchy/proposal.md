@@ -13,6 +13,8 @@ dev_effort: medium
 
 # [PROP-steering-and-intent-hierarchy] Read project Steering before design choices and trace applicable Intent
 
+**Purpose.** People choosing a design can read the project’s direction before framing options, find every applicable trade-off and trace the wider goals it serves. Routine work stays lightweight and a broader purpose does not extend a decision’s authority.
+
 ## Request
 
 Give the person or agent choosing a design two answers. Where should the project go? Which settled trade-offs
