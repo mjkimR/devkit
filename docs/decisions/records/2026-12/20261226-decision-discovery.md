@@ -1,13 +1,13 @@
 ---
-id: PADR-decision-discovery
+id: ADR-decision-discovery
 title: Trace governing clauses from the effects of a change
 summary: For settled decision lookup, we trace what each affected actor can do and use lexical search only as a supplement, to recover exceptions across languages without loading a model, accepting extra source reads when links are incomplete.
-proposal: PROP-decision-discovery
-status: draft
+proposal: SPEC-decision-discovery
+status: accepted
 created_at: 2026-12-26
 ---
 
-# [PADR-decision-discovery] Trace governing clauses from the effects of a change
+# [ADR-decision-discovery] Trace governing clauses from the effects of a change
 
 ## 1. Context & Problem Statement
 
