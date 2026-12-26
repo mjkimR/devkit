@@ -2,7 +2,7 @@
 id: PROP-planning-scouts
 title: Delegate decision discovery during Planning
 summary: "Test whether guided Scouts can find governing decisions and exceptions during Planning while reducing Host context and preserving correct, timely delivery."
-status: draft
+status: accepted
 created_at: 2026-12-26
 target_area: behavior/capabilities/delivery/
 priority: high
@@ -13,7 +13,6 @@ milestone: MS-decision-discovery
 boundaries:
   owns:
     - docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md
-    - docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
     - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
     - packages/devkit-development/tests/integration/bundles/
   excludes:
@@ -31,75 +30,87 @@ Savings count only when developers apply those decisions correctly within an agr
 
 ## 1. Background & Hypothesis
 
-For a meaningful choice, SDD requires the Host to establish settled decisions before briefing even a support role.
-Asking a Scout to discover those same decisions can duplicate the search.
-See `CAP-HARN-agent-guidance#decisions-before-choices`
-(`docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:145`) and `ADR-decision-context` §4
-(`docs/decisions/records/2026-12/20261226-decision-context.md:68`).
-
-A Scout asked which permitted action a change would prevent may expose exceptions early enough to save Host rereads.
+A Scout could reduce repeated reading when a proposal affects several ways of assigning work.
+The Host must first establish the purpose and settled decisions under `ADR-decision-context` §4 and
+`CAP-HARN-agent-guidance#decisions-before-choices`. The trial counts this work in both arms.
+Only the search for counterexamples and the handling of follow-up evidence vary.
+Use lexical search in both arms. Pass `--mode lexical` on every `devkit docs search`, including retries.
 
 ## 2. Technical Spike Questions
 
-- **Q1** Can a Scout add enough value after the required lookup, or does Planning need a narrow exception
-  for read-only discovery before the Host finishes it?
-- **Q2** Which exceptions should Scouts anticipate? When does checking a disputed clause cost less than another search?
-- **Q3** When findings overlap, does a specialist reduce Host rereads enough to justify another round of delegation?
+- **Q1** Can a guided Scout save tokens after the required decision lookup?
+- **Q2** Can the Host verify a reported exception without repeating the entire search?
+- **Q3** Who resolves overlaps at the nesting limit?
 
 ## 3. Proposed Design & Impact
 
-Compare ordinary Planning with a guided Scout on matched tasks. Give each Scout one bounded question.
-Run independent lookups in parallel where permitted. Use no embeddings, even after a miss.
+### Planning decisions
 
-**Example brief excerpt**
+- **Q1.** Test a guided Scout after lookup. Early dispatch would require changing `ADR-decision-context` §4.
+  Keep that decision and the existing brief requirements. Savings remain unmeasured.
+- **Q2.** Ask for a permitted case that the proposed change would prevent. Verify decisive clauses at source
+  against the combined edits. On disagreement, read the disputed passage and check scope and supersession.
+  For one changed condition, reuse an available Scout within Planning or give a fresh Scout the complete brief.
+  Reopen discovery for new scope. Leave a material gap open until resolved.
+- **Q3.** The runner reconciles sibling reports. A specialist directing leaf Scouts below a Planning worker
+  would exceed the nesting limit of `CAP-DLV-delivery-roles`. No extra lead or model tier enters the trial.
+  Explicit `/orchestrate` keeps its dispatch and lead rules.
+- **Trial limits (user in this task).** Preserve accuracy, reduce Host tokens and finish each matched task
+  through verification in at most 120% of ordinary elapsed time. Report additional agent effort separately.
+  Apply these limits to this comparison only.
 
-> **Purpose** — Preserve permitted assignments while testing a common brief for every workflow.
+### Example Scout assignment
+
+> **Purpose.** Preserve permitted assignments while testing a common brief across workflows.
 >
-> **Do not re-ask** — Adaptive leaves orchestration to the Host at the cost of uniformity.
-> Wording stays open (`ADR-adaptive-host-discretion` §4,
-> `docs/decisions/records/2026-12/20261224-adaptive-host-discretion.md:37`).
+> **Do not re-ask.** SDD establishes purpose and decisions before delegation and includes relevant decisions
+> in ordinary briefs at the cost of longer briefs (`ADR-decision-context` §4).
+> `CAP-DLV-proposal-planning#moonshot-brief` restricts the alternative designer to goals, outcomes,
+> hard invariants and settled user constraints including sizing. Adaptive keeps orchestration discretionary
+> at the cost of uniformity (`ADR-adaptive-host-discretion` §4). Wording stays open.
 >
-> Which assignment would mandatory rationale and source documents invalidate? Check SDD and Adaptive, including role exceptions.
+> Which permitted assignment would mandatory rationale and source documents prevent?
+> Check SDD and Adaptive, including role exceptions.
+> Use text search or `uv run devkit docs search --mode lexical`. Verify `mode=lexical` on the first
+> search and every retry. Never use embeddings, including after a miss.
 
-**Scout finding excerpt**
-
-> `CAP-DLV-proposal-planning#moonshot-brief` (`docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md:312`)
-> limits Planning’s `moonshot` brief to goals, outcomes, hard invariants and settled user constraints including sizing.
-> A common brief would violate that limit if it included rationale or source documents.
-> Explicit `/orchestrate` remains unchecked.
-
-Use findings to narrow reading. Before deciding or briefing substantive work, the Host verifies decisive clauses
-and closes gaps that could change the result. If one condition changes, the planner may reuse an available Scout.
-Otherwise send a fresh, scoped request. Ask only what changes and why.
-For conflicting reports, check the disputed passage or commission an independent counterexample.
-
-If overlapping findings still need reconciliation and nesting is authorized, compare the direct Scout
-with a short-lived mid-tier specialist coordinating leaf Scouts.
-At the depth limit the planner reconciles sibling reports. Without nesting, use direct Host dispatch where allowed.
-Report missing required isolation. Keep authority with the Host.
+An example finding cites `CAP-DLV-proposal-planning#moonshot-brief` and its source location.
+Requiring source documents from every delegate would invalidate a compliant `moonshot` assignment.
+The finding names the excluded scope, such as explicit `/orchestrate`. It cannot establish that this entry is safe.
 
 ## 4. Acceptance Criteria
 
 ### [AC-01] Preserve permitted assignments
 
-Given the common brief, when a fresh developer edits it, independent review verifies both the
-`moonshot` exception and Adaptive discretion. A later check rejecting every brief without source documents
-must trigger a review finding.
+Given the common brief and a developer without the Planning conversation, when the developer reads
+the original clauses and edits the fixture, independent review must accept the compliant version.
+It must preserve ordinary SDD decisions, the restricted `moonshot` brief and optional Adaptive guidance.
+When a second edit rejects all briefs without source documents, review must identify both lost freedoms,
+even if the wording stayed permissive. Check the repaired result again.
 
 ### [AC-02] Reduce Host context within the agreed time budget
 
-Given the same tasks and a time budget agreed against ordinary Planning before trial, compare missed
-decisions and exceptions, wrong applications, verified edits, total agent effort and elapsed time from request
-through verification. Require correct results, passing checks and fewer Host tokens including follow-ups
-and rereads within budget. Additional Scout tokens are acceptable.
+Given the paired protocol in `MAT-planning-scouts-trial`, when both arms have finished, require zero missed governing
+decisions or exceptions, zero wrong applications and passing verification in the guided arm. Require no accuracy
+regression against ordinary Planning. For each matched pair require fewer Host tokens including follow-ups
+and rereads, and `5 × guided elapsed ≤ 6 × ordinary elapsed` from request through verification.
+Report raw measurements and total agent effort for every run. An incomplete comparison cannot pass.
+
+### [AC-03] Distinguish missing evidence from no match
+
+Given a bounded search that completes with no match, report empty findings and the checked scope.
+Given an unreadable source or a stale return, exclude it from evidence and keep the affected choice open.
+When competing reports disagree, demonstrate the deciding clause or leave the conflict unresolved.
 
 ## 5. Non-Goals
 
-**Scope Excluded** — Agent lifecycle infrastructure, model selection, lookup algorithms, handoff formats and changes to
-decision authority, SDD depth or effort, explicit `/orchestrate` lead requirements or Adaptive discretion.
+**Scope Excluded** — Agent lifecycle infrastructure, model selection, lookup algorithms, handoff formats,
+embeddings even after a miss, changes to decision authority, SDD depth or effort, explicit `/orchestrate`
+lead requirements or Adaptive discretion.
 
 ## 6. Lifecycle & Retirement Criteria
 
-End Scout and specialist reuse when Planning ends. Development proceeds without live discovery agents.
-On acceptance, hand off the selected approach and blueprint to a spec. On rejection, retain useful evidence
-and retire the draft without changing guidance.
+End discovery agents at the close of Planning. Development uses the written evidence and original clauses.
+Trial roles end with their fixture phase. Adopt the proposed guidance only if all criteria pass.
+On failure or missing measurements, retain the results, report the failed or unverified criterion to the Host
+and keep ordinary Planning in force. A negative trial establishes no savings.
