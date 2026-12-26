@@ -107,10 +107,12 @@ The alternative designer's brief and the source probe support reuse within a con
 a fresh check on additions, edits and removals. The sample added 82 bytes for one delegated
 goal and zero for a routine fix. It gives no basis for a cap.
 
-**Open decision.** For future Adaptive work, require the timing in [AC-03] as a narrow
-exception or recommend it and keep the Host's freedom over order. The first option gives
-the requested coverage. The second can miss a goal before success is defined. Until the
-owner decides, the existing freedom holds. No other Adaptive procedure is at issue.
+The owner chose the required read for all future Adaptive tasks
+(`envelopes/answer-01.yaml`, `adaptive-reading`). Advice alone lets the designer set
+success before seeing a project goal. The owner accepts the full read in each fresh
+deciding context and refreshes on change. This is the sole exception to the ordering
+freedom and certain-loss test in `ADR-adaptive-host-discretion` §4. Other decision lookup
+and briefing methods remain optional under `ADR-decision-context` §4.
 
 ## Acceptance Criteria
 
@@ -151,21 +153,28 @@ outside discovery and the explicit orchestration exception in `ADR-decision-cont
 
 Read `ADR-adaptive-host-discretion` §4, `global/intent/adaptive-delegation` Priority and
 Left open, `ADR-decision-context` §4 and `CAP-DLV-adaptive-development#outcome-evidence`.
-Check the same task under explicit and default Adaptive intake after validating identity.
-For “reduce checkout abandonment”, put the full read before inferring success or picking
-a first experiment. For “correct a typo”, add no read. If the fix opens a public behavior
-choice, put the read before comparing designs. Verify that changing the order is the only
-new restriction under the required option and remains allowed under the advisory option.
-Check a Host acting alone and a handoff after the first experiment. A fresh deciding
-context, including a resumed session, reads all project topics before framing a later
-alternative under the same timing option. A new implementer following the settled
-design adds no full read. In both cases, use one governing topic and an unrelated
-aspiration. Verify the governing topic's absolute path reaches the affected delegate,
-who returns conflicts. The aspiration adds no binding constraint. Read
-`CAP-DLV-adaptive-development#governing-documents`, `ADR-adaptive-requires-document-system`
-§4 and `ADR-adaptive-kernel-recast` §4. No phase, gate, record, role or verification
-change follows. The owner decides whether avoiding missed goals warrants this recurring
-cost and the loss of this one scheduling freedom.
+Check explicit and default Adaptive intake after validating identity. Apply the owner's
+decision in `envelopes/answer-01.yaml` and `PADR-project-steering-reading` §4.
+
+- For “reduce checkout abandonment”, verify that the person or agent setting direction
+  reads all active project Steering at the outset, before defining success, framing options
+  or choosing the first experiment. Keep inferred criteria provisional.
+- For “correct a typo”, add no full read. If the fix opens a public behavior choice,
+  verify the read precedes the first design option.
+- Check a Host acting alone and a transfer after the first experiment. Each fresh designer
+  reads the full collection before opening or revisiting a design, including on resume.
+  Apply [AC-04] to reuse and refresh. A fresh implementer following the settled design
+  adds no full read.
+- For both handoffs, use one governing topic and an unrelated aspiration. Verify the
+  governing topic's absolute path reaches the affected delegate, who returns conflicts.
+  The aspiration adds no binding constraint. Read
+  `CAP-DLV-adaptive-development#governing-documents`, `ADR-adaptive-requires-document-system`
+  §4 and `ADR-adaptive-kernel-recast` §4.
+
+Verify that only this reading order binds in addition to existing limits. Keep all other
+scheduling and role choices, optional discovery and briefing methods, verification duties
+and explicit orchestration rules. Add no phase, approval gate or task record. Check that
+the Adaptive Intent and capability cite both the retained discretion and the exception.
 
 ### [AC-04] Refresh without turning a goal into authority
 

@@ -25,8 +25,10 @@ cover different files. Reading all local values for every task adds unrelated co
 
 - Keep summary selection alone. It misses goals outside background.
 - Load all roots for every role. This repeats unrelated material on settled tasks.
-- Read the flat project collection on design triggers (selected). Each deciding context
-  pays the full read. The force of the Adaptive trigger awaits the owner.
+- Recommend the read in Adaptive. This preserves scheduling freedom but allows a
+  designer to define success before seeing a project goal.
+- Require the full project read at design triggers in both approaches (selected).
+  Each fresh deciding context pays for the read. Routine implementation stays lightweight.
 
 ## 4. Decision Outcome
 
@@ -38,17 +40,19 @@ project goals. Existing local sources and the summary provider retain their own 
 - Reuse depends on fresh sources in the same context. → `CAP-HARN-agent-guidance` the **Reading reuse** draft (MUST).
 - Human authority still follows the commitment. → `CAP-DOCS-documentation-ownership#protected-changes` (MUST).
 
-The following proposed exception and the two partial replacements depend on an explicit
-owner decision. The risk of missing a goal alone does not meet the current certain-loss
-test. If timing stays advisory, remove the supersessions and use recommendations.
+The project owner chose this timing for all future Adaptive tasks. A missed goal is
+a possible loss. The owner expressly made this one exception to the certain-loss test
+so that project direction can inform success criteria and the first experiment.
 
-Supersedes in part `ADR-adaptive-host-discretion`: the freedom to delay reading project Steering beyond the start of a delegated outcome or any new or reopened design choice within an outcome or a specific action, and the certain-loss requirement for this reading order alone.
+Supersedes in part `ADR-adaptive-host-discretion`: the Host's freedom to delay the full project Steering read past the outset of a delegated outcome or the framing of a new or reopened design in an outcome or specific action, and the certain-loss test for this reading order alone.
 
-Supersedes in part `ADR-decision-context`: the optional nature of Adaptive discovery solely for reading project Steering at a delegated outcome or design choice.
+Supersedes in part `ADR-decision-context`: the recommendation in §4 on Adaptive discovery only for reading active project Steering before setting direction.
 
-- Read project goals before defining success or starting experiments and refresh before new design choices, including after transfer. → `CAP-DLV-adaptive-development` the **Adaptive design input** draft (MUST).
-- A specific action triggers reading only on design judgment. → `CAP-DLV-adaptive-development` the **Specific action design** draft (MUST).
-- Other ordering choices stay with the Host. → `CAP-DLV-adaptive-development` the **Order outside design reading** draft (MAY).
+- For a delegated outcome the direction setter reads all active project Steering before defining success, framing options or choosing the first experiment. → `CAP-DLV-adaptive-development` the **Adaptive design input** draft (MUST).
+- A specific action triggers this read only before a new or reopened design choice. → `CAP-DLV-adaptive-development` the **Specific action design** draft (MUST).
+- Each fresh designer reads all active topics before design, including after transfer or loss of context. → `CAP-HARN-agent-guidance` the **Fresh reading** draft (MUST).
+- The Host retains all other choices of orchestration and order. → `CAP-DLV-adaptive-development` the **Order outside design reading** draft (MAY).
+- Other settled-decision methods remain recommendations in Adaptive. → `CAP-HARN-agent-guidance` the **Adaptive recommendations outside Steering** draft (SHOULD).
 
 ## 5. Consequences
 

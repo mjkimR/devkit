@@ -43,8 +43,8 @@ A goal can point to an Intent without adopting its scope. Governing priorities s
    Development task opens or revisits a design choice, the person or agent responsible
    for direction MUST read project Steering in full before framing options.
 2. **Project reading scope**: WHEN reading project Steering in full, the reader MUST cover
-   every regular Markdown topic directly in the project directory, including undeclared
-   prose, without selecting by summary, package or declared applicability.
+   every active Markdown topic directly in the project Steering directory, including
+   undeclared prose, without selecting by summary, package or declared applicability.
 3. **Reading reuse**: WHEN reusing a complete read in the same context, the reader MUST
    check the current inventory and contents for change and refresh affected conclusions
    from additions, edits and removals before the next design choice.
@@ -53,29 +53,31 @@ A goal can point to an Intent without adopting its scope. Governing priorities s
 5. **Incomplete reading**: IF a required topic cannot be read within authority, THEN the
    reader MUST report the gap and defer only the affected choice to an authorized reader.
 
-Use the project root even from a package. Include direct `*.md` files such as `README.md`
-without following symlinks. Missing directory means empty. A blocked directory or unsafe
+Use the project root even from a package. Include direct regular `*.md` files such
+as `README.md`. Treat topics without a status as active. Do not follow symlinks. Missing directory means empty. A blocked directory or unsafe
 link is a gap. Treat retired, rejected and superseded contents as historical and proposed
 material as direction only. Never rely on an old commitment disappearing because the file
 did. Reassess against the current original and preserve unresolved commitments.
 Keep the context-first rule's summary trigger specific to background.
 Keep `CAP-HARN-agent-guidance#decisions-before-choices` and its early evidence exception.
 
-### Adaptive timing candidate, awaiting the owner
+### Adaptive design reading
 
-If the owner requires the exception, use these drafts. Qualify the certain-loss statement
-in the Adaptive capability summary for this one ordering exception. Keep the original rule IDs
-on replacement so existing links remain valid.
+In the summary of `CAP-DLV-adaptive-development`, qualify the certain-loss test.
+The owner made one exception for reading project Steering before design. A possible
+loss still cannot justify another fixed limit. Preserve the original IDs of replaced
+rules and their evidence links.
 
 In `CAP-DLV-adaptive-development`:
 
 1. **Adaptive design input**: WHEN a user delegates an outcome, the direction setter MUST
-   read project Steering in full at the outset before defining success, framing options
-   or selecting the first experiment.
+   read active project Steering in full at the outset before defining success, framing
+   options or selecting the first experiment.
    This applies again before each new or reopened design choice within the same outcome,
    including after a transfer or restart. Use a verified same-context read where available.
 2. **Specific action design**: WHEN a specific action first needs design judgment or reopens
-   a design, the direction setter MUST read project Steering in full before comparing options.
+   a design, the direction setter MUST read active project Steering in full before framing
+   options.
 3. **Order outside design reading**: Replaces **Host discretion**. WHILE pursuing the user's goal
    subject to the project reading triggers, the Host MAY choose the pattern, roles and
    subagents, their number and nesting, worktrees, boundary records, reviews and other order
@@ -89,9 +91,10 @@ In `CAP-HARN-agent-guidance`:
    obligation, retaining the user's goal, constraints and decisions, delegation limits,
    protected commitments, truthful reporting and the duty to keep lasting answers.
 
-If the owner chooses advice, omit both replacements and the supersession pointers.
-Use SHOULD for both triggers, including refresh, with permission to choose another
-order without explanation. Leave the existing fixed limits intact.
+Apply the shared reading scope, reuse, freshness and incomplete-input rules at both
+Adaptive triggers. Routine work and implementation of a settled design require no
+full read. Preserve the existing rule references for delegation limits, authority,
+truthful reports and lasting answers.
 
 ## 2. Use cases
 
@@ -101,7 +104,7 @@ order without explanation. Leave the existing fixed limits intact.
   behavior choice exposed by a repair. Check the full read before design, including on
   a resumed task. Compare with implementing an agreed fix.
 - `UC-advance-an-idea` steps 3–5. Contrast a delegated outcome with a specific edit,
-  including transfer to a new deciding agent. Apply the selected strength of obligation.
+  including transfer to a new deciding agent. Check reading before success criteria and the first experiment.
   Check a second experiment after a transfer to a fresh context and a resumed implementation
   that follows a settled design. In both, verify the governing topic is named by absolute
   path under `CAP-DLV-adaptive-development#governing-documents` and an unrelated aspiration
@@ -111,28 +114,34 @@ order without explanation. Leave the existing fixed limits intact.
 
 `PADR-project-steering-reading` extends use of the existing grouped location. No
 placement decision needs replacing. Handoff promotes it and supplies the dated path.
-If the timing exception is chosen, add matching partial pointers only to the two ADRs
-in the target list. Replace draft traces with live rule IDs when the drafts land.
+Keep both earlier ADRs accepted. Add a partial supersession pointer to each using the
+matching clause from §4 of the promoted decision verbatim. Retain the earlier pointer
+to `ADR-direct-scout-discovery`. Replace draft traces with rule IDs on delivery.
 
-For the required option, widen `global/intent/adaptive-delegation` in place. Keep its
-subject, scope, ask-first text, existing examples and other freedoms. Add the promoted
-decision as a second Basis citation in the same field. Qualify the existing order and
-certain-loss statements in place to avoid contradictory claims. Proposed text for the
-affected clauses:
+Widen `global/intent/adaptive-delegation` in place. Preserve the subject, scope,
+explicit orchestration exception, source references, examples and fixed Ask first
+sentence. In the existing Basis field of the Intent and the capability declaration,
+keep `ADR-adaptive-host-discretion` and cite the promoted decision §4 for the reading
+exception. Keep the existing adoption. Use the following text for the affected parts.
 
-- **Situation.** The Host or its delegate frames a design for a delegated outcome or
-  a specific action that needs judgment.
-- **Priority.** Considering every project goal before framing the design comes first
-  at those triggers, even though each fresh deciding context reads all project topics.
-  No bound stated. The certain-loss test remains for every other new limit.
-- **Left open.** The Host retains all other ordering choices. The order of unrelated actions remains free. General discovery and
-  brief recommendations stay optional.
-- **Ask first.** Extending this read to every worker or every routine edit changes the choice.
-- **Examples.** Set success measures after reading the project goals. Correct a typo
-  directly unless it opens a design choice. Cite the two Adaptive trigger rules. Update the Adaptive capability's declaration Basis alongside the record.
+- **Situation.** Include a Host or delegate setting direction for an Adaptive outcome
+  or facing a design choice during a specific action, including on transfer or resume.
+- **Priority.** Reaching the goal freely comes before a uniform procedure. The owner
+  accepts less uniform runs, no bound stated. For design decisions, seeing every
+  active project goal takes priority over freedom to schedule that read.
+  Each fresh deciding context reads all active project Steering and refreshes changed
+  sources before reuse, no bound stated. Every other fixed limit still requires a
+  decision naming the waste or loss certain to follow from breaking it.
+- **Left open.** The Host keeps every other choice of work order, pattern, roles,
+  nesting, worktrees, boundary records and reviews. General decision lookup and
+  briefing methods remain recommendations. Keep the existing limits on authority.
+- **Ask first.** Extending the read to routine work or every worker changes this choice.
+- **Examples.** For a delegated outcome, read before defining success or choosing
+  the first experiment. Correct a typo directly. If it exposes a design choice,
+  read before framing alternatives. Cite the two Adaptive trigger rules on delivery.
 
-For advice, keep order free and add the owner's preference and accepted possibility of
-missing a goal to that record only as the owner's answer warrants.
+Run `uv run devkit docs choices --subject delegation --namespace global --text`.
+Check both Basis citations, the unchanged scope and the resolved rule references.
 
 `ARCH-04-delivery-strategy` retains the same activities, actors and approval boundaries.
 `ARCH-08-2-resource-taxonomy` already separates guidance and mechanical checks. Make the
@@ -148,10 +157,10 @@ describe background. Extend `test_steering_guidance.py` alongside the choice and
 fixtures in `test_choices.py` and `test_context_documents.py`. In development, put the common read and refresh
 instructions in an existing shared context reachable before design. Reference them from
 SDD context, Planning and direct specification guidance. Align the Adaptive context,
-entry skill step 3 before the representative check, delegation limits and settled-decisions guidance with the selected option,
+entry skill step 3 before the representative check, delegation limits and settled-decisions guidance with the required reading order,
 including every line that claims the current limits are exhaustive. Keep the common
 constitution accurate. Preserve `references/documents.md` and the duty to name governing
-documents by ID or absolute path before a split, including with advisory timing. Keep
+documents by ID or absolute path before a split. Keep
 the project's own document conventions and do not seed files for absent projects. Avoid a dependency on optional discovery to reach a required read.
 
 Use existing development bundle tests for synchronized guidance and role exceptions,
