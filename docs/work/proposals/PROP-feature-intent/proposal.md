@@ -2,7 +2,7 @@
 id: PROP-feature-intent
 title: Record Intent for recurring feature trade-offs
 summary: "Let a person settle a recurring trade-off once. Agents record it from decisions already made, act on it without asking again and ask only when a choice is uncovered, in conflict or would change it."
-status: reviewing
+status: accepted
 created_at: 2026-12-25
 target_area: behavior/capabilities/documents/
 priority: high
