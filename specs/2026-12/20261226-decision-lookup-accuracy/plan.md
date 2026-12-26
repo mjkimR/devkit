@@ -23,6 +23,8 @@ change to dependency edges or the advisory channels of `ARCH-08-1-agent-output`.
   and `CAP-DLV-proposal-planning`. Use `usecases/owners.py#EntrypointOwnersUseCase` unchanged.
 - AC-03. Add the project Intent glob to `quick_references`. Use the existing reference rule because
   these records have no document ID and the rule already checks rule fragments and ADRs.
+  Reading the project config in the citation test adds it to the list of affected tests.
+  Keep the selector unchanged and verify both config readers in its existing E2E assertion.
 
 No migration. The locator, declaration format and passage identity in `DESIGN-choice-identity` are
 unchanged. No domain term or request state changes. The existing advisory and reference findings

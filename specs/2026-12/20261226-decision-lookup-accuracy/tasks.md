@@ -15,6 +15,6 @@ plan: PLAN-decision-lookup-accuracy
   - _Requirements: AC-01, AC-04_
   - **Verification**: Run the choice suite including strict CLI and show comparisons.
 - [x] **Task 3** Connect both source guides to their owners and check project Intent references.
-  - **_Boundary**: `docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md`, `docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md`, `.devkit/config.toml`, `tools/devkit-dev/tests/integration/test_bundle_citations.py`
+  - **_Boundary**: `docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md`, `docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md`, `.devkit/config.toml`, `tools/devkit-dev/tests/integration/test_bundle_citations.py`, `packages/devkit-agt/tests/e2e/package/test_affected_tests.py`
   - _Requirements: AC-02, AC-03_
   - **Verification**: Verify the paths via `docs list --file` and check both valid and invalid citations.
