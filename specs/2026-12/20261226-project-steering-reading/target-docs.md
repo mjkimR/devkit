@@ -2,7 +2,7 @@
 id: PROP-project-steering-reading-target
 title: Target Living Spec Structure for PROP-project-steering-reading
 status: draft
-proposal: PROP-project-steering-reading
+proposal: SPEC-project-steering-reading
 created_at: 2026-12-26
 targets:
   - file: docs/system/architecture/ARCH-04-delivery-strategy.md
@@ -112,7 +112,7 @@ truthful reports and lasting answers.
 
 ## 3. Decisions and architecture
 
-`PADR-project-steering-reading` extends use of the existing grouped location. No
+`ADR-project-steering-reading` extends use of the existing grouped location. No
 placement decision needs replacing. Handoff promotes it and supplies the dated path.
 Keep both earlier ADRs accepted. Add a partial supersession pointer to each using the
 matching clause from §4 of the promoted decision verbatim. Retain the earlier pointer

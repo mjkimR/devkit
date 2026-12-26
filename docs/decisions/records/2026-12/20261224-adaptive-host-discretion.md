@@ -10,6 +10,8 @@ supersedes: [ADR-worktree-isolated-parallel-workers, ADR-lead-shared-worktree, A
 
 # [ADR-adaptive-host-discretion] The adaptive Host chooses its own orchestration
 
+Superseded in part by `ADR-project-steering-reading`: the Host's freedom to delay the full project Steering read past the outset of a delegated outcome or the framing of a new or reopened design in an outcome or specific action, and the certain-loss test for this reading order alone.
+
 ## 1. Context & Problem Statement
 
 Adaptive development exists to reach a goal without the process of SDD. Its decisions had nevertheless fixed how the

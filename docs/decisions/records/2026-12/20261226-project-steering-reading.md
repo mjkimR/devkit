@@ -1,14 +1,14 @@
 ---
-id: PADR-project-steering-reading
+id: ADR-project-steering-reading
 title: Read project Steering before framing design options
 summary: For direction setters, we read all project topics before framing designs, to include goals that relevance filtering could miss, accepting one full read per fresh design context.
-proposal: PROP-project-steering-reading
+proposal: SPEC-project-steering-reading
 supersedes: [ADR-adaptive-host-discretion, ADR-decision-context]
-status: draft
+status: accepted
 created_at: 2026-12-26
 ---
 
-# [PADR-project-steering-reading] Read project Steering before framing design options
+# [ADR-project-steering-reading] Read project Steering before framing design options
 
 ## 1. Context & Problem Statement
 
