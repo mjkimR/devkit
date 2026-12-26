@@ -1,0 +1,28 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:32:01.838921Z'
+status: needs_input
+summary: The Scout confirmed passage, adoption and graph contracts. Parent syntax and engine independence still needed design and fixture checks.
+findings:
+- issue: Explicit adoption and current selection give one row per applicable passage, with basis, source, optional text and separate diagnostics.
+  evidence: CAP-DOCS-document-lookup lines 445–462 and 496–502, packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py lines 25–60.
+  failure_condition: An implementation or contract changes the current selection.
+  resolution: open
+- issue: The request separates path coverage from mode and purpose from authority.
+  evidence: PROP-intent-applicability-and-purpose lines 22–57 and ADR-human-decision-authority section 4.
+  failure_condition: Treating the illustrative syntax as settled would exceed the request.
+  resolution: open
+- issue: Root and stem identify an ID-free record. A physical passage can be selected without Cypher, which has bounded traversal.
+  evidence: DESIGN-choice-identity lines 29–36 and 51–57, CAP-DOCS-document-model lines 312–318, CAP-DOCS-document-lookup lines 340–370.
+  failure_condition: A graph contract or passage identity changes.
+  resolution: open
+assumptions:
+- Emulated read-only scope. The caller compared clean trees, HEAD and real index. Context reads succeeded with a uv lock warning.
+unverified_areas:
+- The Scout did not inspect the full reader or projection. No runtime proof for new paths, modes, pre-file selection, cross-package overlap or purpose links.
+checks: {}
+diff_scope:
+  base: 80caa42a959f3558371176c3d60051c60a2c14cd
+  head: 80caa42a959f3558371176c3d60051c60a2c14cd
