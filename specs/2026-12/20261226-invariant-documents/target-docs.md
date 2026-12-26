@@ -264,7 +264,9 @@ Items 1 and 7 of section 3.1 have no rule names. They change as follows:
 
 1. **Invariant writing**: The `docs` bundle MUST ship an `invariant-writing` instruction and an `invariant` template.
    They cover the subject and its states, the numbered rules, when a subject gets a model and which rules it
-   represents, the steps for moving a subject, and the comparison with any instruction that states the same rules. A
+   represents, the steps for moving a subject, and the comparison with any instruction that states the same rules. An
+   open case or disagreement is settled from the human decisions in force first; only what they leave open and
+   `CAP-DOCS-documentation-ownership#reasons-to-ask` names goes to the user, and no plausible rule fills a gap. A
    planned replacement that a model represents keeps its own name on delivery, and the citations of the old rule move
    to it.
 2. **Read followed invariants**: The `docs` context MUST tell agents to read the invariant documents that a capability
@@ -355,8 +357,11 @@ documents of an area after its capabilities.
    `[planned]` rules of capability and invariant documents, a `Replaces **<current name>**.` replacement included, and
    create or edit documents with frontmatter `status: planned`, when it changes no production code and, in a document
    of another status, nothing but `[planned]` rules. A planned rule that the manifest of a model lists is excluded.
-   Removing a `[planned]` marker, a lasting design record, a contract change and any other Living Spec change raise
-   the depth to `spec` (`ADR-blueprint-held-direction`).
+   WHEN the user gives an answer for later cases during a session, the session MAY also add, in a commit of its own,
+   an ADR that states it and an Intent record that cites the ADR, or widen one, beside production code or not.
+   Removing a `[planned]` marker, an answer that supersedes an ADR or changes a current rule, any other lasting design
+   record, a contract change and any other Living Spec change raise the depth to `spec`
+   (`ADR-blueprint-held-direction`, `ADR-decision-context`).
 
 ### Statements that follow the kind
 

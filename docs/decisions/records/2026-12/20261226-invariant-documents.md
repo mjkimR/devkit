@@ -43,7 +43,7 @@ stays unnoticed. Collecting them for a trial exposed open cases and disagreement
 Chosen option: A, because only one document per subject can show that a rule is missing (first driver), and the fallback to
 capabilities keeps adoption gradual.
 
-1. An invariant document owns every behavior rule of one subject and lives at `<docs-root>/invariants/<area>/INV-<slug>.md`.
+1. An invariant document owns every behavior rule of one subject and lives at `<docs-root>/direction/invariants/<area>/INV-<slug>.md`.
    → `CAP-GOV-spec-rules` the **Invariant path** draft (MUST).
 2. A subject moves completely and in one change; a subject that has not moved stays in its capabilities.
    → `CAP-DOCS-documentation-ownership` the **Complete subject** draft (MUST).

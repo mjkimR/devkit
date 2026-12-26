@@ -13,6 +13,11 @@ workflow: sdd-spec-feature
 
 # [SPEC-invariant-documents] Collect behavior rules in invariant documents
 
+**Purpose.** People decide once which behavior is a durable commitment, and agents find all rules of one subject in one
+place, so that they need not ask again or work from a part of the rules. Assumed: maintainers of this repository benefit
+first, projects that install the bundles later. Assumed: a result that adds documents but leaves the same rules in
+several places, or that sends more questions to the user than before, misses the point.
+
 ## 1. Problem Statement & Motivation
 
 Handed off from proposal PROP-invariant-documents on 2026-12-26.
@@ -141,7 +146,9 @@ A subject with states gets a model by default. The model has two parts:
 - **Behavior**: sessions, interruptions and retries over time, for subjects where several sessions change the state or
   work resumes after an interruption.
 
-The user settles each undecided combination. An agent does not fill it with a plausible rule.
+An agent settles an undecided combination from the human decisions in force and names the source. It asks the user, in
+one round, only about what these leave open and `CAP-DOCS-documentation-ownership#reasons-to-ask` names. It never fills
+a gap with a merely plausible rule.
 
 The rule text stays the owner, and the model is evidence about it. A passing model proves neither that it matches the
 text nor that the code follows it. A separate reviewer therefore compares model and text, and tests derived from the
@@ -153,7 +160,7 @@ Lean is no default. Consider it for a pure function whose failure is costly and 
 
 1. Collect the rules and keep a list of every difference from the sources.
 2. Judge each difference by its effect: it decides an open case, exposes a disagreement or is a mistake.
-3. Correct the mistakes. The user decides the open cases and disagreements.
+3. Correct the mistakes. Settle open cases and disagreements from the decisions in force; the user decides the rest.
 4. A separate reviewer compares the corrected rules with the sources.
 
 #### Changes
