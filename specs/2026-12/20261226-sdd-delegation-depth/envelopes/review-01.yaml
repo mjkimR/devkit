@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:34:46.961750Z'
+status: completed
+summary: PASS AC-01 through AC-03. The fixed SDD ceiling became an example as authorized. Direct discovery remains available. Assignment, role, platform, evidence, leaf and lead restrictions remain. No unrelated check was weakened.
+findings: []
+assumptions:
+- Fresh reviewer, Codex emulated. Read-only brief, no outside reads or probes, identical working tree, HEAD and real index before and after.
+- Compared ab3de60b7 plan and Task 1. Only added boundary .devkit/installation.json is annotated as sync output.
+unverified_areas:
+- Architecture and harness reflections await reconciliation. No live discovery experiment was required. Caller checks came directly with matching SHA, without a source envelope.
+checks:
+  scope: PASS all 16 paths against the original commitments
+  depth: PASS fixed wave directives from one to zero
+  contracts: PASS decision, authority and Intent links
+  policy: PASS original SDD task confirmed
+  tests: SKIP caller passed 110 focused and 3009 affected on d02a5ea126a32adee3cd978faaa145d0ab8796fd
+  e2e: SKIP caller passed 108 on d02a5ea126a32adee3cd978faaa145d0ab8796fd
+  lint: SKIP caller passed lint-check and CI rules on d02a5ea126a32adee3cd978faaa145d0ab8796fd
+  build: SKIP caller passed just check and sync --check on d02a5ea126a32adee3cd978faaa145d0ab8796fd
+diff_scope:
+  base: fbae2459600d6c3be18d566693a6876f27fb9ffe
+  head: d02a5ea126a32adee3cd978faaa145d0ab8796fd

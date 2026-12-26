@@ -9,6 +9,8 @@ created_at: 2026-12-26
 
 # [ADR-decision-discovery] Trace governing clauses from the effects of a change
 
+Superseded in part by `ADR-direct-scout-discovery`: the word search fallback in §4, including retries.
+
 ## 1. Context & Problem Statement
 
 A brief can name an accepted decision and still miss a consumer exception. A shared path can point to an owner

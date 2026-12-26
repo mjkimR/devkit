@@ -15,8 +15,9 @@ The `spec` skill's references own the record and verification rules this skill a
 
 ## Steps
 
-1. **Impact**: find affected documents from `spec.md` and the diff (`devkit docs refs <ID> --direction in`,
-   `devkit docs search "<topic>"`). Update or create capabilities, invariant documents, use cases (templates in
+1. **Impact**: find affected documents from `spec.md` and the diff via `devkit docs list --file <path>`
+   and `devkit docs refs <ID> --direction in`. Follow consumer exceptions by “Find what bears on the work”
+   in `.devkit/managed/development/context/settled-decisions.md`. Update or create capabilities, invariant documents, use cases (templates in
    `.devkit/managed/docs/templates/`) and `docs/system/architecture/`; if the change did introduce or rename a domain term,
    update the owning `docs/reference/background/glossary.md` or `docs/packages/<name>/reference/background/glossary.md` where it exists.
    Add no index tables to directory `README.md` files.

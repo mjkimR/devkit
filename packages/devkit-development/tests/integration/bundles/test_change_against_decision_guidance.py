@@ -60,7 +60,12 @@ def test_the_section_compares_the_whole_change_with_the_decision_at_its_source()
 @pytest.mark.contract(f"{WORKFLOWS}#change-compared-with-the-human-decision")
 def test_an_ordinary_change_ends_the_comparison_early() -> None:
     assert_rule(_check(), EFFECTS, "if the list is empty, stop here")
-    assert_rule(_check(), "a rule text that settles the matter does not end the lookup", "run the decision search")
+    assert_rule(
+        _check(),
+        "a rule text that settles the matter does not end the lookup",
+        "if the decision is missing",
+        "check paged decision metadata",
+    )
     assert_rule(_check(), "ordinary choice and no finding", "if no effect has one, stop here")
 
 

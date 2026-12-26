@@ -35,6 +35,8 @@ def test_generic_restatements_are_left_to_the_base(path: str) -> None:
         assert phrase not in body, (path, phrase)
 
 
+@pytest.mark.contract("CAP-DLV-delivery-roles#delegation-authority")
+@pytest.mark.contract("CAP-DLV-delivery-roles#direct-document-discovery")
 def test_spec_layer_additions_stay() -> None:
     orchestrate = raw("skills/spec-orchestrate/SKILL.md")
     assert_rule(orchestrate, "[waves](references/waves.md)")
@@ -44,10 +46,30 @@ def test_spec_layer_additions_stay() -> None:
     assert_rule(orchestrate, "Split by dependency order and independent verification", "horizon=current")
     assert_rule(orchestrate, "one conversation line per unit", "slug, activity, stage, worker state")
     delegate = raw("skills/spec-delegate/SKILL.md")
+    assert_rule(delegate, "Planning and Development", "no fixed SDD delegation depth", "benefit")
+    assert_rule(delegate, "assignment", "role contract", "host limits", "leads only on user request")
+    assert_rule(
+        delegate, "document discovery", "Host or current activity worker", "directly", "without an intermediary"
+    )
+    assert_rule(delegate, "independent", "together", "wait for all scouts", "each return", "checks and records")
+    assert_rule(delegate, "search locally", "effort rules", "no Scout in low Planning")
+    assert "specialist" not in delegate
+    assert_rule(delegate, "one activity owner", "assignments", "evidence", "verification")
+    for path in (
+        *SKILLS,
+        *CONTRACTS,
+        "skills/spec-orchestrate/references/waves.md",
+        "skills/spec/references/planning.md",
+        "skills/spec/references/lens-fan-out.md",
+    ):
+        body = text(path).lower()
+        assert "limit delegation to" not in body, path
+        assert "deepest chain" not in body, path
     assert_rule(delegate, "projected role", "only the payload", "actual change and intent")
     for contract in CONTRACTS:
         body = raw(contract)
         assert_rule(body, "Wait for every nested role before you end the turn.")
+        assert_rule(body, "document discovery", "`spec-delegate`", "each handoff", "assign Scouts directly")
         assert_rule(body, "Host → worker → leaf")
     planning = raw("subagents/planning-worker.md")
     assert_rule(

@@ -87,11 +87,14 @@ def _commands() -> list[str]:
     return re.findall(r"`uv run devkit (docs [^`]+)`", " ".join(section.split()))
 
 
-def _run(root: Path, command: str, topic: str = "cancellation fee") -> dict[str, Any]:
-    values = {"<ID>": FEATURE, "<topic>": topic}
+def _run(root: Path, command: str) -> dict[str, Any]:
+    values = {"<ID>": FEATURE}
     for placeholder, value in values.items():
         command = command.replace(placeholder, value)
-    words = [word for word in shlex.split(command) if word != "--text"]
+    words = shlex.split(command)
+    if "--format" in words:
+        assert words.pop(words.index("--format") + 1) == "json"
+        words.remove("--format")
     result = CliRunner().invoke(cli, [*words, "--format", "json", "-w", str(root)])
     assert result.exit_code == 0, result.output
     return json.loads(result.stdout)
@@ -114,60 +117,75 @@ def _owners(result: dict[str, Any]) -> set[str]:
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#decisions-before-choices")
 def test_the_commands_reach_a_record_that_no_feature_adopts(shop: Path) -> None:
-    owner, search, everything = (
+    owner, decisions, everything = (
         next(command for command in _commands() if marker in command)
-        for marker in ("choices --owner", "docs search", "choices --all-namespaces")
+        for marker in ("choices --owner", "list decision", "choices --all-namespaces")
     )
     assert _owners(_run(shop, owner)) == {FEATURE}
-    assert "ADR-late-cancellation" in [hit["id"] for hit in _run(shop, search)["hits"]]
+    assert "ADR-late-cancellation" in [doc["id"] for doc in _run(shop, decisions)["documents"]]
     assert RECORD in _owners(_run(shop, everything))
 
 
-def test_the_steps_go_on_while_the_choice_is_open_and_list_everything_only_before_a_question() -> None:
+def test_full_metadata_is_only_a_last_resort_and_not_a_text_dump() -> None:
     section = raw("context/settled-decisions.md")
-    assert_rule(section, "leave a choice open", "docs search", "also if you found decisions on other questions")
+    assert_rule(section, "leave a choice open", "docs list decision", "last resort", "gaps", "verifying absence")
     assert_rule(
         section,
-        "an owner lists only what it adopts",
-        "before you ask the user about the choice",
-        "docs choices --all-namespaces --limit 0",
-        "`<root>/intent/<key>`",
+        "before you ask the user",
+        "only what it adopts",
+        "skip only step 6",
+        "always check originals and exceptions",
     )
+    assert_rule(section, "choices --all-namespaces", "--offset", "only relevant sources", "`<root>/intent/<key>`")
+    assert all("--limit 0" not in command and "--text" not in command for command in _commands())
+    assert_rule(section, "another package", "--namespace <name>", "list and choice queries")
+    assert section.index("docs list --file") < section.index("docs show") < section.index("docs list decision")
 
 
-@pytest.mark.parametrize("asset", ["context/settled-decisions.md", "skills/spec-plan/SKILL.md"])
+@pytest.mark.contract("CAP-HARN-agent-guidance#supplementary-search")
+@pytest.mark.parametrize("asset", ["context/settled-decisions.md", "skills/spec-plan/SKILL.md", "roles/scout.md"])
 @pytest.mark.parametrize("available", [False, True])
-def test_decision_search_and_retry_never_load_a_model(shop: Path, asset: str, available: bool) -> None:
+def test_decision_lookup_never_searches_or_loads_a_model(shop: Path, asset: str, available: bool) -> None:
     guide = raw(asset)
-    assert_rule(guide, "--kind decision --mode lexical", "every retry")
-    commands = re.findall(r"`(?:uv run )?devkit (docs search [^`]+)`", " ".join(guide.split()))
-    assert commands
+    assert_rule(guide, "keyword or embedding search", "even on retry")
+    assert "docs search" not in guide and "`rg`" not in guide
     missing = None if available else ModelNotFoundError("absent")
     with patch("devkit_dist.features.search.services.index.load_embedder", side_effect=missing) as loader:
-        for command in commands:
-            assert not _run(shop, command, "간단한 수정")["hits"]
-            assert _run(shop, command, "cancellation")["hits"]
+        # 환불 at checkout has no word overlap with the decision. A missing owner prompts paged metadata.
+        by_file, decisions = (
+            next(command for command in _commands() if marker in command) for marker in ("list --file", "list decision")
+        )
+        assert not _run(shop, by_file.replace("<path>", "src/checkout.py"))["documents"]
+        pages = [_run(shop, decisions + f" --history --limit 1 --offset {offset}") for offset in range(2)]
+        assert [page["total"] for page in pages] == [2, 2]
+        assert {page["documents"][0]["id"] for page in pages} == {"ADR-order-form", "ADR-late-cancellation"}
+        assert all("summary" in page["documents"][0] for page in pages)
         loader.assert_not_called()
+
+
+@pytest.mark.parametrize("skill", ["spec-specify", "spec-sync"])
+def test_living_spec_overlap_and_impact_follow_exact_links(skill: str) -> None:
+    guide = raw(f"skills/{skill}/SKILL.md")
+    assert "docs list --file" in guide and "docs refs <ID> --direction in" in guide
+    assert "docs search" not in guide
 
 
 @pytest.mark.parametrize("area", ["shop", "none"])
 def test_a_miss_before_a_brief_reaches_an_unknown_subject_without_listing_everything(shop: Path, area: str) -> None:
     record = shop / "docs/direction/intents/shop/late-cancellation.md"
     record.write_text(record.read_text().replace("Owning area: shop", f"Owning area: {area}"))
-    owner, search, by_area = (
+    owner, by_area = (
         next(command for command in _commands() if marker in command)
-        for marker in ("choices --owner", "docs search", "choices --area")
+        for marker in ("choices --owner", "choices --area")
     )
     assert {item["subject"] for item in _run(shop, owner)["items"]} == {"order-form"}
-    assert not _run(shop, search, "환불")["hits"]
     assert (RECORD in _owners(_run(shop, by_area.replace("<area>", "shop")))) == (area == "shop")
     # The summary, situation and basis identify the decision without a subject key or an adoption line.
-    candidates = [
-        p for p in (shop / "docs/direction/intents").rglob("*.md") if "charging" in p.read_text().split("---")[1]
-    ]
-    assert candidates == [record]
-    body = candidates[0].read_text()
-    assert "after the deadline" in body
+    (candidate,) = (shop / "docs/direction/intents").rglob("*.md")
+    assert candidate == record
+    _, metadata, body = candidate.read_text().split("---", 2)
+    assert "summary: Read before charging for a cancellation." in metadata
+    assert "after the deadline, except after dispatch" in body.split("## Situation")[1]
     basis = body.split("Basis: `ADR-")[1].split("`")[0]
     (source,) = (shop / "docs/decisions/records").rglob(f"*-{basis}.md")
     assert "late cancellation without a fee" in source.read_text()
@@ -218,3 +236,52 @@ def test_the_brief_distinguishes_entry_exceptions_and_scopes_a_negative() -> Non
     assert_rule(guide, "full ID and section", "verified absence", "scope and sources checked", "flag gaps")
     assert_rule(guide, "moonshot", "references/planning.md")
     assert_rule(guide, "less uniform runs", "no tighter limit", "extra time and tokens", "single trivial action")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#discovery-by-effect")
+def test_an_open_checkout_question_reaches_the_surviving_dispatch_exception(shop: Path) -> None:
+    owner = shop / f"docs/behavior/capabilities/shop/{FEATURE}.md"
+    owner.write_text(
+        owner.read_text().replace("status: active", "status: active\nentrypoints: [src/checkout.py]")
+        + f"\nScope: all\nApplies: {RECORD}\n"
+    )
+    original = shop / "docs/decisions/records/2026-01/20260102-late-cancellation.md"
+    original.write_text(
+        original.read_text()
+        + "After dispatch the fee still applies. Requests must be made by phone.\n"
+        + "Superseded in part by `ADR-online-cancellation`: the phone requirement.\n"
+    )
+    original.with_name("20260103-online-cancellation.md").write_text("""---
+id: ADR-online-cancellation
+title: Online cancellation
+summary: Accept requests at checkout.
+status: accepted
+supersedes: [ADR-late-cancellation]
+---
+# [ADR-online-cancellation] Online cancellation
+
+## 4. Decision Outcome
+
+Supersedes in part `ADR-late-cancellation`: the phone requirement.
+
+Customers can cancel online.
+""")
+    by_file, owner_choices, subject, replacements = (
+        next(command for command in _commands() if marker in command)
+        for marker in ("list --file", "choices --owner", "choices --subject", "refs <ID> --supersedes")
+    )
+    assert not _run(shop, by_file.replace("<path>", "generated/checkout.py"))["documents"]
+    (feature,) = _run(shop, by_file.replace("<path>", "src/checkout.py"))["documents"]
+    assert feature["id"] == FEATURE
+    adopted = _run(shop, owner_choices.replace("<ID>", feature["id"]))
+    key = next(item["subject"] for item in adopted["items"] if item["owner"].startswith(RECORD))
+    choices = _run(shop, subject.replace("<key>", key))
+    assert all("text" not in item for item in choices["items"])
+    situation = next(item for item in choices["items"] if item["owner"].endswith("#situation"))
+    record = (shop / situation["path"]).read_text()
+    assert "except after dispatch" in record
+    basis = record.split("Basis: `")[1].split("`")[0]
+    (change,) = _run(shop, replacements.replace("<ID>", basis))["items"]
+    assert change["scope"] == "partial" and change["text"] == "the phone requirement."
+    assert "Customers can cancel online" in (shop / change["path"]).read_text()
+    assert "After dispatch the fee still applies" in original.read_text()

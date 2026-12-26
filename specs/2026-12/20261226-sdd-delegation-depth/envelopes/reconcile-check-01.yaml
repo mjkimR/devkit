@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:36:33.755353Z'
+status: completed
+summary: Verified ARCH-04-delivery-strategy, CAP-DLV-delivery-roles, CAP-HARN-agent-guidance, ADR-sdd-delegation-depth, ADR-spec-worktree-orchestrator, ADR-orchestration-stance-as-docs-skill and global/intent/sdd-delegation-depth. All seven targets agree with AC-01 through AC-03.
+findings: []
+assumptions:
+- Fresh reviewer, emulated read-only boundaries. No outside reads or edits. Caller compared equal worktree, HEAD and index snapshots.
+unverified_areas:
+- Reviewer ran no live discovery experiment or native checks.
+checks:
+  policy: PASS original SDD task confirmed
+  scope: PASS seven changed files match all seven targets
+  contracts: PASS depth clauses alone superseded, authority, lead, evidence, review and approval boundaries retained
+  planned: PASS no delivered rule or document left marked planned
+  tests: SKIP caller evidence in envelopes/review-01.yaml at d02a5ea126a32adee3cd978faaa145d0ab8796fd, only documentation and Unit records changed since
+  head: PASS assigned head confirmed
+diff_scope:
+  base: fbae2459600d6c3be18d566693a6876f27fb9ffe
+  head: 632e4d76bcc53655e0d73615c70f1402a11705f0

@@ -87,7 +87,7 @@ def test_the_lookup_reads_a_filled_template_by_subject_and_through_an_adopting_f
 def test_the_instruction_directs_agents_to_proceed_and_names_the_only_reasons_to_ask() -> None:
     guide = raw("instructions/intent-writing.md")
     assert_rule(guide, "before you ask about a trade-off", "look for a record", "devkit docs choices")
-    assert_rule(guide, "no record", "--kind decision", "without asking", "add a record")
+    assert_rule(guide, "no record", "list decision", "without asking", "add a record")
     assert_rule(guide, "every case within `situation`", "do not ask again")
     assert_rule(guide, "only in these cases")
     assert_rule(guide, "differs from the decision it cites", "follow the decision in force", "correct the record")
@@ -107,21 +107,26 @@ def test_the_instruction_keeps_inferences_out_and_answers_in() -> None:
 
 
 @pytest.mark.parametrize("available", [False, True])
-def test_standalone_intent_lookup_stays_lexical_after_a_miss(workspace: Path, write: Write, available: bool) -> None:
+def test_standalone_intent_lookup_pages_metadata_without_search(workspace: Path, write: Write, available: bool) -> None:
     write(
         "docs/decisions/records/2026-01/20260101-export-retries.md",
         "---\nid: ADR-export-retries\ntitle: Export retries\nstatus: accepted\n---\nThe owner accepts longer exports.\n",
     )
     guide = raw("instructions/intent-writing.md")
-    assert_rule(guide, "--kind decision --mode lexical", "every retry", "exceptions", "verified")
-    commands = re.findall(r"`(?:uv run )?devkit (docs search [^`]+)`", " ".join(guide.split()))
-    assert commands
+    lookup = guide.split("## Act on a record")[1].split("## Record what is already settled")[0]
+    assert_rule(lookup, "keyword or embedding search", "even on retry", "exceptions", "original clause")
+    assert_rule(lookup, "last resort", "metadata pages", "--offset", "verified scope")
+    assert all(word not in lookup for word in ("docs search", "--limit 0", "--text", "`rg`"))
+    assert lookup.index("choices --owner") < lookup.index("list decision") < lookup.index("choices --all-namespaces")
+    command = re.search(r"`uv run devkit (docs list decision [^`]+)`", lookup)
+    assert command
     missing = None if available else ModelNotFoundError("absent")
     with patch("devkit_dist.features.search.services.index.load_embedder", side_effect=missing) as loader:
-        for command in commands:
-            for topic, expected in (("재시도", []), ("export", ["ADR-export-retries"])):
-                args = shlex.split(command.replace("<topic>", topic))
-                result = CliRunner().invoke(devkit_cli, [*args, "-w", str(workspace), "--format", "json"])
-                assert result.exit_code == 0, result.output
-                assert [hit["id"] for hit in json.loads(result.stdout)["hits"]] == expected
+        assert not _choices(workspace, "--subject", "export-completeness")["items"]
+        args = shlex.split(command.group(1))
+        result = CliRunner().invoke(devkit_cli, [*args, "--limit", "1", "-w", str(workspace)])
+        assert result.exit_code == 0, result.output
+        (doc,) = json.loads(result.stdout)["documents"]
+        assert doc["id"] == "ADR-export-retries" and "longer exports" not in result.stdout
+        assert "The owner accepts longer exports" in (workspace / doc["path"]).read_text()
         loader.assert_not_called()

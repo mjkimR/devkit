@@ -40,6 +40,7 @@ except a dependency still in Planning (step 3). Never merge or emulate a command
    - If direction you cite exists only as a rule draft or a PADR on a `depends_on` proposal's own `plan-<slug>` branch, cite it in your rule drafts only, by that proposal's `PROP-<slug>` ID with a short description of the decision ("the rule-ID decision of `PROP-<slug>`"), not the PADR ID, until that proposal hands off; a branch refresh cannot bring it, so this is no problem for the Host. Its handoff rewrites `PROP-<slug>` to `SPEC-<slug>`.
    - Keep the meaning of the purpose when you reword it. If evidence calls for a different one, keep the current purpose and ask the user in the step 4 round, showing the old one, the new one and the reason.
    - Discover decisions by “Find what bears on the work” in `.devkit/managed/development/context/settled-decisions.md`.
+     Where effort allows, use the `spec-delegate` early Scout brief before completing lookup.
      Use “Carry a decision into a Unit” there for Acceptance Criteria. Recheck when folding answers.
    Review the proposal at the Planning `activity-effort` ([effort](effort.md); `high` rounds follow the [review loop](review-loop.md)).
    - At `medium` or `high` effort, spawn the `moonshot` subagent on your own judgment when the proposal's direction is open, and always when the user asks for it; continue your own Planning while it runs. A `low` turn runs questions only. If `moonshot` is missing or `unsupported` on the host, name that in the turn's `worker` summary; never write its designs or ideas yourself.

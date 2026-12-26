@@ -13,6 +13,8 @@ Superseded in part by `ADR-lead-shared-worktree`: the clause "`ADR-worktree-isol
 
 Superseded in part by `ADR-adaptive-host-discretion`: the clause "`ADR-worktree-isolated-parallel-workers` retains its separate-worktree decision for independent adaptive writers, including nested adaptive writers" only.
 
+Superseded in part by `ADR-sdd-delegation-depth`: the sentence "The deepest chain is Host → activity worker → leaf." in §4 only.
+
 ## 1. Context & Problem Statement
 
 Independent consumers of a verified interface can be implemented concurrently. Their acceptance checks and final review belong to the same spec. A shared checkout can show that a change falls outside all assignments, but an aggregate diff cannot identify who touched a sibling's file.

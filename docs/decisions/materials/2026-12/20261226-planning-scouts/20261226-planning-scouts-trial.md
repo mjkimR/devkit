@@ -6,7 +6,7 @@ created_at: 2026-12-26
 
 # [MAT-planning-scouts-trial] Matched Planning Scout trial
 
-No runs or savings are reported here. This protocol tests the additional guidance in `PROP-planning-scouts`.
+No runs or savings are reported here. This protocol tests the additional guidance in `SPEC-planning-scouts`.
 It does not measure the cost of skipping a required lookup.
 
 ## Evidence and options
